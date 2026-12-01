@@ -508,7 +508,7 @@ void test_dual_regime_presets_and_realized_daily_rate() {
   }
   const StepEvents ev = cumulative_total(sim);
   assert(ev.prophage_bacterium_seconds > 0.0);
-  assert(ev.prophage_inducible_bacterium_seconds >= 0.0);
+  assert(ev.prophage_inducible_bacterium_seconds > 0.0);
   assert(ev.prophage_inducible_bacterium_seconds
          <= ev.prophage_bacterium_seconds + 1e-9);
   const Real recomputed =
