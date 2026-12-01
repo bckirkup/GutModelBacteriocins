@@ -11,7 +11,7 @@ import h5py
 import numpy as np
 import pytest
 
-import gut_ibm_tools.aws_batch_qa as aws_batch_qa
+from gut_ibm_tools import aws_batch_qa
 from gut_ibm_tools.aws_batch_qa import (
     format_report,
     list_array_indices,
