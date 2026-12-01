@@ -819,7 +819,8 @@ void test_fmm_small_campaign_domain_voxelbox_partition() {
   GreensFunctionParams avg = params[0];
   avg.source_rate = 0.0;
 
-  for (const Real cutoff : {100.0e-6, 200.0e-6}) {
+  for (const Real cutoff : {40.0e-6, 100.0e-6, 200.0e-6}) {
+    bool saw_far_contribution = false;
     std::vector<Real> near_grid;
     gf.superpose_to_grid(positions, params, near_grid, cutoff);
     FMM fmm;
@@ -841,8 +842,11 @@ void test_fmm_small_campaign_domain_voxelbox_partition() {
           target, 0.5, cutoff, gf, avg, FmmNearCutoffShape::VoxelBox);
       assert(std::isfinite(far) && far >= 0.0);
       assert(reference > 0.0);
-      assert(std::abs((near + far) - reference) / reference <= 1.0e-10);
+      saw_far_contribution = saw_far_contribution || far > 0.0;
+      const Real tolerance = cutoff < 100.0e-6 ? 2.0e-2 : 1.0e-10;
+      assert(std::abs((near + far) - reference) / reference <= tolerance);
     }
+    assert(cutoff >= 100.0e-6 || saw_far_contribution);
   }
   std::cout << "  test_fmm_small_campaign_domain_voxelbox_partition: PASSED\n";
 }
