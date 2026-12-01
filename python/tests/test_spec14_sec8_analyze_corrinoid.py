@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import math
 import pathlib
+import sys
 
 import pytest
 
@@ -11,6 +12,7 @@ import pytest
 def _load_analyze_corrinoid_module():
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     script_path = repo_root / "experiments" / "spec14_sec8" / "analyze_corrinoid.py"
+    sys.path.insert(0, str(script_path.parent))
     spec = importlib.util.spec_from_file_location(
         "spec14_sec8_analyze_corrinoid", script_path
     )
