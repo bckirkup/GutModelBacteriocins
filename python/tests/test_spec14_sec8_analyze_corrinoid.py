@@ -6,20 +6,26 @@ import math
 import pathlib
 import sys
 
+import h5py
+import numpy as np
 import pytest
 
 
-def _load_analyze_corrinoid_module():
+def _load_spec14_module(filename: str, module_name: str):
     repo_root = pathlib.Path(__file__).resolve().parents[2]
-    script_path = repo_root / "experiments" / "spec14_sec8" / "analyze_corrinoid.py"
+    script_path = repo_root / "experiments" / "spec14_sec8" / filename
     sys.path.insert(0, str(script_path.parent))
-    spec = importlib.util.spec_from_file_location(
-        "spec14_sec8_analyze_corrinoid", script_path
-    )
+    spec = importlib.util.spec_from_file_location(module_name, script_path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _load_analyze_corrinoid_module():
+    return _load_spec14_module(
+        "analyze_corrinoid.py", "spec14_sec8_analyze_corrinoid"
+    )
 
 
 def test_wave_robust_uses_sample_times_after_filtering() -> None:
@@ -37,3 +43,21 @@ def test_wave_robust_uses_sample_times_after_filtering() -> None:
 
     assert slope == pytest.approx(true_slope_per_h, rel=1e-12, abs=1e-12)
     assert math.isfinite(slope)
+
+
+def test_agent_series_matches_agent_steps_to_summary_clock(tmp_path) -> None:
+    analyze = _load_spec14_module("analyze.py", "spec14_sec8_analyze")
+    output = tmp_path / "output.h5"
+    with h5py.File(output, "w") as handle:
+        for step, time_s in ((0, 0.0), (10, 603.0)):
+            agents = handle.create_group(f"agents/step_{step:06d}")
+            agents.create_dataset("type", data=np.array([1, 1, 2]))
+            summary = handle.create_group(f"summary/step_{step:06d}")
+            summary.create_dataset("time", data=time_s)
+
+    with h5py.File(output, "r") as handle:
+        series = analyze.agent_series(handle, {"bio_dt": 60.0})
+
+    assert [point["t_s"] for point in series] == [0.0, 603.0]
+    assert [point["n1"] for point in series] == [2, 2]
+    assert [point["n2"] for point in series] == [1, 1]
