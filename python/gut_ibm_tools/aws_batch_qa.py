@@ -53,6 +53,7 @@ class IndexSummary:
     mean_carbon: float
     fingerprint: str
     has_agents_layer: bool
+    failed_run: bool = False
     steps: list[str] = field(default_factory=list)
 
 
@@ -77,8 +78,16 @@ def _default_s3_download(s3_uri: str, dest: Path) -> None:
         text=True,
         check=False,
     )
-    if result.returncode != 0:
-        raise FileNotFoundError(f"{s3_uri}: {result.stderr.strip()}")
+    if result.returncode == 0:
+        return
+    message = f"{s3_uri}: {result.stderr.strip()}"
+    missing = any(
+        token in result.stderr
+        for token in ("NoSuchKey", "404", "Not Found", "does not exist")
+    )
+    if missing:
+        raise FileNotFoundError(message)
+    raise RuntimeError(message)
 
 
 def _strip_s3_prefix(prefix: str) -> str:
@@ -140,7 +149,9 @@ def _fingerprint(summary: dict[str, Any], seed: int | None) -> str:
     return hashlib.sha256(blob).hexdigest()[:16]
 
 
-def summarize_hdf5(path: Path, *, index: int, seed: int | None) -> IndexSummary:
+def summarize_hdf5(
+    path: Path, *, index: int, seed: int | None, failed_run: bool = False
+) -> IndexSummary:
     """Build an IndexSummary from a local HDF5 file."""
     validate_path_syntax(path)
     with GutIBMData(path) as data:
@@ -170,6 +181,7 @@ def summarize_hdf5(path: Path, *, index: int, seed: int | None) -> IndexSummary:
         mean_carbon=float((final.get("chem") or {}).get("mean_carbon", 0.0)),
         fingerprint=_fingerprint(final, seed),
         has_agents_layer=has_agents,
+        failed_run=failed_run,
         steps=list(steps),
     )
 
@@ -207,9 +219,11 @@ def qa_array(
         child = prepare_output_directory(work / str(index))
         gz_path = child / OUTPUT_FILE_NAME
         h5_path = child / H5_FILE_NAME
+        failed_run = False
         try:
             s3_download(f"{out_root}/{index}/{OUTPUT_FILE_NAME}", gz_path)
         except FileNotFoundError:
+            failed_run = True
             s3_download(f"{out_root}/{index}/{FAILED_OUTPUT_FILE_NAME}", gz_path)
             warnings.append(
                 f"index {index}: using failed-run artifact {FAILED_OUTPUT_FILE_NAME}"
@@ -222,13 +236,20 @@ def qa_array(
             s3_download(f"{in_root}/{index}/{INPUT_FILE_NAME}", input_path)
             seed = _read_seed(input_path)
 
-        row = summarize_hdf5(h5_path, index=index, seed=seed)
+        row = summarize_hdf5(h5_path, index=index, seed=seed, failed_run=failed_run)
         if not row.has_agents_layer:
             warnings.append(
                 f"index {index}: summary-only HDF5 (no agents layer) — "
                 "spatial analysis/validation tools cannot run yet"
             )
         rows.append(row)
+
+    failed_indices = [row.index for row in rows if row.failed_run]
+    if failed_indices:
+        raise AssertionError(
+            "array outputs include failed runs at indexes "
+            f"{failed_indices}; inspect downloaded failed artifacts before QA"
+        )
 
     fingerprints = {row.fingerprint for row in rows}
     seeds = {row.seed for row in rows if row.seed is not None}
