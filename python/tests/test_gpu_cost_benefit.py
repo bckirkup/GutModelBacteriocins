@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import sys
 from pathlib import Path
 
 import h5py
@@ -759,3 +760,26 @@ def test_generated_config_runs_when_binary_is_available(tmp_path: Path) -> None:
         tmp_path / "results",
     )
     assert json.loads(result.read_text(encoding="utf-8"))["status"] == "completed"
+
+
+def test_cli_report_write_preserves_existing_mode_outside_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "cwd"
+    work.mkdir()
+    merged = tmp_path / "merged.json"
+    merged.write_text(json.dumps({"arms": {}, "host_fingerprints": []}), encoding="utf-8")
+    output = tmp_path / "report.md"
+    output.write_text("old report\n", encoding="utf-8")
+    output.chmod(0o664)
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["prog", "report", "--merged", str(merged), "--output", str(output)],
+    )
+
+    assert benchmark.main() == 0
+
+    assert output.read_text(encoding="utf-8") != "old report\n"
+    assert stat.S_IMODE(output.stat().st_mode) == 0o664
