@@ -283,6 +283,11 @@ def write_text_file(
         candidate = prepare_output_file(candidate)
         trusted_path = _trusted_output_path(candidate)
     _validate_output_parent(trusted_path)
+    existing_mode: int | None = None
+    try:
+        existing_mode = stat.S_IMODE(trusted_path.stat().st_mode)
+    except FileNotFoundError:
+        pass
     temp_path: Path | None = None
     temp_fd = -1
     try:
@@ -291,6 +296,8 @@ def write_text_file(
             prefix=".gutibm-",
         )
         temp_path = Path(temp_name)
+        if existing_mode is not None:
+            os.fchmod(temp_fd, existing_mode)
         with os.fdopen(temp_fd, "w", encoding="utf-8") as handle:
             temp_fd = -1
             handle.write(text)
