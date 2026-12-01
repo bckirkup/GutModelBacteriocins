@@ -49,4 +49,13 @@ jobs:
         env:
           AWS_REGION: us-east-1
           GUTIBM_IMAGE_TAG: gputest-${{ github.sha }}-${{ github.run_id }}
+          GUTIBM_GPU_LOG_OUT: gpu-device-${{ github.sha }}-${{ github.run_id }}.log
         run: bash scripts/run_gpu_device_tests.sh
+
+      - name: Upload preserved CloudWatch log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-device-log-${{ github.run_id }}
+          path: gpu-device-${{ github.sha }}-${{ github.run_id }}.log
+          if-no-files-found: warn
