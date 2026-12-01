@@ -843,7 +843,7 @@ void test_fmm_small_campaign_domain_voxelbox_partition() {
       assert(std::isfinite(far) && far >= 0.0);
       assert(reference > 0.0);
       saw_far_contribution = saw_far_contribution || far > 0.0;
-      const Real tolerance = cutoff < 100.0e-6 ? 2.0e-2 : 1.0e-10;
+      const Real tolerance = 1.0e-10;
       assert(std::abs((near + far) - reference) / reference <= tolerance);
     }
     assert(cutoff >= 100.0e-6 || saw_far_contribution);
