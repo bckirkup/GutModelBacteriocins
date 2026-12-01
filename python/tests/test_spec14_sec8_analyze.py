@@ -23,3 +23,23 @@ def test_closure_violations_are_not_pair_usable() -> None:
     assert not analyze.pair_usable({"termination_cause": "closure_violation"})
     assert analyze.pair_usable({"termination_cause": "horizon_reached"})
     assert analyze.pair_usable({"termination_cause": "population_stop"})
+
+
+def test_closure_violations_are_not_attribution_usable() -> None:
+    analyze = _load_analyze_module()
+
+    failed = {
+        "termination_cause": "closure_violation",
+        "kills_per_division": 0.0,
+    }
+    complete = {
+        "termination_cause": "horizon_reached",
+        "kills_per_division": 0.0,
+    }
+    missing = {
+        "termination_cause": "horizon_reached",
+        "kills_per_division": None,
+    }
+    assert not analyze.attribution_usable(failed)
+    assert analyze.attribution_usable(complete)
+    assert not analyze.attribution_usable(missing)

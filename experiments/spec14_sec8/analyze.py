@@ -133,6 +133,11 @@ def pair_usable(record: dict) -> bool:
     return record["termination_cause"] != "closure_violation"
 
 
+def attribution_usable(record: dict) -> bool:
+    """Whether a run can support the V3 kills-per-division attribution."""
+    return pair_usable(record) and record["kills_per_division"] is not None
+
+
 def fmt(value):
     if value is None:
         return "INSUFFICIENT"
@@ -200,7 +205,7 @@ def main() -> int:
     vitro_prod = [r for r in records
                   if r["condition"] == "vitro" and r["treatment"] == "producer"]
     kpd = [r["kills_per_division"] for r in vitro_prod
-           if r["kills_per_division"] is not None]
+           if attribution_usable(r)]
     print("## V3 attribution")
     if kpd:
         print(f"  vitro producer kills/division: median {statistics.median(kpd):.3g}"
