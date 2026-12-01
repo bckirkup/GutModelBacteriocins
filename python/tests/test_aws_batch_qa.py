@@ -11,6 +11,7 @@ import h5py
 import numpy as np
 import pytest
 
+from gut_ibm_tools import aws_batch_qa
 from gut_ibm_tools.aws_batch_qa import (
     format_report,
     list_array_indices,
@@ -169,8 +170,66 @@ def test_qa_array_fails_when_identical(
         )
 
 
+def test_qa_array_falls_back_to_failed_run_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    store_root = tmp_path / "s3"
+    child = store_root / "0"
+    child.mkdir(parents=True)
+    h5 = child / "raw.h5"
+    _write_summary_h5(h5, n_agents=13, outflow_boundary=7)
+    _gzip_file(h5, child / "output.failed.h5.gz")
+    (child / "input.json").write_text(json.dumps({"seed": 4092}), encoding="utf-8")
+
+    store = _FakeStore(store_root)
+    with pytest.raises(AssertionError, match="failed runs"):
+        qa_array(
+            output_prefix="s3://bucket/out",
+            input_prefix="s3://bucket/jobs",
+            work_dir=Path("work"),
+            aws_run=store.aws_run,
+            s3_download=store.s3_download,
+        )
+
+    assert any(uri.endswith("/output.failed.h5.gz") for uri, _ in store.downloads)
+    assert (Path("work") / "0" / "output.h5").is_file()
+
+
+def test_qa_array_does_not_fall_back_after_nonmissing_download_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    store_root = tmp_path / "s3"
+    (store_root / "0").mkdir(parents=True)
+    store = _FakeStore(store_root)
+
+    def access_denied(s3_uri: str, dest: Path) -> None:
+        raise RuntimeError("access denied")
+
+    with pytest.raises(RuntimeError, match="access denied"):
+        qa_array(
+            output_prefix="s3://bucket/out",
+            work_dir=Path("work"),
+            aws_run=store.aws_run,
+            s3_download=access_denied,
+        )
+
+    assert not store.downloads
+
+
 def test_list_array_indices_parses_pre_lines() -> None:
     def aws_run(argv: list[str]) -> str:
         return "                           PRE 0/\n                           PRE 1/\n"
 
     assert list_array_indices("s3://bucket/out", aws_run=aws_run) == [0, 1]
+
+
+def test_main_reports_nonmissing_download_errors_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def raise_access_denied(**kwargs):
+        raise RuntimeError("access denied")
+
+    monkeypatch.setattr(aws_batch_qa, "qa_array", raise_access_denied)
+    assert aws_batch_qa.main(["--output-prefix", "s3://bucket/out"]) == 2

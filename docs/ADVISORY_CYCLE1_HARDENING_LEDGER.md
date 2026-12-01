@@ -1,0 +1,42 @@
+# Advisory Cycle 1 hardening ledger
+
+Date: 2026-12-01. Baseline: `f2601e3f54fdb180472917de09f79de2351b8f15` (`f2601e3`).
+
+This ledger is the handoff for the first Advisory Board hardening stage. It is not a campaign result and does not authorize a full Batch array.
+
+## Settled inputs — do not re-derive
+
+- The exact-`f2601e3` physical AWS Batch T4 gate completed successfully in [run 46552368571](https://github.com/bckirkup/GutModelBacteriocins/actions/runs/46552368571). PR [#499](https://github.com/bckirkup/GutModelBacteriocins/pull/499) made future CloudWatch logs durable as GitHub artifacts and merged.
+- Main CI at `f2601e3` had already passed unit, integration, MPI/HDF5, CUDA compile, GPU-labelled, sanitizer, and parity checks in [run 45694000284](https://github.com/bckirkup/GutModelBacteriocins/actions/runs/45694000284). The separate SonarCloud failure was a real mainline security-rating blocker, not a spurious red x.
+- Lightweight post-merge Layer-2 and Layer-3 diagnostics at `f2601e3` passed their narrow checks: multi-live reseeding/death ledgers, crypt/O₂/live-delivery/prophage closure, genotype-preserving reattachment, live-patch deposits, and wipe recolonization. These short diagnostics did not measure 24–72 h occupancy saturation.
+- PR [#501](https://github.com/bckirkup/GutModelBacteriocins/pull/501) measured the existing `VoxelBox` near/far partition as exact on 100/200 µm campaign-scale test cases, including periodic wrapping and a cutoff arm with nonzero far-field contribution. No FMM semantic fallback change was needed.
+- PR [#500](https://github.com/bckirkup/GutModelBacteriocins/pull/500) merged the corrinoid timestamp fix and the split between community prophage induction rate and at-risk inducible-lysogen hazard.
+- PR [#503](https://github.com/bckirkup/GutModelBacteriocins/pull/503) merged the `gpu_cost_benefit.py report --output` path-write fix. After merge, SonarCloud reported zero open vulnerabilities.
+
+## New numerics measurements in this stage
+
+Measured locally on the PR [#502](https://github.com/bckirkup/GutModelBacteriocins/pull/502) branch at `1e2382a4c5bca17aa5df4efec835c744391918d2` with the serial build, 30 biological steps (`bio_dt=60 s`, 1800 s horizon), seed `20260901`:
+
+| arm | domain | result |
+|---|---|---|
+| `vitro_producer` | 100 µm cube | exit 0, `horizon_reached`, 120→120 agents, no reaction-clip closure violation |
+| `vivo_producer` | 200×200×100 µm | exit 0, `horizon_reached`, 120→102 agents, no reaction-clip closure violation |
+
+In the vivo smoke, `qssa.drift_envelope_policy=auto` activated the physical sealed-kernel path at measured `Pe_z=0.114749` (threshold `0.05`). These are short numerics smokes only; they are not outcome evidence and do not measure long-horizon occupancy or selection.
+
+## Inferred, not measured
+
+- Passing short Layer-2/3 diagnostics mean there is no evidence in those probes that the post-#487/#489/#491 mechanisms are broken. They do not rule out longer-horizon reseeding, bloom-freeze, crypt-drift, or occupancy-saturation failures.
+- The zero-tolerance reaction-clip guard did not fire in the two 30-step campaign smokes. This does not prove it will remain silent over 6 h/10 d or across seeds.
+- `drift_envelope_policy=auto` is physically motivated and now smoke-tested for dispatch, but killing/induction outcome movement relative to the legacy warning mode remains unmeasured.
+
+## Open hypotheses / next measurements
+
+1. Commit a lightweight multiscale harness measuring reseeds, BloomHalted state, patch occupancy/drift, count-thresholded occupancy, and ledger closure over compressed but physically labelled horizons before proposing host transit/stool-mass/mix-washout changes.
+2. Measure 24–72 h occupancy saturation explicitly; do not infer it from the short diagnostics above.
+3. Before any full Spec 14 Batch array, satisfy the campaign gate: geometry/seed validation, local smoke, then a canary of at least 20 seeds at one cell. Stop after the canary and report; the user decides whether the full campaign runs.
+4. If a canary trips `closure_violation`, inspect the preserved failed HDF5 artifact and carbon solve rather than relaxing the guard by default.
+
+## Next decision
+
+Merge PR [#502](https://github.com/bckirkup/GutModelBacteriocins/pull/502) if its green checks are acceptable. The next session should start with the multiscale empirical harness, not a full Batch campaign and not the larger in-vitro/observation-operator architecture.

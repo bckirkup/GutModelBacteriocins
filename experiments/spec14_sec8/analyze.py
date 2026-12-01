@@ -139,6 +139,16 @@ def analyze(arm: str) -> dict:
     return record
 
 
+def pair_usable(record: dict) -> bool:
+    """Closure failures are numerics diagnostics, not ecological measurements."""
+    return record["termination_cause"] != "closure_violation"
+
+
+def attribution_usable(record: dict) -> bool:
+    """Whether a run can support the V3 kills-per-division attribution."""
+    return pair_usable(record) and record["kills_per_division"] is not None
+
+
 def fmt(value):
     if value is None:
         return "INSUFFICIENT"
@@ -183,13 +193,16 @@ def main() -> int:
             if not prod or not null:
                 continue
             lp, ln = prod["log_ratio_final"], null["log_ratio_final"]
-            paired.append((seed, lp, ln))
-            if lp is None or ln is None or math.isinf(lp) or math.isinf(ln):
+            closure_failed = not pair_usable(prod) or not pair_usable(null)
+            paired.append((seed, lp, ln, closure_failed))
+            if (closure_failed or lp is None or ln is None
+                    or math.isinf(lp) or math.isinf(ln)):
                 continue
             deltas.append(lp - ln)
         print(f"## {condition}: paired producer - null, log10(n1/n2)")
-        for seed, lp, ln in paired:
-            print(f"  seed {seed}: producer {fmt(lp)}, null {fmt(ln)}")
+        for seed, lp, ln, closure_failed in paired:
+            suffix = " [closure-excluded]" if closure_failed else ""
+            print(f"  seed {seed}: producer {fmt(lp)}, null {fmt(ln)}{suffix}")
         if len(deltas) >= 3:
             median = statistics.median(deltas)
             print(f"  median paired delta over {len(deltas)} usable seeds: "
@@ -203,7 +216,7 @@ def main() -> int:
     vitro_prod = [r for r in records
                   if r["condition"] == "vitro" and r["treatment"] == "producer"]
     kpd = [r["kills_per_division"] for r in vitro_prod
-           if r["kills_per_division"] is not None]
+           if attribution_usable(r)]
     print("## V3 attribution")
     if kpd:
         print(f"  vitro producer kills/division: median {statistics.median(kpd):.3g}"

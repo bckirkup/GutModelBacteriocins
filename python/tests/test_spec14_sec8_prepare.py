@@ -40,6 +40,9 @@ def test_prepare_generates_carriage_matched_and_non_btub_controls(
         arm_file = tmp_path / f"vitro_{treatment}_s{prepare.SEEDS[0]}" / "input.json"
         assert arm_file.is_file()
         cfg = json.loads(arm_file.read_text())
+        assert cfg["qssa.drift_envelope_policy"] == "auto"
+        assert cfg["closure.enforce_reaction_clip"] is True
+        assert cfg["closure.reaction_clip_tolerance_fraction"] == pytest.approx(0.0)
         strains = cfg["initial_strains"]
         assert len(strains) == 2
 
