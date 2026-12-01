@@ -735,7 +735,9 @@ void test_mpi_transfer_and_hdf5_checkpoint_roundtrip() {
     for (const char* ds : {"agents/step_000001/has_prophage_immunity",
                            "agents/step_000001/has_inducible_prophage",
                            "agents/step_000001/prophage_induced",
-                           "agents/step_000001/prophage_lysis_timer"}) {
+                           "agents/step_000001/prophage_lysis_timer",
+                           "summary/step_000001/events/"
+                           "cumulative_prophage_inducible_bacterium_seconds"}) {
       if (H5Lexists(fid, ds, H5P_DEFAULT) > 0) {
         assert(H5Ldelete(fid, ds, H5P_DEFAULT) >= 0);
       }
@@ -750,6 +752,11 @@ void test_mpi_transfer_and_hdf5_checkpoint_roundtrip() {
     assert(!ag.flags.prophage_induced);
     assert(ag.timers.prophage_lysis_timer < 0.0);
   }
+  const StepEvents& legacy_events = legacy_restarted.cumulative_events();
+  assert(legacy_events.prophage_inductions == 8);
+  assert(legacy_events.prophage_inducible_bacterium_seconds
+         == legacy_events.prophage_bacterium_seconds);
+  assert(legacy_events.prophage_inducible_bacterium_seconds > 0.0);
   std::remove(h5_path.c_str());
 #endif
   std::cout << "  test_mpi_transfer_and_hdf5_checkpoint_roundtrip: PASSED\n";

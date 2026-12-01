@@ -1234,6 +1234,18 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
   clock_.time       = snap.metadata.time;
   clock_.step_count = snap.metadata.step;
   event_ledger_.cumulative_events = snap.metadata.cumulative_events;
+  // Checkpoints written before the at-risk denominator existed cannot
+  // reconstruct historical inducible exposure. Use the all-live exposure as
+  // the conservative upper bound; otherwise old inductions would be divided
+  // only by post-restart exposure and the cumulative hazard would jump.
+  if (event_ledger_.cumulative_events.prophage_inductions > 0
+      && event_ledger_.cumulative_events.prophage_inducible_bacterium_seconds
+             == 0.0
+      && event_ledger_.cumulative_events.prophage_bacterium_seconds > 0.0) {
+    event_ledger_.cumulative_events.prophage_inducible_bacterium_seconds =
+        event_ledger_.cumulative_events.prophage_bacterium_seconds;
+  }
+  event_ledger_.cumulative_events.refresh_prophage_daily_rate();
   if (snap.metadata.flux_accounting.boundary_interval.size()
       == static_cast<size_t>(chem_.num_species())) {
     chem_.flux_accounting() = snap.metadata.flux_accounting;
