@@ -11,6 +11,7 @@ import h5py
 import numpy as np
 import pytest
 
+import gut_ibm_tools.aws_batch_qa as aws_batch_qa
 from gut_ibm_tools.aws_batch_qa import (
     format_report,
     list_array_indices,
@@ -222,3 +223,13 @@ def test_list_array_indices_parses_pre_lines() -> None:
         return "                           PRE 0/\n                           PRE 1/\n"
 
     assert list_array_indices("s3://bucket/out", aws_run=aws_run) == [0, 1]
+
+
+def test_main_reports_nonmissing_download_errors_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def raise_access_denied(**kwargs):
+        raise RuntimeError("access denied")
+
+    monkeypatch.setattr(aws_batch_qa, "qa_array", raise_access_denied)
+    assert aws_batch_qa.main(["--output-prefix", "s3://bucket/out"]) == 2

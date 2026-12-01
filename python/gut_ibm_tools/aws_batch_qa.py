@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
             work_dir=Path(args.work_dir),
             require_distinct=not args.allow_identical,
         )
-    except (AssertionError, ValueError, OSError) as exc:
+    except (AssertionError, RuntimeError, ValueError, OSError) as exc:
         print(f"aws batch qa error: {exc}", file=sys.stderr)
         return 2
     print(format_report(report))
