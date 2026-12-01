@@ -192,6 +192,28 @@ def _read_seed(input_path: Path) -> int | None:
     return int(seed) if seed is not None else None
 
 
+def _download_output_h5(
+    out_root: str,
+    index: int,
+    child: Path,
+    s3_download: S3Download,
+    warnings: list[str],
+) -> tuple[Path, bool]:
+    gz_path = child / OUTPUT_FILE_NAME
+    h5_path = child / H5_FILE_NAME
+    failed_run = False
+    try:
+        s3_download(f"{out_root}/{index}/{OUTPUT_FILE_NAME}", gz_path)
+    except FileNotFoundError:
+        failed_run = True
+        s3_download(f"{out_root}/{index}/{FAILED_OUTPUT_FILE_NAME}", gz_path)
+        warnings.append(
+            f"index {index}: using failed-run artifact {FAILED_OUTPUT_FILE_NAME}"
+        )
+    _gunzip_h5(gz_path, h5_path)
+    return h5_path, failed_run
+
+
 def qa_array(
     *,
     output_prefix: str,
@@ -217,18 +239,9 @@ def qa_array(
     warnings: list[str] = []
     for index in resolved:
         child = prepare_output_directory(work / str(index))
-        gz_path = child / OUTPUT_FILE_NAME
-        h5_path = child / H5_FILE_NAME
-        failed_run = False
-        try:
-            s3_download(f"{out_root}/{index}/{OUTPUT_FILE_NAME}", gz_path)
-        except FileNotFoundError:
-            failed_run = True
-            s3_download(f"{out_root}/{index}/{FAILED_OUTPUT_FILE_NAME}", gz_path)
-            warnings.append(
-                f"index {index}: using failed-run artifact {FAILED_OUTPUT_FILE_NAME}"
-            )
-        _gunzip_h5(gz_path, h5_path)
+        h5_path, failed_run = _download_output_h5(
+            out_root, index, child, s3_download, warnings
+        )
 
         seed: int | None = None
         if in_root is not None:

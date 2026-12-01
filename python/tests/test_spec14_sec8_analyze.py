@@ -11,7 +11,8 @@ def _load_analyze_module():
     script_path = repo_root / "experiments" / "spec14_sec8" / "analyze.py"
     sys.path.insert(0, str(script_path.parent))
     spec = importlib.util.spec_from_file_location("spec14_sec8_analyze", script_path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
