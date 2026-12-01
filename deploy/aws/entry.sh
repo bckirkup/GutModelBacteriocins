@@ -593,6 +593,23 @@ upload_status() {
   aws s3 cp "${WORK}/${STATUS_NAME}" "${uri}" >/dev/null 2>&1 || true
 }
 
+upload_failed_output() {
+  [[ -f "${WORK}/output.h5" && -n "${OUTPUT_S3_URI:-}" ]] || return 0
+  local failed_uri
+  if [[ "${OUTPUT_S3_URI}" == *.h5.gz ]]; then
+    failed_uri="${OUTPUT_S3_URI%.h5.gz}.failed.h5.gz"
+  else
+    failed_uri="${OUTPUT_S3_URI}.failed.h5.gz"
+  fi
+  if gzip -c "${WORK}/output.h5" > "${WORK}/output.failed.h5.gz"; then
+    echo "Uploading failed-run artifact ${failed_uri}"
+    aws s3 cp "${WORK}/output.failed.h5.gz" "${failed_uri}" \
+      || echo "WARNING: failed-run artifact upload failed" >&2
+  else
+    echo "WARNING: could not compress failed-run output" >&2
+  fi
+}
+
 # IMDSv2 Spot interruption notice (EC2). Returns 0 if a reclaim is pending.
 check_spot_interruption() {
   local token
@@ -849,6 +866,7 @@ fi
 if [[ "${RUN_EXIT_CODE}" -ne 0 ]]; then
   write_status_json "${STATUS_FAILED}"
   upload_status
+  upload_failed_output
   echo "gut_ibm exited with ${RUN_EXIT_CODE}" >&2
   exit "${RUN_EXIT_CODE}"
 fi
