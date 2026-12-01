@@ -54,19 +54,28 @@ def wave_robust(series: list[dict]) -> tuple[float | None, float | None]:
     """Return (tail median, slope in decades/hour) of log10(n1/n2).
 
     Both are taken over multiple division waves so neither depends on which
-    phase of the wave the run happened to stop in.
+    phase of the wave the run happened to stop in. Times must come from the
+    samples themselves: low-count samples are filtered out, so reconstructing
+    a uniform grid by position in the filtered list silently mis-times the
+    regression.
     """
-    ratios = [math.log10(s["n1"] / s["n2"]) for s in series
+    points = [(float(s["t_s"]), math.log10(s["n1"] / s["n2"])) for s in series
               if s["n1"] >= MIN_COUNT and s["n2"] >= MIN_COUNT]
-    if len(ratios) < TAIL_SAMPLES:
+    if len(points) < TAIL_SAMPLES:
         return None, None
-    tail = ratios[-TAIL_SAMPLES:]
-    half = ratios[len(ratios) // 2:]
-    hours = [i * 300.0 / 3600.0 for i in range(len(half))]
+    tail = [y for _, y in points[-TAIL_SAMPLES:]]
+    t0 = points[0][0]
+    t1 = points[-1][0]
+    midpoint = t0 + 0.5 * (t1 - t0)
+    half = [(t, y) for t, y in points if t >= midpoint]
+    if len(half) < 2 or half[-1][0] == half[0][0]:
+        return statistics.median(tail), None
+    hours = [(t - half[0][0]) / 3600.0 for t, _ in half]
+    values = [y for _, y in half]
     mean_t = sum(hours) / len(hours)
-    mean_y = sum(half) / len(half)
+    mean_y = sum(values) / len(values)
     denom = sum((t - mean_t) ** 2 for t in hours)
-    slope = (sum((t - mean_t) * (y - mean_y) for t, y in zip(hours, half))
+    slope = (sum((t - mean_t) * (y - mean_y) for t, y in zip(hours, values))
              / denom) if denom > 0 else None
     return statistics.median(tail), slope
 

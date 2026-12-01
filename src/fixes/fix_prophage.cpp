@@ -130,6 +130,7 @@ void FixProphage::compute(Real dt) {
   if (cell_vol <= 0.0) return;
 
   Int live_owned = 0;
+  Int inducible_at_risk_owned = 0;
   for (Agent& a : sim_.agents()) {
     if (a.state != PhenoState::DEAD && !a.flags.is_ghost) {
       Int ix = 0;
@@ -138,10 +139,15 @@ void FixProphage::compute(Real dt) {
       sim_.domain().pos_to_grid(a.x, ix, iy, iz);
       a.grid_cell = sim_.domain().cell_index(ix, iy, iz);
       ++live_owned;
+      if (agent_eligible_for_induction(a)) {
+        ++inducible_at_risk_owned;
+      }
     }
   }
   sim_.step_events().prophage_bacterium_seconds +=
       static_cast<Real>(live_owned) * dt;
+  sim_.step_events().prophage_inducible_bacterium_seconds +=
+      static_cast<Real>(inducible_at_risk_owned) * dt;
 
   // Phase 1: Complete pending latent lysis for previously induced lysogens.
   resolve_latent_lysis(i_virion, cell_vol, dt);

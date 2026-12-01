@@ -63,7 +63,9 @@ struct StepEvents {
   Real virions_adsorbed = 0.0;
   Real virions_decayed = 0.0;
   Real prophage_bacterium_seconds = 0.0;
+  Real prophage_inducible_bacterium_seconds = 0.0;
   Real prophage_induction_rate_per_bacterium_day = 0.0;
+  Real prophage_induction_rate_per_inducible_bacterium_day = 0.0;
   Real sos_basal_rate = 0.0;
   Real sos_post_division_rate = 0.0;
   Real sos_nuclease_cross_induction_rate = 0.0;
@@ -81,6 +83,11 @@ struct StepEvents {
         prophage_bacterium_seconds > 0.0
             ? (static_cast<Real>(prophage_inductions)
                / prophage_bacterium_seconds) * 86400.0
+            : 0.0;
+    prophage_induction_rate_per_inducible_bacterium_day =
+        prophage_inducible_bacterium_seconds > 0.0
+            ? (static_cast<Real>(prophage_inductions)
+               / prophage_inducible_bacterium_seconds) * 86400.0
             : 0.0;
   }
 
@@ -107,6 +114,8 @@ struct StepEvents {
     virions_adsorbed += other.virions_adsorbed;
     virions_decayed += other.virions_decayed;
     prophage_bacterium_seconds += other.prophage_bacterium_seconds;
+    prophage_inducible_bacterium_seconds +=
+        other.prophage_inducible_bacterium_seconds;
     refresh_prophage_daily_rate();
     sos_basal_rate += other.sos_basal_rate;
     sos_post_division_rate += other.sos_post_division_rate;

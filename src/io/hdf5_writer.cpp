@@ -1305,8 +1305,12 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_rate("virions_adsorbed", events.virions_adsorbed);
   write_rate("virions_decayed", events.virions_decayed);
   write_rate("prophage_bacterium_seconds", events.prophage_bacterium_seconds);
+  write_rate("prophage_inducible_bacterium_seconds",
+             events.prophage_inducible_bacterium_seconds);
   write_rate("prophage_induction_rate_per_bacterium_day",
              events.prophage_induction_rate_per_bacterium_day);
+  write_rate("prophage_induction_rate_per_inducible_bacterium_day",
+             events.prophage_induction_rate_per_inducible_bacterium_day);
   write_rate("sos_basal_rate", events.sos_basal_rate);
   write_rate("sos_post_division_rate", events.sos_post_division_rate);
   write_rate("sos_nuclease_cross_induction_rate",
@@ -1354,8 +1358,12 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_rate("cumulative_virions_decayed", cumulative.virions_decayed);
   write_rate("cumulative_prophage_bacterium_seconds",
              cumulative.prophage_bacterium_seconds);
+  write_rate("cumulative_prophage_inducible_bacterium_seconds",
+             cumulative.prophage_inducible_bacterium_seconds);
   write_rate("cumulative_prophage_induction_rate_per_bacterium_day",
              cumulative.prophage_induction_rate_per_bacterium_day);
+  write_rate("cumulative_prophage_induction_rate_per_inducible_bacterium_day",
+             cumulative.prophage_induction_rate_per_inducible_bacterium_day);
   write_rate("cumulative_sos_basal_rate", cumulative.sos_basal_rate);
   write_rate("cumulative_sos_post_division_rate",
              cumulative.sos_post_division_rate);

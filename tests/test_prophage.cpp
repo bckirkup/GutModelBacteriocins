@@ -508,12 +508,23 @@ void test_dual_regime_presets_and_realized_daily_rate() {
   }
   const StepEvents ev = cumulative_total(sim);
   assert(ev.prophage_bacterium_seconds > 0.0);
+  assert(ev.prophage_inducible_bacterium_seconds >= 0.0);
+  assert(ev.prophage_inducible_bacterium_seconds
+         <= ev.prophage_bacterium_seconds + 1e-9);
   const Real recomputed =
       (static_cast<Real>(ev.prophage_inductions)
        / ev.prophage_bacterium_seconds) * 86400.0;
+  const Real recomputed_inducible =
+      ev.prophage_inducible_bacterium_seconds > 0.0
+          ? (static_cast<Real>(ev.prophage_inductions)
+             / ev.prophage_inducible_bacterium_seconds) * 86400.0
+          : 0.0;
   assert(std::isfinite(ev.prophage_induction_rate_per_bacterium_day));
   assert(std::abs(ev.prophage_induction_rate_per_bacterium_day - recomputed)
          < 1e-12);
+  assert(std::isfinite(ev.prophage_induction_rate_per_inducible_bacterium_day));
+  assert(std::abs(ev.prophage_induction_rate_per_inducible_bacterium_day
+                  - recomputed_inducible) < 1e-12);
   std::cout << "  test_dual_regime_presets_and_realized_daily_rate: PASSED"
             << " (human_expected=" << expected_human_daily
             << "/bact/d, murine_realized="

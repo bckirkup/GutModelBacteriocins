@@ -814,7 +814,7 @@ void Simulation::prepare_step_events_for_summary() {
       event_ledger_.summary_events.divisions_by_type[static_cast<size_t>(i)] =
           global[static_cast<size_t>(14 + i)];
     }
-    const std::array<Real, 8> local_rates = {
+    const std::array<Real, 9> local_rates = {
         event_ledger_.step_events.sos_basal_rate,
         event_ledger_.step_events.sos_post_division_rate,
         event_ledger_.step_events.sos_nuclease_cross_induction_rate,
@@ -822,8 +822,9 @@ void Simulation::prepare_step_events_for_summary() {
         event_ledger_.step_events.virions_released,
         event_ledger_.step_events.virions_adsorbed,
         event_ledger_.step_events.virions_decayed,
-        event_ledger_.step_events.prophage_bacterium_seconds};
-    std::array<Real, 8> global_rates{};
+        event_ledger_.step_events.prophage_bacterium_seconds,
+        event_ledger_.step_events.prophage_inducible_bacterium_seconds};
+    std::array<Real, 9> global_rates{};
     MPI_Allreduce(local_rates.data(), global_rates.data(),
                   static_cast<int>(local_rates.size()), MPI_DOUBLE, MPI_SUM,
                   MPI_COMM_WORLD);
@@ -836,6 +837,8 @@ void Simulation::prepare_step_events_for_summary() {
     event_ledger_.summary_events.virions_adsorbed = global_rates[5];
     event_ledger_.summary_events.virions_decayed = global_rates[6];
     event_ledger_.summary_events.prophage_bacterium_seconds = global_rates[7];
+    event_ledger_.summary_events.prophage_inducible_bacterium_seconds =
+        global_rates[8];
     event_ledger_.summary_events.refresh_prophage_daily_rate();
   }
 #endif
