@@ -39,7 +39,7 @@ where:
 | `human_commensal_community.json` | `0.8` | `0.375` | `0.30` | `1.2e-7` | `~0.0031` | Lopez et al. (2025) / Current Biology 2025 human-gut community band (`0.001`–`0.01` /bacterium/day) |
 | `murine_monoxenic_sos.json` | `1.0` | `1.0` | `1.00` | `2.0e-6` | `~0.173` | De Paepe et al. (2016) / Frazao et al. (2022) monoxenic mouse *E. coli* (`1.70e-6`–`4.44e-6` 1/s) |
 
-Realized community daily induction rate (`prophage_induction_rate_per_bacterium_day = (prophage_inductions / prophage_bacterium_seconds) * 86400`) is emitted alongside interval and cumulative `StepEvents` counters (`prophage_inductions`, `prophage_lytic_kills`, `prophage_lysogen_conversions`, `virions_released`, `virions_adsorbed`, `virions_decayed`) in both in-memory summaries and HDF5 `summary/*/events/`.
+Realized community daily induction rate (`prophage_induction_rate_per_bacterium_day = (prophage_inductions / prophage_bacterium_seconds) * 86400`) is emitted alongside interval and cumulative `StepEvents` counters (`prophage_inductions`, `prophage_lytic_kills`, `prophage_lysogen_conversions`, `virions_released`, `virions_adsorbed`, `virions_decayed`) in both in-memory summaries and HDF5 `summary/*/events/`. The at-risk lysogen hazard is separate: `prophage_induction_rate_per_inducible_bacterium_day` divides by `prophage_inducible_bacterium_seconds`, which counts only live non-SOS cells carrying an inducible prophage that has not already induced. During an active outbreak the two rates intentionally diverge because induced cells remain in community exposure but leave the at-risk denominator.
 
 ## 4. Virion Transport, Adsorption, Superinfection Immunity, and Conservation Ledger
 

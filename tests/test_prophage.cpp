@@ -508,12 +508,23 @@ void test_dual_regime_presets_and_realized_daily_rate() {
   }
   const StepEvents ev = cumulative_total(sim);
   assert(ev.prophage_bacterium_seconds > 0.0);
+  assert(ev.prophage_inducible_bacterium_seconds > 0.0);
+  assert(ev.prophage_inducible_bacterium_seconds
+         <= ev.prophage_bacterium_seconds + 1e-9);
   const Real recomputed =
       (static_cast<Real>(ev.prophage_inductions)
        / ev.prophage_bacterium_seconds) * 86400.0;
+  const Real recomputed_inducible =
+      ev.prophage_inducible_bacterium_seconds > 0.0
+          ? (static_cast<Real>(ev.prophage_inductions)
+             / ev.prophage_inducible_bacterium_seconds) * 86400.0
+          : 0.0;
   assert(std::isfinite(ev.prophage_induction_rate_per_bacterium_day));
   assert(std::abs(ev.prophage_induction_rate_per_bacterium_day - recomputed)
          < 1e-12);
+  assert(std::isfinite(ev.prophage_induction_rate_per_inducible_bacterium_day));
+  assert(std::abs(ev.prophage_induction_rate_per_inducible_bacterium_day
+                  - recomputed_inducible) < 1e-12);
   std::cout << "  test_dual_regime_presets_and_realized_daily_rate: PASSED"
             << " (human_expected=" << expected_human_daily
             << "/bact/d, murine_realized="
@@ -724,7 +735,9 @@ void test_mpi_transfer_and_hdf5_checkpoint_roundtrip() {
     for (const char* ds : {"agents/step_000001/has_prophage_immunity",
                            "agents/step_000001/has_inducible_prophage",
                            "agents/step_000001/prophage_induced",
-                           "agents/step_000001/prophage_lysis_timer"}) {
+                           "agents/step_000001/prophage_lysis_timer",
+                           "summary/step_000001/events/"
+                           "cumulative_prophage_inducible_bacterium_seconds"}) {
       if (H5Lexists(fid, ds, H5P_DEFAULT) > 0) {
         assert(H5Ldelete(fid, ds, H5P_DEFAULT) >= 0);
       }
@@ -739,6 +752,11 @@ void test_mpi_transfer_and_hdf5_checkpoint_roundtrip() {
     assert(!ag.flags.prophage_induced);
     assert(ag.timers.prophage_lysis_timer < 0.0);
   }
+  const StepEvents& legacy_events = legacy_restarted.cumulative_events();
+  assert(legacy_events.prophage_inductions == 8);
+  assert(legacy_events.prophage_inducible_bacterium_seconds
+         == legacy_events.prophage_bacterium_seconds);
+  assert(legacy_events.prophage_inducible_bacterium_seconds > 0.0);
   std::remove(h5_path.c_str());
 #endif
   std::cout << "  test_mpi_transfer_and_hdf5_checkpoint_roundtrip: PASSED\n";

@@ -69,21 +69,32 @@ def log_ratio(n1: int, n2: int):
     return math.log10(n1 / n2)
 
 
+def agent_series(handle, cfg: dict) -> list[dict]:
+    """Type counts keyed by the simulation clock stored in summary output."""
+    agent_steps = keys_sorted(handle["agents"])
+    summary_steps = keys_sorted(handle["summary"])
+    summary_times = {
+        int(key.rsplit("_", 1)[1]): float(scalar(handle["summary"][key]["time"]))
+        for key in summary_steps
+    }
+    series = []
+    for key in agent_steps:
+        grp = handle["agents"][key]
+        types = np.asarray(grp["type"][()])
+        step = int(key.rsplit("_", 1)[1])
+        series.append({
+            "t_s": summary_times.get(step, step * float(cfg["bio_dt"])),
+            "n1": int((types == 1).sum()),
+            "n2": int((types == 2).sum()),
+        })
+    return series
+
+
 def analyze(arm: str) -> dict:
     directory = ARMS / arm
     cfg = json.loads((directory / "input.json").read_text())
     with h5py.File(directory / OUTPUT_FILENAME, "r") as handle:
-        agent_steps = keys_sorted(handle["agents"])
-        series = []
-        for key in agent_steps:
-            grp = handle["agents"][key]
-            types = np.asarray(grp["type"][()])
-            step = int(key.rsplit("_", 1)[1])
-            series.append({
-                "t_s": step * float(cfg["bio_dt"]),
-                "n1": int((types == 1).sum()),
-                "n2": int((types == 2).sum()),
-            })
+        series = agent_series(handle, cfg)
         summary_steps = keys_sorted(handle["summary"])
         last = handle["summary"][summary_steps[-1]]
         events = last["events"]

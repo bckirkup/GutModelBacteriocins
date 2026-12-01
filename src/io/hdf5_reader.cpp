@@ -454,8 +454,12 @@ HDF5CheckpointMetadata read_metadata(hid_t file, const std::string& step) {
   read_rate("virions_decayed", meta.interval_events.virions_decayed);
   read_rate("prophage_bacterium_seconds",
             meta.interval_events.prophage_bacterium_seconds);
+  read_rate("prophage_inducible_bacterium_seconds",
+            meta.interval_events.prophage_inducible_bacterium_seconds);
   read_rate("prophage_induction_rate_per_bacterium_day",
             meta.interval_events.prophage_induction_rate_per_bacterium_day);
+  read_rate("prophage_induction_rate_per_inducible_bacterium_day",
+            meta.interval_events.prophage_induction_rate_per_inducible_bacterium_day);
   read_rate("cumulative_virions_released",
             meta.cumulative_events.virions_released);
   read_rate("cumulative_virions_adsorbed",
@@ -464,8 +468,12 @@ HDF5CheckpointMetadata read_metadata(hid_t file, const std::string& step) {
             meta.cumulative_events.virions_decayed);
   read_rate("cumulative_prophage_bacterium_seconds",
             meta.cumulative_events.prophage_bacterium_seconds);
+  read_rate("cumulative_prophage_inducible_bacterium_seconds",
+            meta.cumulative_events.prophage_inducible_bacterium_seconds);
   read_rate("cumulative_prophage_induction_rate_per_bacterium_day",
             meta.cumulative_events.prophage_induction_rate_per_bacterium_day);
+  read_rate("cumulative_prophage_induction_rate_per_inducible_bacterium_day",
+            meta.cumulative_events.prophage_induction_rate_per_inducible_bacterium_day);
   read_rate("sos_basal_rate", meta.interval_events.sos_basal_rate);
   read_rate("sos_post_division_rate",
             meta.interval_events.sos_post_division_rate);
