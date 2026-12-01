@@ -169,6 +169,32 @@ def test_qa_array_fails_when_identical(
         )
 
 
+def test_qa_array_falls_back_to_failed_run_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    store_root = tmp_path / "s3"
+    child = store_root / "0"
+    child.mkdir(parents=True)
+    h5 = child / "raw.h5"
+    _write_summary_h5(h5, n_agents=13, outflow_boundary=7)
+    _gzip_file(h5, child / "output.failed.h5.gz")
+    (child / "input.json").write_text(json.dumps({"seed": 4092}), encoding="utf-8")
+
+    store = _FakeStore(store_root)
+    report = qa_array(
+        output_prefix="s3://bucket/out",
+        input_prefix="s3://bucket/jobs",
+        work_dir=Path("work"),
+        aws_run=store.aws_run,
+        s3_download=store.s3_download,
+    )
+
+    assert len(report.rows) == 1
+    assert any("failed-run artifact" in warning for warning in report.warnings)
+    assert any(uri.endswith("/output.failed.h5.gz") for uri, _ in store.downloads)
+
+
 def test_list_array_indices_parses_pre_lines() -> None:
     def aws_run(argv: list[str]) -> str:
         return "                           PRE 0/\n                           PRE 1/\n"

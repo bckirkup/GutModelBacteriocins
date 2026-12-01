@@ -30,6 +30,7 @@ from .path_utils import (
 AWS = "aws"
 INPUT_FILE_NAME = "input.json"
 OUTPUT_FILE_NAME = "output.h5.gz"
+FAILED_OUTPUT_FILE_NAME = "output.failed.h5.gz"
 H5_FILE_NAME = "output.h5"
 
 AwsRunner = Callable[[list[str]], str]
@@ -206,7 +207,13 @@ def qa_array(
         child = prepare_output_directory(work / str(index))
         gz_path = child / OUTPUT_FILE_NAME
         h5_path = child / H5_FILE_NAME
-        s3_download(f"{out_root}/{index}/{OUTPUT_FILE_NAME}", gz_path)
+        try:
+            s3_download(f"{out_root}/{index}/{OUTPUT_FILE_NAME}", gz_path)
+        except FileNotFoundError:
+            s3_download(f"{out_root}/{index}/{FAILED_OUTPUT_FILE_NAME}", gz_path)
+            warnings.append(
+                f"index {index}: using failed-run artifact {FAILED_OUTPUT_FILE_NAME}"
+            )
         _gunzip_h5(gz_path, h5_path)
 
         seed: int | None = None
