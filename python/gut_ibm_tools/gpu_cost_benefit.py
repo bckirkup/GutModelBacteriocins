@@ -30,6 +30,7 @@ from .path_utils import (
     validate_input_path_within,
     validate_path_syntax,
     write_json_file,
+    write_text_file,
 )
 
 UPTAKE_LIMIT_KEY = "metabolism.uptake_limit"
@@ -1278,9 +1279,10 @@ def main() -> int:
     elif args.command == "merge":
         _write_json(args.output, merge_results(args.manifest, args.results))
     else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            render_report(_read_json(args.merged)), encoding="utf-8"
+        write_text_file(
+            args.output,
+            render_report(_read_json(args.merged)),
+            allow_external=True,
         )
     return 0
 
