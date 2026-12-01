@@ -14,6 +14,7 @@
 #   BATCH_LOG_GROUP         (default: /aws/batch/job)
 #   BATCH_POLL_SECONDS      (default: 20)
 #   BATCH_LOG_WAIT_SECONDS  (default: 300)
+#   GUTIBM_GPU_LOG_OUT      (optional path preserving the fetched CloudWatch log)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,6 +26,7 @@ BATCH_JOB_DEFINITION="${BATCH_JOB_DEFINITION:-gutibm-gputest}"
 BATCH_LOG_GROUP="${BATCH_LOG_GROUP:-/aws/batch/job}"
 BATCH_POLL_SECONDS="${BATCH_POLL_SECONDS:-20}"
 BATCH_LOG_WAIT_SECONDS="${BATCH_LOG_WAIT_SECONDS:-300}"
+GUTIBM_GPU_LOG_OUT="${GUTIBM_GPU_LOG_OUT:-}"
 JOB_ID=""
 STATUS=""
 CLEANUP_RUNNING=0
@@ -73,6 +75,10 @@ terminate_submitted_job() {
 }
 
 cleanup_temp_files() {
+  if [[ -n "${GUTIBM_GPU_LOG_OUT}" && -n "${LOG_FILE}" && -s "${LOG_FILE}" ]]; then
+    cp "${LOG_FILE}" "${GUTIBM_GPU_LOG_OUT}" || \
+      echo "WARNING: could not preserve GPU gate log at ${GUTIBM_GPU_LOG_OUT}" >&2
+  fi
   if [[ -n "${JOB_DEF_JSON}" || -n "${LOG_FILE}" ]]; then
     rm -f "${JOB_DEF_JSON}" "${LOG_FILE}" || \
       echo "WARNING: could not remove temporary GPU gate files" >&2
