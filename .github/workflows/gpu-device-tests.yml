@@ -56,6 +56,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gpu-device-log-${{ github.run_id }}
+          name: gpu-device-log-${{ github.run_id }}-${{ github.run_attempt }}
           path: gpu-device-${{ github.sha }}-${{ github.run_id }}.log
           if-no-files-found: warn
