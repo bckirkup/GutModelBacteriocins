@@ -64,6 +64,15 @@ COMMON = {
     "vbf_carbon_sink_vmax": 5.5e-05,
     "metabolism.uptake_limit": "delivery",
     "oxygen.k_ROS": 0.0,
+    # Campaign numerics are explicit rather than inherited warn/no-op defaults:
+    # auto dispatches high-wall-normal-Peclet sources to the physical sealed
+    # kernel, while reaction clipping is a hard closure violation at zero
+    # tolerance.  The latter is justified by the delivery-mode closure tests;
+    # if it fires in a campaign, the correct response is to investigate the
+    # carbon solve rather than silently absorb negative concentrations.
+    "qssa.drift_envelope_policy": "auto",
+    "closure.enforce_reaction_clip": True,
+    "closure.reaction_clip_tolerance_fraction": 0.0,
     # Raised off the 1e8 cells/mL default, which fires before either arm has
     # a measurable ratio, but not disabled: 1e10 cells/mL is the density at
     # which these domains are physically jammed, and past it the run is
