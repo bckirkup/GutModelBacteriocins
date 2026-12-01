@@ -782,9 +782,78 @@ void test_fmm_benchmark_100k_sources() {
   std::cout << "  test_fmm_benchmark_100k_sources: PASSED" << std::endl;
 }
 
+void test_fmm_small_campaign_domain_voxelbox_partition() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {100.0e-6, 200.0e-6, 100.0e-6};
+  dcfg.periodic = {true, true, false};
+  dcfg.grid_dx = 5.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+
+  AdvectionConfig acfg;
+  acfg.radial_turnover = 1e20;
+  acfg.distal_transit_time = 1e20;
+  acfg.mucus_thickness = 100.0e-6;
+  acfg.distal_length = 100.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+  GreensFunction gf;
+  gf.init(domain, adv);
+
+  const std::vector<Vec3> positions = {
+      {10.0e-6, 20.0e-6, 25.0e-6}, {90.0e-6, 180.0e-6, 75.0e-6},
+      {50.0e-6, 100.0e-6, 50.0e-6}, {5.0e-6, 195.0e-6, 30.0e-6},
+      {95.0e-6, 5.0e-6, 70.0e-6}, {30.0e-6, 60.0e-6, 45.0e-6},
+  };
+  std::vector<GreensFunctionParams> params(positions.size());
+  std::vector<Real> strengths(positions.size());
+  for (size_t i = 0; i < positions.size(); ++i) {
+    params[i].diff_coeff = 4.0e-11;
+    params[i].source_rate = 1.0e-18;
+    params[i].pI = 7.0;
+    params[i].retardation = 5.0;
+    params[i].decay_rate = 1.0e-3;
+    strengths[i] = params[i].source_rate;
+  }
+  GreensFunctionParams avg = params[0];
+  avg.source_rate = 0.0;
+
+  for (const Real cutoff : {40.0e-6, 100.0e-6, 200.0e-6}) {
+    bool saw_far_contribution = false;
+    std::vector<Real> near_grid;
+    gf.superpose_to_grid(positions, params, near_grid, cutoff);
+    FMM fmm;
+    fmm.build(positions, strengths, domain, 2);
+    fmm.compute_local_expansions(
+        0.5, gf, avg, cutoff, FmmNearCutoffShape::VoxelBox);
+    for (const std::array<Int, 3>& cell :
+         std::vector<std::array<Int, 3>>{{0, 0, 10}, {19, 39, 10},
+                                           {10, 20, 10}, {2, 35, 5}}) {
+      const Vec3 target = domain.cell_center(cell[0], cell[1], cell[2]);
+      const Int flat = cell[2] * domain.nx() * domain.ny()
+                     + cell[1] * domain.nx() + cell[0];
+      Real reference = 0.0;
+      for (size_t s = 0; s < positions.size(); ++s) {
+        reference += gf.concentration_bounded(positions[s], target, params[s]);
+      }
+      const Real near = near_grid[static_cast<size_t>(flat)];
+      const Real far = fmm.evaluate_far_field(
+          target, 0.5, cutoff, gf, avg, FmmNearCutoffShape::VoxelBox);
+      assert(std::isfinite(far) && far >= 0.0);
+      assert(reference > 0.0);
+      saw_far_contribution = saw_far_contribution || far > 0.0;
+      const Real tolerance = 1.0e-10;
+      assert(std::abs((near + far) - reference) / reference <= tolerance);
+    }
+    assert(cutoff >= 100.0e-6 || saw_far_contribution);
+  }
+  std::cout << "  test_fmm_small_campaign_domain_voxelbox_partition: PASSED\n";
+}
+
 namespace {
 
-const std::array<testshards::NamedTest, 12> kTests = {{
+const std::array<testshards::NamedTest, 13> kTests = {{
     {"coefficient_count", test_fmm_coefficient_count},
     {"build_and_moments", test_fmm_build_and_moments},
     {"degenerate_clusters_match_direct_field",
@@ -797,6 +866,8 @@ const std::array<testshards::NamedTest, 12> kTests = {{
     {"large_tree_locals_ready", test_fmm_large_tree_locals_ready},
     {"config_defaults", test_fmm_config_defaults},
     {"periodic_cross_seam_accuracy", test_fmm_periodic_cross_seam_accuracy},
+    {"small_campaign_domain_voxelbox_partition",
+     test_fmm_small_campaign_domain_voxelbox_partition},
     {"subquadratic_m2l_scaling", test_fmm_subquadratic_m2l_scaling},
     {"benchmark_100k_sources", test_fmm_benchmark_100k_sources},
 }};
