@@ -10,8 +10,8 @@ This ledger is the validation handoff for the committed lightweight Layer-2/Laye
 
 | seed | commit SHA recorded by binary | dt s | physical horizons s | raw JSON |
 |---|---|---|---|---|
-| 20261201 | 978730dceb8e57913bedffa5cb0607878f140a50 | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261201.json |
-| 20261202 | 978730dceb8e57913bedffa5cb0607878f140a50 | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261202.json |
+| 20261201 | 42b0419152ac63415fa9c34922db89919589a70a | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261201.json |
+| 20261202 | 42b0419152ac63415fa9c34922db89919589a70a | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261202.json |
 
 Raw JSON files are reproducible local artifacts under `experiments/multiscale_diagnostics/out/`; this markdown is the committed measured readout.
 
@@ -21,16 +21,16 @@ Raw JSON files are reproducible local artifacts under `experiments/multiscale_di
 |---|---|---|---|---|---|---|---|---|
 | 20261201 | layer2_bloom_factor_2_reference | 0 | 0 | 0 | 0 | 0 | 0 | true |
 | 20261201 | layer2_bloom_factor_10_reference | 0 | 0 | 0 | 0 | 0 | 0 | true |
-| 20261201 | layer2_bloom_factor_2_forced | 348 | 21 | 31 | 0 | 0 | 0 | true |
-| 20261201 | layer2_bloom_factor_10_forced | 1362 | 21 | 19 | 0 | 0 | 0 | true |
+| 20261201 | layer2_bloom_factor_2_forced | 21 | 21 | 31 | 0 | 0 | 0 | true |
+| 20261201 | layer2_bloom_factor_10_forced | 21 | 21 | 19 | 0 | 0 | 0 | true |
 | 20261201 | layer2_live_crypt_probe | 136 | 110 | 0 | 13 | 3 | 0 | true |
-| 20261201 | layer3_chain | 3930 | 2 | n/a | 0 | n/a | 0 | true |
+| 20261201 | layer3_chain | 2 | 2 | n/a | 0 | n/a | 0 | true |
 | 20261202 | layer2_bloom_factor_2_reference | 0 | 0 | 0 | 0 | 0 | 0 | true |
 | 20261202 | layer2_bloom_factor_10_reference | 0 | 0 | 0 | 0 | 0 | 0 | true |
-| 20261202 | layer2_bloom_factor_2_forced | 1348 | 18 | 40 | 0 | 0 | 0 | true |
-| 20261202 | layer2_bloom_factor_10_forced | 4000 | 18 | 29 | 0 | 0 | 0 | true |
+| 20261202 | layer2_bloom_factor_2_forced | 18 | 18 | 40 | 0 | 0 | 0 | true |
+| 20261202 | layer2_bloom_factor_10_forced | 18 | 18 | 29 | 0 | 0 | 0 | true |
 | 20261202 | layer2_live_crypt_probe | 82 | 77 | 0 | 28 | 3 | 0 | true |
-| 20261202 | layer3_chain | 3080 | 2 | n/a | 0 | n/a | 0 | true |
+| 20261202 | layer3_chain | 2 | 2 | n/a | 0 | n/a | 0 | true |
 
 `tag-observed` is a direct pool-to-patch tag intersection. It can undercount cells that depart and reseed within the same 60 s step; the ledger count is the authoritative event count. The `reference` standalone arms intentionally retain the sparse initial-occupancy/weak-reattachment diagnostic parameterization; zero events there mean the mechanism was not exposed in that arm, not that the implementation is broken. The `forced` standalone arms increase initial occupancy, reattachment, and retention specifically to exercise BloomHalted and reseeding.
 
@@ -157,7 +157,7 @@ The saturation metric compares mean exact occupancy in the physically labelled 2
 | 20261202 | layer3 descending saturation | occ>=10 | 0.5 | 0.48 | 0.465 | rel48-72vs24-48 -0.015 |
 | 20261202 | layer3 descending saturation | occ>=50 | 0.085 | 0.085 | 0.085 | rel48-72vs24-48 +0.005 |
 
-Measured saturation readout: the forced standalone Layer-2 arm is still rising in both seeds at every count threshold, so it is not saturated over 24–72 h. In Layer 3, occ>=1 is saturated near 1.0 in every region and seed; occ>=50 is approximately flat at low occupancy; occ>=10 is region- and seed-dependent rather than a settled plateau.
+Measured saturation readout: forced standalone Layer-2 occupancy is still rising rather than saturated (relative window changes +0.452 to +0.987). In Layer 3, occ>=1 is approximately stable (relative window changes -0.005 to +0.000); occ>=10 is mixed or unsettled (relative window changes -0.261 to +0.119); occ>=50 is mixed or unsettled (relative window changes -0.140 to +0.005).
 
 ### Ledger closure and death accounting
 
