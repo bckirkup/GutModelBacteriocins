@@ -389,7 +389,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
     lines += [
         "### Crypt/live-patch drift and 24–72 h occupancy saturation",
         "",
-        "The saturation metric compares mean exact occupancy in the physically labelled 24–48 h window against the 48–72 h window. `within 5%` is a diagnostic stability criterion, not a biological correctness criterion.",
+        "The saturation metric compares mean exact occupancy in the physically labelled 24–48 h window against the 48–72 h window. The Layer-3 arm disables the one-time luminal purge so this is an unperturbed baseline saturation measurement. `within 5%` is a diagnostic stability criterion, not a biological correctness criterion.",
         "",
     ]
     drift_rows = []

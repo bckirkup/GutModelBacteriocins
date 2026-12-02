@@ -354,8 +354,7 @@ SimulationConfig chain_measurement_config(uint64_t seed) {
   c.alpha_hapc_per_min = 0.2;
   c.stool_g_per_day = 128.0;
   c.lumen_seed_cells = 3000.0;
-  c.purge_at_s = 48.0 * 3600.0;
-  c.purge_fraction = 0.9;
+  c.purge_at_s = -1.0;  // unperturbed baseline saturation measurement
   return cfg;
 }
 
