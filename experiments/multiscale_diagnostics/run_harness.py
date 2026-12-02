@@ -31,7 +31,13 @@ def binary_path() -> Path:
     return REPO / "build-serial" / "tests" / "multiscale_diagnostics"
 
 
-def run_seed(binary: Path, seed: int) -> Path:
+def run_seed(seed: int) -> Path:
+    if not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError(f"seed outside uint64 harness range: {seed}")
+    binary = binary_path().resolve(strict=True)
+    expected_binary = (REPO / "build-serial" / "tests" / "multiscale_diagnostics").resolve()
+    if binary != expected_binary:
+        raise RuntimeError(f"unexpected harness binary path: {binary}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     output = OUT_DIR / f"multiscale_diagnostics_seed{seed}.json"
     log_path = OUT_DIR / f"multiscale_diagnostics_seed{seed}.log"
@@ -393,6 +399,8 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "",
     ]
     drift_rows = []
+    layer2_rel_changes: list[float] = []
+    chain_rel_changes = {threshold: [] for threshold in THRESHOLDS}
     for result in results:
         seed = str(result["seed"])
         arm = result["arms"]["layer2_bloom_factor_10_forced"]
@@ -421,6 +429,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         )
         for threshold_index, threshold in enumerate(THRESHOLDS):
             metric = saturation_metric(samples, layer2_scan_getter, threshold_index)
+            layer2_rel_changes.append(float(metric["relative_window_change"]))
             drift_rows.append(
                 [
                     seed,
@@ -438,6 +447,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                 metric = saturation_metric(
                     chain_samples, chain_region_scan_getter(region_index), threshold_index
                 )
+                chain_rel_changes[threshold].append(float(metric["relative_window_change"]))
                 drift_rows.append(
                     [
                         seed,
@@ -450,9 +460,31 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                     ]
                 )
     lines.append(table(["seed", "scope", "measure", "24 h", "48 h", "72 h", "drift/saturation"], drift_rows))
+
+    def rel_phrase(values: list[float]) -> str:
+        if not values:
+            return "has no measurement"
+        lo = min(values)
+        hi = max(values)
+        extent = f"relative window changes {lo:+.3f} to {hi:+.3f}"
+        if lo > 0.05:
+            return f"is still rising rather than saturated ({extent})"
+        if hi < -0.05:
+            return f"is still declining rather than saturated ({extent})"
+        if abs(lo) <= 0.05 and abs(hi) <= 0.05:
+            return f"is approximately stable ({extent})"
+        return f"is mixed or unsettled ({extent})"
+
+    saturation_readout = (
+        "Measured saturation readout: forced standalone Layer-2 occupancy "
+        f"{rel_phrase(layer2_rel_changes)}. In Layer 3, "
+        f"occ>=1 {rel_phrase(chain_rel_changes[1])}; "
+        f"occ>=10 {rel_phrase(chain_rel_changes[10])}; "
+        f"occ>=50 {rel_phrase(chain_rel_changes[50])}."
+    )
     lines += [
         "",
-        "Measured saturation readout: the forced standalone Layer-2 arm is still rising in both seeds at every count threshold, so it is not saturated over 24–72 h. In Layer 3, occ>=1 is saturated near 1.0 in every region and seed; occ>=50 is approximately flat at low occupancy; occ>=10 is region- and seed-dependent rather than a settled plateau.",
+        saturation_readout,
         "",
         "### Ledger closure and death accounting",
         "",
@@ -543,7 +575,7 @@ def main() -> int:
         if not binary.exists():
             print(f"missing harness binary: {binary}", file=sys.stderr)
             return 2
-        paths = [run_seed(binary, seed) for seed in args.seeds]
+        paths = [run_seed(seed) for seed in args.seeds]
     missing = [str(path) for path in paths if not path.exists()]
     if missing:
         print("missing harness outputs: " + ", ".join(missing), file=sys.stderr)

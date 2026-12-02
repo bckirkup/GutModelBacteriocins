@@ -302,7 +302,7 @@ Int first_crypt_patch(const SimulationConfig& cfg) {
   for (const Patch& patch : probe.patches()) {
     if (patch.type == PatchType::Crypt) return patch.id;
   }
-  return 0;
+  return -1;
 }
 
 SimulationConfig layer2_live_probe_config(uint64_t seed) {
@@ -578,6 +578,7 @@ Layer2Result run_layer2(const SimulationConfig& cfg, const std::string& name,
   const Int steps = static_cast<Int>(std::llround(horizon_s / kDt));
   const Int sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
   size_t halted_cursor = 0;
+  Int reseeds_at_tracking_end = -1;
   for (Int step = 0; step < steps; ++step) {
     const bool track_reseeds = seg.time() < reseed_track_until_s;
     CellSnapshot before;
@@ -594,6 +595,9 @@ Layer2Result run_layer2(const SimulationConfig& cfg, const std::string& name,
       ++result.reseeds.tracked_steps;
       record_reseeds(before, snapshot_cells(seg), seg, seg.step_count(),
                      seg.time(), result.reseeds);
+    }
+    if (track_reseeds && seg.time() >= reseed_track_until_s) {
+      reseeds_at_tracking_end = seg.ledger().reseeds;
     }
     update_bloom_measurement(seg, bloom_factor, halted_cursor, result.bloom);
     if (seg.step_count() % sample_every == 0) {
@@ -615,7 +619,9 @@ Layer2Result run_layer2(const SimulationConfig& cfg, const std::string& name,
   result.termination_detail = layer2_horizon_reached
                                   ? "measurement horizon reached"
                                   : seg.termination_detail();
-  result.reseeds.ledger_cells_at_end = seg.ledger().reseeds;
+  result.reseeds.ledger_cells_at_end =
+      reseeds_at_tracking_end >= 0 ? reseeds_at_tracking_end
+                                   : seg.ledger().reseeds;
   result.ledger = segment_ledger_measurement(seg);
   finalize_audit_measurement(seg, result.audit);
   return result;
@@ -667,6 +673,7 @@ ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
 
   const Int steps = static_cast<Int>(std::llround(horizon_s / kDt));
   const Int sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
+  Int reseeds_at_tracking_end = -1;
   for (Int step = 0; step < steps; ++step) {
     const bool track_reseeds = chain.time() < reseed_track_until_s;
     std::array<CellSnapshot, 3> before;
@@ -693,6 +700,12 @@ ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
                        chain.time(), result.reseeds);
       }
     }
+    if (track_reseeds && chain.time() >= reseed_track_until_s) {
+      reseeds_at_tracking_end = 0;
+      for (Int r = 0; r < kRegionCount; ++r) {
+        reseeds_at_tracking_end += chain.region(r).segment.ledger().reseeds;
+      }
+    }
     if (chain.step_count() % sample_every == 0) {
       result.samples.push_back(scan_chain_sample(chain));
     }
@@ -715,12 +728,14 @@ ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
                                   ? "measurement horizon reached"
                                   : chain.termination_detail();
   result.ledger = chain_ledger_measurement(chain);
+  Int final_reseeds = 0;
   for (Int r = 0; r < kRegionCount; ++r) {
     result.segment_ledgers[static_cast<size_t>(r)] =
         segment_ledger_measurement(chain.region(r).segment);
-    result.reseeds.ledger_cells_at_end +=
-        chain.region(r).segment.ledger().reseeds;
+    final_reseeds += chain.region(r).segment.ledger().reseeds;
   }
+  result.reseeds.ledger_cells_at_end =
+      reseeds_at_tracking_end >= 0 ? reseeds_at_tracking_end : final_reseeds;
   return result;
 }
 
