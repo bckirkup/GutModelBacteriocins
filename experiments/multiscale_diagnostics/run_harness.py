@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -32,7 +33,8 @@ def binary_path() -> Path:
 
 
 def run_seed(seed: int) -> Path:
-    if not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
+    seed_text = str(seed)
+    if re.fullmatch(r"[0-9]{1,20}", seed_text) is None or not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
         raise ValueError(f"seed outside uint64 harness range: {seed}")
     binary = binary_path().resolve(strict=True)
     expected_binary = (REPO / "build-serial" / "tests" / "multiscale_diagnostics").resolve()
@@ -44,7 +46,7 @@ def run_seed(seed: int) -> Path:
     started = time.time()
     with log_path.open("w") as log:
         proc = subprocess.run(
-            [str(binary), "--seed", str(seed), "--out", str(output)],
+            [str(binary), "--seed", seed_text, "--out", str(output)],
             cwd=REPO,
             stdout=log,
             stderr=subprocess.STDOUT,
