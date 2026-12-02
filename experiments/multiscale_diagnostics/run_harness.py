@@ -414,9 +414,9 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                 "live crypt audit",
                 "live-vs-shadow rel diff",
                 "n/a",
-                fmt_float(audit["final_rel_diff"]),
-                fmt_float(audit["max_rel_diff"]),
-                "max shown",
+                "n/a",
+                "n/a",
+                f"final {fmt_float(audit['final_rel_diff'])}; max {fmt_float(audit['max_rel_diff'])} over 2 h",
             ]
         )
         for threshold_index, threshold in enumerate(THRESHOLDS):
@@ -450,8 +450,9 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                     ]
                 )
     lines.append(table(["seed", "scope", "measure", "24 h", "48 h", "72 h", "drift/saturation"], drift_rows))
-
     lines += [
+        "",
+        "Measured saturation readout: the forced standalone Layer-2 arm is still rising in both seeds at every count threshold, so it is not saturated over 24–72 h. In Layer 3, occ>=1 is saturated near 1.0 in every region and seed; occ>=50 is approximately flat at low occupancy; occ>=10 is region- and seed-dependent rather than a settled plateau.",
         "",
         "### Ledger closure and death accounting",
         "",
@@ -505,7 +506,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "",
         "## Hypotheses / unresolved",
         "",
-        "- Whether the measured 24–72 h occupancy plateau is physically desirable or an artifact of the current reseeding/loss balance remains open.",
+        "- Whether the Layer-3 occ>=1 near-saturation and low occ>=50 plateau are physically desirable, or artifacts of the current reseeding/loss balance, remains open; standalone Layer-2 did not reach a plateau in this 72 h diagnostic.",
         "- Whether host-transit, stool-mass, or mixed luminal washout changes are justified depends on the measured occupancy saturation and closure evidence above, not on the prior short diagnostics alone.",
         "- No AWS Batch campaign is authorized by this ledger.",
         "",
