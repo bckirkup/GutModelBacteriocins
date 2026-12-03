@@ -66,6 +66,19 @@ if(GUTIBM_USE_CUDA)
 endif()
 target_link_libraries(gutibm PUBLIC ${MATH_LIB})
 
+# Spec 13 post-merge empirical diagnostic harness. The smoke CTest validates
+# the executable and JSON schema path only; campaign-length measurements are
+# launched explicitly by experiments/multiscale_diagnostics/run_harness.py.
+add_executable(multiscale_diagnostics
+  ${CMAKE_SOURCE_DIR}/experiments/multiscale_diagnostics/multiscale_diagnostics.cpp)
+target_link_libraries(multiscale_diagnostics PRIVATE gutibm)
+add_test(NAME multiscale_diagnostics_smoke
+  COMMAND multiscale_diagnostics --seed 20261201
+          --out ${CMAKE_CURRENT_BINARY_DIR}/multiscale_diagnostics_smoke.json
+          --smoke)
+set_tests_properties(multiscale_diagnostics_smoke PROPERTIES
+  LABELS "diagnostic;slow")
+
 function(gutibm_add_test name source)
   cmake_parse_arguments(ARG "" "" "LABELS;COMPILE_DEFINITIONS;SHARDS" ${ARGN})
   set(exe test_${name})
