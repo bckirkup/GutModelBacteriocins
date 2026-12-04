@@ -25,17 +25,34 @@ BIN = REPO / "build-serial/gut_ibm"
 SEEDS = [20261201, 20261202]
 SCENARIOS = {
     "human_reference_30h_fixed": {
-        "transit": (12, 8, 10), "stool": 128.0, "f_edge": 0.2, "p0": 0.05
+        "transit": (12, 8, 10),
+        "stool": 128.0,
+        "f_edge": 0.2,
+        "p0": 0.05,
     },
-    "human_fast_15h_fixed": {"transit": (6, 4, 5), "stool": 128.0, "f_edge": 0.2, "p0": 0.05},
+    "human_fast_15h_fixed": {
+        "transit": (6, 4, 5),
+        "stool": 128.0,
+        "f_edge": 0.2,
+        "p0": 0.05,
+    },
     "human_fast_15h_strong_exchange": {
-        "transit": (6, 4, 5), "stool": 128.0, "f_edge": 0.4, "p0": 0.1
+        "transit": (6, 4, 5),
+        "stool": 128.0,
+        "f_edge": 0.4,
+        "p0": 0.1,
     },
     "murine_provisional_4h_fixed": {
-        "transit": (1, 1.5, 1.5), "stool": 1.5, "f_edge": 0.2, "p0": 0.05
+        "transit": (1, 1.5, 1.5),
+        "stool": 1.5,
+        "f_edge": 0.2,
+        "p0": 0.05,
     },
     "murine_provisional_4h_strong_exchange": {
-        "transit": (1, 1.5, 1.5), "stool": 1.5, "f_edge": 0.4, "p0": 0.1
+        "transit": (1, 1.5, 1.5),
+        "stool": 1.5,
+        "f_edge": 0.4,
+        "p0": 0.1,
     },
 }
 
@@ -67,27 +84,31 @@ def cfg_for(name, seed, spec):
     return base
 
 
-def read_one(job):
-    name, seed, spec = job
-    rows = list(csv.DictReader(open(OUT / f"{name}_seed{seed}_timeseries.csv")))  # noqa: SIM115
+def parse_result(name, seed, spec, runtime_s):
+    with open(OUT / f"{name}_seed{seed}_timeseries.csv") as f:
+        rows = list(csv.DictReader(f))
     final = rows[-3:]
     days = float(final[0]["time_s"]) / 86400 or 1.0
-    stool = float(final[0]["stool_cum"]) / days / spec["stool"]
     return {
         "scenario": name,
         "seed": seed,
-        "runtime_s": 0.0,
+        "runtime_s": runtime_s,
         "occ": sum(float(r["occ_frac"]) for r in final) / 3,
         "patch": sum(float(r["patch_cells"]) for r in final),
         "pool": sum(float(r["pool_cells"]) for r in final),
         "lumen": sum(float(r["lumen_cells"]) for r in final),
         "stocks": float(final[0]["stocks"]),
-        "stool_per_g": stool,
+        "stool_per_g": float(final[0]["stool_cum"]) / days / spec["stool"],
         "carbon_desc": float(final[2]["lumen_carbon_mol_m3"]),
         "mu_desc": float(final[2]["lumen_mu_per_s"]),
         "ledger_ok": all(r["ledger_ok"] == "1" for r in final),
         "reseeds": sum(float(r["reseeds_cum"]) for r in final),
     }
+
+
+def read_one(job):
+    name, seed, spec = job
+    return parse_result(name, seed, spec, 0.0)
 
 
 def run_one(job):
@@ -97,30 +118,16 @@ def run_one(job):
     cfgp.write_text(json.dumps(cfg_for(name, seed, spec), indent=2))
     t0 = time.time()
     with logp.open("w") as log:
-        cp = subprocess.run(check=False, args=
-            [str(BIN), str(cfgp)], cwd=REPO, stdout=log, stderr=subprocess.STDOUT
+        cp = subprocess.run(
+            [str(BIN), str(cfgp)],
+            cwd=REPO,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=False,
         )
     if cp.returncode:
         raise RuntimeError(f"{name} seed {seed} failed rc={cp.returncode}; see {logp}")
-    rows = list(csv.DictReader(open(OUT / f"{name}_seed{seed}_timeseries.csv")))  # noqa: SIM115
-    final = rows[-3:]
-    days = final[0]["time_s"] and float(final[0]["time_s"]) / 86400 or 1.0
-    stool = float(final[0]["stool_cum"]) / days / spec["stool"]
-    return {
-        "scenario": name,
-        "seed": seed,
-        "runtime_s": time.time() - t0,
-        "occ": sum(float(r["occ_frac"]) for r in final) / 3,
-        "patch": sum(float(r["patch_cells"]) for r in final),
-        "pool": sum(float(r["pool_cells"]) for r in final),
-        "lumen": sum(float(r["lumen_cells"]) for r in final),
-        "stocks": float(final[0]["stocks"]),
-        "stool_per_g": stool,
-        "carbon_desc": float(final[2]["lumen_carbon_mol_m3"]),
-        "mu_desc": float(final[2]["lumen_mu_per_s"]),
-        "ledger_ok": all(r["ledger_ok"] == "1" for r in final),
-        "reseeds": sum(float(r["reseeds_cum"]) for r in final),
-    }
+    return parse_result(name, seed, spec, time.time() - t0)
 
 
 def fmt(x):
@@ -165,7 +172,8 @@ def render(results, elapsed):
         "",
         "Interpretation boundary: these measurements compare first-order regional washout scenarios and mucosal exchange coupling. They do not validate host biology, do not resolve carbon molar basis/maintenance/pO2/SCFA questions, and do not authorize AWS Batch submission.",
         "",
-        f"Harness wall time: {elapsed:.1f} s. Raw configs, logs, timeseries, and provenance are reproducible local artifacts under `out/`; this markdown is the committed measured readout.",
+        f"Harness wall time: {elapsed:.1f} s. " if elapsed > 1.0 else "Harness wall time is recorded only for executing runs. ",
+        "Raw configs, logs, timeseries, and provenance are reproducible local artifacts under `out/`; this markdown is the committed measured readout.",
         "",
     ]
     LEDGER.write_text("\n".join(lines))
