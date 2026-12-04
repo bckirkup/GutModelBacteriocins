@@ -174,8 +174,8 @@ def render(results, elapsed):
         "",
         "Interpretation boundary: these measurements compare first-order regional washout scenarios and mucosal exchange coupling. They do not validate host biology, do not resolve carbon molar basis/maintenance/pO2/SCFA questions, and do not authorize AWS Batch submission.",
         "",
-        f"Harness wall time: {elapsed:.1f} s. " if elapsed > 1.0 else "Harness wall time is recorded only for executing runs. ",
-        "Raw configs, logs, timeseries, and provenance are reproducible local artifacts under `out/`; this markdown is the committed measured readout.",
+        (f"Harness wall time: {elapsed:.1f} s. " if elapsed > 1.0 else "")
+        + "Raw configs, logs, timeseries, and provenance are reproducible local artifacts under `out/`; this markdown is the committed measured readout.",
         "",
     ]
     LEDGER.write_text("\n".join(lines))
