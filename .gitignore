@@ -1,4 +1,5 @@
 build/
+build-serial/
 build-release/
 build-openmp-off/
 build-openmp-on/
