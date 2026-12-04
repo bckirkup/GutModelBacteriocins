@@ -66,7 +66,7 @@ def cfg_for(name, seed, spec):
         )
     )
     base["seed"] = seed
-    base["total_time"] = 259200.0
+    base["total_time"] = 259260.0  # one step past 72 h so the exact endpoint row is emitted
     l3 = base["layer3"]
     l3["n_patches_per_region"] = 200
     l3["purge_at_s"] = -1.0
@@ -88,7 +88,9 @@ def parse_result(name, seed, spec, runtime_s):
     with open(OUT / f"{name}_seed{seed}_timeseries.csv") as f:
         rows = list(csv.DictReader(f))
     final = rows[-3:]
-    days = float(final[0]["time_s"]) / 86400 or 1.0
+    if abs(float(final[0]["time_s"]) - 259200.0) > 1e-6:
+        raise RuntimeError(f"{name} seed {seed} lacks the exact 72 h endpoint row")
+    days = 3.0
     return {
         "scenario": name,
         "seed": seed,
@@ -183,9 +185,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-run", action="store_true")
     args = ap.parse_args()
-    if not BIN.exists():
-        print(f"missing {BIN}; build the gut_ibm target", file=sys.stderr)
-        return 2
     OUT.mkdir(exist_ok=True)
     t0 = time.time()
     jobs = [(n, s, p) for n, p in SCENARIOS.items() for s in SEEDS]
@@ -194,6 +193,9 @@ def main():
         for job in jobs:
             results.append(read_one(job))
     else:
+        if not BIN.exists():
+            print(f"missing {BIN}; build the gut_ibm target", file=sys.stderr)
+            return 2
         with ThreadPoolExecutor(max_workers=5) as ex:
             results = list(ex.map(run_one, jobs))
     render(results, time.time() - t0)
