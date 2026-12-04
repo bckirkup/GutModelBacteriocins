@@ -67,11 +67,21 @@ struct SegmentSample {
   OccupancyScan scan;
 };
 
+struct ChainLumenMeasurement {
+  Real total_cells = 0.0;
+  Int n_lineages = 0;
+  Real mean_mu_per_s = 0.0;
+  Real carbon_mol_m3 = 0.0;
+  Real acetate_mol_m3 = 0.0;
+};
+
 struct ChainSample {
   Real time_s = 0.0;
   std::array<OccupancyScan, 3> regions;
+  std::array<ChainLumenMeasurement, 3> lumen;
   Real stocks = 0.0;
   Real expected_stocks = 0.0;
+  Real stool_cfu_per_g = 0.0;
   bool ledger_closed = false;
 };
 
@@ -650,9 +660,14 @@ ChainSample scan_chain_sample(const ColonicChain& chain) {
   for (Int r = 0; r < kRegionCount; ++r) {
     sample.regions[static_cast<size_t>(r)] =
         scan_segment(chain.region(r).segment);
+    const LumenObservables obs = chain.lumen_observables(r);
+    sample.lumen[static_cast<size_t>(r)] =
+        {obs.total_cells, obs.n_lineages, obs.mean_mu_per_s,
+         obs.scalars.carbon_mol_m3, obs.scalars.acetate_mol_m3};
   }
   sample.stocks = chain.stocks();
   sample.expected_stocks = chain.ledger().expected_stocks();
+  sample.stool_cfu_per_g = chain.stool_cfu_per_g();
   sample.ledger_closed = chain.ledger_closed();
   return sample;
 }
@@ -803,11 +818,31 @@ void write_segment_sample(std::ostream& out, const SegmentSample& sample) {
 
 void write_chain_sample(std::ostream& out, const ChainSample& sample) {
   out << "{\"time_s\":" << sample.time_s << ",\"regions\":[";
+  Int patch_cells = 0;
+  Int pool_cells = 0;
+  Real luminal_cells = 0.0;
   for (size_t r = 0; r < sample.regions.size(); ++r) {
     if (r > 0) out << ',';
     write_scan(out, sample.regions[r]);
+    patch_cells += sample.regions[r].patch_cells;
+    pool_cells += sample.regions[r].pool_cells;
+    luminal_cells += sample.lumen[r].total_cells;
   }
-  out << "],\"stocks\":" << sample.stocks
+  out << "],\"lumen\":[";
+  for (size_t r = 0; r < sample.lumen.size(); ++r) {
+    if (r > 0) out << ',';
+    const ChainLumenMeasurement& l = sample.lumen[r];
+    out << "{\"total_cells\":" << l.total_cells
+        << ",\"n_lineages\":" << l.n_lineages
+        << ",\"mean_mu_per_s\":" << l.mean_mu_per_s
+        << ",\"carbon_mol_m3\":" << l.carbon_mol_m3
+        << ",\"acetate_mol_m3\":" << l.acetate_mol_m3 << '}';
+  }
+  out << "],\"mucosal_patch_cells\":" << patch_cells
+      << ",\"mucosal_pool_cells\":" << pool_cells
+      << ",\"luminal_cells\":" << luminal_cells
+      << ",\"stool_cfu_per_g\":" << sample.stool_cfu_per_g
+      << ",\"stocks\":" << sample.stocks
       << ",\"expected_stocks\":" << sample.expected_stocks
       << ",\"ledger_closed\":" << (sample.ledger_closed ? "true" : "false")
       << '}';
@@ -1017,7 +1052,7 @@ int main(int argc, char** argv) {
     if (!out) throw IOError("cannot open diagnostics output: " + opt.output);
     out << std::setprecision(12);
     out << "{\n";
-    out << "  \"schema_version\":1,\n";
+    out << "  \"schema_version\":2,\n";
     out << "  \"git_sha\":\"" << GUTIBM_GIT_SHA << "\",\n";
     out << "  \"seed\":" << opt.seed << ",\n";
     out << "  \"dt_s\":" << kDt << ",\n";

@@ -1,6 +1,6 @@
 # Multiscale post-merge empirical diagnostic ledger
 
-Date: 2026-12-02.
+Date: 2026-12-04.
 
 This ledger is the validation handoff for the committed lightweight Layer-2/Layer-3 diagnostic harness. The harness executes the shipped dynamics at `bio_dt=60 s`; only observability is compressed into hourly samples. Horizon labels are simulated physical seconds, not rescaled time.
 
@@ -10,8 +10,8 @@ This ledger is the validation handoff for the committed lightweight Layer-2/Laye
 
 | seed | commit SHA recorded by binary | dt s | physical horizons s | raw JSON |
 |---|---|---|---|---|
-| 20261201 | 42b0419152ac63415fa9c34922db89919589a70a | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261201.json |
-| 20261202 | 42b0419152ac63415fa9c34922db89919589a70a | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261202.json |
+| 20261201 | 48046bd2005b870ca861042416e9d2e554201d46 | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261201.json |
+| 20261202 | 48046bd2005b870ca861042416e9d2e554201d46 | 60 | 86400/172800/259200 | experiments/multiscale_diagnostics/out/multiscale_diagnostics_seed20261202.json |
 
 Raw JSON files are reproducible local artifacts under `experiments/multiscale_diagnostics/out/`; this markdown is the committed measured readout.
 
@@ -159,6 +159,38 @@ The saturation metric compares mean exact occupancy in the physically labelled 2
 
 Measured saturation readout: forced standalone Layer-2 occupancy is still rising rather than saturated (relative window changes +0.452 to +0.987). In Layer 3, occ>=1 is approximately stable (relative window changes -0.005 to +0.000); occ>=10 is mixed or unsettled (relative window changes -0.261 to +0.119); occ>=50 is mixed or unsettled (relative window changes -0.140 to +0.005).
 
+### Layer-3 luminal chemistry, growth, and stock partitioning
+
+`stool cells/g` is the continuous viable-export rate divided by configured stool mass; it is not yet a CFU-plating observation operator. Carbon and acetate are the luminal scalars in the shipped chain implementation, with their existing units and molar-basis caveats.
+
+| seed | h | region | luminal cells | lineages | mean mu /s | carbon mol/m3 | acetate mol/m3 |
+|---|---|---|---|---|---|---|---|
+| 20261201 | 24 | cecum | 7.731e+08 | 198 | 1.469e-04 | 0.005715 | 0.002285 |
+| 20261201 | 24 | transverse | 8.635e+08 | 315 | 1.349e-04 | 0.004795 | 0.003056 |
+| 20261201 | 24 | descending | 8.835e+08 | 512 | 1.167e-04 | 0.003664 | 0.003345 |
+| 20261201 | 48 | cecum | 2.551e+09 | 201 | 2.315e-05 | 4.596e-04 | 0.00754 |
+| 20261201 | 48 | transverse | 1.726e+09 | 321 | 2.462e-06 | 4.517e-05 | 0.007947 |
+| 20261201 | 48 | descending | 2.029e+09 | 521 | 1.471e-07 | 2.676e-06 | 0.007883 |
+| 20261201 | 72 | cecum | 2.551e+09 | 201 | 2.315e-05 | 4.596e-04 | 0.00754 |
+| 20261201 | 72 | transverse | 1.691e+09 | 321 | 2.513e-06 | 4.611e-05 | 0.007954 |
+| 20261201 | 72 | descending | 1.929e+09 | 521 | 1.579e-07 | 2.873e-06 | 0.007986 |
+| 20261202 | 24 | cecum | 7.723e+08 | 160 | 1.469e-04 | 0.005717 | 0.002283 |
+| 20261202 | 24 | transverse | 8.632e+08 | 335 | 1.349e-04 | 0.004796 | 0.003055 |
+| 20261202 | 24 | descending | 8.834e+08 | 470 | 1.167e-04 | 0.003665 | 0.003345 |
+| 20261202 | 48 | cecum | 2.551e+09 | 161 | 2.315e-05 | 4.596e-04 | 0.00754 |
+| 20261202 | 48 | transverse | 1.726e+09 | 341 | 2.462e-06 | 4.517e-05 | 0.007947 |
+| 20261202 | 48 | descending | 2.029e+09 | 481 | 1.471e-07 | 2.676e-06 | 0.007883 |
+| 20261202 | 72 | cecum | 2.551e+09 | 161 | 2.315e-05 | 4.596e-04 | 0.00754 |
+| 20261202 | 72 | transverse | 1.691e+09 | 341 | 2.513e-06 | 4.611e-05 | 0.007954 |
+| 20261202 | 72 | descending | 1.929e+09 | 481 | 1.579e-07 | 2.873e-06 | 0.007986 |
+
+Final stock partition and continuous stool export:
+
+| seed | mucosal patch cells | mucosal pool cells | luminal cells | total stocks | stool cells/g |
+|---|---|---|---|---|---|
+| 20261201 | 1.873e+04 | 1.038e+05 | 6.172e+09 | 6.172e+09 | 2.214e+07 |
+| 20261202 | 1.919e+04 | 9.424e+04 | 6.172e+09 | 6.172e+09 | 2.214e+07 |
+
 ### Ledger closure and death accounting
 
 | seed | arm | stock residual | death split residual | biological/mucosal deaths | SOS lysis | toxin kills | prophage lytic |
@@ -185,7 +217,7 @@ Measured saturation readout: forced standalone Layer-2 occupancy is still rising
 ## Hypotheses / unresolved
 
 - Whether the Layer-3 occ>=1 near-saturation and low occ>=50 plateau are physically desirable, or artifacts of the current reseeding/loss balance, remains open; standalone Layer-2 did not reach a plateau in this 72 h diagnostic.
-- Whether host-transit, stool-mass, or mixed luminal washout changes are justified depends on the measured occupancy saturation and closure evidence above, not on the prior short diagnostics alone.
+- Whether host-transit, stool-mass, or mixed luminal washout changes are justified depends on the measured occupancy, stock-partition, luminal-chemistry, and closure evidence above, not on the prior short diagnostics alone. The carbon/acetate rows are measurements of the shipped scalar implementation and do not by themselves resolve the C6-vs-C1 molar-basis question.
 - No AWS Batch campaign is authorized by this ledger.
 
 ## Zero-exposure and invalidating measurements
