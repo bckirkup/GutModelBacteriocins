@@ -180,7 +180,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
     lines = [
         "# Multiscale post-merge empirical diagnostic ledger",
         "",
-        "Date: 2026-12-02.",
+        "Date: 2026-12-04.",
         "",
         "This ledger is the validation handoff for the committed lightweight Layer-2/Layer-3 diagnostic harness. The harness executes the shipped dynamics at `bio_dt=60 s`; only observability is compressed into hourly samples. Horizon labels are simulated physical seconds, not rescaled time.",
         "",
@@ -488,6 +488,58 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "",
         saturation_readout,
         "",
+        "### Layer-3 luminal chemistry, growth, and stock partitioning",
+        "",
+        "`stool cells/g` is the continuous viable-export rate divided by configured stool mass; it is not yet a CFU-plating observation operator. Carbon and acetate are the luminal scalars in the shipped chain implementation, with their existing units and molar-basis caveats.",
+        "",
+    ]
+    lumen_rows = []
+    partition_rows = []
+    for result in results:
+        seed = str(result["seed"])
+        chain_samples = result["arms"]["layer3_chain"]["compressed_hourly_samples"]
+        for horizon in HORIZONS:
+            sample = samples_at(chain_samples, horizon)
+            for region_index, region in enumerate(REGIONS):
+                lum = sample["lumen"][region_index]
+                lumen_rows.append(
+                    [
+                        seed,
+                        f"{horizon / 3600:.0f}",
+                        region,
+                        fmt_float(lum["total_cells"]),
+                        str(lum["n_lineages"]),
+                        fmt_float(lum["mean_mu_per_s"]),
+                        fmt_float(lum["carbon_mol_m3"]),
+                        fmt_float(lum["acetate_mol_m3"]),
+                    ]
+                )
+        final = chain_samples[-1]
+        partition_rows.append(
+            [
+                seed,
+                fmt_float(final["mucosal_patch_cells"]),
+                fmt_float(final["mucosal_pool_cells"]),
+                fmt_float(final["luminal_cells"]),
+                fmt_float(final["stocks"]),
+                fmt_float(final["stool_cfu_per_g"]),
+            ]
+        )
+    lines.append(
+        table(
+            ["seed", "h", "region", "luminal cells", "lineages", "mean mu /s", "carbon mol/m3", "acetate mol/m3"],
+            lumen_rows,
+        )
+    )
+    lines += [
+        "",
+        "Final stock partition and continuous stool export:",
+        "",
+        table(
+            ["seed", "mucosal patch cells", "mucosal pool cells", "luminal cells", "total stocks", "stool cells/g"],
+            partition_rows,
+        ),
+        "",
         "### Ledger closure and death accounting",
         "",
     ]
@@ -541,7 +593,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "## Hypotheses / unresolved",
         "",
         "- Whether the Layer-3 occ>=1 near-saturation and low occ>=50 plateau are physically desirable, or artifacts of the current reseeding/loss balance, remains open; standalone Layer-2 did not reach a plateau in this 72 h diagnostic.",
-        "- Whether host-transit, stool-mass, or mixed luminal washout changes are justified depends on the measured occupancy saturation and closure evidence above, not on the prior short diagnostics alone.",
+        "- Whether host-transit, stool-mass, or mixed luminal washout changes are justified depends on the measured occupancy, stock-partition, luminal-chemistry, and closure evidence above, not on the prior short diagnostics alone. The carbon/acetate rows are measurements of the shipped scalar implementation and do not by themselves resolve the C6-vs-C1 molar-basis question.",
         "- No AWS Batch campaign is authorized by this ledger.",
         "",
         "## Zero-exposure and invalidating measurements",
