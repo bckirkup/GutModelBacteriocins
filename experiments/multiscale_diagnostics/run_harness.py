@@ -500,6 +500,8 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         chain_samples = result["arms"]["layer3_chain"]["compressed_hourly_samples"]
         for horizon in HORIZONS:
             sample = samples_at(chain_samples, horizon)
+            if "lumen" not in sample:
+                continue
             for region_index, region in enumerate(REGIONS):
                 lum = sample["lumen"][region_index]
                 lumen_rows.append(
@@ -515,16 +517,19 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                     ]
                 )
         final = chain_samples[-1]
-        partition_rows.append(
-            [
-                seed,
-                fmt_float(final["mucosal_patch_cells"]),
-                fmt_float(final["mucosal_pool_cells"]),
-                fmt_float(final["luminal_cells"]),
-                fmt_float(final["stocks"]),
-                fmt_float(final["stool_cfu_per_g"]),
-            ]
-        )
+        if "mucosal_patch_cells" in final:
+            partition_rows.append(
+                [
+                    seed,
+                    fmt_float(final["mucosal_patch_cells"]),
+                    fmt_float(final["mucosal_pool_cells"]),
+                    fmt_float(final["luminal_cells"]),
+                    fmt_float(final["stocks"]),
+                    fmt_float(final["stool_cfu_per_g"]),
+                ]
+            )
+        else:
+            partition_rows.append([seed, "n/a", "n/a", "n/a", "n/a", "n/a"])
     lines.append(
         table(
             ["seed", "h", "region", "luminal cells", "lineages", "mean mu /s", "carbon mol/m3", "acetate mol/m3"],
