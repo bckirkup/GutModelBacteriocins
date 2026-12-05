@@ -1046,7 +1046,7 @@ bool apply_drift_envelope_policy_key(
 }
 
 bool apply_qssa_key(SimulationConfig& cfg, std::string_view key, const std::string& val) {
-  if (key == "toxin_cutoff") {
+  if (key == "toxin_cutoff" || key == "qssa.toxin_cutoff") {
     cfg.qssa.toxin_cutoff = parse_positive_config_real(key, val);
     return true;
   }
@@ -1092,12 +1092,24 @@ bool apply_qssa_key(SimulationConfig& cfg, std::string_view key, const std::stri
     cfg.qssa.peclet_z_threshold = threshold;
     return true;
   }
-  if (key == "nutrient_cutoff")      { cfg.qssa.nutrient_cutoff = parse_config_real(key, val); return true; }
-  if (key == "colicin_release_rate") { cfg.qssa.colicin_release_rate = parse_config_real(key, val); return true; }
-  if (key == "microcin_secretion")   { cfg.qssa.microcin_secretion = parse_config_real(key, val); return true; }
-  if (key == "use_fmm")              { cfg.qssa.use_fmm = (val == "true" || val == "1"); return true; }
-  if (key == "fmm_theta")            { cfg.qssa.fmm_theta = parse_config_real(key, val); return true; }
-  if (key == "fmm_expansion_order")  { cfg.qssa.fmm_expansion_order = parse_config_int(key, val); return true; }
+  if (key == "nutrient_cutoff" || key == "qssa.nutrient_cutoff") {
+    cfg.qssa.nutrient_cutoff = parse_config_real(key, val); return true;
+  }
+  if (key == "colicin_release_rate" || key == "qssa.colicin_release_rate") {
+    cfg.qssa.colicin_release_rate = parse_config_real(key, val); return true;
+  }
+  if (key == "microcin_secretion" || key == "qssa.microcin_secretion") {
+    cfg.qssa.microcin_secretion = parse_config_real(key, val); return true;
+  }
+  if (key == "use_fmm" || key == "qssa.use_fmm") {
+    cfg.qssa.use_fmm = (val == "true" || val == "1"); return true;
+  }
+  if (key == "fmm_theta" || key == "qssa.fmm_theta") {
+    cfg.qssa.fmm_theta = parse_config_real(key, val); return true;
+  }
+  if (key == "fmm_expansion_order" || key == "qssa.fmm_expansion_order") {
+    cfg.qssa.fmm_expansion_order = parse_config_int(key, val); return true;
+  }
   if (key == "fmm_near_cutoff" || key == "qssa.fmm_near_cutoff") {
     cfg.qssa.fmm_near_cutoff = parse_positive_config_real(key, val);
     return true;

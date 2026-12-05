@@ -1607,6 +1607,38 @@ void test_spec14_bacteriocin_and_btub_decoupling_keys() {
   std::cout << "  test_spec14_bacteriocin_and_btub_decoupling_keys: PASSED\n";
 }
 
+void test_qssa_namespaced_keys_and_object() {
+  SimulationConfig flat = InputParser::default_config();
+  assert(InputParser::apply_flat_key(flat, "qssa.toxin_cutoff", "4.0e-5"));
+  assert(InputParser::apply_flat_key(flat, "qssa.use_fmm", "true"));
+  assert(InputParser::apply_flat_key(flat, "qssa.fmm_theta", "0.3"));
+  assert(InputParser::apply_flat_key(flat, "qssa.fmm_expansion_order", "3"));
+  assert(InputParser::apply_flat_key(flat, "qssa.nutrient_cutoff", "2.5e-5"));
+  assert(InputParser::apply_flat_key(flat, "qssa.colicin_release_rate", "2.0e-18"));
+  assert(InputParser::apply_flat_key(flat, "qssa.microcin_secretion", "3.0e-20"));
+  assert(std::abs(flat.qssa.toxin_cutoff - 4.0e-5) < 1e-15);
+  assert(flat.qssa.use_fmm);
+  assert(std::abs(flat.qssa.fmm_theta - 0.3) < 1e-15);
+  assert(flat.qssa.fmm_expansion_order == 3);
+  assert(std::abs(flat.qssa.nutrient_cutoff - 2.5e-5) < 1e-15);
+  assert(std::abs(flat.qssa.colicin_release_rate - 2.0e-18) < 1e-30);
+  assert(std::abs(flat.qssa.microcin_secretion - 3.0e-20) < 1e-32);
+
+  const std::string path =
+      std::string(GUTIBM_SOURCE_DIR) + "/tests/fixtures/_qssa_object_doc.json";
+  {
+    std::ofstream out(path);
+    out << R"({"qssa":{"_comment":"nested metadata","toxin_cutoff":4.0e-5,"use_fmm":true,"fmm_theta":0.3,"fmm_expansion_order":3}})";
+  }
+  const SimulationConfig nested = InputParser::parse(path);
+  std::remove(path.c_str());
+  assert(std::abs(nested.qssa.toxin_cutoff - 4.0e-5) < 1e-15);
+  assert(nested.qssa.use_fmm);
+  assert(std::abs(nested.qssa.fmm_theta - 0.3) < 1e-15);
+  assert(nested.qssa.fmm_expansion_order == 3);
+  std::cout << "  test_qssa_namespaced_keys_and_object: PASSED\n";
+}
+
 void test_prophage_fixture_and_required_species() {
   const std::string path =
       std::string(GUTIBM_SOURCE_DIR) + "/tests/fixtures/parser_prophage.json";
@@ -1709,6 +1741,7 @@ int main() {
   test_carbon_maintenance_fixture();
   test_metabolic_mode_fixture();
   test_spec14_bacteriocin_and_btub_decoupling_keys();
+  test_qssa_namespaced_keys_and_object();
   test_prophage_fixture_and_required_species();
   std::cout << "All input parser example tests passed.\n";
   return 0;

@@ -340,7 +340,7 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 | `base_transfer_rate`, `pili_heterogeneity`, … | Conjugation Fix tunables |
 | `bi_duplication_rate`, `max_bi_loci`, … | Mutation Fix tunables |
 | `prophage.enabled`, `prophage.lysogen_prevalence_init`, `prophage.active_inducible_fraction`, `prophage.k_spont`, `prophage.k_max_damage`, `prophage.K_damage`, `prophage.hill_n`, … | Temperate prophage Fix tunables (Spec 14) |
-| `use_fmm`, `fmm_theta`, `fmm_expansion_order`, `qssa.fmm_near_cutoff` | Barnes-Hut FMM (`fmm_near_cutoff` unset keeps legacy `toxin_cutoff` partitioning) |
+| `qssa.use_fmm`, `qssa.fmm_theta`, `qssa.fmm_expansion_order`, `qssa.fmm_near_cutoff` (legacy un-namespaced spellings accepted) | Barnes-Hut FMM (`fmm_near_cutoff` unset keeps legacy `toxin_cutoff` partitioning) |
 | `qssa.drift_envelope_policy`, `qssa.peclet_z_threshold`, `qssa.drift_correction` | Sealed wall-normal Peclet QSSA policy (`warn`/`error`/`allow`/`auto`, default threshold `0.05`) |
 | `memory.max_host_chemical_gb`, `memory.replicated_oom_policy` | Multi-rank replicated `ChemicalField` host RAM guard (`error`/`auto_slab`/`warn`) |
 | `peristaltic_enabled`, `peristaltic_period`, … | Peristaltic advection |

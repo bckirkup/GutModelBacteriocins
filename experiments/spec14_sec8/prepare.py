@@ -79,8 +79,9 @@ COMMON = {
     # qssa.fmm_near_cutoff is a numerical partition only; it is not a shorter
     # toxin interaction range.  The conservative theta keeps sampled small-domain
     # expansion error below one percent in the fmm campaign regression shard.
-    "use_fmm": True,
-    "fmm_theta": 0.3,
+    "qssa.use_fmm": True,
+    "qssa.fmm_theta": 0.3,
+    "qssa.fmm_expansion_order": 2,
     "qssa.fmm_near_cutoff": 20e-6,
     # Raised off the 1e8 cells/mL default, which fires before either arm has
     # a measurable ratio, but not disabled: 1e10 cells/mL is the density at

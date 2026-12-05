@@ -310,6 +310,7 @@ std::vector<Probe> build_probes() {
 
   // ── QSSA / FMM ────────────────────────────────────────────────────────────
   v.push_back(R("toxin_cutoff", [](const SimulationConfig& c) { return c.qssa.toxin_cutoff; }));
+  v.push_back(R("qssa.toxin_cutoff", [](const SimulationConfig& c) { return c.qssa.toxin_cutoff; }, false));
   v.push_back(R("toxin.lumen_transfer_length", [](const SimulationConfig& c) {
     return c.qssa.lumen_transfer_length;
   }, 123.0e-6));
@@ -358,11 +359,17 @@ std::vector<Probe> build_probes() {
     return c.qssa.lumen_transfer_length;
   }, 123.0e-6, false));
   v.push_back(R("nutrient_cutoff", [](const SimulationConfig& c) { return c.qssa.nutrient_cutoff; }));
+  v.push_back(R("qssa.nutrient_cutoff", [](const SimulationConfig& c) { return c.qssa.nutrient_cutoff; }, false));
   v.push_back(R("colicin_release_rate", [](const SimulationConfig& c) { return c.qssa.colicin_release_rate; }));
+  v.push_back(R("qssa.colicin_release_rate", [](const SimulationConfig& c) { return c.qssa.colicin_release_rate; }, false));
   v.push_back(R("microcin_secretion", [](const SimulationConfig& c) { return c.qssa.microcin_secretion; }));
+  v.push_back(R("qssa.microcin_secretion", [](const SimulationConfig& c) { return c.qssa.microcin_secretion; }, false));
   v.push_back(B("use_fmm", [](const SimulationConfig& c) { return c.qssa.use_fmm; }));
+  v.push_back(B("qssa.use_fmm", [](const SimulationConfig& c) { return c.qssa.use_fmm; }, false));
   v.push_back(R("fmm_theta", [](const SimulationConfig& c) { return c.qssa.fmm_theta; }));
+  v.push_back(R("qssa.fmm_theta", [](const SimulationConfig& c) { return c.qssa.fmm_theta; }, false));
   v.push_back(I("fmm_expansion_order", [](const SimulationConfig& c) { return static_cast<long long>(c.qssa.fmm_expansion_order); }));
+  v.push_back(I("qssa.fmm_expansion_order", [](const SimulationConfig& c) { return static_cast<long long>(c.qssa.fmm_expansion_order); }, false));
   const RealGet fmm_near_cutoff = [](const SimulationConfig& c) {
     return c.qssa.fmm_near_cutoff.value_or(0.0);
   };
@@ -1024,7 +1031,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
       "immigration", "initial_population", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
-      "metabolism", "receptor", "prophage",
+      "metabolism", "receptor", "prophage", "qssa",
       "layer2", "layer3", "audit", "pulses",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
