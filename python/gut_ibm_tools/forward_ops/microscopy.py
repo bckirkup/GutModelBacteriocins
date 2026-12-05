@@ -204,6 +204,72 @@ def _robust_noise(image: np.ndarray) -> tuple[float, float]:
     return background, max(noise, 1e-12)
 
 
+def _peak_markers(
+    plane: np.ndarray,
+    foreground: np.ndarray,
+    min_distance_px: int,
+) -> np.ndarray:
+    neighborhood = 2 * min_distance_px + 1
+    maxima = ndimage.maximum_filter(plane, size=neighborhood, mode="nearest")
+    peak_mask = foreground & (plane == maxima)
+    if not np.any(peak_mask):
+        distance = ndimage.distance_transform_edt(foreground)
+        distance_maxima = ndimage.maximum_filter(distance, size=neighborhood, mode="nearest")
+        peak_mask = foreground & (distance == distance_maxima) & (distance > 0.0)
+    if not np.any(peak_mask):
+        peak_mask[np.unravel_index(np.argmax(plane), plane.shape)] = True
+    markers, _ = ndimage.label(
+        peak_mask,
+        structure=np.ones((3, 3), dtype=np.int8),
+    )
+    return markers.astype(np.int32)
+
+
+def _watershed_foreground_components(
+    plane: np.ndarray,
+    foreground: np.ndarray,
+    inverted: np.ndarray,
+    markers: np.ndarray,
+    min_size_px: int,
+) -> tuple[np.ndarray, list[tuple[float, float]], list[int]]:
+    component_labels, n_components = ndimage.label(
+        foreground,
+        structure=np.ones((3, 3), dtype=np.int8),
+    )
+    relabeled = np.zeros(plane.shape, dtype=np.int32)
+    centroids: list[tuple[float, float]] = []
+    areas: list[int] = []
+    next_label = 1
+    next_marker = int(np.max(markers))
+    for component_id in range(1, n_components + 1):
+        component_mask = component_labels == component_id
+        component_markers = np.where(component_mask, markers, 0).astype(np.int32)
+        if not np.any(component_markers):
+            next_marker += 1
+            isolated_index = np.argmax(np.where(component_mask, plane, -np.inf))
+            component_markers[np.unravel_index(isolated_index, plane.shape)] = next_marker
+
+        component_inverted = inverted.copy()
+        component_inverted[~component_mask] = np.iinfo(np.uint16).max
+        component_watershed = ndimage.watershed_ift(
+            component_inverted,
+            component_markers,
+            structure=np.ones((3, 3), dtype=np.int8),
+        )
+        component_watershed[~component_mask] = 0
+        for old_label in np.unique(component_watershed[component_watershed > 0]):
+            mask = component_mask & (component_watershed == old_label)
+            area = int(np.sum(mask))
+            if area < min_size_px:
+                continue
+            relabeled[mask] = next_label
+            centroid_y, centroid_x = ndimage.center_of_mass(mask)
+            centroids.append((centroid_y, centroid_x))
+            areas.append(area)
+            next_label += 1
+    return relabeled, centroids, areas
+
+
 def segment_optical_slice(
     image: np.ndarray,
     config: SegmentationConfig | None = None,
@@ -233,19 +299,7 @@ def segment_optical_slice(
     if not np.any(foreground):
         return SegmentedObjects(labels, 0, np.empty((0, 2)), np.empty(0), threshold)
 
-    neighborhood = 2 * cfg.min_distance_px + 1
-    maxima = ndimage.maximum_filter(plane, size=neighborhood, mode="nearest")
-    peak_mask = foreground & (plane == maxima)
-    if not np.any(peak_mask):
-        distance = ndimage.distance_transform_edt(foreground)
-        distance_maxima = ndimage.maximum_filter(distance, size=neighborhood, mode="nearest")
-        peak_mask = foreground & (distance == distance_maxima) & (distance > 0.0)
-    if not np.any(peak_mask):
-        peak_mask[np.unravel_index(np.argmax(plane), plane.shape)] = True
-    markers, _ = ndimage.label(
-        peak_mask,
-        structure=np.ones((3, 3), dtype=np.int8),
-    )
+    markers = _peak_markers(plane, foreground, cfg.min_distance_px)
 
     dynamic = float(np.max(plane) - np.min(plane))
     if dynamic <= 1e-12:
@@ -255,41 +309,13 @@ def segment_optical_slice(
         scaled = np.rint(normalized * np.iinfo(np.uint16).max).astype(np.uint16)
     inverted = np.iinfo(np.uint16).max - scaled
 
-    component_labels, n_components = ndimage.label(
+    relabeled, centroids, areas = _watershed_foreground_components(
+        plane,
         foreground,
-        structure=np.ones((3, 3), dtype=np.int8),
+        inverted,
+        markers,
+        cfg.min_size_px,
     )
-    relabeled = np.zeros_like(labels)
-    centroids: list[tuple[float, float]] = []
-    areas: list[int] = []
-    next_label = 1
-    next_marker = int(np.max(markers))
-    for component_id in range(1, n_components + 1):
-        component_mask = component_labels == component_id
-        component_markers = np.where(component_mask, markers, 0).astype(np.int32)
-        if not np.any(component_markers):
-            next_marker += 1
-            isolated_index = np.argmax(np.where(component_mask, plane, -np.inf))
-            component_markers[np.unravel_index(isolated_index, plane.shape)] = next_marker
-
-        component_inverted = inverted.copy()
-        component_inverted[~component_mask] = np.iinfo(np.uint16).max
-        component_watershed = ndimage.watershed_ift(
-            component_inverted,
-            component_markers,
-            structure=np.ones((3, 3), dtype=np.int8),
-        )
-        component_watershed[~component_mask] = 0
-        for old_label in np.unique(component_watershed[component_watershed > 0]):
-            mask = component_mask & (component_watershed == old_label)
-            area = int(np.sum(mask))
-            if area < cfg.min_size_px:
-                continue
-            relabeled[mask] = next_label
-            centroid_y, centroid_x = ndimage.center_of_mass(mask)
-            centroids.append((centroid_y, centroid_x))
-            areas.append(area)
-            next_label += 1
 
     return SegmentedObjects(
         labels=relabeled,
