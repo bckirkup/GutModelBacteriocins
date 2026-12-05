@@ -5,7 +5,7 @@ import glob
 import json
 import statistics as st
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "out"
@@ -36,8 +36,7 @@ def live_cell(pattern: str) -> None:
     r0 = runs[0]
     print(f"\n## live {pattern}: n_seeds={len(runs)} sha={r0['git_sha'][:10]} "
           f"bf={r0['bloom_factor']} mode={r0['live_mode']}")
-    print("termination:", dict((t, sum(r['termination'] == t for r in runs))
-                               for t in {r['termination'] for r in runs}),
+    print("termination:", dict(Counter(r["termination"] for r in runs)),
           "closure_failures:", sum(r["closure_failures"] for r in runs))
     for live in (True, False):
         label = "live" if live else "tabulated"
