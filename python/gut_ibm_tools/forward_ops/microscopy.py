@@ -8,6 +8,7 @@ image-analysis observables.
 
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass
 from typing import Any
 
@@ -225,6 +226,73 @@ def _peak_markers(
     return markers.astype(np.int32)
 
 
+def _ensure_component_markers(
+    plane: np.ndarray,
+    foreground: np.ndarray,
+    markers: np.ndarray,
+) -> np.ndarray:
+    component_labels, n_components = ndimage.label(
+        foreground,
+        structure=np.ones((3, 3), dtype=np.int8),
+    )
+    augmented = markers.copy()
+    next_marker = int(np.max(markers))
+    for component_id in range(1, n_components + 1):
+        component_mask = component_labels == component_id
+        if np.any(markers[component_mask]):
+            continue
+        next_marker += 1
+        isolated_index = np.argmax(np.where(component_mask, plane, -np.inf))
+        augmented[np.unravel_index(isolated_index, plane.shape)] = next_marker
+    return augmented
+
+
+def _priority_flood_watershed(
+    foreground: np.ndarray,
+    inverted: np.ndarray,
+    markers: np.ndarray,
+) -> np.ndarray:
+    labels = np.zeros(foreground.shape, dtype=np.int32)
+    best_cost = np.full(foreground.shape, np.inf)
+    heap: list[tuple[float, int, int, int]] = []
+    serial = 0
+    for y, x in np.argwhere(markers > 0):
+        cost = float(inverted[y, x])
+        best_cost[y, x] = cost
+        labels[y, x] = markers[y, x]
+        heapq.heappush(heap, (cost, serial, int(y), int(x)))
+        serial += 1
+
+    neighbors = (
+        (-1, -1), (-1, 0), (-1, 1),
+        (0, -1), (0, 1),
+        (1, -1), (1, 0), (1, 1),
+    )
+    while heap:
+        cost, _, y, x = heapq.heappop(heap)
+        if cost != best_cost[y, x]:
+            continue
+        label = labels[y, x]
+        for dy, dx in neighbors:
+            yy = y + dy
+            xx = x + dx
+            if (
+                yy < 0
+                or yy >= foreground.shape[0]
+                or xx < 0
+                or xx >= foreground.shape[1]
+                or not foreground[yy, xx]
+            ):
+                continue
+            neighbor_cost = max(cost, float(inverted[yy, xx]))
+            if neighbor_cost < best_cost[yy, xx]:
+                best_cost[yy, xx] = neighbor_cost
+                labels[yy, xx] = label
+                heapq.heappush(heap, (neighbor_cost, serial, yy, xx))
+                serial += 1
+    return labels
+
+
 def _watershed_foreground_components(
     plane: np.ndarray,
     foreground: np.ndarray,
@@ -232,47 +300,22 @@ def _watershed_foreground_components(
     markers: np.ndarray,
     min_size_px: int,
 ) -> tuple[np.ndarray, list[tuple[float, float]], list[int]]:
-    component_labels, n_components = ndimage.label(
-        foreground,
-        structure=np.ones((3, 3), dtype=np.int8),
-    )
+    seeded_markers = _ensure_component_markers(plane, foreground, markers)
+    watershed = _priority_flood_watershed(foreground, inverted, seeded_markers)
     relabeled = np.zeros(plane.shape, dtype=np.int32)
     centroids: list[tuple[float, float]] = []
     areas: list[int] = []
     next_label = 1
-    next_marker = int(np.max(markers))
-    for component_id in range(1, n_components + 1):
-        component_mask = component_labels == component_id
-        ys, xs = np.nonzero(component_mask)
-        y0, y1 = int(np.min(ys)), int(np.max(ys)) + 1
-        x0, x1 = int(np.min(xs)), int(np.max(xs)) + 1
-        crop_mask = component_mask[y0:y1, x0:x1]
-        crop_plane = plane[y0:y1, x0:x1]
-        crop_markers = np.where(crop_mask, markers[y0:y1, x0:x1], 0).astype(np.int32)
-        if not np.any(crop_markers):
-            next_marker += 1
-            isolated_index = np.argmax(np.where(crop_mask, crop_plane, -np.inf))
-            crop_markers[np.unravel_index(isolated_index, crop_plane.shape)] = next_marker
-
-        component_inverted = inverted[y0:y1, x0:x1].copy()
-        component_inverted[~crop_mask] = np.iinfo(np.uint16).max
-        component_watershed = ndimage.watershed_ift(
-            component_inverted,
-            crop_markers,
-            structure=np.ones((3, 3), dtype=np.int8),
-        )
-        component_watershed[~crop_mask] = 0
-        relabeled_crop = relabeled[y0:y1, x0:x1]
-        for old_label in np.unique(component_watershed[component_watershed > 0]):
-            mask = crop_mask & (component_watershed == old_label)
-            area = int(np.sum(mask))
-            if area < min_size_px:
-                continue
-            relabeled_crop[mask] = next_label
-            centroid_y, centroid_x = ndimage.center_of_mass(mask)
-            centroids.append((centroid_y + y0, centroid_x + x0))
-            areas.append(area)
-            next_label += 1
+    for old_label in np.unique(watershed[watershed > 0]):
+        mask = watershed == old_label
+        area = int(np.sum(mask))
+        if area < min_size_px:
+            continue
+        relabeled[mask] = next_label
+        centroid_y, centroid_x = ndimage.center_of_mass(mask)
+        centroids.append((centroid_y, centroid_x))
+        areas.append(area)
+        next_label += 1
     return relabeled, centroids, areas
 
 
