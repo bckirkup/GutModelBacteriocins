@@ -52,10 +52,12 @@ def live_cell(pattern: str) -> None:
                 reseed.append(p["pool_to_live_cells"])
                 if p["halt_time_s"] >= 0:
                     halts.append(p["halt_time_s"] / 3600)
+            sampled = set()
             for s in r["samples"]:
                 h = round(s["t"] / 3600)
                 if h not in CHECK_H:
                     continue
+                sampled.add(h)
                 for i in idx:
                     n1, n2 = s["n1"][i], s["n2"][i]
                     n = n1 + n2
@@ -68,6 +70,11 @@ def live_cell(pattern: str) -> None:
                         b["dev"].append(abs(f - 0.5))
                         b["n"].append(n)
                         b["excl"] += f in (0.0, 1.0)
+            if r["termination"] == "population_stop":
+                # Extinct segment: unsampled later hours count as empty patches.
+                for h in CHECK_H:
+                    if h not in sampled:
+                        by_h[h]["tot"] += len(idx)
         print(f"  [{label} crypt patches] n={n_patch}")
         if live:
             print(f"    pool->live cells/patch: mean={st.mean(reseed):.2f} "
@@ -127,6 +134,6 @@ def chain() -> None:
 
 
 if __name__ == "__main__":
-    for pat in sys.argv[1:] or ["live_inherit_bf10_sh1_s*.json", "live_inherit_bf1e6_sh1_s*.json", "live_ladder_compat_bf10_sh0_s*.json", "live_ladder_compat_bf1e6_sh0_s*.json", "live_inherit_bf10_sh0_s*.json"]:
+    for pat in sys.argv[1:] or ["live_inherit_bf10_sh1_s*.json", "live_inherit_bf30_sh1_s*.json", "live_inherit_bf1e6_sh1_s*.json", "live_ladder_compat_bf10_sh0_s*.json", "live_ladder_compat_bf1e6_sh0_s*.json", "live_inherit_bf10_sh0_s*.json"]:
         live_cell(pat)
     chain()
