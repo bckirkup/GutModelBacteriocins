@@ -1617,7 +1617,7 @@ void test_qssa_namespaced_keys_and_object() {
       std::string(GUTIBM_SOURCE_DIR) + "/tests/fixtures/_qssa_object_doc.json";
   {
     std::ofstream out(path);
-    out << R"({"qssa":{"toxin_cutoff":4.0e-5,"use_fmm":true,"fmm_theta":0.3,"fmm_expansion_order":3}})";
+    out << R"({"qssa":{"_comment":"nested metadata","toxin_cutoff":4.0e-5,"use_fmm":true,"fmm_theta":0.3,"fmm_expansion_order":3}})";
   }
   const SimulationConfig nested = InputParser::parse(path);
   std::remove(path.c_str());

@@ -498,8 +498,12 @@ class JsonCursor {
     while (true) {
       std::string key = parse_string();
       if (!match(':')) throw ConfigError("expected ':' in JSON object");
-      const std::string flat_key = std::string(prefix) + "." + key;
-      apply_json_scalar(cfg, flat_key, *this);
+      if (!key.empty() && key.front() == '_') {
+        skip_value();
+      } else {
+        const std::string flat_key = std::string(prefix) + "." + key;
+        apply_json_scalar(cfg, flat_key, *this);
+      }
       skip_ws();
       if (match('}')) break;
       if (!match(',')) throw ConfigError("expected ',' in JSON object");
