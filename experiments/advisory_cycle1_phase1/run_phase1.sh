@@ -37,11 +37,13 @@ run_one() {
     tag="live_${2}_bf${3}_sh${4}_s${5}"
     "$BIN" --mode live --live-mode "$2" --bloom-factor "$3" \
       --shelter-scale "$4" --seed "$5" \
-      --horizon-h 48 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1
+      --horizon-h 48 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
+      { echo "FAIL $tag" >&2; return 1; }
   else
     tag="chain_l2${2}_p0${3}_s${4}"
     "$BIN" --mode chain --layer2-reattach "$2" --reattach-p0 "$3" --seed "$4" \
-      --horizon-h 72 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1
+      --horizon-h 72 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
+      { echo "FAIL $tag" >&2; return 1; }
   fi
   echo "done $tag"
 }
