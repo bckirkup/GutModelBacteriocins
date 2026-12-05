@@ -207,6 +207,10 @@ Additional tuning:
   measure its small instrumentation overhead when comparing wall times.
 - Barnes-Hut FMM is the supported far-field path; true higher-order FMM (#29) is
   not required for these benchmarks.
+- On patches smaller than the legacy 200 µm `toxin_cutoff`, set
+  `qssa.fmm_near_cutoff` below the periodic patch width instead of reducing
+  `toxin_cutoff`; the former only changes the exact/aggregated numerical
+  partition, while far-field interactions remain in the model.
 
 ## Strong vs weak scaling
 

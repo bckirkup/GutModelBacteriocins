@@ -11,6 +11,10 @@
 #include "qssa_solver.h"
 #include "domain.h"
 #include "advection.h"
+#include "agent.h"
+#include "chemical_field.h"
+#include "plasmid.h"
+#include "species_names.h"
 #include "random.h"
 #include "test_shard_dispatch.h"
 #include <algorithm>
@@ -851,9 +855,204 @@ void test_fmm_small_campaign_domain_voxelbox_partition() {
   std::cout << "  test_fmm_small_campaign_domain_voxelbox_partition: PASSED\n";
 }
 
+
+void test_fmm_campaign_near_cutoff_accuracy() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {100.0e-6, 200.0e-6, 100.0e-6};
+  dcfg.periodic = {true, true, false};
+  dcfg.grid_dx = 4.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+
+  AdvectionConfig acfg;
+  acfg.radial_turnover = 1e20;
+  acfg.distal_transit_time = 1e20;
+  acfg.mucus_thickness = 100.0e-6;
+  acfg.distal_length = 100.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+  GreensFunction gf;
+  gf.init(domain, adv);
+
+  constexpr int count = 100;
+  RNG rng(20261205);
+  std::vector<Vec3> positions(static_cast<size_t>(count));
+  std::vector<GreensFunctionParams> params(static_cast<size_t>(count));
+  std::vector<Real> strengths(static_cast<size_t>(count), 1.0e-18);
+  for (int i = 0; i < count; ++i) {
+    positions[static_cast<size_t>(i)] = {
+        rng.uniform(0.0, 100.0e-6),
+        rng.uniform(0.0, 200.0e-6),
+        rng.uniform(2.0e-6, 98.0e-6)};
+    auto& p = params[static_cast<size_t>(i)];
+    p.diff_coeff = 3.5e-11;
+    p.source_rate = 1.0e-18;
+    p.pI = 6.5;
+    p.retardation = 2.04;
+    p.decay_rate = 1.0e-4;
+    p.image_series_max_shells = 4;
+  }
+  GreensFunctionParams avg = params[0];
+  avg.source_rate = 0.0;
+
+  constexpr Real cutoff = 20.0e-6;
+  std::vector<Real> near_grid;
+  gf.superpose_to_grid(positions, params, near_grid, cutoff);
+  FMM fmm;
+  fmm.build(positions, strengths, domain, 2);
+  fmm.compute_local_expansions(
+      0.3, gf, avg, cutoff, FmmNearCutoffShape::VoxelBox);
+
+  Real err_sq = 0.0;
+  Real exact_sq = 0.0;
+  const std::vector<std::array<Int, 3>> samples = {
+      {0, 0, 12}, {24, 49, 12}, {12, 25, 6}, {4, 44, 18},
+      {20, 5, 4}, {8, 30, 20}, {16, 15, 10}, {2, 48, 2},
+  };
+  for (const auto& cell : samples) {
+    const Vec3 target = domain.cell_center(cell[0], cell[1], cell[2]);
+    Real exact = 0.0;
+    for (size_t sidx = 0; sidx < positions.size(); ++sidx) {
+      exact += gf.concentration_bounded(positions[sidx], target, params[sidx]);
+    }
+    const Int flat = cell[2] * domain.nx() * domain.ny()
+                   + cell[1] * domain.nx() + cell[0];
+    const Real total = near_grid[static_cast<size_t>(flat)]
+        + fmm.evaluate_far_field(target, 0.3, cutoff, gf, avg,
+                                 FmmNearCutoffShape::VoxelBox);
+    const Real diff = total - exact;
+    err_sq += diff * diff;
+    exact_sq += exact * exact;
+  }
+  const Real rel_l2 = std::sqrt(err_sq) / std::sqrt(exact_sq);
+  std::cout << "  campaign cutoff rel_l2=" << rel_l2 << std::endl;
+  assert(rel_l2 <= 2.0e-2);
+  std::cout << "  test_fmm_campaign_near_cutoff_accuracy: PASSED\n";
+}
+
+
+void test_fmm_near_burst_strength_scaling() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+  dcfg.periodic = {true, true, false};
+  dcfg.grid_dx = 10.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+  AdvectionConfig acfg;
+  acfg.radial_turnover = 1e20;
+  acfg.distal_transit_time = 1e20;
+  acfg.mucus_thickness = 100.0e-6;
+  acfg.distal_length = 100.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+  GreensFunction gf;
+  gf.init(domain, adv);
+
+  const std::vector<Vec3> positions = {{50.0e-6, 50.0e-6, 50.0e-6}};
+  GreensFunctionParams p;
+  p.diff_coeff = 4.0e-11;
+  p.source_rate = 1.0e-18;
+  p.pI = 7.0;
+  p.retardation = 5.0;
+  p.decay_rate = 1.0e-4;
+  const std::vector<GreensFunctionParams> params = {p};
+  const std::vector<Real> strengths = {0.25e-18};
+  FMM fmm;
+  fmm.build(positions, strengths, domain, 2);
+  GreensFunctionParams avg = p;
+  avg.source_rate = 0.0;
+  const Vec3 target = {55.0e-6, 50.0e-6, 50.0e-6};
+  GreensFunctionParams aged = p;
+  aged.source_rate = 0.25e-18;
+  const Real expected = gf.concentration_bounded(positions[0], target, aged);
+  const Real actual = fmm.evaluate_field(
+      target, 0.5, 20.0e-6, gf, positions, params, avg);
+  assert(expected > 0.0);
+  assert(std::abs(actual - expected) / expected < 1.0e-12);
+  std::cout << "  test_fmm_near_burst_strength_scaling: PASSED\n";
+}
+
+void test_fmm_near_cutoff_solver_partition_parity() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {100.0e-6, 200.0e-6, 100.0e-6};
+  dcfg.periodic = {true, true, false};
+  dcfg.grid_dx = 10.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+
+  AdvectionConfig acfg;
+  acfg.radial_turnover = 1e20;
+  acfg.distal_transit_time = 1e20;
+  acfg.mucus_thickness = 100.0e-6;
+  acfg.distal_length = 100.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+
+  ChemicalSpec toxin;
+  toxin.name = species::BACTERIOCIN_CIRA;
+  toxin.diff_coeff = 4.0e-11;
+  toxin.retardation = 5.0;
+
+  const std::vector<Vec3> positions = {
+      {10.0e-6, 20.0e-6, 25.0e-6}, {90.0e-6, 180.0e-6, 75.0e-6},
+      {50.0e-6, 100.0e-6, 50.0e-6}, {5.0e-6, 195.0e-6, 30.0e-6},
+      {95.0e-6, 5.0e-6, 70.0e-6}, {30.0e-6, 60.0e-6, 45.0e-6},
+  };
+
+  const auto solve_field = [&](bool use_fmm) {
+    QSSAConfig qcfg;
+    qcfg.toxin_cutoff = 200.0e-6;
+    qcfg.microcin_secretion = 1.0e-18;
+    qcfg.use_fmm = use_fmm;
+    qcfg.fmm_near_cutoff = 40.0e-6;
+    qcfg.low_screening_policy = "allow";
+    qcfg.drift_envelope_policy = "allow";
+
+    QSSASolver qssa;
+    qssa.init(qcfg, domain, adv);
+    ChemicalField chem;
+    chem.init(domain, {toxin});
+    AgentPool agents;
+    for (size_t i = 0; i < positions.size(); ++i) {
+      Agent producer = Agent::create_default(
+          static_cast<TagID>(i + 1), 1, positions[i], 5.0e-4);
+      producer.genome.bi_loci.push_back(PlasmidLibrary::microcin_V());
+      agents.push_back(std::move(producer));
+    }
+    ProteaseConfig protease;
+    protease.enabled = false;
+    const std::vector<ToxinBurstSource> no_bursts;
+    qssa.solve_bacteriocin_field(agents, no_bursts, 0.0, protease, adv, chem,
+                                 0, ReceptorType::CirA);
+    std::vector<Real> values(static_cast<size_t>(domain.ncells()), 0.0);
+    for (Int cell = 0; cell < domain.ncells(); ++cell) {
+      values[static_cast<size_t>(cell)] = chem.conc(0, cell);
+    }
+    return values;
+  };
+
+  const std::vector<Real> direct = solve_field(false);
+  const std::vector<Real> fmm = solve_field(true);
+  Real err_sq = 0.0;
+  Real direct_sq = 0.0;
+  for (size_t cell = 0; cell < direct.size(); ++cell) {
+    assert(std::isfinite(fmm[cell]) && fmm[cell] >= 0.0);
+    const Real diff = fmm[cell] - direct[cell];
+    err_sq += diff * diff;
+    direct_sq += direct[cell] * direct[cell];
+  }
+  const Real rel_l2 = std::sqrt(err_sq) / std::sqrt(direct_sq);
+  assert(rel_l2 <= 2.0e-2);
+  std::cout << "  test_fmm_near_cutoff_solver_partition_parity: PASSED"
+            << " (rel_l2=" << rel_l2 << ")\n";
+}
+
 namespace {
 
-const std::array<testshards::NamedTest, 13> kTests = {{
+const std::array<testshards::NamedTest, 16> kTests = {{
     {"coefficient_count", test_fmm_coefficient_count},
     {"build_and_moments", test_fmm_build_and_moments},
     {"degenerate_clusters_match_direct_field",
@@ -868,6 +1067,10 @@ const std::array<testshards::NamedTest, 13> kTests = {{
     {"periodic_cross_seam_accuracy", test_fmm_periodic_cross_seam_accuracy},
     {"small_campaign_domain_voxelbox_partition",
      test_fmm_small_campaign_domain_voxelbox_partition},
+    {"campaign_near_cutoff_accuracy", test_fmm_campaign_near_cutoff_accuracy},
+    {"near_burst_strength_scaling", test_fmm_near_burst_strength_scaling},
+    {"near_cutoff_solver_partition_parity",
+     test_fmm_near_cutoff_solver_partition_parity},
     {"subquadratic_m2l_scaling", test_fmm_subquadratic_m2l_scaling},
     {"benchmark_100k_sources", test_fmm_benchmark_100k_sources},
 }};

@@ -24,6 +24,7 @@
 #include "chem_environment_config.h"
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -72,6 +73,14 @@ struct QSSAConfig {
   std::string toxin_lumping = "per_receptor";
   Real fmm_theta = 0.5;    // opening angle (0→exact, 1→fast/approximate)
   int  fmm_expansion_order = 2;  // 1=monopole, 2=dipole+quadrupole, 3=octupole
+  // Exact near/far partition used only when use_fmm is true.  Unset preserves
+  // the legacy coupling to toxin_cutoff; setting it does not change the
+  // physical toxin evaluation cutoff used by the direct non-FMM path.
+  std::optional<Real> fmm_near_cutoff;
+
+  Real effective_fmm_near_cutoff() const {
+    return fmm_near_cutoff.value_or(toxin_cutoff);
+  }
 
   // Spec 6 — per-agent carbon/iron/B12 depletion is now owned solely by the
   // metabolism Fix (yield-based uptake). The former iron/b12/carbon

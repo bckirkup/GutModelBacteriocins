@@ -12,6 +12,7 @@ This ledger is the handoff for the first Advisory Board hardening stage. It is n
 - PR [#501](https://github.com/bckirkup/GutModelBacteriocins/pull/501) measured the existing `VoxelBox` near/far partition as exact on 100/200 µm campaign-scale test cases, including periodic wrapping and a cutoff arm with nonzero far-field contribution. No FMM semantic fallback change was needed.
 - PR [#500](https://github.com/bckirkup/GutModelBacteriocins/pull/500) merged the corrinoid timestamp fix and the split between community prophage induction rate and at-risk inducible-lysogen hazard.
 - PR [#503](https://github.com/bckirkup/GutModelBacteriocins/pull/503) merged the `gpu_cost_benefit.py report --output` path-write fix. After merge, SonarCloud reported zero open vulnerabilities.
+- PR [#509](https://github.com/bckirkup/GutModelBacteriocins/pull/509) is the proposed FMM campaign-ergonomics hardening branch. It adds optional `qssa.fmm_near_cutoff` (unset preserves legacy `toxin_cutoff` partitioning), sets Spec 14 §8 generation to `use_fmm=true`, `fmm_theta=0.3`, and `qssa.fmm_near_cutoff=20e-6`, and fixes the measured FMM weighted-retardation initialization bug that had suppressed far-field contributions. Local regression measurements on the branch: 100-source small-domain campaign partition rel-L2 `0.0078` at `theta=0.3`/20 µm; solver partition parity rel-L2 `1.43e-16`.
 
 ## New numerics measurements in this stage
 
@@ -39,4 +40,4 @@ In the vivo smoke, `qssa.drift_envelope_policy=auto` activated the physical seal
 
 ## Next decision
 
-Merge PR [#502](https://github.com/bckirkup/GutModelBacteriocins/pull/502) if its green checks are acceptable. The next session should start with the multiscale empirical harness, not a full Batch campaign and not the larger in-vitro/observation-operator architecture.
+Review/merge PR [#509](https://github.com/bckirkup/GutModelBacteriocins/pull/509) if its checks are acceptable. The next campaign step is the Spec 14 geometry/seed validation, local smoke, and at least a 20-seed one-cell canary; stop after the canary for the user decision. Do not start a full Batch array from this ledger.
