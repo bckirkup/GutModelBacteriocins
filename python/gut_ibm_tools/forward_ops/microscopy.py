@@ -243,28 +243,34 @@ def _watershed_foreground_components(
     next_marker = int(np.max(markers))
     for component_id in range(1, n_components + 1):
         component_mask = component_labels == component_id
-        component_markers = np.where(component_mask, markers, 0).astype(np.int32)
-        if not np.any(component_markers):
+        ys, xs = np.nonzero(component_mask)
+        y0, y1 = int(np.min(ys)), int(np.max(ys)) + 1
+        x0, x1 = int(np.min(xs)), int(np.max(xs)) + 1
+        crop_mask = component_mask[y0:y1, x0:x1]
+        crop_plane = plane[y0:y1, x0:x1]
+        crop_markers = np.where(crop_mask, markers[y0:y1, x0:x1], 0).astype(np.int32)
+        if not np.any(crop_markers):
             next_marker += 1
-            isolated_index = np.argmax(np.where(component_mask, plane, -np.inf))
-            component_markers[np.unravel_index(isolated_index, plane.shape)] = next_marker
+            isolated_index = np.argmax(np.where(crop_mask, crop_plane, -np.inf))
+            crop_markers[np.unravel_index(isolated_index, crop_plane.shape)] = next_marker
 
-        component_inverted = inverted.copy()
-        component_inverted[~component_mask] = np.iinfo(np.uint16).max
+        component_inverted = inverted[y0:y1, x0:x1].copy()
+        component_inverted[~crop_mask] = np.iinfo(np.uint16).max
         component_watershed = ndimage.watershed_ift(
             component_inverted,
-            component_markers,
+            crop_markers,
             structure=np.ones((3, 3), dtype=np.int8),
         )
-        component_watershed[~component_mask] = 0
+        component_watershed[~crop_mask] = 0
+        relabeled_crop = relabeled[y0:y1, x0:x1]
         for old_label in np.unique(component_watershed[component_watershed > 0]):
-            mask = component_mask & (component_watershed == old_label)
+            mask = crop_mask & (component_watershed == old_label)
             area = int(np.sum(mask))
             if area < min_size_px:
                 continue
-            relabeled[mask] = next_label
+            relabeled_crop[mask] = next_label
             centroid_y, centroid_x = ndimage.center_of_mass(mask)
-            centroids.append((centroid_y, centroid_x))
+            centroids.append((centroid_y + y0, centroid_x + x0))
             areas.append(area)
             next_label += 1
     return relabeled, centroids, areas
