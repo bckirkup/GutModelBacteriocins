@@ -238,6 +238,9 @@ class MucusSegment {
   // observability; no RNG draws).
   void for_each_colonist(
       const std::function<void(const Agent&)>& f) const;
+  // Same traversal with the owning patch (per-patch strain censuses).
+  void for_each_patch_colonist(
+      const std::function<void(const Patch&, const Agent&)>& f) const;
   [[nodiscard]] TerminationCause termination_cause() const {
     return termination_cause_;
   }
