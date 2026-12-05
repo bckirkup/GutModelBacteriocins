@@ -97,7 +97,7 @@ Chemical transport is applied once per biological step. Toxins use instantaneous
 | `docs/SPEC13_MULTISCALE.md` | Layer-2/Layer-3 multiscale architecture, live physics, and occupancy readouts |
 | `docs/SPEC14_PROPHAGE_MODULE.md` | Spec 14 temperate prophage carriage, Hill induction, virion PDE, and presets |
 | `docs/QSSA_TRANSIENT_BOUNDS.md` | QSSA vs transient PDE error bounds (`qssa_transient_bounds` CTest) |
-| `python/gut_ibm_tools/` | HDF5 reader, analysis, validation, visualization, pellet/FISH observation, checkpoint analyze CLI |
+| `python/gut_ibm_tools/` | HDF5 reader, analysis, validation, visualization, pellet/FISH observation, typed assay forward operators (`forward_ops/`), checkpoint analyze CLI |
 | `python/gut_ibm_tools/colony.py` and `spatial_stats.py` | Colony catalogs and 3-D spatial observables |
 | `examples/` | `single_colony/`, `diversity_paradox/`, `eari_vadi_validation/`, `cell_biology/`, `oxygen_boundary_presets/`, `prophage_presets/`, `immigration_fork/`, `fork_profile/`, `batch_scan/`, `gpu_cost_benefit_benchmark/`, `scaling_benchmark/` |
 | `tests/` | CTest targets (see test map below) |
