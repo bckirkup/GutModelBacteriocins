@@ -596,7 +596,9 @@ Real FMM::evaluate_field(const Vec3& target,
   for (size_t s = 0; s < positions.size(); ++s) {
     Real d2 = domain_->min_image_dist_sq(positions[s], target);
     if (d2 <= near_cutoff2) {
-      near += gf.concentration_bounded(positions[s], target, params[s]);
+      GreensFunctionParams effective = params[s];
+      effective.source_rate = source_strengths_[s];
+      near += gf.concentration_bounded(positions[s], target, effective);
     }
   }
 

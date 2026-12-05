@@ -167,6 +167,7 @@ gutibm_add_test(fmm test_fmm.cpp LABELS "unit"
     periodic_cross_seam_accuracy
     small_campaign_domain_voxelbox_partition
     campaign_near_cutoff_accuracy
+    near_burst_strength_scaling
     near_cutoff_solver_partition_parity
     subquadratic_m2l_scaling
     benchmark_100k_sources)

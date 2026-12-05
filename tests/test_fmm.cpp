@@ -931,6 +931,49 @@ void test_fmm_campaign_near_cutoff_accuracy() {
   std::cout << "  test_fmm_campaign_near_cutoff_accuracy: PASSED\n";
 }
 
+
+void test_fmm_near_burst_strength_scaling() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+  dcfg.periodic = {true, true, false};
+  dcfg.grid_dx = 10.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+  AdvectionConfig acfg;
+  acfg.radial_turnover = 1e20;
+  acfg.distal_transit_time = 1e20;
+  acfg.mucus_thickness = 100.0e-6;
+  acfg.distal_length = 100.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+  GreensFunction gf;
+  gf.init(domain, adv);
+
+  const std::vector<Vec3> positions = {{50.0e-6, 50.0e-6, 50.0e-6}};
+  GreensFunctionParams p;
+  p.diff_coeff = 4.0e-11;
+  p.source_rate = 1.0e-18;
+  p.pI = 7.0;
+  p.retardation = 5.0;
+  p.decay_rate = 1.0e-4;
+  const std::vector<GreensFunctionParams> params = {p};
+  const std::vector<Real> strengths = {0.25e-18};
+  FMM fmm;
+  fmm.build(positions, strengths, domain, 2);
+  GreensFunctionParams avg = p;
+  avg.source_rate = 0.0;
+  const Vec3 target = {55.0e-6, 50.0e-6, 50.0e-6};
+  GreensFunctionParams aged = p;
+  aged.source_rate = 0.25e-18;
+  const Real expected = gf.concentration_bounded(positions[0], target, aged);
+  const Real actual = fmm.evaluate_field(
+      target, 0.5, 20.0e-6, gf, positions, params, avg);
+  assert(expected > 0.0);
+  assert(std::abs(actual - expected) / expected < 1.0e-12);
+  std::cout << "  test_fmm_near_burst_strength_scaling: PASSED\n";
+}
+
 void test_fmm_near_cutoff_solver_partition_parity() {
   DomainConfig dcfg;
   dcfg.lo = {0.0, 0.0, 0.0};
@@ -1009,7 +1052,7 @@ void test_fmm_near_cutoff_solver_partition_parity() {
 
 namespace {
 
-const std::array<testshards::NamedTest, 15> kTests = {{
+const std::array<testshards::NamedTest, 16> kTests = {{
     {"coefficient_count", test_fmm_coefficient_count},
     {"build_and_moments", test_fmm_build_and_moments},
     {"degenerate_clusters_match_direct_field",
@@ -1025,6 +1068,7 @@ const std::array<testshards::NamedTest, 15> kTests = {{
     {"small_campaign_domain_voxelbox_partition",
      test_fmm_small_campaign_domain_voxelbox_partition},
     {"campaign_near_cutoff_accuracy", test_fmm_campaign_near_cutoff_accuracy},
+    {"near_burst_strength_scaling", test_fmm_near_burst_strength_scaling},
     {"near_cutoff_solver_partition_parity",
      test_fmm_near_cutoff_solver_partition_parity},
     {"subquadratic_m2l_scaling", test_fmm_subquadratic_m2l_scaling},
