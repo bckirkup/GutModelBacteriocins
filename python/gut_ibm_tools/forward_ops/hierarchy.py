@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from .detection import DetectionOutcome, observe_amplicon_sequencing
+from .detection import DEFAULT_RNG_SEED, DetectionOutcome, observe_amplicon_sequencing
 from .units import AssayUnit, SampleMatrix, TargetScope
 
 
@@ -37,6 +37,10 @@ class HierarchySpec:
             raise ValueError("cage, mouse, and replicate dimensions must be >= 1")
         if not self.sample_kind:
             raise ValueError("sample_kind must be non-empty")
+        if self.unit not in {AssayUnit.STRAIN_FRACTION, AssayUnit.RELATIVE_ABUNDANCE_PERCENT}:
+            raise ValueError(
+                "hierarchical composition rows require strain_fraction or relative_abundance_percent units"
+            )
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,9 @@ class HierarchicalObservation:
 
     def row(self) -> dict[str, Any]:
         """Tidy scalar/array row suitable for tabular export."""
+        fraction_scale = (
+            100.0 if self.sample.unit == AssayUnit.RELATIVE_ABUNDANCE_PERCENT else 1.0
+        )
         return {
             "cage_id": self.sample.cage_id,
             "mouse_id": self.sample.mouse_id,
@@ -77,10 +84,10 @@ class HierarchicalObservation:
             "unit": self.sample.unit.value,
             "target_scope": self.sample.target_scope.value,
             "detection_kind": self.outcome.kind.value,
-            "detection_limit": self.outcome.detection_limit,
+            "detection_limit": self.outcome.detection_limit * fraction_scale,
             "true_counts": self.sample.true_counts.copy(),
-            "true_fractions": self.sample.true_fractions.copy(),
-            "observed_values": self.outcome.observed_values.copy(),
+            "true_fractions": self.sample.true_fractions.copy() * fraction_scale,
+            "observed_values": self.outcome.observed_values.copy() * fraction_scale,
             "detected_mask": self.outcome.detected_mask.copy(),
             "censored_mask": self.outcome.censored_mask.copy(),
         }
@@ -139,18 +146,28 @@ def apply_amplicon_sequencing_to_hierarchy(
     """Apply multinomial read sampling plus sequencing LOD at every leaf."""
     if not samples:
         raise ValueError("samples must be non-empty")
-    return [
-        HierarchicalObservation(
-            sample=sample,
-            outcome=observe_amplicon_sequencing(
-                sample.true_counts,
-                n_reads=n_reads,
-                lod_fraction=lod_fraction,
-                rng=rng,
-            ),
+    observations: list[HierarchicalObservation] = []
+    for sample in samples:
+        leaf_rng = rng
+        if leaf_rng is None:
+            leaf_rng = np.random.default_rng((
+                DEFAULT_RNG_SEED,
+                sample.cage_id,
+                sample.mouse_id,
+                sample.replicate_id,
+            ))
+        observations.append(
+            HierarchicalObservation(
+                sample=sample,
+                outcome=observe_amplicon_sequencing(
+                    sample.true_counts,
+                    n_reads=n_reads,
+                    lod_fraction=lod_fraction,
+                    rng=leaf_rng,
+                ),
+            )
         )
-        for sample in samples
-    ]
+    return observations
 
 
 def hierarchical_detection_summary(
