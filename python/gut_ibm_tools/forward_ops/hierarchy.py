@@ -1,0 +1,195 @@
+"""Hierarchical cage/mouse/replicate observation export.
+
+The export keeps random-effect structure explicit instead of flattening all
+counts into one campaign mean.  Counts are indexed as::
+
+    cage -> mouse -> fecal-pellet-or-biopsy replicate -> taxon/strain
+
+so downstream analysis can choose mouse-level persistence, cage-level
+replacement, or replicate-level sampling without changing the forward model.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+
+from .detection import DetectionOutcome, observe_amplicon_sequencing
+from .units import AssayUnit, SampleMatrix, TargetScope
+
+
+@dataclass(frozen=True)
+class HierarchySpec:
+    """Nested sampling design shared by fecal-pellet and biopsy exports."""
+
+    n_cages: int
+    mice_per_cage: int
+    replicates_per_mouse: int
+    matrix: SampleMatrix = SampleMatrix.FECES
+    sample_kind: str = "fecal_pellet"
+    unit: AssayUnit = AssayUnit.STRAIN_FRACTION
+    target_scope: TargetScope = TargetScope.STRAIN_WITHIN_E_COLI
+
+    def __post_init__(self) -> None:
+        if self.n_cages < 1 or self.mice_per_cage < 1 or self.replicates_per_mouse < 1:
+            raise ValueError("cage, mouse, and replicate dimensions must be >= 1")
+        if not self.sample_kind:
+            raise ValueError("sample_kind must be non-empty")
+
+
+@dataclass(frozen=True)
+class HierarchicalSample:
+    """Ground-truth composition at one nested sampling leaf."""
+
+    cage_id: int
+    mouse_id: int
+    replicate_id: int
+    sample_kind: str
+    true_counts: np.ndarray
+    true_fractions: np.ndarray
+    unit: AssayUnit
+    matrix: SampleMatrix
+    target_scope: TargetScope
+
+    @property
+    def ids(self) -> tuple[int, int, int]:
+        """Nested identifiers in cage/mouse/replicate order."""
+        return self.cage_id, self.mouse_id, self.replicate_id
+
+
+@dataclass(frozen=True)
+class HierarchicalObservation:
+    """One nested ground-truth sample transformed by one assay operator."""
+
+    sample: HierarchicalSample
+    outcome: DetectionOutcome
+
+    def row(self) -> dict[str, Any]:
+        """Tidy scalar/array row suitable for tabular export."""
+        return {
+            "cage_id": self.sample.cage_id,
+            "mouse_id": self.sample.mouse_id,
+            "replicate_id": self.sample.replicate_id,
+            "sample_kind": self.sample.sample_kind,
+            "matrix": self.sample.matrix.value,
+            "unit": self.sample.unit.value,
+            "target_scope": self.sample.target_scope.value,
+            "detection_kind": self.outcome.kind.value,
+            "detection_limit": self.outcome.detection_limit,
+            "true_counts": self.sample.true_counts.copy(),
+            "true_fractions": self.sample.true_fractions.copy(),
+            "observed_values": self.outcome.observed_values.copy(),
+            "detected_mask": self.outcome.detected_mask.copy(),
+            "censored_mask": self.outcome.censored_mask.copy(),
+        }
+
+
+def export_hierarchical_samples(
+    strain_counts: np.ndarray,
+    spec: HierarchySpec,
+) -> list[HierarchicalSample]:
+    """Convert a 4-D count tensor into typed nested sampling leaves.
+
+    ``strain_counts`` must have shape ``(n_cages, mice_per_cage,
+    replicates_per_mouse, n_strains)``.  Fractions are computed within each
+    leaf only; no mouse or cage pooling happens implicitly.
+    """
+    counts = np.asarray(strain_counts, dtype=np.float64)
+    expected = (spec.n_cages, spec.mice_per_cage, spec.replicates_per_mouse)
+    if counts.ndim != 4 or counts.shape[:3] != expected:
+        raise ValueError(
+            "strain_counts must have shape (n_cages, mice_per_cage, replicates_per_mouse, n_strains) "
+            f"matching {expected}"
+        )
+    if counts.shape[3] < 1 or np.any(counts < 0.0) or not np.all(np.isfinite(counts)):
+        raise ValueError("strain_counts must be finite, non-negative, and include at least one strain")
+
+    samples: list[HierarchicalSample] = []
+    for cage in range(spec.n_cages):
+        for mouse in range(spec.mice_per_cage):
+            for replicate in range(spec.replicates_per_mouse):
+                leaf_counts = counts[cage, mouse, replicate].copy()
+                total = float(np.sum(leaf_counts))
+                fractions = leaf_counts / total if total > 0.0 else np.zeros_like(leaf_counts)
+                samples.append(
+                    HierarchicalSample(
+                        cage_id=cage,
+                        mouse_id=mouse,
+                        replicate_id=replicate,
+                        sample_kind=spec.sample_kind,
+                        true_counts=leaf_counts,
+                        true_fractions=fractions,
+                        unit=spec.unit,
+                        matrix=spec.matrix,
+                        target_scope=spec.target_scope,
+                    )
+                )
+    return samples
+
+
+def apply_amplicon_sequencing_to_hierarchy(
+    samples: list[HierarchicalSample],
+    *,
+    n_reads: int,
+    lod_fraction: float = 0.01,
+    rng: np.random.Generator | None = None,
+) -> list[HierarchicalObservation]:
+    """Apply multinomial read sampling plus sequencing LOD at every leaf."""
+    if not samples:
+        raise ValueError("samples must be non-empty")
+    return [
+        HierarchicalObservation(
+            sample=sample,
+            outcome=observe_amplicon_sequencing(
+                sample.true_counts,
+                n_reads=n_reads,
+                lod_fraction=lod_fraction,
+                rng=rng,
+            ),
+        )
+        for sample in samples
+    ]
+
+
+def hierarchical_detection_summary(
+    observations: list[HierarchicalObservation],
+) -> dict[str, np.ndarray]:
+    """Detection fractions at replicate, mouse, and cage levels.
+
+    Mouse-level detection means at least one replicate from that mouse detects
+    the strain; cage-level detection means at least one mouse in the cage does.
+    This preserves the hierarchy rather than treating all replicate rows as
+    independent measurements.
+    """
+    if not observations:
+        raise ValueError("observations must be non-empty")
+    n_strains = len(observations[0].outcome.detected_mask)
+    replicate_hits: list[np.ndarray] = []
+    mouse_groups: dict[tuple[int, int], list[np.ndarray]] = {}
+    cage_groups: dict[int, list[np.ndarray]] = {}
+
+    for obs in observations:
+        detected = np.asarray(obs.outcome.detected_mask, dtype=bool)
+        if len(detected) != n_strains:
+            raise ValueError("all observations must have the same number of strains")
+        replicate_hits.append(detected)
+        key = (obs.sample.cage_id, obs.sample.mouse_id)
+        mouse_groups.setdefault(key, []).append(detected)
+        cage_groups.setdefault(obs.sample.cage_id, []).append(detected)
+
+    replicate_fraction = np.mean(np.asarray(replicate_hits, dtype=np.float64), axis=0)
+    mouse_fraction = np.mean(
+        [np.any(np.vstack(hits), axis=0) for hits in mouse_groups.values()],
+        axis=0,
+    )
+    cage_fraction = np.mean(
+        [np.any(np.vstack(hits), axis=0) for hits in cage_groups.values()],
+        axis=0,
+    )
+    return {
+        "replicate_detection_fraction": replicate_fraction,
+        "mouse_detection_fraction": np.asarray(mouse_fraction, dtype=np.float64),
+        "cage_detection_fraction": np.asarray(cage_fraction, dtype=np.float64),
+    }

@@ -22,6 +22,11 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from .analysis import monochromatic_patch_score
+from .forward_ops.microscopy import (
+    OpticalSectioningConfig,
+    OpticalStack,
+    render_optical_z_stack,
+)
 from .hdf5_reader import GutIBMData
 
 DEFAULT_FISH_RNG_SEED = 0
@@ -403,6 +408,30 @@ def simulate_from_hdf5(
     genome = data.get_genome(step)
     return simulate_fish_observation(
         positions, probe, lineage, genome, microscopy, rng=rng,
+    )
+
+
+def render_fish_result_optical_stack(
+    positions: np.ndarray,
+    result: FishObservationResult,
+    acquisition: OpticalSectioningConfig,
+    *,
+    rng: np.random.Generator | None = None,
+) -> OpticalStack:
+    """Compose probe/SNR detection with fixed-FOV optical sectioning.
+
+    ``FishObservationResult`` owns molecular copy number, hybridization, and
+    SNR censoring; ``forward_ops.microscopy`` owns the fixed field of view,
+    continuous axial PSF, lateral blur, noise, and downstream segmentation.
+    Keeping those stages separate prevents probe chemistry and camera/optics
+    assumptions from being silently coupled.
+    """
+    return render_optical_z_stack(
+        positions,
+        result.raw_signal,
+        acquisition,
+        detected=result.detected,
+        rng=rng,
     )
 
 
