@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: run_phase1.sh canary|live_rest|live_off|inherit_default|chain|chain_low   (local CPU; outputs under out/)
+# Usage: run_phase1.sh canary|live_rest|live_bf30|live_off|inherit_default|chain|chain_low   (local CPU; outputs under out/)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
@@ -14,7 +14,10 @@ jobs_for() {
       for s in $(seq 1 20); do echo "live inherit 1e6 1 $s"; done
       for s in $(seq 1 10); do echo "live ladder_compat 10 0 $s"; done
       for s in $(seq 1 10); do echo "live ladder_compat 1e6 0 $s"; done ;;
-    # bloom guard off (1e6 x baseline; 1e9 overflows the int32 bound)
+    # bloom guard relaxed 3x (bloom_factor 30). The guard-off arm (1e6)
+    # was OOM-killed on a 7 GB VM within 15 min; 1e9 overflows the int32 bound.
+    live_bf30)
+      for s in $(seq 1 10); do echo "live inherit 30 1 $s"; done ;;
     live_off)
       for s in $(seq 1 20); do echo "live inherit 1e6 1 $s"; done
       for s in $(seq 1 10); do echo "live ladder_compat 1e6 0 $s"; done ;;
