@@ -135,6 +135,38 @@ void test_fmm_degenerate_clusters_match_direct_field() {
   std::cout << "  test_fmm_degenerate_clusters_match_direct_field: PASSED\n";
 }
 
+void test_fmm_evaluate_field_near_source_uses_tree_strength() {
+  Domain domain;
+  AdvectionField adv;
+  make_test_domain(domain, adv);
+  GreensFunction gf;
+  gf.init(domain, adv);
+
+  GreensFunctionParams params;
+  params.diff_coeff = 4e-11;
+  params.source_rate = 1e-18;
+  params.pI = 7.0;
+  params.retardation = 5.0;
+  params.decay_rate = 1.0e-3;
+  const std::vector<Vec3> positions{{500e-6, 500e-6, 50e-6}};
+  const Real release_factor = 0.37;
+  const std::vector strengths{params.source_rate * release_factor};
+  FMM fmm;
+  fmm.build(positions, strengths, domain, 2);
+
+  GreensFunctionParams avg = params;
+  avg.source_rate = 0.0;
+  const Vec3 target = {510e-6, 500e-6, 50e-6};
+  const Real approx = fmm.evaluate_field(
+      target, 0.5, 40e-6, gf, positions, std::vector<GreensFunctionParams>{params}, avg);
+  GreensFunctionParams exact_params = params;
+  exact_params.source_rate *= release_factor;
+  const Real exact = gf.concentration_bounded(positions[0], target, exact_params);
+  assert(exact > 0.0);
+  assert(std::abs(approx - exact) / exact < 1e-12);
+  std::cout << "  test_fmm_evaluate_field_near_source_uses_tree_strength: PASSED\n";
+}
+
 void test_fmm_accuracy_order2_vs_exact() {
   Domain domain;
   AdvectionField adv;
@@ -853,11 +885,13 @@ void test_fmm_small_campaign_domain_voxelbox_partition() {
 
 namespace {
 
-const std::array<testshards::NamedTest, 13> kTests = {{
+const std::array<testshards::NamedTest, 14> kTests = {{
     {"coefficient_count", test_fmm_coefficient_count},
     {"build_and_moments", test_fmm_build_and_moments},
     {"degenerate_clusters_match_direct_field",
      test_fmm_degenerate_clusters_match_direct_field},
+    {"evaluate_field_near_source_uses_tree_strength",
+     test_fmm_evaluate_field_near_source_uses_tree_strength},
     {"accuracy_order2_vs_exact", test_fmm_accuracy_order2_vs_exact},
     {"higher_order_vs_monopole",
      test_fmm_higher_order_more_accurate_than_monopole},
