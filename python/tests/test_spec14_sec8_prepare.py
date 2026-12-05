@@ -41,12 +41,15 @@ def test_prepare_generates_carriage_matched_and_non_btub_controls(
         assert arm_file.is_file()
         cfg = json.loads(arm_file.read_text())
         assert cfg["qssa.drift_envelope_policy"] == "auto"
-        assert cfg["qssa.use_fmm"] is True
-        assert cfg["qssa.fmm_theta"] == pytest.approx(0.5)
-        assert cfg["qssa.fmm_expansion_order"] == 2
-        assert cfg["qssa.toxin_cutoff"] == pytest.approx(40e-6)
         assert cfg["closure.enforce_reaction_clip"] is True
         assert cfg["closure.reaction_clip_tolerance_fraction"] == pytest.approx(0.0)
+        assert cfg["qssa.use_fmm"] is True
+        assert cfg["qssa.fmm_theta"] == pytest.approx(0.3)
+        assert cfg["qssa.fmm_expansion_order"] == 2
+        assert cfg["qssa.fmm_near_cutoff"] == pytest.approx(20e-6)
+        assert "use_fmm" not in cfg
+        assert "fmm_theta" not in cfg
+        assert "toxin_cutoff" not in cfg
         strains = cfg["initial_strains"]
         assert len(strains) == 2
 

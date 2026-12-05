@@ -811,8 +811,8 @@ When `QSSAConfig::use_fmm = true`, the QSSA solver uses a kernel-independent Fas
 1. **Build**: Construct an octree over the globally exchanged active toxin sources with Cartesian multipole moments up to `fmm_expansion_order` (default 2).
 2. **Upward pass (P2M + M2M)**: Accumulate particle charges into leaf moments, then shift and combine into parent nodes.
 3. **M2L + L2L**: Translate well-separated remote multipoles into local expansions and propagate downward for O(N+M) grid evaluation.
-4. **Near-field** (distance ≤ `toxin_cutoff`): Evaluate exact advection-diffusion Green's function per-source, preserving accuracy for nearby lethal core/halo interactions.
-5. **Far-field** (distance > `toxin_cutoff`): Deposit `total_fmm − near_exact` per grid cell using the precomputed local expansions.
+4. **Near-field** (within `qssa.fmm_near_cutoff`, or legacy `toxin_cutoff` when unset): Evaluate the exact advection-diffusion Green's function per source, preserving accuracy for nearby lethal core/halo interactions.
+5. **Far-field** (outside that partition): Evaluate the precomputed local expansions, with exact leaf-residual evaluation where the tree cannot safely aggregate a pair. The near cutoff is numerical partition geometry, not a shorter toxin interaction range.
 
 The opening angle `theta` controls the well-separated criterion. Expansion order `p` gives error ~ theta^p for smooth fields. Order 1 recovers monopole Barnes-Hut; orders 2–3 add dipole/quadrupole/octupole terms via source-position Taylor coefficients of the advection-diffusion kernel (not assuming a 1/r Laplace kernel).
 

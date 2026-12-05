@@ -112,6 +112,8 @@ void test_diversity_paradox_example() {
   assert(cfg.qssa.use_fmm == true);
   assert(std::abs(cfg.qssa.fmm_theta - 0.5) < 1e-12);
   assert(std::abs(cfg.qssa.toxin_cutoff - 200e-6) < 1e-15);
+  assert(!cfg.qssa.fmm_near_cutoff.has_value());
+  assert(std::abs(cfg.qssa.effective_fmm_near_cutoff() - 200e-6) < 1e-15);
   assert(std::abs(cfg.qssa.nutrient_cutoff - 50e-6) < 1e-15);
   std::cout << "  test_diversity_paradox_example: PASSED\n";
 }
@@ -139,7 +141,16 @@ void test_fmm_peristaltic_fixture() {
   assert(std::abs(cfg.qssa.fmm_theta - 0.3) < 1e-12);
   assert(cfg.qssa.fmm_expansion_order == 2);
   assert(std::abs(cfg.qssa.toxin_cutoff - 100e-6) < 1e-15);
+  assert(cfg.qssa.fmm_near_cutoff.has_value());
+  assert(std::abs(*cfg.qssa.fmm_near_cutoff - 40e-6) < 1e-15);
+  assert(std::abs(cfg.qssa.effective_fmm_near_cutoff() - 40e-6) < 1e-15);
   assert(std::abs(cfg.qssa.nutrient_cutoff - 25e-6) < 1e-15);
+  const std::string resolved = ConfigJson::serialize_document(cfg);
+  SimulationConfig roundtrip = InputParser::default_config();
+  assert(ConfigJson::parse_document(roundtrip, resolved));
+  assert(roundtrip.qssa.fmm_near_cutoff.has_value());
+  assert(std::abs(*roundtrip.qssa.fmm_near_cutoff - 40e-6) < 1e-15);
+  assert(std::abs(roundtrip.qssa.toxin_cutoff - 100e-6) < 1e-15);
   std::cout << "  test_fmm_peristaltic_fixture: PASSED\n";
 }
 

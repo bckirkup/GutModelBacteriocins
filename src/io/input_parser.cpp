@@ -1110,6 +1110,10 @@ bool apply_qssa_key(SimulationConfig& cfg, std::string_view key, const std::stri
   if (key == "fmm_expansion_order" || key == "qssa.fmm_expansion_order") {
     cfg.qssa.fmm_expansion_order = parse_config_int(key, val); return true;
   }
+  if (key == "fmm_near_cutoff" || key == "qssa.fmm_near_cutoff") {
+    cfg.qssa.fmm_near_cutoff = parse_positive_config_real(key, val);
+    return true;
+  }
   return false;
 }
 

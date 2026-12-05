@@ -317,6 +317,9 @@ GreensFunctionParams weighted_avg_params(
     std::vector<Real>& strengths) {
   strengths.resize(params.size());
   GreensFunctionParams avg_params{};
+  // retardation defaults to 1.0 in GreensFunctionParams; the weighted sums
+  // below must start from zero for every field.
+  avg_params.retardation = 0.0;
   Real total_s = 0.0;
   for (size_t i = 0; i < params.size(); ++i) {
     const Real s = params[i].source_rate * strength_factors[i];
@@ -1029,7 +1032,7 @@ void QSSASolver::sample_bacteriocin_field(
   if (cfg_.use_fmm) {
     field.fmm.build(sources, strengths, *domain_, cfg_.fmm_expansion_order);
     field.fmm.compute_local_expansions(
-        cfg_.fmm_theta, gf_, avg_params, cfg_.toxin_cutoff);
+        cfg_.fmm_theta, gf_, avg_params, cfg_.effective_fmm_near_cutoff());
     field.fmm_ready = true;
   }
   for (Int i = 0; i < agents.size(); ++i) {
@@ -1061,7 +1064,7 @@ void QSSASolver::sample_nuclease_field(
     field.fmm.build(
         sources, strengths, *domain_, cfg_.fmm_expansion_order);
     field.fmm.compute_local_expansions(
-        cfg_.fmm_theta, gf_, avg_params, cfg_.toxin_cutoff);
+        cfg_.fmm_theta, gf_, avg_params, cfg_.effective_fmm_near_cutoff());
     field.fmm_ready = true;
   }
   for (Int i = 0; i < agents.size(); ++i) {
@@ -1106,8 +1109,8 @@ Real QSSASolver::evaluate_sample(const SampledToxinField& field,
     const GreensFunctionParams avg_params = weighted_avg_params(
         field.params, field.strength_factors, cfg_, strengths);
     return field.fmm.evaluate_field(
-        position, cfg_.fmm_theta, cfg_.toxin_cutoff, gf_, field.sources,
-        field.params, avg_params);
+        position, cfg_.fmm_theta, cfg_.effective_fmm_near_cutoff(), gf_,
+        field.sources, field.params, avg_params);
   }
   return point_concentration(position, field.sources, field.params,
                              field.strength_factors);
@@ -1210,10 +1213,11 @@ void QSSASolver::solve_bacteriocin_field_fmm(
   const GreensFunctionParams avg_params =
       weighted_avg_params(params, strength_factors, cfg_, strengths);
 
+  const Real near_cutoff = cfg_.effective_fmm_near_cutoff();
   FMM fmm;
   fmm.build(sources, strengths, *domain_, cfg_.fmm_expansion_order);
   fmm.compute_local_expansions(
-      cfg_.fmm_theta, gf_, avg_params, cfg_.toxin_cutoff,
+      cfg_.fmm_theta, gf_, avg_params, near_cutoff,
       FmmNearCutoffShape::VoxelBox);
 
   const bool gpu_active = chem_gpu != nullptr && chem_gpu->active();
@@ -1225,7 +1229,7 @@ void QSSASolver::solve_bacteriocin_field_fmm(
   if (chem.slab_mode()) {
     toxin_conc.assign(static_cast<size_t>(chem.ncells()), 0.0);
     gf_.superpose_to_local_grid(
-        sources, params, strength_factors, toxin_conc, cfg_.toxin_cutoff,
+        sources, params, strength_factors, toxin_conc, near_cutoff,
         domain_->local_grid_x_begin(), domain_->local_grid_x_end(),
         chem.storage_nx(), chem.owned_storage_x_begin());
     if (gpu_active) {
@@ -1235,7 +1239,7 @@ void QSSASolver::solve_bacteriocin_field_fmm(
         chem_gpu->sync_species_concentrations_to_device(chem, toxin_species_idx);
       }
       if (gpu_accumulate_far_field_device(
-              fmm, *domain_, adv, avg_params, cfg_.fmm_theta, cfg_.toxin_cutoff,
+              fmm, *domain_, adv, avg_params, cfg_.fmm_theta, near_cutoff,
               chem_gpu, toxin_species_idx, FmmNearCutoffShape::VoxelBox)) {
         chem.mark_device_conc_dirty(toxin_species_idx);
         chem.clear_host_conc_dirty(toxin_species_idx);
@@ -1248,7 +1252,7 @@ void QSSASolver::solve_bacteriocin_field_fmm(
   } else {
     near_on_gpu = accumulate_near_field_gpu_or_cpu(
         *domain_, gf_, adv, sources, params, strength_factors,
-        cfg_.toxin_cutoff, toxin_conc, chem, toxin_species_idx, chem_gpu,
+        near_cutoff, toxin_conc, chem, toxin_species_idx, chem_gpu,
         true);
     if (near_on_gpu) {
       if (chem_gpu == nullptr) {
@@ -1256,7 +1260,7 @@ void QSSASolver::solve_bacteriocin_field_fmm(
             "GPU near-field evaluation succeeded without a GPU chemical field");
       }
       if (gpu_accumulate_far_field_device(
-              fmm, *domain_, adv, avg_params, cfg_.fmm_theta, cfg_.toxin_cutoff,
+              fmm, *domain_, adv, avg_params, cfg_.fmm_theta, near_cutoff,
               chem_gpu, toxin_species_idx, FmmNearCutoffShape::VoxelBox)) {
         chem.mark_device_conc_dirty(toxin_species_idx);
         chem.clear_host_conc_dirty(toxin_species_idx);
@@ -1284,7 +1288,7 @@ void QSSASolver::solve_bacteriocin_field_fmm(
     far_grid.halo_width = chem.owned_storage_x_begin();
   }
   accumulate_far_field(fmm, gf_, avg_params, far_grid, toxin_conc,
-                       cfg_.toxin_cutoff);
+                       near_cutoff);
   deposit_to_chemical_field(chem, toxin_species_idx, toxin_conc);
   if (gpu_active) {
     GpuTransferSite site("qssa_fmm_fallback");

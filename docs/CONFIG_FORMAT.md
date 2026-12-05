@@ -75,6 +75,7 @@ Many subsystems use **dot-key toggles** in flat JSON:
 | `crypts_enabled` | false | Crypt refugia (zero-flow zones) |
 | `adaptive_dt_enabled` | false | CFL-like adaptive biological timestep |
 | `qssa.use_fmm` | false | Barnes–Hut FMM far-field acceleration (legacy `use_fmm` accepted) |
+| `qssa.fmm_near_cutoff` | unset (legacy `toxin_cutoff`) | Exact FMM near/far partition; set below the periodic patch width on small campaign domains |
 | `chemistry.toxin_evaluation` | `"grid"` | Toxin exposure mode: `"grid"` or `"agents"` |
 | `chemistry.toxin_lumping` | `"per_receptor"` | Toxin spatial model: receptor-specific fields or one all-source field |
 | `chemistry.species_subset` | `"full"` | Scientific species set: `"full"`, `"nutrient_only"`, or `"carbon_only"` |

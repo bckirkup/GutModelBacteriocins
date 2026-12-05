@@ -342,6 +342,8 @@ std::vector<std::string> unexecuted_mechanism_params(
     flag_if(v.fmm_theta != d.fmm_theta, "qssa.fmm_theta", out);
     flag_if(v.fmm_expansion_order != d.fmm_expansion_order,
             "qssa.fmm_expansion_order", out);
+    flag_if(v.fmm_near_cutoff != d.fmm_near_cutoff,
+            "qssa.fmm_near_cutoff", out);
   }
 
   return out;

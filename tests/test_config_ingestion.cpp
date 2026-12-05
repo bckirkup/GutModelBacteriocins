@@ -370,6 +370,11 @@ std::vector<Probe> build_probes() {
   v.push_back(R("qssa.fmm_theta", [](const SimulationConfig& c) { return c.qssa.fmm_theta; }, false));
   v.push_back(I("fmm_expansion_order", [](const SimulationConfig& c) { return static_cast<long long>(c.qssa.fmm_expansion_order); }));
   v.push_back(I("qssa.fmm_expansion_order", [](const SimulationConfig& c) { return static_cast<long long>(c.qssa.fmm_expansion_order); }, false));
+  const RealGet fmm_near_cutoff = [](const SimulationConfig& c) {
+    return c.qssa.fmm_near_cutoff.value_or(0.0);
+  };
+  v.push_back(R("qssa.fmm_near_cutoff", fmm_near_cutoff, 40e-6, true));
+  v.push_back(R("fmm_near_cutoff", fmm_near_cutoff, 40e-6, false));
 
   // ── VBF ───────────────────────────────────────────────────────────────────
   v.push_back(R("vbf_density", [](const SimulationConfig& c) { return c.vbf.density; }));
