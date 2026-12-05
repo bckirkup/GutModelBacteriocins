@@ -26,3 +26,6 @@ compile_commands.json
 practice_outputs/*_latest.json
 practice_outputs/*_latest_resume.json
 practice_outputs/*_status.json
+
+# Host-transit sensitivity local run artifacts
+experiments/host_transit_sensitivity/out/
