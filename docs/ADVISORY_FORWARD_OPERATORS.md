@@ -56,7 +56,7 @@ The legacy `fish_observation.py` and `pellet_observation.py` remain compatibilit
 | `test_selective_plating_detection_probability_increases_with_absolute_cfu` | 10^1, 10^2, 10^4 CFU/g | Poisson plate count with 0.1 g sample and 0.1 plated fraction | Detection frequency increases with absolute CFU/g; sequencing and selective-plating LODs therefore mean different things. |
 | hierarchy tests | `(2 cages, 2 mice, 2 replicates, 2 strains)` counts | leaf export, multinomial reads, 1% LOD | Cage/mouse/replicate identities survive export; replicate ≤ mouse ≤ cage detection fractions by construction. |
 
-Local result at implementation time: `17 passed` for `python/tests/test_forward_operators.py`, and the fast non-integration Python suite passed `333 passed, 4 deselected`.
+Local result at implementation time: `24 passed` for `python/tests/test_forward_operators.py`, and the fast non-integration Python suite passed `340 passed, 4 deselected`.
 
 ## 5. Observability interpretation
 

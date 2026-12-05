@@ -12,6 +12,7 @@ from gut_ibm_tools.forward_ops.detection import (
     DetectionKind,
     SelectivePlatingAssay,
     apply_sequencing_relative_abundance_lod,
+    observe_amplicon_sequencing,
     observe_qpcr_copies,
     observe_selective_cfu_plating,
 )
@@ -408,3 +409,114 @@ class TestHierarchicalSampling:
         assert row["unit"] == "strain_fraction"
         assert row["target_scope"] == "strain_within_e_coli"
         assert row["detection_kind"] == "sequencing_relative_abundance"
+
+
+class TestForwardOperatorRegressionFindings:
+    """Regression checks for review findings on censoring and object identity."""
+
+    def test_zero_lod_does_not_detect_absent_taxa(self) -> None:
+        outcome = apply_sequencing_relative_abundance_lod(
+            [0.0, 0.25, 0.75],
+            lod_fraction=0.0,
+        )
+
+        assert outcome.detected_mask.tolist() == [False, True, True]
+        assert outcome.censored_mask.tolist() == [False, False, False]
+
+    def test_unsampled_present_taxon_is_censored_not_absent(self) -> None:
+        outcome = observe_amplicon_sequencing(
+            [9999.0, 1.0],
+            n_reads=5,
+            lod_fraction=0.01,
+            rng=np.random.default_rng(0),
+        )
+
+        assert outcome.metadata["sampled_counts"][1] == 0
+        assert not outcome.detected_mask[1]
+        assert outcome.censored_mask[1]
+
+    def test_positive_qpcr_draw_below_limit_is_censored(self) -> None:
+        outcome = observe_qpcr_copies(
+            1.0,
+            assay=forward_ops.detection.QpcrAssay(
+                extraction_mass_mg=20.0,
+                aliquot_fraction=0.05,
+                recovery_fraction=0.5,
+                lod_copies=3.0,
+            ),
+            rng=np.random.default_rng(0),
+        )
+
+        assert outcome.metadata["observed_copies_in_aliquot"].item() == 1
+        assert not bool(outcome.detected_mask)
+        assert bool(outcome.censored_mask)
+        assert float(outcome.observed_values) == pytest.approx(0.0)
+
+    def test_disconnected_fluorescence_objects_do_not_share_a_label(self) -> None:
+        image = np.zeros((30, 40))
+        image[9:12, 7:10] = 5.0
+        image[10, 8] = 10.0
+        image[9:12, 29:32] = 2.0
+        image[10, 30] = 3.0
+
+        segmented = segment_optical_slice(
+            image,
+            SegmentationConfig(
+                threshold_std=1.0,
+                min_dynamic_fraction=0.1,
+                min_distance_px=15,
+                min_size_px=1,
+            ),
+        )
+
+        assert segmented.count == 2
+        left_labels = set(np.unique(segmented.labels[9:12, 7:10])) - {0}
+        right_labels = set(np.unique(segmented.labels[9:12, 29:32])) - {0}
+        assert len(left_labels) == 1
+        assert len(right_labels) == 1
+        assert left_labels.isdisjoint(right_labels)
+
+    def test_hierarchy_default_seeding_independently_samples_replicates(self) -> None:
+        counts = np.zeros((1, 1, 2, 2))
+        counts[:] = [70.0, 30.0]
+        spec = HierarchySpec(n_cages=1, mice_per_cage=1, replicates_per_mouse=2)
+        samples = export_hierarchical_samples(counts, spec)
+        observations = apply_amplicon_sequencing_to_hierarchy(
+            samples,
+            n_reads=10,
+            lod_fraction=0.01,
+        )
+        first = observations[0].outcome.metadata["sampled_counts"]
+        second = observations[1].outcome.metadata["sampled_counts"]
+
+        assert not np.array_equal(first, second)
+
+    def test_percent_hierarchy_rows_export_percent_scale(self) -> None:
+        counts = np.array([[[[20.0, 80.0]]]])
+        spec = HierarchySpec(
+            n_cages=1,
+            mice_per_cage=1,
+            replicates_per_mouse=1,
+            unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+        )
+        sample = export_hierarchical_samples(counts, spec)[0]
+        observation = apply_amplicon_sequencing_to_hierarchy(
+            [sample],
+            n_reads=1000,
+            lod_fraction=0.01,
+            rng=np.random.default_rng(5),
+        )[0]
+        row = observation.row()
+
+        assert row["true_fractions"][0] == pytest.approx(20.0, abs=0.5)
+        assert row["detection_limit"] == pytest.approx(1.0)
+        assert max(row["observed_values"]) > 1.0
+
+    def test_absolute_units_are_rejected_for_composition_hierarchy_rows(self) -> None:
+        with pytest.raises(ValueError, match="composition rows"):
+            HierarchySpec(
+                n_cages=1,
+                mice_per_cage=1,
+                replicates_per_mouse=1,
+                unit=AssayUnit.CFU_PER_G_FECES,
+            )
