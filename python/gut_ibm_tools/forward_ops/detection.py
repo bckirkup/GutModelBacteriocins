@@ -132,7 +132,7 @@ def apply_sequencing_relative_abundance_lod(
     if np.any(fractions > 1.0):
         raise ValueError("true_fractions entries must lie in [0, 1]")
 
-    detected = fractions >= lod_fraction
+    detected = (fractions >= lod_fraction) & (fractions > 0.0)
     observed = np.where(detected, fractions, 0.0)
     if renormalize:
         total = float(np.sum(observed))
@@ -180,11 +180,12 @@ def observe_amplicon_sequencing(
     )
     metadata = dict(outcome.metadata)
     metadata.update({"n_reads": n_reads, "sampled_counts": sampled})
+    censored = outcome.censored_mask | ((counts > 0.0) & ~outcome.detected_mask)
     return DetectionOutcome(
         kind=outcome.kind,
         observed_values=outcome.observed_values,
         detected_mask=outcome.detected_mask,
-        censored_mask=outcome.censored_mask,
+        censored_mask=censored,
         detection_limit=outcome.detection_limit,
         metadata=metadata,
     )
@@ -241,7 +242,8 @@ def observe_qpcr_copies(
     expected_copies = values * scale
     observed_copies = np.asarray(generator.poisson(expected_copies))
     detected = observed_copies >= qpcr.lod_copies
-    reported = observed_copies.astype(np.float64) / scale
+    reported_raw = observed_copies.astype(np.float64) / scale
+    reported = np.where(detected, reported_raw, 0.0)
 
     return DetectionOutcome(
         kind=DetectionKind.QPCR_COPY_NUMBER,
