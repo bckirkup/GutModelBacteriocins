@@ -79,6 +79,11 @@ add_test(NAME multiscale_diagnostics_smoke
 set_tests_properties(multiscale_diagnostics_smoke PROPERTIES
   LABELS "diagnostic;slow")
 
+# Advisory Board Cycle 1 Phase-1 diagnostics (live null pairs, reattach_p0).
+add_executable(advisory_phase1
+  ${CMAKE_SOURCE_DIR}/experiments/advisory_cycle1_phase1/advisory_phase1.cpp)
+target_link_libraries(advisory_phase1 PRIVATE gutibm)
+
 function(gutibm_add_test name source)
   cmake_parse_arguments(ARG "" "" "LABELS;COMPILE_DEFINITIONS;SHARDS" ${ARGN})
   set(exe test_${name})

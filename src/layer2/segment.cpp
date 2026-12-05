@@ -1408,17 +1408,22 @@ void MucusSegment::permute_patch_order_for_testing(
 
 void MucusSegment::for_each_colonist(
     const std::function<void(const Agent&)>& f) const {
+  for_each_patch_colonist([&f](const Patch&, const Agent& a) { f(a); });
+}
+
+void MucusSegment::for_each_patch_colonist(
+    const std::function<void(const Patch&, const Agent&)>& f) const {
   for (const Patch& patch : patches_) {
     if (patch.live) {
       const auto it = live_.find(patch.id);
       if (it == live_.end()) continue;
       for (const Agent& a : it->second.sim->agents()) {
         if (a.state == PhenoState::DEAD) continue;
-        f(a);
+        f(patch, a);
       }
     } else {
       for (const Agent& a : patch.colonists) {
-        f(a);
+        f(patch, a);
       }
     }
   }
