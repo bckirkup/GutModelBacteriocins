@@ -35,6 +35,7 @@ Keys starting with `_` are ignored by the parser (except as documentation).
 | `plasmid_overrides` | object | Per-plasmid overrides (`retardation`, `diff_coeff`, `burst_size`, …) |
 | `layer2` / `layer3` | object / dot keys | Spec 13 multiscale segment and colon-chain configuration |
 | `prophage` | object / dot keys | Spec 14 temperate prophage carriage, Hill induction, and virion parameters |
+| `qssa` | object / dot keys | QSSA toxin evaluation and FMM near/far partitioning |
 | `memory` | object / dot keys | Host chemical-field RAM budget and replicated multi-rank OOM policy |
 | `checkpoint_file` | string | HDF5 checkpoint for restart |
 | `checkpoint_step` | string | Optional step group name to restore |
@@ -73,7 +74,7 @@ Many subsystems use **dot-key toggles** in flat JSON:
 | `prophage.enabled` | false | Temperate prophage carriage, SOS/damage induction, and virion field (Spec 14) |
 | `crypts_enabled` | false | Crypt refugia (zero-flow zones) |
 | `adaptive_dt_enabled` | false | CFL-like adaptive biological timestep |
-| `use_fmm` | false | Barnes–Hut FMM far-field acceleration |
+| `qssa.use_fmm` | false | Barnes–Hut FMM far-field acceleration (legacy `use_fmm` accepted) |
 | `chemistry.toxin_evaluation` | `"grid"` | Toxin exposure mode: `"grid"` or `"agents"` |
 | `chemistry.toxin_lumping` | `"per_receptor"` | Toxin spatial model: receptor-specific fields or one all-source field |
 | `chemistry.species_subset` | `"full"` | Scientific species set: `"full"`, `"nutrient_only"`, or `"carbon_only"` |

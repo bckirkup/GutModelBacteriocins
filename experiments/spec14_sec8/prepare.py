@@ -71,6 +71,18 @@ COMMON = {
     # if it fires in a campaign, the correct response is to investigate the
     # carbon solve rather than silently absorb negative concentrations.
     "qssa.drift_envelope_policy": "auto",
+    # FMM is mandatory with the reduced cutoff: the cutoff is a near/far
+    # partition, not a physical truncation.  40 um is below half of the
+    # shortest periodic span (the 100 um vitro cube), so periodic images do
+    # not collapse every pair into the direct near field.  theta and expansion
+    # order stay at the shipped values already exercised by gpu_fmm_parity;
+    # only FMM activation and the near/far partition are campaign-specific.
+    # The exact shipped defaults (FMM off, cutoff 200 um) are unchanged; this
+    # is an explicit campaign choice.
+    "qssa.use_fmm": True,
+    "qssa.fmm_theta": 0.5,
+    "qssa.fmm_expansion_order": 2,
+    "qssa.toxin_cutoff": 40e-6,
     "closure.enforce_reaction_clip": True,
     "closure.reaction_clip_tolerance_fraction": 0.0,
     # Raised off the 1e8 cells/mL default, which fires before either arm has
