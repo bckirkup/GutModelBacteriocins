@@ -166,6 +166,8 @@ gutibm_add_test(fmm test_fmm.cpp LABELS "unit"
     config_defaults
     periodic_cross_seam_accuracy
     small_campaign_domain_voxelbox_partition
+    campaign_near_cutoff_accuracy
+    near_cutoff_solver_partition_parity
     subquadratic_m2l_scaling
     benchmark_100k_sources)
 set_tests_properties(fmm_benchmark_100k_sources PROPERTIES LABELS "benchmark;slow")

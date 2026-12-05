@@ -73,6 +73,15 @@ COMMON = {
     "qssa.drift_envelope_policy": "auto",
     "closure.enforce_reaction_clip": True,
     "closure.reaction_clip_tolerance_fraction": 0.0,
+    # These patches are smaller than the legacy 200 um toxin cutoff.  Keep the
+    # physical cutoff unchanged, but partition exact FMM near-field work at
+    # 20 um so periodic x/y cannot degenerate into an all-near dense solve.
+    # qssa.fmm_near_cutoff is a numerical partition only; it is not a shorter
+    # toxin interaction range.  The conservative theta keeps sampled small-domain
+    # expansion error below one percent in the fmm campaign regression shard.
+    "use_fmm": True,
+    "fmm_theta": 0.3,
+    "qssa.fmm_near_cutoff": 20e-6,
     # Raised off the 1e8 cells/mL default, which fires before either arm has
     # a measurable ratio, but not disabled: 1e10 cells/mL is the density at
     # which these domains are physically jammed, and past it the run is

@@ -12,5 +12,6 @@
   "nutrient_cutoff": 25e-6,
   "use_fmm": true,
   "fmm_theta": 0.3,
-  "fmm_expansion_order": 2
+  "fmm_expansion_order": 2,
+  "qssa.fmm_near_cutoff": 40e-6
 }

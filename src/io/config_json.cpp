@@ -1144,6 +1144,9 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   bool_key("use_fmm", cfg.qssa.use_fmm);
   real_key("fmm_theta", cfg.qssa.fmm_theta);
   int_key("fmm_expansion_order", cfg.qssa.fmm_expansion_order);
+  if (cfg.qssa.fmm_near_cutoff.has_value()) {
+    real_key("qssa.fmm_near_cutoff", *cfg.qssa.fmm_near_cutoff);
+  }
   real_key("division_threshold", cfg.fixes.metabolism.division_threshold);
   real_key("bacteriostasis_threshold", cfg.fixes.metabolism.bacteriostasis_threshold);
   real_key("maintenance_rate", cfg.fixes.metabolism.maintenance_rate);
