@@ -64,6 +64,8 @@ inline Real oxygen_vbf_sink_rate(const OxygenConfig& oxygen) {
 struct AcetateConfig {
   bool enabled = false;
   Real D_free = 1.2e-9;
+  Real initial_conc = 0.0;           // mol/m^3
+  Real boundary_conc = 0.0;          // mol/m^3 at the epithelial boundary
   Real vbf_production = 1.0e-3;     // mol/m^3/s
   Real vbf_consumption = 2.0e-4;    // mol/m^3/s
   Real overflow_threshold = 3.0e-4;   // 1/s

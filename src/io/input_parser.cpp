@@ -514,12 +514,14 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     if (idx < 0) {
       cfg.chemicals.emplace_back(
           species::ACETATE, cfg.chem_env.acetate.D_free, 1.0,
-          0.0, 0.0, 0.0, false, k_z_lambda, true);
+          cfg.chem_env.acetate.initial_conc,
+          cfg.chem_env.acetate.boundary_conc,
+          0.0, false, k_z_lambda, true);
     } else {
       auto& spec = cfg.chemicals[static_cast<size_t>(idx)];
       spec.diff_coeff = cfg.chem_env.acetate.D_free;
-      spec.initial_conc = 0.0;
-      spec.boundary_conc = 0.0;
+      spec.initial_conc = cfg.chem_env.acetate.initial_conc;
+      spec.boundary_conc = cfg.chem_env.acetate.boundary_conc;
       spec.diffusion_enabled = true;
     }
   }
@@ -1627,6 +1629,11 @@ bool apply_metabolism_key(SimulationConfig& cfg, std::string_view key, const std
         parse_config_real(key, val);
     return true;
   }
+  if (key == "yield_carbon"
+      || key == "metabolism.yield_carbon") {
+    cfg.fixes.metabolism.yield_carbon = parse_positive_config_real(key, val);
+    return true;
+  }
   if (key == "delivery_far_field_radius"
       || key == "metabolism.delivery_far_field_radius"
       || key == "metabolism_delivery_far_field_radius") {
@@ -1658,6 +1665,12 @@ bool apply_metabolism_key(SimulationConfig& cfg, std::string_view key, const std
       || key == "metabolism.b12_growth_essential"
       || key == "metabolism_b12_growth_essential") {
     cfg.fixes.metabolism.b12_growth_essential = parse_bool_config(val);
+    return true;
+  }
+  if (key == "iron_uptake_enabled"
+      || key == "metabolism.iron_uptake_enabled"
+      || key == "metabolism_iron_uptake_enabled") {
+    cfg.fixes.metabolism.iron_uptake_enabled = parse_bool_config(val);
     return true;
   }
   if (key == "metE_penalty")            { cfg.fixes.metabolism.metE_penalty = parse_config_real(key, val); return true; }
@@ -1827,6 +1840,12 @@ bool apply_acetate_dyn_key(SimulationConfig& cfg, std::string_view key, const st
   }
   if (key == "acetate.D_free" || key == "acetate_D_free") {
     cfg.chem_env.acetate.D_free = parse_config_real(key, val); return true;
+  }
+  if (key == "acetate.initial_conc" || key == "acetate_initial_conc") {
+    cfg.chem_env.acetate.initial_conc = parse_config_real(key, val); return true;
+  }
+  if (key == "acetate.boundary_conc" || key == "acetate_boundary_conc") {
+    cfg.chem_env.acetate.boundary_conc = parse_config_real(key, val); return true;
   }
   if (key == "acetate.vbf_production" || key == "acetate_vbf_production") {
     cfg.chem_env.acetate.vbf_production = parse_config_real(key, val); return true;

@@ -29,3 +29,6 @@ practice_outputs/*_status.json
 
 # Host-transit sensitivity local run artifacts
 experiments/host_transit_sensitivity/out/
+
+# ADV-012 local measurement artifacts
+experiments/adv012_checks/out/
