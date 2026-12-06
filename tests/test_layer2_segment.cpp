@@ -2171,43 +2171,43 @@ void test_live_patch_prophage_lytic_mortality_closure() {
 //
 // Graded sensitivity: deepening the crypt zone puts more of the patch's
 // cells out of the swept region, so contraction departures must fall.
+Int contraction_departures_at_crypt_depth(Real crypt_depth_m) {
+  SimulationConfig cfg = live_cfg_for_test();
+  cfg.seed = 20261206;
+  cfg.time.bio_dt = 60.0;
+  cfg.time.total_time = 20.0 * 60.0;
+  cfg.layer2.n_patches = 1;
+  cfg.layer2.patch_lateral_m = 40.0e-6;
+  cfg.layer2.patch_depth_m = 40.0e-6;
+  cfg.layer2.crypt = {1.0, 0.50, 5.6e-6, 2.0};
+  cfg.layer2.exposed_proximal = {0.0, 0.50, 2.8e-5, 1.0};
+  cfg.layer2.exposed_distal = {0.0, 0.50, 5.6e-5, 0.5};
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 30;
+  cfg.layer2.contraction_rate_per_min = 60.0;  // fires every step
+  cfg.layer2.agent_loss_fraction = 0.2;
+  cfg.layer2.reattach_prob_per_transit = 0.0;
+  cfg.layer2.bloom_factor = 100.0;
+  cfg.layer2.invalid_patch_fraction_stop = 1.0;
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer2.live_physics_mode = "inherit";  // shipped shelter_scale = 0
+  cfg.advection.radial_turnover = 600.0;
+  cfg.advection.crypt_depth = crypt_depth_m;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  assert(seg.patches()[0].live);
+  assert(seg.run() == 0);
+  assert(seg.ledger_closed());
+  return seg.ledger().contraction_departures;
+}
+
 void test_crypt_aware_contraction_harvest() {
-  const auto run_depth = [](Real crypt_depth_m) {
-    SimulationConfig cfg = live_cfg_for_test();
-    cfg.seed = 20261206;
-    cfg.time.bio_dt = 60.0;
-    cfg.time.total_time = 20.0 * 60.0;
-    cfg.layer2.n_patches = 1;
-    cfg.layer2.patch_lateral_m = 40.0e-6;
-    cfg.layer2.patch_depth_m = 40.0e-6;
-    cfg.layer2.crypt = {1.0, 0.50, 5.6e-6, 2.0};
-    cfg.layer2.exposed_proximal = {0.0, 0.50, 2.8e-5, 1.0};
-    cfg.layer2.exposed_distal = {0.0, 0.50, 5.6e-5, 0.5};
-    cfg.layer2.initial_patch_fraction = 1.0;
-    cfg.layer2.initial_founder_cells = 30;
-    cfg.layer2.contraction_rate_per_min = 60.0;  // fires every step
-    cfg.layer2.agent_loss_fraction = 0.2;
-    cfg.layer2.reattach_prob_per_transit = 0.0;
-    cfg.layer2.bloom_factor = 100.0;
-    cfg.layer2.invalid_patch_fraction_stop = 1.0;
-    cfg.layer2.audit.patch_index = 0;
-    cfg.layer2.audit.halt_on_exceed = false;
-    cfg.layer2.live_physics_mode = "inherit";  // shipped shelter_scale = 0
-    cfg.advection.radial_turnover = 600.0;
-    cfg.advection.crypt_depth = crypt_depth_m;
-
-    MucusSegment seg;
-    seg.init(cfg);
-    assert(seg.patches()[0].live);
-    assert(seg.run() == 0);
-    assert(seg.ledger_closed());
-    return seg.ledger().contraction_departures;
-  };
-
-  const std::vector<Real> depths = {0.0, 10.0e-6, 40.0e-6};
+  const std::vector depths = {0.0, 10.0e-6, 40.0e-6};
   std::vector<Int> departures;
   departures.reserve(depths.size());
-  for (const Real d : depths) departures.push_back(run_depth(d));
+  for (const Real d : depths) departures.push_back(contraction_departures_at_crypt_depth(d));
 
   // Monotone shelter: a deeper crypt zone never costs more cells.
   assert(std::is_sorted(departures.rbegin(), departures.rend()));
@@ -2223,36 +2223,36 @@ void test_crypt_aware_contraction_harvest() {
 // bloom_factor x baseline_count used to be rounded into an Int: a large
 // bloom_factor (an "effectively off" guard) overflowed to a negative
 // bound and halted every patch on the first step.
+Int bloom_halted_patches(Real bloom_factor) {
+  SimulationConfig cfg = base_cfg();
+  auto& l = cfg.layer2;
+  l.n_patches = 8;
+  l.initial_patch_fraction = 1.0;
+  l.initial_founder_cells = 5;
+  l.initial_pool_cells = 2000;
+  l.transit_half_life_s = 600.0;
+  l.reattach_prob_per_transit = 1.0;
+  l.establish_prob_single = 1.0;
+  l.bloom_factor = bloom_factor;
+  l.bloom_sustain_s = 0.0;
+  l.contraction_rate_per_min = 0.0;
+  l.invalid_patch_fraction_stop = 1.0;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  for (int i = 0; i < 60; ++i) seg.step(cfg.time.bio_dt);
+  assert(seg.ledger_closed());
+  Int halted = 0;
+  for (const auto& p : seg.patches()) {
+    if (p.status == PatchStatus::BloomHalted) ++halted;
+  }
+  return halted;
+}
+
 void test_bloom_bound_no_integer_overflow() {
-  const auto halted_patches = [](Real bloom_factor) {
-    SimulationConfig cfg = base_cfg();
-    auto& l = cfg.layer2;
-    l.n_patches = 8;
-    l.initial_patch_fraction = 1.0;
-    l.initial_founder_cells = 5;
-    l.initial_pool_cells = 2000;
-    l.transit_half_life_s = 600.0;
-    l.reattach_prob_per_transit = 1.0;
-    l.establish_prob_single = 1.0;
-    l.bloom_factor = bloom_factor;
-    l.bloom_sustain_s = 0.0;
-    l.contraction_rate_per_min = 0.0;
-    l.invalid_patch_fraction_stop = 1.0;
-
-    MucusSegment seg;
-    seg.init(cfg);
-    for (int i = 0; i < 60; ++i) seg.step(cfg.time.bio_dt);
-    assert(seg.ledger_closed());
-    Int halted = 0;
-    for (const auto& p : seg.patches()) {
-      if (p.status == PatchStatus::BloomHalted) ++halted;
-    }
-    return halted;
-  };
-
-  const Int tight = halted_patches(1.5);
-  const Int loose = halted_patches(50.0);
-  const Int off = halted_patches(1.0e9);
+  const Int tight = bloom_halted_patches(1.5);
+  const Int loose = bloom_halted_patches(50.0);
+  const Int off = bloom_halted_patches(1.0e9);
   assert(tight > 0);             // the guard still fires when it should
   assert(loose <= tight);        // graded: a looser bound halts no more
   assert(off == 0);              // 1e9 x baseline must not wrap negative
