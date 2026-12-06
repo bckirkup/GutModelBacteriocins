@@ -747,10 +747,19 @@ void MucusSegment::init_live_slots() {
       // Harvest selects among live cells only: an agent already killed by
       // biology this step is booked once via StepEvents mortality
       // (ledger_.biological_deaths) and must not also depart as a fragment.
+      // Crypt shelter: when Layer-1 crypt flow is inherited on this
+      // patch, cells inside the crypt are physically out of the
+      // contraction-swept lumen-facing mucus and are not harvested.
+      // Without this, `inherit` removes the Layer-2 shelter
+      // (live_crypt_contraction_shelter_scale = 0) on the assumption
+      // that Layer-1 provides it, and no layer does.
+      const bool crypt_shelter = cfg_->layer2.resolved_live_crypt_flow();
       std::vector<Int> order;
       order.reserve(agents.size());
       for (Int i = 0; i < static_cast<Int>(agents.size()); ++i) {
-        if (agents[i].state != PhenoState::DEAD) order.push_back(i);
+        if (agents[i].state == PhenoState::DEAD) continue;
+        if (crypt_shelter && agents[i].flags.in_crypt) continue;
+        order.push_back(i);
       }
       const Int n = static_cast<Int>(order.size());
       const Int take = std::min<Int>(
@@ -1162,10 +1171,12 @@ void MucusSegment::guard_update(Patch& patch, Real dt) {
         {patch.id, patch.status, step_count_ + 1, time_ + dt});
     return;
   }
-  const Int bound = static_cast<Int>(
-      std::llround(cfg_->layer2.bloom_factor *
-                   static_cast<Real>(patch.baseline_count)));
-  if (patch.baseline_count > 0 && n > bound) {
+  // Compared in Real: bloom_factor x baseline can exceed the Int range,
+  // and a narrowing cast used to wrap negative and halt every patch
+  // immediately.
+  const Real bound = cfg_->layer2.bloom_factor *
+                     static_cast<Real>(patch.baseline_count);
+  if (patch.baseline_count > 0 && static_cast<Real>(n) > bound) {
     if (patch.bloom_excess_since < 0.0) {
       patch.bloom_excess_since = time_;
     }
