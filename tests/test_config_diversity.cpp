@@ -484,6 +484,36 @@ void test_prophage_toggle_changes_outcome() {
   std::cout << "  test_prophage_toggle_changes_outcome: PASSED\n";
 }
 
+void test_adv012_parser_keys_change_outcome() {
+  const auto parse_adv012 = [](const char* json) {
+    SimulationConfig cfg = growth_baseline(9101);
+    assert(ConfigJson::parse_document(cfg, json));
+    InputParser::finalize_config(cfg);
+    return cfg;
+  };
+  const SimulationConfig control = parse_adv012(
+      "{\"metabolism.yield_carbon\":0.5,"
+      "\"metabolism.iron_uptake_enabled\":false,"
+      "\"acetate.enabled\":true,"
+      "\"acetate.initial_conc\":0.0,"
+      "\"acetate.boundary_conc\":0.0}");
+  const SimulationConfig varied = parse_adv012(
+      "{\"metabolism.yield_carbon\":20.0,"
+      "\"metabolism.iron_uptake_enabled\":false,"
+      "\"acetate.enabled\":true,"
+      "\"acetate.initial_conc\":80.0,"
+      "\"acetate.boundary_conc\":80.0}");
+
+  assert(std::abs(control.fixes.metabolism.yield_carbon - 0.5) < 1e-12);
+  assert(std::abs(varied.fixes.metabolism.yield_carbon - 20.0) < 1e-12);
+  assert(!varied.fixes.metabolism.iron_uptake_enabled);
+  assert(std::abs(varied.chem_env.acetate.initial_conc - 80.0) < 1e-12);
+  assert(ConfigJson::serialize_document(control)
+         != ConfigJson::serialize_document(varied));
+  assert(run_fingerprint(control) != run_fingerprint(varied));
+  std::cout << "  test_adv012_parser_keys_change_outcome: PASSED\n";
+}
+
 void test_same_config_is_reproducible() {
   SimulationConfig cfg = growth_baseline(9001);
   const uint64_t fp1 = run_fingerprint(cfg);
@@ -510,6 +540,7 @@ int main() {
   test_carbon_epithelial_boundary_changes_outcome();
   test_uptake_limit_changes_outcome();
   test_prophage_toggle_changes_outcome();
+  test_adv012_parser_keys_change_outcome();
   test_same_config_is_reproducible();
   std::cout << "All config diversity tests passed.\n";
   return 0;

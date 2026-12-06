@@ -492,6 +492,14 @@ std::vector<Probe> build_probes() {
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.carbon_maintenance_rate;
                 }, 2.0e-5, false));
+  v.push_back(R("metabolism.yield_carbon",
+                [](const SimulationConfig& c) {
+                  return c.fixes.metabolism.yield_carbon;
+                }, 3.33, false));
+  v.push_back(R("yield_carbon",
+                [](const SimulationConfig& c) {
+                  return c.fixes.metabolism.yield_carbon;
+                }, 3.33, false));
   v.push_back(B("b12_growth_essential",
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.b12_growth_essential;
@@ -503,6 +511,18 @@ std::vector<Probe> build_probes() {
   v.push_back(B("metabolism_b12_growth_essential",
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.b12_growth_essential;
+                }, false));
+  v.push_back(B("metabolism.iron_uptake_enabled",
+                [](const SimulationConfig& c) {
+                  return c.fixes.metabolism.iron_uptake_enabled;
+                }, false));
+  v.push_back(B("iron_uptake_enabled",
+                [](const SimulationConfig& c) {
+                  return c.fixes.metabolism.iron_uptake_enabled;
+                }, false));
+  v.push_back(B("metabolism_iron_uptake_enabled",
+                [](const SimulationConfig& c) {
+                  return c.fixes.metabolism.iron_uptake_enabled;
                 }, false));
   v.push_back(R("metE_penalty", [](const SimulationConfig& c) { return c.fixes.metabolism.metE_penalty; }));
   v.push_back(R("metE_acetate_km", [](const SimulationConfig& c) { return c.fixes.metabolism.metE_acetate_km; }));
@@ -815,6 +835,8 @@ std::vector<Probe> build_probes() {
   // ── Acetate (Spec 1) ──────────────────────────────────────────────────────
   add_ns_bool(v, "acetate.enabled", "acetate_enabled", [](const SimulationConfig& c) { return c.chem_env.acetate.enabled; });
   add_ns_real(v, "acetate.D_free", "acetate_D_free", [](const SimulationConfig& c) { return c.chem_env.acetate.D_free; });
+  add_ns_real(v, "acetate.initial_conc", "acetate_initial_conc", [](const SimulationConfig& c) { return c.chem_env.acetate.initial_conc; });
+  add_ns_real(v, "acetate.boundary_conc", "acetate_boundary_conc", [](const SimulationConfig& c) { return c.chem_env.acetate.boundary_conc; });
   add_ns_real(v, "acetate.vbf_production", "acetate_vbf_production", [](const SimulationConfig& c) { return c.chem_env.acetate.vbf_production; });
   add_ns_real(v, "acetate.vbf_consumption", "acetate_vbf_consumption", [](const SimulationConfig& c) { return c.chem_env.acetate.vbf_consumption; });
   add_ns_real(v, "acetate.overflow_threshold", "acetate_overflow_threshold", [](const SimulationConfig& c) { return c.chem_env.acetate.overflow_threshold; });

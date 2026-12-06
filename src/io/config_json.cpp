@@ -1078,6 +1078,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("oxygen.k_ROS_funded", cfg.chem_env.oxygen.k_ROS_funded);
   bool_key("acetate.enabled", cfg.chem_env.acetate.enabled);
   real_key("acetate.D_free", cfg.chem_env.acetate.D_free);
+  real_key("acetate.initial_conc", cfg.chem_env.acetate.initial_conc);
+  real_key("acetate.boundary_conc", cfg.chem_env.acetate.boundary_conc);
   real_key("acetate.vbf_production", cfg.chem_env.acetate.vbf_production);
   real_key("acetate.vbf_consumption", cfg.chem_env.acetate.vbf_consumption);
   real_key("acetate.overflow_threshold", cfg.chem_env.acetate.overflow_threshold);
@@ -1158,6 +1160,7 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("maintenance_rate", cfg.fixes.metabolism.maintenance_rate);
   real_key("carbon_maintenance_rate",
            cfg.fixes.metabolism.carbon_maintenance_rate);
+  real_key("metabolism.yield_carbon", cfg.fixes.metabolism.yield_carbon);
   real_key("delivery_far_field_radius",
            cfg.fixes.metabolism.delivery_far_field_radius);
   bool_key("acid_inhibition_enabled",
@@ -1167,6 +1170,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("acetate_pKa", cfg.fixes.metabolism.acetate_pKa);
   bool_key("metabolism.b12_growth_essential",
            cfg.fixes.metabolism.b12_growth_essential);
+  bool_key("metabolism.iron_uptake_enabled",
+           cfg.fixes.metabolism.iron_uptake_enabled);
   real_key("metE_penalty", cfg.fixes.metabolism.metE_penalty);
   real_key("metE_acetate_km", cfg.fixes.metabolism.metE_acetate_km);
   real_key("metE_acetate_max_factor", cfg.fixes.metabolism.metE_acetate_max_factor);
