@@ -1631,7 +1631,7 @@ bool apply_metabolism_key(SimulationConfig& cfg, std::string_view key, const std
   }
   if (key == "yield_carbon"
       || key == "metabolism.yield_carbon") {
-    cfg.fixes.metabolism.yield_carbon = parse_config_real(key, val);
+    cfg.fixes.metabolism.yield_carbon = parse_positive_config_real(key, val);
     return true;
   }
   if (key == "delivery_far_field_radius"
