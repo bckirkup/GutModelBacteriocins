@@ -286,6 +286,8 @@ def extract_patch(name, seed, rc, runtime):
         term = None
         if "run_provenance" in f and "termination_cause" in f["run_provenance"]:
             term = fixed_text(f["run_provenance"]["termination_cause"][()])
+        if term != "horizon_reached":
+            raise RuntimeError(f"patch {name} seed {seed} ended early: {term}")
         return {
             "group": "patch", "scenario": name, "seed": seed, "rc": rc,
             "runtime_s": runtime, "final_step": step_name,
@@ -347,7 +349,11 @@ def run_chain(job):
     cfgp = OUT / f"chain_{name}_seed{seed}.json"
     logp = OUT / f"chain_{name}_seed{seed}.log"
     cfgp.write_text(json.dumps(chain_cfg(name, seed), indent=2))
+    for suffix in ("timeseries.csv", "prov.json"):
+        (OUT / f"chain_{name}_seed{seed}_{suffix}").unlink(missing_ok=True)
     rc, runtime = run_command(cfgp, logp)
+    if rc != 0:
+        raise RuntimeError(f"chain {name} seed {seed} failed rc={rc}; see {logp}")
     return extract_chain(name, seed, rc, runtime)
 
 
@@ -362,9 +368,11 @@ def mean_rows(results, group, scenario):
     return rows
 
 
-def render(results, elapsed):
+def render(results, elapsed, ledger_path=LEDGER):
+    ledger_title = ("# ADV-012 pre-fix baseline ledger" if ledger_path == LEDGER
+                    else "# ADV-012 measurement ledger")
     lines = [
-        "# ADV-012 pre-fix baseline ledger",
+        ledger_title,
         "",
         "Measured pre-fix baseline for the Advisory Cycle 1 bioenergetics and lumen/transit questions. The patch arms are controlled single-patch sensitivity measurements with VBF coupling and washout disabled; they isolate carbon cost, maintenance, mucosal oxygen boundary, and SCFA inhibition. The chain arms measure Layer-3 integration at the existing pre-fix reattach/harvest structure.",
         "",
@@ -402,7 +410,7 @@ def render(results, elapsed):
         f"Harness wall time: {elapsed:.1f} s. Raw generated configs, logs, HDF5/CSV outputs, and provenance are local artifacts under `experiments/adv012_checks/out/`; this file is the committed measured readout.",
         "",
     ]
-    LEDGER.write_text("\n".join(lines))
+    ledger_path.write_text("\n".join(lines))
 
 
 def main():
@@ -412,6 +420,7 @@ def main():
     ap.add_argument("--scenario")
     ap.add_argument("--seeds", type=int, nargs="*", default=SEEDS)
     ap.add_argument("--skip-run", action="store_true")
+    ap.add_argument("--ledger", type=Path, default=LEDGER)
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     if not BIN.exists():
@@ -443,8 +452,11 @@ def main():
             results = list(ex.map(one, jobs))
     (OUT / "adv012_results.json").write_text(json.dumps(results, indent=2))
     if not args.scenario:
-        render(results, time.time() - t0)
-        print(f"wrote {LEDGER}")
+        if args.group == "all" and args.seeds == SEEDS:
+            render(results, time.time() - t0, args.ledger)
+            print(f"wrote {args.ledger}")
+        else:
+            print(json.dumps(results, indent=2))
     else:
         print(json.dumps(results, indent=2))
     return 0

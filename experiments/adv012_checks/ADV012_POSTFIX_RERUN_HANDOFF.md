@@ -28,7 +28,7 @@ scenario and seed.
 
 1. Build the serial executable with the post-fix checkout:
    `CC=gcc-13 CXX=g++-13 cmake -S . -B build-serial -DCMAKE_BUILD_TYPE=Release -DGUTIBM_USE_MPI=OFF -DGUTIBM_USE_HDF5=ON -DGUTIBM_USE_OPENMP=OFF -DHDF5_ROOT=/usr/lib/x86_64-linux-gnu/hdf5/serial -DHDF5_PREFER_PARALLEL=OFF && cmake --build build-serial -j2 --target gut_ibm`
-2. Run `python/.venv311/bin/python experiments/adv012_checks/run_adv012_checks.py --jobs 5`.
+2. Run `python/.venv311/bin/python experiments/adv012_checks/run_adv012_checks.py --jobs 5 --ledger experiments/adv012_checks/ADV012_POSTFIX_LEDGER.md`.
 3. Do not reuse pre-fix HDF5/CSV outputs as post-fix measurements. The script writes a
    fresh `experiments/adv012_checks/out/` tree on each run.
 4. Compare the new ledger against the pre-fix ledger by scenario and seed. At minimum:
