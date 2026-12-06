@@ -90,11 +90,15 @@ class LumenCompartment {
 
   // Phase 1: compute the step from the pre-step snapshot. `occupancy`
   // is the region mucosal occupancy fraction for p_attach.
+  // `attach_area_fraction` is the fraction of the region's mucosal
+  // surface the simulated patch grid represents: reattachment attempts
+  // are drawn from the whole regional luminal pool, so only that
+  // fraction of them can land on simulated mucosa.
   [[nodiscard]] LumenStepPlan compute(
       Real dt, const Layer3RegionConfig& rc, const Layer3Config& global,
       const LumenPhysio& physio, const LuminalScalars& upstream_scalars,
-      Real occupancy_fraction, Int step_index, int region_index,
-      uint64_t seed) const;
+      Real occupancy_fraction, Real attach_area_fraction, Int step_index,
+      int region_index, uint64_t seed) const;
 
   // Phase 2: commit `plan`, subtract `deposited` (cells the chain
   // actually placed into mucosa), and merge the upstream plan's

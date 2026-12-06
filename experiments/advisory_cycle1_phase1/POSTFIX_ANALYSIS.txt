@@ -1,0 +1,47 @@
+
+## live live_inherit_default_s*.json: n_seeds=10 sha=d506ef4bcb bf=10 mode=inherit
+termination: {'incomplete_unknown': 10} closure_failures: 0
+  [live crypt patches] n=120
+    pool->live cells/patch: mean=11.28 median=11 frac_patches>=1=1.000
+    BloomHalted: 117/120 halt_h median=11.03 p10=9.38 p90=13.75 frac_halted_by_12h=0.683
+    t= 6h occ(N>=10)=112/120 halted=0 false_excl=0.152 mean|f-0.5|=0.217 median_N=51
+    t=12h occ(N>=10)=116/120 halted=82 false_excl=0.147 mean|f-0.5|=0.250 median_N=298
+    t=24h occ(N>=10)=117/120 halted=116 false_excl=0.128 mean|f-0.5|=0.252 median_N=304
+    t=48h occ(N>=10)=117/120 halted=117 false_excl=0.128 mean|f-0.5|=0.252 median_N=304
+  [tabulated crypt patches] n=54
+    BloomHalted: 0/54 halt_h median=nan p10=nan p90=nan frac_halted_by_12h=0.000
+    t= 6h occ(N>=10)=26/54 halted=0 false_excl=0.038 mean|f-0.5|=0.187 median_N=14
+    t=12h occ(N>=10)=24/54 halted=0 false_excl=0.042 mean|f-0.5|=0.194 median_N=16
+    t=24h occ(N>=10)=6/54 halted=0 false_excl=0.167 mean|f-0.5|=0.305 median_N=13
+    t=48h occ(N>=10)=0/54 halted=0 false_excl=nan mean|f-0.5|=nan median_N=nan
+
+## chain sweep
+l2_reattach p0 n | region: occ>=1 crypt/prox/dist (window 48-72h mean) | occ>=10 crypt/prox/dist | lumen | stool_cfu_g
+ 0.05       0 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.0000/0.0000/0.0000 | occ>=10 0.0000/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.0000/0.0000/0.0000 | occ>=10 0.0000/0.0000/0.0000 | lumen 1.7e+09
+      descending occ>=1 0.0090/0.0000/0.0000 | occ>=10 0.0054/0.0000/0.0000 | lumen 1.97e+09
+ 0.05   5e-06 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.0000/0.0000/0.0000 | occ>=10 0.0000/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.0000/0.0002/0.0002 | occ>=10 0.0000/0.0000/0.0000 | lumen 1.7e+09
+      descending occ>=1 0.0399/0.0002/0.0001 | occ>=10 0.0133/0.0000/0.0000 | lumen 1.97e+09
+ 0.05   5e-05 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.0000/0.0001/0.0000 | occ>=10 0.0000/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.0337/0.0041/0.0036 | occ>=10 0.0070/0.0000/0.0000 | lumen 1.7e+09
+      descending occ>=1 0.0824/0.0048/0.0038 | occ>=10 0.0086/0.0000/0.0000 | lumen 1.97e+09
+ 0.05  0.0005 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.0050/0.0002/0.0001 | occ>=10 0.0000/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.3190/0.0369/0.0339 | occ>=10 0.0174/0.0000/0.0000 | lumen 1.7e+09
+      descending occ>=1 0.4476/0.0402/0.0380 | occ>=10 0.1165/0.0000/0.0000 | lumen 1.97e+09
+ 0.05   0.005 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.0270/0.0023/0.0024 | occ>=10 0.0008/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.9346/0.2358/0.2315 | occ>=10 0.2983/0.0000/0.0000 | lumen 1.7e+09
+      descending occ>=1 0.9804/0.2708/0.2604 | occ>=10 0.7167/0.0000/0.0000 | lumen 1.97e+09
+ 0.05    0.05 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.2063/0.0239/0.0215 | occ>=10 0.0005/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 0.9997/0.6886/0.6777 | occ>=10 0.9424/0.0001/0.0002 | lumen 1.7e+09
+      descending occ>=1 1.0000/0.7239/0.7061 | occ>=10 0.9966/0.0002/0.0002 | lumen 1.97e+09
+ 0.05     0.5 n=3 closed=True term={'incomplete_unknown'} stool=2e+07
+      cecum      occ>=1 0.8162/0.1535/0.1568 | occ>=10 0.0935/0.0000/0.0000 | lumen 2.55e+09
+      transverse occ>=1 1.0000/0.9311/0.9267 | occ>=10 1.0000/0.0039/0.0030 | lumen 1.7e+09
+      descending occ>=1 1.0000/0.9426/0.9355 | occ>=10 1.0000/0.0079/0.0044 | lumen 1.97e+09

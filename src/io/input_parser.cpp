@@ -2307,6 +2307,10 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
       rc->patch_supply_scale = parse_positive_config_real(key, val);
       return true;
     }
+    if (field == "mucosal_area_m2") {
+      rc->mucosal_area_m2 = parse_positive_config_real(key, val);
+      return true;
+    }
     return false;
   }
 

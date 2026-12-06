@@ -368,9 +368,18 @@ void ColonicChain::step(Real dt) {
     const Real occ =
         static_cast<Real>(obs.n_occupied_total) /
         std::max(1.0, static_cast<Real>(c.n_patches_per_region));
+    // Only the simulated sliver of the region's mucosa can receive
+    // reattachment attempts drawn from the whole regional lumen.
+    const Real patch_area_m2 =
+        cfg_->layer2.patch_lateral_m * cfg_->layer2.patch_lateral_m;
+    const Real area_fraction = std::clamp(
+        static_cast<Real>(c.n_patches_per_region) * patch_area_m2 /
+            std::max(1e-12,
+                     regions_cfg_[static_cast<size_t>(r)].mucosal_area_m2),
+        0.0, 1.0);
     plans[static_cast<size_t>(r)] = rs.lumen.compute(
         dt, regions_cfg_[static_cast<size_t>(r)], c, physio_,
-        inflow[static_cast<size_t>(r)], occ, step_count_,
+        inflow[static_cast<size_t>(r)], occ, area_fraction, step_count_,
         static_cast<int>(r), cfg_->seed);
   }
 

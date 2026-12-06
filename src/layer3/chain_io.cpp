@@ -201,7 +201,8 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"contraction_k0_per_min\": " << rc.contraction_k0_per_min
         << ", \"outflow_survival\": " << rc.outflow_survival
         << ", \"flora_density_cfu_ml\": " << rc.flora_density_cfu_ml
-        << ", \"patch_supply_scale\": " << rc.patch_supply_scale << "}"
+        << ", \"patch_supply_scale\": " << rc.patch_supply_scale
+        << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2 << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
   out << "    ]\n  },\n";
