@@ -233,6 +233,7 @@ All values from direct human measurements except where noted.
 | Outer mucus (colonized) | 0–200 µm, patchy | 0–200 µm | 0–200 µm | Heterogeneous |
 | Dominant motility | Mixing + retrograde | Bidirectional | Rhythmic 2–6/min + storage | Manometry |
 | Segment transit time | ~8–15 h | ~5–10 h | ~5–15 h | Total 25–40 h |
+| Gross mucosal surface area | ~0.10 m² | ~0.10 m² | ~0.10 m² | Helander & Fändriks 2014 (~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross); equal three-way split is a declared assumption |
 
 HAPCs: ~6/day total, 95% antegrade, 80% daytime, 120 mmHg, propagate >30 cm.
 Cyclic motor patterns: 2–6/min, local mixing over 3–5 cm haustral segments.
@@ -241,6 +242,13 @@ Retrograde patterns: ~6→35 per 2h postprandially.
 Note: Enterobacteria fraction does NOT show a significant proximal-distal
 gradient (P=0.09). Initialize E. coli at ~1–2% of mucosal community
 uniformly, with wide individual-level uncertainty (0.1–5%).
+
+Reattachment attempts are drawn from the whole regional luminal pool but
+can only land on the simulated patch grid, so `ColonicChain::step` scales
+them by `n_patches_per_region × patch_lateral_m² / mucosal_area_m2`
+(clamped to 1). Without that factor the simulated ~1.4 mm² of mucosa
+received the attempts of a whole region and crypt occupancy saturated at
+≥0.99 four decades below the default `reattach_p0`.
 
 #### Luminal growth compartment
 

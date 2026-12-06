@@ -48,6 +48,25 @@ struct Layer3RegionConfig {
   // (docs/gutibm_density_reconciliation.md). Declared interval 1e8-2e8.
   Real flora_density_cfu_ml = 1.0e8;
   Real patch_supply_scale = 1.0;       // scalar on per-type supply_mults
+  // Gross (non-microvillar) mucosal surface area of the region. The
+  // simulated patch grid covers only a sliver of a real colonic region,
+  // so luminal reattachment attempts are scaled by
+  // simulated_area / mucosal_area_m2 (see ColonicChain::step).
+  //
+  // Helander & Fandriks 2014, Scand J Gastroenterol (DOI:
+  // 10.3109/00365521.2014.898326), Results/Abstract: the large-intestine
+  // mucosa measures ~2 m^2 WITH ~6.5x microvillar amplification, i.e.
+  // ~0.31 m^2 of gross surface; their reported mean inner diameter
+  // 4.8 cm over a ~1.7 m large intestine gives pi*d*L = 0.26 m^2 by the
+  // same route. Taking ~0.30 m^2 of gross colonic surface and splitting
+  // it equally across the three regions gives 0.10 m^2 per region.
+  // Grade B for the colonic total (direct human morphometry, read from
+  // the Results text); the equal three-way split is a DECLARED
+  // ASSUMPTION (Grade C): per-segment areas (Sadahiro 1992, DOI:
+  // 10.1007/bf01794949) were not retrieved as numbers, and the split
+  // only moves the attempt flux by a factor of ~2 against a 4-decade
+  // effect.
+  Real mucosal_area_m2 = 0.10;
 };
 
 struct Layer3Config {

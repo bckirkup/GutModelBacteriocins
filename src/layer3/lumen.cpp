@@ -68,8 +68,8 @@ void LumenCompartment::add_cells(const std::vector<Agent>& cells) {
 LumenStepPlan LumenCompartment::compute(
     Real dt, const Layer3RegionConfig& rc, const Layer3Config& global,
     const LumenPhysio& physio, const LuminalScalars& upstream_scalars,
-    Real occupancy_fraction, Int step_index, int region_index,
-    uint64_t seed) const {
+    Real occupancy_fraction, Real attach_area_fraction, Int step_index,
+    int region_index, uint64_t seed) const {
   LumenStepPlan plan;
   const Real tau = std::max(rc.transit_h, 1e-6) * 3600.0;
   const Real washout = 1.0 - std::exp(-dt / tau);
@@ -82,7 +82,7 @@ LumenStepPlan LumenCompartment::compute(
                                       physio.acid_inhibition_max);
   const Real p_attach_cell =
       global.reattach_p0 * std::max(0.0, 1.0 - occupancy_fraction) *
-      (dt / tau);
+      std::clamp(attach_area_fraction, 0.0, 1.0) * (dt / tau);
 
   Real carbon_consumed_mol = 0.0;
   Real mu_weighted = 0.0;

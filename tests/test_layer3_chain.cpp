@@ -93,6 +93,13 @@ SimulationConfig base_cfg(bool uniform = false) {
   c.cecum.contraction_k0_per_min = 0.5;
   c.transverse.contraction_k0_per_min = 0.4;
   c.descending.contraction_k0_per_min = 0.3;
+  // These unit arms treat the simulated patch grid as the WHOLE region
+  // mucosa, so luminal reattachment attempts are not area-diluted
+  // (attach area fraction clamps to 1). Region-scale area dilution is
+  // covered by test_reattach_area_scaling().
+  c.cecum.mucosal_area_m2 = 1.0e-9;
+  c.transverse.mucosal_area_m2 = 1.0e-9;
+  c.descending.mucosal_area_m2 = 1.0e-9;
   c.lumen_seed_cells = 3000.0;
   c.hapc_rate_per_day = 20.0;
   c.alpha_hapc_per_min = 0.5;
@@ -511,10 +518,56 @@ void test_layer3_pulse_recovery_and_checkpoint_mucosal_deaths() {
 
 }  // namespace
 
+
+// ── Area-scaled luminal reattachment ─────────────────────────────────
+// Reattachment attempts are drawn from the WHOLE regional luminal pool
+// (~1e9 cells in a real region), but can only land on the simulated
+// patch grid, which covers a sliver of the region's mucosa. Without the
+// simulated-area / mucosal-area factor, crypt occupancy saturated at
+// >=0.99 four decades below the default reattach_p0.
+void test_reattach_area_scaling() {
+  const auto arrivals_for_area = [](Real area_m2, Real stool_g_per_day) {
+    SimulationConfig cfg = base_cfg();
+    cfg.layer3.reattach_p0 = 0.9;
+    cfg.layer3.cecum.mucosal_area_m2 = area_m2;
+    cfg.layer3.transverse.mucosal_area_m2 = area_m2;
+    cfg.layer3.descending.mucosal_area_m2 = area_m2;
+    cfg.layer3.stool_g_per_day = stool_g_per_day;
+    ColonicChain chain;
+    chain.init(cfg);
+    for (int i = 0; i < 60; ++i) chain.step(cfg.time.bio_dt);
+    assert(chain.ledger_closed());
+    Int external = 0;
+    for (Int r = 0; r < kRegionCount; ++r) {
+      external += chain.region(r).segment.ledger().external_arrivals;
+    }
+    return external;
+  };
+
+  // 40 patches x (300 um)^2 = 3.6e-6 m^2 of simulated mucosa.
+  const Real stool = SimulationConfig{}.layer3.stool_g_per_day;
+  const Int full = arrivals_for_area(1.0e-9, stool);   // fraction clamps to 1
+  const Int sliver = arrivals_for_area(1.0e-3, stool); // ~3.6e-3 of the region
+  const Int region = arrivals_for_area(0.10, stool);   // shipped region area
+
+  assert(full > 0);
+  assert(full >= sliver);
+  assert(sliver >= region);
+  // Live knob: covering the shipped region area must cut arrivals by
+  // more than an order of magnitude relative to the undiluted arm.
+  assert(region * 10 < full);
+
+  // Negative control: an observation-only knob must not move arrivals.
+  assert(arrivals_for_area(1.0e-9, 2.0 * stool) == full);
+  std::cout << "reattach_area_scaling: arrivals=" << full << '/' << sliver
+            << '/' << region << " (area 1e-9/1e-3/0.1 m^2)\n";
+}
+
 int main() {
   test_ledger_closure();
   test_order_invariance();
   test_genotype_preserving_reattach();
+  test_reattach_area_scaling();
 #ifdef GUTIBM_HDF5
   test_checkpoint_roundtrip();
 #endif
