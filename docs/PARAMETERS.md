@@ -1139,6 +1139,7 @@ Key Layer-2 live-patch and audit controls (full Layer-2/Layer-3 schema in [`SPEC
 | `layer2.live_crypt_contraction_shelter_scale` | `0.0` | fraction | Contraction shelter scaling `[0, 1]` to avoid double-counting crypt shelter |
 | `layer2.live_inherit_oxygen` | `false` | bool | Inherit outer `oxygen` and `k_ROS_*` settings into live slots (auto-enabled by `"inherit"`) |
 | `layer2.live_align_patch_table_delivery` | `false` | bool | Align live-slot `uptake_limit="delivery"` with `PatchTable` (auto-enabled by `"ladder_delivery"`) |
+| `layer3.<region>_mucosal_area_m2` | `0.10` | m² | Gross mucosal surface of a Layer-3 region (`cecum`, `transverse`, `descending`); scales luminal reattachment attempts by simulated patch area / region area. Helander & Fändriks 2014 (DOI 10.3109/00365521.2014.898326): ~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross, Grade B for the colonic total; the equal three-way split is a declared assumption |
 | `layer2.pulses` | `[]` | object[] | Scheduled Layer-2 perturbation pulses (JSON array; see [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md)) |
 
 ---
