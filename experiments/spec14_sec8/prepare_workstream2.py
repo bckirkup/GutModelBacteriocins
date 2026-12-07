@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> None:
                     strain["count"] = args.founder_count
             cfg["_workstream2"] = dict(cell, treatment=treatment, seed=seed)
             name = (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
-                    f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_{treatment}_s{seed}")
+                    f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
             emit(name, cfg, json.dumps(cell, sort_keys=True), output_root=args.output_dir)
 
 
