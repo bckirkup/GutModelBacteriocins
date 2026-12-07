@@ -62,23 +62,6 @@ def arm_name(meta: dict, seed: int) -> str:
     )
 
 
-def emit_arm(out_dir: Path, name: str, cfg: dict, meta: dict) -> None:
-    cfg["hdf5_file"] = str(out_dir / OUTPUT_H5)
-    input_path = out_dir / INPUT_JSON
-    metadata_path = out_dir / ARM_METADATA_JSON
-    rendered_input = render_json(cfg)
-    rendered_metadata = render_json(meta)
-    input_changed = not input_path.exists() or input_path.read_text() != rendered_input
-    metadata_changed = not metadata_path.exists() or metadata_path.read_text() != rendered_metadata
-    if (input_changed or metadata_changed) and (out_dir / OUTPUT_H5).exists():
-        raise FileExistsError(
-            f"refusing to regenerate changed arm over completed output: {out_dir}; "
-            "use a fresh output directory or remove the result deliberately"
-        )
-    write_rendered_json(input_path, rendered_input)
-    write_rendered_json(metadata_path, rendered_metadata)
-
-
 def factorial_designs(args: argparse.Namespace):
     return product(
         args.communities,
@@ -90,8 +73,8 @@ def factorial_designs(args: argparse.Namespace):
     )
 
 
-def prepare_factorial(args: argparse.Namespace) -> list[dict]:
-    rows = []
+def plan_factorial(args: argparse.Namespace) -> list[tuple[Path, dict, dict, dict]]:
+    planned = []
     for community, physical, b12_label, producer_state, toxin_arm, seed in factorial_designs(args):
         cfg, meta = build_factorial_config(
             community=community,
@@ -103,19 +86,50 @@ def prepare_factorial(args: argparse.Namespace) -> list[dict]:
             local_diagnostic=args.local_diagnostic,
         )
         name = arm_name(meta, seed)
-        emit_arm(args.output_dir / name, name, cfg, meta)
-        rows.append({"arm": name, "seed": seed, "kind": "factorial", **meta})
-    return rows
+        out_dir = args.output_dir / name
+        cfg["hdf5_file"] = str(out_dir / OUTPUT_H5)
+        row = {"arm": name, "seed": seed, "kind": "factorial", **meta}
+        planned.append((out_dir, cfg, meta, row))
+    return planned
 
 
-def prepare_stress(args: argparse.Namespace) -> list[dict]:
-    rows = []
+def plan_stress(args: argparse.Namespace) -> list[tuple[Path, dict, dict, dict]]:
+    planned = []
     for stress_name, seed in product(args.stress_probes, args.seeds):
         cfg, meta = build_stress_probe_config(stress_name=stress_name, seed=seed)
         name = f"stress_{stress_name}_s{seed}"
-        emit_arm(args.output_dir / name, name, cfg, meta)
-        rows.append({"arm": name, "seed": seed, "kind": "stress_probe", **meta})
-    return rows
+        out_dir = args.output_dir / name
+        cfg["hdf5_file"] = str(out_dir / OUTPUT_H5)
+        row = {"arm": name, "seed": seed, "kind": "stress_probe", **meta}
+        planned.append((out_dir, cfg, meta, row))
+    return planned
+
+
+def emit_definition(out_dir: Path, cfg: dict, meta: dict) -> None:
+    write_rendered_json(out_dir / INPUT_JSON, render_json(cfg))
+    write_rendered_json(out_dir / ARM_METADATA_JSON, render_json(meta))
+
+
+def regeneration_conflict(out_dir: Path, cfg: dict, meta: dict) -> bool:
+    if not (out_dir / OUTPUT_H5).exists():
+        return False
+    input_path = out_dir / INPUT_JSON
+    metadata_path = out_dir / ARM_METADATA_JSON
+    return (
+        not input_path.exists()
+        or input_path.read_text() != render_json(cfg)
+        or not metadata_path.exists()
+        or metadata_path.read_text() != render_json(meta)
+    )
+
+
+def preflight_regeneration(planned: list[tuple[Path, dict, dict, dict]]) -> None:
+    conflicts = [out_dir for out_dir, cfg, meta, _row in planned if regeneration_conflict(out_dir, cfg, meta)]
+    if conflicts:
+        raise FileExistsError(
+            f"refusing to regenerate changed arms over completed outputs: {conflicts[0]}; "
+            "use a fresh output directory or remove the results deliberately"
+        )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -134,7 +148,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    rows = prepare_factorial(args) + prepare_stress(args)
+    planned = plan_factorial(args) + plan_stress(args)
+    preflight_regeneration(planned)
+    for out_dir, cfg, meta, _row in planned:
+        emit_definition(out_dir, cfg, meta)
+    rows = [row for _out_dir, _cfg, _meta, row in planned]
     manifest = {
         "generated_by": "experiments/prophage_biocontainment/prepare.py",
         "local_diagnostic": args.local_diagnostic,
