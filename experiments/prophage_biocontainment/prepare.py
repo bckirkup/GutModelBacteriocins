@@ -39,9 +39,17 @@ INPUT_JSON = "input.json"
 ARM_METADATA_JSON = "arm_metadata.json"
 
 
-def write_json(path: Path, payload: dict) -> None:
+def render_json(payload: dict) -> str:
+    return json.dumps(payload, indent=1, sort_keys=True) + "\n"
+
+
+def write_json(path: Path, payload: dict) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
+    rendered = render_json(payload)
+    if path.exists() and path.read_text() == rendered:
+        return False
+    path.write_text(rendered)
+    return True
 
 
 def arm_name(meta: dict, seed: int) -> str:
@@ -53,11 +61,11 @@ def arm_name(meta: dict, seed: int) -> str:
 
 def emit_arm(out_dir: Path, name: str, cfg: dict, meta: dict) -> None:
     cfg["hdf5_file"] = str(out_dir / OUTPUT_H5)
+    input_changed = write_json(out_dir / INPUT_JSON, cfg)
+    metadata_changed = write_json(out_dir / ARM_METADATA_JSON, meta)
     stale_output = out_dir / OUTPUT_H5
-    if stale_output.exists():
+    if (input_changed or metadata_changed) and stale_output.exists():
         stale_output.unlink()
-    write_json(out_dir / INPUT_JSON, cfg)
-    write_json(out_dir / ARM_METADATA_JSON, meta)
 
 
 def factorial_designs(args: argparse.Namespace):
