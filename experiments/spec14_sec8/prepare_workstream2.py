@@ -13,7 +13,7 @@ import argparse
 import json
 import pathlib
 
-from prepare import TREATMENTS, build_arm_config, emit
+from prepare import CARBON_BOUNDARY_KEY, TREATMENTS, build_arm_config, emit
 
 ROOT = pathlib.Path(__file__).resolve().parent
 # mol/m^3; 1 nM = 1e-6 mol/m^3 in these units.
@@ -44,6 +44,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    default=["producer", "kill_null", "null",
                             "colIa_producer", "colIa_kill_null",
                             "colB_producer", "colB_kill_null"])
+    p.add_argument("--carbon-feed", type=float, default=5.0e-3,
+                   help="chemostat carbon boundary/feed in mol/m^3")
     p.add_argument("--total-time", type=float, default=None)
     p.add_argument("--founder-count", type=int, default=None)
     return p.parse_args(argv)
@@ -52,6 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def derive_analog_kd_ratio(args: argparse.Namespace) -> float:
     if not 0.0 < args.free_fraction <= 1.0:
         raise ValueError("--free-fraction must be in (0, 1]")
+    if args.carbon_feed <= 0.0:
+        raise ValueError("--carbon-feed must be positive")
     ratio = args.analog_kd_ratio
     if ratio is None:
         ratio = args.corrinoid_total * args.free_fraction / args.effective_b12
@@ -72,6 +76,7 @@ def receptor_kd_overrides(treatment: str, scale: float) -> dict:
 
 def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
     cfg["b12.initial_conc"] = args.corrinoid_total
+    cfg[CARBON_BOUNDARY_KEY] = args.carbon_feed
     if args.total_time is not None:
         cfg["total_time"] = args.total_time
     if args.founder_count is not None:
@@ -82,7 +87,7 @@ def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
 def arm_name(args: argparse.Namespace, treatment: str, seed: int) -> str:
     return (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
             f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_"
-            f"kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
+            f"cfeed{args.carbon_feed:g}_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -99,6 +104,7 @@ def main(argv: list[str] | None = None) -> None:
         "corrinoid_analog_kd_ratio": ratio,
         "iron_mode": args.iron_mode,
         "receptor_kd_scale": args.receptor_kd_scale,
+        "carbon_feed_mol_m3": args.carbon_feed,
     }
     for treatment in args.treatments:
         kd_overrides = receptor_kd_overrides(treatment, args.receptor_kd_scale)

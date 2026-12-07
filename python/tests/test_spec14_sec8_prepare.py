@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import sys
 
 import pytest
 
@@ -16,6 +17,21 @@ def _load_prepare_module():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _load_workstream2_module():
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    script_dir = repo_root / "experiments" / "spec14_sec8"
+    sys.path.insert(0, str(script_dir))
+    try:
+        script_path = script_dir / "prepare_workstream2.py"
+        spec = importlib.util.spec_from_file_location("spec14_sec8_prepare_workstream2", script_path)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.pop(0)
 
 
 def test_prepare_generates_carriage_matched_and_non_btub_controls(
@@ -127,3 +143,19 @@ def test_preflight_rejects_legacy_numerics() -> None:
         bad[key] = value
         with pytest.raises(ValueError, match="Spec 14 campaign"):
             prepare.validate_campaign_config(bad)
+
+
+def test_workstream2_carbon_feed_override(tmp_path: pathlib.Path) -> None:
+    workstream = _load_workstream2_module()
+    workstream.main([
+        "--output-dir", str(tmp_path), "--seeds", "123",
+        "--treatments", "producer", "--carbon-feed", "0.01",
+        "--effective-b12", "3e-6",
+    ])
+    arms = list(tmp_path.iterdir())
+    assert len(arms) == 1
+    assert "cfeed0.01" in arms[0].name
+    cfg = json.loads((arms[0] / "input.json").read_text())
+    assert cfg["carbon.boundary_conc"] == pytest.approx(0.01)
+    assert cfg["receptor.corrinoid_analog_kd_ratio"] == pytest.approx(44.3e-6 * 0.1 / 3e-6)
+    assert cfg["_workstream2"]["carbon_feed_mol_m3"] == pytest.approx(0.01)
