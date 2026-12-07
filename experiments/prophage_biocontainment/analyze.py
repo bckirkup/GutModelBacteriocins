@@ -125,6 +125,46 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def add_final_metrics(row: dict[str, Any], final: dict[str, float], meta: dict[str, Any]) -> None:
+    row.update(final)
+    inductions = final["prophage_inductions"]
+    exposure = final["prophage_bacterium_seconds"]
+    inducible_exposure = final["prophage_inducible_bacterium_seconds"]
+    community_rate = final["prophage_rate_community_per_bacterium_day"]
+    inducible_rate = final["prophage_rate_inducible_per_bacterium_day"]
+    recomputed_community = (inductions / exposure) * SECONDS_PER_DAY if exposure > 0 else 0.0
+    recomputed_inducible = (inductions / inducible_exposure) * SECONDS_PER_DAY if inducible_exposure > 0 else 0.0
+    row["recomputed_community_rate_per_bacterium_day"] = recomputed_community
+    row["recomputed_inducible_rate_per_bacterium_day"] = recomputed_inducible
+    row["community_rate_integration_abs_error"] = abs(community_rate - recomputed_community)
+    row["inducible_rate_integration_abs_error"] = abs(inducible_rate - recomputed_inducible)
+    row["false_zero_rate_violation"] = bool(
+        inductions > 0 and (
+            exposure <= 0 or inducible_exposure <= 0
+            or community_rate <= 0 or inducible_rate <= 0
+            or not all(math.isfinite(v) for v in [community_rate, inducible_rate])
+        )
+    )
+    scope_conjugation = final.get("prophage_scope_conjugation_summary", math.nan)
+    row["scope_metadata_violation"] = bool(
+        not math.isclose(scope_conjugation, 0.0, rel_tol=0.0, abs_tol=1e-12)
+        or final.get("prophage_scope_transduction_summary") != "unmodeled"
+    )
+    row["lopez_context_class"] = lopez_class(community_rate)
+    inducible_per_s = inducible_rate / SECONDS_PER_DAY
+    row["inducible_hazard_per_s"] = inducible_per_s
+    row["depaepe_mouse_hazard_class"] = band_class(inducible_per_s, DEPAEPE_LOW_PER_S, DEPAEPE_HIGH_PER_S)
+    row["mitc_exvivo_hazard_class"] = band_class(inducible_per_s, MITC_LOW_PER_S, MITC_HIGH_PER_S)
+    row["hu2023_vitro_copyfold_scaled_rate_per_day"] = community_rate * HU_VITRO_COPY_FOLD
+    row["hu2023_vivo_copyfold_scaled_rate_per_day"] = community_rate * HU_VIVO_COPY_FOLD
+    row["hu2023_scaling_interpretation"] = "recovered_phage_DNA_copy_abundance_bound_not_direct_hazard"
+    target_hazard = float(meta.get("target_hazard_per_s", 0.0) or 0.0)
+    if target_hazard > 0.0:
+        target_per_day = target_hazard * SECONDS_PER_DAY
+        row["stress_target_rate_per_bacterium_day"] = target_per_day
+        row["stress_measured_over_target_hazard"] = inducible_rate / target_per_day
+
+
 def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, float]]]:
     output = arm_dir / "output.h5"
     meta = read_metadata(arm_dir)
@@ -145,43 +185,7 @@ def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, float]]]:
             "missing",
         )
         if timeseries:
-            final = timeseries[-1]
-            row.update(final)
-            inductions = final["prophage_inductions"]
-            exposure = final["prophage_bacterium_seconds"]
-            inducible_exposure = final["prophage_inducible_bacterium_seconds"]
-            community_rate = final["prophage_rate_community_per_bacterium_day"]
-            inducible_rate = final["prophage_rate_inducible_per_bacterium_day"]
-            recomputed_community = (inductions / exposure) * SECONDS_PER_DAY if exposure > 0 else 0.0
-            recomputed_inducible = (inductions / inducible_exposure) * SECONDS_PER_DAY if inducible_exposure > 0 else 0.0
-            row["recomputed_community_rate_per_bacterium_day"] = recomputed_community
-            row["recomputed_inducible_rate_per_bacterium_day"] = recomputed_inducible
-            row["community_rate_integration_abs_error"] = abs(community_rate - recomputed_community)
-            row["inducible_rate_integration_abs_error"] = abs(inducible_rate - recomputed_inducible)
-            row["false_zero_rate_violation"] = bool(
-                inductions > 0 and (
-                    exposure <= 0 or inducible_exposure <= 0
-                    or community_rate <= 0 or inducible_rate <= 0
-                    or not all(math.isfinite(v) for v in [community_rate, inducible_rate])
-                )
-            )
-            row["scope_metadata_violation"] = bool(
-                final.get("prophage_scope_conjugation_summary") != 0.0
-                or final.get("prophage_scope_transduction_summary") != "unmodeled"
-            )
-            row["lopez_context_class"] = lopez_class(community_rate)
-            inducible_per_s = inducible_rate / SECONDS_PER_DAY
-            row["inducible_hazard_per_s"] = inducible_per_s
-            row["depaepe_mouse_hazard_class"] = band_class(inducible_per_s, DEPAEPE_LOW_PER_S, DEPAEPE_HIGH_PER_S)
-            row["mitc_exvivo_hazard_class"] = band_class(inducible_per_s, MITC_LOW_PER_S, MITC_HIGH_PER_S)
-            row["hu2023_vitro_copyfold_scaled_rate_per_day"] = community_rate * HU_VITRO_COPY_FOLD
-            row["hu2023_vivo_copyfold_scaled_rate_per_day"] = community_rate * HU_VIVO_COPY_FOLD
-            row["hu2023_scaling_interpretation"] = "recovered_phage_DNA_copy_abundance_bound_not_direct_hazard"
-            target_hazard = float(meta.get("target_hazard_per_s", 0.0) or 0.0)
-            if target_hazard > 0.0:
-                target_per_day = target_hazard * SECONDS_PER_DAY
-                row["stress_target_rate_per_bacterium_day"] = target_per_day
-                row["stress_measured_over_target_hazard"] = inducible_rate / target_per_day
+            add_final_metrics(row, timeseries[-1], meta)
         row["analysis_status"] = "ok" if timeseries else "no_summary_rows"
 
         prov_out = {

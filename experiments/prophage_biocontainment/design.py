@@ -10,6 +10,9 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+QSSA_USE_FMM_KEY = "qssa.use_fmm"
+INITIAL_Z_MAX_KEY = "initial_population.z_max"
+
 B12_LEVELS = {
     "1pM": 1.0e-9,   # mol/m^3 effective free ligand
     "1uM": 1.0e-3,   # mol/m^3 effective free ligand; numerical shipped bulk pool
@@ -119,7 +122,7 @@ COMMON: dict[str, Any] = {
     "qssa.drift_envelope_policy": "auto",
     "closure.enforce_reaction_clip": True,
     "closure.reaction_clip_tolerance_fraction": 0.0,
-    "qssa.use_fmm": True,
+    QSSA_USE_FMM_KEY: True,
     "qssa.fmm_theta": 0.3,
     "qssa.fmm_expansion_order": 2,
     "qssa.fmm_near_cutoff": 20e-6,
@@ -145,7 +148,7 @@ VITRO = {
     "carbon.boundary_conc": 0.05,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
-    "initial_population.z_max": 0.0001,
+    INITIAL_Z_MAX_KEY: 0.0001,
 }
 
 VIVO = {
@@ -168,7 +171,7 @@ VIVO = {
     "carbon_z_lambda": 2.5e-5,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
-    "initial_population.z_max": 2e-5,
+    INITIAL_Z_MAX_KEY: 2e-5,
 }
 
 PHYSICAL_REGIMES = {"vitro": VITRO, "vivo": VIVO}
@@ -247,13 +250,13 @@ def build_factorial_config(
             "domain_y": 60.0e-6,
             "domain_z": 40.0e-6,
             "grid_dx": 5.0e-6,
-            "initial_population.z_max": 30.0e-6,
-            "qssa.use_fmm": False,
+            INITIAL_Z_MAX_KEY: 30.0e-6,
+            QSSA_USE_FMM_KEY: False,
             "qssa.toxin_cutoff": 100.0e-6,
         })
     b12 = B12_LEVELS[b12_label]
     cfg["vbf_density"] = comm["vbf_density"]
-    if comm["vbf_density"] == 0.0:
+    if comm["vbf_density"] <= 0.0:
         # VBF density alone scales mucin liberation but not every continuum
         # flux coefficient.  Mechanistic mono/dixenic templates therefore also
         # zero the background-flux coefficients explicitly instead of letting
@@ -334,9 +337,7 @@ def build_factorial_config(
     return cfg, metadata
 
 
-def build_stress_probe_config(
-    *, stress_name: str, seed: int, local_diagnostic: bool = True,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str, Any], dict[str, Any]]:
     bound = STRESS_BOUNDS[stress_name]
     cfg = deepcopy(COMMON)
     cfg.update(deepcopy(VITRO))
@@ -347,8 +348,8 @@ def build_stress_probe_config(
         "domain_y": 60.0e-6,
         "domain_z": 40.0e-6,
         "grid_dx": 5.0e-6,
-        "initial_population.z_max": 30.0e-6,
-        "qssa.use_fmm": False,
+        INITIAL_Z_MAX_KEY: 30.0e-6,
+        QSSA_USE_FMM_KEY: False,
         "fixes": ["prophage"],
         "seed": seed,
         "b12_initial_conc": 1.0e-9,
