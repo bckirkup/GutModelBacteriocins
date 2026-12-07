@@ -261,6 +261,34 @@ def validate_campaign_config(cfg: dict) -> None:
         )
 
 
+def validate_control_plasmids(treatment: str, spec: dict) -> None:
+    if not treatment.startswith(("colIa", "colB")):
+        return
+    for strain_key in ("producer", "sensitive"):
+        if "ColE1" in spec[strain_key].get("plasmids", []):
+            raise ValueError("ColE1 targets BtuB and cannot be used as a non-BtuB control")
+
+
+def apply_optional_overrides(cfg: dict, overrides: dict, *,
+                             b12_growth_essential: bool | None,
+                             iron_conc: float | None,
+                             sos_mode: str | None,
+                             extra_overrides: dict | None) -> None:
+    for key, value in overrides.items():
+        if value is not None:
+            cfg[key] = float(value)
+    if b12_growth_essential is not None:
+        cfg["metabolism.b12_growth_essential"] = bool(b12_growth_essential)
+    if iron_conc is not None:
+        cfg["iron.initial_conc"] = cfg["iron.boundary_conc"] = float(iron_conc)
+    if sos_mode is not None:
+        if sos_mode not in SOS_PRESETS:
+            raise ValueError(f"unknown sos_mode {sos_mode}")
+        cfg.update(SOS_PRESETS[sos_mode])
+    if extra_overrides:
+        cfg.update(extra_overrides)
+
+
 def build_arm_config(
     cond_name: str,
     treatment: str,
@@ -280,33 +308,24 @@ def build_arm_config(
     if treatment not in TREATMENTS:
         raise ValueError(f"Unknown treatment: {treatment}")
     spec = TREATMENTS[treatment]
-    for strain_key in ("producer", "sensitive"):
-        plasmids = spec[strain_key].get("plasmids", [])
-        if treatment.startswith(("colIa", "colB")) and "ColE1" in plasmids:
-            raise ValueError("ColE1 targets BtuB and cannot be used as a non-BtuB control")
+    validate_control_plasmids(treatment, spec)
 
     cfg = dict(COMMON)
     cfg.update(CONDITIONS[cond_name])
     cfg.update(spec["overrides"])
-    scalar_overrides = {
-        "receptor.btub_competitor_conc": btub_competitor_conc,
-        "receptor.b12_free_fraction": b12_free_fraction,
-        "receptor.corrinoid_analog_kd_ratio": corrinoid_analog_kd_ratio,
-        "metabolism.plasmid_cost_per_locus": plasmid_cost_per_locus,
-    }
-    for key, value in scalar_overrides.items():
-        if value is not None:
-            cfg[key] = float(value)
-    if b12_growth_essential is not None:
-        cfg["metabolism.b12_growth_essential"] = bool(b12_growth_essential)
-    if iron_conc is not None:
-        cfg["iron.initial_conc"] = cfg["iron.boundary_conc"] = float(iron_conc)
-    if sos_mode is not None:
-        if sos_mode not in SOS_PRESETS:
-            raise ValueError(f"unknown sos_mode {sos_mode}")
-        cfg.update(SOS_PRESETS[sos_mode])
-    if extra_overrides:
-        cfg.update(extra_overrides)
+    apply_optional_overrides(
+        cfg,
+        {
+            "receptor.btub_competitor_conc": btub_competitor_conc,
+            "receptor.b12_free_fraction": b12_free_fraction,
+            "receptor.corrinoid_analog_kd_ratio": corrinoid_analog_kd_ratio,
+            "metabolism.plasmid_cost_per_locus": plasmid_cost_per_locus,
+        },
+        b12_growth_essential=b12_growth_essential,
+        iron_conc=iron_conc,
+        sos_mode=sos_mode,
+        extra_overrides=extra_overrides,
+    )
     cfg["seed"] = seed
     cfg["initial_strains"] = [dict(spec["producer"]), dict(spec["sensitive"])]
     return cfg

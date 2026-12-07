@@ -36,29 +36,45 @@ def finalized(run_dir: pathlib.Path) -> bool:
     return "Simulation complete" in log_text or "Simulation ended early" in log_text
 
 
+def nan_metrics() -> dict:
+    nan = float("nan")
+    return {"final": nan, "tail_median": nan, "wave_mean": nan,
+            "wave_amp": nan, "slope": nan}
+
+
+def last_hour_metrics(times: np.ndarray, ratio: np.ndarray, valid: np.ndarray) -> tuple[float, float]:
+    nan = float("nan")
+    idx = np.flatnonzero(valid & (times >= times[-1] - 3600.0))
+    if idx.size < 2:
+        return nan, nan
+    return (float(np.mean(ratio[idx])),
+            float(np.max(ratio[idx]) - np.min(ratio[idx])))
+
+
+def late_slope(times: np.ndarray, ratio: np.ndarray, valid: np.ndarray) -> float:
+    end = float(times[-1])
+    span = min(7200.0, max(0.25 * end, 1800.0))
+    idx = np.flatnonzero(valid & (times >= end - span))
+    if idx.size < 2:
+        return float("nan")
+    return float(np.polyfit(times[idx] / 3600.0, ratio[idx], 1)[0])
+
+
 def ratio_metrics(times: np.ndarray, producer: np.ndarray, sensitive: np.ndarray) -> dict:
     valid = (producer >= 20) & (sensitive >= 20)
-    nan = float("nan")
     if not np.any(valid):
-        return {"final": nan, "tail_median": nan, "wave_mean": nan,
-                "wave_amp": nan, "slope": nan}
+        return nan_metrics()
     ratio = np.full_like(producer, np.nan, dtype=float)
     ratio[valid] = np.log10(producer[valid] / sensitive[valid])
     valid_ratio = ratio[valid]
-    tail = valid_ratio[-min(8, valid_ratio.size):]
-    end = float(times[-1])
-    wave_idx = np.flatnonzero(valid & (times >= end - 3600.0))
-    wave_mean = wave_amp = nan
-    if wave_idx.size >= 2:
-        wave_mean = float(np.mean(ratio[wave_idx]))
-        wave_amp = float(np.max(ratio[wave_idx]) - np.min(ratio[wave_idx]))
-    slope_end = end - min(7200.0, max(0.25 * end, 1800.0))
-    slope_idx = np.flatnonzero(valid & (times >= slope_end))
-    slope = nan
-    if slope_idx.size >= 2:
-        slope = float(np.polyfit(times[slope_idx] / 3600.0, ratio[slope_idx], 1)[0])
-    return {"final": float(valid_ratio[-1]), "tail_median": float(np.median(tail)),
-            "wave_mean": wave_mean, "wave_amp": wave_amp, "slope": slope}
+    wave_mean, wave_amp = last_hour_metrics(times, ratio, valid)
+    return {
+        "final": float(valid_ratio[-1]),
+        "tail_median": float(np.median(valid_ratio[-min(8, valid_ratio.size):])),
+        "wave_mean": wave_mean,
+        "wave_amp": wave_amp,
+        "slope": late_slope(times, ratio, valid),
+    }
 
 
 def summarize_run(run_dir: pathlib.Path) -> dict | None:
