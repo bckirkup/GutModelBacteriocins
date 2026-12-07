@@ -64,3 +64,14 @@ No full array is authorized. Before any AWS Batch submission:
 2. local smoke,
 3. a canary of at least 20 paired seeds at one factorial cell,
 4. stop and report for user review.
+
+## Authorized one-cell canary package
+
+`prepare_canary.py` packages exactly one operational canary cell. The default is the cheapest mechanistic B12/DNase contrast cell: `murine_monoxenic` + `vitro` + `1pM` + `inducible_lysogen`, with paired `null`, `cole2`, and `cole2_kill_null` arms at 20 seeds (`20261211..20261230`, 60 array children). This is a Batch/geometry/rate-integration canary, not a full factorial or ecological effect-size readout. Generate it with:
+
+```bash
+python/.venv311/bin/python experiments/prophage_biocontainment/prepare_canary.py \
+  --output-dir experiments/prophage_biocontainment/canary_package
+```
+
+`collect_canary.py` downloads the numbered Batch outputs, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. The full factorial remains unauthorized after the canary until explicit user review.
