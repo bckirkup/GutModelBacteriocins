@@ -51,10 +51,6 @@ def write_rendered_json(path: Path, rendered: str) -> bool:
     return True
 
 
-def rendered_json_changed(path: Path, rendered: str) -> bool:
-    return not path.exists() or path.read_text() != rendered
-
-
 def write_json(path: Path, payload: dict) -> bool:
     return write_rendered_json(path, render_json(payload))
 
@@ -72,11 +68,13 @@ def emit_arm(out_dir: Path, name: str, cfg: dict, meta: dict) -> None:
     metadata_path = out_dir / ARM_METADATA_JSON
     rendered_input = render_json(cfg)
     rendered_metadata = render_json(meta)
-    input_changed = rendered_json_changed(input_path, rendered_input)
-    metadata_changed = rendered_json_changed(metadata_path, rendered_metadata)
-    stale_output = out_dir / OUTPUT_H5
-    if (input_changed or metadata_changed) and stale_output.exists():
-        stale_output.unlink()
+    input_changed = not input_path.exists() or input_path.read_text() != rendered_input
+    metadata_changed = not metadata_path.exists() or metadata_path.read_text() != rendered_metadata
+    if (input_changed or metadata_changed) and (out_dir / OUTPUT_H5).exists():
+        raise FileExistsError(
+            f"refusing to regenerate changed arm over completed output: {out_dir}; "
+            "use a fresh output directory or remove the result deliberately"
+        )
     write_rendered_json(input_path, rendered_input)
     write_rendered_json(metadata_path, rendered_metadata)
 
