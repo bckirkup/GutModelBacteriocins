@@ -68,7 +68,10 @@ def validated_arm_name(arm: dict[str, Any]) -> str:
 
 
 def expected_arm_names(manifest: dict[str, Any]) -> set[str]:
-    return {validated_arm_name(arm) for arm in manifest["arms"]}
+    names = [validated_arm_name(arm) for arm in manifest["arms"]]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate arm names in canary manifest would overwrite per-arm outputs")
+    return set(names)
 
 
 def reject_unexpected_arm_dirs(run_root: Path, expected: set[str]) -> None:

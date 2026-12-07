@@ -69,6 +69,8 @@ def planned_arms(args: argparse.Namespace) -> list[tuple[str, dict, dict]]:
 def write_package(args: argparse.Namespace) -> dict:
     if len(args.seeds) < 20:
         raise ValueError("canary requires at least 20 paired seeds")
+    if len(set(args.seeds)) != len(args.seeds):
+        raise ValueError("canary seeds must be unique; repeated seeds collide in per-arm output directories")
     out = prepare_output_directory(args.output_dir)
     if any(out.iterdir()):
         raise FileExistsError(f"refusing to reuse non-empty canary package directory: {out}")
