@@ -141,6 +141,13 @@ def extract_chain(tag: str, seed: int, stool_g: float, rc: int, rt: float) -> di
     }
 
 
+def _can_reuse(output_paths: list[Path], cfg_path: Path, cfg_text: str) -> bool:
+    if not cfg_path.exists() or cfg_path.read_text() != cfg_text:
+        return False
+    bin_mtime = BIN.stat().st_mtime
+    return all(p.exists() and p.stat().st_mtime >= bin_mtime for p in output_paths)
+
+
 def run_chain_job(job: tuple[str, int, dict[str, Any], bool]) -> dict[str, Any]:
     tag, seed, cfg, resume = job
     cfg_path = OUT / f"{tag}_seed{seed}.json"
@@ -148,14 +155,15 @@ def run_chain_job(job: tuple[str, int, dict[str, Any], bool]) -> dict[str, Any]:
     ts_path = OUT / f"{tag}_seed{seed}_ts.csv"
     prov_path = OUT / f"{tag}_seed{seed}_prov.json"
     stool_g = float(cfg["layer3"]["stool_g_per_day"])
-    if resume and ts_path.exists() and prov_path.exists():
+    cfg_text = json.dumps(cfg, indent=2)
+    if resume and _can_reuse([ts_path, prov_path], cfg_path, cfg_text):
         try:
             return extract_chain(tag, seed, stool_g, 0, 0.0)
         except (RuntimeError, ValueError, KeyError, json.JSONDecodeError, IndexError):
             pass
     ts_path.unlink(missing_ok=True)
     prov_path.unlink(missing_ok=True)
-    cfg_path.write_text(json.dumps(cfg, indent=2))
+    cfg_path.write_text(cfg_text)
     rc, rt = run_binary(cfg_path, log_path)
     if rc != 0:
         raise RuntimeError(f"chain {tag} seed {seed} failed rc={rc}; see {log_path}")
@@ -243,7 +251,9 @@ def extract_patch(tag: str, seed: int, h5_path: Path, rc: int, rt: float) -> dic
             if "oxygen" in f["grid"][last_g]:
                 mean_o2 = float(f["grid"][last_g]["oxygen"][()].mean())
 
-        n_final = 0.0 if term == "population_stop" else scalar(g, "n_total")
+        # PopulationStop triggers at global N <= 1 without writing a dedicated
+        # terminal summary snapshot; keep n_total=None rather than fabricating 0.
+        n_final = None if term == "population_stop" else scalar(g, "n_total")
         return {
             "kind": "patch",
             "tag": tag,
@@ -252,8 +262,12 @@ def extract_patch(tag: str, seed: int, h5_path: Path, rc: int, rt: float) -> dic
             "runtime_s": rt,
             "termination_cause": term,
             "n_total": n_final,
+            "last_summary_n_total": scalar(g, "n_total"),
             "divisions": scalar(g, "events/cumulative_divisions"),
-            "washouts": scalar(g, "events/cumulative_washouts"),
+            "washouts": (
+                scalar(g, "events/cumulative_outflow_boundary")
+                + scalar(g, "events/cumulative_outflow_washout")
+            ),
             "mean_fermentation": scalar(g, "mean_realized_fermentation_fraction"),
             "mean_carbon": scalar(g, "chem/mean_carbon"),
             "mean_oxygen": mean_o2,
@@ -268,15 +282,16 @@ def extract_patch(tag: str, seed: int, h5_path: Path, rc: int, rt: float) -> dic
 
 def run_patch_job(job: tuple[str, int, dict[str, Any], Path, bool]) -> dict[str, Any]:
     tag, seed, cfg, h5_path, resume = job
-    if resume and h5_path.exists():
+    cfg_path = OUT / f"{tag}_seed{seed}.json"
+    log_path = OUT / f"{tag}_seed{seed}.log"
+    cfg_text = json.dumps(cfg, indent=2)
+    if resume and _can_reuse([h5_path], cfg_path, cfg_text):
         try:
             return extract_patch(tag, seed, h5_path, 0, 0.0)
         except (RuntimeError, ValueError, KeyError, OSError):
             pass
     h5_path.unlink(missing_ok=True)
-    cfg_path = OUT / f"{tag}_seed{seed}.json"
-    log_path = OUT / f"{tag}_seed{seed}.log"
-    cfg_path.write_text(json.dumps(cfg, indent=2))
+    cfg_path.write_text(cfg_text)
     rc, rt = run_binary(cfg_path, log_path)
     if rc != 0:
         raise RuntimeError(f"patch {tag} seed {seed} failed rc={rc}; see {log_path}")
@@ -374,6 +389,9 @@ def build_suite_c1(seeds: list[int]) -> tuple[list[tuple[str, int, dict[str, Any
         ("y3p33_c6_std", 3.33, 1.0, 1.0),
         ("y4p68_c6_varma94", 4.68, 1.0, 1.0),
         ("y20p0_c1_mismatched", 20.0, 1.0, 1.0),
+        # Consistent C1 stoichiometry rescaling (6x carbon pool, 1/6x ferm_acid_yield);
+        # exemplar km_carbon (5e-3 mol/m^3) is not a configurable Layer-3 key, which
+        # leaves a ~1% biomass residual and lower residual C_d at steady state.
         ("y20p0_c1_consistent", 20.0, 6.0, 1.0 / 6.0),
     ]
     for p0_label, p0 in (("p0_0p05", 0.05), ("p0_5e-4", 5.0e-4)):
@@ -594,9 +612,10 @@ def counterfactual_lumen_odes() -> dict[str, Any]:
                 next_n[i] = res
                 c_cons = births * m_cell * yield_c * cost_factor + n[i] * m_cell * carbon_maint * amf * dt
                 c_mix = inflow_c[i] + (c[i] - inflow_c[i]) * (1.0 - w)
-                next_c[i] = max(0.0, c_mix - c_cons / reg["vol"])
+                c_actual_mol_m3 = min(c_mix, c_cons / reg["vol"])
+                next_c[i] = c_mix - c_actual_mol_m3
                 a_mix = inflow_a[i] + (a[i] - inflow_a[i]) * (1.0 - w)
-                next_a[i] = a_mix + c_cons / reg["vol"]
+                next_a[i] = a_mix + c_actual_mol_m3
             for i in range(1, 3):
                 next_n[i] += out_n[i - 1] * regions[i - 1]["surv"]
             stool_cum += out_n[2] * regions[2]["surv"]
@@ -655,10 +674,13 @@ def summarize_group(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             })
         else:
             o2_vals = [x["mean_oxygen"] for x in grp if x["mean_oxygen"] is not None]
+            n_vals = [x["n_total"] for x in grp if x["n_total"] is not None]
+            n_pop_stop = sum(1 for x in grp if x.get("termination_cause") == "population_stop")
             out.append({
                 "tag": tag,
                 "n_seeds": len(grp),
-                "n_total": statistics.mean(x["n_total"] for x in grp),
+                "n_population_stop": n_pop_stop,
+                "n_total": statistics.mean(n_vals) if n_vals else None,
                 "divisions": statistics.mean(x["divisions"] for x in grp),
                 "washouts": statistics.mean(x["washouts"] for x in grp),
                 "mean_fermentation": statistics.mean(x["mean_fermentation"] for x in grp),
@@ -740,8 +762,9 @@ def main() -> int:
             )
         else:
             o2s = f"{row['mean_oxygen']:.3e}" if row["mean_oxygen"] is not None else "n/a"
+            ns = f"{row['n_total']:.1f}" if row["n_total"] is not None else "<=1(pop_stop)"
             print(
-                f"  {row['tag']:38s} N={row['n_total']:.1f} div={row['divisions']:.1f} "
+                f"  {row['tag']:38s} N={ns} div={row['divisions']:.1f} "
                 f"wash={row['washouts']:.1f} ferm={row['mean_fermentation']:.3f} "
                 f"C={row['mean_carbon']:.3e} O2={o2s} C_up={row['carbon_uptake']:.2e} C_m={row['carbon_maintenance']:.2e}"
             )

@@ -139,7 +139,7 @@ so faster scalar homogenization ($\tau_{\text{mix}} < \tau_{\text{cell}}$) suppl
 | `C1_patch_vbf_y4p68` (`4.68`) | `422.8` | `0.297x` `[0.270, 0.327]` | `402.8` | `1.691e-03` | `1.49e-12` | `2.921x` |
 | `C1_patch_vbf_y20p0` (`20.0`) | `132.8` | `0.093x` `[0.084, 0.113]` | `112.8` | `1.674e-03` | `1.80e-12` | `3.508x` |
 
-**Takeaway:** `y3p33_c6_std` and `y20p0_c1_consistent` agree to ~1% (`occ = 0.3650` vs `0.3646` at `p0=0.05`; `0.0110` vs `0.0111` at `p0=5e-4`; `lumen = 9.26e8` vs `9.35e8`). Adopting the true C6 hexose yield (`3.18–3.33`) reduces Layer-3 luminal stock **6.4x–6.7x** (and occupancy **1.9x** at `p0=0.05`, **5.8x** at `p0=5e-4`), and reduces 6 h VBF-limited patch population **2.8x–2.9x**.
+**Takeaway:** `y3p33_c6_std` and `y20p0_c1_consistent` agree to ~1% (`occ = 0.3650` vs `0.3646` at `p0=0.05`; `0.0110` vs `0.0111` at `p0=5e-4`; `lumen = 9.26e8` vs `9.35e8`; the ~1% residual and lower `C_d` reflect that exemplar `km_carbon = 5e-3 mol/m^3` has no Layer-3 config key to scale by 6x). Adopting the true C6 hexose yield (`3.18–3.33`) reduces Layer-3 luminal stock **6.4x–6.7x** (and occupancy **1.9x** at `p0=0.05`, **5.8x** at `p0=5e-4`), and reduces 6 h VBF-limited patch population **2.8x–2.9x**.
 
 ---
 
@@ -162,12 +162,12 @@ so faster scalar homogenization ($\tau_{\text{mix}} < \tau_{\text{cell}}$) suppl
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `maint_y0p5_null` (shipped `lumen.cpp`) | `6.171e+09` | `1.000x` | `2.215e+07` | `1.000x` | `4.596e-04` | `2.874e-06` | `7.986e-03` |
 | `maint_y0p5_tax1e-5` (`m_rate=1e-5 /s`) | `6.019e+09` | `0.975x` | `2.106e+07` | `0.951x` | `6.853e-04` | `1.924e-04` | `7.796e-03` |
-| `maint_y0p5_cm2p1e-5_amf5p5` | `1.769e+09` | **`0.287x`** (`-71.3%`) | `1.031e+07` | `0.465x` | `4.596e-04` | `0.000e+00` | `1.577e-02` |
-| `maint_y0p5_cm2p1e-5_amf15` | `8.107e+08` | **`0.131x`** (`-86.9%`) | `6.106e+06` | `0.276x` | `4.658e-04` | `0.000e+00` | `1.956e-02` |
+| `maint_y0p5_cm2p1e-5_amf5p5` | `1.769e+09` | **`0.287x`** (`-71.3%`) | `1.031e+07` | `0.465x` | `4.596e-04` | `0.000e+00` | `7.988e-03` |
+| `maint_y0p5_cm2p1e-5_amf15` | `8.107e+08` | **`0.131x`** (`-86.9%`) | `6.106e+06` | `0.276x` | `4.658e-04` | `0.000e+00` | `7.988e-03` |
 | `maint_y3p33_null` (C6 yield) | `9.257e+08` | `1.000x` | `3.507e+06` | `1.000x` | `4.596e-04` | `2.883e-06` | `7.986e-03` |
 | `maint_y3p33_tax1e-5` | `9.025e+08` | `0.975x` | `3.355e+06` | `0.957x` | `6.853e-04` | `1.924e-04` | `7.796e-03` |
-| `maint_y3p33_cm2p1e-5_amf5p5` | `6.555e+08` | **`0.708x`** (`-29.2%`) | `2.815e+06` | `0.803x` | `4.588e-04` | `0.000e+00` | `1.021e-02` |
-| `maint_y3p33_cm2p1e-5_amf15` | `4.502e+08` | **`0.486x`** (`-51.4%`) | `2.238e+06` | `0.638x` | `4.595e-04` | `0.000e+00` | `1.275e-02` |
+| `maint_y3p33_cm2p1e-5_amf5p5` | `6.555e+08` | **`0.708x`** (`-29.2%`) | `2.815e+06` | `0.803x` | `4.588e-04` | `0.000e+00` | `7.988e-03` |
+| `maint_y3p33_cm2p1e-5_amf15` | `4.502e+08` | **`0.486x`** (`-51.4%`) | `2.238e+06` | `0.638x` | `4.595e-04` | `0.000e+00` | `7.988e-03` |
 
 **Takeaway:** At patch scale, `maintenance_rate` (`1e-5 /s`) cuts 6 h growth `-25%`, while enabling `carbon_maintenance_rate = 2.1e-5` at `amf = 5.5` adds 50% extra carbon draw (modest `-3.7%` N in a Dirichlet-fed patch because boundary resupply absorbs the draw). In Layer-3's carbon-closed luminal chemostat, omitting `carbon_maintenance_rate` is a **large structural omission**: at `amf = 5.5` it inflates luminal stock **3.49x** (at `yield = 0.5`) and **1.41x** (at `yield = 3.33`), and `15x` anaerobic maintenance inflates it **7.61x** / **2.06x**.
 
@@ -223,15 +223,15 @@ so faster scalar homogenization ($\tau_{\text{mix}} < \tau_{\text{cell}}$) suppl
 | `C4_crypt_o2_robin_inflamed` (Preset B2: `55 uM, k=3.6e-6`) | `horizon_reached` (5/5) | `795.6` | **`1.886x`** `[1.790, 2.005]` | `755.6` | **`1.980x`** `[1.860, 2.128]` | `0.571` | `2.351e-02` | `4.19e-13` |
 | `C4_crypt_o2_dir_3p93uM` (Preset A2: `3.93e-3 mol/m^3`) | `horizon_reached` (5/5) | `1133.0` | **`2.682x`** `[2.505, 3.051]` | `1093.0` | **`2.860x`** `[2.639, 3.274]` | `0.368` | `2.317e-03` | `3.28e-13` |
 | **`exposed` (`z = 40..100 um`, `rad_turn = 7200 s`)** | | | | | | | | |
-| `C4_exposed_o2_off` | `population_stop` (5/5) | `0.0` | — | `0.0` | — | `0.865`* | `0.000e+00` | `5.74e-15` |
-| `C4_exposed_o2_dir_55nM` | `population_stop` (5/5) | `0.0` | — | `0.0` | — | `0.865`* | `5.500e-05` | `5.67e-15` |
-| `C4_exposed_o2_robin_healthy` | `population_stop` (5/5) | `0.0` | — | `0.0` | — | `0.002`* | `0.000e+00`** | `2.01e-15` |
-| `C4_exposed_o2_robin_inflamed` | `population_stop` (5/5) | `0.0` | — | `0.0` | — | `0.002`* | `0.000e+00`** | `2.01e-15` |
-| `C4_exposed_o2_dir_3p93uM` | `population_stop` (5/5) | `0.0` | — | `0.0` | — | `0.000`* | `3.930e-03` | `1.93e-15` |
+| `C4_exposed_o2_off` | `population_stop` (5/5) | `<= 1` | — | `0.0` | — | `0.865`* | `0.000e+00` | `5.74e-15` |
+| `C4_exposed_o2_dir_55nM` | `population_stop` (5/5) | `<= 1` | — | `0.0` | — | `0.865`* | `5.500e-05` | `5.67e-15` |
+| `C4_exposed_o2_robin_healthy` | `population_stop` (5/5) | `<= 1` | — | `0.0` | — | `0.002`* | `0.000e+00`** | `2.01e-15` |
+| `C4_exposed_o2_robin_inflamed` | `population_stop` (5/5) | `<= 1` | — | `0.0` | — | `0.002`* | `0.000e+00`** | `2.01e-15` |
+| `C4_exposed_o2_dir_3p93uM` | `population_stop` (5/5) | `<= 1` | — | `0.0` | — | `0.000`* | `3.930e-03` | `1.93e-15` |
 
-*\*Last recorded summary snapshot prior to complete washout (`population_stop` at `< 2 h`). \*\*Grid dump occurred only at `step_000000` (initial `O2 = 0` before Robin boundary inflow) because the patch emptied before step 360.*
+*\*Last recorded summary snapshot prior to `population_stop` (global `N <= 1` at `< 2.5 h`, after `>= 37/40` boundary outflows and `0` divisions). \*\*Grid dump occurred only at `step_000000` (initial `O2 = 0` before Robin boundary inflow) because the run stopped before step 360.*
 
-**Answer to `HANDOFF.md` question:** **Yes — mucosal pO2 boundary mode strongly widens the crypt-vs-exposed outcome gap.** In sheltered crypts adjacent to `z = 0`, boundary choice spans a **2.75x** range in 6 h biomass (`412` under anoxic 55 nM Dirichlet -> `608` healthy Robin -> `796` inflamed Robin -> `1133` 3.93 uM Dirichlet, shifting fermentation from `99.8%` down to `36.8%`). Note also a subtle transport contrast: Dirichlet `3.93 uM` outperforms Robin healthy (`55 uM`, `k=1.2e-6`) because Dirichlet supplies unbounded flux at `z = 0`, whereas Robin imposes a finite epithelial permeability cap (`k * c_tissue = 6.6e-8 mol/(m^2*s)`), causing dense crypt colonies to draw down local `z = 0..30 um` O2 (`ferm = 0.909`). In exposed outer mucus (`z = 40..100 um`), advection sweeps cells out before division under all five modes (`N = 0`), so epithelial O2 selectively amplifies crypt incubators.
+**Answer to `HANDOFF.md` question:** **Yes — mucosal pO2 boundary mode strongly widens the crypt-vs-exposed outcome gap.** In sheltered crypts adjacent to `z = 0`, boundary choice spans a **2.75x** range in 6 h biomass (`412` under anoxic 55 nM Dirichlet -> `608` healthy Robin -> `796` inflamed Robin -> `1133` 3.93 uM Dirichlet, shifting fermentation from `99.8%` down to `36.8%`). Note also a subtle transport contrast: Dirichlet `3.93 uM` outperforms Robin healthy (`55 uM`, `k=1.2e-6`) because Dirichlet supplies unbounded flux at `z = 0`, whereas Robin imposes a finite epithelial permeability cap (`k * c_tissue = 6.6e-8 mol/(m^2*s)`), causing dense crypt colonies to draw down local `z = 0..30 um` O2 (`ferm = 0.909`). In exposed outer mucus (`z = 40..100 um`), advection sweeps cells to `population_stop` (`N <= 1`, `0` divisions) under all five modes, so epithelial O2 selectively amplifies crypt incubators.
 
 ---
 
