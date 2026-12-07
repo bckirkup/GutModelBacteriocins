@@ -125,7 +125,7 @@ VITRO = {
     "crypts_enabled": False,
     "motility.enabled": False,
     "carbon_z_gradient": False,
-    "carbon.boundary_conc": 0.05,   # rich medium, 10x the shipped mucus value
+    CARBON_BOUNDARY_KEY: 0.05,   # rich medium, 10x the shipped mucus value
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
     "initial_population.z_max": 0.0001,
@@ -156,7 +156,7 @@ VIVO = {
     "crypts_enabled": True,
     "motility.enabled": True,
     "carbon_z_gradient": True,
-    "carbon.boundary_conc": 0.005,   # shipped mucus value
+    CARBON_BOUNDARY_KEY: 0.005,   # shipped mucus value
     "carbon_z_lambda": 2.5e-05,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
