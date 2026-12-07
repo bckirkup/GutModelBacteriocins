@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate Spec 14 prophage/biocontainment factorial arm configs.
 
-Default generation is the B12-matched mechanistic factorial only.  It does not
-run anything and does not authorize AWS Batch submission.  Conventional and
+Default generation is the B12-matched mechanistic factorial only. It does not
+run anything and does not authorize AWS Batch submission. Conventional and
 streptomycin-SPF niche-expansion contexts are available only by explicit
 --communities selection and remain separate in arm names, manifest metadata,
 and analysis columns.
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from itertools import product
 from pathlib import Path
 
 from design import (
@@ -33,6 +34,9 @@ DEFAULT_PRODUCER_STATES = [
     "phage_immune_control",
 ]
 DEFAULT_TOXIN_ARMS = list(TOXIN_ARMS)
+OUTPUT_H5 = "output.h5"
+INPUT_JSON = "input.json"
+ARM_METADATA_JSON = "arm_metadata.json"
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -47,47 +51,51 @@ def arm_name(meta: dict, seed: int) -> str:
     )
 
 
+def emit_arm(out_dir: Path, name: str, cfg: dict, meta: dict) -> None:
+    cfg["hdf5_file"] = str(out_dir / OUTPUT_H5)
+    stale_output = out_dir / OUTPUT_H5
+    if stale_output.exists():
+        stale_output.unlink()
+    write_json(out_dir / INPUT_JSON, cfg)
+    write_json(out_dir / ARM_METADATA_JSON, meta)
+
+
+def factorial_designs(args: argparse.Namespace):
+    return product(
+        args.communities,
+        args.physical_regimes,
+        args.b12_levels,
+        args.producer_states,
+        args.toxin_arms,
+        args.seeds,
+    )
+
+
 def prepare_factorial(args: argparse.Namespace) -> list[dict]:
     rows = []
-    for community in args.communities:
-        for physical in args.physical_regimes:
-            for b12_label in args.b12_levels:
-                for producer_state in args.producer_states:
-                    for toxin_arm in args.toxin_arms:
-                        for seed in args.seeds:
-                            cfg, meta = build_factorial_config(
-                                community=community,
-                                physical_regime=physical,
-                                b12_label=b12_label,
-                                producer_state=producer_state,
-                                toxin_arm=toxin_arm,
-                                seed=seed,
-                                local_diagnostic=args.local_diagnostic,
-                            )
-                            name = arm_name(meta, seed)
-                            out_dir = args.output_dir / name
-                            cfg["hdf5_file"] = str(out_dir / "output.h5")
-                            write_json(out_dir / "input.json", cfg)
-                            write_json(out_dir / "arm_metadata.json", meta)
-                            rows.append({"arm": name, "seed": seed, "kind": "factorial", **meta})
+    for community, physical, b12_label, producer_state, toxin_arm, seed in factorial_designs(args):
+        cfg, meta = build_factorial_config(
+            community=community,
+            physical_regime=physical,
+            b12_label=b12_label,
+            producer_state=producer_state,
+            toxin_arm=toxin_arm,
+            seed=seed,
+            local_diagnostic=args.local_diagnostic,
+        )
+        name = arm_name(meta, seed)
+        emit_arm(args.output_dir / name, name, cfg, meta)
+        rows.append({"arm": name, "seed": seed, "kind": "factorial", **meta})
     return rows
 
 
 def prepare_stress(args: argparse.Namespace) -> list[dict]:
     rows = []
-    for stress_name in args.stress_probes:
-        for seed in args.seeds:
-            cfg, meta = build_stress_probe_config(
-                stress_name=stress_name,
-                seed=seed,
-                local_diagnostic=args.local_diagnostic,
-            )
-            name = f"stress_{stress_name}_s{seed}"
-            out_dir = args.output_dir / name
-            cfg["hdf5_file"] = str(out_dir / "output.h5")
-            write_json(out_dir / "input.json", cfg)
-            write_json(out_dir / "arm_metadata.json", meta)
-            rows.append({"arm": name, "seed": seed, "kind": "stress_probe", **meta})
+    for stress_name, seed in product(args.stress_probes, args.seeds):
+        cfg, meta = build_stress_probe_config(stress_name=stress_name, seed=seed)
+        name = f"stress_{stress_name}_s{seed}"
+        emit_arm(args.output_dir / name, name, cfg, meta)
+        rows.append({"arm": name, "seed": seed, "kind": "stress_probe", **meta})
     return rows
 
 
