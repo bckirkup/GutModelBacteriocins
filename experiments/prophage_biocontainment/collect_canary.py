@@ -181,7 +181,7 @@ def truthy(row: dict[str, Any], key: str) -> bool:
     return str(row.get(key, "")).lower() == "true"
 
 
-def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, Any]:
+def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     toxins = sorted({row.get("toxin_arm", "") for row in rows if row.get("toxin_arm")})
     by_toxin = {}
     for toxin in toxins:
@@ -196,29 +196,55 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
                 finite_values(subset, "prophage_rate_community_per_bacterium_day")
             ),
         }
-    indexed = {(row.get("toxin_arm"), int(float(row.get("seed", "0") or 0))): row for row in rows if row.get("seed")}
+    return by_toxin
+
+
+def paired_row_index(rows: list[dict[str, str]]) -> dict[tuple[str, int], dict[str, str]]:
+    return {
+        (row.get("toxin_arm", ""), int(float(row.get("seed", "0") or 0))): row
+        for row in rows
+        if row.get("seed")
+    }
+
+
+def paired_deltas(
+    indexed: dict[tuple[str, int], dict[str, str]],
+    left: str,
+    right: str,
+) -> tuple[list[float], list[float]]:
+    induction_deltas = []
+    rate_deltas = []
+    for (toxin, seed), row in indexed.items():
+        if toxin != left or (right, seed) not in indexed:
+            continue
+        other = indexed[(right, seed)]
+        if row.get("analysis_status") != "ok" or other.get("analysis_status") != "ok":
+            continue
+        induction_deltas.append(float_value(row, "prophage_inductions") - float_value(other, "prophage_inductions"))
+        rate_deltas.append(
+            float_value(row, "prophage_rate_inducible_per_bacterium_day")
+            - float_value(other, "prophage_rate_inducible_per_bacterium_day")
+        )
+    return induction_deltas, rate_deltas
+
+
+def paired_contrasts(rows: list[dict[str, str]]) -> dict[str, Any]:
+    indexed = paired_row_index(rows)
     contrasts = {}
     for left, right, label in [
         ("cole2", "null", "cole2_minus_null"),
         ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
     ]:
-        induction_deltas = []
-        rate_deltas = []
-        for (toxin, seed), row in indexed.items():
-            if toxin != left or (right, seed) not in indexed:
-                continue
-            other = indexed[(right, seed)]
-            if row.get("analysis_status") == "ok" and other.get("analysis_status") == "ok":
-                induction_deltas.append(float_value(row, "prophage_inductions") - float_value(other, "prophage_inductions"))
-                rate_deltas.append(
-                    float_value(row, "prophage_rate_inducible_per_bacterium_day")
-                    - float_value(other, "prophage_rate_inducible_per_bacterium_day")
-                )
+        induction_deltas, rate_deltas = paired_deltas(indexed, left, right)
         contrasts[label] = {
             "paired_seed_count": len(induction_deltas),
             "induction_delta": distribution(induction_deltas),
             "inducible_rate_delta_per_bacterium_day": distribution(rate_deltas),
         }
+    return contrasts
+
+
+def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
     expected_sha = str(manifest.get("execution_source_sha", ""))
     ok_rows = [row for row in rows if row.get("analysis_status") == "ok"]
     sha_mismatches = sorted(
@@ -228,14 +254,11 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
     )
     missing_sha = sorted(row.get("arm", "") for row in ok_rows if not row.get("git_sha"))
     expected_names = {str(arm.get("arm")) for arm in manifest.get("arms", [])}
+    ok_analyzed = {row.get("arm") for row in ok_rows}
     incomplete_arms = sorted(
-        str(arm.get("arm"))
-        for arm in manifest.get("arms", [])
-        if not any(row.get("arm") == str(arm.get("arm")) and row.get("analysis_status") == "ok" for row in rows)
+        str(arm.get("arm")) for arm in manifest.get("arms", []) if str(arm.get("arm")) not in ok_analyzed
     )
     return {
-        "package": manifest.get("package"),
-        "execution_source_sha": manifest.get("execution_source_sha"),
         "observed_execution_git_shas": sorted({str(row.get("git_sha")) for row in ok_rows if row.get("git_sha")}),
         "execution_sha_mismatch_count": len(sha_mismatches),
         "execution_sha_mismatch_arms": sha_mismatches,
@@ -243,6 +266,14 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
         "incomplete_analysis_count": len(incomplete_arms),
         "incomplete_analysis_arms": incomplete_arms,
         "expected_arm_count": len(expected_names),
+    }
+
+
+def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "package": manifest.get("package"),
+        "execution_source_sha": manifest.get("execution_source_sha"),
+        **identity_completeness(rows, manifest),
         "array_size": manifest.get("array_size"),
         "paired_seed_count": manifest.get("paired_seed_count"),
         "canary_cell": manifest.get("canary_cell"),
@@ -251,8 +282,8 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
         "analysis_ok_count": sum(1 for row in rows if row.get("analysis_status") == "ok"),
         "false_zero_violation_count": sum(1 for row in rows if truthy(row, "false_zero_rate_violation")),
         "scope_metadata_violation_count": sum(1 for row in rows if truthy(row, "scope_metadata_violation")),
-        "by_toxin_arm": by_toxin,
-        "paired_contrasts": contrasts,
+        "by_toxin_arm": summarize_by_toxin(rows),
+        "paired_contrasts": paired_contrasts(rows),
         "full_factorial_authorized": False,
     }
 
