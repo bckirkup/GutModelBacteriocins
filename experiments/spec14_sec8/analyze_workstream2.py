@@ -28,9 +28,37 @@ def scalar(group: h5py.Group, key: str, default=0.0):
         return value
 
 
-def last_index(values: np.ndarray, minimum: float) -> int:
-    idx = np.flatnonzero(values >= minimum)
-    return int(idx[-1]) if idx.size else -1
+def finalized(run_dir: pathlib.Path) -> bool:
+    run_log = run_dir / "run.log"
+    if not run_log.exists():
+        return True
+    log_text = run_log.read_text(errors="replace")
+    return "Simulation complete" in log_text or "Simulation ended early" in log_text
+
+
+def ratio_metrics(times: np.ndarray, producer: np.ndarray, sensitive: np.ndarray) -> dict:
+    valid = (producer >= 20) & (sensitive >= 20)
+    nan = float("nan")
+    if not np.any(valid):
+        return {"final": nan, "tail_median": nan, "wave_mean": nan,
+                "wave_amp": nan, "slope": nan}
+    ratio = np.full_like(producer, np.nan, dtype=float)
+    ratio[valid] = np.log10(producer[valid] / sensitive[valid])
+    valid_ratio = ratio[valid]
+    tail = valid_ratio[-min(8, valid_ratio.size):]
+    end = float(times[-1])
+    wave_idx = np.flatnonzero(valid & (times >= end - 3600.0))
+    wave_mean = wave_amp = nan
+    if wave_idx.size >= 2:
+        wave_mean = float(np.mean(ratio[wave_idx]))
+        wave_amp = float(np.max(ratio[wave_idx]) - np.min(ratio[wave_idx]))
+    slope_end = end - min(7200.0, max(0.25 * end, 1800.0))
+    slope_idx = np.flatnonzero(valid & (times >= slope_end))
+    slope = nan
+    if slope_idx.size >= 2:
+        slope = float(np.polyfit(times[slope_idx] / 3600.0, ratio[slope_idx], 1)[0])
+    return {"final": float(valid_ratio[-1]), "tail_median": float(np.median(tail)),
+            "wave_mean": wave_mean, "wave_amp": wave_amp, "slope": slope}
 
 
 def summarize_run(run_dir: pathlib.Path) -> dict | None:
@@ -38,11 +66,8 @@ def summarize_run(run_dir: pathlib.Path) -> dict | None:
     output_file = run_dir / "output.h5"
     if not input_file.exists() or not output_file.exists():
         return None
-    run_log = run_dir / "run.log"
-    if run_log.exists():
-        log_text = run_log.read_text(errors="replace")
-        if "Simulation complete" not in log_text and "Simulation ended early" not in log_text:
-            return None
+    if not finalized(run_dir):
+        return None
     cfg = json.loads(input_file.read_text())
     meta = cfg.get("_workstream2", {})
     row = {
@@ -74,37 +99,15 @@ def summarize_run(run_dir: pathlib.Path) -> dict | None:
         sensitive_type = int(cfg.get("initial_strains", [{}, {}])[1].get("type", 2))
         producer = np.array([x[1][producer_type] for x in series])
         sensitive = np.array([x[1][sensitive_type] for x in series])
-        valid = (producer >= 20) & (sensitive >= 20)
-        if np.any(valid):
-            ratio = np.full_like(producer, np.nan, dtype=float)
-            ratio[valid] = np.log10(producer[valid] / sensitive[valid])
-            tail = ratio[valid][-min(8, np.sum(valid)):]
-            tail_median = float(np.median(tail))
-            end = float(times[-1])
-            wave_end = end - 3600.0
-            wave_idx = np.flatnonzero(valid & (times >= wave_end))
-            if wave_idx.size >= 2:
-                wave_mean = float(np.mean(ratio[wave_idx]))
-                wave_amp = float(np.max(ratio[wave_idx]) - np.min(ratio[wave_idx]))
-            else:
-                wave_mean = wave_amp = float("nan")
-            slope_end = end - min(7200.0, max(0.25 * end, 1800.0))
-            slope_idx = np.flatnonzero(valid & (times >= slope_end))
-            if slope_idx.size >= 2:
-                slope = float(np.polyfit(times[slope_idx] / 3600.0, ratio[slope_idx], 1)[0])
-            else:
-                slope = float("nan")
-            final_ratio = float(ratio[np.flatnonzero(valid)[-1]])
-        else:
-            tail_median = wave_mean = wave_amp = slope = final_ratio = float("nan")
+        metrics = ratio_metrics(times, producer, sensitive)
         row.update({
             "final_producers": float(producer[-1]),
             "final_sensitives": float(sensitive[-1]),
-            "final_log10_producer_sensitive": final_ratio,
-            "tail_median_log10_ratio": tail_median,
-            "wave_mean_last_hour_log10_ratio": wave_mean,
-            "wave_amplitude_last_hour_dec": wave_amp,
-            "late_slope_dec_per_h": slope,
+            "final_log10_producer_sensitive": metrics["final"],
+            "tail_median_log10_ratio": metrics["tail_median"],
+            "wave_mean_last_hour_log10_ratio": metrics["wave_mean"],
+            "wave_amplitude_last_hour_dec": metrics["wave_amp"],
+            "late_slope_dec_per_h": metrics["slope"],
             "termination_cause": h5["run_provenance"]["termination_cause"][()].decode()
                 if "termination_cause" in h5["run_provenance"] else "",
             "termination_time_s": scalar(h5["run_provenance"], "termination_time", np.nan),

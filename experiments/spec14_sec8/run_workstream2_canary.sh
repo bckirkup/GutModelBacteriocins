@@ -20,6 +20,6 @@ mkdir -p "$OUT"
 for cfg in "$OUT"/arms/*/input.json; do
   arm="$(dirname "$cfg")"
   (cd "$arm" && "$EXE" input.json > run.log 2>&1)
-  test -s "$arm/output.h5"
+  [[ -s "$arm/output.h5" ]]
 done
 "$PYTHON" "$ROOT/analyze_workstream2.py" "$OUT/arms" --output "$OUT/canary_summary.csv"

@@ -53,6 +53,17 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 
+CARBON_BOUNDARY_KEY = "carbon.boundary_conc"
+SOS_DELAY_MEAN_KEY = "bacteriocin.sos_lysis_delay_mean_s"
+SOS_DELAY_CV_KEY = "bacteriocin.sos_lysis_delay_cv"
+SOS_PRESETS = {
+    "legacy": {},
+    "sync60": {"bacteriocin.sos_lysis_prob": 1.0, SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.0},
+    "hetero60": {SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.5},
+    "nutrient_hetero60": {SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.5,
+                          "bacteriocin.sos_growth_gate_exponent": 1.0},
+}
+
 SEEDS = [20260901, 20260902, 20260903, 20260904, 20260905]
 
 COMMON = {
@@ -126,7 +137,7 @@ CHEMOSTAT.update({
     # enough that Monod growth equilibrates below the 1e10 cells/mL jamming
     # guard rather than disabling or weakening that guard.
     "culture.dilution_rate": 0.4 / 3600.0,
-    "carbon.boundary_conc": 5.0e-3,
+    CARBON_BOUNDARY_KEY: 5.0e-3,
 })
 
 VIVO = {
@@ -277,33 +288,23 @@ def build_arm_config(
     cfg = dict(COMMON)
     cfg.update(CONDITIONS[cond_name])
     cfg.update(spec["overrides"])
+    scalar_overrides = {
+        "receptor.btub_competitor_conc": btub_competitor_conc,
+        "receptor.b12_free_fraction": b12_free_fraction,
+        "receptor.corrinoid_analog_kd_ratio": corrinoid_analog_kd_ratio,
+        "metabolism.plasmid_cost_per_locus": plasmid_cost_per_locus,
+    }
+    for key, value in scalar_overrides.items():
+        if value is not None:
+            cfg[key] = float(value)
     if b12_growth_essential is not None:
         cfg["metabolism.b12_growth_essential"] = bool(b12_growth_essential)
-    if btub_competitor_conc is not None:
-        cfg["receptor.btub_competitor_conc"] = float(btub_competitor_conc)
-    if b12_free_fraction is not None:
-        cfg["receptor.b12_free_fraction"] = float(b12_free_fraction)
-    if corrinoid_analog_kd_ratio is not None:
-        cfg["receptor.corrinoid_analog_kd_ratio"] = float(corrinoid_analog_kd_ratio)
     if iron_conc is not None:
-        cfg["iron.initial_conc"] = float(iron_conc)
-        cfg["iron.boundary_conc"] = float(iron_conc)
-    if plasmid_cost_per_locus is not None:
-        cfg["metabolism.plasmid_cost_per_locus"] = float(plasmid_cost_per_locus)
+        cfg["iron.initial_conc"] = cfg["iron.boundary_conc"] = float(iron_conc)
     if sos_mode is not None:
-        if sos_mode == "sync60":
-            cfg["bacteriocin.sos_lysis_prob"] = 1.0
-            cfg["bacteriocin.sos_lysis_delay_mean_s"] = 3600.0
-            cfg["bacteriocin.sos_lysis_delay_cv"] = 0.0
-        elif sos_mode == "hetero60":
-            cfg["bacteriocin.sos_lysis_delay_mean_s"] = 3600.0
-            cfg["bacteriocin.sos_lysis_delay_cv"] = 0.5
-        elif sos_mode == "nutrient_hetero60":
-            cfg["bacteriocin.sos_lysis_delay_mean_s"] = 3600.0
-            cfg["bacteriocin.sos_lysis_delay_cv"] = 0.5
-            cfg["bacteriocin.sos_growth_gate_exponent"] = 1.0
-        elif sos_mode != "legacy":
+        if sos_mode not in SOS_PRESETS:
             raise ValueError(f"unknown sos_mode {sos_mode}")
+        cfg.update(SOS_PRESETS[sos_mode])
     if extra_overrides:
         cfg.update(extra_overrides)
     cfg["seed"] = seed

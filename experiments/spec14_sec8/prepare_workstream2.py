@@ -49,8 +49,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> None:
-    args = parse_args(argv)
+def derive_analog_kd_ratio(args: argparse.Namespace) -> float:
     if not 0.0 < args.free_fraction <= 1.0:
         raise ValueError("--free-fraction must be in (0, 1]")
     ratio = args.analog_kd_ratio
@@ -58,6 +57,37 @@ def main(argv: list[str] | None = None) -> None:
         ratio = args.corrinoid_total * args.free_fraction / args.effective_b12
     if ratio <= 0.0:
         raise ValueError("derived/configured analog Kd ratio must be positive")
+    return ratio
+
+
+def receptor_kd_overrides(treatment: str, scale: float) -> dict:
+    if abs(scale - 1.0) <= 1.0e-15:
+        return {}
+    if treatment.startswith("colIa"):
+        return {"kd_colicinIa_cirA": 3.0e-6 * scale}
+    if treatment.startswith("colB"):
+        return {"kd_colicinB_fepA": 2.0e-6 * scale}
+    return {"kd_colicinE_btuB": 5.0e-7 * scale}
+
+
+def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
+    cfg["b12.initial_conc"] = args.corrinoid_total
+    if args.total_time is not None:
+        cfg["total_time"] = args.total_time
+    if args.founder_count is not None:
+        for strain in cfg["initial_strains"]:
+            strain["count"] = args.founder_count
+
+
+def arm_name(args: argparse.Namespace, treatment: str, seed: int) -> str:
+    return (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
+            f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_"
+            f"kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    ratio = derive_analog_kd_ratio(args)
     iron = LOW_IRON if args.iron_mode == "low" else None
     cell = {
         "assay": args.assay,
@@ -71,14 +101,7 @@ def main(argv: list[str] | None = None) -> None:
         "receptor_kd_scale": args.receptor_kd_scale,
     }
     for treatment in args.treatments:
-        kd_overrides = {}
-        if args.receptor_kd_scale != 1.0:
-            if treatment.startswith("colIa"):
-                kd_overrides["kd_colicinIa_cirA"] = 3.0e-6 * args.receptor_kd_scale
-            elif treatment.startswith("colB"):
-                kd_overrides["kd_colicinB_fepA"] = 2.0e-6 * args.receptor_kd_scale
-            else:
-                kd_overrides["kd_colicinE_btuB"] = 5.0e-7 * args.receptor_kd_scale
+        kd_overrides = receptor_kd_overrides(treatment, args.receptor_kd_scale)
         for seed in args.seeds:
             cfg = build_arm_config(
                 args.assay, treatment, seed,
@@ -90,16 +113,10 @@ def main(argv: list[str] | None = None) -> None:
                 sos_mode=args.sos_mode,
                 extra_overrides=kd_overrides,
             )
-            cfg["b12.initial_conc"] = args.corrinoid_total
-            if args.total_time is not None:
-                cfg["total_time"] = args.total_time
-            if args.founder_count is not None:
-                for strain in cfg["initial_strains"]:
-                    strain["count"] = args.founder_count
+            apply_run_shape(cfg, args)
             cfg["_workstream2"] = dict(cell, treatment=treatment, seed=seed)
-            name = (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
-                    f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
-            emit(name, cfg, json.dumps(cell, sort_keys=True), output_root=args.output_dir)
+            emit(arm_name(args, treatment, seed), cfg,
+                 json.dumps(cell, sort_keys=True), output_root=args.output_dir)
 
 
 if __name__ == "__main__":
