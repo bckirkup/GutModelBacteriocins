@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
-EXE="${1:-$REPO/build-serial/gut_ibm}"
+EXE="$(realpath "${1:-$REPO/build-serial/gut_ibm}")"
 OUT="${2:-$ROOT/canary_ws2}"
 PYTHON="$REPO/python/.venv311/bin/python"
 rm -rf "$OUT"
