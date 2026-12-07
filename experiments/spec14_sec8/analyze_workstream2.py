@@ -38,6 +38,9 @@ def summarize_run(run_dir: pathlib.Path) -> dict | None:
     output_file = run_dir / "output.h5"
     if not input_file.exists() or not output_file.exists():
         return None
+    run_log = run_dir / "run.log"
+    if run_log.exists() and "Simulation complete" not in run_log.read_text(errors="replace"):
+        return None
     cfg = json.loads(input_file.read_text())
     meta = cfg.get("_workstream2", {})
     row = {
