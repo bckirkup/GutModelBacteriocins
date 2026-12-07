@@ -83,7 +83,8 @@ void ColonicChain::validate_config() const {
   for (const Layer3RegionConfig& rc : regions_cfg_) {
     if (rc.transit_h <= 0.0 || rc.ph <= 0.0 || rc.lumen_volume_L <= 0.0 ||
         rc.contraction_k0_per_min < 0.0 || rc.outflow_survival < 0.0 ||
-        rc.outflow_survival > 1.0 || rc.flora_density_cfu_ml <= 0.0) {
+        rc.outflow_survival > 1.0 || rc.flora_density_cfu_ml <= 0.0 ||
+        rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0) {
       throw ConfigError("layer3 region profile values out of range");
     }
   }

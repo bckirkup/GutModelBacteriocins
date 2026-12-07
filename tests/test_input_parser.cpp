@@ -687,6 +687,31 @@ void test_layer3_flora_density_defaults_and_override() {
   assert(regions.transverse.flora_density_cfu_ml == 2.0e8);
   assert(regions.cecum.flora_density_cfu_ml == declared);
   assert(regions.descending.flora_density_cfu_ml == declared);
+
+  assert(regions.cecum.scalar_mix_h == 0.0);
+  assert(regions.transverse.scalar_mix_h == 0.0);
+  assert(regions.descending.scalar_mix_h == 0.0);
+  assert(InputParser::apply_flat_key(cfg, "layer3.cecum_scalar_mix_h", "6.0"));
+  assert(InputParser::apply_flat_key(
+      cfg, "layer3.transverse_scalar_mix_h", "4.0"));
+  assert(InputParser::apply_flat_key(
+      cfg, "layer3.descending_scalar_mix_h", "5.0"));
+  assert(std::abs(regions.cecum.scalar_mix_h - 6.0) < 1e-12);
+  assert(std::abs(regions.transverse.scalar_mix_h - 4.0) < 1e-12);
+  assert(std::abs(regions.descending.scalar_mix_h - 5.0) < 1e-12);
+
+  for (const char* key : {"layer3.cecum_scalar_mix_h",
+                          "layer3.transverse_scalar_mix_h",
+                          "layer3.descending_scalar_mix_h"}) {
+    SimulationConfig bad = InputParser::default_config();
+    bool threw = false;
+    try {
+      (void)InputParser::apply_flat_key(bad, key, "-0.5");
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    assert(threw);
+  }
 }
 
 void test_carbon_z_amplitude_parser_keys() {

@@ -39,7 +39,7 @@ struct OxygenConfig {
   Real aerobic_carbon_cost_factor = 1.0;
   Real anaerobic_carbon_cost_factor = 4.1;
   Real tau_metabolic_switch = 3600.0; // s
-  Real ferm_acid_yield = 1.0;          // acetate per carbon-equivalent consumed
+  Real ferm_acid_yield = 1.0;          // mol acetate per mol hexose (C6) consumed
   Real anaerobic_maintenance_factor = 15.0;
   // Pirt-style respiration: OUR_cell = q_consumption * mu_realized (growth-
   // associated) + q_maintenance (basal, density-coupled). The maintenance term

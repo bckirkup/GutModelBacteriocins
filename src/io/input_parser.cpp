@@ -2330,6 +2330,14 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
       rc->mucosal_area_m2 = parse_positive_config_real(key, val);
       return true;
     }
+    if (field == "scalar_mix_h") {
+      const Real parsed = parse_config_real(key, val);
+      if (parsed < 0.0) {
+        throw ConfigError(std::string(key) + " must be non-negative");
+      }
+      rc->scalar_mix_h = parsed;
+      return true;
+    }
     return false;
   }
 

@@ -48,9 +48,14 @@ struct MetabolismConfig {
   Real bacteriostasis_threshold = 1.0e-6; // classify viable non-growing cells
   Real maintenance_rate   = 1.0e-5;   // maintenance (1/s)
   Real carbon_maintenance_rate = 0.0; // non-growth carbon use (mol/(s kg wet mass))
-  // Carbon yield in mol modeled substrate per kg wet cell mass
-  // (Agent::biomass = volume * 1,100 kg/m^3; apply ~0.30 dry-to-wet fraction
-  // when comparing against literature g dry biomass / g glucose yields).
+  // Carbon yield in mol hexose-equivalent (C6) substrate per kg wet cell mass
+  // (shared with LumenPhysio::yield_carbon via ColonicChain::resolve_common_config).
+  // Agent::biomass = volume * 1,100 kg/m^3 wet mass; at 30% dry fraction and
+  // 180.16 g/mol glucose, Varma & Palsson 1993 (0.524 gDW/g) implies ~3.18
+  // mol hexose/kg wet (3.33 at 0.50 gDW/g; 4.68 at Varma 1994 0.356 gDW/g).
+  // C1 (C-mol) basis multiplies this by 6x (~19.1-20.0 C-mol/kg) and requires
+  // rescaling [carbon], Km_carbon, carbon_maintenance_rate by 6x and
+  // ferm_acid_yield by 1/6x. Historical 0.5 default retained pending sign-off.
   Real yield_carbon       = 0.5;
   bool acid_inhibition_enabled = false;
   Real acid_inhibition_max = 0.8;

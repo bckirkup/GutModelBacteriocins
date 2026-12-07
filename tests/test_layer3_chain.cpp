@@ -27,7 +27,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -563,11 +565,259 @@ void test_reattach_area_scaling() {
             << '/' << region << " (area 1e-9/1e-3/0.1 m^2)\n";
 }
 
+// ── Decoupled luminal scalar mixing (scalar_mix_h) ───────────────────
+// Exercises graded sensitivity across scalar_mix_h (0.25x, 1.0x, 2.0x,
+// 4.0x transit_h), bit-identical coupled default (scalar_mix_h == 0.0)
+// vs explicit scalar_mix_h == transit_h, bounds/ledger closure, negative
+// control (stool_g_per_day), and ConfigError on negative scalar_mix_h.
+void test_scalar_mix_decoupling() {
+  struct MixOutcome {
+    Real lumen_cells = 0.0;
+    Real stool_exports = 0.0;
+    Real stool_cfu_per_g = 0.0;
+    Real desc_carbon = 0.0;
+    uint64_t fingerprint = 0;
+  };
+
+  const auto run_mix = [](Real mix_scale, Real stool_g_per_day) -> MixOutcome {
+    SimulationConfig cfg = base_cfg();
+    cfg.layer3.purge_at_s = -1.0;
+    cfg.layer3.hapc_rate_per_day = 0.0;
+    cfg.layer3.stool_g_per_day = stool_g_per_day;
+    cfg.layer3.cecum.transit_h = 2.0;
+    cfg.layer3.transverse.transit_h = 1.5;
+    cfg.layer3.descending.transit_h = 2.0;
+    cfg.layer3.cecum.lumen_volume_L = 0.01;
+    cfg.layer3.transverse.lumen_volume_L = 0.01;
+    cfg.layer3.descending.lumen_volume_L = 0.01;
+    cfg.layer3.cecum.mucosal_area_m2 = 0.10;
+    cfg.layer3.transverse.mucosal_area_m2 = 0.10;
+    cfg.layer3.descending.mucosal_area_m2 = 0.10;
+    cfg.layer3.lumen_seed_cells = 5.0e7;
+    if (mix_scale > 0.0) {
+      cfg.layer3.cecum.scalar_mix_h = mix_scale * cfg.layer3.cecum.transit_h;
+      cfg.layer3.transverse.scalar_mix_h =
+          mix_scale * cfg.layer3.transverse.transit_h;
+      cfg.layer3.descending.scalar_mix_h =
+          mix_scale * cfg.layer3.descending.transit_h;
+    }
+
+    ColonicChain chain;
+    chain.init(cfg);
+    for (int i = 0; i < 480; ++i) {
+      chain.step(cfg.time.bio_dt);
+      assert(chain.termination_cause() == TerminationCause::IncompleteUnknown);
+      assert(chain.ledger_closed());
+    }
+
+    MixOutcome out;
+    for (Int r = 0; r < kRegionCount; ++r) {
+      const auto& lum = chain.region(r).lumen;
+      assert(std::isfinite(lum.total_cells()) && lum.total_cells() >= 0.0);
+      assert(std::isfinite(lum.scalars().carbon_mol_m3) &&
+             lum.scalars().carbon_mol_m3 >= 0.0);
+      assert(std::isfinite(lum.scalars().acetate_mol_m3) &&
+             lum.scalars().acetate_mol_m3 >= 0.0);
+      out.lumen_cells += lum.total_cells();
+    }
+    out.stool_exports = chain.ledger().stool_exports;
+    out.stool_cfu_per_g = chain.stool_cfu_per_g();
+    out.desc_carbon = chain.region(2).lumen.scalars().carbon_mol_m3;
+    out.fingerprint = chain.fingerprint();
+    assert(std::isfinite(out.stool_exports) && out.stool_exports > 0.0);
+    return out;
+  };
+
+  const Real stool = SimulationConfig{}.layer3.stool_g_per_day;
+  const MixOutcome fast = run_mix(0.25, stool);
+  const MixOutcome coupled_default = run_mix(0.0, stool);
+  const MixOutcome explicit_1x = run_mix(1.0, stool);
+  const MixOutcome slow_2x = run_mix(2.0, stool);
+  const MixOutcome slow_4x = run_mix(4.0, stool);
+
+  // Coupled default (0.0) must be bit-identical to explicit scalar_mix_h == transit_h.
+  assert(coupled_default.fingerprint == explicit_1x.fingerprint);
+  assert(std::abs(coupled_default.lumen_cells - explicit_1x.lumen_cells) < 1e-6);
+  assert(std::abs(coupled_default.stool_exports - explicit_1x.stool_exports) < 1e-6);
+
+  // Graded monotonic sensitivity: faster scalar mixing increases carbon supply,
+  // raising both luminal biomass stock and cumulative stool exports.
+  assert(fast.lumen_cells > coupled_default.lumen_cells);
+  assert(coupled_default.lumen_cells > slow_2x.lumen_cells);
+  assert(slow_2x.lumen_cells > slow_4x.lumen_cells);
+  assert(fast.lumen_cells > 1.5 * coupled_default.lumen_cells);
+  assert(coupled_default.lumen_cells > 1.5 * slow_4x.lumen_cells);
+
+  assert(fast.stool_exports > coupled_default.stool_exports);
+  assert(coupled_default.stool_exports > slow_2x.stool_exports);
+  assert(slow_2x.stool_exports > slow_4x.stool_exports);
+
+  // Negative control: stool_g_per_day is observation-only and must not move
+  // luminal stock or raw stool exports (only stool_cfu_per_g scales inversely).
+  const MixOutcome double_stool = run_mix(0.25, 2.0 * stool);
+  assert(double_stool.fingerprint == fast.fingerprint);
+  assert(std::abs(double_stool.lumen_cells - fast.lumen_cells) < 1e-6);
+  assert(std::abs(double_stool.stool_exports - fast.stool_exports) < 1e-6);
+  assert(std::abs(double_stool.stool_cfu_per_g * 2.0 - fast.stool_cfu_per_g) <=
+         1e-6 * fast.stool_cfu_per_g);
+
+  // Invalid negative scalar_mix_h must throw ConfigError.
+  SimulationConfig bad = base_cfg();
+  bad.layer3.cecum.scalar_mix_h = -0.25;
+  bool threw = false;
+  try {
+    ColonicChain chain;
+    chain.init(bad);
+  } catch (const ConfigError&) {
+    threw = true;
+  }
+  assert(threw);
+
+  std::cout << "scalar_mix_decoupling: lumen=" << fast.lumen_cells << '/'
+            << coupled_default.lumen_cells << '/' << slow_2x.lumen_cells << '/'
+            << slow_4x.lumen_cells << " (0.25x/1x/2x/4x)\n";
+}
+
+// ── Host transit / volume / stool-mass consistency provenance ──────────
+// Verifies that provenance records host_scale_consistency and flags
+// mixed-host configurations (e.g. murine transit with human lumen volume
+// and stool mass) while leaving consistent host parameterizations clean.
+void test_host_scale_consistency_provenance() {
+  const auto run_and_read_prov = [](Real transit_cecum, Real transit_trans,
+                                    Real transit_desc, Real vol_cecum,
+                                    Real vol_trans, Real vol_desc,
+                                    Real area_each, Real stool_g) {
+    const std::string prov_path = secure_temp_file("gutibm_l3_prov");
+    SimulationConfig cfg = base_cfg();
+    cfg.time.total_time = 120.0;
+    cfg.layer3.purge_at_s = -1.0;
+    cfg.layer3.hapc_rate_per_day = 0.0;
+    cfg.layer3.stool_g_per_day = stool_g;
+    cfg.layer3.cecum.transit_h = transit_cecum;
+    cfg.layer3.transverse.transit_h = transit_trans;
+    cfg.layer3.descending.transit_h = transit_desc;
+    cfg.layer3.cecum.lumen_volume_L = vol_cecum;
+    cfg.layer3.transverse.lumen_volume_L = vol_trans;
+    cfg.layer3.descending.lumen_volume_L = vol_desc;
+    cfg.layer3.cecum.mucosal_area_m2 = area_each;
+    cfg.layer3.transverse.mucosal_area_m2 = area_each;
+    cfg.layer3.descending.mucosal_area_m2 = area_each;
+    cfg.layer3.provenance_file = prov_path;
+
+    ColonicChain chain;
+    chain.init(cfg);
+    assert(chain.run() == 0);
+    std::ifstream in(prov_path);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    std::remove(prov_path.c_str());
+    return ss.str();
+  };
+
+  // Consistent human defaults: descending outflow 720 g/d vs 128 g/d -> ratio 5.625.
+  const std::string human_prov =
+      run_and_read_prov(12.0, 8.0, 10.0, 0.40, 0.35, 0.30, 0.10, 128.0);
+  assert(human_prov.find("\"host_scale_consistency\"") != std::string::npos);
+  assert(human_prov.find("\"scalar_mix_h\"") != std::string::npos);
+  assert(human_prov.find("\"host_scale_warning\": false") != std::string::npos);
+
+  // Mixed-host mismatch (murine transit 1/1.5/1.5 h + human 0.30 L & 128 g/d):
+  // implied descending outflow 4800 g/d -> ratio 37.5 (> 20) triggers warning.
+  const std::string mixed_prov =
+      run_and_read_prov(1.0, 1.5, 1.5, 0.40, 0.35, 0.30, 0.10, 128.0);
+  assert(mixed_prov.find("\"host_scale_warning\": true") != std::string::npos);
+
+  // Consistent murine scale (0.0004/0.0003/0.0003 L, 1/1.5/1.5 h, 1.0 g/d):
+  // implied descending outflow 4.8 g/d -> ratio 4.8 (clean).
+  const std::string murine_prov = run_and_read_prov(
+      1.0, 1.5, 1.5, 0.0004, 0.0003, 0.0003, 4.2e-4, 1.0);
+  assert(murine_prov.find("\"host_scale_warning\": false") !=
+         std::string::npos);
+
+  std::cout << "host_scale_consistency_provenance: human/murine clean, "
+               "mixed-host flagged\n";
+}
+
+// ── Reattachment above INT32_MAX (~2.15e9) luminal lineage count ───────
+// Regression guard for int32_t overflow UB in LumenCompartment::compute:
+// realistic cecal luminal stocks (~2.55e9 cells) exceed INT32_MAX, so
+// static_cast<Int>(resident) previously wrapped to INT32_MIN and silently
+// zeroed out reattachment. Verifies graded monotonic reattachment across
+// 1e9, 3e9, and 1e10 cells, a p0=0 negative control, and chain ledger closure.
+void test_reattach_above_int32_max() {
+  const auto total_attempts = [](Real seed_cells, Real p0) {
+    SimulationConfig cfg = base_cfg();
+    cfg.layer3.reattach_p0 = p0;
+    cfg.layer3.cecum.transit_h = 12.0;
+    cfg.layer3.cecum.lumen_volume_L = 0.40;
+    cfg.layer3.cecum.mucosal_area_m2 = 0.10;
+    Agent exemplar = Agent::create_default(1, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    exemplar.genome.lineage_id = kSeedLineageTag;
+    LumenCompartment lum;
+    lum.init(cfg.layer3.cecum, {exemplar}, seed_cells);
+    const LumenPhysio physio;
+    const LuminalScalars inflow{physio.diet_carbon_mol_m3, 0.0};
+    Int attempts = 0;
+    for (int step = 0; step < 20; ++step) {
+      const LumenStepPlan plan = lum.compute(
+          60.0, cfg.layer3.cecum, cfg.layer3, physio, inflow, 0.1, 1.8e-4,
+          step, 0, 20261201ULL);
+      for (const auto& [id, n] : plan.reattach_events) {
+        (void)id;
+        assert(n > 0);
+        attempts += n;
+      }
+    }
+    return attempts;
+  };
+
+  const Int a_1e9 = total_attempts(1.0e9, 0.05);
+  const Int a_3e9 = total_attempts(3.0e9, 0.05);
+  const Int a_1e10 = total_attempts(1.0e10, 0.05);
+  const Int a_zero = total_attempts(1.0e10, 0.0);
+
+  assert(a_1e9 > 0);
+  assert(a_3e9 > a_1e9);
+  assert(a_1e10 > a_3e9);
+  assert(a_1e10 > 5 * a_1e9);
+  assert(a_zero == 0);
+
+  // Full ColonicChain step with >INT32_MAX luminal seed must deliver
+  // external arrivals and preserve exact ledger closure.
+  SimulationConfig cfg = base_cfg();
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer3.purge_at_s = -1.0;
+  cfg.layer3.hapc_rate_per_day = 0.0;
+  cfg.layer3.reattach_p0 = 0.05;
+  cfg.layer3.cecum.transit_h = 12.0;
+  cfg.layer3.transverse.transit_h = 8.0;
+  cfg.layer3.descending.transit_h = 10.0;
+  cfg.layer3.cecum.mucosal_area_m2 = 0.10;
+  cfg.layer3.transverse.mucosal_area_m2 = 0.10;
+  cfg.layer3.descending.mucosal_area_m2 = 0.10;
+  cfg.layer3.lumen_seed_cells = 3.0e9;
+
+  ColonicChain chain;
+  chain.init(cfg);
+  for (int i = 0; i < 20; ++i) {
+    chain.step(cfg.time.bio_dt);
+    assert(chain.ledger_closed());
+  }
+  assert(chain.region(0).segment.ledger().external_arrivals > 0);
+
+  std::cout << "reattach_above_int32_max: attempts=" << a_1e9 << '/'
+            << a_3e9 << '/' << a_1e10 << " (1e9/3e9/1e10), cecum_ext="
+            << chain.region(0).segment.ledger().external_arrivals << '\n';
+}
+
 int main() {
   test_ledger_closure();
   test_order_invariance();
   test_genotype_preserving_reattach();
   test_reattach_area_scaling();
+  test_reattach_above_int32_max();
+  test_scalar_mix_decoupling();
+  test_host_scale_consistency_provenance();
 #ifdef GUTIBM_HDF5
   test_checkpoint_roundtrip();
 #endif
