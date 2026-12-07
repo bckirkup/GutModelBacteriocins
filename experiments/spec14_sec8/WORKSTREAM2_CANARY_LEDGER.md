@@ -2,7 +2,7 @@
 
 Status: RUNNING — do not treat as a result yet.
 
-Implementation measured by the local canary executable: `803e9ac289cbed4e10c614fb4e408eee8c5048f2` (the subsequent review-fix commits alter the canary/analyzer robustness and CUDA receptor parity, not the serial CPU mechanism being measured).
+Implementation measured by the local canary executable: `b80c5487565e531e2caa2453802d9e0580280af5` (verified from `/run_provenance/git_sha`; subsequent commits alter canary/analyzer robustness, CUDA receptor parity, tests, and quality-gate refactors, not the serial CPU mechanism being measured).
 
 Canary cell:
 - assay `vitro_chemostat`, dilution `0.4 h^-1`, carbon boundary `5e-3 mol/m^3`
