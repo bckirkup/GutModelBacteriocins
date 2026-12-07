@@ -122,7 +122,12 @@ struct SimulationConfig {
   VBFConfig vbf;
   Real carbon_boundary_conc = 5.0e-3;
   Real carbon_z_amplitude = 0.0;
+  Real iron_initial_conc = 1.0e-4;
+  Real iron_boundary_conc = 1.0e-4;
   Real b12_initial_conc = 1.0e-3;
+  // Optional well-mixed culture dilution rate (1/s). Zero retains the
+  // closed-batch/mucus default; positive values are chemostat-style assays.
+  Real culture_dilution_rate = 0.0;
   std::string carbon_epithelial_boundary = "dirichlet";
   Real carbon_epithelial_transfer_coeff = 0.0;
   Real carbon_epithelial_flux = 0.0;

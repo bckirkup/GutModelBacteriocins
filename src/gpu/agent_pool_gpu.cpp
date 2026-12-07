@@ -357,6 +357,7 @@ bool AgentPoolGpu::run_metabolism(
       buffers.eut_enabled,
       buffers.fur_enabled,
       buffers.fur_Km, buffers.fur_upregulation_max, buffers.fur_receptor_max,
+      buffers.plasmid_cost_per_locus, buffers.plasmid_cost_cap,
       buffers.acetate_enabled,
       buffers.acetate_overflow_threshold, buffers.acetate_overflow_rate,
       buffers.acetate_scavenge_rate, buffers.acetate_scavenge_Km,
@@ -465,6 +466,8 @@ bool AgentPoolGpu::run_delivery_prepare(
   params.fur_Km = buffers.fur_Km;
   params.fur_upregulation_max = buffers.fur_upregulation_max;
   params.fur_receptor_max = buffers.fur_receptor_max;
+  params.plasmid_cost_per_locus = buffers.plasmid_cost_per_locus;
+  params.plasmid_cost_cap = buffers.plasmid_cost_cap;
   params.acetate_enabled = buffers.acetate_enabled;
   params.acetate_overflow_threshold = buffers.acetate_overflow_threshold;
   params.acetate_overflow_rate = buffers.acetate_overflow_rate;

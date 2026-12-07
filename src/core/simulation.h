@@ -298,6 +298,7 @@ class Simulation {
   void update_grid_coupling();
   void rebuild_spatial_hash();
   void remove_dead_agents();
+  void apply_culture_dilution(Real dt);
   void check_washout();
   void crypt_migration(Real dt);
   void take_lineage_snapshot();

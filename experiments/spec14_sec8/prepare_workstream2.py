@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Workstream 2 single-cell/campaign config generator.
+
+This is deliberately factorial-cell oriented: one invocation emits one assay
+cell (assay mode x SOS preset x carriage cost x corrinoid speciation x iron
+regime x receptor-Kd scale), with producer and carriage-matched control arms
+across seeds.  Sweep orchestration belongs in the caller so a failed cell
+cannot silently contaminate another cell.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+
+from prepare import TREATMENTS, build_arm_config, emit
+
+ROOT = pathlib.Path(__file__).resolve().parent
+# mol/m^3; 1 nM = 1e-6 mol/m^3 in these units.
+FECAL_CORRINOID_TOTAL = 44.3e-6
+DEFAULT_EFFECTIVE_B12 = 10.0e-6
+LOW_IRON = 1.0e-8
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--output-dir", type=pathlib.Path, default=ROOT / "arms_workstream2")
+    p.add_argument("--seeds", type=int, nargs="+", default=list(range(20261201, 20261221)))
+    p.add_argument("--assay", choices=("vitro", "vitro_chemostat"), default="vitro_chemostat")
+    p.add_argument("--sos-mode", choices=("legacy", "sync60", "hetero60", "nutrient_hetero60"), default="nutrient_hetero60")
+    p.add_argument("--carriage-cost", type=float, default=0.003,
+                   help="per-locus fractional growth cost; 0.003 is gut-attenuated, 0.01-0.03 LB-like")
+    p.add_argument("--corrinoid-total", type=float, default=FECAL_CORRINOID_TOTAL,
+                   help="bulk corrinoid field in mol/m^3")
+    p.add_argument("--effective-b12", type=float, default=DEFAULT_EFFECTIVE_B12,
+                   help="target Cbl-equivalent free BtuB competitor in mol/m^3")
+    p.add_argument("--free-fraction", type=float, default=0.1,
+                   help="free corrinoid fraction used to decompose effective-b12")
+    p.add_argument("--analog-kd-ratio", type=float, default=None,
+                   help="optional explicit Kd(analog)/Kd(Cbl); default derives it from effective-b12")
+    p.add_argument("--iron-mode", choices=("normal", "low"), default="normal")
+    p.add_argument("--receptor-kd-scale", type=float, default=1.0)
+    p.add_argument("--treatments", nargs="+", choices=tuple(TREATMENTS.keys()),
+                   default=["producer", "kill_null", "null",
+                            "colIa_producer", "colIa_kill_null",
+                            "colB_producer", "colB_kill_null"])
+    p.add_argument("--total-time", type=float, default=None)
+    p.add_argument("--founder-count", type=int, default=None)
+    return p.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    if not 0.0 < args.free_fraction <= 1.0:
+        raise ValueError("--free-fraction must be in (0, 1]")
+    ratio = args.analog_kd_ratio
+    if ratio is None:
+        ratio = args.corrinoid_total * args.free_fraction / args.effective_b12
+    if ratio <= 0.0:
+        raise ValueError("derived/configured analog Kd ratio must be positive")
+    iron = LOW_IRON if args.iron_mode == "low" else None
+    cell = {
+        "assay": args.assay,
+        "sos_mode": args.sos_mode,
+        "carriage_cost": args.carriage_cost,
+        "corrinoid_total_mol_m3": args.corrinoid_total,
+        "effective_b12_mol_m3": args.effective_b12,
+        "b12_free_fraction": args.free_fraction,
+        "corrinoid_analog_kd_ratio": ratio,
+        "iron_mode": args.iron_mode,
+        "receptor_kd_scale": args.receptor_kd_scale,
+    }
+    for treatment in args.treatments:
+        kd_overrides = {}
+        if args.receptor_kd_scale != 1.0:
+            if treatment.startswith("colIa"):
+                kd_overrides["kd_colicinIa_cirA"] = 3.0e-6 * args.receptor_kd_scale
+            elif treatment.startswith("colB"):
+                kd_overrides["kd_colicinB_fepA"] = 2.0e-6 * args.receptor_kd_scale
+            else:
+                kd_overrides["kd_colicinE_btuB"] = 5.0e-7 * args.receptor_kd_scale
+        for seed in args.seeds:
+            cfg = build_arm_config(
+                args.assay, treatment, seed,
+                b12_growth_essential=False,
+                b12_free_fraction=args.free_fraction,
+                corrinoid_analog_kd_ratio=ratio,
+                iron_conc=iron,
+                plasmid_cost_per_locus=args.carriage_cost,
+                sos_mode=args.sos_mode,
+                extra_overrides=kd_overrides,
+            )
+            cfg["b12.initial_conc"] = args.corrinoid_total
+            if args.total_time is not None:
+                cfg["total_time"] = args.total_time
+            if args.founder_count is not None:
+                for strain in cfg["initial_strains"]:
+                    strain["count"] = args.founder_count
+            cfg["_workstream2"] = dict(cell, treatment=treatment, seed=seed)
+            name = (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
+                    f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_{treatment}_s{seed}")
+            emit(name, cfg, json.dumps(cell, sort_keys=True), output_root=args.output_dir)
+
+
+if __name__ == "__main__":
+    main()

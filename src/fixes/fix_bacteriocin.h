@@ -46,6 +46,12 @@ struct BacteriocinConfig {
   // Nuclease colicin cross-induction (provoker mechanism)
   Real sos_cross_induction_rate = 1.0e3;  // 1/s per mol/m³ nuclease toxin
 
+  // Opt-in single-cell lysis-gating sensitivity controls. The shipped values
+  // preserve the legacy synchronous five-minute SOS lysis timer exactly.
+  Real sos_lysis_delay_mean_s = 300.0;
+  Real sos_lysis_delay_cv = 0.0;       // lognormal coefficient of variation
+  Real sos_growth_gate_exponent = 0.0; // 0 disables growth/nutrient gating
+
   MucinChargeConfig mucin_charge;
 };
 

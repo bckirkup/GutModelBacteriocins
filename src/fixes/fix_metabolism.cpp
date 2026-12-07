@@ -312,6 +312,8 @@ bool try_gpu_metabolism(Simulation& sim, const MetabolismConfig& cfg, Real dt,
   buffers.fur_Km = fur_cfg.Km;
   buffers.fur_upregulation_max = fur_cfg.upregulation_max;
   buffers.fur_receptor_max = fur_cfg.receptor_max;
+  buffers.plasmid_cost_per_locus = cfg.plasmid_cost_per_locus;
+  buffers.plasmid_cost_cap = cfg.plasmid_cost_cap;
   buffers.acetate_enabled = acetate_cfg.enabled ? 1 : 0;
   buffers.acetate_overflow_threshold = acetate_cfg.overflow_threshold;
   buffers.acetate_overflow_rate = acetate_cfg.overflow_rate;
@@ -1198,9 +1200,11 @@ void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
 
   // Plasmid maintenance cost (reduced by compensatory mutations per VADI §79)
   if (!agent.genome.bi_loci.empty()) {
-    Real per_locus = std::max(0.0, 0.02 - agent.genome.plasmid_cost_amelioration);
+    const Real per_locus = std::max(
+        0.0, cfg_.plasmid_cost_per_locus
+        - agent.genome.plasmid_cost_amelioration);
     Real plasmid_cost = per_locus * agent.genome.bi_loci.size();
-    plasmid_cost = std::min(plasmid_cost, 0.10);  // cap at 10%
+    plasmid_cost = std::min(plasmid_cost, cfg_.plasmid_cost_cap);
     mu *= (1.0 - plasmid_cost);
   }
 

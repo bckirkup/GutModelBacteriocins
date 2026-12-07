@@ -57,6 +57,10 @@ struct MetabolismConfig {
   // rescaling [carbon], Km_carbon, carbon_maintenance_rate by 6x and
   // ferm_acid_yield by 1/6x. Historical 0.5 default retained pending sign-off.
   Real yield_carbon       = 0.5;
+  // Plasmid/BI-locus carriage cost as a fractional growth-rate penalty per
+  // locus. Defaults preserve the legacy 2% cost and 10% cap exactly.
+  Real plasmid_cost_per_locus = 0.02;
+  Real plasmid_cost_cap = 0.10;
   bool acid_inhibition_enabled = false;
   Real acid_inhibition_max = 0.8;
   Real acid_inhibition_Ki = 50.0;       // mol/m^3 undissociated acetate

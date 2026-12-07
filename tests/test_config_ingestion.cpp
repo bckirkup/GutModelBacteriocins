@@ -475,6 +475,16 @@ std::vector<Probe> build_probes() {
   v.push_back(R("bacteriocin.sos_lysis_prob", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_prob; }, 0.25, false));
   v.push_back(R("sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }));
   v.push_back(R("sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }));
+  v.push_back(R("bacteriocin.sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0));
+  v.push_back(R("bacteriocin.sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37));
+  v.push_back(R("bacteriocin.sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4));
+  v.push_back(R("bacteriocin.sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }, 2.5e-6, false));
+  v.push_back(R("bacteriocin.sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }, 9.0e2, false));
+  v.push_back(R("bacteriocin.burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }, 420.0, false));
+  v.push_back(R("bacteriocin.microcin_mu_penalty", [](const SimulationConfig& c) { return c.fixes.bacteriocin.microcin_mu_penalty; }, 0.017, false));
+  v.push_back(R("sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0, false));
+  v.push_back(R("sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37, false));
+  v.push_back(R("sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4, false));
   v.push_back(R("D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11));
   v.push_back(R("bacteriocin.D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11, false));
   v.push_back(R("burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }));
@@ -492,6 +502,10 @@ std::vector<Probe> build_probes() {
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.carbon_maintenance_rate;
                 }, 2.0e-5, false));
+  v.push_back(R("metabolism.plasmid_cost_per_locus", [](const SimulationConfig& c) { return c.fixes.metabolism.plasmid_cost_per_locus; }, 0.0035));
+  v.push_back(R("plasmid_cost_per_locus", [](const SimulationConfig& c) { return c.fixes.metabolism.plasmid_cost_per_locus; }, 0.0035, false));
+  v.push_back(R("metabolism.plasmid_cost_cap", [](const SimulationConfig& c) { return c.fixes.metabolism.plasmid_cost_cap; }, 0.071));
+  v.push_back(R("plasmid_cost_cap", [](const SimulationConfig& c) { return c.fixes.metabolism.plasmid_cost_cap; }, 0.071, false));
   v.push_back(R("metabolism.yield_carbon",
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.yield_carbon;
@@ -597,6 +611,16 @@ std::vector<Probe> build_probes() {
 
   // ── Receptor Fix tunables ─────────────────────────────────────────────────
   v.push_back(R("kd_b12_btuB", [](const SimulationConfig& c) { return c.fixes.receptor.kd_b12_btuB; }));
+  v.push_back(R("iron.initial_conc", [](const SimulationConfig& c) { return c.iron_initial_conc; }, 2.5e-8));
+  v.push_back(R("iron.conc", [](const SimulationConfig& c) { return c.iron_initial_conc; }, 2.5e-8, false));
+  v.push_back(R("iron_conc", [](const SimulationConfig& c) { return c.iron_initial_conc; }, 2.5e-8, false));
+  v.push_back(R("iron_initial_conc", [](const SimulationConfig& c) { return c.iron_initial_conc; }, 2.5e-8, false));
+  v.push_back(R("iron.boundary_conc", [](const SimulationConfig& c) { return c.iron_boundary_conc; }, 2.5e-8));
+  v.push_back(R("iron_boundary_conc", [](const SimulationConfig& c) { return c.iron_boundary_conc; }, 2.5e-8, false));
+  v.push_back(R("culture.dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4));
+  v.push_back(R("culture_dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
+  v.push_back(R("chemostat.dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
+  v.push_back(R("chemostat_dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
   // Alias for kd_b12_btuB (writes the same field); non-primary so it does not
   // collide with kd_b12_btuB in the combined full-document JSON test.
   v.push_back(R("kd_corrinoid_btuB", [](const SimulationConfig& c) { return c.fixes.receptor.kd_b12_btuB; }, false));
@@ -621,6 +645,8 @@ std::vector<Probe> build_probes() {
     return c.fixes.receptor.b12_free_fraction;
   };
   v.push_back(R("receptor.b12_free_fraction", b12_free_frac_get, 0.25));
+  v.push_back(R("receptor.corrinoid_analog_kd_ratio", [](const SimulationConfig& c) { return c.fixes.receptor.corrinoid_analog_kd_ratio; }, 7.5));
+  v.push_back(R("corrinoid_analog_kd_ratio", [](const SimulationConfig& c) { return c.fixes.receptor.corrinoid_analog_kd_ratio; }, 7.5, false));
   v.push_back(R("b12_free_fraction", b12_free_frac_get, 0.25, false));
 
   // ── Conjugation Fix tunables ──────────────────────────────────────────────

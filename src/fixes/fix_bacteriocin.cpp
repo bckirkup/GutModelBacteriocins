@@ -15,7 +15,6 @@ namespace gutibm {
 namespace {
 
 constexpr Real k_ln2 = std::numbers::ln2;
-constexpr Real k_sos_lysis_delay_s = 300.0;
 constexpr Real k_phage_lysis_delay_s = 60.0;
 
 }  // namespace
@@ -114,13 +113,27 @@ void FixBacteriocin::check_sos_induction(Agent& agent, Real dt,
   rate_total += nuclease_rate;
   rate_total += ros_rate;
 
+  if (cfg_.sos_growth_gate_exponent > 0.0) {
+    const Real growth_fraction = std::clamp(
+        agent.mu_realized / std::max(agent.mu_max, 1.0e-12), 0.0, 1.0);
+    rate_total *= std::pow(growth_fraction, cfg_.sos_growth_gate_exponent);
+  }
+
   const Real p_sos = forced_division_induction
       ? 1.0
       : 1.0 - std::exp(-rate_total * dt);
 
   if (sim_.rng().bernoulli(p_sos)) {
     agent.state     = PhenoState::SOS_INDUCED;
-    agent.timers.sos_timer = k_sos_lysis_delay_s;
+    Real delay = cfg_.sos_lysis_delay_mean_s;
+    if (cfg_.sos_lysis_delay_cv > 0.0) {
+      const Real cv2 = cfg_.sos_lysis_delay_cv * cfg_.sos_lysis_delay_cv;
+      const Real sigma2 = std::log1p(cv2);
+      const Real sigma = std::sqrt(sigma2);
+      const Real median = cfg_.sos_lysis_delay_mean_s * std::exp(-0.5 * sigma2);
+      delay = median * std::exp(sigma * sim_.rng().gaussian(0.0, 1.0));
+    }
+    agent.timers.sos_timer = delay;
     sim_.step_events().sos_inductions++;
   }
 }

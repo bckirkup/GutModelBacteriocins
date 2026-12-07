@@ -100,6 +100,7 @@ void launch_metabolism_kernel(
     int iron_uptake_enabled, int b12_uptake_enabled, int eut_enabled,
     int fur_enabled, double fur_Km, double fur_upregulation_max,
     double fur_receptor_max,
+    double plasmid_cost_per_locus, double plasmid_cost_cap,
     int acetate_enabled, double acetate_overflow_threshold,
     double acetate_overflow_rate, double acetate_scavenge_rate,
     double acetate_scavenge_Km,

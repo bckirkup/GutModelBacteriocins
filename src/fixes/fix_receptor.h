@@ -56,6 +56,9 @@ struct ReceptorConfig {
   // When < 0.0 (default -1.0), BtuB competition reads b12_free_fraction * [B12].
   Real btuB_competitor_conc = -1.0;
   Real b12_free_fraction    = 1.0;
+  // Kd(analog corrinoid) / Kd(cobalamin) for the pooled BtuB competitor.
+  // The competitive term is therefore free_fraction * [corrinoid] / ratio.
+  Real corrinoid_analog_kd_ratio = 1.0;
 };
 
 class FixReceptor : public Fix {

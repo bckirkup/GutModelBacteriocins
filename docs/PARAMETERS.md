@@ -499,6 +499,8 @@ When `mucin.enabled = true` (which sets `vbf.use_dynamic_mucin = true` during `I
 | Parameter | Default | Units | Description |
 |-----------|---------|-------|-------------|
 | `metabolism.division_threshold` | 2.0 | — | Biomass ratio for division |
+| `metabolism.plasmid_cost_per_locus` | 0.02 | — | Fractional growth cost per carried BI locus before amelioration; shipped default preserves legacy carriage cost |
+| `metabolism.plasmid_cost_cap` | 0.10 | — | Cap on total fractional plasmid-carriage growth cost |
 | `metabolism.b12_growth_essential` | true | bool | When `true` (legacy default), exogenous B12 limits growth via `monod_b12 = [B12] / (Km_b12 + [B12])`; when `false` (cobalamin-independent MetE prototroph), `monod_b12 = 1.0` while BtuB-downregulated strains (`expr_btuB < 0.5`) retain their `metE_penalty` + `eut` cost |
 | `metabolism.metE_penalty` | 0.05 | — | MetE pathway base cost (BtuB loss) |
 | `metabolism.metE_acetate_km` | 40.0 | mol/m³ | Half-saturation for acetate inhibition of MetE |
@@ -705,6 +707,10 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `receptor.cirA_linearized_fraction` | `cirA_linearized_fraction` | 0.3 | — | Fraction of ferric enterobactin represented as the CirA linearized ligand |
 | `receptor.btub_competitor_conc` | `receptor.btub_competitor_conc`, `btub_competitor_conc`, `receptor.btuB_competitor_conc`, `btuB_competitor_conc`, `receptor.btuB_free_corrinoid_conc`, `btuB_free_corrinoid_conc` | -1.0 | mol/m³ | Explicit free competing corrinoid/analogue concentration at BtuB when `>= 0.0`, decoupling BtuB shielding from the growth-substrate `[B12]` field; `-1.0` uses `b12_free_fraction * [B12]` |
 | `receptor.b12_free_fraction` | `receptor.b12_free_fraction`, `b12_free_fraction` | 1.0 | — | Fraction (`[0, 1]`) of the local `[B12]` field that competes at BtuB when `btub_competitor_conc < 0.0` |
+| `receptor.corrinoid_analog_kd_ratio` | `receptor.corrinoid_analog_kd_ratio`, `corrinoid_analog_kd_ratio` | 1.0 | — | Kd(analog corrinoid)/Kd(Cbl); the BtuB competitor term is `b12_free_fraction * [B12] / ratio`, so `total*f_free/ratio` is the Cbl-equivalent effective concentration |
+| `culture.dilution_rate` | `culture.dilution_rate`, `culture_dilution_rate`, `chemostat.dilution_rate`, `chemostat_dilution_rate` | 0.0 | 1/s | Opt-in well-mixed culture dilution/removal hazard for in-vitro chemostat assays; shipped zero preserves closed-batch behavior |
+| `chemical.iron_initial_conc` | `iron.initial_conc`, `iron_initial_conc` | 1e-4 | mol/m³ | Initial iron concentration; independently configurable from boundary for low-iron Fur-derepression controls |
+| `chemical.iron_boundary_conc` | `iron.boundary_conc`, `iron_boundary_conc` | 1e-4 | mol/m³ | Boundary iron concentration; `iron.conc`/`iron_conc` sets initial and boundary together |
 | `chemical.b12_initial_conc` | `b12.initial_conc`, `b12_initial_conc`, `corrinoid.initial_conc`, `corrinoid_initial_conc` | 1e-3 | mol/m³ | Uniform initial and boundary concentration of the corrinoid/B12 pool |
 
 ---
@@ -719,6 +725,9 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `bacteriocin.D_free_colicin` | 4e-11 | m^2/s | Base free diffusion coefficient (~50kDa colicin); propagates to bacteriocin chemical fields, QSSA fallback, and colicin plasmids when explicitly configured and not overridden via `plasmid_overrides.<name>.diff_coeff` |
 | `bacteriocin.burst_release_tau` | 300 | s | Exponential release timescale; total delivered dose is tau-invariant, while tau sets peak versus duration |
 | `bacteriocin.microcin_mu_penalty` | 0.03 | — | Growth cost of microcin secretion |
+| `bacteriocin.sos_lysis_delay_mean_s` | 300 | s | Mean SOS-to-lysis delay; shipped default preserves the legacy synchronous timer |
+| `bacteriocin.sos_lysis_delay_cv` | 0.0 | — | Lognormal coefficient of variation for per-cell cea/cel timing heterogeneity; zero preserves legacy synchronous timing |
+| `bacteriocin.sos_growth_gate_exponent` | 0.0 | — | Opt-in nutrient/growth-conditional SOS hazard exponent multiplying basal, post-division, cross-induction, and ROS hazards by `(mu_realized/mu_max)^exponent`; zero disables gating |
 | `bacteriocin.mucin_charge.r_min` | 1.2 | — | Minimum bacteriocin retardation |
 | `bacteriocin.mucin_charge.amplitude` | 60.0 | — | Maximum charge-driven retardation excess |
 | `bacteriocin.mucin_charge.dz_half` | 1.35 | pI − pH | Half-transition net-charge offset |
