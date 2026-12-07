@@ -7,7 +7,10 @@ REPO="$(cd "$ROOT/../.." && pwd)"
 EXE="$(realpath "${1:-$REPO/build-serial/gut_ibm}")"
 OUT="${2:-$ROOT/canary_ws2}"
 PYTHON="$REPO/python/.venv311/bin/python"
-rm -rf "$OUT"
+if [[ -e "$OUT" && -n "$(find "$OUT" -mindepth 1 -print -quit 2>/dev/null)" ]]; then
+  echo "refusing to delete non-empty canary output directory: $OUT" >&2
+  exit 2
+fi
 mkdir -p "$OUT"
 "$PYTHON" "$ROOT/prepare_workstream2.py" --output-dir "$OUT/arms" \
   --assay vitro_chemostat --sos-mode nutrient_hetero60 \
