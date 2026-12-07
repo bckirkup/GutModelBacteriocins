@@ -443,6 +443,10 @@ void test_latent_lysis_delay() {
   sim.step(60.0);
   StepEvents ev1 = cumulative_total(sim);
   assert(ev1.prophage_inductions == 20);
+  assert(ev1.prophage_bacterium_seconds > 0.0);
+  assert(ev1.prophage_inducible_bacterium_seconds > 0.0);
+  assert(ev1.prophage_induction_rate_per_bacterium_day > 0.0);
+  assert(ev1.prophage_induction_rate_per_inducible_bacterium_day > 0.0);
   assert(ev1.mortality_lysis == 0);
   assert(std::abs(ev1.virions_released) < 1e-15);
   assert(sim.agents().size() == 20);
@@ -704,6 +708,21 @@ void test_mpi_transfer_and_hdf5_checkpoint_roundtrip() {
     sim.step(60.0);
     assert(HDF5Writer::write_closed_restart(
         sim, h5_path, sim.step_count(), sim.time(), cfg.time.bio_dt));
+    hid_t fid = H5Fopen(h5_path.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+    assert(fid >= 0);
+    assert(H5Lexists(fid, "run_provenance/prophage_scope_conjugation",
+                     H5P_DEFAULT) > 0);
+    assert(H5Lexists(fid, "run_provenance/prophage_scope_transduction",
+                     H5P_DEFAULT) > 0);
+    int32_t conjugation_scope = -1;
+    hid_t conjugation_ds = H5Dopen2(
+        fid, "run_provenance/prophage_scope_conjugation", H5P_DEFAULT);
+    assert(conjugation_ds >= 0);
+    assert(H5Dread(conjugation_ds, H5T_NATIVE_INT32, H5S_ALL, H5S_ALL,
+                   H5P_DEFAULT, &conjugation_scope) >= 0);
+    H5Dclose(conjugation_ds);
+    assert(conjugation_scope == 0);
+    H5Fclose(fid);
   }
 
   Simulation restarted;

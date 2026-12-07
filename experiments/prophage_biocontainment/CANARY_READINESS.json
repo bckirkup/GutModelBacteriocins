@@ -1,0 +1,13 @@
+{
+ "arm_count": 2880,
+ "aws_batch_authorized": false,
+ "b12_cell_count": 8,
+ "cross_induction_probe_count": 0,
+ "errors": [],
+ "factorial_arm_count": 2880,
+ "matched_cell_count": 288,
+ "paired_seed_complete": true,
+ "paired_seed_count": 10,
+ "valid": true,
+ "warnings": []
+}

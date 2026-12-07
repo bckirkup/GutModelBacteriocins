@@ -383,6 +383,13 @@ void write_string_dataset(hid_t fid, const std::string& path,
   H5Tclose(type);
 }
 
+void write_prophage_scope_metadata(hid_t fid, const std::string& path) {
+  const int32_t prophage_conjugation_scope = 0;
+  write_scalar_dataset(fid, path + "/prophage_scope_conjugation",
+                       H5T_NATIVE_INT32, &prophage_conjugation_scope);
+  write_string_dataset(fid, path + "/prophage_scope_transduction", "unmodeled");
+}
+
 void write_robin_provenance(hid_t fid, const Simulation& sim) {
   const auto& table_cache = robin::global_table_cache();
   const auto robin_metadata = robin_table_metadata(sim.config())
@@ -720,6 +727,9 @@ void HDF5Writer::write_run_provenance(const Simulation& sim) {
                        sim.config().qssa.image_series_mode);
   write_string_dataset(fid, "run_provenance/chemistry_placement",
                        sim.chemistry_placement());
+  if (sim.config().prophage.enabled) {
+    write_prophage_scope_metadata(fid, "run_provenance");
+  }
   write_string_dataset(fid, "run_provenance/git_sha", GUTIBM_GIT_SHA);
   write_string_dataset(fid, "run_provenance/version", GUTIBM_VERSION);
   const int32_t mpi_compiled =
@@ -1267,6 +1277,9 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
                           mean_receptor.data(), NUM_RECEPTORS);
 
   ensure_group(fid, group + "/events", cfg_);
+  if (sim.config().prophage.enabled) {
+    write_prophage_scope_metadata(fid, group + "/events");
+  }
   const auto write_event = [&](const char* name, Int val) {
     const int32_t v = val;
     write_scalar_dataset(fid, group + std::string("/events/") + name,

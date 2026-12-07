@@ -1,0 +1,23 @@
+{
+ "arm": "stress_depaepe_mouse_high_s20261211",
+ "containment_axis": "not_applicable",
+ "containment_modeling_status": "not_applicable",
+ "dual_use_guardrail": "not_applicable",
+ "git_sha": "dddb46b83062",
+ "metadata": {
+  "arm_kind": "stress_probe",
+  "host_regime_class": "stress_assay_not_ecological_regime",
+  "initial_cell_count": 1000,
+  "mouse_niche_regime": "not_applicable_stress_probe",
+  "physical_regime": "exvivo_or_effective_stress_probe",
+  "prophage_scope_conjugation": 0,
+  "prophage_scope_transduction": "unmodeled",
+  "source": "De Paepe 2016 monoxenic mouse central ODE hazard",
+  "stress_horizon_s": 21600.0,
+  "stress_name": "depaepe_mouse_high",
+  "target_hazard_per_s": 4.44e-06
+ },
+ "prophage_scope_conjugation": 0.0,
+ "prophage_scope_transduction": "unmodeled",
+ "termination_cause": "horizon_reached"
+}

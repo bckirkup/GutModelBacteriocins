@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Extract lightweight per-arm CSV/provenance and aggregate stress bounds.
+
+The false-zero invariant is explicit: when cumulative prophage inductions are
+positive, both exposure denominators and both integrated rates must also be
+positive and finite.  Literature bands are classifications, not pass/fail
+falsification gates.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import h5py
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+SECONDS_PER_DAY = 86400.0
+LOPEZ_LOW_PER_DAY = 0.001
+LOPEZ_HIGH_PER_DAY = 0.01
+DEPAEPE_LOW_PER_S = 1.70e-6
+DEPAEPE_HIGH_PER_S = 4.44e-6
+MITC_LOW_PER_S = 1.03e-4
+MITC_HIGH_PER_S = 1.92e-4
+HU_VITRO_COPY_FOLD = 2.13
+HU_VIVO_COPY_FOLD = 11.0
+
+
+def scalar(group: h5py.Group, name: str, default: float = 0.0) -> float:
+    if name not in group:
+        return default
+    value = np.asarray(group[name][()]).reshape(-1)[0]
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def text(dataset: h5py.Dataset | None, default: str = "") -> str:
+    if dataset is None:
+        return default
+    raw = dataset[()]
+    if isinstance(raw, bytes):
+        return raw.decode()
+    return str(np.asarray(raw).reshape(-1)[0])
+
+
+def sorted_steps(group: h5py.Group) -> list[str]:
+    return sorted(group.keys(), key=lambda key: int(key.rsplit("_", 1)[1]))
+
+
+def read_metadata(arm_dir: Path) -> dict[str, Any]:
+    path = arm_dir / "arm_metadata.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+def band_class(value_per_s: float, low: float, high: float) -> str:
+    if not math.isfinite(value_per_s):
+        return "nonfinite"
+    if value_per_s < low:
+        return "below"
+    if value_per_s > high:
+        return "above"
+    return "within"
+
+
+def lopez_class(value_per_day: float) -> str:
+    if not math.isfinite(value_per_day):
+        return "nonfinite"
+    if value_per_day < LOPEZ_LOW_PER_DAY:
+        return "below_contextual_band"
+    if value_per_day > LOPEZ_HIGH_PER_DAY:
+        return "above_contextual_band_not_veto"
+    return "within_contextual_band"
+
+
+def extract_timeseries(handle: h5py.File) -> list[dict[str, float]]:
+    rows = []
+    if "summary" not in handle:
+        return rows
+    for step_name in sorted_steps(handle["summary"]):
+        summary = handle["summary"][step_name]
+        events = summary.get("events")
+        if events is None:
+            continue
+        rows.append({
+            "step": scalar(summary, "step"),
+            "time_s": scalar(summary, "time"),
+            "n_total": scalar(summary, "n_total"),
+            "prophage_inductions": scalar(events, "cumulative_prophage_inductions"),
+            "prophage_lytic_kills": scalar(events, "cumulative_prophage_lytic_kills"),
+            "prophage_lysogen_conversions": scalar(events, "cumulative_prophage_lysogen_conversions"),
+            "prophage_bacterium_seconds": scalar(events, "cumulative_prophage_bacterium_seconds"),
+            "prophage_inducible_bacterium_seconds": scalar(events, "cumulative_prophage_inducible_bacterium_seconds"),
+            "prophage_rate_community_per_bacterium_day": scalar(events, "cumulative_prophage_induction_rate_per_bacterium_day"),
+            "prophage_rate_inducible_per_bacterium_day": scalar(events, "cumulative_prophage_induction_rate_per_inducible_bacterium_day"),
+            "virions_released": scalar(events, "cumulative_virions_released"),
+            "virions_adsorbed": scalar(events, "cumulative_virions_adsorbed"),
+            "virions_decayed": scalar(events, "cumulative_virions_decayed"),
+            "sos_nuclease_cross_induction_rate": scalar(events, "cumulative_sos_nuclease_cross_induction_rate"),
+            "prophage_scope_conjugation_summary": scalar(events, "prophage_scope_conjugation", -1.0),
+            "prophage_scope_transduction_summary": text(events.get("prophage_scope_transduction"), "missing"),
+            "mortality_colicin": scalar(events, "cumulative_mortality_colicin"),
+            "mortality_lysis": scalar(events, "cumulative_mortality_lysis"),
+            "divisions": scalar(events, "cumulative_divisions"),
+        })
+    return rows
+
+
+def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not rows:
+        path.write_text("")
+        return
+    keys = sorted({key for row in rows for key in row})
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, float]]]:
+    output = arm_dir / "output.h5"
+    meta = read_metadata(arm_dir)
+    row: dict[str, Any] = {"arm": arm_dir.name, **meta}
+    timeseries: list[dict[str, float]] = []
+    if not output.exists():
+        row["analysis_status"] = "missing_output"
+        return row, timeseries
+    with h5py.File(output, "r") as handle:
+        timeseries = extract_timeseries(handle)
+        provenance = handle.get("run_provenance")
+        row["git_sha"] = text(provenance.get("git_sha") if provenance else None)[:12]
+        row["termination_cause"] = text(provenance.get("termination_cause") if provenance else None, "unknown")
+        row["termination_time_s"] = scalar(provenance, "termination_time") if provenance else 0.0
+        row["scope_conjugation_provenance"] = scalar(provenance, "prophage_scope_conjugation", -1.0) if provenance else -1.0
+        row["scope_transduction_provenance"] = text(
+            provenance.get("prophage_scope_transduction") if provenance else None,
+            "missing",
+        )
+        if timeseries:
+            final = timeseries[-1]
+            row.update(final)
+            inductions = final["prophage_inductions"]
+            exposure = final["prophage_bacterium_seconds"]
+            inducible_exposure = final["prophage_inducible_bacterium_seconds"]
+            community_rate = final["prophage_rate_community_per_bacterium_day"]
+            inducible_rate = final["prophage_rate_inducible_per_bacterium_day"]
+            recomputed_community = (inductions / exposure) * SECONDS_PER_DAY if exposure > 0 else 0.0
+            recomputed_inducible = (inductions / inducible_exposure) * SECONDS_PER_DAY if inducible_exposure > 0 else 0.0
+            row["recomputed_community_rate_per_bacterium_day"] = recomputed_community
+            row["recomputed_inducible_rate_per_bacterium_day"] = recomputed_inducible
+            row["community_rate_integration_abs_error"] = abs(community_rate - recomputed_community)
+            row["inducible_rate_integration_abs_error"] = abs(inducible_rate - recomputed_inducible)
+            row["false_zero_rate_violation"] = bool(
+                inductions > 0 and (
+                    exposure <= 0 or inducible_exposure <= 0
+                    or community_rate <= 0 or inducible_rate <= 0
+                    or not all(math.isfinite(v) for v in [community_rate, inducible_rate])
+                )
+            )
+            row["scope_metadata_violation"] = bool(
+                final.get("prophage_scope_conjugation_summary") != 0.0
+                or final.get("prophage_scope_transduction_summary") != "unmodeled"
+            )
+            row["lopez_context_class"] = lopez_class(community_rate)
+            inducible_per_s = inducible_rate / SECONDS_PER_DAY
+            row["inducible_hazard_per_s"] = inducible_per_s
+            row["depaepe_mouse_hazard_class"] = band_class(inducible_per_s, DEPAEPE_LOW_PER_S, DEPAEPE_HIGH_PER_S)
+            row["mitc_exvivo_hazard_class"] = band_class(inducible_per_s, MITC_LOW_PER_S, MITC_HIGH_PER_S)
+            row["hu2023_vitro_copyfold_scaled_rate_per_day"] = community_rate * HU_VITRO_COPY_FOLD
+            row["hu2023_vivo_copyfold_scaled_rate_per_day"] = community_rate * HU_VIVO_COPY_FOLD
+            row["hu2023_scaling_interpretation"] = "recovered_phage_DNA_copy_abundance_bound_not_direct_hazard"
+            target_hazard = float(meta.get("target_hazard_per_s", 0.0) or 0.0)
+            if target_hazard > 0.0:
+                target_per_day = target_hazard * SECONDS_PER_DAY
+                row["stress_target_rate_per_bacterium_day"] = target_per_day
+                row["stress_measured_over_target_hazard"] = inducible_rate / target_per_day
+        row["analysis_status"] = "ok" if timeseries else "no_summary_rows"
+
+        prov_out = {
+            "arm": arm_dir.name,
+            "metadata": meta,
+            "git_sha": row.get("git_sha", ""),
+            "termination_cause": row.get("termination_cause", "unknown"),
+            "prophage_scope_conjugation": row.get("scope_conjugation_provenance", "missing"),
+            "prophage_scope_transduction": row.get("scope_transduction_provenance", "missing"),
+            "dual_use_guardrail": meta.get("dual_use_guardrail", "not_applicable"),
+            "containment_axis": meta.get("containment_axis", "not_applicable"),
+            "containment_modeling_status": meta.get("containment_modeling_status", "not_applicable"),
+        }
+        (arm_dir / "provenance.json").write_text(json.dumps(prov_out, indent=1, sort_keys=True) + "\n")
+    write_csv(arm_dir / "summary.csv", timeseries)
+    return row, timeseries
+
+
+def cross_probe_contrasts(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    contrasts = {}
+    by_arm = {row.get("arm", ""): row for row in rows}
+    for physical in ("vitro", "vivo"):
+        prefix = f"xind_murine_{physical}_1uM"
+        null = by_arm.get(f"{prefix}_null_s20261211", {})
+        dnase = by_arm.get(f"{prefix}_cole2_s20261211", {})
+        kill_null = by_arm.get(f"{prefix}_cole2_kill_null_s20261211", {})
+        if not null or not dnase or not kill_null:
+            continue
+
+        def val(row: dict[str, Any], key: str) -> float:
+            try:
+                return float(row.get(key, 0.0) or 0.0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        contrasts[physical] = {
+            "cole2_minus_null_inductions": val(dnase, "prophage_inductions") - val(null, "prophage_inductions"),
+            "cole2_minus_null_inducible_rate_per_day": (
+                val(dnase, "prophage_rate_inducible_per_bacterium_day")
+                - val(null, "prophage_rate_inducible_per_bacterium_day")
+            ),
+            "cole2_minus_kill_null_inductions": val(dnase, "prophage_inductions") - val(kill_null, "prophage_inductions"),
+            "cole2_minus_kill_null_inducible_rate_per_day": (
+                val(dnase, "prophage_rate_inducible_per_bacterium_day")
+                - val(kill_null, "prophage_rate_inducible_per_bacterium_day")
+            ),
+            "cole2_sos_nuclease_cross_induction_rate": val(dnase, "sos_nuclease_cross_induction_rate"),
+            "interpretation": "single-seed forced-release mechanism contrast; kill-null retains prophage nuclease-damage signaling, so ColE2-minus-kill-null is not a damage-null contrast",
+        }
+    return contrasts
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-root", type=Path, default=ROOT / "generated")
+    parser.add_argument("--output-dir", type=Path, default=None)
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    output_dir = args.output_dir or args.run_root / "analysis"
+    rows = []
+    for arm_dir in sorted(args.run_root.iterdir()):
+        if not arm_dir.is_dir() or arm_dir.name == "analysis":
+            continue
+        row, _ = analyze_arm(arm_dir)
+        rows.append(row)
+    write_csv(output_dir / "summary_by_arm.csv", rows)
+    violations = [row["arm"] for row in rows if row.get("false_zero_rate_violation")]
+    scope_violations = [row["arm"] for row in rows if row.get("scope_metadata_violation")]
+    bounded = {
+        "arm_count": len(rows),
+        "false_zero_rate_violations": violations,
+        "scope_metadata_violations": scope_violations,
+        "literature_interpretation": {
+            "lopez_2025": "0.001-0.01 events/bacterium/day human community contextual baseline, never hard ceiling",
+            "depaepe_2016": "1.70e-6 to 4.44e-6 /s monoxenic mouse lysogen hazard",
+            "frazao_2022_mitc": "1.03e-4 to 1.92e-4 /s ex vivo MitC assay bounds",
+            "hu_2023": "2.13x vitro / 11x vivo recovered phage DNA fold, not a direct microscopic hazard",
+            "henrot_2026": "unreviewed observational context only, never hard falsification gate",
+        },
+        "cross_induction_contrasts": cross_probe_contrasts(rows),
+        "structural_subgates": {
+            "phage_immune_control": "phenocopy only; no independent non-prophage immunity bit",
+            "majeed_cole7_reciprocal": "blocked; ColE7 missing from plasmid library",
+            "orthogonal_kill_switch": "metadata axis only; no dynamic engine mechanism",
+        },
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "bounded_diagnostic_summary.json").write_text(
+        json.dumps(bounded, indent=1, sort_keys=True) + "\n"
+    )
+    print(f"analyzed {len(rows)} arms; false-zero violations={len(violations)}; scope violations={len(scope_violations)}")
+    return 1 if violations or scope_violations else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
