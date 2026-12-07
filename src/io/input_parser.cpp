@@ -198,7 +198,7 @@ SimulationConfig InputParser::default_config() {
   // implicit diffusion; bacteriocins remain on the QSSA Green's-function path.
   cfg.chemicals = {
     {species::CARBON,      5.0e-10, 1.0, 5.0e-3, cfg.carbon_boundary_conc, 0.0, true,  25.0e-6, true},
-    {species::IRON,        7.0e-10, 1.0, 1.0e-4, 1.0e-4, 0.0, false, 25.0e-6, true},
+    {species::IRON,        7.0e-10, 1.0, cfg.iron_initial_conc, cfg.iron_boundary_conc, 0.0, false, 25.0e-6, true},
     {species::B12,         5.0e-10, 1.0, cfg.b12_initial_conc, cfg.b12_initial_conc, 0.0, false, 25.0e-6, true},
     {species::BACTERIOCIN_BTUB, 4.0e-11, 10.0, 0.0, 0.0, 1.0e-4, false, 25.0e-6, false},
     {species::BACTERIOCIN_FEPA, 4.0e-11, 10.0, 0.0, 0.0, 1.0e-4, false, 25.0e-6, false},
@@ -565,6 +565,17 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         0.0, false, k_z_lambda, true);
   }
 
+  if (!std::isfinite(cfg.culture_dilution_rate)
+      || cfg.culture_dilution_rate < 0.0) {
+    throw ConfigError(
+        "config key 'culture.dilution_rate' must be finite and non-negative");
+  }
+  if (!std::isfinite(cfg.iron_initial_conc) || cfg.iron_initial_conc < 0.0
+      || !std::isfinite(cfg.iron_boundary_conc)
+      || cfg.iron_boundary_conc < 0.0) {
+    throw ConfigError(
+        "iron initial/boundary concentrations must be finite and non-negative");
+  }
   if (!std::isfinite(cfg.fixes.bacteriocin.sos_lysis_prob)
       || cfg.fixes.bacteriocin.sos_lysis_prob < 0.0
       || cfg.fixes.bacteriocin.sos_lysis_prob > 1.0) {
@@ -576,6 +587,21 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     throw ConfigError(
         "config key 'D_free_colicin' must be positive and finite");
   }
+  if (!std::isfinite(cfg.fixes.bacteriocin.sos_lysis_delay_mean_s)
+      || cfg.fixes.bacteriocin.sos_lysis_delay_mean_s <= 0.0) {
+    throw ConfigError(
+        "config key 'bacteriocin.sos_lysis_delay_mean_s' must be positive and finite");
+  }
+  if (!std::isfinite(cfg.fixes.bacteriocin.sos_lysis_delay_cv)
+      || cfg.fixes.bacteriocin.sos_lysis_delay_cv < 0.0) {
+    throw ConfigError(
+        "config key 'bacteriocin.sos_lysis_delay_cv' must be finite and non-negative");
+  }
+  if (!std::isfinite(cfg.fixes.bacteriocin.sos_growth_gate_exponent)
+      || cfg.fixes.bacteriocin.sos_growth_gate_exponent < 0.0) {
+    throw ConfigError(
+        "config key 'bacteriocin.sos_growth_gate_exponent' must be finite and non-negative");
+  }
   if (cfg.fixes.bacteriocin.D_free_colicin_explicit
       || cfg.fixes.bacteriocin.D_free_colicin
              != kDefaultColicinFreeDiffCoeff) {
@@ -585,6 +611,14 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         spec.diff_coeff = cfg.fixes.bacteriocin.D_free_colicin;
       }
     }
+  }
+  if (!std::isfinite(cfg.fixes.metabolism.plasmid_cost_per_locus)
+      || cfg.fixes.metabolism.plasmid_cost_per_locus < 0.0
+      || !std::isfinite(cfg.fixes.metabolism.plasmid_cost_cap)
+      || cfg.fixes.metabolism.plasmid_cost_cap < 0.0
+      || cfg.fixes.metabolism.plasmid_cost_cap > 1.0) {
+    throw ConfigError(
+        "metabolism plasmid cost parameters must be finite, non-negative, and cap <= 1");
   }
   if (!std::isfinite(cfg.fixes.receptor.btuB_competitor_conc)
       || (cfg.fixes.receptor.btuB_competitor_conc < 0.0
@@ -599,6 +633,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     throw ConfigError(
         "config key 'receptor.b12_free_fraction' must be finite and in "
         "[0, 1]");
+  }
+  if (!std::isfinite(cfg.fixes.receptor.corrinoid_analog_kd_ratio)
+      || cfg.fixes.receptor.corrinoid_analog_kd_ratio <= 0.0) {
+    throw ConfigError(
+        "config key 'receptor.corrinoid_analog_kd_ratio' must be positive and finite");
   }
 
   configure_toxin_species(cfg);
@@ -905,6 +944,11 @@ bool apply_time_key(SimulationConfig& cfg, std::string_view key, const std::stri
   if (key == "bio_dt")               { cfg.time.bio_dt = parse_config_real(key, val); return true; }
   if (key == "output_interval")      { cfg.time.output_interval = parse_config_real(key, val); return true; }
   if (key == "seed")                 { cfg.seed = parse_config_uint64(key, val); return true; }
+  if (key == "culture.dilution_rate" || key == "culture_dilution_rate"
+      || key == "chemostat.dilution_rate" || key == "chemostat_dilution_rate") {
+    cfg.culture_dilution_rate = parse_config_real(key, val);
+    return true;
+  }
   return false;
 }
 
@@ -1173,6 +1217,38 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     }
     return true;
   }
+  if (key == "iron.initial_conc" || key == "iron_initial_conc") {
+    cfg.iron_initial_conc = parse_config_real(key, val);
+    for (auto& c : cfg.chemicals) {
+      if (c.name == species::IRON) {
+        c.initial_conc = cfg.iron_initial_conc;
+        return true;
+      }
+    }
+    return true;
+  }
+  if (key == "iron.boundary_conc" || key == "iron_boundary_conc") {
+    cfg.iron_boundary_conc = parse_config_real(key, val);
+    for (auto& c : cfg.chemicals) {
+      if (c.name == species::IRON) {
+        c.boundary_conc = cfg.iron_boundary_conc;
+        return true;
+      }
+    }
+    return true;
+  }
+  if (key == "iron.conc" || key == "iron_conc") {
+    cfg.iron_initial_conc = parse_config_real(key, val);
+    cfg.iron_boundary_conc = cfg.iron_initial_conc;
+    for (auto& c : cfg.chemicals) {
+      if (c.name == species::IRON) {
+        c.initial_conc = cfg.iron_initial_conc;
+        c.boundary_conc = cfg.iron_boundary_conc;
+        return true;
+      }
+    }
+    return true;
+  }
   if (key == "b12.initial_conc" || key == "b12_initial_conc"
       || key == "corrinoid.initial_conc"
       || key == "corrinoid_initial_conc") {
@@ -1234,16 +1310,42 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
   }
   if (key == "burst_release_tau")    { cfg.fixes.bacteriocin.burst_release_tau = parse_positive_config_real(key, val); return true; }
   if (key == "microcin_mu_penalty")  { cfg.fixes.bacteriocin.microcin_mu_penalty = parse_config_real(key, val); return true; }
+  if (key == "sos_lysis_delay_mean_s") {
+    cfg.fixes.bacteriocin.sos_lysis_delay_mean_s = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (key == "sos_lysis_delay_cv") {
+    cfg.fixes.bacteriocin.sos_lysis_delay_cv = parse_config_real(key, val);
+    return true;
+  }
+  if (key == "sos_growth_gate_exponent") {
+    cfg.fixes.bacteriocin.sos_growth_gate_exponent = parse_config_real(key, val);
+    return true;
+  }
   return false;
 }
 
+constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
+constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
+    "sos_lysis_prob",
+    "D_free_colicin",
+    "sos_basal_rate",
+    "sos_cross_induction_rate",
+    "burst_release_tau",
+    "microcin_mu_penalty",
+    "sos_lysis_delay_mean_s",
+    "sos_lysis_delay_cv",
+    "sos_growth_gate_exponent",
+};
+
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,
                            const std::string& val) {
-  if (key == "bacteriocin.sos_lysis_prob") {
-    return apply_chemical_key(cfg, "sos_lysis_prob", val);
-  }
-  if (key == "bacteriocin.D_free_colicin") {
-    return apply_chemical_key(cfg, "D_free_colicin", val);
+  if (key.starts_with(kBacteriocinPrefix)) {
+    const std::string_view chemical_key = key.substr(kBacteriocinPrefix.size());
+    if (std::ranges::find(kBacteriocinChemicalKeys, chemical_key)
+        != kBacteriocinChemicalKeys.end()) {
+      return apply_chemical_key(cfg, chemical_key, val);
+    }
   }
   if (key == "bacteriocin.mucin_charge.r_min") {
     cfg.fixes.bacteriocin.mucin_charge.r_min =
@@ -1354,6 +1456,12 @@ bool apply_receptor_key(SimulationConfig& cfg, std::string_view key, const std::
                         + "' must be finite and in [0, 1]");
     }
     cfg.fixes.receptor.b12_free_fraction = frac;
+    return true;
+  }
+  if (key == "receptor.corrinoid_analog_kd_ratio"
+      || key == "corrinoid_analog_kd_ratio") {
+    cfg.fixes.receptor.corrinoid_analog_kd_ratio =
+        parse_positive_config_real(key, val);
     return true;
   }
   return false;
@@ -1632,6 +1740,17 @@ bool apply_metabolism_key(SimulationConfig& cfg, std::string_view key, const std
   if (key == "yield_carbon"
       || key == "metabolism.yield_carbon") {
     cfg.fixes.metabolism.yield_carbon = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (key == "plasmid_cost_per_locus"
+      || key == "metabolism.plasmid_cost_per_locus") {
+    cfg.fixes.metabolism.plasmid_cost_per_locus =
+        parse_config_real(key, val);
+    return true;
+  }
+  if (key == "plasmid_cost_cap"
+      || key == "metabolism.plasmid_cost_cap") {
+    cfg.fixes.metabolism.plasmid_cost_cap = parse_config_real(key, val);
     return true;
   }
   if (key == "delivery_far_field_radius"

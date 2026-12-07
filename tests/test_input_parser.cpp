@@ -1596,14 +1596,23 @@ void test_spec14_bacteriocin_and_btub_decoupling_keys() {
       "bio_dt": 60,
       "bacteriocin": {
         "sos_lysis_prob": 0.05,
-        "D_free_colicin": 6.5e-11
+        "D_free_colicin": 6.5e-11,
+        "sos_lysis_delay_mean_s": 3600.0,
+        "sos_lysis_delay_cv": 0.5,
+        "sos_growth_gate_exponent": 1.0
       },
       "metabolism": {
-        "b12_growth_essential": false
+        "b12_growth_essential": false,
+        "plasmid_cost_per_locus": 0.003,
+        "plasmid_cost_cap": 0.06
       },
+      "culture.dilution_rate": 1.1e-4,
+      "iron.initial_conc": 1e-8,
+      "iron.boundary_conc": 1e-8,
       "receptor": {
         "btub_competitor_conc": 2.5e-6,
-        "b12_free_fraction": 0.1
+        "b12_free_fraction": 0.1,
+        "corrinoid_analog_kd_ratio": 4.5
       }
     })";
   }
@@ -1612,6 +1621,15 @@ void test_spec14_bacteriocin_and_btub_decoupling_keys() {
 
   assert(std::abs(cfg.fixes.bacteriocin.sos_lysis_prob - 0.05) < 1e-15);
   assert(std::abs(cfg.fixes.bacteriocin.D_free_colicin - 6.5e-11) < 1e-20);
+  assert(std::abs(cfg.fixes.bacteriocin.sos_lysis_delay_mean_s - 3600.0) < 1e-12);
+  assert(std::abs(cfg.fixes.bacteriocin.sos_lysis_delay_cv - 0.5) < 1e-15);
+  assert(std::abs(cfg.fixes.bacteriocin.sos_growth_gate_exponent - 1.0) < 1e-15);
+  assert(std::abs(cfg.fixes.metabolism.plasmid_cost_per_locus - 0.003) < 1e-15);
+  assert(std::abs(cfg.fixes.metabolism.plasmid_cost_cap - 0.06) < 1e-15);
+  assert(std::abs(cfg.culture_dilution_rate - 1.1e-4) < 1e-15);
+  assert(std::abs(cfg.iron_initial_conc - 1e-8) < 1e-20);
+  assert(std::abs(cfg.iron_boundary_conc - 1e-8) < 1e-20);
+  assert(std::abs(cfg.fixes.receptor.corrinoid_analog_kd_ratio - 4.5) < 1e-15);
   assert(cfg.fixes.bacteriocin.D_free_colicin_explicit);
   assert(std::abs(cfg.qssa.fallback_diff_coeff - 6.5e-11) < 1e-20);
   assert(!cfg.fixes.metabolism.b12_growth_essential);

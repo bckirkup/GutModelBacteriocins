@@ -53,6 +53,7 @@ __global__ void metabolism_kernel(
     int iron_uptake_enabled, int b12_uptake_enabled, int eut_enabled,
     int fur_enabled, double fur_Km, double fur_upregulation_max,
     double fur_receptor_max,
+    double plasmid_cost_per_locus, double plasmid_cost_cap,
     int acetate_enabled, double acetate_overflow_threshold,
     double acetate_overflow_rate, double acetate_scavenge_rate,
     double acetate_scavenge_Km,
@@ -179,9 +180,9 @@ __global__ void metabolism_kernel(
 
   int n_loci = bi_loci_count[i];
   if (n_loci > 0) {
-    double per_locus = fmax(0.0, 0.02 - plasmid_amelioration[i]);
+    double per_locus = fmax(0.0, plasmid_cost_per_locus - plasmid_amelioration[i]);
     double plasmid_cost = per_locus * n_loci;
-    plasmid_cost = plasmid_cost > 0.10 ? 0.10 : plasmid_cost;
+    plasmid_cost = plasmid_cost > plasmid_cost_cap ? plasmid_cost_cap : plasmid_cost;
     mu *= (1.0 - plasmid_cost);
   }
 
@@ -556,9 +557,9 @@ __global__ void delivery_prepare_kernel(
 
   const int n_loci = b.bi_loci_count[i];
   if (n_loci > 0) {
-    const double per_locus = fmax(0.0, 0.02 - b.plasmid_amelioration[i]);
+    const double per_locus = fmax(0.0, p.plasmid_cost_per_locus - b.plasmid_amelioration[i]);
     double plasmid_cost = per_locus * n_loci;
-    plasmid_cost = plasmid_cost > 0.10 ? 0.10 : plasmid_cost;
+    plasmid_cost = plasmid_cost > p.plasmid_cost_cap ? p.plasmid_cost_cap : plasmid_cost;
     mu *= (1.0 - plasmid_cost);
   }
 
@@ -793,6 +794,7 @@ void launch_metabolism_kernel(
     int iron_uptake_enabled, int b12_uptake_enabled, int eut_enabled,
     int fur_enabled, double fur_Km, double fur_upregulation_max,
     double fur_receptor_max,
+    double plasmid_cost_per_locus, double plasmid_cost_cap,
     int acetate_enabled, double acetate_overflow_threshold,
     double acetate_overflow_rate, double acetate_scavenge_rate,
     double acetate_scavenge_Km,
@@ -832,6 +834,7 @@ void launch_metabolism_kernel(
       yield_carbon, yield_iron, yield_b12,
       iron_uptake_enabled, b12_uptake_enabled, eut_enabled,
       fur_enabled, fur_Km, fur_upregulation_max, fur_receptor_max,
+      plasmid_cost_per_locus, plasmid_cost_cap,
       acetate_enabled, acetate_overflow_threshold, acetate_overflow_rate,
       acetate_scavenge_rate, acetate_scavenge_Km,
       o2_enabled, o2_boost_max, o2_Km,

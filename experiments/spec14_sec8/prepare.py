@@ -53,6 +53,17 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 
+CARBON_BOUNDARY_KEY = "carbon.boundary_conc"
+SOS_DELAY_MEAN_KEY = "bacteriocin.sos_lysis_delay_mean_s"
+SOS_DELAY_CV_KEY = "bacteriocin.sos_lysis_delay_cv"
+SOS_PRESETS = {
+    "legacy": {},
+    "sync60": {"bacteriocin.sos_lysis_prob": 1.0, SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.0},
+    "hetero60": {SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.5},
+    "nutrient_hetero60": {SOS_DELAY_MEAN_KEY: 3600.0, SOS_DELAY_CV_KEY: 0.5,
+                          "bacteriocin.sos_growth_gate_exponent": 1.0},
+}
+
 SEEDS = [20260901, 20260902, 20260903, 20260904, 20260905]
 
 COMMON = {
@@ -114,11 +125,20 @@ VITRO = {
     "crypts_enabled": False,
     "motility.enabled": False,
     "carbon_z_gradient": False,
-    "carbon.boundary_conc": 0.05,   # rich medium, 10x the shipped mucus value
+    CARBON_BOUNDARY_KEY: 0.05,   # rich medium, 10x the shipped mucus value
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
     "initial_population.z_max": 0.0001,
 }
+
+CHEMOSTAT = dict(VITRO)
+CHEMOSTAT.update({
+    # 0.4 h^-1 continuous dilution, expressed in 1/s. Carbon feed is low
+    # enough that Monod growth equilibrates below the 1e10 cells/mL jamming
+    # guard rather than disabling or weakening that guard.
+    "culture.dilution_rate": 0.4 / 3600.0,
+    CARBON_BOUNDARY_KEY: 5.0e-3,
+})
 
 VIVO = {
     "total_time": 864000.0,     # 10 d
@@ -136,14 +156,14 @@ VIVO = {
     "crypts_enabled": True,
     "motility.enabled": True,
     "carbon_z_gradient": True,
-    "carbon.boundary_conc": 0.005,   # shipped mucus value
+    CARBON_BOUNDARY_KEY: 0.005,   # shipped mucus value
     "carbon_z_lambda": 2.5e-05,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
     "initial_population.z_max": 2e-05,
 }
 
-CONDITIONS = {"vitro": VITRO, "vivo": VIVO}
+CONDITIONS = {"vitro": VITRO, "vitro_chemostat": CHEMOSTAT, "vivo": VIVO}
 
 PRODUCER = {"type": 1, "count": 60, "mu_max": 5.5e-4,
             "plasmids": ["ColE2"], "conjugative": False}
@@ -218,6 +238,57 @@ TREATMENTS: dict[str, dict] = {
 }
 
 
+def validate_campaign_config(cfg: dict) -> None:
+    """Fail-closed Spec 14 campaign numerics gate (ADV-017)."""
+    policy = cfg.get("qssa.drift_envelope_policy")
+    if policy not in {"auto", "error"}:
+        raise ValueError(
+            "Spec 14 campaign configs require qssa.drift_envelope_policy "
+            f"in {{'auto', 'error'}}, got {policy!r}"
+        )
+    if cfg.get("closure.enforce_reaction_clip") is not True:
+        raise ValueError("Spec 14 campaign configs require closure.enforce_reaction_clip=true")
+    if cfg.get("qssa.use_fmm") is not True:
+        raise ValueError("Spec 14 campaign configs require qssa.use_fmm=true")
+    cutoff = cfg.get("qssa.fmm_near_cutoff")
+    if cutoff is None or float(cutoff) <= 0.0:
+        raise ValueError("Spec 14 campaign configs require a positive qssa.fmm_near_cutoff")
+    extents = [float(cfg["domain_x"]), float(cfg["domain_y"]), float(cfg["domain_z"])]
+    domain_diag = sum(x * x for x in extents) ** 0.5
+    if float(cutoff) >= domain_diag:
+        raise ValueError(
+            f"Spec 14 campaign qssa.fmm_near_cutoff ({cutoff:g}) must be below the domain diagonal ({domain_diag:g})"
+        )
+
+
+def validate_control_plasmids(treatment: str, spec: dict) -> None:
+    if not treatment.startswith(("colIa", "colB")):
+        return
+    for strain_key in ("producer", "sensitive"):
+        if "ColE1" in spec[strain_key].get("plasmids", []):
+            raise ValueError("ColE1 targets BtuB and cannot be used as a non-BtuB control")
+
+
+def apply_optional_overrides(cfg: dict, overrides: dict, *,
+                             b12_growth_essential: bool | None,
+                             iron_conc: float | None,
+                             sos_mode: str | None,
+                             extra_overrides: dict | None) -> None:
+    for key, value in overrides.items():
+        if value is not None:
+            cfg[key] = float(value)
+    if b12_growth_essential is not None:
+        cfg["metabolism.b12_growth_essential"] = bool(b12_growth_essential)
+    if iron_conc is not None:
+        cfg["iron.initial_conc"] = cfg["iron.boundary_conc"] = float(iron_conc)
+    if sos_mode is not None:
+        if sos_mode not in SOS_PRESETS:
+            raise ValueError(f"unknown sos_mode {sos_mode}")
+        cfg.update(SOS_PRESETS[sos_mode])
+    if extra_overrides:
+        cfg.update(extra_overrides)
+
+
 def build_arm_config(
     cond_name: str,
     treatment: str,
@@ -226,6 +297,10 @@ def build_arm_config(
     b12_growth_essential: bool | None = None,
     btub_competitor_conc: float | None = None,
     b12_free_fraction: float | None = None,
+    corrinoid_analog_kd_ratio: float | None = None,
+    iron_conc: float | None = None,
+    plasmid_cost_per_locus: float | None = None,
+    sos_mode: str | None = None,
     extra_overrides: dict | None = None,
 ) -> dict:
     if cond_name not in CONDITIONS:
@@ -233,22 +308,24 @@ def build_arm_config(
     if treatment not in TREATMENTS:
         raise ValueError(f"Unknown treatment: {treatment}")
     spec = TREATMENTS[treatment]
-    for strain_key in ("producer", "sensitive"):
-        plasmids = spec[strain_key].get("plasmids", [])
-        if treatment.startswith(("colIa", "colB")) and "ColE1" in plasmids:
-            raise ValueError("ColE1 targets BtuB and cannot be used as a non-BtuB control")
+    validate_control_plasmids(treatment, spec)
 
     cfg = dict(COMMON)
     cfg.update(CONDITIONS[cond_name])
     cfg.update(spec["overrides"])
-    if b12_growth_essential is not None:
-        cfg["metabolism.b12_growth_essential"] = bool(b12_growth_essential)
-    if btub_competitor_conc is not None:
-        cfg["receptor.btub_competitor_conc"] = float(btub_competitor_conc)
-    if b12_free_fraction is not None:
-        cfg["receptor.b12_free_fraction"] = float(b12_free_fraction)
-    if extra_overrides:
-        cfg.update(extra_overrides)
+    apply_optional_overrides(
+        cfg,
+        {
+            "receptor.btub_competitor_conc": btub_competitor_conc,
+            "receptor.b12_free_fraction": b12_free_fraction,
+            "receptor.corrinoid_analog_kd_ratio": corrinoid_analog_kd_ratio,
+            "metabolism.plasmid_cost_per_locus": plasmid_cost_per_locus,
+        },
+        b12_growth_essential=b12_growth_essential,
+        iron_conc=iron_conc,
+        sos_mode=sos_mode,
+        extra_overrides=extra_overrides,
+    )
     cfg["seed"] = seed
     cfg["initial_strains"] = [dict(spec["producer"]), dict(spec["sensitive"])]
     return cfg
@@ -273,6 +350,7 @@ def emit(
         "/run_provenance termination cause.",
         f"arm = {name}. {note}",
     ]
+    validate_campaign_config(cfg)
     out_file = out / "input.json"
     out_file.write_text(json.dumps(cfg, indent=1) + "\n")
     return out_file
@@ -324,6 +402,30 @@ def main(argv: list[str] | None = None) -> None:
         help="Explicit free BtuB competing ligand concentration (mol/m^3).",
     )
     parser.add_argument(
+        "--corrinoid-analog-kd-ratio",
+        type=float,
+        default=None,
+        help="Kd(analog corrinoid)/Kd(Cbl) weighting the BtuB competitor pool.",
+    )
+    parser.add_argument(
+        "--iron-conc",
+        type=float,
+        default=None,
+        help="Iron initial and boundary concentration (mol/m^3).",
+    )
+    parser.add_argument(
+        "--plasmid-cost-per-locus",
+        type=float,
+        default=None,
+        help="Fractional growth cost per carried BI locus.",
+    )
+    parser.add_argument(
+        "--sos-mode",
+        choices=("legacy", "sync60", "hetero60", "nutrient_hetero60"),
+        default=None,
+        help="Opt-in SOS timer/gating sensitivity preset.",
+    )
+    parser.add_argument(
         "--b12-free-fraction",
         type=float,
         default=None,
@@ -342,6 +444,10 @@ def main(argv: list[str] | None = None) -> None:
                     b12_growth_essential=args.b12_growth_essential,
                     btub_competitor_conc=args.btub_competitor_conc,
                     b12_free_fraction=args.b12_free_fraction,
+                    corrinoid_analog_kd_ratio=args.corrinoid_analog_kd_ratio,
+                    iron_conc=args.iron_conc,
+                    plasmid_cost_per_locus=args.plasmid_cost_per_locus,
+                    sos_mode=args.sos_mode,
                 )
                 emit(
                     f"{cond_name}_{treatment}_s{seed}",

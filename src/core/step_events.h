@@ -17,6 +17,7 @@ enum class ProvenanceCause : Int {
   BOUNDARY = 3,
   LYSIS = 5,
   PROPHAGE_LYTIC = 6,
+  DILUTION = 7,
   // Value 4 was STARVATION and is retired.
 };
 
@@ -47,6 +48,7 @@ struct StepEvents {
   Int mortality_cdi = 0;
   Int outflow_washout = 0;
   Int outflow_boundary = 0;
+  Int outflow_dilution = 0;
   Int mortality_lysis = 0;
   Int divisions = 0;
   // Per-identity-type mother divisions; divisions == sum(divisions_by_type)
@@ -98,6 +100,7 @@ struct StepEvents {
     mortality_cdi += other.mortality_cdi;
     outflow_washout += other.outflow_washout;
     outflow_boundary += other.outflow_boundary;
+    outflow_dilution += other.outflow_dilution;
     mortality_lysis += other.mortality_lysis;
     divisions += other.divisions;
     for (Int i = 0; i < MAX_AGENT_TYPES; ++i) {

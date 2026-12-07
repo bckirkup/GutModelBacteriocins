@@ -774,13 +774,14 @@ void Simulation::prepare_step_events_for_summary() {
   event_ledger_.summary_events.refresh_prophage_daily_rate();
 #ifdef GUTIBM_MPI
   if (domain_.nprocs() > 1) {
-    std::array<Int, 14 + MAX_AGENT_TYPES> local = {
+    std::array<Int, 15 + MAX_AGENT_TYPES> local = {
         event_ledger_.step_events.sos_inductions,
         event_ledger_.step_events.phage_inductions,
         event_ledger_.step_events.mortality_colicin,
         event_ledger_.step_events.mortality_cdi,
         event_ledger_.step_events.outflow_washout,
         event_ledger_.step_events.outflow_boundary,
+        event_ledger_.step_events.outflow_dilution,
         event_ledger_.step_events.mortality_lysis,
         event_ledger_.step_events.divisions,
         event_ledger_.step_events.conjugation_transfers,
@@ -790,10 +791,10 @@ void Simulation::prepare_step_events_for_summary() {
         event_ledger_.step_events.prophage_lytic_kills,
         event_ledger_.step_events.prophage_lysogen_conversions};
     for (Int i = 0; i < MAX_AGENT_TYPES; ++i) {
-      local[static_cast<size_t>(14 + i)] =
+      local[static_cast<size_t>(15 + i)] =
           event_ledger_.step_events.divisions_by_type[static_cast<size_t>(i)];
     }
-    std::array<Int, 14 + MAX_AGENT_TYPES> global{};
+    std::array<Int, 15 + MAX_AGENT_TYPES> global{};
     MPI_Allreduce(local.data(), global.data(), static_cast<int>(local.size()),
                   MPI_INT, MPI_SUM, MPI_COMM_WORLD);
     event_ledger_.summary_events.sos_inductions = global[0];
@@ -802,17 +803,18 @@ void Simulation::prepare_step_events_for_summary() {
     event_ledger_.summary_events.mortality_cdi = global[3];
     event_ledger_.summary_events.outflow_washout = global[4];
     event_ledger_.summary_events.outflow_boundary = global[5];
-    event_ledger_.summary_events.mortality_lysis = global[6];
-    event_ledger_.summary_events.divisions = global[7];
-    event_ledger_.summary_events.conjugation_transfers = global[8];
-    event_ledger_.summary_events.mutations = global[9];
-    event_ledger_.summary_events.immigrations = global[10];
-    event_ledger_.summary_events.prophage_inductions = global[11];
-    event_ledger_.summary_events.prophage_lytic_kills = global[12];
-    event_ledger_.summary_events.prophage_lysogen_conversions = global[13];
+    event_ledger_.summary_events.outflow_dilution = global[6];
+    event_ledger_.summary_events.mortality_lysis = global[7];
+    event_ledger_.summary_events.divisions = global[8];
+    event_ledger_.summary_events.conjugation_transfers = global[9];
+    event_ledger_.summary_events.mutations = global[10];
+    event_ledger_.summary_events.immigrations = global[11];
+    event_ledger_.summary_events.prophage_inductions = global[12];
+    event_ledger_.summary_events.prophage_lytic_kills = global[13];
+    event_ledger_.summary_events.prophage_lysogen_conversions = global[14];
     for (Int i = 0; i < MAX_AGENT_TYPES; ++i) {
       event_ledger_.summary_events.divisions_by_type[static_cast<size_t>(i)] =
-          global[static_cast<size_t>(14 + i)];
+          global[static_cast<size_t>(15 + i)];
     }
     const std::array<Real, 9> local_rates = {
         event_ledger_.step_events.sos_basal_rate,
@@ -2174,6 +2176,7 @@ void Simulation::step(Real dt) {
   }
 
   // Cleanup
+  apply_culture_dilution(dt);
   check_washout();
   remove_dead_agents();
 
@@ -2366,6 +2369,28 @@ void Simulation::update_grid_coupling() {
     Int iz = 0;
     domain_.pos_to_grid(a.x, ix, iy, iz);
     a.grid_cell = domain_.cell_index(ix, iy, iz);
+  }
+}
+
+void Simulation::apply_culture_dilution(Real dt) {
+  if (cfg_.culture_dilution_rate <= 0.0) return;
+  const Real p_remove =
+      1.0 - std::exp(-cfg_.culture_dilution_rate * dt);
+  for (Agent& agent : agents_) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    if (!rng_.bernoulli(p_remove)) continue;
+    agent.state = PhenoState::DEAD;
+    ++event_ledger_.step_events.outflow_dilution;
+    if (provenance_enabled()) {
+      KillProvenanceEvent event;
+      event.victim_id = agent.identity.tag;
+      event.position = agent.x;
+      event.strain = agent.identity.type;
+      event.cause = ProvenanceCause::DILUTION;
+      record_kill_provenance(event);
+    }
+    lineage_.record_washout(agent.identity.tag, agent.genome.lineage_id,
+                            agent.x);
   }
 }
 

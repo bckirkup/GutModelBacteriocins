@@ -30,6 +30,8 @@ struct GpuMetabolismBuffers {
   double fur_Km = 0.0;
   double fur_upregulation_max = 0.0;
   double fur_receptor_max = 0.0;
+  double plasmid_cost_per_locus = 0.02;
+  double plasmid_cost_cap = 0.10;
   int acetate_enabled = 0;
   double acetate_overflow_threshold = 0.0;
   double acetate_overflow_rate = 0.0;

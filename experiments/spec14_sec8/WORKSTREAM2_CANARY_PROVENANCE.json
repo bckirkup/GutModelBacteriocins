@@ -1,0 +1,93 @@
+{
+  "aggregate": {
+    "kill_null_minus_null_tail_dec": {
+      "mean": -0.06949137479782566,
+      "median": -0.03416072048275319
+    },
+    "producer_minus_kill_null_slope_dec_per_h": {
+      "mean": 0.011288923517434867,
+      "median": 0.0
+    },
+    "producer_minus_kill_null_tail_dec": {
+      "max": 0.13140447990190837,
+      "mean": 0.01550479171955391,
+      "median": 0.0,
+      "min": -0.04767816156867463,
+      "negative": 3,
+      "positive": 5,
+      "zero": 12
+    },
+    "producer_minus_null_tail_dec": {
+      "mean": -0.05398658307827175,
+      "median": -0.03531891806686113
+    }
+  },
+  "arms": 60,
+  "aws_batch_submitted": false,
+  "cell": {
+    "assay": "vitro_chemostat",
+    "carbon_boundary_mol_m3": 0.005,
+    "carriage_cost_per_locus": 0.003,
+    "corrinoid_analog_kd_ratio": 0.443,
+    "corrinoid_total_mol_m3": 4.43e-05,
+    "dilution_per_h": 0.4,
+    "effective_b12_mol_m3": 1e-05,
+    "free_fraction": 0.1,
+    "iron_mode": "normal",
+    "receptor_kd_scale": 1.0,
+    "sos_delay_cv": 0.5,
+    "sos_delay_mean_s": 3600.0,
+    "sos_growth_gate_exponent": 1.0,
+    "sos_mode": "nutrient_hetero60"
+  },
+  "completed_horizon": 60,
+  "event_totals": {
+    "kill_null": {
+      "mortality_colicin": 0,
+      "mortality_lysis": 20,
+      "sos_inductions": 30
+    },
+    "null": {
+      "mortality_colicin": 0,
+      "mortality_lysis": 0,
+      "sos_inductions": 0
+    },
+    "producer": {
+      "mortality_colicin": 1,
+      "mortality_lysis": 13,
+      "sos_inductions": 24
+    }
+  },
+  "generated_utc": "2026-12-07T04:04:30Z",
+  "ledger_commit_note": "subsequent PR commits are robustness/quality-gate changes that do not alter the measured serial CPU mechanism",
+  "measured_git_sha": "b80c5487565e531e2caa2453802d9e0580280af5",
+  "seeds": [
+    20261201,
+    20261202,
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210,
+    20261211,
+    20261212,
+    20261213,
+    20261214,
+    20261215,
+    20261216,
+    20261217,
+    20261218,
+    20261219,
+    20261220
+  ],
+  "status": "complete_local_canary",
+  "summary_csv": "experiments/spec14_sec8/WORKSTREAM2_CANARY_SUMMARY.csv",
+  "treatments": [
+    "producer",
+    "kill_null",
+    "null"
+  ]
+}

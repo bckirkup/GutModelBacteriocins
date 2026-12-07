@@ -1291,6 +1291,7 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_event("mortality_cdi", events.mortality_cdi);
   write_event("outflow_washout", events.outflow_washout);
   write_event("outflow_boundary", events.outflow_boundary);
+  write_event("outflow_dilution", events.outflow_dilution);
   write_event("mortality_lysis", events.mortality_lysis);
   write_event("divisions", events.divisions);
   {
@@ -1346,6 +1347,7 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_cumulative_event("mortality_cdi", cumulative.mortality_cdi);
   write_cumulative_event("outflow_washout", cumulative.outflow_washout);
   write_cumulative_event("outflow_boundary", cumulative.outflow_boundary);
+  write_cumulative_event("outflow_dilution", cumulative.outflow_dilution);
   write_cumulative_event("mortality_lysis", cumulative.mortality_lysis);
   write_cumulative_event("divisions", cumulative.divisions);
   {

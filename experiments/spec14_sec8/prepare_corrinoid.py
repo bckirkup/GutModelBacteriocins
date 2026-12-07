@@ -46,7 +46,7 @@ from __future__ import annotations
 import json
 import pathlib
 
-from prepare import COMMON, PRODUCER, SEEDS, SENSITIVE, VITRO
+from prepare import COMMON, PRODUCER, SEEDS, SENSITIVE, VITRO, validate_campaign_config
 
 ROOT = pathlib.Path(__file__).resolve().parent
 
@@ -80,6 +80,7 @@ def main() -> None:
                     "apparent_kd(colicin E) = 5e-7 * (1 + b12/1e-6).",
                     f"arm = {name}.",
                 ]
+                validate_campaign_config(cfg)
                 (out / "input.json").write_text(json.dumps(cfg, indent=1) + "\n")
 
 

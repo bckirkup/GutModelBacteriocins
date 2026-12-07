@@ -91,3 +91,39 @@ def test_prepare_decoupling_cli_flags(tmp_path: pathlib.Path) -> None:
     assert cfg["metabolism.b12_growth_essential"] is False
     assert cfg["receptor.btub_competitor_conc"] == pytest.approx(1.0e-6)
     assert cfg["receptor.b12_free_fraction"] == pytest.approx(0.05)
+
+
+def test_chemostat_and_workstream2_controls(tmp_path: pathlib.Path) -> None:
+    prepare = _load_prepare_module()
+    assert "vitro_chemostat" in prepare.CONDITIONS
+    cfg = prepare.build_arm_config(
+        "vitro_chemostat", "colIa_producer", 123,
+        b12_growth_essential=False, b12_free_fraction=0.1,
+        corrinoid_analog_kd_ratio=4.5, iron_conc=1e-8,
+        plasmid_cost_per_locus=0.003, sos_mode="nutrient_hetero60",
+    )
+    assert cfg["culture.dilution_rate"] == pytest.approx(0.4 / 3600.0)
+    assert cfg["carbon.boundary_conc"] == pytest.approx(5.0e-3)
+    assert cfg["receptor.corrinoid_analog_kd_ratio"] == pytest.approx(4.5)
+    assert cfg["iron.initial_conc"] == pytest.approx(1e-8)
+    assert cfg["iron.boundary_conc"] == pytest.approx(1e-8)
+    assert cfg["metabolism.plasmid_cost_per_locus"] == pytest.approx(0.003)
+    assert cfg["bacteriocin.sos_lysis_delay_mean_s"] == pytest.approx(3600.0)
+    assert cfg["bacteriocin.sos_lysis_delay_cv"] == pytest.approx(0.5)
+    assert cfg["bacteriocin.sos_growth_gate_exponent"] == pytest.approx(1.0)
+    prepare.validate_campaign_config(cfg)
+
+
+def test_preflight_rejects_legacy_numerics() -> None:
+    prepare = _load_prepare_module()
+    cfg = prepare.build_arm_config("vitro", "producer", 123)
+    for key, value in [
+        ("qssa.drift_envelope_policy", "warn"),
+        ("closure.enforce_reaction_clip", False),
+        ("qssa.use_fmm", False),
+        ("qssa.fmm_near_cutoff", 2.0e-4),
+    ]:
+        bad = dict(cfg)
+        bad[key] = value
+        with pytest.raises(ValueError, match="Spec 14 campaign"):
+            prepare.validate_campaign_config(bad)

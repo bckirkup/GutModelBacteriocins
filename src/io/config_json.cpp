@@ -1036,6 +1036,9 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("vbf_carbon_sink_km", cfg.vbf.carbon_sink_km);
   real_key("vbf.agent_carbon_coupling", cfg.vbf.agent_carbon_coupling);
   real_key("carbon_boundary_conc", cfg.carbon_boundary_conc);
+  real_key("iron.initial_conc", cfg.iron_initial_conc);
+  real_key("iron.boundary_conc", cfg.iron_boundary_conc);
+  real_key("culture.dilution_rate", cfg.culture_dilution_rate);
   if (cfg.carbon_z_amplitude > 0.0) {
     real_key("carbon_z_amplitude", cfg.carbon_z_amplitude);
   }
@@ -1161,6 +1164,10 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("carbon_maintenance_rate",
            cfg.fixes.metabolism.carbon_maintenance_rate);
   real_key("metabolism.yield_carbon", cfg.fixes.metabolism.yield_carbon);
+  real_key("metabolism.plasmid_cost_per_locus",
+           cfg.fixes.metabolism.plasmid_cost_per_locus);
+  real_key("metabolism.plasmid_cost_cap",
+           cfg.fixes.metabolism.plasmid_cost_cap);
   real_key("delivery_far_field_radius",
            cfg.fixes.metabolism.delivery_far_field_radius);
   bool_key("acid_inhibition_enabled",
@@ -1194,12 +1201,20 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.fixes.receptor.btuB_competitor_conc);
   real_key("receptor.b12_free_fraction",
            cfg.fixes.receptor.b12_free_fraction);
+  real_key("receptor.corrinoid_analog_kd_ratio",
+           cfg.fixes.receptor.corrinoid_analog_kd_ratio);
   real_key("sos_lysis_prob", cfg.fixes.bacteriocin.sos_lysis_prob);
   real_key("sos_basal_rate", cfg.fixes.bacteriocin.sos_basal_rate);
   real_key("D_free_colicin", cfg.fixes.bacteriocin.D_free_colicin);
   real_key("burst_release_tau", cfg.fixes.bacteriocin.burst_release_tau);
   real_key("microcin_mu_penalty", cfg.fixes.bacteriocin.microcin_mu_penalty);
   real_key("sos_cross_induction_rate", cfg.fixes.bacteriocin.sos_cross_induction_rate);
+  real_key("bacteriocin.sos_lysis_delay_mean_s",
+           cfg.fixes.bacteriocin.sos_lysis_delay_mean_s);
+  real_key("bacteriocin.sos_lysis_delay_cv",
+           cfg.fixes.bacteriocin.sos_lysis_delay_cv);
+  real_key("bacteriocin.sos_growth_gate_exponent",
+           cfg.fixes.bacteriocin.sos_growth_gate_exponent);
   real_key("bacteriocin.mucin_charge.r_min",
            cfg.fixes.bacteriocin.mucin_charge.r_min);
   real_key("bacteriocin.mucin_charge.amplitude",

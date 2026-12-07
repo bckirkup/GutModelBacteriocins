@@ -100,6 +100,7 @@ void launch_metabolism_kernel(
     int iron_uptake_enabled, int b12_uptake_enabled, int eut_enabled,
     int fur_enabled, double fur_Km, double fur_upregulation_max,
     double fur_receptor_max,
+    double plasmid_cost_per_locus, double plasmid_cost_cap,
     int acetate_enabled, double acetate_overflow_threshold,
     double acetate_overflow_rate, double acetate_scavenge_rate,
     double acetate_scavenge_Km,
@@ -456,7 +457,8 @@ void launch_receptor_kill_prob_kernel(
     int owned_storage_x_begin,
     cudaStream_t stream,
     double btuB_competitor_conc = -1.0,
-    double b12_free_fraction = 1.0);
+    double b12_free_fraction = 1.0,
+    double corrinoid_analog_kd_ratio = 1.0);
 
 void launch_prophage_induction_prob_kernel(
     const int* state,
