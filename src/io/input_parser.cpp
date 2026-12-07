@@ -1325,34 +1325,27 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
   return false;
 }
 
+constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
+constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
+    "sos_lysis_prob",
+    "D_free_colicin",
+    "sos_basal_rate",
+    "sos_cross_induction_rate",
+    "burst_release_tau",
+    "microcin_mu_penalty",
+    "sos_lysis_delay_mean_s",
+    "sos_lysis_delay_cv",
+    "sos_growth_gate_exponent",
+};
+
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,
                            const std::string& val) {
-  if (key == "bacteriocin.sos_lysis_prob") {
-    return apply_chemical_key(cfg, "sos_lysis_prob", val);
-  }
-  if (key == "bacteriocin.D_free_colicin") {
-    return apply_chemical_key(cfg, "D_free_colicin", val);
-  }
-  if (key == "bacteriocin.sos_basal_rate") {
-    return apply_chemical_key(cfg, "sos_basal_rate", val);
-  }
-  if (key == "bacteriocin.sos_cross_induction_rate") {
-    return apply_chemical_key(cfg, "sos_cross_induction_rate", val);
-  }
-  if (key == "bacteriocin.burst_release_tau") {
-    return apply_chemical_key(cfg, "burst_release_tau", val);
-  }
-  if (key == "bacteriocin.microcin_mu_penalty") {
-    return apply_chemical_key(cfg, "microcin_mu_penalty", val);
-  }
-  if (key == "bacteriocin.sos_lysis_delay_mean_s") {
-    return apply_chemical_key(cfg, "sos_lysis_delay_mean_s", val);
-  }
-  if (key == "bacteriocin.sos_lysis_delay_cv") {
-    return apply_chemical_key(cfg, "sos_lysis_delay_cv", val);
-  }
-  if (key == "bacteriocin.sos_growth_gate_exponent") {
-    return apply_chemical_key(cfg, "sos_growth_gate_exponent", val);
+  if (key.starts_with(kBacteriocinPrefix)) {
+    const std::string_view chemical_key = key.substr(kBacteriocinPrefix.size());
+    if (std::ranges::find(kBacteriocinChemicalKeys, chemical_key)
+        != kBacteriocinChemicalKeys.end()) {
+      return apply_chemical_key(cfg, chemical_key, val);
+    }
   }
   if (key == "bacteriocin.mucin_charge.r_min") {
     cfg.fixes.bacteriocin.mucin_charge.r_min =

@@ -1199,6 +1199,19 @@ void scan_source_keys(const std::string& path, std::set<std::string, std::less<>
     out.insert(src.substr(start, end - start));
     pos = end + 1;
   }
+  const std::string bacteriocin_marker = "kBacteriocinChemicalKeys";
+  const size_t bacteriocin_array = src.find(bacteriocin_marker);
+  if (bacteriocin_array != std::string::npos) {
+    const size_t array_end = src.find("};", bacteriocin_array);
+    size_t pos = bacteriocin_array;
+    while ((pos = src.find('"', pos)) != std::string::npos
+           && pos < array_end) {
+      const size_t end = src.find('"', pos + 1);
+      if (end == std::string::npos || end >= array_end) break;
+      out.insert("bacteriocin." + src.substr(pos + 1, end - pos - 1));
+      pos = end + 1;
+    }
+  }
   if (src.find("constexpr std::string_view prefix = \"plasmid_overrides.\"")
       != std::string::npos) {
     out.emplace("plasmid_overrides.ColE1.retardation");
