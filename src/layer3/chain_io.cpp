@@ -202,10 +202,38 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"outflow_survival\": " << rc.outflow_survival
         << ", \"flora_density_cfu_ml\": " << rc.flora_density_cfu_ml
         << ", \"patch_supply_scale\": " << rc.patch_supply_scale
-        << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2 << "}"
+        << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2
+        << ", \"scalar_mix_h\": " << rc.scalar_mix_h << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
-  out << "    ]\n  },\n";
+  Real total_transit_h = 0.0;
+  Real total_lumen_volume_L = 0.0;
+  Real total_mucosal_area_m2 = 0.0;
+  for (const Layer3RegionConfig& rc : regions_cfg_) {
+    total_transit_h += rc.transit_h;
+    total_lumen_volume_L += rc.lumen_volume_L;
+    total_mucosal_area_m2 += rc.mucosal_area_m2;
+  }
+  const Layer3RegionConfig& desc_rc = regions_cfg_.back();
+  const Real implied_desc_outflow_g_per_day =
+      desc_rc.lumen_volume_L * 1000.0 * (24.0 / std::max(desc_rc.transit_h, 1e-6));
+  const Real hydraulic_to_stool_ratio =
+      implied_desc_outflow_g_per_day / std::max(c.stool_g_per_day, 1e-12);
+  const bool host_scale_warning =
+      hydraulic_to_stool_ratio > 20.0 || hydraulic_to_stool_ratio < 0.2;
+  out << "    ],\n";
+  out << "    \"host_scale_consistency\": {\n"
+      << "      \"total_transit_h\": " << total_transit_h << ",\n"
+      << "      \"total_lumen_volume_L\": " << total_lumen_volume_L << ",\n"
+      << "      \"total_mucosal_area_m2\": " << total_mucosal_area_m2 << ",\n"
+      << "      \"stool_g_per_day\": " << c.stool_g_per_day << ",\n"
+      << "      \"implied_descending_outflow_g_per_day\": "
+      << implied_desc_outflow_g_per_day << ",\n"
+      << "      \"hydraulic_to_stool_ratio\": " << hydraulic_to_stool_ratio
+      << ",\n"
+      << "      \"host_scale_warning\": "
+      << (host_scale_warning ? "true" : "false") << "\n"
+      << "    }\n  },\n";
   out << "  \"seed\": " << cfg_->seed << ",\n";
   out << "  \"dt_s\": " << cfg_->time.bio_dt << ",\n";
   out << "  \"steps_completed\": " << step_count_ << ",\n";

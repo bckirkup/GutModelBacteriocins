@@ -514,7 +514,7 @@ When `mucin.enabled = true` (which sets `vbf.use_dynamic_mucin = true` during `I
 | `oxygen.aerobic_carbon_cost_factor` | 1.0 | multiplier | Multiplier on substrate-per-biomass carbon cost |
 | `oxygen.anaerobic_carbon_cost_factor` | 4.1 | multiplier | Fermentative multiplier on substrate-per-biomass carbon cost |
 | `oxygen.tau_metabolic_switch` | 3600 | s | Realized metabolic-state time constant |
-| `oxygen.ferm_acid_yield` | 1.0 | acetate/carbon-equivalent | Literal acetate yield from fermentation |
+| `oxygen.ferm_acid_yield` | 1.0 | mol acetate / mol hexose (C6) | Literal acetate yield from fermentative consumption of C6 modeled carbon |
 | `oxygen.anaerobic_maintenance_factor` | 15.0 | multiplier | Maintenance factor at full fermentation |
 | `acid_inhibition_enabled` | false | bool | Enable undissociated-acetate growth inhibition |
 | `acid_inhibition_max` | 0.8 | fraction | Maximum acid inhibition |
@@ -578,24 +578,34 @@ per-owned-agent VBF carbon sink; see
 closure-gate interactions.
 the measured carbon maintenance sink is the model's density-coupled substrate
 draw.
-Finally, the default `yield_carbon = 0.5 mol/kg` is approximately `6.4×`
-cheaper than the literature comparison. Varma's `0.524 gDW/g glucose`, with
-`30%` dry fraction and `180 g/mol`, implies approximately `3.2 mol glucose per
-kg wet biomass`. The default yield remains unchanged.
+Finally, the modeled carbon species across GutIBM uses a **C6 (mol hexose-equivalent)**
+molar basis: `km_carbon = 5e-3 mol/m³` (`5 µM` glucose), `carbon_maintenance_rate = 2.1e-5 mol hexose/(s·kg wet)`,
+and `oxygen.ferm_acid_yield = 1.0 mol acetate / mol hexose` (consistent with canonical
+mixed-acid fermentation of ~1 mol acetate + 1 mol ethanol + 2 mol formate per mol glucose;
+a C1 carbon-atom basis would violate carbon conservation at `1.0 mol C2-acetate / C-mol`
+and would require rescaling `[carbon]`, `km_carbon`, `yield_carbon`, and `carbon_maintenance_rate`
+by `6×` while dividing `ferm_acid_yield` by `6×`). Under this C6 basis, Varma & Palsson's
+`0.524 gDW/g glucose` (1993 max yield; `0.356 gDW/g` in 1994 batch) with `30%` dry fraction
+and `180.16 g/mol` implies `~3.18 mol hexose/kg wet biomass` (`3.33` at `0.50 gDW/g`, `4.68`
+at `0.356 gDW/g`). The shipped `yield_carbon = 0.5 mol/kg` (shared by `MetabolismConfig`
+and `LumenPhysio`) is therefore `6.4×–9.4×` cheaper than literature C6 values and remains
+unchanged as a historical default pending investigator sign-off (see
+`experiments/advisory_cycle1_phase3/PHASE3_LEDGER.md`).
 
 For how patch-type carbon supply multipliers and regional luminal profiles
 parameterize these quantities at segment and colonic-chain scales, see
 [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md) and
 [`SPEC13_IMPLEMENTATION_REVIEW.md`](SPEC13_IMPLEMENTATION_REVIEW.md).
 
-The acid-inhibition `Ki` above is expressed in undissociated acetate units.
-The cited Russell & Diez-Gonzalez threshold is approximately 50 mM
-undissociated acid, matching the repository's 50 mol/m³ default. The amended
-specification's 20 mol/m³ total-acetate value would be about 1.1 mol/m³
-undissociated at pH 6, roughly 45 times more sensitive, so it is not adopted.
-Likewise, `oxygen.ferm_acid_yield` is acetate per carbon-equivalent consumed,
-not acetate per mole of glucose; the specification's 0.67 mol/mol-glucose
-quantity is therefore different rather than contradictory.
+The acid-inhibition `Ki` above is expressed in undissociated acetate units
+(`50 mol/m³` undissociated default). Note that at colonic pH (`6.25`, `pKa = 4.76`),
+only `3.13%` of acetate is undissociated, so `50 mM` undissociated requires `~1.6 M`
+total acetate — over `10×` physiological colonic SCFA (`~60–130 mM` total; Cummings 1987).
+Empirical *E. coli* / *Enterobacteriaceae* inhibition by acetate and propionate at pH `6.0–6.5`
+(Roe et al. 2002; Jacobson et al. 2018; Sorbara et al. 2019; Zhang et al. 2020) corresponds to
+an effective undissociated `Ki` near `0.5–2.5 mol/m³` (`10–30×` more potent than shipped `50`).
+See `experiments/advisory_cycle1_phase3/PHASE3_LEDGER.md` for the quantified acetate vs
+propionate-class sensitivity sweep.
 
 ---
 
@@ -1140,6 +1150,7 @@ Key Layer-2 live-patch and audit controls (full Layer-2/Layer-3 schema in [`SPEC
 | `layer2.live_inherit_oxygen` | `false` | bool | Inherit outer `oxygen` and `k_ROS_*` settings into live slots (auto-enabled by `"inherit"`) |
 | `layer2.live_align_patch_table_delivery` | `false` | bool | Align live-slot `uptake_limit="delivery"` with `PatchTable` (auto-enabled by `"ladder_delivery"`) |
 | `layer3.<region>_mucosal_area_m2` | `0.10` | m² | Gross mucosal surface of a Layer-3 region (`cecum`, `transverse`, `descending`); scales luminal reattachment attempts by simulated patch area / region area. Helander & Fändriks 2014 (DOI 10.3109/00365521.2014.898326): ~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross, Grade B for the colonic total; the equal three-way split is a declared assumption |
+| `layer3.<region>_scalar_mix_h` | `0.0` | h | Optional scalar-transport mixing e-folding time for luminal carbon/acetate replenishment (`cecum`, `transverse`, `descending`); `0.0` (default) couples scalar mixing identically to cell washout (`mix = washout`, `tau_mix = transit_h`). Positive values decouple solute replenishment from cellular washout |
 | `layer2.pulses` | `[]` | object[] | Scheduled Layer-2 perturbation pulses (JSON array; see [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md)) |
 
 ---

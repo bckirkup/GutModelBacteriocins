@@ -67,6 +67,11 @@ struct Layer3RegionConfig {
   // only moves the attempt flux by a factor of ~2 against a 4-decade
   // effect.
   Real mucosal_area_m2 = 0.10;
+  // Optional scalar-transport mixing e-folding time (hours) for luminal
+  // carbon/acetate replenishment. 0.0 (default) couples scalar mixing to
+  // cell washout (mix = washout, tau_mix = transit_h). Positive values
+  // decouple fluid/solute replenishment from cellular washout.
+  Real scalar_mix_h = 0.0;
 };
 
 struct Layer3Config {

@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace gutibm {
 
@@ -109,9 +110,17 @@ LumenStepPlan LumenCompartment::compute(
       RNG draw;
       draw.seed(draw_seed(seed, step_index, region_index, id,
                           0xA77AC4ULL));
-      const Int attempts = std::min<Int>(
-          draw.poisson(p_attach_cell * resident),
-          static_cast<Int>(resident));
+      // Clamp to INT32_MAX before converting to Int: realistic cecal luminal
+      // lineages routinely exceed 2.15e9 cells, where static_cast<Int>(resident)
+      // overflows to INT32_MIN and silently zeroes out reattachment.
+      const Real max_attempts_real = std::min<Real>(
+          std::floor(resident),
+          static_cast<Real>(std::numeric_limits<Int>::max()));
+      const Int max_attempts = static_cast<Int>(max_attempts_real);
+      const Real mean_attempts =
+          std::min<Real>(p_attach_cell * resident, max_attempts_real);
+      const Int attempts =
+          std::min<Int>(draw.poisson(mean_attempts), max_attempts);
       if (attempts > 0) {
         plan.reattach_events.emplace_back(id, attempts);
       }
@@ -124,8 +133,12 @@ LumenStepPlan LumenCompartment::compute(
   plan.mean_mu_per_s = grown_total > 0.0 ? mu_weighted / grown_total : 0.0;
 
   // Scalar transport: each region mixes toward its upstream inflow at
-  // the transit rate, then growth consumption/acid production apply.
-  const Real mix = washout;
+  // the configured scalar mixing rate (or the transit washout rate when
+  // scalar_mix_h == 0), then growth consumption/acid production apply.
+  const Real mix =
+      rc.scalar_mix_h > 0.0
+          ? (1.0 - std::exp(-dt / (std::max(rc.scalar_mix_h, 1e-6) * 3600.0)))
+          : washout;
   Real c_next = upstream_scalars.carbon_mol_m3 +
                 (scalars_.carbon_mol_m3 - upstream_scalars.carbon_mol_m3) *
                     (1.0 - mix);

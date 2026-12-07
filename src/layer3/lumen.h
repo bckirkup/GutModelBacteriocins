@@ -40,14 +40,18 @@ struct SimulationConfig;
 // (S8: same yield and acid-inhibition values, read off
 // SimulationConfig, never duplicated).
 struct LumenPhysio {
-  Real yield_carbon = 0.5;            // mol modeled substrate per kg wet cell mass
+  // C6 hexose-equivalent molar basis shared with MetabolismConfig::yield_carbon
+  // (copied at runtime in ColonicChain::resolve_common_config). Literature C6
+  // aerobic yield is ~3.18-3.33 mol hexose/kg wet mass; 0.5 retained for legacy
+  // reproducibility pending investigator sign-off.
+  Real yield_carbon = 0.5;            // mol hexose (C6) per kg wet cell mass
   Real carbon_cost_factor = 4.1;      // anaerobic multiplier on yield
   Real anaerobic_mu_factor = 0.55;
-  Real ferm_acid_yield = 1.0;         // mol acetate per mol carbon
+  Real ferm_acid_yield = 1.0;         // mol acetate per mol hexose (C6) consumed
   Real acid_inhibition_max = 0.8;
   Real acid_inhibition_ki = 50.0;     // mol/m^3 undissociated acetate
   Real acetate_pka = 4.76;
-  Real diet_carbon_mol_m3 = 8.0e-3;   // upstream boundary for region 0
+  Real diet_carbon_mol_m3 = 8.0e-3;   // upstream boundary for region 0 (mol hexose/m^3)
 };
 
 // One luminal lineage: a fractional cell count plus the exemplar that
