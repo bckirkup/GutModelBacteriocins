@@ -140,7 +140,7 @@ bool gpu_compute_receptor_kill_probs_host_packed(
       chem_gpu.owned_storage_x_begin(),
       gpu_compute_stream(),
       cfg.btuB_competitor_conc,
-      cfg.b12_free_fraction);
+      cfg.b12_free_fraction, cfg.corrinoid_analog_kd_ratio);
   gpu_sync_compute();
   gpu_check_error("receptor_kill_prob_kernel");
 

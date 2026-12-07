@@ -457,7 +457,8 @@ void launch_receptor_kill_prob_kernel(
     int owned_storage_x_begin,
     cudaStream_t stream,
     double btuB_competitor_conc = -1.0,
-    double b12_free_fraction = 1.0);
+    double b12_free_fraction = 1.0,
+    double corrinoid_analog_kd_ratio = 1.0);
 
 void launch_prophage_induction_prob_kernel(
     const int* state,
