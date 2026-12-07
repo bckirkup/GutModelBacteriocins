@@ -39,8 +39,10 @@ def summarize_run(run_dir: pathlib.Path) -> dict | None:
     if not input_file.exists() or not output_file.exists():
         return None
     run_log = run_dir / "run.log"
-    if run_log.exists() and "Simulation complete" not in run_log.read_text(errors="replace"):
-        return None
+    if run_log.exists():
+        log_text = run_log.read_text(errors="replace")
+        if "Simulation complete" not in log_text and "Simulation ended early" not in log_text:
+            return None
     cfg = json.loads(input_file.read_text())
     meta = cfg.get("_workstream2", {})
     row = {
