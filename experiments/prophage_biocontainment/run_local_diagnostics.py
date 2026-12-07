@@ -18,12 +18,16 @@ from pathlib import Path
 
 from analyze import main as analyze_main
 from design import build_factorial_config, build_stress_probe_config
+from gut_ibm_tools.path_utils import write_text_file
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 OUT = ROOT / "out"
 BIN = REPO / "build-serial" / "gut_ibm"
 SEED = 20261211
+OUTPUT_H5 = "output.h5"
+INPUT_JSON = "input.json"
+ARM_METADATA_JSON = "arm_metadata.json"
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -74,9 +78,9 @@ def generate(out_dir: Path) -> list[str]:
         cfg, meta = build_factorial_config(**spec, seed=SEED, local_diagnostic=True)
         name = arm_name(meta)
         arm_dir = out_dir / name
-        cfg["hdf5_file"] = str(arm_dir / "output.h5")
-        write_json(arm_dir / "input.json", cfg)
-        write_json(arm_dir / "arm_metadata.json", meta)
+        cfg["hdf5_file"] = str(arm_dir / OUTPUT_H5)
+        write_json(arm_dir / INPUT_JSON, cfg)
+        write_json(arm_dir / ARM_METADATA_JSON, meta)
         names.append(name)
         manifest_rows.append({"arm": name, "seed": SEED, "kind": "factorial", **meta})
     # Forced-release DNase cross-induction probes. These deliberately use a
@@ -102,18 +106,18 @@ def generate(out_dir: Path) -> list[str]:
             )
             name = f"xind_murine_{physical}_1uM_{toxin}_s{SEED}"
             arm_dir = out_dir / name
-            cfg["hdf5_file"] = str(arm_dir / "output.h5")
-            write_json(arm_dir / "input.json", cfg)
-            write_json(arm_dir / "arm_metadata.json", meta)
+            cfg["hdf5_file"] = str(arm_dir / OUTPUT_H5)
+            write_json(arm_dir / INPUT_JSON, cfg)
+            write_json(arm_dir / ARM_METADATA_JSON, meta)
             names.append(name)
             manifest_rows.append({"arm": name, "seed": SEED, "kind": "cross_induction_probe", **meta})
     for stress in ["depaepe_mouse_low", "depaepe_mouse_high", "mitc_exvivo_low", "mitc_exvivo_high"]:
-        cfg, meta = build_stress_probe_config(stress_name=stress, seed=SEED, local_diagnostic=True)
+        cfg, meta = build_stress_probe_config(stress_name=stress, seed=SEED)
         name = arm_name(meta)
         arm_dir = out_dir / name
-        cfg["hdf5_file"] = str(arm_dir / "output.h5")
-        write_json(arm_dir / "input.json", cfg)
-        write_json(arm_dir / "arm_metadata.json", meta)
+        cfg["hdf5_file"] = str(arm_dir / OUTPUT_H5)
+        write_json(arm_dir / INPUT_JSON, cfg)
+        write_json(arm_dir / ARM_METADATA_JSON, meta)
         names.append(name)
         manifest_rows.append({"arm": name, "seed": SEED, "kind": "stress_probe", **meta})
     write_json(out_dir / "manifest.json", {
@@ -133,7 +137,7 @@ def run_arms(out_dir: Path, names: list[str], timeout_s: int) -> list[dict]:
         started = time.time()
         with log_path.open("w") as log:
             proc = subprocess.run(
-                [str(BIN), str(arm_dir / "input.json")],
+                [str(BIN), str((arm_dir / INPUT_JSON).resolve())],
                 cwd=arm_dir,
                 stdout=log,
                 stderr=subprocess.STDOUT,
@@ -144,7 +148,7 @@ def run_arms(out_dir: Path, names: list[str], timeout_s: int) -> list[dict]:
             "arm": name,
             "returncode": proc.returncode,
             "wall_s": round(time.time() - started, 3),
-            "output_exists": (arm_dir / "output.h5").exists(),
+            "output_exists": (arm_dir / OUTPUT_H5).exists(),
         })
     return rows
 
@@ -199,7 +203,7 @@ def write_snapshot(out_dir: Path, snapshot_dir: Path) -> None:
             continue
         target = snapshot_dir / arm_dir.name
         target.mkdir(parents=True)
-        for filename in ("summary.csv", "provenance.json", "arm_metadata.json"):
+        for filename in ("summary.csv", "provenance.json", ARM_METADATA_JSON):
             source = arm_dir / filename
             if source.exists():
                 shutil.copy2(source, target / filename)
@@ -268,7 +272,7 @@ def write_ledger(run_rows: list[dict], analysis_rows: list[dict], ledger_path: P
         "- Hu 2023 is reported only as a recovered-phage-DNA abundance multiplier (2.13x vitro / 11x vivo), not as a direct hazard multiplier.",
         "- Conventional-SPF and streptomycin-SPF niche-expansion templates are separate `host_regime_class`/`mouse_niche_regime` values and are never merged with germ-free/dixenic mechanistic rows.",
     ]
-    ledger_path.write_text("\n".join(lines) + "\n")
+    write_text_file(ledger_path, "\n".join(lines) + "\n", allow_external=True)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -283,6 +287,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    args.out = args.out.resolve()
     names = generate(args.out)
     print(f"generated {len(names)} diagnostic arms")
     if args.generate_only:
