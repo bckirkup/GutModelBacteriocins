@@ -74,4 +74,4 @@ python/.venv311/bin/python experiments/prophage_biocontainment/prepare_canary.py
   --output-dir experiments/prophage_biocontainment/canary_package
 ```
 
-`collect_canary.py` downloads the numbered Batch outputs, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. The full factorial remains unauthorized after the canary until explicit user review.
+`collect_canary.py` downloads the numbered Batch outputs with boto3, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. Install the optional AWS dependency with `(cd python && pip install -e ".[aws]")` or `pip install boto3` before collection. The full factorial remains unauthorized after the canary until explicit user review.

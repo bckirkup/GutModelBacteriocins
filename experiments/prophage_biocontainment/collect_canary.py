@@ -15,7 +15,6 @@ import json
 import math
 import re
 import statistics
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +29,7 @@ from prepare import OUTPUT_H5, render_json, write_rendered_json
 ROOT = Path(__file__).resolve().parent
 ARM_METADATA_JSON = "arm_metadata.json"
 S3_PREFIX_RE = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._/-]*)?$")
+ARM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -53,19 +53,71 @@ def checked_s3_prefix(prefix: str) -> str:
     return prefix.rstrip("/")
 
 
-def download_one(prefix: str, arm: dict[str, Any], arm_dir: Path) -> dict[str, Any]:
-    index = int(arm["array_index"])
-    uri = f"{prefix}/{index}/output.h5.gz"
+def validated_array_index(arm: dict[str, Any], array_size: int) -> int:
+    raw = arm.get("array_index")
+    if isinstance(raw, bool) or not isinstance(raw, int) or not 0 <= raw < array_size:
+        raise ValueError(f"invalid array index in canary manifest for arm {arm.get('arm')!r}: {raw!r}")
+    return raw
+
+
+def validated_arm_name(arm: dict[str, Any]) -> str:
+    name = arm.get("arm")
+    if not isinstance(name, str) or not ARM_NAME_RE.fullmatch(name):
+        raise ValueError(f"unsafe arm name in canary manifest: {name!r}")
+    return name
+
+
+def expected_arm_names(manifest: dict[str, Any]) -> set[str]:
+    return {validated_arm_name(arm) for arm in manifest["arms"]}
+
+
+def reject_unexpected_arm_dirs(run_root: Path, expected: set[str]) -> None:
+    present = {path.name for path in run_root.iterdir() if path.is_dir() and path.name != "analysis"}
+    unexpected = sorted(present - expected)
+    if unexpected:
+        raise FileExistsError(
+            f"run directory contains outputs outside this canary package: {unexpected[0]}; "
+            "use a fresh run directory instead of mixing canary results"
+        )
+
+
+def s3_client_and_errors() -> tuple[Any, tuple[type[Exception], ...]]:
+    try:
+        import boto3
+        from botocore.exceptions import BotoCoreError, ClientError
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("collect_canary downloads require boto3; install the python aws extra") from exc
+    return boto3.client("s3"), (BotoCoreError, ClientError)
+
+
+def parse_s3_prefix(prefix: str) -> tuple[str, str]:
+    without_scheme = prefix.removeprefix("s3://")
+    bucket, separator, base_key = without_scheme.partition("/")
+    if not separator:
+        base_key = ""
+    return bucket, base_key.strip("/")
+
+
+def download_one(
+    client: Any,
+    download_errors: tuple[type[Exception], ...],
+    bucket: str,
+    base_key: str,
+    arm: dict[str, Any],
+    arm_dir: Path,
+    array_size: int,
+) -> dict[str, Any]:
+    index = validated_array_index(arm, array_size)
+    validated_arm_name(arm)
+    key = f"{base_key}/{index}/output.h5.gz" if base_key else f"{index}/output.h5.gz"
+    uri = f"s3://{bucket}/{key}"
     gz_path = arm_dir / "output.h5.gz"
-    proc = subprocess.run(
-        ["aws", "s3", "cp", uri, str(gz_path)],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    row = {"arm": arm["arm"], "array_index": index, "uri": uri, "download_rc": proc.returncode}
-    if proc.returncode != 0:
-        row["download_error"] = (proc.stderr or proc.stdout).strip()[-500:]
+    row = {"arm": arm["arm"], "array_index": index, "uri": uri, "download_rc": 0}
+    try:
+        client.download_file(bucket, key, str(gz_path))
+    except download_errors as exc:
+        row["download_rc"] = 1
+        row["download_error"] = f"{type(exc).__name__}: {exc}"[-500:]
         return row
     gz_bytes = gz_path.read_bytes()
     (arm_dir / OUTPUT_H5).write_bytes(gzip.decompress(gz_bytes))
@@ -75,10 +127,13 @@ def download_one(prefix: str, arm: dict[str, Any], arm_dir: Path) -> dict[str, A
 
 def download_outputs(manifest: dict[str, Any], prefix: str, run_root: Path) -> list[dict[str, Any]]:
     rows = []
+    array_size = int(manifest["array_size"])
+    client, download_errors = s3_client_and_errors()
+    bucket, base_key = parse_s3_prefix(prefix)
     for arm in manifest["arms"]:
-        arm_dir = prepare_output_directory(run_root / arm["arm"])
+        arm_dir = prepare_output_directory(run_root / validated_arm_name(arm))
         write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
-        rows.append(download_one(prefix, arm, arm_dir))
+        rows.append(download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size))
     write_rendered_json(run_root / "download_rows.json", render_json({"rows": rows}))
     return rows
 
@@ -161,9 +216,30 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
             "induction_delta": distribution(induction_deltas),
             "inducible_rate_delta_per_bacterium_day": distribution(rate_deltas),
         }
+    expected_sha = str(manifest.get("execution_source_sha", ""))
+    ok_rows = [row for row in rows if row.get("analysis_status") == "ok"]
+    sha_mismatches = sorted(
+        row.get("arm", "")
+        for row in ok_rows
+        if row.get("git_sha") and not expected_sha.startswith(str(row.get("git_sha")))
+    )
+    missing_sha = sorted(row.get("arm", "") for row in ok_rows if not row.get("git_sha"))
+    expected_names = {str(arm.get("arm")) for arm in manifest.get("arms", [])}
+    incomplete_arms = sorted(
+        str(arm.get("arm"))
+        for arm in manifest.get("arms", [])
+        if not any(row.get("arm") == str(arm.get("arm")) and row.get("analysis_status") == "ok" for row in rows)
+    )
     return {
         "package": manifest.get("package"),
         "execution_source_sha": manifest.get("execution_source_sha"),
+        "observed_execution_git_shas": sorted({str(row.get("git_sha")) for row in ok_rows if row.get("git_sha")}),
+        "execution_sha_mismatch_count": len(sha_mismatches),
+        "execution_sha_mismatch_arms": sha_mismatches,
+        "execution_sha_missing_arms": missing_sha,
+        "incomplete_analysis_count": len(incomplete_arms),
+        "incomplete_analysis_arms": incomplete_arms,
+        "expected_arm_count": len(expected_names),
         "array_size": manifest.get("array_size"),
         "paired_seed_count": manifest.get("paired_seed_count"),
         "canary_cell": manifest.get("canary_cell"),
@@ -191,7 +267,9 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "",
         f"- Array size: {summary.get('array_size')} arms across {summary.get('paired_seed_count')} paired seeds.",
         f"- Downloads succeeded: {summary.get('download_success_count')}; failed: {summary.get('download_failure_count')}.",
-        f"- Analyzer-ok rows: {summary.get('analysis_ok_count')}.",
+        f"- Analyzer-ok rows: {summary.get('analysis_ok_count')}/{summary.get('expected_arm_count')}.",
+        f"- Incomplete analyses: {summary.get('incomplete_analysis_count')}.",
+        f"- Execution-SHA mismatches: {summary.get('execution_sha_mismatch_count')}; missing SHA rows: {len(summary.get('execution_sha_missing_arms', []))}.",
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
         "",
@@ -232,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     manifest = load_manifest(args.package_dir)
     prefix = checked_s3_prefix(args.s3_output_prefix)
     run_root = prepare_output_directory(args.run_root)
+    reject_unexpected_arm_dirs(run_root, expected_arm_names(manifest))
     if args.skip_download:
         download_rows = []
     else:
@@ -245,7 +324,14 @@ def main(argv: list[str] | None = None) -> int:
         f"canary summary: downloads={summary['download_success_count']}/{summary['array_size']} "
         f"false_zero={summary['false_zero_violation_count']} scope={summary['scope_metadata_violation_count']}"
     )
-    return 1 if analysis_rc or summary["download_failure_count"] else 0
+    failed = (
+        analysis_rc
+        or summary["download_failure_count"]
+        or summary["incomplete_analysis_count"]
+        or summary["execution_sha_mismatch_count"]
+        or summary["execution_sha_missing_arms"]
+    )
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ setup(
     extras_require={
         "viz": ["matplotlib>=3.5"],
         "dev": ["pytest>=7.0", "ruff>=0.1"],
+        "aws": ["boto3>=1.28"],
     },
     entry_points={
         "console_scripts": [
