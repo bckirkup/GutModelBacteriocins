@@ -76,7 +76,8 @@ def receptor_kd_overrides(treatment: str, scale: float) -> dict:
 
 def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
     cfg["b12.initial_conc"] = args.corrinoid_total
-    cfg[CARBON_BOUNDARY_KEY] = args.carbon_feed
+    if args.assay == "vitro_chemostat":
+        cfg[CARBON_BOUNDARY_KEY] = args.carbon_feed
     if args.total_time is not None:
         cfg["total_time"] = args.total_time
     if args.founder_count is not None:
