@@ -40,6 +40,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--run-root", type=Path, default=ROOT / "canary_run")
     parser.add_argument("--ledger", type=Path, default=ROOT / "CANARY_LEDGER.md")
     parser.add_argument("--summary-json", type=Path, default=ROOT / "CANARY_SUMMARY.json")
+    parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
     parser.add_argument("--skip-download", action="store_true")
     return parser.parse_args(argv)
 
@@ -182,6 +183,25 @@ def truthy(row: dict[str, Any], key: str) -> bool:
     return str(row.get(key, "")).lower() == "true"
 
 
+def count_values(rows: list[dict[str, str]], key: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for row in rows:
+        value = row.get(key, "missing") or "missing"
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def max_finite(rows: list[dict[str, str]], key: str) -> float:
+    values = finite_values(rows, key)
+    return max(values) if values else math.nan
+
+
+def load_optional_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    return json.loads(validate_input_path(path).read_text())
+
+
 def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     toxins = sorted({row.get("toxin_arm", "") for row in rows if row.get("toxin_arm")})
     by_toxin = {}
@@ -200,8 +220,14 @@ def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
             "community_rate_per_bacterium_day": distribution(
                 finite_values(subset, "prophage_rate_community_per_bacterium_day")
             ),
+            "inducible_hazard_per_s": distribution(finite_values(subset, "inducible_hazard_per_s")),
             "termination_time_s": distribution(finite_values(subset, "termination_time_s")),
             "termination_causes": causes,
+            "lopez_context_class_counts": count_values(subset, "lopez_context_class"),
+            "depaepe_mouse_hazard_class_counts": count_values(subset, "depaepe_mouse_hazard_class"),
+            "mitc_exvivo_hazard_class_counts": count_values(subset, "mitc_exvivo_hazard_class"),
+            "community_rate_integration_abs_error_max": max_finite(subset, "community_rate_integration_abs_error"),
+            "inducible_rate_integration_abs_error_max": max_finite(subset, "inducible_rate_integration_abs_error"),
         }
     return by_toxin
 
@@ -376,6 +402,7 @@ def summarize_rows(
     download_rows: list[dict[str, Any]],
     manifest: dict[str, Any],
     run_root: Path,
+    aws_record: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return {
         "package": manifest.get("package"),
@@ -392,6 +419,7 @@ def summarize_rows(
         "by_toxin_arm": summarize_by_toxin(rows),
         "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
+        "aws_record": aws_record or {},
         "full_factorial_authorized": False,
     }
 
@@ -404,6 +432,21 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "",
         f"Execution SHA: `{summary.get('execution_source_sha')}`",
         f"Cell: `{json.dumps(summary.get('canary_cell'), sort_keys=True)}`",
+        "",
+        "## AWS identity",
+        "",
+    ]
+    aws_record = summary.get("aws_record", {})
+    for key, label in [
+        ("array_job_id", "Array job"),
+        ("job_definition", "Job definition"),
+        ("image", "Digest-pinned image"),
+        ("input_s3_prefix", "Input prefix"),
+        ("output_s3_prefix", "Output prefix"),
+    ]:
+        if aws_record.get(key):
+            lines.append(f"- {label}: `{aws_record[key]}`")
+    lines += [
         "",
         "## Measured completion and guardrails",
         "",
@@ -432,6 +475,26 @@ def render_ledger(summary: dict[str, Any]) -> str:
         )
     lines += [
         "",
+        "## Literature-bound classifications",
+        "",
+        "| arm | inducible hazard median /s | Lopez context | De Paepe mouse | MitC ex vivo | max rate-integration error |",
+        "|---|---:|---|---|---|---:|",
+    ]
+    for toxin, values in sorted(summary.get("by_toxin_arm", {}).items()):
+        hazard = values.get("inducible_hazard_per_s", {})
+        max_error = max(
+            values.get("community_rate_integration_abs_error_max", math.nan),
+            values.get("inducible_rate_integration_abs_error_max", math.nan),
+        )
+        lines.append(
+            f"| {toxin} | {hazard.get('median', math.nan):.6g} | "
+            f"{json.dumps(values.get('lopez_context_class_counts', {}), sort_keys=True)} | "
+            f"{json.dumps(values.get('depaepe_mouse_hazard_class_counts', {}), sort_keys=True)} | "
+            f"{json.dumps(values.get('mitc_exvivo_hazard_class_counts', {}), sort_keys=True)} | "
+            f"{max_error:.6g} |"
+        )
+    lines += [
+        "",
         "## Paired-seed common-window contrasts",
         "",
         "These inferential contrasts truncate each pair at `min(t_end_treatment, t_end_control)` because dysbiosis-guard termination times differ across arms. Final-window values in the machine-readable summary are descriptive only and are not count-comparable across unequal durations.",
@@ -446,6 +509,7 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "- Inferred: only mechanisms directly exposed by the arm metadata; no ecological effect-size claim is made from this operational canary.",
         "- Hypothesis: any mechanism suggested by one seed or one trace remains a hypothesis until reviewed across the full factorial.",
         "- Kill-null zeroes receptor mortality and bacteriocin SOS cross-induction while retaining nuclease exposure in the prophage DNA-damage Hill term; it is a sublethal-damage probe, not a prophage-damage-negative control.",
+        "- Every arm in this canary terminated through the dysbiosis-density guard before the nominal 21600 s horizon; common-window truncation is therefore required for paired interpretation.",
         "- The full factorial remains unauthorized pending user review of this canary.",
     ]
     return "\n".join(lines) + "\n"
@@ -463,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         download_rows = download_outputs(manifest, prefix, run_root)
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
-    summary = summarize_rows(rows, download_rows, manifest, run_root)
+    summary = summarize_rows(rows, download_rows, manifest, run_root, load_optional_json(args.aws_record))
     write_text_file(args.summary_json, json.dumps(summary, indent=1, sort_keys=True) + "\n", allow_external=True)
     write_text_file(args.ledger, render_ledger(summary), allow_external=True)
     print(

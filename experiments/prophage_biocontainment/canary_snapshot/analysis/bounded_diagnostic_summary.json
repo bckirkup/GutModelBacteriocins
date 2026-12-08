@@ -1,0 +1,18 @@
+{
+ "arm_count": 60,
+ "cross_induction_contrasts": {},
+ "false_zero_rate_violations": [],
+ "literature_interpretation": {
+  "depaepe_2016": "1.70e-6 to 4.44e-6 /s monoxenic mouse lysogen hazard",
+  "frazao_2022_mitc": "1.03e-4 to 1.92e-4 /s ex vivo MitC assay bounds",
+  "henrot_2026": "unreviewed observational context only, never hard falsification gate",
+  "hu_2023": "2.13x vitro / 11x vivo recovered phage DNA fold, not a direct microscopic hazard",
+  "lopez_2025": "0.001-0.01 events/bacterium/day human community contextual baseline, never hard ceiling"
+ },
+ "scope_metadata_violations": [],
+ "structural_subgates": {
+  "majeed_cole7_reciprocal": "blocked; ColE7 missing from plasmid library",
+  "orthogonal_kill_switch": "metadata axis only; no dynamic engine mechanism",
+  "phage_immune_control": "phenocopy only; no independent non-prophage immunity bit"
+ }
+}

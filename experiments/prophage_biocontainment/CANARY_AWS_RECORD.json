@@ -1,0 +1,19 @@
+{
+ "array_job_id": "f15a9274-a102-4fbb-8238-4069e2e10756",
+ "array_size": 60,
+ "build_base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:50ad5155d69750eff2db71d5e3efefc58ada85078ed70d3f09583c7b060a5ffd",
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/checkpoints",
+ "execution_source_sha": "1c7c7823f24df445cbd3689eaf0c5b97866b615a",
+ "full_factorial_authorized": false,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:0741f68d40ab9a9971ef4c96e46f3766f63709c246be403e72eb42b4d9c2e1db",
+ "image_tag": "canary-1c7c7823",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_canary/1c7c7823/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-cuda-campaign:15",
+ "job_name": "spec14-prophage-canary-1c7c7823",
+ "job_queue": "gutibm-gpu-campaign",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs",
+ "package": "spec14_prophage_biocontainment_one_cell_canary",
+ "paired_seed_count": 20,
+ "stop_after_canary": true,
+ "submitted_at_epoch": 1796687602
+}

@@ -4,3 +4,4 @@ stress_generated/
 __pycache__/
 
 canary_package/
+canary_run/
