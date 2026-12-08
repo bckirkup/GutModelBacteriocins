@@ -11,15 +11,14 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import importlib.util
 import json
 import math
 import re
 import statistics
+import sys
 from pathlib import Path
 from typing import Any
-
-from analyze import main as analyze_main
-from prepare import OUTPUT_H5, render_json, write_rendered_json
 
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
@@ -28,6 +27,26 @@ from gut_ibm_tools.path_utils import (
 )
 
 ROOT = Path(__file__).resolve().parent
+
+
+def load_sibling_module(filename: str, alias: str) -> Any:
+    path = ROOT / filename
+    spec = importlib.util.spec_from_file_location(alias, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load sibling module: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[alias] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_analyze_module = load_sibling_module("analyze.py", "spec14_prophage_canary_analyze")
+_prepare_module = load_sibling_module("prepare.py", "spec14_prophage_canary_prepare")
+analyze_main = _analyze_module.main
+OUTPUT_H5 = _prepare_module.OUTPUT_H5
+render_json = _prepare_module.render_json
+write_rendered_json = _prepare_module.write_rendered_json
+
 ARM_METADATA_JSON = "arm_metadata.json"
 S3_PREFIX_RE = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._/-]*)?$")
 ARM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
@@ -324,6 +343,47 @@ def common_window_metrics(
     }
 
 
+def complete_pairs(
+    indexed: dict[tuple[str, int], dict[str, str]],
+    left_name: str,
+    right_name: str,
+) -> list[tuple[dict[str, str], dict[str, str]]]:
+    pairs = []
+    for (toxin, seed), left in indexed.items():
+        if toxin != left_name or (right_name, seed) not in indexed:
+            continue
+        right = indexed[(right_name, seed)]
+        if left.get("analysis_status") == "ok" and right.get("analysis_status") == "ok":
+            pairs.append((left, right))
+    return pairs
+
+
+def append_finite(values: list[float], value: float) -> None:
+    if math.isfinite(value):
+        values.append(value)
+
+
+def metric_deltas(
+    pairs: list[tuple[dict[str, str], dict[str, str]]],
+    series_for: Any,
+) -> dict[str, list[float]]:
+    deltas = {
+        "inductions": [],
+        "inducible_rates": [],
+        "community_rates": [],
+        "common_times": [],
+    }
+    for left, right in pairs:
+        metrics = common_window_metrics(series_for(left), series_for(right))
+        if metrics is None:
+            continue
+        append_finite(deltas["inductions"], metrics["left_inductions"] - metrics["right_inductions"])
+        append_finite(deltas["inducible_rates"], metrics["left_inducible_rate"] - metrics["right_inducible_rate"])
+        append_finite(deltas["community_rates"], metrics["left_community_rate"] - metrics["right_community_rate"])
+        deltas["common_times"].append(metrics["time_s"])
+    return deltas
+
+
 def paired_common_window_contrasts(rows: list[dict[str, str]], run_root: Path) -> dict[str, Any]:
     indexed = paired_row_index(rows)
     timeseries: dict[str, list[dict[str, str]]] = {}
@@ -339,35 +399,14 @@ def paired_common_window_contrasts(rows: list[dict[str, str]], run_root: Path) -
         ("cole2", "null", "cole2_minus_null"),
         ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
     ]:
-        induction_deltas = []
-        inducible_rate_deltas = []
-        community_rate_deltas = []
-        common_times = []
-        for (toxin, seed), left in indexed.items():
-            if toxin != left_name or (right_name, seed) not in indexed:
-                continue
-            right = indexed[(right_name, seed)]
-            if left.get("analysis_status") != "ok" or right.get("analysis_status") != "ok":
-                continue
-            metrics = common_window_metrics(arm_series(left), arm_series(right))
-            if metrics is None:
-                continue
-            induction_delta = metrics["left_inductions"] - metrics["right_inductions"]
-            inducible_delta = metrics["left_inducible_rate"] - metrics["right_inducible_rate"]
-            community_delta = metrics["left_community_rate"] - metrics["right_community_rate"]
-            if math.isfinite(induction_delta):
-                induction_deltas.append(induction_delta)
-            if math.isfinite(inducible_delta):
-                inducible_rate_deltas.append(inducible_delta)
-            if math.isfinite(community_delta):
-                community_rate_deltas.append(community_delta)
-            common_times.append(metrics["time_s"])
+        pairs = complete_pairs(indexed, left_name, right_name)
+        deltas = metric_deltas(pairs, arm_series)
         contrasts[label] = {
-            "paired_seed_count": len(induction_deltas),
-            "common_window_time_s": distribution(common_times),
-            "induction_delta": distribution(induction_deltas),
-            "inducible_rate_delta_per_bacterium_day": distribution(inducible_rate_deltas),
-            "community_rate_delta_per_bacterium_day": distribution(community_rate_deltas),
+            "paired_seed_count": len(deltas["inductions"]),
+            "common_window_time_s": distribution(deltas["common_times"]),
+            "induction_delta": distribution(deltas["inductions"]),
+            "inducible_rate_delta_per_bacterium_day": distribution(deltas["inducible_rates"]),
+            "community_rate_delta_per_bacterium_day": distribution(deltas["community_rates"]),
         }
     return contrasts
 
