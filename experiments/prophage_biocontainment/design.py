@@ -12,6 +12,7 @@ from typing import Any
 
 QSSA_USE_FMM_KEY = "qssa.use_fmm"
 INITIAL_Z_MAX_KEY = "initial_population.z_max"
+CULTURE_DILUTION_KEY = "culture.dilution_rate"
 
 B12_LEVELS = {
     "1pM": 1.0e-9,   # mol/m^3 effective free ligand
@@ -91,16 +92,31 @@ PRODUCER_STATES = {
 }
 
 TOXIN_ARMS = {
-    "null": {"plasmid": None, "kill_null": False, "dnase": False},
-    "cole2": {"plasmid": "ColE2", "kill_null": False, "dnase": True},
-    "cole2_kill_null": {"plasmid": "ColE2", "kill_null": True, "dnase": True},
-    "cole1": {"plasmid": "ColE1", "kill_null": False, "dnase": False},
-    "cole1_kill_null": {"plasmid": "ColE1", "kill_null": True, "dnase": False},
-    "colia": {"plasmid": "ColIa", "kill_null": False, "dnase": False},
-    "colia_kill_null": {"plasmid": "ColIa", "kill_null": True, "dnase": False},
-    "colb": {"plasmid": "ColB", "kill_null": False, "dnase": False},
-    "colb_kill_null": {"plasmid": "ColB", "kill_null": True, "dnase": False},
+    "null": {"plasmid": None, "kill_null": False, "dnase": False, "prophage_dnase_damage": False},
+    "cole2": {"plasmid": "ColE2", "kill_null": False, "dnase": True, "prophage_dnase_damage": True},
+    "cole2_kill_null": {"plasmid": "ColE2", "kill_null": True, "dnase": True, "prophage_dnase_damage": False},
+    "cole2_sublethal_dnase": {"plasmid": "ColE2", "kill_null": True, "dnase": True, "prophage_dnase_damage": True},
+    "cole1": {"plasmid": "ColE1", "kill_null": False, "dnase": False, "prophage_dnase_damage": False},
+    "cole1_kill_null": {"plasmid": "ColE1", "kill_null": True, "dnase": False, "prophage_dnase_damage": False},
+    "colia": {"plasmid": "ColIa", "kill_null": False, "dnase": False, "prophage_dnase_damage": False},
+    "colia_kill_null": {"plasmid": "ColIa", "kill_null": True, "dnase": False, "prophage_dnase_damage": False},
+    "colb": {"plasmid": "ColB", "kill_null": False, "dnase": False, "prophage_dnase_damage": False},
+    "colb_kill_null": {"plasmid": "ColB", "kill_null": True, "dnase": False, "prophage_dnase_damage": False},
 }
+
+# The sublethal-DNase probe is available for targeted contrasts but is not part
+# of the 288-cell core factorial sizing baseline.
+DEFAULT_FACTORIAL_TOXIN_ARMS = [
+    "null",
+    "cole2",
+    "cole2_kill_null",
+    "cole1",
+    "cole1_kill_null",
+    "colia",
+    "colia_kill_null",
+    "colb",
+    "colb_kill_null",
+]
 
 STRESS_BOUNDS = {
     "depaepe_mouse_low": {"hazard_per_s": 1.70e-6, "source": "De Paepe 2016 monoxenic mouse lower regression hazard"},
@@ -145,7 +161,11 @@ VITRO = {
     "crypts_enabled": False,
     "motility.enabled": False,
     "carbon_z_gradient": False,
-    "carbon.boundary_conc": 0.05,
+    # Unjammed chemostat assay, matching the Workstream 2 adjusted canary
+    # corner: 0.4 h^-1 culture dilution with a low-but-growing carbon feed.
+    # This is experiment-only; the shipped C++ dilution default remains zero.
+    CULTURE_DILUTION_KEY: 0.4 / 3600.0,
+    "carbon.boundary_conc": 1.0e-2,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
     INITIAL_Z_MAX_KEY: 0.0001,
@@ -227,6 +247,14 @@ def strain_block(producer_state: str, toxin_arm: str, community: str) -> list[di
     ]
 
 
+def kill_null_scope(toxin: dict[str, Any]) -> str:
+    if not toxin["kill_null"]:
+        return "not_a_kill_null_arm"
+    if toxin["prophage_dnase_damage"]:
+        return "mortality_and_bacteriocin_cross_induction_null_prophage_dnase_damage_retained_sublethal_probe"
+    return "mortality_bacteriocin_cross_induction_and_prophage_dnase_damage_null_carriage_matched_control"
+
+
 def build_factorial_config(
     *,
     community: str,
@@ -240,6 +268,7 @@ def build_factorial_config(
     comm = COMMUNITY_CONTEXTS[community]
     toxin = TOXIN_ARMS[toxin_arm]
     state = PRODUCER_STATES[producer_state]
+    prophage_dnase_damage = bool(toxin["prophage_dnase_damage"])
     cfg = deepcopy(COMMON)
     cfg.update(deepcopy(PHYSICAL_REGIMES[physical_regime]))
     if local_diagnostic:
@@ -279,7 +308,7 @@ def build_factorial_config(
         "K_damage": 1.0e-6,
         "hill_n": 2.0,
         "damage_stimulus": 0.0,
-        "nuclease_damage_weight": 1.0,
+        "nuclease_damage_weight": 1.0 if prophage_dnase_damage else 0.0,
         "ros_damage_weight": 1.0,
         "lysis_delay_s": 0.0,
         "virion_burst_size": 12.1,
@@ -303,6 +332,10 @@ def build_factorial_config(
         "arm_kind": "factorial",
         "community_context": community,
         "physical_regime": physical_regime,
+        "physical_regime_modeling": (
+            "unjammed_chemostat_culture_dilution" if physical_regime == "vitro" else "mucosal_transient_vivo"
+        ),
+        "culture_dilution_rate_per_s": float(cfg.get(CULTURE_DILUTION_KEY, 0.0)),
         "b12_label": b12_label,
         "b12_effective_free_mol_m3": b12,
         "producer_state": producer_state,
@@ -312,11 +345,10 @@ def build_factorial_config(
         "toxin_arm": toxin_arm,
         "toxin_plasmid": toxin["plasmid"] or "none",
         "toxin_is_dnase": toxin["dnase"],
-        "carriage_matched_kill_null": toxin["kill_null"],
-        "kill_null_scope": (
-            "mortality_and_bacteriocin_cross_induction_null_prophage_dnase_damage_retained"
-            if toxin["kill_null"] else "not_a_kill_null_arm"
-        ),
+        "prophage_nuclease_damage_enabled": prophage_dnase_damage,
+        "carriage_matched_kill_null": bool(toxin["kill_null"] and not prophage_dnase_damage),
+        "sublethal_dnase_probe": bool(toxin["kill_null"] and prophage_dnase_damage),
+        "kill_null_scope": kill_null_scope(toxin),
         "host_regime_class": comm["host_regime_class"],
         "mouse_niche_regime": comm["mouse_niche_regime"],
         "niche_density_modeling": comm["niche_density_modeling"],
@@ -344,6 +376,9 @@ def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str,
     cfg.update({
         "total_time": 21600.0,
         "output_interval": 3600.0,
+        # Acute hazard probes remain closed batch assays even though the
+        # ecological vitro regime is now an unjammed chemostat.
+        CULTURE_DILUTION_KEY: 0.0,
         "domain_x": 60.0e-6,
         "domain_y": 60.0e-6,
         "domain_z": 40.0e-6,

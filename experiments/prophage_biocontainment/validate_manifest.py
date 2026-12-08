@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from design import B12_LEVELS, PRODUCER_STATES, TOXIN_ARMS
+from design import B12_LEVELS, DEFAULT_FACTORIAL_TOXIN_ARMS, PRODUCER_STATES
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 REQUIRED_METADATA = [
@@ -20,12 +20,16 @@ REQUIRED_METADATA = [
     "producer_state",
     "target_state",
     "toxin_arm",
+    "kill_null_scope",
+    "prophage_nuclease_damage_enabled",
     "prophage_scope_conjugation",
     "prophage_scope_transduction",
 ]
 MECHANISTIC_COMMUNITIES = {"human_commensal", "murine_monoxenic"}
 NICHE_COMMUNITIES = {"murine_conventional_spf", "murine_streptomycin_spf"}
-FULL_TOXIN_ARMS = set(TOXIN_ARMS)
+FULL_TOXIN_ARMS = set(DEFAULT_FACTORIAL_TOXIN_ARMS)
+TRUE_KILL_NULL_SCOPE = "mortality_bacteriocin_cross_induction_and_prophage_dnase_damage_null_carriage_matched_control"
+SUBLETHAL_DNASE_SCOPE = "mortality_and_bacteriocin_cross_induction_null_prophage_dnase_damage_retained_sublethal_probe"
 FULL_PRODUCER_STATES = set(PRODUCER_STATES)
 FULL_COMMUNITIES = set(MECHANISTIC_COMMUNITIES)
 FULL_PHYSICAL_REGIMES = {"vitro", "vivo"}
@@ -69,9 +73,12 @@ def validate_factorial_row(row: dict[str, Any], idx: int, errors: list[str]) -> 
     b12 = float(row.get("b12_effective_free_mol_m3", math.nan))
     if not math.isfinite(b12) or b12 <= 0.0:
         errors.append(f"{arm} invalid effective B12 {b12}")
-    expected_scope = "mortality_and_bacteriocin_cross_induction_null_prophage_dnase_damage_retained"
-    if row.get("carriage_matched_kill_null") is True and row.get("kill_null_scope") != expected_scope:
-        errors.append(f"{arm} missing explicit kill-null damage scope")
+    if row.get("carriage_matched_kill_null") is True and row.get("kill_null_scope") != TRUE_KILL_NULL_SCOPE:
+        errors.append(f"{arm} carriage-matched kill-null is not damage-negative")
+    if row.get("sublethal_dnase_probe") is True and row.get("kill_null_scope") != SUBLETHAL_DNASE_SCOPE:
+        errors.append(f"{arm} sublethal DNase probe has incorrect damage scope")
+    if row.get("carriage_matched_kill_null") is True and row.get("prophage_nuclease_damage_enabled") is not False:
+        errors.append(f"{arm} carriage-matched kill-null retains prophage nuclease damage")
     if (
         row["producer_state"] == "phage_immune_control"
         and row["toxin_arm"].startswith("cole2")

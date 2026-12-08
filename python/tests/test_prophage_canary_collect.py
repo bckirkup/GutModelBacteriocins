@@ -2,23 +2,14 @@
 from __future__ import annotations
 
 import csv
-import importlib.util
 import pathlib
-import sys
 
 import pytest
+from test_prophage_design import _load_module
 
 
 def _load_collect_module():
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    script_path = repo_root / "experiments" / "prophage_biocontainment" / "collect_canary.py"
-    sys.path.insert(0, str(script_path.parent))
-    spec = importlib.util.spec_from_file_location("prophage_collect_canary", script_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _load_module("collect_canary.py", "prophage_collect_canary")
 
 
 def _write_series(path: pathlib.Path, rows: list[dict[str, float]]) -> None:
@@ -58,7 +49,7 @@ def test_common_window_uses_shorter_paired_horizon(tmp_path) -> None:
     ]
 
     contrasts = collect.paired_common_window_contrasts(rows, tmp_path)
-    contrast = contrasts["cole2_minus_null"]
+    contrast = contrasts["unknown"]["cole2_minus_null"]
 
     assert contrast["paired_seed_count"] == 1
     assert contrast["common_window_time_s"]["median"] == pytest.approx(120.0)
@@ -139,3 +130,44 @@ def test_termination_interpretation_is_dynamic() -> None:
     assert "Every arm" in collect.termination_interpretation(all_guard)
     assert "heterogeneous or incomplete" in collect.termination_interpretation(mixed)
     assert "21600" not in collect.termination_interpretation(all_guard)
+
+def test_runtime_row_sums_attempts_and_estimates_cost() -> None:
+    collect = _load_collect_module()
+    job = {
+        "jobId": "array:3",
+        "status": "SUCCEEDED",
+        "createdAt": 1000,
+        "attempts": [
+            {"startedAt": 2000, "stoppedAt": 3000},
+            {"startedAt": 5000, "stoppedAt": 8000},
+        ],
+    }
+
+    row = collect.runtime_row(job, 3, "arm")
+
+    assert row["gpu_wall_clock_s"] == pytest.approx(4.0)
+    assert row["attempt_count"] == 2
+    assert row["queue_latency_s"] == pytest.approx(1.0)
+    assert row["cost_usd_at_g5_2xlarge_spot_table"] == pytest.approx(
+        4.0 / 3600.0 * collect.CANONICAL_SPOT_USD_PER_HOUR
+    )
+
+def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
+    collect = _load_collect_module()
+    summary = {
+        "campaign_sizing": {
+            "measured_canary_gpu_hours": 0.0,
+            "measured_canary_cost_usd_at_g5_2xlarge_spot_table": 0.0,
+            "median_gpu_hours_per_arm_by_regime": {"vitro": None, "vivo": None},
+            "full_288_cell_10_seed_projection": {
+                "estimated_gpu_hours": 0.0,
+                "estimated_cost_usd_at_g5_2xlarge_spot_table": 0.0,
+            },
+            "prioritized_20_seed_core_factorial": {},
+        }
+    }
+
+    lines = collect.sizing_lines(summary)
+
+    assert any("vitro unmeasured h" in line for line in lines)
+

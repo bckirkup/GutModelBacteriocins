@@ -88,7 +88,7 @@ def generate(out_dir: Path) -> list[str]:
     # short local diagnostic; they are mechanism probes, not ecological SOS-rate
     # parameter claims.  Null and carriage-matched kill-null arms remain paired.
     for physical in ["vitro", "vivo"]:
-        for toxin in ["null", "cole2", "cole2_kill_null"]:
+        for toxin in ["null", "cole2", "cole2_kill_null", "cole2_sublethal_dnase"]:
             cfg, meta = build_factorial_config(
                 community="murine_monoxenic",
                 physical_regime=physical,
@@ -260,7 +260,7 @@ def write_ledger(run_rows: list[dict], analysis_rows: list[dict], ledger_path: P
         "",
         "## DNase cross-induction mechanism probes",
         "",
-        "Kill-null here zeroes receptor mortality and bacteriocin SOS cross-induction but deliberately retains nuclease exposure in the Spec 14 prophage DNA-damage Hill term; it is a sublethal-damage probe, not a prophage-damage-negative control.",
+        "`cole2_kill_null` now zeroes receptor mortality, bacteriocin SOS cross-induction, and prophage nuclease damage; `cole2_sublethal_dnase` retains only the nuclease-damage probe signal.",
         "",
         *cross_contrast_lines(analysis_rows),
         "",

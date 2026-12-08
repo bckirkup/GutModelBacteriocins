@@ -17,6 +17,7 @@ from pathlib import Path
 from design import (
     B12_LEVELS,
     COMMUNITY_CONTEXTS,
+    DEFAULT_FACTORIAL_TOXIN_ARMS,
     PRODUCER_STATES,
     STRESS_BOUNDS,
     TOXIN_ARMS,
@@ -33,7 +34,7 @@ DEFAULT_PRODUCER_STATES = [
     "cryptic_only",
     "phage_immune_control",
 ]
-DEFAULT_TOXIN_ARMS = list(TOXIN_ARMS)
+DEFAULT_TOXIN_ARMS = list(DEFAULT_FACTORIAL_TOXIN_ARMS)
 OUTPUT_H5 = "output.h5"
 INPUT_JSON = "input.json"
 ARM_METADATA_JSON = "arm_metadata.json"

@@ -296,7 +296,7 @@ def write_text_file(
             prefix=".gutibm-",
         )
         temp_path = Path(temp_name)
-        if existing_mode is not None:
+        if existing_mode is not None and hasattr(os, "fchmod"):
             os.fchmod(temp_fd, existing_mode)
         with os.fdopen(temp_fd, "w", encoding="utf-8") as handle:
             temp_fd = -1
