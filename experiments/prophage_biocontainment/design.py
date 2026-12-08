@@ -12,6 +12,7 @@ from typing import Any
 
 QSSA_USE_FMM_KEY = "qssa.use_fmm"
 INITIAL_Z_MAX_KEY = "initial_population.z_max"
+CULTURE_DILUTION_KEY = "culture.dilution_rate"
 
 B12_LEVELS = {
     "1pM": 1.0e-9,   # mol/m^3 effective free ligand
@@ -163,7 +164,7 @@ VITRO = {
     # Unjammed chemostat assay, matching the Workstream 2 adjusted canary
     # corner: 0.4 h^-1 culture dilution with a low-but-growing carbon feed.
     # This is experiment-only; the shipped C++ dilution default remains zero.
-    "culture.dilution_rate": 0.4 / 3600.0,
+    CULTURE_DILUTION_KEY: 0.4 / 3600.0,
     "carbon.boundary_conc": 1.0e-2,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
@@ -334,7 +335,7 @@ def build_factorial_config(
         "physical_regime_modeling": (
             "unjammed_chemostat_culture_dilution" if physical_regime == "vitro" else "mucosal_transient_vivo"
         ),
-        "culture_dilution_rate_per_s": float(cfg.get("culture.dilution_rate", 0.0)),
+        "culture_dilution_rate_per_s": float(cfg.get(CULTURE_DILUTION_KEY, 0.0)),
         "b12_label": b12_label,
         "b12_effective_free_mol_m3": b12,
         "producer_state": producer_state,
@@ -377,7 +378,7 @@ def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str,
         "output_interval": 3600.0,
         # Acute hazard probes remain closed batch assays even though the
         # ecological vitro regime is now an unjammed chemostat.
-        "culture.dilution_rate": 0.0,
+        CULTURE_DILUTION_KEY: 0.0,
         "domain_x": 60.0e-6,
         "domain_y": 60.0e-6,
         "domain_z": 40.0e-6,
