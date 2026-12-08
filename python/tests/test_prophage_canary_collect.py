@@ -1,0 +1,84 @@
+"""Unit tests for the Spec 14 prophage canary collector."""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import pathlib
+import sys
+
+import pytest
+
+
+def _load_collect_module():
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    script_path = repo_root / "experiments" / "prophage_biocontainment" / "collect_canary.py"
+    sys.path.insert(0, str(script_path.parent))
+    spec = importlib.util.spec_from_file_location("prophage_collect_canary", script_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _write_series(path: pathlib.Path, rows: list[dict[str, float]]) -> None:
+    path.parent.mkdir(parents=True)
+    fieldnames = [
+        "time_s",
+        "prophage_inductions",
+        "prophage_bacterium_seconds",
+        "prophage_inducible_bacterium_seconds",
+    ]
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_common_window_uses_shorter_paired_horizon(tmp_path) -> None:
+    collect = _load_collect_module()
+    _write_series(
+        tmp_path / "left" / "summary.csv",
+        [
+            {"time_s": 60.0, "prophage_inductions": 1.0, "prophage_bacterium_seconds": 600.0, "prophage_inducible_bacterium_seconds": 300.0},
+            {"time_s": 120.0, "prophage_inductions": 2.0, "prophage_bacterium_seconds": 1200.0, "prophage_inducible_bacterium_seconds": 600.0},
+        ],
+    )
+    _write_series(
+        tmp_path / "right" / "summary.csv",
+        [
+            {"time_s": 60.0, "prophage_inductions": 1.0, "prophage_bacterium_seconds": 600.0, "prophage_inducible_bacterium_seconds": 300.0},
+            {"time_s": 120.0, "prophage_inductions": 2.0, "prophage_bacterium_seconds": 1200.0, "prophage_inducible_bacterium_seconds": 600.0},
+            {"time_s": 180.0, "prophage_inductions": 8.0, "prophage_bacterium_seconds": 1800.0, "prophage_inducible_bacterium_seconds": 900.0},
+        ],
+    )
+    rows = [
+        {"arm": "left", "toxin_arm": "cole2", "seed": "1", "analysis_status": "ok"},
+        {"arm": "right", "toxin_arm": "null", "seed": "1", "analysis_status": "ok"},
+    ]
+
+    contrasts = collect.paired_common_window_contrasts(rows, tmp_path)
+    contrast = contrasts["cole2_minus_null"]
+
+    assert contrast["paired_seed_count"] == 1
+    assert contrast["common_window_time_s"]["median"] == pytest.approx(120.0)
+    assert contrast["induction_delta"]["median"] == pytest.approx(0.0)
+    assert contrast["inducible_rate_delta_per_bacterium_day"]["median"] == pytest.approx(0.0)
+
+
+def test_common_window_reuses_longer_arm_only_through_shared_end(tmp_path) -> None:
+    collect = _load_collect_module()
+    metrics = collect.common_window_metrics(
+        [
+            {"time_s": "100", "prophage_inductions": "5", "prophage_bacterium_seconds": "1000", "prophage_inducible_bacterium_seconds": "500"},
+            {"time_s": "200", "prophage_inductions": "10", "prophage_bacterium_seconds": "2000", "prophage_inducible_bacterium_seconds": "1000"},
+        ],
+        [
+            {"time_s": "100", "prophage_inductions": "4", "prophage_bacterium_seconds": "1000", "prophage_inducible_bacterium_seconds": "500"},
+        ],
+    )
+
+    assert metrics is not None
+    assert metrics["time_s"] == pytest.approx(100.0)
+    assert metrics["left_inductions"] == pytest.approx(5.0)
+    assert metrics["right_inductions"] == pytest.approx(4.0)
