@@ -21,11 +21,11 @@ def _load_submit_module():
 def test_default_prefixes_are_isolated_by_execution_sha() -> None:
     submit = _load_submit_module()
 
-    input_prefix, output_prefix, checkpoint_prefix = submit.default_prefixes("abc12345")
+    input_prefix, output_prefix, checkpoint_prefix = submit.default_prefixes("abc12345", "run0123456789")
 
-    assert input_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/inputs")
-    assert output_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/outputs")
-    assert checkpoint_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/checkpoints")
+    assert input_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/run0123456789/inputs")
+    assert output_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/run0123456789/outputs")
+    assert checkpoint_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/run0123456789/checkpoints")
     assert input_prefix != output_prefix
 
 
@@ -63,3 +63,22 @@ def test_job_definition_matching_requires_same_timeout() -> None:
     ]
 
     assert submit.matching_job_definition(definitions, image)["jobDefinitionArn"] == "right"
+
+def test_upload_inputs_rejects_post_packaging_hash_change(tmp_path) -> None:
+    submit = _load_submit_module()
+    package = tmp_path / "package"
+    job_dir = package / "jobs" / "0"
+    job_dir.mkdir(parents=True)
+    (job_dir / "input.json").write_text("{changed: true}")
+    manifest = {
+        "array_size": 1,
+        "arms": [{"array_index": 0, "input_sha256": "0" * 64}],
+    }
+
+    try:
+        submit.upload_inputs(None, package, "s3://bucket/prefix", manifest)
+    except ValueError as exc:
+        assert "input hash changed" in str(exc)
+    else:
+        raise AssertionError("upload_inputs accepted a changed input")
+

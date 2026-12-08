@@ -9,23 +9,27 @@ writes the lightweight AWS identity record used by ``collect_canary.py``.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import time
+import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
-from gut_ibm_tools.path_utils import prepare_output_file, validate_input_path
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
-JOB_DEFINITION_NAME = "gutibm-cuda-campaign"
+JOB_DEFINITION_NAME = "gutibm-prophage-canary"
 JOB_QUEUE = "gutibm-gpu-campaign"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PACKAGE_PREFIX = "prophage_biocontainment_two_cell_canary"
 ATTEMPT_TIMEOUT_SECONDS = 21600
+MAX_CANARY_ARRAY_SIZE = 1000
 SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
 
 
@@ -43,12 +47,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def aws_clients() -> tuple[Any, Any]:
+def aws_clients() -> tuple[Any, Any, Any]:
     try:
         import boto3
     except ModuleNotFoundError as exc:
         raise RuntimeError("submit_canary requires boto3; install the python aws extra") from exc
-    return boto3.client("batch"), boto3.client("s3")
+    return boto3.client("batch"), boto3.client("s3"), boto3.client("ecr")
 
 
 def git_output(args: list[str]) -> str:
@@ -70,13 +74,51 @@ def checked_prefix(prefix: str, label: str) -> str:
     return prefix
 
 
-def default_prefixes(short_sha: str) -> tuple[str, str, str]:
-    base = f"{PACKAGE_PREFIX}/{short_sha}"
+def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
+    base = f"{PACKAGE_PREFIX}/{short_sha}/{run_id}"
     return (
         f"s3://{INPUT_BUCKET}/{base}/inputs",
         f"s3://{OUTPUT_BUCKET}/{base}/outputs",
         f"s3://{OUTPUT_BUCKET}/{base}/checkpoints",
     )
+
+
+def validated_array_size(manifest: dict[str, Any]) -> int:
+    array_size = int(manifest.get("array_size") or 0)
+    if array_size < 1 or array_size > MAX_CANARY_ARRAY_SIZE:
+        raise ValueError(f"canary array_size outside supported bound 1..{MAX_CANARY_ARRAY_SIZE}: {array_size}")
+    if len(manifest.get("arms", [])) != array_size:
+        raise ValueError("manifest array_size does not match its arm rows")
+    return array_size
+
+
+def image_reference_parts(image: str) -> tuple[str, str]:
+    repository_part, digest = image.split("@sha256:", 1)
+    repository = repository_part.split("/", 1)[1]
+    return repository, f"sha256:{digest}"
+
+
+def image_revision(ecr: Any, image: str) -> str:
+    repository, digest = image_reference_parts(image)
+    response = ecr.batch_get_image(repositoryName=repository, imageIds=[{"imageDigest": digest}])
+    images = response.get("images", [])
+    if len(images) != 1:
+        raise ValueError(f"ECR did not return exactly one image for {image}")
+    manifest = json.loads(images[0]["imageManifest"])
+    config_digest = manifest.get("config", {}).get("digest")
+    if not config_digest:
+        raise ValueError(f"image manifest for {image} lacks a config digest")
+    download = ecr.get_download_url_for_layer(repositoryName=repository, layerDigest=config_digest)
+    with urllib.request.urlopen(download["downloadUrl"], timeout=30) as response_obj:
+        config = json.loads(response_obj.read().decode("utf-8"))
+    labels = config.get("config", {}).get("Labels") or {}
+    return str(labels.get("org.opencontainers.image.revision") or "")
+
+
+def verify_image_revision(ecr: Any, image: str, execution_sha: str) -> None:
+    revision = image_revision(ecr, image)
+    if revision != execution_sha:
+        raise ValueError(f"image revision {revision or 'missing'} does not match execution SHA {execution_sha}")
 
 
 def active_job_definitions(batch: Any, name: str) -> list[dict[str, Any]]:
@@ -144,12 +186,20 @@ def parse_s3_prefix(prefix: str) -> tuple[str, str]:
     return bucket, key.rstrip("/")
 
 
-def upload_inputs(s3: Any, package_dir: Path, input_prefix: str, array_size: int) -> int:
+def upload_inputs(s3: Any, package_dir: Path, input_prefix: str, manifest: dict[str, Any]) -> int:
     bucket, base_key = parse_s3_prefix(input_prefix)
     uploaded = 0
+    array_size = validated_array_size(manifest)
+    arms = sorted(manifest["arms"], key=lambda row: int(row["array_index"]))
     for index in range(array_size):
+        arm = arms[index]
+        if int(arm["array_index"]) != index:
+            raise ValueError(f"manifest array indexes are not contiguous at {index}")
         local = validate_input_path(package_dir / "jobs" / str(index) / "input.json")
-        s3.upload_file(str(local), bucket, f"{base_key}/{index}/input.json")
+        content = local.read_bytes()
+        if hashlib.sha256(content).hexdigest() != arm["input_sha256"]:
+            raise ValueError(f"input hash changed after packaging at array index {index}")
+        s3.put_object(Bucket=bucket, Key=f"{base_key}/{index}/input.json", Body=content)
         uploaded += 1
     return uploaded
 
@@ -209,8 +259,7 @@ def load_manifest(package_dir: Path) -> dict[str, Any]:
 
 
 def write_record(path: Path, record: dict[str, Any]) -> None:
-    output = prepare_output_file(path)
-    output.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    write_text_file(path, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
@@ -223,12 +272,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
     short_sha = sha[:8]
-    default_input, default_output, default_checkpoint = default_prefixes(short_sha)
+    run_id = uuid.uuid4().hex[:12]
+    default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id)
     input_prefix = checked_prefix(args.input_s3_prefix or default_input, "input prefix")
     output_prefix = checked_prefix(args.output_s3_prefix or default_output, "output prefix")
     checkpoint_prefix = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
-    batch, s3 = aws_clients()
-    array_size = int(manifest["array_size"])
+    batch, s3, ecr = aws_clients()
+    array_size = validated_array_size(manifest)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
     job_name = f"spec14-prophage-two-cell-canary-{short_sha}"
     record = {
@@ -246,11 +296,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "input_s3_prefix": input_prefix,
         "package": manifest["package"],
         "paired_seed_count": manifest["paired_seed_count"],
+        "run_id": run_id,
         "stop_after_canary": True,
         "submitted_at_epoch": None,
     }
     if not args.dry_run:
-        uploaded = upload_inputs(s3, args.package_dir, input_prefix, array_size)
+        verify_image_revision(ecr, args.image, sha)
+        uploaded = upload_inputs(s3, args.package_dir, input_prefix, manifest)
         verified = count_inputs(s3, input_prefix)
         if uploaded != array_size or verified != array_size:
             raise RuntimeError(f"input upload incomplete or contaminated: uploaded={uploaded} visible={verified} expected={array_size}")

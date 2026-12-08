@@ -46,6 +46,9 @@ RUN CC=gcc-13 CXX=g++-13 cmake -B build \
 
 FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu${UBUNTU_VERSION}
 
+ARG GUTIBM_GIT_SHA=unknown
+LABEL org.opencontainers.image.revision="${GUTIBM_GIT_SHA}"
+
 ENV DEBIAN_FRONTEND=noninteractive
 # The binary is built with GCC 13, so the runtime needs GCC 13's libstdc++6
 # (for the GLIBCXX_3.4.3x symbols pulled in by <format>); the 22.04 base ships
