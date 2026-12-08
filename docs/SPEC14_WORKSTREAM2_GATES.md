@@ -4,7 +4,7 @@ Workstream 2 adds opt-in configuration surfaces without changing shipped C++ def
 
 ## Mechanism surfaces
 
-- **Unjammed in vitro assay:** `vitro_chemostat` uses `culture.dilution_rate = 0.4/3600 s^-1` plus a carbon boundary/feed of `5e-3 mol/m^3`.  Dilution is a per-step Poisson removal hazard recorded as `outflow_dilution`; density guards remain enabled.  The original six-hour batch assay remains available as a rate diagnostic but is not the clean exclusion assay because it jams near the `1e10 cells/mL` halt.
+- **Unjammed in vitro assay:** `vitro_chemostat` uses `culture.dilution_rate = 0.4/3600 s^-1` plus a configurable carbon boundary/feed (`5e-3 mol/m^3` generator default; the adjusted pre-Batch canary uses `1e-2 mol/m^3`).  Dilution is a per-step Poisson removal hazard recorded as `outflow_dilution`; density guards remain enabled.  The original six-hour batch assay remains available as a rate diagnostic but is not the clean exclusion assay because it jams near the `1e10 cells/mL` halt.
 - **SOS/lysis gating:** `bacteriocin.sos_lysis_delay_mean_s`, `sos_lysis_delay_cv`, and `sos_growth_gate_exponent` expose synchronized 60-minute, heterogeneous 60-minute, and nutrient/growth-conditional heterogeneous presets through `--sos-mode legacy|sync60|hetero60|nutrient_hetero60`.  Shipped defaults remain mean 300 s, CV 0, exponent 0.
 - **Corrinoid speciation bridge:** the BtuB competitor term is `f_free * [corrinoid] / Kd_ratio`; the generator targets an effective Cbl-equivalent concentration by deriving `Kd_ratio = total*f_free/[B12]_eff`.  Thus total fecal/MacFarlane corrinoid, free fraction, and analog affinity are explicit rather than folded into an untracked bulk concentration.
 - **Low-iron receptor controls:** `iron.initial_conc` and `iron.boundary_conc` can be set to `<=1e-8 mol/m^3` for Fur-derepressed ColIa/ColB positive controls.  `--receptor-kd-scale` scales the active colicin's receptor Kd for sensitivity cells.
@@ -23,4 +23,4 @@ Before any AWS Batch submission, run:
 experiments/spec14_sec8/run_workstream2_canary.sh build-serial/gut_ibm
 ```
 
-This runs one representative cell serially at 20 seeds, emits `canary_summary.csv`, and stops.  The readout must distinguish measured values (commit SHA and seeds) from inferred mechanisms; one seed or one trace is only a hypothesis.
+This runs the adjusted representative cell serially at 20 seeds (`[B12]_eff=3 nM`, carbon feed `1e-2 mol/m^3`, nutrient-heterogeneous SOS), emits `canary_summary.csv`, and stops. Environment overrides `EFFECTIVE_B12`, `CARBON_FEED`, and `SOS_MODE` can select another corner.  The readout must distinguish measured values (commit SHA and seeds) from inferred mechanisms; one seed or one trace is only a hypothesis.
