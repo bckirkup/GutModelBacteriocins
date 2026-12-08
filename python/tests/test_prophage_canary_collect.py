@@ -2,35 +2,14 @@
 from __future__ import annotations
 
 import csv
-import importlib.util
 import pathlib
-import sys
 
 import pytest
+from test_prophage_design import _load_module
 
 
 def _load_collect_module():
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    script_path = repo_root / "experiments" / "prophage_biocontainment" / "collect_canary.py"
-    sys.path.insert(0, str(script_path.parent))
-    spec = importlib.util.spec_from_file_location("prophage_collect_canary", script_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sibling_modules = ("design", "prepare")
-    prior_modules = {name: sys.modules.get(name) for name in sibling_modules}
-    for name in sibling_modules:
-        sys.modules.pop(name, None)
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path.remove(str(script_path.parent))
-        for name, prior in prior_modules.items():
-            if prior is None:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = prior
-    return module
+    return _load_module("collect_canary.py", "prophage_collect_canary")
 
 
 def _write_series(path: pathlib.Path, rows: list[dict[str, float]]) -> None:
