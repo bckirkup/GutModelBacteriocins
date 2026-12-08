@@ -160,3 +160,23 @@ def test_runtime_row_sums_attempts_and_estimates_cost() -> None:
     assert row["cost_usd_at_g5_2xlarge_spot_table"] == pytest.approx(
         4.0 / 3600.0 * collect.CANONICAL_SPOT_USD_PER_HOUR
     )
+
+def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
+    collect = _load_collect_module()
+    summary = {
+        "campaign_sizing": {
+            "measured_canary_gpu_hours": 0.0,
+            "measured_canary_cost_usd_at_g5_2xlarge_spot_table": 0.0,
+            "median_gpu_hours_per_arm_by_regime": {"vitro": None, "vivo": None},
+            "full_288_cell_10_seed_projection": {
+                "estimated_gpu_hours": 0.0,
+                "estimated_cost_usd_at_g5_2xlarge_spot_table": 0.0,
+            },
+            "prioritized_20_seed_core_factorial": {},
+        }
+    }
+
+    lines = collect.sizing_lines(summary)
+
+    assert any("vitro unmeasured h" in line for line in lines)
+

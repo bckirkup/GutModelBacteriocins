@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect and summarize the one-cell Spec 14 prophage canary.
+"""Collect and summarize the two-cell Spec 14 prophage canary.
 
 Downloads array-child `output.h5.gz` objects, reconstructs per-arm analysis
 directories from the committed package manifest, runs the standard analyzer,
@@ -56,6 +56,7 @@ CANONICAL_SPOT_USD_PER_HOUR = PRICE_TABLE_USD_PER_HOUR[CANONICAL_INSTANCE_TYPE][
 CORE_FACTORIAL_CELLS = 288
 CORE_FACTORIAL_SEEDS = 10
 PRIORITIZED_FACTORIAL_SEEDS = 20
+MAX_CANARY_ARRAY_SIZE = 1000
 CONTRAST_SPECS = [
     ("cole2", "null", "cole2_minus_null"),
     ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
@@ -278,6 +279,15 @@ def batch_client() -> Any:
     return boto3.client("batch")
 
 
+def validated_array_size(manifest: dict[str, Any]) -> int:
+    array_size = int(manifest.get("array_size") or 0)
+    if array_size < 1 or array_size > MAX_CANARY_ARRAY_SIZE:
+        raise ValueError(f"canary array_size outside supported bound 1..{MAX_CANARY_ARRAY_SIZE}: {array_size}")
+    if len(manifest.get("arms", [])) != array_size:
+        raise ValueError("manifest array_size does not match its arm rows")
+    return array_size
+
+
 def describe_array_children(client: Any, array_job_id: str, array_size: int) -> list[dict[str, Any]]:
     child_ids = [f"{array_job_id}:{index}" for index in range(array_size)]
     jobs = []
@@ -319,7 +329,7 @@ def collect_batch_runtimes(manifest: dict[str, Any], aws_record: dict[str, Any],
     array_job_id = str(aws_record.get("array_job_id") or "")
     if not array_job_id:
         raise ValueError("AWS record lacks array_job_id; cannot measure per-arm GPU wall clock")
-    array_size = int(manifest["array_size"])
+    array_size = validated_array_size(manifest)
     jobs = describe_array_children(batch_client(), array_job_id, array_size)
     by_id = {str(job.get("jobId")): job for job in jobs}
     rows = []
@@ -735,6 +745,15 @@ def literature_lines(by_cell: dict[str, Any]) -> list[str]:
     return lines
 
 
+def format_optional(value: Any, digits: str = ".6g") -> str:
+    if value is None:
+        return "unmeasured"
+    try:
+        return format(float(value), digits)
+    except (TypeError, ValueError):
+        return "unmeasured"
+
+
 def sizing_lines(summary: dict[str, Any]) -> list[str]:
     sizing = summary.get("campaign_sizing", {})
     medians = sizing.get("median_gpu_hours_per_arm_by_regime", {})
@@ -745,7 +764,7 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
         "",
         (f"- Measured canary GPU time: {sizing.get('measured_canary_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${sizing.get('measured_canary_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f} at the declared g5.2xlarge Spot table price)."),
-        f"- Median measured runtime per arm: vitro {medians.get('vitro', math.nan):.6g} h; vivo {medians.get('vivo', math.nan):.6g} h.",
+        f"- Median measured runtime per arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
         (f"- 288-cell x 10-seed projection: {projection.get('estimated_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${projection.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}), assuming linear scaling and 144 vitro + 144 vivo cells."),
         f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",
