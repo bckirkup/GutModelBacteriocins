@@ -233,7 +233,7 @@ def cross_probe_contrasts(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 - val(kill_null, "prophage_rate_inducible_per_bacterium_day")
             ),
             "cole2_sos_nuclease_cross_induction_rate": val(dnase, "sos_nuclease_cross_induction_rate"),
-            "interpretation": "single-seed forced-release mechanism contrast; kill-null retains prophage nuclease-damage signaling, so ColE2-minus-kill-null is not a damage-null contrast",
+            "interpretation": "single-seed forced-release mechanism contrast; cole2_kill_null is damage-negative while cole2_sublethal_dnase separately retains the sublethal nuclease-damage probe signal",
         }
     return contrasts
 

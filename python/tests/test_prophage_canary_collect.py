@@ -58,7 +58,7 @@ def test_common_window_uses_shorter_paired_horizon(tmp_path) -> None:
     ]
 
     contrasts = collect.paired_common_window_contrasts(rows, tmp_path)
-    contrast = contrasts["cole2_minus_null"]
+    contrast = contrasts["unknown"]["cole2_minus_null"]
 
     assert contrast["paired_seed_count"] == 1
     assert contrast["common_window_time_s"]["median"] == pytest.approx(120.0)
@@ -139,3 +139,24 @@ def test_termination_interpretation_is_dynamic() -> None:
     assert "Every arm" in collect.termination_interpretation(all_guard)
     assert "heterogeneous or incomplete" in collect.termination_interpretation(mixed)
     assert "21600" not in collect.termination_interpretation(all_guard)
+
+def test_runtime_row_sums_attempts_and_estimates_cost() -> None:
+    collect = _load_collect_module()
+    job = {
+        "jobId": "array:3",
+        "status": "SUCCEEDED",
+        "createdAt": 1000,
+        "attempts": [
+            {"startedAt": 2000, "stoppedAt": 3000},
+            {"startedAt": 5000, "stoppedAt": 8000},
+        ],
+    }
+
+    row = collect.runtime_row(job, 3, "arm")
+
+    assert row["gpu_wall_clock_s"] == pytest.approx(4.0)
+    assert row["attempt_count"] == 2
+    assert row["queue_latency_s"] == pytest.approx(1.0)
+    assert row["cost_usd_at_g5_2xlarge_spot_table"] == pytest.approx(
+        4.0 / 3600.0 * collect.CANONICAL_SPOT_USD_PER_HOUR
+    )

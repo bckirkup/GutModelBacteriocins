@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Upload and submit the bounded two-cell Spec 14 prophage canary.
+
+This script is limited to the reviewed canary package manifest in this
+directory.  It verifies a clean execution SHA, uses an immutable image digest,
+uploads exactly the manifest's numbered inputs, submits one Batch array, and
+writes the lightweight AWS identity record used by ``collect_canary.py``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from gut_ibm_tools.path_utils import prepare_output_file, validate_input_path
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+JOB_DEFINITION_NAME = "gutibm-cuda-campaign"
+JOB_QUEUE = "gutibm-gpu-campaign"
+INPUT_BUCKET = "gutibm-inputs-994254241749"
+OUTPUT_BUCKET = "gutibm-outputs-994254241749"
+PACKAGE_PREFIX = "prophage_biocontainment_two_cell_canary"
+ATTEMPT_TIMEOUT_SECONDS = 21600
+SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package-dir", type=Path, default=ROOT / "canary_package")
+    parser.add_argument("--image", required=True, help="immutable ECR image digest reference")
+    parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
+    parser.add_argument("--job-queue", default=JOB_QUEUE)
+    parser.add_argument("--job-definition-name", default=JOB_DEFINITION_NAME)
+    parser.add_argument("--input-s3-prefix", default=None)
+    parser.add_argument("--output-s3-prefix", default=None)
+    parser.add_argument("--checkpoint-s3-prefix", default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    return parser.parse_args(argv)
+
+
+def aws_clients() -> tuple[Any, Any]:
+    try:
+        import boto3
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("submit_canary requires boto3; install the python aws extra") from exc
+    return boto3.client("batch"), boto3.client("s3")
+
+
+def git_output(args: list[str]) -> str:
+    return subprocess.check_output(["git", *args], cwd=REPO, text=True).strip()
+
+
+def verify_clean_execution_sha(manifest: dict[str, Any]) -> str:
+    head = git_output(["rev-parse", "HEAD"])
+    if git_output(["status", "--porcelain", "--untracked-files=no"]):
+        raise RuntimeError("tracked working tree is dirty; commit the canary harness before submission")
+    if manifest.get("execution_source_sha") != head:
+        raise ValueError(f"manifest execution_source_sha {manifest.get('execution_source_sha')} != clean HEAD {head}")
+    return head
+
+
+def checked_prefix(prefix: str, label: str) -> str:
+    if not prefix.startswith("s3://") or ".." in prefix or prefix.endswith("/"):
+        raise ValueError(f"unsafe {label}: {prefix}")
+    return prefix
+
+
+def default_prefixes(short_sha: str) -> tuple[str, str, str]:
+    base = f"{PACKAGE_PREFIX}/{short_sha}"
+    return (
+        f"s3://{INPUT_BUCKET}/{base}/inputs",
+        f"s3://{OUTPUT_BUCKET}/{base}/outputs",
+        f"s3://{OUTPUT_BUCKET}/{base}/checkpoints",
+    )
+
+
+def active_job_definitions(batch: Any, name: str) -> list[dict[str, Any]]:
+    definitions = []
+    token = None
+    while True:
+        kwargs: dict[str, Any] = {"jobDefinitionName": name, "status": "ACTIVE"}
+        if token:
+            kwargs["nextToken"] = token
+        response = batch.describe_job_definitions(**kwargs)
+        definitions.extend(response.get("jobDefinitions", []))
+        token = response.get("nextToken")
+        if not token:
+            return definitions
+
+
+def matching_job_definition(definitions: list[dict[str, Any]], image: str) -> dict[str, Any] | None:
+    for definition in definitions:
+        container = definition.get("containerProperties", {})
+        timeout = definition.get("timeout", {})
+        if container.get("image") == image and timeout.get("attemptDurationSeconds") == ATTEMPT_TIMEOUT_SECONDS:
+            return definition
+    return None
+
+
+def job_definition_container(image: str) -> dict[str, Any]:
+    return {
+        "image": image,
+        "vcpus": 8,
+        "memory": 28000,
+        "resourceRequirements": [{"type": "GPU", "value": "1"}],
+        "jobRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-job-role",
+        "executionRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-execution-role",
+        "privileged": True,
+        "linuxParameters": {"sharedMemorySize": 2048},
+    }
+
+
+def ensure_job_definition(batch: Any, name: str, image: str, dry_run: bool) -> str:
+    existing = matching_job_definition(active_job_definitions(batch, name), image)
+    if existing:
+        return str(existing["jobDefinitionArn"])
+    if dry_run:
+        return f"dry-run-new-revision-of:{name}"
+    response = batch.register_job_definition(
+        jobDefinitionName=name,
+        type="container",
+        platformCapabilities=["EC2"],
+        containerProperties=job_definition_container(image),
+        retryStrategy={
+            "attempts": 5,
+            "evaluateOnExit": [
+                {"onStatusReason": "Host EC2*", "action": "RETRY"},
+                {"onReason": "*", "action": "EXIT"},
+            ],
+        },
+        timeout={"attemptDurationSeconds": ATTEMPT_TIMEOUT_SECONDS},
+    )
+    return str(response["jobDefinitionArn"])
+
+
+def parse_s3_prefix(prefix: str) -> tuple[str, str]:
+    without_scheme = prefix.removeprefix("s3://")
+    bucket, _separator, key = without_scheme.partition("/")
+    return bucket, key.rstrip("/")
+
+
+def upload_inputs(s3: Any, package_dir: Path, input_prefix: str, array_size: int) -> int:
+    bucket, base_key = parse_s3_prefix(input_prefix)
+    uploaded = 0
+    for index in range(array_size):
+        local = validate_input_path(package_dir / "jobs" / str(index) / "input.json")
+        s3.upload_file(str(local), bucket, f"{base_key}/{index}/input.json")
+        uploaded += 1
+    return uploaded
+
+
+def count_inputs(s3: Any, input_prefix: str) -> int:
+    bucket, base_key = parse_s3_prefix(input_prefix)
+    count = 0
+    token = None
+    while True:
+        kwargs: dict[str, Any] = {"Bucket": bucket, "Prefix": f"{base_key}/"}
+        if token:
+            kwargs["ContinuationToken"] = token
+        response = s3.list_objects_v2(**kwargs)
+        count += sum(1 for item in response.get("Contents", []) if item.get("Key", "").endswith("/input.json"))
+        token = response.get("NextContinuationToken")
+        if not token:
+            return count
+
+
+def container_environment(input_prefix: str, output_prefix: str, checkpoint_prefix: str) -> dict[str, Any]:
+    return {
+        "environment": [
+            {"name": "INPUT_S3_PREFIX", "value": input_prefix},
+            {"name": "OUTPUT_S3_PREFIX", "value": output_prefix},
+            {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix},
+            {"name": "MPI_RANKS", "value": "1"},
+            {"name": "REQUIRE_GPU", "value": "1"},
+            {"name": "RESTART_INTERVAL_STEPS", "value": "60"},
+            {"name": "CHECKPOINT_INTERVAL_SECONDS", "value": "300"},
+            {"name": "CHECKPOINT_ARCHIVE_INTERVAL_STEPS", "value": "120"},
+            {"name": "CHECKPOINT_RETAIN_NEWEST_K", "value": "2"},
+        ]
+    }
+
+
+def submit_array(
+    batch: Any,
+    *,
+    job_name: str,
+    job_queue: str,
+    job_definition: str,
+    array_size: int,
+    environment: dict[str, Any],
+) -> str:
+    response = batch.submit_job(
+        jobName=job_name,
+        jobQueue=job_queue,
+        jobDefinition=job_definition,
+        arrayProperties={"size": array_size},
+        containerOverrides=environment,
+    )
+    return str(response["jobId"])
+
+
+def load_manifest(package_dir: Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
+
+
+def write_record(path: Path, record: dict[str, Any]) -> None:
+    output = prepare_output_file(path)
+    output.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    manifest = load_manifest(args.package_dir)
+    if manifest.get("package") != "spec14_prophage_biocontainment_two_cell_canary":
+        raise ValueError("submit_canary only accepts the bounded two-cell canary package")
+    if manifest.get("full_factorial_authorized") is not False or manifest.get("stop_after_canary") is not True:
+        raise ValueError("canary manifest does not preserve the stop-after-canary/full-factorial guards")
+    sha = verify_clean_execution_sha(manifest)
+    if not SHA256_IMAGE_RE.fullmatch(args.image):
+        raise ValueError("--image must be an immutable @sha256 digest reference")
+    short_sha = sha[:8]
+    default_input, default_output, default_checkpoint = default_prefixes(short_sha)
+    input_prefix = checked_prefix(args.input_s3_prefix or default_input, "input prefix")
+    output_prefix = checked_prefix(args.output_s3_prefix or default_output, "output prefix")
+    checkpoint_prefix = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
+    batch, s3 = aws_clients()
+    array_size = int(manifest["array_size"])
+    job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
+    job_name = f"spec14-prophage-two-cell-canary-{short_sha}"
+    record = {
+        "array_job_id": None,
+        "array_size": array_size,
+        "attempt_timeout_seconds": ATTEMPT_TIMEOUT_SECONDS,
+        "checkpoint_s3_prefix": checkpoint_prefix,
+        "execution_source_sha": sha,
+        "full_factorial_authorized": False,
+        "image": args.image,
+        "job_definition": job_definition,
+        "job_name": job_name,
+        "job_queue": args.job_queue,
+        "output_s3_prefix": output_prefix,
+        "input_s3_prefix": input_prefix,
+        "package": manifest["package"],
+        "paired_seed_count": manifest["paired_seed_count"],
+        "stop_after_canary": True,
+        "submitted_at_epoch": None,
+    }
+    if not args.dry_run:
+        uploaded = upload_inputs(s3, args.package_dir, input_prefix, array_size)
+        verified = count_inputs(s3, input_prefix)
+        if uploaded != array_size or verified != array_size:
+            raise RuntimeError(f"input upload incomplete or contaminated: uploaded={uploaded} visible={verified} expected={array_size}")
+        record["array_job_id"] = submit_array(
+            batch,
+            job_name=job_name,
+            job_queue=args.job_queue,
+            job_definition=job_definition,
+            array_size=array_size,
+            environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
+        )
+        record["submitted_at_epoch"] = int(time.time())
+    write_record(args.aws_record, record)
+    return record
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    record = run(args)
+    print(json.dumps({"array_job_id": record["array_job_id"], "job_definition": record["job_definition"]}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

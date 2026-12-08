@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from gut_ibm_tools.aws_batch_estimate import PRICE_TABLE_USD_PER_HOUR
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
@@ -50,6 +51,17 @@ write_rendered_json = _prepare_module.write_rendered_json
 ARM_METADATA_JSON = "arm_metadata.json"
 S3_PREFIX_RE = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._/-]*)?$")
 ARM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+CANONICAL_INSTANCE_TYPE = "g5.2xlarge"
+CANONICAL_SPOT_USD_PER_HOUR = PRICE_TABLE_USD_PER_HOUR[CANONICAL_INSTANCE_TYPE]["spot"]
+CORE_FACTORIAL_CELLS = 288
+CORE_FACTORIAL_SEEDS = 10
+PRIORITIZED_FACTORIAL_SEEDS = 20
+CONTRAST_SPECS = [
+    ("cole2", "null", "cole2_minus_null"),
+    ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
+    ("cole2", "cole2_sublethal_dnase", "cole2_minus_sublethal_dnase"),
+    ("cole2_sublethal_dnase", "cole2_kill_null", "sublethal_dnase_minus_kill_null"),
+]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -61,6 +73,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--summary-json", type=Path, default=ROOT / "CANARY_SUMMARY.json")
     parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
     parser.add_argument("--skip-download", action="store_true")
+    parser.add_argument("--skip-runtime-query", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -175,6 +188,15 @@ def read_analysis_rows(run_root: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def write_analysis_rows(run_root: Path, rows: list[dict[str, Any]]) -> None:
+    path = run_root / "analysis" / "summary_by_arm.csv"
+    keys = sorted({key for row in rows for key in row})
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def float_value(row: dict[str, Any], key: str) -> float:
     try:
         return float(row.get(key, math.nan) or math.nan)
@@ -248,6 +270,91 @@ def validate_aws_record(record: dict[str, Any], output_prefix: str, manifest: di
         )
 
 
+def batch_client() -> Any:
+    try:
+        import boto3
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("Batch runtime collection requires boto3; install the python aws extra") from exc
+    return boto3.client("batch")
+
+
+def describe_array_children(client: Any, array_job_id: str, array_size: int) -> list[dict[str, Any]]:
+    child_ids = [f"{array_job_id}:{index}" for index in range(array_size)]
+    jobs = []
+    for start in range(0, len(child_ids), 100):
+        response = client.describe_jobs(jobs=child_ids[start:start + 100])
+        jobs.extend(response.get("jobs", []))
+    return jobs
+
+
+def attempt_duration_ms(attempt: dict[str, Any]) -> int:
+    started = int(attempt.get("startedAt") or 0)
+    stopped = int(attempt.get("stoppedAt") or 0)
+    if started <= 0 or stopped <= started:
+        return 0
+    return stopped - started
+
+
+def runtime_row(job: dict[str, Any], index: int, arm: str) -> dict[str, Any]:
+    attempts = job.get("attempts", [])
+    runtime_ms = sum(attempt_duration_ms(attempt) for attempt in attempts)
+    created = int(job.get("createdAt") or 0)
+    first_started_values = [int(attempt.get("startedAt") or 0) for attempt in attempts if attempt.get("startedAt")]
+    first_started = min(first_started_values, default=int(job.get("startedAt") or 0))
+    gpu_hours = runtime_ms / 3_600_000.0
+    return {
+        "array_index": index,
+        "arm": arm,
+        "batch_job_id": job.get("jobId", ""),
+        "status": job.get("status", "missing"),
+        "attempt_count": len(attempts),
+        "gpu_wall_clock_s": runtime_ms / 1000.0,
+        "gpu_wall_clock_hours": gpu_hours,
+        "queue_latency_s": max(0.0, (first_started - created) / 1000.0) if created and first_started else None,
+        "cost_usd_at_g5_2xlarge_spot_table": gpu_hours * CANONICAL_SPOT_USD_PER_HOUR,
+    }
+
+
+def collect_batch_runtimes(manifest: dict[str, Any], aws_record: dict[str, Any], run_root: Path) -> list[dict[str, Any]]:
+    array_job_id = str(aws_record.get("array_job_id") or "")
+    if not array_job_id:
+        raise ValueError("AWS record lacks array_job_id; cannot measure per-arm GPU wall clock")
+    array_size = int(manifest["array_size"])
+    jobs = describe_array_children(batch_client(), array_job_id, array_size)
+    by_id = {str(job.get("jobId")): job for job in jobs}
+    rows = []
+    missing = []
+    for arm in manifest["arms"]:
+        index = validated_array_index(arm, array_size)
+        child_id = f"{array_job_id}:{index}"
+        job = by_id.get(child_id)
+        if job is None:
+            missing.append(child_id)
+            continue
+        rows.append(runtime_row(job, index, str(arm["arm"])))
+    if missing:
+        raise ValueError(f"missing Batch child runtime records: {missing[:3]} ({len(missing)} missing)")
+    write_rendered_json(run_root / "batch_runtime_rows.json", render_json({"rows": rows}))
+    return rows
+
+
+def runtime_index(runtime_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {str(row["arm"]): row for row in runtime_rows}
+
+
+def attach_runtime_metrics(rows: list[dict[str, str]], runtime_rows: list[dict[str, Any]]) -> None:
+    indexed = runtime_index(runtime_rows)
+    for row in rows:
+        runtime = indexed.get(str(row.get("arm", "")))
+        if runtime is None:
+            continue
+        row["gpu_wall_clock_s"] = runtime["gpu_wall_clock_s"]
+        row["gpu_wall_clock_hours"] = runtime["gpu_wall_clock_hours"]
+        row["batch_attempt_count"] = runtime["attempt_count"]
+        row["batch_status"] = runtime["status"]
+        row["cost_usd_at_g5_2xlarge_spot_table"] = runtime["cost_usd_at_g5_2xlarge_spot_table"]
+
+
 def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     toxins = sorted({row.get("toxin_arm", "") for row in rows if row.get("toxin_arm")})
     by_toxin = {}
@@ -268,6 +375,9 @@ def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
             ),
             "inducible_hazard_per_s": distribution(finite_values(subset, "inducible_hazard_per_s")),
             "termination_time_s": distribution(finite_values(subset, "termination_time_s")),
+            "gpu_wall_clock_hours": distribution(finite_values(subset, "gpu_wall_clock_hours")),
+            "cost_usd_at_g5_2xlarge_spot_table": distribution(finite_values(subset, "cost_usd_at_g5_2xlarge_spot_table")),
+            "batch_status_counts": count_values(subset, "batch_status"),
             "termination_causes": causes,
             "lopez_context_class_counts": count_values(subset, "lopez_context_class"),
             "depaepe_mouse_hazard_class_counts": count_values(subset, "depaepe_mouse_hazard_class"),
@@ -278,25 +388,38 @@ def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     return by_toxin
 
 
-def paired_row_index(rows: list[dict[str, str]]) -> dict[tuple[str, int], dict[str, str]]:
+def physical_regime(row: dict[str, str]) -> str:
+    return row.get("physical_regime", "") or "unknown"
+
+
+def summarize_by_cell_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
+    regimes = sorted({physical_regime(row) for row in rows})
     return {
-        (row.get("toxin_arm", ""), int(float(row.get("seed", "0") or 0))): row
+        regime: summarize_by_toxin([row for row in rows if physical_regime(row) == regime])
+        for regime in regimes
+    }
+
+
+def paired_row_index(rows: list[dict[str, str]]) -> dict[tuple[str, str, int], dict[str, str]]:
+    return {
+        (physical_regime(row), row.get("toxin_arm", ""), int(float(row.get("seed", "0") or 0))): row
         for row in rows
         if row.get("seed")
     }
 
 
 def paired_deltas(
-    indexed: dict[tuple[str, int], dict[str, str]],
+    indexed: dict[tuple[str, str, int], dict[str, str]],
+    regime: str,
     left: str,
     right: str,
 ) -> tuple[list[float], list[float]]:
     induction_deltas = []
     rate_deltas = []
-    for (toxin, seed), row in indexed.items():
-        if toxin != left or (right, seed) not in indexed:
+    for (row_regime, toxin, seed), row in indexed.items():
+        if row_regime != regime or toxin != left or (regime, right, seed) not in indexed:
             continue
-        other = indexed[(right, seed)]
+        other = indexed[(regime, right, seed)]
         if row.get("analysis_status") != "ok" or other.get("analysis_status") != "ok":
             continue
         induction_deltas.append(float_value(row, "prophage_inductions") - float_value(other, "prophage_inductions"))
@@ -307,20 +430,24 @@ def paired_deltas(
     return induction_deltas, rate_deltas
 
 
+def contrast_regimes(indexed: dict[tuple[str, str, int], dict[str, str]]) -> list[str]:
+    return sorted({regime for regime, _toxin, _seed in indexed})
+
+
 def paired_contrasts(rows: list[dict[str, str]]) -> dict[str, Any]:
     indexed = paired_row_index(rows)
-    contrasts = {}
-    for left, right, label in [
-        ("cole2", "null", "cole2_minus_null"),
-        ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
-    ]:
-        induction_deltas, rate_deltas = paired_deltas(indexed, left, right)
-        contrasts[label] = {
-            "paired_seed_count": len(induction_deltas),
-            "induction_delta": distribution(induction_deltas),
-            "inducible_rate_delta_per_bacterium_day": distribution(rate_deltas),
-        }
-    return contrasts
+    by_regime = {}
+    for regime in contrast_regimes(indexed):
+        contrasts = {}
+        for left, right, label in CONTRAST_SPECS:
+            induction_deltas, rate_deltas = paired_deltas(indexed, regime, left, right)
+            contrasts[label] = {
+                "paired_seed_count": len(induction_deltas),
+                "induction_delta": distribution(induction_deltas),
+                "inducible_rate_delta_per_bacterium_day": distribution(rate_deltas),
+            }
+        by_regime[regime] = contrasts
+    return by_regime
 
 
 def read_arm_timeseries(run_root: Path, arm_name: str) -> list[dict[str, str]]:
@@ -371,15 +498,16 @@ def common_window_metrics(
 
 
 def complete_pairs(
-    indexed: dict[tuple[str, int], dict[str, str]],
+    indexed: dict[tuple[str, str, int], dict[str, str]],
+    regime: str,
     left_name: str,
     right_name: str,
 ) -> list[tuple[dict[str, str], dict[str, str]]]:
     pairs = []
-    for (toxin, seed), left in indexed.items():
-        if toxin != left_name or (right_name, seed) not in indexed:
+    for (row_regime, toxin, seed), left in indexed.items():
+        if row_regime != regime or toxin != left_name or (regime, right_name, seed) not in indexed:
             continue
-        right = indexed[(right_name, seed)]
+        right = indexed[(regime, right_name, seed)]
         if left.get("analysis_status") == "ok" and right.get("analysis_status") == "ok":
             pairs.append((left, right))
     return pairs
@@ -421,21 +549,21 @@ def paired_common_window_contrasts(rows: list[dict[str, str]], run_root: Path) -
             timeseries[arm] = read_arm_timeseries(run_root, arm)
         return timeseries[arm]
 
-    contrasts = {}
-    for left_name, right_name, label in [
-        ("cole2", "null", "cole2_minus_null"),
-        ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
-    ]:
-        pairs = complete_pairs(indexed, left_name, right_name)
-        deltas = metric_deltas(pairs, arm_series)
-        contrasts[label] = {
-            "paired_seed_count": len(deltas["inductions"]),
-            "common_window_time_s": distribution(deltas["common_times"]),
-            "induction_delta": distribution(deltas["inductions"]),
-            "inducible_rate_delta_per_bacterium_day": distribution(deltas["inducible_rates"]),
-            "community_rate_delta_per_bacterium_day": distribution(deltas["community_rates"]),
-        }
-    return contrasts
+    by_regime = {}
+    for regime in contrast_regimes(indexed):
+        contrasts = {}
+        for left_name, right_name, label in CONTRAST_SPECS:
+            pairs = complete_pairs(indexed, regime, left_name, right_name)
+            deltas = metric_deltas(pairs, arm_series)
+            contrasts[label] = {
+                "paired_seed_count": len(deltas["inductions"]),
+                "common_window_time_s": distribution(deltas["common_times"]),
+                "induction_delta": distribution(deltas["inductions"]),
+                "inducible_rate_delta_per_bacterium_day": distribution(deltas["inducible_rates"]),
+                "community_rate_delta_per_bacterium_day": distribution(deltas["community_rates"]),
+            }
+        by_regime[regime] = contrasts
+    return by_regime
 
 
 def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
@@ -463,12 +591,59 @@ def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) 
     }
 
 
+def runtime_hours_by_regime(rows: list[dict[str, str]]) -> dict[str, list[float]]:
+    return {
+        regime: finite_values([row for row in rows if physical_regime(row) == regime], "gpu_wall_clock_hours")
+        for regime in sorted({physical_regime(row) for row in rows})
+    }
+
+
+def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
+    by_regime = runtime_hours_by_regime(rows)
+    medians = {
+        regime: distribution(values).get("median")
+        for regime, values in by_regime.items()
+    }
+    cells_per_regime = CORE_FACTORIAL_CELLS // 2
+    estimated_full_hours = sum(
+        cells_per_regime * CORE_FACTORIAL_SEEDS * float(medians.get(regime) or 0.0)
+        for regime in ("vitro", "vivo")
+    )
+    measured_hours = sum(float_value(row, "gpu_wall_clock_hours") for row in rows if math.isfinite(float_value(row, "gpu_wall_clock_hours")))
+    return {
+        "measured_canary_gpu_hours": measured_hours,
+        "measured_canary_cost_usd_at_g5_2xlarge_spot_table": measured_hours * CANONICAL_SPOT_USD_PER_HOUR,
+        "median_gpu_hours_per_arm_by_regime": medians,
+        "canonical_cost_assumption": {
+            "instance_type": CANONICAL_INSTANCE_TYPE,
+            "spot_usd_per_hour": CANONICAL_SPOT_USD_PER_HOUR,
+            "basis": "approximate us-east-1 table price; placement pool may mix single-GPU instance types",
+        },
+        "full_288_cell_10_seed_projection": {
+            "arm_count": CORE_FACTORIAL_CELLS * CORE_FACTORIAL_SEEDS,
+            "assumption": "144 vitro and 144 vivo matched cells; median measured canary arm runtime scales linearly",
+            "estimated_gpu_hours": estimated_full_hours,
+            "estimated_cost_usd_at_g5_2xlarge_spot_table": estimated_full_hours * CANONICAL_SPOT_USD_PER_HOUR,
+        },
+        "prioritized_20_seed_core_factorial": {
+            "preferred_over_288_cell_10_seed": True,
+            "seed_count": PRIORITIZED_FACTORIAL_SEEDS,
+            "rationale": (
+                "The stated statistical gate is >=20 paired seeds, while 288x10 spends most GPU time on breadth "
+                "without meeting that gate. A reviewed smaller core at 20 seeds is therefore preferable unless "
+                "the 10-seed breadth is explicitly re-justified."
+            ),
+        },
+    }
+
+
 def summarize_rows(
     rows: list[dict[str, str]],
     download_rows: list[dict[str, Any]],
     manifest: dict[str, Any],
     run_root: Path,
     aws_record: dict[str, Any] | None = None,
+    runtime_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     return {
         "package": manifest.get("package"),
@@ -476,15 +651,18 @@ def summarize_rows(
         **identity_completeness(rows, manifest),
         "array_size": manifest.get("array_size"),
         "paired_seed_count": manifest.get("paired_seed_count"),
-        "canary_cell": manifest.get("canary_cell"),
+        "canary_cells": manifest.get("canary_cells", ([manifest["canary_cell"]] if manifest.get("canary_cell") else [])),
         "download_success_count": sum(1 for row in download_rows if row.get("download_rc") == 0),
         "download_failure_count": sum(1 for row in download_rows if row.get("download_rc") != 0),
         "analysis_ok_count": sum(1 for row in rows if row.get("analysis_status") == "ok"),
         "false_zero_violation_count": sum(1 for row in rows if truthy(row, "false_zero_rate_violation")),
         "scope_metadata_violation_count": sum(1 for row in rows if truthy(row, "scope_metadata_violation")),
         "by_toxin_arm": summarize_by_toxin(rows),
+        "by_cell_toxin_arm": summarize_by_cell_toxin(rows),
         "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
+        "batch_runtime_row_count": len(runtime_rows or []),
+        "campaign_sizing": campaign_sizing(rows),
         "aws_record": aws_record or {},
         "full_factorial_authorized": False,
     }
@@ -503,20 +681,86 @@ def termination_interpretation(summary: dict[str, Any]) -> str:
             "Every arm in this canary terminated through the dysbiosis-density guard before its configured horizon; "
             "common-window truncation is therefore required for paired interpretation."
         )
+    if expected > 0 and terminal_rows == expected and guard_count == 0:
+        return "No analyzed arm terminated through the dysbiosis-density guard."
     return (
         "Termination causes are heterogeneous or incomplete; inspect per-arm termination provenance and use "
         "common-window truncation rather than final-count comparisons."
     )
 
 
+def measured_arm_lines(by_cell: dict[str, Any]) -> list[str]:
+    lines = []
+    for regime, by_toxin in sorted(by_cell.items()):
+        lines += [
+            f"### `{regime}` measured arm distributions",
+            "",
+            "| arm | n | inductions median [min,max] | inducible-rate median /bact/day | termination median s | GPU h median | causes |",
+            "|---|---:|---:|---:|---:|---:|---|",
+        ]
+        for toxin, values in sorted(by_toxin.items()):
+            inductions = values["inductions"]
+            rates = values["inducible_rate_per_bacterium_day"]
+            lines.append(
+                f"| {toxin} | {inductions.get('n', 0)} | {inductions.get('median', math.nan):.6g} "
+                f"[{inductions.get('minimum', math.nan):.6g},{inductions.get('maximum', math.nan):.6g}] | "
+                f"{rates.get('median', math.nan):.6g} | "
+                f"{values.get('termination_time_s', {}).get('median', math.nan):.6g} | "
+                f"{values.get('gpu_wall_clock_hours', {}).get('median', math.nan):.6g} | "
+                f"{json.dumps(values.get('termination_causes', {}), sort_keys=True)} |"
+            )
+        lines.append("")
+    return lines
+
+
+def literature_lines(by_cell: dict[str, Any]) -> list[str]:
+    lines = [
+        "| regime | arm | inducible hazard median /s | Lopez context | De Paepe mouse | MitC ex vivo | max rate-integration error |",
+        "|---|---|---:|---|---|---|---:|",
+    ]
+    for regime, by_toxin in sorted(by_cell.items()):
+        for toxin, values in sorted(by_toxin.items()):
+            hazard = values.get("inducible_hazard_per_s", {})
+            max_error = max(
+                values.get("community_rate_integration_abs_error_max", math.nan),
+                values.get("inducible_rate_integration_abs_error_max", math.nan),
+            )
+            lines.append(
+                f"| {regime} | {toxin} | {hazard.get('median', math.nan):.6g} | "
+                f"{json.dumps(values.get('lopez_context_class_counts', {}), sort_keys=True)} | "
+                f"{json.dumps(values.get('depaepe_mouse_hazard_class_counts', {}), sort_keys=True)} | "
+                f"{json.dumps(values.get('mitc_exvivo_hazard_class_counts', {}), sort_keys=True)} | "
+                f"{max_error:.6g} |"
+            )
+    return lines
+
+
+def sizing_lines(summary: dict[str, Any]) -> list[str]:
+    sizing = summary.get("campaign_sizing", {})
+    medians = sizing.get("median_gpu_hours_per_arm_by_regime", {})
+    projection = sizing.get("full_288_cell_10_seed_projection", {})
+    core = sizing.get("prioritized_20_seed_core_factorial", {})
+    return [
+        "## Runtime and campaign sizing",
+        "",
+        (f"- Measured canary GPU time: {sizing.get('measured_canary_gpu_hours', math.nan):.6g} GPU-hours "
+         f"(${sizing.get('measured_canary_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f} at the declared g5.2xlarge Spot table price)."),
+        f"- Median measured runtime per arm: vitro {medians.get('vitro', math.nan):.6g} h; vivo {medians.get('vivo', math.nan):.6g} h.",
+        (f"- 288-cell x 10-seed projection: {projection.get('estimated_gpu_hours', math.nan):.6g} GPU-hours "
+         f"(${projection.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}), assuming linear scaling and 144 vitro + 144 vivo cells."),
+        f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",
+        "- Cost is a scaling estimate, not a measured bill: Batch placements may mix single-GPU instance types and Spot price varies.",
+    ]
+
+
 def render_ledger(summary: dict[str, Any]) -> str:
     lines = [
-        "# Spec 14 prophage one-cell canary ledger",
+        "# Spec 14 prophage two-cell canary ledger",
         "",
-        "Scope: operational canary only. This is not a full factorial result and does not authorize the full AWS Batch array.",
+        "Scope: bounded operational canary only. This is not a full factorial result and does not authorize the full AWS Batch array.",
         "",
         f"Execution SHA: `{summary.get('execution_source_sha')}`",
-        f"Cell: `{json.dumps(summary.get('canary_cell'), sort_keys=True)}`",
+        f"Cells: `{json.dumps(summary.get('canary_cells'), sort_keys=True)}`",
         "",
         "## AWS identity",
         "",
@@ -535,65 +779,39 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "",
         "## Measured completion and guardrails",
         "",
-        f"- Array size: {summary.get('array_size')} arms across {summary.get('paired_seed_count')} paired seeds.",
+        f"- Array size: {summary.get('array_size')} arms across {summary.get('paired_seed_count')} paired seeds per cell.",
         f"- Downloads succeeded: {summary.get('download_success_count')}; failed: {summary.get('download_failure_count')}.",
         f"- Analyzer-ok rows: {summary.get('analysis_ok_count')}/{summary.get('expected_arm_count')}.",
         f"- Incomplete analyses: {summary.get('incomplete_analysis_count')}.",
         f"- Execution-SHA mismatches: {summary.get('execution_sha_mismatch_count')}; missing SHA rows: {len(summary.get('execution_sha_missing_arms', []))}.",
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
+        f"- Batch runtime rows measured: {summary.get('batch_runtime_row_count')}.",
         "",
-        "## Measured toxin-arm distributions",
-        "",
-        "| arm | n | inductions median [min,max] | inducible-rate median /bact/day | termination median s | causes |",
-        "|---|---:|---:|---:|---:|---|",
     ]
-    for toxin, values in sorted(summary.get("by_toxin_arm", {}).items()):
-        inductions = values["inductions"]
-        rates = values["inducible_rate_per_bacterium_day"]
-        lines.append(
-            f"| {toxin} | {inductions.get('n', 0)} | {inductions.get('median', math.nan):.6g} "
-            f"[{inductions.get('minimum', math.nan):.6g},{inductions.get('maximum', math.nan):.6g}] | "
-            f"{rates.get('median', math.nan):.6g} | "
-            f"{values.get('termination_time_s', {}).get('median', math.nan):.6g} | "
-            f"{json.dumps(values.get('termination_causes', {}), sort_keys=True)} |"
-        )
+    lines += measured_arm_lines(summary.get("by_cell_toxin_arm", {}))
     lines += [
-        "",
         "## Literature-bound classifications",
         "",
-        "| arm | inducible hazard median /s | Lopez context | De Paepe mouse | MitC ex vivo | max rate-integration error |",
-        "|---|---:|---|---|---|---:|",
-    ]
-    for toxin, values in sorted(summary.get("by_toxin_arm", {}).items()):
-        hazard = values.get("inducible_hazard_per_s", {})
-        max_error = max(
-            values.get("community_rate_integration_abs_error_max", math.nan),
-            values.get("inducible_rate_integration_abs_error_max", math.nan),
-        )
-        lines.append(
-            f"| {toxin} | {hazard.get('median', math.nan):.6g} | "
-            f"{json.dumps(values.get('lopez_context_class_counts', {}), sort_keys=True)} | "
-            f"{json.dumps(values.get('depaepe_mouse_hazard_class_counts', {}), sort_keys=True)} | "
-            f"{json.dumps(values.get('mitc_exvivo_hazard_class_counts', {}), sort_keys=True)} | "
-            f"{max_error:.6g} |"
-        )
-    lines += [
+        *literature_lines(summary.get("by_cell_toxin_arm", {})),
         "",
         "## Paired-seed common-window contrasts",
         "",
-        "These inferential contrasts truncate each pair at `min(t_end_treatment, t_end_control)` because dysbiosis-guard termination times differ across arms. Final-window values in the machine-readable summary are descriptive only and are not count-comparable across unequal durations.",
+        "Contrasts are paired within physical regime and seed, then truncated at `min(t_end_treatment, t_end_control)`. Final-window values in the machine-readable summary are descriptive only and are not count-comparable across unequal durations.",
         "",
         "```json",
         json.dumps(summary.get("paired_contrasts_common_window", {}), indent=1, sort_keys=True),
         "```",
         "",
+        *sizing_lines(summary),
+        "",
         "## Interpretation boundaries",
         "",
-        "- Measured: completion counts, guardrail violations, paired distributions, and contrasts at the execution SHA above.",
+        "- Measured: completion counts, termination causes, paired distributions/contrasts, Batch GPU wall-clock runtime, and cost scaling at the execution SHA above.",
         "- Inferred: only mechanisms directly exposed by the arm metadata; no ecological effect-size claim is made from this operational canary.",
         "- Hypothesis: any mechanism suggested by one seed or one trace remains a hypothesis until reviewed across the full factorial.",
-        "- Kill-null zeroes receptor mortality and bacteriocin SOS cross-induction while retaining nuclease exposure in the prophage DNA-damage Hill term; it is a sublethal-damage probe, not a prophage-damage-negative control.",
+        "- `cole2_kill_null` is now the carriage-matched damage-negative control: receptor mortality, bacteriocin SOS cross-induction, and prophage nuclease damage are all zeroed.",
+        "- `cole2_sublethal_dnase` is the distinctly named sublethal-DNase probe: receptor mortality and cross-induction are zeroed while prophage nuclease damage is retained.",
         f"- {termination_interpretation(summary)}",
         "- The full factorial remains unauthorized pending user review of this canary.",
     ]
@@ -612,9 +830,12 @@ def main(argv: list[str] | None = None) -> int:
         download_rows = download_outputs(manifest, prefix, run_root)
     aws_record = load_optional_json(args.aws_record)
     validate_aws_record(aws_record, prefix, manifest)
+    runtime_rows = [] if args.skip_runtime_query else collect_batch_runtimes(manifest, aws_record, run_root)
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
-    summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record)
+    attach_runtime_metrics(rows, runtime_rows)
+    write_analysis_rows(run_root, rows)
+    summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
     write_text_file(
         args.summary_json,
         json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",

@@ -1,0 +1,105 @@
+"""Design-contract tests for the Spec 14 prophage harness."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+
+import pytest
+
+
+def _load_module(filename: str, alias: str):
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    script_path = repo_root / "experiments" / "prophage_biocontainment" / filename
+    sys.path.insert(0, str(script_path.parent))
+    spec = importlib.util.spec_from_file_location(alias, script_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _config(design, toxin_arm: str, physical_regime: str = "vitro"):
+    return design.build_factorial_config(
+        community="murine_monoxenic",
+        physical_regime=physical_regime,
+        b12_label="1pM",
+        producer_state="inducible_lysogen",
+        toxin_arm=toxin_arm,
+        seed=20261211,
+    )
+
+
+def test_vitro_is_unjammed_chemostat_without_shipped_default_change() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+
+    cfg, meta = _config(design, "null")
+
+    assert cfg["culture.dilution_rate"] == pytest.approx(0.4 / 3600.0)
+    assert cfg["carbon.boundary_conc"] == pytest.approx(1.0e-2)
+    assert cfg["dysbiosis_threshold"] == pytest.approx(1.0e10)
+    assert meta["physical_regime_modeling"] == "unjammed_chemostat_culture_dilution"
+
+
+def test_cole2_kill_null_is_damage_negative_carriage_matched_control() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+
+    cfg, meta = _config(design, "cole2_kill_null")
+
+    assert cfg["initial_strains"][0]["plasmids"] == ["ColE2"]
+    assert cfg["kill_rate_colicin"] == pytest.approx(0.0)
+    assert cfg["kill_rate_microcin"] == pytest.approx(0.0)
+    assert cfg["sos_cross_induction_rate"] == pytest.approx(0.0)
+    assert cfg["prophage"]["nuclease_damage_weight"] == pytest.approx(0.0)
+    assert meta["carriage_matched_kill_null"] is True
+    assert meta["sublethal_dnase_probe"] is False
+    assert meta["prophage_nuclease_damage_enabled"] is False
+
+
+def test_sublethal_dnase_probe_is_distinct_from_true_kill_null() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+
+    cfg, meta = _config(design, "cole2_sublethal_dnase")
+
+    assert cfg["kill_rate_colicin"] == pytest.approx(0.0)
+    assert cfg["sos_cross_induction_rate"] == pytest.approx(0.0)
+    assert cfg["prophage"]["nuclease_damage_weight"] == pytest.approx(1.0)
+    assert meta["carriage_matched_kill_null"] is False
+    assert meta["sublethal_dnase_probe"] is True
+    assert meta["kill_null_scope"] != _config(design, "cole2_kill_null")[1]["kill_null_scope"]
+
+
+def test_core_factorial_still_excludes_optional_probe_and_sizes_288_cells() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+
+    assert "cole2_sublethal_dnase" in design.TOXIN_ARMS
+    assert "cole2_sublethal_dnase" not in design.DEFAULT_FACTORIAL_TOXIN_ARMS
+    cell_count = (
+        len(["human_commensal", "murine_monoxenic"])
+        * len(design.PHYSICAL_REGIMES)
+        * len(design.B12_LEVELS)
+        * len(design.PRODUCER_STATES)
+        * len(design.DEFAULT_FACTORIAL_TOXIN_ARMS)
+    )
+    assert cell_count == 288
+
+
+def test_two_cell_canary_plan_has_paired_20_seed_cells() -> None:
+    prepare = _load_module("prepare_canary.py", "prophage_prepare_canary_test")
+    args = prepare.parse_args([])
+    cells = prepare.canary_cells(args)
+    planned = prepare.planned_arms(cells, args.seeds)
+
+    assert len(args.seeds) == 20
+    assert [cell["physical_regime"] for cell in cells] == ["vitro", "vivo"]
+    assert cells[0]["toxin_arms"] == ["null", "cole2", "cole2_kill_null", "cole2_sublethal_dnase"]
+    assert cells[1]["toxin_arms"] == ["null", "cole2", "cole2_kill_null"]
+    assert len(planned) == 140
+    for cell in cells:
+        for toxin in cell["toxin_arms"]:
+            seeds = {
+                cfg["seed"] for _name, cfg, meta in planned
+                if meta["physical_regime"] == cell["physical_regime"] and meta["toxin_arm"] == toxin
+            }
+            assert seeds == set(args.seeds)

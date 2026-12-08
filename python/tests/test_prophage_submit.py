@@ -1,0 +1,65 @@
+"""Identity-contract tests for the two-cell prophage Batch submitter."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+
+
+def _load_submit_module():
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    script_path = repo_root / "experiments" / "prophage_biocontainment" / "submit_canary.py"
+    sys.path.insert(0, str(script_path.parent))
+    spec = importlib.util.spec_from_file_location("prophage_submit_canary_test", script_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_default_prefixes_are_isolated_by_execution_sha() -> None:
+    submit = _load_submit_module()
+
+    input_prefix, output_prefix, checkpoint_prefix = submit.default_prefixes("abc12345")
+
+    assert input_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/inputs")
+    assert output_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/outputs")
+    assert checkpoint_prefix.endswith("/prophage_biocontainment_two_cell_canary/abc12345/checkpoints")
+    assert input_prefix != output_prefix
+
+
+def test_immutable_image_digest_regex_accepts_only_digest_reference() -> None:
+    submit = _load_submit_module()
+    digest = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:" + "a" * 64
+
+    assert submit.SHA256_IMAGE_RE.fullmatch(digest)
+    assert not submit.SHA256_IMAGE_RE.fullmatch("994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cuda")
+
+
+def test_container_environment_uses_array_prefix_contract_and_gpu_requirement() -> None:
+    submit = _load_submit_module()
+
+    env = submit.container_environment("s3://in/x", "s3://out/x", "s3://out/ckpt")["environment"]
+    values = {item["name"]: item["value"] for item in env}
+
+    assert values["INPUT_S3_PREFIX"] == "s3://in/x"
+    assert values["OUTPUT_S3_PREFIX"] == "s3://out/x"
+    assert values["CHECKPOINT_S3_PREFIX"] == "s3://out/ckpt"
+    assert values["REQUIRE_GPU"] == "1"
+    assert values["MPI_RANKS"] == "1"
+
+
+def test_job_definition_matching_requires_same_timeout() -> None:
+    submit = _load_submit_module()
+    image = "image@sha256:" + "b" * 64
+    definitions = [
+        {"jobDefinitionArn": "wrong", "containerProperties": {"image": image}, "timeout": {"attemptDurationSeconds": 7200}},
+        {
+            "jobDefinitionArn": "right",
+            "containerProperties": {"image": image},
+            "timeout": {"attemptDurationSeconds": submit.ATTEMPT_TIMEOUT_SECONDS},
+        },
+    ]
+
+    assert submit.matching_job_definition(definitions, image)["jobDefinitionArn"] == "right"

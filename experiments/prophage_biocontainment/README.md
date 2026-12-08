@@ -20,7 +20,7 @@ Default mechanistic factorial:
 - physical regime: `vitro`, `vivo`
 - effective free B12/corrinoid shielding: `1pM`, `1uM`
 - producer carriage/control state: `susceptible`, `inducible_lysogen`, `cryptic_only`, `phage_immune_control`; the focal sensitive population always starts without prophage immunity
-- toxin/control arm: `null`, `cole2`, `cole2_kill_null`, `cole1`, `cole1_kill_null`, `colia`, `colia_kill_null`, `colb`, `colb_kill_null`
+- toxin/control arm: `null`, `cole2`, `cole2_kill_null`, `cole1`, `cole1_kill_null`, `colia`, `colia_kill_null`, `colb`, `colb_kill_null`; `cole2_sublethal_dnase` is available as a targeted optional probe but is deliberately outside the 288-cell core factorial
 
 This fills the previously missing `1 pM vivo human_commensal` and `1 uM vivo murine_monoxenic` cells. B12 is explicit effective free receptor-accessible ligand (`receptor.btub_competitor_conc`) with `metabolism.b12_growth_essential=false`, so the 1 pM cell isolates receptor shielding rather than confounding it with growth arrest.
 
@@ -46,7 +46,7 @@ python/.venv311/bin/python experiments/prophage_biocontainment/prepare.py \
 - De Paepe et al. 2016 (`1.70e-6–4.44e-6 /s`) is a monoxenic mouse lysogen hazard sensitivity band.
 - Frazão et al. 2022 (`1.03e-4–1.92e-4 /s`) is an ex vivo MitC assay bound, not an in vivo rate.
 - Hu et al. 2023 (`2.13x` vitro / `11x` vivo recovered phage DNA) is an abundance multiplier sensitivity only, not a direct microscopic hazard multiplier.
-- Majeed et al. 2010 supports sublethal DNase cross-induction and structured mutual exclusion qualitatively. The local diagnostic includes forced-release ColE2/null/kill-null mechanism probes in vitro and in vivo; they exercise cross-induced prophage activation but are not ecological SOS-rate estimates. In this harness kill-null means zero receptor mortality and zero bacteriocin SOS cross-induction while retaining nuclease exposure in the prophage DNA-damage Hill term, so kill-null is a sublethal-damage probe rather than a prophage-damage-negative control. Exact ColE2/ColE7 reciprocity is blocked because ColE7 is absent from the plasmid library; this harness does not fake it.
+- Majeed et al. 2010 supports sublethal DNase cross-induction and structured mutual exclusion qualitatively. The local diagnostic includes forced-release ColE2/null/kill-null mechanism probes in vitro and in vivo; they exercise cross-induced prophage activation but are not ecological SOS-rate estimates. In this harness `cole2_kill_null` is a true carriage-matched damage-negative control: it zeroes receptor mortality, bacteriocin SOS cross-induction, and prophage nuclease damage. The former sublethal-damage behavior is retained only in the distinctly named `cole2_sublethal_dnase` probe. Exact ColE2/ColE7 reciprocity is blocked because ColE7 is absent from the plasmid library; this harness does not fake it.
 - Henrot 2026 is unreviewed observational context only and is never a hard falsification gate.
 - Bosák et al. 2018 distinguishes streptomycin-opened niche expansion from normal flora. Those mouse regimes carry separate `host_regime_class` / `mouse_niche_regime` metadata and must not be merged with germ-free/dixenic mechanistic rows. The germ-free/monoxenic template removes complex background VBF; conventional/streptomycin-SPF templates use explicitly labelled unvalidated high/reduced VBF niche-density proxies rather than claiming quantitative Bosák calibration.
 
@@ -65,13 +65,13 @@ No full array is authorized. Before any AWS Batch submission:
 3. a canary of at least 20 paired seeds at one factorial cell,
 4. stop and report for user review.
 
-## Authorized one-cell canary package
+## Authorized two-cell canary package
 
-`prepare_canary.py` packages exactly one operational canary cell. The default is the cheapest mechanistic B12/DNase contrast cell: `murine_monoxenic` + `vitro` + `1pM` + `inducible_lysogen`, with paired `null`, `cole2`, and `cole2_kill_null` arms at 20 seeds (`20261211..20261230`, 60 array children). This is a Batch/geometry/rate-integration canary, not a full factorial or ecological effect-size readout. Generate it with:
+`prepare_canary.py` packages exactly two operational canary cells. Cell 1 is the unjammed chemostat `murine_monoxenic` + `vitro` + `1pM` + `inducible_lysogen` contrast with paired `null`, `cole2`, true `cole2_kill_null`, and `cole2_sublethal_dnase` arms at 20 seeds (80 array children). Cell 2 is the representative `murine_monoxenic` + `vivo` + `1pM` + `inducible_lysogen` contrast with paired `null`, `cole2`, and true `cole2_kill_null` arms at the same 20 seeds (60 array children), for 140 total. This is a Batch/geometry/rate-integration/runtime canary, not a full factorial or ecological effect-size readout. Generate it with:
 
 ```bash
 python/.venv311/bin/python experiments/prophage_biocontainment/prepare_canary.py \
   --output-dir experiments/prophage_biocontainment/canary_package
 ```
 
-`collect_canary.py` downloads the numbered Batch outputs with boto3, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. Install the optional AWS dependency with `(cd python && pip install -e ".[aws]")` or `pip install boto3` before collection, and run it with the intended AWS profile in the environment (for Devin, `AWS_PROFILE=gutibm AWS_REGION=us-east-1`). Raw `canary_run/` HDF5 payloads are transient and ignored; the committed `canary_snapshot/` tree retains only lightweight metadata, per-arm `summary.csv`/`provenance.json`, and aggregate analysis outputs. The full factorial remains unauthorized after the canary until explicit user review.
+`collect_canary.py` downloads the numbered Batch outputs with boto3, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. Install the optional AWS dependency with `(cd python && pip install -e ".[aws]")` or `pip install boto3` before collection, and run it with the intended AWS profile in the environment (for Devin, `AWS_PROFILE=gutibm AWS_REGION=us-east-1`). Raw `canary_run/` HDF5 payloads are transient and ignored; the committed `canary_snapshot/` tree retains only lightweight metadata, per-arm `summary.csv`/`provenance.json`, and aggregate analysis outputs. The collector also measures per-arm Batch GPU wall-clock runtime, reports cost scaling at the declared canonical g5.2xlarge Spot table price, and compares the 288-cell x 10-seed breadth projection with a prioritized >=20-seed core factorial. The full factorial remains unauthorized after the canary until explicit user review.
