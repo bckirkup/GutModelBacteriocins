@@ -17,10 +17,19 @@ def _load_collect_module():
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sibling_modules = ("design", "prepare")
+    prior_modules = {name: sys.modules.get(name) for name in sibling_modules}
+    for name in sibling_modules:
+        sys.modules.pop(name, None)
     try:
         spec.loader.exec_module(module)
     finally:
         sys.path.remove(str(script_path.parent))
+        for name, prior in prior_modules.items():
+            if prior is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = prior
     return module
 
 
