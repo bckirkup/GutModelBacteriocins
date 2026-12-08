@@ -215,6 +215,16 @@ def max_finite(rows: list[dict[str, str]], key: str) -> float:
     return max(values) if values else math.nan
 
 
+def json_safe(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_safe(item) for item in value]
+    return value
+
+
 def load_optional_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
@@ -586,7 +596,11 @@ def main(argv: list[str] | None = None) -> int:
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record)
-    write_text_file(args.summary_json, json.dumps(summary, indent=1, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(
+        args.summary_json,
+        json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",
+        allow_external=True,
+    )
     write_text_file(args.ledger, render_ledger(summary), allow_external=True)
     print(
         f"canary summary: downloads={summary['download_success_count']}/{summary['array_size']} "

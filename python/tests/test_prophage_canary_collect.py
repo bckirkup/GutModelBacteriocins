@@ -107,3 +107,13 @@ def test_aws_record_accepts_matching_identity() -> None:
     manifest = {"execution_source_sha": "abc123", "array_size": 60}
 
     collect.validate_aws_record(record, "s3://bucket/this-run/outputs", manifest)
+
+
+def test_json_safe_converts_nonfinite_values_for_strict_json() -> None:
+    collect = _load_collect_module()
+    payload = {"nested": [{"missing": float("nan"), "ok": 1.0}]}
+
+    encoded = collect.json.dumps(collect.json_safe(payload), allow_nan=False)
+
+    assert collect.json.loads(encoded)["nested"][0]["missing"] is None
+    assert collect.json.loads(encoded)["nested"][0]["ok"] == pytest.approx(1.0)
