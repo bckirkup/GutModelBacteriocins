@@ -3,3 +3,10 @@
 # makes the container fail with exit 127 ("bash\r: No such file or directory").
 *.sh text eol=lf
 deploy/aws/entry.sh text eol=lf
+
+# Committed campaign readouts are generated evidence artifacts. Keep the small
+# human-authored ledger reviewable, but exclude machine-generated CSV/JSON rows
+# from Devin Review's diff-size budget.
+experiments/prophage_biocontainment/canary_snapshot/** linguist-generated
+experiments/prophage_biocontainment/CANARY_SUMMARY.json linguist-generated
+experiments/prophage_biocontainment/CANARY_AWS_RECORD.json linguist-generated
