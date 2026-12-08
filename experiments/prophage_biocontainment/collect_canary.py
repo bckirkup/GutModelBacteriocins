@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Collect and summarize the one-cell Spec 14 prophage canary.
+
+Downloads array-child `output.h5.gz` objects, reconstructs per-arm analysis
+directories from the committed package manifest, runs the standard analyzer,
+and writes a bounded canary ledger.  This script never submits or resubmits
+Batch jobs and never authorizes the full factorial array.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import json
+import math
+import re
+import statistics
+from pathlib import Path
+from typing import Any
+
+from analyze import main as analyze_main
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
+from prepare import OUTPUT_H5, render_json, write_rendered_json
+
+ROOT = Path(__file__).resolve().parent
+ARM_METADATA_JSON = "arm_metadata.json"
+S3_PREFIX_RE = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._/-]*)?$")
+ARM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package-dir", type=Path, default=ROOT / "canary_package")
+    parser.add_argument("--s3-output-prefix", required=True)
+    parser.add_argument("--run-root", type=Path, default=ROOT / "canary_run")
+    parser.add_argument("--ledger", type=Path, default=ROOT / "CANARY_LEDGER.md")
+    parser.add_argument("--summary-json", type=Path, default=ROOT / "CANARY_SUMMARY.json")
+    parser.add_argument("--skip-download", action="store_true")
+    return parser.parse_args(argv)
+
+
+def load_manifest(package_dir: Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
+
+
+def checked_s3_prefix(prefix: str) -> str:
+    if not S3_PREFIX_RE.fullmatch(prefix):
+        raise ValueError(f"unsafe S3 output prefix: {prefix!r}")
+    return prefix.rstrip("/")
+
+
+def validated_array_index(arm: dict[str, Any], array_size: int) -> int:
+    raw = arm.get("array_index")
+    if isinstance(raw, bool) or not isinstance(raw, int) or not 0 <= raw < array_size:
+        raise ValueError(f"invalid array index in canary manifest for arm {arm.get('arm')!r}: {raw!r}")
+    return raw
+
+
+def validated_arm_name(arm: dict[str, Any]) -> str:
+    name = arm.get("arm")
+    if not isinstance(name, str) or not ARM_NAME_RE.fullmatch(name):
+        raise ValueError(f"unsafe arm name in canary manifest: {name!r}")
+    return name
+
+
+def expected_arm_names(manifest: dict[str, Any]) -> set[str]:
+    names = [validated_arm_name(arm) for arm in manifest["arms"]]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate arm names in canary manifest would overwrite per-arm outputs")
+    return set(names)
+
+
+def reject_unexpected_arm_dirs(run_root: Path, expected: set[str]) -> None:
+    present = {path.name for path in run_root.iterdir() if path.is_dir() and path.name != "analysis"}
+    unexpected = sorted(present - expected)
+    if unexpected:
+        raise FileExistsError(
+            f"run directory contains outputs outside this canary package: {unexpected[0]}; "
+            "use a fresh run directory instead of mixing canary results"
+        )
+
+
+def s3_client_and_errors() -> tuple[Any, tuple[type[Exception], ...]]:
+    try:
+        import boto3
+        from botocore.exceptions import BotoCoreError, ClientError
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("collect_canary downloads require boto3; install the python aws extra") from exc
+    return boto3.client("s3"), (BotoCoreError, ClientError)
+
+
+def parse_s3_prefix(prefix: str) -> tuple[str, str]:
+    without_scheme = prefix.removeprefix("s3://")
+    bucket, separator, base_key = without_scheme.partition("/")
+    if not separator:
+        base_key = ""
+    return bucket, base_key.strip("/")
+
+
+def download_one(
+    client: Any,
+    download_errors: tuple[type[Exception], ...],
+    bucket: str,
+    base_key: str,
+    arm: dict[str, Any],
+    arm_dir: Path,
+    array_size: int,
+) -> dict[str, Any]:
+    index = validated_array_index(arm, array_size)
+    validated_arm_name(arm)
+    key = f"{base_key}/{index}/output.h5.gz" if base_key else f"{index}/output.h5.gz"
+    uri = f"s3://{bucket}/{key}"
+    gz_path = arm_dir / "output.h5.gz"
+    row = {"arm": arm["arm"], "array_index": index, "uri": uri, "download_rc": 0}
+    try:
+        client.download_file(bucket, key, str(gz_path))
+    except download_errors as exc:
+        row["download_rc"] = 1
+        row["download_error"] = f"{type(exc).__name__}: {exc}"[-500:]
+        return row
+    gz_bytes = gz_path.read_bytes()
+    (arm_dir / OUTPUT_H5).write_bytes(gzip.decompress(gz_bytes))
+    row["output_bytes"] = len(gz_bytes)
+    return row
+
+
+def download_outputs(manifest: dict[str, Any], prefix: str, run_root: Path) -> list[dict[str, Any]]:
+    rows = []
+    array_size = int(manifest["array_size"])
+    client, download_errors = s3_client_and_errors()
+    bucket, base_key = parse_s3_prefix(prefix)
+    for arm in manifest["arms"]:
+        arm_dir = prepare_output_directory(run_root / validated_arm_name(arm))
+        write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
+        rows.append(download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size))
+    write_rendered_json(run_root / "download_rows.json", render_json({"rows": rows}))
+    return rows
+
+
+def metadata_row(arm: dict[str, Any]) -> dict[str, Any]:
+    excluded = {"array_index", "arm", "kind", "input_sha256"}
+    return {key: value for key, value in arm.items() if key not in excluded}
+
+
+def read_analysis_rows(run_root: Path) -> list[dict[str, str]]:
+    path = run_root / "analysis" / "summary_by_arm.csv"
+    if not path.exists():
+        return []
+    with path.open(newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def float_value(row: dict[str, Any], key: str) -> float:
+    try:
+        return float(row.get(key, math.nan) or math.nan)
+    except (TypeError, ValueError):
+        return math.nan
+
+
+def finite_values(rows: list[dict[str, Any]], key: str) -> list[float]:
+    return [value for value in (float_value(row, key) for row in rows) if math.isfinite(value)]
+
+
+def distribution(values: list[float]) -> dict[str, float | int]:
+    if not values:
+        return {"n": 0}
+    return {
+        "n": len(values),
+        "mean": statistics.fmean(values),
+        "median": statistics.median(values),
+        "minimum": min(values),
+        "maximum": max(values),
+    }
+
+
+def truthy(row: dict[str, Any], key: str) -> bool:
+    return str(row.get(key, "")).lower() == "true"
+
+
+def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
+    toxins = sorted({row.get("toxin_arm", "") for row in rows if row.get("toxin_arm")})
+    by_toxin = {}
+    for toxin in toxins:
+        subset = [row for row in rows if row.get("toxin_arm") == toxin and row.get("analysis_status") == "ok"]
+        by_toxin[toxin] = {
+            "completed_analysis_rows": len(subset),
+            "inductions": distribution(finite_values(subset, "prophage_inductions")),
+            "inducible_rate_per_bacterium_day": distribution(
+                finite_values(subset, "prophage_rate_inducible_per_bacterium_day")
+            ),
+            "community_rate_per_bacterium_day": distribution(
+                finite_values(subset, "prophage_rate_community_per_bacterium_day")
+            ),
+        }
+    return by_toxin
+
+
+def paired_row_index(rows: list[dict[str, str]]) -> dict[tuple[str, int], dict[str, str]]:
+    return {
+        (row.get("toxin_arm", ""), int(float(row.get("seed", "0") or 0))): row
+        for row in rows
+        if row.get("seed")
+    }
+
+
+def paired_deltas(
+    indexed: dict[tuple[str, int], dict[str, str]],
+    left: str,
+    right: str,
+) -> tuple[list[float], list[float]]:
+    induction_deltas = []
+    rate_deltas = []
+    for (toxin, seed), row in indexed.items():
+        if toxin != left or (right, seed) not in indexed:
+            continue
+        other = indexed[(right, seed)]
+        if row.get("analysis_status") != "ok" or other.get("analysis_status") != "ok":
+            continue
+        induction_deltas.append(float_value(row, "prophage_inductions") - float_value(other, "prophage_inductions"))
+        rate_deltas.append(
+            float_value(row, "prophage_rate_inducible_per_bacterium_day")
+            - float_value(other, "prophage_rate_inducible_per_bacterium_day")
+        )
+    return induction_deltas, rate_deltas
+
+
+def paired_contrasts(rows: list[dict[str, str]]) -> dict[str, Any]:
+    indexed = paired_row_index(rows)
+    contrasts = {}
+    for left, right, label in [
+        ("cole2", "null", "cole2_minus_null"),
+        ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
+    ]:
+        induction_deltas, rate_deltas = paired_deltas(indexed, left, right)
+        contrasts[label] = {
+            "paired_seed_count": len(induction_deltas),
+            "induction_delta": distribution(induction_deltas),
+            "inducible_rate_delta_per_bacterium_day": distribution(rate_deltas),
+        }
+    return contrasts
+
+
+def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
+    expected_sha = str(manifest.get("execution_source_sha", ""))
+    ok_rows = [row for row in rows if row.get("analysis_status") == "ok"]
+    sha_mismatches = sorted(
+        row.get("arm", "")
+        for row in ok_rows
+        if row.get("git_sha") and not expected_sha.startswith(str(row.get("git_sha")))
+    )
+    missing_sha = sorted(row.get("arm", "") for row in ok_rows if not row.get("git_sha"))
+    expected_names = {str(arm.get("arm")) for arm in manifest.get("arms", [])}
+    ok_analyzed = {row.get("arm") for row in ok_rows}
+    incomplete_arms = sorted(
+        str(arm.get("arm")) for arm in manifest.get("arms", []) if str(arm.get("arm")) not in ok_analyzed
+    )
+    return {
+        "observed_execution_git_shas": sorted({str(row.get("git_sha")) for row in ok_rows if row.get("git_sha")}),
+        "execution_sha_mismatch_count": len(sha_mismatches),
+        "execution_sha_mismatch_arms": sha_mismatches,
+        "execution_sha_missing_arms": missing_sha,
+        "incomplete_analysis_count": len(incomplete_arms),
+        "incomplete_analysis_arms": incomplete_arms,
+        "expected_arm_count": len(expected_names),
+    }
+
+
+def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "package": manifest.get("package"),
+        "execution_source_sha": manifest.get("execution_source_sha"),
+        **identity_completeness(rows, manifest),
+        "array_size": manifest.get("array_size"),
+        "paired_seed_count": manifest.get("paired_seed_count"),
+        "canary_cell": manifest.get("canary_cell"),
+        "download_success_count": sum(1 for row in download_rows if row.get("download_rc") == 0),
+        "download_failure_count": sum(1 for row in download_rows if row.get("download_rc") != 0),
+        "analysis_ok_count": sum(1 for row in rows if row.get("analysis_status") == "ok"),
+        "false_zero_violation_count": sum(1 for row in rows if truthy(row, "false_zero_rate_violation")),
+        "scope_metadata_violation_count": sum(1 for row in rows if truthy(row, "scope_metadata_violation")),
+        "by_toxin_arm": summarize_by_toxin(rows),
+        "paired_contrasts": paired_contrasts(rows),
+        "full_factorial_authorized": False,
+    }
+
+
+def render_ledger(summary: dict[str, Any]) -> str:
+    lines = [
+        "# Spec 14 prophage one-cell canary ledger",
+        "",
+        "Scope: operational canary only. This is not a full factorial result and does not authorize the full AWS Batch array.",
+        "",
+        f"Execution SHA: `{summary.get('execution_source_sha')}`",
+        f"Cell: `{json.dumps(summary.get('canary_cell'), sort_keys=True)}`",
+        "",
+        "## Measured completion and guardrails",
+        "",
+        f"- Array size: {summary.get('array_size')} arms across {summary.get('paired_seed_count')} paired seeds.",
+        f"- Downloads succeeded: {summary.get('download_success_count')}; failed: {summary.get('download_failure_count')}.",
+        f"- Analyzer-ok rows: {summary.get('analysis_ok_count')}/{summary.get('expected_arm_count')}.",
+        f"- Incomplete analyses: {summary.get('incomplete_analysis_count')}.",
+        f"- Execution-SHA mismatches: {summary.get('execution_sha_mismatch_count')}; missing SHA rows: {len(summary.get('execution_sha_missing_arms', []))}.",
+        f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
+        f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
+        "",
+        "## Measured toxin-arm distributions",
+        "",
+        "| arm | n | inductions median [min,max] | inducible-rate median /bact/day |",
+        "|---|---:|---:|---:|",
+    ]
+    for toxin, values in sorted(summary.get("by_toxin_arm", {}).items()):
+        inductions = values["inductions"]
+        rates = values["inducible_rate_per_bacterium_day"]
+        lines.append(
+            f"| {toxin} | {inductions.get('n', 0)} | {inductions.get('median', math.nan):.6g} "
+            f"[{inductions.get('minimum', math.nan):.6g},{inductions.get('maximum', math.nan):.6g}] | "
+            f"{rates.get('median', math.nan):.6g} |"
+        )
+    lines += [
+        "",
+        "## Paired-seed contrasts",
+        "",
+        "```json",
+        json.dumps(summary.get("paired_contrasts", {}), indent=1, sort_keys=True),
+        "```",
+        "",
+        "## Interpretation boundaries",
+        "",
+        "- Measured: completion counts, guardrail violations, paired distributions, and contrasts at the execution SHA above.",
+        "- Inferred: only mechanisms directly exposed by the arm metadata; no ecological effect-size claim is made from this operational canary.",
+        "- Hypothesis: any mechanism suggested by one seed or one trace remains a hypothesis until reviewed across the full factorial.",
+        "- Kill-null zeroes receptor mortality and bacteriocin SOS cross-induction while retaining nuclease exposure in the prophage DNA-damage Hill term; it is a sublethal-damage probe, not a prophage-damage-negative control.",
+        "- The full factorial remains unauthorized pending user review of this canary.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    manifest = load_manifest(args.package_dir)
+    prefix = checked_s3_prefix(args.s3_output_prefix)
+    run_root = prepare_output_directory(args.run_root)
+    reject_unexpected_arm_dirs(run_root, expected_arm_names(manifest))
+    if args.skip_download:
+        download_rows = []
+    else:
+        download_rows = download_outputs(manifest, prefix, run_root)
+    analysis_rc = analyze_main(["--run-root", str(run_root)])
+    rows = read_analysis_rows(run_root)
+    summary = summarize_rows(rows, download_rows, manifest)
+    write_text_file(args.summary_json, json.dumps(summary, indent=1, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(args.ledger, render_ledger(summary), allow_external=True)
+    print(
+        f"canary summary: downloads={summary['download_success_count']}/{summary['array_size']} "
+        f"false_zero={summary['false_zero_violation_count']} scope={summary['scope_metadata_violation_count']}"
+    )
+    failed = (
+        analysis_rc
+        or summary["download_failure_count"]
+        or summary["incomplete_analysis_count"]
+        or summary["execution_sha_mismatch_count"]
+        or summary["execution_sha_missing_arms"]
+    )
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
