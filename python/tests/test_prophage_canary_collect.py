@@ -82,3 +82,28 @@ def test_common_window_reuses_longer_arm_only_through_shared_end(tmp_path) -> No
     assert metrics["time_s"] == pytest.approx(100.0)
     assert metrics["left_inductions"] == pytest.approx(5.0)
     assert metrics["right_inductions"] == pytest.approx(4.0)
+
+
+def test_aws_record_rejects_wrong_output_prefix() -> None:
+    collect = _load_collect_module()
+    record = {
+        "output_s3_prefix": "s3://bucket/other-run/outputs",
+        "execution_source_sha": "abc123",
+        "array_size": 60,
+    }
+    manifest = {"execution_source_sha": "abc123", "array_size": 60}
+
+    with pytest.raises(ValueError, match="output_s3_prefix"):
+        collect.validate_aws_record(record, "s3://bucket/this-run/outputs", manifest)
+
+
+def test_aws_record_accepts_matching_identity() -> None:
+    collect = _load_collect_module()
+    record = {
+        "output_s3_prefix": "s3://bucket/this-run/outputs",
+        "execution_source_sha": "abc123",
+        "array_size": 60,
+    }
+    manifest = {"execution_source_sha": "abc123", "array_size": 60}
+
+    collect.validate_aws_record(record, "s3://bucket/this-run/outputs", manifest)

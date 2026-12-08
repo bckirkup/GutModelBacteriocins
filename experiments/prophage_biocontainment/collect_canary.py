@@ -221,6 +221,23 @@ def load_optional_json(path: Path) -> dict[str, Any]:
     return json.loads(validate_input_path(path).read_text())
 
 
+def validate_aws_record(record: dict[str, Any], output_prefix: str, manifest: dict[str, Any]) -> None:
+    if not record:
+        return
+    mismatches = []
+    if record.get("output_s3_prefix") != output_prefix:
+        mismatches.append("output_s3_prefix")
+    if record.get("execution_source_sha") != manifest.get("execution_source_sha"):
+        mismatches.append("execution_source_sha")
+    if record.get("array_size") != manifest.get("array_size"):
+        mismatches.append("array_size")
+    if mismatches:
+        raise ValueError(
+            "AWS record does not match this canary collection; refusing to attribute results: "
+            + ",".join(mismatches)
+        )
+
+
 def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     toxins = sorted({row.get("toxin_arm", "") for row in rows if row.get("toxin_arm")})
     by_toxin = {}
@@ -564,9 +581,11 @@ def main(argv: list[str] | None = None) -> int:
         download_rows = []
     else:
         download_rows = download_outputs(manifest, prefix, run_root)
+    aws_record = load_optional_json(args.aws_record)
+    validate_aws_record(aws_record, prefix, manifest)
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
-    summary = summarize_rows(rows, download_rows, manifest, run_root, load_optional_json(args.aws_record))
+    summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record)
     write_text_file(args.summary_json, json.dumps(summary, indent=1, sort_keys=True) + "\n", allow_external=True)
     write_text_file(args.ledger, render_ledger(summary), allow_external=True)
     print(
