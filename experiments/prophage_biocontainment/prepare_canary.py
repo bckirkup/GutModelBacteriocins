@@ -114,7 +114,7 @@ def write_cell_configs(
             "arm": name,
             "seed": meta_seed(cfg),
             "kind": "factorial",
-            "input_sha256": hashlib.sha256(rendered_input.encode()).hexdigest(),
+            "input_sha256": hashlib.sha256((job_dir / INPUT_JSON).read_bytes()).hexdigest(),
             **meta,
         })
     return rows
