@@ -197,3 +197,15 @@ def test_write_text_file_preserves_previous_on_fsync_error(
 
     assert target.read_text(encoding="utf-8") == "original"
     assert list(tmp_path.iterdir()) == [target]
+
+def test_write_text_file_replaces_output_when_fchmod_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "out.txt"
+    write_text_file(target, "original", allow_external=True)
+    monkeypatch.delattr("os.fchmod")
+
+    write_text_file(target, "replacement", allow_external=True)
+
+    assert target.read_text() == "replacement"
+
