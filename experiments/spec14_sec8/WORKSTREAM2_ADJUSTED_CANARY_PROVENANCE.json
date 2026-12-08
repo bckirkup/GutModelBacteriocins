@@ -1,0 +1,46 @@
+{
+  "aws_batch_submitted": false,
+  "cell": {
+    "assay": "vitro_chemostat",
+    "carbon_feed_mol_m3": 0.01,
+    "carriage_cost": 0.003,
+    "corrinoid_analog_kd_ratio": 1.4766666666666666,
+    "corrinoid_total_mol_m3": 4.43e-05,
+    "effective_b12_mol_m3": 3e-06,
+    "free_fraction": 0.1,
+    "iron_mode": "normal",
+    "sos_mode": "nutrient_hetero60"
+  },
+  "completion": "60/60 horizon_reached",
+  "generated_utc": "2026-12-08T00:16:00Z",
+  "measured_provenance_git_sha": "1ba653139746233ca6a9de9f591bd416120c4705-dirty",
+  "note": "HDF5 git_sha is dirty because experiment Python/shell files were uncommitted at build time; no C++ mechanism files differed from origin/main 1ba6531. Generator corner is commit 808fc02.",
+  "seeds": [
+    20261201,
+    20261202,
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210,
+    20261211,
+    20261212,
+    20261213,
+    20261214,
+    20261215,
+    20261216,
+    20261217,
+    20261218,
+    20261219,
+    20261220
+  ],
+  "status": "complete_local_adjusted_canary",
+  "treatments": [
+    "producer",
+    "kill_null",
+    "null"
+  ]
+}
