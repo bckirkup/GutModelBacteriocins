@@ -19,12 +19,13 @@ from pathlib import Path
 from typing import Any
 
 from analyze import main as analyze_main
+from prepare import OUTPUT_H5, render_json, write_rendered_json
+
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
     write_text_file,
 )
-from prepare import OUTPUT_H5, render_json, write_rendered_json
 
 ROOT = Path(__file__).resolve().parent
 ARM_METADATA_JSON = "arm_metadata.json"
@@ -186,6 +187,10 @@ def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
     by_toxin = {}
     for toxin in toxins:
         subset = [row for row in rows if row.get("toxin_arm") == toxin and row.get("analysis_status") == "ok"]
+        causes: dict[str, int] = {}
+        for row in subset:
+            cause = row.get("termination_cause", "unknown") or "unknown"
+            causes[cause] = causes.get(cause, 0) + 1
         by_toxin[toxin] = {
             "completed_analysis_rows": len(subset),
             "inductions": distribution(finite_values(subset, "prophage_inductions")),
@@ -195,6 +200,8 @@ def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
             "community_rate_per_bacterium_day": distribution(
                 finite_values(subset, "prophage_rate_community_per_bacterium_day")
             ),
+            "termination_time_s": distribution(finite_values(subset, "termination_time_s")),
+            "termination_causes": causes,
         }
     return by_toxin
 
@@ -244,6 +251,101 @@ def paired_contrasts(rows: list[dict[str, str]]) -> dict[str, Any]:
     return contrasts
 
 
+def read_arm_timeseries(run_root: Path, arm_name: str) -> list[dict[str, str]]:
+    if not ARM_NAME_RE.fullmatch(arm_name):
+        raise ValueError(f"unsafe arm name for timeseries read: {arm_name!r}")
+    path = validate_input_path(run_root / arm_name / "summary.csv")
+    with path.open(newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def row_at_or_before(rows: list[dict[str, str]], time_s: float) -> dict[str, str] | None:
+    eligible = [row for row in rows if float_value(row, "time_s") <= time_s + 1e-6]
+    if not eligible:
+        return None
+    return max(eligible, key=lambda row: float_value(row, "time_s"))
+
+
+def cumulative_rate_per_day(row: dict[str, str], exposure_key: str) -> float:
+    inductions = float_value(row, "prophage_inductions")
+    exposure = float_value(row, exposure_key)
+    if not math.isfinite(inductions) or not math.isfinite(exposure) or exposure <= 0.0:
+        return math.nan
+    return inductions / exposure * 86400.0
+
+
+def common_window_metrics(
+    left_rows: list[dict[str, str]],
+    right_rows: list[dict[str, str]],
+) -> dict[str, float] | None:
+    if not left_rows or not right_rows:
+        return None
+    end_time = min(float_value(left_rows[-1], "time_s"), float_value(right_rows[-1], "time_s"))
+    if not math.isfinite(end_time) or end_time <= 0.0:
+        return None
+    left = row_at_or_before(left_rows, end_time)
+    right = row_at_or_before(right_rows, end_time)
+    if left is None or right is None:
+        return None
+    return {
+        "time_s": end_time,
+        "left_inductions": float_value(left, "prophage_inductions"),
+        "right_inductions": float_value(right, "prophage_inductions"),
+        "left_inducible_rate": cumulative_rate_per_day(left, "prophage_inducible_bacterium_seconds"),
+        "right_inducible_rate": cumulative_rate_per_day(right, "prophage_inducible_bacterium_seconds"),
+        "left_community_rate": cumulative_rate_per_day(left, "prophage_bacterium_seconds"),
+        "right_community_rate": cumulative_rate_per_day(right, "prophage_bacterium_seconds"),
+    }
+
+
+def paired_common_window_contrasts(rows: list[dict[str, str]], run_root: Path) -> dict[str, Any]:
+    indexed = paired_row_index(rows)
+    timeseries: dict[str, list[dict[str, str]]] = {}
+
+    def arm_series(row: dict[str, str]) -> list[dict[str, str]]:
+        arm = row.get("arm", "")
+        if arm not in timeseries:
+            timeseries[arm] = read_arm_timeseries(run_root, arm)
+        return timeseries[arm]
+
+    contrasts = {}
+    for left_name, right_name, label in [
+        ("cole2", "null", "cole2_minus_null"),
+        ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
+    ]:
+        induction_deltas = []
+        inducible_rate_deltas = []
+        community_rate_deltas = []
+        common_times = []
+        for (toxin, seed), left in indexed.items():
+            if toxin != left_name or (right_name, seed) not in indexed:
+                continue
+            right = indexed[(right_name, seed)]
+            if left.get("analysis_status") != "ok" or right.get("analysis_status") != "ok":
+                continue
+            metrics = common_window_metrics(arm_series(left), arm_series(right))
+            if metrics is None:
+                continue
+            induction_delta = metrics["left_inductions"] - metrics["right_inductions"]
+            inducible_delta = metrics["left_inducible_rate"] - metrics["right_inducible_rate"]
+            community_delta = metrics["left_community_rate"] - metrics["right_community_rate"]
+            if math.isfinite(induction_delta):
+                induction_deltas.append(induction_delta)
+            if math.isfinite(inducible_delta):
+                inducible_rate_deltas.append(inducible_delta)
+            if math.isfinite(community_delta):
+                community_rate_deltas.append(community_delta)
+            common_times.append(metrics["time_s"])
+        contrasts[label] = {
+            "paired_seed_count": len(induction_deltas),
+            "common_window_time_s": distribution(common_times),
+            "induction_delta": distribution(induction_deltas),
+            "inducible_rate_delta_per_bacterium_day": distribution(inducible_rate_deltas),
+            "community_rate_delta_per_bacterium_day": distribution(community_rate_deltas),
+        }
+    return contrasts
+
+
 def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
     expected_sha = str(manifest.get("execution_source_sha", ""))
     ok_rows = [row for row in rows if row.get("analysis_status") == "ok"]
@@ -269,7 +371,12 @@ def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) 
     }
 
 
-def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, Any]:
+def summarize_rows(
+    rows: list[dict[str, str]],
+    download_rows: list[dict[str, Any]],
+    manifest: dict[str, Any],
+    run_root: Path,
+) -> dict[str, Any]:
     return {
         "package": manifest.get("package"),
         "execution_source_sha": manifest.get("execution_source_sha"),
@@ -283,7 +390,8 @@ def summarize_rows(rows: list[dict[str, str]], download_rows: list[dict[str, Any
         "false_zero_violation_count": sum(1 for row in rows if truthy(row, "false_zero_rate_violation")),
         "scope_metadata_violation_count": sum(1 for row in rows if truthy(row, "scope_metadata_violation")),
         "by_toxin_arm": summarize_by_toxin(rows),
-        "paired_contrasts": paired_contrasts(rows),
+        "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
+        "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "full_factorial_authorized": False,
     }
 
@@ -309,8 +417,8 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "",
         "## Measured toxin-arm distributions",
         "",
-        "| arm | n | inductions median [min,max] | inducible-rate median /bact/day |",
-        "|---|---:|---:|---:|",
+        "| arm | n | inductions median [min,max] | inducible-rate median /bact/day | termination median s | causes |",
+        "|---|---:|---:|---:|---:|---|",
     ]
     for toxin, values in sorted(summary.get("by_toxin_arm", {}).items()):
         inductions = values["inductions"]
@@ -318,14 +426,18 @@ def render_ledger(summary: dict[str, Any]) -> str:
         lines.append(
             f"| {toxin} | {inductions.get('n', 0)} | {inductions.get('median', math.nan):.6g} "
             f"[{inductions.get('minimum', math.nan):.6g},{inductions.get('maximum', math.nan):.6g}] | "
-            f"{rates.get('median', math.nan):.6g} |"
+            f"{rates.get('median', math.nan):.6g} | "
+            f"{values.get('termination_time_s', {}).get('median', math.nan):.6g} | "
+            f"{json.dumps(values.get('termination_causes', {}), sort_keys=True)} |"
         )
     lines += [
         "",
-        "## Paired-seed contrasts",
+        "## Paired-seed common-window contrasts",
+        "",
+        "These inferential contrasts truncate each pair at `min(t_end_treatment, t_end_control)` because dysbiosis-guard termination times differ across arms. Final-window values in the machine-readable summary are descriptive only and are not count-comparable across unequal durations.",
         "",
         "```json",
-        json.dumps(summary.get("paired_contrasts", {}), indent=1, sort_keys=True),
+        json.dumps(summary.get("paired_contrasts_common_window", {}), indent=1, sort_keys=True),
         "```",
         "",
         "## Interpretation boundaries",
@@ -351,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
         download_rows = download_outputs(manifest, prefix, run_root)
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
-    summary = summarize_rows(rows, download_rows, manifest)
+    summary = summarize_rows(rows, download_rows, manifest, run_root)
     write_text_file(args.summary_json, json.dumps(summary, indent=1, sort_keys=True) + "\n", allow_external=True)
     write_text_file(args.ledger, render_ledger(summary), allow_external=True)
     print(
