@@ -82,3 +82,14 @@ def test_upload_inputs_rejects_post_packaging_hash_change(tmp_path) -> None:
     else:
         raise AssertionError("upload_inputs accepted a changed input")
 
+def test_platform_manifest_digest_skips_attestation_entries() -> None:
+    submit = _load_submit_module()
+    index = {
+        "manifests": [
+            {"digest": "sha256:attestation", "platform": {"os": "unknown", "architecture": "unknown"}},
+            {"digest": "sha256:image", "platform": {"os": "linux", "architecture": "amd64"}},
+        ]
+    }
+
+    assert submit.platform_manifest_digest(index) == "sha256:image"
+

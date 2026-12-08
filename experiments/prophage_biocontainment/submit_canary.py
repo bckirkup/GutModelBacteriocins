@@ -98,13 +98,27 @@ def image_reference_parts(image: str) -> tuple[str, str]:
     return repository, f"sha256:{digest}"
 
 
-def image_revision(ecr: Any, image: str) -> str:
-    repository, digest = image_reference_parts(image)
+def fetch_image_manifest(ecr: Any, repository: str, digest: str) -> dict[str, Any]:
     response = ecr.batch_get_image(repositoryName=repository, imageIds=[{"imageDigest": digest}])
     images = response.get("images", [])
     if len(images) != 1:
-        raise ValueError(f"ECR did not return exactly one image for {image}")
-    manifest = json.loads(images[0]["imageManifest"])
+        raise ValueError(f"ECR did not return exactly one image manifest for {digest}")
+    return json.loads(images[0]["imageManifest"])
+
+
+def platform_manifest_digest(index: dict[str, Any]) -> str:
+    for candidate in index.get("manifests", []):
+        platform = candidate.get("platform", {})
+        if platform.get("os") == "linux" and platform.get("architecture") == "amd64":
+            return str(candidate["digest"])
+    raise ValueError("image index lacks a linux/amd64 image manifest")
+
+
+def image_revision(ecr: Any, image: str) -> str:
+    repository, digest = image_reference_parts(image)
+    manifest = fetch_image_manifest(ecr, repository, digest)
+    if "config" not in manifest:
+        manifest = fetch_image_manifest(ecr, repository, platform_manifest_digest(manifest))
     config_digest = manifest.get("config", {}).get("digest")
     if not config_digest:
         raise ValueError(f"image manifest for {image} lacks a config digest")
