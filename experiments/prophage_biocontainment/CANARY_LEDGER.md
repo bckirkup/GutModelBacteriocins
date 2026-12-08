@@ -116,5 +116,5 @@ These inferential contrasts truncate each pair at `min(t_end_treatment, t_end_co
 - Inferred: only mechanisms directly exposed by the arm metadata; no ecological effect-size claim is made from this operational canary.
 - Hypothesis: any mechanism suggested by one seed or one trace remains a hypothesis until reviewed across the full factorial.
 - Kill-null zeroes receptor mortality and bacteriocin SOS cross-induction while retaining nuclease exposure in the prophage DNA-damage Hill term; it is a sublethal-damage probe, not a prophage-damage-negative control.
-- Every arm in this canary terminated through the dysbiosis-density guard before the nominal 21600 s horizon; common-window truncation is therefore required for paired interpretation.
+- Every arm in this canary terminated through the dysbiosis-density guard before its configured horizon; common-window truncation is therefore required for paired interpretation.
 - The full factorial remains unauthorized pending user review of this canary.

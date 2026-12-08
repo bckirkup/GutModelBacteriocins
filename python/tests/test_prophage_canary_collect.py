@@ -117,3 +117,25 @@ def test_json_safe_converts_nonfinite_values_for_strict_json() -> None:
 
     assert collect.json.loads(encoded)["nested"][0]["missing"] is None
     assert collect.json.loads(encoded)["nested"][0]["ok"] == pytest.approx(1.0)
+
+
+def test_termination_interpretation_is_dynamic() -> None:
+    collect = _load_collect_module()
+    all_guard = {
+        "expected_arm_count": 2,
+        "by_toxin_arm": {
+            "null": {"termination_causes": {"dysbiosis_guard": 1}},
+            "cole2": {"termination_causes": {"dysbiosis_guard": 1}},
+        },
+    }
+    mixed = {
+        "expected_arm_count": 2,
+        "by_toxin_arm": {
+            "null": {"termination_causes": {"dysbiosis_guard": 1}},
+            "cole2": {"termination_causes": {"horizon_reached": 1}},
+        },
+    }
+
+    assert "Every arm" in collect.termination_interpretation(all_guard)
+    assert "heterogeneous or incomplete" in collect.termination_interpretation(mixed)
+    assert "21600" not in collect.termination_interpretation(all_guard)
