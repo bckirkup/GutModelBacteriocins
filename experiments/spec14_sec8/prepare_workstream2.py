@@ -85,10 +85,10 @@ def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
             strain["count"] = args.founder_count
 
 
-def arm_name(args: argparse.Namespace, treatment: str, seed: int) -> str:
+def arm_name(args: argparse.Namespace, treatment: str, seed: int, carbon_feed: float) -> str:
     return (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
             f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_"
-            f"cfeed{args.carbon_feed:g}_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
+            f"cfeed{carbon_feed:g}_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -121,9 +121,12 @@ def main(argv: list[str] | None = None) -> None:
                 extra_overrides=kd_overrides,
             )
             apply_run_shape(cfg, args)
-            cfg["_workstream2"] = dict(cell, treatment=treatment, seed=seed)
-            emit(arm_name(args, treatment, seed), cfg,
-                 json.dumps(cell, sort_keys=True), output_root=args.output_dir)
+            actual_feed = cfg[CARBON_BOUNDARY_KEY]
+            arm_cell = dict(cell, carbon_feed_mol_m3=actual_feed,
+                            treatment=treatment, seed=seed)
+            cfg["_workstream2"] = arm_cell
+            emit(arm_name(args, treatment, seed, actual_feed), cfg,
+                 json.dumps(arm_cell, sort_keys=True), output_root=args.output_dir)
 
 
 if __name__ == "__main__":
