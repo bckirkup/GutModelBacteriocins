@@ -813,7 +813,14 @@ def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) 
 
 def runtime_hours_by_regime(rows: list[dict[str, str]]) -> dict[str, list[float]]:
     return {
-        regime: finite_values([row for row in rows if physical_regime(row) == regime], "gpu_wall_clock_hours")
+        regime: [
+            value
+            for value in finite_values(
+                [row for row in rows if physical_regime(row) == regime],
+                "gpu_wall_clock_hours",
+            )
+            if value > 0.0
+        ]
         for regime in sorted({physical_regime(row) for row in rows})
     }
 
@@ -986,7 +993,7 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
         "",
         (f"- Measured canary GPU time: {sizing.get('measured_canary_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${sizing.get('measured_canary_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f} at the declared g5.2xlarge Spot table price)."),
-        f"- Median measured runtime per arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
+        f"- Median measured runtime per started arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
         (f"- 288-cell x 10-seed projection: {projection.get('estimated_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${projection.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}), assuming linear scaling and 144 vitro + 144 vivo cells."),
         f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",

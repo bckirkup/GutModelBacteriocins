@@ -1,0 +1,1264 @@
+{
+ "rows": [
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 0,
+   "bytes": 28182602,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/0/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 1,
+   "bytes": 32501632,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/1/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261211",
+   "array_index": 2,
+   "bytes": 30682350,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/2/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261211",
+   "array_index": 3,
+   "bytes": 30652796,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/3/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 4,
+   "bytes": 28372384,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/4/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 5,
+   "bytes": 31587529,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/5/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261212",
+   "array_index": 6,
+   "bytes": 30163052,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/6/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261212",
+   "array_index": 7,
+   "bytes": 30092495,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/7/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261213",
+   "array_index": 8,
+   "bytes": 27026189,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/8/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261213",
+   "array_index": 9,
+   "bytes": 27975996,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/9/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261213",
+   "array_index": 10,
+   "bytes": 28027329,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/10/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261213",
+   "array_index": 11,
+   "bytes": 28052978,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/11/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261214",
+   "array_index": 12,
+   "bytes": 28287698,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/12/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261214",
+   "array_index": 13,
+   "bytes": 30442202,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/13/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261214",
+   "array_index": 14,
+   "bytes": 29758919,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/14/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261214",
+   "array_index": 15,
+   "bytes": 29682161,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/15/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261215",
+   "array_index": 16,
+   "bytes": 27031586,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/16/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261215",
+   "array_index": 17,
+   "bytes": 30337240,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/17/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261215",
+   "array_index": 18,
+   "bytes": 30046113,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/18/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261215",
+   "array_index": 19,
+   "bytes": 30019088,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/19/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261216",
+   "array_index": 20,
+   "bytes": 28964605,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/20/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261216",
+   "array_index": 21,
+   "bytes": 31182009,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/21/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261216",
+   "array_index": 22,
+   "bytes": 30301294,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/22/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261216",
+   "array_index": 23,
+   "bytes": 30332688,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/23/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261217",
+   "array_index": 24,
+   "bytes": 26873493,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/24/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261217",
+   "array_index": 25,
+   "bytes": 30326665,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/25/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261217",
+   "array_index": 26,
+   "bytes": 31554625,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/26/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261217",
+   "array_index": 27,
+   "bytes": 32487198,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/27/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261218",
+   "array_index": 28,
+   "bytes": 28463132,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/28/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261218",
+   "array_index": 29,
+   "bytes": 31297152,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/29/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261218",
+   "array_index": 30,
+   "bytes": 30625080,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/30/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261218",
+   "array_index": 31,
+   "bytes": 29723396,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/31/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261219",
+   "array_index": 32,
+   "bytes": 28814667,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/32/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261219",
+   "array_index": 33,
+   "bytes": 32238016,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/33/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261219",
+   "array_index": 34,
+   "bytes": 32852105,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/34/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261219",
+   "array_index": 35,
+   "bytes": 30645024,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/35/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261220",
+   "array_index": 36,
+   "bytes": 28530619,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/36/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261220",
+   "array_index": 37,
+   "bytes": 31201812,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/37/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261220",
+   "array_index": 38,
+   "bytes": 29633818,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/38/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261220",
+   "array_index": 39,
+   "bytes": 29561694,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/39/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261221",
+   "array_index": 40,
+   "bytes": 28838752,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/40/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261221",
+   "array_index": 41,
+   "bytes": 31417063,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/41/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261221",
+   "array_index": 42,
+   "bytes": 29856457,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/42/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261221",
+   "array_index": 43,
+   "bytes": 29872921,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/43/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261222",
+   "array_index": 44,
+   "bytes": 28400865,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/44/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261222",
+   "array_index": 45,
+   "bytes": 29365004,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/45/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261222",
+   "array_index": 46,
+   "bytes": 30581127,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/46/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261222",
+   "array_index": 47,
+   "bytes": 30604718,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/47/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261223",
+   "array_index": 48,
+   "bytes": 28860813,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/48/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261223",
+   "array_index": 49,
+   "bytes": 30357260,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/49/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261223",
+   "array_index": 50,
+   "bytes": 30465269,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/50/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261223",
+   "array_index": 51,
+   "bytes": 30567116,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/51/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261224",
+   "array_index": 52,
+   "bytes": 28554230,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/52/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261224",
+   "array_index": 53,
+   "bytes": 29287317,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/53/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261224",
+   "array_index": 54,
+   "bytes": 28978177,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/54/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261224",
+   "array_index": 55,
+   "bytes": 29685657,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/55/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261225",
+   "array_index": 56,
+   "bytes": 27147199,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/56/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261225",
+   "array_index": 57,
+   "bytes": 28994401,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/57/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261225",
+   "array_index": 58,
+   "bytes": 29554112,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/58/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261225",
+   "array_index": 59,
+   "bytes": 30481979,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/59/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261226",
+   "array_index": 60,
+   "bytes": 27131016,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/60/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261226",
+   "array_index": 61,
+   "bytes": 29405154,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/61/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261226",
+   "array_index": 62,
+   "bytes": 30098910,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/62/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261226",
+   "array_index": 63,
+   "bytes": 30922350,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/63/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261227",
+   "array_index": 64,
+   "bytes": 28709406,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/64/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261227",
+   "array_index": 65,
+   "bytes": 31012811,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/65/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261227",
+   "array_index": 66,
+   "bytes": 31280626,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/66/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261227",
+   "array_index": 67,
+   "bytes": 31280617,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/67/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261228",
+   "array_index": 68,
+   "bytes": 27526095,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/68/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261228",
+   "array_index": 69,
+   "bytes": 29933395,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/69/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261228",
+   "array_index": 70,
+   "bytes": 29415524,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/70/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261228",
+   "array_index": 71,
+   "bytes": 29250057,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/71/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261229",
+   "array_index": 72,
+   "bytes": 28232187,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/72/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261229",
+   "array_index": 73,
+   "bytes": 30990045,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/73/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261229",
+   "array_index": 74,
+   "bytes": 30423212,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/74/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261229",
+   "array_index": 75,
+   "bytes": 29508355,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/75/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261230",
+   "array_index": 76,
+   "bytes": 28671602,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/76/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261230",
+   "array_index": 77,
+   "bytes": 28888755,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/77/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261230",
+   "array_index": 78,
+   "bytes": 31358701,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/78/"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261230",
+   "array_index": 79,
+   "bytes": 31260355,
+   "inventory_rc": 0,
+   "object_count": 8,
+   "physical_regime": "vitro",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/79/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 80,
+   "bytes": 1398745160,
+   "inventory_rc": 0,
+   "object_count": 112,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/80/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 81,
+   "bytes": 1273636708,
+   "inventory_rc": 0,
+   "object_count": 127,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/81/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261211",
+   "array_index": 82,
+   "bytes": 1560658529,
+   "inventory_rc": 0,
+   "object_count": 109,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/82/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 83,
+   "bytes": 1519141328,
+   "inventory_rc": 0,
+   "object_count": 123,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/83/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 84,
+   "bytes": 1158194237,
+   "inventory_rc": 0,
+   "object_count": 116,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/84/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261212",
+   "array_index": 85,
+   "bytes": 1249946765,
+   "inventory_rc": 0,
+   "object_count": 118,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/85/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261213",
+   "array_index": 86,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/86/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261213",
+   "array_index": 87,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/87/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261213",
+   "array_index": 88,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/88/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261214",
+   "array_index": 89,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/89/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261214",
+   "array_index": 90,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/90/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261214",
+   "array_index": 91,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/91/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261215",
+   "array_index": 92,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/92/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261215",
+   "array_index": 93,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/93/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261215",
+   "array_index": 94,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/94/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261216",
+   "array_index": 95,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/95/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261216",
+   "array_index": 96,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/96/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261216",
+   "array_index": 97,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/97/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261217",
+   "array_index": 98,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/98/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261217",
+   "array_index": 99,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/99/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261217",
+   "array_index": 100,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/100/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261218",
+   "array_index": 101,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/101/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261218",
+   "array_index": 102,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/102/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261218",
+   "array_index": 103,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/103/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261219",
+   "array_index": 104,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/104/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261219",
+   "array_index": 105,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/105/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261219",
+   "array_index": 106,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/106/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261220",
+   "array_index": 107,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/107/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261220",
+   "array_index": 108,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/108/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261220",
+   "array_index": 109,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/109/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261221",
+   "array_index": 110,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/110/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261221",
+   "array_index": 111,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/111/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261221",
+   "array_index": 112,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/112/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261222",
+   "array_index": 113,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/113/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261222",
+   "array_index": 114,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/114/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261222",
+   "array_index": 115,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/115/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261223",
+   "array_index": 116,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/116/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261223",
+   "array_index": 117,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/117/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261223",
+   "array_index": 118,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/118/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261224",
+   "array_index": 119,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/119/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261224",
+   "array_index": 120,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/120/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261224",
+   "array_index": 121,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/121/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261225",
+   "array_index": 122,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/122/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261225",
+   "array_index": 123,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/123/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261225",
+   "array_index": 124,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/124/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261226",
+   "array_index": 125,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/125/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261226",
+   "array_index": 126,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/126/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261226",
+   "array_index": 127,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/127/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261227",
+   "array_index": 128,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/128/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261227",
+   "array_index": 129,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/129/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261227",
+   "array_index": 130,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/130/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261228",
+   "array_index": 131,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/131/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261228",
+   "array_index": 132,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/132/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261228",
+   "array_index": 133,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/133/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261229",
+   "array_index": 134,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/134/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261229",
+   "array_index": 135,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/135/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261229",
+   "array_index": 136,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/136/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261230",
+   "array_index": 137,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/137/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261230",
+   "array_index": 138,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/138/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261230",
+   "array_index": 139,
+   "bytes": 0,
+   "inventory_rc": 0,
+   "object_count": 0,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints/139/"
+  }
+ ]
+}

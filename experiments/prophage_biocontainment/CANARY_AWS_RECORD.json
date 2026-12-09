@@ -1,7 +1,34 @@
 {
  "array_job_id": "42ddecc8-0ab0-4e69-980b-82a603f02abb",
  "array_size": 140,
+ "array_terminal_status_summary": {
+  "FAILED": 57,
+  "PENDING": 0,
+  "RUNNABLE": 0,
+  "RUNNING": 0,
+  "STARTING": 0,
+  "SUBMITTED": 0,
+  "SUCCEEDED": 83
+ },
  "attempt_timeout_seconds": 21600,
+ "censored_vivo_stop": {
+  "authorized_by_user": true,
+  "cancelled_before_start_count": 54,
+  "cancelled_before_start_index_range": [
+   86,
+   139
+  ],
+  "completed_at_utc": "2026-12-09T21:37:18Z",
+  "reason": "User-authorized bounded two-cell canary stop: write censored vivo readout",
+  "terminated_after_start_indices": [
+   85
+  ],
+  "timeout_failed_indices": [
+   81,
+   84
+  ],
+  "vitro_children_touched": 0
+ },
  "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints",
  "execution_source_sha": "7b63b7d0bc56a3e9aff009e62c6fb4027e844259",
  "full_factorial_authorized": false,
