@@ -186,6 +186,41 @@ def test_bounded_series_preserves_bounds_and_final_row() -> None:
     assert len(set(steps)) == len(steps)
 
 
+def test_checkpoint_inventory_and_regime_summary() -> None:
+    collect = _load_collect_module()
+
+    class FakePaginator:
+        def __init__(self) -> None:
+            self.calls = []
+
+        def paginate(self, **kwargs):
+            self.calls.append(kwargs)
+            yield {"Contents": [{"Size": 10}, {"Size": 20}]}
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.paginator = FakePaginator()
+
+        def get_paginator(self, name):
+            assert name == "list_objects_v2"
+            return self.paginator
+
+    client = FakeClient()
+    arm = {"arm": "arm_a", "array_index": 3, "physical_regime": "vivo"}
+
+    row = collect.checkpoint_inventory_one(client, (), "bucket", "base", arm, 10)
+    summary = collect.checkpoint_storage_summary([row])
+
+    assert row["object_count"] == 2
+    assert row["bytes"] == 30
+    assert row["inventory_rc"] == 0
+    assert client.paginator.calls == [{"Bucket": "bucket", "Prefix": "base/3/"}]
+    assert summary["object_count"] == 2
+    assert summary["bytes"] == 30
+    assert summary["by_regime"]["vivo"]["arm_count"] == 1
+    assert summary["by_regime"]["vivo"]["bytes"] == 30
+
+
 def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, monkeypatch) -> None:
     collect = _load_collect_module()
     monkeypatch.chdir(tmp_path)

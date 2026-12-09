@@ -61,7 +61,7 @@ MAX_CANARY_ARRAY_SIZE = 1000
 SNAPSHOT_MAX_ROWS_PER_ARM = 500
 SNAPSHOT_ARM_TEXT_FILES = ("arm_metadata.json", "provenance.json")
 SNAPSHOT_ANALYSIS_FILES = ("summary_by_arm.csv", "bounded_diagnostic_summary.json")
-SNAPSHOT_TOP_LEVEL_FILES = ("download_rows.json", "batch_runtime_rows.json")
+SNAPSHOT_TOP_LEVEL_FILES = ("download_rows.json", "batch_runtime_rows.json", "checkpoint_storage_rows.json")
 CONTRAST_SPECS = [
     ("cole2", "null", "cole2_minus_null"),
     ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
@@ -80,6 +80,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
     parser.add_argument("--skip-download", action="store_true")
     parser.add_argument("--skip-runtime-query", action="store_true")
+    parser.add_argument("--skip-storage-query", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -442,6 +443,77 @@ def collect_batch_runtimes(manifest: dict[str, Any], aws_record: dict[str, Any],
         raise ValueError(f"missing Batch child runtime records: {missing[:3]} ({len(missing)} missing)")
     write_rendered_json(run_root / "batch_runtime_rows.json", render_json({"rows": rows}))
     return rows
+
+
+def checkpoint_inventory_one(
+    client: Any,
+    download_errors: tuple[type[Exception], ...],
+    bucket: str,
+    base_key: str,
+    arm: dict[str, Any],
+    array_size: int,
+) -> dict[str, Any]:
+    index = validated_array_index(arm, array_size)
+    prefix = f"{base_key}/{index}/" if base_key else f"{index}/"
+    row = {
+        "arm": arm["arm"],
+        "array_index": index,
+        "physical_regime": arm.get("physical_regime", ""),
+        "prefix": f"s3://{bucket}/{prefix}",
+        "object_count": 0,
+        "bytes": 0,
+        "inventory_rc": 0,
+    }
+    try:
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+            contents = page.get("Contents", [])
+            row["object_count"] += len(contents)
+            row["bytes"] += sum(int(obj.get("Size") or 0) for obj in contents)
+    except download_errors as exc:
+        row["inventory_rc"] = 1
+        row["inventory_error"] = f"{type(exc).__name__}: {exc}"[-500:]
+    return row
+
+
+def collect_checkpoint_inventory(manifest: dict[str, Any], aws_record: dict[str, Any], run_root: Path) -> list[dict[str, Any]]:
+    prefix = str(aws_record.get("checkpoint_s3_prefix") or "")
+    if not prefix:
+        return []
+    checked = checked_s3_prefix(prefix)
+    array_size = validated_array_size(manifest)
+    client, download_errors = s3_client_and_errors()
+    bucket, base_key = parse_s3_prefix(checked)
+    rows = [
+        checkpoint_inventory_one(client, download_errors, bucket, base_key, arm, array_size)
+        for arm in manifest["arms"]
+    ]
+    write_rendered_json(run_root / "checkpoint_storage_rows.json", render_json({"rows": rows}))
+    return rows
+
+
+def checkpoint_storage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    total_bytes = sum(int(row.get("bytes") or 0) for row in rows)
+    by_regime: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        regime = str(row.get("physical_regime") or "unknown")
+        bucket = by_regime.setdefault(regime, {"arm_count": 0, "object_count": 0, "bytes": 0, "max_arm_bytes": 0})
+        bucket["arm_count"] += 1
+        bucket["object_count"] += int(row.get("object_count") or 0)
+        row_bytes = int(row.get("bytes") or 0)
+        bucket["bytes"] += row_bytes
+        bucket["max_arm_bytes"] = max(int(bucket["max_arm_bytes"]), row_bytes)
+    for bucket in by_regime.values():
+        bucket["gib"] = int(bucket["bytes"]) / float(1024**3)
+        bucket["max_arm_gib"] = int(bucket["max_arm_bytes"]) / float(1024**3)
+    return {
+        "row_count": len(rows),
+        "inventory_error_count": sum(1 for row in rows if int(row.get("inventory_rc") or 0)),
+        "object_count": sum(int(row.get("object_count") or 0) for row in rows),
+        "bytes": total_bytes,
+        "gib": total_bytes / float(1024**3),
+        "by_regime": by_regime,
+    }
 
 
 def runtime_index(runtime_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -909,8 +981,21 @@ def render_ledger(summary: dict[str, Any]) -> str:
             f"{summary.get('lightweight_snapshot', {}).get('retained_summary_row_count', 0)}/"
             f"{summary.get('lightweight_snapshot', {}).get('source_summary_row_count', 0)} summary rows retained."
         ),
+        (
+            "- Checkpoint inventory: "
+            f"{summary.get('checkpoint_storage', {}).get('object_count', 0)} objects, "
+            f"{summary.get('checkpoint_storage', {}).get('gib', 0.0):.3f} GiB, "
+            f"{summary.get('checkpoint_storage', {}).get('inventory_error_count', 0)} inventory errors."
+        ),
         "",
     ]
+    for regime, checkpoint in sorted(summary.get("checkpoint_storage", {}).get("by_regime", {}).items()):
+        lines.append(
+            f"- `{regime}` checkpoints: {checkpoint.get('object_count', 0)} objects, "
+            f"{checkpoint.get('gib', 0.0):.3f} GiB total, max arm {checkpoint.get('max_arm_gib', 0.0):.3f} GiB."
+        )
+    if summary.get("checkpoint_storage", {}).get("by_regime"):
+        lines.append("")
     lines += measured_arm_lines(summary.get("by_cell_toxin_arm", {}))
     lines += [
         "## Literature-bound classifications",
@@ -953,11 +1038,13 @@ def main(argv: list[str] | None = None) -> int:
     aws_record = load_optional_json(args.aws_record)
     validate_aws_record(aws_record, prefix, manifest)
     runtime_rows = [] if args.skip_runtime_query else collect_batch_runtimes(manifest, aws_record, run_root)
+    checkpoint_rows = [] if args.skip_storage_query else collect_checkpoint_inventory(manifest, aws_record, run_root)
     analysis_rc = analyze_main(["--run-root", str(run_root)])
     rows = read_analysis_rows(run_root)
     attach_runtime_metrics(rows, runtime_rows)
     write_analysis_rows(run_root, rows)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
+    summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
     summary["lightweight_snapshot"] = export_lightweight_snapshot(run_root, ROOT / "canary_snapshot")
     write_text_file(
         args.summary_json,
