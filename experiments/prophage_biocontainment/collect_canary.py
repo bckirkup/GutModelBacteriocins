@@ -44,7 +44,9 @@ def load_sibling_module(filename: str, alias: str) -> Any:
 
 _analyze_module = load_sibling_module("analyze.py", "spec14_prophage_canary_analyze")
 _prepare_module = load_sibling_module("prepare.py", "spec14_prophage_canary_prepare")
-analyze_main = _analyze_module.main
+analyze_arm = _analyze_module.analyze_arm
+analyze_run_root = _analyze_module.analyze_run_root
+write_bounded_analysis = _analyze_module.write_bounded_analysis
 write_csv = _analyze_module.write_csv
 OUTPUT_H5 = _prepare_module.OUTPUT_H5
 render_json = _prepare_module.render_json
@@ -79,6 +81,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ledger", type=Path, default=ROOT / "CANARY_LEDGER.md")
     parser.add_argument("--summary-json", type=Path, default=ROOT / "CANARY_SUMMARY.json")
     parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
+    parser.add_argument("--snapshot-dir", type=Path, default=ROOT / "canary_snapshot")
     parser.add_argument("--skip-download", action="store_true")
     parser.add_argument("--skip-runtime-query", action="store_true")
     parser.add_argument("--skip-storage-query", action="store_true")
@@ -167,20 +170,38 @@ def download_one(
     row["output_bytes"] = gz_path.stat().st_size
     with gzip.open(gz_path, "rb") as source, (arm_dir / OUTPUT_H5).open("wb") as target:
         shutil.copyfileobj(source, target)
+    gz_path.unlink()
     return row
 
 
-def download_outputs(manifest: dict[str, Any], prefix: str, run_root: Path) -> list[dict[str, Any]]:
-    rows = []
+def cleanup_raw_output(arm_dir: Path) -> None:
+    for filename in (OUTPUT_H5, "output.h5.gz"):
+        path = arm_dir / filename
+        if path.exists():
+            path.unlink()
+
+
+def download_analyze_outputs(
+    manifest: dict[str, Any],
+    prefix: str,
+    run_root: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    download_rows = []
+    analysis_rows = []
     array_size = int(manifest["array_size"])
     client, download_errors = s3_client_and_errors()
     bucket, base_key = parse_s3_prefix(prefix)
     for arm in manifest["arms"]:
         arm_dir = prepare_output_directory(run_root / validated_arm_name(arm))
         write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
-        rows.append(download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size))
-    write_rendered_json(run_root / "download_rows.json", render_json({"rows": rows}))
-    return rows
+        download_row = download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size)
+        download_rows.append(download_row)
+        analysis_row, _ = analyze_arm(arm_dir)
+        analysis_rows.append(analysis_row)
+        cleanup_raw_output(arm_dir)
+        print(f"downloaded/analyzed {len(analysis_rows)}/{array_size}: {arm['arm']}")
+    write_rendered_json(run_root / "download_rows.json", render_json({"rows": download_rows}))
+    return download_rows, analysis_rows
 
 
 def metadata_row(arm: dict[str, Any]) -> dict[str, Any]:
@@ -1057,19 +1078,21 @@ def main(argv: list[str] | None = None) -> int:
     reject_unexpected_arm_dirs(run_root, expected_arm_names(manifest))
     if args.skip_download:
         download_rows = []
+        analysis_rows = analyze_run_root(run_root)
     else:
-        download_rows = download_outputs(manifest, prefix, run_root)
+        download_rows, analysis_rows = download_analyze_outputs(manifest, prefix, run_root)
     aws_record = load_optional_json(args.aws_record)
     validate_aws_record(aws_record, prefix, manifest)
     runtime_rows = [] if args.skip_runtime_query else collect_batch_runtimes(manifest, aws_record, run_root)
     checkpoint_rows = [] if args.skip_storage_query else collect_checkpoint_inventory(manifest, aws_record, run_root)
-    analysis_rc = analyze_main(["--run-root", str(run_root)])
+    violations, scope_violations = write_bounded_analysis(analysis_rows, run_root / "analysis")
+    analysis_rc = 1 if violations or scope_violations else 0
     rows = read_analysis_rows(run_root)
     attach_runtime_metrics(rows, runtime_rows)
     write_analysis_rows(run_root, rows)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
     summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
-    summary["lightweight_snapshot"] = export_lightweight_snapshot(run_root, ROOT / "canary_snapshot")
+    summary["lightweight_snapshot"] = export_lightweight_snapshot(run_root, args.snapshot_dir)
     write_text_file(
         args.summary_json,
         json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",

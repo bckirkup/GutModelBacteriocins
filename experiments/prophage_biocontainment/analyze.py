@@ -245,15 +245,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    output_dir = args.output_dir or args.run_root / "analysis"
+def analyze_run_root(run_root: Path) -> list[dict[str, Any]]:
     rows = []
-    for arm_dir in sorted(args.run_root.iterdir()):
+    for arm_dir in sorted(run_root.iterdir()):
         if not arm_dir.is_dir() or arm_dir.name == "analysis":
             continue
         row, _ = analyze_arm(arm_dir)
         rows.append(row)
+    return rows
+
+
+def write_bounded_analysis(rows: list[dict[str, Any]], output_dir: Path) -> tuple[list[str], list[str]]:
     write_csv(output_dir / "summary_by_arm.csv", rows)
     violations = [row["arm"] for row in rows if row.get("false_zero_rate_violation")]
     scope_violations = [row["arm"] for row in rows if row.get("scope_metadata_violation")]
@@ -279,6 +281,14 @@ def main(argv: list[str] | None = None) -> int:
     (output_dir / "bounded_diagnostic_summary.json").write_text(
         json.dumps(bounded, indent=1, sort_keys=True) + "\n"
     )
+    return violations, scope_violations
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    output_dir = args.output_dir or args.run_root / "analysis"
+    rows = analyze_run_root(args.run_root)
+    violations, scope_violations = write_bounded_analysis(rows, output_dir)
     print(f"analyzed {len(rows)} arms; false-zero violations={len(violations)}; scope violations={len(scope_violations)}")
     return 1 if violations or scope_violations else 0
 

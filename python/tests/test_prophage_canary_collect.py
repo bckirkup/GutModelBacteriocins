@@ -207,7 +207,8 @@ def test_download_one_streams_gzip_to_output_h5(tmp_path) -> None:
     row = collect.download_one(FakeClient(), (), "bucket", "base", arm, arm_dir, 10)
 
     assert row["download_rc"] == 0
-    assert row["output_bytes"] == (arm_dir / "output.h5.gz").stat().st_size
+    assert row["output_bytes"] > 0
+    assert not (arm_dir / "output.h5.gz").exists()
     assert (arm_dir / "output.h5").read_bytes() == payload
 
 
