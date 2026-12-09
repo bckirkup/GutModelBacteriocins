@@ -207,12 +207,15 @@ def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str
     return row, timeseries
 
 
-def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     output = arm_dir / "output.h5"
     meta = read_metadata(arm_dir)
-    if not output.exists():
-        return analyze_extracted_arm(arm_dir, meta)
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
+    if not output.exists():
+        if allow_extracted:
+            return analyze_extracted_arm(arm_dir, meta)
+        row["analysis_status"] = "missing_output"
+        return row, []
     timeseries: list[dict[str, float]] = []
     with h5py.File(output, "r") as handle:
         timeseries = extract_timeseries(handle)
@@ -291,7 +294,7 @@ def analyze_run_root(run_root: Path) -> list[dict[str, Any]]:
     for arm_dir in sorted(run_root.iterdir()):
         if not arm_dir.is_dir() or arm_dir.name == "analysis":
             continue
-        row, _ = analyze_arm(arm_dir)
+        row, _ = analyze_arm(arm_dir, allow_extracted=True)
         rows.append(row)
     return rows
 

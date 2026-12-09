@@ -354,8 +354,10 @@ def test_missing_raw_output_reuses_extracted_summary(tmp_path) -> None:
     }
     analyze.write_csv(arm_dir / "summary.csv", [final])
 
-    row, timeseries = analyze.analyze_arm(arm_dir)
+    fresh_download_row, _ = analyze.analyze_arm(arm_dir)
+    row, timeseries = analyze.analyze_arm(arm_dir, allow_extracted=True)
 
+    assert fresh_download_row["analysis_status"] == "missing_output"
     assert row["analysis_status"] == "ok"
     assert row["git_sha"] == "abcdef123456"
     assert row["termination_cause"] == "horizon_reached"
