@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 # mol/m^3; 1 nM = 1e-6 mol/m^3 in these units.
 FECAL_CORRINOID_TOTAL = 44.3e-6
 DEFAULT_EFFECTIVE_B12 = 10.0e-6
-LOW_IRON = 1.0e-8
+LOW_IRON = 5.0e-5
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

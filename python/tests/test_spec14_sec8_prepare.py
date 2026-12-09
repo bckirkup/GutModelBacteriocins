@@ -159,3 +159,19 @@ def test_workstream2_carbon_feed_override(tmp_path: pathlib.Path) -> None:
     assert cfg["carbon.boundary_conc"] == pytest.approx(0.01)
     assert cfg["receptor.corrinoid_analog_kd_ratio"] == pytest.approx(44.3e-6 * 0.1 / 3e-6)
     assert cfg["_workstream2"]["carbon_feed_mol_m3"] == pytest.approx(0.01)
+
+
+def test_workstream2_low_iron_preset_is_growth_permissive_dose(tmp_path: pathlib.Path) -> None:
+    workstream = _load_workstream2_module()
+    assert workstream.LOW_IRON == pytest.approx(5.0e-5)
+    workstream.main([
+        "--output-dir", str(tmp_path), "--seeds", "123",
+        "--treatments", "colB_producer", "--iron-mode", "low",
+    ])
+    arms = list(tmp_path.iterdir())
+    assert len(arms) == 1
+    assert "lowfe" in arms[0].name
+    cfg = json.loads((arms[0] / "input.json").read_text())
+    assert cfg["iron.initial_conc"] == pytest.approx(workstream.LOW_IRON)
+    assert cfg["iron.boundary_conc"] == pytest.approx(workstream.LOW_IRON)
+    assert cfg["_workstream2"]["iron_mode"] == "low"
