@@ -4,421 +4,981 @@
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261211",
    "array_index": 0,
    "download_rc": 0,
-   "output_bytes": 13795608,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/0/output.h5.gz"
+   "output_bytes": 6305139,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/0/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261211",
    "array_index": 1,
    "download_rc": 0,
-   "output_bytes": 18439812,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/1/output.h5.gz"
+   "output_bytes": 6269732,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/1/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261211",
    "array_index": 2,
    "download_rc": 0,
-   "output_bytes": 14444551,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/2/output.h5.gz"
+   "output_bytes": 6274267,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/2/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261211",
+   "array_index": 3,
+   "download_rc": 0,
+   "output_bytes": 6319508,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/3/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261212",
-   "array_index": 3,
+   "array_index": 4,
    "download_rc": 0,
-   "output_bytes": 13260099,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/3/output.h5.gz"
+   "output_bytes": 6008826,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/4/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261212",
-   "array_index": 4,
+   "array_index": 5,
    "download_rc": 0,
-   "output_bytes": 17831687,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/4/output.h5.gz"
+   "output_bytes": 5906560,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/5/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261212",
-   "array_index": 5,
+   "array_index": 6,
    "download_rc": 0,
-   "output_bytes": 16551488,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/5/output.h5.gz"
+   "output_bytes": 6102140,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/6/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261212",
+   "array_index": 7,
+   "download_rc": 0,
+   "output_bytes": 6097331,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/7/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261213",
-   "array_index": 6,
+   "array_index": 8,
    "download_rc": 0,
-   "output_bytes": 14203818,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/6/output.h5.gz"
+   "output_bytes": 6037286,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/8/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261213",
-   "array_index": 7,
+   "array_index": 9,
    "download_rc": 0,
-   "output_bytes": 17851067,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/7/output.h5.gz"
+   "output_bytes": 6180958,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/9/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261213",
-   "array_index": 8,
+   "array_index": 10,
    "download_rc": 0,
-   "output_bytes": 13084434,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/8/output.h5.gz"
+   "output_bytes": 6163032,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/10/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261213",
+   "array_index": 11,
+   "download_rc": 0,
+   "output_bytes": 6147303,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/11/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261214",
-   "array_index": 9,
+   "array_index": 12,
    "download_rc": 0,
-   "output_bytes": 13761023,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/9/output.h5.gz"
+   "output_bytes": 6345093,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/12/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261214",
-   "array_index": 10,
+   "array_index": 13,
    "download_rc": 0,
-   "output_bytes": 18697632,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/10/output.h5.gz"
+   "output_bytes": 6163529,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/13/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261214",
-   "array_index": 11,
+   "array_index": 14,
    "download_rc": 0,
-   "output_bytes": 11831927,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/11/output.h5.gz"
+   "output_bytes": 6265648,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/14/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261214",
+   "array_index": 15,
+   "download_rc": 0,
+   "output_bytes": 6246377,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/15/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261215",
-   "array_index": 12,
+   "array_index": 16,
    "download_rc": 0,
-   "output_bytes": 13767644,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/12/output.h5.gz"
+   "output_bytes": 6169899,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/16/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261215",
-   "array_index": 13,
+   "array_index": 17,
    "download_rc": 0,
-   "output_bytes": 18486197,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/13/output.h5.gz"
+   "output_bytes": 6102410,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/17/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261215",
-   "array_index": 14,
+   "array_index": 18,
    "download_rc": 0,
-   "output_bytes": 12895799,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/14/output.h5.gz"
+   "output_bytes": 6360277,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/18/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261215",
+   "array_index": 19,
+   "download_rc": 0,
+   "output_bytes": 6366428,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/19/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261216",
-   "array_index": 15,
+   "array_index": 20,
    "download_rc": 0,
-   "output_bytes": 13917021,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/15/output.h5.gz"
+   "output_bytes": 6313184,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/20/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261216",
-   "array_index": 16,
+   "array_index": 21,
    "download_rc": 0,
-   "output_bytes": 17898202,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/16/output.h5.gz"
+   "output_bytes": 6066671,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/21/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261216",
-   "array_index": 17,
+   "array_index": 22,
    "download_rc": 0,
-   "output_bytes": 14270368,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/17/output.h5.gz"
+   "output_bytes": 6150009,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/22/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261216",
+   "array_index": 23,
+   "download_rc": 0,
+   "output_bytes": 6128137,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/23/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261217",
-   "array_index": 18,
+   "array_index": 24,
    "download_rc": 0,
-   "output_bytes": 13814812,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/18/output.h5.gz"
+   "output_bytes": 6028348,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/24/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261217",
-   "array_index": 19,
+   "array_index": 25,
    "download_rc": 0,
-   "output_bytes": 18878331,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/19/output.h5.gz"
+   "output_bytes": 6106317,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/25/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261217",
-   "array_index": 20,
+   "array_index": 26,
    "download_rc": 0,
-   "output_bytes": 12956662,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/20/output.h5.gz"
+   "output_bytes": 6321106,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/26/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261217",
+   "array_index": 27,
+   "download_rc": 0,
+   "output_bytes": 6303412,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/27/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261218",
-   "array_index": 21,
+   "array_index": 28,
    "download_rc": 0,
-   "output_bytes": 13798118,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/21/output.h5.gz"
+   "output_bytes": 6033788,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/28/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261218",
-   "array_index": 22,
+   "array_index": 29,
    "download_rc": 0,
-   "output_bytes": 17362968,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/22/output.h5.gz"
+   "output_bytes": 6170097,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/29/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261218",
-   "array_index": 23,
+   "array_index": 30,
    "download_rc": 0,
-   "output_bytes": 11833333,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/23/output.h5.gz"
+   "output_bytes": 6393913,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/30/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261218",
+   "array_index": 31,
+   "download_rc": 0,
+   "output_bytes": 6362727,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/31/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261219",
-   "array_index": 24,
+   "array_index": 32,
    "download_rc": 0,
-   "output_bytes": 13905828,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/24/output.h5.gz"
+   "output_bytes": 6183881,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/32/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261219",
-   "array_index": 25,
+   "array_index": 33,
    "download_rc": 0,
-   "output_bytes": 18305488,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/25/output.h5.gz"
+   "output_bytes": 6142754,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/33/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261219",
-   "array_index": 26,
+   "array_index": 34,
    "download_rc": 0,
-   "output_bytes": 11997599,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/26/output.h5.gz"
+   "output_bytes": 6375319,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/34/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261219",
+   "array_index": 35,
+   "download_rc": 0,
+   "output_bytes": 6183579,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/35/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261220",
-   "array_index": 27,
+   "array_index": 36,
    "download_rc": 0,
-   "output_bytes": 13812526,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/27/output.h5.gz"
+   "output_bytes": 6125323,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/36/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261220",
-   "array_index": 28,
+   "array_index": 37,
    "download_rc": 0,
-   "output_bytes": 17714358,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/28/output.h5.gz"
+   "output_bytes": 6038584,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/37/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261220",
-   "array_index": 29,
+   "array_index": 38,
    "download_rc": 0,
-   "output_bytes": 12798091,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/29/output.h5.gz"
+   "output_bytes": 6112640,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/38/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261220",
+   "array_index": 39,
+   "download_rc": 0,
+   "output_bytes": 6124537,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/39/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261221",
-   "array_index": 30,
+   "array_index": 40,
    "download_rc": 0,
-   "output_bytes": 13711286,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/30/output.h5.gz"
+   "output_bytes": 6161480,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/40/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261221",
-   "array_index": 31,
+   "array_index": 41,
    "download_rc": 0,
-   "output_bytes": 17690227,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/31/output.h5.gz"
+   "output_bytes": 6199380,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/41/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261221",
-   "array_index": 32,
+   "array_index": 42,
    "download_rc": 0,
-   "output_bytes": 12820903,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/32/output.h5.gz"
+   "output_bytes": 6334849,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/42/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261221",
+   "array_index": 43,
+   "download_rc": 0,
+   "output_bytes": 6337064,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/43/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261222",
-   "array_index": 33,
+   "array_index": 44,
    "download_rc": 0,
-   "output_bytes": 13803095,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/33/output.h5.gz"
+   "output_bytes": 6048266,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/44/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261222",
-   "array_index": 34,
+   "array_index": 45,
    "download_rc": 0,
-   "output_bytes": 17606152,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/34/output.h5.gz"
+   "output_bytes": 6097484,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/45/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261222",
-   "array_index": 35,
+   "array_index": 46,
    "download_rc": 0,
-   "output_bytes": 11629761,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/35/output.h5.gz"
+   "output_bytes": 6286180,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/46/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261222",
+   "array_index": 47,
+   "download_rc": 0,
+   "output_bytes": 6282892,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/47/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261223",
-   "array_index": 36,
+   "array_index": 48,
    "download_rc": 0,
-   "output_bytes": 13603403,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/36/output.h5.gz"
+   "output_bytes": 6170562,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/48/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261223",
-   "array_index": 37,
+   "array_index": 49,
    "download_rc": 0,
-   "output_bytes": 17973720,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/37/output.h5.gz"
+   "output_bytes": 6102332,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/49/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261223",
-   "array_index": 38,
+   "array_index": 50,
    "download_rc": 0,
-   "output_bytes": 12816782,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/38/output.h5.gz"
+   "output_bytes": 6276417,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/50/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261223",
+   "array_index": 51,
+   "download_rc": 0,
+   "output_bytes": 6272224,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/51/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261224",
-   "array_index": 39,
+   "array_index": 52,
    "download_rc": 0,
-   "output_bytes": 13724206,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/39/output.h5.gz"
+   "output_bytes": 6078620,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/52/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261224",
-   "array_index": 40,
+   "array_index": 53,
    "download_rc": 0,
-   "output_bytes": 17546040,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/40/output.h5.gz"
+   "output_bytes": 6039163,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/53/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261224",
-   "array_index": 41,
+   "array_index": 54,
    "download_rc": 0,
-   "output_bytes": 11658014,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/41/output.h5.gz"
+   "output_bytes": 6223537,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/54/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261224",
+   "array_index": 55,
+   "download_rc": 0,
+   "output_bytes": 6231883,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/55/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261225",
-   "array_index": 42,
+   "array_index": 56,
    "download_rc": 0,
-   "output_bytes": 13887522,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/42/output.h5.gz"
+   "output_bytes": 6222573,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/56/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261225",
-   "array_index": 43,
+   "array_index": 57,
    "download_rc": 0,
-   "output_bytes": 18809040,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/43/output.h5.gz"
+   "output_bytes": 5930144,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/57/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261225",
-   "array_index": 44,
+   "array_index": 58,
    "download_rc": 0,
-   "output_bytes": 12856638,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/44/output.h5.gz"
+   "output_bytes": 6222544,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/58/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261225",
+   "array_index": 59,
+   "download_rc": 0,
+   "output_bytes": 6183581,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/59/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261226",
-   "array_index": 45,
+   "array_index": 60,
    "download_rc": 0,
-   "output_bytes": 13557765,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/45/output.h5.gz"
+   "output_bytes": 6158335,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/60/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261226",
-   "array_index": 46,
+   "array_index": 61,
    "download_rc": 0,
-   "output_bytes": 18203978,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/46/output.h5.gz"
+   "output_bytes": 6155050,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/61/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261226",
-   "array_index": 47,
+   "array_index": 62,
    "download_rc": 0,
-   "output_bytes": 12905834,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/47/output.h5.gz"
+   "output_bytes": 6123004,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/62/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261226",
+   "array_index": 63,
+   "download_rc": 0,
+   "output_bytes": 6087971,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/63/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261227",
-   "array_index": 48,
+   "array_index": 64,
    "download_rc": 0,
-   "output_bytes": 13898243,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/48/output.h5.gz"
+   "output_bytes": 6218428,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/64/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261227",
-   "array_index": 49,
+   "array_index": 65,
    "download_rc": 0,
-   "output_bytes": 18096898,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/49/output.h5.gz"
+   "output_bytes": 6048290,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/65/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261227",
-   "array_index": 50,
+   "array_index": 66,
    "download_rc": 0,
-   "output_bytes": 11859463,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/50/output.h5.gz"
+   "output_bytes": 6093448,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/66/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261227",
+   "array_index": 67,
+   "download_rc": 0,
+   "output_bytes": 6093228,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/67/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261228",
-   "array_index": 51,
+   "array_index": 68,
    "download_rc": 0,
-   "output_bytes": 13747707,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/51/output.h5.gz"
+   "output_bytes": 6042884,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/68/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261228",
-   "array_index": 52,
+   "array_index": 69,
    "download_rc": 0,
-   "output_bytes": 17850285,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/52/output.h5.gz"
+   "output_bytes": 6071549,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/69/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261228",
-   "array_index": 53,
+   "array_index": 70,
    "download_rc": 0,
-   "output_bytes": 12893573,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/53/output.h5.gz"
+   "output_bytes": 6157604,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/70/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261228",
+   "array_index": 71,
+   "download_rc": 0,
+   "output_bytes": 6141379,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/71/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261229",
-   "array_index": 54,
+   "array_index": 72,
    "download_rc": 0,
-   "output_bytes": 13578874,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/54/output.h5.gz"
+   "output_bytes": 6243089,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/72/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261229",
-   "array_index": 55,
+   "array_index": 73,
    "download_rc": 0,
-   "output_bytes": 18043889,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/55/output.h5.gz"
+   "output_bytes": 6135610,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/73/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261229",
-   "array_index": 56,
+   "array_index": 74,
    "download_rc": 0,
-   "output_bytes": 12730621,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/56/output.h5.gz"
+   "output_bytes": 6179755,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/74/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261229",
+   "array_index": 75,
+   "download_rc": 0,
+   "output_bytes": 6164214,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/75/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_null_s20261230",
-   "array_index": 57,
+   "array_index": 76,
    "download_rc": 0,
-   "output_bytes": 13961293,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/57/output.h5.gz"
+   "output_bytes": 6064430,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/76/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_s20261230",
-   "array_index": 58,
+   "array_index": 77,
    "download_rc": 0,
-   "output_bytes": 17710367,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/58/output.h5.gz"
+   "output_bytes": 6003890,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/77/output.h5.gz"
   },
   {
    "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_kill_null_s20261230",
-   "array_index": 59,
+   "array_index": 78,
    "download_rc": 0,
-   "output_bytes": 12709802,
-   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs/59/output.h5.gz"
+   "output_bytes": 6141607,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/78/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vitro_1pM_inducible_lysogen_cole2_sublethal_dnase_s20261230",
+   "array_index": 79,
+   "download_rc": 0,
+   "output_bytes": 6144129,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/79/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 80,
+   "download_rc": 0,
+   "output_bytes": 793051820,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/80/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 81,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/81/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261211",
+   "array_index": 82,
+   "download_rc": 0,
+   "output_bytes": 927370816,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/82/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 83,
+   "download_rc": 0,
+   "output_bytes": 862078202,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/83/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 84,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/84/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261212",
+   "array_index": 85,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/85/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261213",
+   "array_index": 86,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/86/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261213",
+   "array_index": 87,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/87/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261213",
+   "array_index": 88,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/88/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261214",
+   "array_index": 89,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/89/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261214",
+   "array_index": 90,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/90/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261214",
+   "array_index": 91,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/91/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261215",
+   "array_index": 92,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/92/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261215",
+   "array_index": 93,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/93/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261215",
+   "array_index": 94,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/94/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261216",
+   "array_index": 95,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/95/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261216",
+   "array_index": 96,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/96/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261216",
+   "array_index": 97,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/97/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261217",
+   "array_index": 98,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/98/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261217",
+   "array_index": 99,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/99/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261217",
+   "array_index": 100,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/100/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261218",
+   "array_index": 101,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/101/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261218",
+   "array_index": 102,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/102/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261218",
+   "array_index": 103,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/103/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261219",
+   "array_index": 104,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/104/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261219",
+   "array_index": 105,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/105/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261219",
+   "array_index": 106,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/106/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261220",
+   "array_index": 107,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/107/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261220",
+   "array_index": 108,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/108/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261220",
+   "array_index": 109,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/109/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261221",
+   "array_index": 110,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/110/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261221",
+   "array_index": 111,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/111/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261221",
+   "array_index": 112,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/112/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261222",
+   "array_index": 113,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/113/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261222",
+   "array_index": 114,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/114/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261222",
+   "array_index": 115,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/115/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261223",
+   "array_index": 116,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/116/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261223",
+   "array_index": 117,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/117/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261223",
+   "array_index": 118,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/118/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261224",
+   "array_index": 119,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/119/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261224",
+   "array_index": 120,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/120/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261224",
+   "array_index": 121,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/121/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261225",
+   "array_index": 122,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/122/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261225",
+   "array_index": 123,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/123/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261225",
+   "array_index": 124,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/124/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261226",
+   "array_index": 125,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/125/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261226",
+   "array_index": 126,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/126/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261226",
+   "array_index": 127,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/127/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261227",
+   "array_index": 128,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/128/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261227",
+   "array_index": 129,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/129/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261227",
+   "array_index": 130,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/130/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261228",
+   "array_index": 131,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/131/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261228",
+   "array_index": 132,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/132/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261228",
+   "array_index": 133,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/133/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261229",
+   "array_index": 134,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/134/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261229",
+   "array_index": 135,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/135/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261229",
+   "array_index": 136,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/136/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261230",
+   "array_index": 137,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/137/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261230",
+   "array_index": 138,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/138/output.h5.gz"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261230",
+   "array_index": 139,
+   "download_error": "ClientError: An error occurred (404) when calling the HeadObject operation: Not Found",
+   "download_rc": 1,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs/139/output.h5.gz"
   }
  ]
 }

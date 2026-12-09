@@ -1,19 +1,57 @@
 {
- "array_job_id": "f15a9274-a102-4fbb-8238-4069e2e10756",
- "array_size": 60,
- "build_base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:50ad5155d69750eff2db71d5e3efefc58ada85078ed70d3f09583c7b060a5ffd",
- "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/checkpoints",
- "execution_source_sha": "1c7c7823f24df445cbd3689eaf0c5b97866b615a",
+ "array_job_id": "42ddecc8-0ab0-4e69-980b-82a603f02abb",
+ "array_size": 140,
+ "array_terminal_status_summary": {
+  "FAILED": 57,
+  "PENDING": 0,
+  "RUNNABLE": 0,
+  "RUNNING": 0,
+  "STARTING": 0,
+  "SUBMITTED": 0,
+  "SUCCEEDED": 83
+ },
+ "attempt_timeout_seconds": 21600,
+ "censored_vivo_stop": {
+  "authorized_by_user": true,
+  "cancelled_before_start_count": 54,
+  "cancelled_before_start_index_range": [
+   86,
+   139
+  ],
+  "completed_at_utc": "2026-12-09T21:37:18Z",
+  "reason": "User-authorized bounded two-cell canary stop: write censored vivo readout",
+  "terminated_after_start_indices": [
+   85
+  ],
+  "timeout_failed_indices": [
+   81,
+   84
+  ],
+  "vitro_children_touched": 0
+ },
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints",
+ "execution_source_sha": "7b63b7d0bc56a3e9aff009e62c6fb4027e844259",
  "full_factorial_authorized": false,
- "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:0741f68d40ab9a9971ef4c96e46f3766f63709c246be403e72eb42b4d9c2e1db",
- "image_tag": "canary-1c7c7823",
- "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_canary/1c7c7823/inputs",
- "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-cuda-campaign:15",
- "job_name": "spec14-prophage-canary-1c7c7823",
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:a4f878d0b8dcabd7e9b2b97544aa37b461da8ef79622b5ca8dd45d1f6633a4b2",
+ "image_embedded_sha_verified": true,
+ "image_revision_label_verified": true,
+ "image_tag": "7b63b7d0",
+ "input_object_count_verified": 140,
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-canary:1",
+ "job_definition_resources": {
+  "gpu": 1,
+  "memory_mib": 28000,
+  "vcpus": 8
+ },
+ "job_name": "spec14-prophage-two-cell-canary-7b63b7d0",
  "job_queue": "gutibm-gpu-campaign",
- "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_canary/1c7c7823/outputs",
- "package": "spec14_prophage_biocontainment_one_cell_canary",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs",
+ "package": "spec14_prophage_biocontainment_two_cell_canary",
+ "package_manifest_sha256": "49822bd09e6bb3b921649a3655dd69e0535c238e1e116fa29f2cee7d6b8a11be",
  "paired_seed_count": 20,
+ "run_id": "023066087ebc",
  "stop_after_canary": true,
- "submitted_at_epoch": 1796687602
+ "submitted_at_epoch": 1796770806,
+ "submitter_caller_arn": "arn:aws:sts::994254241749:assumed-role/gutibm-devin-role/botocore-session-1796770777"
 }

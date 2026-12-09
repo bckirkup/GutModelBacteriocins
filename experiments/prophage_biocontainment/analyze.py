@@ -165,14 +165,58 @@ def add_final_metrics(row: dict[str, Any], final: dict[str, float], meta: dict[s
         row["stress_measured_over_target_hazard"] = inducible_rate / target_per_day
 
 
-def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, float]]]:
+def parse_written_value(value: str) -> Any:
+    if value == "":
+        return math.nan
+    try:
+        return float(value)
+    except ValueError:
+        return value
+
+
+def read_written_timeseries(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    with path.open(newline="") as handle:
+        return [
+            {key: parse_written_value(value) for key, value in row.items()}
+            for row in csv.DictReader(handle)
+        ]
+
+
+def read_written_provenance(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    row: dict[str, Any] = {"arm": arm_dir.name, **meta}
+    timeseries = read_written_timeseries(arm_dir / "summary.csv")
+    if not timeseries:
+        row["analysis_status"] = "missing_output"
+        return row, timeseries
+    provenance = read_written_provenance(arm_dir / "provenance.json")
+    row["git_sha"] = str(provenance.get("git_sha", ""))[:12]
+    row["termination_cause"] = str(provenance.get("termination_cause", "unknown"))
+    row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
+    row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
+    row["scope_transduction_provenance"] = provenance.get("prophage_scope_transduction", "missing")
+    add_final_metrics(row, timeseries[-1], meta)
+    row["analysis_status"] = "ok"
+    return row, timeseries
+
+
+def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     output = arm_dir / "output.h5"
     meta = read_metadata(arm_dir)
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
-    timeseries: list[dict[str, float]] = []
     if not output.exists():
+        if allow_extracted:
+            return analyze_extracted_arm(arm_dir, meta)
         row["analysis_status"] = "missing_output"
-        return row, timeseries
+        return row, []
+    timeseries: list[dict[str, float]] = []
     with h5py.File(output, "r") as handle:
         timeseries = extract_timeseries(handle)
         provenance = handle.get("run_provenance")
@@ -245,15 +289,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    output_dir = args.output_dir or args.run_root / "analysis"
+def analyze_run_root(run_root: Path) -> list[dict[str, Any]]:
     rows = []
-    for arm_dir in sorted(args.run_root.iterdir()):
+    for arm_dir in sorted(run_root.iterdir()):
         if not arm_dir.is_dir() or arm_dir.name == "analysis":
             continue
-        row, _ = analyze_arm(arm_dir)
+        row, _ = analyze_arm(arm_dir, allow_extracted=True)
         rows.append(row)
+    return rows
+
+
+def write_bounded_analysis(rows: list[dict[str, Any]], output_dir: Path) -> tuple[list[str], list[str]]:
     write_csv(output_dir / "summary_by_arm.csv", rows)
     violations = [row["arm"] for row in rows if row.get("false_zero_rate_violation")]
     scope_violations = [row["arm"] for row in rows if row.get("scope_metadata_violation")]
@@ -279,6 +325,14 @@ def main(argv: list[str] | None = None) -> int:
     (output_dir / "bounded_diagnostic_summary.json").write_text(
         json.dumps(bounded, indent=1, sort_keys=True) + "\n"
     )
+    return violations, scope_violations
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    output_dir = args.output_dir or args.run_root / "analysis"
+    rows = analyze_run_root(args.run_root)
+    violations, scope_violations = write_bounded_analysis(rows, output_dir)
     print(f"analyzed {len(rows)} arms; false-zero violations={len(violations)}; scope violations={len(scope_violations)}")
     return 1 if violations or scope_violations else 0
 

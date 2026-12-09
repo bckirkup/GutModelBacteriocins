@@ -15,6 +15,7 @@ import importlib.util
 import json
 import math
 import re
+import shutil
 import statistics
 import sys
 from pathlib import Path
@@ -43,7 +44,10 @@ def load_sibling_module(filename: str, alias: str) -> Any:
 
 _analyze_module = load_sibling_module("analyze.py", "spec14_prophage_canary_analyze")
 _prepare_module = load_sibling_module("prepare.py", "spec14_prophage_canary_prepare")
-analyze_main = _analyze_module.main
+analyze_arm = _analyze_module.analyze_arm
+analyze_run_root = _analyze_module.analyze_run_root
+write_bounded_analysis = _analyze_module.write_bounded_analysis
+write_csv = _analyze_module.write_csv
 OUTPUT_H5 = _prepare_module.OUTPUT_H5
 render_json = _prepare_module.render_json
 write_rendered_json = _prepare_module.write_rendered_json
@@ -57,6 +61,10 @@ CORE_FACTORIAL_CELLS = 288
 CORE_FACTORIAL_SEEDS = 10
 PRIORITIZED_FACTORIAL_SEEDS = 20
 MAX_CANARY_ARRAY_SIZE = 1000
+SNAPSHOT_MAX_ROWS_PER_ARM = 500
+SNAPSHOT_ARM_TEXT_FILES = ("arm_metadata.json", "provenance.json")
+SNAPSHOT_ANALYSIS_FILES = ("summary_by_arm.csv", "bounded_diagnostic_summary.json")
+SNAPSHOT_TOP_LEVEL_FILES = ("download_rows.json", "batch_runtime_rows.json", "checkpoint_storage_rows.json")
 CONTRAST_SPECS = [
     ("cole2", "null", "cole2_minus_null"),
     ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
@@ -73,8 +81,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ledger", type=Path, default=ROOT / "CANARY_LEDGER.md")
     parser.add_argument("--summary-json", type=Path, default=ROOT / "CANARY_SUMMARY.json")
     parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
+    parser.add_argument("--snapshot-dir", type=Path, default=ROOT / "canary_snapshot")
     parser.add_argument("--skip-download", action="store_true")
     parser.add_argument("--skip-runtime-query", action="store_true")
+    parser.add_argument("--skip-storage-query", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -157,23 +167,41 @@ def download_one(
         row["download_rc"] = 1
         row["download_error"] = f"{type(exc).__name__}: {exc}"[-500:]
         return row
-    gz_bytes = gz_path.read_bytes()
-    (arm_dir / OUTPUT_H5).write_bytes(gzip.decompress(gz_bytes))
-    row["output_bytes"] = len(gz_bytes)
+    row["output_bytes"] = gz_path.stat().st_size
+    with gzip.open(gz_path, "rb") as source, (arm_dir / OUTPUT_H5).open("wb") as target:
+        shutil.copyfileobj(source, target)
+    gz_path.unlink()
     return row
 
 
-def download_outputs(manifest: dict[str, Any], prefix: str, run_root: Path) -> list[dict[str, Any]]:
-    rows = []
+def cleanup_raw_output(arm_dir: Path) -> None:
+    for filename in (OUTPUT_H5, "output.h5.gz"):
+        path = arm_dir / filename
+        if path.exists():
+            path.unlink()
+
+
+def download_analyze_outputs(
+    manifest: dict[str, Any],
+    prefix: str,
+    run_root: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    download_rows = []
+    analysis_rows = []
     array_size = int(manifest["array_size"])
     client, download_errors = s3_client_and_errors()
     bucket, base_key = parse_s3_prefix(prefix)
     for arm in manifest["arms"]:
         arm_dir = prepare_output_directory(run_root / validated_arm_name(arm))
         write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
-        rows.append(download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size))
-    write_rendered_json(run_root / "download_rows.json", render_json({"rows": rows}))
-    return rows
+        download_row = download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size)
+        download_rows.append(download_row)
+        analysis_row, _ = analyze_arm(arm_dir)
+        analysis_rows.append(analysis_row)
+        cleanup_raw_output(arm_dir)
+        print(f"downloaded/analyzed {len(analysis_rows)}/{array_size}: {arm['arm']}")
+    write_rendered_json(run_root / "download_rows.json", render_json({"rows": download_rows}))
+    return download_rows, analysis_rows
 
 
 def metadata_row(arm: dict[str, Any]) -> dict[str, Any]:
@@ -196,6 +224,108 @@ def write_analysis_rows(run_root: Path, rows: list[dict[str, Any]]) -> None:
         writer = csv.DictWriter(handle, fieldnames=keys, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def bounded_series_rows(rows: list[dict[str, str]], max_rows: int = SNAPSHOT_MAX_ROWS_PER_ARM) -> list[dict[str, str]]:
+    if len(rows) <= max_rows:
+        return rows
+    stride = math.ceil((len(rows) - 1) / (max_rows - 1))
+    indices = list(range(0, len(rows) - 1, stride))
+    if not indices or indices[-1] != len(rows) - 1:
+        indices.append(len(rows) - 1)
+    return [rows[index] for index in indices]
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open(newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def copy_snapshot_text(source: Path, target: Path) -> bool:
+    if not source.exists():
+        return False
+    write_text_file(target, source.read_text())
+    return True
+
+
+def reject_unexpected_snapshot_dirs(snapshot_root: Path, expected: set[str]) -> None:
+    if not snapshot_root.exists():
+        return
+    allowed = expected | {"analysis"}
+    present = {path.name for path in snapshot_root.iterdir() if path.is_dir()}
+    unexpected = sorted(present - allowed)
+    if unexpected:
+        raise FileExistsError(
+            f"snapshot directory contains stale arm output {unexpected[0]}; use a fresh snapshot directory"
+        )
+
+
+def export_arm_snapshot(arm_dir: Path, snapshot_root: Path) -> dict[str, int]:
+    target_dir = prepare_output_directory(snapshot_root / arm_dir.name)
+    copied_files = 0
+    for filename in SNAPSHOT_ARM_TEXT_FILES:
+        copied_files += int(copy_snapshot_text(arm_dir / filename, target_dir / filename))
+    source_rows = read_csv_rows(arm_dir / "summary.csv")
+    bounded_rows = bounded_series_rows(source_rows)
+    write_csv(target_dir / "summary.csv", bounded_rows)
+    return {
+        "files": copied_files + int(bool(bounded_rows)),
+        "source_rows": len(source_rows),
+        "retained_rows": len(bounded_rows),
+    }
+
+
+def copy_snapshot_group_files(source_dir: Path, target_dir: Path, filenames: tuple[str, ...]) -> int:
+    copied = 0
+    for filename in filenames:
+        copied += int(copy_snapshot_text(source_dir / filename, target_dir / filename))
+    return copied
+
+
+def export_lightweight_snapshot(
+    run_root: Path,
+    snapshot_root: Path,
+    top_level_files: tuple[str, ...] = SNAPSHOT_TOP_LEVEL_FILES,
+) -> dict[str, Any]:
+    if run_root.resolve() == snapshot_root.resolve():
+        raise ValueError("snapshot directory must be distinct from the run root")
+    expected = {
+        path.name
+        for path in run_root.iterdir()
+        if path.is_dir() and path.name != "analysis"
+    }
+    snapshot_root = prepare_output_directory(snapshot_root)
+    reject_unexpected_snapshot_dirs(snapshot_root, expected)
+    arm_stats = []
+    for arm_dir in sorted(run_root.iterdir()):
+        if arm_dir.is_dir() and arm_dir.name != "analysis":
+            arm_stats.append(export_arm_snapshot(arm_dir, snapshot_root))
+    analysis_dir = prepare_output_directory(snapshot_root / "analysis")
+    copied_files = sum(stat["files"] for stat in arm_stats)
+    copied_files += copy_snapshot_group_files(run_root / "analysis", analysis_dir, SNAPSHOT_ANALYSIS_FILES)
+    copied_files += copy_snapshot_group_files(run_root, snapshot_root, top_level_files)
+    for filename in SNAPSHOT_TOP_LEVEL_FILES:
+        if filename not in top_level_files:
+            stale_path = snapshot_root / filename
+            if stale_path.exists():
+                stale_path.unlink()
+    provenance = {
+        "summary_csv_policy": (
+            f"at most {SNAPSHOT_MAX_ROWS_PER_ARM} rows per arm; rows are evenly spaced "
+            "and the final row is always retained"
+        ),
+        "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
+        "max_rows_per_arm": SNAPSHOT_MAX_ROWS_PER_ARM,
+    }
+    write_rendered_json(snapshot_root / "snapshot_provenance.json", render_json(provenance))
+    return {
+        "arm_count": len(arm_stats),
+        "copied_file_count": copied_files + 1,
+        "source_summary_row_count": sum(stat["source_rows"] for stat in arm_stats),
+        "retained_summary_row_count": sum(stat["retained_rows"] for stat in arm_stats),
+    }
 
 
 def float_value(row: dict[str, Any], key: str) -> float:
@@ -317,6 +447,7 @@ def runtime_row(job: dict[str, Any], index: int, arm: str) -> dict[str, Any]:
         "arm": arm,
         "batch_job_id": job.get("jobId", ""),
         "status": job.get("status", "missing"),
+        "status_reason": job.get("statusReason", ""),
         "attempt_count": len(attempts),
         "gpu_wall_clock_s": runtime_ms / 1000.0,
         "gpu_wall_clock_hours": gpu_hours,
@@ -348,8 +479,104 @@ def collect_batch_runtimes(manifest: dict[str, Any], aws_record: dict[str, Any],
     return rows
 
 
+def checkpoint_inventory_one(
+    client: Any,
+    download_errors: tuple[type[Exception], ...],
+    bucket: str,
+    base_key: str,
+    arm: dict[str, Any],
+    array_size: int,
+) -> dict[str, Any]:
+    index = validated_array_index(arm, array_size)
+    prefix = f"{base_key}/{index}/" if base_key else f"{index}/"
+    row = {
+        "arm": arm["arm"],
+        "array_index": index,
+        "physical_regime": arm.get("physical_regime", ""),
+        "prefix": f"s3://{bucket}/{prefix}",
+        "object_count": 0,
+        "bytes": 0,
+        "inventory_rc": 0,
+    }
+    try:
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+            contents = page.get("Contents", [])
+            row["object_count"] += len(contents)
+            row["bytes"] += sum(int(obj.get("Size") or 0) for obj in contents)
+    except download_errors as exc:
+        row["inventory_rc"] = 1
+        row["inventory_error"] = f"{type(exc).__name__}: {exc}"[-500:]
+    return row
+
+
+def collect_checkpoint_inventory(manifest: dict[str, Any], aws_record: dict[str, Any], run_root: Path) -> list[dict[str, Any]]:
+    prefix = str(aws_record.get("checkpoint_s3_prefix") or "")
+    if not prefix:
+        return []
+    checked = checked_s3_prefix(prefix)
+    array_size = validated_array_size(manifest)
+    client, download_errors = s3_client_and_errors()
+    bucket, base_key = parse_s3_prefix(checked)
+    rows = [
+        checkpoint_inventory_one(client, download_errors, bucket, base_key, arm, array_size)
+        for arm in manifest["arms"]
+    ]
+    write_rendered_json(run_root / "checkpoint_storage_rows.json", render_json({"rows": rows}))
+    return rows
+
+
+def checkpoint_storage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    total_bytes = sum(int(row.get("bytes") or 0) for row in rows)
+    by_regime: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        regime = str(row.get("physical_regime") or "unknown")
+        bucket = by_regime.setdefault(regime, {"arm_count": 0, "object_count": 0, "bytes": 0, "max_arm_bytes": 0})
+        bucket["arm_count"] += 1
+        bucket["object_count"] += int(row.get("object_count") or 0)
+        row_bytes = int(row.get("bytes") or 0)
+        bucket["bytes"] += row_bytes
+        bucket["max_arm_bytes"] = max(int(bucket["max_arm_bytes"]), row_bytes)
+    for bucket in by_regime.values():
+        bucket["gib"] = int(bucket["bytes"]) / float(1024**3)
+        bucket["max_arm_gib"] = int(bucket["max_arm_bytes"]) / float(1024**3)
+    return {
+        "row_count": len(rows),
+        "inventory_error_count": sum(1 for row in rows if int(row.get("inventory_rc") or 0)),
+        "object_count": sum(int(row.get("object_count") or 0) for row in rows),
+        "bytes": total_bytes,
+        "gib": total_bytes / float(1024**3),
+        "by_regime": by_regime,
+    }
+
+
 def runtime_index(runtime_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {str(row["arm"]): row for row in runtime_rows}
+
+
+def censored_row_class(row: dict[str, Any]) -> str:
+    if row.get("analysis_status") == "ok":
+        return "analyzed"
+    reason = str(row.get("batch_status_reason") or "")
+    if "exceeded timeout" in reason:
+        return "batch_timeout_no_output"
+    status = str(row.get("batch_status") or "")
+    if status == "SUCCEEDED":
+        return "batch_completed_missing_output"
+    try:
+        attempts = float(row.get("batch_attempt_count") or 0)
+    except (TypeError, ValueError):
+        attempts = 0.0
+    user_authorized = "user-authorized" in reason.lower()
+    if reason and attempts > 0:
+        if user_authorized:
+            return "user_terminated_after_start_no_output"
+        return "batch_failed_after_start_no_output"
+    if reason:
+        if user_authorized:
+            return "user_cancelled_before_start_no_output"
+        return "batch_failed_before_start_no_output"
+    return "missing_output_unclassified"
 
 
 def attach_runtime_metrics(rows: list[dict[str, str]], runtime_rows: list[dict[str, Any]]) -> None:
@@ -362,7 +589,9 @@ def attach_runtime_metrics(rows: list[dict[str, str]], runtime_rows: list[dict[s
         row["gpu_wall_clock_hours"] = runtime["gpu_wall_clock_hours"]
         row["batch_attempt_count"] = runtime["attempt_count"]
         row["batch_status"] = runtime["status"]
+        row["batch_status_reason"] = runtime["status_reason"]
         row["cost_usd_at_g5_2xlarge_spot_table"] = runtime["cost_usd_at_g5_2xlarge_spot_table"]
+        row["censor_class"] = censored_row_class(row)
 
 
 def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -603,9 +832,26 @@ def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) 
 
 def runtime_hours_by_regime(rows: list[dict[str, str]]) -> dict[str, list[float]]:
     return {
-        regime: finite_values([row for row in rows if physical_regime(row) == regime], "gpu_wall_clock_hours")
+        regime: [
+            value
+            for value in finite_values(
+                [row for row in rows if physical_regime(row) == regime],
+                "gpu_wall_clock_hours",
+            )
+            if value > 0.0
+        ]
         for regime in sorted({physical_regime(row) for row in rows})
     }
+
+
+def termination_causes_by_regime(rows: list[dict[str, str]]) -> dict[str, dict[str, int]]:
+    causes: dict[str, dict[str, int]] = {}
+    for row in rows:
+        regime = str(row.get("physical_regime") or "unknown")
+        cause = str(row.get("termination_cause") or "unknown")
+        regime_counts = causes.setdefault(regime, {})
+        regime_counts[cause] = regime_counts.get(cause, 0) + 1
+    return causes
 
 
 def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -624,6 +870,7 @@ def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
         "measured_canary_gpu_hours": measured_hours,
         "measured_canary_cost_usd_at_g5_2xlarge_spot_table": measured_hours * CANONICAL_SPOT_USD_PER_HOUR,
         "median_gpu_hours_per_arm_by_regime": medians,
+        "termination_causes_by_regime": termination_causes_by_regime(rows),
         "canonical_cost_assumption": {
             "instance_type": CANONICAL_INSTANCE_TYPE,
             "spot_usd_per_hour": CANONICAL_SPOT_USD_PER_HOUR,
@@ -672,6 +919,7 @@ def summarize_rows(
         "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "batch_runtime_row_count": len(runtime_rows or []),
+        "censor_class_counts": count_values(rows, "censor_class"),
         "campaign_sizing": campaign_sizing(rows),
         "aws_record": aws_record or {},
         "full_factorial_authorized": False,
@@ -759,17 +1007,29 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
     medians = sizing.get("median_gpu_hours_per_arm_by_regime", {})
     projection = sizing.get("full_288_cell_10_seed_projection", {})
     core = sizing.get("prioritized_20_seed_core_factorial", {})
-    return [
+    lines = [
         "## Runtime and campaign sizing",
         "",
         (f"- Measured canary GPU time: {sizing.get('measured_canary_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${sizing.get('measured_canary_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f} at the declared g5.2xlarge Spot table price)."),
-        f"- Median measured runtime per arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
+        f"- Median measured runtime per started arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
         (f"- 288-cell x 10-seed projection: {projection.get('estimated_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${projection.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}), assuming linear scaling and 144 vitro + 144 vivo cells."),
         f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",
         "- Cost is a scaling estimate, not a measured bill: Batch placements may mix single-GPU instance types and Spot price varies.",
     ]
+    causes = sizing.get("termination_causes_by_regime", {})
+    censored = {
+        regime: counts
+        for regime, counts in causes.items()
+        if any(cause != "horizon_reached" for cause in counts)
+    }
+    if censored:
+        lines.append(
+            "- Runtime projections are censored by early termination in "
+            f"`{json.dumps(censored, sort_keys=True)}`; they describe this harness's halted arms, not proven full-horizon cost."
+        )
+    return lines
 
 
 def render_ledger(summary: dict[str, Any]) -> str:
@@ -806,8 +1066,29 @@ def render_ledger(summary: dict[str, Any]) -> str:
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
         f"- Batch runtime rows measured: {summary.get('batch_runtime_row_count')}.",
+        f"- Censored row classes: `{json.dumps(summary.get('censor_class_counts', {}), sort_keys=True)}`.",
+        (
+            "- Lightweight snapshot: "
+            f"{summary.get('lightweight_snapshot', {}).get('arm_count', 0)} arms, "
+            f"{summary.get('lightweight_snapshot', {}).get('copied_file_count', 0)} files, "
+            f"{summary.get('lightweight_snapshot', {}).get('retained_summary_row_count', 0)}/"
+            f"{summary.get('lightweight_snapshot', {}).get('source_summary_row_count', 0)} summary rows retained."
+        ),
+        (
+            "- Checkpoint inventory: "
+            f"{summary.get('checkpoint_storage', {}).get('object_count', 0)} objects, "
+            f"{summary.get('checkpoint_storage', {}).get('gib', 0.0):.3f} GiB, "
+            f"{summary.get('checkpoint_storage', {}).get('inventory_error_count', 0)} inventory errors."
+        ),
         "",
     ]
+    for regime, checkpoint in sorted(summary.get("checkpoint_storage", {}).get("by_regime", {}).items()):
+        lines.append(
+            f"- `{regime}` checkpoints: {checkpoint.get('object_count', 0)} objects, "
+            f"{checkpoint.get('gib', 0.0):.3f} GiB total, max arm {checkpoint.get('max_arm_gib', 0.0):.3f} GiB."
+        )
+    if summary.get("checkpoint_storage", {}).get("by_regime"):
+        lines.append("")
     lines += measured_arm_lines(summary.get("by_cell_toxin_arm", {}))
     lines += [
         "## Literature-bound classifications",
@@ -845,16 +1126,30 @@ def main(argv: list[str] | None = None) -> int:
     reject_unexpected_arm_dirs(run_root, expected_arm_names(manifest))
     if args.skip_download:
         download_rows = []
+        analysis_rows = analyze_run_root(run_root)
     else:
-        download_rows = download_outputs(manifest, prefix, run_root)
+        download_rows, analysis_rows = download_analyze_outputs(manifest, prefix, run_root)
     aws_record = load_optional_json(args.aws_record)
     validate_aws_record(aws_record, prefix, manifest)
     runtime_rows = [] if args.skip_runtime_query else collect_batch_runtimes(manifest, aws_record, run_root)
-    analysis_rc = analyze_main(["--run-root", str(run_root)])
+    checkpoint_rows = [] if args.skip_storage_query else collect_checkpoint_inventory(manifest, aws_record, run_root)
+    violations, scope_violations = write_bounded_analysis(analysis_rows, run_root / "analysis")
+    analysis_rc = 1 if violations or scope_violations else 0
     rows = read_analysis_rows(run_root)
     attach_runtime_metrics(rows, runtime_rows)
     write_analysis_rows(run_root, rows)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
+    summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
+    snapshot_top_level_files = ("download_rows.json",)
+    if not args.skip_runtime_query:
+        snapshot_top_level_files += ("batch_runtime_rows.json",)
+    if not args.skip_storage_query:
+        snapshot_top_level_files += ("checkpoint_storage_rows.json",)
+    summary["lightweight_snapshot"] = export_lightweight_snapshot(
+        run_root,
+        args.snapshot_dir,
+        top_level_files=snapshot_top_level_files,
+    )
     write_text_file(
         args.summary_json,
         json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",

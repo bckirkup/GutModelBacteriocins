@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import gzip
+import json
 import pathlib
 
 import pytest
@@ -13,7 +15,7 @@ def _load_collect_module():
 
 
 def _write_series(path: pathlib.Path, rows: list[dict[str, float]]) -> None:
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
         "time_s",
         "prophage_inductions",
@@ -159,6 +161,7 @@ def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
             "measured_canary_gpu_hours": 0.0,
             "measured_canary_cost_usd_at_g5_2xlarge_spot_table": 0.0,
             "median_gpu_hours_per_arm_by_regime": {"vitro": None, "vivo": None},
+            "termination_causes_by_regime": {"vivo": {"dysbiosis_guard": 20}},
             "full_288_cell_10_seed_projection": {
                 "estimated_gpu_hours": 0.0,
                 "estimated_cost_usd_at_g5_2xlarge_spot_table": 0.0,
@@ -170,4 +173,238 @@ def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
     lines = collect.sizing_lines(summary)
 
     assert any("vitro unmeasured h" in line for line in lines)
+    assert any("censored by early termination" in line for line in lines)
+
+
+def test_bounded_series_preserves_bounds_and_final_row() -> None:
+    collect = _load_collect_module()
+    rows = [{"step": str(index), "value": str(index * 2)} for index in range(1201)]
+
+    bounded = collect.bounded_series_rows(rows, max_rows=100)
+
+    assert 1 < len(bounded) <= 100
+    assert bounded[0]["step"] == "0"
+    assert bounded[-1]["step"] == "1200"
+    steps = [int(row["step"]) for row in bounded]
+    assert steps == sorted(steps)
+    assert len(set(steps)) == len(steps)
+
+
+def test_download_one_streams_gzip_to_output_h5(tmp_path) -> None:
+    collect = _load_collect_module()
+    payload = b"hdf5-like-payload" * 1000
+
+    class FakeClient:
+        def download_file(self, bucket, key, target):
+            assert bucket == "bucket"
+            assert key == "base/2/output.h5.gz"
+            with gzip.open(target, "wb") as handle:
+                handle.write(payload)
+
+    arm_dir = tmp_path / "arm_a"
+    arm_dir.mkdir()
+    arm = {"arm": "arm_a", "array_index": 2}
+
+    row = collect.download_one(FakeClient(), (), "bucket", "base", arm, arm_dir, 10)
+
+    assert row["download_rc"] == 0
+    assert row["output_bytes"] > 0
+    assert not (arm_dir / "output.h5.gz").exists()
+    assert (arm_dir / "output.h5").read_bytes() == payload
+
+
+def test_checkpoint_inventory_and_regime_summary() -> None:
+    collect = _load_collect_module()
+
+    class FakePaginator:
+        def __init__(self) -> None:
+            self.calls = []
+
+        def paginate(self, **kwargs):
+            self.calls.append(kwargs)
+            yield {"Contents": [{"Size": 10}, {"Size": 20}]}
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.paginator = FakePaginator()
+
+        def get_paginator(self, name):
+            assert name == "list_objects_v2"
+            return self.paginator
+
+    client = FakeClient()
+    arm = {"arm": "arm_a", "array_index": 3, "physical_regime": "vivo"}
+
+    row = collect.checkpoint_inventory_one(client, (), "bucket", "base", arm, 10)
+    summary = collect.checkpoint_storage_summary([row])
+
+    assert row["object_count"] == 2
+    assert row["bytes"] == 30
+    assert row["inventory_rc"] == 0
+    assert client.paginator.calls == [{"Bucket": "bucket", "Prefix": "base/3/"}]
+    assert summary["object_count"] == 2
+    assert summary["bytes"] == 30
+    assert summary["by_regime"]["vivo"]["arm_count"] == 1
+    assert summary["by_regime"]["vivo"]["bytes"] == 30
+
+
+def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    arm_dir = run_root / "arm_a"
+    arm_dir.mkdir(parents=True)
+    (arm_dir / "arm_metadata.json").write_text("{}\n")
+    (arm_dir / "provenance.json").write_text("{}\n")
+    (arm_dir / "output.h5").write_bytes(b"raw")
+    (arm_dir / "output.h5.gz").write_bytes(b"raw.gz")
+    _write_series(
+        arm_dir / "summary.csv",
+        [
+            {
+                "time_s": float(index) * 60.0,
+                "prophage_inductions": float(index),
+                "prophage_bacterium_seconds": float(index) * 10.0,
+                "prophage_inducible_bacterium_seconds": float(index) * 5.0,
+            }
+            for index in range(1201)
+        ],
+    )
+    analysis_dir = run_root / "analysis"
+    analysis_dir.mkdir()
+    (analysis_dir / "summary_by_arm.csv").write_text("arm\narm_a\n")
+    (analysis_dir / "bounded_diagnostic_summary.json").write_text("{}\n")
+    (run_root / "download_rows.json").write_text("{}\n")
+
+    stats = collect.export_lightweight_snapshot(run_root, tmp_path / "snapshot")
+
+    snapshot_arm = tmp_path / "snapshot" / "arm_a"
+    assert stats["arm_count"] == 1
+    assert stats["retained_summary_row_count"] <= collect.SNAPSHOT_MAX_ROWS_PER_ARM
+    assert stats["retained_summary_row_count"] < stats["source_summary_row_count"]
+    assert not (snapshot_arm / "output.h5").exists()
+    assert not (snapshot_arm / "output.h5.gz").exists()
+    assert (snapshot_arm / "arm_metadata.json").exists()
+    assert (snapshot_arm / "provenance.json").exists()
+    with (snapshot_arm / "summary.csv").open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[-1]["time_s"] == str(1200 * 60.0)
+    assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
+
+
+def test_snapshot_rejects_in_place_export(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+
+    with pytest.raises(ValueError, match="distinct from the run root"):
+        collect.export_lightweight_snapshot(run_root, run_root)
+
+
+def test_snapshot_omits_skipped_query_results(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    analysis_dir = run_root / "analysis"
+    analysis_dir.mkdir(parents=True)
+    for filename in collect.SNAPSHOT_TOP_LEVEL_FILES:
+        (run_root / filename).write_text('{"rows": []}\n')
+    snapshot_root = tmp_path / "snapshot"
+
+    collect.export_lightweight_snapshot(run_root, snapshot_root)
+    assert all((snapshot_root / filename).exists() for filename in collect.SNAPSHOT_TOP_LEVEL_FILES)
+
+    collect.export_lightweight_snapshot(
+        run_root,
+        snapshot_root,
+        top_level_files=(collect.SNAPSHOT_TOP_LEVEL_FILES[0],),
+    )
+
+    assert (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[0]).exists()
+    assert not (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[1]).exists()
+    assert not (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[2]).exists()
+
+
+def test_missing_raw_output_reuses_extracted_summary(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze")
+    arm_dir = tmp_path / "arm_a"
+    arm_dir.mkdir()
+    (arm_dir / "arm_metadata.json").write_text(json.dumps({
+        "producer_state": "inducible_lysogen",
+        "template_vbf_density": 0.0,
+        "toxin_arm": "cole2",
+    }))
+    (arm_dir / "provenance.json").write_text(json.dumps({
+        "git_sha": "abcdef1234567890",
+        "termination_cause": "horizon_reached",
+        "prophage_scope_conjugation": 0,
+        "prophage_scope_transduction": "unmodeled",
+    }))
+    final = {
+        "step": 2.0,
+        "time_s": 120.0,
+        "n_total": 10.0,
+        "prophage_inductions": 2.0,
+        "prophage_lytic_kills": 1.0,
+        "prophage_lysogen_conversions": 1.0,
+        "prophage_bacterium_seconds": 1000.0,
+        "prophage_inducible_bacterium_seconds": 500.0,
+        "prophage_rate_community_per_bacterium_day": 172.8,
+        "prophage_rate_inducible_per_bacterium_day": 345.6,
+        "virions_released": 3.0,
+        "virions_adsorbed": 1.0,
+        "virions_decayed": 1.0,
+        "sos_nuclease_cross_induction_rate": 0.0,
+        "prophage_scope_conjugation_summary": 0.0,
+        "prophage_scope_transduction_summary": "unmodeled",
+        "mortality_colicin": 4.0,
+        "mortality_lysis": 1.0,
+        "divisions": 8.0,
+    }
+    analyze.write_csv(arm_dir / "summary.csv", [final])
+
+    fresh_download_row, _ = analyze.analyze_arm(arm_dir)
+    row, timeseries = analyze.analyze_arm(arm_dir, allow_extracted=True)
+
+    assert fresh_download_row["analysis_status"] == "missing_output"
+    assert row["analysis_status"] == "ok"
+    assert row["git_sha"] == "abcdef123456"
+    assert row["termination_cause"] == "horizon_reached"
+    assert row["termination_time_s"] == pytest.approx(120.0)
+    assert row["prophage_inductions"] == pytest.approx(2.0)
+    assert row["false_zero_rate_violation"] is False
+    assert timeseries[-1]["time_s"] == pytest.approx(120.0)
+
+
+def test_censored_rows_distinguish_timeout_and_user_stop() -> None:
+    collect = _load_collect_module()
+    rows = [
+        {"arm": "done", "analysis_status": "ok"},
+        {"arm": "timeout", "analysis_status": "missing_output"},
+        {"arm": "terminated", "analysis_status": "missing_output"},
+        {"arm": "cancelled", "analysis_status": "missing_output"},
+        {"arm": "succeeded_missing", "analysis_status": "missing_output"},
+        {"arm": "failed_after", "analysis_status": "missing_output"},
+    ]
+    runtime_rows = [
+        {"arm": "done", "gpu_wall_clock_s": 1.0, "gpu_wall_clock_hours": 1.0 / 3600.0, "attempt_count": 1, "status": "SUCCEEDED", "status_reason": "Essential container in task exited", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "timeout", "gpu_wall_clock_s": 21600.0, "gpu_wall_clock_hours": 6.0, "attempt_count": 1, "status": "FAILED", "status_reason": "Job attempt duration exceeded timeout", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "terminated", "gpu_wall_clock_s": 10.0, "gpu_wall_clock_hours": 10.0 / 3600.0, "attempt_count": 1, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "cancelled", "gpu_wall_clock_s": 0.0, "gpu_wall_clock_hours": 0.0, "attempt_count": 0, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "succeeded_missing", "gpu_wall_clock_s": 20.0, "gpu_wall_clock_hours": 20.0 / 3600.0, "attempt_count": 1, "status": "SUCCEEDED", "status_reason": "Essential container in task exited", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "failed_after", "gpu_wall_clock_s": 20.0, "gpu_wall_clock_hours": 20.0 / 3600.0, "attempt_count": 1, "status": "FAILED", "status_reason": "Host EC2 instance terminated", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+    ]
+
+    collect.attach_runtime_metrics(rows, runtime_rows)
+
+    classes = {row["arm"]: row["censor_class"] for row in rows}
+    assert classes == {
+        "done": "analyzed",
+        "timeout": "batch_timeout_no_output",
+        "terminated": "user_terminated_after_start_no_output",
+        "cancelled": "user_cancelled_before_start_no_output",
+        "succeeded_missing": "batch_completed_missing_output",
+        "failed_after": "batch_failed_after_start_no_output",
+    }
 
