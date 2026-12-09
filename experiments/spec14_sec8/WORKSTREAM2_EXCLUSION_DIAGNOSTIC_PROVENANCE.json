@@ -1,0 +1,188 @@
+{
+  "analysis_note": "Long-horizon paired contrasts must be time-aligned because treatments reach dysbiosis_guard at different times. Ledger uses common-endpoint contrasts for those arms.",
+  "aws_batch_submitted": false,
+  "base_commit": "b5624d578acd6bf3e069ad285530eeab8e1808ed",
+  "cells": {
+    "colE2_eff1pM_legacy_6h": {
+      "completion_rows": 15,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 15
+      },
+      "treatments": [
+        "kill_null",
+        "null",
+        "producer"
+      ]
+    },
+    "colE2_eff1pM_nutrient_24h": {
+      "completion_rows": 15,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "dysbiosis_guard": 14,
+        "stop_requested": 1
+      },
+      "treatments": [
+        "kill_null",
+        "null",
+        "producer"
+      ]
+    },
+    "colE2_eff1pM_nutrient_6h": {
+      "completion_rows": 15,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 15
+      },
+      "treatments": [
+        "kill_null",
+        "null",
+        "producer"
+      ]
+    },
+    "colE2_eff1pM_nutrient_cfeed5e-3_24h": {
+      "completion_rows": 10,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 10
+      },
+      "treatments": [
+        "kill_null",
+        "producer"
+      ]
+    },
+    "colE2_eff1pM_sync60_6h": {
+      "completion_rows": 15,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 5,
+        "stop_requested": 10
+      },
+      "treatments": [
+        "kill_null",
+        "null",
+        "producer"
+      ]
+    },
+    "colE2_eff3nM_nutrient_6h": {
+      "completion_rows": 15,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 15
+      },
+      "treatments": [
+        "kill_null",
+        "null",
+        "producer"
+      ]
+    },
+    "nonBtuB_lowiron_nutrient_6h": {
+      "completion_rows": 25,
+      "git_sha": [
+        "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+      ],
+      "seeds": [
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261205"
+      ],
+      "termination_causes": {
+        "horizon_reached": 25
+      },
+      "treatments": [
+        "colB_kill_null",
+        "colB_producer",
+        "colIa_kill_null",
+        "colIa_producer",
+        "null"
+      ]
+    }
+  },
+  "compute": "local serial CPU executable /home/ubuntu/gutibm-build-spec14/gut_ibm; MPI off; GPU off",
+  "created_utc": "2026-12-09T00:48:32.641820+00:00",
+  "design": {
+    "b12_growth_essential": false,
+    "carriage_cost_per_locus": 0.003,
+    "chemostat_dilution_per_h": 0.4,
+    "initial_strains": "60 type-1 founders and 60 type-2 founders; treatment determines plasmid payload",
+    "long_cells": "24 h requested horizon at unshielded ColE2 nutrient_hetero60 for cfeed=1e-2 and cfeed=5e-3",
+    "matrix_cells": "6 h cfeed=1e-2 shielding/SOS/non-BtuB diagnostic corners",
+    "seed_pairs": "20261201..20261205"
+  },
+  "diagnostic": "spec14_sec8_workstream2_unjammed_regime_local",
+  "executable_sha256": "142d10e928adad743a6dbacd818ab938375bae9c326d067d7e94916e737ecbc7",
+  "exposure_note": "Toxin concentration and integrated hazard proxy columns are sparse snapshot approximations in long arms and are not pulse-resolved; rate-budget conclusions use event counts divided by integrated producer/sensitive-hours instead.",
+  "observed_git_shas": [
+    "b5624d578acd6bf3e069ad285530eeab8e1808ed"
+  ],
+  "output_schedule_note": "Diagnostic-only HDF5 summary/agent thinning was varied between the 6 h and long-horizon arms. This affects output cadence only, not biological or transport mechanisms.",
+  "raw_hdf5_retention": "local only under /home/ubuntu/spec14_diag/matrix and /home/ubuntu/spec14_diag/long; not committed",
+  "seeds": [
+    "20261201",
+    "20261202",
+    "20261203",
+    "20261204",
+    "20261205"
+  ],
+  "shipped_cpp_defaults_changed": false,
+  "summary_csv": "WORKSTREAM2_EXCLUSION_DIAGNOSTIC_SUMMARY.csv",
+  "summary_csv_sha256": "759404f53a6afb60c1471d287d2acb48959cd0cecbbf566233490525fa562686",
+  "summary_rows": 110,
+  "working_tree_clean_before_build_and_runs": true
+}
