@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 
 checkpoint_keys_from_list_response() {
-  jq -r '.Contents[]?.Key'
+  python3 -c '
+import json
+import sys
+try:
+    payload = json.load(sys.stdin)
+except json.JSONDecodeError as exc:
+    raise SystemExit(f"invalid S3 list-objects JSON: {exc}")
+for item in payload.get("Contents") or []:
+    key = item.get("Key")
+    if key:
+        print(key)
+'
   return $?
 }
 

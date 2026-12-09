@@ -1027,14 +1027,17 @@ void QSSASolver::sample_bacteriocin_field(
   if (sources.empty()) return;
 
   std::vector<Real> strengths;
-  GreensFunctionParams avg_params = weighted_avg_params(
+  field.avg_params = weighted_avg_params(
       params, strength_factors, cfg_, strengths);
   if (cfg_.use_fmm) {
     field.fmm.build(sources, strengths, *domain_, cfg_.fmm_expansion_order);
     field.fmm.compute_local_expansions(
-        cfg_.fmm_theta, gf_, avg_params, cfg_.effective_fmm_near_cutoff());
+        cfg_.fmm_theta, gf_, field.avg_params, cfg_.effective_fmm_near_cutoff());
     field.fmm_ready = true;
   }
+  #ifdef GUTIBM_OPENMP
+  #pragma omp parallel for schedule(static)
+  #endif
   for (Int i = 0; i < agents.size(); ++i) {
     field.samples[static_cast<size_t>(i)] =
         std::max(evaluate_sample(field, agents[i].x), 0.0);
@@ -1058,15 +1061,18 @@ void QSSASolver::sample_nuclease_field(
   if (sources.empty()) return;
 
   std::vector<Real> strengths;
-  const GreensFunctionParams avg_params = weighted_avg_params(
+  field.avg_params = weighted_avg_params(
       params, strength_factors, cfg_, strengths);
   if (cfg_.use_fmm) {
     field.fmm.build(
         sources, strengths, *domain_, cfg_.fmm_expansion_order);
     field.fmm.compute_local_expansions(
-        cfg_.fmm_theta, gf_, avg_params, cfg_.effective_fmm_near_cutoff());
+        cfg_.fmm_theta, gf_, field.avg_params, cfg_.effective_fmm_near_cutoff());
     field.fmm_ready = true;
   }
+  #ifdef GUTIBM_OPENMP
+  #pragma omp parallel for schedule(static)
+  #endif
   for (Int i = 0; i < agents.size(); ++i) {
     field.samples[static_cast<size_t>(i)] =
         std::max(evaluate_sample(field, agents[i].x), 0.0);
@@ -1105,12 +1111,9 @@ Real QSSASolver::evaluate_sample(const SampledToxinField& field,
                                  const Vec3& position) const {
   if (field.sources.empty()) return 0.0;
   if (field.fmm_ready) {
-    std::vector<Real> strengths;
-    const GreensFunctionParams avg_params = weighted_avg_params(
-        field.params, field.strength_factors, cfg_, strengths);
     return field.fmm.evaluate_field(
         position, cfg_.fmm_theta, cfg_.effective_fmm_near_cutoff(), gf_,
-        field.sources, field.params, avg_params);
+        field.sources, field.params, field.avg_params);
   }
   return point_concentration(position, field.sources, field.params,
                              field.strength_factors);

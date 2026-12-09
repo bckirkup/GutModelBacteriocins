@@ -169,6 +169,7 @@ class QSSASolver {
     std::vector<GreensFunctionParams> params;
     std::vector<Real> strength_factors;
     std::vector<Real> samples;
+    GreensFunctionParams avg_params;
     FMM fmm;
     bool fmm_ready = false;
   };

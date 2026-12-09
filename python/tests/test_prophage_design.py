@@ -54,6 +54,28 @@ def test_vitro_is_unjammed_chemostat_without_shipped_default_change() -> None:
     assert meta["physical_regime_modeling"] == "unjammed_chemostat_culture_dilution"
 
 
+def test_vivo_uses_finite_carbon_feed_and_sparse_agent_frames() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+
+    cfg, _meta = _config(design, "null", physical_regime="vivo")
+    local_cfg, _local_meta = design.build_factorial_config(
+        community="murine_monoxenic",
+        physical_regime="vivo",
+        b12_label="1pM",
+        producer_state="inducible_lysogen",
+        toxin_arm="null",
+        seed=20261211,
+        local_diagnostic=True,
+    )
+
+    assert cfg["carbon_z_gradient"] is False
+    assert cfg["carbon.epithelial_boundary"] == "robin"
+    assert cfg["carbon.epithelial_transfer_coeff"] == pytest.approx(2.1512e-6)
+    assert cfg["hdf5"]["schedule"]["summary"] == 60
+    assert cfg["hdf5"]["schedule"]["agents"] == 1440
+    assert local_cfg["hdf5"]["schedule"]["agents"] == 10
+
+
 def test_cole2_kill_null_is_damage_negative_carriage_matched_control() -> None:
     design = _load_module("design.py", "prophage_design_test")
 
@@ -115,3 +137,19 @@ def test_two_cell_canary_plan_has_paired_20_seed_cells() -> None:
                 if meta["physical_regime"] == cell["physical_regime"] and meta["toxin_arm"] == toxin
             }
             assert seeds == set(args.seeds)
+
+
+def test_small_vivo_verification_is_bounded_and_paired() -> None:
+    prepare = _load_module("prepare_canary.py", "prophage_prepare_canary_test")
+    args = prepare.parse_args(["--small-vivo-verification"])
+    cells = prepare.canary_cells(args)
+    planned = prepare.planned_arms(cells, args.seeds)
+
+    assert len(args.seeds) == 5
+    assert [cell["physical_regime"] for cell in cells] == ["vivo"]
+    assert cells[0]["toxin_arms"] == ["null", "cole2", "cole2_kill_null"]
+    assert len(planned) == 15
+    assert len({cfg["seed"] for _name, cfg, _meta in planned}) == 5
+    prepare.validate_seed_list(args.seeds, small_vivo_verification=True)
+    with pytest.raises(ValueError, match="at most 5"):
+        prepare.validate_seed_list(list(range(6)), small_vivo_verification=True)

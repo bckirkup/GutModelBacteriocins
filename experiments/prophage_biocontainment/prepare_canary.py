@@ -34,13 +34,27 @@ def git_head() -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "canary_package")
-    parser.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
+    parser.add_argument("--seeds", type=int, nargs="+", default=None)
     parser.add_argument("--community", default="murine_monoxenic")
-    parser.add_argument("--physical-regimes", nargs="+", choices=["vitro", "vivo"], default=["vitro", "vivo"])
+    parser.add_argument("--physical-regimes", nargs="+", choices=["vitro", "vivo"], default=None)
     parser.add_argument("--b12-label", default="1pM")
     parser.add_argument("--producer-state", default="inducible_lysogen")
     parser.add_argument("--omit-sublethal-dnase", action="store_true")
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "--small-vivo-verification",
+        action="store_true",
+        help="bounded 5-seed vivo-only null/cole2/cole2_kill_null re-canary",
+    )
+    args = parser.parse_args(argv)
+    if args.small_vivo_verification:
+        args.seeds = args.seeds or DEFAULT_SEEDS[:5]
+        args.physical_regimes = args.physical_regimes or ["vivo"]
+        if args.physical_regimes != ["vivo"]:
+            raise ValueError("--small-vivo-verification is vivo-only")
+    else:
+        args.seeds = args.seeds or DEFAULT_SEEDS
+        args.physical_regimes = args.physical_regimes or ["vitro", "vivo"]
+    return args
 
 
 def toxin_arms_for(physical_regime: str, include_sublethal: bool) -> list[str]:
@@ -91,9 +105,12 @@ def planned_arms(cells: list[dict[str, Any]], seeds: list[int]) -> list[tuple[st
     return planned
 
 
-def validate_seed_list(seeds: list[int]) -> None:
-    if len(seeds) < 20:
-        raise ValueError("canary requires at least 20 paired seeds")
+def validate_seed_list(seeds: list[int], *, small_vivo_verification: bool = False) -> None:
+    minimum = 3 if small_vivo_verification else 20
+    if len(seeds) < minimum:
+        raise ValueError(f"canary requires at least {minimum} paired seeds")
+    if small_vivo_verification and len(seeds) > 5:
+        raise ValueError("small vivo verification is bounded to at most 5 paired seeds")
     if len(set(seeds)) != len(seeds):
         raise ValueError("canary seeds must be unique; repeated seeds collide in per-arm output directories")
 
@@ -121,16 +138,25 @@ def write_cell_configs(
 
 
 def write_package(args: argparse.Namespace) -> dict:
-    validate_seed_list(args.seeds)
+    validate_seed_list(
+        args.seeds,
+        small_vivo_verification=bool(args.small_vivo_verification),
+    )
     cells = canary_cells(args)
     out = prepare_output_directory(args.output_dir)
     if any(out.iterdir()):
         raise FileExistsError(f"refusing to reuse non-empty canary package directory: {out}")
     jobs = prepare_output_directory(out / "jobs")
     rows = write_cell_configs(planned_arms(cells, args.seeds), jobs)
+    package = (
+        "spec14_prophage_biocontainment_vivo_verification"
+        if args.small_vivo_verification
+        else "spec14_prophage_biocontainment_two_cell_canary"
+    )
     manifest = {
-        "package": "spec14_prophage_biocontainment_two_cell_canary",
+        "package": package,
         "execution_source_sha": git_head(),
+        "small_vivo_verification": bool(args.small_vivo_verification),
         "array_size": len(rows),
         "paired_seed_count": len(args.seeds),
         "canary_cells": cells,

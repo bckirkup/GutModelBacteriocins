@@ -28,6 +28,11 @@ JOB_QUEUE = "gutibm-gpu-campaign"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PACKAGE_PREFIX = "prophage_biocontainment_two_cell_canary"
+VIVO_VERIFICATION_PACKAGE = "spec14_prophage_biocontainment_vivo_verification"
+ACCEPTED_PACKAGES = {
+    "spec14_prophage_biocontainment_two_cell_canary",
+    VIVO_VERIFICATION_PACKAGE,
+}
 ATTEMPT_TIMEOUT_SECONDS = 21600
 MAX_CANARY_ARRAY_SIZE = 1000
 SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
@@ -74,8 +79,9 @@ def checked_prefix(prefix: str, label: str) -> str:
     return prefix
 
 
-def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
-    base = f"{PACKAGE_PREFIX}/{short_sha}/{run_id}"
+def default_prefixes(short_sha: str, run_id: str, package: str | None = None) -> tuple[str, str, str]:
+    prefix = "prophage_biocontainment_vivo_verification" if package == VIVO_VERIFICATION_PACKAGE else PACKAGE_PREFIX
+    base = f"{prefix}/{short_sha}/{run_id}"
     return (
         f"s3://{INPUT_BUCKET}/{base}/inputs",
         f"s3://{OUTPUT_BUCKET}/{base}/outputs",
@@ -240,10 +246,11 @@ def container_environment(input_prefix: str, output_prefix: str, checkpoint_pref
             {"name": "OUTPUT_S3_PREFIX", "value": output_prefix},
             {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix},
             {"name": "MPI_RANKS", "value": "1"},
+            {"name": "OMP_NUM_THREADS", "value": "8"},
             {"name": "REQUIRE_GPU", "value": "1"},
             {"name": "RESTART_INTERVAL_STEPS", "value": "60"},
             {"name": "CHECKPOINT_INTERVAL_SECONDS", "value": "300"},
-            {"name": "CHECKPOINT_ARCHIVE_INTERVAL_STEPS", "value": "120"},
+            {"name": "CHECKPOINT_ARCHIVE_INTERVAL_STEPS", "value": "1440"},
             {"name": "CHECKPOINT_RETAIN_NEWEST_K", "value": "2"},
         ]
     }
@@ -278,8 +285,8 @@ def write_record(path: Path, record: dict[str, Any]) -> None:
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     manifest = load_manifest(args.package_dir)
-    if manifest.get("package") != "spec14_prophage_biocontainment_two_cell_canary":
-        raise ValueError("submit_canary only accepts the bounded two-cell canary package")
+    if manifest.get("package") not in ACCEPTED_PACKAGES:
+        raise ValueError("submit_canary only accepts a bounded reviewed canary package")
     if manifest.get("full_factorial_authorized") is not False or manifest.get("stop_after_canary") is not True:
         raise ValueError("canary manifest does not preserve the stop-after-canary/full-factorial guards")
     sha = verify_clean_execution_sha(manifest)
@@ -287,14 +294,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("--image must be an immutable @sha256 digest reference")
     short_sha = sha[:8]
     run_id = uuid.uuid4().hex[:12]
-    default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id)
+    default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id, str(manifest.get("package")))
     input_prefix = checked_prefix(args.input_s3_prefix or default_input, "input prefix")
     output_prefix = checked_prefix(args.output_s3_prefix or default_output, "output prefix")
     checkpoint_prefix = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
     batch, s3, ecr = aws_clients()
     array_size = validated_array_size(manifest)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
-    job_name = f"spec14-prophage-two-cell-canary-{short_sha}"
+    job_kind = "vivo-verification" if manifest.get("package") == VIVO_VERIFICATION_PACKAGE else "two-cell-canary"
+    job_name = f"spec14-prophage-{job_kind}-{short_sha}"
     record = {
         "array_job_id": None,
         "array_size": array_size,
