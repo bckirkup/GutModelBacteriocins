@@ -289,6 +289,8 @@ def export_lightweight_snapshot(
     snapshot_root: Path,
     top_level_files: tuple[str, ...] = SNAPSHOT_TOP_LEVEL_FILES,
 ) -> dict[str, Any]:
+    if run_root.resolve() == snapshot_root.resolve():
+        raise ValueError("snapshot directory must be distinct from the run root")
     expected = {
         path.name
         for path in run_root.iterdir()

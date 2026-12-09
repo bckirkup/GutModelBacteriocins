@@ -292,6 +292,16 @@ def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, 
     assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
 
 
+def test_snapshot_rejects_in_place_export(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+
+    with pytest.raises(ValueError, match="distinct from the run root"):
+        collect.export_lightweight_snapshot(run_root, run_root)
+
+
 def test_snapshot_omits_skipped_query_results(tmp_path, monkeypatch) -> None:
     collect = _load_collect_module()
     monkeypatch.chdir(tmp_path)
