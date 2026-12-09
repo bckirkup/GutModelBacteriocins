@@ -9,9 +9,9 @@ Image digest: `sha256:a4f878d0b8dcabd7e9b2b97544aa37b461da8ef79622b5ca8dd45d1f66
 Output prefix: `s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs`
 Checkpoint prefix: `s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints`
 
-## State at 2026-12-09 19:30 UTC
+## State at 2026-12-09 21:30 UTC
 
-Array status: 83 succeeded, 2 failed, 1 running, 54 runnable. One Spot GPU instance was present. Index 85 (`vivo`, `cole2_kill_null`, seed 20261212) was running. No resubmission, termination, queue mutation, or checkpoint deletion has been performed.
+Array status: 83 succeeded, 2 failed, 1 running, 54 runnable. One replacement Spot `g5.4xlarge` instance was present. Index 85 (`vivo`, `cole2_kill_null`, seed 20261212) was running on its second attempt after a Spot host termination. No manual resubmission, termination, queue mutation, or checkpoint deletion has been performed.
 
 ## Measured `vitro` cell
 
@@ -41,6 +41,7 @@ Both active `cole2` arms attempted so far timed out before either horizon or den
 - The collector has been updated on this branch to download and analyze one arm at a time, stream gzip decompression, delete local raw HDF5 immediately after lightweight extraction, bound committed time series to 500 rows per arm, and inventory checkpoint storage without downloading checkpoints.
 - Batch is not draining array indices strictly in order: index 84 started while index 83 remained runnable.
 - Runtime is strongly population-dependent and highly variable across arms/seeds. The 44-minute index-80 runtime must not be used as a representative `vivo` arm cost.
+- Index 85 suffered a Spot host termination at 20:44 UTC after a 2 h 32 min first attempt; Batch automatically retried on a replacement instance at 20:47 UTC. The retry appears to have resumed from durable checkpoints and was already at step 6,900 / 14,400 by 21:30 UTC, but its log ETA was about 14 h at the observed population-dependent rate.
 
 ## Pending user decision
 
