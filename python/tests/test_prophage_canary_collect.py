@@ -372,12 +372,16 @@ def test_censored_rows_distinguish_timeout_and_user_stop() -> None:
         {"arm": "timeout", "analysis_status": "missing_output"},
         {"arm": "terminated", "analysis_status": "missing_output"},
         {"arm": "cancelled", "analysis_status": "missing_output"},
+        {"arm": "succeeded_missing", "analysis_status": "missing_output"},
+        {"arm": "failed_after", "analysis_status": "missing_output"},
     ]
     runtime_rows = [
         {"arm": "done", "gpu_wall_clock_s": 1.0, "gpu_wall_clock_hours": 1.0 / 3600.0, "attempt_count": 1, "status": "SUCCEEDED", "status_reason": "Essential container in task exited", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
         {"arm": "timeout", "gpu_wall_clock_s": 21600.0, "gpu_wall_clock_hours": 6.0, "attempt_count": 1, "status": "FAILED", "status_reason": "Job attempt duration exceeded timeout", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
         {"arm": "terminated", "gpu_wall_clock_s": 10.0, "gpu_wall_clock_hours": 10.0 / 3600.0, "attempt_count": 1, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
         {"arm": "cancelled", "gpu_wall_clock_s": 0.0, "gpu_wall_clock_hours": 0.0, "attempt_count": 0, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "succeeded_missing", "gpu_wall_clock_s": 20.0, "gpu_wall_clock_hours": 20.0 / 3600.0, "attempt_count": 1, "status": "SUCCEEDED", "status_reason": "Essential container in task exited", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "failed_after", "gpu_wall_clock_s": 20.0, "gpu_wall_clock_hours": 20.0 / 3600.0, "attempt_count": 1, "status": "FAILED", "status_reason": "Host EC2 instance terminated", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
     ]
 
     collect.attach_runtime_metrics(rows, runtime_rows)
@@ -388,5 +392,7 @@ def test_censored_rows_distinguish_timeout_and_user_stop() -> None:
         "timeout": "batch_timeout_no_output",
         "terminated": "user_terminated_after_start_no_output",
         "cancelled": "user_cancelled_before_start_no_output",
+        "succeeded_missing": "batch_completed_missing_output",
+        "failed_after": "batch_failed_after_start_no_output",
     }
 

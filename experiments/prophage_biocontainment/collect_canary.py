@@ -558,14 +558,22 @@ def censored_row_class(row: dict[str, Any]) -> str:
     reason = str(row.get("batch_status_reason") or "")
     if "exceeded timeout" in reason:
         return "batch_timeout_no_output"
+    status = str(row.get("batch_status") or "")
+    if status == "SUCCEEDED":
+        return "batch_completed_missing_output"
     try:
         attempts = float(row.get("batch_attempt_count") or 0)
     except (TypeError, ValueError):
         attempts = 0.0
+    user_authorized = "user-authorized" in reason.lower()
     if reason and attempts > 0:
-        return "user_terminated_after_start_no_output"
+        if user_authorized:
+            return "user_terminated_after_start_no_output"
+        return "batch_failed_after_start_no_output"
     if reason:
-        return "user_cancelled_before_start_no_output"
+        if user_authorized:
+            return "user_cancelled_before_start_no_output"
+        return "batch_failed_before_start_no_output"
     return "missing_output_unclassified"
 
 
