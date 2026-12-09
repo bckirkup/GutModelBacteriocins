@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import pathlib
 
 import pytest
@@ -184,6 +185,28 @@ def test_bounded_series_preserves_bounds_and_final_row() -> None:
     steps = [int(row["step"]) for row in bounded]
     assert steps == sorted(steps)
     assert len(set(steps)) == len(steps)
+
+
+def test_download_one_streams_gzip_to_output_h5(tmp_path) -> None:
+    collect = _load_collect_module()
+    payload = b"hdf5-like-payload" * 1000
+
+    class FakeClient:
+        def download_file(self, bucket, key, target):
+            assert bucket == "bucket"
+            assert key == "base/2/output.h5.gz"
+            with gzip.open(target, "wb") as handle:
+                handle.write(payload)
+
+    arm_dir = tmp_path / "arm_a"
+    arm_dir.mkdir()
+    arm = {"arm": "arm_a", "array_index": 2}
+
+    row = collect.download_one(FakeClient(), (), "bucket", "base", arm, arm_dir, 10)
+
+    assert row["download_rc"] == 0
+    assert row["output_bytes"] == (arm_dir / "output.h5.gz").stat().st_size
+    assert (arm_dir / "output.h5").read_bytes() == payload
 
 
 def test_checkpoint_inventory_and_regime_summary() -> None:

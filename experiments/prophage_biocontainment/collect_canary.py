@@ -15,6 +15,7 @@ import importlib.util
 import json
 import math
 import re
+import shutil
 import statistics
 import sys
 from pathlib import Path
@@ -163,9 +164,9 @@ def download_one(
         row["download_rc"] = 1
         row["download_error"] = f"{type(exc).__name__}: {exc}"[-500:]
         return row
-    gz_bytes = gz_path.read_bytes()
-    (arm_dir / OUTPUT_H5).write_bytes(gzip.decompress(gz_bytes))
-    row["output_bytes"] = len(gz_bytes)
+    row["output_bytes"] = gz_path.stat().st_size
+    with gzip.open(gz_path, "rb") as source, (arm_dir / OUTPUT_H5).open("wb") as target:
+        shutil.copyfileobj(source, target)
     return row
 
 
