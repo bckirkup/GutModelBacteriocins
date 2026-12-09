@@ -9,9 +9,9 @@ Image digest: `sha256:a4f878d0b8dcabd7e9b2b97544aa37b461da8ef79622b5ca8dd45d1f66
 Output prefix: `s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/outputs`
 Checkpoint prefix: `s3://gutibm-outputs-994254241749/prophage_biocontainment_two_cell_canary/7b63b7d0/023066087ebc/checkpoints`
 
-## State at 2026-12-09 17:30 UTC
+## State at 2026-12-09 19:30 UTC
 
-Array status: 82 succeeded, 2 failed, 1 running, 55 runnable. One Spot GPU instance was present. Index 83 (`vivo`, `null`, seed 20261212) was running. No resubmission, termination, queue mutation, or checkpoint deletion has been performed.
+Array status: 83 succeeded, 2 failed, 1 running, 54 runnable. One Spot GPU instance was present. Index 85 (`vivo`, `cole2_kill_null`, seed 20261212) was running. No resubmission, termination, queue mutation, or checkpoint deletion has been performed.
 
 ## Measured `vitro` cell
 
@@ -28,6 +28,7 @@ Array status: 82 succeeded, 2 failed, 1 running, 55 runnable. One Spot GPU insta
 | 80 | null | 20261211 | `dysbiosis_guard` at step 6,545 / 392,700 s (45.45% of horizon); final agents about 40k | 2,645.5 s | 793,051,820 bytes | 112 objects / 1,398,745,122 bytes |
 | 81 | cole2 | 20261211 | Batch timeout at 6 h; reached step 7,500 / 14,400 (52.08%), density 6.07e9 cells/mL; no output | 21,600 s | none | 127 objects / 1,273,636,708 bytes |
 | 82 | cole2_kill_null | 20261211 | `dysbiosis_guard` at step 6,410 / 384,600 s (44.3%); final agents 40,414 | 14,297 s | 927,370,816 bytes | 109 objects / 1,560,658,529 bytes |
+| 83 | null | 20261212 | `dysbiosis_guard` at step 7,225 / 433,500 s (50.2%); final agents 40,323 | 2,932 s | 862,078,202 bytes | 123 objects / 1,519,141,328 bytes |
 | 84 | cole2 | 20261212 | Batch timeout at 6 h; reached step 6,840 / 14,400 (47.5%), density 5.91e9 cells/mL; no output | 21,600 s | none | 116 objects / 1,158,194,237 bytes |
 
 Both active `cole2` arms attempted so far timed out before either horizon or density guard. This is a two-seed measured failure mode, not yet a full distributional claim.
