@@ -436,6 +436,7 @@ def runtime_row(job: dict[str, Any], index: int, arm: str) -> dict[str, Any]:
         "arm": arm,
         "batch_job_id": job.get("jobId", ""),
         "status": job.get("status", "missing"),
+        "status_reason": job.get("statusReason", ""),
         "attempt_count": len(attempts),
         "gpu_wall_clock_s": runtime_ms / 1000.0,
         "gpu_wall_clock_hours": gpu_hours,
@@ -542,6 +543,23 @@ def runtime_index(runtime_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any
     return {str(row["arm"]): row for row in runtime_rows}
 
 
+def censored_row_class(row: dict[str, Any]) -> str:
+    if row.get("analysis_status") == "ok":
+        return "analyzed"
+    reason = str(row.get("batch_status_reason") or "")
+    if "exceeded timeout" in reason:
+        return "batch_timeout_no_output"
+    try:
+        attempts = float(row.get("batch_attempt_count") or 0)
+    except (TypeError, ValueError):
+        attempts = 0.0
+    if reason and attempts > 0:
+        return "user_terminated_after_start_no_output"
+    if reason:
+        return "user_cancelled_before_start_no_output"
+    return "missing_output_unclassified"
+
+
 def attach_runtime_metrics(rows: list[dict[str, str]], runtime_rows: list[dict[str, Any]]) -> None:
     indexed = runtime_index(runtime_rows)
     for row in rows:
@@ -552,7 +570,9 @@ def attach_runtime_metrics(rows: list[dict[str, str]], runtime_rows: list[dict[s
         row["gpu_wall_clock_hours"] = runtime["gpu_wall_clock_hours"]
         row["batch_attempt_count"] = runtime["attempt_count"]
         row["batch_status"] = runtime["status"]
+        row["batch_status_reason"] = runtime["status_reason"]
         row["cost_usd_at_g5_2xlarge_spot_table"] = runtime["cost_usd_at_g5_2xlarge_spot_table"]
+        row["censor_class"] = censored_row_class(row)
 
 
 def summarize_by_toxin(rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -873,6 +893,7 @@ def summarize_rows(
         "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "batch_runtime_row_count": len(runtime_rows or []),
+        "censor_class_counts": count_values(rows, "censor_class"),
         "campaign_sizing": campaign_sizing(rows),
         "aws_record": aws_record or {},
         "full_factorial_authorized": False,
@@ -1019,6 +1040,7 @@ def render_ledger(summary: dict[str, Any]) -> str:
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
         f"- Batch runtime rows measured: {summary.get('batch_runtime_row_count')}.",
+        f"- Censored row classes: `{json.dumps(summary.get('censor_class_counts', {}), sort_keys=True)}`.",
         (
             "- Lightweight snapshot: "
             f"{summary.get('lightweight_snapshot', {}).get('arm_count', 0)} arms, "

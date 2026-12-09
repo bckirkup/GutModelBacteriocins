@@ -290,3 +290,29 @@ def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, 
     assert rows[-1]["time_s"] == str(1200 * 60.0)
     assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
 
+
+def test_censored_rows_distinguish_timeout_and_user_stop() -> None:
+    collect = _load_collect_module()
+    rows = [
+        {"arm": "done", "analysis_status": "ok"},
+        {"arm": "timeout", "analysis_status": "missing_output"},
+        {"arm": "terminated", "analysis_status": "missing_output"},
+        {"arm": "cancelled", "analysis_status": "missing_output"},
+    ]
+    runtime_rows = [
+        {"arm": "done", "gpu_wall_clock_s": 1.0, "gpu_wall_clock_hours": 1.0 / 3600.0, "attempt_count": 1, "status": "SUCCEEDED", "status_reason": "Essential container in task exited", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "timeout", "gpu_wall_clock_s": 21600.0, "gpu_wall_clock_hours": 6.0, "attempt_count": 1, "status": "FAILED", "status_reason": "Job attempt duration exceeded timeout", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "terminated", "gpu_wall_clock_s": 10.0, "gpu_wall_clock_hours": 10.0 / 3600.0, "attempt_count": 1, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+        {"arm": "cancelled", "gpu_wall_clock_s": 0.0, "gpu_wall_clock_hours": 0.0, "attempt_count": 0, "status": "FAILED", "status_reason": "User-authorized bounded stop", "cost_usd_at_g5_2xlarge_spot_table": 0.0},
+    ]
+
+    collect.attach_runtime_metrics(rows, runtime_rows)
+
+    classes = {row["arm"]: row["censor_class"] for row in rows}
+    assert classes == {
+        "done": "analyzed",
+        "timeout": "batch_timeout_no_output",
+        "terminated": "user_terminated_after_start_no_output",
+        "cancelled": "user_cancelled_before_start_no_output",
+    }
+
