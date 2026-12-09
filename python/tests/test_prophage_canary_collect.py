@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import pathlib
 
 import pytest
@@ -289,6 +290,55 @@ def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, 
         rows = list(csv.DictReader(handle))
     assert rows[-1]["time_s"] == str(1200 * 60.0)
     assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
+
+
+def test_missing_raw_output_reuses_extracted_summary(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze")
+    arm_dir = tmp_path / "arm_a"
+    arm_dir.mkdir()
+    (arm_dir / "arm_metadata.json").write_text(json.dumps({
+        "producer_state": "inducible_lysogen",
+        "template_vbf_density": 0.0,
+        "toxin_arm": "cole2",
+    }))
+    (arm_dir / "provenance.json").write_text(json.dumps({
+        "git_sha": "abcdef1234567890",
+        "termination_cause": "horizon_reached",
+        "prophage_scope_conjugation": 0,
+        "prophage_scope_transduction": "unmodeled",
+    }))
+    final = {
+        "step": 2.0,
+        "time_s": 120.0,
+        "n_total": 10.0,
+        "prophage_inductions": 2.0,
+        "prophage_lytic_kills": 1.0,
+        "prophage_lysogen_conversions": 1.0,
+        "prophage_bacterium_seconds": 1000.0,
+        "prophage_inducible_bacterium_seconds": 500.0,
+        "prophage_rate_community_per_bacterium_day": 172.8,
+        "prophage_rate_inducible_per_bacterium_day": 345.6,
+        "virions_released": 3.0,
+        "virions_adsorbed": 1.0,
+        "virions_decayed": 1.0,
+        "sos_nuclease_cross_induction_rate": 0.0,
+        "prophage_scope_conjugation_summary": 0.0,
+        "prophage_scope_transduction_summary": "unmodeled",
+        "mortality_colicin": 4.0,
+        "mortality_lysis": 1.0,
+        "divisions": 8.0,
+    }
+    analyze.write_csv(arm_dir / "summary.csv", [final])
+
+    row, timeseries = analyze.analyze_arm(arm_dir)
+
+    assert row["analysis_status"] == "ok"
+    assert row["git_sha"] == "abcdef123456"
+    assert row["termination_cause"] == "horizon_reached"
+    assert row["termination_time_s"] == pytest.approx(120.0)
+    assert row["prophage_inductions"] == pytest.approx(2.0)
+    assert row["false_zero_rate_violation"] is False
+    assert timeseries[-1]["time_s"] == pytest.approx(120.0)
 
 
 def test_censored_rows_distinguish_timeout_and_user_stop() -> None:

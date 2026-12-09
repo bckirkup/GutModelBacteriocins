@@ -165,14 +165,55 @@ def add_final_metrics(row: dict[str, Any], final: dict[str, float], meta: dict[s
         row["stress_measured_over_target_hazard"] = inducible_rate / target_per_day
 
 
-def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, float]]]:
-    output = arm_dir / "output.h5"
-    meta = read_metadata(arm_dir)
+def parse_written_value(value: str) -> Any:
+    if value == "":
+        return math.nan
+    try:
+        return float(value)
+    except ValueError:
+        return value
+
+
+def read_written_timeseries(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    with path.open(newline="") as handle:
+        return [
+            {key: parse_written_value(value) for key, value in row.items()}
+            for row in csv.DictReader(handle)
+        ]
+
+
+def read_written_provenance(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
-    timeseries: list[dict[str, float]] = []
-    if not output.exists():
+    timeseries = read_written_timeseries(arm_dir / "summary.csv")
+    if not timeseries:
         row["analysis_status"] = "missing_output"
         return row, timeseries
+    provenance = read_written_provenance(arm_dir / "provenance.json")
+    row["git_sha"] = str(provenance.get("git_sha", ""))[:12]
+    row["termination_cause"] = str(provenance.get("termination_cause", "unknown"))
+    row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
+    row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
+    row["scope_transduction_provenance"] = provenance.get("prophage_scope_transduction", "missing")
+    add_final_metrics(row, timeseries[-1], meta)
+    row["analysis_status"] = "ok"
+    return row, timeseries
+
+
+def analyze_arm(arm_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    output = arm_dir / "output.h5"
+    meta = read_metadata(arm_dir)
+    if not output.exists():
+        return analyze_extracted_arm(arm_dir, meta)
+    row: dict[str, Any] = {"arm": arm_dir.name, **meta}
+    timeseries: list[dict[str, float]] = []
     with h5py.File(output, "r") as handle:
         timeseries = extract_timeseries(handle)
         provenance = handle.get("run_provenance")
