@@ -292,6 +292,30 @@ def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, 
     assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
 
 
+def test_snapshot_omits_skipped_query_results(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    analysis_dir = run_root / "analysis"
+    analysis_dir.mkdir(parents=True)
+    for filename in collect.SNAPSHOT_TOP_LEVEL_FILES:
+        (run_root / filename).write_text('{"rows": []}\n')
+    snapshot_root = tmp_path / "snapshot"
+
+    collect.export_lightweight_snapshot(run_root, snapshot_root)
+    assert all((snapshot_root / filename).exists() for filename in collect.SNAPSHOT_TOP_LEVEL_FILES)
+
+    collect.export_lightweight_snapshot(
+        run_root,
+        snapshot_root,
+        top_level_files=(collect.SNAPSHOT_TOP_LEVEL_FILES[0],),
+    )
+
+    assert (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[0]).exists()
+    assert not (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[1]).exists()
+    assert not (snapshot_root / collect.SNAPSHOT_TOP_LEVEL_FILES[2]).exists()
+
+
 def test_missing_raw_output_reuses_extracted_summary(tmp_path) -> None:
     analyze = _load_module("analyze.py", "prophage_analyze")
     arm_dir = tmp_path / "arm_a"

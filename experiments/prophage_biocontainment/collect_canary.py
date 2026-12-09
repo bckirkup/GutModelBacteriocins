@@ -284,7 +284,11 @@ def copy_snapshot_group_files(source_dir: Path, target_dir: Path, filenames: tup
     return copied
 
 
-def export_lightweight_snapshot(run_root: Path, snapshot_root: Path) -> dict[str, Any]:
+def export_lightweight_snapshot(
+    run_root: Path,
+    snapshot_root: Path,
+    top_level_files: tuple[str, ...] = SNAPSHOT_TOP_LEVEL_FILES,
+) -> dict[str, Any]:
     expected = {
         path.name
         for path in run_root.iterdir()
@@ -299,7 +303,12 @@ def export_lightweight_snapshot(run_root: Path, snapshot_root: Path) -> dict[str
     analysis_dir = prepare_output_directory(snapshot_root / "analysis")
     copied_files = sum(stat["files"] for stat in arm_stats)
     copied_files += copy_snapshot_group_files(run_root / "analysis", analysis_dir, SNAPSHOT_ANALYSIS_FILES)
-    copied_files += copy_snapshot_group_files(run_root, snapshot_root, SNAPSHOT_TOP_LEVEL_FILES)
+    copied_files += copy_snapshot_group_files(run_root, snapshot_root, top_level_files)
+    for filename in SNAPSHOT_TOP_LEVEL_FILES:
+        if filename not in top_level_files:
+            stale_path = snapshot_root / filename
+            if stale_path.exists():
+                stale_path.unlink()
     provenance = {
         "summary_csv_policy": (
             f"at most {SNAPSHOT_MAX_ROWS_PER_ARM} rows per arm; rows are evenly spaced "
@@ -1121,7 +1130,16 @@ def main(argv: list[str] | None = None) -> int:
     write_analysis_rows(run_root, rows)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
     summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
-    summary["lightweight_snapshot"] = export_lightweight_snapshot(run_root, args.snapshot_dir)
+    snapshot_top_level_files = ("download_rows.json",)
+    if not args.skip_runtime_query:
+        snapshot_top_level_files += ("batch_runtime_rows.json",)
+    if not args.skip_storage_query:
+        snapshot_top_level_files += ("checkpoint_storage_rows.json",)
+    summary["lightweight_snapshot"] = export_lightweight_snapshot(
+        run_root,
+        args.snapshot_dir,
+        top_level_files=snapshot_top_level_files,
+    )
     write_text_file(
         args.summary_json,
         json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",
