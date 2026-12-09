@@ -160,6 +160,7 @@ def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
             "measured_canary_gpu_hours": 0.0,
             "measured_canary_cost_usd_at_g5_2xlarge_spot_table": 0.0,
             "median_gpu_hours_per_arm_by_regime": {"vitro": None, "vivo": None},
+            "termination_causes_by_regime": {"vivo": {"dysbiosis_guard": 20}},
             "full_288_cell_10_seed_projection": {
                 "estimated_gpu_hours": 0.0,
                 "estimated_cost_usd_at_g5_2xlarge_spot_table": 0.0,
@@ -171,6 +172,7 @@ def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
     lines = collect.sizing_lines(summary)
 
     assert any("vitro unmeasured h" in line for line in lines)
+    assert any("censored by early termination" in line for line in lines)
 
 
 def test_bounded_series_preserves_bounds_and_final_row() -> None:

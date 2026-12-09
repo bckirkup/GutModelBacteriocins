@@ -777,6 +777,16 @@ def runtime_hours_by_regime(rows: list[dict[str, str]]) -> dict[str, list[float]
     }
 
 
+def termination_causes_by_regime(rows: list[dict[str, str]]) -> dict[str, dict[str, int]]:
+    causes: dict[str, dict[str, int]] = {}
+    for row in rows:
+        regime = str(row.get("physical_regime") or "unknown")
+        cause = str(row.get("termination_cause") or "unknown")
+        regime_counts = causes.setdefault(regime, {})
+        regime_counts[cause] = regime_counts.get(cause, 0) + 1
+    return causes
+
+
 def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
     by_regime = runtime_hours_by_regime(rows)
     medians = {
@@ -793,6 +803,7 @@ def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
         "measured_canary_gpu_hours": measured_hours,
         "measured_canary_cost_usd_at_g5_2xlarge_spot_table": measured_hours * CANONICAL_SPOT_USD_PER_HOUR,
         "median_gpu_hours_per_arm_by_regime": medians,
+        "termination_causes_by_regime": termination_causes_by_regime(rows),
         "canonical_cost_assumption": {
             "instance_type": CANONICAL_INSTANCE_TYPE,
             "spot_usd_per_hour": CANONICAL_SPOT_USD_PER_HOUR,
@@ -928,7 +939,7 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
     medians = sizing.get("median_gpu_hours_per_arm_by_regime", {})
     projection = sizing.get("full_288_cell_10_seed_projection", {})
     core = sizing.get("prioritized_20_seed_core_factorial", {})
-    return [
+    lines = [
         "## Runtime and campaign sizing",
         "",
         (f"- Measured canary GPU time: {sizing.get('measured_canary_gpu_hours', math.nan):.6g} GPU-hours "
@@ -939,6 +950,18 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
         f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",
         "- Cost is a scaling estimate, not a measured bill: Batch placements may mix single-GPU instance types and Spot price varies.",
     ]
+    causes = sizing.get("termination_causes_by_regime", {})
+    censored = {
+        regime: counts
+        for regime, counts in causes.items()
+        if any(cause != "horizon_reached" for cause in counts)
+    }
+    if censored:
+        lines.append(
+            "- Runtime projections are censored by early termination in "
+            f"`{json.dumps(censored, sort_keys=True)}`; they describe this harness's halted arms, not proven full-horizon cost."
+        )
+    return lines
 
 
 def render_ledger(summary: dict[str, Any]) -> str:
