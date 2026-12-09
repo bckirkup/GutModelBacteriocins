@@ -44,6 +44,7 @@ def load_sibling_module(filename: str, alias: str) -> Any:
 _analyze_module = load_sibling_module("analyze.py", "spec14_prophage_canary_analyze")
 _prepare_module = load_sibling_module("prepare.py", "spec14_prophage_canary_prepare")
 analyze_main = _analyze_module.main
+write_csv = _analyze_module.write_csv
 OUTPUT_H5 = _prepare_module.OUTPUT_H5
 render_json = _prepare_module.render_json
 write_rendered_json = _prepare_module.write_rendered_json
@@ -57,6 +58,10 @@ CORE_FACTORIAL_CELLS = 288
 CORE_FACTORIAL_SEEDS = 10
 PRIORITIZED_FACTORIAL_SEEDS = 20
 MAX_CANARY_ARRAY_SIZE = 1000
+SNAPSHOT_MAX_ROWS_PER_ARM = 500
+SNAPSHOT_ARM_TEXT_FILES = ("arm_metadata.json", "provenance.json")
+SNAPSHOT_ANALYSIS_FILES = ("summary_by_arm.csv", "bounded_diagnostic_summary.json")
+SNAPSHOT_TOP_LEVEL_FILES = ("download_rows.json", "batch_runtime_rows.json")
 CONTRAST_SPECS = [
     ("cole2", "null", "cole2_minus_null"),
     ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
@@ -196,6 +201,97 @@ def write_analysis_rows(run_root: Path, rows: list[dict[str, Any]]) -> None:
         writer = csv.DictWriter(handle, fieldnames=keys, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def bounded_series_rows(rows: list[dict[str, str]], max_rows: int = SNAPSHOT_MAX_ROWS_PER_ARM) -> list[dict[str, str]]:
+    if len(rows) <= max_rows:
+        return rows
+    stride = math.ceil((len(rows) - 1) / (max_rows - 1))
+    indices = list(range(0, len(rows) - 1, stride))
+    if not indices or indices[-1] != len(rows) - 1:
+        indices.append(len(rows) - 1)
+    return [rows[index] for index in indices]
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open(newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def copy_snapshot_text(source: Path, target: Path) -> bool:
+    if not source.exists():
+        return False
+    write_text_file(target, source.read_text())
+    return True
+
+
+def reject_unexpected_snapshot_dirs(snapshot_root: Path, expected: set[str]) -> None:
+    if not snapshot_root.exists():
+        return
+    allowed = expected | {"analysis"}
+    present = {path.name for path in snapshot_root.iterdir() if path.is_dir()}
+    unexpected = sorted(present - allowed)
+    if unexpected:
+        raise FileExistsError(
+            f"snapshot directory contains stale arm output {unexpected[0]}; use a fresh snapshot directory"
+        )
+
+
+def export_arm_snapshot(arm_dir: Path, snapshot_root: Path) -> dict[str, int]:
+    target_dir = prepare_output_directory(snapshot_root / arm_dir.name)
+    copied_files = 0
+    for filename in SNAPSHOT_ARM_TEXT_FILES:
+        copied_files += int(copy_snapshot_text(arm_dir / filename, target_dir / filename))
+    source_rows = read_csv_rows(arm_dir / "summary.csv")
+    bounded_rows = bounded_series_rows(source_rows)
+    write_csv(target_dir / "summary.csv", bounded_rows)
+    return {
+        "files": copied_files + int(bool(bounded_rows)),
+        "source_rows": len(source_rows),
+        "retained_rows": len(bounded_rows),
+    }
+
+
+def copy_snapshot_group_files(source_dir: Path, target_dir: Path, filenames: tuple[str, ...]) -> int:
+    copied = 0
+    for filename in filenames:
+        copied += int(copy_snapshot_text(source_dir / filename, target_dir / filename))
+    return copied
+
+
+def export_lightweight_snapshot(run_root: Path, snapshot_root: Path) -> dict[str, Any]:
+    expected = {
+        path.name
+        for path in run_root.iterdir()
+        if path.is_dir() and path.name != "analysis"
+    }
+    snapshot_root = prepare_output_directory(snapshot_root)
+    reject_unexpected_snapshot_dirs(snapshot_root, expected)
+    arm_stats = []
+    for arm_dir in sorted(run_root.iterdir()):
+        if arm_dir.is_dir() and arm_dir.name != "analysis":
+            arm_stats.append(export_arm_snapshot(arm_dir, snapshot_root))
+    analysis_dir = prepare_output_directory(snapshot_root / "analysis")
+    copied_files = sum(stat["files"] for stat in arm_stats)
+    copied_files += copy_snapshot_group_files(run_root / "analysis", analysis_dir, SNAPSHOT_ANALYSIS_FILES)
+    copied_files += copy_snapshot_group_files(run_root, snapshot_root, SNAPSHOT_TOP_LEVEL_FILES)
+    provenance = {
+        "summary_csv_policy": (
+            f"at most {SNAPSHOT_MAX_ROWS_PER_ARM} rows per arm; rows are evenly spaced "
+            "and the final row is always retained"
+        ),
+        "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
+        "max_rows_per_arm": SNAPSHOT_MAX_ROWS_PER_ARM,
+    }
+    write_rendered_json(snapshot_root / "snapshot_provenance.json", render_json(provenance))
+    return {
+        "arm_count": len(arm_stats),
+        "copied_file_count": copied_files + 1,
+        "source_summary_row_count": sum(stat["source_rows"] for stat in arm_stats),
+        "retained_summary_row_count": sum(stat["retained_rows"] for stat in arm_stats),
+    }
 
 
 def float_value(row: dict[str, Any], key: str) -> float:
@@ -806,6 +902,13 @@ def render_ledger(summary: dict[str, Any]) -> str:
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
         f"- Batch runtime rows measured: {summary.get('batch_runtime_row_count')}.",
+        (
+            "- Lightweight snapshot: "
+            f"{summary.get('lightweight_snapshot', {}).get('arm_count', 0)} arms, "
+            f"{summary.get('lightweight_snapshot', {}).get('copied_file_count', 0)} files, "
+            f"{summary.get('lightweight_snapshot', {}).get('retained_summary_row_count', 0)}/"
+            f"{summary.get('lightweight_snapshot', {}).get('source_summary_row_count', 0)} summary rows retained."
+        ),
         "",
     ]
     lines += measured_arm_lines(summary.get("by_cell_toxin_arm", {}))
@@ -855,6 +958,7 @@ def main(argv: list[str] | None = None) -> int:
     attach_runtime_metrics(rows, runtime_rows)
     write_analysis_rows(run_root, rows)
     summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
+    summary["lightweight_snapshot"] = export_lightweight_snapshot(run_root, ROOT / "canary_snapshot")
     write_text_file(
         args.summary_json,
         json.dumps(json_safe(summary), indent=1, sort_keys=True, allow_nan=False) + "\n",

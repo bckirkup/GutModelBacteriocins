@@ -13,7 +13,7 @@ def _load_collect_module():
 
 
 def _write_series(path: pathlib.Path, rows: list[dict[str, float]]) -> None:
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
         "time_s",
         "prophage_inductions",
@@ -170,4 +170,62 @@ def test_sizing_lines_tolerate_missing_runtime_measurements() -> None:
     lines = collect.sizing_lines(summary)
 
     assert any("vitro unmeasured h" in line for line in lines)
+
+
+def test_bounded_series_preserves_bounds_and_final_row() -> None:
+    collect = _load_collect_module()
+    rows = [{"step": str(index), "value": str(index * 2)} for index in range(1201)]
+
+    bounded = collect.bounded_series_rows(rows, max_rows=100)
+
+    assert 1 < len(bounded) <= 100
+    assert bounded[0]["step"] == "0"
+    assert bounded[-1]["step"] == "1200"
+    steps = [int(row["step"]) for row in bounded]
+    assert steps == sorted(steps)
+    assert len(set(steps)) == len(steps)
+
+
+def test_lightweight_snapshot_excludes_raw_hdf5_and_bounds_timeseries(tmp_path, monkeypatch) -> None:
+    collect = _load_collect_module()
+    monkeypatch.chdir(tmp_path)
+    run_root = tmp_path / "run"
+    arm_dir = run_root / "arm_a"
+    arm_dir.mkdir(parents=True)
+    (arm_dir / "arm_metadata.json").write_text("{}\n")
+    (arm_dir / "provenance.json").write_text("{}\n")
+    (arm_dir / "output.h5").write_bytes(b"raw")
+    (arm_dir / "output.h5.gz").write_bytes(b"raw.gz")
+    _write_series(
+        arm_dir / "summary.csv",
+        [
+            {
+                "time_s": float(index) * 60.0,
+                "prophage_inductions": float(index),
+                "prophage_bacterium_seconds": float(index) * 10.0,
+                "prophage_inducible_bacterium_seconds": float(index) * 5.0,
+            }
+            for index in range(1201)
+        ],
+    )
+    analysis_dir = run_root / "analysis"
+    analysis_dir.mkdir()
+    (analysis_dir / "summary_by_arm.csv").write_text("arm\narm_a\n")
+    (analysis_dir / "bounded_diagnostic_summary.json").write_text("{}\n")
+    (run_root / "download_rows.json").write_text("{}\n")
+
+    stats = collect.export_lightweight_snapshot(run_root, tmp_path / "snapshot")
+
+    snapshot_arm = tmp_path / "snapshot" / "arm_a"
+    assert stats["arm_count"] == 1
+    assert stats["retained_summary_row_count"] <= collect.SNAPSHOT_MAX_ROWS_PER_ARM
+    assert stats["retained_summary_row_count"] < stats["source_summary_row_count"]
+    assert not (snapshot_arm / "output.h5").exists()
+    assert not (snapshot_arm / "output.h5.gz").exists()
+    assert (snapshot_arm / "arm_metadata.json").exists()
+    assert (snapshot_arm / "provenance.json").exists()
+    with (snapshot_arm / "summary.csv").open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[-1]["time_s"] == str(1200 * 60.0)
+    assert (tmp_path / "snapshot" / "snapshot_provenance.json").exists()
 
