@@ -88,36 +88,73 @@ LumenStepPlan LumenCompartment::compute(
       global.reattach_p0 * std::max(0.0, 1.0 - occupancy_fraction) *
       std::clamp(attach_area_fraction, 0.0, 1.0) * (dt / tau);
 
-  Real carbon_consumed_mol = 0.0;
-  Real mu_weighted = 0.0;
+  // Scalar transport: each region mixes toward its upstream inflow at
+  // the configured scalar mixing rate (or the transit washout rate when
+  // scalar_mix_h == 0), then maintenance + growth draw from c_mix.
+  const Real mix =
+      rc.scalar_mix_h > 0.0
+          ? (1.0 - std::exp(-dt / (std::max(rc.scalar_mix_h, 1e-6) * 3600.0)))
+          : washout;
+  const Real c_mix = upstream_scalars.carbon_mol_m3 +
+                     (scalars_.carbon_mol_m3 - upstream_scalars.carbon_mol_m3) *
+                         (1.0 - mix);
+
+  struct PlannedLineage {
+    TagID id;
+    const LuminalLineage* lin;
+    Real mu;
+    Real births;
+  };
+  std::vector<PlannedLineage> planned;
+  planned.reserve(lineages_.size());
+  Real growth_carbon_mol = 0.0;
+  Real maint_carbon_mol = 0.0;
   for (const auto& [id, lin] : lineages_) {
     if (lin.count <= 0.0) continue;
     const Real mu = lin.exemplar.mu_max * physio.anaerobic_mu_factor *
                     metabolic_mode::monod(scalars_.carbon_mol_m3,
                                           lin.exemplar.km.km_carbon) *
                     (1.0 - acid_block);
-    const Real grown = lin.count * std::exp(mu * dt);
-    const Real births = grown - lin.count;
+    const Real births = lin.count * (std::exp(mu * dt) - 1.0);
+    planned.push_back({id, &lin, mu, births});
+    growth_carbon_mol += births * lin.exemplar.biomass * carbon_cost;
+    if (physio.carbon_maintenance_rate > 0.0 &&
+        physio.anaerobic_maintenance_factor > 0.0) {
+      maint_carbon_mol += lin.count * lin.exemplar.biomass *
+                          physio.carbon_maintenance_rate *
+                          physio.anaerobic_maintenance_factor * dt;
+    }
+  }
+
+  // Cap planned births to the carbon budget remaining after maintenance so
+  // luminal growth never exceeds available carbon.
+  const Real avail_carbon_mol = std::max<Real>(0.0, c_mix * volume_m3);
+  const Real maint_actual_mol = std::min(avail_carbon_mol, maint_carbon_mol);
+  const Real avail_for_growth_mol =
+      std::max<Real>(0.0, avail_carbon_mol - maint_actual_mol);
+  const Real growth_scale =
+      (growth_carbon_mol > avail_for_growth_mol && growth_carbon_mol > 0.0)
+          ? (avail_for_growth_mol / growth_carbon_mol)
+          : 1.0;
+
+  Real mu_weighted = 0.0;
+  for (const auto& item : planned) {
+    const auto& lin = *item.lin;
+    const Real births = item.births * growth_scale;
+    const Real grown = lin.count + births;
     const Real out = grown * washout;
     const Real resident = grown - out;
-    plan.resident[id] = resident;
+    plan.resident[item.id] = resident;
     if (out > 0.0) {
-      plan.outflow.emplace(id, std::make_pair(out, lin.exemplar));
+      plan.outflow.emplace(item.id, std::make_pair(out, lin.exemplar));
     }
     plan.births += births;
     plan.outflow_cells += out;
-    mu_weighted += mu * grown;
-    carbon_consumed_mol += births * lin.exemplar.biomass * carbon_cost;
-    if (physio.carbon_maintenance_rate > 0.0 &&
-        physio.anaerobic_maintenance_factor > 0.0) {
-      carbon_consumed_mol += lin.count * lin.exemplar.biomass *
-                             physio.carbon_maintenance_rate *
-                             physio.anaerobic_maintenance_factor * dt;
-    }
+    mu_weighted += (item.mu * growth_scale) * grown;
 
     if (p_attach_cell > 0.0 && resident >= 1.0) {
       RNG draw;
-      draw.seed(draw_seed(seed, step_index, region_index, id,
+      draw.seed(draw_seed(seed, step_index, region_index, item.id,
                           0xA77AC4ULL));
       // Clamp to INT32_MAX before converting to Int: realistic cecal luminal
       // lineages routinely exceed 2.15e9 cells, where static_cast<Int>(resident)
@@ -131,7 +168,7 @@ LumenStepPlan LumenCompartment::compute(
       const Int attempts =
           std::min<Int>(draw.poisson(mean_attempts), max_attempts);
       if (attempts > 0) {
-        plan.reattach_events.emplace_back(id, attempts);
+        plan.reattach_events.emplace_back(item.id, attempts);
       }
     }
   }
@@ -141,18 +178,8 @@ LumenStepPlan LumenCompartment::compute(
   }
   plan.mean_mu_per_s = grown_total > 0.0 ? mu_weighted / grown_total : 0.0;
 
-  // Scalar transport: each region mixes toward its upstream inflow at
-  // the configured scalar mixing rate (or the transit washout rate when
-  // scalar_mix_h == 0), then growth consumption/acid production apply.
-  const Real mix =
-      rc.scalar_mix_h > 0.0
-          ? (1.0 - std::exp(-dt / (std::max(rc.scalar_mix_h, 1e-6) * 3600.0)))
-          : washout;
-  const Real c_mix = upstream_scalars.carbon_mol_m3 +
-                     (scalars_.carbon_mol_m3 - upstream_scalars.carbon_mol_m3) *
-                         (1.0 - mix);
-  const Real c_actual_mol_m3 =
-      std::min(c_mix, carbon_consumed_mol / volume_m3);
+  const Real c_actual_mol_m3 = std::min(
+      c_mix, (maint_actual_mol + growth_carbon_mol * growth_scale) / volume_m3);
   plan.scalars.carbon_mol_m3 = c_mix - c_actual_mol_m3;
   const Real a_mix =
       upstream_scalars.acetate_mol_m3 +

@@ -911,7 +911,7 @@ void test_phase3_locked_defaults_and_presets() {
     a.mu_max = 5.0e-4;
     a.biomass = 1.0e-15;
     LumenCompartment l;
-    l.init(rc, {a}, 1.0e11);
+    l.init(rc, {a}, 1.0e9);
     LuminalScalars upstream{rc.lumen_carbon_mol_m3, 0.0};
     for (int step = 0; step < 30; ++step) {
       const LumenStepPlan plan = l.compute(
@@ -932,6 +932,32 @@ void test_phase3_locked_defaults_and_presets() {
   assert(n_bg_scfa < n_no_scfa);
   assert(n_ki_low < n_ki_high);
   assert(c_with_maint < c_no_maint);
+
+  // Carbon-budget conservation: when maintenance exhausts available luminal
+  // carbon, planned births must be capped to 0 (never unfunded growth).
+  {
+    Layer3Config global;
+    Layer3RegionConfig rc;
+    rc.transit_h = 12.0;
+    rc.lumen_volume_L = 0.001;
+    rc.ph = 7.0;
+    rc.lumen_carbon_mol_m3 = 1.0e-4;
+    rc.background_scfa_mol_m3 = 0.0;
+    LumenPhysio p;
+    p.carbon_maintenance_rate = 1.0e-2;
+    Agent a{};
+    a.identity.tag = 1;
+    a.genome.lineage_id = 1;
+    a.mu_max = 5.0e-4;
+    a.biomass = 1.0e-15;
+    LumenCompartment l;
+    l.init(rc, {a}, 1.0e12);
+    const LumenStepPlan plan = l.compute(
+        60.0, rc, global, p, {rc.lumen_carbon_mol_m3, 0.0},
+        0.0, 0.0, 0, 0, 12345);
+    assert(plan.births == 0.0);
+    assert(plan.scalars.carbon_mol_m3 == 0.0);
+  }
 
   // P3-5: murine_consistent 1/area_fraction scaling on pool_exit_sink ->
   // lumen.add_cells amplifies luminal seeding while closing the chain ledger.
