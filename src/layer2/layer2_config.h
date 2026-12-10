@@ -119,7 +119,10 @@ struct Layer2Config {
 
   // Patch-level guards (S4): relative bloom + spatial capacity at patch
   // level only; the absolute ladder applies to the segment mean below.
-  Real bloom_factor = 10.0;            // halted when N > factor x baseline sustained
+  // Raised to 100.0 so normal crypt incubation stays unhalted (<5%
+  // BloomHalted); set to 0.0 to disable the relative-to-founder halt in
+  // favor of spatial_capacity_cells() alone.
+  Real bloom_factor = 100.0;           // halted when N > factor x baseline sustained (0 disables)
   Real bloom_sustain_s = 3600.0;       // sustained duration before halt
   Real spatial_packing_fraction = 0.6; // packing limit as fraction of close pack
   Real cell_radius_m = 0.5e-6;         // cell radius for the packing bound
@@ -142,6 +145,15 @@ struct Layer2Config {
   //   "inherit": inherits outer chem_env.oxygen / k_ROS_* settings AND enables
   //     Layer-1 advection.crypts_enabled on PatchType::Crypt live patches.
   std::string live_physics_mode = "ladder_compat";
+  // Canonical Layer-2 crypt pO2 baseline preset when live oxygen is active
+  // (resolved_live_inherit_oxygen() == true):
+  //   "tissue_robin_healthy" (default): 55 uM tissue reservoir, k = 1.2e-6 m/s,
+  //     vbf_sink = 1.0e-3 /s, funded delivery respiration.
+  //   "tissue_robin_inflamed": 55 uM tissue reservoir, k = 3.6e-6 m/s,
+  //     vbf_sink = 2.0e-4 /s, funded delivery respiration.
+  //   "anoxic" / "o2_off": anoxic null (oxygen disabled).
+  //   "inherit": pass through outer SimulationConfig oxygen settings unchanged.
+  std::string live_oxygen_preset = "tissue_robin_healthy";
   bool live_crypt_flow_for_crypt_patches = false;
   bool live_inherit_oxygen = false;
   // Anti-double-counting control for Layer-2 PatchType::Crypt contraction

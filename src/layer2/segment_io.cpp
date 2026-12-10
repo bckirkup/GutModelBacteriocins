@@ -75,6 +75,7 @@ std::string json_escape(const std::string& s) {
 
 void write_live_physics_json(std::ofstream& out, const Layer2Config& c) {
   out << "  \"live_physics\": {\"mode\": \"" << json_escape(c.live_physics_mode)
+      << "\", \"live_oxygen_preset\": \"" << json_escape(c.live_oxygen_preset)
       << "\", \"crypt_flow_for_crypt_patches\": "
       << (c.resolved_live_crypt_flow() ? "true" : "false")
       << ", \"inherit_oxygen\": "

@@ -1033,6 +1033,11 @@ std::vector<Probe> build_probes() {
                   return c.layer2.live_physics_mode;
                 },
                 "inherit"));
+  v.push_back(S("layer2.live_oxygen_preset",
+                [](const SimulationConfig& c) {
+                  return c.layer2.live_oxygen_preset;
+                },
+                "tissue_robin_inflamed"));
   v.push_back(B("layer2.live_crypt_flow_for_crypt_patches",
                 [](const SimulationConfig& c) {
                   return c.layer2.live_crypt_flow_for_crypt_patches;
@@ -1081,6 +1086,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "metabolism", "receptor", "prophage", "qssa",
       "layer2", "layer3", "audit", "pulses",
+      "oxygen.preset", "oxygen_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
       "type",         "count",

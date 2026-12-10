@@ -42,16 +42,17 @@ struct SimulationConfig;
 struct LumenPhysio {
   // C6 hexose-equivalent molar basis shared with MetabolismConfig::yield_carbon
   // (copied at runtime in ColonicChain::resolve_common_config). Literature C6
-  // aerobic yield is ~3.18-3.33 mol hexose/kg wet mass; 0.5 retained for legacy
-  // reproducibility pending investigator sign-off.
-  Real yield_carbon = 0.5;            // mol hexose (C6) per kg wet cell mass
+  // aerobic yield is 3.18 mol hexose/kg wet mass (Varma & Palsson 1993).
+  Real yield_carbon = 3.18;           // mol hexose (C6) per kg wet cell mass
   Real carbon_cost_factor = 4.1;      // anaerobic multiplier on yield
   Real anaerobic_mu_factor = 0.55;
   Real ferm_acid_yield = 1.0;         // mol acetate per mol hexose (C6) consumed
   Real acid_inhibition_max = 0.8;
-  Real acid_inhibition_ki = 50.0;     // mol/m^3 undissociated acetate
+  Real acid_inhibition_ki = 2.0;      // mol/m^3 (= mM) undissociated SCFA
   Real acetate_pka = 4.76;
   Real diet_carbon_mol_m3 = 8.0e-3;   // upstream boundary for region 0 (mol hexose/m^3)
+  Real carbon_maintenance_rate = 2.1e-5;       // mol glc/(s*kg wet mass)
+  Real anaerobic_maintenance_factor = 5.5;     // empirical anaerobic multiplier
 };
 
 // One luminal lineage: a fractional cell count plus the exemplar that
@@ -90,7 +91,10 @@ class LumenCompartment {
             const std::vector<Agent>& seed_exemplars, Real seed_cells);
 
   // Mucosal departures routed in by the segment's pool-exit sink.
-  void add_cells(const std::vector<Agent>& cells);
+  // `scale` (default 1.0) extrapolates departures from the simulated
+  // mucosal sliver to the full regional mucosal surface (1 / area_fraction)
+  // when Layer3Config::scale_pool_exit_by_area_fraction is enabled.
+  void add_cells(const std::vector<Agent>& cells, Real scale = 1.0);
 
   // Phase 1: compute the step from the pre-step snapshot. `occupancy`
   // is the region mucosal occupancy fraction for p_attach.

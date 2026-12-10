@@ -173,12 +173,19 @@ void ColonicChain::write_provenance(const std::string& path) const {
   out << "{\n";
   out << "  \"layer3\": {\n";
   out << "    \"enabled\": " << (c.enabled ? "true" : "false") << ",\n";
+  out << "    \"host_preset\": " << json_quote(c.host_preset) << ",\n";
+  out << "    \"scale_pool_exit_by_area_fraction\": "
+      << (c.scale_pool_exit_by_area_fraction ? "true" : "false") << ",\n";
   out << "    \"uniform_profile\": "
       << (c.uniform_profile ? "true" : "false") << ",\n";
   out << "    \"n_patches_per_region\": " << c.n_patches_per_region
       << ",\n";
   out << "    \"f_edge\": " << c.f_edge << ",\n";
   out << "    \"reattach_p0\": " << c.reattach_p0 << ",\n";
+  out << "    \"lumen_carbon_maintenance_rate\": "
+      << c.lumen_carbon_maintenance_rate << ",\n";
+  out << "    \"lumen_anaerobic_maintenance_factor\": "
+      << c.lumen_anaerobic_maintenance_factor << ",\n";
   out << "    \"hapc_rate_per_day\": " << c.hapc_rate_per_day << ",\n";
   out << "    \"hapc_antegrade_fraction\": " << c.hapc_antegrade_fraction
       << ",\n";
@@ -203,36 +210,24 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"flora_density_cfu_ml\": " << rc.flora_density_cfu_ml
         << ", \"patch_supply_scale\": " << rc.patch_supply_scale
         << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2
-        << ", \"scalar_mix_h\": " << rc.scalar_mix_h << "}"
+        << ", \"scalar_mix_h\": " << rc.scalar_mix_h
+        << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3 << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
-  Real total_transit_h = 0.0;
-  Real total_lumen_volume_L = 0.0;
-  Real total_mucosal_area_m2 = 0.0;
-  for (const Layer3RegionConfig& rc : regions_cfg_) {
-    total_transit_h += rc.transit_h;
-    total_lumen_volume_L += rc.lumen_volume_L;
-    total_mucosal_area_m2 += rc.mucosal_area_m2;
-  }
-  const Layer3RegionConfig& desc_rc = regions_cfg_.back();
-  const Real implied_desc_outflow_g_per_day =
-      desc_rc.lumen_volume_L * 1000.0 * (24.0 / std::max(desc_rc.transit_h, 1e-6));
-  const Real hydraulic_to_stool_ratio =
-      implied_desc_outflow_g_per_day / std::max(c.stool_g_per_day, 1e-12);
-  const bool host_scale_warning =
-      hydraulic_to_stool_ratio > 20.0 || hydraulic_to_stool_ratio < 0.2;
+  const HostScaleConsistency hsc =
+      compute_host_scale_consistency(regions_cfg_, c.stool_g_per_day);
   out << "    ],\n";
   out << "    \"host_scale_consistency\": {\n"
-      << "      \"total_transit_h\": " << total_transit_h << ",\n"
-      << "      \"total_lumen_volume_L\": " << total_lumen_volume_L << ",\n"
-      << "      \"total_mucosal_area_m2\": " << total_mucosal_area_m2 << ",\n"
-      << "      \"stool_g_per_day\": " << c.stool_g_per_day << ",\n"
+      << "      \"total_transit_h\": " << hsc.total_transit_h << ",\n"
+      << "      \"total_lumen_volume_L\": " << hsc.total_lumen_volume_L << ",\n"
+      << "      \"total_mucosal_area_m2\": " << hsc.total_mucosal_area_m2 << ",\n"
+      << "      \"stool_g_per_day\": " << hsc.stool_g_per_day << ",\n"
       << "      \"implied_descending_outflow_g_per_day\": "
-      << implied_desc_outflow_g_per_day << ",\n"
-      << "      \"hydraulic_to_stool_ratio\": " << hydraulic_to_stool_ratio
+      << hsc.implied_descending_outflow_g_per_day << ",\n"
+      << "      \"hydraulic_to_stool_ratio\": " << hsc.hydraulic_to_stool_ratio
       << ",\n"
       << "      \"host_scale_warning\": "
-      << (host_scale_warning ? "true" : "false") << "\n"
+      << (hsc.host_scale_warning ? "true" : "false") << "\n"
       << "    }\n  },\n";
   out << "  \"seed\": " << cfg_->seed << ",\n";
   out << "  \"dt_s\": " << cfg_->time.bio_dt << ",\n";
@@ -247,6 +242,8 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << "    \"mucosal_births\": " << ledger_.mucosal_births << ",\n"
       << "    \"mucosal_deaths\": " << ledger_.mucosal_deaths << ",\n"
       << "    \"luminal_births\": " << ledger_.luminal_births << ",\n"
+      << "    \"mucosal_exit_upscale\": " << ledger_.mucosal_exit_upscale
+      << ",\n"
       << "    \"stool_exports\": " << ledger_.stool_exports << ",\n"
       << "    \"luminal_deaths\": " << ledger_.luminal_deaths << ",\n"
       << "    \"purged\": " << ledger_.purged << ",\n"
@@ -373,6 +370,8 @@ void ColonicChain::write_checkpoint(const std::string& path) const {
   write_scalar_f64(fg.f, "/ledger/mucosal_births", ledger_.mucosal_births);
   write_scalar_f64(fg.f, "/ledger/mucosal_deaths", ledger_.mucosal_deaths);
   write_scalar_f64(fg.f, "/ledger/luminal_births", ledger_.luminal_births);
+  write_scalar_f64(fg.f, "/ledger/mucosal_exit_upscale",
+                   ledger_.mucosal_exit_upscale);
   write_scalar_f64(fg.f, "/ledger/stool_exports", ledger_.stool_exports);
   write_scalar_f64(fg.f, "/ledger/luminal_deaths",
                    ledger_.luminal_deaths);
@@ -382,6 +381,7 @@ void ColonicChain::write_checkpoint(const std::string& path) const {
     const std::string base = "/regions/" + std::to_string(r);
     write_scalar_i64(fg.f, (base + "/deposit_tag").c_str(),
                      static_cast<int64_t>(rs.next_deposit_tag));
+    write_scalar_f64(fg.f, (base + "/exit_upscale").c_str(), rs.exit_upscale);
     rs.lumen.write_state(fg.f, base + "/lumen");
   }
 }
@@ -414,6 +414,12 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
                                            base + "/segment");
     rs.next_deposit_tag = static_cast<TagID>(
         read_scalar_i64(fg.f, (base + "/deposit_tag").c_str()));
+    const std::string upscale_path = base + "/exit_upscale";
+    if (H5Lexists(fg.f, upscale_path.c_str(), H5P_DEFAULT) > 0) {
+      rs.exit_upscale = read_scalar_f64(fg.f, upscale_path.c_str());
+    } else {
+      rs.exit_upscale = 0.0;
+    }
     rs.lumen.read_state(fg.f, base + "/lumen");
     wire_region(r);
   }
@@ -421,6 +427,7 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
   ledger_.initial_cells = read_scalar_f64(fg.f, "/ledger/initial_cells");
   ledger_.mucosal_births = 0.0;
   ledger_.mucosal_deaths = 0.0;
+  ledger_.mucosal_exit_upscale = 0.0;
   for (const RegionState& rs : regions_) {
     ledger_.mucosal_births +=
         static_cast<Real>(rs.segment->ledger().births);
@@ -428,6 +435,7 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
         static_cast<Real>(rs.segment->ledger().biological_deaths +
                           rs.segment->ledger().pulse_washout +
                           rs.segment->ledger().pulse_deaths);
+    ledger_.mucosal_exit_upscale += rs.exit_upscale;
   }
   ledger_.luminal_births =
       read_scalar_f64(fg.f, "/ledger/luminal_births");

@@ -161,6 +161,15 @@ void validate_layer2_live_physics_and_pulses(const Layer2Config& c) {
         "layer2.live_physics_mode must be 'ladder_compat', 'ladder_delivery', "
         "or 'inherit'");
   }
+  if (c.live_oxygen_preset != "tissue_robin_healthy" &&
+      c.live_oxygen_preset != "tissue_robin_inflamed" &&
+      c.live_oxygen_preset != "anoxic" &&
+      c.live_oxygen_preset != "o2_off" &&
+      c.live_oxygen_preset != "inherit") {
+    throw ConfigError(
+        "layer2.live_oxygen_preset must be 'tissue_robin_healthy', "
+        "'tissue_robin_inflamed', 'anoxic', 'o2_off', or 'inherit'");
+  }
   if (!std::isfinite(c.live_crypt_contraction_shelter_scale) ||
       c.live_crypt_contraction_shelter_scale < 0.0 ||
       c.live_crypt_contraction_shelter_scale > 1.0) {
@@ -585,9 +594,10 @@ void MucusSegment::washout_tabulated(Patch& patch, Real dt, bool ledger) {
 
 namespace {
 
-void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen) {
-  if (!inherit_oxygen) {
-    live.chem_env.oxygen.enabled = false;   // ladder condition
+void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
+                           const std::string& oxygen_preset) {
+  auto disable_oxygen = [&]() {
+    live.chem_env.oxygen.enabled = false;
     live.chem_env.oxygen.k_ROS = 0.0;
     live.chem_env.oxygen.k_ROS_respiratory = 0.0;
     live.chem_env.oxygen.k_ROS_funded = 0.0;
@@ -602,8 +612,62 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen) {
         break;
       }
     }
+  };
+
+  if (!inherit_oxygen || oxygen_preset == "anoxic" ||
+      oxygen_preset == "o2_off") {
+    disable_oxygen();
     return;
   }
+
+  if (oxygen_preset == "tissue_robin_healthy" ||
+      oxygen_preset == "tissue_robin_inflamed") {
+    const bool inflamed = (oxygen_preset == "tissue_robin_inflamed");
+    const Real k_transfer = inflamed ? 3.6e-6 : 1.2e-6;
+    const Real vbf_sink = inflamed ? 2.0e-4 : 1.0e-3;
+    live.chem_env.oxygen.enabled = true;
+    live.oxygen_epithelial_boundary = "robin";
+    live.chem_env.oxygen.epithelial_conc = 5.5e-2;
+    live.oxygen_epithelial_transfer_coeff = k_transfer;
+    live.oxygen_epithelial_flux = 0.0;
+    live.chem_env.oxygen.vbf_sink = vbf_sink;
+    live.oxygen_z_gradient_enabled = false;
+    live.chem_env.oxygen.delivery_uptake_enabled = true;
+    live.chem_env.oxygen.respiration_driver = "funded";
+    live.chem_env.oxygen.respiration_driver_mode = RespirationDriver::Funded;
+    live.chem_env.oxygen.metabolic_switch_enabled = true;
+    if (live.fixes.metabolism.uptake_limit_mode != UptakeLimitMode::Delivery) {
+      live.fixes.metabolism.uptake_limit = "delivery";
+      live.fixes.metabolism.uptake_limit_mode = UptakeLimitMode::Delivery;
+    }
+    ChemicalSpec* o2_spec = nullptr;
+    for (auto& c : live.chemicals) {
+      if (c.name == species::CARBON) {
+        c.delivery_enabled = true;
+      } else if (c.name == species::OXYGEN) {
+        o2_spec = &c;
+      }
+    }
+    if (o2_spec == nullptr) {
+      constexpr Real kDefaultZLambda = 30.0e-6;
+      live.chemicals.emplace_back(
+          species::OXYGEN, live.chem_env.oxygen.D_free, 1.0,
+          0.0, live.chem_env.oxygen.epithelial_conc,
+          0.0, false, kDefaultZLambda, true);
+      o2_spec = &live.chemicals.back();
+    }
+    o2_spec->diff_coeff = live.chem_env.oxygen.D_free;
+    o2_spec->initial_conc = 0.0;
+    o2_spec->boundary_conc = live.chem_env.oxygen.epithelial_conc;
+    o2_spec->z_gradient_enabled = false;
+    o2_spec->epithelial_boundary_mode = EpithelialBoundaryMode::Robin;
+    o2_spec->epithelial_transfer_coeff = k_transfer;
+    o2_spec->epithelial_flux = 0.0;
+    o2_spec->delivery_enabled = true;
+    return;
+  }
+
+  // "inherit": pass through outer SimulationConfig oxygen settings.
   if (!live.chem_env.oxygen.enabled) return;
   const bool has_o2 = std::any_of(
       live.chemicals.begin(), live.chemicals.end(),
@@ -669,7 +733,8 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
   // oxygen/ROS on every live patch (bit-identical to legacy behavior).
   live.advection.crypts_enabled =
       l2.resolved_live_crypt_flow() && patch.type == PatchType::Crypt;
-  configure_live_oxygen(live, l2.resolved_live_inherit_oxygen());
+  configure_live_oxygen(live, l2.resolved_live_inherit_oxygen(),
+                        l2.live_oxygen_preset);
   // GAP-07 (#469): opt-in alignment with PatchTable carbon ladder delivery
   // regime (10 um regularized delivery support on 4 um grid).
   if (l2.resolved_live_align_delivery()) {
@@ -1173,17 +1238,22 @@ void MucusSegment::guard_update(Patch& patch, Real dt) {
   }
   // Compared in Real: bloom_factor x baseline can exceed the Int range,
   // and a narrowing cast used to wrap negative and halt every patch
-  // immediately.
-  const Real bound = cfg_->layer2.bloom_factor *
-                     static_cast<Real>(patch.baseline_count);
-  if (patch.baseline_count > 0 && static_cast<Real>(n) > bound) {
-    if (patch.bloom_excess_since < 0.0) {
-      patch.bloom_excess_since = time_;
-    }
-    if (time_ - patch.bloom_excess_since >= cfg_->layer2.bloom_sustain_s) {
-      patch.status = PatchStatus::BloomHalted;
-      halted_patches_.push_back(
-          {patch.id, patch.status, step_count_ + 1, time_ + dt});
+  // immediately. bloom_factor == 0 disables the relative-to-founder halt
+  // in favor of spatial_capacity_cells() alone.
+  if (cfg_->layer2.bloom_factor > 0.0) {
+    const Real bound = cfg_->layer2.bloom_factor *
+                       static_cast<Real>(patch.baseline_count);
+    if (patch.baseline_count > 0 && static_cast<Real>(n) > bound) {
+      if (patch.bloom_excess_since < 0.0) {
+        patch.bloom_excess_since = time_;
+      }
+      if (time_ - patch.bloom_excess_since >= cfg_->layer2.bloom_sustain_s) {
+        patch.status = PatchStatus::BloomHalted;
+        halted_patches_.push_back(
+            {patch.id, patch.status, step_count_ + 1, time_ + dt});
+      }
+    } else {
+      patch.bloom_excess_since = -1.0;
     }
   } else {
     patch.bloom_excess_since = -1.0;

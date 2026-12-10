@@ -56,13 +56,14 @@ void LumenCompartment::init(const Layer3RegionConfig& rc,
   }
 }
 
-void LumenCompartment::add_cells(const std::vector<Agent>& cells) {
+void LumenCompartment::add_cells(const std::vector<Agent>& cells, Real scale) {
+  if (scale <= 0.0) return;
   for (const Agent& a : cells) {
     auto& lin = lineages_[a.genome.lineage_id];
     if (lin.count <= 0.0) {
       lin.exemplar = a;  // new lineage: carry the genotype forward
     }
-    lin.count += 1.0;
+    lin.count += scale;
   }
 }
 
@@ -76,8 +77,10 @@ LumenStepPlan LumenCompartment::compute(
   const Real washout = 1.0 - std::exp(-dt / tau);
   const Real volume_m3 = std::max(rc.lumen_volume_L, 1e-9) * 1.0e-3;
   const Real carbon_cost = physio.yield_carbon * physio.carbon_cost_factor;
+  const Real total_scfa =
+      scalars_.acetate_mol_m3 + std::max<Real>(0.0, rc.background_scfa_mol_m3);
   const Real acid_block =
-      metabolic_mode::acid_inhibition(scalars_.acetate_mol_m3, rc.ph,
+      metabolic_mode::acid_inhibition(total_scfa, rc.ph,
                                       physio.acetate_pka,
                                       physio.acid_inhibition_ki,
                                       physio.acid_inhibition_max);
@@ -105,6 +108,12 @@ LumenStepPlan LumenCompartment::compute(
     plan.outflow_cells += out;
     mu_weighted += mu * grown;
     carbon_consumed_mol += births * lin.exemplar.biomass * carbon_cost;
+    if (physio.carbon_maintenance_rate > 0.0 &&
+        physio.anaerobic_maintenance_factor > 0.0) {
+      carbon_consumed_mol += lin.count * lin.exemplar.biomass *
+                             physio.carbon_maintenance_rate *
+                             physio.anaerobic_maintenance_factor * dt;
+    }
 
     if (p_attach_cell > 0.0 && resident >= 1.0) {
       RNG draw;
@@ -139,17 +148,18 @@ LumenStepPlan LumenCompartment::compute(
       rc.scalar_mix_h > 0.0
           ? (1.0 - std::exp(-dt / (std::max(rc.scalar_mix_h, 1e-6) * 3600.0)))
           : washout;
-  Real c_next = upstream_scalars.carbon_mol_m3 +
-                (scalars_.carbon_mol_m3 - upstream_scalars.carbon_mol_m3) *
-                    (1.0 - mix);
-  c_next = std::max(0.0, c_next - carbon_consumed_mol / volume_m3);
-  plan.scalars.carbon_mol_m3 = c_next;
-  const Real a_next =
+  const Real c_mix = upstream_scalars.carbon_mol_m3 +
+                     (scalars_.carbon_mol_m3 - upstream_scalars.carbon_mol_m3) *
+                         (1.0 - mix);
+  const Real c_actual_mol_m3 =
+      std::min(c_mix, carbon_consumed_mol / volume_m3);
+  plan.scalars.carbon_mol_m3 = c_mix - c_actual_mol_m3;
+  const Real a_mix =
       upstream_scalars.acetate_mol_m3 +
       (scalars_.acetate_mol_m3 - upstream_scalars.acetate_mol_m3) *
-          (1.0 - mix) +
-      carbon_consumed_mol * physio.ferm_acid_yield / volume_m3;
-  plan.scalars.acetate_mol_m3 = a_next;
+          (1.0 - mix);
+  plan.scalars.acetate_mol_m3 =
+      a_mix + c_actual_mol_m3 * physio.ferm_acid_yield;
   return plan;
 }
 
