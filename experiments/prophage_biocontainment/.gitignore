@@ -6,3 +6,6 @@ __pycache__/
 canary_package/
 canary_run/
 vivo_verification_run/
+core_factorial_package/
+core_factorial_package_test/
+core_factorial_run/

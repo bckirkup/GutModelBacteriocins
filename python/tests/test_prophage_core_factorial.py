@@ -1,0 +1,139 @@
+"""Geometry and analysis-contract tests for the prioritized prophage core."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+
+import pytest
+
+
+def _load_module(filename: str, alias: str):
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    script_path = repo_root / "experiments" / "prophage_biocontainment" / filename
+    sys.path.insert(0, str(script_path.parent))
+    spec = importlib.util.spec_from_file_location(alias, script_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.remove(str(script_path.parent))
+    return module
+
+
+def test_prioritized_core_scope_counts_and_guards() -> None:
+    prepare = _load_module("prepare_core_factorial.py", "prophage_prepare_core_test")
+    args = prepare.parse_args([])
+    plans = prepare.planned_shards(args)
+
+    assert len(args.seeds) == 20
+    assert len(plans["vitro_core"]) == 2880
+    assert len(plans["acute_sos_probes"]) == 80
+    assert len(plans["vivo_core"]) == 1200
+    assert len(plans["vivo_targeted_sublethal"]) == 40
+    vitro_meta = [meta for _name, _cfg, meta in plans["vitro_core"]]
+    vivo_meta = [meta for _name, _cfg, meta in plans["vivo_core"]]
+    assert {row["toxin_arm"] for row in vitro_meta} == set(prepare.DEFAULT_FACTORIAL_TOXIN_ARMS)
+    assert {row["producer_state"] for row in vitro_meta} == set(prepare.VITRO_PRODUCER_STATES)
+    assert {row["producer_state"] for row in vivo_meta} == set(prepare.VIVO_PRODUCER_STATES)
+    assert "cryptic_only" not in {row["producer_state"] for row in vivo_meta}
+    assert {row["toxin_arm"] for row in vivo_meta} == set(prepare.VIVO_TOXIN_ARMS)
+    targeted_meta = [meta for _name, _cfg, meta in plans["vivo_targeted_sublethal"]]
+    assert {row["toxin_arm"] for row in targeted_meta} == {"cole2_sublethal_dnase"}
+    assert {row["b12_label"] for row in targeted_meta} == {"1pM"}
+
+
+def test_core_manifest_validator_accepts_generated_geometry(tmp_path, monkeypatch) -> None:
+    prepare = _load_module("prepare_core_factorial.py", "prophage_prepare_core_test")
+    validate = _load_module("validate_core_manifest.py", "prophage_validate_core_test")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(prepare, "git_head", lambda: "0" * 40)
+    manifest = prepare.write_package(prepare.parse_args(["--output-dir", str(tmp_path / "package")]))
+
+    report = validate.validate(manifest)
+
+    assert report["valid"] is True
+    assert report["array_size"] == 4200
+    assert report["shards"]["vitro_core"]["paired_seed_count"] == 20
+    assert report["shards"]["vivo_core"]["paired_seed_count"] == 20
+
+
+def _write_series(arm_dir: pathlib.Path, timeseries: list[dict[str, float]]) -> None:
+    arm_dir.mkdir(parents=True)
+    keys = sorted(timeseries[0])
+    lines = [",".join(keys)]
+    lines.extend(",".join(str(row[key]) for key in keys) for row in timeseries)
+    (arm_dir / "summary.csv").write_text("\n".join(lines) + "\n")
+
+
+def _series(inductions: float, end_time: float) -> list[dict[str, float]]:
+    rows = [
+        {
+            "time_s": 300.0,
+            "prophage_inductions": inductions,
+            "prophage_bacterium_seconds": 1000.0,
+            "prophage_inducible_bacterium_seconds": 500.0,
+        }
+    ]
+    if end_time > 300.0:
+        rows.append({
+            "time_s": end_time,
+            "prophage_inductions": inductions,
+            "prophage_bacterium_seconds": 1000.0,
+            "prophage_inducible_bacterium_seconds": 500.0,
+        })
+    return rows
+
+
+def test_core_paired_contrasts_use_full_cell_and_common_window(tmp_path, monkeypatch) -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    monkeypatch.chdir(tmp_path)
+    rows = []
+    for community, offset in (("human_commensal", 0.0), ("murine_monoxenic", 100.0)):
+        for toxin, inductions, end in (
+            ("cole2", 20.0 + offset, 300.0),
+            ("null", 10.0 + offset, 400.0),
+            ("cole2_kill_null", 12.0 + offset, 500.0),
+        ):
+            arm = f"{community}_{toxin}_s1"
+            _write_series(tmp_path / arm, _series(inductions, end))
+            rows.append({
+                "arm": arm,
+                "analysis_status": "ok",
+                "physical_regime": "vitro",
+                "community_context": community,
+                "b12_label": "1pM",
+                "producer_state": "inducible_lysogen",
+                "toxin_arm": toxin,
+                "seed": 1,
+            })
+
+    paired = collect.compute_paired_common_window_rows(rows, tmp_path)
+
+    human = [row for row in paired if row["community_context"] == "human_commensal" and row["contrast"] == "cole2_minus_null"]
+    murine = [row for row in paired if row["community_context"] == "murine_monoxenic" and row["contrast"] == "cole2_minus_null"]
+    assert len(human) == 1
+    assert len(murine) == 1
+    assert human[0]["induction_delta"] == pytest.approx(10.0)
+    assert murine[0]["induction_delta"] == pytest.approx(10.0)
+    assert human[0]["common_window_time_s"] == pytest.approx(300.0)
+    kill_null = [row for row in paired if row["contrast"] == "cole2_minus_kill_null"]
+    assert len(kill_null) == 2
+
+
+def test_core_integrity_requires_exact_clean_execution_sha() -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    sha = "a" * 40
+    rows = [
+        {"arm": "good", "analysis_status": "ok", "git_sha_full": sha},
+        {"arm": "dirty", "analysis_status": "ok", "git_sha_full": sha + "-dirty"},
+    ]
+
+    report = collect.integrity_summary(rows, {"execution_source_sha": sha})
+
+    assert report["execution_sha_exact_match"] is False
+    assert report["execution_sha_mismatch_count"] == 1
+    assert report["dirty_suffix_count"] == 1
+    assert report["dirty_suffix_arms"] == ["dirty"]

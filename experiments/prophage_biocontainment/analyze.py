@@ -197,7 +197,8 @@ def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str
         row["analysis_status"] = "missing_output"
         return row, timeseries
     provenance = read_written_provenance(arm_dir / "provenance.json")
-    row["git_sha"] = str(provenance.get("git_sha", ""))[:12]
+    row["git_sha_full"] = str(provenance.get("git_sha", ""))
+    row["git_sha"] = row["git_sha_full"][:12]
     row["termination_cause"] = str(provenance.get("termination_cause", "unknown"))
     row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
     row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
@@ -220,7 +221,8 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
     with h5py.File(output, "r") as handle:
         timeseries = extract_timeseries(handle)
         provenance = handle.get("run_provenance")
-        row["git_sha"] = text(provenance.get("git_sha") if provenance else None)[:12]
+        row["git_sha_full"] = text(provenance.get("git_sha") if provenance else None)
+        row["git_sha"] = row["git_sha_full"][:12]
         row["termination_cause"] = text(provenance.get("termination_cause") if provenance else None, "unknown")
         row["termination_time_s"] = scalar(provenance, "termination_time") if provenance else 0.0
         row["scope_conjugation_provenance"] = scalar(provenance, "prophage_scope_conjugation", -1.0) if provenance else -1.0
@@ -235,7 +237,7 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
         prov_out = {
             "arm": arm_dir.name,
             "metadata": meta,
-            "git_sha": row.get("git_sha", ""),
+            "git_sha": row.get("git_sha_full") or row.get("git_sha", ""),
             "termination_cause": row.get("termination_cause", "unknown"),
             "prophage_scope_conjugation": row.get("scope_conjugation_provenance", "missing"),
             "prophage_scope_transduction": row.get("scope_transduction_provenance", "missing"),

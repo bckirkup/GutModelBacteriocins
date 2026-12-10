@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Upload and submit the authorized prioritized 20-seed prophage core.
+
+Submission is split by logical shard so vivo, targeted-probe, vitro, and acute
+stress arms keep separate array identities while sharing one immutable image,
+execution SHA, run id, queue, and digest-pinned job definition.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from prepare_core_factorial import PACKAGE, SHARD_ORDER
+from submit_canary import (
+    SHA256_IMAGE_RE,
+    aws_clients,
+    checked_prefix,
+    container_environment,
+    count_inputs,
+    ensure_job_definition,
+    submit_array,
+    upload_inputs,
+    validated_array_size,
+    verify_clean_execution_sha,
+    verify_image_revision,
+)
+
+ROOT = Path(__file__).resolve().parent
+JOB_DEFINITION_NAME = "gutibm-prophage-core"
+JOB_QUEUE = "gutibm-gpu-campaign"
+INPUT_BUCKET = "gutibm-inputs-994254241749"
+OUTPUT_BUCKET = "gutibm-outputs-994254241749"
+PACKAGE_PREFIX = "spec14_prophage_biocontainment_prioritized_core"
+MAX_BATCH_ARRAY_SIZE = 10000
+SPOT_G_VT_QUOTA_CODE = "L-3819A6DF"
+JOB_VCPUS = 8
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package-dir", type=Path, default=ROOT / "core_factorial_package")
+    parser.add_argument("--image", required=True, help="immutable ECR image digest reference")
+    parser.add_argument("--aws-record", type=Path, default=ROOT / "CORE_FACTORIAL_AWS_RECORD.json")
+    parser.add_argument("--job-queue", default=JOB_QUEUE)
+    parser.add_argument("--job-definition-name", default=JOB_DEFINITION_NAME)
+    parser.add_argument("--shards", nargs="*", choices=SHARD_ORDER, default=None)
+    parser.add_argument("--input-s3-prefix", default=None, help="override root input prefix; shard names are appended")
+    parser.add_argument("--output-s3-prefix", default=None, help="override root output prefix; shard names are appended")
+    parser.add_argument("--checkpoint-s3-prefix", default=None, help="override root checkpoint prefix; shard names are appended")
+    parser.add_argument("--dry-run", action="store_true")
+    return parser.parse_args(argv)
+
+
+def load_manifest(package_dir: Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
+
+
+def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
+    base = f"{PACKAGE_PREFIX}/{short_sha}/{run_id}"
+    return (
+        f"s3://{INPUT_BUCKET}/{base}/inputs",
+        f"s3://{OUTPUT_BUCKET}/{base}/outputs",
+        f"s3://{OUTPUT_BUCKET}/{base}/checkpoints",
+    )
+
+
+def shard_manifest(root_manifest: dict[str, Any], shard_name: str) -> dict[str, Any]:
+    shard = root_manifest["shards"][shard_name]
+    return {
+        "array_size": shard["array_size"],
+        "arms": shard["arms"],
+    }
+
+
+def validated_core_array_size(shard: dict[str, Any]) -> int:
+    size = validated_array_size(shard)
+    if size > MAX_BATCH_ARRAY_SIZE:
+        raise ValueError(f"Batch array size {size} exceeds supported bound {MAX_BATCH_ARRAY_SIZE}")
+    return size
+
+
+def selected_shards(manifest: dict[str, Any], requested: list[str] | None) -> list[str]:
+    available = list(manifest["shards"])
+    if requested is None:
+        return [name for name in SHARD_ORDER if name in available]
+    missing = sorted(set(requested) - set(available))
+    if missing:
+        raise ValueError(f"requested shards absent from package: {missing}")
+    return [name for name in SHARD_ORDER if name in requested]
+
+
+def service_quota_value(session: Any, quota_code: str) -> float | None:
+    try:
+        from botocore.exceptions import BotoCoreError, ClientError
+    except ModuleNotFoundError:
+        return None
+    try:
+        quotas = session.client("service-quotas", region_name="us-east-1")
+        return float(quotas.get_service_quota(ServiceCode="ec2", QuotaCode=quota_code)["Quota"]["Value"])
+    except (BotoCoreError, ClientError, KeyError, TypeError, ValueError):
+        return None
+
+
+def capacity_observation(session: Any, job_queue: str) -> dict[str, Any]:
+    batch = session.client("batch", region_name="us-east-1")
+    queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
+    if len(queues) != 1:
+        return {"job_queue": job_queue, "error": "queue_not_unique"}
+    order = queues[0].get("computeEnvironmentOrder", [])
+    ce_names = [
+        str(item.get("computeEnvironment", "")).rsplit("/", 1)[-1]
+        for item in order
+    ]
+    environments = batch.describe_compute_environments(computeEnvironments=ce_names).get("computeEnvironments", []) if ce_names else []
+    first = environments[0] if environments else {}
+    resources = first.get("computeResources", {})
+    quota_vcpus = service_quota_value(session, SPOT_G_VT_QUOTA_CODE)
+    maxvcpus = resources.get("maxvCpus")
+    concurrency_bound = None
+    if quota_vcpus is not None:
+        concurrency_bound = int(min(float(maxvcpus or quota_vcpus), quota_vcpus) // JOB_VCPUS)
+    return {
+        "job_queue": job_queue,
+        "compute_environments": ce_names,
+        "compute_environment_type": resources.get("type"),
+        "allocation_strategy": resources.get("allocationStrategy"),
+        "maxvcpus": maxvcpus,
+        "instance_types": resources.get("instanceTypes", []),
+        "spot_g_vt_quota_code": SPOT_G_VT_QUOTA_CODE,
+        "spot_g_vt_quota_vcpus": quota_vcpus,
+        "job_vcpus": JOB_VCPUS,
+        "single_gpu_concurrency_bound_at_job_vcpus": concurrency_bound,
+        "interpretation": (
+            "AWS Batch maxvCpus is not the effective concurrency cap when the account-level "
+            "G/VT Spot vCPU quota is lower; larger one-GPU instance types can reduce packing further."
+        ),
+    }
+
+
+def boto_session() -> Any:
+    try:
+        import boto3
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("submit_core_factorial requires boto3; install the python aws extra") from exc
+    return boto3.session.Session()
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    manifest = load_manifest(args.package_dir)
+    if manifest.get("package") != PACKAGE:
+        raise ValueError("submit_core_factorial only accepts the prioritized core package")
+    if manifest.get("full_288x20_factorial_authorized") is not False:
+        raise ValueError("core manifest does not explicitly refuse the full 288x20 factorial")
+    sha = verify_clean_execution_sha(manifest)
+    if not SHA256_IMAGE_RE.fullmatch(args.image):
+        raise ValueError("--image must be an immutable @sha256 digest reference")
+    short_sha = sha[:8]
+    run_id = uuid.uuid4().hex[:12]
+    default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id)
+    input_root = checked_prefix(args.input_s3_prefix or default_input, "input prefix")
+    output_root = checked_prefix(args.output_s3_prefix or default_output, "output prefix")
+    checkpoint_root = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
+    batch, _s3, ecr = aws_clients()
+    session = boto_session()
+    capacity = capacity_observation(session, args.job_queue)
+    shards = selected_shards(manifest, args.shards)
+    job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
+    record = {
+        "array_job_id": None,
+        "array_size": sum(int(manifest["shards"][name]["array_size"]) for name in shards),
+        "authorization": manifest.get("authorization"),
+        "capacity_observation": capacity,
+        "checkpoint_s3_root": checkpoint_root,
+        "execution_source_sha": sha,
+        "full_288x20_factorial_authorized": False,
+        "image": args.image,
+        "job_definition": job_definition,
+        "job_queue": args.job_queue,
+        "output_s3_root": output_root,
+        "input_s3_root": input_root,
+        "package": manifest["package"],
+        "paired_seed_count": manifest["paired_seed_count"],
+        "run_id": run_id,
+        "shards": {},
+        "submitted_at_epoch": None,
+    }
+    if not args.dry_run:
+        verify_image_revision(ecr, args.image, sha)
+    for shard_name in shards:
+        shard_view = shard_manifest(manifest, shard_name)
+        array_size = validated_core_array_size(shard_view)
+        input_prefix = f"{input_root}/{shard_name}"
+        output_prefix = f"{output_root}/{shard_name}"
+        checkpoint_prefix = f"{checkpoint_root}/{shard_name}"
+        shard_record = {
+            "array_job_id": None,
+            "array_size": array_size,
+            "input_s3_prefix": input_prefix,
+            "output_s3_prefix": output_prefix,
+            "checkpoint_s3_prefix": checkpoint_prefix,
+            "job_name": f"spec14-prophage-core-{shard_name.replace('_', '-')}-{short_sha}",
+        }
+        if not args.dry_run:
+            package_shard_dir = args.package_dir / shard_name
+            uploaded = upload_inputs(_s3, package_shard_dir, input_prefix, shard_view)
+            verified = count_inputs(_s3, input_prefix)
+            if uploaded != array_size or verified != array_size:
+                raise RuntimeError(
+                    f"{shard_name} input upload incomplete or contaminated: "
+                    f"uploaded={uploaded} visible={verified} expected={array_size}"
+                )
+            shard_record["array_job_id"] = submit_array(
+                batch,
+                job_name=shard_record["job_name"],
+                job_queue=args.job_queue,
+                job_definition=job_definition,
+                array_size=array_size,
+                environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
+            )
+        record["shards"][shard_name] = shard_record
+    if not args.dry_run:
+        record["submitted_at_epoch"] = int(time.time())
+    write_text_file(args.aws_record, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
+    return record
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    record = run(args)
+    print(json.dumps({
+        "array_size": record["array_size"],
+        "job_definition": record["job_definition"],
+        "shards": {name: row["array_job_id"] for name, row in record["shards"].items()},
+    }, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

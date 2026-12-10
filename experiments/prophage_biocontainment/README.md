@@ -101,3 +101,18 @@ python/.venv311/bin/python experiments/prophage_biocontainment/collect_canary.py
 
 The reference value is the measured Batch wall-clock median from the completed two-cell canary snapshot, not a newly assumed simulation constant.
 
+## Investigator-authorized prioritized 20-seed core package
+
+`prepare_core_factorial.py` packages the prioritized core only, not the full 288-cell x 20-seed factorial: 2,880 vitro-core arms, 80 acute-SOS probes, 1,200 reduced vivo-core arms, and 40 targeted `cole2_sublethal_dnase` vivo arms (4,200 total) at exactly 20 paired seeds. The vivo core omits redundant `cryptic_only` and uses only `null`, `cole2`, `cole2_kill_null`, `cole1`, and `cole1_kill_null`. Generate and validate with:
+
+```bash
+python/.venv311/bin/python experiments/prophage_biocontainment/prepare_core_factorial.py \
+  --output-dir experiments/prophage_biocontainment/core_factorial_package
+python/.venv311/bin/python experiments/prophage_biocontainment/validate_core_manifest.py \
+  experiments/prophage_biocontainment/core_factorial_package/manifest.json
+```
+
+`submit_core_factorial.py` verifies a clean execution SHA and an immutable ECR digest whose image revision exactly equals that SHA, uploads the shard-local array inputs, submits separate Batch arrays for `vivo_core`, `vivo_targeted_sublethal`, `vitro_core`, and `acute_sos_probes`, and writes `CORE_FACTORIAL_AWS_RECORD.json`. It preserves `prophage_scope_conjugation=0`, `prophage_scope_transduction="unmodeled"`, 60-step restart injection, 300 s checkpoint scans, archive interval 1440, and newest-two checkpoint pruning.
+
+`collect_core_factorial.py` downloads each numbered output once, analyzes it, deletes the local raw HDF5 immediately, and commits only lightweight readouts: `CORE_FACTORIAL_AWS_RECORD.json`, `CORE_FACTORIAL_RUNTIME_COST.json`, `CORE_FACTORIAL_LEDGER.md`, `CORE_FACTORIAL_SUMMARY.json`, and `core_factorial_snapshot/` (`summary_by_arm.csv`, bounded checks, seed-level paired common-window contrasts, Batch/download/checkpoint rows, and `SNAPSHOT.txt`). Raw HDF5 files remain in S3.
+
