@@ -32,6 +32,13 @@ def test_vivo_verification_uses_isolated_prefix_and_job_kind() -> None:
     assert submit.VIVO_VERIFICATION_PACKAGE in submit.ACCEPTED_PACKAGES
 
 
+def test_default_record_path_is_package_scoped() -> None:
+    submit = _load_submit_module()
+
+    assert submit.default_aws_record_path(submit.VIVO_VERIFICATION_PACKAGE).name == "VIVO_VERIFICATION_AWS_RECORD.json"
+    assert submit.default_aws_record_path("spec14_prophage_biocontainment_two_cell_canary").name == "CANARY_AWS_RECORD.json"
+
+
 def test_immutable_image_digest_regex_accepts_only_digest_reference() -> None:
     submit = _load_submit_module()
     digest = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:" + "a" * 64

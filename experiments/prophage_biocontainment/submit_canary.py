@@ -42,7 +42,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-dir", type=Path, default=ROOT / "canary_package")
     parser.add_argument("--image", required=True, help="immutable ECR image digest reference")
-    parser.add_argument("--aws-record", type=Path, default=ROOT / "CANARY_AWS_RECORD.json")
+    parser.add_argument("--aws-record", type=Path, default=None)
     parser.add_argument("--job-queue", default=JOB_QUEUE)
     parser.add_argument("--job-definition-name", default=JOB_DEFINITION_NAME)
     parser.add_argument("--input-s3-prefix", default=None)
@@ -279,6 +279,12 @@ def load_manifest(package_dir: Path) -> dict[str, Any]:
     return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
 
 
+def default_aws_record_path(package: str) -> Path:
+    if package == VIVO_VERIFICATION_PACKAGE:
+        return ROOT / "VIVO_VERIFICATION_AWS_RECORD.json"
+    return ROOT / "CANARY_AWS_RECORD.json"
+
+
 def write_record(path: Path, record: dict[str, Any]) -> None:
     write_text_file(path, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
 
@@ -337,7 +343,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
-    write_record(args.aws_record, record)
+    write_record(args.aws_record or default_aws_record_path(str(manifest.get("package"))), record)
     return record
 
 
