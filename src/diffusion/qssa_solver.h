@@ -197,6 +197,13 @@ class QSSASolver {
       const AgentPool& agents,
       ReceptorType target,
       ChemicalFieldGpu* chem_gpu = nullptr);
+  void prepare_sampled_field(
+      SampledToxinField& field,
+      const std::vector<Vec3>& sources,
+      const std::vector<GreensFunctionParams>& params,
+      const std::vector<Real>& strength_factors,
+      const AgentPool& agents,
+      ChemicalFieldGpu* chem_gpu);
   void sample_nuclease_sources(
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,

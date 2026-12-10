@@ -1038,16 +1038,13 @@ bool QSSASolver::try_sample_field_gpu(SampledToxinField& field,
   return true;
 }
 
-void QSSASolver::sample_bacteriocin_field(
+void QSSASolver::prepare_sampled_field(
+    SampledToxinField& field,
     const std::vector<Vec3>& sources,
     const std::vector<GreensFunctionParams>& params,
     const std::vector<Real>& strength_factors,
     const AgentPool& agents,
-    ReceptorType target,
     ChemicalFieldGpu* chem_gpu) {
-  const Int sample_idx = toxin_sample_index(target);
-  if (sample_idx < 0) return;
-  auto& field = sampled_fields_[static_cast<size_t>(sample_idx)];
   field.sources = sources;
   field.params = params;
   field.strength_factors = strength_factors;
@@ -1075,6 +1072,20 @@ void QSSASolver::sample_bacteriocin_field(
   }
 }
 
+void QSSASolver::sample_bacteriocin_field(
+    const std::vector<Vec3>& sources,
+    const std::vector<GreensFunctionParams>& params,
+    const std::vector<Real>& strength_factors,
+    const AgentPool& agents,
+    ReceptorType target,
+    ChemicalFieldGpu* chem_gpu) {
+  const Int sample_idx = toxin_sample_index(target);
+  if (sample_idx < 0) return;
+  auto& field = sampled_fields_[static_cast<size_t>(sample_idx)];
+  prepare_sampled_field(field, sources, params, strength_factors, agents,
+                        chem_gpu);
+}
+
 void QSSASolver::sample_nuclease_field(
     const std::vector<Vec3>& sources,
     const std::vector<GreensFunctionParams>& params,
@@ -1084,32 +1095,8 @@ void QSSASolver::sample_nuclease_field(
     ChemicalFieldGpu* chem_gpu) {
   auto& field = sampled_nuclease_fields_[
       static_cast<size_t>(toxin_sample_index(target))];
-  field.sources = sources;
-  field.params = params;
-  field.strength_factors = strength_factors;
-  field.samples.assign(static_cast<size_t>(agents.size()), 0.0);
-  field.fmm_ready = false;
-  sampled_agents_ = &agents;
-  if (sources.empty()) return;
-  if (try_sample_field_gpu(field, agents, chem_gpu)) return;
-
-  std::vector<Real> strengths;
-  field.avg_params = weighted_avg_params(
-      params, strength_factors, cfg_, strengths);
-  if (cfg_.use_fmm) {
-    field.fmm.build(
-        sources, strengths, *domain_, cfg_.fmm_expansion_order);
-    field.fmm.compute_local_expansions(
-        cfg_.fmm_theta, gf_, field.avg_params, cfg_.effective_fmm_near_cutoff());
-    field.fmm_ready = true;
-  }
-  #ifdef GUTIBM_OPENMP
-  #pragma omp parallel for schedule(static)
-  #endif
-  for (Int i = 0; i < agents.size(); ++i) {
-    field.samples[static_cast<size_t>(i)] =
-        std::max(evaluate_sample(field, agents[i].x), 0.0);
-  }
+  prepare_sampled_field(field, sources, params, strength_factors, agents,
+                        chem_gpu);
 }
 
 void QSSASolver::sample_nuclease_sources(
