@@ -27,12 +27,22 @@ def current_git_sha() -> str:
         text=True,
         check=True,
     )
-    return cp.stdout.strip()
+    sha = cp.stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    return f"{sha}-dirty" if dirty else sha
 
 
 def is_valid_cached_run(
     path: Path, expected_sha: str, expected_bloom: float, target_h: int
 ) -> bool:
+    if expected_sha.endswith("-dirty"):
+        return False
     if not path.exists() or path.stat().st_size <= 100:
         return False
     try:
@@ -40,7 +50,7 @@ def is_valid_cached_run(
     except (OSError, json.JSONDecodeError):
         return False
     sha = str(d.get("git_sha", ""))
-    if not sha or not (expected_sha.startswith(sha) or sha.startswith(expected_sha)):
+    if not sha or sha.endswith("-dirty") or sha != expected_sha:
         return False
     if abs(float(d.get("bloom_factor", -1.0)) - expected_bloom) > 1e-6:
         return False
@@ -146,8 +156,11 @@ def main() -> None:
         help="Optional path to a 48h seed-1 smoke JSON to include in the summary.",
     )
     args = parser.parse_args()
-    canary_dir: Path = args.out_dir
+    canary_dir: Path = args.out_dir.resolve()
     canary_dir.mkdir(parents=True, exist_ok=True)
+    smoke_48h_json: Path | None = (
+        args.smoke_48h_json.resolve() if args.smoke_48h_json else None
+    )
     expected_sha = current_git_sha()
 
     seeds = list(range(1, 21))
@@ -205,8 +218,8 @@ def main() -> None:
         "mean_12h_seed_wall_s": round(st.mean(runtimes), 1) if runtimes else 0.0,
         "canary_wall_s": round(time.time() - t0, 1),
         "smoke_48h_seed1": (
-            summarize_run(args.smoke_48h_json, 48)
-            if args.smoke_48h_json and args.smoke_48h_json.exists()
+            summarize_run(smoke_48h_json, 48)
+            if smoke_48h_json and smoke_48h_json.exists()
             else None
         ),
         "aws_batch_48h_sizing": {
