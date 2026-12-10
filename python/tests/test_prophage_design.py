@@ -70,7 +70,7 @@ def test_vivo_uses_finite_carbon_feed_and_sparse_agent_frames() -> None:
 
     assert cfg["carbon_z_gradient"] is False
     assert cfg["carbon.epithelial_boundary"] == "robin"
-    assert cfg["carbon.epithelial_transfer_coeff"] == pytest.approx(5.378e-7)
+    assert cfg["carbon.epithelial_transfer_coeff"] == pytest.approx(1.3445e-7)
     assert cfg["hdf5"]["schedule"]["summary"] == 60
     assert cfg["hdf5"]["schedule"]["agents"] == 1440
     assert local_cfg["hdf5"]["schedule"]["agents"] == 10
