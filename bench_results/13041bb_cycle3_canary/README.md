@@ -23,4 +23,6 @@ python/.venv311/bin/python experiments/cycle3_drift_canary.py \
   build-serial/gut_ibm "$HOME/cycle3-drift-canary"
 ```
 
-This is CPU evidence only, not the ADV-005 T4 device gate.
+This is CPU evidence only. The separate
+[ADV-005 T4 device gate for PR #527](../da99550_gpu_device_gate/README.md)
+records `gpu_fmm_parity` on the tested branch commit, not on main itself.
