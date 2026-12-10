@@ -75,3 +75,29 @@ python/.venv311/bin/python experiments/prophage_biocontainment/prepare_canary.py
 ```
 
 `collect_canary.py` downloads the numbered Batch outputs with boto3, reconstructs per-arm metadata, runs the standard analyzer, and writes `CANARY_LEDGER.md`/`CANARY_SUMMARY.json`. It never submits jobs. Install the optional AWS dependency with `(cd python && pip install -e ".[aws]")` or `pip install boto3` before collection, and run it with the intended AWS profile in the environment (for Devin, `AWS_PROFILE=gutibm AWS_REGION=us-east-1`). Raw `canary_run/` HDF5 payloads are transient and ignored; the collector analyzes one downloaded arm at a time and deletes each local raw HDF5 immediately after extraction so long-horizon vivo outputs cannot fill the VM. The committed `canary_snapshot/` tree retains only lightweight metadata, per-arm `summary.csv`/`provenance.json`, and aggregate analysis outputs. Long-horizon per-arm time series are evenly downsampled to at most 500 rows with the final row always retained; full time series remain in the raw S3 HDF5 objects. The collector also measures per-arm Batch GPU wall-clock runtime and checkpoint-prefix object/byte inventory, reports cost scaling at the declared canonical g5.2xlarge Spot table price, and compares the 288-cell x 10-seed breadth projection with a prioritized >=20-seed core factorial. The full factorial remains unauthorized after the canary until explicit user review.
+## Bounded vivo verification package
+
+After the first two-cell canary exposed vivo-only storage, ecology, and colicin-runtime blockers, `prepare_canary.py --small-vivo-verification` packages the bounded re-canary only: `murine_monoxenic` + `vivo` + `1pM` + `inducible_lysogen`, three toxin arms (`null`, `cole2`, `cole2_kill_null`), and the first five default paired seeds (15 array children). It refuses non-vivo physical regimes and more than five seeds. This package is an operational gate, not a full factorial and not an ecological effect-size claim.
+
+```bash
+python/.venv311/bin/python experiments/prophage_biocontainment/prepare_canary.py \
+  --small-vivo-verification \
+  --output-dir experiments/prophage_biocontainment/canary_package
+```
+
+Collect it into distinct vivo-verification artifacts rather than overwriting the two-cell canary readout. When the collection has no vitro arms, pass the settled prior two-cell canary vitro median explicitly so the prioritized 20-seed projection does not silently omit that regime:
+
+```bash
+AWS_PROFILE=gutibm AWS_REGION=us-east-1 \
+python/.venv311/bin/python experiments/prophage_biocontainment/collect_canary.py \
+  --s3-output-prefix <output-prefix-from-VIVO_VERIFICATION_AWS_RECORD.json> \
+  --run-root experiments/prophage_biocontainment/vivo_verification_run \
+  --snapshot-dir experiments/prophage_biocontainment/vivo_verification_snapshot \
+  --ledger experiments/prophage_biocontainment/VIVO_VERIFICATION_LEDGER.md \
+  --summary-json experiments/prophage_biocontainment/VIVO_VERIFICATION_SUMMARY.json \
+  --aws-record experiments/prophage_biocontainment/VIVO_VERIFICATION_AWS_RECORD.json \
+  --reference-runtime-hours vitro=0.015571666666666666
+```
+
+The reference value is the measured Batch wall-clock median from the completed two-cell canary snapshot, not a newly assumed simulation constant.
+
