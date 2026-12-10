@@ -346,6 +346,21 @@ def finite_values(rows: list[dict[str, Any]], key: str) -> list[float]:
     return [value for value in (float_value(row, key) for row in rows) if math.isfinite(value)]
 
 
+def finite_zero_preserving_values(rows: list[dict[str, Any]], key: str) -> list[float]:
+    values = []
+    for row in rows:
+        raw = row.get(key)
+        if raw is None or raw == "":
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value):
+            values.append(value)
+    return values
+
+
 def distribution(values: list[float]) -> dict[str, float | int]:
     if not values:
         return {"n": 0}
@@ -996,7 +1011,7 @@ def summarize_rows(
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "batch_runtime_row_count": len(runtime_rows or []),
         "batch_status_counts": count_values(runtime_rows or [], "status"),
-        "batch_attempt_count": distribution(finite_values(runtime_rows or [], "attempt_count")),
+        "batch_attempt_count": distribution(finite_zero_preserving_values(runtime_rows or [], "attempt_count")),
         "batch_gpu_wall_clock_hours": distribution(finite_values(runtime_rows or [], "gpu_wall_clock_hours")),
         "censor_class_counts": count_values(rows, "censor_class"),
         "campaign_sizing": campaign_sizing(rows, reference_runtime_hours),

@@ -196,13 +196,16 @@ def test_summarize_rows_includes_batch_status_and_runtime_distributions(tmp_path
         "arms": [],
     }
     runtime_rows = [
+        {"status": "CANCELLED", "attempt_count": 0, "gpu_wall_clock_hours": 0.0},
         {"status": "SUCCEEDED", "attempt_count": 1, "gpu_wall_clock_hours": 0.5},
         {"status": "SUCCEEDED", "attempt_count": 2, "gpu_wall_clock_hours": 1.5},
     ]
 
     summary = collect.summarize_rows([], [], manifest, tmp_path, runtime_rows=runtime_rows)
 
-    assert summary["batch_status_counts"] == {"SUCCEEDED": 2}
+    assert summary["batch_status_counts"] == {"CANCELLED": 1, "SUCCEEDED": 2}
+    assert summary["batch_attempt_count"]["n"] == 3
+    assert summary["batch_attempt_count"]["minimum"] == pytest.approx(0.0)
     assert summary["batch_attempt_count"]["maximum"] == pytest.approx(2.0)
     assert summary["batch_gpu_wall_clock_hours"]["median"] == pytest.approx(1.0)
 
