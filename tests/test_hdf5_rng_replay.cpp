@@ -485,6 +485,42 @@ void test_checkpoint_fork_reseed_and_tag_repartition() {
 #endif
 }
 
+#if defined(GUTIBM_HDF5) && defined(GUTIBM_MPI)
+void write_cross_rank_fork_checkpoint(const std::string& path) {
+  SimulationConfig cfg = make_stochastic_config("");
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.domain().nprocs() == 1);
+  sim.step(60.0);
+  assert(HDF5Writer::write_closed_restart(sim, path, 1, sim.time(), 60.0, true));
+}
+
+void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
+  constexpr uint64_t fork_seed = 2002;
+  constexpr uint64_t seed_mix = 0x9e3779b97f4a7c15ULL;
+  const auto checkpoint = HDF5Reader::load_snapshot(path, "");
+  assert(checkpoint.metadata.simulation_rng_states.size() == 1);
+  assert(checkpoint.metadata.has_rng_seed && checkpoint.metadata.rng_seed != fork_seed);
+
+  SimulationConfig cfg = make_stochastic_config("");
+  cfg.seed = fork_seed;
+  Simulation sim;
+  sim.init_from_checkpoint(cfg, path, "");
+  assert(sim.domain().nprocs() == expected_ranks);
+  assert(sim.immigration().start_step() == 1);
+
+  const auto rank = static_cast<uint64_t>(sim.domain().rank());
+  RNG expected_simulation(fork_seed ^ (rank * seed_mix));
+  RNG expected_immigration(fork_seed ^ seed_mix);
+  assert(sim.rng().engine() == expected_simulation.engine());
+  assert(sim.immigration().rng().engine() == expected_immigration.engine());
+  if (rank == 0) {
+    std::cout << "PASS: initial fork PRNG streams on " << expected_ranks
+              << " rank(s) (rank zero and immigration independent of nprocs)\n";
+  }
+}
+#endif
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -493,6 +529,18 @@ int main(int argc, char** argv) {
 #else
   (void)argc;
   (void)argv;
+#endif
+#if defined(GUTIBM_HDF5) && defined(GUTIBM_MPI)
+  if (argc == 3 && std::string(argv[1]) == "--write-cross-rank-checkpoint") {
+    write_cross_rank_fork_checkpoint(argv[2]);
+    MPI_Finalize();
+    return 0;
+  }
+  if (argc == 4 && std::string(argv[1]) == "--test-cross-rank-fork") {
+    test_cross_rank_fork(argv[2], std::stoi(argv[3]));
+    MPI_Finalize();
+    return 0;
+  }
 #endif
   std::cout << "=== Layer-1 HDF5 RNG Bitwise Replay Tests ===\n";
   test_bitwise_checkpoint_replay();

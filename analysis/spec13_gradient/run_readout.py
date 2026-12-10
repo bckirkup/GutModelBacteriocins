@@ -69,6 +69,13 @@ except ModuleNotFoundError as error:
     write_json_file = path_utils.write_json_file
     write_text_file = path_utils.write_text_file
 
+from gut_ibm_tools.forward_ops.units import (
+    AssayQuantity,
+    AssayUnit,
+    SampleMatrix,
+    TargetScope,
+)
+
 BINARY = REPO / "build-serial" / "gut_ibm"
 CONFIG_DIR = HERE / "configs"
 RUN_DIR = HERE / "out"
@@ -221,6 +228,32 @@ def window(rows: list[dict], t_lo: float, t_hi: float) -> list[dict]:
     return [r for r in rows if t_lo <= float(r["time_s"]) < t_hi]
 
 
+def _stool_cfu_g(value: float | list[float], label: str = "simulated stool export") -> AssayQuantity:
+    return AssayQuantity(
+        value, AssayUnit.CFU_PER_G_FECES, SampleMatrix.FECES,
+        TargetScope.ENTEROBACTERIACEAE, label,
+    )
+
+
+def _in_stool_band(quantity: AssayQuantity) -> bool:
+    band = _stool_cfu_g([STOOL_LO, STOOL_HI], "stool target band")
+    band.require_compatible(quantity)
+    return bool(band.value[0] <= quantity.value <= band.value[1])
+
+
+def _mucosal_fraction(densities: list[float]) -> float:
+    mucosal = AssayQuantity(
+        densities or [0.0], AssayUnit.CELLS_PER_ML, SampleMatrix.MUCUS,
+        TargetScope.ENTEROBACTERIACEAE,
+    )
+    flora_proxy = AssayQuantity(
+        FLORA_DENSITY_CFU_ML, AssayUnit.CELLS_PER_ML, SampleMatrix.MUCUS,
+        TargetScope.WHOLE_MICROBIOME,
+    )
+    # This is a subset-to-community ratio, not pooling two estimands.
+    return float(sum(mucosal.value) / len(mucosal.value) / flora_proxy.value)
+
+
 def poisson_tail_ge(lam: float, k_min: int) -> float:
     """Return P(X >= k_min) for X ~ Poisson(lam)."""
     if k_min <= 0:
@@ -330,7 +363,7 @@ def _strict_post_purge_metrics(
             desc_post[0]["stool_cum"]
         )
         post_stool_cfu_g = (
-            stool_delta / span_days / stool_g_per_day
+            float(_stool_cfu_g(stool_delta / span_days / stool_g_per_day).value)
             if span_days > 0.0
             else float("nan")
         )
@@ -348,11 +381,7 @@ def _strict_post_purge_metrics(
     for region in REGIONS:
         r_post = [r for r in post_rows if r["region"] == region]
         n_r = max(1, len(r_post))
-        post_fractions[region] = (
-            sum(float(r["mean_cfu_ml"]) for r in r_post)
-            / n_r
-            / FLORA_DENSITY_CFU_ML
-        )
+        post_fractions[region] = _mucosal_fraction([float(r["mean_cfu_ml"]) for r in r_post])
         post_occ[region] = sum(float(r["occ_frac"]) for r in r_post) / n_r
         post_density[region] = _region_threshold_metrics(r_post, n_patches)
 
@@ -379,8 +408,7 @@ def _strict_post_purge_metrics(
             "mean_cells_per_occupied_patch": p_cells
             / max(1.0, occ_val * n_patches),
             "mean_cfu_ml": float(last_row["mean_cfu_ml"]),
-            "fraction_at_1e8": float(last_row["mean_cfu_ml"])
-            / FLORA_DENSITY_CFU_ML,
+            "fraction_at_1e8": _mucosal_fraction([float(last_row["mean_cfu_ml"])]),
         }
 
     endpoint_72h_regions: dict[str, dict] = {}
@@ -395,8 +423,7 @@ def _strict_post_purge_metrics(
             "mean_cells_per_occupied_patch": p_cells
             / max(1.0, occ_val * n_patches),
             "mean_cfu_ml": float(reg_obs["mean_cfu_ml"]),
-            "fraction_at_1e8": float(reg_obs["mean_cfu_ml"])
-            / FLORA_DENSITY_CFU_ML,
+            "fraction_at_1e8": _mucosal_fraction([float(reg_obs["mean_cfu_ml"])]),
         }
 
     return {
@@ -421,7 +448,7 @@ def _strict_post_purge_metrics(
     }
 
 
-def tail_metrics(ts_path: Path) -> dict:
+def _tail_metrics(ts_path: Path) -> tuple[dict, AssayQuantity]:
     rows = rows_for(ts_path)
     t_end = max(float(r["time_s"]) for r in rows)
     t_tail = t_end - TAIL_H * 3600.0
@@ -438,7 +465,7 @@ def tail_metrics(ts_path: Path) -> dict:
         desc_tail[0]["stool_cum"]
     )
     days = TAIL_H / 24.0
-    stool_cfu_g = stool_cells / days / LAYER3["stool_g_per_day"]
+    stool_cfu_g = _stool_cfu_g(stool_cells / days / LAYER3["stool_g_per_day"])
 
     # Mucosal flatness: Enterobacteriaceae fraction per region vs flora proxy.
     # Denominator = shipped layer3 flora_density_cfu_ml default (1e8 cells/mL,
@@ -447,11 +474,7 @@ def tail_metrics(ts_path: Path) -> dict:
     occ = {}
     for region in REGIONS:
         region_tail = [r for r in tail if r["region"] == region]
-        fractions[region] = (
-            sum(float(r["mean_cfu_ml"]) for r in region_tail)
-            / max(1, len(region_tail))
-            / FLORA_DENSITY_CFU_ML
-        )
+        fractions[region] = _mucosal_fraction([float(r["mean_cfu_ml"]) for r in region_tail])
         occ[region] = sum(float(r["occ_frac"]) for r in region_tail) / max(
             1, len(region_tail)
         )
@@ -521,7 +544,7 @@ def tail_metrics(ts_path: Path) -> dict:
     extra = _strict_post_purge_metrics(rows, desc, prov)
 
     return {
-        "stool_cfu_g": stool_cfu_g,
+        "stool_cfu_g": float(stool_cfu_g.value),
         "fractions": fractions,
         "flatness": flatness,
         "occupancy": occ,
@@ -533,7 +556,13 @@ def tail_metrics(ts_path: Path) -> dict:
         "termination_cause": prov["termination"]["cause"],
         "ledger": led,
         **extra,
-    }
+    }, stool_cfu_g
+
+
+def tail_metrics(ts_path: Path) -> dict:
+    """Return the legacy scalar readout for JSON and downstream scripts."""
+    metrics, _ = _tail_metrics(ts_path)
+    return metrics
 
 
 def main() -> int:
@@ -545,12 +574,13 @@ def main() -> int:
                 run_arm(arm, seed)
 
     summary = {}
+    stool_assays = {}
     for arm in ARMS:
         summary[arm] = {}
         for seed in SEEDS:
             ts = RUN_DIR / f"{arm}_seed{seed}_timeseries.csv"
             if ts.exists():
-                summary[arm][seed] = tail_metrics(ts)
+                summary[arm][seed], stool_assays[arm, seed] = _tail_metrics(ts)
     write_json_file(SUMMARY, summary, indent=1)
 
     verdict_rows = []
@@ -560,7 +590,7 @@ def main() -> int:
             continue
         stool = [v["stool_cfu_g"] for v in vals]
         flat = [v["flatness"] for v in vals]
-        stool_ok = all(STOOL_LO <= s <= STOOL_HI for s in stool)
+        stool_ok = all(_in_stool_band(stool_assays[arm, s]) for s in SEEDS if s in summary[arm])
         flat_ok = all(f <= FLATNESS_BOUND for f in flat)
         verdict_rows.append(
             {

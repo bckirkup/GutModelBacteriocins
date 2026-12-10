@@ -12,10 +12,12 @@ replacement, or replicate-level sampling without changing the forward model.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from ..path_utils import validate_input_path
 from .detection import DEFAULT_RNG_SEED, DetectionOutcome, observe_amplicon_sequencing
 from .units import AssayUnit, SampleMatrix, TargetScope
 
@@ -37,10 +39,11 @@ class HierarchySpec:
             raise ValueError("cage, mouse, and replicate dimensions must be >= 1")
         if not self.sample_kind:
             raise ValueError("sample_kind must be non-empty")
-        if self.unit not in {AssayUnit.STRAIN_FRACTION, AssayUnit.RELATIVE_ABUNDANCE_PERCENT}:
-            raise ValueError(
-                "hierarchical composition rows require strain_fraction or relative_abundance_percent units"
-            )
+        if self.unit not in {
+            AssayUnit.STRAIN_FRACTION, AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+            AssayUnit.LINEAGE_FRACTION,
+        }:
+            raise ValueError("hierarchical composition rows require fraction or relative abundance units")
 
 
 @dataclass(frozen=True)
@@ -134,6 +137,65 @@ def export_hierarchical_samples(
                     )
                 )
     return samples
+
+
+def export_layer3_luminal_lineages(
+    checkpoint_paths: np.ndarray,
+    spec: HierarchySpec,
+    *,
+    region: int,
+) -> tuple[tuple[int, ...], list[HierarchicalSample]]:
+    """Export one region's checkpoint lineage stocks as nested lumen samples.
+
+    Supply paths in cage/mouse/replicate order. Returned count vectors share
+    the returned sorted lineage-ID axis; absent lineages have zero count.
+    Input checkpoints must use a common lineage-ID namespace. Raw IDs from
+    independent chains do not establish a shared biological identity.
+    These are stocks, not exported stool or counts of taxonomic strains.
+    """
+    import h5py
+
+    if (
+        spec.matrix != SampleMatrix.LUMEN
+        or spec.unit != AssayUnit.LINEAGE_FRACTION
+        or spec.target_scope != TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE
+    ):
+        raise ValueError("Layer-3 lineage samples require lumen lineage-fraction metadata")
+    if region not in (0, 1, 2):
+        raise ValueError("Layer-3 region must be 0 (cecum), 1 (transverse), or 2 (descending)")
+    paths = np.asarray(checkpoint_paths, dtype=object)
+    expected = (spec.n_cages, spec.mice_per_cage, spec.replicates_per_mouse)
+    if paths.shape != expected:
+        raise ValueError(f"checkpoint_paths must have cage/mouse/replicate shape {expected}")
+
+    counts_by_leaf: dict[tuple[int, ...], dict[int, float]] = {}
+    all_ids: set[int] = set()
+    for index in np.ndindex(expected):
+        path = validate_input_path(Path(paths[index]))
+        with h5py.File(path, "r") as checkpoint:
+            if checkpoint["format_version"][()] != 3:
+                raise ValueError(f"{path} is not a version-3 Layer-3 checkpoint")
+            lumen = checkpoint[f"regions/{region}/lumen"]
+            ids = lumen["lineage_ids"][...]
+            counts = lumen["counts"][...]
+            n = int(lumen["n_lineages"][()])
+        if ids.shape != (n,) or counts.shape != (n,) or ids.dtype.kind != "i":
+            raise ValueError(f"{path} has invalid Layer-3 lineage arrays")
+        leaves = dict(zip(map(int, ids), map(float, counts), strict=True))
+        if len(leaves) != n:
+            raise ValueError(f"{path} has duplicate Layer-3 lineage IDs")
+        counts_by_leaf[index] = leaves
+        all_ids.update(leaves)
+
+    lineage_ids = tuple(sorted(all_ids))
+    if not lineage_ids:
+        raise ValueError("Layer-3 checkpoints contain no lineages in the selected region")
+    columns = {lineage_id: column for column, lineage_id in enumerate(lineage_ids)}
+    tensor = np.zeros((*expected, len(lineage_ids)))
+    for index, leaves in counts_by_leaf.items():
+        for lineage_id, count in leaves.items():
+            tensor[(*index, columns[lineage_id])] = count
+    return lineage_ids, export_hierarchical_samples(tensor, spec)
 
 
 def apply_amplicon_sequencing_to_hierarchy(

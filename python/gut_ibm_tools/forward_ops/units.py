@@ -28,6 +28,7 @@ class AssayUnit(str, Enum):
     CELLS_PER_ML = "cells_per_ml"
     RELATIVE_ABUNDANCE_PERCENT = "relative_abundance_percent"
     STRAIN_FRACTION = "strain_fraction"
+    LINEAGE_FRACTION = "lineage_fraction"
 
 
 class SampleMatrix(str, Enum):
@@ -46,6 +47,8 @@ class TargetScope(str, Enum):
     FOCAL_E_COLI = "focal_e_coli"
     WHOLE_MICROBIOME = "whole_microbiome"
     STRAIN_WITHIN_E_COLI = "strain_within_e_coli"
+    ENTEROBACTERIACEAE = "enterobacteriaceae"
+    LINEAGE_WITHIN_ENTEROBACTERIACEAE = "lineage_within_enterobacteriaceae"
 
 
 _UNIT_DIMENSIONS = {
@@ -55,6 +58,7 @@ _UNIT_DIMENSIONS = {
     AssayUnit.CELLS_PER_ML: "cell_count_per_volume",
     AssayUnit.RELATIVE_ABUNDANCE_PERCENT: "community_relative_abundance",
     AssayUnit.STRAIN_FRACTION: "focal_strain_fraction",
+    AssayUnit.LINEAGE_FRACTION: "focal_lineage_fraction",
 }
 
 

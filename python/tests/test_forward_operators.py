@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import h5py
 import numpy as np
 import pytest
 
@@ -20,6 +21,7 @@ from gut_ibm_tools.forward_ops.hierarchy import (
     HierarchySpec,
     apply_amplicon_sequencing_to_hierarchy,
     export_hierarchical_samples,
+    export_layer3_luminal_lineages,
     hierarchical_detection_summary,
 )
 from gut_ibm_tools.forward_ops.microscopy import (
@@ -344,6 +346,37 @@ class TestDetectionLimits:
 
 class TestHierarchicalSampling:
     """ADV-014: cage/mouse/replicate structure is exported, not flattened."""
+
+    def test_layer3_checkpoint_lineages_share_an_id_axis(self, tmp_path: Path) -> None:
+        paths = np.empty((1, 2, 2), dtype=object)
+        for index, counts in zip(
+            np.ndindex(paths.shape), ({7: 2.5, 3: 7.5}, {3: 4}, {}, {7: 3}), strict=True
+        ):
+            path = tmp_path / f"checkpoint_{index}.h5"
+            with h5py.File(path, "w") as checkpoint:
+                checkpoint["format_version"] = 3
+                lumen = checkpoint.create_group("regions/2/lumen")
+                lumen["n_lineages"] = len(counts)
+                lumen["lineage_ids"] = np.asarray(list(counts), dtype=np.int64)
+                lumen["counts"] = list(counts.values())
+            paths[index] = path
+
+        spec = HierarchySpec(
+            1, 2, 2, matrix=SampleMatrix.LUMEN, sample_kind="lumen_checkpoint",
+            unit=AssayUnit.LINEAGE_FRACTION,
+            target_scope=TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE,
+        )
+        lineage_ids, samples = export_layer3_luminal_lineages(paths, spec, region=2)
+        assert lineage_ids == (3, 7)
+        assert [sample.ids for sample in samples] == list(np.ndindex(paths.shape))
+        np.testing.assert_allclose(
+            [sample.true_counts for sample in samples], [[7.5, 2.5], [4, 0], [0, 0], [0, 3]]
+        )
+        np.testing.assert_allclose(
+            [sample.true_fractions for sample in samples], [[0.75, 0.25], [1, 0], [0, 0], [0, 1]]
+        )
+        with pytest.raises(ValueError, match="lumen lineage-fraction metadata"):
+            export_layer3_luminal_lineages(paths, HierarchySpec(1, 2, 2), region=2)
 
     def test_hierarchy_preserves_nested_identifiers_and_fractions(self) -> None:
         counts = np.zeros((2, 2, 2, 2))

@@ -1,0 +1,6 @@
+| NVIDIA-SMI 580.159.03             Driver Version: 580.159.03     CUDA Version: 13.0     |
+|   0  Tesla T4                       On  |   00000000:00:1E.0 Off |                    0 |
+      Start 172: gpu_fmm_parity
+25/25 Test #172: gpu_fmm_parity ...................   Passed   13.85 sec
+100% tests passed, 0 tests failed out of 25
+GPUTEST_STATUS=0

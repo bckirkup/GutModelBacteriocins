@@ -8,6 +8,16 @@ import math
 import re
 from pathlib import Path
 
+import pytest
+
+from gut_ibm_tools.forward_ops.units import (
+    AssayQuantity,
+    AssayUnit,
+    IncompatibleDenominatorError,
+    SampleMatrix,
+    TargetScope,
+)
+
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -61,6 +71,19 @@ def test_spec13_gradient_strict_post_purge_and_72h_endpoint():
         ep_cecum["occupancy_frac"], 0.8975, rel_tol=0.0, abs_tol=1e-9
     )
     assert ep_cecum["mean_cells_per_occupied_patch"] > 15.0
+
+
+def test_spec13_stool_band_requires_the_same_assay_denominator():
+    readout = _load_module(
+        "spec13_run_readout", "analysis/spec13_gradient/run_readout.py"
+    )
+    assert readout._in_stool_band(readout._stool_cfu_g(1e7))
+    assert not readout._in_stool_band(readout._stool_cfu_g(1e5))
+    biopsy = AssayQuantity(
+        1e7, AssayUnit.CFU_PER_BIOPSY, SampleMatrix.BIOPSY, TargetScope.ENTEROBACTERIACEAE
+    )
+    with pytest.raises(IncompatibleDenominatorError, match="different denominators"):
+        readout._in_stool_band(biopsy)
 
 
 def test_spec13_occupancy_sensitivity_generator(tmp_path: Path):

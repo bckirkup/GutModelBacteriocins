@@ -282,6 +282,22 @@ if(GUTIBM_USE_HDF5)
   gutibm_add_test(hdf5_graceful_shutdown test_hdf5_graceful_shutdown.cpp LABELS "integration;hdf5")
 
   if(GUTIBM_USE_MPI)
+    set(fork_checkpoint_path "${CMAKE_CURRENT_BINARY_DIR}/cross_rank_fork.h5")
+    add_test(NAME hdf5_rng_fork_checkpoint
+      COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 1
+              ${MPIEXEC_PREFLAGS} $<TARGET_FILE:test_hdf5_rng_replay> ${MPIEXEC_POSTFLAGS}
+              --write-cross-rank-checkpoint "${fork_checkpoint_path}")
+    set_tests_properties(hdf5_rng_fork_checkpoint PROPERTIES
+      FIXTURES_SETUP hdf5_rng_fork LABELS "integration;mpi;hdf5" TIMEOUT 60)
+    foreach(ranks IN ITEMS 1 2)
+      add_test(NAME hdf5_rng_fork_${ranks}_rank
+        COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks}
+                ${MPIEXEC_PREFLAGS} $<TARGET_FILE:test_hdf5_rng_replay> ${MPIEXEC_POSTFLAGS}
+                --test-cross-rank-fork "${fork_checkpoint_path}" ${ranks})
+      set_tests_properties(hdf5_rng_fork_${ranks}_rank PROPERTIES
+        FIXTURES_REQUIRED hdf5_rng_fork LABELS "integration;mpi;hdf5"
+        TIMEOUT 60 RESOURCE_LOCK mpi)
+    endforeach()
     add_test(
       NAME hdf5_roundtrip_parallel
       COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2

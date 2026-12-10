@@ -4,9 +4,40 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import subprocess
 import sys
 
 import pytest
+
+
+@pytest.mark.parametrize("invalid_arg", ["binary", "output"])
+def test_drift_canary_rejects_path_traversal(
+    tmp_path: pathlib.Path, invalid_arg: str
+) -> None:
+    script = pathlib.Path(__file__).resolve().parents[2] / "experiments/cycle3_drift_canary.py"
+    paths = {"binary": "missing-binary", "output": "canary-output"}
+    paths[invalid_arg] = f"../{paths[invalid_arg]}"
+    result = subprocess.run(
+        [sys.executable, str(script), paths["binary"], paths["output"]],
+        cwd=tmp_path, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "path contains parent-directory traversal" in result.stderr
+    assert not list(tmp_path.iterdir())
+
+
+def test_drift_canary_rejects_output_outside_working_directory(tmp_path: pathlib.Path) -> None:
+    script = pathlib.Path(__file__).resolve().parents[2] / "experiments/cycle3_drift_canary.py"
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+    output = tmp_path / "canary-output"
+    result = subprocess.run(
+        [sys.executable, str(script), sys.executable, str(output)],
+        cwd=workdir, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "output path must resolve under the working directory" in result.stderr
+    assert not output.exists()
 
 
 def _load_prepare_module():
@@ -138,6 +169,9 @@ def test_preflight_rejects_legacy_numerics() -> None:
         ("closure.enforce_reaction_clip", False),
         ("qssa.use_fmm", False),
         ("qssa.fmm_near_cutoff", 2.0e-4),
+        ("qssa.fmm_near_cutoff", float("nan")),
+        ("qssa.fmm_near_cutoff", True),
+        ("domain_z", float("inf")),
     ]:
         bad = dict(cfg)
         bad[key] = value

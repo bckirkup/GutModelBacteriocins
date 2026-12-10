@@ -7,8 +7,13 @@ so 1 pM arms do not confound receptor shielding with auxotrophic growth arrest.
 """
 from __future__ import annotations
 
+import sys
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from campaign_numerics import validate_campaign_numerics
 
 QSSA_USE_FMM_KEY = "qssa.use_fmm"
 INITIAL_Z_MAX_KEY = "initial_population.z_max"
@@ -384,6 +389,7 @@ def build_factorial_config(
         "conjugation=0; host-cargo transduction is unmodeled.",
         f"arm metadata: {metadata}",
     ]
+    validate_campaign_numerics(cfg, "Spec 14 prophage factorial")
     return cfg, metadata
 
 
@@ -455,4 +461,5 @@ def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str,
         "Effective acute-SOS hazard sensitivity probe, not an ecological regime claim.",
         "damage_stimulus saturates the Hill term so k_max_damage is the measured effective hazard bound.",
     ]
+    validate_campaign_numerics(cfg, "Spec 14 prophage stress probe")
     return cfg, metadata
