@@ -75,6 +75,36 @@ __global__ void superpose_kernel(
   atomicAdd(&grid_conc[idx], c);
 }
 
+__global__ void sample_points_kernel(
+    const double* __restrict__ src_x,
+    const double* __restrict__ src_y,
+    const double* __restrict__ src_z,
+    const GfSourceParams* __restrict__ params,
+    const double* __restrict__ target_x,
+    const double* __restrict__ target_y,
+    const double* __restrict__ target_z,
+    double* __restrict__ samples,
+    DomainParams dom,
+    AdvectionParams adv,
+    int num_sources,
+    int num_targets,
+    unsigned long long* kernel_evaluations) {
+  const int target_idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (target_idx >= num_targets) return;
+
+  const double target[3] = {
+      target_x[target_idx], target_y[target_idx], target_z[target_idx]};
+  double total = 0.0;
+  for (int sid = 0; sid < num_sources; ++sid) {
+    const double source[3] = {src_x[sid], src_y[sid], src_z[sid]};
+    total += concentration_bounded(
+        source, target, params[sid], dom, adv, nullptr, 0, nullptr,
+        nullptr, nullptr, nullptr, nullptr, kernel_evaluations,
+        nullptr, nullptr);
+  }
+  samples[target_idx] = total > 0.0 ? total : 0.0;
+}
+
 void launch_superpose_kernel(
     const double* src_x, const double* src_y, const double* src_z,
     const GfSourceParams* params, double* grid_conc,
@@ -100,6 +130,22 @@ void launch_superpose_kernel(
       robin_index_error, cap_hits, low_screening_evaluations,
       negative_field_count, most_negative_field, kernel_evaluations,
       drift_envelope_evaluations, drift_modal_evaluations);
+}
+
+void launch_sample_points_kernel(
+    const double* src_x, const double* src_y, const double* src_z,
+    const GfSourceParams* params,
+    const double* target_x, const double* target_y, const double* target_z,
+    double* samples,
+    const DomainParams& dom, const AdvectionParams& adv,
+    int num_sources, int num_targets, cudaStream_t stream,
+    unsigned long long* kernel_evaluations) {
+  if (num_sources == 0 || num_targets == 0) return;
+  const int block = 256;
+  const int grid = (num_targets + block - 1) / block;
+  sample_points_kernel<<<grid, block, 0, stream>>>(
+      src_x, src_y, src_z, params, target_x, target_y, target_z, samples,
+      dom, adv, num_sources, num_targets, kernel_evaluations);
 }
 
 }  // namespace gpu

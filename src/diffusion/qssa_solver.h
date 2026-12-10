@@ -188,20 +188,23 @@ class QSSASolver {
       const std::vector<GreensFunctionParams>& params,
       const std::vector<Real>& strength_factors,
       const AgentPool& agents,
-      ReceptorType target);
+      ReceptorType target,
+      ChemicalFieldGpu* chem_gpu = nullptr);
   void sample_nuclease_field(
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,
       const std::vector<Real>& strength_factors,
       const AgentPool& agents,
-      ReceptorType target);
+      ReceptorType target,
+      ChemicalFieldGpu* chem_gpu = nullptr);
   void sample_nuclease_sources(
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,
       const std::vector<Real>& strength_factors,
       const std::vector<bool>& is_nuclease,
       const std::vector<ReceptorType>& targets,
-      const AgentPool& agents);
+      const AgentPool& agents,
+      ChemicalFieldGpu* chem_gpu = nullptr);
 
   // Lumped mode has one field over all sources, so both entry points do the
   // same work regardless of which receptor target was requested.
@@ -216,6 +219,9 @@ class QSSASolver {
       bool materialize_grid);
 
   Int sampled_slot_for_species(Int species_idx) const;
+  bool try_sample_field_gpu(SampledToxinField& field,
+                            const AgentPool& agents,
+                            ChemicalFieldGpu* chem_gpu);
   Real evaluate_sample(const SampledToxinField& field,
                        const Vec3& position) const;
 

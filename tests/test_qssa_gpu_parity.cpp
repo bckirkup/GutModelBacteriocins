@@ -9,6 +9,8 @@
 #include "simulation.h"
 #include "species_names.h"
 #include "gpu_test_support.h"
+#include "advection.h"
+#include "domain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -55,6 +57,83 @@ static bool has_continuous_cira_source(const Simulation& sim) {
   });
 }
 
+static bool point_sampling_matches_cpu() {
+  DomainConfig dcfg;
+  dcfg.hi = {120.0e-6, 120.0e-6, 60.0e-6};
+  dcfg.grid_dx = 5.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+
+  AdvectionConfig acfg;
+  acfg.mucus_thickness = 60.0e-6;
+  acfg.radial_turnover = 1800.0;
+  acfg.distal_transit_time = 43200.0;
+  acfg.distal_length = 120.0e-6;
+  AdvectionField adv;
+  adv.init(acfg, domain);
+
+  QSSAConfig qcfg;
+  qcfg.toxin_cutoff = 60.0e-6;
+  qcfg.low_screening_policy = "allow";
+  qcfg.drift_envelope_policy = "allow";
+  QSSASolver solver;
+  solver.init(qcfg, domain, adv);
+
+  const std::vector<Vec3> sources = {
+      {20.0e-6, 30.0e-6, 12.0e-6},
+      {55.0e-6, 45.0e-6, 32.0e-6},
+      {90.0e-6, 70.0e-6, 48.0e-6},
+  };
+  std::vector<GreensFunctionParams> params(3);
+  for (size_t i = 0; i < params.size(); ++i) {
+    params[i].diff_coeff = 2.0e-11;
+    params[i].retardation = 1.0;
+    params[i].source_rate = 1.0e-18 * static_cast<Real>(i + 1);
+    params[i].decay_rate = 5.0e-5;
+    params[i].drift_correction = true;
+  }
+  const std::vector<Real> strengths = {1.0, 2.0, 0.5};
+  const std::vector<Vec3> targets = {
+      {18.0e-6, 32.0e-6, 15.0e-6},
+      {40.0e-6, 42.0e-6, 25.0e-6},
+      {62.0e-6, 48.0e-6, 34.0e-6},
+      {88.0e-6, 69.0e-6, 45.0e-6},
+      {100.0e-6, 100.0e-6, 55.0e-6},
+  };
+
+  std::vector<Real> gpu_values;
+  if (!gpu_sample_sources_at_points(domain, adv, sources, params, strengths,
+                                    targets, gpu_values)) {
+    std::cout << "  FAIL: GPU point sampler refused a sealed drift case\n";
+    return false;
+  }
+  if (gpu_values.size() != targets.size()) {
+    std::cout << "  FAIL: GPU point sampler returned wrong sample count\n";
+    return false;
+  }
+
+  double max_rel = 0.0;
+  for (size_t i = 0; i < targets.size(); ++i) {
+    const Real cpu_value = solver.point_concentration(
+        targets[i], sources, params, strengths);
+    if (!(cpu_value > 0.0) || !std::isfinite(cpu_value)
+        || !std::isfinite(gpu_values[i])) {
+      std::cout << "  FAIL: nonphysical point sample at target " << i << "\n";
+      return false;
+    }
+    const double rel = std::abs(gpu_values[i] - cpu_value)
+        / std::max(std::abs(cpu_value), 1.0e-30);
+    max_rel = std::max(max_rel, rel);
+  }
+  if (max_rel > 1.0e-8) {
+    std::cout << "  FAIL: GPU point sampling max_rel=" << max_rel << "\n";
+    return false;
+  }
+  std::cout << "  exact point sampling parity: PASSED (max_rel=" << max_rel
+            << ")\n";
+  return true;
+}
+
 static bool capture_cpu_field(Real microcin_secretion,
                               std::vector<Real>& values,
                               Real& total) {
@@ -93,6 +172,7 @@ int main() {
   gpu_set_config(gcfg);
 
   if (!gpu_init_for_rank(0, 1)) return 1;
+  if (!point_sampling_matches_cpu()) return 1;
 
   constexpr Real kMicrocinSecretion = 1.0e-20;
   std::vector<Real> cpu_values;
