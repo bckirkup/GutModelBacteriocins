@@ -2310,6 +2310,9 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
   }
   for (const char* off_name : {"anoxic", "o2_off"}) {
     SimulationConfig cfg = live_cfg_for_test();
+    assert(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                       "tissue_robin_healthy"));
+    InputParser::finalize_config(cfg);
     cfg.layer2.live_physics_mode = "inherit";
     cfg.layer2.live_oxygen_preset = off_name;
     MucusSegment seg;
@@ -2317,6 +2320,10 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
     const SimulationConfig live = seg.live_config_for(seg.patches()[0]);
     assert(!live.chem_env.oxygen.enabled);
     assert(!live.chem_env.oxygen.delivery_uptake_enabled);
+    assert(live.chem_env.oxygen.epithelial_conc == 0.0);
+    for (const auto& c : live.chemicals) {
+      assert(c.name != "oxygen");
+    }
   }
 
   // Parser oxygen.preset support + invalid rejection.

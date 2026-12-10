@@ -598,6 +598,10 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
                            const std::string& oxygen_preset) {
   auto disable_oxygen = [&]() {
     live.chem_env.oxygen.enabled = false;
+    live.chem_env.oxygen.epithelial_conc = 0.0;
+    live.oxygen_epithelial_transfer_coeff = 0.0;
+    live.oxygen_epithelial_flux = 0.0;
+    live.oxygen_z_gradient_enabled = false;
     live.chem_env.oxygen.k_ROS = 0.0;
     live.chem_env.oxygen.k_ROS_respiratory = 0.0;
     live.chem_env.oxygen.k_ROS_funded = 0.0;
@@ -606,12 +610,9 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
     live.chem_env.oxygen.respiration_driver_mode = RespirationDriver::Ambient;
     live.chem_env.oxygen.ros_driver = "ambient";
     live.chem_env.oxygen.ros_driver_mode = RosDriver::Ambient;
-    for (auto& c : live.chemicals) {
-      if (c.name == species::OXYGEN) {
-        c.delivery_enabled = false;
-        break;
-      }
-    }
+    std::erase_if(live.chemicals, [](const ChemicalSpec& c) {
+      return c.name == species::OXYGEN;
+    });
   };
 
   if (!inherit_oxygen || oxygen_preset == "anoxic" ||
