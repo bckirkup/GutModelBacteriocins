@@ -86,8 +86,11 @@ def apply_run_shape(cfg: dict, args: argparse.Namespace) -> None:
 
 
 def arm_name(args: argparse.Namespace, treatment: str, seed: int, carbon_feed: float) -> str:
+    iron_label = f"{args.iron_mode}fe"
+    if args.iron_mode == "low":
+        iron_label = f"{args.iron_mode}fe{LOW_IRON:g}"
     return (f"{args.assay}_{args.sos_mode}_cost{args.carriage_cost:g}_"
-            f"eff{args.effective_b12:.0e}_{args.iron_mode}fe_"
+            f"eff{args.effective_b12:.0e}_{iron_label}_"
             f"cfeed{carbon_feed:g}_kd{args.receptor_kd_scale:g}_{treatment}_s{seed}")
 
 

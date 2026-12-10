@@ -170,7 +170,7 @@ def test_workstream2_low_iron_preset_is_growth_permissive_dose(tmp_path: pathlib
     ])
     arms = list(tmp_path.iterdir())
     assert len(arms) == 1
-    assert "lowfe" in arms[0].name
+    assert "lowfe5e-05" in arms[0].name
     cfg = json.loads((arms[0] / "input.json").read_text())
     assert cfg["iron.initial_conc"] == pytest.approx(workstream.LOW_IRON)
     assert cfg["iron.boundary_conc"] == pytest.approx(workstream.LOW_IRON)
