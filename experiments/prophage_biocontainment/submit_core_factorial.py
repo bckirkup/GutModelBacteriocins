@@ -15,7 +15,6 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare_core_factorial import PACKAGE, SHARD_ORDER
 from submit_canary import (
     SHA256_IMAGE_RE,
@@ -29,6 +28,8 @@ from submit_canary import (
     verify_clean_execution_sha,
     verify_image_revision,
 )
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
 JOB_DEFINITION_NAME = "gutibm-prophage-core"
@@ -45,7 +46,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-dir", type=Path, default=ROOT / "core_factorial_package")
     parser.add_argument("--image", required=True, help="immutable ECR image digest reference")
-    parser.add_argument("--aws-record", type=Path, default=ROOT / "CORE_FACTORIAL_AWS_RECORD.json")
+    parser.add_argument("--aws-record", type=Path, default=None)
     parser.add_argument("--job-queue", default=JOB_QUEUE)
     parser.add_argument("--job-definition-name", default=JOB_DEFINITION_NAME)
     parser.add_argument("--shards", nargs="*", choices=SHARD_ORDER, default=None)
@@ -58,6 +59,41 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def load_manifest(package_dir: Path) -> dict[str, Any]:
     return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
+
+
+def manifest_sha256(package_dir: Path) -> str:
+    return hashlib.sha256(validate_input_path(package_dir / "manifest.json").read_bytes()).hexdigest()
+
+
+def default_record_path(dry_run: bool) -> Path:
+    if dry_run:
+        return ROOT / "core_factorial_run" / "CORE_FACTORIAL_AWS_RECORD.dryrun.json"
+    return ROOT / "CORE_FACTORIAL_AWS_RECORD.json"
+
+
+def write_record(path: Path, record: dict[str, Any]) -> None:
+    write_text_file(path, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
+
+
+def matching_existing_record(path: Path, manifest: dict[str, Any], sha: str, manifest_hash: str, dry_run: bool) -> dict[str, Any]:
+    if dry_run or not path.exists():
+        return {}
+    existing = json.loads(validate_input_path(path).read_text())
+    if existing.get("package") != manifest.get("package") or existing.get("execution_source_sha") != sha:
+        return {}
+    if existing.get("manifest_sha256") not in {None, manifest_hash}:
+        raise ValueError("existing AWS record was written for a different manifest byte hash")
+    return existing
+
+
+def choose_prefix_root(override: str | None, existing: dict[str, Any], key: str, default: str, label: str) -> str:
+    checked_override = checked_prefix(override, label) if override else None
+    existing_root = str(existing.get(key) or "")
+    if existing_root:
+        if checked_override and checked_override != existing_root:
+            raise ValueError(f"{label} does not match the existing AWS record")
+        return existing_root
+    return checked_override or default
 
 
 def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
@@ -184,19 +220,34 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
     short_sha = sha[:8]
-    run_id = uuid.uuid4().hex[:12]
+    manifest_hash = manifest_sha256(args.package_dir)
+    record_path = args.aws_record or default_record_path(args.dry_run)
+    existing = matching_existing_record(record_path, manifest, sha, manifest_hash, args.dry_run)
+    run_id = str(existing.get("run_id") or uuid.uuid4().hex[:12])
     default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id)
-    input_root = checked_prefix(args.input_s3_prefix or default_input, "input prefix")
-    output_root = checked_prefix(args.output_s3_prefix or default_output, "output prefix")
-    checkpoint_root = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
+    input_root = choose_prefix_root(args.input_s3_prefix, existing, "input_s3_root", default_input, "input prefix")
+    output_root = choose_prefix_root(args.output_s3_prefix, existing, "output_s3_root", default_output, "output prefix")
+    checkpoint_root = choose_prefix_root(args.checkpoint_s3_prefix, existing, "checkpoint_s3_root", default_checkpoint, "checkpoint prefix")
     batch, _s3, ecr = aws_clients()
     session = boto_session()
     capacity = capacity_observation(session, args.job_queue)
     shards = selected_shards(manifest, args.shards)
+    overlap = sorted(
+        name for name in shards
+        if existing.get("shards", {}).get(name, {}).get("array_job_id")
+    )
+    if overlap:
+        raise ValueError(
+            "AWS record already contains live array IDs for "
+            + ",".join(overlap)
+            + "; select only unsubmitted shards or use a distinct --aws-record"
+        )
+    prior_shards = dict(existing.get("shards", {}))
+    initial_shard_names = set(prior_shards) | set(shards)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
     record = {
         "array_job_id": None,
-        "array_size": sum(int(manifest["shards"][name]["array_size"]) for name in shards),
+        "array_size": sum(int(manifest["shards"][name]["array_size"]) for name in initial_shard_names),
         "authorization": manifest.get("authorization"),
         "capacity_observation": capacity,
         "checkpoint_s3_root": checkpoint_root,
@@ -205,13 +256,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "image": args.image,
         "job_definition": job_definition,
         "job_queue": args.job_queue,
+        "manifest_sha256": manifest_hash,
         "output_s3_root": output_root,
         "input_s3_root": input_root,
         "package": manifest["package"],
         "paired_seed_count": manifest["paired_seed_count"],
         "run_id": run_id,
-        "shards": {},
-        "submitted_at_epoch": None,
+        "shards": prior_shards,
+        "submitted_at_epoch": existing.get("submitted_at_epoch"),
     }
     if not args.dry_run:
         verify_image_revision(ecr, args.image, sha)
@@ -247,9 +299,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
             )
         record["shards"][shard_name] = shard_record
-    if not args.dry_run:
+        record["array_size"] = sum(int(manifest["shards"][name]["array_size"]) for name in record["shards"])
+        write_record(record_path, record)
+    if not args.dry_run and record["submitted_at_epoch"] is None:
         record["submitted_at_epoch"] = int(time.time())
-    write_text_file(args.aws_record, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
+    write_record(record_path, record)
     return record
 
 
