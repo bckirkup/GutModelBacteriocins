@@ -77,7 +77,12 @@ def summarize_run(run_dir: pathlib.Path) -> dict[str, Any] | None:
         if 'summary' not in h5 or 'run_provenance' not in h5:
             row['status'] = 'missing_hdf5_groups'
             return row
-        steps = sorted((k for k in h5['summary'] if k.startswith('step_')), key=lambda k: int(k.split('_')[-1]))
+        required = {'n_by_type', 'time', 'events', 'mean_mu_by_type', 'mean_receptor_expr'}
+        steps = sorted(
+            (k for k in h5['summary']
+             if k.startswith('step_') and required.issubset(set(h5['summary'][k].keys()))),
+            key=lambda k: int(k.split('_')[-1]),
+        )
         if len(steps) < 2:
             row['status'] = 'no_summary_steps'
             return row
