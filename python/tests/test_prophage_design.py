@@ -119,6 +119,20 @@ def test_core_factorial_still_excludes_optional_probe_and_sizes_288_cells() -> N
     assert cell_count == 288
 
 
+@pytest.mark.parametrize("key,value", [
+    ("qssa.drift_envelope_policy", "warn"),
+    ("closure.enforce_reaction_clip", 1),
+    ("qssa.fmm_near_cutoff", 0.01),
+])
+def test_generators_reject_invalid_numerics(monkeypatch, key, value) -> None:
+    design = _load_module("design.py", "prophage_design_test")
+    monkeypatch.setitem(design.COMMON, key, value)
+    with pytest.raises(ValueError, match=key):
+        _config(design, "null")
+    with pytest.raises(ValueError, match=key):
+        design.build_stress_probe_config(stress_name=next(iter(design.STRESS_BOUNDS)), seed=1)
+
+
 def test_two_cell_canary_plan_has_paired_20_seed_cells() -> None:
     prepare = _load_module("prepare_canary.py", "prophage_prepare_canary_test")
     args = prepare.parse_args([])

@@ -40,13 +40,13 @@ is confirmed: 5 µM B12 preincubation blocks ColE1 killing (Masi et al. 2007).
 
 | Parameter | Model value | Basis |
 |-----------|-------------|-------|
-| `[B12]` field | **`1e-3 mol/m³` (1 µM)** | Total bioavailable corrinoid pool, not true Cbl only |
+| `[B12]` field | **`1e-3 mol/m³` (1 µM)** | Model proxy for total corrinoids, not true Cbl alone; the free, receptor-accessible fraction is unknown |
 | `kd_b12_btuB` / `kd_corrinoid_btuB` | `1e-6 mol/m³` (1 nM) | Sub-nM transport affinity supported; **key unknown** for the dominant analog |
-| `kd_colicinE_btuB` | `5e-7 mol/m³` (0.5 nM) | No better data; colicins operate at pM–nM potency |
+| `kd_colicinE_btuB` | `5e-7 mol/m³` (0.5 nM) | Kurisu et al. (2003), Results: ColE3 receptor-binding domain (R135) binds BtuB with Kd 0.9 ± 0.2 nM; a proxy, not a full-length ColE1 or family-wide measurement |
 
 **Consequence.** At `[corrinoid]` = 1 µM and `kd_ligand` = 1 nM the competitive
-factor is `1 + 1e-3/1e-6 = 1001`, so `apparent_Kd = 5.005e-4 mol/m³ ≈ 0.50 µM`
-(`0.00050 mM`). Relative to zero competing ligand, Colicin E apparent Kd shifts
+factor is `1 + 1e-3/1e-6 = 1001`, so `apparent_Kd = 5.005e-4 mol/m³ ≈ 0.50 µM`.
+Relative to zero competing ligand, Colicin E apparent Kd shifts
 `1001×` (`500.5×` relative to a `1 nM` corrinoid field where competitive factor = 2).
 This is the single most consequential downstream effect of the nutrient rework.
 
@@ -140,7 +140,8 @@ exogenous ferrichrome source.
 ## References
 
 - Allen & Stabler 2008. Am J Clin Nutr 87:1324–1335.
-- Masi et al. 2007. (B12 competition with ColE1 at BtuB.)
+- Kurisu et al. 2003. Nat Struct Biol 10:948–954. [doi:10.1038/nsb997](https://doi.org/10.1038/nsb997).
+- Masi et al. 2007. J Bacteriol 189:2667–2676. [doi:10.1128/JB.01448-06](https://doi.org/10.1128/JB.01448-06), [PMID:17277071](https://pubmed.ncbi.nlm.nih.gov/17277071/) (Results and Table 2: B12 competition with ColE1 at BtuB).
 - Mok et al. 2025. Laboratory evolution of E. coli with pseudocobalamin.
 - Klebba 2003. Front Biosci 8:s1422–36.
 - Thulasiraman et al. 1998. J Bacteriol 180:6689–96.

@@ -50,8 +50,11 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+from campaign_numerics import validate_campaign_numerics
 
 CARBON_BOUNDARY_KEY = "carbon.boundary_conc"
 SOS_DELAY_MEAN_KEY = "bacteriocin.sos_lysis_delay_mean_s"
@@ -240,25 +243,9 @@ TREATMENTS: dict[str, dict] = {
 
 def validate_campaign_config(cfg: dict) -> None:
     """Fail-closed Spec 14 campaign numerics gate (ADV-017)."""
-    policy = cfg.get("qssa.drift_envelope_policy")
-    if policy not in {"auto", "error"}:
-        raise ValueError(
-            "Spec 14 campaign configs require qssa.drift_envelope_policy "
-            f"in {{'auto', 'error'}}, got {policy!r}"
-        )
-    if cfg.get("closure.enforce_reaction_clip") is not True:
-        raise ValueError("Spec 14 campaign configs require closure.enforce_reaction_clip=true")
+    validate_campaign_numerics(cfg, "Spec 14 campaign")
     if cfg.get("qssa.use_fmm") is not True:
         raise ValueError("Spec 14 campaign configs require qssa.use_fmm=true")
-    cutoff = cfg.get("qssa.fmm_near_cutoff")
-    if cutoff is None or float(cutoff) <= 0.0:
-        raise ValueError("Spec 14 campaign configs require a positive qssa.fmm_near_cutoff")
-    extents = [float(cfg["domain_x"]), float(cfg["domain_y"]), float(cfg["domain_z"])]
-    domain_diag = sum(x * x for x in extents) ** 0.5
-    if float(cutoff) >= domain_diag:
-        raise ValueError(
-            f"Spec 14 campaign qssa.fmm_near_cutoff ({cutoff:g}) must be below the domain diagonal ({domain_diag:g})"
-        )
 
 
 def validate_control_plasmids(treatment: str, spec: dict) -> None:
@@ -340,6 +327,7 @@ def emit(
 ) -> pathlib.Path:
     arms_root = (ROOT / "arms") if output_root is None else pathlib.Path(output_root)
     out = arms_root / name
+    validate_campaign_config(cfg)
     out.mkdir(parents=True, exist_ok=True)
     cfg = dict(cfg)
     cfg["_comment"] = [
@@ -350,7 +338,6 @@ def emit(
         "/run_provenance termination cause.",
         f"arm = {name}. {note}",
     ]
-    validate_campaign_config(cfg)
     out_file = out / "input.json"
     out_file.write_text(json.dumps(cfg, indent=1) + "\n")
     return out_file

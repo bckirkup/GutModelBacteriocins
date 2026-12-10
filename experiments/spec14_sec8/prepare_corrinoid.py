@@ -72,7 +72,6 @@ def main() -> None:
                 cfg["initial_strains"] = [producer, dict(SENSITIVE)]
                 name = f"b12{tag(level)}_{treatment}_s{seed}"
                 out = ROOT / "arms_corrinoid" / name
-                out.mkdir(parents=True, exist_ok=True)
                 cfg["_comment"] = [
                     "Section 8 follow-up: corrinoid competition ladder.",
                     "Well-mixed in-vitro analogue; only b12_initial_conc and",
@@ -81,6 +80,7 @@ def main() -> None:
                     f"arm = {name}.",
                 ]
                 validate_campaign_config(cfg)
+                out.mkdir(parents=True, exist_ok=True)
                 (out / "input.json").write_text(json.dumps(cfg, indent=1) + "\n")
 
 

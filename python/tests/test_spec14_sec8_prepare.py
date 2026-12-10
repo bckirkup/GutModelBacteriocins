@@ -138,6 +138,9 @@ def test_preflight_rejects_legacy_numerics() -> None:
         ("closure.enforce_reaction_clip", False),
         ("qssa.use_fmm", False),
         ("qssa.fmm_near_cutoff", 2.0e-4),
+        ("qssa.fmm_near_cutoff", float("nan")),
+        ("qssa.fmm_near_cutoff", True),
+        ("domain_z", float("inf")),
     ]:
         bad = dict(cfg)
         bad[key] = value
