@@ -1,0 +1,385 @@
+{
+  "base_commit": "1bb5174c5ab2719ca76e6d58e8bcf222d08a50ce",
+  "binary_git_shas": [
+    "1bb5174c5ab2719ca76e6d58e8bcf222d08a50ce"
+  ],
+  "dirty_git_sha_count": 0,
+  "execution": "local serial CPU only; no MPI, OpenMP, GPU, or AWS Batch",
+  "raw_hdf5": "local-only under /home/ubuntu/spec14_ws2_runs; not committed",
+  "run_roots": [
+    "/home/ubuntu/spec14_ws2_runs/iron_stage",
+    "/home/ubuntu/spec14_ws2_runs/iron_extended",
+    "/home/ubuntu/spec14_ws2_runs/iron_verify",
+    "/home/ubuntu/spec14_ws2_runs/boundary_scout",
+    "/home/ubuntu/spec14_ws2_runs/boundary_c5_legacy",
+    "/home/ubuntu/spec14_ws2_runs/boundary_c5_f60_legacy",
+    "/home/ubuntu/spec14_ws2_runs/boundary_mechanism"
+  ],
+  "plans": {
+    "iron_stage_plan.json": {
+      "seeds": [
+        20261201
+      ],
+      "cells": [
+        {
+          "cell": "iron1e-8_colIa_12h",
+          "iron": 1e-08,
+          "iron_mode": "dose1e-8",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-8_colB_12h",
+          "iron": 1e-08,
+          "iron_mode": "dose1e-8",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-7_colIa_12h",
+          "iron": 1e-07,
+          "iron_mode": "dose1e-7",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-7_colB_12h",
+          "iron": 1e-07,
+          "iron_mode": "dose1e-7",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-6_colIa_12h",
+          "iron": 1e-06,
+          "iron_mode": "dose1e-6",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-6_colB_12h",
+          "iron": 1e-06,
+          "iron_mode": "dose1e-6",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-5_colIa_12h",
+          "iron": 1e-05,
+          "iron_mode": "dose1e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-5_colB_12h",
+          "iron": 1e-05,
+          "iron_mode": "dose1e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron3e-5_colIa_12h",
+          "iron": 3e-05,
+          "iron_mode": "dose3e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron3e-5_colB_12h",
+          "iron": 3e-05,
+          "iron_mode": "dose3e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-4_colIa_12h",
+          "iron": 0.0001,
+          "iron_mode": "dose1e-4",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer"
+          ]
+        },
+        {
+          "cell": "iron1e-4_colB_12h",
+          "iron": 0.0001,
+          "iron_mode": "dose1e-4",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        }
+      ]
+    },
+    "iron_extended_plan.json": {
+      "seeds": [
+        20261201
+      ],
+      "cells": [
+        {
+          "cell": "iron2e-5_colB_12h",
+          "iron": 2e-05,
+          "iron_mode": "dose2e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron4e-5_colB_12h",
+          "iron": 4e-05,
+          "iron_mode": "dose4e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron5e-5_colB_12h",
+          "iron": 5e-05,
+          "iron_mode": "dose5e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        },
+        {
+          "cell": "iron7e-5_colB_12h",
+          "iron": 7.5e-05,
+          "iron_mode": "dose7e-5",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colB_producer"
+          ]
+        }
+      ]
+    },
+    "iron_verify_plan.json": {
+      "seeds": [
+        20261201,
+        20261202,
+        20261203
+      ],
+      "cells": [
+        {
+          "cell": "iron5e-5_verify_12h",
+          "iron": 5e-05,
+          "iron_mode": "low_candidate",
+          "sos": "nutrient_hetero60",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 12,
+          "treatments": [
+            "colIa_producer",
+            "colIa_kill_null",
+            "colB_producer",
+            "colB_kill_null",
+            "null"
+          ]
+        }
+      ]
+    },
+    "boundary_scout_plan.json": {
+      "seeds": [
+        20261201
+      ],
+      "cells": [
+        {
+          "cell": "best_f600_c7p5_legacy_eff1pM",
+          "iron_mode": "normal",
+          "sos": "legacy",
+          "effective_b12": 1e-09,
+          "cfeed": 0.0075,
+          "founders": 600,
+          "hours": 24,
+          "treatments": [
+            "producer",
+            "kill_null"
+          ]
+        }
+      ]
+    },
+    "boundary_c5_legacy_plan.json": {
+      "seeds": [
+        20261201,
+        20261202,
+        20261203
+      ],
+      "cells": [
+        {
+          "cell": "c5_f600_legacy_eff1pM",
+          "iron_mode": "normal",
+          "sos": "legacy",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 600,
+          "hours": 24,
+          "treatments": [
+            "producer",
+            "kill_null"
+          ]
+        }
+      ]
+    },
+    "boundary_c5_f60_legacy_plan.json": {
+      "seeds": [
+        20261201,
+        20261202,
+        20261203
+      ],
+      "cells": [
+        {
+          "cell": "c5_f60_legacy_eff1pM",
+          "iron_mode": "normal",
+          "sos": "legacy",
+          "effective_b12": 1e-09,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 24,
+          "treatments": [
+            "producer",
+            "kill_null"
+          ]
+        }
+      ]
+    },
+    "boundary_mechanism_plan.json": {
+      "seeds": [
+        20261201,
+        20261202,
+        20261203
+      ],
+      "cells": [
+        {
+          "cell": "c5_f60_legacy_eff3nM",
+          "iron_mode": "normal",
+          "sos": "legacy",
+          "effective_b12": 3e-06,
+          "cfeed": 0.005,
+          "founders": 60,
+          "hours": 24,
+          "treatments": [
+            "producer",
+            "kill_null"
+          ]
+        },
+        {
+          "cell": "c6_f60_legacy_eff1pM",
+          "iron_mode": "normal",
+          "sos": "legacy",
+          "effective_b12": 1e-09,
+          "cfeed": 0.006,
+          "founders": 60,
+          "hours": 24,
+          "treatments": [
+            "producer",
+            "kill_null"
+          ]
+        }
+      ]
+    }
+  },
+  "rows": 50,
+  "analysis_script": "experiments/spec14_sec8/analyze_workstream2_diagnostic.py",
+  "termination_counts": {
+    "horizon_reached": 44,
+    "dysbiosis_guard": 3,
+    "stop_requested": 3
+  },
+  "validation": {
+    "pytest": "cd python && pytest tests/ -q -m \"not integration\": 364 passed, 4 deselected",
+    "ruff": "cd python && uvx --from ruff==0.16.0 ruff check .: passed"
+  },
+  "execution_notes": [
+    "No AWS Batch jobs were submitted; all simulations ran serially on the local VM.",
+    "High-flux cfeed=7.5e-3/f600 and cfeed=5e-3/f600 corners were not replicated after the first paired kill-null control hit dysbiosis_guard; producer arms were stopped or retained only as scouts.",
+    "cfeed=6e-3/f60 seeds 20261202 and 20261203 were not run after seed 20261201 kill-null hit dysbiosis_guard. The seed-20261201 producer completed and is retained only as a scout.",
+    "c5_f600 producer seed 20261202 is a deliberate short stop-requested exploratory row in the per-arm CSV and is not used as a paired replicate.",
+    "Guarded arms can have a final sparse HDF5 summary step without population datasets; halt_density_cells_per_mL is therefore included in the per-arm CSV."
+  ]
+}
