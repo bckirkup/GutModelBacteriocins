@@ -180,6 +180,8 @@ def summarize_run(run_dir: pathlib.Path) -> dict[str, Any] | None:
             'termination_reason_code':scalar(prov,'termination_reason_code'),
             'completed_total_time':scalar(prov,'completed_total_time'),
             'termination_wall_seconds':scalar(prov,'termination_wall_seconds'),
+            'termination_step':scalar(prov,'termination_step'),
+            'halt_density_cells_per_mL':scalar(prov,'halt_density_cells_per_mL'),
             'git_sha':text_scalar(prov,'git_sha'),
             'mortality_colicin':kills,
             'mortality_lysis':lyses,
