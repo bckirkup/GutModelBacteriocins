@@ -29,6 +29,7 @@
       {
         "batch_job_id": "d40e2988-22a5-48af-888e-00b07b70471e",
         "coefficient_m_per_s": 1.3445e-07,
+        "compressed_output_hdf5_bytes": 3112057,
         "container_wall_seconds": 2565,
         "exit_code": 0,
         "final_density_cells_per_ml": 2790000000.0,
@@ -39,6 +40,7 @@
         "label": "robin00625_full_10_day",
         "log_stream": "gutibm-prophage-canary/default/4f0d3cd6a2cd4e4a92db355cfb2ba101",
         "measurement": "reached the full 10-day horizon without dysbiosis_guard",
+        "output_s3_key": "s3://gutibm-outputs-994254241749/vivo_robin00625_full_probe/1796864880/outputs/0/output.h5.gz",
         "status": "SUCCEEDED",
         "termination_cause": "horizon_reached"
       },
