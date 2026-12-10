@@ -27,6 +27,8 @@ batch_results/
 practice_outputs/
 experiments/**/generated/**/results/
 experiments/**/analysis/
+experiments/prophage_biocontainment/core_factorial_package*/
+experiments/prophage_biocontainment/core_factorial_run/
 
 # Python
 .venv/
