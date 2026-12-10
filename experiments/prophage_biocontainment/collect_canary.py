@@ -346,6 +346,21 @@ def finite_values(rows: list[dict[str, Any]], key: str) -> list[float]:
     return [value for value in (float_value(row, key) for row in rows) if math.isfinite(value)]
 
 
+def finite_zero_preserving_values(rows: list[dict[str, Any]], key: str) -> list[float]:
+    values = []
+    for row in rows:
+        raw = row.get(key)
+        if raw is None or raw == "":
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value):
+            values.append(value)
+    return values
+
+
 def distribution(values: list[float]) -> dict[str, float | int]:
     if not values:
         return {"n": 0}
@@ -419,6 +434,20 @@ def validate_aws_record(record: dict[str, Any], output_prefix: str, manifest: di
             "AWS record does not match this canary collection; refusing to attribute results: "
             + ",".join(mismatches)
         )
+    binary_provenance = record.get("binary_payload_provenance")
+    if binary_provenance is not None:
+        git_sha = ""
+        if isinstance(binary_provenance, dict):
+            git_sha = str(binary_provenance.get("git_sha", ""))
+        if (
+            not isinstance(binary_provenance, dict)
+            or not re.fullmatch(r"[0-9a-f]{40}", git_sha)
+            or not binary_provenance.get("audit")
+            or not binary_provenance.get("equivalence_evidence")
+        ):
+            raise ValueError(
+                "binary_payload_provenance must include a full lowercase git_sha, audit, and equivalence_evidence"
+            )
 
 
 def batch_client() -> Any:
@@ -825,13 +854,23 @@ def paired_common_window_contrasts(rows: list[dict[str, str]], run_root: Path) -
     return by_regime
 
 
-def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
+def identity_completeness(
+    rows: list[dict[str, str]],
+    manifest: dict[str, Any],
+    aws_record: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     expected_sha = str(manifest.get("execution_source_sha", ""))
+    binary_provenance = (aws_record or {}).get("binary_payload_provenance") or {}
+    binary_sha = str(binary_provenance.get("git_sha", ""))
+    accepted_shas = [expected_sha]
+    if binary_sha and binary_sha != expected_sha:
+        accepted_shas.append(binary_sha)
     ok_rows = [row for row in rows if row.get("analysis_status") == "ok"]
     sha_mismatches = sorted(
         row.get("arm", "")
         for row in ok_rows
-        if row.get("git_sha") and not expected_sha.startswith(str(row.get("git_sha")))
+        if row.get("git_sha")
+        and not any(candidate.startswith(str(row.get("git_sha"))) for candidate in accepted_shas)
     )
     missing_sha = sorted(row.get("arm", "") for row in ok_rows if not row.get("git_sha"))
     expected_names = {str(arm.get("arm")) for arm in manifest.get("arms", [])}
@@ -841,6 +880,7 @@ def identity_completeness(rows: list[dict[str, str]], manifest: dict[str, Any]) 
     )
     return {
         "observed_execution_git_shas": sorted({str(row.get("git_sha")) for row in ok_rows if row.get("git_sha")}),
+        "binary_payload_git_sha": binary_sha or None,
         "execution_sha_mismatch_count": len(sha_mismatches),
         "execution_sha_mismatch_arms": sha_mismatches,
         "execution_sha_missing_arms": missing_sha,
@@ -955,7 +995,7 @@ def summarize_rows(
     return {
         "package": manifest.get("package"),
         "execution_source_sha": manifest.get("execution_source_sha"),
-        **identity_completeness(rows, manifest),
+        **identity_completeness(rows, manifest, aws_record),
         "array_size": manifest.get("array_size"),
         "paired_seed_count": manifest.get("paired_seed_count"),
         "canary_cells": manifest.get("canary_cells", ([manifest["canary_cell"]] if manifest.get("canary_cell") else [])),
@@ -970,6 +1010,9 @@ def summarize_rows(
         "paired_contrasts_final_window_descriptive": paired_contrasts(rows),
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "batch_runtime_row_count": len(runtime_rows or []),
+        "batch_status_counts": count_values(runtime_rows or [], "status"),
+        "batch_attempt_count": distribution(finite_zero_preserving_values(runtime_rows or [], "attempt_count")),
+        "batch_gpu_wall_clock_hours": distribution(finite_values(runtime_rows or [], "gpu_wall_clock_hours")),
         "censor_class_counts": count_values(rows, "censor_class"),
         "campaign_sizing": campaign_sizing(rows, reference_runtime_hours),
         "aws_record": aws_record or {},
@@ -1133,6 +1176,17 @@ def render_ledger(summary: dict[str, Any]) -> str:
         f"- False-zero violations: {summary.get('false_zero_violation_count')}.",
         f"- Scope-metadata violations: {summary.get('scope_metadata_violation_count')}.",
         f"- Batch runtime rows measured: {summary.get('batch_runtime_row_count')}.",
+        f"- Batch child statuses: `{json.dumps(summary.get('batch_status_counts', {}), sort_keys=True)}`.",
+        (
+            "- Batch attempts per arm: median "
+            f"{format_optional(summary.get('batch_attempt_count', {}).get('median'))}, "
+            f"max {format_optional(summary.get('batch_attempt_count', {}).get('maximum'))}."
+        ),
+        (
+            "- GPU runtime per measured arm: median "
+            f"{format_optional(summary.get('batch_gpu_wall_clock_hours', {}).get('median'))} h, "
+            f"max {format_optional(summary.get('batch_gpu_wall_clock_hours', {}).get('maximum'))} h."
+        ),
         f"- Censored row classes: `{json.dumps(summary.get('censor_class_counts', {}), sort_keys=True)}`.",
         (
             "- Lightweight snapshot: "
@@ -1149,6 +1203,16 @@ def render_ledger(summary: dict[str, Any]) -> str:
         ),
         "",
     ]
+    binary_provenance = aws_record.get("binary_payload_provenance") or {}
+    if summary.get("binary_payload_git_sha"):
+        evidence = binary_provenance.get("equivalence_evidence")
+        provenance_line = (
+            "- Binary payload provenance: embedded HDF5 git SHA "
+            f"`{summary.get('binary_payload_git_sha')}` is explicitly accepted by the AWS-record audit."
+        )
+        if evidence:
+            provenance_line += f" {evidence}"
+        lines += [provenance_line, ""]
     for regime, checkpoint in sorted(summary.get("checkpoint_storage", {}).get("by_regime", {}).items()):
         lines.append(
             f"- `{regime}` checkpoints: {checkpoint.get('object_count', 0)} objects, "

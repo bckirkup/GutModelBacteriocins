@@ -1,0 +1,724 @@
+{
+ "analysis_ok_count": 15,
+ "array_size": 15,
+ "aws_record": {
+  "array_job_id": "5573dbc6-8c78-4f82-aa7e-e323b567e4a8",
+  "array_size": 15,
+  "attempt_timeout_seconds": 21600,
+  "binary_payload_provenance": {
+   "audit": "post_collection_hdf5_embedded_git_sha",
+   "equivalence_evidence": "git diff --name-only 0f272082fbf5629a97b2b793165c82ab70039e4a 381b97d74a71bdfa904816e63c584c4e20e99c8e touched only prophage experiment scripts/docs/tests and no C++/CUDA/CMake/deploy build inputs.",
+   "git_sha": "0f272082fbf5629a97b2b793165c82ab70039e4a"
+  },
+  "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints",
+  "execution_source_sha": "381b97d74a71bdfa904816e63c584c4e20e99c8e",
+  "full_factorial_authorized": false,
+  "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:6e43745982b49d455ffb1a3b7c1e61bf93eba360006eb2452cea1c65bb4d225a",
+  "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/inputs",
+  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-canary:3",
+  "job_name": "spec14-prophage-vivo-verification-381b97d7",
+  "job_queue": "gutibm-gpu-campaign",
+  "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/outputs",
+  "package": "spec14_prophage_biocontainment_vivo_verification",
+  "paired_seed_count": 5,
+  "run_id": "12e22a56519d",
+  "stop_after_canary": true,
+  "submitted_at_epoch": 1796868028
+ },
+ "batch_attempt_count": {
+  "maximum": 1.0,
+  "mean": 1.0,
+  "median": 1.0,
+  "minimum": 1.0,
+  "n": 15
+ },
+ "batch_gpu_wall_clock_hours": {
+  "maximum": 0.81153,
+  "mean": 0.6197858518518519,
+  "median": 0.6474586111111111,
+  "minimum": 0.4108177777777778,
+  "n": 15
+ },
+ "batch_runtime_row_count": 15,
+ "batch_status_counts": {
+  "SUCCEEDED": 15
+ },
+ "binary_payload_git_sha": "0f272082fbf5629a97b2b793165c82ab70039e4a",
+ "by_cell_toxin_arm": {
+  "vivo": {
+   "cole2": {
+    "batch_status_counts": {
+     "SUCCEEDED": 5
+    },
+    "community_rate_integration_abs_error_max": 0.0,
+    "community_rate_per_bacterium_day": {
+     "maximum": 0.18468476057714353,
+     "mean": 0.17758717173931432,
+     "median": 0.17574978724149043,
+     "minimum": 0.17273444952065165,
+     "n": 5
+    },
+    "completed_analysis_rows": 5,
+    "cost_usd_at_g5_2xlarge_spot_table": {
+     "maximum": 0.3408426,
+     "mean": 0.2534703033333333,
+     "median": 0.2719326166666667,
+     "minimum": 0.17254346666666667,
+     "n": 5
+    },
+    "depaepe_mouse_hazard_class_counts": {
+     "within": 5
+    },
+    "gpu_wall_clock_hours": {
+     "maximum": 0.81153,
+     "mean": 0.6035007222222222,
+     "median": 0.6474586111111111,
+     "minimum": 0.4108177777777778,
+     "n": 5
+    },
+    "inducible_hazard_per_s": {
+     "maximum": 2.1743103299269105e-06,
+     "mean": 2.0733974657815564e-06,
+     "median": 2.0457676533002082e-06,
+     "minimum": 2.0153043938730637e-06,
+     "n": 5
+    },
+    "inducible_rate_integration_abs_error_max": 0.0,
+    "inducible_rate_per_bacterium_day": {
+     "maximum": 0.18786041250568505,
+     "mean": 0.17914154104352648,
+     "median": 0.17675432524513798,
+     "minimum": 0.1741222996306327,
+     "n": 5
+    },
+    "inductions": {
+     "maximum": 7765.0,
+     "mean": 5859.2,
+     "median": 5965.0,
+     "minimum": 4202.0,
+     "n": 5
+    },
+    "lopez_context_class_counts": {
+     "above_contextual_band_not_veto": 5
+    },
+    "mitc_exvivo_hazard_class_counts": {
+     "below": 5
+    },
+    "termination_causes": {
+     "horizon_reached": 5
+    },
+    "termination_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 5
+    }
+   },
+   "cole2_kill_null": {
+    "batch_status_counts": {
+     "SUCCEEDED": 5
+    },
+    "community_rate_integration_abs_error_max": 0.0,
+    "community_rate_per_bacterium_day": {
+     "maximum": 0.1733499559958157,
+     "mean": 0.16916581229105224,
+     "median": 0.17035322193326513,
+     "minimum": 0.16185025619675492,
+     "n": 5
+    },
+    "completed_analysis_rows": 5,
+    "cost_usd_at_g5_2xlarge_spot_table": {
+     "maximum": 0.2580719166666667,
+     "mean": 0.24564428,
+     "median": 0.24680984999999997,
+     "minimum": 0.2304995,
+     "n": 5
+    },
+    "depaepe_mouse_hazard_class_counts": {
+     "within": 5
+    },
+    "gpu_wall_clock_hours": {
+     "maximum": 0.6144569444444444,
+     "mean": 0.5848673333333333,
+     "median": 0.5876425,
+     "minimum": 0.5488083333333333,
+     "n": 5
+    },
+    "inducible_hazard_per_s": {
+     "maximum": 2.0265338473659102e-06,
+     "mean": 1.9929493757796706e-06,
+     "median": 1.981894226962373e-06,
+     "minimum": 1.969606954543642e-06,
+     "n": 5
+    },
+    "inducible_rate_integration_abs_error_max": 0.0,
+    "inducible_rate_per_bacterium_day": {
+     "maximum": 0.17509252441241466,
+     "mean": 0.17219082606736352,
+     "median": 0.17123566120954903,
+     "minimum": 0.17017404087257068,
+     "n": 5
+    },
+    "inductions": {
+     "maximum": 10600.0,
+     "mean": 9546.2,
+     "median": 9619.0,
+     "minimum": 8215.0,
+     "n": 5
+    },
+    "lopez_context_class_counts": {
+     "above_contextual_band_not_veto": 5
+    },
+    "mitc_exvivo_hazard_class_counts": {
+     "below": 5
+    },
+    "termination_causes": {
+     "horizon_reached": 5
+    },
+    "termination_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 5
+    }
+   },
+   "null": {
+    "batch_status_counts": {
+     "SUCCEEDED": 5
+    },
+    "community_rate_integration_abs_error_max": 0.0,
+    "community_rate_per_bacterium_day": {
+     "maximum": 0.17186039146832696,
+     "mean": 0.16963058515099988,
+     "median": 0.16960313669084362,
+     "minimum": 0.16730235869713092,
+     "n": 5
+    },
+    "completed_analysis_rows": 5,
+    "cost_usd_at_g5_2xlarge_spot_table": {
+     "maximum": 0.29044889999999995,
+     "mean": 0.28181559,
+     "median": 0.2822898166666667,
+     "minimum": 0.27231435,
+     "n": 5
+    },
+    "depaepe_mouse_hazard_class_counts": {
+     "within": 5
+    },
+    "gpu_wall_clock_hours": {
+     "maximum": 0.691545,
+     "mean": 0.6709894999999999,
+     "median": 0.6721186111111112,
+     "minimum": 0.6483675,
+     "n": 5
+    },
+    "inducible_hazard_per_s": {
+     "maximum": 2.003044098172695e-06,
+     "mean": 1.985962058475683e-06,
+     "median": 1.9942469504546214e-06,
+     "minimum": 1.9642427880891934e-06,
+     "n": 5
+    },
+    "inducible_rate_integration_abs_error_max": 0.0,
+    "inducible_rate_per_bacterium_day": {
+     "maximum": 0.17306301008212086,
+     "mean": 0.17158712185229902,
+     "median": 0.17230293651927928,
+     "minimum": 0.1697105768909063,
+     "n": 5
+    },
+    "inductions": {
+     "maximum": 11451.0,
+     "mean": 10683.8,
+     "median": 10647.0,
+     "minimum": 9999.0,
+     "n": 5
+    },
+    "lopez_context_class_counts": {
+     "above_contextual_band_not_veto": 5
+    },
+    "mitc_exvivo_hazard_class_counts": {
+     "below": 5
+    },
+    "termination_causes": {
+     "horizon_reached": 5
+    },
+    "termination_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 5
+    }
+   }
+  }
+ },
+ "by_toxin_arm": {
+  "cole2": {
+   "batch_status_counts": {
+    "SUCCEEDED": 5
+   },
+   "community_rate_integration_abs_error_max": 0.0,
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.18468476057714353,
+    "mean": 0.17758717173931432,
+    "median": 0.17574978724149043,
+    "minimum": 0.17273444952065165,
+    "n": 5
+   },
+   "completed_analysis_rows": 5,
+   "cost_usd_at_g5_2xlarge_spot_table": {
+    "maximum": 0.3408426,
+    "mean": 0.2534703033333333,
+    "median": 0.2719326166666667,
+    "minimum": 0.17254346666666667,
+    "n": 5
+   },
+   "depaepe_mouse_hazard_class_counts": {
+    "within": 5
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.81153,
+    "mean": 0.6035007222222222,
+    "median": 0.6474586111111111,
+    "minimum": 0.4108177777777778,
+    "n": 5
+   },
+   "inducible_hazard_per_s": {
+    "maximum": 2.1743103299269105e-06,
+    "mean": 2.0733974657815564e-06,
+    "median": 2.0457676533002082e-06,
+    "minimum": 2.0153043938730637e-06,
+    "n": 5
+   },
+   "inducible_rate_integration_abs_error_max": 0.0,
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.18786041250568505,
+    "mean": 0.17914154104352648,
+    "median": 0.17675432524513798,
+    "minimum": 0.1741222996306327,
+    "n": 5
+   },
+   "inductions": {
+    "maximum": 7765.0,
+    "mean": 5859.2,
+    "median": 5965.0,
+    "minimum": 4202.0,
+    "n": 5
+   },
+   "lopez_context_class_counts": {
+    "above_contextual_band_not_veto": 5
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 5
+   },
+   "termination_causes": {
+    "horizon_reached": 5
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 5
+   }
+  },
+  "cole2_kill_null": {
+   "batch_status_counts": {
+    "SUCCEEDED": 5
+   },
+   "community_rate_integration_abs_error_max": 0.0,
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.1733499559958157,
+    "mean": 0.16916581229105224,
+    "median": 0.17035322193326513,
+    "minimum": 0.16185025619675492,
+    "n": 5
+   },
+   "completed_analysis_rows": 5,
+   "cost_usd_at_g5_2xlarge_spot_table": {
+    "maximum": 0.2580719166666667,
+    "mean": 0.24564428,
+    "median": 0.24680984999999997,
+    "minimum": 0.2304995,
+    "n": 5
+   },
+   "depaepe_mouse_hazard_class_counts": {
+    "within": 5
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.6144569444444444,
+    "mean": 0.5848673333333333,
+    "median": 0.5876425,
+    "minimum": 0.5488083333333333,
+    "n": 5
+   },
+   "inducible_hazard_per_s": {
+    "maximum": 2.0265338473659102e-06,
+    "mean": 1.9929493757796706e-06,
+    "median": 1.981894226962373e-06,
+    "minimum": 1.969606954543642e-06,
+    "n": 5
+   },
+   "inducible_rate_integration_abs_error_max": 0.0,
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.17509252441241466,
+    "mean": 0.17219082606736352,
+    "median": 0.17123566120954903,
+    "minimum": 0.17017404087257068,
+    "n": 5
+   },
+   "inductions": {
+    "maximum": 10600.0,
+    "mean": 9546.2,
+    "median": 9619.0,
+    "minimum": 8215.0,
+    "n": 5
+   },
+   "lopez_context_class_counts": {
+    "above_contextual_band_not_veto": 5
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 5
+   },
+   "termination_causes": {
+    "horizon_reached": 5
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 5
+   }
+  },
+  "null": {
+   "batch_status_counts": {
+    "SUCCEEDED": 5
+   },
+   "community_rate_integration_abs_error_max": 0.0,
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.17186039146832696,
+    "mean": 0.16963058515099988,
+    "median": 0.16960313669084362,
+    "minimum": 0.16730235869713092,
+    "n": 5
+   },
+   "completed_analysis_rows": 5,
+   "cost_usd_at_g5_2xlarge_spot_table": {
+    "maximum": 0.29044889999999995,
+    "mean": 0.28181559,
+    "median": 0.2822898166666667,
+    "minimum": 0.27231435,
+    "n": 5
+   },
+   "depaepe_mouse_hazard_class_counts": {
+    "within": 5
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.691545,
+    "mean": 0.6709894999999999,
+    "median": 0.6721186111111112,
+    "minimum": 0.6483675,
+    "n": 5
+   },
+   "inducible_hazard_per_s": {
+    "maximum": 2.003044098172695e-06,
+    "mean": 1.985962058475683e-06,
+    "median": 1.9942469504546214e-06,
+    "minimum": 1.9642427880891934e-06,
+    "n": 5
+   },
+   "inducible_rate_integration_abs_error_max": 0.0,
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.17306301008212086,
+    "mean": 0.17158712185229902,
+    "median": 0.17230293651927928,
+    "minimum": 0.1697105768909063,
+    "n": 5
+   },
+   "inductions": {
+    "maximum": 11451.0,
+    "mean": 10683.8,
+    "median": 10647.0,
+    "minimum": 9999.0,
+    "n": 5
+   },
+   "lopez_context_class_counts": {
+    "above_contextual_band_not_veto": 5
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 5
+   },
+   "termination_causes": {
+    "horizon_reached": 5
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 5
+   }
+  }
+ },
+ "campaign_sizing": {
+  "canonical_cost_assumption": {
+   "basis": "approximate us-east-1 table price; placement pool may mix single-GPU instance types",
+   "instance_type": "g5.2xlarge",
+   "spot_usd_per_hour": 0.42
+  },
+  "full_288_cell_10_seed_projection": {
+   "arm_count": 2880,
+   "assumption": "144 vitro and 144 vivo matched cells; median measured canary arm runtime scales linearly",
+   "estimated_cost_usd_at_g5_2xlarge_spot_table": 401.00071199999996,
+   "estimated_gpu_hours": 954.7636
+  },
+  "measured_canary_cost_usd_at_g5_2xlarge_spot_table": 3.9046508666666666,
+  "measured_canary_gpu_hours": 9.296787777777778,
+  "median_gpu_hours_per_arm_by_regime": {
+   "vivo": 0.6474586111111111
+  },
+  "prioritized_20_seed_core_factorial": {
+   "arm_count": 5760,
+   "assumption": "144 vitro and 144 vivo core cells at 20 seeds; absent regime runtimes are zero unless a settled reference is supplied",
+   "cell_count": 288,
+   "estimated_cost_usd_at_g5_2xlarge_spot_table": 802.0014239999999,
+   "estimated_gpu_hours": 1909.5272,
+   "preferred_over_288_cell_10_seed": true,
+   "rationale": "The stated statistical gate is >=20 paired seeds, while 288x10 spends most GPU time on breadth without meeting that gate. This projection is the full 288-cell core at 20 seeds, not a reduced-cell subset; it is preferable statistically unless the 10-seed breadth is explicitly re-justified.",
+   "reduced_cell_subset": false,
+   "seed_count": 20
+  },
+  "projection_runtime_hours_per_arm_by_regime": {
+   "vitro": 0.015571666666666666,
+   "vivo": 0.6474586111111111
+  },
+  "projection_runtime_sources_by_regime": {
+   "vitro": "settled_prior_canary_reference",
+   "vivo": "measured_in_this_collection"
+  },
+  "termination_causes_by_regime": {
+   "vivo": {
+    "horizon_reached": 15
+   }
+  }
+ },
+ "canary_cells": [
+  {
+   "b12_label": "1pM",
+   "community_context": "murine_monoxenic",
+   "physical_regime": "vivo",
+   "producer_state": "inducible_lysogen",
+   "toxin_arms": [
+    "null",
+    "cole2",
+    "cole2_kill_null"
+   ]
+  }
+ ],
+ "censor_class_counts": {
+  "analyzed": 15
+ },
+ "checkpoint_storage": {
+  "by_regime": {
+   "vivo": {
+    "arm_count": 15,
+    "bytes": 1169579898,
+    "gib": 1.0892561618238688,
+    "max_arm_bytes": 93483830,
+    "max_arm_gib": 0.08706360124051571,
+    "object_count": 200
+   }
+  },
+  "bytes": 1169579898,
+  "gib": 1.0892561618238688,
+  "inventory_error_count": 0,
+  "object_count": 200,
+  "row_count": 15
+ },
+ "download_failure_count": 0,
+ "download_success_count": 15,
+ "execution_sha_mismatch_arms": [],
+ "execution_sha_mismatch_count": 0,
+ "execution_sha_missing_arms": [],
+ "execution_source_sha": "381b97d74a71bdfa904816e63c584c4e20e99c8e",
+ "expected_arm_count": 15,
+ "false_zero_violation_count": 0,
+ "full_factorial_authorized": false,
+ "incomplete_analysis_arms": [],
+ "incomplete_analysis_count": 0,
+ "lightweight_snapshot": {
+  "arm_count": 15,
+  "copied_file_count": 51,
+  "retained_summary_row_count": 3615,
+  "source_summary_row_count": 3615
+ },
+ "observed_execution_git_shas": [
+  "0f272082fbf5"
+ ],
+ "output_bytes": {
+  "maximum": 8622091.0,
+  "mean": 7478147.933333334,
+  "median": 7949442.0,
+  "minimum": 5260189.0,
+  "n": 15
+ },
+ "package": "spec14_prophage_biocontainment_vivo_verification",
+ "paired_contrasts_common_window": {
+  "vivo": {
+   "cole2_minus_kill_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 5
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.018913055435829662,
+     "mean": 0.008421359448262078,
+     "median": 0.0023998312456747217,
+     "minimum": 0.0009118261592145904,
+     "n": 5
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.017684412491874857,
+     "mean": 0.00695071497616293,
+     "median": 0.002886638421083665,
+     "minimum": 0.0002921247621155698,
+     "n": 5
+    },
+    "induction_delta": {
+     "maximum": -2835.0,
+     "mean": -3687.0,
+     "median": -3654.0,
+     "minimum": -4463.0,
+     "n": 5
+    },
+    "paired_seed_count": 5
+   },
+   "cole2_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 5
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.01738240188001261,
+     "mean": 0.00795658658831443,
+     "median": 0.006146650550646809,
+     "minimum": 0.0008740580523246833,
+     "n": 5
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.017327355664424948,
+     "mean": 0.007554419191227446,
+     "median": 0.004451388725858707,
+     "minimum": 0.0015050185084677647,
+     "n": 5
+    },
+    "induction_delta": {
+     "maximum": -2234.0,
+     "mean": -4824.6,
+     "median": -5486.0,
+     "minimum": -6445.0,
+     "n": 5
+    },
+    "paired_seed_count": 5
+   },
+   "cole2_minus_sublethal_dnase": {
+    "common_window_time_s": {
+     "n": 0
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "induction_delta": {
+     "n": 0
+    },
+    "paired_seed_count": 0
+   },
+   "sublethal_dnase_minus_kill_null": {
+    "common_window_time_s": {
+     "n": 0
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "induction_delta": {
+     "n": 0
+    },
+    "paired_seed_count": 0
+   }
+  }
+ },
+ "paired_contrasts_final_window_descriptive": {
+  "vivo": {
+   "cole2_minus_kill_null": {
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.017684412491874857,
+     "mean": 0.00695071497616293,
+     "median": 0.002886638421083665,
+     "minimum": 0.0002921247621155698,
+     "n": 5
+    },
+    "induction_delta": {
+     "maximum": -2835.0,
+     "mean": -3687.0,
+     "median": -3654.0,
+     "minimum": -4463.0,
+     "n": 5
+    },
+    "paired_seed_count": 5
+   },
+   "cole2_minus_null": {
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.017327355664424948,
+     "mean": 0.007554419191227446,
+     "median": 0.004451388725858707,
+     "minimum": 0.0015050185084677647,
+     "n": 5
+    },
+    "induction_delta": {
+     "maximum": -2234.0,
+     "mean": -4824.6,
+     "median": -5486.0,
+     "minimum": -6445.0,
+     "n": 5
+    },
+    "paired_seed_count": 5
+   },
+   "cole2_minus_sublethal_dnase": {
+    "inducible_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "induction_delta": {
+     "n": 0
+    },
+    "paired_seed_count": 0
+   },
+   "sublethal_dnase_minus_kill_null": {
+    "inducible_rate_delta_per_bacterium_day": {
+     "n": 0
+    },
+    "induction_delta": {
+     "n": 0
+    },
+    "paired_seed_count": 0
+   }
+  }
+ },
+ "paired_seed_count": 5,
+ "scope_metadata_violation_count": 0
+}

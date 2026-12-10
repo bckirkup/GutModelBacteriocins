@@ -102,6 +102,38 @@ def test_aws_record_accepts_matching_identity() -> None:
     collect.validate_aws_record(record, "s3://bucket/this-run/outputs", manifest)
 
 
+def test_aws_record_rejects_unaudited_binary_payload_override() -> None:
+    collect = _load_collect_module()
+    record = {
+        "output_s3_prefix": "s3://bucket/this-run/outputs",
+        "execution_source_sha": "abc123",
+        "array_size": 60,
+        "binary_payload_provenance": {"git_sha": "0f272082fbf5"},
+    }
+    manifest = {"execution_source_sha": "abc123", "array_size": 60}
+
+    with pytest.raises(ValueError, match="binary_payload_provenance"):
+        collect.validate_aws_record(record, "s3://bucket/this-run/outputs", manifest)
+
+
+def test_identity_completeness_accepts_explicit_binary_payload_sha() -> None:
+    collect = _load_collect_module()
+    rows = [{"arm": "arm0", "analysis_status": "ok", "git_sha": "0f272082fbf5"}]
+    manifest = {"execution_source_sha": "381b97d74a71", "arms": [{"arm": "arm0"}]}
+    record = {
+        "binary_payload_provenance": {
+            "git_sha": "0f272082fbf5629a97b2b793165c82ab70039e4a",
+        }
+    }
+
+    accepted = collect.identity_completeness(rows, manifest, record)
+    rejected = collect.identity_completeness(rows, manifest)
+
+    assert accepted["execution_sha_mismatch_count"] == 0
+    assert accepted["binary_payload_git_sha"] == "0f272082fbf5629a97b2b793165c82ab70039e4a"
+    assert rejected["execution_sha_mismatch_count"] == 1
+
+
 def test_json_safe_converts_nonfinite_values_for_strict_json() -> None:
     collect = _load_collect_module()
     payload = {"nested": [{"missing": float("nan"), "ok": 1.0}]}
@@ -152,6 +184,30 @@ def test_summarize_rows_includes_output_size_distribution(tmp_path) -> None:
     assert summary["output_bytes"]["median"] == pytest.approx(200.0)
     assert summary["output_bytes"]["maximum"] == pytest.approx(300.0)
     assert summary["full_factorial_authorized"] is False
+
+
+def test_summarize_rows_includes_batch_status_and_runtime_distributions(tmp_path) -> None:
+    collect = _load_collect_module()
+    manifest = {
+        "package": "pkg",
+        "execution_source_sha": "abc",
+        "array_size": 1,
+        "paired_seed_count": 1,
+        "arms": [],
+    }
+    runtime_rows = [
+        {"status": "CANCELLED", "attempt_count": 0, "gpu_wall_clock_hours": 0.0},
+        {"status": "SUCCEEDED", "attempt_count": 1, "gpu_wall_clock_hours": 0.5},
+        {"status": "SUCCEEDED", "attempt_count": 2, "gpu_wall_clock_hours": 1.5},
+    ]
+
+    summary = collect.summarize_rows([], [], manifest, tmp_path, runtime_rows=runtime_rows)
+
+    assert summary["batch_status_counts"] == {"CANCELLED": 1, "SUCCEEDED": 2}
+    assert summary["batch_attempt_count"]["n"] == 3
+    assert summary["batch_attempt_count"]["minimum"] == pytest.approx(0.0)
+    assert summary["batch_attempt_count"]["maximum"] == pytest.approx(2.0)
+    assert summary["batch_gpu_wall_clock_hours"]["median"] == pytest.approx(1.0)
 
 
 def test_vivo_verification_ledger_title_is_explicit() -> None:
