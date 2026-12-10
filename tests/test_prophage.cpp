@@ -78,6 +78,45 @@ StepEvents cumulative_total(const Simulation& sim) {
   return total;
 }
 
+void test_zero_consumer_toxin_transport_is_skipped() {
+  auto make_cfg = [](bool toxin_consumer) {
+    SimulationConfig cfg = make_closed_prophage_base(7199);
+    cfg.profile_steps = true;
+    cfg.qssa.use_fmm = false;
+    cfg.fixes.bacteriocin.sos_basal_rate = 1.0;
+    cfg.fixes.bacteriocin.sos_lysis_delay_mean_s = 1.0;
+    if (!toxin_consumer) {
+      cfg.fixes.receptor.kill_rate_colicin = 0.0;
+      cfg.fixes.receptor.kill_rate_microcin = 0.0;
+    }
+    SimulationConfig::InitialStrain strain;
+    strain.type = 1;
+    strain.count = 20;
+    strain.mu_max = 5.0e-4;
+    strain.plasmids = {"ColE2"};
+    cfg.initial_strains.push_back(strain);
+    cfg.enabled_fixes = {"metabolism", "bacteriocin", "receptor", "mechanics"};
+    return cfg;
+  };
+
+  auto kernel_evaluations = [](SimulationConfig& cfg) {
+    Simulation sim;
+    sim.init(cfg);
+    for (int step = 0; step < 3; ++step) {
+      sim.step(cfg.time.bio_dt);
+    }
+    StepEvents events = cumulative_total(sim);
+    assert(events.mortality_lysis > 0);
+    return sim.qssa().gf().kernel_evaluations();
+  };
+
+  SimulationConfig consumer_cfg = make_cfg(true);
+  SimulationConfig null_cfg = make_cfg(false);
+  assert(kernel_evaluations(consumer_cfg) > 0);
+  assert(kernel_evaluations(null_cfg) == 0);
+  std::cout << "  test_zero_consumer_toxin_transport_is_skipped: PASSED\n";
+}
+
 void test_default_off_bitwise_parity() {
   SimulationConfig with_prophage = make_closed_prophage_base(7101);
   with_prophage.prophage.enabled = false;
@@ -1046,6 +1085,7 @@ void test_latent_lysis_arrests_division_and_legacy_transfer_blob() {
 
 int main() {
   std::cout << "=== Spec 14 Temperate Prophage Tests (GAP-10) ===\n";
+  test_zero_consumer_toxin_transport_is_skipped();
   test_default_off_bitwise_parity();
   test_cryptic_vs_active_lysogen_and_superinfection_immunity();
   test_hill_response_monotonicity();

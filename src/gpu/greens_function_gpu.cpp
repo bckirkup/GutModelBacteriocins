@@ -68,6 +68,37 @@ gpu::AdvectionParams make_advection_params(const AdvectionField& adv) {
   return p;
 }
 
+std::vector<gpu::GfSourceParams> make_source_params(
+    const std::vector<GreensFunctionParams>& params,
+    const std::vector<Real>& strength_factors) {
+  std::vector<gpu::GfSourceParams> result(params.size());
+  for (size_t i = 0; i < params.size(); ++i) {
+    const Real scale = i < strength_factors.size() ? strength_factors[i] : 1.0;
+    result[i].diff_coeff = params[i].diff_coeff;
+    result[i].source_rate = params[i].source_rate * scale;
+    result[i].retardation = params[i].retardation;
+    result[i].decay_rate = params[i].decay_rate;
+    result[i].lumen_transfer_length = params[i].lumen_transfer_length;
+    result[i].robin_cutoff = params[i].robin_cutoff;
+    result[i].image_series_relative_tolerance =
+        params[i].image_series_relative_tolerance;
+    result[i].image_series_max_shells =
+        params[i].image_series_legacy_reflections
+                && !params[i].image_series_max_shells_explicit
+            ? kHistoricalLegacyImageSeriesShells
+            : params[i].image_series_max_shells;
+    result[i].image_series_legacy_reflections =
+        params[i].image_series_legacy_reflections ? 1 : 0;
+    result[i].lumen_transfer_basis_free =
+        params[i].lumen_transfer_basis_free ? 1 : 0;
+    result[i].drift_correction = params[i].drift_correction ? 1 : 0;
+    result[i].drift_auto_dispatch = params[i].drift_auto_dispatch ? 1 : 0;
+    result[i].peclet_z_threshold = params[i].peclet_z_threshold;
+    result[i].robin_table_index = -1;
+  }
+  return result;
+}
+
 DeviceBuffer<double> robin_table_device_buffer;
 std::vector<std::shared_ptr<const robin::Table>> robin_table_device_set;
 std::mutex robin_table_device_mutex;
@@ -103,35 +134,14 @@ bool launch_superpose(const Domain& domain,
   std::vector<double> sx(sources.size());
   std::vector<double> sy(sources.size());
   std::vector<double> sz(sources.size());
-  std::vector<gpu::GfSourceParams> sp(params.size());
+  std::vector<gpu::GfSourceParams> sp = make_source_params(
+      params, strength_factors);
   std::vector<std::shared_ptr<const robin::Table>> source_tables(params.size());
   const double slab_height = domain.hi()[2] - domain.lo()[2];
   for (size_t i = 0; i < sources.size(); ++i) {
     sx[i] = sources[i][0];
     sy[i] = sources[i][1];
     sz[i] = sources[i][2];
-    Real scale = (i < strength_factors.size()) ? strength_factors[i] : 1.0;
-    sp[i].diff_coeff = params[i].diff_coeff;
-    sp[i].source_rate = params[i].source_rate * scale;
-    sp[i].retardation = params[i].retardation;
-    sp[i].decay_rate = params[i].decay_rate;
-    sp[i].lumen_transfer_length = params[i].lumen_transfer_length;
-    sp[i].robin_cutoff = params[i].robin_cutoff;
-    sp[i].image_series_relative_tolerance =
-        params[i].image_series_relative_tolerance;
-    sp[i].image_series_max_shells =
-        params[i].image_series_legacy_reflections
-                && !params[i].image_series_max_shells_explicit
-            ? kHistoricalLegacyImageSeriesShells
-            : params[i].image_series_max_shells;
-    sp[i].image_series_legacy_reflections =
-        params[i].image_series_legacy_reflections ? 1 : 0;
-    sp[i].lumen_transfer_basis_free =
-        params[i].lumen_transfer_basis_free ? 1 : 0;
-    sp[i].drift_correction = params[i].drift_correction ? 1 : 0;
-    sp[i].drift_auto_dispatch = params[i].drift_auto_dispatch ? 1 : 0;
-    sp[i].peclet_z_threshold = params[i].peclet_z_threshold;
-    sp[i].robin_table_index = -1;
     if (robin::transfer_enabled(params[i].lumen_transfer_length)) {
       const double d_eff = params[i].diff_coeff / params[i].retardation;
       const Vec3 flow = adv.velocity(sources[i]);
@@ -428,6 +438,102 @@ bool gpu_superpose_to_grid(
     return false;
   }
   d_grid.download(grid_conc);
+  return true;
+#endif
+}
+
+bool gpu_sample_sources_at_points(
+    const Domain& domain,
+    const AdvectionField& adv,
+    const std::vector<Vec3>& sources,
+    const std::vector<GreensFunctionParams>& params,
+    const std::vector<Real>& strength_factors,
+    const std::vector<Vec3>& targets,
+    std::vector<Real>& samples,
+    uint64_t* kernel_evaluations) {
+#ifndef GUTIBM_CUDA
+  (void)domain;
+  (void)adv;
+  (void)sources;
+  (void)params;
+  (void)strength_factors;
+  (void)targets;
+  (void)samples;
+  (void)kernel_evaluations;
+  return false;
+#else
+  if (kernel_evaluations != nullptr) *kernel_evaluations = 0;
+  samples.assign(targets.size(), 0.0);
+  if (sources.empty() || targets.empty()) return true;
+  if (!gpu_runtime_enabled()) return false;
+  if (std::ranges::any_of(params, [](const GreensFunctionParams& param) {
+        return robin::transfer_enabled(param.lumen_transfer_length);
+      })) {
+    return false;
+  }
+
+  GpuTransferSite site("greens_point_samples");
+  std::vector<double> sx(sources.size());
+  std::vector<double> sy(sources.size());
+  std::vector<double> sz(sources.size());
+  std::vector<gpu::GfSourceParams> sp = make_source_params(
+      params, strength_factors);
+  for (size_t i = 0; i < sources.size(); ++i) {
+    sx[i] = sources[i][0];
+    sy[i] = sources[i][1];
+    sz[i] = sources[i][2];
+  }
+
+  std::vector<double> tx(targets.size());
+  std::vector<double> ty(targets.size());
+  std::vector<double> tz(targets.size());
+  for (size_t i = 0; i < targets.size(); ++i) {
+    tx[i] = targets[i][0];
+    ty[i] = targets[i][1];
+    tz[i] = targets[i][2];
+  }
+
+  DeviceBuffer<double> d_sx;
+  DeviceBuffer<double> d_sy;
+  DeviceBuffer<double> d_sz;
+  DeviceBuffer<gpu::GfSourceParams> d_params;
+  DeviceBuffer<double> d_tx;
+  DeviceBuffer<double> d_ty;
+  DeviceBuffer<double> d_tz;
+  DeviceBuffer<double> d_samples;
+  d_sx.upload(sx);
+  d_sy.upload(sy);
+  d_sz.upload(sz);
+  d_params.upload(sp);
+  d_tx.upload(tx);
+  d_ty.upload(ty);
+  d_tz.upload(tz);
+  d_samples.allocate(targets.size());
+
+  DeviceBuffer<unsigned long long> d_kernel_evaluations;
+  unsigned long long* kernel_evaluations_device = nullptr;
+  if (kernel_evaluations != nullptr) {
+    d_kernel_evaluations.allocate(1);
+    cudaMemset(d_kernel_evaluations.data(), 0, sizeof(unsigned long long));
+    kernel_evaluations_device = d_kernel_evaluations.data();
+  }
+
+  const auto dom = make_domain_params(domain);
+  const auto adv_p = make_advection_params(adv);
+  gpu::launch_sample_points_kernel(
+      d_sx.data(), d_sy.data(), d_sz.data(), d_params.data(),
+      d_tx.data(), d_ty.data(), d_tz.data(), d_samples.data(),
+      dom, adv_p, static_cast<int>(sources.size()),
+      static_cast<int>(targets.size()), gpu_compute_stream(),
+      kernel_evaluations_device);
+  gpu_sync_compute();
+  gpu_check_error("sample_points_kernel");
+  d_samples.download(samples);
+  if (kernel_evaluations != nullptr) {
+    unsigned long long count = 0;
+    d_kernel_evaluations.download(&count, 1);
+    *kernel_evaluations = static_cast<uint64_t>(count);
+  }
   return true;
 #endif
 }

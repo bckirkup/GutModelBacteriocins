@@ -2221,6 +2221,14 @@ void Simulation::step(Real dt) {
   clock_.step_count++;
 }
 
+bool Simulation::bacteriocin_fields_have_consumers() const {
+  return cfg_.fixes.receptor.kill_rate_colicin > 0.0
+      || cfg_.fixes.receptor.kill_rate_microcin > 0.0
+      || cfg_.fixes.bacteriocin.sos_cross_induction_rate > 0.0
+      || (cfg_.prophage.enabled && cfg_.prophage.nuclease_damage_weight > 0.0)
+      || cfg_.hdf5.schedule.grid > 0;
+}
+
 void Simulation::update_bacteriocin_fields() {
   if (bacteriocin_.fields_current) return;
 
@@ -2251,8 +2259,9 @@ void Simulation::module_biology(Real dt) {
   for (const auto& fix : fixes_) {
     // Receptor killing and DNA-damage prophage induction read the current-step
     // bacteriocin/nuclease fields; deposit active sources before either runs.
-    if (fix->name() == "receptor"
-        || (cfg_.prophage.enabled && fix->name() == "prophage")) {
+    if (bacteriocin_fields_have_consumers()
+        && (fix->name() == "receptor"
+            || (cfg_.prophage.enabled && fix->name() == "prophage"))) {
       update_bacteriocin_fields();
     }
     fix->compute(dt);
@@ -2260,7 +2269,14 @@ void Simulation::module_biology(Real dt) {
 }
 
 void Simulation::module_chemistry(Real dt) {
-  update_bacteriocin_fields();
+  if (bacteriocin_fields_have_consumers()) {
+    update_bacteriocin_fields();
+  } else {
+    // A carriage-matched kill-null still lyses and releases burst inventory,
+    // but no dynamic consumer reads those fields. Keep retiring expired source
+    // metadata without paying the toxin-transport solve.
+    prune_toxin_bursts(clock_.time);
+  }
 
   ChemistryPipelineInput pipeline{
       .gpu_active = gpu_.active,

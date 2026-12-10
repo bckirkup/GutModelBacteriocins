@@ -40,6 +40,20 @@ bool gpu_superpose_to_grid(
     uint64_t* drift_envelope_evaluations = nullptr,
     uint64_t* drift_modal_evaluations = nullptr);
 
+// Exact direct Green's-function samples at arbitrary target positions.
+// Currently limited to sealed-boundary sources (no finite lumen-transfer Robin
+// correction); unsupported configurations return false so callers can use the
+// host exact/FMM path.
+bool gpu_sample_sources_at_points(
+    const Domain& domain,
+    const AdvectionField& adv,
+    const std::vector<Vec3>& sources,
+    const std::vector<GreensFunctionParams>& params,
+    const std::vector<Real>& strength_factors,
+    const std::vector<Vec3>& targets,
+    std::vector<Real>& samples,
+    uint64_t* kernel_evaluations = nullptr);
+
 // Deposit near-field superposition directly into a device concentration buffer.
 bool gpu_superpose_to_device(
     const Domain& domain,

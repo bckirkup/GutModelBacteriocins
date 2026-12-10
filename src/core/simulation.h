@@ -322,6 +322,7 @@ class Simulation {
   void module_biology(Real dt);
   void module_chemistry(Real dt);
   void module_physics(Real dt);
+  bool bacteriocin_fields_have_consumers() const;
   void update_bacteriocin_fields();
 
   // MPI domain decomposition

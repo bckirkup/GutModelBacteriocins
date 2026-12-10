@@ -56,6 +56,15 @@ void launch_superpose_kernel(
     unsigned long long* drift_envelope_evaluations = nullptr,
     unsigned long long* drift_modal_evaluations = nullptr);
 
+void launch_sample_points_kernel(
+    const double* src_x, const double* src_y, const double* src_z,
+    const GfSourceParams* params,
+    const double* target_x, const double* target_y, const double* target_z,
+    double* samples,
+    const DomainParams& dom, const AdvectionParams& adv,
+    int num_sources, int num_targets, cudaStream_t stream,
+    unsigned long long* kernel_evaluations = nullptr);
+
 void launch_field_update_kernel(
     double* conc, const double* reac, int ncells, int num_species,
     double dt, double* reaction_clip, double cell_volume,

@@ -38,6 +38,7 @@ RUN CC=gcc-13 CXX=g++-13 cmake -B build \
       -DGUTIBM_USE_MPI=ON \
       -DGUTIBM_USE_HDF5=ON \
       -DGUTIBM_USE_CUDA=ON \
+      -DGUTIBM_USE_OPENMP=ON \
       -DGUTIBM_GIT_SHA="${GUTIBM_GIT_SHA}" \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_CUDA_HOST_COMPILER=g++-13 \
@@ -64,6 +65,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       hdf5-tools \
       libhdf5-openmpi-103-1 \
       libstdc++6 \
+      libgomp1 \
       openmpi-bin \
       python3 \
  && apt-get purge -y software-properties-common \

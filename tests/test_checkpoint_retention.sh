@@ -11,9 +11,13 @@ fail() {
   exit 1
 }
 
+jq() { return 127; }
 KEYS="$(checkpoint_keys_from_list_response <"$FIXTURE")"
-LATEST_STEP="$(jq -r '.latest.uri | split("/")[-1]' "$FIXTURE" |
-  sed -E 's/^step_([0-9]+)\.h5$/\1/')"
+LATEST_STEP="$(python3 -c '
+import json
+import sys
+print(json.load(open(sys.argv[1]))["latest"]["uri"].rsplit("/", 1)[-1])
+' "$FIXTURE" | sed -E 's/^step_([0-9]+)\.h5$/\1/')"
 [[ "$(checkpoint_step_from_key \
   's3://gutibm-outputs-994254241749/campaign/calibration/ckpt/step_000750.h5'
 )" == "750" ]] || fail "full S3 URI was not parsed as a checkpoint step"

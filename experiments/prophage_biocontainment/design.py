@@ -186,8 +186,19 @@ VIVO = {
     "peristaltic_wavelength": 0.001,
     "crypts_enabled": True,
     "motility.enabled": True,
-    "carbon_z_gradient": True,
+    # Finite-rate experiment-only carbon feed. A pinned Dirichlet z-profile is
+    # an inexhaustible reservoir and, with the monoxenic VBF sink zeroed, has
+    # no density-dependent brake. Robin delivery unpins the near-wall
+    # concentration without allowing fixed-flux carbon accumulation. The
+    # sixteenth-strength transfer coefficient keeps the mechanistic monoxenic
+    # arm below the 1e10 cells/mL dysbiosis guard: a full-scale ten-day null
+    # probe reached horizon at 11,156 agents. The quarter-strength probe was
+    # still 24.5k agents and growing at half horizon, and the full-strength
+    # density-ladder coefficient projected into the guard.
+    "carbon_z_gradient": False,
     "carbon.boundary_conc": 0.005,
+    "carbon.epithelial_boundary": "robin",
+    "carbon.epithelial_transfer_coeff": 1.3445e-7,
     "carbon_z_lambda": 2.5e-5,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
@@ -283,6 +294,13 @@ def build_factorial_config(
             QSSA_USE_FMM_KEY: False,
             "qssa.toxin_cutoff": 100.0e-6,
         })
+    elif physical_regime == "vivo":
+        # Full vivo arms do not need every-step frames on disk: induction rates
+        # are cumulative observables, so hourly summary rows preserve their
+        # integrals exactly while daily agent snapshots keep spatial spot-checks
+        # without the multi-GiB HDF5 payloads seen in the first canary.
+        cfg["hdf5"]["schedule"]["summary"] = 60
+        cfg["hdf5"]["schedule"]["agents"] = 1440
     b12 = B12_LEVELS[b12_label]
     cfg["vbf_density"] = comm["vbf_density"]
     if comm["vbf_density"] <= 0.0:
