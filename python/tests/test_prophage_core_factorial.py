@@ -248,7 +248,7 @@ def test_core_resumed_submission_uses_record_sha_and_ignores_record_dirty_bit(mo
     def fake_git_output(args):
         if args[:2] == ["rev-parse", "HEAD"]:
             return "b" * 40
-        return f" M {record_relative}"
+        return f"M {record_relative}"
 
     monkeypatch.setattr(submit, "git_output", fake_git_output)
     assert submit.verify_core_execution_sha({"execution_source_sha": sha}, record_path, True) == sha
@@ -263,3 +263,14 @@ def test_core_resumed_submission_rejects_changed_execution_settings() -> None:
     submit.validate_existing_execution_settings(existing, "image-a", "queue-a", "def-a")
     with pytest.raises(ValueError, match="image"):
         submit.validate_existing_execution_settings(existing, "image-b", "queue-a", "def-a")
+
+
+def test_core_working_record_path_is_scoped_to_output_record(tmp_path) -> None:
+    submit = _load_module("submit_core_factorial.py", "prophage_submit_core_test")
+    first = submit.working_record_path(tmp_path / "first.json")
+    second = submit.working_record_path(tmp_path / "second.json")
+
+    assert first != second
+    assert first.parent.name == "core_factorial_run"
+    assert first.name.startswith("first.")
+    assert second.name.startswith("second.")

@@ -74,8 +74,9 @@ def default_record_path(dry_run: bool) -> Path:
     return ROOT / "CORE_FACTORIAL_AWS_RECORD.json"
 
 
-def working_record_path() -> Path:
-    return ROOT / "core_factorial_run" / "CORE_FACTORIAL_AWS_RECORD.working.json"
+def working_record_path(record_path: Path) -> Path:
+    digest = hashlib.sha256(str(record_path.resolve()).encode()).hexdigest()[:12]
+    return ROOT / "core_factorial_run" / f"{record_path.stem}.{digest}.working.json"
 
 
 def write_record(path: Path, record: dict[str, Any]) -> None:
@@ -105,8 +106,7 @@ def verify_core_execution_sha(manifest: dict[str, Any], record_path: Path, resum
         record_relative = ""
     disallowed = []
     for line in status.splitlines():
-        path = line[3:] if len(line) > 3 else ""
-        if record_relative and path == record_relative:
+        if record_relative and line.endswith(f" {record_relative}"):
             continue
         disallowed.append(line)
     if disallowed:
@@ -268,7 +268,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("--image must be an immutable @sha256 digest reference")
     manifest_hash = manifest_sha256(args.package_dir)
     record_path = args.aws_record or default_record_path(args.dry_run)
-    state_path = record_path if args.dry_run else working_record_path()
+    state_path = record_path if args.dry_run else working_record_path(record_path)
     existing = matching_existing_record(state_path, manifest, manifest_hash, args.dry_run)
     if not existing:
         existing = matching_existing_record(record_path, manifest, manifest_hash, args.dry_run)
