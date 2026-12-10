@@ -1,0 +1,75 @@
+{
+ "array_job_id": null,
+ "array_size": 4200,
+ "authorization": "investigator_authorized_prioritized_20_seed_core_not_full_288x20",
+ "capacity_observation": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "compute_environment_type": "SPOT",
+  "compute_environments": [
+   "gutibm-gpu-campaign-spot-v2"
+  ],
+  "instance_types": [
+   "g5.2xlarge",
+   "g5.4xlarge",
+   "g5.8xlarge",
+   "g5.16xlarge",
+   "g4dn.2xlarge",
+   "g4dn.4xlarge",
+   "g4dn.8xlarge",
+   "g4dn.16xlarge"
+  ],
+  "interpretation": "AWS Batch maxvCpus is not the effective concurrency cap when the account-level G/VT Spot vCPU quota is lower; larger one-GPU instance types can reduce packing further.",
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 96,
+  "single_gpu_concurrency_bound_at_job_vcpus": 2,
+  "spot_g_vt_quota_code": "L-3819A6DF",
+  "spot_g_vt_quota_vcpus": 16.0
+ },
+ "checkpoint_s3_root": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints",
+ "execution_source_sha": "00463426de9d2affbee39e3c7f3a4fd0c535118a",
+ "full_288x20_factorial_authorized": false,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:abb24db5e8104aee2b395ac63c33dd2d11bd8f3f604c0aa4a9d3f1f8dccf626d",
+ "input_s3_root": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-core:1",
+ "job_queue": "gutibm-gpu-campaign",
+ "output_s3_root": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs",
+ "package": "spec14_prophage_biocontainment_prioritized_core_20seed",
+ "paired_seed_count": 20,
+ "run_id": "99177f8fc3f8",
+ "shards": {
+  "acute_sos_probes": {
+   "array_job_id": "161a9ee7-b176-4b8a-b050-039549802bfa",
+   "array_size": 80,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/acute_sos_probes",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/acute_sos_probes",
+   "job_name": "spec14-prophage-core-acute-sos-probes-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/acute_sos_probes"
+  },
+  "vitro_core": {
+   "array_job_id": "4a249922-2c09-4000-bfb4-21199128cbce",
+   "array_size": 2880,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vitro_core",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vitro_core",
+   "job_name": "spec14-prophage-core-vitro-core-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vitro_core"
+  },
+  "vivo_core": {
+   "array_job_id": "e4dd7c74-9322-4a7f-82f5-71df1327f59b",
+   "array_size": 1200,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vivo_core",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vivo_core",
+   "job_name": "spec14-prophage-core-vivo-core-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vivo_core"
+  },
+  "vivo_targeted_sublethal": {
+   "array_job_id": "372f3677-c2e1-4370-8d36-5833af90381a",
+   "array_size": 40,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vivo_targeted_sublethal",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vivo_targeted_sublethal",
+   "job_name": "spec14-prophage-core-vivo-targeted-sublethal-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vivo_targeted_sublethal"
+  }
+ },
+ "submitted_at_epoch": 1796918123
+}
