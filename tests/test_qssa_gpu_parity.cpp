@@ -114,8 +114,16 @@ static bool point_sampling_matches_cpu() {
 
   double max_rel = 0.0;
   for (size_t i = 0; i < targets.size(); ++i) {
-    const Real cpu_value = solver.point_concentration(
-        targets[i], sources, params, strengths);
+    // The device point sampler implements the exact FMM-path far field, so
+    // compare it with the untruncated Green sum rather than the legacy direct
+    // toxin_cutoff oracle.
+    Real cpu_value = 0.0;
+    for (size_t s = 0; s < sources.size(); ++s) {
+      GreensFunctionParams exact_params = params[s];
+      exact_params.source_rate *= strengths[s];
+      cpu_value += solver.gf().concentration_bounded(
+          sources[s], targets[i], exact_params);
+    }
     if (!(cpu_value > 0.0) || !std::isfinite(cpu_value)
         || !std::isfinite(gpu_values[i])) {
       std::cout << "  FAIL: nonphysical point sample at target " << i << "\n";
