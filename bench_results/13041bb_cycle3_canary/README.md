@@ -20,7 +20,7 @@ Reproduce with a serial HDF5 build of the recorded engine SHA:
 
 ```sh
 python/.venv311/bin/python experiments/cycle3_drift_canary.py \
-  build-serial/gut_ibm "$HOME/cycle3-drift-canary"
+  build-serial/gut_ibm cycle3-drift-canary
 ```
 
 This is CPU evidence only. The separate

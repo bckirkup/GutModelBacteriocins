@@ -2,13 +2,18 @@
 
 import argparse
 import csv
+import io
 import json
 import subprocess
 from pathlib import Path
 
 import h5py
 from campaign_numerics import validate_campaign_numerics
-from gut_ibm_tools.path_utils import validate_path_syntax
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_path_syntax,
+    write_text_file,
+)
 
 SEEDS = range(1001, 1021)
 DT_S = 60
@@ -45,8 +50,7 @@ def run(binary: Path, output: Path, policy: str, seed: int) -> dict:
     validate_campaign_numerics(config, "Cycle 3 canary auto arm")
     # The warn control deliberately bypasses the production policy restriction.
     config["qssa.drift_envelope_policy"] = policy
-    directory = output / f"{seed}-{policy}"
-    directory.mkdir()
+    directory = prepare_output_directory(output / f"{seed}-{policy}")
     (directory / "input.json").write_text(json.dumps(config, indent=2) + "\n")
     with (directory / "run.log").open("w") as log:
         subprocess.run([binary, "input.json"], cwd=directory, stdout=log,
@@ -85,18 +89,21 @@ def run(binary: Path, output: Path, policy: str, seed: int) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary")
-    parser.add_argument("output", help="new output directory")
+    parser.add_argument("output", help="new output directory under the current working directory")
     args = parser.parse_args()
     binary = validate_path_syntax(args.binary)
     output = validate_path_syntax(args.output)
     binary = binary.resolve(strict=True)
-    output.mkdir()
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(f"refusing to reuse canary output directory: {output}")
+    output = prepare_output_directory(output)
     rows = [run(binary, output, policy, seed)
             for seed in SEEDS for policy in ("auto", "warn")]
-    with (output / "pairs.csv").open("w", newline="") as stream:
+    with io.StringIO(newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=tuple(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+        write_text_file(output / "pairs.csv", stream.getvalue())
     print(f"{len(rows)} runs reached {HORIZON_S} s; {len(SEEDS)} paired seeds exercised high-Péclet transport")
 
 

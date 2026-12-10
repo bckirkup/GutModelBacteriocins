@@ -26,6 +26,20 @@ def test_drift_canary_rejects_path_traversal(
     assert not list(tmp_path.iterdir())
 
 
+def test_drift_canary_rejects_output_outside_working_directory(tmp_path: pathlib.Path) -> None:
+    script = pathlib.Path(__file__).resolve().parents[2] / "experiments/cycle3_drift_canary.py"
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+    output = tmp_path / "canary-output"
+    result = subprocess.run(
+        [sys.executable, str(script), sys.executable, str(output)],
+        cwd=workdir, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "output path must resolve under the working directory" in result.stderr
+    assert not output.exists()
+
+
 def _load_prepare_module():
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     script_path = repo_root / "experiments" / "spec14_sec8" / "prepare.py"
