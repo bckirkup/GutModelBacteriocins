@@ -8,6 +8,7 @@ execution SHA, run id, queue, and digest-pinned job definition.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 import uuid
@@ -23,9 +24,8 @@ from submit_canary import (
     container_environment,
     count_inputs,
     ensure_job_definition,
+    parse_s3_prefix,
     submit_array,
-    upload_inputs,
-    validated_array_size,
     verify_clean_execution_sha,
     verify_image_revision,
 )
@@ -78,10 +78,34 @@ def shard_manifest(root_manifest: dict[str, Any], shard_name: str) -> dict[str, 
 
 
 def validated_core_array_size(shard: dict[str, Any]) -> int:
-    size = validated_array_size(shard)
-    if size > MAX_BATCH_ARRAY_SIZE:
-        raise ValueError(f"Batch array size {size} exceeds supported bound {MAX_BATCH_ARRAY_SIZE}")
+    size = int(shard.get("array_size") or 0)
+    if size < 1 or size > MAX_BATCH_ARRAY_SIZE:
+        raise ValueError(f"Batch array size outside supported bound 1..{MAX_BATCH_ARRAY_SIZE}: {size}")
+    arms = shard.get("arms", [])
+    if len(arms) != size:
+        raise ValueError("shard array_size does not match its arm rows")
+    indexes = sorted(int(arm["array_index"]) for arm in arms)
+    if indexes != list(range(size)):
+        raise ValueError("shard array indexes are not contiguous")
     return size
+
+
+def upload_core_inputs(s3: Any, package_shard_dir: Path, input_prefix: str, shard: dict[str, Any]) -> int:
+    bucket, base_key = parse_s3_prefix(input_prefix)
+    uploaded = 0
+    array_size = validated_core_array_size(shard)
+    arms = sorted(shard["arms"], key=lambda row: int(row["array_index"]))
+    for index in range(array_size):
+        arm = arms[index]
+        if int(arm["array_index"]) != index:
+            raise ValueError(f"shard array indexes are not ordered at {index}")
+        local = validate_input_path(package_shard_dir / "jobs" / str(index) / "input.json")
+        content = local.read_bytes()
+        if hashlib.sha256(content).hexdigest() != arm["input_sha256"]:
+            raise ValueError(f"input hash changed after packaging at array index {index}")
+        s3.put_object(Bucket=bucket, Key=f"{base_key}/{index}/input.json", Body=content)
+        uploaded += 1
+    return uploaded
 
 
 def selected_shards(manifest: dict[str, Any], requested: list[str] | None) -> list[str]:
@@ -207,7 +231,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         }
         if not args.dry_run:
             package_shard_dir = args.package_dir / shard_name
-            uploaded = upload_inputs(_s3, package_shard_dir, input_prefix, shard_view)
+            uploaded = upload_core_inputs(_s3, package_shard_dir, input_prefix, shard_view)
             verified = count_inputs(_s3, input_prefix)
             if uploaded != array_size or verified != array_size:
                 raise RuntimeError(
