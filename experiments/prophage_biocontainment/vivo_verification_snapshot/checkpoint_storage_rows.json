@@ -1,0 +1,139 @@
+{
+ "rows": [
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 0,
+   "bytes": 84997365,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/0/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 1,
+   "bytes": 65442505,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/1/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261211",
+   "array_index": 2,
+   "bytes": 79387711,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/2/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 3,
+   "bytes": 78520189,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/3/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 4,
+   "bytes": 75950358,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/4/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261212",
+   "array_index": 5,
+   "bytes": 83868493,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/5/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261213",
+   "array_index": 6,
+   "bytes": 93483830,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/6/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261213",
+   "array_index": 7,
+   "bytes": 57285356,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/7/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261213",
+   "array_index": 8,
+   "bytes": 73361974,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/8/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261214",
+   "array_index": 9,
+   "bytes": 82779518,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/9/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261214",
+   "array_index": 10,
+   "bytes": 75894955,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/10/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261214",
+   "array_index": 11,
+   "bytes": 89895221,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/11/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_null_s20261215",
+   "array_index": 12,
+   "bytes": 92248808,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/12/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_s20261215",
+   "array_index": 13,
+   "bytes": 57115621,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/13/"
+  },
+  {
+   "arm": "murine_monoxenic_vivo_1pM_inducible_lysogen_cole2_kill_null_s20261215",
+   "array_index": 14,
+   "bytes": 79347994,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_vivo_verification/381b97d7/12e22a56519d/checkpoints/14/"
+  }
+ ]
+}
