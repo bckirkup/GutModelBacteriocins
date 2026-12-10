@@ -17,15 +17,18 @@ from typing import Any
 
 from prepare_core_factorial import PACKAGE, SHARD_ORDER
 from submit_canary import (
+    REPO as CANARY_REPO,
+)
+from submit_canary import (
     SHA256_IMAGE_RE,
     aws_clients,
     checked_prefix,
     container_environment,
     count_inputs,
     ensure_job_definition,
+    git_output,
     parse_s3_prefix,
     submit_array,
-    verify_clean_execution_sha,
     verify_image_revision,
 )
 
@@ -71,19 +74,47 @@ def default_record_path(dry_run: bool) -> Path:
     return ROOT / "CORE_FACTORIAL_AWS_RECORD.json"
 
 
+def working_record_path() -> Path:
+    return ROOT / "core_factorial_run" / "CORE_FACTORIAL_AWS_RECORD.working.json"
+
+
 def write_record(path: Path, record: dict[str, Any]) -> None:
     write_text_file(path, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
 
 
-def matching_existing_record(path: Path, manifest: dict[str, Any], sha: str, manifest_hash: str, dry_run: bool) -> dict[str, Any]:
+def matching_existing_record(path: Path, manifest: dict[str, Any], manifest_hash: str, dry_run: bool) -> dict[str, Any]:
     if dry_run or not path.exists():
         return {}
     existing = json.loads(validate_input_path(path).read_text())
-    if existing.get("package") != manifest.get("package") or existing.get("execution_source_sha") != sha:
+    if (
+        existing.get("package") != manifest.get("package")
+        or existing.get("execution_source_sha") != manifest.get("execution_source_sha")
+    ):
         return {}
     if existing.get("manifest_sha256") not in {None, manifest_hash}:
         raise ValueError("existing AWS record was written for a different manifest byte hash")
     return existing
+
+
+def verify_core_execution_sha(manifest: dict[str, Any], record_path: Path, resumed: bool) -> str:
+    head = git_output(["rev-parse", "HEAD"])
+    status = git_output(["status", "--porcelain", "--untracked-files=no"])
+    try:
+        record_relative = str(record_path.resolve().relative_to(CANARY_REPO))
+    except ValueError:
+        record_relative = ""
+    disallowed = []
+    for line in status.splitlines():
+        path = line[3:] if len(line) > 3 else ""
+        if record_relative and path == record_relative:
+            continue
+        disallowed.append(line)
+    if disallowed:
+        raise RuntimeError("tracked working tree is dirty; commit the core harness before submission")
+    sha = str(manifest.get("execution_source_sha") or "")
+    if not resumed and sha != head:
+        raise ValueError(f"manifest execution_source_sha {sha} != clean HEAD {head}")
+    return sha
 
 
 def choose_prefix_root(override: str | None, existing: dict[str, Any], key: str, default: str, label: str) -> str:
@@ -94,6 +125,23 @@ def choose_prefix_root(override: str | None, existing: dict[str, Any], key: str,
             raise ValueError(f"{label} does not match the existing AWS record")
         return existing_root
     return checked_override or default
+
+
+def validate_existing_execution_settings(existing: dict[str, Any], image: str, job_queue: str, job_definition: str) -> None:
+    if not existing:
+        return
+    expected = {
+        "image": image,
+        "job_queue": job_queue,
+        "job_definition": job_definition,
+    }
+    mismatched = sorted(key for key, value in expected.items() if existing.get(key) != value)
+    if mismatched:
+        raise ValueError(
+            "submission settings differ from the existing AWS record: "
+            + ",".join(mismatched)
+            + "; use a distinct --aws-record for a separate campaign"
+        )
 
 
 def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
@@ -216,13 +264,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("submit_core_factorial only accepts the prioritized core package")
     if manifest.get("full_288x20_factorial_authorized") is not False:
         raise ValueError("core manifest does not explicitly refuse the full 288x20 factorial")
-    sha = verify_clean_execution_sha(manifest)
     if not SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
-    short_sha = sha[:8]
     manifest_hash = manifest_sha256(args.package_dir)
     record_path = args.aws_record or default_record_path(args.dry_run)
-    existing = matching_existing_record(record_path, manifest, sha, manifest_hash, args.dry_run)
+    state_path = record_path if args.dry_run else working_record_path()
+    existing = matching_existing_record(state_path, manifest, manifest_hash, args.dry_run)
+    if not existing:
+        existing = matching_existing_record(record_path, manifest, manifest_hash, args.dry_run)
+    sha = verify_core_execution_sha(manifest, record_path, bool(existing))
+    short_sha = sha[:8]
     run_id = str(existing.get("run_id") or uuid.uuid4().hex[:12])
     default_input, default_output, default_checkpoint = default_prefixes(short_sha, run_id)
     input_root = choose_prefix_root(args.input_s3_prefix, existing, "input_s3_root", default_input, "input prefix")
@@ -245,6 +296,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     prior_shards = dict(existing.get("shards", {}))
     initial_shard_names = set(prior_shards) | set(shards)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
+    validate_existing_execution_settings(existing, args.image, args.job_queue, job_definition)
     record = {
         "array_job_id": None,
         "array_size": sum(int(manifest["shards"][name]["array_size"]) for name in initial_shard_names),
@@ -300,10 +352,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             )
         record["shards"][shard_name] = shard_record
         record["array_size"] = sum(int(manifest["shards"][name]["array_size"]) for name in record["shards"])
-        write_record(record_path, record)
+        write_record(state_path, record)
     if not args.dry_run and record["submitted_at_epoch"] is None:
         record["submitted_at_epoch"] = int(time.time())
-    write_record(record_path, record)
+    write_record(state_path, record)
+    if state_path != record_path:
+        write_record(record_path, record)
     return record
 
 

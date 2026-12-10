@@ -237,3 +237,29 @@ def test_core_missing_outputs_are_incomplete_and_fail_integrity() -> None:
     integrity = collect.integrity_summary(rows, {"execution_source_sha": "a" * 40})
     assert integrity["incomplete_analysis_count"] == 1
     assert collect.integrity_failure_count(integrity) >= 1
+
+
+def test_core_resumed_submission_uses_record_sha_and_ignores_record_dirty_bit(monkeypatch) -> None:
+    submit = _load_module("submit_core_factorial.py", "prophage_submit_core_test")
+    sha = "a" * 40
+    record_path = submit.default_record_path(False)
+    record_relative = record_path.relative_to(submit.CANARY_REPO)
+
+    def fake_git_output(args):
+        if args[:2] == ["rev-parse", "HEAD"]:
+            return "b" * 40
+        return f" M {record_relative}"
+
+    monkeypatch.setattr(submit, "git_output", fake_git_output)
+    assert submit.verify_core_execution_sha({"execution_source_sha": sha}, record_path, True) == sha
+    with pytest.raises(ValueError, match="clean HEAD"):
+        submit.verify_core_execution_sha({"execution_source_sha": sha}, record_path, False)
+
+
+def test_core_resumed_submission_rejects_changed_execution_settings() -> None:
+    submit = _load_module("submit_core_factorial.py", "prophage_submit_core_test")
+    existing = {"image": "image-a", "job_queue": "queue-a", "job_definition": "def-a"}
+
+    submit.validate_existing_execution_settings(existing, "image-a", "queue-a", "def-a")
+    with pytest.raises(ValueError, match="image"):
+        submit.validate_existing_execution_settings(existing, "image-b", "queue-a", "def-a")
