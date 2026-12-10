@@ -1086,7 +1086,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "metabolism", "receptor", "prophage", "qssa",
       "layer2", "layer3", "audit", "pulses",
-      "oxygen.preset", "oxygen_preset",
+      "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
       "type",         "count",

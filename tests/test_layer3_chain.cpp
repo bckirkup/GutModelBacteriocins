@@ -13,6 +13,7 @@
 
 #include "agent.h"
 #include "chain.h"
+#include "config_json.h"
 #include "error.h"
 #include "genotype_test_helpers.h"
 #include "input_parser.h"
@@ -859,6 +860,24 @@ void test_phase3_locked_defaults_and_presets() {
     threw_unknown = true;
   }
   assert(threw_unknown);
+
+  // JSON key-order invariance: host_preset appearing after a regional override
+  // must not clobber the explicit override.
+  {
+    SimulationConfig parsed = InputParser::default_config();
+    const std::string doc =
+        "{\n"
+        "  \"layer3\": {\n"
+        "    \"cecum_transit_h\": 6.25,\n"
+        "    \"host_preset\": \"murine_consistent\"\n"
+        "  }\n"
+        "}\n";
+    assert(ConfigJson::parse_document(parsed, doc));
+    assert(parsed.layer3.host_preset == "murine_consistent");
+    assert(std::abs(parsed.layer3.cecum.transit_h - 6.25) < 1e-12);
+    assert(std::abs(parsed.layer3.transverse.transit_h - 2.0) < 1e-12);
+    assert(parsed.layer3.scale_pool_exit_by_area_fraction);
+  }
 
   // Inconsistent mixed-host geometry triggers host_scale_warning = true.
   {
