@@ -189,13 +189,14 @@ VIVO = {
     # Finite-rate experiment-only carbon feed. A pinned Dirichlet z-profile is
     # an inexhaustible reservoir and, with the monoxenic VBF sink zeroed, has
     # no density-dependent brake. Robin delivery unpins the near-wall
-    # concentration without allowing fixed-flux carbon accumulation; the
-    # transfer coefficient corresponds to the density-ladder J_dir at an
-    # empty wall.
+    # concentration without allowing fixed-flux carbon accumulation. The
+    # quarter-strength transfer coefficient keeps the mechanistic monoxenic
+    # arm below the 1e10 cells/mL dysbiosis guard; the full-strength
+    # density-ladder coefficient still projected into that guard.
     "carbon_z_gradient": False,
     "carbon.boundary_conc": 0.005,
     "carbon.epithelial_boundary": "robin",
-    "carbon.epithelial_transfer_coeff": 2.1512e-6,
+    "carbon.epithelial_transfer_coeff": 5.378e-7,
     "carbon_z_lambda": 2.5e-5,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,

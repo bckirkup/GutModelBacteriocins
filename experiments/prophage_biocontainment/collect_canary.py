@@ -911,6 +911,7 @@ def summarize_rows(
         "canary_cells": manifest.get("canary_cells", ([manifest["canary_cell"]] if manifest.get("canary_cell") else [])),
         "download_success_count": sum(1 for row in download_rows if row.get("download_rc") == 0),
         "download_failure_count": sum(1 for row in download_rows if row.get("download_rc") != 0),
+        "output_bytes": distribution(finite_values(download_rows, "output_bytes")),
         "analysis_ok_count": sum(1 for row in rows if row.get("analysis_status") == "ok"),
         "false_zero_violation_count": sum(1 for row in rows if truthy(row, "false_zero_rate_violation")),
         "scope_metadata_violation_count": sum(1 for row in rows if truthy(row, "scope_metadata_violation")),
@@ -1033,8 +1034,13 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
 
 
 def render_ledger(summary: dict[str, Any]) -> str:
+    title = (
+        "Spec 14 prophage vivo verification ledger"
+        if summary.get("package") == "spec14_prophage_biocontainment_vivo_verification"
+        else "Spec 14 prophage two-cell canary ledger"
+    )
     lines = [
-        "# Spec 14 prophage two-cell canary ledger",
+        f"# {title}",
         "",
         "Scope: bounded operational canary only. This is not a full factorial result and does not authorize the full AWS Batch array.",
         "",
@@ -1060,6 +1066,11 @@ def render_ledger(summary: dict[str, Any]) -> str:
         "",
         f"- Array size: {summary.get('array_size')} arms across {summary.get('paired_seed_count')} paired seeds per cell.",
         f"- Downloads succeeded: {summary.get('download_success_count')}; failed: {summary.get('download_failure_count')}.",
+        (
+            "- Compressed output HDF5 bytes per downloaded arm: median "
+            f"{format_optional(summary.get('output_bytes', {}).get('median'))}, "
+            f"max {format_optional(summary.get('output_bytes', {}).get('maximum'))}."
+        ),
         f"- Analyzer-ok rows: {summary.get('analysis_ok_count')}/{summary.get('expected_arm_count')}.",
         f"- Incomplete analyses: {summary.get('incomplete_analysis_count')}.",
         f"- Execution-SHA mismatches: {summary.get('execution_sha_mismatch_count')}; missing SHA rows: {len(summary.get('execution_sha_missing_arms', []))}.",

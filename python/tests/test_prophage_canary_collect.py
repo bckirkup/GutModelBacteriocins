@@ -133,6 +133,40 @@ def test_termination_interpretation_is_dynamic() -> None:
     assert "heterogeneous or incomplete" in collect.termination_interpretation(mixed)
     assert "21600" not in collect.termination_interpretation(all_guard)
 
+def test_summarize_rows_includes_output_size_distribution(tmp_path) -> None:
+    collect = _load_collect_module()
+    manifest = {
+        "package": "pkg",
+        "execution_source_sha": "abc",
+        "array_size": 2,
+        "paired_seed_count": 1,
+        "arms": [],
+    }
+    download_rows = [
+        {"download_rc": 0, "output_bytes": 100.0},
+        {"download_rc": 0, "output_bytes": 300.0},
+    ]
+
+    summary = collect.summarize_rows([], download_rows, manifest, tmp_path)
+
+    assert summary["output_bytes"]["median"] == pytest.approx(200.0)
+    assert summary["output_bytes"]["maximum"] == pytest.approx(300.0)
+    assert summary["full_factorial_authorized"] is False
+
+
+def test_vivo_verification_ledger_title_is_explicit() -> None:
+    collect = _load_collect_module()
+
+    ledger = collect.render_ledger({
+        "package": "spec14_prophage_biocontainment_vivo_verification",
+        "canary_cells": [],
+        "paired_contrasts_common_window": {},
+        "campaign_sizing": {},
+    })
+
+    assert ledger.startswith("# Spec 14 prophage vivo verification ledger")
+
+
 def test_runtime_row_sums_attempts_and_estimates_cost() -> None:
     collect = _load_collect_module()
     job = {
