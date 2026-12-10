@@ -414,8 +414,8 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
                                            base + "/segment");
     rs.next_deposit_tag = static_cast<TagID>(
         read_scalar_i64(fg.f, (base + "/deposit_tag").c_str()));
-    const std::string upscale_path = base + "/exit_upscale";
-    if (H5Lexists(fg.f, upscale_path.c_str(), H5P_DEFAULT) > 0) {
+    if (const std::string upscale_path = base + "/exit_upscale";
+        H5Lexists(fg.f, upscale_path.c_str(), H5P_DEFAULT) > 0) {
       rs.exit_upscale = read_scalar_f64(fg.f, upscale_path.c_str());
     } else {
       rs.exit_upscale = 0.0;

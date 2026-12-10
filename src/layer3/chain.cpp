@@ -322,8 +322,9 @@ void ColonicChain::wire_region(Int r) {
           : 1.0;
   rs.segment->set_pool_exit_sink(
       [this, i, exit_scale](std::vector<Agent>&& cells) {
-        const Real n_cells = static_cast<Real>(cells.size());
-        regions_[i].lumen.add_cells(cells, exit_scale);
+        const auto moved = std::move(cells);
+        const auto n_cells = static_cast<Real>(moved.size());
+        regions_[i].lumen.add_cells(moved, exit_scale);
         if (exit_scale != 1.0 && n_cells > 0.0) {
           regions_[i].exit_upscale += n_cells * (exit_scale - 1.0);
         }

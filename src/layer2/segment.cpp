@@ -595,7 +595,7 @@ void MucusSegment::washout_tabulated(Patch& patch, Real dt, bool ledger) {
 namespace {
 
 void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
-                           const std::string& oxygen_preset) {
+                           std::string_view oxygen_preset) {
   auto disable_oxygen = [&]() {
     live.chem_env.oxygen.enabled = false;
     live.chem_env.oxygen.epithelial_conc = 0.0;

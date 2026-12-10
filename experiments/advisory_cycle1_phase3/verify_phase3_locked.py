@@ -25,8 +25,8 @@ BASE_L3_CFG = (
     REPO
     / "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json"
 )
-OUT_TMP = Path("/tmp/phase3_locked_verify")
 OUT_REPO = REPO / "experiments/advisory_cycle1_phase3"
+OUT_TMP = OUT_REPO / "out" / "phase3_locked_verify"
 
 CHAIN_ENDPOINT_S = 259200.0      # 72 h
 CHAIN_TOTAL_S = 259260.0         # one step past 72 h
@@ -51,15 +51,18 @@ def build_host_cfg(host_preset: str, seed: int, tag: str) -> dict[str, Any]:
     base["seed"] = seed
     base["total_time"] = CHAIN_TOTAL_S
     # Strip legacy explicit geometry/yield overrides so Phase 3 locked defaults & host_preset govern
-    for k in list(base.keys()):
-        if k.startswith("metabolism."):
-            base.pop(k, None)
+    for k in [k for k in base if k.startswith("metabolism.")]:
+        base.pop(k, None)
     l3 = base["layer3"]
-    for k in list(l3.keys()):
+    for k in [
+        k
+        for k in l3
         if k.endswith(
             ("_transit_h", "_lumen_volume_l", "_mucosal_area_m2", "_scalar_mix_h")
-        ) or k in ("reattach_p0", "stool_g_per_day", "purge_at_h", "purge_at_s"):
-            l3.pop(k, None)
+        )
+        or k in ("reattach_p0", "stool_g_per_day", "purge_at_h", "purge_at_s")
+    ]:
+        l3.pop(k, None)
     l3["host_preset"] = host_preset
     l3["n_patches_per_region"] = 400
     l3["purge_at_s"] = -1.0
@@ -200,7 +203,9 @@ def pairwise_rank_reversal(xs: list[float], ys: list[float]) -> float:
         for j in range(i + 1, n):
             dx = xs[i] - xs[j]
             dy = ys[i] - ys[j]
-            if dx == 0.0 and dy == 0.0:
+            if math.isclose(dx, 0.0, abs_tol=1e-15) and math.isclose(
+                dy, 0.0, abs_tol=1e-15
+            ):
                 continue
             total += 1
             if dx * dy < 0.0:
