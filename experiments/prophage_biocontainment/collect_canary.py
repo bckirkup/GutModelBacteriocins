@@ -85,6 +85,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--skip-download", action="store_true")
     parser.add_argument("--skip-runtime-query", action="store_true")
     parser.add_argument("--skip-storage-query", action="store_true")
+    parser.add_argument(
+        "--reference-runtime-hours",
+        action="append",
+        default=[],
+        metavar="REGIME=HOURS",
+        help="settled prior per-arm runtime for a regime absent from this collection",
+    )
     return parser.parse_args(argv)
 
 
@@ -376,6 +383,19 @@ def json_safe(value: Any) -> Any:
     if isinstance(value, list):
         return [json_safe(item) for item in value]
     return value
+
+
+def parse_reference_runtime_hours(values: list[str]) -> dict[str, float]:
+    parsed = {}
+    for value in values:
+        regime, separator, raw_hours = value.partition("=")
+        if not separator or regime not in {"vitro", "vivo"}:
+            raise ValueError(f"--reference-runtime-hours must be vitro=HOURS or vivo=HOURS: {value!r}")
+        hours = float(raw_hours)
+        if not math.isfinite(hours) or hours < 0.0:
+            raise ValueError(f"reference runtime must be a nonnegative finite hour value: {value!r}")
+        parsed[regime] = hours
+    return parsed
 
 
 def load_optional_json(path: Path) -> dict[str, Any]:
@@ -854,22 +874,44 @@ def termination_causes_by_regime(rows: list[dict[str, str]]) -> dict[str, dict[s
     return causes
 
 
-def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
+def campaign_sizing(
+    rows: list[dict[str, str]],
+    reference_runtime_hours: dict[str, float] | None = None,
+) -> dict[str, Any]:
     by_regime = runtime_hours_by_regime(rows)
     medians = {
         regime: distribution(values).get("median")
         for regime, values in by_regime.items()
     }
+    references = reference_runtime_hours or {}
+    runtime_sources = {}
+    projection_medians = dict(medians)
+    for regime in ("vitro", "vivo"):
+        if projection_medians.get(regime) is not None:
+            runtime_sources[regime] = "measured_in_this_collection"
+        elif regime in references:
+            projection_medians[regime] = references[regime]
+            runtime_sources[regime] = "settled_prior_canary_reference"
+        else:
+            runtime_sources[regime] = "unmeasured_zero_in_projection"
     cells_per_regime = CORE_FACTORIAL_CELLS // 2
-    estimated_full_hours = sum(
-        cells_per_regime * CORE_FACTORIAL_SEEDS * float(medians.get(regime) or 0.0)
+    regime_factorial_hours = {
+        regime: cells_per_regime * float(projection_medians.get(regime) or 0.0)
         for regime in ("vitro", "vivo")
+    }
+    estimated_full_hours = sum(
+        CORE_FACTORIAL_SEEDS * hours for hours in regime_factorial_hours.values()
+    )
+    estimated_core_hours = sum(
+        PRIORITIZED_FACTORIAL_SEEDS * hours for hours in regime_factorial_hours.values()
     )
     measured_hours = sum(float_value(row, "gpu_wall_clock_hours") for row in rows if math.isfinite(float_value(row, "gpu_wall_clock_hours")))
     return {
         "measured_canary_gpu_hours": measured_hours,
         "measured_canary_cost_usd_at_g5_2xlarge_spot_table": measured_hours * CANONICAL_SPOT_USD_PER_HOUR,
         "median_gpu_hours_per_arm_by_regime": medians,
+        "projection_runtime_hours_per_arm_by_regime": projection_medians,
+        "projection_runtime_sources_by_regime": runtime_sources,
         "termination_causes_by_regime": termination_causes_by_regime(rows),
         "canonical_cost_assumption": {
             "instance_type": CANONICAL_INSTANCE_TYPE,
@@ -885,6 +927,10 @@ def campaign_sizing(rows: list[dict[str, str]]) -> dict[str, Any]:
         "prioritized_20_seed_core_factorial": {
             "preferred_over_288_cell_10_seed": True,
             "seed_count": PRIORITIZED_FACTORIAL_SEEDS,
+            "arm_count": CORE_FACTORIAL_CELLS * PRIORITIZED_FACTORIAL_SEEDS,
+            "estimated_gpu_hours": estimated_core_hours,
+            "estimated_cost_usd_at_g5_2xlarge_spot_table": estimated_core_hours * CANONICAL_SPOT_USD_PER_HOUR,
+            "assumption": "144 vitro and 144 vivo core cells at 20 seeds; absent regime runtimes are zero unless a settled reference is supplied",
             "rationale": (
                 "The stated statistical gate is >=20 paired seeds, while 288x10 spends most GPU time on breadth "
                 "without meeting that gate. A reviewed smaller core at 20 seeds is therefore preferable unless "
@@ -901,6 +947,7 @@ def summarize_rows(
     run_root: Path,
     aws_record: dict[str, Any] | None = None,
     runtime_rows: list[dict[str, Any]] | None = None,
+    reference_runtime_hours: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     return {
         "package": manifest.get("package"),
@@ -921,7 +968,7 @@ def summarize_rows(
         "paired_contrasts_common_window": paired_common_window_contrasts(rows, run_root),
         "batch_runtime_row_count": len(runtime_rows or []),
         "censor_class_counts": count_values(rows, "censor_class"),
-        "campaign_sizing": campaign_sizing(rows),
+        "campaign_sizing": campaign_sizing(rows, reference_runtime_hours),
         "aws_record": aws_record or {},
         "full_factorial_authorized": False,
     }
@@ -1016,7 +1063,13 @@ def sizing_lines(summary: dict[str, Any]) -> list[str]:
         f"- Median measured runtime per started arm: vitro {format_optional(medians.get('vitro'))} h; vivo {format_optional(medians.get('vivo'))} h.",
         (f"- 288-cell x 10-seed projection: {projection.get('estimated_gpu_hours', math.nan):.6g} GPU-hours "
          f"(${projection.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}), assuming linear scaling and 144 vitro + 144 vivo cells."),
-        f"- Prioritized 20-seed core factorial preferable to 288x10: `{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}",
+        (
+            "- Prioritized 20-seed core factorial projection: "
+            f"{format_optional(core.get('estimated_gpu_hours'))} GPU-hours "
+            f"(${core.get('estimated_cost_usd_at_g5_2xlarge_spot_table', math.nan):.2f}) "
+            f"for {core.get('arm_count', 'unmeasured')} arms; preferable to 288x10: "
+            f"`{core.get('preferred_over_288_cell_10_seed')}`. {core.get('rationale', '')}"
+        ),
         "- Cost is a scaling estimate, not a measured bill: Batch placements may mix single-GPU instance types and Spot price varies.",
     ]
     causes = sizing.get("termination_causes_by_regime", {})
@@ -1149,7 +1202,16 @@ def main(argv: list[str] | None = None) -> int:
     rows = read_analysis_rows(run_root)
     attach_runtime_metrics(rows, runtime_rows)
     write_analysis_rows(run_root, rows)
-    summary = summarize_rows(rows, download_rows, manifest, run_root, aws_record, runtime_rows)
+    reference_runtime_hours = parse_reference_runtime_hours(args.reference_runtime_hours)
+    summary = summarize_rows(
+        rows,
+        download_rows,
+        manifest,
+        run_root,
+        aws_record,
+        runtime_rows,
+        reference_runtime_hours,
+    )
     summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
     snapshot_top_level_files = ("download_rows.json",)
     if not args.skip_runtime_query:

@@ -167,6 +167,36 @@ def test_vivo_verification_ledger_title_is_explicit() -> None:
     assert ledger.startswith("# Spec 14 prophage vivo verification ledger")
 
 
+def test_core_factorial_projection_uses_settled_reference_runtime() -> None:
+    collect = _load_collect_module()
+    rows = [
+        {
+            "physical_regime": "vivo",
+            "gpu_wall_clock_hours": "1.0",
+            "termination_cause": "horizon_reached",
+        }
+    ]
+
+    sizing = collect.campaign_sizing(rows, {"vitro": 0.5})
+
+    core = sizing["prioritized_20_seed_core_factorial"]
+    assert core["estimated_gpu_hours"] == pytest.approx(20 * 144 * 1.5)
+    assert core["estimated_cost_usd_at_g5_2xlarge_spot_table"] == pytest.approx(
+        core["estimated_gpu_hours"] * collect.CANONICAL_SPOT_USD_PER_HOUR
+    )
+    assert sizing["projection_runtime_sources_by_regime"]["vitro"] == "settled_prior_canary_reference"
+    assert sizing["projection_runtime_sources_by_regime"]["vivo"] == "measured_in_this_collection"
+
+
+def test_reference_runtime_parser_rejects_malformed_values() -> None:
+    collect = _load_collect_module()
+
+    with pytest.raises(ValueError, match="vitro=HOURS"):
+        collect.parse_reference_runtime_hours(["vitro"])
+    with pytest.raises(ValueError, match="nonnegative finite"):
+        collect.parse_reference_runtime_hours(["vitro=-1"])
+
+
 def test_runtime_row_sums_attempts_and_estimates_cost() -> None:
     collect = _load_collect_module()
     job = {
