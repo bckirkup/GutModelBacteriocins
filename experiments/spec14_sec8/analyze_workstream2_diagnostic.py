@@ -337,7 +337,7 @@ def write_rows(rows: list[dict[str,Any]], output: pathlib.Path) -> None:
             if key not in keys:
                 keys.append(key)
     handle=io.StringIO()
-    writer=csv.DictWriter(handle,keys)
+    writer=csv.DictWriter(handle,keys,lineterminator='\n')
     writer.writeheader()
     writer.writerows(rows)
     write_text_file(output,handle.getvalue(),allow_external=True)
