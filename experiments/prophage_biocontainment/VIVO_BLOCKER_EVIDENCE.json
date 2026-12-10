@@ -32,8 +32,10 @@
         "compressed_output_hdf5_bytes": 3112057,
         "container_wall_seconds": 2565,
         "exit_code": 0,
+        "final_carbon_boundary_to_agent_uptake_ratio": 0.9997592534545868,
         "final_density_cells_per_ml": 2790000000.0,
         "final_global_agents": 11156,
+        "final_mean_carbon_mol_m3": 0.0015740794995793247,
         "final_step": 14400,
         "half_horizon_global_agents": 5180,
         "horizon_fraction": 1.0,
@@ -42,6 +44,9 @@
         "measurement": "reached the full 10-day horizon without dysbiosis_guard",
         "output_s3_key": "s3://gutibm-outputs-994254241749/vivo_robin00625_full_probe/1796864880/outputs/0/output.h5.gz",
         "status": "SUCCEEDED",
+        "steady_state_evidence": "carbon boundary supply and agent uptake were balanced to 0.9998:1 at horizon, mean carbon stayed bounded near 0.00158 mol/m3, and terminal net population growth had fallen to tens of agents/hour at 11,156 agents",
+        "tail10h_mean_carbon_mol_m3": 0.0015846494578995985,
+        "tail24h_net_agent_growth_per_hour": 43.208333333333336,
         "termination_cause": "horizon_reached"
       },
       {
