@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import statistics as st
@@ -14,14 +15,49 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 BIN = REPO / "build-serial/tests/advisory_phase1"
-SMOKE_DIR = Path("/tmp/p3_smoke")
-CANARY_DIR = Path("/tmp/p3_l2_canary")
 OUT_REPO = REPO / "experiments/advisory_cycle1_phase3"
+DEFAULT_CANARY_DIR = OUT_REPO / "out" / "l2_canary"
 
 
-def run_one(seed: int, horizon_h: int) -> tuple[int, float, Path]:
-    out_json = CANARY_DIR / f"live_p3_s{seed:02d}_{horizon_h}h.json"
-    if out_json.exists() and out_json.stat().st_size > 100:
+def current_git_sha() -> str:
+    cp = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return cp.stdout.strip()
+
+
+def is_valid_cached_run(
+    path: Path, expected_sha: str, expected_bloom: float, target_h: int
+) -> bool:
+    if not path.exists() or path.stat().st_size <= 100:
+        return False
+    try:
+        d = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return False
+    sha = str(d.get("git_sha", ""))
+    if not sha or not (expected_sha.startswith(sha) or sha.startswith(expected_sha)):
+        return False
+    if abs(float(d.get("bloom_factor", -1.0)) - expected_bloom) > 1e-6:
+        return False
+    samples = d.get("samples") or []
+    return any(round(float(x.get("t", -1.0)) / 3600.0) == target_h for x in samples)
+
+
+def run_one(
+    seed: int,
+    horizon_h: int,
+    canary_dir: Path,
+    *,
+    reuse_cache: bool,
+    expected_sha: str,
+) -> tuple[int, float, Path]:
+    out_json = canary_dir / f"live_p3_s{seed:02d}_{horizon_h}h.json"
+    if reuse_cache and is_valid_cached_run(out_json, expected_sha, 100.0, horizon_h):
         return 0, 0.0, out_json
     t0 = time.time()
     cp = subprocess.run(
@@ -91,23 +127,48 @@ def summarize_run(path: Path, target_h: int) -> dict[str, Any]:
 
 
 def main() -> None:
-    CANARY_DIR.mkdir(parents=True, exist_ok=True)
-    # Reuse already-completed 48h seed 1 and 12h seed 3 if present
-    s1_src = SMOKE_DIR / "live_s1.json"
-    s1_dst = CANARY_DIR / "live_p3_s01_12h.json"
-    if s1_src.exists() and not s1_dst.exists():
-        s1_dst.write_text(s1_src.read_text())
-    s3_src = SMOKE_DIR / "live_s3_12h.json"
-    s3_dst = CANARY_DIR / "live_p3_s03_12h.json"
-    if s3_src.exists() and not s3_dst.exists():
-        s3_dst.write_text(s3_src.read_text())
+    parser = argparse.ArgumentParser(description="Run Phase 3 Layer-2 20-seed canary.")
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=DEFAULT_CANARY_DIR,
+        help="Directory for per-seed raw JSON outputs (default: repo-local out/l2_canary).",
+    )
+    parser.add_argument(
+        "--reuse-cache",
+        action="store_true",
+        help="Reuse existing outputs only when git_sha, bloom_factor, and horizon match.",
+    )
+    parser.add_argument(
+        "--smoke-48h-json",
+        type=Path,
+        default=None,
+        help="Optional path to a 48h seed-1 smoke JSON to include in the summary.",
+    )
+    args = parser.parse_args()
+    canary_dir: Path = args.out_dir
+    canary_dir.mkdir(parents=True, exist_ok=True)
+    expected_sha = current_git_sha()
 
     seeds = list(range(1, 21))
     t0 = time.time()
     runtimes: list[float] = []
     paths: list[Path] = []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futs = [(s, pool.submit(run_one, s, 12)) for s in seeds]
+        futs = [
+            (
+                s,
+                pool.submit(
+                    run_one,
+                    s,
+                    12,
+                    canary_dir,
+                    reuse_cache=args.reuse_cache,
+                    expected_sha=expected_sha,
+                ),
+            )
+            for s in seeds
+        ]
         for s, fut in futs:
             rc, rt, p = fut.result()
             if rc != 0:
@@ -143,7 +204,11 @@ def main() -> None:
         "max_patch_N": max(r["max_N"] for r in rows),
         "mean_12h_seed_wall_s": round(st.mean(runtimes), 1) if runtimes else 0.0,
         "canary_wall_s": round(time.time() - t0, 1),
-        "smoke_48h_seed1": summarize_run(s1_src, 48) if s1_src.exists() else None,
+        "smoke_48h_seed1": (
+            summarize_run(args.smoke_48h_json, 48)
+            if args.smoke_48h_json and args.smoke_48h_json.exists()
+            else None
+        ),
         "aws_batch_48h_sizing": {
             "measured_48h_wall_s_per_seed_1vcpu": 1464.0,
             "measured_peak_rss_mb": 288.0,
