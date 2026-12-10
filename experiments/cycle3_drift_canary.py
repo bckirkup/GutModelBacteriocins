@@ -8,6 +8,7 @@ from pathlib import Path
 
 import h5py
 from campaign_numerics import validate_campaign_numerics
+from gut_ibm_tools.path_utils import validate_path_syntax
 
 SEEDS = range(1001, 1021)
 DT_S = 60
@@ -83,14 +84,16 @@ def run(binary: Path, output: Path, policy: str, seed: int) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=Path)
-    parser.add_argument("output", type=Path, help="new output directory")
+    parser.add_argument("binary")
+    parser.add_argument("output", help="new output directory")
     args = parser.parse_args()
-    binary = args.binary.resolve(strict=True)
-    args.output.mkdir()
-    rows = [run(binary, args.output, policy, seed)
+    binary = validate_path_syntax(args.binary)
+    output = validate_path_syntax(args.output)
+    binary = binary.resolve(strict=True)
+    output.mkdir()
+    rows = [run(binary, output, policy, seed)
             for seed in SEEDS for policy in ("auto", "warn")]
-    with (args.output / "pairs.csv").open("w", newline="") as stream:
+    with (output / "pairs.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=tuple(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

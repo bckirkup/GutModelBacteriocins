@@ -4,9 +4,26 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import subprocess
 import sys
 
 import pytest
+
+
+@pytest.mark.parametrize("invalid_arg", ["binary", "output"])
+def test_drift_canary_rejects_path_traversal(
+    tmp_path: pathlib.Path, invalid_arg: str
+) -> None:
+    script = pathlib.Path(__file__).resolve().parents[2] / "experiments/cycle3_drift_canary.py"
+    paths = {"binary": "missing-binary", "output": "canary-output"}
+    paths[invalid_arg] = f"../{paths[invalid_arg]}"
+    result = subprocess.run(
+        [sys.executable, str(script), paths["binary"], paths["output"]],
+        cwd=tmp_path, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "path contains parent-directory traversal" in result.stderr
+    assert not list(tmp_path.iterdir())
 
 
 def _load_prepare_module():
