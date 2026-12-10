@@ -181,6 +181,8 @@ def test_core_factorial_projection_uses_settled_reference_runtime() -> None:
 
     core = sizing["prioritized_20_seed_core_factorial"]
     assert core["estimated_gpu_hours"] == pytest.approx(20 * 144 * 1.5)
+    assert core["cell_count"] == collect.CORE_FACTORIAL_CELLS
+    assert core["reduced_cell_subset"] is False
     assert core["estimated_cost_usd_at_g5_2xlarge_spot_table"] == pytest.approx(
         core["estimated_gpu_hours"] * collect.CANONICAL_SPOT_USD_PER_HOUR
     )

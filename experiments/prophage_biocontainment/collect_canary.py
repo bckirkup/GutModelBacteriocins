@@ -927,14 +927,17 @@ def campaign_sizing(
         "prioritized_20_seed_core_factorial": {
             "preferred_over_288_cell_10_seed": True,
             "seed_count": PRIORITIZED_FACTORIAL_SEEDS,
+            "cell_count": CORE_FACTORIAL_CELLS,
+            "reduced_cell_subset": False,
             "arm_count": CORE_FACTORIAL_CELLS * PRIORITIZED_FACTORIAL_SEEDS,
             "estimated_gpu_hours": estimated_core_hours,
             "estimated_cost_usd_at_g5_2xlarge_spot_table": estimated_core_hours * CANONICAL_SPOT_USD_PER_HOUR,
             "assumption": "144 vitro and 144 vivo core cells at 20 seeds; absent regime runtimes are zero unless a settled reference is supplied",
             "rationale": (
                 "The stated statistical gate is >=20 paired seeds, while 288x10 spends most GPU time on breadth "
-                "without meeting that gate. A reviewed smaller core at 20 seeds is therefore preferable unless "
-                "the 10-seed breadth is explicitly re-justified."
+                "without meeting that gate. This projection is the full 288-cell core at 20 seeds, not a "
+                "reduced-cell subset; it is preferable statistically unless the 10-seed breadth is explicitly "
+                "re-justified."
             ),
         },
     }
