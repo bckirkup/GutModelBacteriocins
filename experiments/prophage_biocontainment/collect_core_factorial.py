@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from collections import defaultdict
@@ -16,13 +17,14 @@ from pathlib import Path
 from typing import Any
 
 import collect_canary as canary
+from prepare import render_json, write_rendered_json
+from prepare_core_factorial import PACKAGE
+
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
     write_text_file,
 )
-from prepare import render_json, write_rendered_json
-from prepare_core_factorial import PACKAGE
 
 ROOT = Path(__file__).resolve().parent
 ARM_METADATA_JSON = "arm_metadata.json"
@@ -65,15 +67,35 @@ def expected_arm_names(manifest: dict[str, Any]) -> set[str]:
     return set(names)
 
 
-def validate_identity(manifest: dict[str, Any], aws_record: dict[str, Any]) -> None:
+def manifest_file_sha256(package_dir: Path) -> str:
+    return hashlib.sha256(validate_input_path(package_dir / "manifest.json").read_bytes()).hexdigest()
+
+
+def validate_identity(manifest: dict[str, Any], aws_record: dict[str, Any], package_dir: Path) -> None:
     if manifest.get("package") != PACKAGE:
         raise ValueError("not a prioritized core package manifest")
     if aws_record.get("package") != manifest.get("package"):
         raise ValueError("AWS record/package mismatch")
     if aws_record.get("execution_source_sha") != manifest.get("execution_source_sha"):
         raise ValueError("AWS record execution SHA does not match package")
-    if set(aws_record.get("shards", {})) != set(shard_names(manifest)):
-        raise ValueError("AWS record shard set does not match package")
+    if aws_record.get("manifest_sha256") != manifest_file_sha256(package_dir):
+        raise ValueError("AWS record manifest hash does not match package")
+    submitted = set(aws_record.get("shards", {}))
+    if not submitted or not submitted.issubset(set(shard_names(manifest))):
+        raise ValueError("AWS record shard set is not a submitted subset of the package")
+
+
+def submitted_manifest(manifest: dict[str, Any], aws_record: dict[str, Any]) -> dict[str, Any]:
+    submitted = set(aws_record.get("shards", {}))
+    selected = {
+        name: manifest["shards"][name]
+        for name in shard_names(manifest)
+        if name in submitted
+    }
+    narrowed = dict(manifest)
+    narrowed["shards"] = selected
+    narrowed["array_size"] = sum(int(shard["array_size"]) for shard in selected.values())
+    return narrowed
 
 
 def download_analyze_core(
@@ -124,6 +146,40 @@ def analyze_existing(run_root: Path) -> tuple[list[dict[str, Any]], list[dict[st
     if path.exists():
         download_rows = json.loads(path.read_text()).get("rows", [])
     return download_rows, rows
+
+
+def validate_cached_download_rows(
+    download_rows: list[dict[str, Any]],
+    manifest: dict[str, Any],
+    aws_record: dict[str, Any],
+) -> None:
+    expected: dict[str, str] = {}
+    for shard_name in shard_names(manifest):
+        prefix = str(aws_record["shards"][shard_name]["output_s3_prefix"]).rstrip("/")
+        for arm in manifest["shards"][shard_name]["arms"]:
+            expected[str(arm["arm"])] = f"{prefix}/{int(arm['array_index'])}/output.h5.gz"
+    actual = {str(row.get("arm")): str(row.get("uri")) for row in download_rows}
+    if len(actual) != len(download_rows) or set(actual) != set(expected):
+        raise ValueError("cached download rows do not cover exactly this submission's arm set")
+    mismatched = sorted(arm for arm, uri in expected.items() if actual.get(arm) != uri)
+    if mismatched:
+        raise ValueError(f"cached outputs belong to a different submission prefix: {mismatched[0]}")
+
+
+def ensure_expected_analysis_rows(rows: list[dict[str, Any]], manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    present = {str(row.get("arm")) for row in rows}
+    completed = list(rows)
+    for shard_name in shard_names(manifest):
+        for arm in manifest["shards"][shard_name]["arms"]:
+            arm_name = str(arm["arm"])
+            if arm_name in present:
+                continue
+            row = canary.metadata_row(arm)
+            row["arm"] = arm_name
+            row["shard"] = shard_name
+            row["analysis_status"] = "missing_output"
+            completed.append(row)
+    return completed
 
 
 def collect_batch_runtimes_core(
@@ -467,6 +523,20 @@ def integrity_summary(rows: list[dict[str, Any]], manifest: dict[str, Any]) -> d
     }
 
 
+def integrity_failure_count(integrity: dict[str, Any]) -> int:
+    return sum(
+        int(integrity.get(key) or 0)
+        for key in (
+            "incomplete_analysis_count",
+            "execution_sha_mismatch_count",
+            "execution_sha_missing_count",
+            "dirty_suffix_count",
+            "false_zero_violation_count",
+            "scope_metadata_violation_count",
+        )
+    )
+
+
 def export_core_snapshot(run_root: Path, snapshot_root: Path, paired_rows: list[dict[str, Any]]) -> dict[str, Any]:
     snapshot_root = prepare_output_directory(snapshot_root)
     analysis_dir = prepare_output_directory(snapshot_root / "analysis")
@@ -613,7 +683,8 @@ def write_csv_rows(path: Path, rows: list[dict[str, Any]]) -> None:
 def collect(args: argparse.Namespace) -> dict[str, Any]:
     manifest = load_json(args.package_dir / "manifest.json")
     aws_record = load_json(args.aws_record)
-    validate_identity(manifest, aws_record)
+    validate_identity(manifest, aws_record, args.package_dir)
+    manifest = submitted_manifest(manifest, aws_record)
     expected = expected_arm_names(manifest)
     run_root = prepare_output_directory(args.run_root)
     if run_root.exists():
@@ -623,8 +694,10 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             raise FileExistsError(f"run directory contains outputs outside this core package: {unexpected[0]}")
     if args.skip_download:
         download_rows, rows = analyze_existing(run_root)
+        validate_cached_download_rows(download_rows, manifest, aws_record)
     else:
         download_rows, rows = download_analyze_core(manifest, aws_record, run_root)
+    rows = ensure_expected_analysis_rows(rows, manifest)
     analysis_dir = prepare_output_directory(run_root / "analysis")
     canary.write_bounded_analysis(rows, analysis_dir)
     runtime_rows = [] if args.skip_runtime_query else collect_batch_runtimes_core(manifest, aws_record, run_root)
@@ -689,14 +762,16 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     summary = collect(args)
+    failure_count = integrity_failure_count(summary["integrity"])
     print(json.dumps({
         "analysis_ok_count": summary["analysis_ok_count"],
         "array_size": summary["array_size"],
         "gpu_hours": summary["runtime_cost"]["gpu_hours"],
         "false_zero_violations": summary["integrity"]["false_zero_violation_count"],
         "scope_metadata_violations": summary["integrity"]["scope_metadata_violation_count"],
+        "integrity_failure_count": failure_count,
     }, sort_keys=True))
-    return 0
+    return 1 if failure_count else 0
 
 
 if __name__ == "__main__":

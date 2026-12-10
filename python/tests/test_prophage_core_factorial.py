@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
 import sys
 
@@ -146,3 +147,93 @@ def test_core_integrity_requires_exact_clean_execution_sha() -> None:
     assert report["execution_sha_mismatch_count"] == 1
     assert report["dirty_suffix_count"] == 1
     assert report["dirty_suffix_arms"] == ["dirty"]
+
+
+def test_core_identity_binds_manifest_hash_and_allows_submitted_subset(tmp_path) -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    package_dir = tmp_path / "package"
+    package_dir.mkdir()
+    sha = "a" * 40
+    manifest = {
+        "package": collect.PACKAGE,
+        "execution_source_sha": sha,
+        "array_size": 2,
+        "shards": {
+            "vitro_core": {"array_size": 1, "arms": [{"arm": "vitro", "array_index": 0}]},
+            "vivo_core": {"array_size": 1, "arms": [{"arm": "vivo", "array_index": 0}]},
+        },
+    }
+    (package_dir / "manifest.json").write_text(json.dumps(manifest))
+    record = {
+        "package": collect.PACKAGE,
+        "execution_source_sha": sha,
+        "manifest_sha256": collect.manifest_file_sha256(package_dir),
+        "shards": {"vitro_core": {"array_job_id": "job"}},
+    }
+
+    collect.validate_identity(manifest, record, package_dir)
+    narrowed = collect.submitted_manifest(manifest, record)
+
+    assert narrowed["array_size"] == 1
+    assert list(narrowed["shards"]) == ["vitro_core"]
+
+    manifest["paired_seeds"] = [2, 1]
+    (package_dir / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="manifest hash"):
+        collect.validate_identity(manifest, record, package_dir)
+
+
+def test_core_cached_download_rows_must_match_current_submission_prefix() -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    manifest = {
+        "shards": {
+            "vitro_core": {"array_size": 1, "arms": [{"arm": "vitro", "array_index": 0}]},
+        }
+    }
+    record = {
+        "shards": {
+            "vitro_core": {"output_s3_prefix": "s3://bucket/run-b/outputs/vitro_core"},
+        }
+    }
+    correct = [{"arm": "vitro", "uri": "s3://bucket/run-b/outputs/vitro_core/0/output.h5.gz"}]
+    wrong_run = [{"arm": "vitro", "uri": "s3://bucket/run-a/outputs/vitro_core/0/output.h5.gz"}]
+
+    collect.validate_cached_download_rows(correct, manifest, record)
+    with pytest.raises(ValueError, match="different submission prefix"):
+        collect.validate_cached_download_rows(wrong_run, manifest, record)
+    with pytest.raises(ValueError, match="exactly this submission"):
+        collect.validate_cached_download_rows([], manifest, record)
+
+
+def test_core_dry_run_record_path_cannot_replace_live_record() -> None:
+    submit = _load_module("submit_core_factorial.py", "prophage_submit_core_test")
+
+    assert submit.default_record_path(False).name == "CORE_FACTORIAL_AWS_RECORD.json"
+    assert submit.default_record_path(True).name == "CORE_FACTORIAL_AWS_RECORD.dryrun.json"
+    assert submit.default_record_path(True).parent.name == "core_factorial_run"
+
+
+def test_core_missing_outputs_are_incomplete_and_fail_integrity() -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    manifest = {
+        "shards": {
+            "vitro_core": {
+                "array_size": 2,
+                "arms": [
+                    {"arm": "present", "array_index": 0, "seed": 1},
+                    {"arm": "missing", "array_index": 1, "seed": 1},
+                ],
+            },
+        }
+    }
+    rows = collect.ensure_expected_analysis_rows(
+        [{"arm": "present", "analysis_status": "ok", "git_sha_full": "a" * 40}],
+        manifest,
+    )
+
+    assert len(rows) == 2
+    assert rows[1]["arm"] == "missing"
+    assert rows[1]["analysis_status"] == "missing_output"
+    integrity = collect.integrity_summary(rows, {"execution_source_sha": "a" * 40})
+    assert integrity["incomplete_analysis_count"] == 1
+    assert collect.integrity_failure_count(integrity) >= 1

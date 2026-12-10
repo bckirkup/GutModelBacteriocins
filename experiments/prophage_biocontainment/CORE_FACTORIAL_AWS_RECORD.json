@@ -33,6 +33,7 @@
  "input_s3_root": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs",
  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-core:1",
  "job_queue": "gutibm-gpu-campaign",
+ "manifest_sha256": "5ba10b34bbe6c1ab0ba91b5b1d763bdd452396e3c520da279a7d9c6a00117878",
  "output_s3_root": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs",
  "package": "spec14_prophage_biocontainment_prioritized_core_20seed",
  "paired_seed_count": 20,
