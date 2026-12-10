@@ -117,6 +117,14 @@ def summarize_run(run_dir: pathlib.Path) -> dict[str, Any] | None:
         valid=(producer>=20)&(sensitive>=20)
         ratio=np.full_like(producer,np.nan,dtype=float)
         ratio[valid]=np.log10(producer[valid]/sensitive[valid])
+        raw_ratio = np.full_like(producer, np.nan, dtype=float)
+        positive = (producer > 0) & (sensitive > 0)
+        raw_ratio[positive] = np.log10(producer[positive] / sensitive[positive])
+        final_raw_ratio = float(raw_ratio[np.isfinite(raw_ratio)][-1]) if np.any(np.isfinite(raw_ratio)) else np.nan
+        below20 = np.flatnonzero(sensitive < 20)
+        zero_sensitive = np.flatnonzero(sensitive <= 0)
+        sensitive_below20_time = float(times[below20[0]]) if below20.size else np.nan
+        sensitive_zero_time = float(times[zero_sensitive[0]]) if zero_sensitive.size else np.nan
         good=ratio[np.isfinite(ratio)]
         tailn=min(8,good.size)
         tail_med=float(np.median(good[-tailn:])) if tailn else np.nan
@@ -160,6 +168,11 @@ def summarize_run(run_dir: pathlib.Path) -> dict[str, Any] | None:
             'final_total_agents':float(total[-1]),
             'max_total_agents':float(np.max(total)),
             'final_log10_producer_sensitive':final_ratio,
+            'final_log10_producer_sensitive_raw':final_raw_ratio,
+            'min_sensitive_count':float(np.min(sensitive)),
+            'sensitive_below20_time_s':sensitive_below20_time,
+            'sensitive_zero_time_s':sensitive_zero_time,
+            'sensitive_excluded_final':bool(sensitive[-1] < 20),
             'tail_median_log10_ratio':tail_med,
             'late_slope_dec_per_h':slope,
             'termination_cause':text_scalar(prov,'termination_cause'),
