@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import pathlib
 from typing import Any
 
 import h5py
 import numpy as np
+from gut_ibm_tools.path_utils import write_text_file
 
 REQUIRED_SUMMARY_DATASETS = {'n_by_type', 'time', 'events', 'mean_mu_by_type', 'mean_receptor_expr'}
 
@@ -309,7 +311,11 @@ def summarize_run(run_dir: pathlib.Path) -> dict[str, Any] | None:
         exposure=exposure_statistics(series,cfg)
         late=late_statistics(series,exposure['dilution_per_h'])
         row.update(final_fields(series,ratios,exposure,late,h5['run_provenance']))
-    (run_dir/'diagnostic_summary.json').write_text(json.dumps(row,indent=2,sort_keys=True,allow_nan=True))
+    write_text_file(
+        run_dir/'diagnostic_summary.json',
+        json.dumps(row,indent=2,sort_keys=True,allow_nan=True),
+        allow_external=True,
+    )
     return row
 
 
@@ -330,10 +336,11 @@ def write_rows(rows: list[dict[str,Any]], output: pathlib.Path) -> None:
         for key in row:
             if key not in keys:
                 keys.append(key)
-    with output.open('w',newline='') as handle:
-        writer=csv.DictWriter(handle,keys)
-        writer.writeheader()
-        writer.writerows(rows)
+    handle=io.StringIO()
+    writer=csv.DictWriter(handle,keys)
+    writer.writeheader()
+    writer.writerows(rows)
+    write_text_file(output,handle.getvalue(),allow_external=True)
 
 
 def collect(root: pathlib.Path, output: pathlib.Path) -> list[dict[str,Any]]:
