@@ -1,0 +1,96 @@
+{
+  "colicin_performance_diagnosis": {
+    "high_density_restart_measurement": {
+      "active_cole2_bursts": 79,
+      "agents": 24503,
+      "biology_seconds": 902.306,
+      "green_kernel_evaluations": 27641547995,
+      "interpretation": "exact per-agent nuclease exposure sampling dominated colicin-bearing runtime; grid deposition was not the primary cost",
+      "steps": 60,
+      "wall_seconds": 912.862
+    },
+    "implemented_non_biological_fixes": [
+      "CUDA exact point sampling for nuclease exposure when qssa.use_fmm=true",
+      "OpenMP parallelism in exact host sampling fallback",
+      "skip toxin transport when receptor mortality, cross-induction, prophage nuclease damage, and toxin grid output are all disabled"
+    ],
+    "original_canary_measurement": {
+      "cole2_kill_null_runtime_hours": 4.0,
+      "cole2_runtime": "exceeded 6 h Batch timeout with no output",
+      "null_runtime_minutes": [
+        44,
+        49
+      ]
+    },
+    "zero_consumer_kill_null_measurement": "the carriage-matched kill-null arm still lysed and released burst inventory while no dynamic consumer read toxin fields; the implementation now retires expired source metadata without paying the transport solve"
+  },
+  "ecological_configuration": {
+    "full_scale_null_probes": [
+      {
+        "batch_job_id": "d40e2988-22a5-48af-888e-00b07b70471e",
+        "coefficient_m_per_s": 1.3445e-07,
+        "container_wall_seconds": 2565,
+        "exit_code": 0,
+        "final_density_cells_per_ml": 2790000000.0,
+        "final_global_agents": 11156,
+        "final_step": 14400,
+        "half_horizon_global_agents": 5180,
+        "horizon_fraction": 1.0,
+        "label": "robin00625_full_10_day",
+        "log_stream": "gutibm-prophage-canary/default/4f0d3cd6a2cd4e4a92db355cfb2ba101",
+        "measurement": "reached the full 10-day horizon without dysbiosis_guard",
+        "status": "SUCCEEDED",
+        "termination_cause": "horizon_reached"
+      },
+      {
+        "batch_job_id": "10484a3b-1c47-4642-953e-6f24d7db4d70",
+        "coefficient_m_per_s": 5.378e-07,
+        "exit_code": 1,
+        "half_horizon_global_agents": 24265,
+        "horizon_fraction": 0.5708,
+        "label": "robin025_full_10_day",
+        "last_density_cells_per_ml": 6970000000.0,
+        "last_global_agents": 27890,
+        "last_step": 8220,
+        "log_stream": "gutibm-prophage-canary/default/109cc6f0d2f8496d971a929bb062a651",
+        "measurement": "still growing at half horizon; late 12-36 h slopes were about 230-240 agents/h, so this coefficient did not provide a clean bounded 10-day choice",
+        "status": "terminated_after_superseded",
+        "termination_cause": "not_completed_manual_supersede"
+      }
+    ],
+    "local_smoke_tests": [
+      {
+        "community": "murine_monoxenic",
+        "final_global_agents": 60,
+        "horizon_seconds": 1800,
+        "termination_cause": "horizon_reached"
+      },
+      {
+        "community": "human_commensal",
+        "final_global_agents": 60,
+        "horizon_seconds": 1800,
+        "termination_cause": "horizon_reached"
+      }
+    ],
+    "prior_probe_context": "robin1x reached 39,946 agents at the 72 h probe horizon and was still rising; fixed flux accumulated carbon. Those measurements motivated Robin delivery but are not the selected evidence gate.",
+    "selected_experiment_only_config": {
+      "carbon.boundary_conc_mol_m3": 0.005,
+      "carbon.epithelial_boundary": "robin",
+      "carbon.epithelial_transfer_coeff_m_per_s": 1.3445e-07,
+      "coefficient_relative_to_prior_robin1x": 0.0625
+    }
+  },
+  "full_factorial_authorized": false,
+  "recorded_at_git_sha": "018a8ac7846c6e2e0dca1e7d8740a6e74d0262f1",
+  "recorded_at_utc": "2026-12-10T02:03:09+00:00",
+  "scope": "vivo operational blocker evidence; lightweight provenance only, raw HDF5 remains in S3 or transient local files",
+  "storage_diagnosis": {
+    "early_container_evidence_before_ecological_resubmission": "live S3 inspection of the terminated robin025x verification child showed only latest/status, daily archive checkpoints, and the two newest volatile checkpoints after sync",
+    "fixes": [
+      "replaced jq parsing with Python JSON parsing available in the runtime image",
+      "added checkpoint_retention shell self-test that deliberately makes jq unusable",
+      "thinned full vivo HDF5 agents cadence to every 1440 steps while retaining summary every 60 steps"
+    ],
+    "original_measurement": "jq was absent from the Batch runtime image, so checkpoint_retention.sh never pruned; first-canary checkpoint prefixes were 1.16-1.56 GiB/arm and compressed output HDF5 files were 0.79-0.93 GiB/arm"
+  }
+}
