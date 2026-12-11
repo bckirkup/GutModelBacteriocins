@@ -190,6 +190,33 @@ def read_written_provenance(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
+def add_series_shape(row: dict[str, Any], timeseries: list[dict[str, Any]]) -> None:
+    steps = []
+    for item in timeseries:
+        try:
+            steps.append(float(item.get("step", math.nan)))
+        except (TypeError, ValueError):
+            steps.append(math.nan)
+    row["summary_row_count"] = len(timeseries)
+    row["summary_first_step"] = steps[0] if steps else math.nan
+    row["summary_final_step"] = steps[-1] if steps else math.nan
+    row["summary_steps_finite"] = bool(steps) and all(math.isfinite(step) for step in steps)
+
+
+def series_analysis_status(timeseries: list[dict[str, Any]]) -> str:
+    if not timeseries:
+        return "no_summary_rows"
+    try:
+        first_step = float(timeseries[0].get("step", math.nan))
+    except (TypeError, ValueError):
+        first_step = math.nan
+    if not math.isfinite(first_step):
+        return "invalid_summary_start"
+    if first_step != 0.0:
+        return "truncated_restart_output"
+    return "ok"
+
+
 def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
     timeseries = read_written_timeseries(arm_dir / "summary.csv")
@@ -203,7 +230,9 @@ def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str
     row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
     row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
     row["scope_transduction_provenance"] = provenance.get("prophage_scope_transduction", "missing")
+    add_series_shape(row, timeseries)
     add_final_metrics(row, timeseries[-1], meta)
+    row["output_series_status"] = series_analysis_status(timeseries)
     row["analysis_status"] = "ok"
     return row, timeseries
 
@@ -225,13 +254,17 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
         row["git_sha"] = row["git_sha_full"][:12]
         row["termination_cause"] = text(provenance.get("termination_cause") if provenance else None, "unknown")
         row["termination_time_s"] = scalar(provenance, "termination_time") if provenance else 0.0
+        row["termination_step"] = scalar(provenance, "termination_step") if provenance else 0.0
+        row["termination_wall_seconds"] = scalar(provenance, "termination_wall_seconds") if provenance else 0.0
         row["scope_conjugation_provenance"] = scalar(provenance, "prophage_scope_conjugation", -1.0) if provenance else -1.0
         row["scope_transduction_provenance"] = text(
             provenance.get("prophage_scope_transduction") if provenance else None,
             "missing",
         )
+        add_series_shape(row, timeseries)
         if timeseries:
             add_final_metrics(row, timeseries[-1], meta)
+        row["output_series_status"] = series_analysis_status(timeseries)
         row["analysis_status"] = "ok" if timeseries else "no_summary_rows"
 
         prov_out = {
@@ -239,6 +272,12 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "metadata": meta,
             "git_sha": row.get("git_sha_full") or row.get("git_sha", ""),
             "termination_cause": row.get("termination_cause", "unknown"),
+            "termination_step": row.get("termination_step", 0.0),
+            "analysis_status": row["analysis_status"],
+            "output_series_status": row["output_series_status"],
+            "summary_first_step": row.get("summary_first_step", math.nan),
+            "summary_final_step": row.get("summary_final_step", math.nan),
+            "summary_row_count": row.get("summary_row_count", 0),
             "prophage_scope_conjugation": row.get("scope_conjugation_provenance", "missing"),
             "prophage_scope_transduction": row.get("scope_transduction_provenance", "missing"),
             "dual_use_guardrail": meta.get("dual_use_guardrail", "not_applicable"),

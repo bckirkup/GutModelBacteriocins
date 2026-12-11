@@ -484,7 +484,13 @@ def test_missing_raw_output_reuses_extracted_summary(tmp_path) -> None:
         "mortality_lysis": 1.0,
         "divisions": 8.0,
     }
-    analyze.write_csv(arm_dir / "summary.csv", [final])
+    initial = {
+        key: (0.0 if isinstance(value, (int, float)) else value)
+        for key, value in final.items()
+    }
+    initial["step"] = 0.0
+    initial["time_s"] = 0.0
+    analyze.write_csv(arm_dir / "summary.csv", [initial, final])
 
     fresh_download_row, _ = analyze.analyze_arm(arm_dir)
     row, timeseries = analyze.analyze_arm(arm_dir, allow_extracted=True)
