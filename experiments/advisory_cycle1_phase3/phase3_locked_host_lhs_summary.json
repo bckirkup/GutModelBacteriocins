@@ -1,0 +1,56 @@
+{
+  "wall_s": 155.33,
+  "host_presets": {
+    "human_mri": {
+      "n_seeds": 5,
+      "any_host_scale_warning": false,
+      "hydraulic_to_stool_ratio": 3.0,
+      "scale_pool_exit_by_area_fraction": false,
+      "all_ledgers_closed": true,
+      "occ_cecum_mean": 0.0022,
+      "occ_transverse_mean": 0.0061,
+      "occ_descending_mean": 0.00896,
+      "occ_overall_mean": 0.005753,
+      "stool_cfu_g_mean": 1496236.4583333333,
+      "lumen_cecum_mean": 125422977.6
+    },
+    "murine_consistent": {
+      "n_seeds": 5,
+      "any_host_scale_warning": false,
+      "hydraulic_to_stool_ratio": 3.0,
+      "scale_pool_exit_by_area_fraction": true,
+      "all_ledgers_closed": true,
+      "occ_cecum_mean": 0.0,
+      "occ_transverse_mean": 0.0,
+      "occ_descending_mean": 0.00164,
+      "occ_overall_mean": 0.000547,
+      "stool_cfu_g_mean": 199941.19999999998,
+      "lumen_cecum_mean": 0.01983333857808
+    },
+    "porcine_consistent": {
+      "n_seeds": 5,
+      "any_host_scale_warning": false,
+      "hydraulic_to_stool_ratio": 1.6,
+      "scale_pool_exit_by_area_fraction": false,
+      "all_ledgers_closed": true,
+      "occ_cecum_mean": 0.003,
+      "occ_transverse_mean": 0.01612,
+      "occ_descending_mean": 0.0187,
+      "occ_overall_mean": 0.012607,
+      "stool_cfu_g_mean": 751547.2222222222,
+      "lumen_cecum_mean": 290264164.0
+    }
+  },
+  "lhs_check": {
+    "n_draws": 24,
+    "all_ledgers_closed": true,
+    "occ_spearman_rho": 0.9443,
+    "occ_rank_reversal_rate": 0.0833,
+    "stool_spearman_rho": 1.0,
+    "stool_rank_reversal_rate": 0.0,
+    "occ_range": [
+      0.0004,
+      0.028067
+    ]
+  }
+}

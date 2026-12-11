@@ -58,6 +58,80 @@ const char* region_name(RegionKind r) {
   return "unknown";
 }
 
+const std::vector<Layer3HostPreset>& layer3_host_presets() {
+  static const std::vector<Layer3HostPreset> kPresets = {
+      // Adult human MRI baseline (Pritchard 2014 volumes, Helander & Fandriks
+      // 2014 gross area, Rose 2015 median stool mass).
+      {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
+       0.10, 0.10, 0.10, 128.0, false},
+      // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
+      // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
+      // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
+      {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
+       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
+      // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
+      {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
+       0.20, 0.20, 0.20, 1200.0, false},
+  };
+  return kPresets;
+}
+
+const Layer3HostPreset* find_layer3_host_preset(std::string_view name) {
+  for (const auto& preset : layer3_host_presets()) {
+    if (preset.name == name) {
+      return &preset;
+    }
+  }
+  return nullptr;
+}
+
+void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
+  const Layer3HostPreset* preset = find_layer3_host_preset(name);
+  if (preset == nullptr) {
+    throw ConfigError("unknown layer3.host_preset: '" + std::string(name) +
+                      "' (expected human_mri, murine_consistent, or "
+                      "porcine_consistent)");
+  }
+  cfg.host_preset = preset->name;
+  cfg.cecum.transit_h = preset->cecum_transit_h;
+  cfg.transverse.transit_h = preset->transverse_transit_h;
+  cfg.descending.transit_h = preset->descending_transit_h;
+  cfg.cecum.lumen_volume_L = preset->cecum_lumen_volume_L;
+  cfg.transverse.lumen_volume_L = preset->transverse_lumen_volume_L;
+  cfg.descending.lumen_volume_L = preset->descending_lumen_volume_L;
+  cfg.cecum.mucosal_area_m2 = preset->cecum_mucosal_area_m2;
+  cfg.transverse.mucosal_area_m2 = preset->transverse_mucosal_area_m2;
+  cfg.descending.mucosal_area_m2 = preset->descending_mucosal_area_m2;
+  cfg.stool_g_per_day = preset->stool_g_per_day;
+  cfg.scale_pool_exit_by_area_fraction =
+      preset->scale_pool_exit_by_area_fraction;
+}
+
+HostScaleConsistency compute_host_scale_consistency(
+    const std::vector<Layer3RegionConfig>& regions, Real stool_g_per_day) {
+  HostScaleConsistency out;
+  out.stool_g_per_day = stool_g_per_day;
+  if (regions.empty()) {
+    return out;
+  }
+  for (const Layer3RegionConfig& rc : regions) {
+    out.total_transit_h += rc.transit_h;
+    out.total_lumen_volume_L += rc.lumen_volume_L;
+    out.total_mucosal_area_m2 += rc.mucosal_area_m2;
+  }
+  const Layer3RegionConfig& desc_rc = regions.back();
+  out.implied_descending_outflow_g_per_day =
+      desc_rc.lumen_volume_L * 1000.0 *
+      (24.0 / std::max(desc_rc.transit_h, 1e-6));
+  out.hydraulic_to_stool_ratio =
+      out.implied_descending_outflow_g_per_day /
+      std::max(stool_g_per_day, 1e-12);
+  out.host_scale_warning =
+      out.hydraulic_to_stool_ratio > 20.0 ||
+      out.hydraulic_to_stool_ratio < 0.2;
+  return out;
+}
+
 ColonicChain::ColonicChain() = default;
 ColonicChain::~ColonicChain() = default;
 
@@ -84,7 +158,8 @@ void ColonicChain::validate_config() const {
     if (rc.transit_h <= 0.0 || rc.ph <= 0.0 || rc.lumen_volume_L <= 0.0 ||
         rc.contraction_k0_per_min < 0.0 || rc.outflow_survival < 0.0 ||
         rc.outflow_survival > 1.0 || rc.flora_density_cfu_ml <= 0.0 ||
-        rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0) {
+        rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0 ||
+        rc.background_scfa_mol_m3 < 0.0) {
       throw ConfigError("layer3 region profile values out of range");
     }
   }
@@ -94,8 +169,13 @@ void ColonicChain::validate_config() const {
       c.hapc_antegrade_fraction > 1.0 || c.hapc_day_fraction < 0.0 ||
       c.hapc_day_fraction > 1.0 || c.stool_g_per_day <= 0.0 ||
       c.purge_fraction < 0.0 || c.purge_fraction > 1.0 ||
-      c.lumen_seed_cells < 0.0 || c.flatness_bound <= 0.0) {
+      c.lumen_seed_cells < 0.0 || c.flatness_bound <= 0.0 ||
+      c.lumen_carbon_maintenance_rate < 0.0 ||
+      c.lumen_anaerobic_maintenance_factor < 0.0) {
     throw ConfigError("layer3 global parameters out of range");
+  }
+  if (!c.host_preset.empty() && find_layer3_host_preset(c.host_preset) == nullptr) {
+    throw ConfigError("unknown layer3.host_preset: '" + c.host_preset + "'");
   }
   const auto& audit = cfg_->layer2.audit;
   if (audit.patch_index != -1 && !audit.patch_indices.empty()) {
@@ -184,6 +264,8 @@ void ColonicChain::resolve_common_config(const SimulationConfig& cfg) {
   physio_.acid_inhibition_max = cfg.fixes.metabolism.acid_inhibition_max;
   physio_.acid_inhibition_ki = cfg.fixes.metabolism.acid_inhibition_Ki;
   physio_.acetate_pka = cfg.fixes.metabolism.acetate_pKa;
+  physio_.carbon_maintenance_rate = c.lumen_carbon_maintenance_rate;
+  physio_.anaerobic_maintenance_factor = c.lumen_anaerobic_maintenance_factor;
   // Region 0's luminal inflow boundary reuses its own profile carbon —
   // the ileocecal endpoint of the sourced axial profile.
   physio_.diet_carbon_mol_m3 = regions_cfg_.front().lumen_carbon_mol_m3;
@@ -219,13 +301,34 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
   return rcfg;
 }
 
+Real ColonicChain::region_area_fraction(Int r) const {
+  const Real patch_area_m2 =
+      cfg_->layer2.patch_lateral_m * cfg_->layer2.patch_lateral_m;
+  return std::clamp(
+      static_cast<Real>(cfg_->layer3.n_patches_per_region) * patch_area_m2 /
+          std::max(1e-12,
+                   regions_cfg_[static_cast<size_t>(r)].mucosal_area_m2),
+      0.0, 1.0);
+}
+
 void ColonicChain::wire_region(Int r) {
   const auto i = static_cast<size_t>(r);
   RegionState& rs = regions_[i];
   rs.segment->set_allow_empty_survival(true);
-  rs.segment->set_pool_exit_sink([this, i](std::vector<Agent>&& cells) {
-    regions_[i].lumen.add_cells(cells);
-  });
+  const Real area_frac = region_area_fraction(r);
+  const Real exit_scale =
+      (cfg_->layer3.scale_pool_exit_by_area_fraction && area_frac > 0.0)
+          ? (1.0 / area_frac)
+          : 1.0;
+  rs.segment->set_pool_exit_sink(
+      [this, i, exit_scale](std::vector<Agent>&& cells) {
+        const auto moved = std::move(cells);
+        const auto n_cells = static_cast<Real>(moved.size());
+        regions_[i].lumen.add_cells(moved, exit_scale);
+        if (exit_scale != 1.0 && n_cells > 0.0) {
+          regions_[i].exit_upscale += n_cells * (exit_scale - 1.0);
+        }
+      });
   rs.segment->set_contraction_rate_per_min(
       regions_cfg_[i].contraction_k0_per_min);
 }
@@ -371,13 +474,7 @@ void ColonicChain::step(Real dt) {
         std::max(1.0, static_cast<Real>(c.n_patches_per_region));
     // Only the simulated sliver of the region's mucosa can receive
     // reattachment attempts drawn from the whole regional lumen.
-    const Real patch_area_m2 =
-        cfg_->layer2.patch_lateral_m * cfg_->layer2.patch_lateral_m;
-    const Real area_fraction = std::clamp(
-        static_cast<Real>(c.n_patches_per_region) * patch_area_m2 /
-            std::max(1e-12,
-                     regions_cfg_[static_cast<size_t>(r)].mucosal_area_m2),
-        0.0, 1.0);
+    const Real area_fraction = region_area_fraction(r);
     plans[static_cast<size_t>(r)] = rs.lumen.compute(
         dt, regions_cfg_[static_cast<size_t>(r)], c, physio_,
         inflow[static_cast<size_t>(r)], occ, area_fraction, step_count_,
@@ -425,6 +522,7 @@ void ColonicChain::step(Real dt) {
 
   ledger_.mucosal_births = 0.0;
   ledger_.mucosal_deaths = 0.0;
+  ledger_.mucosal_exit_upscale = 0.0;
   for (const RegionState& rs : regions_) {
     ledger_.mucosal_births +=
         static_cast<Real>(rs.segment->ledger().births);
@@ -432,6 +530,7 @@ void ColonicChain::step(Real dt) {
         static_cast<Real>(rs.segment->ledger().biological_deaths +
                           rs.segment->ledger().pulse_washout +
                           rs.segment->ledger().pulse_deaths);
+    ledger_.mucosal_exit_upscale += rs.exit_upscale;
   }
 
   if (!ledger_closed()) {
@@ -505,6 +604,7 @@ uint64_t ColonicChain::fingerprint() const {
   }
   h = hash_combine(h, static_cast<uint64_t>(ledger_.initial_cells * 1e3));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.luminal_births * 1e6));
+  h = hash_combine(h, static_cast<uint64_t>(ledger_.mucosal_exit_upscale * 1e6));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.stool_exports * 1e6));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.luminal_deaths * 1e6));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.purged * 1e6));

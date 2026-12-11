@@ -55,6 +55,7 @@ struct OxygenConfig {
   Real k_ROS = 0.0;                 // opt-in ambient ROS-driven SOS coefficient
   Real k_ROS_respiratory = 0.0;     // kg/mol funded specific-flux coefficient
   Real k_ROS_funded = 0.0;          // mol^-1 funded absolute-flux coefficient
+  std::string preset;               // optional named preset
 };
 
 inline Real oxygen_vbf_sink_rate(const OxygenConfig& oxygen) {

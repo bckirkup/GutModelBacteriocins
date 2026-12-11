@@ -664,8 +664,8 @@ DensityProbe density_probe(Int founders, Real retardation) {
 void test_limitation_severity_rises_with_agent_density() {
   // Marginal transport regime: the ceiling sits close to the demand, so the
   // extra depletion caused by a denser population is what pushes agents over
-  // the cap rather than the parameters alone.
-  const Real retardation = 1.3e3;
+  // the cap rather than the parameters alone. Scaled for yield_carbon = 3.18.
+  const Real retardation = 2.3e2;
   const DensityProbe sparse = density_probe(2, retardation);
   const DensityProbe dense = density_probe(48, retardation);
   std::cout << std::setprecision(6);

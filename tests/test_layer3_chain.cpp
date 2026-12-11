@@ -13,6 +13,7 @@
 
 #include "agent.h"
 #include "chain.h"
+#include "config_json.h"
 #include "error.h"
 #include "genotype_test_helpers.h"
 #include "input_parser.h"
@@ -810,6 +811,231 @@ void test_reattach_above_int32_max() {
             << chain.region(0).segment.ledger().external_arrivals << '\n';
 }
 
+static Real p3_lumen_growth_after(Real bg_scfa, Real ki, Real maint_rate,
+                                  Real& final_carbon) {
+  Layer3Config global;
+  Layer3RegionConfig rc;
+  rc.transit_h = 12.0;
+  rc.lumen_volume_L = 0.203;
+  rc.ph = 6.0;
+  rc.lumen_carbon_mol_m3 = 0.02;
+  rc.background_scfa_mol_m3 = bg_scfa;
+  LumenPhysio p;
+  p.acid_inhibition_ki = ki;
+  p.carbon_maintenance_rate = maint_rate;
+  Agent a{};
+  a.identity.tag = 1;
+  a.genome.lineage_id = 1;
+  a.mu_max = 5.0e-4;
+  a.biomass = 1.0e-15;
+  LumenCompartment l;
+  l.init(rc, {a}, 1.0e9);
+  LuminalScalars upstream{rc.lumen_carbon_mol_m3, 0.0};
+  for (int step = 0; step < 30; ++step) {
+    const LumenStepPlan plan = l.compute(
+        60.0, rc, global, p, upstream, 0.0, 0.0, step, 0, 12345);
+    l.apply(plan, nullptr, 1.0, {});
+  }
+  final_carbon = l.scalars().carbon_mol_m3;
+  return l.total_cells();
+}
+
+static std::pair<Real, Real> p3_run_murine(bool scale_exit) {
+  SimulationConfig cfg = base_cfg();
+  apply_layer3_host_preset(cfg.layer3, "murine_consistent");
+  cfg.layer3.scale_pool_exit_by_area_fraction = scale_exit;
+  cfg.layer3.n_patches_per_region = 16;
+  cfg.layer3.lumen_seed_cells = 0.0;
+  cfg.layer3.purge_at_s = -1.0;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 20;
+  cfg.layer2.contraction_rate_per_min = 0.5;
+  cfg.layer2.transit_half_life_s = 300.0;
+  ColonicChain chain;
+  chain.init(cfg);
+  for (int i = 0; i < 60; ++i) {
+    chain.step(cfg.time.bio_dt);
+    assert(chain.ledger_closed());
+  }
+  return {chain.region(0).lumen.total_cells() +
+              chain.region(1).lumen.total_cells() +
+              chain.region(2).lumen.total_cells(),
+          chain.ledger().mucosal_exit_upscale};
+}
+
+void test_phase3_locked_defaults_and_presets() {
+  // P3-1, P3-3, P3-4, P3-5 locked defaults check.
+  const SimulationConfig def = InputParser::default_config();
+  assert(std::abs(def.layer3.reattach_p0 - 5.0e-4) < 1e-12);
+  assert(std::abs(def.fixes.metabolism.yield_carbon - 3.18) < 1e-12);
+  assert(std::abs(def.fixes.metabolism.acid_inhibition_Ki - 2.0) < 1e-12);
+  assert(std::abs(def.layer3.cecum.background_scfa_mol_m3 - 125.0) < 1e-12);
+  assert(std::abs(def.layer3.transverse.background_scfa_mol_m3 - 100.0) < 1e-12);
+  assert(std::abs(def.layer3.descending.background_scfa_mol_m3 - 80.0) < 1e-12);
+  assert(std::abs(def.layer3.lumen_carbon_maintenance_rate - 2.1e-5) < 1e-12);
+  assert(std::abs(def.layer3.lumen_anaerobic_maintenance_factor - 5.5) < 1e-12);
+  assert(def.layer3.host_preset == "human_mri");
+  assert(!def.layer3.scale_pool_exit_by_area_fraction);
+
+  LumenPhysio physio;
+  assert(std::abs(physio.yield_carbon - def.fixes.metabolism.yield_carbon) < 1e-12);
+  assert(std::abs(physio.acid_inhibition_ki - def.fixes.metabolism.acid_inhibition_Ki) < 1e-12);
+  assert(std::abs(physio.carbon_maintenance_rate - 2.1e-5) < 1e-12);
+  assert(std::abs(physio.anaerobic_maintenance_factor - 5.5) < 1e-12);
+
+  // P3-5: Registry contains human_mri, murine_consistent, porcine_consistent,
+  // all with host_scale_warning == false.
+  assert(layer3_host_presets().size() >= 3);
+  for (const char* preset_name :
+       {"human_mri", "murine_consistent", "porcine_consistent"}) {
+    const Layer3HostPreset* p = find_layer3_host_preset(preset_name);
+    assert(p != nullptr);
+    SimulationConfig pcfg = InputParser::default_config();
+    assert(InputParser::apply_flat_key(pcfg, "layer3.enabled", "true"));
+    assert(InputParser::apply_flat_key(pcfg, "layer3.host_preset", preset_name));
+    InputParser::finalize_config(pcfg);
+    assert(pcfg.layer3.host_preset == preset_name);
+    const std::vector<Layer3RegionConfig> regs = {
+        pcfg.layer3.cecum, pcfg.layer3.transverse, pcfg.layer3.descending};
+    const HostScaleConsistency hsc =
+        compute_host_scale_consistency(regs, pcfg.layer3.stool_g_per_day);
+    assert(!hsc.host_scale_warning);
+    assert(hsc.hydraulic_to_stool_ratio >= 0.2 &&
+           hsc.hydraulic_to_stool_ratio <= 20.0);
+  }
+  assert(find_layer3_host_preset("nonexistent_host") == nullptr);
+  bool threw_unknown = false;
+  try {
+    SimulationConfig bad = InputParser::default_config();
+    (void)InputParser::apply_flat_key(bad, "layer3.host_preset", "nonexistent_host");
+  } catch (const ConfigError&) {
+    threw_unknown = true;
+  }
+  assert(threw_unknown);
+
+  // JSON key-order invariance: host_preset appearing after a regional override
+  // must not clobber the explicit override.
+  {
+    SimulationConfig parsed = InputParser::default_config();
+    const std::string doc =
+        "{\n"
+        "  \"layer3\": {\n"
+        "    \"cecum_transit_h\": 6.25,\n"
+        "    \"host_preset\": \"murine_consistent\"\n"
+        "  }\n"
+        "}\n";
+    assert(ConfigJson::parse_document(parsed, doc));
+    assert(parsed.layer3.host_preset == "murine_consistent");
+    assert(std::abs(parsed.layer3.cecum.transit_h - 6.25) < 1e-12);
+    assert(std::abs(parsed.layer3.transverse.transit_h - 2.0) < 1e-12);
+    assert(parsed.layer3.scale_pool_exit_by_area_fraction);
+  }
+
+  // Inconsistent mixed-host geometry triggers host_scale_warning = true.
+  {
+    SimulationConfig mixed = InputParser::default_config();
+    assert(InputParser::apply_flat_key(mixed, "layer3.host_preset", "human_mri"));
+    assert(InputParser::apply_flat_key(mixed, "layer3.stool_g_per_day", "1.0"));
+    const std::vector<Layer3RegionConfig> regs = {
+        mixed.layer3.cecum, mixed.layer3.transverse, mixed.layer3.descending};
+    const HostScaleConsistency hsc =
+        compute_host_scale_consistency(regs, mixed.layer3.stool_g_per_day);
+    assert(hsc.host_scale_warning);
+  }
+
+  // P3-4: Graded sensitivity of luminal growth to acid_inhibition_Ki (1.0-2.5 mM),
+  // regional background SCFA (0 vs 125 mM), and anaerobic carbon maintenance.
+  Real c_no_scfa = 0.0;
+  Real c_bg_scfa = 0.0;
+  Real c_ki_low = 0.0;
+  Real c_ki_high = 0.0;
+  Real c_no_maint = 0.0;
+  Real c_with_maint = 0.0;
+  const Real n_no_scfa = p3_lumen_growth_after(0.0, 2.0, 0.0, c_no_scfa);
+  const Real n_bg_scfa = p3_lumen_growth_after(125.0, 2.0, 0.0, c_bg_scfa);
+  const Real n_ki_low = p3_lumen_growth_after(125.0, 1.0, 0.0, c_ki_low);
+  const Real n_ki_high = p3_lumen_growth_after(125.0, 2.5, 0.0, c_ki_high);
+  (void)p3_lumen_growth_after(125.0, 2.0, 0.0, c_no_maint);
+  (void)p3_lumen_growth_after(125.0, 2.0, 2.1e-5, c_with_maint);
+  assert(n_bg_scfa < n_no_scfa);
+  assert(n_ki_low < n_ki_high);
+  assert(c_with_maint < c_no_maint);
+
+  // Carbon-budget conservation: when maintenance exhausts available luminal
+  // carbon, planned births must be capped to 0 (never unfunded growth).
+  {
+    Layer3Config global;
+    Layer3RegionConfig rc;
+    rc.transit_h = 12.0;
+    rc.lumen_volume_L = 0.001;
+    rc.ph = 7.0;
+    rc.lumen_carbon_mol_m3 = 1.0e-4;
+    rc.background_scfa_mol_m3 = 0.0;
+    LumenPhysio p;
+    p.carbon_maintenance_rate = 1.0e-2;
+    Agent a{};
+    a.identity.tag = 1;
+    a.genome.lineage_id = 1;
+    a.mu_max = 5.0e-4;
+    a.biomass = 1.0e-15;
+    LumenCompartment l;
+    l.init(rc, {a}, 1.0e12);
+    const LumenStepPlan plan = l.compute(
+        60.0, rc, global, p, {rc.lumen_carbon_mol_m3, 0.0},
+        0.0, 0.0, 0, 0, 12345);
+    assert(plan.births == 0.0);
+    assert(plan.scalars.carbon_mol_m3 == 0.0);
+  }
+
+  // P3-5: murine_consistent 1/area_fraction scaling on pool_exit_sink ->
+  // lumen.add_cells amplifies luminal seeding while closing the chain ledger.
+  const auto [murine_unscaled_cells, murine_unscaled_up] = p3_run_murine(false);
+  const auto [murine_scaled_cells, murine_scaled_up] = p3_run_murine(true);
+  assert(murine_unscaled_up == 0.0);
+  assert(murine_scaled_up > 0.0);
+  assert(murine_scaled_cells > murine_unscaled_cells * 10.0);
+
+#ifdef GUTIBM_HDF5
+  // Verify murine_consistent checkpoint/restore preserves exit_upscale closure.
+  {
+    const std::string ckpt = secure_temp_file("gutibm_l3_murine_upscale");
+    SimulationConfig cfg = base_cfg();
+    apply_layer3_host_preset(cfg.layer3, "murine_consistent");
+    cfg.layer3.n_patches_per_region = 16;
+    cfg.layer3.lumen_seed_cells = 0.0;
+    cfg.layer3.purge_at_s = -1.0;
+    cfg.layer2.initial_patch_fraction = 1.0;
+    cfg.layer2.initial_founder_cells = 20;
+    cfg.layer2.transit_half_life_s = 300.0;
+
+    ColonicChain a;
+    a.init(cfg);
+    for (int i = 0; i < 30; ++i) a.step(cfg.time.bio_dt);
+    assert(a.ledger().mucosal_exit_upscale > 0.0);
+    assert(a.ledger_closed());
+    a.write_checkpoint(ckpt);
+
+    ColonicChain b;
+    b.init_from_checkpoint(cfg, ckpt);
+    assert(b.ledger_closed());
+    assert(std::abs(b.ledger().mucosal_exit_upscale -
+                    a.ledger().mucosal_exit_upscale) < 1e-6);
+    for (int i = 0; i < 15; ++i) {
+      a.step(cfg.time.bio_dt);
+      b.step(cfg.time.bio_dt);
+      assert(b.ledger_closed());
+    }
+    assert(std::abs(a.ledger().mucosal_exit_upscale -
+                    b.ledger().mucosal_exit_upscale) < 1e-6);
+    std::remove(ckpt.c_str());
+  }
+#endif
+
+  std::cout << "phase3_locked_defaults_and_presets: murine_cells="
+            << murine_unscaled_cells << "->" << murine_scaled_cells
+            << " upscale=" << murine_scaled_up << '\n';
+}
+
 int main() {
   test_ledger_closure();
   test_order_invariance();
@@ -818,6 +1044,7 @@ int main() {
   test_reattach_above_int32_max();
   test_scalar_mix_decoupling();
   test_host_scale_consistency_provenance();
+  test_phase3_locked_defaults_and_presets();
 #ifdef GUTIBM_HDF5
   test_checkpoint_roundtrip();
 #endif

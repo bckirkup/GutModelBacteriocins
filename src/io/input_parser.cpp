@@ -1841,6 +1841,43 @@ bool apply_misc_key(SimulationConfig& cfg, std::string_view key, const std::stri
 }
 
 bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::string& val) {
+  if (key == "oxygen.preset" || key == "oxygen_preset") {
+    if (val == "tissue_robin_healthy" || val == "tissue_robin_inflamed") {
+      const bool inflamed = (val == "tissue_robin_inflamed");
+      cfg.chem_env.oxygen.preset = val;
+      cfg.chem_env.oxygen.enabled = true;
+      cfg.oxygen_epithelial_boundary = "robin";
+      cfg.chem_env.oxygen.epithelial_conc = 5.5e-2;
+      cfg.oxygen_epithelial_transfer_coeff = inflamed ? 3.6e-6 : 1.2e-6;
+      cfg.oxygen_epithelial_flux = 0.0;
+      cfg.chem_env.oxygen.vbf_sink = inflamed ? 2.0e-4 : 1.0e-3;
+      cfg.oxygen_z_gradient_enabled = false;
+      cfg.chem_env.oxygen.delivery_uptake_enabled = true;
+      cfg.chem_env.oxygen.respiration_driver = "funded";
+      cfg.chem_env.oxygen.metabolic_switch_enabled = true;
+      if (cfg.fixes.metabolism.uptake_limit == "none") {
+        cfg.fixes.metabolism.uptake_limit = "delivery";
+      }
+      return true;
+    }
+    if (val == "anoxic" || val == "o2_off") {
+      cfg.chem_env.oxygen.preset = val;
+      cfg.chem_env.oxygen.enabled = false;
+      cfg.oxygen_epithelial_boundary = "dirichlet";
+      cfg.chem_env.oxygen.epithelial_conc = 0.0;
+      cfg.oxygen_epithelial_transfer_coeff = 0.0;
+      cfg.oxygen_epithelial_flux = 0.0;
+      cfg.chem_env.oxygen.vbf_sink = 1.0e-3;
+      cfg.oxygen_z_gradient_enabled = false;
+      cfg.chem_env.oxygen.delivery_uptake_enabled = false;
+      cfg.chem_env.oxygen.respiration_driver = "ambient";
+      cfg.chem_env.oxygen.metabolic_switch_enabled = false;
+      return true;
+    }
+    throw ConfigError(
+        "invalid oxygen.preset: expected 'tissue_robin_healthy', "
+        "'tissue_robin_inflamed', 'anoxic', or 'o2_off', got '" + val + "'");
+  }
   if (key == "oxygen.enabled" || key == "oxygen_enabled") {
     cfg.chem_env.oxygen.enabled = parse_bool_config(val); return true;
   }
@@ -2334,7 +2371,14 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "initial_patch_fraction") { c.initial_patch_fraction = parse_config_real(key, val); return true; }
   if (sub == "initial_founder_cells") { c.initial_founder_cells = parse_positive_config_int(key, val); return true; }
   if (sub == "initial_pool_cells") { c.initial_pool_cells = parse_config_int(key, val); return true; }
-  if (sub == "bloom_factor") { c.bloom_factor = parse_positive_config_real(key, val); return true; }
+  if (sub == "bloom_factor") {
+    const Real parsed = parse_config_real(key, val);
+    if (parsed < 0.0) {
+      throw ConfigError(std::string(key) + " must be non-negative");
+    }
+    c.bloom_factor = parsed;
+    return true;
+  }
   if (sub == "bloom_sustain_s") { c.bloom_sustain_s = parse_positive_config_real(key, val); return true; }
   if (sub == "spatial_packing_fraction") { c.spatial_packing_fraction = parse_positive_config_real(key, val); return true; }
   if (sub == "cell_radius_m") { c.cell_radius_m = parse_positive_config_real(key, val); return true; }
@@ -2375,6 +2419,9 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   }
   if (key == "layer2.live_physics_mode") {
     c.live_physics_mode = val; return true;
+  }
+  if (key == "layer2.live_oxygen_preset") {
+    c.live_oxygen_preset = val; return true;
   }
   if (key == "layer2.live_crypt_flow_for_crypt_patches" ||
       key == "layer2.live_crypt_flow_on_crypt_patches") {
@@ -2457,14 +2504,42 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
       rc->scalar_mix_h = parsed;
       return true;
     }
+    if (field == "background_scfa_mol_m3") {
+      const Real parsed = parse_config_real(key, val);
+      if (parsed < 0.0) {
+        throw ConfigError(std::string(key) + " must be non-negative");
+      }
+      rc->background_scfa_mol_m3 = parsed;
+      return true;
+    }
     return false;
   }
 
   if (sub == "enabled") { c.enabled = parse_bool_config(val); return true; }
+  if (sub == "host_preset") { apply_layer3_host_preset(c, val); return true; }
+  if (sub == "scale_pool_exit_by_area_fraction") {
+    c.scale_pool_exit_by_area_fraction = parse_bool_config(val); return true;
+  }
   if (sub == "uniform_profile") { c.uniform_profile = parse_bool_config(val); return true; }
   if (sub == "n_patches_per_region") { c.n_patches_per_region = parse_positive_config_int(key, val); return true; }
   if (sub == "f_edge") { c.f_edge = parse_config_real(key, val); return true; }
   if (sub == "reattach_p0") { c.reattach_p0 = parse_config_real(key, val); return true; }
+  if (sub == "lumen_carbon_maintenance_rate") {
+    const Real parsed = parse_config_real(key, val);
+    if (parsed < 0.0) {
+      throw ConfigError(std::string(key) + " must be non-negative");
+    }
+    c.lumen_carbon_maintenance_rate = parsed;
+    return true;
+  }
+  if (sub == "lumen_anaerobic_maintenance_factor") {
+    const Real parsed = parse_config_real(key, val);
+    if (parsed < 0.0) {
+      throw ConfigError(std::string(key) + " must be non-negative");
+    }
+    c.lumen_anaerobic_maintenance_factor = parsed;
+    return true;
+  }
   if (sub == "hapc_rate_per_day") { c.hapc_rate_per_day = parse_config_real(key, val); return true; }
   if (sub == "hapc_antegrade_fraction") { c.hapc_antegrade_fraction = parse_config_real(key, val); return true; }
   if (sub == "hapc_day_fraction") { c.hapc_day_fraction = parse_config_real(key, val); return true; }

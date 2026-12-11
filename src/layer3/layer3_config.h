@@ -16,6 +16,8 @@
 
 #include "types.h"
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace gutibm {
 
@@ -72,19 +74,72 @@ struct Layer3RegionConfig {
   // cell washout (mix = washout, tau_mix = transit_h). Positive values
   // decouple fluid/solute replenishment from cellular washout.
   Real scalar_mix_h = 0.0;
+  // Regional VBF background SCFA concentration (mol/m^3 == mM; Cummings 1987
+  // proximal-to-distal gradient: 125 / 100 / 80 mM across C / T / D).
+  // Added to endogenous luminal acetate inside LumenCompartment::compute.
+  Real background_scfa_mol_m3 = 100.0;
 };
+
+struct Layer3Config;
+
+// Named single-host physiological preset for Layer-3 colonic scaling.
+// Registry is cleanly extensible (e.g. a future sourced rat preset adds one
+// entry in layer3_host_presets()).
+struct Layer3HostPreset {
+  std::string name;
+  Real cecum_transit_h = 12.0;
+  Real transverse_transit_h = 8.0;
+  Real descending_transit_h = 10.0;
+  Real cecum_lumen_volume_L = 0.203;
+  Real transverse_lumen_volume_L = 0.198;
+  Real descending_lumen_volume_L = 0.160;
+  Real cecum_mucosal_area_m2 = 0.10;
+  Real transverse_mucosal_area_m2 = 0.10;
+  Real descending_mucosal_area_m2 = 0.10;
+  Real stool_g_per_day = 128.0;
+  bool scale_pool_exit_by_area_fraction = false;
+};
+
+struct HostScaleConsistency {
+  Real total_transit_h = 0.0;
+  Real total_lumen_volume_L = 0.0;
+  Real total_mucosal_area_m2 = 0.0;
+  Real stool_g_per_day = 0.0;
+  Real implied_descending_outflow_g_per_day = 0.0;
+  Real hydraulic_to_stool_ratio = 0.0;
+  bool host_scale_warning = false;
+};
+
+[[nodiscard]] const std::vector<Layer3HostPreset>& layer3_host_presets();
+[[nodiscard]] const Layer3HostPreset* find_layer3_host_preset(
+    std::string_view name);
+void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name);
+[[nodiscard]] HostScaleConsistency compute_host_scale_consistency(
+    const std::vector<Layer3RegionConfig>& regions, Real stool_g_per_day);
 
 struct Layer3Config {
   bool enabled = false;
   // Sanity arm: collapse every region to the transverse profile so the
   // run reports the same physics with no axial gradient (S7).
   bool uniform_profile = false;
+  // Active named host preset (human_mri default, murine_consistent,
+  // porcine_consistent). Applying a preset sets regional transit, volume,
+  // mucosal area, stool mass, and pool-exit area-fraction scaling.
+  std::string host_preset = "human_mri";
+  // When true, scale pool_exit_sink -> lumen.add_cells by 1 / area_fraction
+  // so departures from the simulated mucosal sliver conserve regional mass
+  // (enabled by default on murine_consistent).
+  bool scale_pool_exit_by_area_fraction = false;
 
-  // Sourced defaults = transverse row midpoints; per-region values
-  // below carry the axial profile.
-  Layer3RegionConfig cecum{12.0, 6.25, 8.0e-3, 0.40, 0.50, 0.92};
-  Layer3RegionConfig transverse{8.0, 6.60, 5.0e-3, 0.35, 0.40, 0.90};
-  Layer3RegionConfig descending{10.0, 6.80, 2.5e-3, 0.30, 0.30, 0.88};
+  // Sourced defaults = human_mri (Pritchard 2014 MRI volumes 0.203/0.198/0.160 L,
+  // 30 h transit, 0.30 m^2 area, 128 g/d stool, Cummings 1987 VBF SCFA
+  // 125/100/80 mM).
+  Layer3RegionConfig cecum{12.0, 6.25, 8.0e-3, 0.203, 0.50, 0.92,
+                           1.0e8, 1.0, 0.10, 0.0, 125.0};
+  Layer3RegionConfig transverse{8.0, 6.60, 5.0e-3, 0.198, 0.40, 0.90,
+                                1.0e8, 1.0, 0.10, 0.0, 100.0};
+  Layer3RegionConfig descending{10.0, 6.80, 2.5e-3, 0.160, 0.30, 0.88,
+                                1.0e8, 1.0, 0.10, 0.0, 80.0};
 
   Int n_patches_per_region = 400;
 
@@ -93,7 +148,13 @@ struct Layer3Config {
   // rates on the Layer-2 config; channel 2 (contractions) is k0 above
   // plus the HAPC boost below; channel 3 is growth-edge shedding.
   Real f_edge = 0.2;               // fraction of mucosal births shed per step
-  Real reattach_p0 = 0.05;         // p0 in p_attach = p0*(1 - occupancy_fraction)
+  Real reattach_p0 = 5.0e-4;       // p0 in p_attach = p0*(1 - occupancy_fraction)
+
+  // Anaerobic luminal carbon maintenance in LumenCompartment (Varma &
+  // Palsson 1993 aerobic anchor 2.1e-5 mol glc/(s*kg) x empirical 5.5x
+  // anaerobic multiplier; set rate to 0.0 for maintenance-off null).
+  Real lumen_carbon_maintenance_rate = 2.1e-5;
+  Real lumen_anaerobic_maintenance_factor = 5.5;
 
   // HAPC schedule: ~6/day, 95% antegrade, 80% in the 12 h day window.
   Real hapc_rate_per_day = 6.0;

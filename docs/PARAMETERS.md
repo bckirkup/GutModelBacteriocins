@@ -520,7 +520,7 @@ When `mucin.enabled = true` (which sets `vbf.use_dynamic_mucin = true` during `I
 | `oxygen.anaerobic_maintenance_factor` | 15.0 | multiplier | Maintenance factor at full fermentation |
 | `acid_inhibition_enabled` | false | bool | Enable undissociated-acetate growth inhibition |
 | `acid_inhibition_max` | 0.8 | fraction | Maximum acid inhibition |
-| `acid_inhibition_Ki` | 50 | mol/m³ | Half-inhibition concentration of undissociated acetate |
+| `acid_inhibition_Ki` | 2.0 | mol/m³ | Half-inhibition concentration of undissociated acetate (Phase 3 locked; configurable across 1.0–2.5 mM) |
 | `acetate_pKa` | 4.76 | pH units | Acetate dissociation pKa |
 | `metabolism.km_iron_primary` | 10e-6 | mol/m³ | FepA iron Km (10 nM) |
 | `metabolism.km_iron_iroN` | 50e-6 | mol/m³ | IroN salmochelin Km (50 nM) |
@@ -589,10 +589,9 @@ and would require rescaling `[carbon]`, `km_carbon`, `yield_carbon`, and `carbon
 by `6×` while dividing `ferm_acid_yield` by `6×`). Under this C6 basis, Varma & Palsson's
 `0.524 gDW/g glucose` (1993 max yield; `0.356 gDW/g` in 1994 batch) with `30%` dry fraction
 and `180.16 g/mol` implies `~3.18 mol hexose/kg wet biomass` (`3.33` at `0.50 gDW/g`, `4.68`
-at `0.356 gDW/g`). The shipped `yield_carbon = 0.5 mol/kg` (shared by `MetabolismConfig`
-and `LumenPhysio`) is therefore `6.4×–9.4×` cheaper than literature C6 values and remains
-unchanged as a historical default pending investigator sign-off (see
-`experiments/advisory_cycle1_phase3/PHASE3_LEDGER.md`).
+at `0.356 gDW/g`). **Phase 3 locked default (bckirkup sign-off 2026-12-10):**
+`yield_carbon = 3.18 mol hexose/kg wet` is now shipped and synchronized across
+`MetabolismConfig` (`FixMetabolism`) and `LumenPhysio` (`LumenCompartment`).
 
 For how patch-type carbon supply multipliers and regional luminal profiles
 parameterize these quantities at segment and colonic-chain scales, see
@@ -600,14 +599,24 @@ parameterize these quantities at segment and colonic-chain scales, see
 [`SPEC13_IMPLEMENTATION_REVIEW.md`](SPEC13_IMPLEMENTATION_REVIEW.md).
 
 The acid-inhibition `Ki` above is expressed in undissociated acetate units
-(`50 mol/m³` undissociated default). Note that at colonic pH (`6.25`, `pKa = 4.76`),
-only `3.13%` of acetate is undissociated, so `50 mM` undissociated requires `~1.6 M`
-total acetate — over `10×` physiological colonic SCFA (`~60–130 mM` total; Cummings 1987).
-Empirical *E. coli* / *Enterobacteriaceae* inhibition by acetate and propionate at pH `6.0–6.5`
-(Roe et al. 2002; Jacobson et al. 2018; Sorbara et al. 2019; Zhang et al. 2020) corresponds to
-an effective undissociated `Ki` near `0.5–2.5 mol/m³` (`10–30×` more potent than shipped `50`).
+(**Phase 3 locked default `2.0 mol/m³` undissociated**, configurable across
+`1.0–2.5 mM` in both `FixMetabolism` and `LumenPhysio`). At colonic pH (`6.25`,
+`pKa = 4.76`), `3.13%` of acetate is undissociated, matching empirical *E. coli* /
+*Enterobacteriaceae* inhibition by acetate and propionate at pH `6.0–6.5`
+(Roe et al. 2002; Jacobson et al. 2018; Sorbara et al. 2019; Zhang et al. 2020).
 See `experiments/advisory_cycle1_phase3/PHASE3_LEDGER.md` for the quantified acetate vs
 propionate-class sensitivity sweep.
+
+### Phase 3 Locked Multiscale Defaults & Presets (2026-12-10)
+
+| ID | Parameter / Preset | Shipped Default | Notes |
+|----|--------------------|-----------------|-------|
+| **P3-1** | `layer3.reattach_p0` | `5.0e-4` | Baseline mucosa-lumen reattachment probability |
+| **P3-2** | `layer2.bloom_factor` | `100.0` (`0.0` disables relative halt) | Raised from `10.0` so normal crypt incubation stays unhalted (`<5% BloomHalted`); absolute spatial capacity / `max_cells` remains active |
+| **P3-3** | `yield_carbon` | `3.18` mol hexose/kg wet | Varma & Palsson 1993 C6 basis, synchronized across `FixMetabolism` and `LumenPhysio` |
+| **P3-4** | `acid_inhibition_Ki`, regional VBF SCFA, luminal maintenance | `2.0 mM` undissociated; `125 / 100 / 80 mM` C/T/D; `lumen_carbon_maintenance_rate = 2.1e-5 mol glc/(s·kg)`, `lumen_anaerobic_maintenance_factor = 5.5` | `acid_inhibition_Ki` remains configurable across `1.0–2.5 mM`; regional VBF background SCFA (`layer3.<region>_background_scfa_mol_m3`) adds to luminal SCFA in `LumenCompartment` |
+| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` (`0.10/0.10/0.10`), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, with `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool.<br>Registry (`layer3_host_presets()`) is extensible for future sourced presets (e.g., rat). |
+| **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-3 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
 
 ---
 

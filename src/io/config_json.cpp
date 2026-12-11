@@ -495,6 +495,37 @@ class JsonCursor {
     }
     skip_ws();
     if (match('}')) return;
+    if (prefix == "layer3" || prefix == "oxygen") {
+      // Apply host_preset / preset before explicit overrides regardless of JSON key order.
+      std::vector<std::pair<std::string, size_t>> deferred;
+      while (true) {
+        std::string key = parse_string();
+        if (!match(':')) throw ConfigError("expected ':' in JSON object");
+        if (!key.empty() && key.front() == '_') {
+          skip_value();
+        } else {
+          const std::string flat_key = std::string(prefix) + "." + key;
+          if (flat_key == "layer3.host_preset" || flat_key == "oxygen.preset") {
+            apply_json_scalar(cfg, flat_key, *this);
+          } else {
+            skip_ws();
+            const size_t val_pos = pos_;
+            skip_value();
+            deferred.emplace_back(flat_key, val_pos);
+          }
+        }
+        skip_ws();
+        if (match('}')) break;
+        if (!match(',')) throw ConfigError("expected ',' in JSON object");
+      }
+      const size_t end_pos = pos_;
+      for (const auto& [flat_key, val_pos] : deferred) {
+        pos_ = val_pos;
+        apply_json_scalar(cfg, flat_key, *this);
+      }
+      pos_ = end_pos;
+      return;
+    }
     while (true) {
       std::string key = parse_string();
       if (!match(':')) throw ConfigError("expected ':' in JSON object");

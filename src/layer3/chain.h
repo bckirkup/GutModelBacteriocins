@@ -47,14 +47,16 @@ struct ChainLedger {
   Real initial_cells = 0.0;
   Real mucosal_births = 0.0;   // sum of segment ledger.births
   Real luminal_births = 0.0;   // deterministic luminal divisions
+  Real mucosal_exit_upscale = 0.0;  // excess cells from 1/area_fraction pool-exit scaling
   Real stool_exports = 0.0;    // cells leaving region 2 to stool
   Real luminal_deaths = 0.0;   // transfer-survival losses between regions
   Real mucosal_deaths = 0.0;   // sum of segment ledger.biological_deaths
   Real purged = 0.0;           // one-time luminal flush (recovery probe)
 
   [[nodiscard]] Real expected_stocks() const {
-    return initial_cells + mucosal_births + luminal_births - stool_exports -
-           luminal_deaths - mucosal_deaths - purged;
+    return initial_cells + mucosal_births + luminal_births +
+           mucosal_exit_upscale - stool_exports - luminal_deaths -
+           mucosal_deaths - purged;
   }
 };
 
@@ -133,9 +135,11 @@ class ColonicChain {
     std::unique_ptr<MucusSegment> segment;
     LumenCompartment lumen;
     TagID next_deposit_tag = 0;  // prefix | (0xFF<<48) | serial
+    Real exit_upscale = 0.0;     // cumulative (1/area_fraction - 1) mucosal exits
   };
 
   void validate_config() const;
+  [[nodiscard]] Real region_area_fraction(Int r) const;
   // Shared init prelude for init() and init_from_checkpoint(): resolves
   // the uniform-aware region rows, the shared luminal physiology, and the
   // empty regions/order containers.
