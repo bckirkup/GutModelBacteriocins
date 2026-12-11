@@ -20,6 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 SECONDS_PER_DAY = 86400.0
+SUMMARY_CSV = "summary.csv"
 LOPEZ_LOW_PER_DAY = 0.001
 LOPEZ_HIGH_PER_DAY = 0.01
 DEPAEPE_LOW_PER_S = 1.70e-6
@@ -190,22 +191,73 @@ def read_written_provenance(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
+def add_series_shape(row: dict[str, Any], timeseries: list[dict[str, Any]]) -> None:
+    steps = []
+    for item in timeseries:
+        try:
+            steps.append(float(item.get("step", math.nan)))
+        except (TypeError, ValueError):
+            steps.append(math.nan)
+    row["summary_row_count"] = len(timeseries)
+    row["summary_first_step"] = steps[0] if steps else math.nan
+    row["summary_final_step"] = steps[-1] if steps else math.nan
+    row["summary_steps_finite"] = bool(steps) and all(math.isfinite(step) for step in steps)
+
+
+def series_analysis_status(timeseries: list[dict[str, Any]]) -> str:
+    if not timeseries:
+        return "no_summary_rows"
+    try:
+        first_step = float(timeseries[0].get("step", math.nan))
+    except (TypeError, ValueError):
+        first_step = math.nan
+    if not math.isfinite(first_step):
+        return "invalid_summary_start"
+    if not math.isclose(first_step, 0.0, rel_tol=0.0, abs_tol=1e-9):
+        return "truncated_restart_output"
+    return "ok"
+
+
 def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
-    timeseries = read_written_timeseries(arm_dir / "summary.csv")
-    if not timeseries:
-        row["analysis_status"] = "missing_output"
-        return row, timeseries
+    timeseries = read_written_timeseries(arm_dir / SUMMARY_CSV)
     provenance = read_written_provenance(arm_dir / "provenance.json")
     row["git_sha_full"] = str(provenance.get("git_sha", ""))
     row["git_sha"] = row["git_sha_full"][:12]
     row["termination_cause"] = str(provenance.get("termination_cause", "unknown"))
-    row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
+    row["termination_step"] = json_number(provenance.get("termination_step")) or 0.0
+    row["termination_wall_seconds"] = json_number(provenance.get("termination_wall_seconds")) or 0.0
+    provenance_time = json_number(provenance.get("termination_time_s"))
+    row["termination_time_s"] = (
+        float(timeseries[-1].get("time_s", math.nan))
+        if timeseries and provenance_time is None
+        else provenance_time
+    )
     row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
     row["scope_transduction_provenance"] = provenance.get("prophage_scope_transduction", "missing")
+    add_series_shape(row, timeseries)
+    if not timeseries:
+        if provenance:
+            row["analysis_status"] = str(provenance.get("analysis_status", "no_summary_rows"))
+            row["output_series_status"] = str(provenance.get("output_series_status", "no_summary_rows"))
+        elif (arm_dir / SUMMARY_CSV).exists():
+            row["analysis_status"] = "no_summary_rows"
+            row["output_series_status"] = "no_summary_rows"
+        else:
+            row["analysis_status"] = "missing_output"
+        return row, timeseries
     add_final_metrics(row, timeseries[-1], meta)
+    row["output_series_status"] = series_analysis_status(timeseries)
     row["analysis_status"] = "ok"
     return row, timeseries
+
+
+def json_number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -225,13 +277,17 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
         row["git_sha"] = row["git_sha_full"][:12]
         row["termination_cause"] = text(provenance.get("termination_cause") if provenance else None, "unknown")
         row["termination_time_s"] = scalar(provenance, "termination_time") if provenance else 0.0
+        row["termination_step"] = scalar(provenance, "termination_step") if provenance else 0.0
+        row["termination_wall_seconds"] = scalar(provenance, "termination_wall_seconds") if provenance else 0.0
         row["scope_conjugation_provenance"] = scalar(provenance, "prophage_scope_conjugation", -1.0) if provenance else -1.0
         row["scope_transduction_provenance"] = text(
             provenance.get("prophage_scope_transduction") if provenance else None,
             "missing",
         )
+        add_series_shape(row, timeseries)
         if timeseries:
             add_final_metrics(row, timeseries[-1], meta)
+        row["output_series_status"] = series_analysis_status(timeseries)
         row["analysis_status"] = "ok" if timeseries else "no_summary_rows"
 
         prov_out = {
@@ -239,6 +295,14 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "metadata": meta,
             "git_sha": row.get("git_sha_full") or row.get("git_sha", ""),
             "termination_cause": row.get("termination_cause", "unknown"),
+            "termination_step": row.get("termination_step", 0.0),
+            "termination_time_s": json_number(row.get("termination_time_s")),
+            "termination_wall_seconds": json_number(row.get("termination_wall_seconds")),
+            "analysis_status": row["analysis_status"],
+            "output_series_status": row["output_series_status"],
+            "summary_first_step": json_number(row.get("summary_first_step")),
+            "summary_final_step": json_number(row.get("summary_final_step")),
+            "summary_row_count": row.get("summary_row_count", 0),
             "prophage_scope_conjugation": row.get("scope_conjugation_provenance", "missing"),
             "prophage_scope_transduction": row.get("scope_transduction_provenance", "missing"),
             "dual_use_guardrail": meta.get("dual_use_guardrail", "not_applicable"),
@@ -246,7 +310,7 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "containment_modeling_status": meta.get("containment_modeling_status", "not_applicable"),
         }
         (arm_dir / "provenance.json").write_text(json.dumps(prov_out, indent=1, sort_keys=True) + "\n")
-    write_csv(arm_dir / "summary.csv", timeseries)
+    write_csv(arm_dir / SUMMARY_CSV, timeseries)
     return row, timeseries
 
 

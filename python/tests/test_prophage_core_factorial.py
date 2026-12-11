@@ -274,3 +274,104 @@ def test_core_working_record_path_is_scoped_to_output_record(tmp_path) -> None:
     assert first.parent.name == "core_factorial_run"
     assert first.name.startswith("first.")
     assert second.name.startswith("second.")
+
+
+def _write_minimal_h5(arm_dir: pathlib.Path, steps: list[int]) -> None:
+    h5py = pytest.importorskip("h5py")
+    arm_dir.mkdir(parents=True)
+    with h5py.File(arm_dir / "output.h5", "w") as handle:
+        provenance = handle.create_group("run_provenance")
+        provenance.create_dataset("git_sha", data=b"a" * 40)
+        provenance.create_dataset("termination_cause", data=b"horizon_reached")
+        provenance.create_dataset("termination_step", data=[max(steps, default=14400)])
+        provenance.create_dataset("termination_time", data=[max(steps, default=14400) * 60.0])
+        provenance.create_dataset("termination_wall_seconds", data=[123.0])
+        summary = handle.create_group("summary")
+        for step in steps:
+            step_group = summary.create_group(f"step_{step:06d}")
+            step_group.create_dataset("step", data=[step])
+            step_group.create_dataset("time", data=[step * 60.0])
+            step_group.create_dataset("n_total", data=[1.0])
+            step_group.create_group("events")
+
+
+def test_core_restart_suffix_hdf5_is_flagged(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "restart_suffix"
+    _write_minimal_h5(arm_dir, [6480, 6540])
+
+    row, timeseries = analyze.analyze_arm(arm_dir)
+
+    assert len(timeseries) == 2
+    assert row["analysis_status"] == "ok"
+    assert row["output_series_status"] == "truncated_restart_output"
+    assert row["summary_first_step"] == pytest.approx(6480.0)
+    assert row["summary_final_step"] == pytest.approx(6540.0)
+    assert row["summary_row_count"] == 2
+
+
+def test_core_empty_hdf5_provenance_is_strict_json(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "empty_series"
+    _write_minimal_h5(arm_dir, [])
+
+    row, timeseries = analyze.analyze_arm(arm_dir)
+
+    assert timeseries == []
+    assert row["analysis_status"] == "no_summary_rows"
+    provenance_text = (arm_dir / "provenance.json").read_text()
+    provenance = json.loads(
+        provenance_text,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
+    )
+    assert provenance["summary_first_step"] is None
+    assert provenance["summary_final_step"] is None
+    assert provenance["output_series_status"] == "no_summary_rows"
+
+
+def test_core_zero_start_hdf5_is_not_truncated(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "full_series"
+    _write_minimal_h5(arm_dir, [0, 60])
+
+    row, _timeseries = analyze.analyze_arm(arm_dir)
+
+    assert row["analysis_status"] == "ok"
+    assert row["output_series_status"] == "ok"
+    assert row["summary_first_step"] == pytest.approx(0.0)
+
+
+def test_core_cached_empty_series_preserves_completion_diagnostics(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "cached_empty_series"
+    _write_minimal_h5(arm_dir, [])
+
+    fresh_row, _ = analyze.analyze_arm(arm_dir)
+    (arm_dir / "output.h5").unlink()
+    cached_row, cached_timeseries = analyze.analyze_arm(arm_dir, allow_extracted=True)
+
+    assert fresh_row["analysis_status"] == "no_summary_rows"
+    assert cached_timeseries == []
+    assert cached_row["analysis_status"] == "no_summary_rows"
+    assert cached_row["output_series_status"] == "no_summary_rows"
+    assert cached_row["termination_step"] == pytest.approx(14400.0)
+    assert cached_row["termination_time_s"] == pytest.approx(864000.0)
+    assert cached_row["termination_wall_seconds"] == pytest.approx(123.0)
+    assert cached_row["summary_row_count"] == 0
+
+
+def test_core_integrity_counts_restart_truncation_and_retries() -> None:
+    collect = _load_module("collect_core_factorial.py", "prophage_collect_core_test")
+    rows = [
+        {"arm": "clean", "analysis_status": "ok", "git_sha_full": "a" * 40, "batch_attempt_count": 1},
+        {"arm": "truncated", "analysis_status": "ok", "output_series_status": "truncated_restart_output", "git_sha_full": "a" * 40, "batch_attempt_count": 2},
+    ]
+
+    integrity = collect.integrity_summary(rows, {"execution_source_sha": "a" * 40})
+
+    assert integrity["truncated_restart_output_count"] == 1
+    assert integrity["truncated_restart_output_arms"] == ["truncated"]
+    assert integrity["batch_retried_count"] == 1
+    assert integrity["batch_retried_arms"] == ["truncated"]
+    assert integrity["incomplete_analysis_count"] == 0
+    assert collect.integrity_failure_count(integrity) >= 1

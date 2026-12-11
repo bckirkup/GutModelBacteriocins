@@ -518,6 +518,18 @@ def integrity_summary(rows: list[dict[str, Any]], manifest: dict[str, Any]) -> d
         "scope_metadata_violation_arms": [str(row.get("arm")) for row in rows if canary.truthy(row, "scope_metadata_violation") or row.get("scope_metadata_violation") is True][:50],
         "termination_cause_counts": canary.count_values(rows, "termination_cause"),
         "analysis_status_counts": canary.count_values(rows, "analysis_status"),
+        "truncated_restart_output_count": sum(
+            1 for row in rows
+            if row.get("output_series_status") == "truncated_restart_output"
+            or row.get("analysis_status") == "truncated_restart_output"
+        ),
+        "truncated_restart_output_arms": [
+            str(row.get("arm")) for row in rows
+            if row.get("output_series_status") == "truncated_restart_output"
+            or row.get("analysis_status") == "truncated_restart_output"
+        ][:50],
+        "batch_retried_count": sum(1 for row in rows if int(float(row.get("batch_attempt_count") or 0)) > 1),
+        "batch_retried_arms": [str(row.get("arm")) for row in rows if int(float(row.get("batch_attempt_count") or 0)) > 1][:50],
         "incomplete_analysis_count": sum(1 for row in rows if row.get("analysis_status") != "ok"),
         "incomplete_analysis_arms": [str(row.get("arm")) for row in rows if row.get("analysis_status") != "ok"][:50],
     }
@@ -533,6 +545,7 @@ def integrity_failure_count(integrity: dict[str, Any]) -> int:
             "dirty_suffix_count",
             "false_zero_violation_count",
             "scope_metadata_violation_count",
+            "truncated_restart_output_count",
         )
     )
 
@@ -582,6 +595,8 @@ def write_snapshot_text(path: Path, summary: dict[str, Any]) -> None:
         f"gpu_hours={summary['runtime_cost']['gpu_hours']:.6f}",
         f"cost_usd_at_g5_2xlarge_spot_table={summary['runtime_cost']['cost_usd_at_g5_2xlarge_spot_table']:.2f}",
         f"false_zero_violations={summary['integrity']['false_zero_violation_count']}",
+        f"truncated_restart_outputs={summary['integrity']['truncated_restart_output_count']}",
+        f"batch_retried_arms={summary['integrity']['batch_retried_count']}",
         f"scope_metadata_violations={summary['integrity']['scope_metadata_violation_count']}",
         f"execution_sha_exact_match={summary['integrity']['execution_sha_exact_match']}",
         "raw_hdf5=retained_in_s3_not_committed",
@@ -604,6 +619,7 @@ def render_ledger(summary: dict[str, Any], aws_record: dict[str, Any]) -> str:
         f"- Paired seeds per matched cell: {summary['paired_seed_count']}.",
         f"- Downloads succeeded: {summary['download_success_count']}; failed: {summary['download_failure_count']}.",
         f"- Analyzer-ok rows: {summary['analysis_ok_count']}/{summary['array_size']}; incomplete analyses: {summary['integrity']['incomplete_analysis_count']}.",
+        f"- Truncated checkpoint-restart outputs: {summary['integrity']['truncated_restart_output_count']}; Batch-retried arms: {summary['integrity']['batch_retried_count']}.",
         f"- Batch child statuses: `{json.dumps(summary['batch_status_counts'], sort_keys=True)}`.",
         "",
         "## Runtime, cost, and capacity",
