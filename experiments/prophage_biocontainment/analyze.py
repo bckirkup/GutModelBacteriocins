@@ -237,6 +237,14 @@ def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str
     return row, timeseries
 
 
+def json_number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     output = arm_dir / "output.h5"
     meta = read_metadata(arm_dir)
@@ -275,8 +283,8 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "termination_step": row.get("termination_step", 0.0),
             "analysis_status": row["analysis_status"],
             "output_series_status": row["output_series_status"],
-            "summary_first_step": row.get("summary_first_step", math.nan),
-            "summary_final_step": row.get("summary_final_step", math.nan),
+            "summary_first_step": json_number(row.get("summary_first_step")),
+            "summary_final_step": json_number(row.get("summary_final_step")),
             "summary_row_count": row.get("summary_row_count", 0),
             "prophage_scope_conjugation": row.get("scope_conjugation_provenance", "missing"),
             "prophage_scope_transduction": row.get("scope_transduction_provenance", "missing"),

@@ -308,6 +308,25 @@ def test_core_restart_suffix_hdf5_is_flagged(tmp_path) -> None:
     assert row["summary_row_count"] == 2
 
 
+def test_core_empty_hdf5_provenance_is_strict_json(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "empty_series"
+    _write_minimal_h5(arm_dir, [])
+
+    row, timeseries = analyze.analyze_arm(arm_dir)
+
+    assert timeseries == []
+    assert row["analysis_status"] == "no_summary_rows"
+    provenance_text = (arm_dir / "provenance.json").read_text()
+    provenance = json.loads(
+        provenance_text,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
+    )
+    assert provenance["summary_first_step"] is None
+    assert provenance["summary_final_step"] is None
+    assert provenance["output_series_status"] == "no_summary_rows"
+
+
 def test_core_zero_start_hdf5_is_not_truncated(tmp_path) -> None:
     analyze = _load_module("analyze.py", "prophage_analyze_core_test")
     arm_dir = tmp_path / "full_series"
