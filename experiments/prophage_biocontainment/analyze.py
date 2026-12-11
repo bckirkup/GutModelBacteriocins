@@ -212,7 +212,7 @@ def series_analysis_status(timeseries: list[dict[str, Any]]) -> str:
         first_step = math.nan
     if not math.isfinite(first_step):
         return "invalid_summary_start"
-    if first_step != 0.0:
+    if not math.isclose(first_step, 0.0, rel_tol=0.0, abs_tol=1e-9):
         return "truncated_restart_output"
     return "ok"
 
