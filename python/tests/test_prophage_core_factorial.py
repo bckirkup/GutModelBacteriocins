@@ -283,7 +283,9 @@ def _write_minimal_h5(arm_dir: pathlib.Path, steps: list[int]) -> None:
         provenance = handle.create_group("run_provenance")
         provenance.create_dataset("git_sha", data=b"a" * 40)
         provenance.create_dataset("termination_cause", data=b"horizon_reached")
-        provenance.create_dataset("termination_step", data=[max(steps, default=0)])
+        provenance.create_dataset("termination_step", data=[max(steps, default=14400)])
+        provenance.create_dataset("termination_time", data=[max(steps, default=14400) * 60.0])
+        provenance.create_dataset("termination_wall_seconds", data=[123.0])
         summary = handle.create_group("summary")
         for step in steps:
             step_group = summary.create_group(f"step_{step:06d}")
@@ -337,6 +339,25 @@ def test_core_zero_start_hdf5_is_not_truncated(tmp_path) -> None:
     assert row["analysis_status"] == "ok"
     assert row["output_series_status"] == "ok"
     assert row["summary_first_step"] == pytest.approx(0.0)
+
+
+def test_core_cached_empty_series_preserves_completion_diagnostics(tmp_path) -> None:
+    analyze = _load_module("analyze.py", "prophage_analyze_core_test")
+    arm_dir = tmp_path / "cached_empty_series"
+    _write_minimal_h5(arm_dir, [])
+
+    fresh_row, _ = analyze.analyze_arm(arm_dir)
+    (arm_dir / "output.h5").unlink()
+    cached_row, cached_timeseries = analyze.analyze_arm(arm_dir, allow_extracted=True)
+
+    assert fresh_row["analysis_status"] == "no_summary_rows"
+    assert cached_timeseries == []
+    assert cached_row["analysis_status"] == "no_summary_rows"
+    assert cached_row["output_series_status"] == "no_summary_rows"
+    assert cached_row["termination_step"] == pytest.approx(14400.0)
+    assert cached_row["termination_time_s"] == pytest.approx(864000.0)
+    assert cached_row["termination_wall_seconds"] == pytest.approx(123.0)
+    assert cached_row["summary_row_count"] == 0
 
 
 def test_core_integrity_counts_restart_truncation_and_retries() -> None:

@@ -220,17 +220,31 @@ def series_analysis_status(timeseries: list[dict[str, Any]]) -> str:
 def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
     timeseries = read_written_timeseries(arm_dir / "summary.csv")
-    if not timeseries:
-        row["analysis_status"] = "missing_output"
-        return row, timeseries
     provenance = read_written_provenance(arm_dir / "provenance.json")
     row["git_sha_full"] = str(provenance.get("git_sha", ""))
     row["git_sha"] = row["git_sha_full"][:12]
     row["termination_cause"] = str(provenance.get("termination_cause", "unknown"))
-    row["termination_time_s"] = float(timeseries[-1].get("time_s", math.nan))
+    row["termination_step"] = json_number(provenance.get("termination_step")) or 0.0
+    row["termination_wall_seconds"] = json_number(provenance.get("termination_wall_seconds")) or 0.0
+    provenance_time = json_number(provenance.get("termination_time_s"))
+    row["termination_time_s"] = (
+        float(timeseries[-1].get("time_s", math.nan))
+        if timeseries and provenance_time is None
+        else provenance_time
+    )
     row["scope_conjugation_provenance"] = provenance.get("prophage_scope_conjugation", -1.0)
     row["scope_transduction_provenance"] = provenance.get("prophage_scope_transduction", "missing")
     add_series_shape(row, timeseries)
+    if not timeseries:
+        if provenance:
+            row["analysis_status"] = str(provenance.get("analysis_status", "no_summary_rows"))
+            row["output_series_status"] = str(provenance.get("output_series_status", "no_summary_rows"))
+        elif (arm_dir / "summary.csv").exists():
+            row["analysis_status"] = "no_summary_rows"
+            row["output_series_status"] = "no_summary_rows"
+        else:
+            row["analysis_status"] = "missing_output"
+        return row, timeseries
     add_final_metrics(row, timeseries[-1], meta)
     row["output_series_status"] = series_analysis_status(timeseries)
     row["analysis_status"] = "ok"
@@ -281,6 +295,8 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "git_sha": row.get("git_sha_full") or row.get("git_sha", ""),
             "termination_cause": row.get("termination_cause", "unknown"),
             "termination_step": row.get("termination_step", 0.0),
+            "termination_time_s": json_number(row.get("termination_time_s")),
+            "termination_wall_seconds": json_number(row.get("termination_wall_seconds")),
             "analysis_status": row["analysis_status"],
             "output_series_status": row["output_series_status"],
             "summary_first_step": json_number(row.get("summary_first_step")),
