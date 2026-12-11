@@ -20,6 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 SECONDS_PER_DAY = 86400.0
+SUMMARY_CSV = "summary.csv"
 LOPEZ_LOW_PER_DAY = 0.001
 LOPEZ_HIGH_PER_DAY = 0.01
 DEPAEPE_LOW_PER_S = 1.70e-6
@@ -219,7 +220,7 @@ def series_analysis_status(timeseries: list[dict[str, Any]]) -> str:
 
 def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row: dict[str, Any] = {"arm": arm_dir.name, **meta}
-    timeseries = read_written_timeseries(arm_dir / "summary.csv")
+    timeseries = read_written_timeseries(arm_dir / SUMMARY_CSV)
     provenance = read_written_provenance(arm_dir / "provenance.json")
     row["git_sha_full"] = str(provenance.get("git_sha", ""))
     row["git_sha"] = row["git_sha_full"][:12]
@@ -239,7 +240,7 @@ def analyze_extracted_arm(arm_dir: Path, meta: dict[str, Any]) -> tuple[dict[str
         if provenance:
             row["analysis_status"] = str(provenance.get("analysis_status", "no_summary_rows"))
             row["output_series_status"] = str(provenance.get("output_series_status", "no_summary_rows"))
-        elif (arm_dir / "summary.csv").exists():
+        elif (arm_dir / SUMMARY_CSV).exists():
             row["analysis_status"] = "no_summary_rows"
             row["output_series_status"] = "no_summary_rows"
         else:
@@ -309,7 +310,7 @@ def analyze_arm(arm_dir: Path, allow_extracted: bool = False) -> tuple[dict[str,
             "containment_modeling_status": meta.get("containment_modeling_status", "not_applicable"),
         }
         (arm_dir / "provenance.json").write_text(json.dumps(prov_out, indent=1, sort_keys=True) + "\n")
-    write_csv(arm_dir / "summary.csv", timeseries)
+    write_csv(arm_dir / SUMMARY_CSV, timeseries)
     return row, timeseries
 
 
