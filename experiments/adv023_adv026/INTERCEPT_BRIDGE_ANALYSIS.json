@@ -234,18 +234,18 @@
   "aggregate": {
    "eff1pM_nutrient_hetero60|producer_minus_kill_null|late_bounded_score_delta": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.0,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM_nutrient_hetero60|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.0,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM_nutrient_hetero60|producer_minus_kill_null|lysis_count_delta": {
@@ -274,18 +274,18 @@
    },
    "eff1pM|producer_minus_kill_null|late_bounded_score_delta": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.10237149525115886,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.015393723575675205,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM|producer_minus_kill_null|lysis_count_delta": {
@@ -314,18 +314,18 @@
    },
    "eff1pM|producer_minus_null|late_bounded_score_delta": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.10237149525115886,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM|producer_minus_null|late_rate_contrast_delta_per_h": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.012989498797848695,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff1pM|producer_minus_null|lysis_count_delta": {
@@ -354,18 +354,18 @@
    },
    "eff3nM|producer_minus_kill_null|late_bounded_score_delta": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.060878273011710476,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff3nM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.02015303920299996,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff3nM|producer_minus_kill_null|lysis_count_delta": {
@@ -394,18 +394,18 @@
    },
    "eff44p3nM|producer_minus_kill_null|late_bounded_score_delta": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.0,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff44p3nM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
     "finite_percent_n": 0,
-    "median_abs_percent_shift": NaN,
+    "median_abs_percent_shift": null,
     "median_locked_pr529": 0.028904809905246964,
-    "median_percent_shift": NaN,
-    "median_pre_pr529": NaN,
+    "median_percent_shift": null,
+    "median_pre_pr529": null,
     "n": 10
    },
    "eff44p3nM|producer_minus_kill_null|lysis_count_delta": {

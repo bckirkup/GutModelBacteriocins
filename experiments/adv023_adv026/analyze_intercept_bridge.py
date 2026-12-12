@@ -327,6 +327,16 @@ def write_csv_rows(rows: list[dict[str, Any]], path: Path) -> None:
     write_text_file(path, handle.getvalue(), allow_external=True)
 
 
+def strict_json_payload(value: Any) -> Any:
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {str(key): strict_json_payload(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [strict_json_payload(item) for item in value]
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     all_rows: list[dict[str, Any]] = []
@@ -342,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.adv026_csv:
         summary["adv026"] = analyze_adv026(args.adv026_csv)
     write_csv_rows(all_rows, args.output_csv)
-    write_text_file(args.output_json, json.dumps(summary, indent=1, sort_keys=True, allow_nan=True) + "\n", allow_external=True)
+    write_text_file(args.output_json, json.dumps(strict_json_payload(summary), indent=1, sort_keys=True, allow_nan=False) + "\n", allow_external=True)
     print(json.dumps({"contrast_rows": len(all_rows), "output_json": str(args.output_json)}, sort_keys=True))
     return 0
 
