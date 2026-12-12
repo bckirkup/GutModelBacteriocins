@@ -207,7 +207,9 @@ def test_summarize_rows_includes_batch_status_and_runtime_distributions(tmp_path
     assert summary["batch_attempt_count"]["n"] == 3
     assert summary["batch_attempt_count"]["minimum"] == pytest.approx(0.0)
     assert summary["batch_attempt_count"]["maximum"] == pytest.approx(2.0)
-    assert summary["batch_gpu_wall_clock_hours"]["median"] == pytest.approx(1.0)
+    # Zero GPU-hours on the cancelled child is a real measurement, so the
+    # zero-preserving median of [0.0, 0.5, 1.5] is 0.5, not 1.0.
+    assert summary["batch_gpu_wall_clock_hours"]["median"] == pytest.approx(0.5)
 
 
 def test_vivo_verification_ledger_title_is_explicit() -> None:
@@ -536,3 +538,35 @@ def test_censored_rows_distinguish_timeout_and_user_stop() -> None:
         "failed_after": "batch_failed_after_start_no_output",
     }
 
+
+def test_float_value_preserves_measured_zeros() -> None:
+    import math
+
+    collect = _load_collect_module()
+
+    assert collect.float_value({"x": 0.0}, "x") == 0.0
+    assert collect.float_value({"x": 0}, "x") == 0.0
+    assert collect.float_value({"x": "0"}, "x") == 0.0
+    assert math.isnan(collect.float_value({"x": ""}, "x"))
+    assert math.isnan(collect.float_value({"x": None}, "x"))
+    assert math.isnan(collect.float_value({}, "x"))
+    assert math.isnan(collect.float_value({"x": "abc"}, "x"))
+
+
+def test_paired_deltas_include_zero_induction_arms() -> None:
+    collect = _load_collect_module()
+    rows = [
+        {"arm": "treated", "toxin_arm": "cole2", "seed": "1", "analysis_status": "ok",
+         "prophage_inductions": "0", "prophage_rate_inducible_per_bacterium_day": "0.0",
+         "physical_regime": "vivo"},
+        {"arm": "control", "toxin_arm": "null", "seed": "1", "analysis_status": "ok",
+         "prophage_inductions": "50", "prophage_rate_inducible_per_bacterium_day": "0.01",
+         "physical_regime": "vivo"},
+    ]
+
+    deltas, rate_deltas = collect.paired_deltas(
+        collect.paired_row_index(rows), "vivo", "cole2", "null"
+    )
+
+    assert deltas == [-50.0]
+    assert rate_deltas == [-0.01]
