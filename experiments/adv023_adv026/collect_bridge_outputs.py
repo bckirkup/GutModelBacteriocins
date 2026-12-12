@@ -134,8 +134,8 @@ def collect_local(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
         row = analyze_output_dir(arm_dir, args.kind)
         if row is not None:
             rows.append(row)
-        if not args.keep_hdf5:
-            (arm_dir / "output.h5").unlink(missing_ok=True)
+        # Local job directories are the primary execution artifacts, not a
+        # temporary download cache; collection must never destroy them.
 
 
 def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
@@ -149,7 +149,12 @@ def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
     aws = boto3.session.Session(profile_name=args.aws_profile, region_name="us-east-1")
     s3 = aws.client("s3")
     bucket, _ = parse_s3_uri(str(record["output_s3_root"]))
-    for key in list_output_keys(s3, str(record["output_s3_root"])):
+    mode = str(record.get("mode", ""))
+    if mode not in {"smoke", "array"}:
+        raise ValueError(f"run record has unsupported mode for output collection: {mode!r}")
+    namespace = f"/{mode}/"
+    keys = [key for key in list_output_keys(s3, str(record["output_s3_root"])) if namespace in key]
+    for key in keys:
         index = output_index(key)
         arm_dir = prepare_output_directory(work_root / f"{index:04d}")
         copy_job_metadata(package_dir, index, arm_dir, "arm_metadata.json")
