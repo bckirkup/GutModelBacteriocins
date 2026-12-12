@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -183,7 +184,11 @@ def archived_prophage_rows() -> dict[tuple[str, str, int], dict[str, Any]]:
             try:
                 seed = int(float(row.get("seed", math.nan)))
             except (TypeError, ValueError):
-                continue
+                match = re.search(r"_s(\d+)$", arm_dir.name)
+                if match is None:
+                    continue
+                seed = int(match.group(1))
+                row["seed"] = seed
             if toxin in {"null", "cole2", "cole2_kill_null"}:
                 rows[(physical, toxin, seed)] = row
     return rows

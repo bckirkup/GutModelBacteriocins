@@ -3,7 +3,7 @@
 
 The probe makes ColIa/ColB SOS-lytic through an explicit experiment-scoped
 release-mode override, disables division-coupled induction, and leaves only the
-exogenous basal SOS hazard.  One carriage-matched ColIa kill-null is used as the
+exogenous basal SOS hazard (3e-6/s, triple the shipped basal rate).  One carriage-matched ColIa kill-null is used as the
 shared control because receptor killing and nuclease cross-induction are both
 zeroed there, making the nominal ColB kill-null redundant.
 """
@@ -54,7 +54,7 @@ def build_lowiron_arm(carbon: float, yield_carbon: float, treatment: str, seed: 
     )
     cfg["carbon.boundary_conc"] = carbon
     cfg["metabolism.yield_carbon"] = yield_carbon
-    cfg["sos_basal_rate"] = 1.0e-6
+    cfg["sos_basal_rate"] = 3.0e-6
     cfg["sos_lysis_prob"] = 0.0
     cfg["plasmid_overrides"] = {
         "ColIa": {"release_mode": "sos_lysis"},
@@ -72,7 +72,7 @@ def build_lowiron_arm(carbon: float, yield_carbon: float, treatment: str, seed: 
         "iron_conc_mol_m3": IRON_CONC,
         "carbon_boundary_conc_mol_m3": carbon,
         "yield_carbon_mol_per_kg": yield_carbon,
-        "sos_basal_rate_per_s": 1.0e-6,
+        "sos_basal_rate_per_s": 3.0e-6,
         "sos_lysis_prob_per_division": 0.0,
         "shared_kill_null_control": CONTROL_TREATMENT,
     }

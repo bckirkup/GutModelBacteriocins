@@ -1,0 +1,220 @@
+{
+ "audit_timestamp_utc": "2026-12-12T17:16:33Z",
+ "batch_statuses": {
+  "acute_sos_probes": {
+   "active": [],
+   "attempt_count_distribution": {
+    "0": 80
+   },
+   "first_started_utc": null,
+   "last_stopped_utc": null,
+   "status_counts": {
+    "RUNNABLE": 80
+   },
+   "succeeded_runtime": {
+    "gpu_hours": 0.0,
+    "mean_s": null,
+    "median_s": null,
+    "n": 0
+   }
+  },
+  "vitro_core": {
+   "active": [],
+   "attempt_count_distribution": {
+    "0": 2880
+   },
+   "first_started_utc": null,
+   "last_stopped_utc": null,
+   "status_counts": {
+    "RUNNABLE": 2880
+   },
+   "succeeded_runtime": {
+    "gpu_hours": 0.0,
+    "mean_s": null,
+    "median_s": null,
+    "n": 0
+   }
+  },
+  "vivo_core": {
+   "active": [
+    {
+     "job": "e4dd7c74-9322-4a7f-82f5-71df1327f59b:150",
+     "startedAt": 1797095456183,
+     "status": "RUNNING"
+    }
+   ],
+   "attempt_count_distribution": {
+    "0": 1051,
+    "1": 142,
+    "2": 6,
+    "3": 1
+   },
+   "first_started_utc": "2026-12-10T17:26:49.522000+00:00",
+   "last_stopped_utc": "2026-12-12T17:10:50.974000+00:00",
+   "status_counts": {
+    "RUNNABLE": 1050,
+    "RUNNING": 1,
+    "SUCCEEDED": 149
+   },
+   "succeeded_runtime": {
+    "gpu_hours": 52.18765194444444,
+    "mean_s": 1260.9097114093959,
+    "median_s": 1175.705,
+    "n": 149
+   }
+  },
+  "vivo_targeted_sublethal": {
+   "active": [],
+   "attempt_count_distribution": {
+    "0": 40
+   },
+   "first_started_utc": null,
+   "last_stopped_utc": null,
+   "status_counts": {
+    "RUNNABLE": 40
+   },
+   "succeeded_runtime": {
+    "gpu_hours": 0.0,
+    "mean_s": null,
+    "median_s": null,
+    "n": 0
+   }
+  }
+ },
+ "capacity_and_projection": {
+  "cost_basis": "checked-in approximate us-east-1 g5.2xlarge Spot table price 0.42 USD/h; live spot lookup was denied to the repo role",
+  "first_vivo_started_utc": "2026-12-10T17:26:49.522000+00:00",
+  "instance_note": "one GPU job occupies the whole 16-vCPU quota even though the job requests only a fraction of host CPU/RAM",
+  "last_vivo_stopped_utc": "2026-12-12T17:10:50.974000+00:00",
+  "mean_gpu_job_concurrency_by_runtime": 1.0933074925367832,
+  "median_succeeded_vivo_runtime_s": 1175.705,
+  "observed_recent_instance_id": "i-0629045a5dfb59e72",
+  "observed_recent_instance_type": "g5.4xlarge",
+  "projected_remaining_cost_usd_at_g5_2xlarge_table": 169.00634741666664,
+  "projected_remaining_cost_usd_if_g5_4xlarge_linear_extrapolation": 338.0126948333333,
+  "projected_wall_days_at_observed_mean_concurrency": 15.335578356830217,
+  "projected_wall_days_if_one_concurrent": 16.766502719907404,
+  "projected_wall_days_if_two_g5_2xlarge_concurrent": 8.383251359953702,
+  "quota_L_3819A6DF_vcpus": 16,
+  "remaining_gpu_hour_projection_by_shard": {
+   "acute_sos_probes": 1.2457333333333334,
+   "vitro_core": 44.846399999999996,
+   "vivo_core": 343.2405430555555,
+   "vivo_targeted_sublethal": 13.063388888888888
+  },
+  "remaining_gpu_hours_total": 402.3960652777777,
+  "span_hours": 47.733736666666665,
+  "succeeded_vivo_gpu_hours": 52.18765194444444,
+  "vivo_successes_in_span": 149,
+  "vivo_successes_per_hour": 3.121482004237255
+ },
+ "config_inheritance": {
+  "inherited_pr528_execution_defaults": {
+   "acid_inhibition_Ki": 50.0,
+   "acid_inhibition_enabled": false,
+   "bloom_factor": 10.0,
+   "reattach_p0": 0.05,
+   "yield_carbon": 0.5
+  },
+  "interpretation": "PR528 inherits, rather than pins, all four physics values. acid_inhibition remains disabled by default, and Layer-2/3 reattach/bloom parameters are not necessarily exercised by the Layer-1 prophage core.",
+  "key_counts_in_all_4200_inputs": {
+   "acid_inhibition_Ki": 0,
+   "bloom_factor": 0,
+   "layer2.bloom_factor": 0,
+   "layer3.reattach_p0": 0,
+   "metabolism.acid_inhibition_Ki": 0,
+   "metabolism.yield_carbon": 0,
+   "reattach_p0": 0,
+   "yield_carbon": 0
+  },
+  "locked_pr529_6808235_defaults": {
+   "acid_inhibition_Ki": 2.0,
+   "acid_inhibition_enabled": false,
+   "bloom_factor": 100.0,
+   "reattach_p0": 0.0005,
+   "yield_carbon": 3.18
+  },
+  "method": "regenerated all 4200 PR528 execution-SHA inputs and scanned exact keys; actual S3 vivo_core/0 input was also inspected"
+ },
+ "execution_source_sha": "00463426de9d2affbee39e3c7f3a4fd0c535118a",
+ "output_integrity_exceptions": [
+  {
+   "arm": "human_commensal_vivo_1pM_susceptible_null_s20261212",
+   "array_index": 1,
+   "status": "no_summary_rows"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_susceptible_null_s20261230",
+   "array_index": 19,
+   "status": "truncated_restart_output",
+   "summary_first_step": 12360.0
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222",
+   "array_index": 51,
+   "status": "truncated_restart_output",
+   "summary_first_step": 6480.0
+  }
+ ],
+ "output_integrity_pr531_classifier": {
+  "acute_sos_probes": {
+   "analyzed_ok": 0,
+   "download_errors": 0,
+   "downloaded_outputs": 0,
+   "empty_or_run_provenance_only_count": 0,
+   "empty_or_run_provenance_only_fraction_of_downloaded": null,
+   "first_step_distribution": {},
+   "horizon_reached_count": 0,
+   "truncated_restart_output_count": 0,
+   "truncated_restart_output_fraction_of_downloaded": null
+  },
+  "vitro_core": {
+   "analyzed_ok": 0,
+   "download_errors": 0,
+   "downloaded_outputs": 0,
+   "empty_or_run_provenance_only_count": 0,
+   "empty_or_run_provenance_only_fraction_of_downloaded": null,
+   "first_step_distribution": {},
+   "horizon_reached_count": 0,
+   "truncated_restart_output_count": 0,
+   "truncated_restart_output_fraction_of_downloaded": null
+  },
+  "vivo_core": {
+   "analyzed_ok": 146,
+   "download_errors": 0,
+   "downloaded_outputs": 149,
+   "empty_or_run_provenance_only_count": 1,
+   "empty_or_run_provenance_only_fraction_of_downloaded": 0.006711409395973154,
+   "first_step_distribution": {
+    "0.0": 146,
+    "12360.0": 1,
+    "6480.0": 1
+   },
+   "horizon_reached_count": 149,
+   "truncated_restart_output_count": 2,
+   "truncated_restart_output_fraction_of_downloaded": 0.013422818791946308
+  },
+  "vivo_targeted_sublethal": {
+   "analyzed_ok": 0,
+   "download_errors": 0,
+   "downloaded_outputs": 0,
+   "empty_or_run_provenance_only_count": 0,
+   "empty_or_run_provenance_only_fraction_of_downloaded": null,
+   "first_step_distribution": {},
+   "horizon_reached_count": 0,
+   "truncated_restart_output_count": 0,
+   "truncated_restart_output_fraction_of_downloaded": null
+  }
+ },
+ "retry_audit": {
+  "other_shards": "zero started attempts",
+  "vivo_core": {
+   "extra_attempts": 8,
+   "host_spot_attempts": 8,
+   "other_prior_nonzero_attempts": 0,
+   "retried_children": 7,
+   "timeout_attempts": 0
+  }
+ },
+ "run_id": "99177f8fc3f8"
+}

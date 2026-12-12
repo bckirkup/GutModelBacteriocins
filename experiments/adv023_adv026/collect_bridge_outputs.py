@@ -133,6 +133,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             row, _series = prophage_analyze.analyze_arm(arm_dir)
         if row is not None:
+            cfg = json.loads((arm_dir / "input.json").read_text())
+            if row.get("seed") in (None, "") and cfg.get("seed") is not None:
+                row["seed"] = cfg["seed"]
             rows.append(row)
         if not args.keep_hdf5:
             (arm_dir / "output.h5").unlink(missing_ok=True)
