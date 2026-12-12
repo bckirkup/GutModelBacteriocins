@@ -19,6 +19,7 @@ import h5py  # noqa: F401  # fail early if the analysis dependency is absent
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
+    validate_path_syntax,
     write_text_file,
 )
 
@@ -124,7 +125,9 @@ def analyze_output_dir(arm_dir: Path, kind: str) -> dict[str, Any] | None:
 
 
 def collect_local(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
-    jobs_root = validate_input_path(args.local_jobs_root)
+    jobs_root = validate_path_syntax(args.local_jobs_root).resolve()
+    if not jobs_root.is_dir():
+        raise ValueError(f"local jobs root is not a directory: {jobs_root}")
     for arm_dir in sorted((p for p in jobs_root.iterdir() if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name)):
         if not (arm_dir / "output.h5").exists():
             continue
