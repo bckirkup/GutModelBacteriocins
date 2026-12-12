@@ -48,6 +48,62 @@ constexpr TagID kDepositMarker = static_cast<TagID>(0xFF) << 48;
 // the low word.
 constexpr TagID kSeedMarker = static_cast<TagID>(0xFD) << 48;
 
+void set_accessibility_profile(std::vector<Layer3HostPreset>& presets,
+                               std::string_view name,
+                               Real cecum_access,
+                               Real transverse_access,
+                               Real descending_access) {
+  const auto it = std::ranges::find_if(
+      presets, [name](const Layer3HostPreset& preset) {
+        return preset.name == name;
+      });
+  if (it == presets.end()) {
+    return;
+  }
+  it->cecum_mucus_accessibility = cecum_access;
+  it->transverse_mucus_accessibility = transverse_access;
+  it->descending_mucus_accessibility = descending_access;
+}
+
+std::vector<Layer3HostPreset> make_layer3_host_presets() {
+  std::vector<Layer3HostPreset> presets = {
+      // Adult human MRI baseline (Pritchard 2014 volumes, locked regional gross-area split informed by
+      // MRI+EM-capsule segment morphometry, Rose 2015 median stool mass).
+      {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
+       0.087, 0.098, 0.115, 128.0, false},
+      // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
+      // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
+      // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
+      {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
+       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
+      // Adult 400 g male Sprague-Dawley/Wistar rat: 15.5 h colonic transit
+      // (Enck et al. 1989, Gut, DOI:10.1136/gut.30.4.455), 4.2 mL lumen
+      // supported by fresh-digesta mass scaling (Tan et al. 2017, Table 4,
+      // DOI:10.1080/16546628.2017.1308118), 81.0 cm^2 area specification,
+      // and chow-scale 12.0 g/d stool (Chen et al. 2019, Results/Table 3,
+      // DOI:10.1016/j.jfda.2019.06.005). The exact regional area split
+      // and equal transverse/descending volume subdivision remain the
+      // locked P3-5 specification.
+      {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
+       3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
+      // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
+      {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
+       0.20, 0.20, 0.20, 1200.0, false},
+  };
+  // Grade-C structural accessibility profiles. The measured direction is
+  // proximal partly-penetrable versus distal impenetrable inner mucus in
+  // mouse/rat, with direct distal human evidence (Ermund 2013; Jakobsson
+  // 2014; Johansson 2013; Kamphuis 2017). No study reports a dimensionless
+  // coefficient for this kernel. Apply the same normalized axial shape to
+  // human and the two rodents as a weak mammalian structural prior, but keep
+  // porcine neutral because no direct porcine proximal/distal penetrability
+  // measurement was retrieved.
+  set_accessibility_profile(presets, "human_mri", 0.90, 0.70, 0.05);
+  set_accessibility_profile(presets, "murine_consistent", 0.90, 0.70, 0.05);
+  set_accessibility_profile(presets, "rat_consistent", 0.90, 0.70, 0.05);
+  return presets;
+}
+
 }  // namespace
 
 const char* region_name(RegionKind r) {
@@ -60,59 +116,8 @@ const char* region_name(RegionKind r) {
 }
 
 const std::vector<Layer3HostPreset>& layer3_host_presets() {
-  static const std::vector<Layer3HostPreset> kPresets = [] {
-    std::vector<Layer3HostPreset> presets = {
-        // Adult human MRI baseline (Pritchard 2014 volumes, locked regional gross-area split informed by
-        // MRI+EM-capsule segment morphometry, Rose 2015 median stool mass).
-        {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
-         0.087, 0.098, 0.115, 128.0, false},
-        // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
-        // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
-        // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
-        {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
-         5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
-        // Adult 400 g male Sprague-Dawley/Wistar rat: 15.5 h colonic transit
-        // (Enck et al. 1989, Gut, DOI:10.1136/gut.30.4.455), 4.2 mL lumen
-        // supported by fresh-digesta mass scaling (Tan et al. 2017, Table 4,
-        // DOI:10.1080/16546628.2017.1308118), 81.0 cm^2 area specification,
-        // and chow-scale 12.0 g/d stool (Chen et al. 2019, Results/Table 3,
-        // DOI:10.1016/j.jfda.2019.06.005). The exact regional area split
-        // and equal transverse/descending volume subdivision remain the
-        // locked P3-5 specification.
-        {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
-         3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
-        // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
-        {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
-         0.20, 0.20, 0.20, 1200.0, false},
-    };
-    const auto set_profile = [&presets](std::string_view name,
-                                        Real cecum_access,
-                                        Real transverse_access,
-                                        Real descending_access) {
-      const auto it = std::ranges::find_if(
-          presets, [name](const Layer3HostPreset& preset) {
-            return preset.name == name;
-          });
-      if (it == presets.end()) {
-        return;
-      }
-      it->cecum_mucus_accessibility = cecum_access;
-      it->transverse_mucus_accessibility = transverse_access;
-      it->descending_mucus_accessibility = descending_access;
-    };
-    // Grade-C structural accessibility profiles. The measured direction is
-    // proximal partly-penetrable versus distal impenetrable inner mucus in
-    // mouse/rat, with direct distal human evidence (Ermund 2013; Jakobsson
-    // 2014; Johansson 2013; Kamphuis 2017). No study reports a dimensionless
-    // coefficient for this kernel. Apply the same normalized axial shape to
-    // human and the two rodents as a weak mammalian structural prior, but keep
-    // porcine neutral because no direct porcine proximal/distal penetrability
-    // measurement was retrieved.
-    set_profile("human_mri", 0.90, 0.70, 0.05);
-    set_profile("murine_consistent", 0.90, 0.70, 0.05);
-    set_profile("rat_consistent", 0.90, 0.70, 0.05);
-    return presets;
-  }();
+  static const std::vector<Layer3HostPreset> kPresets =
+      make_layer3_host_presets();
   return kPresets;
 }
 

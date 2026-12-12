@@ -164,7 +164,7 @@ Real MucusSegment::effective_disruption_prob(PatchType type) const {
     return base;
   }
   const Real crypt = cfg_->layer2.crypt.disruption_prob;
-  return base + shelter * (crypt - base);
+  return std::lerp(base, crypt, shelter);
 }
 
 Real MucusSegment::effective_single_cell_loss_per_s(PatchType type) const {
@@ -177,7 +177,7 @@ Real MucusSegment::effective_single_cell_loss_per_s(PatchType type) const {
     return base;
   }
   const Real crypt = cfg_->layer2.crypt.single_cell_loss_per_s;
-  return base + shelter * (crypt - base);
+  return std::lerp(base, crypt, shelter);
 }
 
 Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
@@ -500,8 +500,8 @@ void MucusSegment::seed_initial_colonists() {
     // weighted by the same inner-mucus access law as later reattachment.
     // The neutral/high-accessibility path consumes no extra random draw,
     // preserving the legacy stream exactly there.
-    const Real initial_access = patch_access_weight(patch.type);
-    if (initial_access < 1.0 && !patch.rng.bernoulli(initial_access)) {
+    if (const Real initial_access = patch_access_weight(patch.type);
+        initial_access < 1.0 && !patch.rng.bernoulli(initial_access)) {
       continue;
     }
     // Proportional founder split over the configured strains.

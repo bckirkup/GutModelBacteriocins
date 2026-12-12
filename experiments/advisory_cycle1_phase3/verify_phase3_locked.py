@@ -211,24 +211,11 @@ def write_csv_records(path: Path, records: list[dict[str, Any]]) -> None:
         writer.writerows(records)
 
 
-def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
-    """ADV-024 five-seed scalar-mixing sensitivity sweep.
-
-    The sensitivity acceptance is defined on 48-72 h mean mucosal occupancy
-    relative to the explicit 1x mixing arm. The five-seed mean is the
-    acceptance statistic because the advisory criterion did not define a
-    worst-seed quantile and patch occupancy is a discrete demographic
-    observable. Paired-seed maxima are retained as diagnostics. ADV-024 is a
-    mucosal washout / colonization regression. Stool CFU/g is recorded as the
-    direct luminal carbon/growth response to mixing, but is deliberately not
-    part of the <=2x mucosal-sensitivity acceptance because scalar mixing is
-    expected to move luminal biomass and stool strongly by design.
-    """
-    transits = {
-        "human_mri": {"cecum": 12.0, "transverse": 8.0, "descending": 10.0},
-        "murine_consistent": {"cecum": 1.5, "transverse": 2.0, "descending": 2.0},
-    }
-    scales = [0.0, 0.25, 1.0, 2.0, 4.0]
+def build_scalar_mix_jobs(
+    transits: dict[str, dict[str, float]],
+    scales: list[float],
+    seeds: list[int],
+) -> list[tuple[dict[str, Any], Path, Path]]:
     jobs: list[tuple[dict[str, Any], Path, Path]] = []
     for host, region_transits in transits.items():
         for scale in scales:
@@ -249,7 +236,12 @@ def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
                         log_p,
                     )
                 )
+    return jobs
 
+
+def execute_scalar_mix_jobs(
+    jobs: list[tuple[dict[str, Any], Path, Path]],
+) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [
@@ -265,75 +257,115 @@ def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
             record = extract_chain(meta["tag"], meta["seed"], rc, runtime)
             record["mix_scale"] = meta["mix_scale"]
             records.append(record)
+    return records
 
-    summary: dict[str, Any] = {}
-    for host in transits:
-        host_summary: dict[str, Any] = {"scales": {}}
-        baseline = [
-            r
-            for r in records
-            if r["host_preset"] == host and same_scale(r["mix_scale"], 1.0)
-        ]
-        baseline_occ = statistics.mean(r["occ_mean"] for r in baseline)
-        baseline_stool = statistics.mean(r["stool_cfu_g"] for r in baseline)
-        max_occ_fold = 1.0
-        max_seed_occ_fold = 1.0
-        max_stool_fold = 1.0
-        baseline_by_seed = {r["seed"]: r for r in baseline}
-        for scale in scales:
-            sub = [
-                r
-                for r in records
-                if r["host_preset"] == host and same_scale(r["mix_scale"], scale)
-            ]
-            occ_mean = statistics.mean(r["occ_mean"] for r in sub)
-            stool_mean = statistics.mean(r["stool_cfu_g"] for r in sub)
-            occ_fold = fold_distance(occ_mean, baseline_occ)
-            stool_fold = fold_distance(stool_mean, baseline_stool)
-            seed_folds = []
-            for record in sub:
-                baseline_record = baseline_by_seed[record["seed"]]
-                seed_fold = fold_distance(
-                    record["occ_mean"], baseline_record["occ_mean"]
-                )
-                seed_folds.append(seed_fold)
-            max_occ_fold = max(max_occ_fold, occ_fold)
-            max_seed_occ_fold = max(max_seed_occ_fold, max(seed_folds))
-            max_stool_fold = max(max_stool_fold, stool_fold)
-            regional_means = {
-                region: statistics.mean(r[region] for r in sub)
-                for region in ("occ_cecum", "occ_transverse", "occ_descending")
-            }
-            regional_baseline = {
-                region: statistics.mean(r[region] for r in baseline)
-                for region in regional_means
-            }
-            regional_folds = {
-                region: fold_distance(regional_means[region], regional_baseline[region])
-                for region in regional_means
-            }
-            host_summary["scales"][str(scale)] = {
-                "occ_mean": occ_mean,
-                "occ_cecum_mean": regional_means["occ_cecum"],
-                "occ_transverse_mean": regional_means["occ_transverse"],
-                "occ_descending_mean": regional_means["occ_descending"],
-                "stool_cfu_g_mean": stool_mean,
-                "occ_fold_vs_1x": occ_fold,
-                "occ_cecum_fold_vs_1x": regional_folds["occ_cecum"],
-                "occ_transverse_fold_vs_1x": regional_folds["occ_transverse"],
-                "occ_descending_fold_vs_1x": regional_folds["occ_descending"],
-                "max_seed_occ_fold_vs_1x": max(seed_folds),
-                "seed_occ_folds_vs_1x": seed_folds,
-                "stool_fold_vs_1x": stool_fold,
-                "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
-            }
-        host_summary["max_occ_fold_vs_1x"] = max_occ_fold
-        host_summary["max_seed_occ_fold_vs_1x"] = max_seed_occ_fold
-        host_summary["max_stool_fold_vs_1x"] = max_stool_fold
-        host_summary["sensitivity_within_2x"] = max_occ_fold <= 2.0
-        host_summary["paired_seed_max_is_diagnostic_not_acceptance"] = True
-        host_summary["stool_response_recorded_not_bounded"] = True
-        summary[host] = host_summary
+
+def mix_records_at_scale(
+    records: list[dict[str, Any]], host: str, scale: float
+) -> list[dict[str, Any]]:
+    return [
+        r
+        for r in records
+        if r["host_preset"] == host and same_scale(r["mix_scale"], scale)
+    ]
+
+
+def summarize_mix_scale(
+    sub: list[dict[str, Any]],
+    baseline: list[dict[str, Any]],
+    baseline_by_seed: dict[int, dict[str, Any]],
+) -> tuple[dict[str, Any], float, float, float]:
+    baseline_occ = statistics.mean(r["occ_mean"] for r in baseline)
+    baseline_stool = statistics.mean(r["stool_cfu_g"] for r in baseline)
+    occ_mean = statistics.mean(r["occ_mean"] for r in sub)
+    stool_mean = statistics.mean(r["stool_cfu_g"] for r in sub)
+    occ_fold = fold_distance(occ_mean, baseline_occ)
+    stool_fold = fold_distance(stool_mean, baseline_stool)
+    seed_folds = [
+        fold_distance(r["occ_mean"], baseline_by_seed[r["seed"]]["occ_mean"])
+        for r in sub
+    ]
+    regional_means = {
+        region: statistics.mean(r[region] for r in sub)
+        for region in ("occ_cecum", "occ_transverse", "occ_descending")
+    }
+    regional_baseline = {
+        region: statistics.mean(r[region] for r in baseline)
+        for region in regional_means
+    }
+    regional_folds = {
+        region: fold_distance(regional_means[region], regional_baseline[region])
+        for region in regional_means
+    }
+    scale_summary = {
+        "occ_mean": occ_mean,
+        "occ_cecum_mean": regional_means["occ_cecum"],
+        "occ_transverse_mean": regional_means["occ_transverse"],
+        "occ_descending_mean": regional_means["occ_descending"],
+        "stool_cfu_g_mean": stool_mean,
+        "occ_fold_vs_1x": occ_fold,
+        "occ_cecum_fold_vs_1x": regional_folds["occ_cecum"],
+        "occ_transverse_fold_vs_1x": regional_folds["occ_transverse"],
+        "occ_descending_fold_vs_1x": regional_folds["occ_descending"],
+        "max_seed_occ_fold_vs_1x": max(seed_folds),
+        "seed_occ_folds_vs_1x": seed_folds,
+        "stool_fold_vs_1x": stool_fold,
+        "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
+    }
+    return scale_summary, occ_fold, max(seed_folds), stool_fold
+
+
+def summarize_mix_host(
+    records: list[dict[str, Any]], host: str, scales: list[float]
+) -> dict[str, Any]:
+    host_summary: dict[str, Any] = {"scales": {}}
+    baseline = mix_records_at_scale(records, host, 1.0)
+    baseline_by_seed = {r["seed"]: r for r in baseline}
+    max_occ_fold = 1.0
+    max_seed_occ_fold = 1.0
+    max_stool_fold = 1.0
+    for scale in scales:
+        sub = mix_records_at_scale(records, host, scale)
+        scale_summary, occ_fold, seed_fold, stool_fold = summarize_mix_scale(
+            sub, baseline, baseline_by_seed
+        )
+        host_summary["scales"][str(scale)] = scale_summary
+        max_occ_fold = max(max_occ_fold, occ_fold)
+        max_seed_occ_fold = max(max_seed_occ_fold, seed_fold)
+        max_stool_fold = max(max_stool_fold, stool_fold)
+
+    host_summary["max_occ_fold_vs_1x"] = max_occ_fold
+    host_summary["max_seed_occ_fold_vs_1x"] = max_seed_occ_fold
+    host_summary["max_stool_fold_vs_1x"] = max_stool_fold
+    host_summary["sensitivity_within_2x"] = max_occ_fold <= 2.0
+    host_summary["paired_seed_max_is_diagnostic_not_acceptance"] = True
+    host_summary["stool_response_recorded_not_bounded"] = True
+    return host_summary
+
+
+def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
+    """ADV-024 five-seed scalar-mixing sensitivity sweep.
+
+    The sensitivity acceptance is defined on 48-72 h mean mucosal occupancy
+    relative to the explicit 1x mixing arm. The five-seed mean is the
+    acceptance statistic because the advisory criterion did not define a
+    worst-seed quantile and patch occupancy is a discrete demographic
+    observable. Paired-seed maxima are retained as diagnostics. ADV-024 is a
+    mucosal washout / colonization regression. Stool CFU/g is recorded as the
+    direct luminal carbon/growth response to mixing, but is deliberately not
+    part of the <=2x mucosal-sensitivity acceptance because scalar mixing is
+    expected to move luminal biomass and stool strongly by design.
+    """
+    transits = {
+        "human_mri": {"cecum": 12.0, "transverse": 8.0, "descending": 10.0},
+        "murine_consistent": {"cecum": 1.5, "transverse": 2.0, "descending": 2.0},
+    }
+    scales = [0.0, 0.25, 1.0, 2.0, 4.0]
+    jobs = build_scalar_mix_jobs(transits, scales, seeds)
+    records = execute_scalar_mix_jobs(jobs)
+    summary = {
+        host: summarize_mix_host(records, host, scales) for host in transits
+    }
 
     return {
         "records": records,
@@ -343,7 +375,6 @@ def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
             host_summary["sensitivity_within_2x"] for host_summary in summary.values()
         ),
     }
-
 
 def run_rat_area_scaling_acceptance(seeds: list[int]) -> dict[str, Any]:
     """P3-5 rat_consistent 72-h acceptance for both pool-exit scaling modes."""
