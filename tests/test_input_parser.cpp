@@ -689,11 +689,22 @@ void test_layer3_flora_density_defaults_and_override() {
 
   const Real declared_area = Layer3RegionConfig{}.mucosal_area_m2;
   assert(declared_area == 0.10);
-  assert(regions.cecum.mucosal_area_m2 == declared_area);
+  const Layer3HostPreset* human = find_layer3_host_preset("human_mri");
+  assert(human != nullptr);
+  assert(regions.cecum.mucosal_area_m2 == human->cecum_mucosal_area_m2);
+  assert(regions.transverse.mucosal_area_m2 ==
+         human->transverse_mucosal_area_m2);
+  assert(regions.cecum.mucus_accessibility ==
+         human->cecum_mucus_accessibility);
+  assert(regions.transverse.mucus_accessibility ==
+         human->transverse_mucus_accessibility);
+  assert(regions.descending.mucus_accessibility ==
+         human->descending_mucus_accessibility);
   assert(InputParser::apply_flat_key(
       cfg, "layer3.cecum_mucosal_area_m2", "0.05"));
   assert(regions.cecum.mucosal_area_m2 == 0.05);
-  assert(regions.transverse.mucosal_area_m2 == declared_area);
+  assert(regions.transverse.mucosal_area_m2 ==
+         human->transverse_mucosal_area_m2);
 
   assert(InputParser::apply_flat_key(
       cfg, "layer3.transverse_flora_density_cfu_ml", "2e8"));

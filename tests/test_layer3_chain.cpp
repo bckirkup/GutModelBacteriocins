@@ -911,12 +911,8 @@ void test_phase3_locked_defaults_and_presets() {
   // 29.1% / 32.7% / 38.3% across the three Layer-3 regions.
   {
     SimulationConfig human = InputParser::default_config();
-    assert(std::abs(human.layer3.cecum.mucus_accessibility - 0.50) < 1e-12);
-    assert(std::abs(human.layer3.transverse.mucus_accessibility - 0.50) <
-           1e-12);
-    assert(std::abs(human.layer3.descending.mucus_accessibility - 0.50) <
-           1e-12);
-    apply_layer3_host_preset(human.layer3, "human_mri");
+    // The parser materializes its labelled human_mri default before any
+    // user keys are applied; applying the same preset again is idempotent.
     assert(std::abs(human.layer3.cecum.mucosal_area_m2 - 0.087) < 1e-12);
     assert(std::abs(human.layer3.transverse.mucosal_area_m2 - 0.098) < 1e-12);
     assert(std::abs(human.layer3.descending.mucosal_area_m2 - 0.115) < 1e-12);
@@ -927,6 +923,9 @@ void test_phase3_locked_defaults_and_presets() {
     assert(std::abs(human.layer3.cecum.mucus_accessibility - 0.90) < 1e-12);
     assert(std::abs(human.layer3.transverse.mucus_accessibility - 0.70) < 1e-12);
     assert(std::abs(human.layer3.descending.mucus_accessibility - 0.05) < 1e-12);
+    apply_layer3_host_preset(human.layer3, "human_mri");
+    assert(std::abs(human.layer3.cecum.mucosal_area_m2 - 0.087) < 1e-12);
+    assert(std::abs(human.layer3.cecum.mucus_accessibility - 0.90) < 1e-12);
   }
 
   // ADV-013 locked rat tuple and hydraulic consistency. The numerical tuple
