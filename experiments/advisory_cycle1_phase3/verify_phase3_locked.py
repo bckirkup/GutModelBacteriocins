@@ -39,6 +39,10 @@ CHAIN_WINDOW_START_S = 172800.0  # 48 h
 VERIFICATION_SEEDS = [20261211, 20261212, 20261213, 20261214, 20261215]
 
 
+def same_scale(left: float, right: float) -> bool:
+    return math.isclose(left, right, rel_tol=1e-12, abs_tol=1e-12)
+
+
 def run_binary(cfg_path: Path, log_path: Path) -> tuple[int, float]:
     t0 = time.time()
     with log_path.open("w") as log:
@@ -255,7 +259,9 @@ def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
     for host in transits:
         host_summary: dict[str, Any] = {"scales": {}}
         baseline = [
-            r for r in records if r["host_preset"] == host and r["mix_scale"] == 1.0
+            r
+            for r in records
+            if r["host_preset"] == host and same_scale(r["mix_scale"], 1.0)
         ]
         baseline_occ = statistics.mean(r["occ_mean"] for r in baseline)
         baseline_stool = statistics.mean(r["stool_cfu_g"] for r in baseline)
@@ -265,7 +271,9 @@ def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
         baseline_by_seed = {r["seed"]: r for r in baseline}
         for scale in scales:
             sub = [
-                r for r in records if r["host_preset"] == host and r["mix_scale"] == scale
+                r
+                for r in records
+                if r["host_preset"] == host and same_scale(r["mix_scale"], scale)
             ]
             occ_mean = statistics.mean(r["occ_mean"] for r in sub)
             stool_mean = statistics.mean(r["stool_cfu_g"] for r in sub)

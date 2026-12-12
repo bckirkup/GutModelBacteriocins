@@ -2409,17 +2409,68 @@ void test_mucus_accessibility_penetration_and_pool_retention() {
         ++accepted;
       }
     }
+    Int crypt = 0;
+    Int total = 0;
+    for (const auto& patch : seg.patches()) {
+      const Int n = static_cast<Int>(patch.colonists.size());
+      total += n;
+      if (patch.type == PatchType::Crypt) {
+        crypt += n;
+      }
+    }
     assert(seg.ledger_closed());
-    return accepted;
+    return std::tuple{accepted, crypt, total};
   };
 
-  const int low_external = external_deposits(0.05);
-  const int neutral_external = external_deposits(0.5);
-  const int high_external = external_deposits(0.9);
+  const auto [low_external, low_crypt, low_total] = external_deposits(0.05);
+  const auto [neutral_external, neutral_crypt, neutral_total] =
+      external_deposits(0.5);
+  const auto [high_external, high_crypt, high_total] = external_deposits(0.9);
+  assert(low_external == kDeposits);
   assert(neutral_external == kDeposits);
   assert(high_external == kDeposits);
-  assert(low_external > 0);
-  assert(low_external < kDeposits / 4);
+  assert(low_total == kDeposits);
+  assert(neutral_total == kDeposits);
+  assert(high_total == kDeposits);
+  assert(low_crypt < neutral_crypt);
+  assert(low_crypt < high_crypt);
+
+  {
+    SimulationConfig zero = base_cfg();
+    zero.layer2.mucus_accessibility = 0.0;
+    zero.layer2.n_patches = 80;
+    zero.layer2.initial_patch_fraction = 0.0;
+    zero.layer2.initial_pool_cells = 0;
+    MucusSegment seg;
+    seg.init(zero);
+    Agent cell = Agent::create_default(991, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    assert(seg.try_deposit(std::move(cell), 991));
+    Int crypt = 0;
+    Int total = 0;
+    for (const auto& patch : seg.patches()) {
+      total += static_cast<Int>(patch.colonists.size());
+      if (patch.type == PatchType::Crypt) {
+        crypt += static_cast<Int>(patch.colonists.size());
+      }
+    }
+    assert(total == 1);
+    assert(crypt == 0);
+  }
+
+  {
+    SimulationConfig crypt_only = base_cfg();
+    crypt_only.layer2.mucus_accessibility = 0.0;
+    crypt_only.layer2.n_patches = 10;
+    crypt_only.layer2.initial_patch_fraction = 0.0;
+    crypt_only.layer2.initial_pool_cells = 0;
+    crypt_only.layer2.crypt.fraction = 1.0;
+    crypt_only.layer2.exposed_proximal.fraction = 0.0;
+    crypt_only.layer2.exposed_distal.fraction = 0.0;
+    MucusSegment seg;
+    seg.init(crypt_only);
+    Agent cell = Agent::create_default(992, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    assert(!seg.try_deposit(std::move(cell), 992));
+  }
 
   struct PoolOutcome {
     Int reseeds = 0;
@@ -2471,10 +2522,11 @@ void test_mucus_accessibility_penetration_and_pool_retention() {
     assert(threw);
   }
 
-  std::cout << "mucus_accessibility: external=" << low_external << '/'
-            << neutral_external << '/' << high_external
-            << " reseeds=" << low.reseeds << '/' << neutral.reseeds << '/'
-            << high.reseeds << "\n";
+  std::cout << "mucus_accessibility: crypt_deposits=" << low_crypt << '/'
+            << neutral_crypt << '/' << high_crypt
+            << " external=" << low_external << '/' << neutral_external << '/'
+            << high_external << " reseeds=" << low.reseeds << '/'
+            << neutral.reseeds << '/' << high.reseeds << "\n";
 }
 
 // ── ADV-018: Layer-2/3 molecular-weight and mucin-charge diffusivity ──

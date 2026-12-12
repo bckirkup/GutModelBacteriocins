@@ -138,10 +138,11 @@ const Layer2TypeConfig& MucusSegment::type_config(PatchType t) const {
 }
 
 Real MucusSegment::accessibility_penetration_scale() const {
-  // The neutral legacy point is 0.5: at and above it every patch class is
-  // as accessible as in the shipped uniform kernel. Below it, penetration
-  // through inner mucus declines linearly for all patch classes in this
-  // reduced representation.
+  // The neutral legacy point is 0.5: at and above it protected
+  // Crypt/inner-mucus targets are as accessible as in the shipped uniform
+  // kernel. Below it, penetration into that protected niche declines
+  // linearly in this reduced representation; exposed outer-mucus patches
+  // remain accessible (see patch_access_weight).
   return std::clamp(cfg_->layer2.mucus_accessibility / 0.5, 0.0, 1.0);
 }
 
@@ -247,12 +248,15 @@ Real MucusSegment::pool_exit_rate_scale() const {
 }
 
 Real MucusSegment::patch_access_weight(PatchType type) const {
-  (void)type;
-  // SPAT-09 is an inner-mucus barrier, not a patch-type-specific outer
-  // niche in this reduced representation: below neutral accessibility all
-  // patch targets are attenuated by the same penetration scale. The axial
-  // contrast is therefore carried by how many cells establish, while patch
-  // composition remains an anatomical property of the segment.
+  // The model's viable niche is outer mucus, so the distal inner-mucus
+  // barrier must not sterilize every exposed outer-mucus patch. It instead
+  // restricts access to the protected Crypt/inner-mucus refuge; exposed
+  // patches remain anatomically accessible. High proximal accessibility is
+  // represented by the retention/shelter coupling above rather than by
+  // redrawing patch anatomy.
+  if (type != PatchType::Crypt) {
+    return 1.0;
+  }
   return accessibility_penetration_scale();
 }
 
@@ -278,7 +282,7 @@ Int MucusSegment::draw_target_patch(RNG& rng) const {
     total_weight += patch_access_weight(patch.type);
   }
   if (total_weight <= 0.0) {
-    return fallback;
+    return -1;
   }
   Real u = rng.uniform() * total_weight;
   for (const Patch& patch : patches_) {
@@ -1353,14 +1357,16 @@ void MucusSegment::pool_phase(Real dt) {
     }
     if (packet.rng.bernoulli(p_attempt)) {
       const Int target = draw_target_patch(packet.rng);
-      Patch& dest = patches_[static_cast<size_t>(target)];
-      const Real p_est = packet.kind == PacketKind::Fragment
-                             ? p_frag
-                             : p_est_single;
-      if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
-          insert_pool_packet(dest, packet.cells)) {
-        ledger_.reseeds += static_cast<Int>(packet.cells.size());
-        continue;
+      if (target >= 0) {
+        Patch& dest = patches_[static_cast<size_t>(target)];
+        const Real p_est = packet.kind == PacketKind::Fragment
+                               ? p_frag
+                               : p_est_single;
+        if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
+            insert_pool_packet(dest, packet.cells)) {
+          ledger_.reseeds += static_cast<Int>(packet.cells.size());
+          continue;
+        }
       }
     }
     pool_.push_back(std::move(packet));
@@ -1381,15 +1387,10 @@ void MucusSegment::set_pool_exit_sink(
 bool MucusSegment::try_deposit(Agent&& a, uint64_t stream_key) {
   RNG draw;
   draw.seed(mix_seed(cfg_->seed, stream_key));
-  // A cell arriving from the free lumen must first cross the inner-mucus
-  // barrier. Unlike locally shed pool cells (already in the mucosal
-  // reservoir), it therefore sees the strict penetration scale rather
-  // than local-pool establishment alone.
-  const Real penetration = accessibility_penetration_scale();
-  if (penetration < 1.0 && !draw.bernoulli(penetration)) {
+  const Int target = draw_target_patch(draw);
+  if (target < 0) {
     return false;
   }
-  const Int target = draw_target_patch(draw);
   Patch& dest = patches_[static_cast<size_t>(target)];
   if (dest.status != PatchStatus::Active) {
     return false;
