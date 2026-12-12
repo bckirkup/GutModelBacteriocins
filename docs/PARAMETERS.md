@@ -884,7 +884,9 @@ Grade-C bounded structural translation, not a directly measured colicin
 retardation coefficient. The legacy explicit global `D_free_colicin` remains
 authoritative only for non-continuous burst-release colicins; continuously
 secreted microcins keep the MW-scaled coefficient unless a per-plasmid override
-is explicit.
+is explicit. In Layer-2/3 live patches, an experiment-scoped per-plasmid
+`release_mode` override is part of that effective release contract before the
+diffusivity correction is injected.
 
 QSSA maintains four receptor-specific toxin fields (`bacteriocin_BtuB`, `bacteriocin_FepA`, `bacteriocin_CirA`, `bacteriocin_FhuA`) by default. With `chemistry.toxin_lumping = "lumped"`, it instead maintains one `bacteriocin_lumped` field containing all sources, and all receptors read that field. Nuclease colicin bursts continue to use the BtuB cross-induction path in the default mode; lumped mode makes that path read total toxin burden as well. The lumped approximation means a colicin an agent is immune to can contribute to exposure through another receptor, and can also contribute to SOS/ROS cross-induction; these are intentional scientific costs of removing receptor-specific spatial targeting.
 

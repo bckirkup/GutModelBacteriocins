@@ -1,6 +1,6 @@
 # Phase 3 Locked Defaults & Multi-Host Presets — Verification Ledger
 
-Reconciled base: `460842c3671bdb99af892ed8f73f3fa97ce5e6f2` (`origin/main`, post-PR #532) merged into `devin/1797091907-layer3-physiology-fixes`.
+Reconciled base: `0a1718d` (`origin/main`, post-PR #532 and post-PR #534) merged into `devin/1797091907-layer3-physiology-fixes`; the first physiology reconciliation base was `460842c3671bdb99af892ed8f73f3fa97ce5e6f2` (post-PR #532).
 Original PR #533 implementation base: `6808235f0b4b336470b3bde85e2d994a9a6f39e9`.
 Machine: 2-vCPU CPU-only VM; no GPU and no AWS Batch, per task scope.
 Harness: `experiments/advisory_cycle1_phase3/verify_phase3_locked.py`.
@@ -24,7 +24,7 @@ wholesale preference for either branch:
 | Distal barrier target | Crypt-target weighting, but also scales first luminal attachment and makes low access increase crypt disruption | Uniform attenuation across patch classes, over-sterilizing exposed outer mucus | **New hybrid:** low access restricts protected Crypt/inner-mucus refuge access; exposed outer mucus remains accessible; no first-attachment or inverse-crypt-disruption scaling |
 | Proximal persistence | Independent-hazard probability scaling | Retention/shelter coupling required by the measured washout dynamics | **Retain #533 bounded retention kernel** |
 | Scalar-mixing evidence | Passes adjacent `1x→2x/2x→4x` sensitivity, but reports full positive-arm occupancy range `5.448x` on human | Strict full `0.25x–4x` sweep passes on the original uniform-barrier implementation | **Rerun strict full sweep on hybrid**; five-seed mean passes, paired/regional diagnostics are exposed below |
-| Mucin diffusivity | MW cube-root plus capped legacy charge law | MW^0.35, bounded `[1,3]` charge law, continuous-microcin release-aware wiring | **Retain #533** |
+| Mucin diffusivity | MW cube-root plus capped legacy charge law | MW^0.35, bounded `[1,3]` charge law, continuous-microcin release-aware wiring | **Retain #533**; after PR #534 merged, live-patch wiring also honors experiment-scoped per-plasmid `release_mode` overrides |
 
 Porcine accessibility is neutral in the hybrid. Retrieved porcine data report
 mucus thickness gradients but not bacterial/bead penetrability, so there is no

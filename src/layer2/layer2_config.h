@@ -110,9 +110,9 @@ struct Layer2Config {
   // Below 0.5, access to the protected Crypt/inner-mucus refuge is
   // attenuated by the penetration scale accessibility/0.5 (clipped to
   // [0, 1]); exposed outer-mucus patches remain accessible. This is the
-  // local kernel used by the Layer-3 SPAT-10/SPAT-09 axial coupling. The direction is measured (proximal
-  // murine mucus partly penetrable, distal inner mucus largely
-  // bacteria-impenetrable: Ermund et al. 2013, AJP-GI,
+  // local kernel used by the Layer-3 SPAT-10/SPAT-09 axial coupling. The
+  // direction is measured (proximal murine mucus partly penetrable, distal
+  // inner mucus largely bacteria-impenetrable: Ermund et al. 2013, AJP-GI,
   // DOI:10.1152/ajpgi.00046.2013; Jakobsson et al. 2014, EMBO Rep,
   // DOI:10.15252/embr.201439263), but the 0-1 mapping and bounded
   // retention coefficients are declared structural priors (Grade C), not

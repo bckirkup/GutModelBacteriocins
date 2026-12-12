@@ -85,16 +85,21 @@ inline void apply_to_cluster(BICluster& cluster, const PlasmidEntry& entry,
     cluster.retardation = charge_retardation(
         cluster.pI, cfg.fixes.bacteriocin.mucin_charge.ph);
   }
-  if (!diff_overridden &&
-      !uses_global_colicin_diff_coeff(cfg, cluster.release_mode)) {
+  if (!diff_overridden) {
     cluster.diff_coeff =
-        free_diff_coeff_from_molecular_weight(cluster.molecular_weight);
+        uses_global_colicin_diff_coeff(cfg, cluster.release_mode)
+            ? cfg.fixes.bacteriocin.D_free_colicin
+            : free_diff_coeff_from_molecular_weight(cluster.molecular_weight);
   }
 }
 
 // Post-process a founder whose plasmids were attached by
-// apply_founder_genotype. This keeps explicit plasmid_overrides and the
-// legacy explicit global burst-colicin D_free_colicin authoritative.
+// apply_founder_genotype. Explicit plasmid_overrides remain authoritative;
+// otherwise the effective release mode decides whether the legacy global
+// burst-colicin coefficient or the MW-scaled coefficient applies. Copying the
+// global coefficient here also covers a continuous library plasmid whose
+// experiment-scoped release override is applied after the legacy construction
+// hook in configured_plasmid_cluster().
 inline void apply_to_founder(Agent& agent,
                              const std::vector<std::string>& plasmids,
                              const SimulationConfig& cfg) {
@@ -114,7 +119,8 @@ inline void apply_to_founder(Agent& agent,
 // Live audit patches construct founders inside the embedded Simulation,
 // so there is no post-construction hook. Populate equivalent per-plasmid
 // overrides in the copied live config for only the plasmids actually used;
-// explicit user overrides are never overwritten.
+// explicit user overrides (including a release-mode override, when that
+// experiment-scoped field is available) are never overwritten.
 inline void apply_to_live_config(SimulationConfig& live) {
   for (const auto& strain : live.initial_strains) {
     for (const std::string& plasmid_name : strain.plasmids) {
@@ -127,10 +133,14 @@ inline void apply_to_live_config(SimulationConfig& live) {
         values.retardation = charge_retardation(
             entry->cluster.pI, live.fixes.bacteriocin.mucin_charge.ph);
       }
-      if (!values.diff_coeff.has_value() &&
-          !uses_global_colicin_diff_coeff(live, entry->cluster.release_mode)) {
-        values.diff_coeff = free_diff_coeff_from_molecular_weight(
-            entry->cluster.molecular_weight);
+      const ReleaseMode effective_release_mode =
+          values.release_mode.value_or(entry->cluster.release_mode);
+      if (!values.diff_coeff.has_value()) {
+        values.diff_coeff =
+            uses_global_colicin_diff_coeff(live, effective_release_mode)
+                ? live.fixes.bacteriocin.D_free_colicin
+                : free_diff_coeff_from_molecular_weight(
+                      entry->cluster.molecular_weight);
       }
     }
   }

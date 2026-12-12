@@ -2629,12 +2629,83 @@ void test_layered_mucin_diffusivity_model() {
 
   global_cfg.initial_strains.front().plasmids.emplace_back("MccV");
   md::apply_to_live_config(global_cfg);
-  assert(!global_cfg.plasmid_overrides.at("ColE1").diff_coeff.has_value());
+  const auto& global_cole1 = global_cfg.plasmid_overrides.at("ColE1");
+  assert(global_cole1.diff_coeff.has_value());
+  assert(std::abs(*global_cole1.diff_coeff - 7.0e-12) < 1e-18);
   assert(global_cfg.plasmid_overrides.at("MccV").diff_coeff.has_value());
   assert(std::abs(*global_cfg.plasmid_overrides.at("MccV").diff_coeff -
                   d_mccv) /
              d_mccv <
          1e-12);
+
+  // An experiment-scoped release-mode override is part of the effective
+  // transport contract in live patches: turning burst-release ColE1 into a
+  // continuous secretor makes the explicit global burst diffusivity
+  // inapplicable, while turning continuous MccV into a lysis-burst cargo
+  // preserves that legacy global override.
+  SimulationConfig continuous_release_cfg = cfg;
+  continuous_release_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  continuous_release_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  continuous_release_cfg.plasmid_overrides["ColE1"].release_mode =
+      ReleaseMode::CONTINUOUS;
+  md::apply_to_live_config(continuous_release_cfg);
+  const auto& continuous_cole1 =
+      continuous_release_cfg.plasmid_overrides.at("ColE1");
+  assert(continuous_cole1.diff_coeff.has_value());
+  assert(std::abs(*continuous_cole1.diff_coeff - d_e1) / d_e1 < 1e-12);
+
+  SimulationConfig burst_release_cfg = cfg;
+  burst_release_cfg.initial_strains.front().plasmids.emplace_back("MccV");
+  burst_release_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  burst_release_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  burst_release_cfg.plasmid_overrides["MccV"].release_mode =
+      ReleaseMode::SOS_LYSIS;
+  md::apply_to_live_config(burst_release_cfg);
+  const auto& burst_mccv = burst_release_cfg.plasmid_overrides.at("MccV");
+  assert(burst_mccv.diff_coeff.has_value());
+  assert(std::abs(*burst_mccv.diff_coeff - 7.0e-12) < 1e-18);
+
+  // The direct founder post-pass must produce the same transport contract
+  // even though configured_plasmid_cluster() applies the legacy global
+  // diffusivity before it applies the experiment-scoped release override.
+  SimulationConfig continuous_founder_cfg = continuous_release_cfg;
+  continuous_founder_cfg.plasmid_overrides.erase("ColE1");
+  continuous_founder_cfg.plasmid_overrides["ColE1"].release_mode =
+      ReleaseMode::CONTINUOUS;
+  Agent continuous_cell = Agent::create_default(
+      993, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+  apply_founder_genotype(continuous_cell,
+                         continuous_founder_cfg.initial_strains.front(),
+                         continuous_founder_cfg);
+  md::apply_to_founder(continuous_cell,
+                       continuous_founder_cfg.initial_strains.front().plasmids,
+                       continuous_founder_cfg);
+  assert(std::abs(continuous_cell.genome.bi_loci[0].diff_coeff - d_e1) /
+             d_e1 <
+         1e-12);
+
+  SimulationConfig burst_founder_cfg = cfg;
+  burst_founder_cfg.initial_strains.front().plasmids.emplace_back("MccV");
+  burst_founder_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  burst_founder_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  burst_founder_cfg.plasmid_overrides["MccV"].release_mode =
+      ReleaseMode::SOS_LYSIS;
+  Agent burst_cell = Agent::create_default(
+      994, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+  apply_founder_genotype(burst_cell,
+                         burst_founder_cfg.initial_strains.front(),
+                         burst_founder_cfg);
+  md::apply_to_founder(burst_cell,
+                       burst_founder_cfg.initial_strains.front().plasmids,
+                       burst_founder_cfg);
+  bool found_burst_mccv = false;
+  for (const BICluster& bi : burst_cell.genome.bi_loci) {
+    if (bi.toxin_id == mccv_entry->cluster.toxin_id) {
+      assert(std::abs(bi.diff_coeff - 7.0e-12) < 1e-18);
+      found_burst_mccv = true;
+    }
+  }
+  assert(found_burst_mccv);
 
   std::cout << "mucin_diffusivity: charge_ratio=" << cationic / acidic
             << " d_mccv/d_e1=" << d_mccv / d_e1 << "\n";
