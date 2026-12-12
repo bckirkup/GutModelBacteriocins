@@ -1,5 +1,5 @@
 {
-  "wall_s": 249.89,
+  "wall_s": 284.37,
   "host_presets": {
     "human_mri": {
       "n_seeds": 5,
@@ -9,9 +9,9 @@
       "all_ledgers_closed": true,
       "occ_cecum_mean": 0.0434,
       "occ_transverse_mean": 0.0107,
-      "occ_descending_mean": 0.0003,
-      "occ_overall_mean": 0.018133,
-      "stool_cfu_g_mean": 1495897.3958333333,
+      "occ_descending_mean": 0.00364,
+      "occ_overall_mean": 0.019247,
+      "stool_cfu_g_mean": 1495994.7916666667,
       "lumen_cecum_mean": 125235407.2,
       "occ_cecum_ge_descending_per_seed": [
         true,
@@ -49,25 +49,25 @@
         0.0117
       ],
       "occ_descending_per_seed": [
-        0.0005,
-        0.0006000000000000001,
-        0.0002,
-        0.0,
-        0.0002
+        0.0037,
+        0.0031,
+        0.0041,
+        0.0032,
+        0.0041
       ],
       "occ_mean_per_seed": [
-        0.0191,
-        0.017266666666666666,
-        0.017133333333333334,
-        0.0214,
-        0.01576666666666667
+        0.020166666666666666,
+        0.0181,
+        0.018433333333333333,
+        0.022466666666666666,
+        0.017066666666666667
       ],
       "stool_cfu_g_per_seed": [
-        1495841.1458333333,
-        1495708.3333333333,
-        1496104.1666666667,
-        1496203.125,
-        1495630.2083333333
+        1495945.3125,
+        1495739.5833333333,
+        1496281.25,
+        1496312.5,
+        1495695.3125
       ],
       "ledger_closed_per_seed": [
         true,
@@ -83,12 +83,12 @@
       "hydraulic_to_stool_ratio": 3.0,
       "scale_pool_exit_by_area_fraction": true,
       "all_ledgers_closed": true,
-      "occ_cecum_mean": 0.02202,
-      "occ_transverse_mean": 0.00138,
-      "occ_descending_mean": 0.00032,
-      "occ_overall_mean": 0.007907,
-      "stool_cfu_g_mean": 800044.6666666666,
-      "lumen_cecum_mean": 248.32456,
+      "occ_cecum_mean": 0.02242,
+      "occ_transverse_mean": 0.00606,
+      "occ_descending_mean": 0.00532,
+      "occ_overall_mean": 0.011267,
+      "stool_cfu_g_mean": 1396958.6666666667,
+      "lumen_cecum_mean": 407.066416,
       "occ_cecum_ge_descending_per_seed": [
         true,
         true,
@@ -111,39 +111,39 @@
         true
       ],
       "occ_cecum_per_seed": [
-        0.0212,
+        0.0219,
         0.0211,
         0.0183,
         0.0364,
-        0.0131
+        0.0144
       ],
       "occ_transverse_per_seed": [
-        0.0016,
-        0.0015,
-        0.0022,
-        0.0009,
-        0.0007
+        0.0086,
+        0.0055,
+        0.0059,
+        0.0049,
+        0.0054
       ],
       "occ_descending_per_seed": [
-        0.00030000000000000003,
-        0.0007,
-        0.0002,
-        0.0001,
-        0.00030000000000000003
+        0.0047,
+        0.0048,
+        0.0057,
+        0.0051,
+        0.0063
       ],
       "occ_mean_per_seed": [
-        0.0077,
-        0.0077666666666666665,
-        0.0069,
-        0.012466666666666668,
-        0.0047
+        0.011733333333333333,
+        0.010466666666666666,
+        0.009966666666666667,
+        0.015466666666666667,
+        0.0087
       ],
       "stool_cfu_g_per_seed": [
-        805616.6666666666,
-        833843.3333333334,
-        794696.6666666666,
-        824140.0,
-        741926.6666666666
+        1397993.3333333333,
+        1407910.0,
+        1395276.6666666667,
+        1407446.6666666667,
+        1376166.6666666667
       ],
       "ledger_closed_per_seed": [
         true,
@@ -159,12 +159,12 @@
       "hydraulic_to_stool_ratio": 0.56,
       "scale_pool_exit_by_area_fraction": true,
       "all_ledgers_closed": true,
-      "occ_cecum_mean": 0.0414,
-      "occ_transverse_mean": 0.00506,
-      "occ_descending_mean": 8e-05,
-      "occ_overall_mean": 0.015513,
-      "stool_cfu_g_mean": 242260.0,
-      "lumen_cecum_mean": 1909118.0,
+      "occ_cecum_mean": 0.04268,
+      "occ_transverse_mean": 0.00552,
+      "occ_descending_mean": 0.00166,
+      "occ_overall_mean": 0.01662,
+      "stool_cfu_g_mean": 264208.6666666667,
+      "lumen_cecum_mean": 1991292.8,
       "occ_cecum_ge_descending_per_seed": [
         true,
         true,
@@ -187,39 +187,39 @@
         true
       ],
       "occ_cecum_per_seed": [
-        0.0472,
-        0.0387,
-        0.032100000000000004,
-        0.0561,
-        0.0329
+        0.0467,
+        0.0417,
+        0.0388,
+        0.0536,
+        0.032600000000000004
       ],
       "occ_transverse_per_seed": [
+        0.0052,
+        0.0059,
+        0.0069,
         0.0048,
-        0.0054,
-        0.0056,
-        0.0046,
-        0.0049
+        0.0048
       ],
       "occ_descending_per_seed": [
-        0.0001,
-        0.0002,
-        0.0001,
-        0.0,
-        0.0
+        0.0016,
+        0.0017000000000000001,
+        0.0015,
+        0.0012000000000000001,
+        0.0023
       ],
       "occ_mean_per_seed": [
-        0.017366666666666666,
-        0.014766666666666666,
-        0.012600000000000002,
-        0.020233333333333332,
-        0.0126
+        0.017833333333333333,
+        0.016433333333333335,
+        0.015733333333333335,
+        0.019866666666666668,
+        0.013233333333333335
       ],
       "stool_cfu_g_per_seed": [
-        242140.27777777778,
-        242265.27777777778,
-        243549.72222222222,
-        244824.44444444444,
-        238520.27777777778
+        264256.1111111111,
+        263224.44444444444,
+        265679.1666666667,
+        266151.6666666667,
+        261731.94444444444
       ],
       "ledger_closed_per_seed": [
         true,
@@ -235,18 +235,18 @@
       "hydraulic_to_stool_ratio": 1.6,
       "scale_pool_exit_by_area_fraction": false,
       "all_ledgers_closed": true,
-      "occ_cecum_mean": 0.03996,
-      "occ_transverse_mean": 0.02804,
-      "occ_descending_mean": 0.00132,
-      "occ_overall_mean": 0.023107,
-      "stool_cfu_g_mean": 751142.2222222222,
-      "lumen_cecum_mean": 288626174.4,
+      "occ_cecum_mean": 0.003,
+      "occ_transverse_mean": 0.01612,
+      "occ_descending_mean": 0.0187,
+      "occ_overall_mean": 0.012607,
+      "stool_cfu_g_mean": 751547.2222222222,
+      "lumen_cecum_mean": 290264164.0,
       "occ_cecum_ge_descending_per_seed": [
-        true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false,
+        false,
+        false,
+        false
       ],
       "occ_cecum_gt_0p1pct_per_seed": [
         true,
@@ -263,39 +263,39 @@
         true
       ],
       "occ_cecum_per_seed": [
-        0.0456,
-        0.039,
-        0.0358,
-        0.0513,
-        0.0281
+        0.0028,
+        0.0032,
+        0.0024000000000000002,
+        0.0038,
+        0.0028
       ],
       "occ_transverse_per_seed": [
-        0.027200000000000002,
-        0.0262,
-        0.0284,
-        0.03,
-        0.0284
+        0.0147,
+        0.0152,
+        0.0171,
+        0.0154,
+        0.0182
       ],
       "occ_descending_per_seed": [
-        0.0022,
-        0.0011,
-        0.0008,
-        0.0012,
-        0.0013
+        0.0149,
+        0.0237,
+        0.021400000000000002,
+        0.0149,
+        0.018600000000000002
       ],
       "occ_mean_per_seed": [
-        0.025,
-        0.0221,
-        0.021666666666666667,
-        0.0275,
-        0.019266666666666668
+        0.0108,
+        0.014033333333333333,
+        0.013633333333333334,
+        0.011366666666666667,
+        0.013200000000000002
       ],
       "stool_cfu_g_per_seed": [
-        751111.1111111111,
-        751086.1111111111,
-        751233.3333333334,
-        751313.8888888889,
-        750966.6666666666
+        751533.3333333334,
+        751422.2222222222,
+        751744.4444444445,
+        751877.7777777778,
+        751158.3333333334
       ],
       "ledger_closed_per_seed": [
         true,
@@ -311,9 +311,15 @@
       "human_mri": {
         "scales": {
           "0.0": {
-            "occ_mean": 0.018133333333333335,
-            "stool_cfu_g_mean": 1495897.3958333333,
+            "occ_mean": 0.019246666666666665,
+            "occ_cecum_mean": 0.0434,
+            "occ_transverse_mean": 0.0107,
+            "occ_descending_mean": 0.00364,
+            "stool_cfu_g_mean": 1495994.7916666667,
             "occ_fold_vs_1x": 1.0,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 1.0,
+            "occ_descending_fold_vs_1x": 1.0,
             "max_seed_occ_fold_vs_1x": 1.0,
             "seed_occ_folds_vs_1x": [
               1.0,
@@ -326,24 +332,36 @@
             "all_ledgers_closed": true
           },
           "0.25": {
-            "occ_mean": 0.031193333333333333,
-            "stool_cfu_g_mean": 4131052.0833333335,
-            "occ_fold_vs_1x": 1.720220588235294,
-            "max_seed_occ_fold_vs_1x": 1.7547568710359405,
+            "occ_mean": 0.0342,
+            "occ_cecum_mean": 0.061,
+            "occ_transverse_mean": 0.03146,
+            "occ_descending_mean": 0.01014,
+            "stool_cfu_g_mean": 4131630.2083333335,
+            "occ_fold_vs_1x": 1.7769310703152064,
+            "occ_cecum_fold_vs_1x": 1.4055299539170507,
+            "occ_transverse_fold_vs_1x": 2.9401869158878506,
+            "occ_descending_fold_vs_1x": 2.7857142857142856,
+            "max_seed_occ_fold_vs_1x": 1.837890625,
             "seed_occ_folds_vs_1x": [
-              1.7312390924956371,
-              1.7297297297297298,
-              1.7431906614785992,
-              1.6588785046728975,
-              1.7547568710359405
+              1.7603305785123968,
+              1.7900552486187842,
+              1.8028933092224233,
+              1.7136498516320477,
+              1.837890625
             ],
-            "stool_fold_vs_1x": 2.7615878567874708,
+            "stool_fold_vs_1x": 2.761794513823369,
             "all_ledgers_closed": true
           },
           "1.0": {
-            "occ_mean": 0.018133333333333335,
-            "stool_cfu_g_mean": 1495897.3958333333,
+            "occ_mean": 0.019246666666666665,
+            "occ_cecum_mean": 0.0434,
+            "occ_transverse_mean": 0.0107,
+            "occ_descending_mean": 0.00364,
+            "stool_cfu_g_mean": 1495994.7916666667,
             "occ_fold_vs_1x": 1.0,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 1.0,
+            "occ_descending_fold_vs_1x": 1.0,
             "max_seed_occ_fold_vs_1x": 1.0,
             "seed_occ_folds_vs_1x": [
               1.0,
@@ -356,48 +374,67 @@
             "all_ledgers_closed": true
           },
           "2.0": {
-            "occ_mean": 0.01514,
-            "stool_cfu_g_mean": 1009413.0208333334,
-            "occ_fold_vs_1x": 1.197710259797446,
-            "max_seed_occ_fold_vs_1x": 1.2326139088729016,
+            "occ_mean": 0.015780000000000002,
+            "occ_cecum_mean": 0.03818,
+            "occ_transverse_mean": 0.00708,
+            "occ_descending_mean": 0.00208,
+            "stool_cfu_g_mean": 1009442.1875,
+            "occ_fold_vs_1x": 1.2196873679763411,
+            "occ_cecum_fold_vs_1x": 1.1367207962283918,
+            "occ_transverse_fold_vs_1x": 1.5112994350282485,
+            "occ_descending_fold_vs_1x": 1.7500000000000002,
+            "max_seed_occ_fold_vs_1x": 1.2800925925925923,
             "seed_occ_folds_vs_1x": [
-              1.21656050955414,
-              1.1719457013574661,
-              1.2326139088729016,
-              1.1715328467153283,
-              1.2035623409669212
+              1.2296747967479673,
+              1.1702586206896552,
+              1.2800925925925923,
+              1.1908127208480566,
+              1.2397094430992737
             ],
-            "stool_fold_vs_1x": 1.4819477904083076,
+            "stool_fold_vs_1x": 1.4820014560434316,
             "all_ledgers_closed": true
           },
           "4.0": {
-            "occ_mean": 0.013033333333333334,
-            "stool_cfu_g_mean": 734179.6875,
-            "occ_fold_vs_1x": 1.391304347826087,
-            "max_seed_occ_fold_vs_1x": 1.6033898305084746,
+            "occ_mean": 0.0135,
+            "occ_cecum_mean": 0.03394,
+            "occ_transverse_mean": 0.005,
+            "occ_descending_mean": 0.00156,
+            "stool_cfu_g_mean": 734186.9791666666,
+            "occ_fold_vs_1x": 1.4256790123456788,
+            "occ_cecum_fold_vs_1x": 1.2787271655863288,
+            "occ_transverse_fold_vs_1x": 2.1399999999999997,
+            "occ_descending_fold_vs_1x": 2.3333333333333335,
+            "max_seed_occ_fold_vs_1x": 1.6253968253968254,
             "seed_occ_folds_vs_1x": [
-              1.3941605839416058,
-              1.3850267379679142,
-              1.3562005277044855,
-              1.2943548387096773,
-              1.6033898305084746
+              1.42018779342723,
+              1.406735751295337,
+              1.4143222506393862,
+              1.3293885601577908,
+              1.6253968253968254
             ],
-            "stool_fold_vs_1x": 2.037508557240401,
+            "stool_fold_vs_1x": 2.0376209795557587,
             "all_ledgers_closed": true
           }
         },
-        "max_occ_fold_vs_1x": 1.720220588235294,
-        "max_seed_occ_fold_vs_1x": 1.7547568710359405,
-        "max_stool_fold_vs_1x": 2.7615878567874708,
+        "max_occ_fold_vs_1x": 1.7769310703152064,
+        "max_seed_occ_fold_vs_1x": 1.837890625,
+        "max_stool_fold_vs_1x": 2.761794513823369,
         "sensitivity_within_2x": true,
+        "paired_seed_max_is_diagnostic_not_acceptance": true,
         "stool_response_recorded_not_bounded": true
       },
       "murine_consistent": {
         "scales": {
           "0.0": {
-            "occ_mean": 0.007906666666666666,
-            "stool_cfu_g_mean": 800044.6666666666,
+            "occ_mean": 0.011266666666666666,
+            "occ_cecum_mean": 0.02242,
+            "occ_transverse_mean": 0.00606,
+            "occ_descending_mean": 0.00532,
+            "stool_cfu_g_mean": 1396958.6666666667,
             "occ_fold_vs_1x": 1.0,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 1.0,
+            "occ_descending_fold_vs_1x": 1.0,
             "max_seed_occ_fold_vs_1x": 1.0,
             "seed_occ_folds_vs_1x": [
               1.0,
@@ -410,24 +447,36 @@
             "all_ledgers_closed": true
           },
           "0.25": {
-            "occ_mean": 0.008199999999999999,
-            "stool_cfu_g_mean": 1832210.6666666667,
-            "occ_fold_vs_1x": 1.0370994940978078,
-            "max_seed_occ_fold_vs_1x": 1.0643776824034334,
+            "occ_mean": 0.02112,
+            "occ_cecum_mean": 0.02242,
+            "occ_transverse_mean": 0.02002,
+            "occ_descending_mean": 0.02092,
+            "stool_cfu_g_mean": 4319920.0,
+            "occ_fold_vs_1x": 1.8745562130177515,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 3.3036303630363033,
+            "occ_descending_fold_vs_1x": 3.9323308270676693,
+            "max_seed_occ_fold_vs_1x": 2.0766283524904217,
             "seed_occ_folds_vs_1x": [
-              1.0562770562770563,
-              1.0643776824034334,
-              1.0241545893719806,
-              1.013368983957219,
-              1.0425531914893615
+              1.8948863636363638,
+              1.9904458598726118,
+              1.9698996655518393,
+              1.605603448275862,
+              2.0766283524904217
             ],
-            "stool_fold_vs_1x": 2.290135467436402,
+            "stool_fold_vs_1x": 3.0923749593163814,
             "all_ledgers_closed": true
           },
           "1.0": {
-            "occ_mean": 0.007906666666666666,
-            "stool_cfu_g_mean": 800044.6666666666,
+            "occ_mean": 0.011266666666666666,
+            "occ_cecum_mean": 0.02242,
+            "occ_transverse_mean": 0.00606,
+            "occ_descending_mean": 0.00532,
+            "stool_cfu_g_mean": 1396958.6666666667,
             "occ_fold_vs_1x": 1.0,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 1.0,
+            "occ_descending_fold_vs_1x": 1.0,
             "max_seed_occ_fold_vs_1x": 1.0,
             "seed_occ_folds_vs_1x": [
               1.0,
@@ -440,40 +489,53 @@
             "all_ledgers_closed": true
           },
           "2.0": {
-            "occ_mean": 0.0078000000000000005,
-            "stool_cfu_g_mean": 490814.0,
-            "occ_fold_vs_1x": 1.0136752136752136,
-            "max_seed_occ_fold_vs_1x": 1.0355555555555556,
+            "occ_mean": 0.009186666666666666,
+            "occ_cecum_mean": 0.02242,
+            "occ_transverse_mean": 0.00286,
+            "occ_descending_mean": 0.00228,
+            "stool_cfu_g_mean": 770142.6666666666,
+            "occ_fold_vs_1x": 1.2264150943396226,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 2.1188811188811187,
+            "occ_descending_fold_vs_1x": 2.3333333333333335,
+            "max_seed_occ_fold_vs_1x": 1.380952380952381,
             "seed_occ_folds_vs_1x": [
-              1.0176211453744493,
-              1.0355555555555556,
-              1.0048543689320388,
-              1.0053763440860215,
-              1.0071428571428571
+              1.2616487455197134,
+              1.1760299625468165,
+              1.2406639004149378,
+              1.154228855721393,
+              1.380952380952381
             ],
-            "stool_fold_vs_1x": 1.6300363613643185,
+            "stool_fold_vs_1x": 1.8138959534770183,
             "all_ledgers_closed": true
           },
           "4.0": {
-            "occ_mean": 0.007653333333333334,
-            "stool_cfu_g_mean": 284743.0,
-            "occ_fold_vs_1x": 1.033101045296167,
-            "max_seed_occ_fold_vs_1x": 1.0596330275229358,
+            "occ_mean": 0.00852,
+            "occ_cecum_mean": 0.02242,
+            "occ_transverse_mean": 0.00174,
+            "occ_descending_mean": 0.0014,
+            "stool_cfu_g_mean": 417662.0,
+            "occ_fold_vs_1x": 1.322378716744914,
+            "occ_cecum_fold_vs_1x": 1.0,
+            "occ_transverse_fold_vs_1x": 3.4827586206896552,
+            "occ_descending_fold_vs_1x": 3.8000000000000003,
+            "max_seed_occ_fold_vs_1x": 1.535294117647059,
             "seed_occ_folds_vs_1x": [
-              1.0596330275229358,
-              1.0495495495495495,
-              1.0247524752475248,
-              1.0053763440860215,
-              1.0522388059701493
+              1.380392156862745,
+              1.2610441767068272,
+              1.352941176470588,
+              1.2114882506527413,
+              1.535294117647059
             ],
-            "stool_fold_vs_1x": 2.809707935459929,
+            "stool_fold_vs_1x": 3.3447109544719575,
             "all_ledgers_closed": true
           }
         },
-        "max_occ_fold_vs_1x": 1.0370994940978078,
-        "max_seed_occ_fold_vs_1x": 1.0643776824034334,
-        "max_stool_fold_vs_1x": 2.809707935459929,
+        "max_occ_fold_vs_1x": 1.8745562130177515,
+        "max_seed_occ_fold_vs_1x": 2.0766283524904217,
+        "max_stool_fold_vs_1x": 3.3447109544719575,
         "sensitivity_within_2x": true,
+        "paired_seed_max_is_diagnostic_not_acceptance": true,
         "stool_response_recorded_not_bounded": true
       }
     },
@@ -488,26 +550,26 @@
         "any_host_scale_warning": false,
         "hydraulic_to_stool_ratio": 0.56,
         "occ_mean_per_seed": [
-          0.0157,
-          0.013233333333333335,
-          0.0124,
-          0.0169,
-          0.011633333333333334
+          0.016233333333333332,
+          0.0141,
+          0.015033333333333334,
+          0.017766666666666667,
+          0.0133
         ],
         "occ_mean_range": [
-          0.011633333333333334,
-          0.0169
+          0.0133,
+          0.017766666666666667
         ],
         "all_occ_mean_within_0p1_15pct": true,
-        "max_regional_occupancy": 0.0462,
+        "max_regional_occupancy": 0.047599999999999996,
         "stool_cfu_g_per_seed": [
-          234197.77777777778,
-          234200.0,
-          234236.11111111112,
-          234260.0,
-          234129.16666666666
+          258996.11111111112,
+          258977.22222222222,
+          259029.72222222222,
+          259038.88888888888,
+          258952.22222222222
         ],
-        "stool_cfu_g_max": 234260.0,
+        "stool_cfu_g_max": 259038.88888888888,
         "no_stool_cfu_g_overshoot": true
       },
       "area": {
@@ -516,26 +578,26 @@
         "any_host_scale_warning": false,
         "hydraulic_to_stool_ratio": 0.56,
         "occ_mean_per_seed": [
-          0.017366666666666666,
-          0.014766666666666666,
-          0.012600000000000002,
-          0.020233333333333332,
-          0.0126
+          0.017833333333333333,
+          0.016433333333333335,
+          0.015733333333333335,
+          0.019866666666666668,
+          0.013233333333333335
         ],
         "occ_mean_range": [
-          0.0126,
-          0.020233333333333332
+          0.013233333333333335,
+          0.019866666666666668
         ],
         "all_occ_mean_within_0p1_15pct": true,
-        "max_regional_occupancy": 0.0561,
+        "max_regional_occupancy": 0.0536,
         "stool_cfu_g_per_seed": [
-          242140.27777777778,
-          242265.27777777778,
-          243549.72222222222,
-          244824.44444444444,
-          238520.27777777778
+          264256.1111111111,
+          263224.44444444444,
+          265679.1666666667,
+          266151.6666666667,
+          261731.94444444444
         ],
-        "stool_cfu_g_max": 244824.44444444444,
+        "stool_cfu_g_max": 266151.6666666667,
         "no_stool_cfu_g_overshoot": true
       }
     },
@@ -544,13 +606,13 @@
   "lhs_check": {
     "n_draws": 24,
     "all_ledgers_closed": true,
-    "occ_spearman_rho": 0.7817,
-    "occ_rank_reversal_rate": 0.1884,
+    "occ_spearman_rho": 0.8163,
+    "occ_rank_reversal_rate": 0.163,
     "stool_spearman_rho": 1.0,
     "stool_rank_reversal_rate": 0.0,
     "occ_range": [
-      0.0045,
-      0.043
+      0.0047,
+      0.046967
     ]
   }
 }

@@ -615,7 +615,7 @@ propionate-class sensitivity sweep.
 | **P3-2** | `layer2.bloom_factor` | `100.0` (`0.0` disables relative halt) | Raised from `10.0` so normal crypt incubation stays unhalted (`<5% BloomHalted`); absolute spatial capacity / `max_cells` remains active |
 | **P3-3** | `yield_carbon` | `3.18` mol hexose/kg wet | Varma & Palsson 1993 C6 basis, synchronized across `FixMetabolism` and `LumenPhysio` |
 | **P3-4** | `acid_inhibition_Ki`, regional VBF SCFA, luminal maintenance | `2.0 mM` undissociated; `125 / 100 / 80 mM` C/T/D; `lumen_carbon_maintenance_rate = 2.1e-5 mol glc/(s·kg)`, `lumen_anaerobic_maintenance_factor = 5.5` | `acid_inhibition_Ki` remains configurable across `1.0–2.5 mM`; regional VBF background SCFA (`layer3.<region>_background_scfa_mol_m3`) adds to luminal SCFA in `LumenCompartment` |
-| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, streptomycin-SPF cohort background SCFA `15.8/12/10 mM`, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, conventional-rodent cohort background SCFA `63.3/50/40 mM`, and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. Host geometry/consistency tuples are separate from microbial-cohort SCFA assumptions. |
+| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, streptomycin-SPF cohort background SCFA `15.8/12/10 mM`, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, conventional-rodent cohort background SCFA `63.3/50/40 mM`, and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool, neutral mucus accessibility `0.5` pending direct porcine evidence.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. Host geometry/consistency tuples are separate from microbial-cohort SCFA assumptions. |
 | **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-3 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
 
 Rat morphology evidence note: the Enck 1989 `15.5 h` transit anchor was measured in smaller female Wistar rats near `196 g`, so the adult 400 g male preset is a composite scaling rather than one direct adult-male measurement. Snipes & Kriete 1991 (*Zeitschrift für
@@ -643,8 +643,16 @@ weight in the chow control group at final mean body weights of approximately
 `419–431 g`, versus `2.5 g/day` on purified AIN-93 diet.
 
 The host presets also carry the SPAT-10/SPAT-09 axial inner-mucus accessibility
-profile (`0.90/0.70/0.05` for cecum/transverse/descending in all shipped
-hosts). Accessibility is an internal host-preset field copied into each
+profile: `0.90/0.70/0.05` for cecum/transverse/descending in `human_mri`,
+`murine_consistent`, and `rat_consistent`. `porcine_consistent` remains at the
+neutral legacy `0.5` because retrieved porcine measurements report mucus
+thickness, not bacterial/bead penetrability: Varum et al. 2012 (*Journal of
+Pharmacy and Pharmacology*, DOI `10.1111/j.2042-7158.2011.01399.x`, pig
+cryosections as transcribed in Ginoski et al. 2025, DOI
+`10.3390/ani15192852`) report cecum `37.2`, ascending `68.1`, transverse
+`83.6`, descending `76.3`, and rectum `58.8 µm`. Thickness alone does not
+identify the sterile inner-mucus organization measured by SPAT-09/SPAT-10.
+Accessibility is an internal host-preset field copied into each
 regional Layer-2 segment, not a fitted per-campaign input. `0.5` is the
 neutral legacy point. Above `0.5` it couples penetrable mucus to bounded
 exposed-patch retention, local-pool residence, reattachment, and
@@ -666,10 +674,10 @@ separating mucus layer between bacteria and epithelium in rodent proximal
 colon but a sterile distal mucus barrier of about `35 µm` in rat and `20 µm`
 in mouse. No retrieved study reports a dimensionless transfer coefficient or
 species-specific coefficient for this kernel, so the numeric `0–1` profile,
-cross-species application, and bounded retention coefficients remain Grade-C
-structural priors. The `15x` reattachment cap is the bounded structural value
-calibrated against the joint ADV-024 mixing-decoupling and ADV-015
-demographic-null acceptance envelope in the locked CPU harness, not a
+its extension to human proximal mucus, and the bounded retention coefficients
+remain Grade-C structural priors. The `15x` reattachment cap is the bounded
+structural value calibrated against the joint ADV-024 mixing-decoupling and
+ADV-015 demographic-null acceptance envelope in the locked CPU harness, not a
 literature measurement.
 
 Microbial-cohort SCFA backgrounds are applied separately from host geometry.
@@ -873,7 +881,10 @@ particle magnitudes are not directly transferable to colicins), and positively
 charged Lys-containing peptides diffuse more slowly through mucin (Elballa et
 al. 2025, DOI `10.1186/s41120-025-00123-5`). The exact `3×` cap is therefore a
 Grade-C bounded structural translation, not a directly measured colicin
-retardation coefficient.
+retardation coefficient. The legacy explicit global `D_free_colicin` remains
+authoritative only for non-continuous burst-release colicins; continuously
+secreted microcins keep the MW-scaled coefficient unless a per-plasmid override
+is explicit.
 
 QSSA maintains four receptor-specific toxin fields (`bacteriocin_BtuB`, `bacteriocin_FepA`, `bacteriocin_CirA`, `bacteriocin_FhuA`) by default. With `chemistry.toxin_lumping = "lumped"`, it instead maintains one `bacteriocin_lumped` field containing all sources, and all receptors read that field. Nuclease colicin bursts continue to use the BtuB cross-induction path in the default mode; lumped mode makes that path read total toxin burden as well. The lumped approximation means a colicin an agent is immune to can contribute to exposure through another receptor, and can also contribute to SOS/ROS cross-induction; these are intentional scientific costs of removing receptor-specific spatial targeting.
 

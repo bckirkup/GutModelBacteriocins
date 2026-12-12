@@ -189,10 +189,11 @@ Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
   if (shelter <= 0.0) {
     return base;
   }
-  // Penetrated cells are embedded in inner mucus rather than lying at the
-  // contraction-swept outer surface. At most 95% of the entrainment is
-  // shielded even at full accessibility; at the neutral legacy point the
-  // anatomical baseline is recovered exactly.
+  // In this reduced representation, higher accessibility proxies stronger
+  // local mucosal entrapment rather than literal occupation of the inner
+  // layer. At most 95% of the entrainment is shielded even at full
+  // accessibility; at the neutral legacy point the anatomical baseline is
+  // recovered exactly.
   constexpr Real kMaxEntrainmentShelter = 0.95;
   const Real scale = std::max(1.0 - kMaxEntrainmentShelter * shelter, 0.05);
   return base * scale;
@@ -204,10 +205,11 @@ Real MucusSegment::effective_reattach_prob_per_transit() const {
   if (shelter <= 0.0) {
     return base;
   }
-  // Penetrable inner mucus retains shed cells in the local mucosal
-  // reservoir. Use a bounded 1x-15x amplification rather than interpolating
-  // toward unity: the coupling remains exact at the neutral legacy point,
-  // cannot collapse the declared reattach_p0 sensitivity axis, and stays
+  // Penetrable mucus is represented as a stronger local mucosal reservoir
+  // for shed cells. Use a bounded 1x-15x amplification rather than
+  // interpolating toward unity. The coupling remains exact at the neutral
+  // legacy point, cannot collapse the declared reattach_p0 sensitivity axis,
+  // and stays
   // probability-bounded even for exploratory large base values. The 15x cap
   // is a Grade-C structural bound calibrated against the joint ADV-024
   // mixing-decoupling and ADV-015 demographic-null acceptance envelope; it
@@ -224,9 +226,9 @@ Real MucusSegment::effective_establish_prob_single() const {
   if (shelter <= 0.0) {
     return base;
   }
-  // Contact with penetrable inner mucus is not the same as successful
-  // anchoring. The accessibility coupling therefore also amplifies the
-  // single-cell establishment kernel, but only by a bounded 1x-3x factor
+  // Contact with penetrable mucus is not the same as successful anchoring.
+  // The accessibility coupling therefore also amplifies the single-cell
+  // establishment kernel, but only by a bounded 1x-3x factor
   // (neutral -> full accessibility). This is a Grade-C structural prior;
   // no mucus-penetration paper reports an establishment probability.
   constexpr Real kMaxEstablishmentAmplification = 3.0;

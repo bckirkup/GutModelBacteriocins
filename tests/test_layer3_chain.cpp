@@ -1078,6 +1078,19 @@ void test_phase3_locked_defaults_and_presets() {
   assert(murine_scaled_up > 0.0);
   assert(murine_scaled_cells > murine_unscaled_cells * 10.0);
 
+  // Porcine stays at the neutral legacy accessibility point until a direct
+  // porcine proximal/distal mucus-penetrability measurement is sourced.
+  {
+    SimulationConfig porcine_cfg = InputParser::default_config();
+    apply_layer3_host_preset(porcine_cfg.layer3, "porcine_consistent");
+    assert(std::abs(porcine_cfg.layer3.cecum.mucus_accessibility - 0.50) <
+           1e-12);
+    assert(std::abs(porcine_cfg.layer3.transverse.mucus_accessibility - 0.50) <
+           1e-12);
+    assert(std::abs(porcine_cfg.layer3.descending.mucus_accessibility - 0.50) <
+           1e-12);
+  }
+
   // Invalid Layer-2 probability inputs must fail before any accessibility
   // coupling or clamping can launder them into valid effective probabilities.
   const auto expect_invalid_layer2_probability = [](auto mutate) {

@@ -101,15 +101,16 @@ const std::vector<Layer3HostPreset>& layer3_host_presets() {
       it->descending_mucus_accessibility = descending_access;
     };
     // Grade-C structural accessibility profiles. The measured direction is
-    // proximal partly-penetrable versus distal impenetrable inner mucus
-    // (Ermund 2013; Jakobsson 2014; Johansson 2013); no study reports a
-    // dimensionless coefficient or a human/murine/porcine species difference
-    // for this kernel. The same axial shape is therefore applied across hosts
-    // as the weakest cross-species structural prior.
+    // proximal partly-penetrable versus distal impenetrable inner mucus in
+    // mouse/rat, with direct distal human evidence (Ermund 2013; Jakobsson
+    // 2014; Johansson 2013; Kamphuis 2017). No study reports a dimensionless
+    // coefficient for this kernel. Apply the same normalized axial shape to
+    // human and the two rodents as a weak mammalian structural prior, but keep
+    // porcine neutral because no direct porcine proximal/distal penetrability
+    // measurement was retrieved.
     set_profile("human_mri", 0.90, 0.70, 0.05);
     set_profile("murine_consistent", 0.90, 0.70, 0.05);
     set_profile("rat_consistent", 0.90, 0.70, 0.05);
-    set_profile("porcine_consistent", 0.90, 0.70, 0.05);
     return presets;
   }();
   return kPresets;
