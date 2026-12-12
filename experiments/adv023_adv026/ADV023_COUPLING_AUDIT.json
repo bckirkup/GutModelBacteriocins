@@ -1,0 +1,87 @@
+{
+ "oxygen_tissue_robin_healthy": {
+  "adv012_patch_mean_oxygen": {
+   "mmHg": [
+    41.718213058419245,
+    41.77166857579229
+   ],
+   "mol_m3": [
+    0.05463,
+    0.0547
+   ],
+   "source": "experiments/adv012_checks/ADV012_POSTFIX_LEDGER.md"
+  },
+  "constants": {
+   "mmHg_mol_m3": 0.0013095,
+   "oxygen_D_free_m2_s": 2.1e-09,
+   "oxygen_epithelial_transfer_m_s": 1.2e-06,
+   "oxygen_tissue_conc_mol_m3": 0.055,
+   "oxygen_vbf_sink_per_s": 0.001
+  },
+  "first_order_attenuation_length_um": 1449.137674618944,
+  "interpretation": "FAIL under the locked constants. Cellular respiration can lower the boundary-only planar values locally, but the locked background sink alone cannot establish a <1 mmHg luminal margin at 200-500 um. The shipped Layer-1 patch depth is 100 um, so 200-500 um is a mucus-scale extrapolation using the same boundary constants, not a native Layer-1 output. Independent ADV-012 patch-scale measurements under tissue_robin_healthy reported mean oxygen 0.05463-0.05470 mol/m^3 (41.7 mmHg), corroborating the failure.",
+  "passes_lt_1mmHg_at_200um": false,
+  "passes_lt_1mmHg_at_500um": false,
+  "source_locations": [
+   "src/layer2/segment.cpp:624-655",
+   "src/io/chem_environment_config.h:31-54"
+  ],
+  "steady_planar_profiles": [
+   {
+    "domain_depth_um": 200.0,
+    "profile": {
+     "z_0um": {
+      "mmHg": 36.033090523883715,
+      "mol_m3": 0.04718533204102572
+     },
+     "z_100um": {
+      "mmHg": 35.7776370466808,
+      "mol_m3": 0.0468508157126285
+     },
+     "z_200um": {
+      "mmHg": 35.69262088745626,
+      "mol_m3": 0.04673948705212397
+     }
+    }
+   },
+   {
+    "domain_depth_um": 500.0,
+    "profile": {
+     "z_0um": {
+      "mmHg": 29.9816263339125,
+      "mol_m3": 0.039260939684258415
+     },
+     "z_100um": {
+      "mmHg": 29.365686428287855,
+      "mol_m3": 0.03845436637784294
+     },
+     "z_200um": {
+      "mmHg": 28.889638624226567,
+      "mol_m3": 0.037830981778424685
+     },
+     "z_500um": {
+      "mmHg": 28.281440270976322,
+      "mol_m3": 0.03703454603484349
+     }
+    }
+   }
+  ]
+ },
+ "propionate_reca_scfa": {
+  "decision": "Do not lock a direct propionate/SCFA-to-RecA hazard coupling from PRO-04. Any use is bounded exploratory sensitivity only and requires an explicit new mechanism parameter plus paired null validation.",
+  "implemented_coupling": "Layer-3 background SCFA is added to endogenous acetate in LumenCompartment::compute and therefore couples to weak-acid growth inhibition only. FixProphage damage input is limited to explicit damage_stimulus, nuclease exposure, and ROS induction rate.",
+  "layer3_background_scfa_mol_m3": {
+   "cecum": 125.0,
+   "descending": 80.0,
+   "transverse": 100.0
+  },
+  "pro04_evidence_class": "2.13x in-vitro and 11x in-vivo fold change in total recovered fecal phage DNA after dietary D-xylose/propionate perturbation; this integrates burst, growth, decay, and clearance and is not a direct microscopic propionate-to-RecA hazard multiplier.",
+  "prophage_coupling_present": false,
+  "source_locations": [
+   "src/layer3/layer3_config.h:134-141",
+   "src/layer3/lumen.cpp:80-84",
+   "src/fixes/fix_prophage.cpp:103-117",
+   "docs/CYCLE2_EMPIRICAL_CALIBRATION_REVIEW.md:143"
+  ]
+ }
+}
