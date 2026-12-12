@@ -1,0 +1,154 @@
+{
+ "batch_status_counts": {
+  "FAILED": 4039,
+  "SUCCEEDED": 161
+ },
+ "capacity_observation": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "compute_environment_type": "SPOT",
+  "compute_environments": [
+   "gutibm-gpu-campaign-spot-v2"
+  ],
+  "instance_types": [
+   "g5.2xlarge",
+   "g5.4xlarge",
+   "g5.8xlarge",
+   "g5.16xlarge",
+   "g4dn.2xlarge",
+   "g4dn.4xlarge",
+   "g4dn.8xlarge",
+   "g4dn.16xlarge"
+  ],
+  "interpretation": "AWS Batch maxvCpus is not the effective concurrency cap when the account-level G/VT Spot vCPU quota is lower; larger one-GPU instance types can reduce packing further.",
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 96,
+  "single_gpu_concurrency_bound_at_job_vcpus": 2,
+  "spot_g_vt_quota_code": "L-3819A6DF",
+  "spot_g_vt_quota_vcpus": 16.0
+ },
+ "execution_source_sha": "00463426de9d2affbee39e3c7f3a4fd0c535118a",
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:abb24db5e8104aee2b395ac63c33dd2d11bd8f3f604c0aa4a9d3f1f8dccf626d",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-core:1",
+ "job_queue": "gutibm-gpu-campaign",
+ "measured": {
+  "by_shard": {
+   "acute_sos_probes": {
+    "array_size": 80,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 80
+    },
+    "batch_status_counts": {
+     "FAILED": 80
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   },
+   "vitro_core": {
+    "array_size": 2880,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 2880
+    },
+    "batch_status_counts": {
+     "FAILED": 2880
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   },
+   "vivo_core": {
+    "array_size": 1200,
+    "attempt_count": {
+     "maximum": 3.0,
+     "mean": 0.14166666666666666,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 1200
+    },
+    "batch_status_counts": {
+     "FAILED": 1039,
+     "SUCCEEDED": 161
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 24.268637400000003,
+    "gpu_hours": 57.78247000000002,
+    "runtime_hours_per_arm": {
+     "maximum": 0.6073572222222222,
+     "mean": 0.35668191358024687,
+     "median": 0.32676458333333336,
+     "minimum": 0.13053222222222222,
+     "n": 162
+    }
+   },
+   "vivo_targeted_sublethal": {
+    "array_size": 40,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 40
+    },
+    "batch_status_counts": {
+     "FAILED": 40
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   }
+  },
+  "canonical_cost_assumption": "approximate us-east-1 g5.2xlarge Spot table price; placement pool may mix single-GPU types",
+  "cost_usd_at_g5_2xlarge_spot_table": 24.268637400000003,
+  "gpu_hours": 57.78247000000002
+ },
+ "run_id": "99177f8fc3f8",
+ "shards": {
+  "acute_sos_probes": {
+   "array_job_id": "161a9ee7-b176-4b8a-b050-039549802bfa",
+   "array_size": 80,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/acute_sos_probes",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/acute_sos_probes",
+   "job_name": "spec14-prophage-core-acute-sos-probes-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/acute_sos_probes"
+  },
+  "vitro_core": {
+   "array_job_id": "4a249922-2c09-4000-bfb4-21199128cbce",
+   "array_size": 2880,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vitro_core",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vitro_core",
+   "job_name": "spec14-prophage-core-vitro-core-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vitro_core"
+  },
+  "vivo_core": {
+   "array_job_id": "e4dd7c74-9322-4a7f-82f5-71df1327f59b",
+   "array_size": 1200,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vivo_core",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vivo_core",
+   "job_name": "spec14-prophage-core-vivo-core-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vivo_core"
+  },
+  "vivo_targeted_sublethal": {
+   "array_job_id": "372f3677-c2e1-4370-8d36-5833af90381a",
+   "array_size": 40,
+   "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/checkpoints/vivo_targeted_sublethal",
+   "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/inputs/vivo_targeted_sublethal",
+   "job_name": "spec14-prophage-core-vivo-targeted-sublethal-00463426",
+   "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_prophage_biocontainment_prioritized_core/00463426/99177f8fc3f8/outputs/vivo_targeted_sublethal"
+  }
+ },
+ "submitted_at_epoch": 1796918123
+}
