@@ -164,7 +164,9 @@ struct LivePatchState {
   std::unique_ptr<Simulation> sim;
   std::vector<Agent> harvested_singles;   // washout exports pending packets
   std::vector<Agent> harvested_fragment;  // contraction exports pending packet
-  Real pending_fragment_fraction = 0.0;   // armed before sim.step for the hook
+  Real pending_fragment_fraction = 0.0;      // legacy loss envelope pre-step
+  Real pending_fragment_harvest_scale = 1.0;   // per-cell harvest probability
+  RNG fragment_rng;                            // accessibility shelter draws
   Patch shadow;                           // tabulated twin for the discrepancy
   Real window_start_time = -1;
   bool shadow_valid = false;

@@ -209,8 +209,8 @@ Real MucusSegment::effective_reattach_prob_per_transit() const {
   // for shed cells. Use a bounded 1x-15x amplification rather than
   // interpolating toward unity. The coupling remains exact at the neutral
   // legacy point, cannot collapse the declared reattach_p0 sensitivity axis,
-  // and stays
-  // probability-bounded even for exploratory large base values. The 15x cap
+  // and stays probability-bounded even for exploratory large base values.
+  // The 15x cap
   // is a Grade-C structural bound calibrated against the joint ADV-024
   // mixing-decoupling and ADV-015 demographic-null acceptance envelope; it
   // is not a literature-measured transfer coefficient.
@@ -263,6 +263,10 @@ Real MucusSegment::patch_access_weight(PatchType type) const {
 }
 
 Real MucusSegment::reattachment_surface_scale() const {
+  // Multiplying the attempt probability by this mean access weight and then
+  // drawing a weighted target is not double-counting: the conditional target
+  // draw divides by the same total weight, so the marginal attempt rate into
+  // patch i is proportional to its own access weight.
   if (accessibility_penetration_scale() >= 1.0 || patches_.empty()) {
     return 1.0;
   }
@@ -954,6 +958,9 @@ void MucusSegment::init_live_slots() {
       live_cfg.initial_strains.push_back(s);
     }
     mucin_diffusivity::apply_to_live_config(live_cfg);
+    state.fragment_rng.seed(mix_seed(cfg_->seed,
+                                     static_cast<uint64_t>(patch.id),
+                                     tag_hash("live_fragment")));
     state.sim->init(live_cfg);
 
     // Namespace cell tags and founder lineage IDs per live slot using
@@ -1008,11 +1015,19 @@ void MucusSegment::init_live_slots() {
           n, static_cast<Int>(std::ceil(st.pending_fragment_fraction *
                                         static_cast<Real>(n))));
       // Fragment = contiguous downstream chunk: sort indices by x desc.
+      // The ceil keeps the legacy neutral contraction envelope bit-exact.
+      // Accessibility shelter then acts as a per-cell harvest probability
+      // inside that envelope: without this stochastic rescue, a singleton
+      // rounded up to one could never benefit from reduced entrainment.
       std::sort(order.begin(), order.end(),
                 [&agents](Int a, Int b) {
                   return agents[a].x[0] > agents[b].x[0];
                 });
       for (Int i = 0; i < take; ++i) {
+        if (st.pending_fragment_harvest_scale < 1.0 &&
+            !st.fragment_rng.bernoulli(st.pending_fragment_harvest_scale)) {
+          continue;
+        }
         Agent& a = agents[order[static_cast<size_t>(i)]];
         st.harvested_fragment.push_back(a);
         a.state = PhenoState::DEAD;
@@ -1052,8 +1067,16 @@ void MucusSegment::init_live_slots() {
 
 void MucusSegment::step_live(Patch& patch, Real dt) {
   LivePatchState& st = live_.at(patch.id);
+  const Real base_fragment_fraction = cfg_->layer2.agent_loss_fraction;
+  const Real sheltered_fragment_fraction =
+      effective_agent_loss_fraction(patch.type);
   st.pending_fragment_fraction =
-      patch.disrupted ? effective_agent_loss_fraction(patch.type) : 0.0;
+      patch.disrupted ? base_fragment_fraction : 0.0;
+  st.pending_fragment_harvest_scale =
+      base_fragment_fraction > 0.0
+          ? std::clamp(sheltered_fragment_fraction / base_fragment_fraction,
+                       0.0, 1.0)
+          : 1.0;
   const Int born_before = st.last_live_birth_count;
   const Int sos_before = st.last_live_sos_lysis_count;
   const Int kill_before = st.last_live_toxin_kill_count;

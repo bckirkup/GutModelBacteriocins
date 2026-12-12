@@ -605,6 +605,53 @@ SimulationConfig live_cfg_for_test() {
   return cfg;
 }
 
+int singleton_live_contraction_survivors(Real accessibility, int n_seeds) {
+  int survivors = 0;
+  for (int i = 0; i < n_seeds; ++i) {
+    SimulationConfig cfg = live_cfg_for_test();
+    cfg.seed = static_cast<uint64_t>(3000 + i);
+    cfg.initial_strains.front().mu_max = 0.0;
+    auto& l = cfg.layer2;
+    l.initial_founder_cells = 1;
+    l.contraction_rate_per_min = 60.0;
+    l.agent_loss_fraction = 1.0;
+    l.mucus_accessibility = accessibility;
+    l.crypt = {0.0, 1.0, 0.0, 2.0};
+    l.exposed_proximal = {1.0, 1.0, 0.0, 1.0};
+    l.exposed_distal = {0.0, 1.0, 0.0, 0.5};
+
+    MucusSegment seg;
+    seg.init(cfg);
+    assert(seg.patches()[0].live);
+    Int founders = 0;
+    seg.for_each_colonist([&founders](const Agent&) { ++founders; });
+    assert(founders == 1);
+    seg.step(cfg.time.bio_dt);
+    assert(seg.ledger_closed());
+    if (seg.ledger().contraction_departures == 0) {
+      ++survivors;
+    }
+  }
+  return survivors;
+}
+
+// High-accessibility entrainment shelter must also act in sparse live
+// patches. The legacy integer ceil still defines the downstream fragment
+// envelope, but sheltered cells inside that envelope are retained
+// probabilistically; a singleton is therefore no longer doomed whenever a
+// contraction fires.
+void test_live_patch_accessibility_shelters_sparse_contraction() {
+  constexpr int kSeeds = 12;
+  const int neutral_survivors =
+      singleton_live_contraction_survivors(0.5, kSeeds);
+  const int sheltered_survivors =
+      singleton_live_contraction_survivors(1.0, kSeeds);
+  assert(neutral_survivors == 0);
+  assert(sheltered_survivors > 0);
+  std::cout << "live_accessibility_shelter: survivors=" << sheltered_survivors
+            << '/' << kSeeds << " neutral=" << neutral_survivors << '\n';
+}
+
 // Biological deaths inside the live engine book into
 // ledger_.biological_deaths: with basal SOS lysis forcing kills while
 // contraction harvests fragments, closure must hold at every step —
@@ -2727,6 +2774,7 @@ int main() {
   test_live_patch_pool_influx();
   test_live_patch_pool_handoff();
   test_live_patch_seed_invariance();
+  test_live_patch_accessibility_shelters_sparse_contraction();
   test_audit_slot_admits_mechanism_config();
   test_layer2_io_dedup_horizon_and_provenance();
   test_single_slot_patch_indices_bitwise_parity();
