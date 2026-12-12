@@ -215,6 +215,17 @@ const Layer3RegionConfig& ColonicChain::region_cfg(RegionKind r) const {
 
 void ColonicChain::validate_config() const {
   const Layer3Config& c = cfg_->layer3;
+  const Layer2Config& l2 = cfg_->layer2;
+  const auto invalid_probability = [](Real p) {
+    return !std::isfinite(p) || p < 0.0 || p > 1.0;
+  };
+  if (invalid_probability(l2.reattach_prob_per_transit) ||
+      invalid_probability(l2.establish_prob_single) ||
+      invalid_probability(l2.crypt.disruption_prob)) {
+    throw ConfigError(
+        "layer2 reattachment/establishment/crypt-disruption probabilities "
+        "out of range");
+  }
   if (c.n_patches_per_region <= 0 || c.n_patches_per_region > 0x10000) {
     throw ConfigError("layer3.n_patches_per_region out of range");
   }

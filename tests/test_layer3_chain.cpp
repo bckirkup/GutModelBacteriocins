@@ -992,12 +992,14 @@ void test_phase3_locked_defaults_and_presets() {
         "{\n"
         "  \"layer3\": {\n"
         "    \"cecum_transit_h\": 6.25,\n"
+        "    \"cecum_background_scfa_mol_m3\": 7.0,\n"
         "    \"host_preset\": \"murine_consistent\"\n"
         "  }\n"
         "}\n";
     assert(ConfigJson::parse_document(parsed, doc));
     assert(parsed.layer3.host_preset == "murine_consistent");
     assert(std::abs(parsed.layer3.cecum.transit_h - 6.25) < 1e-12);
+    assert(std::abs(parsed.layer3.cecum.background_scfa_mol_m3 - 7.0) < 1e-12);
     assert(std::abs(parsed.layer3.transverse.transit_h - 2.0) < 1e-12);
     assert(parsed.layer3.scale_pool_exit_by_area_fraction);
   }
@@ -1065,6 +1067,27 @@ void test_phase3_locked_defaults_and_presets() {
   assert(murine_unscaled_up == 0.0);
   assert(murine_scaled_up > 0.0);
   assert(murine_scaled_cells > murine_unscaled_cells * 10.0);
+
+  // Accessibility compounding must not launder invalid Layer-2 probabilities
+  // through clamping before MucusSegment validation can reject them.
+  const auto expect_invalid_layer2_probability = [](auto mutate) {
+    SimulationConfig bad = base_cfg();
+    mutate(bad);
+    bool threw = false;
+    try {
+      ColonicChain chain;
+      chain.init(bad);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    assert(threw);
+  };
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.establish_prob_single = 1.2; });
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.reattach_prob_per_transit = -0.1; });
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.crypt.disruption_prob = 1.2; });
 
 #ifdef GUTIBM_HDF5
   // Verify murine_consistent checkpoint/restore preserves exit_upscale closure.
