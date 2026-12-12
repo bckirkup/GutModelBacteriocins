@@ -7,6 +7,7 @@ iron 5e-5 mol/m^3) and varies only the exogenous basal SOS probe rate.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -28,16 +29,24 @@ CARBON = 1.0e-2
 YIELD_CARBON = 3.18
 
 
-def emit_package(output_root: Path) -> Path:
-    package_dir = prepare_output_directory(output_root / "adv026_probe_rescue_package")
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
+    parser.add_argument("--probe-rates", type=float, nargs="+", default=list(PROBE_RATES))
+    parser.add_argument("--package-dir-name", default="adv026_probe_rescue_package")
+    return parser.parse_args(argv)
+
+
+def emit_package(output_root: Path, seeds: list[int], probe_rates: list[float], package_dir_name: str) -> Path:
+    package_dir = prepare_output_directory(output_root / package_dir_name)
     if any(package_dir.iterdir()):
         raise FileExistsError(f"refusing to reuse non-empty package directory: {package_dir}")
     jobs_root = prepare_output_directory(package_dir / "jobs")
     rows = []
     index = 0
-    for rate in PROBE_RATES:
+    for rate in probe_rates:
         rate_tag = f"{rate:.0e}".replace("+", "")
-        for seed in SEEDS:
+        for seed in seeds:
             for treatment in TREATMENTS:
                 cfg, metadata = build_lowiron_arm(CARBON, YIELD_CARBON, treatment, seed)
                 cfg["sos_basal_rate"] = rate
@@ -63,11 +72,11 @@ def emit_package(output_root: Path) -> Path:
         "package": "adv026_probe_rescue_cpu",
         "array_size": len(rows),
         "arms": rows,
-        "paired_seed_count": len(SEEDS),
-        "seeds": SEEDS,
+        "paired_seed_count": len(seeds),
+        "seeds": seeds,
         "carbon_boundary_conc_mol_m3": CARBON,
         "yield_carbon_mol_per_kg": YIELD_CARBON,
-        "probe_rates_per_s": list(PROBE_RATES),
+        "probe_rates_per_s": list(probe_rates),
         "treatments": list(TREATMENTS),
         "shared_kill_null_control": CONTROL_TREATMENT,
     }
@@ -75,9 +84,10 @@ def emit_package(output_root: Path) -> Path:
     return package_dir
 
 
-def main() -> int:
-    package_dir = emit_package(prepare_output_directory(ROOT / "generated"))
-    print(json.dumps({"package": "adv026_probe_rescue_cpu", "array_size": 40, "path": str(package_dir)}, sort_keys=True))
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    package_dir = emit_package(prepare_output_directory(ROOT / "generated"), args.seeds, args.probe_rates, args.package_dir_name)
+    print(json.dumps({"package": "adv026_probe_rescue_cpu", "array_size": len(args.seeds) * len(args.probe_rates) * len(TREATMENTS), "path": str(package_dir)}, sort_keys=True))
     return 0
 
 
