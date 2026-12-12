@@ -28,6 +28,7 @@ INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PREFIX_ROOT = "adv023_intercept_bridge"
 JOB_QUEUE = "gutibm-gpu-practice"
+MAX_ARRAY_SIZE = 10000
 JOB_ROLE = "arn:aws:iam::994254241749:role/gutibm-batch-job-role"
 EXECUTION_ROLE = "arn:aws:iam::994254241749:role/gutibm-batch-execution-role"
 
@@ -111,7 +112,10 @@ def load_manifest(package_dir: Path) -> dict[str, Any]:
 
 def validated_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     rows = sorted(manifest.get("arms", []), key=lambda row: int(row["array_index"]))
-    expected = list(range(int(manifest["array_size"])))
+    array_size = int(manifest["array_size"])
+    if not 0 < array_size <= MAX_ARRAY_SIZE or len(rows) > MAX_ARRAY_SIZE:
+        raise ValueError("manifest array size is outside the bounded bridge limit")
+    expected = list(range(array_size))
     if [int(row["array_index"]) for row in rows] != expected:
         raise ValueError("manifest array indexes are not contiguous")
     return rows

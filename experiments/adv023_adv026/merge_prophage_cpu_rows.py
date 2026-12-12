@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO / "experiments" / "prophage_biocontainment"))
 
 import analyze as prophage_analyze
 from collect_bridge_outputs import write_rows
+from gut_ibm_tools.path_utils import validate_input_path
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -33,7 +34,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def read_rows(path: Path) -> list[dict[str, Any]]:
-    with path.open(newline="") as handle:
+    with validate_input_path(path).open(newline="") as handle:
         return [dict(row) for row in csv.DictReader(handle)]
 
 

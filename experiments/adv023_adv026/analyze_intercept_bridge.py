@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "experiments" / "prophage_biocontainment"))
 import analyze as prophage_analyze
-from gut_ibm_tools.path_utils import write_text_file
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 BASELINE_WS2_CSV = REPO / "experiments" / "spec14_sec8" / "WORKSTREAM2A_CONFIRMATION_PER_ARM.csv"
 CANARY_SNAPSHOT = REPO / "experiments" / "prophage_biocontainment" / "canary_snapshot"
@@ -43,7 +43,7 @@ def number(value: Any) -> float:
 
 
 def read_rows(path: Path) -> list[dict[str, Any]]:
-    with path.open(newline="") as handle:
+    with validate_input_path(path).open(newline="") as handle:
         return [dict(row) for row in csv.DictReader(handle)]
 
 
