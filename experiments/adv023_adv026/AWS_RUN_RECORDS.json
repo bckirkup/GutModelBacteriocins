@@ -1,0 +1,68 @@
+{
+ "batch_runs": {
+  "adv026_lowiron_array_duplicate": {
+   "array_job_id": "773664bf-d052-4e35-8a1f-cb7eb6922b5b",
+   "array_size": 80,
+   "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:da0bdf44074bdda7ad9aff741f2e525f1846dea593330782ae16608525c65d4d",
+   "image_revision": "ddeec152323789949ca03a7e9163b4aec338d04a",
+   "job_queue": "gutibm-gpu-practice",
+   "note": "queued behind GPU jobs; final ADV-026 readout used the validated local CPU fallback instead",
+   "platform": "aws_batch_cpu",
+   "run_id": "026advarray01",
+   "status_counts_at_readout": {
+    "RUNNABLE": 80
+   }
+  },
+  "prophage_locked_bridge": {
+   "array_job_id": "4206d449-d510-4b80-8554-a14be909062e",
+   "array_size": 45,
+   "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:694c5624f90244f87bf2128751fe8d902a0d78a37ab11dbf561e879a838f1bde",
+   "image_revision": "6808235f0b4b336470b3bde85e2d994a9a6f39e9",
+   "job_queue": "gutibm-gpu-practice",
+   "platform": "aws_batch_gpu",
+   "row_substitution": "indices 36-44 needed for seeds 13-15 were executed locally on CPU and preferred in the merged CSV; remaining Batch children are duplicate measurements and do not affect the readout",
+   "run_id": "023propharray01",
+   "status_counts_after_required_rows_were_complete": {
+    "RUNNABLE": 5,
+    "RUNNING": 2,
+    "SUCCEEDED": 38
+   }
+  },
+  "ws2a_locked_bridge": {
+   "array_job_id": "c6bc117a-5232-43dd-8e17-437accf12847",
+   "array_size": 90,
+   "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:35d480dfceec71aea599155cf5145d4c41a95b5b2e0eb7a636a3a44c7c05ad51",
+   "image_revision": "6808235f0b4b336470b3bde85e2d994a9a6f39e9",
+   "job_queue": "gutibm-gpu-practice",
+   "platform": "aws_batch_cpu",
+   "run_id": "023ws2aarray01",
+   "status_counts_at_readout": {
+    "SUCCEEDED": 90
+   }
+  }
+ },
+ "generated_at_utc": "2026-12-12T19:11:39Z",
+ "local_cpu_fallback": {
+  "adv026_rows": 120,
+  "binary_sha256": "d665031813398e2ad837fddcaf3a7d419fa05e191b1596ad7912d0c602d78688",
+  "engine_source_commit": "ddeec152323789949ca03a7e9163b4aec338d04a",
+  "engine_source_note": "no src or parser test changes between ddeec15 and the readout commits; later commits are experiment scripts/results only",
+  "vivo_prophage_indices_preferred": [
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44
+  ]
+ },
+ "note": "Raw HDF5 outputs were analyzed in local ignored run caches or generated package directories and were not committed.",
+ "smoke_validations": {
+  "adv026_cpu": "job a0d31c17-2712-4cb2-ba15-bec2011ed91a reached horizon; seed 20261201 high-carbon locked-yield ColIa had 10 SOS inductions and FepA/CirA 2.739",
+  "prophage_vivo_gpu": "job dab4c896-1932-471b-b069-5439ac2b8930 reached the 10-day horizon on SHA 6808235 without restart truncation",
+  "ws2a_cpu": "locked CPU image reached horizon end-to-end before array submission"
+ }
+}

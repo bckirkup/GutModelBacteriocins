@@ -1,0 +1,455 @@
+{
+ "adv026": {
+  "adv026_fe5e-05_c1e-02_y0.5": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 6.0,
+     "median_receptor_expression": 2.747971550304323,
+     "median_sos_inductions": 6.0,
+     "median_tail_separation_dec": 0.03054157361377066,
+     "min_receptor_expression": 2.731846882334477,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.09375
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 5.0,
+     "median_receptor_expression": 2.74633128539774,
+     "median_sos_inductions": 6.0,
+     "median_tail_separation_dec": 0.02784892873868028,
+     "min_receptor_expression": 2.730112696904926,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.21875
+    }
+   }
+  },
+  "adv026_fe5e-05_c1e-02_y3.18": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 7.0,
+     "median_receptor_expression": 2.7369083555596814,
+     "median_sos_inductions": 8.0,
+     "median_tail_separation_dec": 0.03467603403911762,
+     "min_receptor_expression": 2.7193730872425474,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.0625
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 6.0,
+     "median_receptor_expression": 2.739949437346709,
+     "median_sos_inductions": 5.0,
+     "median_tail_separation_dec": 0.030902739528594972,
+     "min_receptor_expression": 2.7193730872425474,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.15625
+    }
+   }
+  },
+  "adv026_fe5e-05_c1e-02_y3.18_r1e-05": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 19.0,
+     "median_receptor_expression": 2.7442503440799,
+     "median_sos_inductions": 18.0,
+     "median_tail_separation_dec": 0.17176002865567028,
+     "min_receptor_expression": 2.7215576642150743,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": true,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.3125
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 17.0,
+     "median_receptor_expression": 2.735276705911843,
+     "median_sos_inductions": 17.0,
+     "median_tail_separation_dec": 0.10348134162050739,
+     "min_receptor_expression": 2.719639267296976,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": true,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.3125
+    }
+   }
+  },
+  "adv026_fe5e-05_c1e-02_y3.18_r6e-06": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 11.0,
+     "median_receptor_expression": 2.737951719492377,
+     "median_sos_inductions": 11.0,
+     "median_tail_separation_dec": 0.011575422998735041,
+     "min_receptor_expression": 2.7262788558732036,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": true,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.3125
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 12.0,
+     "median_receptor_expression": 2.739193040790696,
+     "median_sos_inductions": 12.0,
+     "median_tail_separation_dec": 0.006649844442134317,
+     "min_receptor_expression": 2.7227936786036873,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": true,
+     "passes_receptor_min_2p7": true,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.5
+    }
+   }
+  },
+  "adv026_fe5e-05_c5e-03_y0.5": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 3.0,
+     "median_receptor_expression": 2.6964371632547106,
+     "median_sos_inductions": 3.0,
+     "median_tail_separation_dec": 0.021236253889923545,
+     "min_receptor_expression": 2.6871115082735764,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": false,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.21875
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 2.0,
+     "median_receptor_expression": 2.6964371632547106,
+     "median_sos_inductions": 2.0,
+     "median_tail_separation_dec": 0.021236253889923545,
+     "min_receptor_expression": 2.686103954339254,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": false,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.3125
+    }
+   }
+  },
+  "adv026_fe5e-05_c5e-03_y3.18": {
+   "dysbiosis_guard_halts": 0,
+   "n_seeds": 5,
+   "producers": {
+    "colB_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 3.0,
+     "median_receptor_expression": 2.6889531814758034,
+     "median_sos_inductions": 3.0,
+     "median_tail_separation_dec": 0.051801155332347686,
+     "min_receptor_expression": 2.685706443080545,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": false,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.5
+    },
+    "colIa_producer": {
+     "bounded_estimator_finite_fraction": 1.0,
+     "median_mortality_lysis": 3.0,
+     "median_receptor_expression": 2.68991321411437,
+     "median_sos_inductions": 3.0,
+     "median_tail_separation_dec": 0.051801155332347686,
+     "min_receptor_expression": 2.6869353176656037,
+     "passes_killing_p_lt_0p05": false,
+     "passes_lysis_10_to_30": false,
+     "passes_receptor_min_2p7": false,
+     "valid_pairs": 5,
+     "wilcoxon_greater_p": 0.40625
+    }
+   }
+  }
+ },
+ "prophage": {
+  "aggregate": {
+   "vitro|hazard_effect_per_s": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 107.01935467120612,
+    "median_locked_pr529": 2.1286991330207654e-07,
+    "median_percent_shift": -78.41862037271925,
+    "median_pre_pr529": 6.939184380584119e-07,
+    "n": 10
+   },
+   "vitro|induction_count_effect": {
+    "finite_percent_n": 8,
+    "median_abs_percent_shift": 100.0,
+    "median_locked_pr529": 0.5,
+    "median_percent_shift": -100.0,
+    "median_pre_pr529": 4.5,
+    "n": 10
+   },
+   "vivo|hazard_effect_per_s": {
+    "finite_percent_n": 5,
+    "median_abs_percent_shift": 174.84424301180414,
+    "median_locked_pr529": -1.4395396453884773e-08,
+    "median_percent_shift": -141.97725043851509,
+    "median_pre_pr529": 3.341016691069065e-08,
+    "n": 5
+   },
+   "vivo|induction_count_effect": {
+    "finite_percent_n": 5,
+    "median_abs_percent_shift": 100.02240645305848,
+    "median_locked_pr529": 1.0,
+    "median_percent_shift": 100.02240645305848,
+    "median_pre_pr529": -3654.0,
+    "n": 5
+   }
+  },
+  "archived_baseline_note": "pre-PR529 snapshots; verified zero src/ diff from PR526 SHA 13041bba through PR528 execution SHA 00463426"
+ },
+ "workstream2a": {
+  "aggregate": {
+   "eff1pM_nutrient_hetero60|producer_minus_kill_null|late_bounded_score_delta": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM_nutrient_hetero60|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM_nutrient_hetero60|producer_minus_kill_null|lysis_count_delta": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 100.0,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": 0.0,
+    "median_pre_pr529": 0.5,
+    "n": 10
+   },
+   "eff1pM_nutrient_hetero60|producer_minus_kill_null|slope_delta_dec_per_h": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 100.0,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": -100.0,
+    "median_pre_pr529": 0.04686853100315109,
+    "n": 10
+   },
+   "eff1pM_nutrient_hetero60|producer_minus_kill_null|tail_separation_dec": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 100.00000000000001,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": -100.00000000000001,
+    "median_pre_pr529": 0.32924051778496344,
+    "n": 10
+   },
+   "eff1pM|producer_minus_kill_null|late_bounded_score_delta": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.10237149525115886,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.015393723575675205,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM|producer_minus_kill_null|lysis_count_delta": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 99.10714285714286,
+    "median_locked_pr529": 0.5,
+    "median_percent_shift": -96.66811846689896,
+    "median_pre_pr529": 18.5,
+    "n": 10
+   },
+   "eff1pM|producer_minus_kill_null|slope_delta_dec_per_h": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 81.17176596880947,
+    "median_locked_pr529": 0.03700895648363742,
+    "median_percent_shift": -81.17176596880947,
+    "median_pre_pr529": 0.1936409975213825,
+    "n": 10
+   },
+   "eff1pM|producer_minus_kill_null|tail_separation_dec": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 97.00506441273204,
+    "median_locked_pr529": 0.05423658149037802,
+    "median_percent_shift": -97.00506441273204,
+    "median_pre_pr529": 1.7233365129876153,
+    "n": 10
+   },
+   "eff1pM|producer_minus_null|late_bounded_score_delta": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.10237149525115886,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM|producer_minus_null|late_rate_contrast_delta_per_h": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.012989498797848695,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff1pM|producer_minus_null|lysis_count_delta": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 98.1947988490146,
+    "median_locked_pr529": 3.0,
+    "median_percent_shift": -98.1947988490146,
+    "median_pre_pr529": 163.0,
+    "n": 10
+   },
+   "eff1pM|producer_minus_null|slope_delta_dec_per_h": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 97.20368445664901,
+    "median_locked_pr529": 0.0064686499641080225,
+    "median_percent_shift": -97.20368445664901,
+    "median_pre_pr529": 0.18868843409433547,
+    "n": 10
+   },
+   "eff1pM|producer_minus_null|tail_separation_dec": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 101.43676472961414,
+    "median_locked_pr529": -0.023479767207699755,
+    "median_percent_shift": -101.43676472961414,
+    "median_pre_pr529": 1.4693139094852088,
+    "n": 10
+   },
+   "eff3nM|producer_minus_kill_null|late_bounded_score_delta": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.060878273011710476,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff3nM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.02015303920299996,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff3nM|producer_minus_kill_null|lysis_count_delta": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 100.0,
+    "median_locked_pr529": 1.5,
+    "median_percent_shift": 100.0,
+    "median_pre_pr529": -16.5,
+    "n": 10
+   },
+   "eff3nM|producer_minus_kill_null|slope_delta_dec_per_h": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 41.862068120017675,
+    "median_locked_pr529": 0.040457619853151355,
+    "median_percent_shift": -28.56750201405815,
+    "median_pre_pr529": 0.05138586754520457,
+    "n": 10
+   },
+   "eff3nM|producer_minus_kill_null|tail_separation_dec": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 102.79415173956892,
+    "median_locked_pr529": 0.016287491899653415,
+    "median_percent_shift": -97.35976404457634,
+    "median_pre_pr529": 0.24928558199808398,
+    "n": 10
+   },
+   "eff44p3nM|producer_minus_kill_null|late_bounded_score_delta": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.0,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff44p3nM|producer_minus_kill_null|late_rate_contrast_delta_per_h": {
+    "finite_percent_n": 0,
+    "median_abs_percent_shift": NaN,
+    "median_locked_pr529": 0.028904809905246964,
+    "median_percent_shift": NaN,
+    "median_pre_pr529": NaN,
+    "n": 10
+   },
+   "eff44p3nM|producer_minus_kill_null|lysis_count_delta": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 100.0,
+    "median_locked_pr529": 1.0,
+    "median_percent_shift": 86.36363636363637,
+    "median_pre_pr529": -4.5,
+    "n": 10
+   },
+   "eff44p3nM|producer_minus_kill_null|slope_delta_dec_per_h": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 164.77743725875825,
+    "median_locked_pr529": 0.035751247270959186,
+    "median_percent_shift": 100.15911156418164,
+    "median_pre_pr529": 0.0207809667546981,
+    "n": 10
+   },
+   "eff44p3nM|producer_minus_kill_null|tail_separation_dec": {
+    "finite_percent_n": 10,
+    "median_abs_percent_shift": 84.37063060976342,
+    "median_locked_pr529": 0.0029815816252503763,
+    "median_percent_shift": -66.2562957908255,
+    "median_pre_pr529": 0.0706994050106277,
+    "n": 10
+   }
+  },
+  "nutrient_equifinality_ridge": {
+   "eff1pM_nutrient_hetero60": {
+    "median_tail_separation_dec": 0.0,
+    "median_treatment_lysis_count": 0.0,
+    "n": 10
+   },
+   "eff3nM": {
+    "median_tail_separation_dec": 0.016287491899653415,
+    "median_treatment_lysis_count": 4.5,
+    "n": 10
+   },
+   "wilcoxon": {
+    "n_paired_seeds": 10,
+    "p_value": 0.001953125,
+    "passes_p_lt_0p01": true,
+    "statistic_target": "eff3nM_minus_eff1pM_nutrient_hetero60 treatment lysis_count"
+   }
+  }
+ }
+}
