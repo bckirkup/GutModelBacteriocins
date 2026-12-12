@@ -281,6 +281,8 @@ void MucusSegment::write_provenance(const std::string& path) const {
       << ",\n";
   out << "  \"establish_prob_single\": " << c.establish_prob_single << ",\n";
   out << "  \"establish_ratio\": " << c.establish_ratio << ",\n";
+  out << "  \"mucus_accessibility\": " << c.mucus_accessibility << ",\n";
+  out << "  \"mucin_diffusivity_model\": \"layer23_mw_charge_v1\",\n";
   write_live_physics_json(out, c);
   out << "  \"termination_cause\": \""
       << termination_cause_name(termination_cause_) << "\",\n";

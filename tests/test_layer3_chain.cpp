@@ -20,6 +20,7 @@
 #include "layer3_config.h"
 #include "lumen.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "path_utils.h"
 #include "plasmid.h"
 #include "segment.h"
@@ -238,7 +239,9 @@ void test_lumen_exemplar_genotype() {
   auto& strain = cfg.initial_strains.front();
   test::declare_resistant_founder(strain);
 
-  const Real expected_ret = test::declared_cluster_retardation(cfg);
+  const Real expected_ret = mucin_diffusivity::charge_retardation(
+      PlasmidLibrary::find("ColE1")->cluster.pI,
+      cfg.fixes.bacteriocin.mucin_charge.ph);
   const Int btub = to_underlying(ReceptorType::BtuB);
 
   ColonicChain chain;
@@ -883,11 +886,12 @@ void test_phase3_locked_defaults_and_presets() {
   assert(std::abs(physio.carbon_maintenance_rate - 2.1e-5) < 1e-12);
   assert(std::abs(physio.anaerobic_maintenance_factor - 5.5) < 1e-12);
 
-  // P3-5: Registry contains human_mri, murine_consistent, porcine_consistent,
-  // all with host_scale_warning == false.
-  assert(layer3_host_presets().size() >= 3);
+  // P3-5/ADV-013: registry contains human, murine, rat, and porcine
+  // consistent presets, all with host_scale_warning == false.
+  assert(layer3_host_presets().size() >= 4);
   for (const char* preset_name :
-       {"human_mri", "murine_consistent", "porcine_consistent"}) {
+       {"human_mri", "murine_consistent", "rat_consistent",
+        "porcine_consistent"}) {
     const Layer3HostPreset* p = find_layer3_host_preset(preset_name);
     assert(p != nullptr);
     SimulationConfig pcfg = InputParser::default_config();
@@ -903,6 +907,61 @@ void test_phase3_locked_defaults_and_presets() {
     assert(hsc.hydraulic_to_stool_ratio >= 0.2 &&
            hsc.hydraulic_to_stool_ratio <= 20.0);
   }
+  // ADV-018 locked human gross-area split: 0.30 m^2 total, distributed
+  // 29.1% / 32.7% / 38.3% across the three Layer-3 regions.
+  {
+    SimulationConfig human = InputParser::default_config();
+    assert(std::abs(human.layer3.cecum.mucus_accessibility - 0.50) < 1e-12);
+    assert(std::abs(human.layer3.transverse.mucus_accessibility - 0.50) <
+           1e-12);
+    assert(std::abs(human.layer3.descending.mucus_accessibility - 0.50) <
+           1e-12);
+    apply_layer3_host_preset(human.layer3, "human_mri");
+    assert(std::abs(human.layer3.cecum.mucosal_area_m2 - 0.087) < 1e-12);
+    assert(std::abs(human.layer3.transverse.mucosal_area_m2 - 0.098) < 1e-12);
+    assert(std::abs(human.layer3.descending.mucosal_area_m2 - 0.115) < 1e-12);
+    const Real total_area = human.layer3.cecum.mucosal_area_m2 +
+                            human.layer3.transverse.mucosal_area_m2 +
+                            human.layer3.descending.mucosal_area_m2;
+    assert(std::abs(total_area - 0.30) < 1e-12);
+    assert(std::abs(human.layer3.cecum.mucus_accessibility - 0.90) < 1e-12);
+    assert(std::abs(human.layer3.transverse.mucus_accessibility - 0.70) < 1e-12);
+    assert(std::abs(human.layer3.descending.mucus_accessibility - 0.05) < 1e-12);
+  }
+
+  // ADV-013 locked rat tuple and hydraulic consistency. The numerical tuple
+  // is the primary-specification acceptance value, not a fitted constant.
+  {
+    const Layer3HostPreset* rat = find_layer3_host_preset("rat_consistent");
+    assert(rat != nullptr);
+    assert(std::abs(rat->cecum_transit_h - 9.5) < 1e-12);
+    assert(std::abs(rat->transverse_transit_h - 3.5) < 1e-12);
+    assert(std::abs(rat->descending_transit_h - 2.5) < 1e-12);
+    assert(std::abs(rat->cecum_lumen_volume_L - 2.8e-3) < 1e-15);
+    assert(std::abs(rat->transverse_lumen_volume_L - 0.7e-3) < 1e-15);
+    assert(std::abs(rat->descending_lumen_volume_L - 0.7e-3) < 1e-15);
+    assert(std::abs(rat->cecum_mucosal_area_m2 - 3.45e-3) < 1e-15);
+    assert(std::abs(rat->transverse_mucosal_area_m2 - 2.25e-3) < 1e-15);
+    assert(std::abs(rat->descending_mucosal_area_m2 - 2.40e-3) < 1e-15);
+    assert(std::abs(rat->stool_g_per_day - 12.0) < 1e-12);
+    assert(rat->scale_pool_exit_by_area_fraction);
+
+    SimulationConfig rat_cfg = InputParser::default_config();
+    apply_layer3_host_preset(rat_cfg.layer3, "rat_consistent");
+    const std::vector<Layer3RegionConfig> regs = {
+        rat_cfg.layer3.cecum, rat_cfg.layer3.transverse,
+        rat_cfg.layer3.descending};
+    const HostScaleConsistency hsc = compute_host_scale_consistency(
+        regs, rat_cfg.layer3.stool_g_per_day);
+    assert(!hsc.host_scale_warning);
+    assert(std::abs(hsc.hydraulic_to_stool_ratio - 0.560) < 1e-9);
+    assert(std::abs(rat_cfg.layer3.cecum.mucus_accessibility - 0.90) < 1e-12);
+    assert(std::abs(rat_cfg.layer3.transverse.mucus_accessibility - 0.70) < 1e-12);
+    assert(std::abs(rat_cfg.layer3.descending.mucus_accessibility - 0.05) < 1e-12);
+    assert(std::abs(rat_cfg.layer3.cecum.background_scfa_mol_m3 - 125.0) <
+           1e-12);
+  }
+
   assert(find_layer3_host_preset("nonexistent_host") == nullptr);
   bool threw_unknown = false;
   try {

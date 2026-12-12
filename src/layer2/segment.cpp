@@ -11,6 +11,7 @@
 #include "patch_table.h"
 #include "founder_genotype.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "plasmid.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -136,6 +137,160 @@ const Layer2TypeConfig& MucusSegment::type_config(PatchType t) const {
   return cfg_->layer2.exposed_proximal;
 }
 
+Real MucusSegment::accessibility_penetration_scale() const {
+  // The neutral legacy point is 0.5: at and above it every patch class is
+  // as accessible as in the shipped uniform kernel. Below it, penetration
+  // through inner mucus declines linearly for all patch classes in this
+  // reduced representation.
+  return std::clamp(cfg_->layer2.mucus_accessibility / 0.5, 0.0, 1.0);
+}
+
+Real MucusSegment::accessibility_shelter_weight() const {
+  // Only penetration above the neutral legacy point confers additional
+  // shelter; lower accessibility never makes exposed patches worse than
+  // their anatomical baseline, it only attenuates successful penetration.
+  return std::clamp((cfg_->layer2.mucus_accessibility - 0.5) / 0.5,
+                    0.0, 1.0);
+}
+
+Real MucusSegment::effective_disruption_prob(PatchType type) const {
+  const Real base = type_config(type).disruption_prob;
+  if (type == PatchType::Crypt) {
+    return base;
+  }
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return base;
+  }
+  const Real crypt = cfg_->layer2.crypt.disruption_prob;
+  return base + shelter * (crypt - base);
+}
+
+Real MucusSegment::effective_single_cell_loss_per_s(PatchType type) const {
+  const Real base = type_config(type).single_cell_loss_per_s;
+  if (type == PatchType::Crypt) {
+    return base;
+  }
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return base;
+  }
+  const Real crypt = cfg_->layer2.crypt.single_cell_loss_per_s;
+  return base + shelter * (crypt - base);
+}
+
+Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
+  const Real base = cfg_->layer2.agent_loss_fraction;
+  if (type == PatchType::Crypt) {
+    return base;
+  }
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return base;
+  }
+  // Penetrated cells are embedded in inner mucus rather than lying at the
+  // contraction-swept outer surface. At most 95% of the entrainment is
+  // shielded even at full accessibility; at the neutral legacy point the
+  // anatomical baseline is recovered exactly.
+  constexpr Real kMaxEntrainmentShelter = 0.95;
+  const Real scale = std::max(1.0 - kMaxEntrainmentShelter * shelter, 0.05);
+  return base * scale;
+}
+
+Real MucusSegment::effective_reattach_prob_per_transit() const {
+  const Real base = cfg_->layer2.reattach_prob_per_transit;
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return base;
+  }
+  // Penetrable inner mucus retains shed cells in the local mucosal
+  // reservoir. Use a bounded 1x-15x amplification rather than interpolating
+  // toward unity: the coupling remains exact at the neutral legacy point,
+  // cannot collapse the declared reattach_p0 sensitivity axis, and stays
+  // probability-bounded even for exploratory large base values. The 15x cap
+  // is a Grade-C structural bound calibrated against the joint ADV-024
+  // mixing-decoupling and ADV-015 demographic-null acceptance envelope; it
+  // is not a literature-measured transfer coefficient.
+  constexpr Real kMaxReattachmentAmplification = 15.0;
+  const Real scale =
+      1.0 + (kMaxReattachmentAmplification - 1.0) * shelter;
+  return std::min(1.0, base * scale);
+}
+
+Real MucusSegment::effective_establish_prob_single() const {
+  const Real base = cfg_->layer2.establish_prob_single;
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return base;
+  }
+  // Contact with penetrable inner mucus is not the same as successful
+  // anchoring. The accessibility coupling therefore also amplifies the
+  // single-cell establishment kernel, but only by a bounded 1x-3x factor
+  // (neutral -> full accessibility). This is a Grade-C structural prior;
+  // no mucus-penetration paper reports an establishment probability.
+  constexpr Real kMaxEstablishmentAmplification = 3.0;
+  const Real scale =
+      1.0 + (kMaxEstablishmentAmplification - 1.0) * shelter;
+  return std::min(1.0, base * scale);
+}
+
+Real MucusSegment::pool_exit_rate_scale() const {
+  const Real shelter = accessibility_shelter_weight();
+  if (shelter <= 0.0) {
+    return 1.0;
+  }
+  // The same entrapment slows irreversible export of the local pool. This
+  // is a bounded residence-time multiplier (at most 20x at full
+  // accessibility) and is exactly 1x at the neutral legacy point.
+  constexpr Real kMaxPoolExitShelter = 0.95;
+  return std::max(1.0 - kMaxPoolExitShelter * shelter, 0.05);
+}
+
+Real MucusSegment::patch_access_weight(PatchType type) const {
+  (void)type;
+  // SPAT-09 is an inner-mucus barrier, not a patch-type-specific outer
+  // niche in this reduced representation: below neutral accessibility all
+  // patch targets are attenuated by the same penetration scale. The axial
+  // contrast is therefore carried by how many cells establish, while patch
+  // composition remains an anatomical property of the segment.
+  return accessibility_penetration_scale();
+}
+
+Real MucusSegment::reattachment_surface_scale() const {
+  if (accessibility_penetration_scale() >= 1.0 || patches_.empty()) {
+    return 1.0;
+  }
+  Real weighted = 0.0;
+  for (const Patch& patch : patches_) {
+    weighted += patch_access_weight(patch.type);
+  }
+  return std::clamp(weighted / static_cast<Real>(patches_.size()), 0.0, 1.0);
+}
+
+Int MucusSegment::draw_target_patch(RNG& rng) const {
+  const Int fallback =
+      rng.randint(0, static_cast<Int>(patches_.size()) - 1);
+  if (accessibility_penetration_scale() >= 1.0) {
+    return fallback;
+  }
+  Real total_weight = 0.0;
+  for (const Patch& patch : patches_) {
+    total_weight += patch_access_weight(patch.type);
+  }
+  if (total_weight <= 0.0) {
+    return fallback;
+  }
+  Real u = rng.uniform() * total_weight;
+  for (const Patch& patch : patches_) {
+    const Real weight = patch_access_weight(patch.type);
+    if (u < weight) {
+      return patch.id;
+    }
+    u -= weight;
+  }
+  return patches_.back().id;
+}
+
 Real MucusSegment::patch_volume_mL() const {
   const Real v_m3 =
       cfg_->layer2.patch_lateral_m * cfg_->layer2.patch_lateral_m *
@@ -218,6 +373,10 @@ void MucusSegment::validate_config() const {
       c.establish_ratio < 0.0) {
     throw ConfigError("layer2 establishment parameters out of range");
   }
+  if (!std::isfinite(c.mucus_accessibility) || c.mucus_accessibility < 0.0 ||
+      c.mucus_accessibility > 1.0) {
+    throw ConfigError("layer2.mucus_accessibility must be finite and in [0, 1]");
+  }
   if (c.edge_shed_fraction < 0.0 || c.edge_shed_fraction > 1.0 ||
       c.tag_prefix < 0) {
     throw ConfigError("layer2 edge_shed_fraction/tag_prefix out of range");
@@ -287,7 +446,7 @@ namespace {
 // One founder cell with the full initial_strains[] declaration applied —
 // same genotype the live Simulation gives founders (founder_genotype.h):
 // receptor expression and RESISTANT state, configured plasmid clusters
-// (pI retardation + plasmid_overrides), CDI fields.
+// followed by the scoped Layer-2/3 mucin diffusivity model, CDI fields.
 void make_founder(Patch& patch,
                   const SimulationConfig::InitialStrain& strain,
                   const SimulationConfig& cfg) {
@@ -299,6 +458,7 @@ void make_founder(Patch& patch,
   a.genome.lineage_id = a.identity.tag;  // each founder roots a lineage
   a.genome.parent_id = 0;
   apply_founder_genotype(a, strain, cfg);
+  mucin_diffusivity::apply_to_founder(a, strain.plasmids, cfg);
   patch.colonists.push_back(std::move(a));
 }
 
@@ -330,6 +490,14 @@ void MucusSegment::seed_initial_colonists() {
   for (auto& patch : patches_) {
     const bool seeded = patch.rng.bernoulli(c.initial_patch_fraction);
     if (!seeded) continue;
+    // At low axial accessibility the initial mucosal residents are
+    // weighted by the same inner-mucus access law as later reattachment.
+    // The neutral/high-accessibility path consumes no extra random draw,
+    // preserving the legacy stream exactly there.
+    const Real initial_access = patch_access_weight(patch.type);
+    if (initial_access < 1.0 && !patch.rng.bernoulli(initial_access)) {
+      continue;
+    }
     // Proportional founder split over the configured strains.
     Int remaining = c.initial_founder_cells;
     for (size_t si = 0; si < cfg_->initial_strains.size(); ++si) {
@@ -374,6 +542,7 @@ void MucusSegment::seed_initial_pool() {
                                       Vec3{0, 0, 0}, strain.mu_max);
       a.genome.lineage_id = a.identity.tag;
       apply_founder_genotype(a, strain, *cfg_);
+      mucin_diffusivity::apply_to_founder(a, strain.plasmids, *cfg_);
       const uint64_t key =
           mix_seed(static_cast<uint64_t>(a.identity.tag),
                    tag_hash("pool_origin"));
@@ -540,7 +709,7 @@ void MucusSegment::grow_tabulated(Patch& patch, Real dt, bool ledger) {
 }
 
 void MucusSegment::contract_tabulated(Patch& patch, bool ledger) {
-  const Real f = cfg_->layer2.agent_loss_fraction;
+  const Real f = effective_agent_loss_fraction(patch.type);
   std::vector<Agent> fragment;
   auto& cells = patch.colonists;
   const size_t before = cells.size();
@@ -564,7 +733,7 @@ void MucusSegment::contract_tabulated(Patch& patch, bool ledger) {
 }
 
 void MucusSegment::washout_tabulated(Patch& patch, Real dt, bool ledger) {
-  const Real rate = type_config(patch.type).single_cell_loss_per_s;
+  const Real rate = effective_single_cell_loss_per_s(patch.type);
   if (rate <= 0.0) return;
   auto& cells = patch.colonists;
   std::vector<std::pair<uint64_t, Agent>> departed;
@@ -778,6 +947,7 @@ void MucusSegment::init_live_slots() {
       s.count = count;
       live_cfg.initial_strains.push_back(s);
     }
+    mucin_diffusivity::apply_to_live_config(live_cfg);
     state.sim->init(live_cfg);
 
     // Namespace cell tags and founder lineage IDs per live slot using
@@ -877,7 +1047,7 @@ void MucusSegment::init_live_slots() {
 void MucusSegment::step_live(Patch& patch, Real dt) {
   LivePatchState& st = live_.at(patch.id);
   st.pending_fragment_fraction =
-      patch.disrupted ? cfg_->layer2.agent_loss_fraction : 0.0;
+      patch.disrupted ? effective_agent_loss_fraction(patch.type) : 0.0;
   const Int born_before = st.last_live_birth_count;
   const Int sos_before = st.last_live_sos_lysis_count;
   const Int kill_before = st.last_live_toxin_kill_count;
@@ -1091,7 +1261,7 @@ void MucusSegment::step(Real dt) {
     const Real p_disrupt =
         (patch.live && patch.type == PatchType::Crypt)
             ? cfg_->layer2.effective_live_crypt_disruption_prob()
-            : type_config(patch.type).disruption_prob;
+            : effective_disruption_prob(patch.type);
     patch.disrupted =
         fire && patch.status == PatchStatus::Active &&
         patch.rng.bernoulli(p_disrupt);
@@ -1162,11 +1332,13 @@ bool MucusSegment::insert_pool_packet(Patch& dest, std::vector<Agent>& cells) {
 void MucusSegment::pool_phase(Real dt) {
   const auto& c = cfg_->layer2;
   const Real k_decay = kLn2 / std::max(c.transit_half_life_s, 1e-12);
-  const Real p_exit = 1.0 - std::exp(-k_decay * dt);
+  const Real exit_scale = pool_exit_rate_scale();
+  const Real p_exit = (1.0 - std::exp(-k_decay * dt)) * exit_scale;
   const Real p_attempt = (1.0 - std::exp(-k_decay * dt)) *
-                         c.reattach_prob_per_transit;
-  const Real p_frag =
-      std::min(1.0, c.establish_prob_single * c.establish_ratio);
+                         effective_reattach_prob_per_transit() *
+                         reattachment_surface_scale();
+  const Real p_est_single = effective_establish_prob_single();
+  const Real p_frag = std::min(1.0, p_est_single * c.establish_ratio);
 
   size_t n_packets = pool_.size();
   for (size_t i = 0; i < n_packets; ++i) {
@@ -1180,12 +1352,11 @@ void MucusSegment::pool_phase(Real dt) {
       continue;
     }
     if (packet.rng.bernoulli(p_attempt)) {
-      const Int target =
-          packet.rng.randint(0, static_cast<Int>(patches_.size()) - 1);
+      const Int target = draw_target_patch(packet.rng);
       Patch& dest = patches_[static_cast<size_t>(target)];
       const Real p_est = packet.kind == PacketKind::Fragment
                              ? p_frag
-                             : c.establish_prob_single;
+                             : p_est_single;
       if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
           insert_pool_packet(dest, packet.cells)) {
         ledger_.reseeds += static_cast<Int>(packet.cells.size());
@@ -1210,8 +1381,15 @@ void MucusSegment::set_pool_exit_sink(
 bool MucusSegment::try_deposit(Agent&& a, uint64_t stream_key) {
   RNG draw;
   draw.seed(mix_seed(cfg_->seed, stream_key));
-  const Int target =
-      draw.randint(0, static_cast<Int>(patches_.size()) - 1);
+  // A cell arriving from the free lumen must first cross the inner-mucus
+  // barrier. Unlike locally shed pool cells (already in the mucosal
+  // reservoir), it therefore sees the strict penetration scale rather
+  // than local-pool establishment alone.
+  const Real penetration = accessibility_penetration_scale();
+  if (penetration < 1.0 && !draw.bernoulli(penetration)) {
+    return false;
+  }
+  const Int target = draw_target_patch(draw);
   Patch& dest = patches_[static_cast<size_t>(target)];
   if (dest.status != PatchStatus::Active) {
     return false;

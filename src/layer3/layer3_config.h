@@ -60,14 +60,15 @@ struct Layer3RegionConfig {
   // mucosa measures ~2 m^2 WITH ~6.5x microvillar amplification, i.e.
   // ~0.31 m^2 of gross surface; their reported mean inner diameter
   // 4.8 cm over a ~1.7 m large intestine gives pi*d*L = 0.26 m^2 by the
-  // same route. Taking ~0.30 m^2 of gross colonic surface and splitting
-  // it equally across the three regions gives 0.10 m^2 per region.
-  // Grade B for the colonic total (direct human morphometry, read from
-  // the Results text); the equal three-way split is a DECLARED
-  // ASSUMPTION (Grade C): per-segment areas (Sadahiro 1992, DOI:
-  // 10.1007/bf01794949) were not retrieved as numbers, and the split
-  // only moves the attempt flux by a factor of ~2 against a 4-decade
-  // effect.
+  // same route. ADV-018 locks the regional split at 29.1% / 32.7% /
+  // 38.3% of a 0.30 m^2 gross total (0.087 / 0.098 / 0.115 m^2).
+  // MRI and electromagnetic-capsule studies validate segment-resolved
+  // length measurement (Mark et al. 2017, Colorectal Disease,
+  // DOI:10.1111/codi.13810, Abstract/Results; Alqarni et al. 2025,
+  // Neurogastroenterology & Motility, DOI:10.1111/nmo.70215, Table 1),
+  // but the retrieved primary text does not report these exact gross
+  // regional areas. Grade B for the colonic total; Grade C / locked
+  // advisory specification for the split.
   Real mucosal_area_m2 = 0.10;
   // Optional scalar-transport mixing e-folding time (hours) for luminal
   // carbon/acetate replenishment. 0.0 (default) couples scalar mixing to
@@ -78,13 +79,23 @@ struct Layer3RegionConfig {
   // proximal-to-distal gradient: 125 / 100 / 80 mM across C / T / D).
   // Added to endogenous luminal acetate inside LumenCompartment::compute.
   Real background_scfa_mol_m3 = 100.0;
+  // Axial inner-mucus accessibility for the Layer-2 reattachment/retention
+  // kernel. 0.5 is the legacy neutral point; higher values represent
+  // penetrable proximal/cecal inner mucus (SPAT-10) and lower values the
+  // distal bacteria-impenetrable inner-mucus barrier (SPAT-09). Direction
+  // measured in murine/human mucus (Ermund 2013, DOI:10.1152/ajpgi.00046.2013;
+  // Jakobsson 2014, DOI:10.15252/embr.201439263; Johansson 2013, DOI:
+  // 10.1136/gutjnl-2012-303207); the numeric profile is a declared Grade C
+  // structural prior because no paper reports a dimensionless transfer
+  // coefficient for this kernel.
+  Real mucus_accessibility = 0.5;
 };
 
 struct Layer3Config;
 
 // Named single-host physiological preset for Layer-3 colonic scaling.
-// Registry is cleanly extensible (e.g. a future sourced rat preset adds one
-// entry in layer3_host_presets()).
+// Registry is cleanly extensible: additional single-host presets add one
+// entry in layer3_host_presets().
 struct Layer3HostPreset {
   std::string name;
   Real cecum_transit_h = 12.0;
@@ -98,6 +109,17 @@ struct Layer3HostPreset {
   Real descending_mucosal_area_m2 = 0.10;
   Real stool_g_per_day = 128.0;
   bool scale_pool_exit_by_area_fraction = false;
+  // Axial inner-mucus accessibility profile copied into the regional
+  // Layer-2 segments by apply_layer3_host_preset. Defaults are neutral;
+  // named host presets override them explicitly.
+  Real cecum_mucus_accessibility = 0.5;
+  Real transverse_mucus_accessibility = 0.5;
+  Real descending_mucus_accessibility = 0.5;
+  // Optional regional background-acetate/SCFA cohort profile (mM).
+  // Negative values preserve the Layer3Config regional defaults.
+  Real cecum_background_scfa_mol_m3 = -1.0;
+  Real transverse_background_scfa_mol_m3 = -1.0;
+  Real descending_background_scfa_mol_m3 = -1.0;
 };
 
 struct HostScaleConsistency {
@@ -123,23 +145,27 @@ struct Layer3Config {
   // run reports the same physics with no axial gradient (S7).
   bool uniform_profile = false;
   // Active named host preset (human_mri default, murine_consistent,
-  // porcine_consistent). Applying a preset sets regional transit, volume,
-  // mucosal area, stool mass, and pool-exit area-fraction scaling.
+  // rat_consistent, porcine_consistent). Applying a preset sets regional
+  // transit, volume, mucosal area, stool mass, axial mucus accessibility,
+  // optional cohort SCFA, and pool-exit area-fraction scaling.
   std::string host_preset = "human_mri";
   // When true, scale pool_exit_sink -> lumen.add_cells by 1 / area_fraction
   // so departures from the simulated mucosal sliver conserve regional mass
-  // (enabled by default on murine_consistent).
+  // (enabled by default on the small-animal murine/rat presets).
   bool scale_pool_exit_by_area_fraction = false;
 
-  // Sourced defaults = human_mri (Pritchard 2014 MRI volumes 0.203/0.198/0.160 L,
-  // 30 h transit, 0.30 m^2 area, 128 g/d stool, Cummings 1987 VBF SCFA
-  // 125/100/80 mM).
+  // Runtime host geometry is normalized through apply_layer3_host_preset().
+  // The raw struct retains the legacy flat-key construction defaults:
+  // human-shaped transit/volume/SCFA values, generic equal 0.10 m^2 regional
+  // areas, and neutral mucus accessibility. InputParser's flat-key contract
+  // intentionally exposes those generic construction defaults before a host
+  // preset is explicitly applied.
   Layer3RegionConfig cecum{12.0, 6.25, 8.0e-3, 0.203, 0.50, 0.92,
-                           1.0e8, 1.0, 0.10, 0.0, 125.0};
+                           1.0e8, 1.0, 0.10, 0.0, 125.0, 0.50};
   Layer3RegionConfig transverse{8.0, 6.60, 5.0e-3, 0.198, 0.40, 0.90,
-                                1.0e8, 1.0, 0.10, 0.0, 100.0};
+                                1.0e8, 1.0, 0.10, 0.0, 100.0, 0.50};
   Layer3RegionConfig descending{10.0, 6.80, 2.5e-3, 0.160, 0.30, 0.88,
-                                1.0e8, 1.0, 0.10, 0.0, 80.0};
+                                1.0e8, 1.0, 0.10, 0.0, 80.0, 0.50};
 
   Int n_patches_per_region = 400;
 

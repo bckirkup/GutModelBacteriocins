@@ -221,8 +221,10 @@ class MucusSegment {
   // compartment (Layer-3 ColonicChain) can re-colonize empty Active patches.
   void set_allow_empty_survival(bool allow) { allow_empty_survival_ = allow; }
   // One external arrival attempt into the mucosal layer: the target
-  // patch is drawn uniformly via `stream_key` (caller supplies an
-  // order-stable key so results are order-invariant under G3).
+  // patch is drawn via `stream_key` (caller supplies an order-stable key
+  // so results are order-invariant under G3). The draw is uniform at the
+  // legacy neutral mucus accessibility and uniformly penetration-attenuated
+  // below it.
   // Succeeds when the draw lands on an Active patch (and for a live
   // patch, within-domain coordinates after outermost-cell z-landing);
   // returns false otherwise and the caller keeps the cell.
@@ -314,6 +316,21 @@ class MucusSegment {
 
   // helpers
   const Layer2TypeConfig& type_config(PatchType t) const;
+  // SPAT-10/SPAT-09 local kernels: mucus_accessibility == 0.5 is the
+  // legacy neutral point. Higher values shelter exposed patches toward
+  // crypt-like retention; lower values attenuate inner-mucus penetration
+  // uniformly across patch classes in this reduced representation.
+  [[nodiscard]] Real accessibility_penetration_scale() const;
+  [[nodiscard]] Real accessibility_shelter_weight() const;
+  [[nodiscard]] Real effective_disruption_prob(PatchType type) const;
+  [[nodiscard]] Real effective_single_cell_loss_per_s(PatchType type) const;
+  [[nodiscard]] Real effective_agent_loss_fraction(PatchType type) const;
+  [[nodiscard]] Real effective_reattach_prob_per_transit() const;
+  [[nodiscard]] Real effective_establish_prob_single() const;
+  [[nodiscard]] Real pool_exit_rate_scale() const;
+  [[nodiscard]] Real reattachment_surface_scale() const;
+  [[nodiscard]] Real patch_access_weight(PatchType type) const;
+  [[nodiscard]] Int draw_target_patch(RNG& rng) const;
   Real patch_volume_mL() const;
   Int spatial_capacity_cells() const;
   // `stream_key` seeds the packet's RNG; callers pass an order-stable

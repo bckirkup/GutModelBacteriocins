@@ -21,6 +21,7 @@
 #include "error.h"
 #include "h5_util.h"
 #include "input_parser.h"
+#include "mucin_diffusivity.h"
 #include "path_utils.h"
 #include "segment.h"
 
@@ -182,6 +183,11 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << ",\n";
   out << "    \"f_edge\": " << c.f_edge << ",\n";
   out << "    \"reattach_p0\": " << c.reattach_p0 << ",\n";
+  out << "    \"mucin_diffusivity_model\": \"layer23_mw_charge_v1\",\n";
+  out << "    \"mucin_molecular_weight_exponent\": "
+      << mucin_diffusivity::kMolecularWeightExponent << ",\n";
+  out << "    \"mucin_max_cationic_retardation\": "
+      << mucin_diffusivity::kMaxCationicRetardation << ",\n";
   out << "    \"lumen_carbon_maintenance_rate\": "
       << c.lumen_carbon_maintenance_rate << ",\n";
   out << "    \"lumen_anaerobic_maintenance_factor\": "
@@ -211,7 +217,8 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"patch_supply_scale\": " << rc.patch_supply_scale
         << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2
         << ", \"scalar_mix_h\": " << rc.scalar_mix_h
-        << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3 << "}"
+        << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3
+        << ", \"mucus_accessibility\": " << rc.mucus_accessibility << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
   const HostScaleConsistency hsc =

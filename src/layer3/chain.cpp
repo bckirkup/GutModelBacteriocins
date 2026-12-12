@@ -8,6 +8,7 @@
 #include "founder_genotype.h"
 #include "input_parser.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "plasmid.h"
 
 #include <algorithm>
@@ -59,20 +60,66 @@ const char* region_name(RegionKind r) {
 }
 
 const std::vector<Layer3HostPreset>& layer3_host_presets() {
-  static const std::vector<Layer3HostPreset> kPresets = {
-      // Adult human MRI baseline (Pritchard 2014 volumes, Helander & Fandriks
-      // 2014 gross area, Rose 2015 median stool mass).
-      {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
-       0.10, 0.10, 0.10, 128.0, false},
-      // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
-      // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
-      // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
-      {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
-       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
-      // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
-      {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
-       0.20, 0.20, 0.20, 1200.0, false},
-  };
+  static const std::vector<Layer3HostPreset> kPresets = [] {
+    std::vector<Layer3HostPreset> presets = {
+        // Adult human MRI baseline (Pritchard 2014 volumes, locked regional gross-area split informed by
+        // MRI+EM-capsule segment morphometry, Rose 2015 median stool mass).
+        {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
+         0.087, 0.098, 0.115, 128.0, false},
+        // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
+        // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
+        // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
+        {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
+         5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
+        // Adult 400 g male Sprague-Dawley/Wistar rat: 15.5 h colonic transit
+        // (Enck et al. 1989, Gut, DOI:10.1136/gut.30.4.455), 4.2 mL lumen
+        // supported by fresh-digesta mass scaling (Tan et al. 2017, Table 4,
+        // DOI:10.1080/16546628.2017.1308118), 81.0 cm^2 area specification,
+        // and chow-scale 12.0 g/d stool (Chen et al. 2019, Results/Table 3,
+        // DOI:10.1016/j.jfda.2019.06.005). The exact regional area split
+        // and equal transverse/descending volume subdivision remain the
+        // locked P3-5 specification.
+        {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
+         3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
+        // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
+        {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
+         0.20, 0.20, 0.20, 1200.0, false},
+    };
+    const auto set_profile = [&presets](std::string_view name,
+                                        Real cecum_access,
+                                        Real transverse_access,
+                                        Real descending_access,
+                                        Real cecum_scfa,
+                                        Real transverse_scfa,
+                                        Real descending_scfa) {
+      const auto it = std::ranges::find_if(
+          presets, [name](const Layer3HostPreset& preset) {
+            return preset.name == name;
+          });
+      if (it == presets.end()) {
+        return;
+      }
+      it->cecum_mucus_accessibility = cecum_access;
+      it->transverse_mucus_accessibility = transverse_access;
+      it->descending_mucus_accessibility = descending_access;
+      it->cecum_background_scfa_mol_m3 = cecum_scfa;
+      it->transverse_background_scfa_mol_m3 = transverse_scfa;
+      it->descending_background_scfa_mol_m3 = descending_scfa;
+    };
+    // Grade-C structural accessibility profiles. The measured direction is
+    // proximal partly-penetrable versus distal impenetrable inner mucus
+    // (Ermund 2013; Jakobsson 2014; Johansson 2013); no study reports a
+    // dimensionless coefficient or a human/murine/porcine species difference
+    // for this kernel. The same axial shape is therefore applied across hosts
+    // as the weakest cross-species structural prior.
+    set_profile("human_mri", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
+    set_profile("murine_consistent", 0.90, 0.70, 0.05, 40.0, 40.0, 40.0);
+    // No rat-specific cohort SCFA value was locked in ADV-013; preserve the
+    // regional Layer-3 defaults rather than importing the murine cohort value.
+    set_profile("rat_consistent", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
+    set_profile("porcine_consistent", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
+    return presets;
+  }();
   return kPresets;
 }
 
@@ -89,8 +136,8 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   const Layer3HostPreset* preset = find_layer3_host_preset(name);
   if (preset == nullptr) {
     throw ConfigError("unknown layer3.host_preset: '" + std::string(name) +
-                      "' (expected human_mri, murine_consistent, or "
-                      "porcine_consistent)");
+                      "' (expected human_mri, murine_consistent, "
+                      "rat_consistent, or porcine_consistent)");
   }
   cfg.host_preset = preset->name;
   cfg.cecum.transit_h = preset->cecum_transit_h;
@@ -105,6 +152,20 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   cfg.stool_g_per_day = preset->stool_g_per_day;
   cfg.scale_pool_exit_by_area_fraction =
       preset->scale_pool_exit_by_area_fraction;
+  cfg.cecum.mucus_accessibility = preset->cecum_mucus_accessibility;
+  cfg.transverse.mucus_accessibility = preset->transverse_mucus_accessibility;
+  cfg.descending.mucus_accessibility = preset->descending_mucus_accessibility;
+  if (preset->cecum_background_scfa_mol_m3 >= 0.0) {
+    cfg.cecum.background_scfa_mol_m3 = preset->cecum_background_scfa_mol_m3;
+  }
+  if (preset->transverse_background_scfa_mol_m3 >= 0.0) {
+    cfg.transverse.background_scfa_mol_m3 =
+        preset->transverse_background_scfa_mol_m3;
+  }
+  if (preset->descending_background_scfa_mol_m3 >= 0.0) {
+    cfg.descending.background_scfa_mol_m3 =
+        preset->descending_background_scfa_mol_m3;
+  }
 }
 
 HostScaleConsistency compute_host_scale_consistency(
@@ -159,7 +220,9 @@ void ColonicChain::validate_config() const {
         rc.contraction_k0_per_min < 0.0 || rc.outflow_survival < 0.0 ||
         rc.outflow_survival > 1.0 || rc.flora_density_cfu_ml <= 0.0 ||
         rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0 ||
-        rc.background_scfa_mol_m3 < 0.0) {
+        rc.background_scfa_mol_m3 < 0.0 ||
+        !std::isfinite(rc.mucus_accessibility) ||
+        rc.mucus_accessibility < 0.0 || rc.mucus_accessibility > 1.0) {
       throw ConfigError("layer3 region profile values out of range");
     }
   }
@@ -239,6 +302,7 @@ std::vector<Agent> ColonicChain::seed_lumen_exemplars() const {
     a.genome.lineage_id = a.identity.tag;
     a.genome.parent_id = 0;
     apply_founder_genotype(a, strain, *cfg_);
+    mucin_diffusivity::apply_to_founder(a, strain.plasmids, *cfg_);
     out.push_back(std::move(a));
   }
   return out;
@@ -289,6 +353,7 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
   rcfg.layer2.tag_prefix = static_cast<TagID>(r + 1) << 56;
   rcfg.layer2.n_patches = c.n_patches_per_region;
   rcfg.layer2.edge_shed_fraction = c.f_edge;
+  rcfg.layer2.mucus_accessibility = regions_cfg_[i].mucus_accessibility;
   rcfg.layer2.crypt.supply_mult *= regions_cfg_[i].patch_supply_scale;
   rcfg.layer2.exposed_proximal.supply_mult *=
       regions_cfg_[i].patch_supply_scale;
