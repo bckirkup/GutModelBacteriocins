@@ -615,8 +615,92 @@ propionate-class sensitivity sweep.
 | **P3-2** | `layer2.bloom_factor` | `100.0` (`0.0` disables relative halt) | Raised from `10.0` so normal crypt incubation stays unhalted (`<5% BloomHalted`); absolute spatial capacity / `max_cells` remains active |
 | **P3-3** | `yield_carbon` | `3.18` mol hexose/kg wet | Varma & Palsson 1993 C6 basis, synchronized across `FixMetabolism` and `LumenPhysio` |
 | **P3-4** | `acid_inhibition_Ki`, regional VBF SCFA, luminal maintenance | `2.0 mM` undissociated; `125 / 100 / 80 mM` C/T/D; `lumen_carbon_maintenance_rate = 2.1e-5 mol glc/(s·kg)`, `lumen_anaerobic_maintenance_factor = 5.5` | `acid_inhibition_Ki` remains configurable across `1.0–2.5 mM`; regional VBF background SCFA (`layer3.<region>_background_scfa_mol_m3`) adds to luminal SCFA in `LumenCompartment` |
-| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), MRI+EM-capsule regional-length-derived gross areas `0.087/0.098/0.115 m²` (`29.1/32.7/38.3%` of the same `0.30 m²` total; Mark 2017, DOI 10.1111/codi.13810, segmental MRI/3D-Transit lengths with model-region lumping), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, with `scale_pool_exit_by_area_fraction = true`; streptomycin-SPF SCFA cohort `15.8/12/10 mM` (cecal total from Garner 2009, DOI 10.1128/iai.01570-08, Results/Fig. 4: median acetate+propionate+butyrate `9.4+5.4+1.0=15.8 mM` streptomycin vs `42.0+8.5+12.8=63.3 mM` untreated; transverse/descending values are declared axial attenuation) and rodent axial mucus accessibility `10/1/0.1` implementing penetrable proximal mucus versus the distal sterile inner-mucus barrier (Kamphuis 2017). Accessibility scales luminal/pool reattachment frequency, establishment, crypt-target weighting, and Crypt contraction susceptibility; those probability ratios are declared order-of-magnitude model assumptions, not measured constants.<br>• `rat_consistent`: ADV-013 adult-rat composite scaled to a `400 g` male Sprague-Dawley/Wistar: `9.5/3.5/2.5 h` (`15.5 h`), `2.8/0.7/0.7 mL` (`4.2 mL`), `34.5/22.5/24.0 cm²` (`81.0 cm²`), `12.0 g/d` stool, `hydraulic_to_stool_ratio = 0.560`, with `scale_pool_exit_by_area_fraction = true`. It is a geometry/consistency preset and therefore keeps neutral mucus accessibility. The `15.5 h` transit anchor is Enck 1989 control colonic transit (DOI 10.1136/gut.30.4.455, Abstract/Results), measured in female Wistar rats near `196 g`; Gutschmidt 1983 (DOI 10.1007/bf02932967, Abstract) supports regionally varying rat mucosal surface architecture qualitatively, so the exact adult-male regional split/body-mass scaling is a composite Grade C input rather than one direct measurement. Conventional-rodent SCFA `63.3/50/40 mM` uses the untreated mouse cecal total above with declared axial and mouse-to-rat analogs.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool. |
+| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, streptomycin-SPF cohort background SCFA `15.8/12/10 mM`, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, conventional-rodent cohort background SCFA `63.3/50/40 mM`, and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool, neutral mucus accessibility `0.5` pending direct porcine evidence.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. Host geometry/consistency tuples are separate from microbial-cohort SCFA assumptions. |
 | **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-3 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
+
+Rat morphology evidence note: the Enck 1989 `15.5 h` transit anchor was measured in smaller female Wistar rats near `196 g`, so the adult 400 g male preset is a composite scaling rather than one direct adult-male measurement. Snipes & Kriete 1991 (*Zeitschrift für
+Säugetierkunde*, DOI `10.5281/zenodo.13662562`, Table 1, three 298 g
+*Rattus norvegicus*) reports cecum+colon basal area `63.8 cm²` and
+surface-enlarged total area `78.0 cm²`, with calculated anatomical volumes
+`8.9 mL` cecum, `2.7 mL` colon, and `11.6 mL` large intestine. This supports
+the order of the locked `81.0 cm²` rat area only if that value is interpreted
+as a surface-enlarged rather than basal/gross area; it does not independently
+verify the `34.5/22.5/24.0 cm²` regional area split, which remains an
+ADV-013 specification value rather than a directly retrieved table value.
+The locked `4.2 mL` lumen volume is directly supported in order and regional
+partition by Tan et al. 2017 (*Food & Nutrition Research*, DOI
+`10.1080/16546628.2017.1308118`, Table 4): control-diet young-adult male
+Sprague-Dawley rats carried `0.69 ± 0.06` and `0.35 ± 0.04` g fresh digesta
+per 100 g body weight in cecum and colon, respectively, which scales to
+`2.76 mL` cecum plus `1.40 mL` colon (`4.16 mL` total, assuming water-like
+density) at 400 g. The equal subdivision of that colonic volume into
+`0.7/0.7 mL` transverse/descending remains part of the locked specification.
+The `12.0 g/d` stool mass is
+diet-dependent but physiologically plausible for chow-fed adult rats: Chen et
+al. 2019 (*Journal of Food and Drug Analysis*, DOI
+`10.1016/j.jfda.2019.06.005`, Results/Table 3) reports `14.4 g/day` fecal
+weight in the chow control group at final mean body weights of approximately
+`419–431 g`, versus `2.5 g/day` on purified AIN-93 diet.
+
+The host presets also carry the SPAT-10/SPAT-09 axial inner-mucus accessibility
+profile: `0.90/0.70/0.05` for cecum/transverse/descending in `human_mri`,
+`murine_consistent`, and `rat_consistent`. `porcine_consistent` remains at the
+neutral legacy `0.5` because retrieved porcine measurements report mucus
+thickness, not bacterial/bead penetrability: Varum et al. 2012 (*Journal of
+Pharmacy and Pharmacology*, DOI `10.1111/j.2042-7158.2011.01399.x`, pig
+cryosections as transcribed in Ginoski et al. 2025, DOI
+`10.3390/ani15192852`) report cecum `37.2`, ascending `68.1`, transverse
+`83.6`, descending `76.3`, and rectum `58.8 µm`. Thickness alone does not
+identify the sterile inner-mucus organization measured by SPAT-09/SPAT-10.
+Accessibility is an internal host-preset field copied into each
+regional Layer-2 segment, not a fitted per-campaign input. `0.5` is the
+neutral legacy point. Above `0.5` it couples penetrable mucus to bounded
+exposed-patch retention, local-pool residence, reattachment, and
+establishment; below `0.5` it restricts access to the protected
+Crypt/inner-mucus refuge while leaving exposed outer-mucus patches
+anatomically accessible. At full accessibility the implementation caps
+contraction-entrainment and local-pool export at 5% of baseline,
+reattachment amplification at 15x, and single-cell establishment
+amplification at 3x.
+
+The measured direction is proximal-penetrable versus distal-barrier inner
+mucus: proximal murine inner mucus is partly penetrable while distal inner
+mucus is largely bacteria-impenetrable (Ermund et al. 2013, *AJP-GI*, DOI
+`10.1152/ajpgi.00046.2013`; Jakobsson et al. 2014, *EMBO Reports*, DOI
+`10.15252/embr.201439263`; Johansson et al. 2013, *Gut*, DOI
+`10.1136/gutjnl-2012-303207`). Kamphuis et al. 2017 (*Scientific Reports*,
+DOI `10.1038/s41598-017-08938-3`, Results/Figs. 1, 7, 8) directly reports no
+separating mucus layer between bacteria and epithelium in rodent proximal
+colon but a sterile distal mucus barrier of about `35 µm` in rat and `20 µm`
+in mouse. No retrieved study reports a dimensionless transfer coefficient or
+species-specific coefficient for this kernel, so the numeric `0–1` profile,
+its extension to human proximal mucus, and the bounded retention coefficients
+remain Grade-C structural priors. The `15x` reattachment cap is the bounded
+structural value calibrated against the joint ADV-024 mixing-decoupling and
+ADV-015 demographic-null acceptance envelope in the locked CPU harness, not a
+literature measurement.
+
+Microbial-cohort SCFA backgrounds are applied separately from host geometry.
+Garner et al. 2009 (*Infection and Immunity*, DOI `10.1128/iai.01570-08`,
+Results/Fig. 4) reports streptomycin-SPF mouse cecal medians acetate `9.4`,
+propionate `5.4`, and butyrate `1.0 mM` (`15.8 mM` total), versus untreated
+conventional medians `42.0`, `8.5`, and `12.8 mM` (`63.3 mM` total). The
+murine preset therefore uses `15.8/12/10 mM` C/T/D and the rat preset uses
+the conventional-rodent `63.3/50/40 mM` analog. The rat cecal scale is also
+consistent with direct rat measurements in Jakobsdottir et al. 2013 (*PLoS
+ONE*, DOI `10.1371/journal.pone.0080476`, Tables 2 and 5): the fibre-free
+low-fat control caecal pool was `90 µmol` in `1.4 g` content, about `64
+µmol/g`. The transverse/descending attenuation is declared, not measured
+regionally. Human and porcine presets keep the Cummings-style `125/100/80
+mM` regional fallback.
+
+This is explicitly a reduced representation: SPEC13's viable-cell niche is
+the outer mucus, whereas SPAT-09/SPAT-10 are inner-mucus penetration
+measurements. The implementation uses that measured inner-mucus contrast as
+an axial boundary condition on protected-niche access, establishment, and
+local retention; it does not assert that the simulated outer-mucus population
+physically occupies the inner layer, and it deliberately does not sterilize
+exposed outer-mucus patches behind the distal inner barrier.
 
 ---
 
@@ -731,19 +815,20 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `bacteriocin.sos_lysis_prob` | 0.01 | — | Per-division probability `p in [0, 1]` that `>= 1` SOS induction event occurs across the post-division daughter pair when non-division hazards are zero (`post_division_rate = -0.5 * log1p(-p) / bio_dt` per daughter; `p_daughter = 1 - sqrt(1 - p)`) |
 | `bacteriocin.sos_basal_rate` | 1e-6 | 1/s | Spontaneous SOS rate |
 | `bacteriocin.sos_cross_induction_rate` | 1e3 | 1/s per mol/m³ | Nuclease provoker rate, applied to per-agent exposure sampled from nuclease BI sources |
-| `bacteriocin.D_free_colicin` | 4e-11 | m^2/s | Base free diffusion coefficient (~50kDa colicin); propagates to bacteriocin chemical fields, QSSA fallback, and colicin plasmids when explicitly configured and not overridden via `plasmid_overrides.<name>.diff_coeff` |
+| `bacteriocin.D_free_colicin` | 4e-11 | m^2/s | Reference free diffusion coefficient for a ~50 kDa colicin; propagates to bacteriocin chemical fields, QSSA fallback, and the Layer-2/3 molecular-weight scaling model unless `plasmid_overrides.<name>.diff_coeff` explicitly overrides it |
 | `bacteriocin.burst_release_tau` | 300 | s | Exponential release timescale; total delivered dose is tau-invariant, while tau sets peak versus duration |
 | `bacteriocin.microcin_mu_penalty` | 0.03 | — | Growth cost of microcin secretion |
 | `bacteriocin.sos_lysis_delay_mean_s` | 300 | s | Mean SOS-to-lysis delay; shipped default preserves the legacy synchronous timer |
 | `bacteriocin.sos_lysis_delay_cv` | 0.0 | — | Lognormal coefficient of variation for per-cell cea/cel timing heterogeneity; zero preserves legacy synchronous timing |
 | `bacteriocin.sos_growth_gate_exponent` | 0.0 | — | Opt-in nutrient/growth-conditional SOS hazard exponent multiplying basal, post-division, cross-induction, and ROS hazards by `(mu_realized/mu_max)^exponent`; zero disables gating |
-| `bacteriocin.mucin_charge.r_min` | 1.2 | — | Minimum bacteriocin retardation |
-| `bacteriocin.mucin_charge.amplitude` | 60.0 | — | Maximum charge-driven retardation excess |
+| `bacteriocin.mucin_charge.r_min` | 1.2 | — | Minimum bacteriocin retardation in the legacy Layer-1 charge law |
+| `bacteriocin.mucin_charge.amplitude` | 60.0 | — | Maximum charge-driven retardation excess in the legacy Layer-1 charge law |
 | `bacteriocin.mucin_charge.dz_half` | 1.35 | pI − pH | Half-transition net-charge offset |
 | `bacteriocin.mucin_charge.width` | 1.0 | pI − pH | Sigmoid width in net-charge units |
 | `bacteriocin.mucin_charge.ph` | 7.0 | pH | Reference local mucus pH |
 
-For each library cluster, retardation is resolved from pI and local pH as:
+For each library cluster in the legacy Layer-1 path, retardation is resolved
+from pI and local pH as:
 
 `R(pI) = r_min + amplitude / (1 + 10^((dz_half - (pI - pH)) / width))`
 
@@ -770,31 +855,38 @@ not used; per-plasmid retardation is authoritative. Unknown keys are hard
 configuration errors by default. Set `GUTIBM_STRICT_CONFIG=0` explicitly to
 retain the exploratory warning-and-ignore behavior.
 
-**Layer-2/3 mucin diffusivity (ADV-018/B2-B3).** Inside the multiscale
-Layer-2/3 driver, founder and live-audit bacteriocin transport uses a
-molecular-weight-aware free diffusivity,
+Layer-2/3 mucus segments and chains apply a bounded molecular-weight/charge
+transport correction after founder-genotype initialization and when preparing
+live-patch configurations:
 
-`D_free(MW) = D_free(50 kDa) * (50 kDa / MW)^(1/3)`,
+`D_free(MW) = 4.0e-11 m²/s × (50000 Da / MW)^0.35`
 
-the Stokes-Einstein radius scaling for approximately globular peptides/proteins
-(Grade C physical inference; Olmsted 2001, DOI 10.1016/s0006-3495(01)75844-4,
-found many 15-650 kDa globular proteins diffuse nearly as rapidly in cervical
-mucus as in saline, so no stronger mesh-only size penalty is applied). Charge
-retention keeps the shipped pI sigmoid location and width but caps its additive
-amplitude at `2*r_min`, making the asymptotic cationic/anionic retardation
-ratio at most ~3x. This is consistent with mucin hydrogel transport measurements
-in which cationic Lys-rich peptides are strongly hindered while matched
-anionic peptides are nearly unhindered (Li 2013, Biophysical Journal, DOI
-10.1016/j.bpj.2013.07.050, Results/Figs. 2-3: 61% intra-mucin concentration
-reduction vs 12% for the anionic comparator) and with reviews that binding,
-size, charge, pH, and ionic strength jointly determine mucus diffusion (Cu &
-Saltzman 2008, DOI 10.1016/j.addr.2008.09.006). Those measurements support
-few-fold charge-selective hindrance but do not measure bacteriocins directly;
-the ~3x asymptote is therefore a declared model bound, not a fitted bacteriocin
-constant. The cap is Layer-2/3-scoped so the legacy global Layer-1 calibration
-remains available as a labelled baseline; explicit
-`plasmid_overrides.<name>.diff_coeff` and `.retardation` remain authoritative
-in both paths.
+`R_mucin(pI, pH) = 1 + 2 / (1 + 10^(pH - pI))`, bounded to `[1, 3]`
+
+At pH `7.0`, this gives `R ≈ 1.02` for an acidic pI-5 bacteriocin and
+`R ≈ 2.98` for a cationic pI-9 bacteriocin, capturing the requested ~3×
+cationic retardation without the legacy 50× extrapolation. Explicit
+`plasmid_overrides` still win over both values. The molecular-weight exponent
+uses the measured folded-globular-protein radius scaling `MW^0.35`
+(Whitehead et al. 2022, *Protein Science*, DOI `10.1002/pro.4321`) with
+Stokes-Einstein inverse-radius scaling. Human cervical mucus measurements show
+that many 15–650 kDa globular proteins diffuse nearly as rapidly as in saline
+while large/interacting species are retarded (Olmsted et al. 2001, *Biophysical
+Journal*, DOI `10.1016/s0006-3495(01)75844-4`), so the size term is a modest
+free-solution correction rather than a hard mucus pore cutoff. The charge
+direction is measured in gastrointestinal mucus and mucin peptide assays:
+anionic particles diffuse much faster than cationic particles (Crater &
+Carrier 2010, *Macromolecular Bioscience*, DOI `10.1002/mabi.201000137`;
+particle magnitudes are not directly transferable to colicins), and positively
+charged Lys-containing peptides diffuse more slowly through mucin (Elballa et
+al. 2025, DOI `10.1186/s41120-025-00123-5`). The exact `3×` cap is therefore a
+Grade-C bounded structural translation, not a directly measured colicin
+retardation coefficient. The legacy explicit global `D_free_colicin` remains
+authoritative only for non-continuous burst-release colicins; continuously
+secreted microcins keep the MW-scaled coefficient unless a per-plasmid override
+is explicit. In Layer-2/3 live patches, an experiment-scoped per-plasmid
+`release_mode` override is part of that effective release contract before the
+diffusivity correction is injected.
 
 QSSA maintains four receptor-specific toxin fields (`bacteriocin_BtuB`, `bacteriocin_FepA`, `bacteriocin_CirA`, `bacteriocin_FhuA`) by default. With `chemistry.toxin_lumping = "lumped"`, it instead maintains one `bacteriocin_lumped` field containing all sources, and all receptors read that field. Nuclease colicin bursts continue to use the BtuB cross-induction path in the default mode; lumped mode makes that path read total toxin burden as well. The lumped approximation means a colicin an agent is immune to can contribute to exposure through another receptor, and can also contribute to SOS/ROS cross-induction; these are intentional scientific costs of removing receptor-specific spatial targeting.
 
@@ -1193,7 +1285,7 @@ Key Layer-2 live-patch and audit controls (full Layer-2/Layer-3 schema in [`SPEC
 | `layer2.live_crypt_contraction_shelter_scale` | `0.0` | fraction | Contraction shelter scaling `[0, 1]` to avoid double-counting crypt shelter |
 | `layer2.live_inherit_oxygen` | `false` | bool | Inherit outer `oxygen` and `k_ROS_*` settings into live slots (auto-enabled by `"inherit"`) |
 | `layer2.live_align_patch_table_delivery` | `false` | bool | Align live-slot `uptake_limit="delivery"` with `PatchTable` (auto-enabled by `"ladder_delivery"`) |
-| `layer3.<region>_mucosal_area_m2` | `0.10` (`human_mri` preset: `0.087 / 0.098 / 0.115`) | m² | Gross mucosal surface of a Layer-3 region (`cecum`, `transverse`, `descending`); scales luminal reattachment attempts by simulated patch area / region area. Helander & Fändriks 2014 (DOI 10.3109/00365521.2014.898326): ~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross, Grade B for the colonic total; the `human_mri` preset uses Mark 2017 MRI/3D-Transit regional-length-derived fractions `29.1/32.7/38.3%` while preserving that total (DOI 10.1111/codi.13810), Grade B/C for the model-region lumping |
+| `layer3.<region>_mucosal_area_m2` | `0.10` before host-preset application | m² | Gross mucosal surface of a Layer-3 region (`cecum`, `transverse`, `descending`); scales luminal reattachment attempts by simulated patch area / region area. Applying `human_mri` replaces the generic flat-key construction default with `0.087 / 0.098 / 0.115` m² C/T/D (29.1%/32.7%/38.3% of 0.30 m²). Helander & Fändriks 2014 (DOI 10.3109/00365521.2014.898326): ~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross, Grade B for the colonic total. MRI/electromagnetic-capsule studies validate segment-resolved length measurement (Mark 2017, DOI 10.1111/codi.13810; Alqarni 2025, DOI 10.1111/nmo.70215), but the exact split is the locked ADV-018 specification (Grade C), not a directly retrieved table value |
 | `layer3.<region>_scalar_mix_h` | `0.0` | h | Optional scalar-transport mixing e-folding time for luminal carbon/acetate replenishment (`cecum`, `transverse`, `descending`); `0.0` (default) couples scalar mixing identically to cell washout (`mix = washout`, `tau_mix = transit_h`). Positive values decouple solute replenishment from cellular washout |
 | `layer2.pulses` | `[]` | object[] | Scheduled Layer-2 perturbation pulses (JSON array; see [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md)) |
 

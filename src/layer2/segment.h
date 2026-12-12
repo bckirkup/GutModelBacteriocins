@@ -163,8 +163,10 @@ struct PulseEventRecord {
 struct LivePatchState {
   std::unique_ptr<Simulation> sim;
   std::vector<Agent> harvested_singles;   // washout exports pending packets
-  std::vector<Agent> harvested_fragment;  // contraction exports pending packet
-  Real pending_fragment_fraction = 0.0;   // armed before sim.step for the hook
+  std::vector<std::vector<Agent>> harvested_fragment_runs;
+  Real pending_fragment_fraction = 0.0;      // legacy loss envelope pre-step
+  Real pending_fragment_harvest_scale = 1.0;   // per-cell harvest probability
+  RNG fragment_rng;                            // accessibility shelter draws
   Patch shadow;                           // tabulated twin for the discrepancy
   Real window_start_time = -1;
   bool shadow_valid = false;
@@ -221,8 +223,10 @@ class MucusSegment {
   // compartment (Layer-3 ColonicChain) can re-colonize empty Active patches.
   void set_allow_empty_survival(bool allow) { allow_empty_survival_ = allow; }
   // One external arrival attempt into the mucosal layer: the target
-  // patch is drawn uniformly via `stream_key` (caller supplies an
-  // order-stable key so results are order-invariant under G3).
+  // patch is drawn via `stream_key` (caller supplies an order-stable key
+  // so results are order-invariant under G3). The draw is uniform at the
+  // legacy neutral mucus accessibility and uniformly penetration-attenuated
+  // below it.
   // Succeeds when the draw lands on an Active patch (and for a live
   // patch, within-domain coordinates after outermost-cell z-landing);
   // returns false otherwise and the caller keeps the cell.
@@ -297,7 +301,6 @@ class MucusSegment {
   void apply_single_pulse(size_t pulse_idx, const Layer2Pulse& pulse,
                           Real step_end);
   bool insert_pool_packet(Patch& dest, std::vector<Agent>& cells);
-  Int select_mucus_accessible_patch(RNG& rng) const;
   void audit_check();
   void shadow_step(Patch& live_patch, Real dt);
   void guard_update(Patch& patch, Real dt);
@@ -315,6 +318,22 @@ class MucusSegment {
 
   // helpers
   const Layer2TypeConfig& type_config(PatchType t) const;
+  // SPAT-10/SPAT-09 local kernels: mucus_accessibility == 0.5 is the
+  // legacy neutral point. Higher values shelter exposed patches toward
+  // crypt-like retention; lower values restrict access to the protected
+  // Crypt/inner-mucus refuge while exposed outer-mucus patches remain
+  // anatomically accessible.
+  [[nodiscard]] Real accessibility_penetration_scale() const;
+  [[nodiscard]] Real accessibility_shelter_weight() const;
+  [[nodiscard]] Real effective_disruption_prob(PatchType type) const;
+  [[nodiscard]] Real effective_single_cell_loss_per_s(PatchType type) const;
+  [[nodiscard]] Real effective_agent_loss_fraction(PatchType type) const;
+  [[nodiscard]] Real effective_reattach_prob_per_transit() const;
+  [[nodiscard]] Real effective_establish_prob_single() const;
+  [[nodiscard]] Real pool_exit_rate_scale() const;
+  [[nodiscard]] Real reattachment_surface_scale() const;
+  [[nodiscard]] Real patch_access_weight(PatchType type) const;
+  [[nodiscard]] Int draw_target_patch(RNG& rng) const;
   Real patch_volume_mL() const;
   Int spatial_capacity_cells() const;
   // `stream_key` seeds the packet's RNG; callers pass an order-stable

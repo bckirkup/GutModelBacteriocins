@@ -248,6 +248,13 @@ SimulationConfig InputParser::default_config() {
   cfg.hdf5.schedule.genome = 100;
   cfg.hdf5.schedule.provenance = 0;
 
+  // Materialize the default named host before user keys are applied. Without
+  // this, a configuration that omits layer3.host_preset is labelled human_mri
+  // but silently retains the generic flat-key construction geometry and
+  // neutral mucus accessibility. Explicit regional keys still override the
+  // preset because they are applied after default_config().
+  apply_layer3_host_preset(cfg.layer3, cfg.layer3.host_preset);
+
   finalize_config(cfg);
   return cfg;
 }

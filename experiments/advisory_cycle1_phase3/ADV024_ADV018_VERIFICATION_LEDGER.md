@@ -1,5 +1,7 @@
 # ADV-024 / ADV-018 Layer-3 Verification Ledger
 
+> Reconciliation note: this file preserves the pre-reconciliation PR #532 implementation record. Its adjacent-twofold sensitivity criterion is transparently labeled below, but it is not the canonical post-merge acceptance ledger. Use `PHASE3_LOCKED_VERIFICATION_LEDGER.md` for the reconciled implementation and the full paired-seed `0.25x-4x` mucosal-occupancy sweep.
+
 Scope: 72 h C++ `gut_ibm` runs, five seeds per arm (`20261211`–`20261215`), lightweight aggregate ledger only (raw CSV/provenance remain ignored under `out/`). Measurements were run on the branch diff applied to base `6808235` with the serial non-MPI build. Host sweeps apply explicit named presets, so restoring the unpresetted mucosal-area default does not alter these records; rat arms were rerun after the final rat accessibility correction. After the exact-host-tuple SCFA-cohort refactor, deterministic one-seed rat and murine spot checks reproduced the recorded occupancies and stool CFU/g exactly.
 
 ## Murine proximal persistence (ADV-024)

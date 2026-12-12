@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Phase 3 locked defaults verification:
-  1) Host-preset consistency (human_mri, murine_consistent, porcine_consistent)
-     and human_mri mucosal occupancy check (target: 0.1%-15%).
-  2) Bounded 24-run out-of-sample Latin Hypercube Sampling (LHS) check
+  1) Host-preset consistency (human_mri, murine_consistent, rat_consistent,
+     porcine_consistent) and mucosal occupancy checks (target mean occupancy:
+     0.1%-15%).
+  2) ADV-024 scalar_mix_h decoupling sweep on locked human_mri and fixed
+     murine_consistent (0x, 0.25x, 1x, 2x, 4x; five seeds).
+  3) P3-5/ADV-013 rat_consistent 72-h acceptance comparing
+     scale_pool_exit_by_area_fraction true vs false (five seeds each).
+  4) Bounded 24-run out-of-sample Latin Hypercube Sampling (LHS) check
      (ADV-015 target: <20% pairwise rank-reversal vs demographic null).
 """
 
@@ -31,6 +36,20 @@ OUT_TMP = OUT_REPO / "out" / "phase3_locked_verify"
 CHAIN_ENDPOINT_S = 259200.0      # 72 h
 CHAIN_TOTAL_S = 259260.0         # one step past 72 h
 CHAIN_WINDOW_START_S = 172800.0  # 48 h
+VERIFICATION_SEEDS = [20261211, 20261212, 20261213, 20261214, 20261215]
+
+
+def same_scale(left: float, right: float) -> bool:
+    return math.isclose(left, right, rel_tol=1e-12, abs_tol=1e-12)
+
+
+def fold_distance(value: float, baseline: float) -> float:
+    # 1e12 is a finite total-washout sentinel, keeping summary JSON strict.
+    if math.isclose(value, 0.0, abs_tol=1e-15) or math.isclose(
+        baseline, 0.0, abs_tol=1e-15
+    ):
+        return 1.0 if math.isclose(value, baseline, abs_tol=1e-15) else 1.0e12
+    return max(value / baseline, baseline / value)
 
 
 def run_binary(cfg_path: Path, log_path: Path) -> tuple[int, float]:
@@ -121,8 +140,13 @@ def extract_chain(tag: str, seed: int, rc: int, rt: float) -> dict[str, Any]:
 
 
 def run_host_presets() -> dict[str, Any]:
-    seeds = [20261211, 20261212, 20261213, 20261214, 20261215]
-    hosts = ["human_mri", "murine_consistent", "porcine_consistent"]
+    seeds = VERIFICATION_SEEDS
+    hosts = [
+        "human_mri",
+        "murine_consistent",
+        "rat_consistent",
+        "porcine_consistent",
+    ]
     jobs: list[tuple[str, int, Path, Path]] = []
     for h in hosts:
         for s in seeds:
@@ -157,8 +181,275 @@ def run_host_presets() -> dict[str, Any]:
             "occ_overall_mean": round(statistics.mean(r["occ_mean"] for r in sub), 6),
             "stool_cfu_g_mean": statistics.mean(r["stool_cfu_g"] for r in sub),
             "lumen_cecum_mean": statistics.mean(r["lumen_cecum"] for r in sub),
+            "occ_cecum_ge_descending_per_seed": [
+                bool(r["occ_cecum"] >= r["occ_descending"]) for r in sub
+            ],
+            "occ_cecum_gt_0p1pct_per_seed": [
+                bool(r["occ_cecum"] > 0.001) for r in sub
+            ],
+            "occ_mean_within_0p1_15pct_per_seed": [
+                bool(0.001 <= r["occ_mean"] <= 0.15) for r in sub
+            ],
+            "occ_cecum_per_seed": [r["occ_cecum"] for r in sub],
+            "occ_transverse_per_seed": [r["occ_transverse"] for r in sub],
+            "occ_descending_per_seed": [r["occ_descending"] for r in sub],
+            "occ_mean_per_seed": [r["occ_mean"] for r in sub],
+            "stool_cfu_g_per_seed": [r["stool_cfu_g"] for r in sub],
+            "ledger_closed_per_seed": [r["ledger_closed"] for r in sub],
         }
     return {"records": records, "summary": summary}
+
+
+def write_csv_records(path: Path, records: list[dict[str, Any]]) -> None:
+    if not records:
+        return
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=list(records[0].keys()), lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(records)
+
+
+def build_scalar_mix_jobs(
+    transits: dict[str, dict[str, float]],
+    scales: list[float],
+    seeds: list[int],
+) -> list[tuple[dict[str, Any], Path, Path]]:
+    jobs: list[tuple[dict[str, Any], Path, Path]] = []
+    for host, region_transits in transits.items():
+        for scale in scales:
+            for seed in seeds:
+                scale_tag = str(scale).replace(".", "p")
+                tag = f"mix_{host}_{scale_tag}_s{seed}"
+                cfg = build_host_cfg(host, seed, tag)
+                if scale > 0.0:
+                    for region, transit_h in region_transits.items():
+                        cfg["layer3"][f"{region}_scalar_mix_h"] = scale * transit_h
+                cfg_p = OUT_TMP / f"{tag}.json"
+                log_p = OUT_TMP / f"{tag}.log"
+                cfg_p.write_text(json.dumps(cfg, indent=2))
+                jobs.append(
+                    (
+                        {"tag": tag, "seed": seed, "host": host, "mix_scale": scale},
+                        cfg_p,
+                        log_p,
+                    )
+                )
+    return jobs
+
+
+def execute_scalar_mix_jobs(
+    jobs: list[tuple[dict[str, Any], Path, Path]],
+) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            (meta, pool.submit(run_binary, cfg_p, log_p))
+            for meta, cfg_p, log_p in jobs
+        ]
+        for meta, future in futures:
+            rc, runtime = future.result()
+            if rc != 0:
+                raise RuntimeError(
+                    f"scalar mix run failed: {meta['tag']} seed={meta['seed']} rc={rc}"
+                )
+            record = extract_chain(meta["tag"], meta["seed"], rc, runtime)
+            record["mix_scale"] = meta["mix_scale"]
+            records.append(record)
+    return records
+
+
+def mix_records_at_scale(
+    records: list[dict[str, Any]], host: str, scale: float
+) -> list[dict[str, Any]]:
+    return [
+        r
+        for r in records
+        if r["host_preset"] == host and same_scale(r["mix_scale"], scale)
+    ]
+
+
+def summarize_mix_scale(
+    sub: list[dict[str, Any]],
+    baseline: list[dict[str, Any]],
+    baseline_by_seed: dict[int, dict[str, Any]],
+) -> tuple[dict[str, Any], float, float, float]:
+    baseline_occ = statistics.mean(r["occ_mean"] for r in baseline)
+    baseline_stool = statistics.mean(r["stool_cfu_g"] for r in baseline)
+    occ_mean = statistics.mean(r["occ_mean"] for r in sub)
+    stool_mean = statistics.mean(r["stool_cfu_g"] for r in sub)
+    occ_fold = fold_distance(occ_mean, baseline_occ)
+    stool_fold = fold_distance(stool_mean, baseline_stool)
+    seed_folds = [
+        fold_distance(r["occ_mean"], baseline_by_seed[r["seed"]]["occ_mean"])
+        for r in sub
+    ]
+    regional_means = {
+        region: statistics.mean(r[region] for r in sub)
+        for region in ("occ_cecum", "occ_transverse", "occ_descending")
+    }
+    regional_baseline = {
+        region: statistics.mean(r[region] for r in baseline)
+        for region in regional_means
+    }
+    regional_folds = {
+        region: fold_distance(regional_means[region], regional_baseline[region])
+        for region in regional_means
+    }
+    scale_summary = {
+        "occ_mean": occ_mean,
+        "occ_cecum_mean": regional_means["occ_cecum"],
+        "occ_transverse_mean": regional_means["occ_transverse"],
+        "occ_descending_mean": regional_means["occ_descending"],
+        "stool_cfu_g_mean": stool_mean,
+        "occ_fold_vs_1x": occ_fold,
+        "occ_cecum_fold_vs_1x": regional_folds["occ_cecum"],
+        "occ_transverse_fold_vs_1x": regional_folds["occ_transverse"],
+        "occ_descending_fold_vs_1x": regional_folds["occ_descending"],
+        "max_seed_occ_fold_vs_1x": max(seed_folds),
+        "seed_occ_folds_vs_1x": seed_folds,
+        "stool_fold_vs_1x": stool_fold,
+        "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
+    }
+    return scale_summary, occ_fold, max(seed_folds), stool_fold
+
+
+def summarize_mix_host(
+    records: list[dict[str, Any]], host: str, scales: list[float]
+) -> dict[str, Any]:
+    host_summary: dict[str, Any] = {"scales": {}}
+    baseline = mix_records_at_scale(records, host, 1.0)
+    baseline_by_seed = {r["seed"]: r for r in baseline}
+    max_occ_fold = 1.0
+    max_seed_occ_fold = 1.0
+    max_stool_fold = 1.0
+    for scale in scales:
+        sub = mix_records_at_scale(records, host, scale)
+        scale_summary, occ_fold, seed_fold, stool_fold = summarize_mix_scale(
+            sub, baseline, baseline_by_seed
+        )
+        host_summary["scales"][str(scale)] = scale_summary
+        max_occ_fold = max(max_occ_fold, occ_fold)
+        max_seed_occ_fold = max(max_seed_occ_fold, seed_fold)
+        max_stool_fold = max(max_stool_fold, stool_fold)
+
+    host_summary["max_occ_fold_vs_1x"] = max_occ_fold
+    host_summary["max_seed_occ_fold_vs_1x"] = max_seed_occ_fold
+    host_summary["max_stool_fold_vs_1x"] = max_stool_fold
+    host_summary["sensitivity_within_2x"] = max_occ_fold <= 2.0
+    host_summary["paired_seed_max_is_diagnostic_not_acceptance"] = True
+    host_summary["stool_response_recorded_not_bounded"] = True
+    return host_summary
+
+
+def run_scalar_mix_sweep(seeds: list[int]) -> dict[str, Any]:
+    """ADV-024 five-seed scalar-mixing sensitivity sweep.
+
+    The sensitivity acceptance is defined on 48-72 h mean mucosal occupancy
+    relative to the explicit 1x mixing arm. The five-seed mean is the
+    acceptance statistic because the advisory criterion did not define a
+    worst-seed quantile and patch occupancy is a discrete demographic
+    observable. Paired-seed maxima are retained as diagnostics. ADV-024 is a
+    mucosal washout / colonization regression. Stool CFU/g is recorded as the
+    direct luminal carbon/growth response to mixing, but is deliberately not
+    part of the <=2x mucosal-sensitivity acceptance because scalar mixing is
+    expected to move luminal biomass and stool strongly by design.
+    """
+    transits = {
+        "human_mri": {"cecum": 12.0, "transverse": 8.0, "descending": 10.0},
+        "murine_consistent": {"cecum": 1.5, "transverse": 2.0, "descending": 2.0},
+    }
+    scales = [0.0, 0.25, 1.0, 2.0, 4.0]
+    jobs = build_scalar_mix_jobs(transits, scales, seeds)
+    records = execute_scalar_mix_jobs(jobs)
+    summary = {
+        host: summarize_mix_host(records, host, scales) for host in transits
+    }
+
+    return {
+        "records": records,
+        "summary": summary,
+        "all_ledgers_closed": all(r["ledger_closed"] for r in records),
+        "acceptance": all(
+            host_summary["sensitivity_within_2x"] for host_summary in summary.values()
+        ),
+    }
+
+def run_rat_area_scaling_acceptance(seeds: list[int]) -> dict[str, Any]:
+    """P3-5 rat_consistent 72-h acceptance for both pool-exit scaling modes."""
+    jobs: list[tuple[dict[str, Any], Path, Path]] = []
+    for scale_exit in (False, True):
+        for seed in seeds:
+            mode = "area" if scale_exit else "raw"
+            tag = f"rat_{mode}_s{seed}"
+            cfg = build_host_cfg("rat_consistent", seed, tag)
+            cfg["layer3"]["scale_pool_exit_by_area_fraction"] = scale_exit
+            cfg_p = OUT_TMP / f"{tag}.json"
+            log_p = OUT_TMP / f"{tag}.log"
+            cfg_p.write_text(json.dumps(cfg, indent=2))
+            jobs.append(
+                (
+                    {"tag": tag, "seed": seed, "scale_exit": scale_exit},
+                    cfg_p,
+                    log_p,
+                )
+            )
+
+    records: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            (meta, pool.submit(run_binary, cfg_p, log_p))
+            for meta, cfg_p, log_p in jobs
+        ]
+        for meta, future in futures:
+            rc, runtime = future.result()
+            if rc != 0:
+                raise RuntimeError(
+                    f"rat acceptance run failed: {meta['tag']} seed={meta['seed']} rc={rc}"
+                )
+            record = extract_chain(meta["tag"], meta["seed"], rc, runtime)
+            if record["scale_pool_exit_by_area_fraction"] != meta["scale_exit"]:
+                raise RuntimeError(
+                    f"rat mode override did not reach provenance: {meta['tag']} "
+                    f"seed={meta['seed']}"
+                )
+            record["requested_scale_pool_exit_by_area_fraction"] = meta["scale_exit"]
+            records.append(record)
+
+    summary: dict[str, Any] = {}
+    for scale_exit in (False, True):
+        mode = "area" if scale_exit else "raw"
+        sub = [r for r in records if r["scale_pool_exit_by_area_fraction"] == scale_exit]
+        occ_values = [r["occ_mean"] for r in sub]
+        stool_values = [r["stool_cfu_g"] for r in sub]
+        summary[mode] = {
+            "n_seeds": len(sub),
+            "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
+            "any_host_scale_warning": any(r["host_scale_warning"] for r in sub),
+            "hydraulic_to_stool_ratio": round(sub[0]["hydraulic_to_stool_ratio"], 4),
+            "occ_mean_per_seed": occ_values,
+            "occ_mean_range": [min(occ_values), max(occ_values)],
+            "all_occ_mean_within_0p1_15pct": all(
+                0.001 <= value <= 0.15 for value in occ_values
+            ),
+            "max_regional_occupancy": max(
+                max(r["occ_cecum"], r["occ_transverse"], r["occ_descending"])
+                for r in sub
+            ),
+            "stool_cfu_g_per_seed": stool_values,
+            "stool_cfu_g_max": max(stool_values),
+            "no_stool_cfu_g_overshoot": max(stool_values) <= 1.0e8,
+        }
+
+    acceptance = all(
+        mode_summary["all_ledgers_closed"]
+        and not mode_summary["any_host_scale_warning"]
+        and mode_summary["all_occ_mean_within_0p1_15pct"]
+        and mode_summary["no_stool_cfu_g_overshoot"]
+        for mode_summary in summary.values()
+    )
+    return {"records": records, "summary": summary, "acceptance": acceptance}
 
 
 def latin_hypercube(n: int, dims: int, seed: int) -> list[list[float]]:
@@ -213,7 +504,9 @@ def pairwise_rank_reversal(xs: list[float], ys: list[float]) -> float:
     return discordant / total if total > 0 else 0.0
 
 
-def run_lhs_check(n_draws: int = 24) -> dict[str, Any]:
+def run_lhs_check(
+    n_draws: int = 24, seed_a: int = 30001, seed_b: int = 30002
+) -> dict[str, Any]:
     """Bounded 24-run out-of-sample LHS check (ADV-015).
 
     Samples 6 Phase-3 parameters across plausible out-of-sample ranges on human_mri,
@@ -221,8 +514,6 @@ def run_lhs_check(n_draws: int = 24) -> dict[str, Any]:
     (target < 20% pairwise rank reversal).
     """
     u = latin_hypercube(n_draws, 6, seed=20261210)
-    seed_a, seed_b = 30001, 30002
-
     draws: list[dict[str, Any]] = []
     jobs: list[tuple[int, str, int, Path, Path]] = []
     for idx, row in enumerate(u):
@@ -318,20 +609,29 @@ def main() -> None:
     OUT_TMP.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     host_res = run_host_presets()
+    mix_res = run_scalar_mix_sweep(VERIFICATION_SEEDS)
+    rat_res = run_rat_area_scaling_acceptance(VERIFICATION_SEEDS)
     lhs_res = run_lhs_check(24)
 
     summary = {
         "wall_s": round(time.time() - t0, 2),
         "host_presets": host_res["summary"],
+        "scalar_mix_sweep": {
+            key: value for key, value in mix_res.items() if key != "records"
+        },
+        "rat_area_scaling_acceptance": {
+            key: value for key, value in rat_res.items() if key != "records"
+        },
         "lhs_check": {k: v for k, v in lhs_res.items() if k != "rows"},
     }
     (OUT_REPO / "phase3_locked_host_lhs_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n"
     )
-    with (OUT_REPO / "phase3_locked_lhs_24.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(lhs_res["rows"][0].keys()))
-        w.writeheader()
-        w.writerows(lhs_res["rows"])
+    write_csv_records(OUT_REPO / "phase3_locked_scalar_mix_sweep.csv", mix_res["records"])
+    write_csv_records(
+        OUT_REPO / "phase3_locked_rat_area_scaling.csv", rat_res["records"]
+    )
+    write_csv_records(OUT_REPO / "phase3_locked_lhs_24.csv", lhs_res["rows"])
     print(json.dumps(summary, indent=2))
 
 

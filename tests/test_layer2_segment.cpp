@@ -428,11 +428,11 @@ void test_founder_genotype_propagation() {
   MucusSegment seg;
   seg.init(cfg);
 
-  // The cluster founders must carry pI-derived retardation (the
-  // configured_plasmid_cluster path), not the raw library entry.
-  const Real expected_ret = retardation_from_pI(
+  // Layer-2 founders carry the scoped mucin-charge retardation model;
+  // explicit overrides are covered in test_layered_mucin_diffusivity_model.
+  const Real expected_ret = mucin_diffusivity::charge_retardation(
       PlasmidLibrary::find("ColE1")->cluster.pI,
-      layer2_mucin::layer23_charge_config(cfg.fixes.bacteriocin.mucin_charge));
+      cfg.fixes.bacteriocin.mucin_charge.ph);
   const Int btub = to_underlying(ReceptorType::BtuB);
 
   int r_colonists = 0;
@@ -603,6 +603,90 @@ SimulationConfig live_cfg_for_test() {
   l.audit.patch_index = 0;
   l.audit.halt_on_exceed = false;
   return cfg;
+}
+
+int singleton_live_contraction_survivors(Real accessibility, int n_seeds) {
+  int survivors = 0;
+  for (int i = 0; i < n_seeds; ++i) {
+    SimulationConfig cfg = live_cfg_for_test();
+    cfg.seed = static_cast<uint64_t>(3000 + i);
+    cfg.initial_strains.front().mu_max = 0.0;
+    auto& l = cfg.layer2;
+    l.initial_founder_cells = 1;
+    l.contraction_rate_per_min = 60.0;
+    l.agent_loss_fraction = 1.0;
+    l.mucus_accessibility = accessibility;
+    l.crypt = {0.0, 1.0, 0.0, 2.0};
+    l.exposed_proximal = {1.0, 1.0, 0.0, 1.0};
+    l.exposed_distal = {0.0, 1.0, 0.0, 0.5};
+
+    MucusSegment seg;
+    seg.init(cfg);
+    assert(seg.patches()[0].live);
+    Int founders = 0;
+    seg.for_each_colonist([&founders](const Agent&) { ++founders; });
+    assert(founders == 1);
+    seg.step(cfg.time.bio_dt);
+    assert(seg.ledger_closed());
+    if (seg.ledger().contraction_departures == 0) {
+      ++survivors;
+    }
+  }
+  return survivors;
+}
+
+// High-accessibility entrainment shelter must also act in sparse live
+// patches. The legacy integer ceil still defines the downstream fragment
+// envelope, but sheltered cells inside that envelope are retained
+// probabilistically; a singleton is therefore no longer doomed whenever a
+// contraction fires.
+void test_live_patch_accessibility_shelters_sparse_contraction() {
+  constexpr int kSeeds = 12;
+  const int neutral_survivors =
+      singleton_live_contraction_survivors(0.5, kSeeds);
+  const int sheltered_survivors =
+      singleton_live_contraction_survivors(1.0, kSeeds);
+  assert(neutral_survivors == 0);
+  assert(sheltered_survivors > 0);
+  std::cout << "live_accessibility_shelter: survivors=" << sheltered_survivors
+            << '/' << kSeeds << " neutral=" << neutral_survivors << '\n';
+}
+
+// When shelter retains cells between harvested neighbours, the departure is
+// no longer one contiguous gel fragment. Export each contiguous x-run as its
+// own contraction packet while preserving the total cell ledger.
+void test_live_patch_accessibility_splits_interrupted_fragment_runs() {
+  SimulationConfig cfg = live_cfg_for_test();
+  cfg.seed = 5000;
+  cfg.initial_strains.front().mu_max = 0.0;
+  auto& l = cfg.layer2;
+  l.initial_founder_cells = 20;
+  l.contraction_rate_per_min = 60.0;
+  l.agent_loss_fraction = 1.0;
+  l.mucus_accessibility = 0.75;
+  l.transit_half_life_s = 1.0e12;
+  l.crypt = {0.0, 1.0, 0.0, 2.0};
+  l.exposed_proximal = {1.0, 1.0, 0.0, 1.0};
+  l.exposed_distal = {0.0, 1.0, 0.0, 0.5};
+
+  MucusSegment seg;
+  seg.init(cfg);
+  assert(seg.patches()[0].live);
+  seg.step(cfg.time.bio_dt);
+  assert(seg.ledger_closed());
+  const Int departed = seg.ledger().contraction_departures;
+  assert(departed > 0);
+  Int fragment_packets = 0;
+  Int packet_cells = 0;
+  for (const auto& pkt : seg.pool()) {
+    if (pkt.kind != PacketKind::Fragment) continue;
+    ++fragment_packets;
+    packet_cells += static_cast<Int>(pkt.cells.size());
+  }
+  std::cout << "live_accessibility_fragment_runs: packets=" << fragment_packets
+            << " cells=" << packet_cells << '\n';
+  assert(fragment_packets > 1);
+  assert(packet_cells == departed);
 }
 
 // Biological deaths inside the live engine book into
@@ -2375,139 +2459,340 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
   std::cout << "phase3_bloom_factor_and_oxygen_presets: passed\n";
 }
 
+// ── ADV-024: graded mucus-accessibility penetration and pool retention ──
+// Three-point sensitivity on real observables: low accessibility admits fewer
+// free-lumen deposits and fewer local-pool reseeds; neutral is the legacy
+// point; high accessibility retains the local pool. Ledger closure is the
+// invariant throughout.
+constexpr int kAccessibilityDeposits = 240;
 
-// ── Axial mucus accessibility: crypt-targeted reattachment ─────────────
-// Graded sensitivity/invariant test for the SPAT-10/SPAT-09 coupling:
-// accessibility weights Crypt patches as luminal reattachment targets without
-// changing the total number of accepted deposits; zero accessibility must
-// exclude crypt deposition exactly.
-void test_mucus_accessibility_crypt_targeting() {
-  const auto deposit_counts = [](Real access) {
-    SimulationConfig cfg = base_cfg();
-    cfg.seed = 20261212;
-    cfg.layer2.n_patches = 100;
-    cfg.layer2.initial_patch_fraction = 0.0;
-    cfg.layer2.initial_pool_cells = 0;
-    cfg.layer2.mucus_accessibility = access;
-    MucusSegment seg;
-    seg.init(cfg);
-    constexpr int kDeposits = 500;
-    for (int i = 0; i < kDeposits; ++i) {
-      Agent a = Agent::create_default(i + 1, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
-      assert(seg.try_deposit(std::move(a), static_cast<uint64_t>(i + 1)));
+using AccessibilityDepositCounts = std::tuple<int, Int, Int>;
+
+AccessibilityDepositCounts accessibility_external_deposits(Real accessibility) {
+  SimulationConfig cfg = base_cfg();
+  cfg.layer2.mucus_accessibility = accessibility;
+  cfg.layer2.n_patches = 80;
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_pool_cells = 0;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+  MucusSegment seg;
+  seg.init(cfg);
+  int accepted = 0;
+  for (int i = 0; i < kAccessibilityDeposits; ++i) {
+    const TagID tag =
+        (static_cast<TagID>(0xFE) << 48) + static_cast<TagID>(i + 1);
+    Agent cell = Agent::create_default(
+        tag, 1,
+        Vec3{0.5 * cfg.layer2.patch_lateral_m,
+             0.5 * cfg.layer2.patch_lateral_m,
+             0.5 * cfg.layer2.patch_depth_m},
+        5.0e-4);
+    cell.genome.lineage_id = tag;
+    if (seg.try_deposit(std::move(cell), static_cast<uint64_t>(5000 + i))) {
+      ++accepted;
     }
+  }
+  Int crypt = 0;
+  Int total = 0;
+  for (const auto& patch : seg.patches()) {
+    const Int n = static_cast<Int>(patch.colonists.size());
+    total += n;
+    if (patch.type == PatchType::Crypt) {
+      crypt += n;
+    }
+  }
+  assert(seg.ledger_closed());
+  return {accepted, crypt, total};
+}
+
+struct AccessibilityPoolOutcome {
+  Int reseeds = 0;
+  Int distal_losses = 0;
+  Int stocks = 0;
+};
+
+AccessibilityPoolOutcome accessibility_pool_retention(Real accessibility) {
+  SimulationConfig cfg = base_cfg();
+  cfg.layer2.mucus_accessibility = accessibility;
+  cfg.layer2.n_patches = 80;
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_pool_cells = 600;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.transit_half_life_s = 600.0;
+  cfg.layer2.reattach_prob_per_transit = 0.4;
+  cfg.layer2.establish_prob_single = 0.2;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+  MucusSegment seg;
+  seg.init(cfg);
+  assert(run_steps(seg, cfg.time.bio_dt, 200));
+  assert(seg.ledger_closed());
+  AccessibilityPoolOutcome out;
+  out.reseeds = seg.ledger().reseeds;
+  out.distal_losses = seg.ledger().distal_losses;
+  out.stocks = seg.observables().patch_cells + seg.observables().pool_cells;
+  return out;
+}
+
+void test_mucus_accessibility_penetration_and_pool_retention() {
+  const auto [low_external, low_crypt, low_total] =
+      accessibility_external_deposits(0.05);
+  const auto [neutral_external, neutral_crypt, neutral_total] =
+      accessibility_external_deposits(0.5);
+  const auto [high_external, high_crypt, high_total] =
+      accessibility_external_deposits(0.9);
+  assert(low_external == kAccessibilityDeposits);
+  assert(neutral_external == kAccessibilityDeposits);
+  assert(high_external == kAccessibilityDeposits);
+  assert(low_total == kAccessibilityDeposits);
+  assert(neutral_total == kAccessibilityDeposits);
+  assert(high_total == kAccessibilityDeposits);
+  assert(low_crypt < neutral_crypt);
+  assert(low_crypt < high_crypt);
+
+  {
+    SimulationConfig zero = base_cfg();
+    zero.layer2.mucus_accessibility = 0.0;
+    zero.layer2.n_patches = 80;
+    zero.layer2.initial_patch_fraction = 0.0;
+    zero.layer2.initial_pool_cells = 0;
+    MucusSegment seg;
+    seg.init(zero);
+    Agent cell = Agent::create_default(991, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    assert(seg.try_deposit(std::move(cell), 991));
     Int crypt = 0;
     Int total = 0;
     for (const auto& patch : seg.patches()) {
-      const Int n = static_cast<Int>(patch.colonists.size());
-      total += n;
-      if (patch.type == PatchType::Crypt) crypt += n;
+      total += static_cast<Int>(patch.colonists.size());
+      if (patch.type == PatchType::Crypt) {
+        crypt += static_cast<Int>(patch.colonists.size());
+      }
     }
-    return std::pair{crypt, total};
-  };
+    assert(total == 1);
+    assert(crypt == 0);
+  }
 
-  const auto [crypt_low, total_low] = deposit_counts(0.1);
-  const auto [crypt_neutral, total_neutral] = deposit_counts(1.0);
-  const auto [crypt_high, total_high] = deposit_counts(10.0);
-  const auto [crypt_zero, total_zero] = deposit_counts(0.0);
-
-  assert(total_low == 500 && total_neutral == 500 && total_high == 500 &&
-         total_zero == 500);
-  // If the patch ensemble is crypt-only, zero accessibility has no legal
-  // target at all; the packet must remain unseated rather than fall through
-  // to the final patch.
   {
     SimulationConfig crypt_only = base_cfg();
-    crypt_only.seed = 20261212;
+    crypt_only.layer2.mucus_accessibility = 0.0;
     crypt_only.layer2.n_patches = 10;
     crypt_only.layer2.initial_patch_fraction = 0.0;
     crypt_only.layer2.initial_pool_cells = 0;
     crypt_only.layer2.crypt.fraction = 1.0;
     crypt_only.layer2.exposed_proximal.fraction = 0.0;
     crypt_only.layer2.exposed_distal.fraction = 0.0;
-    crypt_only.layer2.mucus_accessibility = 0.0;
     MucusSegment seg;
     seg.init(crypt_only);
-    Agent a = Agent::create_default(1, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
-    assert(!seg.try_deposit(std::move(a), 1));
+    Agent cell = Agent::create_default(992, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    assert(!seg.try_deposit(std::move(cell), 992));
   }
 
-  assert(crypt_zero == 0);
-  assert(crypt_low < crypt_neutral);
-  assert(crypt_neutral < crypt_high);
-  assert(crypt_high > 3 * crypt_neutral);
+  const AccessibilityPoolOutcome low = accessibility_pool_retention(0.05);
+  const AccessibilityPoolOutcome neutral = accessibility_pool_retention(0.5);
+  const AccessibilityPoolOutcome high = accessibility_pool_retention(0.9);
+  assert(low.reseeds <= neutral.reseeds);
+  assert(neutral.reseeds * 3 < high.reseeds);
+  assert(high.distal_losses < low.distal_losses);
+  assert(high.stocks > neutral.stocks);
 
-  SimulationConfig bad = base_cfg();
-  bad.layer2.mucus_accessibility = -0.1;
-  bool threw = false;
-  try {
-    MucusSegment seg;
-    seg.init(bad);
-  } catch (const ConfigError&) {
-    threw = true;
+  for (const Real bad_access : {-0.01, 1.01}) {
+    SimulationConfig bad = base_cfg();
+    bad.layer2.mucus_accessibility = bad_access;
+    bool threw = false;
+    try {
+      MucusSegment seg;
+      seg.init(bad);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    assert(threw);
   }
-  assert(threw);
 
-  std::cout << "mucus_accessibility_crypt_targeting: crypt="
-            << crypt_low << '/' << crypt_neutral << '/' << crypt_high
-            << " (0.1x/1x/10x), zero=" << crypt_zero << '\n';
+  std::cout << "mucus_accessibility: crypt_deposits=" << low_crypt << '/'
+            << neutral_crypt << '/' << high_crypt
+            << " external=" << low_external << '/' << neutral_external << '/'
+            << high_external << " reseeds=" << low.reseeds << '/'
+            << neutral.reseeds << '/' << high.reseeds << "\n";
 }
 
+// ── ADV-018: Layer-2/3 molecular-weight and mucin-charge diffusivity ──
+void test_layered_mucin_diffusivity_model() {
+  namespace md = mucin_diffusivity;
+  const Real acidic = md::charge_retardation(5.0, 7.0);
+  const Real cationic = md::charge_retardation(9.0, 7.0);
+  assert(acidic >= 1.0 && acidic < 1.1);
+  assert(cationic > 2.9 && cationic <= md::kMaxCationicRetardation);
+  assert(cationic / acidic > 2.5);
+  assert(cationic / acidic < 3.0);
 
-// ── ADV-018 mucin molecular-weight / charge diffusivity ────────────────
-// Layer-2/3-scoped transport wiring: Stokes-Einstein MW scaling gives graded
-// free diffusivity, the pI sigmoid is capped at ~3x asymptotic cationic
-// retardation, and explicit per-plasmid overrides remain authoritative.
-void test_mucin_mw_charge_diffusivity() {
-  const SimulationConfig cfg = base_cfg();
-  const auto cluster_for = [&cfg](const std::string& name) {
-    const PlasmidEntry* entry = PlasmidLibrary::find(name);
-    assert(entry != nullptr);
-    BICluster cluster = entry->cluster;
-    layer2_mucin::apply_to_cluster(cluster, *entry, cfg);
-    return cluster;
+  const Real d_e1 = md::free_diff_coeff_from_molecular_weight(57000.0);
+  const Real d_ia = md::free_diff_coeff_from_molecular_weight(69400.0);
+  const Real d_mccv = md::free_diff_coeff_from_molecular_weight(8900.0);
+  assert(d_ia < d_e1);
+  assert(d_e1 < d_mccv);
+  assert(d_mccv / d_e1 > 1.5);
+
+  const auto first_cole1 = [](const MucusSegment& seg, BICluster& out) {
+    bool found = false;
+    seg.for_each_colonist([&found, &out](const Agent& a) {
+      if (found) return;
+      for (const BICluster& cluster : a.genome.bi_loci) {
+        if (cluster.toxin_id == 1) {
+          out = cluster;
+          found = true;
+          return;
+        }
+      }
+    });
+    return found;
   };
 
-  const BICluster e1 = cluster_for("ColE1");
-  const BICluster cm = cluster_for("ColM");
-  const BICluster mv = cluster_for("MccV");
-  assert(cm.diff_coeff > e1.diff_coeff);
-  assert(mv.diff_coeff > cm.diff_coeff);
-  assert(mv.diff_coeff < 2.0 * e1.diff_coeff);
-
-  const MucinChargeConfig charge =
-      layer2_mucin::layer23_charge_config(cfg.fixes.bacteriocin.mucin_charge);
-  const Real r_cationic = retardation_from_pI(12.0, charge);
-  const Real r_anionic = retardation_from_pI(5.0, charge);
-  const Real ratio = r_cationic / r_anionic;
-  assert(ratio > 2.8 && ratio <= 3.01);
-  assert(e1.retardation > cluster_for("ColB").retardation);
-
-  SimulationConfig overridden = base_cfg();
-  overridden.plasmid_overrides["ColE1"].diff_coeff = 9.0e-11;
-  overridden.plasmid_overrides["ColE1"].retardation = 7.0;
-  const PlasmidEntry* entry = PlasmidLibrary::find("ColE1");
-  BICluster custom = entry->cluster;
-  layer2_mucin::apply_to_cluster(custom, *entry, overridden);
-  assert(std::abs(custom.diff_coeff - 9.0e-11) < 1e-20);
-  assert(std::abs(custom.retardation - 7.0) < 1e-12);
-
+  SimulationConfig cfg = base_cfg();
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 1;
+  cfg.layer2.contraction_rate_per_min = 0.0;
   MucusSegment seg;
-  SimulationConfig live_base = base_cfg();
-  seg.init(live_base);
-  const SimulationConfig live = seg.live_config_for(seg.patches()[0]);
-  const auto injected = live.plasmid_overrides.find("ColE1");
-  assert(injected != live.plasmid_overrides.end());
-  assert(injected->second.diff_coeff.has_value());
-  assert(injected->second.retardation.has_value());
-  assert(live.fixes.bacteriocin.mucin_charge.amplitude <=
-         2.0 * live.fixes.bacteriocin.mucin_charge.r_min + 1e-12);
-  assert(std::abs(*injected->second.diff_coeff - e1.diff_coeff) < 1e-20);
-  assert(std::abs(*injected->second.retardation - e1.retardation) < 1e-12);
+  seg.init(cfg);
+  BICluster cluster{};
+  assert(first_cole1(seg, cluster));
+  assert(std::abs(cluster.retardation - md::charge_retardation(9.0, 7.0)) <
+         1e-12);
+  assert(std::abs(cluster.diff_coeff - d_e1) / d_e1 < 1e-12);
+  assert(cluster.retardation < 3.0);
 
-  std::cout << "mucin_mw_charge_diffusivity: D=" << e1.diff_coeff << '/'
-            << cm.diff_coeff << '/' << mv.diff_coeff
-            << " cationic_ratio=" << ratio << '\n';
+  // Live-patch configuration receives equivalent per-plasmid values without
+  // overwriting an explicit user override. The direct founder post-pass is
+  // used here because a tabulated segment correctly refuses mechanism-only
+  // plasmid_overrides as dead knobs when no live patch executes them.
+  SimulationConfig live_cfg = cfg;
+  md::apply_to_live_config(live_cfg);
+  const auto& injected = live_cfg.plasmid_overrides.at("ColE1");
+  assert(injected.retardation.has_value());
+  assert(injected.diff_coeff.has_value());
+  assert(std::abs(*injected.retardation - cluster.retardation) < 1e-12);
+  assert(std::abs(*injected.diff_coeff - cluster.diff_coeff) < 1e-18);
+
+  SimulationConfig overridden = cfg;
+  auto& values = overridden.plasmid_overrides["ColE1"];
+  values.retardation = 7.0;
+  values.diff_coeff = 8.0e-12;
+  Agent explicit_cell = Agent::create_default(
+      991, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+  apply_founder_genotype(explicit_cell, overridden.initial_strains.front(),
+                         overridden);
+  md::apply_to_founder(explicit_cell,
+                       overridden.initial_strains.front().plasmids,
+                       overridden);
+  assert(explicit_cell.genome.bi_loci.size() == 1);
+  assert(std::abs(explicit_cell.genome.bi_loci[0].retardation - 7.0) < 1e-12);
+  assert(std::abs(explicit_cell.genome.bi_loci[0].diff_coeff - 8.0e-12) <
+         1e-18);
+
+  // Preserve the legacy global-diffusivity contract: an explicit global
+  // D_free_colicin is authoritative for lysis-burst colicins but is not a
+  // continuous-microcin override. The microcin therefore still receives the
+  // molecular-weight correction instead of falling through to its library
+  // coefficient uncorrected.
+  SimulationConfig global_cfg = cfg;
+  global_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  global_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  const PlasmidEntry* cole1_entry = PlasmidLibrary::find("ColE1");
+  const PlasmidEntry* mccv_entry = PlasmidLibrary::find("MccV");
+  assert(cole1_entry != nullptr && mccv_entry != nullptr);
+  BICluster burst_cluster = cole1_entry->cluster;
+  burst_cluster.diff_coeff = global_cfg.fixes.bacteriocin.D_free_colicin;
+  md::apply_to_cluster(burst_cluster, *cole1_entry, global_cfg);
+  assert(std::abs(burst_cluster.diff_coeff - 7.0e-12) < 1e-18);
+  BICluster microcin_cluster = mccv_entry->cluster;
+  md::apply_to_cluster(microcin_cluster, *mccv_entry, global_cfg);
+  assert(std::abs(microcin_cluster.diff_coeff - d_mccv) / d_mccv < 1e-12);
+
+  global_cfg.initial_strains.front().plasmids.emplace_back("MccV");
+  md::apply_to_live_config(global_cfg);
+  const auto& global_cole1 = global_cfg.plasmid_overrides.at("ColE1");
+  assert(global_cole1.diff_coeff.has_value());
+  assert(std::abs(*global_cole1.diff_coeff - 7.0e-12) < 1e-18);
+  assert(global_cfg.plasmid_overrides.at("MccV").diff_coeff.has_value());
+  assert(std::abs(*global_cfg.plasmid_overrides.at("MccV").diff_coeff -
+                  d_mccv) /
+             d_mccv <
+         1e-12);
+
+  // An experiment-scoped release-mode override is part of the effective
+  // transport contract in live patches: turning burst-release ColE1 into a
+  // continuous secretor makes the explicit global burst diffusivity
+  // inapplicable, while turning continuous MccV into a lysis-burst cargo
+  // preserves that legacy global override.
+  SimulationConfig continuous_release_cfg = cfg;
+  continuous_release_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  continuous_release_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  continuous_release_cfg.plasmid_overrides["ColE1"].release_mode =
+      ReleaseMode::CONTINUOUS;
+  md::apply_to_live_config(continuous_release_cfg);
+  const auto& continuous_cole1 =
+      continuous_release_cfg.plasmid_overrides.at("ColE1");
+  assert(continuous_cole1.diff_coeff.has_value());
+  assert(std::abs(*continuous_cole1.diff_coeff - d_e1) / d_e1 < 1e-12);
+
+  SimulationConfig burst_release_cfg = cfg;
+  burst_release_cfg.initial_strains.front().plasmids.emplace_back("MccV");
+  burst_release_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  burst_release_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  burst_release_cfg.plasmid_overrides["MccV"].release_mode =
+      ReleaseMode::SOS_LYSIS;
+  md::apply_to_live_config(burst_release_cfg);
+  const auto& burst_mccv = burst_release_cfg.plasmid_overrides.at("MccV");
+  assert(burst_mccv.diff_coeff.has_value());
+  assert(std::abs(*burst_mccv.diff_coeff - 7.0e-12) < 1e-18);
+
+  // The direct founder post-pass must produce the same transport contract
+  // even though configured_plasmid_cluster() applies the legacy global
+  // diffusivity before it applies the experiment-scoped release override.
+  SimulationConfig continuous_founder_cfg = continuous_release_cfg;
+  continuous_founder_cfg.plasmid_overrides.erase("ColE1");
+  continuous_founder_cfg.plasmid_overrides["ColE1"].release_mode =
+      ReleaseMode::CONTINUOUS;
+  Agent continuous_cell = Agent::create_default(
+      993, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+  apply_founder_genotype(continuous_cell,
+                         continuous_founder_cfg.initial_strains.front(),
+                         continuous_founder_cfg);
+  md::apply_to_founder(continuous_cell,
+                       continuous_founder_cfg.initial_strains.front().plasmids,
+                       continuous_founder_cfg);
+  assert(std::abs(continuous_cell.genome.bi_loci[0].diff_coeff - d_e1) /
+             d_e1 <
+         1e-12);
+
+  SimulationConfig burst_founder_cfg = cfg;
+  burst_founder_cfg.initial_strains.front().plasmids.emplace_back("MccV");
+  burst_founder_cfg.fixes.bacteriocin.D_free_colicin = 7.0e-12;
+  burst_founder_cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
+  burst_founder_cfg.plasmid_overrides["MccV"].release_mode =
+      ReleaseMode::SOS_LYSIS;
+  Agent burst_cell = Agent::create_default(
+      994, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+  apply_founder_genotype(burst_cell,
+                         burst_founder_cfg.initial_strains.front(),
+                         burst_founder_cfg);
+  md::apply_to_founder(burst_cell,
+                       burst_founder_cfg.initial_strains.front().plasmids,
+                       burst_founder_cfg);
+  bool found_burst_mccv = false;
+  for (const BICluster& bi : burst_cell.genome.bi_loci) {
+    if (bi.toxin_id == mccv_entry->cluster.toxin_id) {
+      assert(std::abs(bi.diff_coeff - 7.0e-12) < 1e-18);
+      found_burst_mccv = true;
+    }
+  }
+  assert(found_burst_mccv);
+
+  std::cout << "mucin_diffusivity: charge_ratio=" << cationic / acidic
+            << " d_mccv/d_e1=" << d_mccv / d_e1 << "\n";
 }
 
 int main() {
@@ -2526,6 +2811,8 @@ int main() {
   test_live_patch_pool_influx();
   test_live_patch_pool_handoff();
   test_live_patch_seed_invariance();
+  test_live_patch_accessibility_shelters_sparse_contraction();
+  test_live_patch_accessibility_splits_interrupted_fragment_runs();
   test_audit_slot_admits_mechanism_config();
   test_layer2_io_dedup_horizon_and_provenance();
   test_single_slot_patch_indices_bitwise_parity();
@@ -2539,8 +2826,8 @@ int main() {
   test_scheduled_perturbation_pulses();
   test_live_oxygen_funded_reset_crypt_flag_and_stride();
   test_live_patch_prophage_lytic_mortality_closure();
-  test_mucus_accessibility_crypt_targeting();
-  test_mucin_mw_charge_diffusivity();
+  test_mucus_accessibility_penetration_and_pool_retention();
+  test_layered_mucin_diffusivity_model();
   std::cout << "test_layer2_segment: all passed\n";
   return 0;
 }

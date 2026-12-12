@@ -48,6 +48,62 @@ constexpr TagID kDepositMarker = static_cast<TagID>(0xFF) << 48;
 // the low word.
 constexpr TagID kSeedMarker = static_cast<TagID>(0xFD) << 48;
 
+void set_accessibility_profile(std::vector<Layer3HostPreset>& presets,
+                               std::string_view name,
+                               Real cecum_access,
+                               Real transverse_access,
+                               Real descending_access) {
+  const auto it = std::ranges::find_if(
+      presets, [name](const Layer3HostPreset& preset) {
+        return preset.name == name;
+      });
+  if (it == presets.end()) {
+    return;
+  }
+  it->cecum_mucus_accessibility = cecum_access;
+  it->transverse_mucus_accessibility = transverse_access;
+  it->descending_mucus_accessibility = descending_access;
+}
+
+std::vector<Layer3HostPreset> make_layer3_host_presets() {
+  std::vector<Layer3HostPreset> presets = {
+      // Adult human MRI baseline (Pritchard 2014 volumes, locked regional gross-area split informed by
+      // MRI+EM-capsule segment morphometry, Rose 2015 median stool mass).
+      {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
+       0.087, 0.098, 0.115, 128.0, false},
+      // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
+      // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
+      // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
+      {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
+       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
+      // Adult 400 g male Sprague-Dawley/Wistar rat: 15.5 h colonic transit
+      // (Enck et al. 1989, Gut, DOI:10.1136/gut.30.4.455), 4.2 mL lumen
+      // supported by fresh-digesta mass scaling (Tan et al. 2017, Table 4,
+      // DOI:10.1080/16546628.2017.1308118), 81.0 cm^2 area specification,
+      // and chow-scale 12.0 g/d stool (Chen et al. 2019, Results/Table 3,
+      // DOI:10.1016/j.jfda.2019.06.005). The exact regional area split
+      // and equal transverse/descending volume subdivision remain the
+      // locked P3-5 specification.
+      {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
+       3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
+      // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
+      {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
+       0.20, 0.20, 0.20, 1200.0, false},
+  };
+  // Grade-C structural accessibility profiles. The measured direction is
+  // proximal partly-penetrable versus distal impenetrable inner mucus in
+  // mouse/rat, with direct distal human evidence (Ermund 2013; Jakobsson
+  // 2014; Johansson 2013; Kamphuis 2017). No study reports a dimensionless
+  // coefficient for this kernel. Apply the same normalized axial shape to
+  // human and the two rodents as a weak mammalian structural prior, but keep
+  // porcine neutral because no direct porcine proximal/distal penetrability
+  // measurement was retrieved.
+  set_accessibility_profile(presets, "human_mri", 0.90, 0.70, 0.05);
+  set_accessibility_profile(presets, "murine_consistent", 0.90, 0.70, 0.05);
+  set_accessibility_profile(presets, "rat_consistent", 0.90, 0.70, 0.05);
+  return presets;
+}
+
 }  // namespace
 
 const char* region_name(RegionKind r) {
@@ -60,36 +116,8 @@ const char* region_name(RegionKind r) {
 }
 
 const std::vector<Layer3HostPreset>& layer3_host_presets() {
-  static const std::vector<Layer3HostPreset> kPresets = {
-      // Adult human MRI baseline (Pritchard 2014 volumes, Mark 2017
-      // MRI/3D-Transit regional-length-derived gross areas summing to the
-      // Helander & Fandriks 2014 0.30 m^2 gross area, Rose 2015 stool mass).
-      {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
-       0.087, 0.098, 0.115, 128.0, false},
-      // Preclinical streptomycin-SPF mouse (~25 g; Casteleyn 2010
-      // morphometry, 5.5 h colonic transit, 1.0 mL volume, 12.5 cm^2 area,
-      // 1.0 g/d stool, plus 1/area_fraction pool-exit scaling for
-      // mass-conserving luminal seeding). Axial mucus accessibility follows
-      // the rodent proximal-penetrable/distal-barrier structure measured by
-      // Kamphuis 2017; probability ratios are declared order-of-magnitude
-      // values. The SCFA cohort is applied separately below.
-      {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
-       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true,
-       10.0, 1.0, 0.1},
-      // ADV-013 adult-rat composite scaled to a 400 g male
-      // Sprague-Dawley/Wistar: 15.5 h transit, 4.2 mL lumen, 81.0 cm^2
-      // gross area, 12.0 g/d stool. The requested geometry tuple is exact;
-      // unlike the streptomycin-SPF mouse arm it keeps neutral accessibility.
-      // The 15.5 h anchor is Enck 1989 control transit in female Wistar rats
-      // near 196 g (DOI: 10.1136/gut.30.4.455), so the adult-male scaling and
-      // exact regional split are composite Grade C inputs. The conventional-
-      // rodent SCFA analog is applied separately below.
-      {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
-       3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
-      // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
-      {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
-       0.20, 0.20, 0.20, 1200.0, false},
-  };
+  static const std::vector<Layer3HostPreset> kPresets =
+      make_layer3_host_presets();
   return kPresets;
 }
 
@@ -112,16 +140,19 @@ struct Layer3ScfaCohort {
 };
 
 // SCFA cohorts are separate from the primary-literature host geometry tuple:
-// the rat row remains the exact sourced geometry/consistency preset, while
-// these entries declare the microbial-cohort assumption used by the model.
+// they declare the microbial-cohort assumption used by the model rather than
+// a measured host dimension. Garner 2009 (Infect Immun, DOI:
+// 10.1128/iai.01570-08, Results/Fig. 4) reports streptomycin-SPF mouse cecal
+// medians acetate 9.4 + propionate 5.4 + butyrate 1.0 = 15.8 mM and untreated
+// conventional mouse medians 42.0 + 8.5 + 12.8 = 63.3 mM. The rat conventional
+// value is independently consistent with Jakobsdottir 2013 (PLoS ONE, DOI:
+// 10.1371/journal.pone.0080476, Tables 2 and 5): the fibre-free low-fat rat
+// caecal pool was 90 umol in 1.4 g content, about 64 umol/g. The transverse
+// and descending entries keep a declared human-like axial attenuation; no
+// regional rodent coefficient was retrieved.
 const std::vector<Layer3ScfaCohort>& layer3_scfa_cohorts() {
   static const std::vector<Layer3ScfaCohort> kCohorts = {
-      // Garner 2009 streptomycin-SPF mouse cecal total (acetate+propionate+
-      // butyrate median 15.8 mM), with declared human-like axial attenuation.
       {"murine_consistent", 15.8, 12.0, 10.0},
-      // Untreated conventional mouse cecal total 63.3 mM from the same assay,
-      // carried to rat as a conventional-rodent analog with the same declared
-      // axial attenuation. This is not part of the rat geometry measurement.
       {"rat_consistent", 63.3, 50.0, 40.0},
   };
   return kCohorts;
@@ -236,7 +267,7 @@ void ColonicChain::validate_config() const {
         rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0 ||
         rc.background_scfa_mol_m3 < 0.0 ||
         !std::isfinite(rc.mucus_accessibility) ||
-        rc.mucus_accessibility < 0.0) {
+        rc.mucus_accessibility < 0.0 || rc.mucus_accessibility > 1.0) {
       throw ConfigError("layer3 region profile values out of range");
     }
   }
@@ -316,7 +347,7 @@ std::vector<Agent> ColonicChain::seed_lumen_exemplars() const {
     a.genome.lineage_id = a.identity.tag;
     a.genome.parent_id = 0;
     apply_founder_genotype(a, strain, *cfg_);
-    layer2_mucin::apply_to_agent(a, strain.plasmids, *cfg_);
+    mucin_diffusivity::apply_to_founder(a, strain.plasmids, *cfg_);
     out.push_back(std::move(a));
   }
   return out;
@@ -367,34 +398,12 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
   rcfg.layer2.tag_prefix = static_cast<TagID>(r + 1) << 56;
   rcfg.layer2.n_patches = c.n_patches_per_region;
   rcfg.layer2.edge_shed_fraction = c.f_edge;
+  rcfg.layer2.mucus_accessibility = regions_cfg_[i].mucus_accessibility;
   rcfg.layer2.crypt.supply_mult *= regions_cfg_[i].patch_supply_scale;
   rcfg.layer2.exposed_proximal.supply_mult *=
       regions_cfg_[i].patch_supply_scale;
   rcfg.layer2.exposed_distal.supply_mult *=
       regions_cfg_[i].patch_supply_scale;
-
-  // Axial mucus accessibility couples penetration frequency (reattach and
-  // establishment probabilities) with access to protected Crypt patches.
-  // Accessibility therefore both weights crypt-targeted reattachment in
-  // Layer 2 and scales the Crypt patch's susceptibility to contraction
-  // disruption; exposed lumen-facing patches keep their sourced disruption
-  // probabilities. Independent-access hazard scaling keeps every probability
-  // in [0, 1].
-  const Real access = regions_cfg_[i].mucus_accessibility;
-  rcfg.layer2.mucus_accessibility = access;
-  rcfg.layer2.crypt.disruption_prob =
-      access > 0.0
-          ? std::clamp(rcfg.layer2.crypt.disruption_prob / access, 0.0, 1.0)
-          : 1.0;
-  const auto scale_access_probability = [access](Real p) {
-    if (access <= 0.0) return 0.0;
-    return 1.0 - std::pow(1.0 - std::clamp(p, 0.0, 1.0), access);
-  };
-  rcfg.layer2.reattach_prob_per_transit =
-      scale_access_probability(rcfg.layer2.reattach_prob_per_transit);
-  rcfg.layer2.establish_prob_single =
-      scale_access_probability(rcfg.layer2.establish_prob_single);
-
   rcfg.layer2.timeseries_file.clear();
   rcfg.layer2.provenance_file.clear();
   rcfg.layer2.checkpoint_file.clear();
