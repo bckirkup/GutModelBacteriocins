@@ -1,0 +1,40 @@
+{
+ "array_job_id": "4a183c9d-b8d8-4e90-962f-c56c80640870",
+ "array_size": 90,
+ "generated_at_utc": "2026-12-12T20:02:38Z",
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:35d480dfceec71aea599155cf5145d4c41a95b5b2e0eb7a636a3a44c7c05ad51",
+ "image_revision": "6808235f0b4b336470b3bde85e2d994a9a6f39e9",
+ "job_queue": "gutibm-gpu-practice",
+ "local_smoke": {
+  "binary_sha256": "d665031813398e2ad837fddcaf3a7d419fa05e191b1596ad7912d0c602d78688",
+  "config": "generated ws2a index 0 patched to total_time=86400 before package regeneration",
+  "interpretation": "single unpaired smoke only; not a bridge contrast",
+  "late_bounded_kill_growth_score": 0.7916872835230087,
+  "mortality_colicin": 254.0,
+  "mortality_lysis": 82.0,
+  "tail_median_log10_ratio": 1.256417227687224,
+  "termination_cause": "horizon_reached",
+  "termination_time_s": 86400.0,
+  "wall_seconds": 523.45
+ },
+ "note": "raw HDF5 outputs are not committed; collection writes CSV/JSON summaries only",
+ "platform": "aws_batch_cpu",
+ "purpose": "matched-horizon Workstream-2A locked-physics rerun after PR534 review found the initial 6h/24h mismatch",
+ "run_id": "023ws2a24array01",
+ "seeds": [
+  20261211,
+  20261212,
+  20261213,
+  20261214,
+  20261215,
+  20261216,
+  20261217,
+  20261218,
+  20261219,
+  20261220
+ ],
+ "status_counts_at_submission": {
+  "RUNNABLE": 90
+ },
+ "total_time_s": 86400.0
+}

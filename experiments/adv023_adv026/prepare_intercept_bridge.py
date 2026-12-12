@@ -103,6 +103,7 @@ def ws2a_rows() -> list[tuple[dict[str, Any], dict[str, Any]]]:
         )
         cfg["b12.initial_conc"] = corrinoid_total
         cfg["carbon.boundary_conc"] = 5.0e-3
+        cfg["total_time"] = 86400.0
         metadata = {
             "arm": f"ws2a_locked_{cell}_{treatment}_s{seed}",
             "cell": cell,
@@ -114,6 +115,7 @@ def ws2a_rows() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             "corrinoid_analog_kd_ratio": analog_ratio,
             "physics_arm": "locked_pr529_6808235",
             "comparison_baseline": "pr530_13041bba_legacy_physics",
+            "matched_baseline_total_time_s": 86400.0,
         }
         cfg["_workstream2"] = dict(metadata)
         rows.append((cfg, metadata))
