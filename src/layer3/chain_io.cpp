@@ -211,7 +211,8 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"patch_supply_scale\": " << rc.patch_supply_scale
         << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2
         << ", \"scalar_mix_h\": " << rc.scalar_mix_h
-        << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3 << "}"
+        << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3
+        << ", \"mucus_accessibility\": " << rc.mucus_accessibility << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
   const HostScaleConsistency hsc =

@@ -11,6 +11,7 @@
 #include "patch_table.h"
 #include "founder_genotype.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "plasmid.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -215,8 +216,10 @@ void MucusSegment::validate_config() const {
     throw ConfigError("layer2 contraction/loss parameters out of range");
   }
   if (c.establish_prob_single < 0.0 || c.establish_prob_single > 1.0 ||
-      c.establish_ratio < 0.0) {
-    throw ConfigError("layer2 establishment parameters out of range");
+      c.establish_ratio < 0.0 || !std::isfinite(c.mucus_accessibility) ||
+      c.mucus_accessibility < 0.0) {
+    throw ConfigError(
+        "layer2 establishment/accessibility parameters out of range");
   }
   if (c.edge_shed_fraction < 0.0 || c.edge_shed_fraction > 1.0 ||
       c.tag_prefix < 0) {
@@ -299,6 +302,7 @@ void make_founder(Patch& patch,
   a.genome.lineage_id = a.identity.tag;  // each founder roots a lineage
   a.genome.parent_id = 0;
   apply_founder_genotype(a, strain, cfg);
+  layer2_mucin::apply_to_agent(a, strain.plasmids, cfg);
   patch.colonists.push_back(std::move(a));
 }
 
@@ -374,6 +378,7 @@ void MucusSegment::seed_initial_pool() {
                                       Vec3{0, 0, 0}, strain.mu_max);
       a.genome.lineage_id = a.identity.tag;
       apply_founder_genotype(a, strain, *cfg_);
+      layer2_mucin::apply_to_agent(a, strain.plasmids, *cfg_);
       const uint64_t key =
           mix_seed(static_cast<uint64_t>(a.identity.tag),
                    tag_hash("pool_origin"));
@@ -749,6 +754,7 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
   live.checkpoint = {};
   live.restart = {};
   live.time.total_time = std::numeric_limits<Real>::max();
+  layer2_mucin::apply_to_live_config(live);
   return live;
 }
 
@@ -1159,6 +1165,26 @@ bool MucusSegment::insert_pool_packet(Patch& dest, std::vector<Agent>& cells) {
   return true;
 }
 
+Int MucusSegment::select_mucus_accessible_patch(RNG& rng) const {
+  const Real access = cfg_->layer2.mucus_accessibility;
+  Real total_weight = 0.0;
+  for (const Patch& patch : patches_) {
+    total_weight += patch.type == PatchType::Crypt ? access : 1.0;
+  }
+  if (total_weight <= 0.0) {
+    return -1;
+  }
+  Real draw = rng.uniform() * total_weight;
+  for (size_t i = 0; i < patches_.size(); ++i) {
+    const Real weight = patches_[i].type == PatchType::Crypt ? access : 1.0;
+    if (draw < weight) {
+      return static_cast<Int>(i);
+    }
+    draw -= weight;
+  }
+  return static_cast<Int>(patches_.size() - 1);
+}
+
 void MucusSegment::pool_phase(Real dt) {
   const auto& c = cfg_->layer2;
   const Real k_decay = kLn2 / std::max(c.transit_half_life_s, 1e-12);
@@ -1180,16 +1206,17 @@ void MucusSegment::pool_phase(Real dt) {
       continue;
     }
     if (packet.rng.bernoulli(p_attempt)) {
-      const Int target =
-          packet.rng.randint(0, static_cast<Int>(patches_.size()) - 1);
-      Patch& dest = patches_[static_cast<size_t>(target)];
-      const Real p_est = packet.kind == PacketKind::Fragment
-                             ? p_frag
-                             : c.establish_prob_single;
-      if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
-          insert_pool_packet(dest, packet.cells)) {
-        ledger_.reseeds += static_cast<Int>(packet.cells.size());
-        continue;
+      const Int target = select_mucus_accessible_patch(packet.rng);
+      if (target >= 0) {
+        Patch& dest = patches_[static_cast<size_t>(target)];
+        const Real p_est = packet.kind == PacketKind::Fragment
+                               ? p_frag
+                               : c.establish_prob_single;
+        if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
+            insert_pool_packet(dest, packet.cells)) {
+          ledger_.reseeds += static_cast<Int>(packet.cells.size());
+          continue;
+        }
       }
     }
     pool_.push_back(std::move(packet));
@@ -1210,8 +1237,10 @@ void MucusSegment::set_pool_exit_sink(
 bool MucusSegment::try_deposit(Agent&& a, uint64_t stream_key) {
   RNG draw;
   draw.seed(mix_seed(cfg_->seed, stream_key));
-  const Int target =
-      draw.randint(0, static_cast<Int>(patches_.size()) - 1);
+  const Int target = select_mucus_accessible_patch(draw);
+  if (target < 0) {
+    return false;
+  }
   Patch& dest = patches_[static_cast<size_t>(target)];
   if (dest.status != PatchStatus::Active) {
     return false;

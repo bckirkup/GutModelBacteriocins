@@ -297,6 +297,7 @@ class MucusSegment {
   void apply_single_pulse(size_t pulse_idx, const Layer2Pulse& pulse,
                           Real step_end);
   bool insert_pool_packet(Patch& dest, std::vector<Agent>& cells);
+  Int select_mucus_accessible_patch(RNG& rng) const;
   void audit_check();
   void shadow_step(Patch& live_patch, Real dt);
   void guard_update(Patch& patch, Real dt);

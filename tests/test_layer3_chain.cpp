@@ -20,6 +20,7 @@
 #include "layer3_config.h"
 #include "lumen.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "path_utils.h"
 #include "plasmid.h"
 #include "segment.h"
@@ -238,7 +239,9 @@ void test_lumen_exemplar_genotype() {
   auto& strain = cfg.initial_strains.front();
   test::declare_resistant_founder(strain);
 
-  const Real expected_ret = test::declared_cluster_retardation(cfg);
+  const Real expected_ret = retardation_from_pI(
+      PlasmidLibrary::find("ColE1")->cluster.pI,
+      layer2_mucin::layer23_charge_config(cfg.fixes.bacteriocin.mucin_charge));
   const Int btub = to_underlying(ReceptorType::BtuB);
 
   ColonicChain chain;
@@ -883,11 +886,11 @@ void test_phase3_locked_defaults_and_presets() {
   assert(std::abs(physio.carbon_maintenance_rate - 2.1e-5) < 1e-12);
   assert(std::abs(physio.anaerobic_maintenance_factor - 5.5) < 1e-12);
 
-  // P3-5: Registry contains human_mri, murine_consistent, porcine_consistent,
-  // all with host_scale_warning == false.
-  assert(layer3_host_presets().size() >= 3);
+  // P3-5: Registry contains human_mri, murine_consistent, rat_consistent,
+  // and porcine_consistent, all with host_scale_warning == false.
+  assert(layer3_host_presets().size() >= 4);
   for (const char* preset_name :
-       {"human_mri", "murine_consistent", "porcine_consistent"}) {
+       {"human_mri", "murine_consistent", "rat_consistent", "porcine_consistent"}) {
     const Layer3HostPreset* p = find_layer3_host_preset(preset_name);
     assert(p != nullptr);
     SimulationConfig pcfg = InputParser::default_config();
@@ -903,6 +906,74 @@ void test_phase3_locked_defaults_and_presets() {
     assert(hsc.hydraulic_to_stool_ratio >= 0.2 &&
            hsc.hydraulic_to_stool_ratio <= 20.0);
   }
+  // ADV-018 human gross-area split: the named human_mri preset replaces the
+  // legacy equal-split declared default with unequal regional areas preserving
+  // the 0.30 m^2 total. The unpresetted Layer3Config default remains the
+  // historical declared 0.10 m^2-per-region baseline.
+  assert(std::abs(def.layer3.cecum.mucosal_area_m2 - 0.10) < 1e-12);
+  assert(std::abs(def.layer3.transverse.mucosal_area_m2 - 0.10) < 1e-12);
+  assert(std::abs(def.layer3.descending.mucosal_area_m2 - 0.10) < 1e-12);
+  const Layer3HostPreset* human = find_layer3_host_preset("human_mri");
+  assert(human != nullptr);
+  assert(std::abs(human->cecum_mucosal_area_m2 - 0.087) < 1e-12);
+  assert(std::abs(human->transverse_mucosal_area_m2 - 0.098) < 1e-12);
+  assert(std::abs(human->descending_mucosal_area_m2 - 0.115) < 1e-12);
+  assert(std::abs(human->cecum_mucosal_area_m2 +
+                  human->transverse_mucosal_area_m2 +
+                  human->descending_mucosal_area_m2 - 0.30) < 1e-12);
+  Layer3Config human_cfg;
+  apply_layer3_host_preset(human_cfg, "human_mri");
+  assert(std::abs(human_cfg.cecum.mucosal_area_m2 - 0.087) < 1e-12);
+  assert(std::abs(human_cfg.transverse.mucosal_area_m2 - 0.098) < 1e-12);
+  assert(std::abs(human_cfg.descending.mucosal_area_m2 - 0.115) < 1e-12);
+
+  // P3-5 rat_consistent ADV-013 composite geometry tuple and consistency
+  // ratio: 15.5 h transit, 4.2 mL lumen, 81.0 cm^2 gross area, 12 g/d stool.
+  const Layer3HostPreset* rat = find_layer3_host_preset("rat_consistent");
+  assert(rat != nullptr);
+  assert(std::abs(rat->cecum_transit_h - 9.5) < 1e-12);
+  assert(std::abs(rat->transverse_transit_h - 3.5) < 1e-12);
+  assert(std::abs(rat->descending_transit_h - 2.5) < 1e-12);
+  assert(std::abs(rat->cecum_lumen_volume_L - 2.8e-3) < 1e-15);
+  assert(std::abs(rat->transverse_lumen_volume_L - 0.7e-3) < 1e-15);
+  assert(std::abs(rat->descending_lumen_volume_L - 0.7e-3) < 1e-15);
+  assert(std::abs(rat->cecum_mucosal_area_m2 - 3.45e-3) < 1e-15);
+  assert(std::abs(rat->transverse_mucosal_area_m2 - 2.25e-3) < 1e-15);
+  assert(std::abs(rat->descending_mucosal_area_m2 - 2.40e-3) < 1e-15);
+  assert(std::abs(rat->stool_g_per_day - 12.0) < 1e-12);
+  assert(rat->scale_pool_exit_by_area_fraction);
+  // The rat row is the exact ADV-013 geometry/consistency tuple: unlike the
+  // streptomycin-SPF mouse arm, it does not impose an axial accessibility
+  // perturbation.
+  assert(std::abs(rat->cecum_mucus_accessibility - 1.0) < 1e-12);
+  assert(std::abs(rat->transverse_mucus_accessibility - 1.0) < 1e-12);
+  assert(std::abs(rat->descending_mucus_accessibility - 1.0) < 1e-12);
+  Layer3Config rat_cfg;
+  apply_layer3_host_preset(rat_cfg, "rat_consistent");
+  const HostScaleConsistency rat_hsc = compute_host_scale_consistency(
+      {rat_cfg.cecum, rat_cfg.transverse, rat_cfg.descending},
+      rat_cfg.stool_g_per_day);
+  assert(!rat_hsc.host_scale_warning);
+  assert(std::abs(rat_hsc.hydraulic_to_stool_ratio - 0.56) < 1e-9);
+  assert(std::abs(rat_cfg.cecum.background_scfa_mol_m3 - 63.3) < 1e-12);
+  assert(std::abs(rat_cfg.transverse.background_scfa_mol_m3 - 50.0) < 1e-12);
+  assert(std::abs(rat_cfg.descending.background_scfa_mol_m3 - 40.0) < 1e-12);
+
+  // ADV-024 rodent axial accessibility/SCFA cohort wiring: penetrable proximal
+  // mucus (>1), distal barrier (<1), and streptomycin-SPF murine SCFA.
+  const Layer3HostPreset* murine = find_layer3_host_preset("murine_consistent");
+  assert(murine != nullptr);
+  assert(murine->cecum_mucus_accessibility > 1.0);
+  assert(murine->descending_mucus_accessibility < 1.0);
+  Layer3Config murine_cfg;
+  apply_layer3_host_preset(murine_cfg, "murine_consistent");
+  assert(std::abs(murine_cfg.cecum.mucus_accessibility - 10.0) < 1e-12);
+  assert(std::abs(murine_cfg.transverse.mucus_accessibility - 1.0) < 1e-12);
+  assert(std::abs(murine_cfg.descending.mucus_accessibility - 0.1) < 1e-12);
+  assert(std::abs(murine_cfg.cecum.background_scfa_mol_m3 - 15.8) < 1e-12);
+  assert(std::abs(murine_cfg.transverse.background_scfa_mol_m3 - 12.0) < 1e-12);
+  assert(std::abs(murine_cfg.descending.background_scfa_mol_m3 - 10.0) < 1e-12);
+
   assert(find_layer3_host_preset("nonexistent_host") == nullptr);
   bool threw_unknown = false;
   try {
