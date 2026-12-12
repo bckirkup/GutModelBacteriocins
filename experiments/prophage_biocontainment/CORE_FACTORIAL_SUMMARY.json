@@ -66,7 +66,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -81,7 +85,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -96,7 +100,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -111,7 +119,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -126,7 +134,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -141,7 +153,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -156,7 +168,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -171,7 +187,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -186,7 +202,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -201,7 +221,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -216,7 +236,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -231,7 +255,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -246,7 +270,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -261,7 +289,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -276,7 +304,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -291,7 +323,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -306,7 +338,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -321,7 +357,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -336,7 +372,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -351,7 +391,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -366,7 +406,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -381,7 +425,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -396,7 +440,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -411,7 +459,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -426,7 +474,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -441,7 +493,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -456,7 +508,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -471,7 +527,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -486,7 +542,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -501,7 +561,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -516,7 +576,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -531,7 +595,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -546,7 +610,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -561,7 +629,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -576,7 +644,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -591,7 +663,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -606,7 +678,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -621,7 +697,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -636,7 +712,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -651,7 +731,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -666,7 +746,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -681,7 +765,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -696,7 +780,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -711,7 +799,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -726,7 +814,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -741,7 +833,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -756,7 +848,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -771,7 +867,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -786,7 +882,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -801,7 +901,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -816,7 +916,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -831,7 +935,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -846,7 +950,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -861,7 +969,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -876,7 +984,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -891,7 +1003,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -906,7 +1018,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -921,7 +1037,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -936,7 +1052,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -951,7 +1071,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -966,7 +1086,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -981,7 +1105,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -996,7 +1120,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1011,7 +1139,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1026,7 +1154,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1041,7 +1173,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1056,7 +1188,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1071,7 +1207,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1086,7 +1222,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1101,7 +1241,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1116,7 +1256,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1131,7 +1275,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1146,7 +1290,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1161,7 +1309,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1176,7 +1324,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1191,7 +1343,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1206,7 +1358,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1221,7 +1377,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1236,7 +1392,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1251,7 +1411,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1266,7 +1426,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1281,7 +1445,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1296,7 +1460,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1311,7 +1479,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1326,7 +1494,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1341,7 +1513,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1356,7 +1528,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1371,7 +1547,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1386,7 +1562,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1401,7 +1581,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1416,7 +1596,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1431,7 +1615,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1446,7 +1630,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1461,7 +1649,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1476,7 +1664,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1491,7 +1683,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1506,7 +1698,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1521,7 +1717,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1536,7 +1732,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1551,7 +1751,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1566,7 +1766,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1581,7 +1785,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1596,7 +1800,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1611,7 +1819,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1626,7 +1834,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1641,7 +1853,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1656,7 +1868,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1671,7 +1887,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1686,7 +1902,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1701,7 +1921,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1716,7 +1936,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1731,7 +1955,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1746,7 +1970,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1761,7 +1989,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1776,7 +2004,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1791,7 +2023,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1806,7 +2038,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1821,7 +2057,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1836,7 +2072,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1851,7 +2091,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1866,7 +2106,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1881,7 +2125,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1896,7 +2140,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1911,7 +2159,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1926,7 +2174,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1941,7 +2193,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1956,7 +2208,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -1971,7 +2227,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -1986,7 +2242,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2001,7 +2261,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2016,7 +2276,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2031,7 +2295,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2046,7 +2310,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2061,7 +2329,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2076,7 +2344,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2091,7 +2363,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2106,7 +2378,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2121,7 +2397,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2136,7 +2412,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2151,7 +2431,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2166,7 +2446,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2181,7 +2465,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2196,7 +2480,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2211,7 +2499,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2226,7 +2514,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2241,7 +2533,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2256,7 +2548,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2271,7 +2567,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2286,7 +2582,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2301,7 +2601,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2316,7 +2616,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2331,7 +2635,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2346,7 +2650,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2361,7 +2669,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2376,7 +2684,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2391,7 +2703,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2406,7 +2718,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2421,7 +2737,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2436,7 +2752,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2451,7 +2771,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2466,7 +2786,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2481,7 +2805,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2496,7 +2820,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2511,7 +2839,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2526,7 +2854,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2541,7 +2873,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2556,7 +2888,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2571,7 +2907,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2586,7 +2922,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2601,7 +2941,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2616,7 +2956,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2631,7 +2975,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2646,7 +2990,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2661,7 +3009,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2676,7 +3024,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2691,7 +3043,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2706,7 +3058,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2721,7 +3077,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2736,7 +3092,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2751,7 +3111,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2766,7 +3126,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2781,7 +3145,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2796,7 +3160,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2811,7 +3179,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2826,7 +3194,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2841,7 +3213,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2856,7 +3228,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2871,7 +3247,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2886,7 +3262,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2901,7 +3281,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2916,7 +3296,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2931,7 +3315,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2946,7 +3330,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2961,7 +3349,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -2976,7 +3364,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -2991,7 +3383,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3006,7 +3398,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3021,7 +3417,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3036,7 +3432,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3051,7 +3451,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3066,7 +3466,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3081,7 +3485,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3096,7 +3500,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3111,7 +3519,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3126,7 +3534,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3141,7 +3553,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3156,7 +3568,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3171,7 +3587,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3186,7 +3602,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3201,7 +3621,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3216,7 +3636,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3231,7 +3655,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3246,7 +3670,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3261,7 +3689,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3276,7 +3704,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3291,7 +3723,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3306,7 +3738,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3321,7 +3757,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3336,7 +3772,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3351,7 +3791,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3366,7 +3806,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3381,7 +3825,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3396,7 +3840,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3411,7 +3859,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3426,7 +3874,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3441,7 +3893,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3456,7 +3908,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3471,7 +3927,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3486,7 +3942,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3501,7 +3961,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3516,7 +3976,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3531,7 +3995,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3546,7 +4010,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3561,7 +4029,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3576,7 +4044,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3591,7 +4063,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3606,7 +4078,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3621,7 +4097,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3636,7 +4112,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3651,7 +4131,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3666,7 +4146,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3681,7 +4165,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3696,7 +4180,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3711,7 +4199,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3726,7 +4214,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3741,7 +4233,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3756,7 +4248,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3771,7 +4267,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3786,7 +4282,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3801,7 +4301,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3816,7 +4316,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3831,7 +4335,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3846,7 +4350,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3861,7 +4369,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3876,7 +4384,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3891,7 +4403,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3906,7 +4418,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3921,7 +4437,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3936,7 +4452,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3951,7 +4471,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3966,7 +4486,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -3981,7 +4505,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -3996,7 +4520,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4011,7 +4539,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4026,7 +4554,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4041,7 +4573,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4056,7 +4588,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4071,7 +4607,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4086,7 +4622,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4101,7 +4641,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4116,7 +4656,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4131,7 +4675,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4146,7 +4690,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4161,7 +4709,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4176,7 +4724,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4191,7 +4743,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4206,7 +4758,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4221,7 +4777,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4236,7 +4792,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4251,7 +4811,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4266,7 +4826,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4281,7 +4845,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4296,7 +4860,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4311,7 +4879,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4326,7 +4894,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4341,7 +4913,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4356,7 +4928,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4371,7 +4947,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4386,7 +4962,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4401,7 +4981,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4416,7 +4996,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4431,7 +5015,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4446,7 +5030,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4461,7 +5049,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4476,7 +5064,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4491,7 +5083,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4512,10 +5104,10 @@
    },
    "gpu_wall_clock_hours": {
     "maximum": 0.31683972222222223,
-    "mean": 0.22368597222222222,
-    "median": 0.22368597222222222,
-    "minimum": 0.13053222222222222,
-    "n": 2
+    "mean": 0.022368597222222224,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.008666748574635315,
@@ -4541,7 +5133,7 @@
    },
    "termination_causes": {
     "horizon_reached": 1,
-    "missing": 19
+    "unknown": 19
    },
    "termination_time_s": {
     "maximum": 864000.0,
@@ -4560,7 +5152,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4575,7 +5171,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4691,7 +5287,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4706,7 +5306,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4771,7 +5371,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4786,7 +5390,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4801,7 +5405,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4816,7 +5424,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4831,7 +5439,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4846,7 +5458,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4861,7 +5473,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4876,7 +5492,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4891,7 +5507,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -4906,7 +5526,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -4915,10 +5535,10 @@
   "vivo|human_commensal|1pM|susceptible|cole1": {
    "community_rate_per_bacterium_day": {
     "maximum": 0.0071594919201472575,
-    "mean": 0.0071594919201472575,
-    "median": 0.0071594919201472575,
-    "minimum": 0.0071594919201472575,
-    "n": 1
+    "mean": 0.0003579745960073629,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "completed_analysis_rows": 20,
    "depaepe_mouse_hazard_class_counts": {
@@ -4933,17 +5553,17 @@
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.00942829269531516,
-    "mean": 0.00942829269531516,
-    "median": 0.00942829269531516,
-    "minimum": 0.00942829269531516,
-    "n": 1
+    "mean": 0.00047141463476575794,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inductions": {
     "maximum": 66.0,
-    "mean": 66.0,
-    "median": 66.0,
-    "minimum": 66.0,
-    "n": 1
+    "mean": 3.3,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "lopez_context_class_counts": {
     "below_contextual_band": 19,
@@ -4966,10 +5586,10 @@
   "vivo|human_commensal|1pM|susceptible|cole1_kill_null": {
    "community_rate_per_bacterium_day": {
     "maximum": 0.008622463673485348,
-    "mean": 0.006244798303516823,
-    "median": 0.00687055439855333,
-    "minimum": 2.9721657298599805e-05,
-    "n": 18
+    "mean": 0.005620318473165141,
+    "median": 0.006646720546818368,
+    "minimum": 0.0,
+    "n": 20
    },
    "completed_analysis_rows": 20,
    "depaepe_mouse_hazard_class_counts": {
@@ -4984,17 +5604,17 @@
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.04722085587801279,
-    "mean": 0.012314018219833156,
-    "median": 0.010205093069306838,
-    "minimum": 0.008689076953510167,
-    "n": 18
+    "mean": 0.011082616397849842,
+    "median": 0.010035125336427374,
+    "minimum": 0.0,
+    "n": 20
    },
    "inductions": {
     "maximum": 215.0,
-    "mean": 134.55555555555554,
-    "median": 144.0,
-    "minimum": 1.0,
-    "n": 18
+    "mean": 121.1,
+    "median": 141.5,
+    "minimum": 0.0,
+    "n": 20
    },
    "lopez_context_class_counts": {
     "below_contextual_band": 3,
@@ -5017,10 +5637,10 @@
   "vivo|human_commensal|1pM|susceptible|cole2": {
    "community_rate_per_bacterium_day": {
     "maximum": 0.012163658336966818,
-    "mean": 0.009435336529960273,
-    "median": 0.009816339059760195,
-    "minimum": 0.004279621768613135,
-    "n": 16
+    "mean": 0.007548269223968218,
+    "median": 0.0087934904225353,
+    "minimum": 0.0,
+    "n": 20
    },
    "completed_analysis_rows": 20,
    "depaepe_mouse_hazard_class_counts": {
@@ -5035,17 +5655,17 @@
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.0233001206448282,
-    "mean": 0.01439860409821616,
-    "median": 0.013070599442496552,
-    "minimum": 0.009876565299170914,
-    "n": 16
+    "mean": 0.011518883278572927,
+    "median": 0.012486405576760154,
+    "minimum": 0.0,
+    "n": 20
    },
    "inductions": {
     "maximum": 160.0,
-    "mean": 91.625,
-    "median": 95.0,
-    "minimum": 36.0,
-    "n": 16
+    "mean": 73.3,
+    "median": 77.5,
+    "minimum": 0.0,
+    "n": 20
    },
    "lopez_context_class_counts": {
     "above_contextual_band_not_veto": 7,
@@ -5069,10 +5689,10 @@
   "vivo|human_commensal|1pM|susceptible|cole2_kill_null": {
    "community_rate_per_bacterium_day": {
     "maximum": 0.00930297119982336,
-    "mean": 0.006150082957343397,
-    "median": 0.006825636475425395,
-    "minimum": 3.0413625946489463e-05,
-    "n": 18
+    "mean": 0.0055350746616090575,
+    "median": 0.006488212669663306,
+    "minimum": 0.0,
+    "n": 20
    },
    "completed_analysis_rows": 20,
    "depaepe_mouse_hazard_class_counts": {
@@ -5087,17 +5707,17 @@
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.04722085587801279,
-    "mean": 0.012390166783203165,
-    "median": 0.01032214925106495,
-    "minimum": 0.008956778253298889,
-    "n": 18
+    "mean": 0.011151150104882847,
+    "median": 0.010253703497655135,
+    "minimum": 0.0,
+    "n": 20
    },
    "inductions": {
     "maximum": 214.0,
-    "mean": 132.27777777777777,
-    "median": 122.0,
-    "minimum": 1.0,
-    "n": 18
+    "mean": 119.05,
+    "median": 120.5,
+    "minimum": 0.0,
+    "n": 20
    },
    "lopez_context_class_counts": {
     "below_contextual_band": 3,
@@ -5120,10 +5740,10 @@
   "vivo|human_commensal|1pM|susceptible|null": {
    "community_rate_per_bacterium_day": {
     "maximum": 0.00896728438966179,
-    "mean": 0.0062925888071192725,
-    "median": 0.006100727578146345,
-    "minimum": 0.003937262155004823,
-    "n": 13
+    "mean": 0.004305455499607923,
+    "median": 0.0053029214274067475,
+    "minimum": 0.0,
+    "n": 19
    },
    "completed_analysis_rows": 19,
    "depaepe_mouse_hazard_class_counts": {
@@ -5139,17 +5759,17 @@
    },
    "inducible_rate_per_bacterium_day": {
     "maximum": 0.011488355917849588,
-    "mean": 0.010193455462255927,
-    "median": 0.010230029347904134,
-    "minimum": 0.008784547517463435,
-    "n": 13
+    "mean": 0.0069744695268066864,
+    "median": 0.009663748791417596,
+    "minimum": 0.0,
+    "n": 19
    },
    "inductions": {
     "maximum": 306.0,
-    "mean": 161.92307692307693,
-    "median": 155.0,
-    "minimum": 82.0,
-    "n": 13
+    "mean": 110.78947368421052,
+    "median": 118.0,
+    "minimum": 0.0,
+    "n": 19
    },
    "lopez_context_class_counts": {
     "below_contextual_band": 6,
@@ -5180,7 +5800,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5195,7 +5819,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5210,7 +5834,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5225,7 +5853,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5240,7 +5868,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5255,7 +5887,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5270,7 +5902,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5285,7 +5921,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5300,7 +5936,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5315,7 +5955,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5330,7 +5970,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5345,7 +5989,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5360,7 +6004,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5375,7 +6023,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5390,7 +6038,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5405,7 +6057,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5420,7 +6072,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5435,7 +6091,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5450,7 +6106,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5465,7 +6125,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5480,7 +6140,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5495,7 +6159,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5510,7 +6174,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5525,7 +6193,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5540,7 +6208,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5555,7 +6227,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5570,7 +6242,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5585,7 +6261,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5600,7 +6276,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5615,7 +6295,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5630,7 +6310,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5645,7 +6329,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5660,7 +6344,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5675,7 +6363,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5690,7 +6378,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5705,7 +6397,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5720,7 +6412,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5735,7 +6431,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5750,7 +6446,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5765,7 +6465,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5780,7 +6480,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5795,7 +6499,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5810,7 +6514,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5825,7 +6533,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5840,7 +6548,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5855,7 +6567,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5870,7 +6582,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5885,7 +6601,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5900,7 +6616,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5915,7 +6635,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5930,7 +6650,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5945,7 +6669,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5960,7 +6684,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -5975,7 +6703,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -5990,7 +6718,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6005,7 +6737,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6020,7 +6752,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6035,7 +6771,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6050,7 +6786,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6065,7 +6805,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6080,7 +6820,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6095,7 +6839,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6110,7 +6854,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6125,7 +6873,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6140,7 +6888,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6155,7 +6907,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6170,7 +6922,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6185,7 +6941,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6200,7 +6956,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6215,7 +6975,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6230,7 +6990,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6245,7 +7009,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6260,7 +7024,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6275,7 +7043,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6290,7 +7058,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6305,7 +7077,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6320,7 +7092,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6335,7 +7111,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6350,7 +7126,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6365,7 +7145,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6380,7 +7160,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6395,7 +7179,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6410,7 +7194,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6425,7 +7213,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6440,7 +7228,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6455,7 +7247,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6470,7 +7262,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6485,7 +7281,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6500,7 +7296,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6515,7 +7315,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6530,7 +7330,11 @@
     "missing": 20
    },
    "gpu_wall_clock_hours": {
-    "n": 0
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
    },
    "inducible_rate_per_bacterium_day": {
     "n": 0
@@ -6545,7 +7349,7 @@
     "missing": 20
    },
    "termination_causes": {
-    "missing": 20
+    "unknown": 20
    },
    "termination_time_s": {
     "n": 0
@@ -6559,13 +7363,13 @@
    "ok": 160
   },
   "batch_retried_arms": [
-   "human_commensal_vivo_1pM_susceptible_null_s20261212",
-   "human_commensal_vivo_1pM_susceptible_null_s20261214",
-   "human_commensal_vivo_1pM_susceptible_null_s20261230",
+   "human_commensal_vivo_1pM_inducible_lysogen_null_s20261220",
+   "human_commensal_vivo_1pM_susceptible_cole1_s20261223",
    "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261219",
    "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222",
-   "human_commensal_vivo_1pM_susceptible_cole1_s20261223",
-   "human_commensal_vivo_1pM_inducible_lysogen_null_s20261220"
+   "human_commensal_vivo_1pM_susceptible_null_s20261212",
+   "human_commensal_vivo_1pM_susceptible_null_s20261214",
+   "human_commensal_vivo_1pM_susceptible_null_s20261230"
   ],
   "batch_retried_count": 7,
   "dirty_suffix_arms": [],
@@ -6578,56 +7382,56 @@
   "false_zero_violation_arms": [],
   "false_zero_violation_count": 0,
   "incomplete_analysis_arms": [
-   "stress_depaepe_mouse_low_s20261211",
-   "stress_depaepe_mouse_low_s20261212",
-   "stress_depaepe_mouse_low_s20261213",
-   "stress_depaepe_mouse_low_s20261214",
-   "stress_depaepe_mouse_low_s20261215",
-   "stress_depaepe_mouse_low_s20261216",
-   "stress_depaepe_mouse_low_s20261217",
-   "stress_depaepe_mouse_low_s20261218",
-   "stress_depaepe_mouse_low_s20261219",
-   "stress_depaepe_mouse_low_s20261220",
-   "stress_depaepe_mouse_low_s20261221",
-   "stress_depaepe_mouse_low_s20261222",
-   "stress_depaepe_mouse_low_s20261223",
-   "stress_depaepe_mouse_low_s20261224",
-   "stress_depaepe_mouse_low_s20261225",
-   "stress_depaepe_mouse_low_s20261226",
-   "stress_depaepe_mouse_low_s20261227",
-   "stress_depaepe_mouse_low_s20261228",
-   "stress_depaepe_mouse_low_s20261229",
-   "stress_depaepe_mouse_low_s20261230",
-   "stress_depaepe_mouse_high_s20261211",
-   "stress_depaepe_mouse_high_s20261212",
-   "stress_depaepe_mouse_high_s20261213",
-   "stress_depaepe_mouse_high_s20261214",
-   "stress_depaepe_mouse_high_s20261215",
-   "stress_depaepe_mouse_high_s20261216",
-   "stress_depaepe_mouse_high_s20261217",
-   "stress_depaepe_mouse_high_s20261218",
-   "stress_depaepe_mouse_high_s20261219",
-   "stress_depaepe_mouse_high_s20261220",
-   "stress_depaepe_mouse_high_s20261221",
-   "stress_depaepe_mouse_high_s20261222",
-   "stress_depaepe_mouse_high_s20261223",
-   "stress_depaepe_mouse_high_s20261224",
-   "stress_depaepe_mouse_high_s20261225",
-   "stress_depaepe_mouse_high_s20261226",
-   "stress_depaepe_mouse_high_s20261227",
-   "stress_depaepe_mouse_high_s20261228",
-   "stress_depaepe_mouse_high_s20261229",
-   "stress_depaepe_mouse_high_s20261230",
-   "stress_mitc_exvivo_low_s20261211",
-   "stress_mitc_exvivo_low_s20261212",
-   "stress_mitc_exvivo_low_s20261213",
-   "stress_mitc_exvivo_low_s20261214",
-   "stress_mitc_exvivo_low_s20261215",
-   "stress_mitc_exvivo_low_s20261216",
-   "stress_mitc_exvivo_low_s20261217",
-   "stress_mitc_exvivo_low_s20261218",
-   "stress_mitc_exvivo_low_s20261219",
-   "stress_mitc_exvivo_low_s20261220"
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261220",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261221",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261222",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261223",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261224",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261225",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261226",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261227",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261228",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261229",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261230",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261220",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261221",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261222",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261223",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261224",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261225",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261226",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261227",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261228",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261229",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261230",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261220"
   ],
   "incomplete_analysis_count": 4040,
   "observed_execution_git_shas": [
@@ -6637,11 +7441,11 @@
   "scope_metadata_violation_count": 0,
   "termination_cause_counts": {
    "horizon_reached": 161,
-   "missing": 4039
+   "unknown": 4039
   },
   "truncated_restart_output_arms": [
-   "human_commensal_vivo_1pM_susceptible_null_s20261230",
-   "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222"
+   "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222",
+   "human_commensal_vivo_1pM_susceptible_null_s20261230"
   ],
   "truncated_restart_output_count": 2
  },
@@ -6782,24 +7586,24 @@
     },
     "community_rate_delta_per_bacterium_day": {
      "maximum": 0.008407262966309597,
-     "mean": 0.0012988894042150437,
-     "median": 2.9721657298599805e-05,
+     "mean": 0.0011621642037713549,
+     "median": 0.0,
      "minimum": -0.0026100798905123804,
-     "n": 17
+     "n": 19
     },
     "inducible_rate_delta_per_bacterium_day": {
      "maximum": 0.04722085587801279,
-     "mean": 0.00465296424638164,
-     "median": 0.0001949470607445422,
+     "mean": 0.004163178536236205,
+     "median": 0.00014314203152764916,
      "minimum": -0.0005491648347082639,
-     "n": 17
+     "n": 19
     },
     "induction_delta": {
      "maximum": 208.0,
-     "mean": 7.352941176470588,
-     "median": 1.0,
+     "mean": 6.578947368421052,
+     "median": 0.0,
      "minimum": -183.0,
-     "n": 17
+     "n": 19
     },
     "paired_seed_count": 19
    },
@@ -6813,24 +7617,24 @@
     },
     "community_rate_delta_per_bacterium_day": {
      "maximum": 0.003408676700801055,
-     "mean": -0.00584704875239753,
-     "median": -0.00687055439855333,
+     "mean": -0.005262343877157778,
+     "median": -0.006646720546818368,
      "minimum": -0.008622463673485348,
-     "n": 18
+     "n": 20
     },
     "inducible_rate_delta_per_bacterium_day": {
-     "maximum": -0.0009471123795068131,
-     "mean": -0.011790224181204538,
-     "median": -0.010035125336427374,
+     "maximum": 0.0,
+     "mean": -0.010611201763084084,
+     "median": -0.010017555465654271,
      "minimum": -0.04722085587801279,
-     "n": 18
+     "n": 20
     },
     "induction_delta": {
      "maximum": 3.0,
-     "mean": -130.88888888888889,
-     "median": -144.0,
+     "mean": -117.8,
+     "median": -141.5,
      "minimum": -215.0,
-     "n": 18
+     "n": 20
     },
     "paired_seed_count": 20
    },
@@ -6844,24 +7648,24 @@
     },
     "community_rate_delta_per_bacterium_day": {
      "maximum": 0.0032222297651424347,
-     "mean": -0.005741858659415637,
-     "median": -0.006100727578146345,
+     "mean": -0.003928640135389647,
+     "median": -0.0053029214274067475,
      "minimum": -0.00896728438966179,
-     "n": 13
+     "n": 19
     },
     "inducible_rate_delta_per_bacterium_day": {
-     "maximum": -0.00036968378356691534,
-     "mean": -0.009468202178000916,
-     "median": -0.010230029347904134,
+     "maximum": 0.0,
+     "mean": -0.00647824359547431,
+     "median": -0.009656642506108657,
      "minimum": -0.011488355917849588,
-     "n": 13
+     "n": 19
     },
     "induction_delta": {
-     "maximum": -16.0,
-     "mean": -156.84615384615384,
-     "median": -155.0,
+     "maximum": 0.0,
+     "mean": -107.3157894736842,
+     "median": -118.0,
      "minimum": -306.0,
-     "n": 13
+     "n": 19
     },
     "paired_seed_count": 19
    },
@@ -6875,24 +7679,24 @@
     },
     "community_rate_delta_per_bacterium_day": {
      "maximum": 0.008551037997940478,
-     "mean": 0.001152639267047485,
-     "median": -0.0002177466841920099,
+     "mean": 0.001031308817884592,
+     "median": -0.00012100533351126156,
      "minimum": -0.0021065912190722747,
-     "n": 17
+     "n": 19
     },
     "inducible_rate_delta_per_bacterium_day": {
      "maximum": 0.04722085587801279,
-     "mean": 0.004677144372730358,
-     "median": 0.0005998918119557838,
+     "mean": 0.004184813386127162,
+     "median": 0.00016595729620711396,
      "minimum": -0.000706970538118707,
-     "n": 17
+     "n": 19
     },
     "induction_delta": {
      "maximum": 199.0,
-     "mean": 3.6470588235294117,
-     "median": 1.0,
+     "mean": 3.263157894736842,
+     "median": 0.0,
      "minimum": -190.0,
-     "n": 17
+     "n": 19
     },
     "paired_seed_count": 19
    },
@@ -6937,24 +7741,24 @@
     },
     "community_rate_delta_per_bacterium_day": {
      "maximum": 0.011906752012769561,
-     "mean": 0.0034535785968121393,
-     "median": 0.003193633095192115,
+     "mean": 0.0030900440076740195,
+     "median": 0.00263030362135733,
      "minimum": -0.00896728438966179,
-     "n": 17
+     "n": 19
     },
     "inducible_rate_delta_per_bacterium_day": {
      "maximum": 0.0233001206448282,
-     "mean": 0.00487361427860548,
-     "median": 0.0026691011246505088,
+     "mean": 0.004360602249278587,
+     "median": 0.0026540311212044036,
      "minimum": -0.011488355917849588,
-     "n": 17
+     "n": 19
     },
     "induction_delta": {
      "maximum": 160.0,
-     "mean": -43.529411764705884,
-     "median": -41.0,
+     "mean": -38.94736842105263,
+     "median": -25.0,
      "minimum": -244.0,
-     "n": 17
+     "n": 19
     },
     "paired_seed_count": 19
    }
@@ -6964,48 +7768,48 @@
    "vivo|cole1_kill_null_minus_null": {
     "cell_count": 1,
     "community_rate_delta_cell_median_distribution": {
-     "maximum": 2.9721657298599805e-05,
-     "mean": 2.9721657298599805e-05,
-     "median": 2.9721657298599805e-05,
-     "minimum": 2.9721657298599805e-05,
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
      "n": 1
     },
     "inducible_rate_delta_cell_median_distribution": {
-     "maximum": 0.0001949470607445422,
-     "mean": 0.0001949470607445422,
-     "median": 0.0001949470607445422,
-     "minimum": 0.0001949470607445422,
+     "maximum": 0.00014314203152764916,
+     "mean": 0.00014314203152764916,
+     "median": 0.00014314203152764916,
+     "minimum": 0.00014314203152764916,
      "n": 1
     },
     "induction_delta_cell_median_distribution": {
-     "maximum": 1.0,
-     "mean": 1.0,
-     "median": 1.0,
-     "minimum": 1.0,
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
      "n": 1
     }
    },
    "vivo|cole1_minus_kill_null": {
     "cell_count": 1,
     "community_rate_delta_cell_median_distribution": {
-     "maximum": -0.00687055439855333,
-     "mean": -0.00687055439855333,
-     "median": -0.00687055439855333,
-     "minimum": -0.00687055439855333,
+     "maximum": -0.006646720546818368,
+     "mean": -0.006646720546818368,
+     "median": -0.006646720546818368,
+     "minimum": -0.006646720546818368,
      "n": 1
     },
     "inducible_rate_delta_cell_median_distribution": {
-     "maximum": -0.010035125336427374,
-     "mean": -0.010035125336427374,
-     "median": -0.010035125336427374,
-     "minimum": -0.010035125336427374,
+     "maximum": -0.010017555465654271,
+     "mean": -0.010017555465654271,
+     "median": -0.010017555465654271,
+     "minimum": -0.010017555465654271,
      "n": 1
     },
     "induction_delta_cell_median_distribution": {
-     "maximum": -144.0,
-     "mean": -144.0,
-     "median": -144.0,
-     "minimum": -144.0,
+     "maximum": -141.5,
+     "mean": -141.5,
+     "median": -141.5,
+     "minimum": -141.5,
      "n": 1
     }
    },
@@ -7013,22 +7817,22 @@
     "cell_count": 2,
     "community_rate_delta_cell_median_distribution": {
      "maximum": -0.0003710167396010818,
-     "mean": -0.0032358721588737135,
-     "median": -0.0032358721588737135,
-     "minimum": -0.006100727578146345,
+     "mean": -0.0028369690835039147,
+     "median": -0.0028369690835039147,
+     "minimum": -0.0053029214274067475,
      "n": 2
     },
     "inducible_rate_delta_cell_median_distribution": {
      "maximum": -0.001976934852097028,
-     "mean": -0.006103482100000581,
-     "median": -0.006103482100000581,
-     "minimum": -0.010230029347904134,
+     "mean": -0.005816788679102842,
+     "median": -0.005816788679102842,
+     "minimum": -0.009656642506108657,
      "n": 2
     },
     "induction_delta_cell_median_distribution": {
-     "maximum": -155.0,
-     "mean": -188.0,
-     "median": -188.0,
+     "maximum": -118.0,
+     "mean": -169.5,
+     "median": -169.5,
      "minimum": -221.0,
      "n": 2
     }
@@ -7036,23 +7840,23 @@
    "vivo|cole2_kill_null_minus_null": {
     "cell_count": 2,
     "community_rate_delta_cell_median_distribution": {
-     "maximum": -0.0002177466841920099,
-     "mean": -0.0006370106414710591,
-     "median": -0.0006370106414710591,
+     "maximum": -0.00012100533351126156,
+     "mean": -0.000588639966130685,
+     "median": -0.000588639966130685,
      "minimum": -0.0010562745987501084,
      "n": 2
     },
     "inducible_rate_delta_cell_median_distribution": {
-     "maximum": 0.0005998918119557838,
-     "mean": 0.00020064853867748705,
-     "median": 0.00020064853867748705,
+     "maximum": 0.00016595729620711396,
+     "mean": -1.6318719196847884e-05,
+     "median": -1.6318719196847884e-05,
      "minimum": -0.00019859473460080972,
      "n": 2
     },
     "induction_delta_cell_median_distribution": {
-     "maximum": 1.0,
-     "mean": -33.5,
-     "median": -33.5,
+     "maximum": 0.0,
+     "mean": -34.0,
+     "median": -34.0,
      "minimum": -68.0,
      "n": 2
     }
@@ -7084,23 +7888,23 @@
    "vivo|cole2_minus_null": {
     "cell_count": 2,
     "community_rate_delta_cell_median_distribution": {
-     "maximum": 0.003193633095192115,
-     "mean": 0.0026977369594308864,
-     "median": 0.0026977369594308864,
+     "maximum": 0.00263030362135733,
+     "mean": 0.0024160722225134938,
+     "median": 0.0024160722225134938,
      "minimum": 0.0022018408236696577,
      "n": 2
     },
     "inducible_rate_delta_cell_median_distribution": {
-     "maximum": 0.0026691011246505088,
-     "mean": 0.0018121512866617626,
-     "median": 0.0018121512866617626,
+     "maximum": 0.0026540311212044036,
+     "mean": 0.00180461628493871,
+     "median": 0.00180461628493871,
      "minimum": 0.0009552014486730164,
      "n": 2
     },
     "induction_delta_cell_median_distribution": {
-     "maximum": -41.0,
-     "mean": -68.5,
-     "median": -68.5,
+     "maximum": -25.0,
+     "mean": -60.5,
+     "median": -60.5,
      "minimum": -96.0,
      "n": 2
     }

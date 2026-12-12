@@ -37,7 +37,7 @@ Digest-pinned image: `994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256
 - Embedded HDF5 execution SHA exact match: `True`; mismatches: 0; missing: 0; `-dirty` rows: 0.
 - False-zero violations: 0.
 - Scope-metadata violations: 0.
-- Termination causes: `{"horizon_reached": 161, "missing": 4039}`.
+- Termination causes: `{"horizon_reached": 161, "unknown": 4039}`.
 - Checkpoint inventory: 2215 objects, 7.491 GiB, 0 inventory errors.
 
 ## Literature-bound classifications
@@ -54,12 +54,12 @@ Contrasts are paired within the full matched cell (`community x regime x B12 x p
 
 | regime/contrast | cells | induction delta median [min,max] | community rate delta median /bact/day | inducible rate delta median /bact/day |
 |---|---:|---:|---:|---:|
-| vivo|cole1_kill_null_minus_null | 1 | 1 [1,1] | 2.972e-05 | 1.949e-04 |
-| vivo|cole1_minus_kill_null | 1 | -144 [-144,-144] | -0.006871 | -0.01004 |
-| vivo|cole1_minus_null | 2 | -188 [-221,-155] | -0.003236 | -0.006103 |
-| vivo|cole2_kill_null_minus_null | 2 | -33.5 [-68,1] | -6.370e-04 | 2.006e-04 |
+| vivo|cole1_kill_null_minus_null | 1 | 0 [0,0] | 0 | 1.431e-04 |
+| vivo|cole1_minus_kill_null | 1 | -141.5 [-141.5,-141.5] | -0.006647 | -0.01002 |
+| vivo|cole1_minus_null | 2 | -169.5 [-221,-118] | -0.002837 | -0.005817 |
+| vivo|cole2_kill_null_minus_null | 2 | -34 [-68,0] | -5.886e-04 | -1.632e-05 |
 | vivo|cole2_minus_kill_null | 2 | -51 [-60.5,-41.5] | 0.002793 | 0.002341 |
-| vivo|cole2_minus_null | 2 | -68.5 [-96,-41] | 0.002698 | 0.001812 |
+| vivo|cole2_minus_null | 2 | -60.5 [-96,-25] | 0.002416 | 0.001805 |
 
 ## Interpretation boundaries
 

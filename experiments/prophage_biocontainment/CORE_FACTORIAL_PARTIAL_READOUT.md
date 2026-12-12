@@ -53,16 +53,26 @@ All rates over the full 864000 s horizon; every completed arm terminated
 3. **Active killing suppresses population-level induction counts rather than
    amplifying them.** Paired common-window induction deltas are consistently
    negative: inducible_lysogen cole2 minus null median −96 [range −228…+125];
-   cole2 minus kill_null median −60.5; susceptible cole2 minus null median −41;
-   cole1 minus kill_null median −144 (single-cell distribution summaries are in
-   `CORE_FACTORIAL_LEDGER.md`, seed-level pairs in
-   `core_factorial_snapshot/analysis/paired_common_window_contrasts.csv`).
+   cole2 minus kill_null median −60.5; susceptible cole2 minus null median −25,
+   cole2 minus kill_null median −41.5; cole1 minus kill_null median −141.5.
+   Meanwhile the carriage-only contrast (kill_null minus null) is centered at
+   zero (susceptible cole1 median 0.0), so the suppression is attributable to
+   active DNase killing, not to carriage cost. (Single-cell distribution
+   summaries are in `CORE_FACTORIAL_LEDGER.md`, seed-level pairs in
+   `core_factorial_snapshot/analysis/paired_common_window_contrasts.csv`.)
    Sign consistency across two toxins, two producer states, and both control
    directions is a *measured* pattern in this plane. The mechanistic reading —
    DNase killing removes lysogens before they can SOS-induce, so cross-induction
    amplification does not dominate at population scale — is a **hypothesis**,
    and because the design assumptions are now considered outdated it should not
    be generalized beyond this plane.
+
+   Statistics note: these distributions are zero-preserving. An earlier revision
+   of this readout used collector statistics that silently dropped measured
+   zeros (e.g. susceptible cole1 induction median was reported as 66 from one
+   arm when the zero-preserving median across all 20 arms is 0.0); the fix is in
+   `collect_canary.py:float_value` and every distribution in this committed
+   revision is recomputed with zeros included.
 
 4. **Hazard classifications are uniformly non-alarming in what completed.**
    All 160 arms classify `below` both the De Paepe 2016 monoxenic-mouse and
