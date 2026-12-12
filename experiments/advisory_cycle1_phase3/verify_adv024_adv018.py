@@ -40,7 +40,7 @@ def build_jobs() -> list[dict[str, Any]]:
                 # Host presets are applied before explicit regional overrides
                 # regardless of JSON key order, so set the sweep values after
                 # building the host-consistent baseline.
-                if math.isclose(scale, 0.0, rel_tol=0.0, abs_tol=1e-12):
+                if math.isclose(scale, 0.0, rel_tol=1e-9, abs_tol=1e-9):
                     for region in ("cecum", "transverse", "descending"):
                         cfg["layer3"][f"{region}_scalar_mix_h"] = 0.0
                 else:
@@ -129,7 +129,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
             "stool_cfu_g_adjacent_2x_le_2": stool_adjacent is not None and stool_adjacent <= 2.0,
         }
 
-    murine_1x = [r for r in records if r["kind"] == "scalar_mix" and r["host"] == "murine_consistent" and math.isclose(r["mix_scale"], 1.0, rel_tol=0.0, abs_tol=1e-12)]
+    murine_1x = [r for r in records if r["kind"] == "scalar_mix" and r["host"] == "murine_consistent" and math.isclose(r["mix_scale"], 1.0, rel_tol=1e-9, abs_tol=1e-9)]
     out["murine_acceptance"] = {
         "n_seeds": len(murine_1x),
         "all_ledgers_closed": all(r["ledger_closed"] for r in murine_1x),
