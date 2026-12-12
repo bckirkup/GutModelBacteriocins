@@ -1,0 +1,5 @@
+{
+ "paired_row_count": 177,
+ "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
+ "timeseries_retention": "per-arm timeseries are not committed; paired common-window contrasts retain the analysis quantities needed for the core ledger"
+}

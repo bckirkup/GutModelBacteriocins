@@ -1,0 +1,12 @@
+Spec 14 prioritized 20-seed core factorial lightweight snapshot
+execution_sha=00463426de9d2affbee39e3c7f3a4fd0c535118a
+array_size=4200
+analysis_ok=160
+gpu_hours=57.782470
+cost_usd_at_g5_2xlarge_spot_table=24.27
+false_zero_violations=0
+truncated_restart_outputs=2
+batch_retried_arms=7
+scope_metadata_violations=0
+execution_sha_exact_match=True
+raw_hdf5=retained_in_s3_not_committed

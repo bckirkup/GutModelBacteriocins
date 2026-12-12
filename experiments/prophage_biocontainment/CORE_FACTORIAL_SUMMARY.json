@@ -1,0 +1,8009 @@
+{
+ "analysis_ok_count": 160,
+ "array_size": 4200,
+ "batch_status_counts": {
+  "FAILED": 4039,
+  "SUCCEEDED": 161
+ },
+ "capacity_observation": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "compute_environment_type": "SPOT",
+  "compute_environments": [
+   "gutibm-gpu-campaign-spot-v2"
+  ],
+  "instance_types": [
+   "g5.2xlarge",
+   "g5.4xlarge",
+   "g5.8xlarge",
+   "g5.16xlarge",
+   "g4dn.2xlarge",
+   "g4dn.4xlarge",
+   "g4dn.8xlarge",
+   "g4dn.16xlarge"
+  ],
+  "interpretation": "AWS Batch maxvCpus is not the effective concurrency cap when the account-level G/VT Spot vCPU quota is lower; larger one-GPU instance types can reduce packing further.",
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 96,
+  "single_gpu_concurrency_bound_at_job_vcpus": 2,
+  "spot_g_vt_quota_code": "L-3819A6DF",
+  "spot_g_vt_quota_vcpus": 16.0
+ },
+ "checkpoint_inventory": {
+  "bytes": 8043123533,
+  "gib": 7.490742516703904,
+  "inventory_error_count": 0,
+  "max_arm_bytes": 233727740,
+  "object_count": 2215,
+  "row_count": 4200
+ },
+ "classifications": {
+  "depaepe_mouse_hazard_class_counts": {
+   "below": 160,
+   "missing": 4040
+  },
+  "lopez_context_class_counts": {
+   "above_contextual_band_not_veto": 16,
+   "below_contextual_band": 35,
+   "missing": 4040,
+   "within_contextual_band": 109
+  },
+  "mitc_exvivo_hazard_class_counts": {
+   "below": 160,
+   "missing": 4040
+  }
+ },
+ "download_failure_count": 4039,
+ "download_success_count": 161,
+ "execution_source_sha": "00463426de9d2affbee39e3c7f3a4fd0c535118a",
+ "grouped_metrics": {
+  "stress|depaepe_mouse_high": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "stress|depaepe_mouse_low": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "stress|mitc_exvivo_high": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "stress|mitc_exvivo_low": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|cryptic_only|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1pM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|cryptic_only|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|human_commensal|1uM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|cryptic_only|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1pM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|cryptic_only|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|colb": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|colb_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|colia": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|colia_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vitro|murine_monoxenic|1uM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.00854618878045313,
+    "mean": 0.00854618878045313,
+    "median": 0.00854618878045313,
+    "minimum": 0.00854618878045313,
+    "n": 1
+   },
+   "completed_analysis_rows": 1,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 1,
+    "missing": 19
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.31683972222222223,
+    "mean": 0.022368597222222224,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.008666748574635315,
+    "mean": 0.008666748574635315,
+    "median": 0.008666748574635315,
+    "minimum": 0.008666748574635315,
+    "n": 1
+   },
+   "inductions": {
+    "maximum": 87.0,
+    "mean": 87.0,
+    "median": 87.0,
+    "minimum": 87.0,
+    "n": 1
+   },
+   "lopez_context_class_counts": {
+    "missing": 19,
+    "within_contextual_band": 1
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 1,
+    "missing": 19
+   },
+   "termination_causes": {
+    "horizon_reached": 1,
+    "unknown": 19
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 1
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.015659752240348483,
+    "mean": 0.01011076944306168,
+    "median": 0.00983331320840489,
+    "minimum": 0.006830836006569936,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.47116722222222224,
+    "mean": 0.33876945833333333,
+    "median": 0.32595138888888886,
+    "minimum": 0.29879055555555556,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.017444619807007556,
+    "mean": 0.011845641113475946,
+    "median": 0.011506843162873346,
+    "minimum": 0.009420773409263157,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 264.0,
+    "mean": 143.4,
+    "median": 127.5,
+    "minimum": 72.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "above_contextual_band_not_veto": 9,
+    "within_contextual_band": 11
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.00972794185565205,
+    "mean": 0.0068722936474849335,
+    "median": 0.00672989491181261,
+    "minimum": 0.0042346792646718034,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.47425055555555556,
+    "mean": 0.3616757638888889,
+    "median": 0.35614708333333334,
+    "minimum": 0.31037472222222223,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.012257818861260416,
+    "mean": 0.009946013339948146,
+    "median": 0.00987091316785722,
+    "minimum": 0.008458176380542458,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 370.0,
+    "mean": 190.75,
+    "median": 191.5,
+    "minimum": 71.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "within_contextual_band": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|cole2_sublethal_dnase": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.009243563008391275,
+    "mean": 0.007587417388553365,
+    "median": 0.0077538998252691515,
+    "minimum": 0.005148036462697065,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.5433597222222222,
+    "mean": 0.4365542638888889,
+    "median": 0.43531624999999996,
+    "minimum": 0.3257366666666667,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.011615768538847254,
+    "mean": 0.010203315167268027,
+    "median": 0.010202959120217854,
+    "minimum": 0.008534916839440682,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 323.0,
+    "mean": 235.1,
+    "median": 243.5,
+    "minimum": 97.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "within_contextual_band": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1pM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.0071594919201472575,
+    "mean": 0.0003579745960073629,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.440825,
+    "mean": 0.3438795416666667,
+    "median": 0.3262963888888889,
+    "minimum": 0.29799583333333335,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.00942829269531516,
+    "mean": 0.00047141463476575794,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 66.0,
+    "mean": 3.3,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "below_contextual_band": 19,
+    "within_contextual_band": 1
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.008622463673485348,
+    "mean": 0.005620318473165141,
+    "median": 0.006646720546818368,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.4107663888888889,
+    "mean": 0.330455,
+    "median": 0.32633958333333335,
+    "minimum": 0.2477438888888889,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.04722085587801279,
+    "mean": 0.011082616397849842,
+    "median": 0.010035125336427374,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 215.0,
+    "mean": 121.1,
+    "median": 141.5,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "below_contextual_band": 3,
+    "within_contextual_band": 17
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.012163658336966818,
+    "mean": 0.007548269223968218,
+    "median": 0.0087934904225353,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.3305725,
+    "mean": 0.2948487222222222,
+    "median": 0.2960306944444444,
+    "minimum": 0.2438,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.0233001206448282,
+    "mean": 0.011518883278572927,
+    "median": 0.012486405576760154,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 160.0,
+    "mean": 73.3,
+    "median": 77.5,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "above_contextual_band_not_veto": 7,
+    "below_contextual_band": 4,
+    "within_contextual_band": 9
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.00930297119982336,
+    "mean": 0.0055350746616090575,
+    "median": 0.006488212669663306,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "completed_analysis_rows": 20,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.6073572222222222,
+    "mean": 0.3485875972222222,
+    "median": 0.3266154166666667,
+    "minimum": 0.25996722222222224,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.04722085587801279,
+    "mean": 0.011151150104882847,
+    "median": 0.010253703497655135,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inductions": {
+    "maximum": 214.0,
+    "mean": 119.05,
+    "median": 120.5,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "lopez_context_class_counts": {
+    "below_contextual_band": 3,
+    "within_contextual_band": 17
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 20
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1pM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "maximum": 0.00896728438966179,
+    "mean": 0.004305455499607923,
+    "median": 0.0053029214274067475,
+    "minimum": 0.0,
+    "n": 19
+   },
+   "completed_analysis_rows": 19,
+   "depaepe_mouse_hazard_class_counts": {
+    "below": 19,
+    "missing": 1
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.5148833333333334,
+    "mean": 0.4119845555555555,
+    "median": 0.4123356944444444,
+    "minimum": 0.32545166666666664,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "maximum": 0.011488355917849588,
+    "mean": 0.0069744695268066864,
+    "median": 0.009663748791417596,
+    "minimum": 0.0,
+    "n": 19
+   },
+   "inductions": {
+    "maximum": 306.0,
+    "mean": 110.78947368421052,
+    "median": 118.0,
+    "minimum": 0.0,
+    "n": 19
+   },
+   "lopez_context_class_counts": {
+    "below_contextual_band": 6,
+    "missing": 1,
+    "within_contextual_band": 13
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "below": 19,
+    "missing": 1
+   },
+   "termination_causes": {
+    "horizon_reached": 20
+   },
+   "termination_time_s": {
+    "maximum": 864000.0,
+    "mean": 864000.0,
+    "median": 864000.0,
+    "minimum": 864000.0,
+    "n": 20
+   }
+  },
+  "vivo|human_commensal|1uM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|human_commensal|1uM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|cole2_sublethal_dnase": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1pM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|inducible_lysogen|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|inducible_lysogen|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|inducible_lysogen|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|inducible_lysogen|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|inducible_lysogen|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|phage_immune_control|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|phage_immune_control|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|phage_immune_control|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|phage_immune_control|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|phage_immune_control|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|susceptible|cole1": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|susceptible|cole1_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|susceptible|cole2": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|susceptible|cole2_kill_null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  },
+  "vivo|murine_monoxenic|1uM|susceptible|null": {
+   "community_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "completed_analysis_rows": 0,
+   "depaepe_mouse_hazard_class_counts": {
+    "missing": 20
+   },
+   "gpu_wall_clock_hours": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 20
+   },
+   "inducible_rate_per_bacterium_day": {
+    "n": 0
+   },
+   "inductions": {
+    "n": 0
+   },
+   "lopez_context_class_counts": {
+    "missing": 20
+   },
+   "mitc_exvivo_hazard_class_counts": {
+    "missing": 20
+   },
+   "termination_causes": {
+    "unknown": 20
+   },
+   "termination_time_s": {
+    "n": 0
+   }
+  }
+ },
+ "integrity": {
+  "analysis_status_counts": {
+   "missing_output": 4039,
+   "no_summary_rows": 1,
+   "ok": 160
+  },
+  "batch_retried_arms": [
+   "human_commensal_vivo_1pM_inducible_lysogen_null_s20261220",
+   "human_commensal_vivo_1pM_susceptible_cole1_s20261223",
+   "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261219",
+   "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222",
+   "human_commensal_vivo_1pM_susceptible_null_s20261212",
+   "human_commensal_vivo_1pM_susceptible_null_s20261214",
+   "human_commensal_vivo_1pM_susceptible_null_s20261230"
+  ],
+  "batch_retried_count": 7,
+  "dirty_suffix_arms": [],
+  "dirty_suffix_count": 0,
+  "execution_sha_exact_match": true,
+  "execution_sha_mismatch_arms": [],
+  "execution_sha_mismatch_count": 0,
+  "execution_sha_missing_count": 0,
+  "expected_execution_sha": "00463426de9d2affbee39e3c7f3a4fd0c535118a",
+  "false_zero_violation_arms": [],
+  "false_zero_violation_count": 0,
+  "incomplete_analysis_arms": [
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261220",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261221",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261222",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261223",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261224",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261225",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261226",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261227",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261228",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261229",
+   "human_commensal_vitro_1pM_cryptic_only_colb_kill_null_s20261230",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261220",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261221",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261222",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261223",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261224",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261225",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261226",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261227",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261228",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261229",
+   "human_commensal_vitro_1pM_cryptic_only_colb_s20261230",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261211",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261212",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261213",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261214",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261215",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261216",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261217",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261218",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261219",
+   "human_commensal_vitro_1pM_cryptic_only_cole1_kill_null_s20261220"
+  ],
+  "incomplete_analysis_count": 4040,
+  "observed_execution_git_shas": [
+   "00463426de9d2affbee39e3c7f3a4fd0c535118a"
+  ],
+  "scope_metadata_violation_arms": [],
+  "scope_metadata_violation_count": 0,
+  "termination_cause_counts": {
+   "horizon_reached": 161,
+   "unknown": 4039
+  },
+  "truncated_restart_output_arms": [
+   "human_commensal_vivo_1pM_susceptible_cole2_kill_null_s20261222",
+   "human_commensal_vivo_1pM_susceptible_null_s20261230"
+  ],
+  "truncated_restart_output_count": 2
+ },
+ "package": "spec14_prophage_biocontainment_prioritized_core_20seed",
+ "paired_common_window_contrasts": {
+  "by_cell_and_contrast": {
+   "vivo|human_commensal|1pM|inducible_lysogen|cole1_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 1
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": -0.0003710167396010818,
+     "mean": -0.0003710167396010818,
+     "median": -0.0003710167396010818,
+     "minimum": -0.0003710167396010818,
+     "n": 1
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": -0.001976934852097028,
+     "mean": -0.001976934852097028,
+     "median": -0.001976934852097028,
+     "minimum": -0.001976934852097028,
+     "n": 1
+    },
+    "induction_delta": {
+     "maximum": -221.0,
+     "mean": -221.0,
+     "median": -221.0,
+     "minimum": -221.0,
+     "n": 1
+    },
+    "paired_seed_count": 1
+   },
+   "vivo|human_commensal|1pM|inducible_lysogen|cole2_kill_null_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 20
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.002713877698171022,
+     "mean": -0.0007151237410684304,
+     "median": -0.0010562745987501084,
+     "minimum": -0.004364144179275152,
+     "n": 20
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.0013434217999355649,
+     "mean": -0.0002573018273198807,
+     "median": -0.00019859473460080972,
+     "minimum": -0.0016537620112304675,
+     "n": 20
+    },
+    "induction_delta": {
+     "maximum": 153.0,
+     "mean": -44.35,
+     "median": -68.0,
+     "minimum": -213.0,
+     "n": 20
+    },
+    "paired_seed_count": 20
+   },
+   "vivo|human_commensal|1pM|inducible_lysogen|cole2_minus_kill_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 20
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.006872667424385279,
+     "mean": 0.0032384757955767453,
+     "median": 0.0026978159234873184,
+     "minimum": -0.002213724035168128,
+     "n": 20
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.006815643359601459,
+     "mean": 0.0018996277735278005,
+     "median": 0.0015079799305147247,
+     "minimum": -0.0006404859201858664,
+     "n": 20
+    },
+    "induction_delta": {
+     "maximum": 164.0,
+     "mean": -47.35,
+     "median": -60.5,
+     "minimum": -298.0,
+     "n": 20
+    },
+    "paired_seed_count": 20
+   },
+   "vivo|human_commensal|1pM|inducible_lysogen|cole2_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 20
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.00689434098998074,
+     "mean": 0.002523352054508315,
+     "median": 0.0022018408236696577,
+     "minimum": 0.0004451670410339165,
+     "n": 20
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.006728635390163204,
+     "mean": 0.0016423259462079198,
+     "median": 0.0009552014486730164,
+     "minimum": -0.0003761960707911339,
+     "n": 20
+    },
+    "induction_delta": {
+     "maximum": 125.0,
+     "mean": -91.7,
+     "median": -96.0,
+     "minimum": -228.0,
+     "n": 20
+    },
+    "paired_seed_count": 20
+   },
+   "vivo|human_commensal|1pM|susceptible|cole1_kill_null_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 19
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.008407262966309597,
+     "mean": 0.0011621642037713549,
+     "median": 0.0,
+     "minimum": -0.0026100798905123804,
+     "n": 19
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.04722085587801279,
+     "mean": 0.004163178536236205,
+     "median": 0.00014314203152764916,
+     "minimum": -0.0005491648347082639,
+     "n": 19
+    },
+    "induction_delta": {
+     "maximum": 208.0,
+     "mean": 6.578947368421052,
+     "median": 0.0,
+     "minimum": -183.0,
+     "n": 19
+    },
+    "paired_seed_count": 19
+   },
+   "vivo|human_commensal|1pM|susceptible|cole1_minus_kill_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 20
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.003408676700801055,
+     "mean": -0.005262343877157778,
+     "median": -0.006646720546818368,
+     "minimum": -0.008622463673485348,
+     "n": 20
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.0,
+     "mean": -0.010611201763084084,
+     "median": -0.010017555465654271,
+     "minimum": -0.04722085587801279,
+     "n": 20
+    },
+    "induction_delta": {
+     "maximum": 3.0,
+     "mean": -117.8,
+     "median": -141.5,
+     "minimum": -215.0,
+     "n": 20
+    },
+    "paired_seed_count": 20
+   },
+   "vivo|human_commensal|1pM|susceptible|cole1_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 19
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.0032222297651424347,
+     "mean": -0.003928640135389647,
+     "median": -0.0053029214274067475,
+     "minimum": -0.00896728438966179,
+     "n": 19
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.0,
+     "mean": -0.00647824359547431,
+     "median": -0.009656642506108657,
+     "minimum": -0.011488355917849588,
+     "n": 19
+    },
+    "induction_delta": {
+     "maximum": 0.0,
+     "mean": -107.3157894736842,
+     "median": -118.0,
+     "minimum": -306.0,
+     "n": 19
+    },
+    "paired_seed_count": 19
+   },
+   "vivo|human_commensal|1pM|susceptible|cole2_kill_null_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 19
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.008551037997940478,
+     "mean": 0.001031308817884592,
+     "median": -0.00012100533351126156,
+     "minimum": -0.0021065912190722747,
+     "n": 19
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.04722085587801279,
+     "mean": 0.004184813386127162,
+     "median": 0.00016595729620711396,
+     "minimum": -0.000706970538118707,
+     "n": 19
+    },
+    "induction_delta": {
+     "maximum": 199.0,
+     "mean": 3.263157894736842,
+     "median": 0.0,
+     "minimum": -190.0,
+     "n": 19
+    },
+    "paired_seed_count": 19
+   },
+   "vivo|human_commensal|1pM|susceptible|cole2_minus_kill_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 20
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.010518408721806077,
+     "mean": 0.0020131945623591604,
+     "median": 0.002887247044340892,
+     "minimum": -0.008551037997940478,
+     "n": 20
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.013219200682441236,
+     "mean": 0.00036773317369007954,
+     "median": 0.003173212223828041,
+     "minimum": -0.04722085587801279,
+     "n": 20
+    },
+    "induction_delta": {
+     "maximum": 160.0,
+     "mean": -45.75,
+     "median": -41.5,
+     "minimum": -194.0,
+     "n": 20
+    },
+    "paired_seed_count": 20
+   },
+   "vivo|human_commensal|1pM|susceptible|cole2_minus_null": {
+    "common_window_time_s": {
+     "maximum": 864000.0,
+     "mean": 864000.0,
+     "median": 864000.0,
+     "minimum": 864000.0,
+     "n": 19
+    },
+    "community_rate_delta_per_bacterium_day": {
+     "maximum": 0.011906752012769561,
+     "mean": 0.0030900440076740195,
+     "median": 0.00263030362135733,
+     "minimum": -0.00896728438966179,
+     "n": 19
+    },
+    "inducible_rate_delta_per_bacterium_day": {
+     "maximum": 0.0233001206448282,
+     "mean": 0.004360602249278587,
+     "median": 0.0026540311212044036,
+     "minimum": -0.011488355917849588,
+     "n": 19
+    },
+    "induction_delta": {
+     "maximum": 160.0,
+     "mean": -38.94736842105263,
+     "median": -25.0,
+     "minimum": -244.0,
+     "n": 19
+    },
+    "paired_seed_count": 19
+   }
+  },
+  "pair_row_count": 177,
+  "physical_contrast_rollup": {
+   "vivo|cole1_kill_null_minus_null": {
+    "cell_count": 1,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 1
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": 0.00014314203152764916,
+     "mean": 0.00014314203152764916,
+     "median": 0.00014314203152764916,
+     "minimum": 0.00014314203152764916,
+     "n": 1
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 1
+    }
+   },
+   "vivo|cole1_minus_kill_null": {
+    "cell_count": 1,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": -0.006646720546818368,
+     "mean": -0.006646720546818368,
+     "median": -0.006646720546818368,
+     "minimum": -0.006646720546818368,
+     "n": 1
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": -0.010017555465654271,
+     "mean": -0.010017555465654271,
+     "median": -0.010017555465654271,
+     "minimum": -0.010017555465654271,
+     "n": 1
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": -141.5,
+     "mean": -141.5,
+     "median": -141.5,
+     "minimum": -141.5,
+     "n": 1
+    }
+   },
+   "vivo|cole1_minus_null": {
+    "cell_count": 2,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": -0.0003710167396010818,
+     "mean": -0.0028369690835039147,
+     "median": -0.0028369690835039147,
+     "minimum": -0.0053029214274067475,
+     "n": 2
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": -0.001976934852097028,
+     "mean": -0.005816788679102842,
+     "median": -0.005816788679102842,
+     "minimum": -0.009656642506108657,
+     "n": 2
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": -118.0,
+     "mean": -169.5,
+     "median": -169.5,
+     "minimum": -221.0,
+     "n": 2
+    }
+   },
+   "vivo|cole2_kill_null_minus_null": {
+    "cell_count": 2,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": -0.00012100533351126156,
+     "mean": -0.000588639966130685,
+     "median": -0.000588639966130685,
+     "minimum": -0.0010562745987501084,
+     "n": 2
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": 0.00016595729620711396,
+     "mean": -1.6318719196847884e-05,
+     "median": -1.6318719196847884e-05,
+     "minimum": -0.00019859473460080972,
+     "n": 2
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": 0.0,
+     "mean": -34.0,
+     "median": -34.0,
+     "minimum": -68.0,
+     "n": 2
+    }
+   },
+   "vivo|cole2_minus_kill_null": {
+    "cell_count": 2,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": 0.002887247044340892,
+     "mean": 0.002792531483914105,
+     "median": 0.002792531483914105,
+     "minimum": 0.0026978159234873184,
+     "n": 2
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": 0.003173212223828041,
+     "mean": 0.002340596077171383,
+     "median": 0.002340596077171383,
+     "minimum": 0.0015079799305147247,
+     "n": 2
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": -41.5,
+     "mean": -51.0,
+     "median": -51.0,
+     "minimum": -60.5,
+     "n": 2
+    }
+   },
+   "vivo|cole2_minus_null": {
+    "cell_count": 2,
+    "community_rate_delta_cell_median_distribution": {
+     "maximum": 0.00263030362135733,
+     "mean": 0.0024160722225134938,
+     "median": 0.0024160722225134938,
+     "minimum": 0.0022018408236696577,
+     "n": 2
+    },
+    "inducible_rate_delta_cell_median_distribution": {
+     "maximum": 0.0026540311212044036,
+     "mean": 0.00180461628493871,
+     "median": 0.00180461628493871,
+     "minimum": 0.0009552014486730164,
+     "n": 2
+    },
+    "induction_delta_cell_median_distribution": {
+     "maximum": -25.0,
+     "mean": -60.5,
+     "median": -60.5,
+     "minimum": -96.0,
+     "n": 2
+    }
+   }
+  }
+ },
+ "paired_seed_count": 20,
+ "runtime_cost": {
+  "by_shard": {
+   "acute_sos_probes": {
+    "array_size": 80,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 80
+    },
+    "batch_status_counts": {
+     "FAILED": 80
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   },
+   "vitro_core": {
+    "array_size": 2880,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 2880
+    },
+    "batch_status_counts": {
+     "FAILED": 2880
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   },
+   "vivo_core": {
+    "array_size": 1200,
+    "attempt_count": {
+     "maximum": 3.0,
+     "mean": 0.14166666666666666,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 1200
+    },
+    "batch_status_counts": {
+     "FAILED": 1039,
+     "SUCCEEDED": 161
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 24.268637400000003,
+    "gpu_hours": 57.78247000000002,
+    "runtime_hours_per_arm": {
+     "maximum": 0.6073572222222222,
+     "mean": 0.35668191358024687,
+     "median": 0.32676458333333336,
+     "minimum": 0.13053222222222222,
+     "n": 162
+    }
+   },
+   "vivo_targeted_sublethal": {
+    "array_size": 40,
+    "attempt_count": {
+     "maximum": 0.0,
+     "mean": 0.0,
+     "median": 0.0,
+     "minimum": 0.0,
+     "n": 40
+    },
+    "batch_status_counts": {
+     "FAILED": 40
+    },
+    "cost_usd_at_g5_2xlarge_spot_table": 0.0,
+    "gpu_hours": 0.0,
+    "runtime_hours_per_arm": {
+     "n": 0
+    }
+   }
+  },
+  "canonical_cost_assumption": "approximate us-east-1 g5.2xlarge Spot table price; placement pool may mix single-GPU types",
+  "cost_usd_at_g5_2xlarge_spot_table": 24.268637400000003,
+  "gpu_hours": 57.78247000000002
+ },
+ "shard_array_sizes": {
+  "acute_sos_probes": 80,
+  "vitro_core": 2880,
+  "vivo_core": 1200,
+  "vivo_targeted_sublethal": 40
+ },
+ "snapshot": {
+  "copied_file_count": 7,
+  "paired_row_count": 177
+ }
+}

@@ -336,8 +336,11 @@ def export_lightweight_snapshot(
 
 
 def float_value(row: dict[str, Any], key: str) -> float:
+    raw = row.get(key)
+    if raw is None or raw == "":
+        return math.nan
     try:
-        return float(row.get(key, math.nan) or math.nan)
+        return float(raw)
     except (TypeError, ValueError):
         return math.nan
 
