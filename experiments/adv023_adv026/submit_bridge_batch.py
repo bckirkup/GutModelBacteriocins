@@ -90,6 +90,21 @@ def put_bytes(s3: Any, uri: str, content: bytes) -> None:
     s3.put_object(Bucket=bucket, Key=key, Body=content)
 
 
+def s3_namespace_has_objects(s3: Any, uri: str) -> bool:
+    is_prefix = uri.endswith("/")
+    bucket, key = parse_s3_uri(uri.rstrip("/"))
+    response = s3.list_objects_v2(Bucket=bucket, Prefix=f"{key}/" if is_prefix else key, MaxKeys=1)
+    return bool(response.get("KeyCount", 0))
+
+
+def reject_reused_namespace(s3: Any, run_id: str, namespaces: list[str]) -> None:
+    existing = [uri for uri in namespaces if s3_namespace_has_objects(s3, uri)]
+    if existing:
+        raise ValueError(
+            f"run-id {run_id!r} already has output/checkpoint objects; use a fresh --run-id: {existing}"
+        )
+
+
 def load_manifest(package_dir: Path) -> dict[str, Any]:
     return json.loads(validate_input_path(package_dir / "manifest.json").read_text())
 
@@ -264,6 +279,7 @@ def submit(args: argparse.Namespace) -> dict[str, Any]:
         output_uri = f"{output_root}/smoke/{args.smoke_index}/output.h5.gz"
         checkpoint_prefix = f"{checkpoint_root}/smoke/{args.smoke_index}/"
         if not args.dry_run:
+            reject_reused_namespace(s3, run_id, [output_uri, checkpoint_prefix])
             upload_smoke_input(s3, package_dir, rows, input_uri, args.smoke_index)
             response = batch.submit_job(
                 jobName=job_name,
@@ -279,6 +295,7 @@ def submit(args: argparse.Namespace) -> dict[str, Any]:
         output_prefix = f"{output_root}/array"
         checkpoint_prefix = f"{checkpoint_root}/array"
         if not args.dry_run:
+            reject_reused_namespace(s3, run_id, [f"{output_prefix}/", f"{checkpoint_prefix}/"])
             upload_array_inputs(s3, package_dir, rows, input_prefix)
             response = batch.submit_job(
                 jobName=job_name,
