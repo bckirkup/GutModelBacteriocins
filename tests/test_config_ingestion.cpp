@@ -454,6 +454,18 @@ std::vector<Probe> build_probes() {
                       || !it->second.burst_size.has_value()
                       ? 0.0 : *it->second.burst_size;
                 }, 2.0e5));
+  v.push_back(S("plasmid_overrides.ColE1.release_mode",
+                [](const SimulationConfig& c) {
+                  const auto it = c.plasmid_overrides.find("ColE1");
+                  if (it == c.plasmid_overrides.end()
+                      || !it->second.release_mode.has_value()) return std::string();
+                  switch (*it->second.release_mode) {
+                    case ReleaseMode::SOS_LYSIS: return std::string("sos_lysis");
+                    case ReleaseMode::PHAGE_LYSIS: return std::string("phage_lysis");
+                    case ReleaseMode::CONTINUOUS: return std::string("continuous");
+                  }
+                  return std::string();
+                }, "phage_lysis"));
   v.push_back(S("carbon.epithelial_boundary",
                 [](const SimulationConfig& c) {
                   return c.carbon_epithelial_boundary;
@@ -1223,6 +1235,7 @@ void scan_source_keys(const std::string& path, std::set<std::string, std::less<>
     out.emplace("plasmid_overrides.ColE1.retardation");
     out.emplace("plasmid_overrides.ColE1.diff_coeff");
     out.emplace("plasmid_overrides.ColE1.burst_size");
+    out.emplace("plasmid_overrides.ColE1.release_mode");
   }
 }
 
@@ -1309,7 +1322,8 @@ void test_strain_and_array_keys() {
       "hill_n": 3.0
     },
     "plasmid_overrides": {
-      "ColE1": {"retardation": 25.0, "diff_coeff": 8e-11, "burst_size": 2e5}
+      "ColE1": {"retardation": 25.0, "diff_coeff": 8e-11, "burst_size": 2e5,
+                "release_mode": "continuous"}
     },
     "fixes": ["metabolism", "mechanics"],
     "hdf5.schedule.grid_species": ["carbon", "oxygen"],
@@ -1381,6 +1395,9 @@ void test_strain_and_array_keys() {
     expect(override_it->second.burst_size.has_value()
                && std::abs(*override_it->second.burst_size - 2e5) < 1e-6,
            "plasmid burst override not ingested");
+    expect(override_it->second.release_mode.has_value()
+               && *override_it->second.release_mode == ReleaseMode::CONTINUOUS,
+           "plasmid release-mode override not ingested");
   }
 
   // Nested layer2.audit.patch_indices + flat apply_flat_key probes

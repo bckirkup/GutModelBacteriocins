@@ -58,6 +58,18 @@ std::string trim_config(std::string_view s) {
   return std::string(s.substr(start, end - start + 1));
 }
 
+ReleaseMode parse_release_mode_override(std::string_view key, const std::string& val) {
+  std::string mode = trim_config(val);
+  std::ranges::transform(mode, mode.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
+  if (mode == "sos_lysis") return ReleaseMode::SOS_LYSIS;
+  if (mode == "phage_lysis") return ReleaseMode::PHAGE_LYSIS;
+  if (mode == "continuous") return ReleaseMode::CONTINUOUS;
+  throw ConfigError("plasmid override '" + std::string(key)
+                    + "' must be sos_lysis, phage_lysis, or continuous");
+}
+
 Real parse_config_real(std::string_view key, const std::string& val) {
   const std::string trimmed = trim_config(val);
   if (trimmed.empty()) {
@@ -1393,6 +1405,12 @@ bool apply_plasmid_override_key(SimulationConfig& cfg,
     throw ConfigError("unknown plasmid name in override: " + plasmid_name);
   }
 
+  auto& override_values = cfg.plasmid_overrides[entry->name];
+  if (field == "release_mode") {
+    override_values.release_mode = parse_release_mode_override(key, val);
+    return true;
+  }
+
   const Real value = parse_config_real(key, val);
   if (!std::isfinite(value) || value < 0.0
       || (field == "retardation" && value == 0.0)
@@ -1404,7 +1422,6 @@ bool apply_plasmid_override_key(SimulationConfig& cfg,
                              : ""));
   }
 
-  auto& override_values = cfg.plasmid_overrides[entry->name];
   if (field == "retardation") {
     override_values.retardation = value;
     return true;

@@ -5,6 +5,8 @@
 #include "input_parser.h"
 #include "config_json.h"
 #include "simulation.h"
+#include "founder_genotype.h"
+#include "plasmid.h"
 #include "error.h"
 #include "species_names.h"
 #include <array>
@@ -186,6 +188,17 @@ void test_strain_fixture() {
   assert(colE1.retardation.has_value() && std::abs(*colE1.retardation - 25.0) < 1e-12);
   assert(colE1.diff_coeff.has_value() && std::abs(*colE1.diff_coeff - 8e-11) < 1e-20);
   assert(colE1.burst_size.has_value() && std::abs(*colE1.burst_size - 2e5) < 1e-6);
+  SimulationConfig release_cfg = InputParser::default_config();
+  assert(InputParser::apply_flat_key(
+      release_cfg, "plasmid_overrides.ColIa.release_mode", "sos_lysis"));
+  const BICluster colia = configured_plasmid_cluster(
+      release_cfg, *PlasmidLibrary::find("ColIa"));
+  assert(colia.release_mode == ReleaseMode::SOS_LYSIS);
+  SimulationConfig release_roundtrip = InputParser::default_config();
+  assert(ConfigJson::parse_document(
+      release_roundtrip, ConfigJson::serialize_document(release_cfg)));
+  assert(release_roundtrip.plasmid_overrides.at("ColIa").release_mode
+         == ReleaseMode::SOS_LYSIS);
   const std::string resolved = ConfigJson::serialize_document(cfg);
   SimulationConfig roundtrip = InputParser::default_config();
   assert(ConfigJson::parse_document(roundtrip, resolved));

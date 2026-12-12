@@ -287,12 +287,18 @@ class JsonCursor {
         while (true) {
           const std::string field = parse_string();
           if (!match(':')) throw ConfigError("expected ':' in plasmid override");
-          const Real value = parse_number();
-          std::ostringstream value_text;
-          value_text << std::setprecision(17) << value;
+          std::string value_text;
+          if (field == "release_mode") {
+            value_text = parse_string();
+          } else {
+            const Real value = parse_number();
+            std::ostringstream numeric_text;
+            numeric_text << std::setprecision(17) << value;
+            value_text = numeric_text.str();
+          }
           if (!InputParser::apply_flat_key(
                   cfg, "plasmid_overrides." + plasmid_name + "." + field,
-                  value_text.str())) {
+                  value_text)) {
             throw ConfigError("unknown plasmid override field: " + field);
           }
           skip_ws();
@@ -1369,6 +1375,16 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
     emit_override("retardation", values.retardation);
     emit_override("diff_coeff", values.diff_coeff);
     emit_override("burst_size", values.burst_size);
+    if (values.release_mode.has_value()) {
+      if (!first_value) out << ',';
+      string_value("release_mode");
+      out << ':';
+      switch (*values.release_mode) {
+        case ReleaseMode::SOS_LYSIS: string_value("sos_lysis"); break;
+        case ReleaseMode::PHAGE_LYSIS: string_value("phage_lysis"); break;
+        case ReleaseMode::CONTINUOUS: string_value("continuous"); break;
+      }
+    }
     out << '}';
   }
   out << "},\"fixes\":[";

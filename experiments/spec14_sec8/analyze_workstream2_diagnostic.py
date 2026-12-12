@@ -64,6 +64,31 @@ def safe_ratio(numerator, denominator):
     return numerator / denominator if denominator > 0 else np.nan
 
 
+def bounded_kill_growth_score(killrate: float, birthrate: float, dilution_per_h: float) -> float:
+    """Saturating kill/net-growth score in [0, 1], finite at zero net growth.
+
+    This is the odds transform of the legacy kill/net ratio: when net sensitive
+    growth is positive, kill/(kill+net) is x/(1+x) for x=kill/net and therefore
+    preserves the old ordering with break-even at 0.5.  Nonpositive net growth
+    already cannot replace biomass, so any positive kill hazard saturates at 1;
+    zero measured killing remains 0 rather than becoming an ambiguous 0/0.
+    """
+    if not (np.isfinite(killrate) and np.isfinite(birthrate) and np.isfinite(dilution_per_h)):
+        return np.nan
+    if killrate <= 0.0:
+        return 0.0
+    net = birthrate - dilution_per_h
+    if net <= 0.0:
+        return 1.0
+    return float(killrate / (killrate + net))
+
+
+def kill_minus_net_rate(killrate: float, birthrate: float, dilution_per_h: float) -> float:
+    if not (np.isfinite(killrate) and np.isfinite(birthrate) and np.isfinite(dilution_per_h)):
+        return np.nan
+    return float(killrate - (birthrate - dilution_per_h))
+
+
 def base_row(run_dir: pathlib.Path, cfg: dict, meta: dict) -> dict[str, Any]:
     return {
         'arm': run_dir.name,
@@ -188,6 +213,8 @@ def exposure_statistics(series: dict[str, Any], cfg: dict) -> dict[str, float]:
         'birth2':birth2,
         'killrate':killrate,
         'killnet':killrate/net if np.isfinite(net) and net>0 else np.nan,
+        'bounded_kill_growth_score':bounded_kill_growth_score(killrate, birth2, dilution_per_h),
+        'kill_minus_net_rate':kill_minus_net_rate(killrate, birth2, dilution_per_h),
     }
 
 
@@ -215,6 +242,8 @@ def late_statistics(series: dict[str, Any], dilution_per_h: float) -> dict[str, 
         'late_birth2':late_birth2,
         'late_lysisrate':late_lysisrate,
         'late_killnet':late_killrate/late_net if lsh>0 and late_net>0 else np.nan,
+        'late_bounded_kill_growth_score':bounded_kill_growth_score(late_killrate, late_birth2, dilution_per_h),
+        'late_kill_minus_net_rate':kill_minus_net_rate(late_killrate, late_birth2, dilution_per_h),
     }
 
 
@@ -270,12 +299,16 @@ def final_fields(series, ratios, exposure, late, prov) -> dict[str, Any]:
         'type2_birth_per_sensitive_hour':exposure['birth2'],
         'culture_dilution_per_h':exposure['dilution_per_h'],
         'colicin_kill_over_sensitive_net_growth':exposure['killnet'],
+        'bounded_kill_growth_score':exposure['bounded_kill_growth_score'],
+        'kill_minus_sensitive_net_growth_per_h':exposure['kill_minus_net_rate'],
         'late_window_kills':late['late_kills'],
         'late_window_lyses':late['late_lyses'],
         'late_kills_per_sensitive_hour':late['late_killrate'],
         'late_type2_birth_per_sensitive_hour':late['late_birth2'],
         'late_lysis_per_producer_hour':late['late_lysisrate'],
         'late_kill_over_sensitive_net_growth':late['late_killnet'],
+        'late_bounded_kill_growth_score':late['late_bounded_kill_growth_score'],
+        'late_kill_minus_sensitive_net_growth_per_h':late['late_kill_minus_net_rate'],
         'final_mean_receptor_btub':float(receptor[0]) if receptor.size>0 else np.nan,
         'final_mean_receptor_fepa':float(receptor[1]) if receptor.size>1 else np.nan,
         'final_mean_receptor_cira':float(receptor[6]) if receptor.size>6 else np.nan,

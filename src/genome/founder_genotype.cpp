@@ -92,6 +92,9 @@ BICluster configured_plasmid_cluster(const SimulationConfig& cfg,
     if (values.burst_size.has_value()) {
       cluster.burst_size = *values.burst_size;
     }
+    if (values.release_mode.has_value()) {
+      cluster.release_mode = *values.release_mode;
+    }
   }
   return cluster;
 }
