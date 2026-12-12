@@ -6,7 +6,7 @@ No PR #528 Batch array was cancelled or modified during this audit.
 The cancellation gate is met by direct measurement, not projection:
 
 1. PR #528 does not pin the revised physics in any of its `4200/4200` generated inputs; it executes pre-PR-#529 defaults compiled into SHA `00463426`.
-2. Locked PR #529 physics changes every measured Workstream-2A anchor and both prophage bridge regimes by far more than the Advisory Board `<=20%` bridge criterion.
+2. Locked PR #529 physics changes both prophage bridge regimes by far more than the Advisory Board `<=20%` bridge criterion. The Workstream-2A comparison is excluded from the decision gate pending a matched-horizon rerun because the locked bridge arms used 6 h while the archived PR #530 baseline used 24 h.
 3. The live campaign is serialized behind `vivo_core`: at the audit timestamp only `149/1200` vivo-core children had completed while the other `3000` children had not started, with roughly `15–17` days remaining at observed placement.
 
 ## 1. Live PR #528 audit
@@ -45,9 +45,11 @@ No generated PR #528 input contains any of the following keys: `yield_carbon`, `
 
 `acid_inhibition_enabled` remains false in both executions, so the Ki difference is latent unless acid inhibition is explicitly enabled. The Layer-2/3 `reattach_p0`/`bloom_factor` changes may not be exercised by the Layer-1 core, but `yield_carbon` is directly exercised and is sufficient to invalidate the bridge.
 
-## 3. Workstream 2A locked-physics bridge
+## 3. Workstream 2A locked-physics bridge — horizon-confounded, not decision evidence
 
-All `90/90` locked WS2A arms reached horizon. Paired seeds: `20261211..20261220`. Median paired producer-vs-control tail-separation contrasts:
+**Methodological caveat:** the locked WS2A arms inherited the Spec-14 6 h vitro window (`21600 s`), whereas the archived PR #530 confirmation baseline used the locked 24 h horizon (`86400 s`). The numerical table below is therefore a horizon-confounded sensitivity readout, **not** an exact physics-shift measurement, and is excluded from the intercept decision gate pending a matched-horizon rerun.
+
+All `90/90` locked WS2A arms reached their 6 h horizon. Paired seeds: `20261211..20261220`. Median paired producer-vs-control tail-separation contrasts:
 
 | cell / contrast | pre-#529 median (decades) | locked median (decades) | median signed shift | median absolute shift |
 |---|---:|---:|---:|---:|
@@ -59,7 +61,7 @@ All `90/90` locked WS2A arms reached horizon. Paired seeds: `20261211..20261220`
 
 Percent magnitudes above 100% reflect sign changes or near-zero/crossing denominators; they are not numerical errors.
 
-Estimator/equifinality hygiene:
+Estimator/equifinality hygiene (valid as estimator stress-readouts on the 6 h locked runs, not as cross-horizon physics evidence):
 
 - New bounded score is finite in `90/90` WS2A rows; the legacy singular ratio is missing/non-finite in `1/90` rows.
 - Equifinality ridge is broken under locked physics: median treatment lysis count is `4.5` for `eff3nM` versus `0` for `eff1pM nutrient_hetero60`; paired Wilcoxon `p=0.001953125` (`<0.01`).
