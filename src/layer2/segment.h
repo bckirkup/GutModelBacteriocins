@@ -163,7 +163,7 @@ struct PulseEventRecord {
 struct LivePatchState {
   std::unique_ptr<Simulation> sim;
   std::vector<Agent> harvested_singles;   // washout exports pending packets
-  std::vector<Agent> harvested_fragment;  // contraction exports pending packet
+  std::vector<std::vector<Agent>> harvested_fragment_runs;
   Real pending_fragment_fraction = 0.0;      // legacy loss envelope pre-step
   Real pending_fragment_harvest_scale = 1.0;   // per-cell harvest probability
   RNG fragment_rng;                            // accessibility shelter draws

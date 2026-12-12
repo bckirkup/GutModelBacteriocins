@@ -652,6 +652,43 @@ void test_live_patch_accessibility_shelters_sparse_contraction() {
             << '/' << kSeeds << " neutral=" << neutral_survivors << '\n';
 }
 
+// When shelter retains cells between harvested neighbours, the departure is
+// no longer one contiguous gel fragment. Export each contiguous x-run as its
+// own contraction packet while preserving the total cell ledger.
+void test_live_patch_accessibility_splits_interrupted_fragment_runs() {
+  SimulationConfig cfg = live_cfg_for_test();
+  cfg.seed = 5000;
+  cfg.initial_strains.front().mu_max = 0.0;
+  auto& l = cfg.layer2;
+  l.initial_founder_cells = 20;
+  l.contraction_rate_per_min = 60.0;
+  l.agent_loss_fraction = 1.0;
+  l.mucus_accessibility = 0.75;
+  l.transit_half_life_s = 1.0e12;
+  l.crypt = {0.0, 1.0, 0.0, 2.0};
+  l.exposed_proximal = {1.0, 1.0, 0.0, 1.0};
+  l.exposed_distal = {0.0, 1.0, 0.0, 0.5};
+
+  MucusSegment seg;
+  seg.init(cfg);
+  assert(seg.patches()[0].live);
+  seg.step(cfg.time.bio_dt);
+  assert(seg.ledger_closed());
+  const Int departed = seg.ledger().contraction_departures;
+  assert(departed > 0);
+  Int fragment_packets = 0;
+  Int packet_cells = 0;
+  for (const auto& pkt : seg.pool()) {
+    if (pkt.kind != PacketKind::Fragment) continue;
+    ++fragment_packets;
+    packet_cells += static_cast<Int>(pkt.cells.size());
+  }
+  std::cout << "live_accessibility_fragment_runs: packets=" << fragment_packets
+            << " cells=" << packet_cells << '\n';
+  assert(fragment_packets > 1);
+  assert(packet_cells == departed);
+}
+
 // Biological deaths inside the live engine book into
 // ledger_.biological_deaths: with basal SOS lysis forcing kills while
 // contraction harvests fragments, closure must hold at every step —
@@ -2775,6 +2812,7 @@ int main() {
   test_live_patch_pool_handoff();
   test_live_patch_seed_invariance();
   test_live_patch_accessibility_shelters_sparse_contraction();
+  test_live_patch_accessibility_splits_interrupted_fragment_runs();
   test_audit_slot_admits_mechanism_config();
   test_layer2_io_dedup_horizon_and_provenance();
   test_single_slot_patch_indices_bitwise_parity();

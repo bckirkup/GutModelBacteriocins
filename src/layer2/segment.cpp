@@ -1014,22 +1014,27 @@ void MucusSegment::init_live_slots() {
       const Int take = std::min<Int>(
           n, static_cast<Int>(std::ceil(st.pending_fragment_fraction *
                                         static_cast<Real>(n))));
-      // Fragment = contiguous downstream chunk: sort indices by x desc.
-      // The ceil keeps the legacy neutral contraction envelope bit-exact.
-      // Accessibility shelter then acts as a per-cell harvest probability
-      // inside that envelope: without this stochastic rescue, a singleton
+      // The legacy contraction envelope is a contiguous downstream chunk in
+      // x. Accessibility shelter acts as a per-cell harvest probability
+      // inside that envelope; without this stochastic rescue, a singleton
       // rounded up to one could never benefit from reduced entrainment.
       std::sort(order.begin(), order.end(),
                 [&agents](Int a, Int b) {
                   return agents[a].x[0] > agents[b].x[0];
                 });
+      bool start_new_run = true;
       for (Int i = 0; i < take; ++i) {
         if (st.pending_fragment_harvest_scale < 1.0 &&
             !st.fragment_rng.bernoulli(st.pending_fragment_harvest_scale)) {
+          start_new_run = true;
           continue;
         }
+        if (start_new_run) {
+          st.harvested_fragment_runs.emplace_back();
+          start_new_run = false;
+        }
         Agent& a = agents[order[static_cast<size_t>(i)]];
-        st.harvested_fragment.push_back(a);
+        st.harvested_fragment_runs.back().push_back(a);
         a.state = PhenoState::DEAD;
       }
       st.pending_fragment_fraction = 0.0;
@@ -1100,17 +1105,29 @@ void MucusSegment::step_live(Patch& patch, Real dt) {
   st.last_live_prophage_lytic_count = prophage_deaths;
   st.last_live_death_count = sos_deaths + kill_deaths + prophage_deaths;
 
-  if (!st.harvested_fragment.empty()) {
-    ledger_.contraction_departures +=
-        static_cast<Int>(st.harvested_fragment.size());
-    for (const auto& cell : st.harvested_fragment) {
-      ++st.emigrants_by_lineage[cell.genome.lineage_id];
+  if (!st.harvested_fragment_runs.empty()) {
+    Int harvested_cells = 0;
+    for (const auto& run : st.harvested_fragment_runs) {
+      harvested_cells += static_cast<Int>(run.size());
+      for (const auto& cell : run) {
+        ++st.emigrants_by_lineage[cell.genome.lineage_id];
+      }
     }
+    ledger_.contraction_departures += harvested_cells;
     const uint64_t key = mix_seed(static_cast<uint64_t>(patch.id),
                                   static_cast<uint64_t>(step_count_));
-    push_packet(PacketKind::Fragment, std::move(st.harvested_fragment),
-                key);
-    st.harvested_fragment.clear();
+    // A sheltered harvest can retain cells between harvested neighbours.
+    // Export each contiguous x-run separately rather than falsely merging
+    // those separated cells into one gel fragment.
+    uint64_t run_index = 0;
+    for (auto& run : st.harvested_fragment_runs) {
+      // The first (often only) run keeps the legacy packet stream key;
+      // additional keys are needed only when shelter split the envelope.
+      push_packet(PacketKind::Fragment, std::move(run),
+                  run_index == 0 ? key : mix_seed(key, run_index));
+      ++run_index;
+    }
+    st.harvested_fragment_runs.clear();
   }
   for (auto& cell : st.harvested_singles) {
     ++st.emigrants_by_lineage[cell.genome.lineage_id];
