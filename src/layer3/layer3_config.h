@@ -83,19 +83,23 @@ struct Layer3RegionConfig {
   // kernel. 0.5 is the legacy neutral point; higher values represent
   // penetrable proximal/cecal inner mucus (SPAT-10) and lower values the
   // distal bacteria-impenetrable inner-mucus barrier (SPAT-09). Direction
-  // measured in murine/human mucus (Ermund 2013, DOI:10.1152/ajpgi.00046.2013;
-  // Jakobsson 2014, DOI:10.15252/embr.201439263; Johansson 2013, DOI:
-  // 10.1136/gutjnl-2012-303207); the numeric profile is a declared Grade C
-  // structural prior because no paper reports a dimensionless transfer
-  // coefficient for this kernel.
+  // measured in murine/human/rodent mucus (Ermund 2013,
+  // DOI:10.1152/ajpgi.00046.2013; Jakobsson 2014,
+  // DOI:10.15252/embr.201439263; Johansson 2013,
+  // DOI:10.1136/gutjnl-2012-303207; Kamphuis 2017,
+  // DOI:10.1038/s41598-017-08938-3); the numeric profile is a declared
+  // Grade C structural prior because no paper reports a dimensionless
+  // transfer coefficient for this kernel. Low accessibility restricts
+  // protected Crypt/inner-mucus refuge access, not the exposed outer-mucus
+  // niche represented by SPEC13.
   Real mucus_accessibility = 0.5;
 };
 
 struct Layer3Config;
 
 // Named single-host physiological preset for Layer-3 colonic scaling.
-// Registry is cleanly extensible: additional single-host presets add one
-// entry in layer3_host_presets().
+// Entries carry the host geometry/consistency tuple; microbial-cohort
+// perturbations that are not part of that tuple are applied separately.
 struct Layer3HostPreset {
   std::string name;
   Real cecum_transit_h = 12.0;
@@ -104,9 +108,9 @@ struct Layer3HostPreset {
   Real cecum_lumen_volume_L = 0.203;
   Real transverse_lumen_volume_L = 0.198;
   Real descending_lumen_volume_L = 0.160;
-  Real cecum_mucosal_area_m2 = 0.10;
-  Real transverse_mucosal_area_m2 = 0.10;
-  Real descending_mucosal_area_m2 = 0.10;
+  Real cecum_mucosal_area_m2 = 0.087;
+  Real transverse_mucosal_area_m2 = 0.098;
+  Real descending_mucosal_area_m2 = 0.115;
   Real stool_g_per_day = 128.0;
   bool scale_pool_exit_by_area_fraction = false;
   // Axial inner-mucus accessibility profile copied into the regional
@@ -115,11 +119,6 @@ struct Layer3HostPreset {
   Real cecum_mucus_accessibility = 0.5;
   Real transverse_mucus_accessibility = 0.5;
   Real descending_mucus_accessibility = 0.5;
-  // Optional regional background-acetate/SCFA cohort profile (mM).
-  // Negative values preserve the Layer3Config regional defaults.
-  Real cecum_background_scfa_mol_m3 = -1.0;
-  Real transverse_background_scfa_mol_m3 = -1.0;
-  Real descending_background_scfa_mol_m3 = -1.0;
 };
 
 struct HostScaleConsistency {
@@ -147,7 +146,7 @@ struct Layer3Config {
   // Active named host preset (human_mri default, murine_consistent,
   // rat_consistent, porcine_consistent). Applying a preset sets regional
   // transit, volume, mucosal area, stool mass, axial mucus accessibility,
-  // optional cohort SCFA, and pool-exit area-fraction scaling.
+  // cohort SCFA, and pool-exit area-fraction scaling.
   std::string host_preset = "human_mri";
   // When true, scale pool_exit_sink -> lumen.add_cells by 1 / area_fraction
   // so departures from the simulated mucosal sliver conserve regional mass

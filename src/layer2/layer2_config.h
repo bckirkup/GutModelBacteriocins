@@ -99,7 +99,6 @@ struct Layer2Config {
   Real reattach_prob_per_transit = 0.05;  // reattachment probability per transit
   Real establish_prob_single = 0.01;      // establishment kernel for single cells
   Real establish_ratio = 10.0;            // fragment:single establishment ratio
-
   // Dimensionless inner-mucus accessibility in [0, 1]; 0.5 is the
   // legacy neutral point and exactly preserves the shipped uniform-patch
   // behaviour. Above 0.5, exposed patches are increasingly treated as
@@ -108,10 +107,10 @@ struct Layer2Config {
   // to as low as 5% of baseline, local-pool export is bounded to as low
   // as 5% of baseline, per-transit reattachment is amplified by a
   // bounded 1x-15x factor, and establishment by a bounded 1x-3x factor.
-  // Below 0.5, initial seeding and both internal/external reattachment
-  // are attenuated by the penetration scale accessibility/0.5 (clipped
-  // to [0, 1]). This is the local kernel used by the Layer-3
-  // SPAT-10/SPAT-09 axial coupling. The direction is measured (proximal
+  // Below 0.5, access to the protected Crypt/inner-mucus refuge is
+  // attenuated by the penetration scale accessibility/0.5 (clipped to
+  // [0, 1]); exposed outer-mucus patches remain accessible. This is the
+  // local kernel used by the Layer-3 SPAT-10/SPAT-09 axial coupling. The direction is measured (proximal
   // murine mucus partly penetrable, distal inner mucus largely
   // bacteria-impenetrable: Ermund et al. 2013, AJP-GI,
   // DOI:10.1152/ajpgi.00046.2013; Jakobsson et al. 2014, EMBO Rep,

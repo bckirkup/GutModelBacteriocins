@@ -84,6 +84,10 @@ LumenStepPlan LumenCompartment::compute(
                                       physio.acetate_pka,
                                       physio.acid_inhibition_ki,
                                       physio.acid_inhibition_max);
+  // SPEC13's viable niche is outer mucus, so the distal inner-mucus
+  // accessibility barrier does not suppress the first luminal attachment
+  // attempt itself. It acts downstream on protected-target access and
+  // retention inside MucusSegment.
   const Real p_attach_cell =
       global.reattach_p0 * std::max(0.0, 1.0 - occupancy_fraction) *
       std::clamp(attach_area_fraction, 0.0, 1.0) * (dt / tau);

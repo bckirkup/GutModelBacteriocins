@@ -615,10 +615,10 @@ propionate-class sensitivity sweep.
 | **P3-2** | `layer2.bloom_factor` | `100.0` (`0.0` disables relative halt) | Raised from `10.0` so normal crypt incubation stays unhalted (`<5% BloomHalted`); absolute spatial capacity / `max_cells` remains active |
 | **P3-3** | `yield_carbon` | `3.18` mol hexose/kg wet | Varma & Palsson 1993 C6 basis, synchronized across `FixMetabolism` and `LumenPhysio` |
 | **P3-4** | `acid_inhibition_Ki`, regional VBF SCFA, luminal maintenance | `2.0 mM` undissociated; `125 / 100 / 80 mM` C/T/D; `lumen_carbon_maintenance_rate = 2.1e-5 mol glc/(s·kg)`, `lumen_anaerobic_maintenance_factor = 5.5` | `acid_inhibition_Ki` remains configurable across `1.0–2.5 mM`; regional VBF background SCFA (`layer3.<region>_background_scfa_mol_m3`) adds to luminal SCFA in `LumenCompartment` |
-| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, uniform `40 mM` cohort background SCFA, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, regional default background SCFA (no rat-specific cohort value locked), and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. |
+| **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, streptomycin-SPF cohort background SCFA `15.8/12/10 mM`, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, conventional-rodent cohort background SCFA `63.3/50/40 mM`, and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. Host geometry/consistency tuples are separate from microbial-cohort SCFA assumptions. |
 | **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-3 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
 
-Rat morphology evidence note: Snipes & Kriete 1991 (*Zeitschrift für
+Rat morphology evidence note: the Enck 1989 `15.5 h` transit anchor was measured in smaller female Wistar rats near `196 g`, so the adult 400 g male preset is a composite scaling rather than one direct adult-male measurement. Snipes & Kriete 1991 (*Zeitschrift für
 Säugetierkunde*, DOI `10.5281/zenodo.13662562`, Table 1, three 298 g
 *Rattus norvegicus*) reports cecum+colon basal area `63.8 cm²` and
 surface-enlarged total area `78.0 cm²`, with calculated anatomical volumes
@@ -646,37 +646,53 @@ The host presets also carry the SPAT-10/SPAT-09 axial inner-mucus accessibility
 profile (`0.90/0.70/0.05` for cecum/transverse/descending in all shipped
 hosts). Accessibility is an internal host-preset field copied into each
 regional Layer-2 segment, not a fitted per-campaign input. `0.5` is the
-neutral legacy point. Above `0.5` it couples
-penetrable mucus to bounded exposed-patch retention, local-pool residence,
-reattachment, and establishment; below `0.5` it attenuates initial seeding and
-lumen-to-mucus penetration by `accessibility/0.5`. At full accessibility the
-implementation caps contraction-entrainment and local-pool export at 5% of
-baseline, reattachment amplification at 15x, and single-cell establishment
-amplification at 3x. The direction is measured —
-proximal murine inner mucus is partly penetrable while distal inner mucus is
-largely bacteria-impenetrable (Ermund et al. 2013, *AJP-GI*, DOI
+neutral legacy point. Above `0.5` it couples penetrable mucus to bounded
+exposed-patch retention, local-pool residence, reattachment, and
+establishment; below `0.5` it restricts access to the protected
+Crypt/inner-mucus refuge while leaving exposed outer-mucus patches
+anatomically accessible. At full accessibility the implementation caps
+contraction-entrainment and local-pool export at 5% of baseline,
+reattachment amplification at 15x, and single-cell establishment
+amplification at 3x.
+
+The measured direction is proximal-penetrable versus distal-barrier inner
+mucus: proximal murine inner mucus is partly penetrable while distal inner
+mucus is largely bacteria-impenetrable (Ermund et al. 2013, *AJP-GI*, DOI
 `10.1152/ajpgi.00046.2013`; Jakobsson et al. 2014, *EMBO Reports*, DOI
 `10.15252/embr.201439263`; Johansson et al. 2013, *Gut*, DOI
-`10.1136/gutjnl-2012-303207`) — but the numeric `0–1` profile and the bounded
-retention coefficients are Grade-C structural priors, not measured transfer
-coefficients. The `15x` reattachment cap is the bounded structural value
+`10.1136/gutjnl-2012-303207`). Kamphuis et al. 2017 (*Scientific Reports*,
+DOI `10.1038/s41598-017-08938-3`, Results/Figs. 1, 7, 8) directly reports no
+separating mucus layer between bacteria and epithelium in rodent proximal
+colon but a sterile distal mucus barrier of about `35 µm` in rat and `20 µm`
+in mouse. No retrieved study reports a dimensionless transfer coefficient or
+species-specific coefficient for this kernel, so the numeric `0–1` profile,
+cross-species application, and bounded retention coefficients remain Grade-C
+structural priors. The `15x` reattachment cap is the bounded structural value
 calibrated against the joint ADV-024 mixing-decoupling and ADV-015
 demographic-null acceptance envelope in the locked CPU harness, not a
-literature measurement. Because no retrieved study reports a species-specific
-transfer coefficient, the same axial profile is applied across human, murine,
-rat, and porcine hosts as the weakest cross-species structural prior. The
-uniform `40 mM` murine cohort background-SCFA preset represents the intact
-conventional-mouse end of the 10–40 mM cohort band and is consistent with the
-acetate-scale cecal concentrations reported by Garner et al. 2009 (*Infection
-and Immunity*, DOI `10.1128/iai.01570-08`; medians read from full-text
-tables/results). It is not a claim that total SCFA is uniform along the colon;
-rat keeps the regional Layer-3 defaults because ADV-013 did not lock a
-rat-specific cohort value. This is explicitly a reduced representation:
-SPEC13's viable-cell niche is the outer mucus, whereas SPAT-09/SPAT-10 are
-inner-mucus penetration measurements. The implementation uses that measured
-inner-mucus contrast only as an axial boundary condition on successful
-mucosal access, establishment, and local retention; it does not assert that
-the simulated outer-mucus population physically occupies the inner layer.
+literature measurement.
+
+Microbial-cohort SCFA backgrounds are applied separately from host geometry.
+Garner et al. 2009 (*Infection and Immunity*, DOI `10.1128/iai.01570-08`,
+Results/Fig. 4) reports streptomycin-SPF mouse cecal medians acetate `9.4`,
+propionate `5.4`, and butyrate `1.0 mM` (`15.8 mM` total), versus untreated
+conventional medians `42.0`, `8.5`, and `12.8 mM` (`63.3 mM` total). The
+murine preset therefore uses `15.8/12/10 mM` C/T/D and the rat preset uses
+the conventional-rodent `63.3/50/40 mM` analog. The rat cecal scale is also
+consistent with direct rat measurements in Jakobsdottir et al. 2013 (*PLoS
+ONE*, DOI `10.1371/journal.pone.0080476`, Tables 2 and 5): the fibre-free
+low-fat control caecal pool was `90 µmol` in `1.4 g` content, about `64
+µmol/g`. The transverse/descending attenuation is declared, not measured
+regionally. Human and porcine presets keep the Cummings-style `125/100/80
+mM` regional fallback.
+
+This is explicitly a reduced representation: SPEC13's viable-cell niche is
+the outer mucus, whereas SPAT-09/SPAT-10 are inner-mucus penetration
+measurements. The implementation uses that measured inner-mucus contrast as
+an axial boundary condition on protected-niche access, establishment, and
+local retention; it does not assert that the simulated outer-mucus population
+physically occupies the inner layer, and it deliberately does not sterilize
+exposed outer-mucus patches behind the distal inner barrier.
 
 ---
 

@@ -958,7 +958,31 @@ void test_phase3_locked_defaults_and_presets() {
     assert(std::abs(rat_cfg.layer3.cecum.mucus_accessibility - 0.90) < 1e-12);
     assert(std::abs(rat_cfg.layer3.transverse.mucus_accessibility - 0.70) < 1e-12);
     assert(std::abs(rat_cfg.layer3.descending.mucus_accessibility - 0.05) < 1e-12);
-    assert(std::abs(rat_cfg.layer3.cecum.background_scfa_mol_m3 - 125.0) <
+    assert(std::abs(rat_cfg.layer3.cecum.background_scfa_mol_m3 - 63.3) <
+           1e-12);
+    assert(std::abs(rat_cfg.layer3.transverse.background_scfa_mol_m3 - 50.0) <
+           1e-12);
+    assert(std::abs(rat_cfg.layer3.descending.background_scfa_mol_m3 - 40.0) <
+           1e-12);
+  }
+
+  // ADV-024 streptomycin-SPF cohort separation: the murine geometry preset
+  // carries the same normalized axial accessibility shape, while the cohort
+  // table supplies the lower measured SCFA background.
+  {
+    SimulationConfig murine_cfg = InputParser::default_config();
+    apply_layer3_host_preset(murine_cfg.layer3, "murine_consistent");
+    assert(std::abs(murine_cfg.layer3.cecum.mucus_accessibility - 0.90) <
+           1e-12);
+    assert(std::abs(murine_cfg.layer3.transverse.mucus_accessibility - 0.70) <
+           1e-12);
+    assert(std::abs(murine_cfg.layer3.descending.mucus_accessibility - 0.05) <
+           1e-12);
+    assert(std::abs(murine_cfg.layer3.cecum.background_scfa_mol_m3 - 15.8) <
+           1e-12);
+    assert(std::abs(murine_cfg.layer3.transverse.background_scfa_mol_m3 - 12.0) <
+           1e-12);
+    assert(std::abs(murine_cfg.layer3.descending.background_scfa_mol_m3 - 10.0) <
            1e-12);
   }
 
@@ -1053,6 +1077,27 @@ void test_phase3_locked_defaults_and_presets() {
   assert(murine_unscaled_up == 0.0);
   assert(murine_scaled_up > 0.0);
   assert(murine_scaled_cells > murine_unscaled_cells * 10.0);
+
+  // Invalid Layer-2 probability inputs must fail before any accessibility
+  // coupling or clamping can launder them into valid effective probabilities.
+  const auto expect_invalid_layer2_probability = [](auto mutate) {
+    SimulationConfig bad = base_cfg();
+    mutate(bad);
+    bool threw = false;
+    try {
+      ColonicChain chain;
+      chain.init(bad);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    assert(threw);
+  };
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.establish_prob_single = 1.2; });
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.reattach_prob_per_transit = -0.1; });
+  expect_invalid_layer2_probability(
+      [](SimulationConfig& bad) { bad.layer2.crypt.disruption_prob = 1.2; });
 
 #ifdef GUTIBM_HDF5
   // Verify murine_consistent checkpoint/restore preserves exit_upscale closure.

@@ -88,10 +88,7 @@ const std::vector<Layer3HostPreset>& layer3_host_presets() {
     const auto set_profile = [&presets](std::string_view name,
                                         Real cecum_access,
                                         Real transverse_access,
-                                        Real descending_access,
-                                        Real cecum_scfa,
-                                        Real transverse_scfa,
-                                        Real descending_scfa) {
+                                        Real descending_access) {
       const auto it = std::ranges::find_if(
           presets, [name](const Layer3HostPreset& preset) {
             return preset.name == name;
@@ -102,9 +99,6 @@ const std::vector<Layer3HostPreset>& layer3_host_presets() {
       it->cecum_mucus_accessibility = cecum_access;
       it->transverse_mucus_accessibility = transverse_access;
       it->descending_mucus_accessibility = descending_access;
-      it->cecum_background_scfa_mol_m3 = cecum_scfa;
-      it->transverse_background_scfa_mol_m3 = transverse_scfa;
-      it->descending_background_scfa_mol_m3 = descending_scfa;
     };
     // Grade-C structural accessibility profiles. The measured direction is
     // proximal partly-penetrable versus distal impenetrable inner mucus
@@ -112,12 +106,10 @@ const std::vector<Layer3HostPreset>& layer3_host_presets() {
     // dimensionless coefficient or a human/murine/porcine species difference
     // for this kernel. The same axial shape is therefore applied across hosts
     // as the weakest cross-species structural prior.
-    set_profile("human_mri", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
-    set_profile("murine_consistent", 0.90, 0.70, 0.05, 40.0, 40.0, 40.0);
-    // No rat-specific cohort SCFA value was locked in ADV-013; preserve the
-    // regional Layer-3 defaults rather than importing the murine cohort value.
-    set_profile("rat_consistent", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
-    set_profile("porcine_consistent", 0.90, 0.70, 0.05, -1.0, -1.0, -1.0);
+    set_profile("human_mri", 0.90, 0.70, 0.05);
+    set_profile("murine_consistent", 0.90, 0.70, 0.05);
+    set_profile("rat_consistent", 0.90, 0.70, 0.05);
+    set_profile("porcine_consistent", 0.90, 0.70, 0.05);
     return presets;
   }();
   return kPresets;
@@ -131,6 +123,43 @@ const Layer3HostPreset* find_layer3_host_preset(std::string_view name) {
   }
   return nullptr;
 }
+
+namespace {
+
+struct Layer3ScfaCohort {
+  std::string_view host_preset;
+  Real cecum_mol_m3;
+  Real transverse_mol_m3;
+  Real descending_mol_m3;
+};
+
+// SCFA cohorts are separate from the primary-literature host geometry tuple:
+// they declare the microbial-cohort assumption used by the model rather than
+// a measured host dimension. Garner 2009 (Infect Immun, DOI:
+// 10.1128/iai.01570-08, Results/Fig. 4) reports streptomycin-SPF mouse cecal
+// medians acetate 9.4 + propionate 5.4 + butyrate 1.0 = 15.8 mM and untreated
+// conventional mouse medians 42.0 + 8.5 + 12.8 = 63.3 mM. The rat conventional
+// value is independently consistent with Jakobsdottir 2013 (PLoS ONE, DOI:
+// 10.1371/journal.pone.0080476, Tables 2 and 5): the fibre-free low-fat rat
+// caecal pool was 90 umol in 1.4 g content, about 64 umol/g. The transverse
+// and descending entries keep a declared human-like axial attenuation; no
+// regional rodent coefficient was retrieved.
+const std::vector<Layer3ScfaCohort>& layer3_scfa_cohorts() {
+  static const std::vector<Layer3ScfaCohort> kCohorts = {
+      {"murine_consistent", 15.8, 12.0, 10.0},
+      {"rat_consistent", 63.3, 50.0, 40.0},
+  };
+  return kCohorts;
+}
+
+const Layer3ScfaCohort* find_layer3_scfa_cohort(std::string_view name) {
+  for (const auto& cohort : layer3_scfa_cohorts()) {
+    if (cohort.host_preset == name) return &cohort;
+  }
+  return nullptr;
+}
+
+}  // namespace
 
 void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   const Layer3HostPreset* preset = find_layer3_host_preset(name);
@@ -155,16 +184,15 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   cfg.cecum.mucus_accessibility = preset->cecum_mucus_accessibility;
   cfg.transverse.mucus_accessibility = preset->transverse_mucus_accessibility;
   cfg.descending.mucus_accessibility = preset->descending_mucus_accessibility;
-  if (preset->cecum_background_scfa_mol_m3 >= 0.0) {
-    cfg.cecum.background_scfa_mol_m3 = preset->cecum_background_scfa_mol_m3;
-  }
-  if (preset->transverse_background_scfa_mol_m3 >= 0.0) {
-    cfg.transverse.background_scfa_mol_m3 =
-        preset->transverse_background_scfa_mol_m3;
-  }
-  if (preset->descending_background_scfa_mol_m3 >= 0.0) {
-    cfg.descending.background_scfa_mol_m3 =
-        preset->descending_background_scfa_mol_m3;
+  // Cummings 1987 human fallback before applying a named cohort override.
+  cfg.cecum.background_scfa_mol_m3 = 125.0;
+  cfg.transverse.background_scfa_mol_m3 = 100.0;
+  cfg.descending.background_scfa_mol_m3 = 80.0;
+  if (const Layer3ScfaCohort* scfa = find_layer3_scfa_cohort(preset->name);
+      scfa != nullptr) {
+    cfg.cecum.background_scfa_mol_m3 = scfa->cecum_mol_m3;
+    cfg.transverse.background_scfa_mol_m3 = scfa->transverse_mol_m3;
+    cfg.descending.background_scfa_mol_m3 = scfa->descending_mol_m3;
   }
 }
 
@@ -212,6 +240,17 @@ const Layer3RegionConfig& ColonicChain::region_cfg(RegionKind r) const {
 
 void ColonicChain::validate_config() const {
   const Layer3Config& c = cfg_->layer3;
+  const Layer2Config& l2 = cfg_->layer2;
+  const auto invalid_probability = [](Real p) {
+    return !std::isfinite(p) || p < 0.0 || p > 1.0;
+  };
+  if (invalid_probability(l2.reattach_prob_per_transit) ||
+      invalid_probability(l2.establish_prob_single) ||
+      invalid_probability(l2.crypt.disruption_prob)) {
+    throw ConfigError(
+        "layer2 reattachment/establishment/crypt-disruption probabilities "
+        "out of range");
+  }
   if (c.n_patches_per_region <= 0 || c.n_patches_per_region > 0x10000) {
     throw ConfigError("layer3.n_patches_per_region out of range");
   }

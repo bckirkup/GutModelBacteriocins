@@ -318,8 +318,9 @@ class MucusSegment {
   const Layer2TypeConfig& type_config(PatchType t) const;
   // SPAT-10/SPAT-09 local kernels: mucus_accessibility == 0.5 is the
   // legacy neutral point. Higher values shelter exposed patches toward
-  // crypt-like retention; lower values attenuate inner-mucus penetration
-  // uniformly across patch classes in this reduced representation.
+  // crypt-like retention; lower values restrict access to the protected
+  // Crypt/inner-mucus refuge while exposed outer-mucus patches remain
+  // anatomically accessible.
   [[nodiscard]] Real accessibility_penetration_scale() const;
   [[nodiscard]] Real accessibility_shelter_weight() const;
   [[nodiscard]] Real effective_disruption_prob(PatchType type) const;
