@@ -33,7 +33,8 @@ import analyze_workstream2_diagnostic as ws2_analyze
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record", type=Path, required=True)
+    parser.add_argument("--record", type=Path)
+    parser.add_argument("--local-jobs-root", type=Path, help="Analyze existing local job directories instead of downloading from S3")
     parser.add_argument("--package-dir", type=Path, required=True)
     parser.add_argument("--kind", choices=("ws2a", "prophage"), required=True)
     parser.add_argument("--work-root", type=Path, required=True)
@@ -108,10 +109,36 @@ def write_rows(rows: list[dict[str, Any]], output_csv: Path) -> None:
     write_text_file(output_csv, handle.getvalue(), allow_external=True)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+def analyze_output_dir(arm_dir: Path, kind: str) -> dict[str, Any] | None:
+    if kind == "ws2a":
+        row = ws2_analyze.summarize_run(arm_dir)
+    else:
+        row, _series = prophage_analyze.analyze_arm(arm_dir)
+    if row is not None:
+        input_json = arm_dir / "input.json"
+        if input_json.exists():
+            cfg = json.loads(input_json.read_text())
+            if row.get("seed") in (None, "") and cfg.get("seed") is not None:
+                row["seed"] = cfg["seed"]
+    return row
+
+
+def collect_local(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
+    jobs_root = validate_input_path(args.local_jobs_root)
+    for arm_dir in sorted((p for p in jobs_root.iterdir() if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name)):
+        if not (arm_dir / "output.h5").exists():
+            continue
+        row = analyze_output_dir(arm_dir, args.kind)
+        if row is not None:
+            rows.append(row)
+        if not args.keep_hdf5:
+            (arm_dir / "output.h5").unlink(missing_ok=True)
+
+
+def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
+    if args.record is None:
+        raise ValueError("--record is required unless --local-jobs-root is used")
     record = json.loads(validate_input_path(args.record).read_text())
-    validate_input_path(args.package_dir / "manifest.json")
     package_dir = args.package_dir.resolve()
     work_root = prepare_output_directory(args.work_root)
     import boto3
@@ -119,26 +146,26 @@ def main(argv: list[str] | None = None) -> int:
     aws = boto3.session.Session(profile_name=args.aws_profile, region_name="us-east-1")
     s3 = aws.client("s3")
     bucket, _ = parse_s3_uri(str(record["output_s3_root"]))
-    rows: list[dict[str, Any]] = []
     for key in list_output_keys(s3, str(record["output_s3_root"])):
         index = output_index(key)
-        metadata_name = "arm_metadata.json"
-        if args.kind == "ws2a":
-            metadata_name = "arm_metadata.json"
         arm_dir = prepare_output_directory(work_root / f"{index:04d}")
-        copy_job_metadata(package_dir, index, arm_dir, metadata_name)
+        copy_job_metadata(package_dir, index, arm_dir, "arm_metadata.json")
         collect_one(s3, bucket, key, arm_dir)
-        if args.kind == "ws2a":
-            row = ws2_analyze.summarize_run(arm_dir)
-        else:
-            row, _series = prophage_analyze.analyze_arm(arm_dir)
+        row = analyze_output_dir(arm_dir, args.kind)
         if row is not None:
-            cfg = json.loads((arm_dir / "input.json").read_text())
-            if row.get("seed") in (None, "") and cfg.get("seed") is not None:
-                row["seed"] = cfg["seed"]
             rows.append(row)
         if not args.keep_hdf5:
             (arm_dir / "output.h5").unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    validate_input_path(args.package_dir / "manifest.json")
+    rows: list[dict[str, Any]] = []
+    if args.local_jobs_root is not None:
+        collect_local(args, rows)
+    else:
+        collect_s3(args, rows)
     write_rows(rows, args.output_csv)
     print(json.dumps({"rows": len(rows), "output_csv": str(args.output_csv), "hdf5_retained": bool(args.keep_hdf5)}, sort_keys=True))
     return 0
