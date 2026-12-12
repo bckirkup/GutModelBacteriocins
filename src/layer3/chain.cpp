@@ -8,6 +8,7 @@
 #include "founder_genotype.h"
 #include "input_parser.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "plasmid.h"
 
 #include <algorithm>
@@ -60,15 +61,31 @@ const char* region_name(RegionKind r) {
 
 const std::vector<Layer3HostPreset>& layer3_host_presets() {
   static const std::vector<Layer3HostPreset> kPresets = {
-      // Adult human MRI baseline (Pritchard 2014 volumes, Helander & Fandriks
-      // 2014 gross area, Rose 2015 median stool mass).
+      // Adult human MRI baseline (Pritchard 2014 volumes, Mark 2017
+      // MRI/3D-Transit regional-length-derived gross areas summing to the
+      // Helander & Fandriks 2014 0.30 m^2 gross area, Rose 2015 stool mass).
       {"human_mri", 12.0, 8.0, 10.0, 0.203, 0.198, 0.160,
-       0.10, 0.10, 0.10, 128.0, false},
-      // Preclinical adult mouse (~25 g; Casteleyn 2010 morphometry, 5.5 h
-      // colonic transit, 1.0 mL volume, 12.5 cm^2 area, 1.0 g/d stool, plus
-      // 1/area_fraction pool-exit scaling for mass-conserving luminal seeding).
+       0.087, 0.098, 0.115, 128.0, false},
+      // Preclinical streptomycin-SPF mouse (~25 g; Casteleyn 2010
+      // morphometry, 5.5 h colonic transit, 1.0 mL volume, 12.5 cm^2 area,
+      // 1.0 g/d stool, plus 1/area_fraction pool-exit scaling for
+      // mass-conserving luminal seeding). Axial mucus accessibility follows
+      // the rodent proximal-penetrable/distal-barrier structure measured by
+      // Kamphuis 2017; probability ratios are declared order-of-magnitude
+      // values. The SCFA cohort is applied separately below.
       {"murine_consistent", 1.5, 2.0, 2.0, 0.5e-3, 0.25e-3, 0.25e-3,
-       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true},
+       5.4e-4, 3.5e-4, 3.6e-4, 1.0, true,
+       10.0, 1.0, 0.1},
+      // ADV-013 adult-rat composite scaled to a 400 g male
+      // Sprague-Dawley/Wistar: 15.5 h transit, 4.2 mL lumen, 81.0 cm^2
+      // gross area, 12.0 g/d stool. The requested geometry tuple is exact;
+      // unlike the streptomycin-SPF mouse arm it keeps neutral accessibility.
+      // The 15.5 h anchor is Enck 1989 control transit in female Wistar rats
+      // near 196 g (DOI: 10.1136/gut.30.4.455), so the adult-male scaling and
+      // exact regional split are composite Grade C inputs. The conventional-
+      // rodent SCFA analog is applied separately below.
+      {"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3,
+       3.45e-3, 2.25e-3, 2.40e-3, 12.0, true},
       // Growing pig (40-60 kg; Kararli 1995, Tan 2016/2018).
       {"porcine_consistent", 10.0, 8.0, 10.0, 1.2, 1.0, 0.8,
        0.20, 0.20, 0.20, 1200.0, false},
@@ -85,12 +102,46 @@ const Layer3HostPreset* find_layer3_host_preset(std::string_view name) {
   return nullptr;
 }
 
+namespace {
+
+struct Layer3ScfaCohort {
+  std::string_view host_preset;
+  Real cecum_mol_m3;
+  Real transverse_mol_m3;
+  Real descending_mol_m3;
+};
+
+// SCFA cohorts are separate from the primary-literature host geometry tuple:
+// the rat row remains the exact sourced geometry/consistency preset, while
+// these entries declare the microbial-cohort assumption used by the model.
+const std::vector<Layer3ScfaCohort>& layer3_scfa_cohorts() {
+  static const std::vector<Layer3ScfaCohort> kCohorts = {
+      // Garner 2009 streptomycin-SPF mouse cecal total (acetate+propionate+
+      // butyrate median 15.8 mM), with declared human-like axial attenuation.
+      {"murine_consistent", 15.8, 12.0, 10.0},
+      // Untreated conventional mouse cecal total 63.3 mM from the same assay,
+      // carried to rat as a conventional-rodent analog with the same declared
+      // axial attenuation. This is not part of the rat geometry measurement.
+      {"rat_consistent", 63.3, 50.0, 40.0},
+  };
+  return kCohorts;
+}
+
+const Layer3ScfaCohort* find_layer3_scfa_cohort(std::string_view name) {
+  for (const auto& cohort : layer3_scfa_cohorts()) {
+    if (cohort.host_preset == name) return &cohort;
+  }
+  return nullptr;
+}
+
+}  // namespace
+
 void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   const Layer3HostPreset* preset = find_layer3_host_preset(name);
   if (preset == nullptr) {
     throw ConfigError("unknown layer3.host_preset: '" + std::string(name) +
-                      "' (expected human_mri, murine_consistent, or "
-                      "porcine_consistent)");
+                      "' (expected human_mri, murine_consistent, "
+                      "rat_consistent, or porcine_consistent)");
   }
   cfg.host_preset = preset->name;
   cfg.cecum.transit_h = preset->cecum_transit_h;
@@ -105,6 +156,19 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   cfg.stool_g_per_day = preset->stool_g_per_day;
   cfg.scale_pool_exit_by_area_fraction =
       preset->scale_pool_exit_by_area_fraction;
+  cfg.cecum.mucus_accessibility = preset->cecum_mucus_accessibility;
+  cfg.transverse.mucus_accessibility = preset->transverse_mucus_accessibility;
+  cfg.descending.mucus_accessibility = preset->descending_mucus_accessibility;
+  // Cummings 1987 human fallback before applying a named cohort override.
+  cfg.cecum.background_scfa_mol_m3 = 125.0;
+  cfg.transverse.background_scfa_mol_m3 = 100.0;
+  cfg.descending.background_scfa_mol_m3 = 80.0;
+  if (const Layer3ScfaCohort* scfa = find_layer3_scfa_cohort(preset->name);
+      scfa != nullptr) {
+    cfg.cecum.background_scfa_mol_m3 = scfa->cecum_mol_m3;
+    cfg.transverse.background_scfa_mol_m3 = scfa->transverse_mol_m3;
+    cfg.descending.background_scfa_mol_m3 = scfa->descending_mol_m3;
+  }
 }
 
 HostScaleConsistency compute_host_scale_consistency(
@@ -151,6 +215,17 @@ const Layer3RegionConfig& ColonicChain::region_cfg(RegionKind r) const {
 
 void ColonicChain::validate_config() const {
   const Layer3Config& c = cfg_->layer3;
+  const Layer2Config& l2 = cfg_->layer2;
+  const auto invalid_probability = [](Real p) {
+    return !std::isfinite(p) || p < 0.0 || p > 1.0;
+  };
+  if (invalid_probability(l2.reattach_prob_per_transit) ||
+      invalid_probability(l2.establish_prob_single) ||
+      invalid_probability(l2.crypt.disruption_prob)) {
+    throw ConfigError(
+        "layer2 reattachment/establishment/crypt-disruption probabilities "
+        "out of range");
+  }
   if (c.n_patches_per_region <= 0 || c.n_patches_per_region > 0x10000) {
     throw ConfigError("layer3.n_patches_per_region out of range");
   }
@@ -159,7 +234,9 @@ void ColonicChain::validate_config() const {
         rc.contraction_k0_per_min < 0.0 || rc.outflow_survival < 0.0 ||
         rc.outflow_survival > 1.0 || rc.flora_density_cfu_ml <= 0.0 ||
         rc.mucosal_area_m2 <= 0.0 || rc.scalar_mix_h < 0.0 ||
-        rc.background_scfa_mol_m3 < 0.0) {
+        rc.background_scfa_mol_m3 < 0.0 ||
+        !std::isfinite(rc.mucus_accessibility) ||
+        rc.mucus_accessibility < 0.0) {
       throw ConfigError("layer3 region profile values out of range");
     }
   }
@@ -239,6 +316,7 @@ std::vector<Agent> ColonicChain::seed_lumen_exemplars() const {
     a.genome.lineage_id = a.identity.tag;
     a.genome.parent_id = 0;
     apply_founder_genotype(a, strain, *cfg_);
+    layer2_mucin::apply_to_agent(a, strain.plasmids, *cfg_);
     out.push_back(std::move(a));
   }
   return out;
@@ -294,6 +372,29 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
       regions_cfg_[i].patch_supply_scale;
   rcfg.layer2.exposed_distal.supply_mult *=
       regions_cfg_[i].patch_supply_scale;
+
+  // Axial mucus accessibility couples penetration frequency (reattach and
+  // establishment probabilities) with access to protected Crypt patches.
+  // Accessibility therefore both weights crypt-targeted reattachment in
+  // Layer 2 and scales the Crypt patch's susceptibility to contraction
+  // disruption; exposed lumen-facing patches keep their sourced disruption
+  // probabilities. Independent-access hazard scaling keeps every probability
+  // in [0, 1].
+  const Real access = regions_cfg_[i].mucus_accessibility;
+  rcfg.layer2.mucus_accessibility = access;
+  rcfg.layer2.crypt.disruption_prob =
+      access > 0.0
+          ? std::clamp(rcfg.layer2.crypt.disruption_prob / access, 0.0, 1.0)
+          : 1.0;
+  const auto scale_access_probability = [access](Real p) {
+    if (access <= 0.0) return 0.0;
+    return 1.0 - std::pow(1.0 - std::clamp(p, 0.0, 1.0), access);
+  };
+  rcfg.layer2.reattach_prob_per_transit =
+      scale_access_probability(rcfg.layer2.reattach_prob_per_transit);
+  rcfg.layer2.establish_prob_single =
+      scale_access_probability(rcfg.layer2.establish_prob_single);
+
   rcfg.layer2.timeseries_file.clear();
   rcfg.layer2.provenance_file.clear();
   rcfg.layer2.checkpoint_file.clear();

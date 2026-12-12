@@ -18,6 +18,7 @@
 #include "layer3_config.h"
 #include "lumen.h"
 #include "mechanism_capability.h"
+#include "mucin_diffusivity.h"
 #include "path_utils.h"
 #include "plasmid.h"
 #include "segment.h"
@@ -429,7 +430,9 @@ void test_founder_genotype_propagation() {
 
   // The cluster founders must carry pI-derived retardation (the
   // configured_plasmid_cluster path), not the raw library entry.
-  const Real expected_ret = test::declared_cluster_retardation(cfg);
+  const Real expected_ret = retardation_from_pI(
+      PlasmidLibrary::find("ColE1")->cluster.pI,
+      layer2_mucin::layer23_charge_config(cfg.fixes.bacteriocin.mucin_charge));
   const Int btub = to_underlying(ReceptorType::BtuB);
 
   int r_colonists = 0;
@@ -2372,6 +2375,141 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
   std::cout << "phase3_bloom_factor_and_oxygen_presets: passed\n";
 }
 
+
+// ── Axial mucus accessibility: crypt-targeted reattachment ─────────────
+// Graded sensitivity/invariant test for the SPAT-10/SPAT-09 coupling:
+// accessibility weights Crypt patches as luminal reattachment targets without
+// changing the total number of accepted deposits; zero accessibility must
+// exclude crypt deposition exactly.
+void test_mucus_accessibility_crypt_targeting() {
+  const auto deposit_counts = [](Real access) {
+    SimulationConfig cfg = base_cfg();
+    cfg.seed = 20261212;
+    cfg.layer2.n_patches = 100;
+    cfg.layer2.initial_patch_fraction = 0.0;
+    cfg.layer2.initial_pool_cells = 0;
+    cfg.layer2.mucus_accessibility = access;
+    MucusSegment seg;
+    seg.init(cfg);
+    constexpr int kDeposits = 500;
+    for (int i = 0; i < kDeposits; ++i) {
+      Agent a = Agent::create_default(i + 1, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+      assert(seg.try_deposit(std::move(a), static_cast<uint64_t>(i + 1)));
+    }
+    Int crypt = 0;
+    Int total = 0;
+    for (const auto& patch : seg.patches()) {
+      const Int n = static_cast<Int>(patch.colonists.size());
+      total += n;
+      if (patch.type == PatchType::Crypt) crypt += n;
+    }
+    return std::pair{crypt, total};
+  };
+
+  const auto [crypt_low, total_low] = deposit_counts(0.1);
+  const auto [crypt_neutral, total_neutral] = deposit_counts(1.0);
+  const auto [crypt_high, total_high] = deposit_counts(10.0);
+  const auto [crypt_zero, total_zero] = deposit_counts(0.0);
+
+  assert(total_low == 500 && total_neutral == 500 && total_high == 500 &&
+         total_zero == 500);
+  // If the patch ensemble is crypt-only, zero accessibility has no legal
+  // target at all; the packet must remain unseated rather than fall through
+  // to the final patch.
+  {
+    SimulationConfig crypt_only = base_cfg();
+    crypt_only.seed = 20261212;
+    crypt_only.layer2.n_patches = 10;
+    crypt_only.layer2.initial_patch_fraction = 0.0;
+    crypt_only.layer2.initial_pool_cells = 0;
+    crypt_only.layer2.crypt.fraction = 1.0;
+    crypt_only.layer2.exposed_proximal.fraction = 0.0;
+    crypt_only.layer2.exposed_distal.fraction = 0.0;
+    crypt_only.layer2.mucus_accessibility = 0.0;
+    MucusSegment seg;
+    seg.init(crypt_only);
+    Agent a = Agent::create_default(1, 1, Vec3{0.0, 0.0, 0.0}, 5.0e-4);
+    assert(!seg.try_deposit(std::move(a), 1));
+  }
+
+  assert(crypt_zero == 0);
+  assert(crypt_low < crypt_neutral);
+  assert(crypt_neutral < crypt_high);
+  assert(crypt_high > 3 * crypt_neutral);
+
+  SimulationConfig bad = base_cfg();
+  bad.layer2.mucus_accessibility = -0.1;
+  bool threw = false;
+  try {
+    MucusSegment seg;
+    seg.init(bad);
+  } catch (const ConfigError&) {
+    threw = true;
+  }
+  assert(threw);
+
+  std::cout << "mucus_accessibility_crypt_targeting: crypt="
+            << crypt_low << '/' << crypt_neutral << '/' << crypt_high
+            << " (0.1x/1x/10x), zero=" << crypt_zero << '\n';
+}
+
+
+// ── ADV-018 mucin molecular-weight / charge diffusivity ────────────────
+// Layer-2/3-scoped transport wiring: Stokes-Einstein MW scaling gives graded
+// free diffusivity, the pI sigmoid is capped at ~3x asymptotic cationic
+// retardation, and explicit per-plasmid overrides remain authoritative.
+void test_mucin_mw_charge_diffusivity() {
+  const SimulationConfig cfg = base_cfg();
+  const auto cluster_for = [&cfg](const std::string& name) {
+    const PlasmidEntry* entry = PlasmidLibrary::find(name);
+    assert(entry != nullptr);
+    BICluster cluster = entry->cluster;
+    layer2_mucin::apply_to_cluster(cluster, *entry, cfg);
+    return cluster;
+  };
+
+  const BICluster e1 = cluster_for("ColE1");
+  const BICluster cm = cluster_for("ColM");
+  const BICluster mv = cluster_for("MccV");
+  assert(cm.diff_coeff > e1.diff_coeff);
+  assert(mv.diff_coeff > cm.diff_coeff);
+  assert(mv.diff_coeff < 2.0 * e1.diff_coeff);
+
+  const MucinChargeConfig charge =
+      layer2_mucin::layer23_charge_config(cfg.fixes.bacteriocin.mucin_charge);
+  const Real r_cationic = retardation_from_pI(12.0, charge);
+  const Real r_anionic = retardation_from_pI(5.0, charge);
+  const Real ratio = r_cationic / r_anionic;
+  assert(ratio > 2.8 && ratio <= 3.01);
+  assert(e1.retardation > cluster_for("ColB").retardation);
+
+  SimulationConfig overridden = base_cfg();
+  overridden.plasmid_overrides["ColE1"].diff_coeff = 9.0e-11;
+  overridden.plasmid_overrides["ColE1"].retardation = 7.0;
+  const PlasmidEntry* entry = PlasmidLibrary::find("ColE1");
+  BICluster custom = entry->cluster;
+  layer2_mucin::apply_to_cluster(custom, *entry, overridden);
+  assert(std::abs(custom.diff_coeff - 9.0e-11) < 1e-20);
+  assert(std::abs(custom.retardation - 7.0) < 1e-12);
+
+  MucusSegment seg;
+  SimulationConfig live_base = base_cfg();
+  seg.init(live_base);
+  const SimulationConfig live = seg.live_config_for(seg.patches()[0]);
+  const auto injected = live.plasmid_overrides.find("ColE1");
+  assert(injected != live.plasmid_overrides.end());
+  assert(injected->second.diff_coeff.has_value());
+  assert(injected->second.retardation.has_value());
+  assert(live.fixes.bacteriocin.mucin_charge.amplitude <=
+         2.0 * live.fixes.bacteriocin.mucin_charge.r_min + 1e-12);
+  assert(std::abs(*injected->second.diff_coeff - e1.diff_coeff) < 1e-20);
+  assert(std::abs(*injected->second.retardation - e1.retardation) < 1e-12);
+
+  std::cout << "mucin_mw_charge_diffusivity: D=" << e1.diff_coeff << '/'
+            << cm.diff_coeff << '/' << mv.diff_coeff
+            << " cationic_ratio=" << ratio << '\n';
+}
+
 int main() {
   test_ledger_closure();
   test_single_debit_attribution();
@@ -2401,6 +2539,8 @@ int main() {
   test_scheduled_perturbation_pulses();
   test_live_oxygen_funded_reset_crypt_flag_and_stride();
   test_live_patch_prophage_lytic_mortality_closure();
+  test_mucus_accessibility_crypt_targeting();
+  test_mucin_mw_charge_diffusivity();
   std::cout << "test_layer2_segment: all passed\n";
   return 0;
 }

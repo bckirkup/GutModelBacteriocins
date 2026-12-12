@@ -99,6 +99,12 @@ struct Layer2Config {
   Real reattach_prob_per_transit = 0.05;  // reattachment probability per transit
   Real establish_prob_single = 0.01;      // establishment kernel for single cells
   Real establish_ratio = 10.0;            // fragment:single establishment ratio
+  // Relative weight for Crypt patches as luminal reattachment targets.
+  // 1.0 leaves the uniform-patch baseline; >1 models penetrable proximal
+  // mucus granting access to protected crypt/inner-mucus niches, and <1
+  // models exclusion by the distal sterile inner-mucus barrier. Layer-3
+  // sets this per region from Layer3RegionConfig::mucus_accessibility.
+  Real mucus_accessibility = 1.0;
 
   // Spec 13 Phase 3 (Layer-3 coupling): growth-edge shedding sheds a
   // fraction of each step's tabulated births into the pool as Single

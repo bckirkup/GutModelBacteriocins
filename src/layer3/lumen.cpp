@@ -84,9 +84,14 @@ LumenStepPlan LumenCompartment::compute(
                                       physio.acetate_pka,
                                       physio.acid_inhibition_ki,
                                       physio.acid_inhibition_max);
-  const Real p_attach_cell =
+  const Real base_attach_probability =
       global.reattach_p0 * std::max(0.0, 1.0 - occupancy_fraction) *
       std::clamp(attach_area_fraction, 0.0, 1.0) * (dt / tau);
+  const Real p_attach_cell =
+      rc.mucus_accessibility <= 0.0
+          ? 0.0
+          : 1.0 - std::pow(1.0 - std::clamp(base_attach_probability, 0.0, 1.0),
+                           rc.mucus_accessibility);
 
   // Scalar transport: each region mixes toward its upstream inflow at
   // the configured scalar mixing rate (or the transit washout rate when
