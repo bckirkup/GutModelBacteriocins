@@ -46,7 +46,7 @@ def main() -> int:
         depth_m = depth_um * 1e-6
         values = {}
         for z_m in depths:
-            if z_m <= depth_m:
+            if z_m <= depth_m + 1.0e-12:
                 conc = robin_profile(depth_m, z_m, d_free=constants["oxygen_D_free_m2_s"],
                                      sink_rate=constants["oxygen_vbf_sink_per_s"],
                                      transfer_coeff=constants["oxygen_epithelial_transfer_m_s"],
