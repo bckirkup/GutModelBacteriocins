@@ -131,6 +131,8 @@ def compare_ws2(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]
             "finite_percent_n": len(finite),
             "median_percent_shift": float(np.median(finite)) if finite else math.nan,
             "median_abs_percent_shift": float(np.median(np.abs(finite))) if finite else math.nan,
+            "median_pre_pr529": float(np.median([float(r["pre_pr529"]) for r in group])) if group else math.nan,
+            "median_locked_pr529": float(np.median([float(r["locked_pr529"]) for r in group])) if group else math.nan,
         }
     ridge = nutrient_ridge(locked)
     return rows, {"aggregate": aggregate, "nutrient_equifinality_ridge": ridge}
@@ -189,8 +191,9 @@ def archived_prophage_rows() -> dict[tuple[str, str, int], dict[str, Any]]:
                     continue
                 seed = int(match.group(1))
                 row["seed"] = seed
+            row_physical = str(row.get("physical_regime") or physical)
             if toxin in {"null", "cole2", "cole2_kill_null"}:
-                rows[(physical, toxin, seed)] = row
+                rows[(row_physical, toxin, seed)] = row
     return rows
 
 
@@ -264,7 +267,7 @@ def compare_prophage(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, 
             "median_pre_pr529": float(np.median([float(r["pre_pr529"]) for r in group])) if group else math.nan,
             "median_locked_pr529": float(np.median([float(r["locked_pr529"]) for r in group])) if group else math.nan,
         }
-    return rows, {"aggregate": aggregate, "archived_baseline_note": "pre-PR529 snapshots; relevant physics files are unchanged through PR528 execution SHA 00463426, with only GPU transport implementation diffs"}
+    return rows, {"aggregate": aggregate, "archived_baseline_note": "pre-PR529 snapshots; verified zero src/ diff from PR526 SHA 13041bba through PR528 execution SHA 00463426"}
 
 
 def analyze_adv026(csv_path: Path) -> dict[str, Any]:
