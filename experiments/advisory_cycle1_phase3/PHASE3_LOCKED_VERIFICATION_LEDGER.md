@@ -65,9 +65,10 @@ scalar mixing directly changes luminal carbon/biomass by design.
 3. **Rat host preset.** Added the exact ADV-013 tuple
    `{"rat_consistent", 9.5, 3.5, 2.5, 2.8e-3, 0.7e-3, 0.7e-3, 3.45e-3, 2.25e-3, 2.40e-3, 12.0, true}`.
 4. **Human non-equal gross areas.** `human_mri` uses
-   `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3% of 0.30 m²); raw flat-key
-   construction defaults remain generic and host geometry is applied through
-   `apply_layer3_host_preset()`.
+   `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3% of 0.30 m²). The parser default
+   materializes `human_mri` before user flat keys are applied, so an omitted
+   `layer3.host_preset` no longer leaves the label and geometry inconsistent;
+   explicit regional flat keys still override the preset afterward.
 5. **Mucin diffusivity.** Layer-2/3 founders and embedded live patches use
    `D_free(MW)=4.0e-11*(50000/MW)^0.35 m²/s` and bounded charge retardation
    `R=1+2/(1+10^(pH-pI))` in `[1,3]`. Explicit per-plasmid overrides remain
@@ -105,6 +106,14 @@ Fold is symmetric fold-change relative to explicit `1.0x` mucosal occupancy.
 | murine | 0.25x | **1.875x** | **2.077x** | **1.000x** | 3.092x | 5/5 |
 | murine | 2.0x | 1.226x | 1.381x | 1.000x | 1.814x | 5/5 |
 | murine | 4.0x | 1.322x | 1.535x | 1.000x | **3.345x** | 5/5 |
+
+Adjacent-twofold comparability with PR #532: if `<=2x sensitivity` is
+interpreted as the maximum response to a local `1x->2x` or `2x->4x` mixing
+perturbation (the criterion explicitly used in the pre-reconciliation #532
+ledger), the hybrid passes comfortably. Derived from the committed paired CSV,
+maximum mean/paired-seed occupancy folds are human **1.220x/1.311x** and murine
+**1.226x/1.381x**. The marginal diagnostic below arises only under the stricter
+full-excursion comparison of the `0.25x` arm against explicit `1x` mixing.
 
 Interpretation of the marginal murine paired-seed diagnostic:
 
@@ -214,9 +223,13 @@ not a literature-measured coefficient.
   `layer2_segment`, `layer3_chain` — **4/4 passed**.
 - Harness: **128/128 runs reached the 72 h endpoint** (20 host + 50 scalar-mix
   + 10 rat acceptance + 48 LHS), all regional ledgers closed.
-- Ruff on `verify_phase3_locked.py`: **0 errors**; `py_compile` passed.
-- Full CTest/pytest results are recorded in the PR description after the final
-  post-merge validation pass.
+- Ruff on `verify_phase3_locked.py` with CI-pinned `ruff==0.16.0`: **0 errors**;
+  `py_compile` passed.
+- Final serial CTest: **144/144 non-GPU tests passed, 0 failed; 23 GPU tests
+  skipped** on the GPU-less verification VM (`100% tests passed, 0 tests failed
+  out of 167`, total real time `665.95 s`).
+- Final pytest with the absolute `python/.venv311/bin/python` interpreter:
+  **410 passed, 4 deselected**.
 
 ## 10. Reproduction
 
@@ -229,5 +242,5 @@ cmake --build build-serial -j2
 python3 experiments/advisory_cycle1_phase3/verify_phase3_locked.py
 ```
 
-The harness uses two local workers and took approximately **284 s** on the
+The harness uses two local workers and took approximately **313 s** on the
 2-vCPU verification VM.
