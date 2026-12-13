@@ -1,0 +1,63 @@
+{
+ "array_job_id": "6f9d16fa-45bd-48bf-929a-6a3993074c81",
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_batch_packing_smoke/e6103d7cf4e4/checkpoints",
+ "child_jobs": [
+  {
+   "array_index": 0,
+   "attempts": 1,
+   "created_at_epoch": 1797176809.31,
+   "instance_type": "g5.2xlarge",
+   "instance_type_error": null,
+   "job_id": "6f9d16fa-45bd-48bf-929a-6a3993074c81:0",
+   "started_at_epoch": 1797177002.191,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177009.178,
+   "wall_seconds": 6.986999988555908
+  },
+  {
+   "array_index": 1,
+   "attempts": 1,
+   "created_at_epoch": 1797176809.31,
+   "instance_type": "g5.2xlarge",
+   "instance_type_error": null,
+   "job_id": "6f9d16fa-45bd-48bf-929a-6a3993074c81:1",
+   "started_at_epoch": 1797176996.238,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177003.216,
+   "wall_seconds": 6.978000164031982
+  }
+ ],
+ "concurrent_overlap_seconds": 1.0250000953674316,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/adv023_batch_packing_smoke/e6103d7cf4e4/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-g52-packing-smoke:1",
+ "job_queue": "gutibm-gpu-campaign",
+ "observed_instance_types": [
+  "g5.2xlarge"
+ ],
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_batch_packing_smoke/e6103d7cf4e4/outputs",
+ "packing_pass": true,
+ "purpose": "verify two 8-vCPU/1-GPU jobs run concurrently inside the 16-vCPU L-3819A6DF quota on g5.2xlarge",
+ "queue_shape": {
+  "compute_environments": [
+   {
+    "instanceTypes": [
+     "g5.2xlarge"
+    ],
+    "maxvCpus": 16,
+    "name": "gutibm-gpu-campaign-spot-g52",
+    "state": "ENABLED",
+    "status": "VALID"
+   }
+  ],
+  "queue": "gutibm-gpu-campaign"
+ },
+ "run_id": "e6103d7cf4e4",
+ "smoke_total_time_s": 600.0,
+ "statuses": [
+  "SUCCEEDED"
+ ],
+ "submitted_at_epoch": 1797176804
+}

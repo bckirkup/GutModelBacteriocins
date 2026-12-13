@@ -1,0 +1,18 @@
+{
+ "array_job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130",
+ "array_size": 150,
+ "attempt_timeout_seconds": 21600,
+ "bounded_canary_only": true,
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_locked_physics_canary/984e7626/e0b85ac21e75/checkpoints",
+ "execution_source_sha": "984e762676f540c51dc465c68fefb8ad23754832",
+ "full_campaign_authorized": false,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/adv023_locked_physics_canary/984e7626/e0b85ac21e75/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-adv023-locked-canary:1",
+ "job_queue": "gutibm-gpu-campaign",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_locked_physics_canary/984e7626/e0b85ac21e75/outputs",
+ "package": "adv023_locked_physics_operating_point_canary",
+ "run_id": "e0b85ac21e75",
+ "stop_after_canary": true,
+ "submitted_at_epoch": 1797177141
+}
