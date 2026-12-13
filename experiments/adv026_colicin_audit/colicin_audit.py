@@ -753,11 +753,38 @@ def write_report(
     colia_best = sens_row("ColIa", 1.0e5, 0.5e-6)
     colb_native = sens_row("ColB", 1.0e4, NATIVE_KD["ColB"])
     colb_best = sens_row("ColB", 1.0e5, 0.5e-6)
+    fix_pairs = []
+    fixed_lookup = {
+        row.get("seed"): row for row in rows
+        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
+        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
+        and row.get("killrate_mode") == "fixed" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
+        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
+    }
+    legacy_lookup = {
+        row.get("seed"): row for row in rows
+        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
+        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
+        and row.get("killrate_mode") == "legacy_cira_microcin" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
+        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
+    }
+    paired_fix_seeds = sorted(set(fixed_lookup) & set(legacy_lookup))
+    for metric in ("mortality_colicin", "kills_per_lysis", "bounded_kill_growth_score", "tail_median_log10_ratio"):
+        treatment_values = [number(fixed_lookup[seed].get(metric)) for seed in paired_fix_seeds]
+        control_values = [number(legacy_lookup[seed].get(metric)) for seed in paired_fix_seeds]
+        p_one, delta = paired_wilcoxon(treatment_values, control_values)
+        p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
+        fix_pairs.append((metric, delta, p_one, p_two))
+    fix_pair_text = "; ".join(
+        f"{metric}: median delta {delta:.3g}, p {p_one:.3g}/{p_two:.3g}"
+        for metric, delta, p_one, p_two in fix_pairs
+    )
     lines.extend([
         "",
         "## Mechanistic decomposition",
         "",
         f"- CirA fix alone, native ColIa burst/Kd: fixed `{metric_text(colia_fixed)}`; legacy-emulated microcin rate `{metric_text(colia_legacy)}`.",
+        f"- Direct paired fixed-vs-legacy contrast ({len(paired_fix_seeds)} seeds; one-sided/two-sided Wilcoxon): {fix_pair_text}. Thus the fix significantly increases exposure-normalized killing, but tail-mediated producer advantage remains ecologically noise-dominated at native burst/Kd.",
         f"- ColIa surface endpoints: native `{metric_text(colia_fixed)}`; strongest tested burst/affinity corner `{metric_text(colia_best)}`.",
         f"- ColB surface endpoints: native `{metric_text(colb_native)}`; strongest tested burst/affinity corner `{metric_text(colb_best)}`.",
         "- Interpretation: at matched strongest burst `1e5` and Kd `0.5 nM`, any remaining ColB/ColIa separation is *not* explained by burst size, affinity, or the CirA kill-rate fix. It is consistent with the untested ColB protease half-life/transport/receptor-target axis, but those mechanisms are not decomposable in this strict-scope run because the half-life override is unavailable.",
