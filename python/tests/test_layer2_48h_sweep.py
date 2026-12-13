@@ -62,6 +62,16 @@ def test_pr531_hdf5_spot_truncation_check_fails_closed(tmp_path: Path) -> None:
     assert res_trunc["ok"] is False
     assert res_trunc["status"] == "truncated_restart_output"
 
+    # Also support /summary/step_XXXXXX subgroup layout written by HDF5Writer.
+    grp_h5 = tmp_path / "summary_groups.h5"
+    with h5py.File(grp_h5, "w") as fh:
+        for step, t_s in ((0, 0.0), (2880, 172800.0)):
+            g = fh.create_group(f"summary/step_{step:06d}")
+            g.attrs["time"] = t_s
+    res_grp = az.check_hdf5_spot_truncation(grp_h5)
+    assert res_grp["ok"] is True
+    assert res_grp["status"] == "ok"
+
 
 def test_paired_drift_ci_and_b4_gates() -> None:
     az = _load("l2_analyze_ci", "experiments/layer2_48h_sweep/analyze.py")

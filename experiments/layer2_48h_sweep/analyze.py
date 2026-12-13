@@ -15,6 +15,23 @@ import numpy as np
 HORIZON_48H_S = 172800.0
 
 
+def _read_step_groups(container: Any) -> tuple[list[float], list[float]]:
+    step_pairs = sorted(
+        (int(k.split("_", 1)[1]), k)
+        for k in container
+        if k.startswith("step_") and k.split("_", 1)[1].isdigit()
+    )
+    steps = [float(s) for s, _ in step_pairs]
+    times: list[float] = []
+    for _, key in step_pairs:
+        grp = container[key]
+        if "time" in grp.attrs:
+            times.append(float(grp.attrs["time"]))
+        elif "time" in grp:
+            times.append(float(grp["time"][()]))
+    return steps, times
+
+
 def _read_hdf5_steps_and_times(h5_path: Path) -> tuple[list[float], list[float]]:
     with h5py.File(h5_path, "r") as fh:
         if "summary/step" in fh:
@@ -25,18 +42,11 @@ def _read_hdf5_steps_and_times(h5_path: Path) -> tuple[list[float], list[float]]
                 else []
             )
             return steps, times
-        step_nums = sorted(
-            int(k.split("_", 1)[1])
-            for k in fh
-            if k.startswith("step_") and k.split("_", 1)[1].isdigit()
-        )
-        steps = [float(s) for s in step_nums]
-        times = [
-            float(fh[f"step_{s}"].attrs["time"])
-            for s in step_nums
-            if "time" in fh[f"step_{s}"].attrs
-        ]
-        return steps, times
+        if "summary" in fh and isinstance(fh["summary"], h5py.Group):
+            steps, times = _read_step_groups(fh["summary"])
+            if steps:
+                return steps, times
+        return _read_step_groups(fh)
 
 
 def check_hdf5_spot_truncation(
