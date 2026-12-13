@@ -226,6 +226,37 @@ def compute_paired_drift_summary(
     }
 
 
+_REQUIRED_LAYER2_CSV_COLUMNS = (
+    "n_patches_crypt",
+    "n_patches_exposed_proximal",
+    "n_patches_exposed_distal",
+    "n_halted_crypt",
+    "n_halted_exposed_proximal",
+    "n_halted_exposed_distal",
+    "n_occupied_total",
+)
+
+
+def _row_segment_metrics(row: dict[str, str]) -> tuple[float, float, int]:
+    missing = [c for c in _REQUIRED_LAYER2_CSV_COLUMNS if c not in row]
+    if missing:
+        raise ValueError(f"layer2_timeseries.csv missing required columns: {missing}")
+    total_patches = (
+        float(row["n_patches_crypt"])
+        + float(row["n_patches_exposed_proximal"])
+        + float(row["n_patches_exposed_distal"])
+    )
+    if total_patches <= 0.0:
+        raise ValueError(f"total patch count must be positive, got {total_patches}")
+    halted_total = (
+        float(row["n_halted_crypt"])
+        + float(row["n_halted_exposed_proximal"])
+        + float(row["n_halted_exposed_distal"])
+    )
+    n_occ = int(float(row["n_occupied_total"]))
+    return float(n_occ) / total_patches, halted_total / total_patches, n_occ
+
+
 def _read_cell_metrics(
     cell_dir: Path,
     *,
@@ -250,17 +281,16 @@ def _read_cell_metrics(
         rows = list(csv.DictReader(fh))
     if not rows:
         return {"truncation_ok": False, "truncation_csv": trunc_csv, "truncation_h5": trunc_h5}
-    first, last = rows[0], rows[-1]
-    f0 = float(first.get("focal_fraction", first.get("occupied_fraction", 0.0)))
-    f1 = float(last.get("focal_fraction", last.get("occupied_fraction", 0.0)))
-    bloom_vals = [float(r.get("bloom_halted_fraction", 0.0)) for r in rows]
+    occ0, _, _ = _row_segment_metrics(rows[0])
+    occ1, _, n_occ_final = _row_segment_metrics(rows[-1])
+    bloom_vals = [_row_segment_metrics(r)[1] for r in rows]
     return {
         "truncation_ok": trunc_ok,
         "truncation_csv": trunc_csv,
         "truncation_h5": trunc_h5,
-        "drift": f1 - f0,
-        "bloom_halted_frac": max(bloom_vals) if bloom_vals else 0.0,
-        "segment_excluded": f1 <= 0.0,
+        "drift": occ1 - occ0,
+        "bloom_halted_frac": max(bloom_vals),
+        "segment_excluded": n_occ_final <= 0,
     }
 
 

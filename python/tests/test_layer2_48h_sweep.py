@@ -147,20 +147,31 @@ def test_analyze_sweep_directory_end_to_end(tmp_path: Path) -> None:
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     drifts = {
-        "producer_seed101": (0.5, 0.72),
-        "null_seed101": (0.5, 0.51),
-        "producer_seed102": (0.5, 0.74),
-        "null_seed102": (0.5, 0.49),
+        "producer_seed101": (50, 72),
+        "null_seed101": (50, 51),
+        "producer_seed102": (50, 74),
+        "null_seed102": (50, 49),
     }
-    for tag, (f0, f1) in drifts.items():
+    header = (
+        "step,time_s,n_patches_crypt,n_patches_exposed_proximal,n_patches_exposed_distal,"
+        "n_halted_crypt,n_halted_exposed_proximal,n_halted_exposed_distal,n_occupied_total\n"
+    )
+    for tag, (occ0, occ1) in drifts.items():
         cdir = tmp_path / tag
         cdir.mkdir()
         (cdir / "layer2_timeseries.csv").write_text(
-            "step,time_s,focal_fraction,bloom_halted_fraction\n"
-            f"0,0.0,{f0},0.0\n"
-            f"2880,172800.0,{f1},0.01\n",
+            header
+            + f"0,0.0,20,40,40,0,0,0,{occ0}\n"
+            + f"2880,172800.0,20,40,40,0,1,0,{occ1}\n",
             encoding="utf-8",
         )
     summary = az.analyze_sweep_directory(tmp_path, manifest_path=manifest_path)
     assert summary["n_paired_seeds"] == 2
     assert summary["gates"]["all_passed"] is True
+
+    # Missing simulator columns must fail closed instead of defaulting to zero.
+    bad_dir = tmp_path / "bad_cell"
+    bad_dir.mkdir()
+    (bad_dir / "layer2_timeseries.csv").write_text("step,time_s\n0,0.0\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing required columns"):
+        az._read_cell_metrics(bad_dir)
