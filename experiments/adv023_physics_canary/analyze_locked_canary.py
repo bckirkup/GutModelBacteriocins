@@ -29,7 +29,6 @@ sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 import submit_canary
 from gut_ibm_tools.path_utils import (
     validate_input_path,
-    write_json_file,
     write_text_file,
 )
 
@@ -328,7 +327,7 @@ def summarize_objects(args: argparse.Namespace, batch: Any, s3: Any) -> dict[str
         "aggregate": aggregate_result,
     }
     write_csv(args.summary_csv, rows)
-    write_json_file(args.analysis_json, result, indent=1, allow_external=True)
+    write_text_file(args.analysis_json, json.dumps(result, indent=1, sort_keys=True) + "\n", allow_external=True)
     write_results_md(args.results_md, aggregate_result)
     return result
 

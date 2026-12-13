@@ -19,7 +19,7 @@ import submit_canary
 from gut_ibm_tools.path_utils import (
     PathValidationError,
     validate_input_path,
-    write_json_file,
+    write_text_file,
 )
 
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -298,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
                 break
             time.sleep(20)
         record.update(collection)
-    write_json_file(args.output_json, record, indent=1, allow_external=True)
+    write_text_file(args.output_json, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
     print(json.dumps({"array_job_id": array_job_id, "output_json": str(args.output_json)}, sort_keys=True))
     return 0
 

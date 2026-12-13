@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
-from gut_ibm_tools.path_utils import validate_input_path, write_json_file
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 PACKAGE = "adv023_locked_physics_operating_point_canary"
 JOB_DEFINITION_NAME = "gutibm-adv023-locked-canary"
@@ -138,7 +138,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             environment=submit_canary.container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
-    write_json_file(args.aws_record, record, indent=1, allow_external=True)
+    write_text_file(args.aws_record, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
     return record
 
 

@@ -22,7 +22,7 @@ CHEM_ENV_HEADER = ROOT / "src/io/chem_environment_config.h"
 PRESET_JSON = ROOT / "examples/oxygen_boundary_presets/tissue_robin_healthy.json"
 sys.path.insert(0, str(ROOT / "python"))
 
-from gut_ibm_tools.path_utils import write_json_file, write_text_file
+from gut_ibm_tools.path_utils import write_text_file
 
 
 def parse_args() -> argparse.Namespace:
@@ -147,7 +147,7 @@ def evaluate() -> dict[str, Any]:
 
 
 def write_outputs(result: dict[str, Any], output_json: Path, output_md: Path) -> None:
-    write_json_file(output_json, result, indent=1, allow_external=True)
+    write_text_file(output_json, json.dumps(result, indent=1, sort_keys=True) + "\n", allow_external=True)
     profile_500 = result["steady_planar_profiles"][-1]["profile"]
     verdict = "PASS" if result["pass"] else "FAIL"
     lines = [
