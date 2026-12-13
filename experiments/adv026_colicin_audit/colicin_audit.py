@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,16 @@ def file_sha256(path: Path) -> str:
 def stable_key(payload: dict[str, Any]) -> str:
     text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def manifest_job_dir(work: Path, job_key: Any) -> Path:
+    # job_key is read back out of the manifest file, so it is file-content-
+    # controlled input: whitelist the stable-key format before using it as a
+    # path component (Sonar pythonsecurity:S2083).
+    key = str(job_key)
+    if not re.fullmatch(r"[0-9a-f]{16}", key):
+        raise SystemExit(f"manifest job_key {key!r} is not a 16-char lowercase hex stable key; refusing to use it as a path component")
+    return work / "jobs" / key
 
 
 def base_config(
@@ -427,7 +438,7 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
     manifest = read_json(work / MANIFEST_NAME)
     jobs = manifest["jobs"]
     for item in jobs:
-        item["job_dir"] = str(work / "jobs" / item["job_key"])
+        item["job_dir"] = str(manifest_job_dir(work, item["job_key"]))
     # Inputs are frozen at prepare time for reproducibility, so a resume after
     # the generator script changed keeps the old settings.  Guard the one
     # scientifically material invariant rather than silently running a
