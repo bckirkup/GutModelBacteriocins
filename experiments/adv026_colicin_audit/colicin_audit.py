@@ -78,6 +78,14 @@ def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def stable_key(payload: dict[str, Any]) -> str:
     text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -366,7 +374,7 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
     return jobs
 
 
-def run_one(item: dict[str, Any], gut_ibm: Path, overwrite: bool = False) -> dict[str, Any]:
+def run_one(item: dict[str, Any], gut_ibm: Path, binary_sha256: str, overwrite: bool = False) -> dict[str, Any]:
     job_dir = Path(item["job_dir"])
     row_path = job_dir / "row.json"
     if row_path.exists() and not overwrite:
@@ -397,6 +405,7 @@ def run_one(item: dict[str, Any], gut_ibm: Path, overwrite: bool = False) -> dic
     row.update(metadata)
     row["runner_wall_seconds"] = elapsed
     row["job_key"] = metadata["job_key"]
+    row["gut_ibm_sha256"] = binary_sha256
     write_json(row_path, row)
     output.unlink(missing_ok=True)
     return row
@@ -408,9 +417,20 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
     for item in jobs:
         item["job_dir"] = str(work / "jobs" / item["job_key"])
     gut_ibm = REPO / "build-serial" / "gut_ibm"
+    binary_sha256 = file_sha256(gut_ibm)
+    provenance_path = work / "runner_provenance.json"
+    if provenance_path.exists():
+        recorded_sha256 = str(read_json(provenance_path).get("gut_ibm_sha256"))
+        if recorded_sha256 and recorded_sha256 != binary_sha256 and not overwrite:
+            raise SystemExit(
+                "build-serial/gut_ibm changed since this audit started; "
+                "use a fresh --work directory or pass --overwrite to rerun every paired arm"
+            )
+    else:
+        write_json(provenance_path, {"gut_ibm_sha256": binary_sha256})
     rows: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(run_one, item, gut_ibm, overwrite) for item in jobs]
+        futures = [pool.submit(run_one, item, gut_ibm, binary_sha256, overwrite) for item in jobs]
         for done, future in enumerate(as_completed(futures), start=1):
             rows.append(future.result())
             if done % 25 == 0 or done == len(futures):
@@ -606,14 +626,18 @@ def audit_completeness(work: Path, rows: list[dict[str, Any]]) -> dict[str, Any]
     row_keys = {str(row.get("job_key")) for row in rows}
     missing = sorted(planned_keys - row_keys)
     failed = sorted(str(row.get("job_key")) for row in rows if row.get("status") != "complete")
+    binary_hashes = sorted({str(row.get("gut_ibm_sha256")) for row in rows if row.get("gut_ibm_sha256")})
+    mixed_binary_provenance = len(binary_hashes) > 1
     return {
-        "complete": not missing and not failed,
+        "complete": not missing and not failed and not mixed_binary_provenance,
         "planned_count": len(planned_keys),
         "row_count": len(rows),
         "missing_count": len(missing),
         "missing_job_keys": missing,
         "failed_count": len(failed),
         "failed_job_keys": failed,
+        "binary_hashes": binary_hashes,
+        "mixed_binary_provenance": mixed_binary_provenance,
     }
 
 
@@ -764,6 +788,8 @@ def analyze(work: Path, outdir: Path, horizon_s: float) -> None:
         "planned_count": completeness["planned_count"],
         "missing_count": completeness["missing_count"],
         "missing_job_keys": completeness["missing_job_keys"],
+        "binary_hashes": completeness["binary_hashes"],
+        "mixed_binary_provenance": completeness["mixed_binary_provenance"],
         "row_count": len(rows),
         "failed_rows": sum(1 for r in rows if r.get("status") != "complete"),
         "non_horizon_rows": sum(1 for r in rows if str(r.get("termination_cause")) != "horizon_reached"),
