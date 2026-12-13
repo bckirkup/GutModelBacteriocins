@@ -56,4 +56,8 @@ The same direction holds in the producer rows: at eff1pM, final agents fell from
 
 ## Canary status
 
-`prepare_locked_canary.py` generates the bounded package and pins all locked physics keys explicitly in every input JSON. For the vivo rows the generator also removes the inherited monoxenic-template `oxygen.vbf_sink = 0.0` override when the named healthy Robin preset is pinned; otherwise alphabetically serialized JSON would silently disable the very mucosal oxygen sink under test. The Batch execution and post-run sections of this report are pending the pinned-`g5.2xlarge` packing repair and image build from the final PR SHA.
+`prepare_locked_canary.py` generates the bounded package and pins all locked physics keys explicitly in every input JSON. For the vivo rows the generator also removes the inherited monoxenic-template `oxygen.vbf_sink = 0.0` override when the named healthy Robin preset is pinned; otherwise alphabetically serialized JSON would silently disable the very mucosal oxygen sink under test.
+
+Batch execution is bounded exactly as specified. The campaign queue was first repointed exclusively to `gutibm-gpu-campaign-spot-g52`, a Spot compute environment admitting only `g5.2xlarge` with `maxvCpus = 16`. The two-job packing smoke passed: Batch array `6f9d16fa-45bd-48bf-929a-6a3993074c81` children `:0` and `:1` both ran on `g5.2xlarge`, succeeded in one attempt, had container wall times of 6.987 s and 6.978 s, and overlapped for 1.025 s. Full evidence is in `BATCH_PACKING_SMOKE.json`.
+
+The bounded locked-physics canary was then submitted as exactly one 150-child array, `832fe9d8-9cf0-40f1-b467-7fba132bc130`, using image digest `sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c` built from merged-main execution SHA `984e762676f540c51dc465c68fefb8ad23754832`. No full campaign or multi-thousand-arm replacement array was launched. Post-run measurements are pending completion of that bounded array.
