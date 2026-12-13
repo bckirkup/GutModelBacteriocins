@@ -341,6 +341,16 @@ def list_array_children(batch: Any, array_job_id: str) -> list[dict[str, Any]]:
     return sorted(jobs, key=lambda item: int(item.get("arrayProperties", {}).get("index", 0)))
 
 
+def array_expected_size(batch: Any, array_job_id: str) -> int:
+    jobs = batch.describe_jobs(jobs=[array_job_id]).get("jobs", [])
+    if len(jobs) != 1:
+        raise ValueError(f"array parent {array_job_id} was not found uniquely")
+    size = int(jobs[0].get("arrayProperties", {}).get("size") or 0)
+    if size < 1:
+        raise ValueError(f"array parent {array_job_id} has no positive array size")
+    return size
+
+
 def submit_array(
     batch: Any,
     *,

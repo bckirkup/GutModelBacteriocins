@@ -344,9 +344,10 @@ def main(argv: list[str] | None = None) -> int:
     aws_record = read_json_file(args.aws_record)
     array_job_id = aws_record.get("array_job_id")
     if args.wait and array_job_id:
+        expected_children = submit_canary.array_expected_size(batch, str(array_job_id))
         while True:
             jobs = submit_canary.list_array_children(batch, str(array_job_id))
-            if jobs and all(job.get("status") in TERMINAL for job in jobs):
+            if len(jobs) == expected_children and all(job.get("status") in TERMINAL for job in jobs):
                 break
             time.sleep(args.poll_seconds)
     result = summarize_objects(args, batch, s3)
