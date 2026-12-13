@@ -426,7 +426,7 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
                 "build-serial/gut_ibm changed since this audit started; "
                 "use a fresh --work directory or pass --overwrite to rerun every paired arm"
             )
-    else:
+    if overwrite or not provenance_path.exists():
         write_json(provenance_path, {"gut_ibm_sha256": binary_sha256})
     rows: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
