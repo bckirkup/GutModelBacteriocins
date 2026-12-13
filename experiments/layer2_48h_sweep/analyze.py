@@ -160,8 +160,10 @@ def compute_paired_drift_summary(
       - ``null_segment_excluded``: bool (false exclusion in null arm)
       - ``truncation_ok``: bool (PR #531 fail-closed check)
     """
-    if not paired_records:
-        raise ValueError("paired_records must be non-empty")
+    if len(paired_records) < 2:
+        raise ValueError(
+            f"compute_paired_drift_summary requires at least 2 paired seeds, got {len(paired_records)}"
+        )
 
     n_pairs = len(paired_records)
     truncation_failures = [r["seed"] for r in paired_records if not r.get("truncation_ok", False)]
@@ -185,7 +187,7 @@ def compute_paired_drift_summary(
     )
 
     mean_delta = float(np.mean(deltas))
-    sd_null = float(np.std(null_drifts, ddof=1)) if n_pairs > 1 else 0.0
+    sd_null = float(np.std(null_drifts, ddof=1))
     max_bloom_frac = float(max(bloom_fracs))
     mean_bloom_frac = float(statistics.mean(bloom_fracs))
 

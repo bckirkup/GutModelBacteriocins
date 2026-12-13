@@ -98,6 +98,10 @@ def test_paired_drift_ci_and_b4_gates() -> None:
     assert summary["gates"]["all_passed"] is True
     assert summary["paired_delta_ci95"][0] > 0.0
 
+    # Fail-closed when fewer than 2 paired seeds are provided.
+    with pytest.raises(ValueError, match="at least 2 paired seeds"):
+        az.compute_paired_drift_summary(records[:1])
+
     # Fail-closed when any seed fails PR #531 truncation check.
     records[0]["truncation_ok"] = False
     with pytest.raises(ValueError, match="truncation"):
