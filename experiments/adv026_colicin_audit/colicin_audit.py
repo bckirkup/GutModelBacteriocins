@@ -44,6 +44,7 @@ RECEPTOR_KEY = {"ColIa": "final_mean_receptor_cira", "ColB": "final_mean_recepto
 PRODUCER_TREATMENT = {"ColIa": "colIa_producer", "ColB": "colB_producer"}
 KILL_NULL_TREATMENT = {"ColIa": "colIa_kill_null", "ColB": "colB_kill_null"}
 NATIVE_HALF_LIFE = {"ColIa": 2400.0, "ColB": 900.0}
+MANIFEST_NAME = "manifest.json"
 
 PROPHAGE_CONFIG = {
     "enabled": True,
@@ -361,7 +362,7 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
         write_json(job_dir / "arm_metadata.json", metadata)
         item["job_dir"] = str(job_dir)
         manifest_jobs.append({k: v for k, v in item.items() if k != "job_dir"})
-    write_json(work / "manifest.json", {"seeds": SEEDS, "horizon_s": horizon_s, "job_count": len(jobs), "jobs": manifest_jobs})
+    write_json(work / MANIFEST_NAME, {"seeds": SEEDS, "horizon_s": horizon_s, "job_count": len(jobs), "jobs": manifest_jobs})
     return jobs
 
 
@@ -402,7 +403,7 @@ def run_one(item: dict[str, Any], gut_ibm: Path, overwrite: bool = False) -> dic
 
 
 def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str, Any]]:
-    manifest = read_json(work / "manifest.json")
+    manifest = read_json(work / MANIFEST_NAME)
     jobs = manifest["jobs"]
     for item in jobs:
         item["job_dir"] = str(work / "jobs" / item["job_key"])
@@ -597,12 +598,42 @@ def add_lowiron_contrast(sensitivity: list[dict[str, Any]]) -> None:
         high["passes_full_positive_control_gate"] = False
 
 
-def write_report(sensitivity: list[dict[str, Any]], native: list[dict[str, Any]], rows: list[dict[str, Any]], path: Path, horizon_s: float) -> None:
-    passing = [r for r in sensitivity if r.get("passes_full_positive_control_gate")]
-    gate_candidates = [r for r in sensitivity if r.get("passes_lowiron_positive_control_gate")]
+def audit_completeness(work: Path, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    manifest_path = work / MANIFEST_NAME
+    planned_keys: set[str] = set()
+    if manifest_path.exists():
+        planned_keys = {str(item.get("job_key")) for item in read_json(manifest_path).get("jobs", [])}
+    row_keys = {str(row.get("job_key")) for row in rows}
+    missing = sorted(planned_keys - row_keys)
+    failed = sorted(str(row.get("job_key")) for row in rows if row.get("status") != "complete")
+    return {
+        "complete": not missing and not failed,
+        "planned_count": len(planned_keys),
+        "row_count": len(rows),
+        "missing_count": len(missing),
+        "missing_job_keys": missing,
+        "failed_count": len(failed),
+        "failed_job_keys": failed,
+    }
+
+
+def write_report(
+    sensitivity: list[dict[str, Any]],
+    native: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    path: Path,
+    horizon_s: float,
+    completeness: dict[str, Any],
+) -> None:
+    audit_complete = bool(completeness.get("complete"))
+    passing = [r for r in sensitivity if audit_complete and r.get("passes_full_positive_control_gate")]
+    gate_candidates = [r for r in sensitivity if audit_complete and r.get("passes_lowiron_positive_control_gate")]
     best = sorted(sensitivity, key=lambda r: (number(r.get("tail_wilcoxon_greater_p")) if math.isfinite(number(r.get("tail_wilcoxon_greater_p"))) else 99.0, -number(r.get("median_bounded_kill_growth_score"))))[:10]
     failures = sum(1 for r in rows if r.get("status") != "complete")
     halts = sum(1 for r in rows if str(r.get("termination_cause")) != "horizon_reached")
+    planned_count = int(completeness.get("planned_count", 0))
+    missing_count = int(completeness.get("missing_count", 0))
+    completeness_text = "complete" if audit_complete else "incomplete; gate verdicts are suppressed until every planned job completes"
     lines = [
         "# ADV-026 ColIa/ColB mechanism audit",
         "",
@@ -619,7 +650,8 @@ def write_report(sensitivity: list[dict[str, Any]], native: list[dict[str, Any]]
         "- Low iron is `5e-5 mol/m^3` and iron-replete is `1e-4 mol/m^3`. The sweep uses `chemistry.toxin_evaluation=grid` and `grid_dx=4e-6` so the full local CPU factorial is tractable; the coarser grid is a diagnostic assay setting, not a changed shipped default.",
         "- ColB protease half-life is held at the shipped 900 s throughout: existing `plasmid_overrides` rejects `protease_half_life`, and adding that key would require the explicitly forbidden `src/io/*` parser path. The requested 900/1800 s axis is therefore reported as blocked-by-scope rather than silently emulated.",
         "- Native verification forces lysogen prevalence and active-inducible fraction to 1.0 and uses the murine/SOS prophage preset `k_spont=2e-6/s` so prophage lysis is exercised often enough locally; plasmid `phage_induction_rate` remains the shipped native `1e-4` per generation.",
-        f"- Rows: `{len(rows)}`; execution/analysis failures `{failures}`; non-horizon/dysbiosis terminations `{halts}`.",
+        f"- Rows: `{len(rows)}` of `{planned_count}` planned; missing `{missing_count}`; execution/analysis failures `{failures}`; non-horizon/dysbiosis terminations `{halts}`.",
+        f"- Audit completeness: `{completeness_text}`.",
         "",
         "## Sensitivity sweep",
         "",
@@ -631,12 +663,13 @@ def write_report(sensitivity: list[dict[str, Any]], native: list[dict[str, Any]]
             f"| {r['toxin']} | {r['assay']} | {r['iron_mode']} | {number(r['burst_size']):.0e} | {number(r['kd'])*1e6:.1f} | {number(r['half_life']):.0f} | {r['killrate_mode']} | "
             f"{number(r['median_mortality_lysis']):.1f} | {number(r['median_mortality_colicin']):.1f} | {number(r['median_kills_per_lysis']):.3g} | "
             f"{number(r['median_bounded_kill_growth_score']):.3g} | {number(r['median_tail_separation_dec']):.3g} | {number(r['tail_wilcoxon_greater_p']):.3g} | "
-            f"{number(r['median_receptor_expression']):.2f} | {'PASS' if r.get('passes_full_positive_control_gate') else 'no'} |"
+            f"{number(r['median_receptor_expression']):.2f} | {'PASS' if audit_complete and r.get('passes_full_positive_control_gate') else ('incomplete' if not audit_complete else 'no')} |"
         )
     lines.extend([
         "",
         "### Gate result",
         "",
+        f"- Gate verdict status: `{'final' if audit_complete else 'suppressed because the planned audit is incomplete'}`.",
         f"- Full low-iron positive-control passes: `{len(passing)}` regimes.",
         f"- Regimes passing receptor+killing-p+zero-halt before the required low-iron>replete contrast: `{len(gate_candidates)}`.",
         "- The full gate additionally requires low-iron tail separation and target-receptor expression both to exceed the paired iron-replete regime.",
@@ -719,6 +752,7 @@ def write_report(sensitivity: list[dict[str, Any]], native: list[dict[str, Any]]
 
 def analyze(work: Path, outdir: Path, horizon_s: float) -> None:
     rows = collect_rows(work)
+    completeness = audit_completeness(work, rows)
     sensitivity = summarize_sensitivity(rows)
     add_lowiron_contrast(sensitivity)
     native = summarize_native(rows)
@@ -726,14 +760,18 @@ def analyze(work: Path, outdir: Path, horizon_s: float) -> None:
     write_rows_csv(sensitivity, outdir / "COLIA_COLB_SENSITIVITY.csv")
     write_rows_csv(native, outdir / "COLIA_COLB_NATIVE_CONTRASTS.csv")
     summary = {
+        "complete": completeness["complete"],
+        "planned_count": completeness["planned_count"],
+        "missing_count": completeness["missing_count"],
+        "missing_job_keys": completeness["missing_job_keys"],
         "row_count": len(rows),
         "failed_rows": sum(1 for r in rows if r.get("status") != "complete"),
         "non_horizon_rows": sum(1 for r in rows if str(r.get("termination_cause")) != "horizon_reached"),
-        "full_positive_control_passes": [r for r in sensitivity if r.get("passes_full_positive_control_gate")],
-        "pre_contrast_gate_candidates": [r for r in sensitivity if r.get("passes_lowiron_positive_control_gate")],
+        "full_positive_control_passes": [r for r in sensitivity if completeness["complete"] and r.get("passes_full_positive_control_gate")],
+        "pre_contrast_gate_candidates": [r for r in sensitivity if completeness["complete"] and r.get("passes_lowiron_positive_control_gate")],
     }
     write_json(outdir / "COLIA_COLB_AUDIT_SUMMARY.json", summary)
-    write_report(sensitivity, native, rows, outdir / "COLIA_COLB_MECHANISM_AUDIT.md", horizon_s)
+    write_report(sensitivity, native, rows, outdir / "COLIA_COLB_MECHANISM_AUDIT.md", horizon_s, completeness)
     print(json.dumps({"rows": len(rows), "sensitivity_rows": len(sensitivity), "native_rows": len(native), "full_gate_passes": len(summary["full_positive_control_passes"])}, sort_keys=True))
 
 
@@ -744,7 +782,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--horizon-hours", type=float, default=6.0)
     parser.add_argument("--workers", type=int, default=2)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("prepare")
+    prepare_cmd = sub.add_parser("prepare")
+    prepare_cmd.add_argument("--force", action="store_true")
     run = sub.add_parser("run")
     run.add_argument("--overwrite", action="store_true")
     sub.add_parser("analyze")
@@ -758,13 +797,23 @@ def main(argv: list[str] | None = None) -> int:
     work = args.work.resolve()
     horizon_s = args.horizon_hours * 3600.0
     if args.command == "prepare":
-        if work.exists():
+        if work.exists() and any(work.iterdir()):
+            if not args.force:
+                raise SystemExit(f"refusing to overwrite non-empty work directory {work}; pass --force to replace it")
             shutil.rmtree(work)
-        work.mkdir(parents=True)
+        work.mkdir(parents=True, exist_ok=True)
         jobs = emit_jobs(work, horizon_s)
         print(json.dumps({"jobs": len(jobs), "work": str(work)}, sort_keys=True))
         return 0
-    if not (work / "manifest.json").exists():
+    manifest_path = work / MANIFEST_NAME
+    if manifest_path.exists():
+        manifest_horizon = number(read_json(manifest_path).get("horizon_s"))
+        if math.isfinite(manifest_horizon) and not math.isclose(manifest_horizon, horizon_s, rel_tol=1.0e-12):
+            raise SystemExit(
+                f"existing manifest uses horizon {manifest_horizon / 3600:.3g} h; "
+                "use that horizon, choose a fresh --work directory, or regenerate with prepare --force"
+            )
+    else:
         work.mkdir(parents=True, exist_ok=True)
         emit_jobs(work, horizon_s)
     if args.command in {"run", "all"}:
