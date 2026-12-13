@@ -159,8 +159,6 @@ def _pillar3_longitudinal_targets() -> list[dict[str, Any]]:
 
 def _pillar4_colicin_targets() -> list[dict[str, Any]]:
     col_evaluable = {
-        4: (_DETECTION_MOD, "observe_selective_cfu_plating", "strain_within_e_coli", "cfu_per_g_feces", "feces", "Selective CFU plating assay for ColE2 competition."),
-        6: (_MICROSCOPY_MOD, "optical_transform_summary", "strain_within_e_coli", "strain_fraction", "simulation_snapshot", "Spatial C-S-R coexistence observation."),
         7: (_HIERARCHY_MOD, "split_hierarchical_scoring", "strain_within_e_coli", "strain_fraction", "feces", "Cage/mouse/pellet 1% LOD dominant-strain replacement (Kirkup & Riley 2004)."),
     }
     targets: list[dict[str, Any]] = []
@@ -191,7 +189,7 @@ def _pillar4_colicin_targets() -> list[dict[str, Any]]:
                     target_scope="strain_within_e_coli",
                     required_unit="strain_fraction",
                     required_matrix="simulation_snapshot",
-                    notes="Mechanistic in vitro/theory benchmark outside forward_ops observation scope.",
+                    notes="Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope.",
                 )
             )
     return targets

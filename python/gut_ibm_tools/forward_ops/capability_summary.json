@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "summary": {
     "total_held_out_targets": 32,
-    "evaluable_targets": 21,
-    "evaluable_fraction": 0.6562,
+    "evaluable_targets": 19,
+    "evaluable_fraction": 0.5938,
     "baseline_evaluable_targets": 1,
     "meets_50pct_gate": true
   },
@@ -327,7 +327,7 @@
       "target_scope": "strain_within_e_coli",
       "required_unit": "strain_fraction",
       "required_matrix": "simulation_snapshot",
-      "notes": "Mechanistic in vitro/theory benchmark outside forward_ops observation scope."
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-02",
@@ -338,7 +338,7 @@
       "target_scope": "strain_within_e_coli",
       "required_unit": "strain_fraction",
       "required_matrix": "simulation_snapshot",
-      "notes": "Mechanistic in vitro/theory benchmark outside forward_ops observation scope."
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-03",
@@ -349,18 +349,18 @@
       "target_scope": "strain_within_e_coli",
       "required_unit": "strain_fraction",
       "required_matrix": "simulation_snapshot",
-      "notes": "Mechanistic in vitro/theory benchmark outside forward_ops observation scope."
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-04",
       "pillar": "pillar4_colicin_ecology",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.detection",
-      "operator_function": "observe_selective_cfu_plating",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
       "target_scope": "strain_within_e_coli",
-      "required_unit": "cfu_per_g_feces",
-      "required_matrix": "feces",
-      "notes": "Selective CFU plating assay for ColE2 competition."
+      "required_unit": "strain_fraction",
+      "required_matrix": "simulation_snapshot",
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-05",
@@ -371,18 +371,18 @@
       "target_scope": "strain_within_e_coli",
       "required_unit": "strain_fraction",
       "required_matrix": "simulation_snapshot",
-      "notes": "Mechanistic in vitro/theory benchmark outside forward_ops observation scope."
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-06",
       "pillar": "pillar4_colicin_ecology",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.microscopy",
-      "operator_function": "optical_transform_summary",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
       "target_scope": "strain_within_e_coli",
       "required_unit": "strain_fraction",
       "required_matrix": "simulation_snapshot",
-      "notes": "Spatial C-S-R coexistence observation."
+      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
       "target_id": "COL-07",
