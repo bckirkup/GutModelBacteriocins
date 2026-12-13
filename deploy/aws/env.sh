@@ -49,9 +49,9 @@ export COMPUTE_ENV_CAMPAIGN="${COMPUTE_ENV_CAMPAIGN:-gutibm-gpu-campaign-spot}"
 export COMPUTE_ENV_CAMPAIGN_OD="${COMPUTE_ENV_CAMPAIGN_OD:-gutibm-gpu-campaign-od}"
 export JOB_QUEUE_CAMPAIGN="${JOB_QUEUE_CAMPAIGN:-gutibm-gpu-campaign}"
 export JOB_DEFINITION_CAMPAIGN="${JOB_DEFINITION_CAMPAIGN:-gutibm-cuda-campaign}"
-# Max vCPUs for the campaign CE. Default 96 = 12 concurrent g5.2xlarge (8 vCPU
-# each) so the 12-run Kd sweep can run fully in parallel, one GPU per run.
-export CAMPAIGN_MAX_VCPUS="${CAMPAIGN_MAX_VCPUS:-96}"
+# Max vCPUs for the campaign CE. Default 16 = two concurrent g5.2xlarge
+# instances, matching the account L-3819A6DF single-GPU Spot vCPU quota.
+export CAMPAIGN_MAX_VCPUS="${CAMPAIGN_MAX_VCPUS:-16}"
 # Set to 1 to also create an On-Demand fallback CE and order it after Spot.
 export CAMPAIGN_ONDEMAND_FALLBACK="${CAMPAIGN_ONDEMAND_FALLBACK:-0}"
 # Budget guardrail: per-attempt wall clock for campaign runs. Checkpoint/restart

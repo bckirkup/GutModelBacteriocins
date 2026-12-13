@@ -51,7 +51,7 @@ if (-not $env:COMPUTE_ENV_CAMPAIGN)     { $env:COMPUTE_ENV_CAMPAIGN     = "gutib
 if (-not $env:COMPUTE_ENV_CAMPAIGN_OD)  { $env:COMPUTE_ENV_CAMPAIGN_OD  = "gutibm-gpu-campaign-od" }
 if (-not $env:JOB_QUEUE_CAMPAIGN)       { $env:JOB_QUEUE_CAMPAIGN       = "gutibm-gpu-campaign" }
 if (-not $env:JOB_DEFINITION_CAMPAIGN)  { $env:JOB_DEFINITION_CAMPAIGN  = "gutibm-cuda-campaign" }
-if (-not $env:CAMPAIGN_MAX_VCPUS)       { $env:CAMPAIGN_MAX_VCPUS       = "96" }
+if (-not $env:CAMPAIGN_MAX_VCPUS)       { $env:CAMPAIGN_MAX_VCPUS       = "16" }
 if (-not $env:CAMPAIGN_ONDEMAND_FALLBACK) { $env:CAMPAIGN_ONDEMAND_FALLBACK = "0" }
 # Budget guardrail: per-attempt wall clock (24 h); checkpoint/restart resumes.
 if (-not $env:CAMPAIGN_JOB_TIMEOUT_SECONDS) { $env:CAMPAIGN_JOB_TIMEOUT_SECONDS = "86400" }

@@ -1,0 +1,471 @@
+{
+ "operating_point_reanchor_proposal": {
+  "vitro_carbon_feed_reanchored_mol_m3": 0.0636,
+  "vitro_carbon_feed_unadjusted_mol_m3": 0.01,
+  "vivo_transfer_coeff_reanchored_m_s": 8.55102e-07,
+  "vivo_transfer_coeff_unadjusted_m_s": 1.3445e-07,
+  "ws2a_carbon_feed_reanchored_mol_m3": 0.0318,
+  "ws2a_carbon_feed_unadjusted_mol_m3": 0.005
+ },
+ "vivo_prophage": {
+  "comparison": "same murine_monoxenic vivo 1pM inducible_lysogen cole2 seed set, 10-day horizon",
+  "medians": {
+   "divisions": {
+    "locked_pr529": 6722.0,
+    "paired_pre_over_locked_ratio": 5.983784587920262,
+    "pre_pr529": 40293.0
+   },
+   "inducible_rate_per_bacterium_day": {
+    "locked_pr529": 0.16930820161348648,
+    "paired_pre_over_locked_ratio": 1.0439796983293832,
+    "pre_pr529": 0.17675432524513798
+   },
+   "mortality_lysis": {
+    "locked_pr529": 387.0,
+    "paired_pre_over_locked_ratio": 22.880898876404494,
+    "pre_pr529": 9447.0
+   },
+   "n_total": {
+    "locked_pr529": 194.0,
+    "paired_pre_over_locked_ratio": 36.207070707070706,
+    "pre_pr529": 7169.0
+   },
+   "prophage_bacterium_seconds": {
+    "locked_pr529": 167230860.0,
+    "paired_pre_over_locked_ratio": 17.306481195324725,
+    "pre_pr529": 2983631820.0
+   },
+   "prophage_inductions": {
+    "locked_pr529": 298.0,
+    "paired_pre_over_locked_ratio": 18.353846153846153,
+    "pre_pr529": 5965.0
+   }
+  },
+  "n_paired_seeds": 5,
+  "pairs": [
+   {
+    "locked_pr529": {
+     "divisions": 6673.0,
+     "inducible_rate_per_bacterium_day": 0.17825305153608045,
+     "mortality_lysis": 380.0,
+     "n_total": 198.0,
+     "prophage_bacterium_seconds": 172399680.0,
+     "prophage_inductions": 325.0
+    },
+    "pre_pr529": {
+     "divisions": 39862.0,
+     "inducible_rate_per_bacterium_day": 0.1741222996306327,
+     "mortality_lysis": 9447.0,
+     "n_total": 7169.0,
+     "prophage_bacterium_seconds": 2983631820.0,
+     "prophage_inductions": 5965.0
+    },
+    "seed": 20261211
+   },
+   {
+    "locked_pr529": {
+     "divisions": 6722.0,
+     "inducible_rate_per_bacterium_day": 0.17053931721320248,
+     "mortality_lysis": 387.0,
+     "n_total": 193.0,
+     "prophage_bacterium_seconds": 167230860.0,
+     "prophage_inductions": 301.0
+    },
+    "pre_pr529": {
+     "divisions": 40223.0,
+     "inducible_rate_per_bacterium_day": 0.17456802859058862,
+     "mortality_lysis": 12421.0,
+     "n_total": 8538.0,
+     "prophage_bacterium_seconds": 3855645480.0,
+     "prophage_inductions": 7765.0
+    },
+    "seed": 20261212
+   },
+   {
+    "locked_pr529": {
+     "divisions": 6707.0,
+     "inducible_rate_per_bacterium_day": 0.15205208786751048,
+     "mortality_lysis": 327.0,
+     "n_total": 194.0,
+     "prophage_bacterium_seconds": 174055680.0,
+     "prophage_inductions": 278.0
+    },
+    "pre_pr529": {
+     "divisions": 40328.0,
+     "inducible_rate_per_bacterium_day": 0.18786041250568505,
+     "mortality_lysis": 5982.0,
+     "n_total": 4060.0,
+     "prophage_bacterium_seconds": 1965797280.0,
+     "prophage_inductions": 4202.0
+    },
+    "seed": 20261213
+   },
+   {
+    "locked_pr529": {
+     "divisions": 6728.0,
+     "inducible_rate_per_bacterium_day": 0.16930820161348648,
+     "mortality_lysis": 445.0,
+     "n_total": 163.0,
+     "prophage_bacterium_seconds": 165435060.0,
+     "prophage_inductions": 291.0
+    },
+    "pre_pr529": {
+     "divisions": 40754.0,
+     "inducible_rate_per_bacterium_day": 0.17675432524513798,
+     "mortality_lysis": 10182.0,
+     "n_total": 7288.0,
+     "prophage_bacterium_seconds": 3194960340.0,
+     "prophage_inductions": 6499.0
+    },
+    "seed": 20261214
+   },
+   {
+    "locked_pr529": {
+     "divisions": 6754.0,
+     "inducible_rate_per_bacterium_day": 0.16521492724875872,
+     "mortality_lysis": 474.0,
+     "n_total": 229.0,
+     "prophage_bacterium_seconds": 167146260.0,
+     "prophage_inductions": 298.0
+    },
+    "pre_pr529": {
+     "divisions": 40293.0,
+     "inducible_rate_per_bacterium_day": 0.18240263924558792,
+     "mortality_lysis": 7356.0,
+     "n_total": 5110.0,
+     "prophage_bacterium_seconds": 2325339120.0,
+     "prophage_inductions": 4865.0
+    },
+    "seed": 20261215
+   }
+  ]
+ },
+ "workstream2a": {
+  "cells": {
+   "eff1pM": {
+    "kill_null": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7716.5,
+       "final_mean_carbon": 0.003239834757665633,
+       "final_total_agents": 1728.5,
+       "mean_mu_type1_timeavg": 0.00014419391766868245,
+       "mortality_lysis": 60.0,
+       "sos_inductions": 63.0,
+       "type1_doubling_time_h": 1.3352912980093872
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 18727.5,
+       "final_mean_carbon": 0.0036600817601490803,
+       "final_total_agents": 4961.5,
+       "mean_mu_type1_timeavg": 0.0001592944295658604,
+       "mortality_lysis": 145.5,
+       "sos_inductions": 149.5,
+       "type1_doubling_time_h": 1.2087107126948686
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.4269422665716323,
+      "pre_over_locked_final_mean_carbon": 1.1297124803939829,
+      "pre_over_locked_final_total_agents": 2.870407868093723,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.1047236398131213,
+      "pre_over_locked_mortality_lysis": 2.425,
+      "pre_over_locked_sos_inductions": 2.373015873015873
+     }
+    },
+    "null": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7685.0,
+       "final_mean_carbon": 0.0031904733621287438,
+       "final_total_agents": 1658.0,
+       "mean_mu_type1_timeavg": 0.00014396768567902257,
+       "mortality_lysis": 0.0,
+       "sos_inductions": 0.0,
+       "type1_doubling_time_h": 1.3373895855917666
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 19774.0,
+       "final_mean_carbon": 0.0035939365762225435,
+       "final_total_agents": 5539.0,
+       "mean_mu_type1_timeavg": 0.00015854507020070214,
+       "mortality_lysis": 0.0,
+       "sos_inductions": 0.0,
+       "type1_doubling_time_h": 1.2144236540760067
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.573064411190631,
+      "pre_over_locked_final_mean_carbon": 1.1264587314481138,
+      "pre_over_locked_final_total_agents": 3.3407720144752715,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.1012545589861047,
+      "pre_over_locked_mortality_lysis": null,
+      "pre_over_locked_sos_inductions": null
+     }
+    },
+    "producer": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 6703.5,
+       "final_mean_carbon": 0.0035276279572360346,
+       "final_total_agents": 1222.0,
+       "mean_mu_type1_timeavg": 0.00014663056136256803,
+       "mortality_lysis": 73.5,
+       "sos_inductions": 73.0,
+       "type1_doubling_time_h": 1.3131020006994645
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 12172.0,
+       "final_mean_carbon": 0.004073088244611766,
+       "final_total_agents": 2661.0,
+       "mean_mu_type1_timeavg": 0.00016033775875327644,
+       "mortality_lysis": 145.5,
+       "sos_inductions": 152.0,
+       "type1_doubling_time_h": 1.2008455462144172
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 1.8157678824494667,
+      "pre_over_locked_final_mean_carbon": 1.1546252308883247,
+      "pre_over_locked_final_total_agents": 2.1775777414075286,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.0934811765250978,
+      "pre_over_locked_mortality_lysis": 1.9795918367346939,
+      "pre_over_locked_sos_inductions": 2.0821917808219177
+     }
+    }
+   },
+   "eff1pM_nutrient_hetero60": {
+    "kill_null": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7578.0,
+       "final_mean_carbon": 0.003174862282968375,
+       "final_total_agents": 1638.0,
+       "mean_mu_type1_timeavg": 0.00014560134561685158,
+       "mortality_lysis": 16.0,
+       "sos_inductions": 18.5,
+       "type1_doubling_time_h": 1.3223839565023185
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 19344.0,
+       "final_mean_carbon": 0.0035936017736882125,
+       "final_total_agents": 5027.0,
+       "mean_mu_type1_timeavg": 0.0001588682908115233,
+       "mortality_lysis": 35.5,
+       "sos_inductions": 44.5,
+       "type1_doubling_time_h": 1.2119528856598487
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.552652414885194,
+      "pre_over_locked_final_mean_carbon": 1.1318921746515356,
+      "pre_over_locked_final_total_agents": 3.068986568986569,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.0911182869805582,
+      "pre_over_locked_mortality_lysis": 2.21875,
+      "pre_over_locked_sos_inductions": 2.4054054054054053
+     }
+    },
+    "null": {},
+    "producer": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7091.5,
+       "final_mean_carbon": 0.0032955480515751423,
+       "final_total_agents": 1506.0,
+       "mean_mu_type1_timeavg": 0.00014436857709754046,
+       "mortality_lysis": 13.0,
+       "sos_inductions": 16.5,
+       "type1_doubling_time_h": 1.333675841099316
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 16541.5,
+       "final_mean_carbon": 0.0038128028156910448,
+       "final_total_agents": 3864.5,
+       "mean_mu_type1_timeavg": 0.00015892640290035792,
+       "mortality_lysis": 39.0,
+       "sos_inductions": 45.0,
+       "type1_doubling_time_h": 1.211509730133331
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.3325812592540367,
+      "pre_over_locked_final_mean_carbon": 1.1569556128513057,
+      "pre_over_locked_final_total_agents": 2.566069057104914,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.1008379115143712,
+      "pre_over_locked_mortality_lysis": 3.0,
+      "pre_over_locked_sos_inductions": 2.727272727272727
+     }
+    }
+   },
+   "eff3nM": {
+    "kill_null": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7716.5,
+       "final_mean_carbon": 0.003239834757665633,
+       "final_total_agents": 1728.5,
+       "mean_mu_type1_timeavg": 0.00014419391766868245,
+       "mortality_lysis": 60.0,
+       "sos_inductions": 63.0,
+       "type1_doubling_time_h": 1.3352912980093872
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 18727.5,
+       "final_mean_carbon": 0.0036600817601490803,
+       "final_total_agents": 4961.5,
+       "mean_mu_type1_timeavg": 0.0001592944295658604,
+       "mortality_lysis": 145.5,
+       "sos_inductions": 149.5,
+       "type1_doubling_time_h": 1.2087107126948686
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.4269422665716323,
+      "pre_over_locked_final_mean_carbon": 1.1297124803939829,
+      "pre_over_locked_final_total_agents": 2.870407868093723,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.1047236398131213,
+      "pre_over_locked_mortality_lysis": 2.425,
+      "pre_over_locked_sos_inductions": 2.373015873015873
+     }
+    },
+    "null": {},
+    "producer": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 6646.0,
+       "final_mean_carbon": 0.003350179212116903,
+       "final_total_agents": 1231.5,
+       "mean_mu_type1_timeavg": 0.00014546671520994202,
+       "mortality_lysis": 57.0,
+       "sos_inductions": 58.0,
+       "type1_doubling_time_h": 1.3236078315990898
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 16139.5,
+       "final_mean_carbon": 0.0038550703356047605,
+       "final_total_agents": 3594.5,
+       "mean_mu_type1_timeavg": 0.00015852826819327787,
+       "mortality_lysis": 141.5,
+       "sos_inductions": 146.0,
+       "type1_doubling_time_h": 1.214552367746348
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.4284532049352996,
+      "pre_over_locked_final_mean_carbon": 1.150705706029627,
+      "pre_over_locked_final_total_agents": 2.9187982135606982,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.0897906642387918,
+      "pre_over_locked_mortality_lysis": 2.482456140350877,
+      "pre_over_locked_sos_inductions": 2.5172413793103448
+     }
+    }
+   },
+   "eff44p3nM": {
+    "kill_null": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 7716.5,
+       "final_mean_carbon": 0.003239834757665633,
+       "final_total_agents": 1728.5,
+       "mean_mu_type1_timeavg": 0.00014419391766868245,
+       "mortality_lysis": 60.0,
+       "sos_inductions": 63.0,
+       "type1_doubling_time_h": 1.3352912980093872
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 18727.5,
+       "final_mean_carbon": 0.0036600817601490803,
+       "final_total_agents": 4961.5,
+       "mean_mu_type1_timeavg": 0.0001592944295658604,
+       "mortality_lysis": 145.5,
+       "sos_inductions": 149.5,
+       "type1_doubling_time_h": 1.2087107126948686
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.4269422665716323,
+      "pre_over_locked_final_mean_carbon": 1.1297124803939829,
+      "pre_over_locked_final_total_agents": 2.870407868093723,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.1047236398131213,
+      "pre_over_locked_mortality_lysis": 2.425,
+      "pre_over_locked_sos_inductions": 2.373015873015873
+     }
+    },
+    "null": {},
+    "producer": {
+     "locked_pr529": {
+      "median": {
+       "divisions": 6830.5,
+       "final_mean_carbon": 0.0032568815842069316,
+       "final_total_agents": 1473.5,
+       "mean_mu_type1_timeavg": 0.00014682755283885297,
+       "mortality_lysis": 70.0,
+       "sos_inductions": 72.0,
+       "type1_doubling_time_h": 1.3113402748065432
+      },
+      "n": 10
+     },
+     "pre_pr529": {
+      "median": {
+       "divisions": 18081.5,
+       "final_mean_carbon": 0.0036673822898199418,
+       "final_total_agents": 4712.0,
+       "mean_mu_type1_timeavg": 0.00015811956908679345,
+       "mortality_lysis": 135.0,
+       "sos_inductions": 139.0,
+       "type1_doubling_time_h": 1.2176916785245349
+      },
+      "n": 20
+     },
+     "ratios": {
+      "pre_over_locked_divisions": 2.647170778127516,
+      "pre_over_locked_final_mean_carbon": 1.1260410288183595,
+      "pre_over_locked_final_total_agents": 3.197828299966067,
+      "pre_over_locked_mean_mu_type1_timeavg": 1.07690665702461,
+      "pre_over_locked_mortality_lysis": 1.9285714285714286,
+      "pre_over_locked_sos_inductions": 1.9305555555555556
+     }
+    }
+   }
+  },
+  "comparison": "matched 24 h vitro_chemostat WS2A rows; pre/locked seed windows differ, so these are distribution medians rather than paired-seed contrasts"
+ },
+ "yield_change": {
+  "legacy_inherited_yield_carbon": 0.5,
+  "locked_over_legacy_ratio": 6.36,
+  "locked_yield_carbon": 3.18,
+  "units": "mol hexose-equivalent substrate per kg wet cell mass"
+ }
+}

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Replace the legacy campaign Spot compute environment with a service-linked
-# role CE spanning every available subnet and the approved single-GPU sizes.
+# OBSOLETE — superseded by deploy/aws/10_pin_campaign_g52.sh.
+#
+# This widener admitted g5.4xlarge/g5.8xlarge/g5.16xlarge and large g4dn
+# instances. Those larger shapes violate the campaign packing contract because
+# one 8-vCPU/1-GPU job can consume the whole 16-vCPU L-3819A6DF Spot quota.
+# It now refuses to run; use the pinned-g5.2xlarge migration instead.
 #
 # ADMIN ONLY — this changes a Batch compute environment and campaign queue.
 # It never changes a job definition. Run from any working directory in a clone:
@@ -160,6 +164,8 @@ validate_replacement_json() {
 main() {
   local arg
   DRY_RUN=0
+  echo "ERROR: 07_widen_campaign_capacity.sh is obsolete; use deploy/aws/10_pin_campaign_g52.sh to enforce pinned g5.2xlarge packing." >&2
+  return 2
   for arg in "$@"; do
     case "${arg}" in
       --dry-run)

@@ -462,6 +462,13 @@ Neither the tissue-reservoir concentration nor `k = 1.2e-6 m/s` replaces the
 shipped default (`55e-6 mol/m³`, `dirichlet`), preserving default-off trajectory
 invariance.
 
+The healthy Robin preset's `vbf_sink = 1.0e-1 /s` is an effective first-order
+aggregate for epithelial/mucosal oxygen consumption selected to satisfy the
+canonical radial attenuation criterion (`<1 mmHg` by 200–500 µm while keeping
+the 100 µm patch mean microaerophilic). It is not an independently measured
+whole-mucosal respiration constant and must not be cited as one; perturbation
+experiments should vary it explicitly.
+
 ---
 
 ## Dynamic Acetate (Spec 1)
@@ -616,7 +623,7 @@ propionate-class sensitivity sweep.
 | **P3-3** | `yield_carbon` | `3.18` mol hexose/kg wet | Varma & Palsson 1993 C6 basis, synchronized across `FixMetabolism` and `LumenPhysio` |
 | **P3-4** | `acid_inhibition_Ki`, regional VBF SCFA, luminal maintenance | `2.0 mM` undissociated; `125 / 100 / 80 mM` C/T/D; `lumen_carbon_maintenance_rate = 2.1e-5 mol glc/(s·kg)`, `lumen_anaerobic_maintenance_factor = 5.5` | `acid_inhibition_Ki` remains configurable across `1.0–2.5 mM`; regional VBF background SCFA (`layer3.<region>_background_scfa_mol_m3`) adds to luminal SCFA in `LumenCompartment` |
 | **P3-5** | `layer3.host_preset` | `"human_mri"` | Named multi-host presets enforced by `host_scale_consistency` (`host_scale_warning = false` on all shipped presets):<br>• `human_mri` (default): `12/8/10 h` (30 h), `0.203/0.198/0.160 L` (0.561 L Pritchard MRI), `0.30 m²` split `0.087/0.098/0.115 m²` (29.1%/32.7%/38.3%), `128 g/d` stool.<br>• `murine_consistent`: `1.5/2.0/2.0 h` (5.5 h), `0.5/0.25/0.25 mL` (1.0 mL), `12.5 cm²` (`5.4/3.5/3.6 cm²`), `1.0 g/d` stool, axial mucus accessibility `0.90/0.70/0.05`, streptomycin-SPF cohort background SCFA `15.8/12/10 mM`, and `scale_pool_exit_by_area_fraction = true` (`1/area_fraction` scaling on `pool_exit_sink -> lumen.add_cells`).<br>• `rat_consistent`: `9.5/3.5/2.5 h` (15.5 h total; total resting transit measured by carmine red in Enck et al. 1989, *Gut*, DOI `10.1136/gut.30.4.455`), `2.8/0.7/0.7 mL` (4.2 mL), `81.0 cm²` (`34.5/22.5/24.0 cm²`), `12.0 g/d` stool, hydraulic/stool ratio `0.560`, axial mucus accessibility `0.90/0.70/0.05`, conventional-rodent cohort background SCFA `63.3/50/40 mM`, and `scale_pool_exit_by_area_fraction = true`; the volume partition and chow-diet stool scale are literature-supported below, while the exact regional area split remains the locked ADV-013 specification.<br>• `porcine_consistent`: `10/8/10 h` (28 h), `1.2/1.0/0.8 L` (3.0 L), `0.60 m²` (`0.20/0.20/0.20`), `1200 g/d` stool, neutral mucus accessibility `0.5` pending direct porcine evidence.<br>Registry (`layer3_host_presets()`) is extensible for additional sourced presets. Host geometry/consistency tuples are separate from microbial-cohort SCFA assumptions. |
-| **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-3 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
+| **P3-6** | `layer2.live_oxygen_preset` / `oxygen.preset` | `"tissue_robin_healthy"` (Layer-2 live baseline) | Canonical Layer-2 crypt pO₂ baseline = `tissue_robin_healthy` (`55 µM`, `k = 1.2e-6 m/s`, `vbf_sink = 1.0e-1 /s`, Robin, funded delivery). Retains `tissue_robin_inflamed` (`k = 3.6e-6 m/s`, `vbf_sink = 2.0e-4 /s`) and `anoxic` / `o2_off` as named perturbation/null presets; retires `3.93 µM` Dirichlet as default. |
 
 Rat morphology evidence note: the Enck 1989 `15.5 h` transit anchor was measured in smaller female Wistar rats near `196 g`, so the adult 400 g male preset is a composite scaling rather than one direct adult-male measurement. Snipes & Kriete 1991 (*Zeitschrift für
 Säugetierkunde*, DOI `10.5281/zenodo.13662562`, Table 1, three 298 g

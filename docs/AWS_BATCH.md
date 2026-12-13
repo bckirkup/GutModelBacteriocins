@@ -42,7 +42,7 @@ Terraform/CDK, or replacing local Stage 1–2 validation.
 | Infra style | **AWS CLI + Docker + checked-in JSON** (no Terraform for v1) | Matches local Crusher→ECR workflow; Batch resources created once via CLI |
 | Scheduler | **AWS Batch** (EC2 GPU), not Fargate | Fargate has **no NVIDIA GPUs**; keep the Docker/ECR muscle memory, change only the compute backend |
 | Practice instance | **`g4dn.xlarge`** (T4, 16 GB VRAM) | Cheapest common GPU Spot class for tiny smokes |
-| Campaign instances | **`g5.2xlarge`**, `g5.4xlarge`, `g5.8xlarge`, `g5.16xlarge`, `g4dn.2xlarge`, `g4dn.4xlarge`, `g4dn.8xlarge`, `g4dn.16xlarge` | Single-GPU sizes with at least 8 vCPUs and 32 GiB host RAM; multi-GPU sizes are excluded because one requested GPU would leave paid accelerators idle |
+| Campaign instance | **`g5.2xlarge` only** | One 8-vCPU/1-GPU job per instance; the campaign CE is pinned so one job cannot land on `g5.4xlarge` and consume the entire 16-vCPU L-3819A6DF Spot quota |
 | Scale-to-zero | `minvCpus: 0`, `desiredvCpus: 0` on every GPU CE | An idle queue holds no instances; the first submit provisions, the last completion terminates |
 | Attempt timeout | `PRACTICE_JOB_TIMEOUT_SECONDS` (3 h), `CAMPAIGN_JOB_TIMEOUT_SECONDS` (24 h) | Registered on the job definition, so no unmonitored GPU container bills indefinitely. A timed-out campaign attempt resumes from its S3 checkpoint; it is **not** a Spot reclaim (see skill `gutibm-campaign-ops`) |
 | Shared memory | `linuxParameters.sharedMemorySize: 2048` | `/dev/shm` for CUDA/MPI host staging |
@@ -542,7 +542,7 @@ sourcing/running — differentiate with key prefixes, e.g.
 
    Creates `gutibm-gpu-campaign-spot` (Spot single-GPU sizes across every
    available subnet in the selected VPC, `SPOT_CAPACITY_OPTIMIZED`,
-   `maxvCpus=${CAMPAIGN_MAX_VCPUS:-96}`), queue
+   `maxvCpus=${CAMPAIGN_MAX_VCPUS:-16}`), queue
    `gutibm-gpu-campaign`, and job def `gutibm-cuda-campaign` (8 vCPU / 28 GB /
    `GPU=1`, `retryStrategy` for Spot reclaims).
 

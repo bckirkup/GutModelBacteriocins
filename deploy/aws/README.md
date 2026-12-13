@@ -124,6 +124,7 @@ If the image is already in ECR from your laptop:
 | `04_watch_job.sh` | Poll until SUCCEEDED/FAILED; prints `gut-ibm-aws-status` when available |
 | `05_setup_campaign_stack.sh` | Spot GPU CE + queue + job def for Stage 3 (`g5.2xlarge`, one GPU/run) |
 | `09_ecr_retention.sh` | Admin-run ECR lifecycle policy and preview for disposable `gutibm` images |
+| `10_pin_campaign_g52.sh` | Admin-run repair that pins the campaign queue to exactly `g5.2xlarge` / 16 max vCPU for two-job quota packing |
 | `entry.sh` | Container entrypoint (S3 → `gut_ibm` → S3; immutable `restart/step_*.h5` + `latest.json`; Spot IMDS; memory guard; optional `REQUIRE_GPU`) |
 | `Dockerfile` | CUDA + MPI + HDF5 image |
 | `submit_array_example.sh` | Later: array jobs (after smoke works) |
@@ -193,7 +194,7 @@ commands in [`docs/AWS_BATCH.md`](../../docs/AWS_BATCH.md) “Phase 5”). Regio
 | Export + submit array | same command without `--dry-run` (add `--checkpoint-prefix …` for Spot resume) |
 | Watch | `bash deploy/aws/04_watch_job.sh <jobId>` |
 
-Overridable campaign env vars: `CAMPAIGN_MAX_VCPUS` (default 96),
+Overridable campaign env vars: `CAMPAIGN_MAX_VCPUS` (default 16, two packed `g5.2xlarge` jobs),
 `CAMPAIGN_ONDEMAND_FALLBACK=1` (add On-Demand fallback CE),
 `COMPUTE_ENV_CAMPAIGN` / `JOB_QUEUE_CAMPAIGN` / `JOB_DEFINITION_CAMPAIGN`.
 

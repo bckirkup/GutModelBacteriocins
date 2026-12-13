@@ -106,3 +106,59 @@ def test_platform_manifest_digest_skips_attestation_entries() -> None:
 
     assert submit.platform_manifest_digest(index) == "sha256:image"
 
+
+
+class FakeBatch:
+    def __init__(self, instance_types, maxvcpus=16):
+        self.instance_types = instance_types
+        self.maxvcpus = maxvcpus
+
+    def describe_job_queues(self, jobQueues):
+        return {"jobQueues": [{
+            "jobQueueName": jobQueues[0],
+            "state": "ENABLED",
+            "status": "VALID",
+            "computeEnvironmentOrder": [{"order": 1, "computeEnvironment": "arn:aws:batch:::compute-environment/pinned"}],
+        }]}
+
+    def describe_compute_environments(self, computeEnvironments):
+        return {"computeEnvironments": [{
+            "computeEnvironmentName": computeEnvironments[0],
+            "state": "ENABLED",
+            "status": "VALID",
+            "computeResources": {
+                "instanceTypes": self.instance_types,
+                "maxvCpus": self.maxvcpus,
+            },
+        }]}
+
+
+def test_g52_packing_queue_validation_accepts_exact_pin() -> None:
+    submit = _load_submit_module()
+
+    result = submit.validate_g52x_packing_queue(FakeBatch(["g5.2xlarge"]), "queue")
+
+    assert result["compute_environments"][0]["instanceTypes"] == ["g5.2xlarge"]
+    assert result["compute_environments"][0]["maxvCpus"] == 16
+
+
+def test_g52_packing_queue_validation_rejects_oversized_instances() -> None:
+    submit = _load_submit_module()
+
+    try:
+        submit.validate_g52x_packing_queue(FakeBatch(["g5.2xlarge", "g5.4xlarge"]), "queue")
+    except ValueError as exc:
+        assert "pinned to exactly" in str(exc)
+    else:
+        raise AssertionError("oversized campaign instance types passed validation")
+
+
+def test_g52_packing_queue_validation_rejects_quota_overflow() -> None:
+    submit = _load_submit_module()
+
+    try:
+        submit.validate_g52x_packing_queue(FakeBatch(["g5.2xlarge"], maxvcpus=96), "queue")
+    except ValueError as exc:
+        assert "16-vCPU packing bound" in str(exc)
+    else:
+        raise AssertionError("over-quota campaign maxvCpus passed validation")

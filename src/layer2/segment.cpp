@@ -12,6 +12,7 @@
 #include "founder_genotype.h"
 #include "mechanism_capability.h"
 #include "mucin_diffusivity.h"
+#include "oxygen_presets.h"
 #include "plasmid.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -803,11 +804,15 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
   if (oxygen_preset == "tissue_robin_healthy" ||
       oxygen_preset == "tissue_robin_inflamed") {
     const bool inflamed = (oxygen_preset == "tissue_robin_inflamed");
-    const Real k_transfer = inflamed ? 3.6e-6 : 1.2e-6;
-    const Real vbf_sink = inflamed ? 2.0e-4 : 1.0e-3;
+    const Real k_transfer = inflamed
+        ? oxygen_presets::inflamed_transfer_coeff
+        : oxygen_presets::healthy_transfer_coeff;
+    const Real vbf_sink = inflamed
+        ? oxygen_presets::inflamed_vbf_sink
+        : oxygen_presets::healthy_vbf_sink;
     live.chem_env.oxygen.enabled = true;
     live.oxygen_epithelial_boundary = "robin";
-    live.chem_env.oxygen.epithelial_conc = 5.5e-2;
+    live.chem_env.oxygen.epithelial_conc = oxygen_presets::tissue_conc;
     live.oxygen_epithelial_transfer_coeff = k_transfer;
     live.oxygen_epithelial_flux = 0.0;
     live.chem_env.oxygen.vbf_sink = vbf_sink;

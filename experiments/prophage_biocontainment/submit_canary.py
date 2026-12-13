@@ -256,6 +256,51 @@ def container_environment(input_prefix: str, output_prefix: str, checkpoint_pref
     }
 
 
+def compute_environment_name(reference: str) -> str:
+    return reference.rsplit("/", 1)[-1]
+
+
+def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
+    """Require every campaign queue CE to pack 8-vCPU/1-GPU jobs on g5.2xlarge only."""
+    queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
+    if len(queues) != 1:
+        raise ValueError(f"Batch queue {job_queue} was not found uniquely")
+    queue = queues[0]
+    if queue.get("state") != "ENABLED" or queue.get("status") != "VALID":
+        raise ValueError(f"Batch queue {job_queue} is not ENABLED/VALID")
+    order = queue.get("computeEnvironmentOrder", [])
+    if not order:
+        raise ValueError(f"Batch queue {job_queue} has no compute environment")
+    names = [compute_environment_name(str(item["computeEnvironment"])) for item in order]
+    environments = batch.describe_compute_environments(computeEnvironments=names).get("computeEnvironments", [])
+    if len(environments) != len(names):
+        raise ValueError(f"Batch queue {job_queue} references missing compute environments: {names}")
+    details = []
+    for environment in environments:
+        resources = environment.get("computeResources", {})
+        instance_types = sorted(resources.get("instanceTypes", []))
+        detail = {
+            "name": environment.get("computeEnvironmentName"),
+            "state": environment.get("state"),
+            "status": environment.get("status"),
+            "instanceTypes": instance_types,
+            "maxvCpus": resources.get("maxvCpus"),
+        }
+        details.append(detail)
+        if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
+            raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
+        if instance_types != ["g5.2xlarge"]:
+            raise ValueError(
+                f"compute environment {detail['name']} admits instance types {instance_types}; "
+                "single-GPU campaign jobs are pinned to exactly ['g5.2xlarge']"
+            )
+        if int(resources.get("maxvCpus") or 0) != 16:
+            raise ValueError(
+                f"compute environment {detail['name']} maxvCpus={resources.get('maxvCpus')} is not the 16-vCPU packing bound"
+            )
+    return {"queue": job_queue, "compute_environments": details}
+
+
 def submit_array(
     batch: Any,
     *,
@@ -265,6 +310,7 @@ def submit_array(
     array_size: int,
     environment: dict[str, Any],
 ) -> str:
+    validate_g52x_packing_queue(batch, job_queue)
     response = batch.submit_job(
         jobName=job_name,
         jobQueue=job_queue,

@@ -5,6 +5,7 @@
 #include "chemical_field.h"
 #include "domain.h"
 #include "input_parser.h"
+#include "oxygen_presets.h"
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -126,6 +127,71 @@ void test_oxygen_config_sensitivity() {
   std::cout << "  test_oxygen_config_sensitivity: PASSED\n";
 }
 
+
+namespace {
+
+Real robin_profile(Real depth, Real z, Real diffusivity, Real sink_rate,
+                   Real transfer_coeff, Real tissue_conc) {
+  const Real attenuation = std::sqrt(diffusivity / sink_rate);
+  const Real x = depth / attenuation;
+  const Real scale = transfer_coeff
+      / (transfer_coeff * std::cosh(x)
+         + (diffusivity / attenuation) * std::sinh(x));
+  return tissue_conc * scale * std::cosh((depth - z) / attenuation);
+}
+
+Real robin_patch_mean(Real depth, Real diffusivity, Real sink_rate,
+                      Real transfer_coeff, Real tissue_conc) {
+  const Real attenuation = std::sqrt(diffusivity / sink_rate);
+  const Real x = depth / attenuation;
+  const Real scale = transfer_coeff
+      / (transfer_coeff * std::cosh(x)
+         + (diffusivity / attenuation) * std::sinh(x));
+  return tissue_conc * scale * std::sinh(x) * attenuation / depth;
+}
+
+}  // namespace
+
+void test_tissue_robin_healthy_radial_attenuation_regression() {
+  constexpr Real mmHg_per_mol_m3 = 1.0 / 1.3095e-3;
+  SimulationConfig cfg = InputParser::default_config();
+  assert(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                     "tissue_robin_healthy"));
+  InputParser::finalize_config(cfg);
+
+  const auto& oxygen = cfg.chem_env.oxygen;
+  assert(oxygen.enabled);
+  assert(cfg.oxygen_epithelial_boundary == "robin");
+  assert(std::abs(oxygen.epithelial_conc - oxygen_presets::tissue_conc) < 1e-15);
+  assert(std::abs(cfg.oxygen_epithelial_transfer_coeff
+                  - oxygen_presets::healthy_transfer_coeff) < 1e-15);
+  assert(std::abs(oxygen.vbf_sink - oxygen_presets::healthy_vbf_sink) < 1e-15);
+
+  const Real attenuation_um = std::sqrt(oxygen.D_free / oxygen.vbf_sink) * 1.0e6;
+  const Real depth = 500.0e-6;
+  const Real p200 = robin_profile(depth, 200.0e-6, oxygen.D_free,
+                                  oxygen.vbf_sink,
+                                  cfg.oxygen_epithelial_transfer_coeff,
+                                  oxygen.epithelial_conc) * mmHg_per_mol_m3;
+  const Real p500 = robin_profile(depth, 500.0e-6, oxygen.D_free,
+                                  oxygen.vbf_sink,
+                                  cfg.oxygen_epithelial_transfer_coeff,
+                                  oxygen.epithelial_conc) * mmHg_per_mol_m3;
+  const Real patch_mean = robin_patch_mean(100.0e-6, oxygen.D_free,
+                                           oxygen.vbf_sink,
+                                           cfg.oxygen_epithelial_transfer_coeff,
+                                           oxygen.epithelial_conc) * mmHg_per_mol_m3;
+  assert(p200 < 1.0);
+  assert(p500 < 1.0);
+  assert(patch_mean > 1.0);
+  assert(patch_mean < 15.0);
+  std::cout << "  tissue_robin_healthy attenuation_um=" << attenuation_um
+            << " p200_mmHg=" << p200
+            << " p500_mmHg=" << p500
+            << " patch_mean_mmHg=" << patch_mean << "\n";
+  std::cout << "  test_tissue_robin_healthy_radial_attenuation_regression: PASSED\n";
+}
+
 void test_oxygen_delivery_non_gradient_clip_accounting() {
   DomainConfig dcfg;
   dcfg.lo = {0, 0, 0};
@@ -188,6 +254,7 @@ int main() {
   test_oxygen_species_registered();
   test_oxygen_z_gradient_init();
   test_oxygen_boundary_initialization();
+  test_tissue_robin_healthy_radial_attenuation_regression();
   test_oxygen_config_sensitivity();
   test_oxygen_delivery_non_gradient_clip_accounting();
   test_oxygen_delivery_gradient_accounting();
