@@ -1,0 +1,1563 @@
+{
+ "aggregate": {
+  "analysis_status_counts": {
+   "ok": 150
+  },
+  "cells": [
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 8,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 2,
+    "median_community_rate_per_bacterium_day": 0.1613554358149628,
+    "median_divisions": 48083.0,
+    "median_inducible_rate_per_bacterium_day": 0.17875413069786916,
+    "median_mortality_lysis": 1010.0,
+    "median_n_total": 9408.0,
+    "median_prophage_bacterium_seconds": 332015340.0,
+    "median_prophage_inductions": 621.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 605.659937,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "cole2"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 10,
+    "median_community_rate_per_bacterium_day": 0.2001391392743534,
+    "median_divisions": 38052.5,
+    "median_inducible_rate_per_bacterium_day": 0.20735869976280105,
+    "median_mortality_lysis": 1237.0,
+    "median_n_total": 6900.0,
+    "median_prophage_bacterium_seconds": 254440980.0,
+    "median_prophage_inductions": 576.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 766.610356656,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "cole2"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "prophage_vitro",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.13083090952921467,
+    "median_divisions": 3198.0,
+    "median_inducible_rate_per_bacterium_day": 0.1588804041694492,
+    "median_mortality_lysis": 105.0,
+    "median_n_total": 644.0,
+    "median_prophage_bacterium_seconds": 49529580.0,
+    "median_prophage_inductions": 75.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 49.884896242,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.09676118801236393,
+    "median_divisions": 673.0,
+    "median_inducible_rate_per_bacterium_day": 0.1371912007088212,
+    "median_mortality_lysis": 28.0,
+    "median_n_total": 208.0,
+    "median_prophage_bacterium_seconds": 18054540.0,
+    "median_prophage_inductions": 21.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 37.229816655,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "unadjusted",
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.14207418443005065,
+    "median_divisions": 3078.0,
+    "median_inducible_rate_per_bacterium_day": 0.17635604325621837,
+    "median_mortality_lysis": 104.0,
+    "median_n_total": 599.0,
+    "median_prophage_bacterium_seconds": 45028620.0,
+    "median_prophage_inductions": 80.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 63.75550753,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "cole2"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.12059251120505417,
+    "median_divisions": 684.0,
+    "median_inducible_rate_per_bacterium_day": 0.16748470538975088,
+    "median_mortality_lysis": 31.0,
+    "median_n_total": 211.0,
+    "median_prophage_bacterium_seconds": 18176340.0,
+    "median_prophage_inductions": 25.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 51.484765361,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "unadjusted",
+    "treatment": "cole2"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.13063097851870648,
+    "median_divisions": 3165.0,
+    "median_inducible_rate_per_bacterium_day": 0.15800628297434202,
+    "median_mortality_lysis": 74.0,
+    "median_n_total": 607.0,
+    "median_prophage_bacterium_seconds": 48943980.0,
+    "median_prophage_inductions": 74.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 66.366933044,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "prophage_vivo",
+    "matched_horizon_n": 5,
+    "median_community_rate_per_bacterium_day": 0.11347517730496454,
+    "median_divisions": 677.0,
+    "median_inducible_rate_per_bacterium_day": 0.16310965537421773,
+    "median_mortality_lysis": 24.0,
+    "median_n_total": 211.0,
+    "median_prophage_bacterium_seconds": 18145320.0,
+    "median_prophage_inductions": 24.0,
+    "median_termination_time_s": 86400.0,
+    "median_termination_wall_seconds": 52.20298949,
+    "n": 5,
+    "ok": 5,
+    "operating_point": "unadjusted",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "workstream2a",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "workstream2a",
+    "matched_horizon_n": 10,
+    "median_divisions": 8777.5,
+    "median_final_log10_producer_sensitive": -0.0312880529926259,
+    "median_final_producers": 1077.5,
+    "median_final_sensitives": 1000.5,
+    "median_mortality_lysis": 17.0,
+    "median_tail_median_log10_ratio": -0.00468483431926015,
+    "median_termination_time_s": 86400.0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "kill_null"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "workstream2a",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "workstream2a",
+    "matched_horizon_n": 10,
+    "median_divisions": 9150.0,
+    "median_final_log10_producer_sensitive": -0.169560203462685,
+    "median_final_producers": 860.0,
+    "median_final_sensitives": 1286.0,
+    "median_mortality_lysis": 0.0,
+    "median_tail_median_log10_ratio": -0.20150340467729677,
+    "median_termination_time_s": 86400.0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "null"
+   },
+   {
+    "censored_before_matched_horizon_n": 10,
+    "family": "workstream2a",
+    "matched_horizon_n": 0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "reanchored_y6p36x",
+    "treatment": "producer"
+   },
+   {
+    "censored_before_matched_horizon_n": 0,
+    "family": "workstream2a",
+    "matched_horizon_n": 10,
+    "median_divisions": 8547.0,
+    "median_final_log10_producer_sensitive": 0.28416478385638505,
+    "median_final_producers": 1221.5,
+    "median_final_sensitives": 741.5,
+    "median_mortality_lysis": 21.0,
+    "median_tail_median_log10_ratio": 0.3097150624532665,
+    "median_termination_time_s": 86400.0,
+    "n": 10,
+    "ok": 10,
+    "operating_point": "unadjusted",
+    "treatment": "producer"
+   }
+  ],
+  "unadjusted_to_reanchored_comparisons": [
+   {
+    "family": "prophage_vitro",
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "family": "prophage_vitro",
+    "treatment": "cole2"
+   },
+   {
+    "family": "prophage_vitro",
+    "treatment": "null"
+   },
+   {
+    "community_rate_per_bacterium_day_delta": 0.03406972151685074,
+    "community_rate_per_bacterium_day_reanchored_over_unadjusted": 1.35210110806512,
+    "divisions_delta": 2525.0,
+    "divisions_reanchored_over_unadjusted": 4.7518573551263,
+    "family": "prophage_vivo",
+    "inducible_rate_per_bacterium_day_delta": 0.021689203460627998,
+    "inducible_rate_per_bacterium_day_reanchored_over_unadjusted": 1.1580947126970762,
+    "mortality_lysis_delta": 77.0,
+    "mortality_lysis_reanchored_over_unadjusted": 3.75,
+    "n_total_delta": 436.0,
+    "n_total_reanchored_over_unadjusted": 3.0961538461538463,
+    "prophage_bacterium_seconds_delta": 31475040.0,
+    "prophage_bacterium_seconds_reanchored_over_unadjusted": 2.743331040281281,
+    "prophage_inductions_delta": 54.0,
+    "prophage_inductions_reanchored_over_unadjusted": 3.5714285714285716,
+    "termination_time_s_delta": 0.0,
+    "termination_time_s_reanchored_over_unadjusted": 1.0,
+    "termination_wall_seconds_delta": 12.655079587000003,
+    "termination_wall_seconds_reanchored_over_unadjusted": 1.339917859501476,
+    "treatment": "cole2_kill_null"
+   },
+   {
+    "community_rate_per_bacterium_day_delta": 0.021481673224996486,
+    "community_rate_per_bacterium_day_reanchored_over_unadjusted": 1.1781343883657027,
+    "divisions_delta": 2394.0,
+    "divisions_reanchored_over_unadjusted": 4.5,
+    "family": "prophage_vivo",
+    "inducible_rate_per_bacterium_day_delta": 0.008871337866467488,
+    "inducible_rate_per_bacterium_day_reanchored_over_unadjusted": 1.052968047714107,
+    "mortality_lysis_delta": 73.0,
+    "mortality_lysis_reanchored_over_unadjusted": 3.3548387096774195,
+    "n_total_delta": 388.0,
+    "n_total_reanchored_over_unadjusted": 2.838862559241706,
+    "prophage_bacterium_seconds_delta": 26852280.0,
+    "prophage_bacterium_seconds_reanchored_over_unadjusted": 2.477320516671673,
+    "prophage_inductions_delta": 55.0,
+    "prophage_inductions_reanchored_over_unadjusted": 3.2,
+    "termination_time_s_delta": 0.0,
+    "termination_time_s_reanchored_over_unadjusted": 1.0,
+    "termination_wall_seconds_delta": 12.270742169000002,
+    "termination_wall_seconds_reanchored_over_unadjusted": 1.2383373427646065,
+    "treatment": "cole2"
+   },
+   {
+    "community_rate_per_bacterium_day_delta": 0.01715580121374194,
+    "community_rate_per_bacterium_day_reanchored_over_unadjusted": 1.151185498196101,
+    "divisions_delta": 2488.0,
+    "divisions_reanchored_over_unadjusted": 4.6750369276218615,
+    "family": "prophage_vivo",
+    "inducible_rate_per_bacterium_day_delta": -0.005103372399875711,
+    "inducible_rate_per_bacterium_day_reanchored_over_unadjusted": 0.9687120153116184,
+    "mortality_lysis_delta": 50.0,
+    "mortality_lysis_reanchored_over_unadjusted": 3.0833333333333335,
+    "n_total_delta": 396.0,
+    "n_total_reanchored_over_unadjusted": 2.876777251184834,
+    "prophage_bacterium_seconds_delta": 30798660.0,
+    "prophage_bacterium_seconds_reanchored_over_unadjusted": 2.6973335273227477,
+    "prophage_inductions_delta": 50.0,
+    "prophage_inductions_reanchored_over_unadjusted": 3.0833333333333335,
+    "termination_time_s_delta": 0.0,
+    "termination_time_s_reanchored_over_unadjusted": 1.0,
+    "termination_wall_seconds_delta": 14.163943554000006,
+    "termination_wall_seconds_reanchored_over_unadjusted": 1.2713243761013582,
+    "treatment": "null"
+   },
+   {
+    "family": "workstream2a",
+    "treatment": "kill_null"
+   },
+   {
+    "family": "workstream2a",
+    "treatment": "null"
+   },
+   {
+    "family": "workstream2a",
+    "treatment": "producer"
+   }
+  ]
+ },
+ "array_job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130",
+ "batch_statuses": [
+  {
+   "array_index": 0,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:0",
+   "started_at_epoch": 1797177619.526,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177732.229
+  },
+  {
+   "array_index": 1,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:1",
+   "started_at_epoch": 1797177626.98,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177739.834
+  },
+  {
+   "array_index": 2,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:2",
+   "started_at_epoch": 1797177745.36,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177843.897
+  },
+  {
+   "array_index": 3,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:3",
+   "started_at_epoch": 1797177734.449,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177847.382
+  },
+  {
+   "array_index": 4,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:4",
+   "started_at_epoch": 1797177847.116,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177956.915
+  },
+  {
+   "array_index": 5,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:5",
+   "started_at_epoch": 1797178094.247,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178192.525
+  },
+  {
+   "array_index": 6,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:6",
+   "started_at_epoch": 1797177853.318,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797177968.65
+  },
+  {
+   "array_index": 7,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:7",
+   "started_at_epoch": 1797177963.157,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178075.356
+  },
+  {
+   "array_index": 8,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:8",
+   "started_at_epoch": 1797178078.945,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178177.538
+  },
+  {
+   "array_index": 9,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:9",
+   "started_at_epoch": 1797177973.555,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178089.413
+  },
+  {
+   "array_index": 10,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:10",
+   "started_at_epoch": 1797178183.74,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178295.829
+  },
+  {
+   "array_index": 11,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:11",
+   "started_at_epoch": 1797178196.198,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178294.042
+  },
+  {
+   "array_index": 12,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:12",
+   "started_at_epoch": 1797178302.576,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178412.129
+  },
+  {
+   "array_index": 13,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:13",
+   "started_at_epoch": 1797178296.18,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178407.451
+  },
+  {
+   "array_index": 14,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:14",
+   "started_at_epoch": 1797178412.425,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178509.818
+  },
+  {
+   "array_index": 15,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:15",
+   "started_at_epoch": 1797178419.67,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178548.316
+  },
+  {
+   "array_index": 16,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:16",
+   "started_at_epoch": 1797178551.327,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178676.836
+  },
+  {
+   "array_index": 17,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:17",
+   "started_at_epoch": 1797178513.337,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178625.513
+  },
+  {
+   "array_index": 18,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:18",
+   "started_at_epoch": 1797178630.181,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178753.168
+  },
+  {
+   "array_index": 19,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:19",
+   "started_at_epoch": 1797178756.893,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178881.626
+  },
+  {
+   "array_index": 20,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:20",
+   "started_at_epoch": 1797178682.188,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178792.765
+  },
+  {
+   "array_index": 21,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:21",
+   "started_at_epoch": 1797178798.22,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797178926.182
+  },
+  {
+   "array_index": 22,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:22",
+   "started_at_epoch": 1797178886.662,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179010.884
+  },
+  {
+   "array_index": 23,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:23",
+   "started_at_epoch": 1797178930.17,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179040.471
+  },
+  {
+   "array_index": 24,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:24",
+   "started_at_epoch": 1797179013.36,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179137.848
+  },
+  {
+   "array_index": 25,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:25",
+   "started_at_epoch": 1797179045.438,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179172.411
+  },
+  {
+   "array_index": 26,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:26",
+   "started_at_epoch": 1797179140.014,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179251.793
+  },
+  {
+   "array_index": 27,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:27",
+   "started_at_epoch": 1797179178.131,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179305.363
+  },
+  {
+   "array_index": 28,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:28",
+   "started_at_epoch": 1797179255.871,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179380.61
+  },
+  {
+   "array_index": 29,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:29",
+   "started_at_epoch": 1797179308.834,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179419.783
+  },
+  {
+   "array_index": 30,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:30",
+   "started_at_epoch": 1797179384.138,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797179847.857
+  },
+  {
+   "array_index": 31,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:31",
+   "started_at_epoch": 1797179425.768,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797180012.097
+  },
+  {
+   "array_index": 32,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:32",
+   "started_at_epoch": 1797179853.487,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797180471.426
+  },
+  {
+   "array_index": 33,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:33",
+   "started_at_epoch": 1797181592.396,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797182234.958
+  },
+  {
+   "array_index": 34,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:34",
+   "started_at_epoch": 1797180016.704,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797180688.2
+  },
+  {
+   "array_index": 35,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:35",
+   "started_at_epoch": 1797180474.851,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797180907.299
+  },
+  {
+   "array_index": 36,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:36",
+   "started_at_epoch": 1797181555.52,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797182139.696
+  },
+  {
+   "array_index": 37,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:37",
+   "started_at_epoch": 1797180691.35,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797181550.872
+  },
+  {
+   "array_index": 38,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:38",
+   "started_at_epoch": 1797180911.85,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797181586.353
+  },
+  {
+   "array_index": 39,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:39",
+   "started_at_epoch": 1797182237.229,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797182847.94
+  },
+  {
+   "array_index": 40,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:40",
+   "started_at_epoch": 1797182143.882,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797182690.402
+  },
+  {
+   "array_index": 41,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:41",
+   "started_at_epoch": 1797182697.005,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797183365.517
+  },
+  {
+   "array_index": 42,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:42",
+   "started_at_epoch": 1797182853.307,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797183266.736
+  },
+  {
+   "array_index": 43,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:43",
+   "started_at_epoch": 1797183273.773,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797184056.683
+  },
+  {
+   "array_index": 44,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:44",
+   "started_at_epoch": 1797183367.713,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797184024.032
+  },
+  {
+   "array_index": 45,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:45",
+   "started_at_epoch": 1797184027.666,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797184619.139
+  },
+  {
+   "array_index": 46,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:46",
+   "started_at_epoch": 1797184060.581,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797184993.994
+  },
+  {
+   "array_index": 47,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:47",
+   "started_at_epoch": 1797185497.885,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797185956.194
+  },
+  {
+   "array_index": 48,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:48",
+   "started_at_epoch": 1797184625.251,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797185047.282
+  },
+  {
+   "array_index": 49,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:49",
+   "started_at_epoch": 1797184999.236,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797185782.293
+  },
+  {
+   "array_index": 50,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:50",
+   "started_at_epoch": 1797185051.823,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797185496.104
+  },
+  {
+   "array_index": 51,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:51",
+   "started_at_epoch": 1797185786.916,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797186321.134
+  },
+  {
+   "array_index": 52,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:52",
+   "started_at_epoch": 1797185959.796,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797186920.319
+  },
+  {
+   "array_index": 53,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:53",
+   "started_at_epoch": 1797186925.574,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797187444.067
+  },
+  {
+   "array_index": 54,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:54",
+   "started_at_epoch": 1797186327.873,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797186935.672
+  },
+  {
+   "array_index": 55,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:55",
+   "started_at_epoch": 1797186941.366,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797187750.443
+  },
+  {
+   "array_index": 56,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:56",
+   "started_at_epoch": 1797187450.025,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797187942.659
+  },
+  {
+   "array_index": 57,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:57",
+   "started_at_epoch": 1797187756.346,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797188369.89
+  },
+  {
+   "array_index": 58,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:58",
+   "started_at_epoch": 1797187944.899,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797188580.368
+  },
+  {
+   "array_index": 59,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:59",
+   "started_at_epoch": 1797188371.839,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797188987.433
+  },
+  {
+   "array_index": 60,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:60",
+   "started_at_epoch": 1797188581.689,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797188784.989
+  },
+  {
+   "array_index": 61,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:61",
+   "started_at_epoch": 1797188786.826,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189120.66
+  },
+  {
+   "array_index": 62,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:62",
+   "started_at_epoch": 1797189122.726,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189349.232
+  },
+  {
+   "array_index": 63,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:63",
+   "started_at_epoch": 1797188992.602,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189210.357
+  },
+  {
+   "array_index": 64,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:64",
+   "started_at_epoch": 1797189212.09,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189605.624
+  },
+  {
+   "array_index": 65,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:65",
+   "started_at_epoch": 1797189353.119,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189552.379
+  },
+  {
+   "array_index": 66,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:66",
+   "started_at_epoch": 1797189615.684,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189809.677
+  },
+  {
+   "array_index": 67,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:67",
+   "started_at_epoch": 1797189557.451,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189887.03
+  },
+  {
+   "array_index": 68,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:68",
+   "started_at_epoch": 1797189812.371,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797189999.909
+  },
+  {
+   "array_index": 69,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:69",
+   "started_at_epoch": 1797189891.956,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190074.281
+  },
+  {
+   "array_index": 70,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:70",
+   "started_at_epoch": 1797190005.685,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190363.194
+  },
+  {
+   "array_index": 71,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:71",
+   "started_at_epoch": 1797190367.894,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190553.414
+  },
+  {
+   "array_index": 72,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:72",
+   "started_at_epoch": 1797190079.02,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190305.229
+  },
+  {
+   "array_index": 73,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:73",
+   "started_at_epoch": 1797190542.125,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190878.491
+  },
+  {
+   "array_index": 74,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:74",
+   "started_at_epoch": 1797190309.762,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190536.186
+  },
+  {
+   "array_index": 75,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:75",
+   "started_at_epoch": 1797190557.345,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797190744.316
+  },
+  {
+   "array_index": 76,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:76",
+   "started_at_epoch": 1797190745.642,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191075.314
+  },
+  {
+   "array_index": 77,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:77",
+   "started_at_epoch": 1797190883.007,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191076.797
+  },
+  {
+   "array_index": 78,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:78",
+   "started_at_epoch": 1797191081.119,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191306.68
+  },
+  {
+   "array_index": 79,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:79",
+   "started_at_epoch": 1797191290.908,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191638.393
+  },
+  {
+   "array_index": 80,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:80",
+   "started_at_epoch": 1797191081.264,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191288.753
+  },
+  {
+   "array_index": 81,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:81",
+   "started_at_epoch": 1797191313.673,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191507.005
+  },
+  {
+   "array_index": 82,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:82",
+   "started_at_epoch": 1797191513.025,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191842.501
+  },
+  {
+   "array_index": 83,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:83",
+   "started_at_epoch": 1797192082.946,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192275.137
+  },
+  {
+   "array_index": 84,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:84",
+   "started_at_epoch": 1797191642.385,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797191847.95
+  },
+  {
+   "array_index": 85,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:85",
+   "started_at_epoch": 1797191848.876,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192202.331
+  },
+  {
+   "array_index": 86,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:86",
+   "started_at_epoch": 1797191854.23,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192079.657
+  },
+  {
+   "array_index": 87,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:87",
+   "started_at_epoch": 1797192204.219,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192398.637
+  },
+  {
+   "array_index": 88,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:88",
+   "started_at_epoch": 1797192277.964,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192663.423
+  },
+  {
+   "array_index": 89,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:89",
+   "started_at_epoch": 1797192403.345,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192617.379
+  },
+  {
+   "array_index": 90,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:90",
+   "started_at_epoch": 1797192620.548,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192859.067
+  },
+  {
+   "array_index": 91,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:91",
+   "started_at_epoch": 1797192666.156,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797192889.556
+  },
+  {
+   "array_index": 92,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:92",
+   "started_at_epoch": 1797192861.184,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193121.93
+  },
+  {
+   "array_index": 93,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:93",
+   "started_at_epoch": 1797193123.716,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193388.466
+  },
+  {
+   "array_index": 94,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:94",
+   "started_at_epoch": 1797192892.998,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193145.624
+  },
+  {
+   "array_index": 95,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:95",
+   "started_at_epoch": 1797193150.398,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193402.303
+  },
+  {
+   "array_index": 96,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:96",
+   "started_at_epoch": 1797193394.338,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193654.258
+  },
+  {
+   "array_index": 97,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:97",
+   "started_at_epoch": 1797193406.186,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193626.228
+  },
+  {
+   "array_index": 98,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:98",
+   "started_at_epoch": 1797193630.924,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193877.273
+  },
+  {
+   "array_index": 99,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:99",
+   "started_at_epoch": 1797193657.965,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797193899.751
+  },
+  {
+   "array_index": 100,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:100",
+   "started_at_epoch": 1797194141.744,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194353.322
+  },
+  {
+   "array_index": 101,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:101",
+   "started_at_epoch": 1797193904.342,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194138.26
+  },
+  {
+   "array_index": 102,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:102",
+   "started_at_epoch": 1797193883.363,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194154.772
+  },
+  {
+   "array_index": 103,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:103",
+   "started_at_epoch": 1797194358.542,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194613.322
+  },
+  {
+   "array_index": 104,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:104",
+   "started_at_epoch": 1797194158.117,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194408.238
+  },
+  {
+   "array_index": 105,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:105",
+   "started_at_epoch": 1797194618.647,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194862.128
+  },
+  {
+   "array_index": 106,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:106",
+   "started_at_epoch": 1797194410.97,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194619.06
+  },
+  {
+   "array_index": 107,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:107",
+   "started_at_epoch": 1797194624.545,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797194876.06
+  },
+  {
+   "array_index": 108,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:108",
+   "started_at_epoch": 1797194864.739,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195088.481
+  },
+  {
+   "array_index": 109,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:109",
+   "started_at_epoch": 1797194881.136,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195096.473
+  },
+  {
+   "array_index": 110,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:110",
+   "started_at_epoch": 1797195092.76,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195357.576
+  },
+  {
+   "array_index": 111,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:111",
+   "started_at_epoch": 1797195101.823,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195375.723
+  },
+  {
+   "array_index": 112,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:112",
+   "started_at_epoch": 1797195360.533,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195615.226
+  },
+  {
+   "array_index": 113,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:113",
+   "started_at_epoch": 1797195381.825,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195636.672
+  },
+  {
+   "array_index": 114,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:114",
+   "started_at_epoch": 1797195853.682,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196108.415
+  },
+  {
+   "array_index": 115,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:115",
+   "started_at_epoch": 1797195619.02,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195851.867
+  },
+  {
+   "array_index": 116,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:116",
+   "started_at_epoch": 1797195640.567,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797195888.256
+  },
+  {
+   "array_index": 117,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:117",
+   "started_at_epoch": 1797196101.959,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196338.731
+  },
+  {
+   "array_index": 118,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:118",
+   "started_at_epoch": 1797195891.884,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196099.008
+  },
+  {
+   "array_index": 119,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:119",
+   "started_at_epoch": 1797196113.11,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196354.718
+  },
+  {
+   "array_index": 120,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:120",
+   "started_at_epoch": 1797196342.657,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196708.441
+  },
+  {
+   "array_index": 121,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:121",
+   "started_at_epoch": 1797196359.302,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196595.46
+  },
+  {
+   "array_index": 122,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:122",
+   "started_at_epoch": 1797196598.519,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797196827.284
+  },
+  {
+   "array_index": 123,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:123",
+   "started_at_epoch": 1797196711.495,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197042.215
+  },
+  {
+   "array_index": 124,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:124",
+   "started_at_epoch": 1797196833.06,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197087.242
+  },
+  {
+   "array_index": 125,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:125",
+   "started_at_epoch": 1797197048.248,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197382.728
+  },
+  {
+   "array_index": 126,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:126",
+   "started_at_epoch": 1797197089.899,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197403.368
+  },
+  {
+   "array_index": 127,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:127",
+   "started_at_epoch": 1797197389.768,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197689.641
+  },
+  {
+   "array_index": 128,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:128",
+   "started_at_epoch": 1797197694.929,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197964.95
+  },
+  {
+   "array_index": 129,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:129",
+   "started_at_epoch": 1797197410.644,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197745.852
+  },
+  {
+   "array_index": 130,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:130",
+   "started_at_epoch": 1797197747.933,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797197980.58
+  },
+  {
+   "array_index": 131,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:131",
+   "started_at_epoch": 1797197968.036,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198233.25
+  },
+  {
+   "array_index": 132,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:132",
+   "started_at_epoch": 1797197985.333,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198307.383
+  },
+  {
+   "array_index": 133,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:133",
+   "started_at_epoch": 1797198236.308,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198450.483
+  },
+  {
+   "array_index": 134,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:134",
+   "started_at_epoch": 1797198308.439,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198560.179
+  },
+  {
+   "array_index": 135,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:135",
+   "started_at_epoch": 1797198455.315,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198787.862
+  },
+  {
+   "array_index": 136,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:136",
+   "started_at_epoch": 1797198791.665,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199121.986
+  },
+  {
+   "array_index": 137,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:137",
+   "started_at_epoch": 1797198565.343,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797198832.898
+  },
+  {
+   "array_index": 138,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:138",
+   "started_at_epoch": 1797199125.674,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199482.364
+  },
+  {
+   "array_index": 139,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:139",
+   "started_at_epoch": 1797198839.359,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199123.913
+  },
+  {
+   "array_index": 140,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:140",
+   "started_at_epoch": 1797199483.991,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199758.386
+  },
+  {
+   "array_index": 141,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:141",
+   "started_at_epoch": 1797199400.184,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199747.034
+  },
+  {
+   "array_index": 142,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:142",
+   "started_at_epoch": 1797199126.204,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199396.963
+  },
+  {
+   "array_index": 143,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:143",
+   "started_at_epoch": 1797199754.136,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200048.014
+  },
+  {
+   "array_index": 144,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:144",
+   "started_at_epoch": 1797199999.767,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200331.373
+  },
+  {
+   "array_index": 145,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:145",
+   "started_at_epoch": 1797199764.493,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797199995.521
+  },
+  {
+   "array_index": 146,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:146",
+   "started_at_epoch": 1797200333.244,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200592.555
+  },
+  {
+   "array_index": 147,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:147",
+   "started_at_epoch": 1797200053.44,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200659.829
+  },
+  {
+   "array_index": 148,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:148",
+   "started_at_epoch": 1797200663.002,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200940.759
+  },
+  {
+   "array_index": 149,
+   "job_id": "832fe9d8-9cf0-40f1-b467-7fba132bc130:149",
+   "started_at_epoch": 1797200598.125,
+   "status": "SUCCEEDED",
+   "status_reason": "Essential container in task exited",
+   "stopped_at_epoch": 1797200878.893
+  }
+ ],
+ "execution_source_sha": "984e762676f540c51dc465c68fefb8ad23754832",
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/adv023_locked_physics_canary/984e7626/e0b85ac21e75/inputs",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_locked_physics_canary/984e7626/e0b85ac21e75/outputs"
+}
