@@ -13,6 +13,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 DEFAULT_CPU_SPOT_QUEUE = "gutibm-cpu-spot"
@@ -107,12 +108,70 @@ def check_queue_ready(
     }
 
 
+def submit_manifest_jobs(
+    manifest_path: Path,
+    *,
+    queue_name: str = DEFAULT_CPU_SPOT_QUEUE,
+    job_definition: str,
+    region: str = DEFAULT_REGION,
+    profile: str = DEFAULT_PROFILE,
+    dry_run: bool = False,
+) -> list[dict[str, Any]]:
+    """Submit all cells in a prepared manifest to the validated CPU Spot Batch queue."""
+    validate_cpu_spot_queue_name(queue_name)
+    safe_queue = _require_safe_token(queue_name, "job_queue")
+    safe_def = _require_safe_token(job_definition, "job_definition")
+    safe_region = _require_safe_token(region, "region")
+    safe_profile = _require_safe_token(profile, "profile")
+    if ".." in manifest_path.parts:
+        raise ValueError(f"path traversal component '..' is disallowed: {manifest_path}")
+    manifest = json.loads(manifest_path.resolve().read_text(encoding="utf-8"))
+
+    submitted: list[dict[str, Any]] = []
+    for cell in manifest.get("cells", []):
+        tag = _require_safe_token(str(cell["tag"]), "cell_tag")
+        job_name = f"b4_layer2_{tag}"
+        cmd = [
+            "aws",
+            "--profile",
+            safe_profile,
+            "batch",
+            "submit-job",
+            "--region",
+            safe_region,
+            "--job-name",
+            job_name,
+            "--job-queue",
+            safe_queue,
+            "--job-definition",
+            safe_def,
+            "--output",
+            "json",
+        ]
+        if dry_run:
+            submitted.append({"job_name": job_name, "command": cmd, "dry_run": True})
+            continue
+        cp = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if cp.returncode != 0:
+            raise RuntimeError(f"submit-job failed for {job_name}: {cp.stderr.strip()}")
+        payload = json.loads(cp.stdout)
+        submitted.append({"job_name": job_name, "job_id": payload.get("jobId")})
+    return submitted
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--job-queue", default=DEFAULT_CPU_SPOT_QUEUE)
+    parser.add_argument("--job-definition", default=None)
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=Path(__file__).resolve().parent / "manifest.json",
+    )
     parser.add_argument("--region", default=DEFAULT_REGION)
     parser.add_argument("--profile", default=DEFAULT_PROFILE)
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     validate_cpu_spot_queue_name(args.job_queue)
@@ -124,6 +183,18 @@ def main() -> None:
         sys.exit(2)
     if args.check_only:
         return
+    if not args.job_definition:
+        print("Error: --job-definition is required when submitting sweep jobs.", file=sys.stderr)
+        sys.exit(2)
+    submitted = submit_manifest_jobs(
+        args.manifest,
+        queue_name=args.job_queue,
+        job_definition=args.job_definition,
+        region=args.region,
+        profile=args.profile,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps({"submitted_count": len(submitted), "jobs": submitted}, indent=2))
 
 
 if __name__ == "__main__":

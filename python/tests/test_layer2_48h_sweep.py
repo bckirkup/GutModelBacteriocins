@@ -108,12 +108,28 @@ def test_paired_drift_ci_and_b4_gates() -> None:
         az.compute_paired_drift_summary(records)
 
 
-def test_submit_cpu_spot_hard_refuses_gpu_queues() -> None:
+def test_submit_cpu_spot_hard_refuses_gpu_queues(tmp_path: Path) -> None:
+    import json
+
     sub = _load("l2_submit", "experiments/layer2_48h_sweep/submit_cpu_spot.py")
     sub.validate_cpu_spot_queue_name("gutibm-cpu-spot")
     for bad in ("gutibm-gpu-campaign", "gutibm-gpu-practice", "g5-spot-queue"):
         with pytest.raises(ValueError, match="GPU"):
             sub.validate_cpu_spot_queue_name(bad)
+
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(
+        json.dumps({"cells": [{"tag": "producer_seed1"}, {"tag": "null_seed1"}]}),
+        encoding="utf-8",
+    )
+    planned = sub.submit_manifest_jobs(
+        manifest_path,
+        queue_name="gutibm-cpu-spot",
+        job_definition="gutibm-cpu-jobdef",
+        dry_run=True,
+    )
+    assert len(planned) == 2
+    assert planned[0]["job_name"] == "b4_layer2_producer_seed1"
 
 
 def test_analyze_sweep_directory_end_to_end(tmp_path: Path) -> None:
