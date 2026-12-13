@@ -673,6 +673,35 @@ def audit_completeness(work: Path, rows: list[dict[str, Any]]) -> dict[str, Any]
     }
 
 
+def iron_decomposition_text(
+    receptor_deltas: list[float],
+    tail_deltas: list[float],
+    kpl_deltas: list[float],
+) -> str:
+    if not receptor_deltas or not tail_deltas:
+        return (
+            "- Measured iron decomposition: withheld because no paired low/replete "
+            "contrast rows are available yet."
+        )
+    if all(d < 0.0 for d in tail_deltas):
+        tail_shape = "every low-minus-replete tail-separation contrast is negative"
+    elif all(d > 0.0 for d in tail_deltas):
+        tail_shape = "every low-minus-replete tail-separation contrast is positive"
+    else:
+        tail_shape = "low-minus-replete tail-separation contrasts are mixed in sign"
+    if kpl_deltas:
+        kpl_clause = f"Low-minus-replete kills/lysis deltas span `{min(kpl_deltas):.3g}` to `{max(kpl_deltas):.3g}`."
+    else:
+        kpl_clause = "Low-minus-replete kills/lysis pairs are not yet available."
+    return (
+        f"- Measured iron decomposition across the crossed native/best corners: low iron raises median "
+        f"target-receptor expression by `{min(receptor_deltas):.3g}` to `{max(receptor_deltas):.3g}`, but "
+        f"{tail_shape} (`{min(tail_deltas):.3g}` to `{max(tail_deltas):.3g}` dec). {kpl_clause} "
+        "Thus Fur derepression is real at the receptor level, but this assay does **not** establish a "
+        "Fur-specific ecological killing advantage independent of population/exposure scaling."
+    )
+
+
 def write_report(
     sensitivity: list[dict[str, Any]],
     native: list[dict[str, Any]],
@@ -815,7 +844,7 @@ def write_report(
         f"- ColB surface endpoints: native `{metric_text(colb_native)}`; strongest tested burst/affinity corner `{metric_text(colb_best)}`.",
         "- Interpretation: at matched strongest burst `1e5` and Kd `0.5 nM`, any remaining ColB/ColIa separation is *not* explained by burst size, affinity, or the CirA kill-rate fix. It is consistent with the untested ColB protease half-life/transport/receptor-target axis, but those mechanisms are not decomposable in this strict-scope run because the half-life override is unavailable.",
         "- Iron contrast interpretation: raw `mortality_colicin` is not a Fur-specific readout because iron-replete arms grow to larger producer/sensitive populations and therefore generate more exogenous SOS lyses and denser exposure. The gate below uses tail separation against the paired kill-null plus the low/replete receptor contrast; `kills_per_lysis` is reported as the intermediate exposure-normalized diagnostic.",
-        f"- Measured iron decomposition across the crossed native/best corners: low iron raises median target-receptor expression by `{min(receptor_deltas):.3g}` to `{max(receptor_deltas):.3g}`, but every low-minus-replete tail-separation contrast is negative (`{min(tail_deltas):.3g}` to `{max(tail_deltas):.3g}` dec). Low-minus-replete kills/lysis deltas are mixed (`{min(kpl_deltas):.3g}` to `{max(kpl_deltas):.3g}`). Thus Fur derepression is real at the receptor level, but this assay does **not** establish a Fur-specific ecological killing advantage independent of population/exposure scaling.",
+        iron_decomposition_text(receptor_deltas, tail_deltas, kpl_deltas),
     ])
     lines.extend([
         "",
