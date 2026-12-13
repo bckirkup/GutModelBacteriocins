@@ -2369,7 +2369,7 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
     assert(live.oxygen_epithelial_boundary == "robin");
     assert(std::abs(live.chem_env.oxygen.epithelial_conc - 5.5e-2) < 1e-12);
     assert(std::abs(live.oxygen_epithelial_transfer_coeff - 1.2e-6) < 1e-15);
-    assert(std::abs(live.chem_env.oxygen.vbf_sink - 1.0e-3) < 1e-15);
+    assert(std::abs(live.chem_env.oxygen.vbf_sink - 1.0e-1) < 1e-15);
     assert(live.chem_env.oxygen.delivery_uptake_enabled);
     assert(live.chem_env.oxygen.respiration_driver == "funded");
     bool found_robin_o2 = false;

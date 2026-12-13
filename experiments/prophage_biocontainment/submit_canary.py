@@ -256,6 +256,101 @@ def container_environment(input_prefix: str, output_prefix: str, checkpoint_pref
     }
 
 
+def compute_environment_name(reference: str) -> str:
+    return reference.rsplit("/", 1)[-1]
+
+
+def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
+    """Require every campaign queue CE to pack 8-vCPU/1-GPU jobs on g5.2xlarge only."""
+    queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
+    if len(queues) != 1:
+        raise ValueError(f"Batch queue {job_queue} was not found uniquely")
+    queue = queues[0]
+    if queue.get("state") != "ENABLED" or queue.get("status") != "VALID":
+        raise ValueError(f"Batch queue {job_queue} is not ENABLED/VALID")
+    order = queue.get("computeEnvironmentOrder", [])
+    if not order:
+        raise ValueError(f"Batch queue {job_queue} has no compute environment")
+    names = [compute_environment_name(str(item["computeEnvironment"])) for item in order]
+    environments = batch.describe_compute_environments(computeEnvironments=names).get("computeEnvironments", [])
+    if len(environments) != len(names):
+        raise ValueError(f"Batch queue {job_queue} references missing compute environments: {names}")
+    details = []
+    for environment in environments:
+        resources = environment.get("computeResources", {})
+        instance_types = sorted(resources.get("instanceTypes", []))
+        detail = {
+            "name": environment.get("computeEnvironmentName"),
+            "state": environment.get("state"),
+            "status": environment.get("status"),
+            "instanceTypes": instance_types,
+            "maxvCpus": resources.get("maxvCpus"),
+        }
+        details.append(detail)
+        if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
+            raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
+        if instance_types != ["g5.2xlarge"]:
+            raise ValueError(
+                f"compute environment {detail['name']} admits instance types {instance_types}; "
+                "single-GPU campaign jobs are pinned to exactly ['g5.2xlarge']"
+            )
+        if int(resources.get("maxvCpus") or 0) != 16:
+            raise ValueError(
+                f"compute environment {detail['name']} maxvCpus={resources.get('maxvCpus')} is not the 16-vCPU packing bound"
+            )
+    return {"queue": job_queue, "compute_environments": details}
+
+BATCH_JOB_STATUSES = (
+    "SUBMITTED",
+    "PENDING",
+    "RUNNABLE",
+    "STARTING",
+    "RUNNING",
+    "SUCCEEDED",
+    "FAILED",
+)
+
+
+def describe_jobs_in_batches(batch: Any, job_ids: list[str]) -> list[dict[str, Any]]:
+    jobs = []
+    for offset in range(0, len(job_ids), 100):
+        jobs.extend(batch.describe_jobs(jobs=job_ids[offset:offset + 100]).get("jobs", []))
+    return jobs
+
+
+def list_array_children(batch: Any, array_job_id: str) -> list[dict[str, Any]]:
+    """Describe array children across every Batch status.
+
+    ListJobs applies RUNNING as its implicit filter when jobStatus is omitted,
+    so terminal children must be requested explicitly.
+    """
+    summaries: dict[str, dict[str, Any]] = {}
+    for status in BATCH_JOB_STATUSES:
+        token = None
+        while True:
+            kwargs: dict[str, Any] = {"arrayJobId": array_job_id, "jobStatus": status}
+            if token:
+                kwargs["nextToken"] = token
+            response = batch.list_jobs(**kwargs)
+            for item in response.get("jobSummaryList", []):
+                summaries[str(item["jobId"])] = item
+            token = response.get("nextToken")
+            if not token:
+                break
+    jobs = describe_jobs_in_batches(batch, sorted(summaries))
+    return sorted(jobs, key=lambda item: int(item.get("arrayProperties", {}).get("index", 0)))
+
+
+def array_expected_size(batch: Any, array_job_id: str) -> int:
+    jobs = batch.describe_jobs(jobs=[array_job_id]).get("jobs", [])
+    if len(jobs) != 1:
+        raise ValueError(f"array parent {array_job_id} was not found uniquely")
+    size = int(jobs[0].get("arrayProperties", {}).get("size") or 0)
+    if size < 1:
+        raise ValueError(f"array parent {array_job_id} has no positive array size")
+    return size
+
+
 def submit_array(
     batch: Any,
     *,
@@ -265,6 +360,7 @@ def submit_array(
     array_size: int,
     environment: dict[str, Any],
 ) -> str:
+    validate_g52x_packing_queue(batch, job_queue)
     response = batch.submit_job(
         jobName=job_name,
         jobQueue=job_queue,

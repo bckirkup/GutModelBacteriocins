@@ -209,3 +209,58 @@ def test_workstream2_low_iron_preset_is_growth_permissive_dose(tmp_path: pathlib
     assert cfg["iron.initial_conc"] == pytest.approx(workstream.LOW_IRON)
     assert cfg["iron.boundary_conc"] == pytest.approx(workstream.LOW_IRON)
     assert cfg["_workstream2"]["iron_mode"] == "low"
+
+
+LOCKED_PIN_EXPECTATIONS = {
+    "metabolism.yield_carbon": 3.18,
+    "metabolism.acid_inhibition_enabled": False,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "layer3.reattach_p0": 5.0e-4,
+    "layer2.bloom_factor": 100.0,
+}
+LEGACY_PIN_ALIASES = (
+    "yield_carbon",
+    "acid_inhibition_enabled",
+    "acid_inhibition_Ki",
+    "reattach_p0",
+    "bloom_factor",
+)
+
+
+def assert_exact_locked_pins(cfg: dict, oxygen_preset: str) -> None:
+    for key, expected in LOCKED_PIN_EXPECTATIONS.items():
+        assert key in cfg
+        if isinstance(expected, float):
+            assert cfg[key] == pytest.approx(expected)
+        else:
+            assert cfg[key] == expected
+    assert cfg["oxygen.preset"] == oxygen_preset
+    for legacy in LEGACY_PIN_ALIASES:
+        assert legacy not in cfg
+
+
+def test_spec14_generated_json_pins_locked_physics_explicitly(tmp_path: pathlib.Path) -> None:
+    prepare = _load_prepare_module()
+    prepare.main([
+        "--output-dir", str(tmp_path),
+        "--conditions", "vitro", "vivo",
+        "--treatments", "producer",
+    ])
+    inputs = sorted(tmp_path.glob("*/input.json"))
+    assert len(inputs) == 2 * len(prepare.SEEDS)
+    for input_path in inputs:
+        cfg = json.loads(input_path.read_text())
+        expected_oxygen = "tissue_robin_healthy" if input_path.parent.name.startswith("vivo_") else "o2_off"
+        assert_exact_locked_pins(cfg, expected_oxygen)
+
+
+def test_workstream2_generated_json_pins_locked_physics_explicitly(tmp_path: pathlib.Path) -> None:
+    workstream = _load_workstream2_module()
+    workstream.main([
+        "--output-dir", str(tmp_path), "--seeds", "123",
+        "--treatments", "producer",
+    ])
+    inputs = sorted(tmp_path.glob("*/input.json"))
+    assert len(inputs) == 1
+    cfg = json.loads(inputs[0].read_text())
+    assert_exact_locked_pins(cfg, "o2_off")

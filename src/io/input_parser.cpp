@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "input_parser.h"
+#include "oxygen_presets.h"
 #include "species_names.h"
 #include "config_json.h"
 #include "path_utils.h"
@@ -1871,10 +1872,14 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
       cfg.chem_env.oxygen.preset = val;
       cfg.chem_env.oxygen.enabled = true;
       cfg.oxygen_epithelial_boundary = "robin";
-      cfg.chem_env.oxygen.epithelial_conc = 5.5e-2;
-      cfg.oxygen_epithelial_transfer_coeff = inflamed ? 3.6e-6 : 1.2e-6;
+      cfg.chem_env.oxygen.epithelial_conc = oxygen_presets::tissue_conc;
+      cfg.oxygen_epithelial_transfer_coeff = inflamed
+          ? oxygen_presets::inflamed_transfer_coeff
+          : oxygen_presets::healthy_transfer_coeff;
       cfg.oxygen_epithelial_flux = 0.0;
-      cfg.chem_env.oxygen.vbf_sink = inflamed ? 2.0e-4 : 1.0e-3;
+      cfg.chem_env.oxygen.vbf_sink = inflamed
+          ? oxygen_presets::inflamed_vbf_sink
+          : oxygen_presets::healthy_vbf_sink;
       cfg.oxygen_z_gradient_enabled = false;
       cfg.chem_env.oxygen.delivery_uptake_enabled = true;
       cfg.chem_env.oxygen.respiration_driver = "funded";

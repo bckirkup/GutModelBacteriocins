@@ -13,7 +13,7 @@
 #   bash deploy/aws/05_setup_campaign_stack.sh
 #
 # Overridable env vars (see env.sh):
-#   CAMPAIGN_MAX_VCPUS          max vCPUs for the Spot CE (default 96 = 12x g5.2xlarge)
+#   CAMPAIGN_MAX_VCPUS          max vCPUs for the Spot CE (default 16 = 2x g5.2xlarge within the L-3819A6DF quota)
 #   CAMPAIGN_ONDEMAND_FALLBACK  set to 1 to also create an On-Demand fallback CE
 #   COMPUTE_ENV_CAMPAIGN / COMPUTE_ENV_CAMPAIGN_OD / JOB_QUEUE_CAMPAIGN / JOB_DEFINITION_CAMPAIGN
 
@@ -110,7 +110,7 @@ if [[ -z "${CE_STATUS}" || "${CE_STATUS}" == "None" ]]; then
   "minvCpus": 0,
   "maxvCpus": ${CAMPAIGN_MAX_VCPUS},
   "desiredvCpus": 0,
-  "instanceTypes": ["g5.2xlarge", "g5.4xlarge", "g5.8xlarge", "g5.16xlarge", "g4dn.2xlarge", "g4dn.4xlarge", "g4dn.8xlarge", "g4dn.16xlarge"],
+  "instanceTypes": ["g5.2xlarge"],
   "subnets": ${SUBNETS_JSON},
   "securityGroupIds": ["${SG_ID}"],
   "instanceRole": "arn:aws:iam::${ACCOUNT}:instance-profile/ecsInstanceRole",
@@ -146,7 +146,7 @@ if [[ "${CAMPAIGN_ONDEMAND_FALLBACK}" == "1" ]]; then
   "minvCpus": 0,
   "maxvCpus": ${CAMPAIGN_MAX_VCPUS},
   "desiredvCpus": 0,
-  "instanceTypes": ["g5.2xlarge", "g5.4xlarge", "g5.8xlarge", "g5.16xlarge", "g4dn.2xlarge", "g4dn.4xlarge", "g4dn.8xlarge", "g4dn.16xlarge"],
+  "instanceTypes": ["g5.2xlarge"],
   "subnets": ${SUBNETS_JSON},
   "securityGroupIds": ["${SG_ID}"],
   "instanceRole": "arn:aws:iam::${ACCOUNT}:instance-profile/ecsInstanceRole",

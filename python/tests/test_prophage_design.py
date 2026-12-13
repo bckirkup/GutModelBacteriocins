@@ -167,3 +167,63 @@ def test_small_vivo_verification_is_bounded_and_paired() -> None:
     prepare.validate_seed_list(args.seeds, small_vivo_verification=True)
     with pytest.raises(ValueError, match="at most 5"):
         prepare.validate_seed_list(list(range(6)), small_vivo_verification=True)
+
+
+LOCKED_PIN_EXPECTATIONS = {
+    "metabolism.yield_carbon": 3.18,
+    "metabolism.acid_inhibition_enabled": False,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "layer3.reattach_p0": 5.0e-4,
+    "layer2.bloom_factor": 100.0,
+}
+LEGACY_PIN_ALIASES = (
+    "yield_carbon",
+    "acid_inhibition_enabled",
+    "acid_inhibition_Ki",
+    "reattach_p0",
+    "bloom_factor",
+)
+
+
+def assert_exact_locked_pins(cfg: dict, oxygen_preset: str) -> None:
+    for key, expected in LOCKED_PIN_EXPECTATIONS.items():
+        assert key in cfg
+        if isinstance(expected, float):
+            assert cfg[key] == pytest.approx(expected)
+        else:
+            assert cfg[key] == expected
+    assert cfg["oxygen.preset"] == oxygen_preset
+    for legacy in LEGACY_PIN_ALIASES:
+        assert legacy not in cfg
+
+
+def test_factorial_configs_pin_locked_physics_explicitly() -> None:
+    design = _load_module("design.py", "prophage_design_test")
+    vivo_cfg, _ = _config(design, "null", physical_regime="vivo")
+    vitro_cfg, _ = _config(design, "null", physical_regime="vitro")
+    stress_cfg, _ = design.build_stress_probe_config(
+        stress_name=next(iter(design.STRESS_BOUNDS)), seed=20261211,
+    )
+
+    assert_exact_locked_pins(vivo_cfg, "tissue_robin_healthy")
+    assert "oxygen.vbf_sink" not in vivo_cfg
+    assert_exact_locked_pins(vitro_cfg, "o2_off")
+    assert_exact_locked_pins(stress_cfg, "o2_off")
+
+
+def test_generated_canary_input_json_has_100_percent_explicit_pins(tmp_path, monkeypatch) -> None:
+    prepare = _load_module("prepare_canary.py", "prophage_prepare_canary_test")
+    monkeypatch.chdir(tmp_path)
+    args = prepare.parse_args([
+        "--output-dir", "package",
+        "--small-vivo-verification",
+        "--seeds", "1", "2", "3",
+    ])
+    prepare.write_package(args)
+
+    inputs = sorted(pathlib.Path("package/jobs").glob("*/input.json"))
+    assert len(inputs) == 9
+    import json
+    for input_path in inputs:
+        cfg = json.loads(input_path.read_text())
+        assert_exact_locked_pins(cfg, "tissue_robin_healthy")

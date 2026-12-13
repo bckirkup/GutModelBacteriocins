@@ -2,7 +2,8 @@
   "_comment": [
     "GAP-08 (#470) Preset B1: Submucosal tissue-reservoir Robin O2 boundary (healthy vascularized mucosa, ~42 mmHg).",
     "Couples c_tissue = 5.5e-2 mol/m^3 across epithelial permeability k = 1.2e-6 m/s (oxygen.z_gradient = false required)",
-    "with delivery-limited funded respiration and 5.5x empirical anaerobic maintenance factor."
+    "with delivery-limited funded respiration and 5.5x empirical anaerobic maintenance factor.",
+    "oxygen.vbf_sink = 1.0e-1 /s is an effective first-order epithelial/mucosal consumption aggregate selected for the canonical attenuation envelope, not an independently measured respiration constant."
   ],
   "seed": 20261101,
   "total_time": 7200,
@@ -25,7 +26,7 @@
   "oxygen.z_gradient": false,
   "oxygen.delivery_uptake_enabled": true,
   "oxygen.respiration_driver": "funded",
-  "oxygen.vbf_sink": 0.001,
+  "oxygen.vbf_sink": 0.1,
   "oxygen.metabolic_switch_enabled": true,
   "carbon_maintenance_rate": 2.1e-05,
   "oxygen.anaerobic_maintenance_factor": 5.5,

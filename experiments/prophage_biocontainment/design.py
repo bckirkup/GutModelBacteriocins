@@ -13,6 +13,10 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from adv023_physics_canary.physics_pins import (
+    apply_locked_physics_pins,
+    validate_locked_physics_pins,
+)
 from campaign_numerics import validate_campaign_numerics
 
 QSSA_USE_FMM_KEY = "qssa.use_fmm"
@@ -389,6 +393,8 @@ def build_factorial_config(
         "conjugation=0; host-cargo transduction is unmodeled.",
         f"arm metadata: {metadata}",
     ]
+    apply_locked_physics_pins(cfg, physical_regime=physical_regime)
+    validate_locked_physics_pins(cfg, physical_regime=physical_regime)
     validate_campaign_numerics(cfg, "Spec 14 prophage factorial")
     return cfg, metadata
 
@@ -461,5 +467,7 @@ def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str,
         "Effective acute-SOS hazard sensitivity probe, not an ecological regime claim.",
         "damage_stimulus saturates the Hill term so k_max_damage is the measured effective hazard bound.",
     ]
+    apply_locked_physics_pins(cfg, physical_regime="stress_probe")
+    validate_locked_physics_pins(cfg, physical_regime="stress_probe")
     validate_campaign_numerics(cfg, "Spec 14 prophage stress probe")
     return cfg, metadata

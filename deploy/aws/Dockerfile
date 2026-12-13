@@ -32,13 +32,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG CUDA_ARCHS=75;86;89
 ARG GUTIBM_GIT_SHA=unknown
 WORKDIR /src
-COPY . .
+COPY CMakeLists.txt ./
+COPY cmake ./cmake
+COPY src ./src
 
 RUN CC=gcc-13 CXX=g++-13 cmake -B build \
       -DGUTIBM_USE_MPI=ON \
       -DGUTIBM_USE_HDF5=ON \
       -DGUTIBM_USE_CUDA=ON \
       -DGUTIBM_USE_OPENMP=ON \
+      -DBUILD_TESTING=OFF \
       -DGUTIBM_GIT_SHA="${GUTIBM_GIT_SHA}" \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_CUDA_HOST_COMPILER=g++-13 \

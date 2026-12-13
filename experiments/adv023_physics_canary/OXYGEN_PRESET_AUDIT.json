@@ -1,0 +1,67 @@
+{
+ "audit": "ADV-023 tissue_robin_healthy dynamic oxygen preset audit",
+ "constants": {
+  "mmHg_mol_m3": 0.0013095,
+  "oxygen_D_free_m2_s": 2.1e-09,
+  "oxygen_epithelial_transfer_m_s": 1.2e-06,
+  "oxygen_tissue_conc_mol_m3": 0.055,
+  "oxygen_vbf_sink_per_s": 0.1
+ },
+ "criteria": {
+  "crypt_adjacent_patch_mean_microaerophilic": true,
+  "lt_1mmHg_at_200um": true,
+  "lt_1mmHg_at_500um": true
+ },
+ "first_order_attenuation_length_um": 144.9137674618944,
+ "pass": true,
+ "patch_mean_100um": {
+  "mmHg": 4.427078076086652,
+  "mol_m3": 0.005797258740635471
+ },
+ "scope_caveat": "The shipped Layer-1 patch depth is 100 um; 200-500 um is a boundary-consistent mucus-scale extrapolation using the same planar first-order sink model.",
+ "source_of_truth": {
+  "engine_constants": "src/io/oxygen_presets.h",
+  "engine_diffusivity": "src/io/chem_environment_config.h",
+  "example_config": "examples/oxygen_boundary_presets/tissue_robin_healthy.json"
+ },
+ "steady_planar_profiles": [
+  {
+   "domain_depth_um": 200.0,
+   "profile": {
+    "z_0um": {
+     "mmHg": 3.6086689998491908,
+     "mol_m3": 0.004725552055302515
+    },
+    "z_100um": {
+     "mmHg": 2.1303765728210333,
+     "mol_m3": 0.0027897281221091427
+    },
+    "z_200um": {
+     "mmHg": 1.7074501847717087,
+     "mol_m3": 0.0022359060169585524
+    }
+   }
+  },
+  {
+   "domain_depth_um": 500.0,
+   "profile": {
+    "z_0um": {
+     "mmHg": 3.217993776467144,
+     "mol_m3": 0.004213962850283724
+    },
+    "z_100um": {
+     "mmHg": 1.6187944264036036,
+     "mol_m3": 0.002119811301375519
+    },
+    "z_200um": {
+     "mmHg": 0.8215287267145135,
+     "mol_m3": 0.0010757918676326554
+    },
+    "z_500um": {
+     "mmHg": 0.20404206208569187,
+     "mol_m3": 0.0002671930803012135
+    }
+   }
+  }
+ ]
+}

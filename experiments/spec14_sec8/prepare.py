@@ -54,6 +54,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
+from adv023_physics_canary.physics_pins import (
+    LOCKED_PHYSICS_PINS,
+    VITRO_OXYGEN_PRESET,
+    VIVO_OXYGEN_PRESET,
+)
 from campaign_numerics import validate_campaign_numerics
 
 CARBON_BOUNDARY_KEY = "carbon.boundary_conc"
@@ -70,6 +75,8 @@ SOS_PRESETS = {
 SEEDS = [20260901, 20260902, 20260903, 20260904, 20260905]
 
 COMMON = {
+    **LOCKED_PHYSICS_PINS,
+    "oxygen.preset": VITRO_OXYGEN_PRESET,
     "bio_dt": 60,
     "grid_dx": 4e-06,
     "vbf_density": 1.0e11,
@@ -144,6 +151,7 @@ CHEMOSTAT.update({
 })
 
 VIVO = {
+    "oxygen.preset": VIVO_OXYGEN_PRESET,
     "total_time": 864000.0,     # 10 d
     "output_interval": 3600.0,
     "domain_x": 0.0002,
