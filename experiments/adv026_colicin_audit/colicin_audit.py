@@ -428,6 +428,21 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
     jobs = manifest["jobs"]
     for item in jobs:
         item["job_dir"] = str(work / "jobs" / item["job_key"])
+    # Inputs are frozen at prepare time for reproducibility, so a resume after
+    # the generator script changed keeps the old settings.  Guard the one
+    # scientifically material invariant rather than silently running a
+    # contaminated arm: native verification must not carry the exogenous
+    # sensitivity-sweep SOS probe, and every sensitivity arm must carry it.
+    for item in jobs:
+        cfg = read_json(Path(item["job_dir"]) / "input.json")
+        expected_sos = 0.0 if item.get("native_prophage") else SOS_PROBE_RATE
+        actual_sos = number(cfg.get("sos_basal_rate"))
+        if not math.isclose(actual_sos, expected_sos, rel_tol=1.0e-12, abs_tol=0.0):
+            raise SystemExit(
+                f"{item['job_key']}: input.json has sos_basal_rate={actual_sos:g} but the current "
+                f"audit design expects {expected_sos:g} for native_prophage={item.get('native_prophage')}; "
+                "prepared inputs are frozen, so use a fresh --work directory rather than resuming or overwriting"
+            )
     gut_ibm = REPO / "build-serial" / "gut_ibm"
     binary_sha256 = file_sha256(gut_ibm)
     provenance_path = work / "runner_provenance.json"
