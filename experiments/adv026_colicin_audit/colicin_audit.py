@@ -145,6 +145,13 @@ def base_config(
         cfg["kill_rate_colicin"] = 5.0e-4
     elif killrate_mode != "fixed":
         raise ValueError(f"unknown killrate_mode {killrate_mode}")
+    if "kill_null" in treatment:
+        # Kill-null toxin fields cannot feed back into growth or mortality:
+        # the zero-rate receptor kernel never consumes an RNG draw or alters
+        # metabolism.  Use the exact direct QSSA evaluation for these controls;
+        # it is faster than FMM at this small source count while leaving the
+        # carriage/lysis cost trajectory unchanged.
+        cfg["qssa.use_fmm"] = False
 
     if native_prophage:
         cfg["fixes"] = ["metabolism", "bacteriocin", "receptor", "prophage", "mechanics"]
