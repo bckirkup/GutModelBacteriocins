@@ -7,6 +7,10 @@
 #include "simulation.h"
 #include "receptor_gpu.h"
 #include <cmath>
+
+#ifdef GUTIBM_MPI
+#include <mpi.h>
+#endif
 #include <algorithm>
 #include <vector>
 #ifdef GUTIBM_OPENMP
@@ -16,7 +20,55 @@
 namespace gutibm {
 
 FixReceptor::FixReceptor(Simulation& sim, const ReceptorConfig& cfg)
-    : Fix("receptor", sim), cfg_(cfg) {}
+    : Fix("receptor", sim), cfg_(cfg),
+      active_cira_kill_rate_(cfg.kill_rate_microcin) {}
+
+FixReceptor::CirAExposureClass FixReceptor::cira_exposure_class() const {
+  bool colicin_source = false;
+  bool microcin_source = false;
+  for (const Agent& agent : sim_.agents()) {
+    // Continuous secretion sources are excluded by QSSA as soon as the cell
+    // is dead or SOS-induced; mirror that activity filter rather than letting
+    // a dead microcin producer force the conservative mixed-exposure class.
+    if (agent.state == PhenoState::DEAD || agent.state == PhenoState::SOS_INDUCED) {
+      continue;
+    }
+    for (const auto& bi : agent.genome.bi_loci) {
+      if (bi.target != ReceptorType::CirA) continue;
+      // fix_bacteriocin uses the same 10 kDa threshold to exclude continuous
+      // microcins from lysis-burst toxin handling.
+      if (bi.molecular_weight < 10000.0) {
+        microcin_source = true;
+      } else {
+        colicin_source = true;
+      }
+    }
+  }
+  for (const ToxinBurstSource& burst : sim_.toxin_bursts()) {
+    if (burst.target == ReceptorType::CirA) {
+      colicin_source = true;
+    }
+  }
+#ifdef GUTIBM_MPI
+  int initialized = 0;
+  int finalized = 0;
+  MPI_Initialized(&initialized);
+  MPI_Finalized(&finalized);
+  if (initialized != 0 && finalized == 0 && sim_.domain().nprocs() > 1) {
+    const int local_flags = (colicin_source ? 1 : 0) | (microcin_source ? 2 : 0);
+    int global_flags = local_flags;
+    MPI_Allreduce(&local_flags, &global_flags, 1, MPI_INT, MPI_BOR,
+                  MPI_COMM_WORLD);
+    colicin_source = (global_flags & 1) != 0;
+    microcin_source = (global_flags & 2) != 0;
+  }
+#endif
+
+  if (colicin_source && microcin_source) return CirAExposureClass::Mixed;
+  if (colicin_source) return CirAExposureClass::Colicin;
+  if (microcin_source) return CirAExposureClass::Microcin;
+  return CirAExposureClass::None;
+}
 
 void FixReceptor::compute(Real dt) {
   using enum PhenoState;
@@ -25,6 +77,20 @@ void FixReceptor::compute(Real dt) {
   Int n = agents.size();
 
   std::vector kill_probs(n, 0.0);
+
+  const CirAExposureClass cira_exposure = cira_exposure_class();
+  active_cira_kill_rate_ = cira_exposure == CirAExposureClass::Colicin
+      ? cfg_.kill_rate_colicin
+      : cfg_.kill_rate_microcin;
+  // The GPU kernel hard-wires the microcin coefficient slot to CirA.  For a
+  // compositionally pure ColIa exposure that slot is nevertheless the correct
+  // place to inject the colicin coefficient: no MccV contribution exists in
+  // the pooled CirA field, so remapping the slot is exact rather than a mixed
+  // exposure approximation.  Mixed/microcin exposures keep cfg_ unchanged.
+  ReceptorConfig gpu_cfg = cfg_;
+  if (cira_exposure == CirAExposureClass::Colicin) {
+    gpu_cfg.kill_rate_microcin = cfg_.kill_rate_colicin;
+  }
 
   bool gpu_ok = false;
   if (sim_.gpu_active()) {
@@ -35,7 +101,7 @@ void FixReceptor::compute(Real dt) {
         ? ToxinLumping::Lumped
         : ToxinLumping::PerReceptor;
     if (gpu_compute_receptor_kill_probs_host_packed(
-            ag, agents, sim_.chem_gpu(), sim_.chemical_field(), cfg_,
+            ag, agents, sim_.chem_gpu(), sim_.chemical_field(), gpu_cfg,
             toxin_lumping, dt,
             gpu_probs)) {
       for (Int i = 0; i < n; ++i) {
@@ -187,8 +253,10 @@ Real FixReceptor::compute_receptor_hazard(
       immunity_factor = std::min(immunity_factor, candidate);
     }
   }
-  const Real hazard =
-      cfg_.*descriptor.kill_rate * occupancy * immunity_factor * dt;
+  const Real kill_rate = descriptor.receptor == ReceptorType::CirA
+      ? active_cira_kill_rate_
+      : cfg_.*descriptor.kill_rate;
+  const Real hazard = kill_rate * occupancy * immunity_factor * dt;
   if (diagnostics != nullptr) {
     diagnostics->occupancy[descriptor.diagnostic_index] = occupancy;
     diagnostics->hazard[descriptor.diagnostic_index] = hazard;
