@@ -155,6 +155,11 @@ def base_config(
 
     if native_prophage:
         cfg["fixes"] = ["metabolism", "bacteriocin", "receptor", "prophage", "mechanics"]
+        # The exogenous SOS probe is specific to the sensitivity sweep.  In
+        # native mode it would dominate Group B release because every elapsed
+        # SOS timer lyses the cell and releases toxin, bypassing the native
+        # plasmid/prophage hazard this verification is meant to isolate.
+        cfg["sos_basal_rate"] = 0.0
         cfg["prophage"] = dict(PROPHAGE_CONFIG)
         producer = cfg["initial_strains"][0]
         producer["lysogen_prevalence"] = 1.0
