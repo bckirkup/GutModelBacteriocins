@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
+from gut_ibm_tools.path_utils import validate_input_path, write_json_file
 
 PACKAGE = "adv023_locked_physics_operating_point_canary"
 JOB_DEFINITION_NAME = "gutibm-adv023-locked-canary"
@@ -87,7 +88,7 @@ def ensure_job_definition(batch: Any, image: str, dry_run: bool) -> str:
 def run(args: argparse.Namespace) -> dict[str, Any]:
     if not submit_canary.SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable image@sha256:<64 lowercase hex> reference")
-    manifest = json.loads((args.package_dir / "manifest.json").read_text())
+    manifest = json.loads(validate_input_path(args.package_dir / "manifest.json").read_text())
     array_size = validate_manifest(manifest)
     sha = submit_canary.verify_clean_execution_sha(manifest)
     batch, s3, ecr = submit_canary.aws_clients()
@@ -137,7 +138,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             environment=submit_canary.container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
-    args.aws_record.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    write_json_file(args.aws_record, record, indent=1, allow_external=True)
     return record
 
 

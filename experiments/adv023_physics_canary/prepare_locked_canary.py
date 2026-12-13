@@ -27,6 +27,10 @@ sys.path.insert(0, str(EXPERIMENTS / "spec14_sec8"))
 
 from adv023_physics_canary.physics_pins import validate_locked_physics_pins
 from design import build_factorial_config
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory as validated_output_directory,
+)
+from gut_ibm_tools.path_utils import write_text_file
 
 
 def load_spec14_prepare():
@@ -42,6 +46,7 @@ def load_spec14_prepare():
 SPEC14_PREPARE = load_spec14_prepare()
 INPUT_JSON = "input.json"
 OUTPUT_H5 = "output.h5"
+CARBON_BOUNDARY_CONC = "carbon.boundary_conc"
 
 
 def render_json(payload: dict) -> str:
@@ -49,13 +54,11 @@ def render_json(payload: dict) -> str:
 
 
 def write_rendered_json(path: Path, rendered: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(rendered)
+    write_text_file(path, rendered, allow_external=True)
 
 
 def prepare_output_directory(path: Path) -> Path:
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return validated_output_directory(path)
 
 YIELD_RATIO = 3.18 / 0.5
 VIVO_BASE_TRANSFER = 1.3445e-7
@@ -91,13 +94,13 @@ def operating_points(kind: str) -> list[dict[str, Any]]:
         ]
     if kind == "vitro":
         return [
-            {"label": "unadjusted", "carbon.boundary_conc": VITRO_BASE_CFEED},
-            {"label": "reanchored_y6p36x", "carbon.boundary_conc": VITRO_REANCHORED_CFEED},
+            {"label": "unadjusted", CARBON_BOUNDARY_CONC: VITRO_BASE_CFEED},
+            {"label": "reanchored_y6p36x", CARBON_BOUNDARY_CONC: VITRO_REANCHORED_CFEED},
         ]
     if kind == "ws2a":
         return [
-            {"label": "unadjusted", "carbon.boundary_conc": WS2A_BASE_CFEED},
-            {"label": "reanchored_y6p36x", "carbon.boundary_conc": WS2A_REANCHORED_CFEED},
+            {"label": "unadjusted", CARBON_BOUNDARY_CONC: WS2A_BASE_CFEED},
+            {"label": "reanchored_y6p36x", CARBON_BOUNDARY_CONC: WS2A_REANCHORED_CFEED},
         ]
     raise ValueError(f"unknown operating-point kind: {kind}")
 
@@ -149,7 +152,7 @@ def ws2a_rows() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
                     sos_mode="nutrient_hetero60",
                 )
                 cfg["total_time"] = HORIZON_S
-                cfg["carbon.boundary_conc"] = point["carbon.boundary_conc"]
+                cfg[CARBON_BOUNDARY_CONC] = point[CARBON_BOUNDARY_CONC]
                 validate_locked_physics_pins(cfg, physical_regime="vitro_chemostat")
                 meta = {
                     "locked_canary_family": "workstream2a",
@@ -159,7 +162,7 @@ def ws2a_rows() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
                     "treatment": treatment,
                     "seed": seed,
                     "operating_point": point["label"],
-                    "carbon_feed_mol_m3": point["carbon.boundary_conc"],
+                    "carbon_feed_mol_m3": point[CARBON_BOUNDARY_CONC],
                     "matched_horizon_s": HORIZON_S,
                     "yield_reanchor_ratio": YIELD_RATIO,
                 }
@@ -172,7 +175,7 @@ def ws2a_rows() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
                     "b12_free_fraction": 0.1,
                     "corrinoid_analog_kd_ratio": 44.3e-6 * 0.1 / 1.0e-9,
                     "iron_mode": "normal",
-                    "carbon_feed_mol_m3": point["carbon.boundary_conc"],
+                    "carbon_feed_mol_m3": point[CARBON_BOUNDARY_CONC],
                     "treatment": treatment,
                     "seed": seed,
                 }
