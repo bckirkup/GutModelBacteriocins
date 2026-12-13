@@ -88,6 +88,8 @@
 | ColB | replete | colB_producer - null | 10 | 14.5 | 15.0 | 0.0 | 0.0 | 0 | 0.884/0.275 | nan/nan | 1.95 |
 | ColB | replete | colB_kill_null - null | 10 | 14.5 | 15.0 | 0.0 | 0.0 | 0 | 0.884/0.275 | nan/nan | 1.95 |
 
+Because both probe SOS inductions and plasmid-local bacteriocin `phage_inductions` are zero throughout these native rows, the tabulated native lyses are prophage-driven; they are therefore direct evidence that the prophage pathway was exercised without releasing ColIa/ColB toxin.
+
 ## Conservative recommendations
 
 1. Ship the CirA dispatch fix now; it corrects an implementation conflation without inflating any biological parameter.
