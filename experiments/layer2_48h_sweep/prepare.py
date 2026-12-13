@@ -51,11 +51,13 @@ def build_layer2_arm_config(
     if arm == "producer":
         strains = [
             {
+                "type": 1,
                 "name": "ColE2_producer",
                 "count": 10,
                 "plasmids": ["ColE2"],
             },
             {
+                "type": 2,
                 "name": "sensitive",
                 "count": 10,
                 "plasmids": [],
@@ -64,11 +66,13 @@ def build_layer2_arm_config(
     else:
         strains = [
             {
+                "type": 1,
                 "name": "null_control",
                 "count": 10,
                 "plasmids": [],
             },
             {
+                "type": 2,
                 "name": "sensitive",
                 "count": 10,
                 "plasmids": [],

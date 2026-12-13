@@ -38,6 +38,9 @@ def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path) -> None:
         assert cfg["closure.enforce_reaction_clip"] is True
         assert float(cfg["qssa.fmm_near_cutoff"]) == pytest.approx(20.0e-6)
         assert float(cfg["layer2"]["bloom_factor"]) == pytest.approx(100.0)
+        strain_types = [s["type"] for s in cfg["initial_strains"]]
+        assert strain_types == [1, 2]
+        assert len(set(strain_types)) == len(strain_types)
 
 
 def test_pr531_hdf5_spot_truncation_check_fails_closed(tmp_path: Path) -> None:
