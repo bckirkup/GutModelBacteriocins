@@ -140,7 +140,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     comparisons = []
     by_cell = {(cell["family"], cell["treatment"], cell["operating_point"]): cell for cell in cells}
-    for (family, treatment, point), unadjusted in list(by_cell.items()):
+    for (family, treatment, point), unadjusted in by_cell.items():
         if point != "unadjusted":
             continue
         reanchored = by_cell.get((family, treatment, "reanchored_y6p36x"))
