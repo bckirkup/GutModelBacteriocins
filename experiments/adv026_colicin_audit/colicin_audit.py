@@ -533,11 +533,15 @@ def summarize_native(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "paired_n": len(pairs),
                 }
                 for metric in ("mortality_lysis", "mortality_colicin", "kills_per_lysis", "tail_median_log10_ratio", "bounded_kill_growth_score", "phage_inductions", "sos_inductions", receptor_key):
-                    p, delta = paired_wilcoxon([number(t.get(metric)) for t, _ in pairs], [number(c.get(metric)) for _, c in pairs])
-                    metrics[f"{metric}_treatment_median"] = median([number(t.get(metric)) for t, _ in pairs])
-                    metrics[f"{metric}_control_median"] = median([number(c.get(metric)) for _, c in pairs])
+                    treatment_values = [number(t.get(metric)) for t, _ in pairs]
+                    control_values = [number(c.get(metric)) for _, c in pairs]
+                    p, delta = paired_wilcoxon(treatment_values, control_values)
+                    p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
+                    metrics[f"{metric}_treatment_median"] = median(treatment_values)
+                    metrics[f"{metric}_control_median"] = median(control_values)
                     metrics[f"{metric}_paired_delta_median"] = delta
                     metrics[f"{metric}_wilcoxon_greater_p"] = p
+                    metrics[f"{metric}_wilcoxon_two_sided_p"] = p_two
                 out.append(metrics)
     return out
 
@@ -559,10 +563,10 @@ def summarize_sensitivity(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             groups.setdefault(key, []).append((producer, ctl))
     for (toxin, assay, iron, burst, kd, half, killrate_mode), pairs in sorted(groups.items(), key=str):
         receptor_key = RECEPTOR_KEY[str(toxin)]
-        tail_p, tail_delta = paired_wilcoxon(
-            [number(t.get("tail_median_log10_ratio")) for t, _ in pairs],
-            [number(c.get("tail_median_log10_ratio")) for _, c in pairs],
-        )
+        tail_values = [number(t.get("tail_median_log10_ratio")) for t, _ in pairs]
+        tail_control_values = [number(c.get("tail_median_log10_ratio")) for _, c in pairs]
+        tail_p, tail_delta = paired_wilcoxon(tail_values, tail_control_values)
+        tail_p_two, _ = paired_wilcoxon(tail_values, tail_control_values, alternative="two-sided")
         kill_p, kill_delta = paired_wilcoxon(
             [number(t.get("mortality_colicin")) for t, _ in pairs],
             [number(c.get("mortality_colicin")) for _, c in pairs],
@@ -587,13 +591,14 @@ def summarize_sensitivity(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "median_bounded_kill_growth_score": median(score),
             "median_tail_separation_dec": tail_delta,
             "tail_wilcoxon_greater_p": tail_p,
+            "tail_wilcoxon_two_sided_p": tail_p_two,
             "mortality_wilcoxon_greater_p": kill_p,
             "mortality_paired_delta_median": kill_delta,
             "median_receptor_expression": median(receptors),
             "min_receptor_expression": min((v for v in receptors if math.isfinite(v)), default=math.nan),
             "dysbiosis_guard_halts": halts,
             "passes_receptor_min_2p7": bool(receptors and min(receptors) >= 2.7),
-            "passes_killing_p_lt_0p05": bool(math.isfinite(tail_p) and tail_p < 0.05),
+            "passes_killing_p_lt_0p05": bool(math.isfinite(tail_p_two) and tail_p_two < 0.05),
         }
         row["passes_lowiron_positive_control_gate"] = bool(
             row["passes_receptor_min_2p7"] and row["passes_killing_p_lt_0p05"] and halts == 0
@@ -683,22 +688,24 @@ def write_report(
         "",
         f"- Paired seeds: `{SEEDS[0]}..{SEEDS[-1]}` (n=10). Horizon `{horizon_s/3600:.2f} h`, high carbon `{CARBON:g} mol/m^3`, locked `yield_carbon={YIELD_CARBON:g}`, exogenous SOS probe `{SOS_PROBE_RATE:g}/s` for the sensitivity sweep.",
         "- Standard assay uses 60 founders/type in the 100 um chemostat cube; `mucosal_density` uses 180 founders/type (3x initial cell count) in the same cube.",
-        "- Low iron is `5e-5 mol/m^3` and iron-replete is `1e-4 mol/m^3`. The sweep uses `chemistry.toxin_evaluation=grid` and `grid_dx=4e-6` so the full local CPU factorial is tractable; the coarser grid is a diagnostic assay setting, not a changed shipped default.",
+        "- Low iron is `5e-5 mol/m^3` and iron-replete is `1e-4 mol/m^3`. The sweep uses `chemistry.toxin_evaluation=grid` and `grid_dx=4e-6` so the local CPU decomposition is tractable; the coarser grid is a diagnostic assay setting, not a changed shipped default.",
+        "- The design is fractional rather than a full cross of every axis: burst x Kd is exhaustive at the low-iron standard assay, while assay scale x iron is crossed at the native and strongest burst/Kd corners. This is the minimum design that separates the CirA fix, potency parameters, density, and iron without a multiply-week local campaign.",
+        "- Kill-null controls keep the producer/lysis carriage cost but have both kill rates set to zero, so their receptor-mediated toxin field cannot feed back into growth, mortality, or RNG consumption. Those controls therefore use exact direct QSSA rather than the FMM approximation as a runtime-only optimization; producer arms remain grid+FMM throughout.",
         "- ColB protease half-life is held at the shipped 900 s throughout: existing `plasmid_overrides` rejects `protease_half_life`, and adding that key would require the explicitly forbidden `src/io/*` parser path. The requested 900/1800 s axis is therefore reported as blocked-by-scope rather than silently emulated.",
-        "- Native verification forces lysogen prevalence and active-inducible fraction to 1.0 and uses the murine/SOS prophage preset `k_spont=2e-6/s` so prophage lysis is exercised often enough locally; plasmid `phage_induction_rate` remains the shipped native `1e-4` per generation.",
+        "- Native verification disables the artificial sensitivity-probe `sos_basal_rate`; otherwise every elapsed probe SOS timer would lyse the cell and release toxin, making the 'native' arm another exogenous-lysis assay. It forces lysogen prevalence and active-inducible fraction to 1.0 and uses the murine/SOS prophage preset `k_spont=2e-6/s` so prophage lysis is exercised often enough locally; plasmid `phage_induction_rate` remains the shipped native `1e-4` per generation.",
         f"- Rows: `{len(rows)}` of `{planned_count}` planned; missing `{missing_count}`; execution/analysis failures `{failures}`; non-horizon/dysbiosis terminations `{halts}`.",
         f"- Audit completeness: `{completeness_text}`.",
         "",
         "## Sensitivity sweep",
         "",
-        "| toxin | assay | iron | burst | Kd nM | half-life s | kill rate | lyses | kills | kills/lysis | bounded score | tail sep dec | p | receptor | gate |",
+        "| toxin | assay | iron | burst | Kd nM | half-life s | kill rate | lyses | kills | kills/lysis | bounded score | tail sep dec | p 1-sided/2-sided | receptor | gate |",
         "|---|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for r in sorted(sensitivity, key=lambda x: (str(x["toxin"]), str(x["assay"]), str(x["iron_mode"]), number(x["kd"]), number(x["burst_size"]), number(x["half_life"]))):
         lines.append(
             f"| {r['toxin']} | {r['assay']} | {r['iron_mode']} | {number(r['burst_size']):.0e} | {number(r['kd'])*1e6:.1f} | {number(r['half_life']):.0f} | {r['killrate_mode']} | "
             f"{number(r['median_mortality_lysis']):.1f} | {number(r['median_mortality_colicin']):.1f} | {number(r['median_kills_per_lysis']):.3g} | "
-            f"{number(r['median_bounded_kill_growth_score']):.3g} | {number(r['median_tail_separation_dec']):.3g} | {number(r['tail_wilcoxon_greater_p']):.3g} | "
+            f"{number(r['median_bounded_kill_growth_score']):.3g} | {number(r['median_tail_separation_dec']):.3g} | {number(r['tail_wilcoxon_greater_p']):.3g}/{number(r['tail_wilcoxon_two_sided_p']):.3g} | "
             f"{number(r['median_receptor_expression']):.2f} | {'PASS' if audit_complete and r.get('passes_full_positive_control_gate') else ('incomplete' if not audit_complete else 'no')} |"
         )
     lines.extend([
@@ -737,7 +744,7 @@ def write_report(
             f"median lyses {number(row.get('median_mortality_lysis')):.1f}, "
             f"colicin deaths {number(row.get('median_mortality_colicin')):.1f}, "
             f"tail separation {number(row.get('median_tail_separation_dec')):.3g} dec, "
-            f"tail p {number(row.get('tail_wilcoxon_greater_p')):.3g}, "
+            f"tail p {number(row.get('tail_wilcoxon_greater_p')):.3g} one-sided/{number(row.get('tail_wilcoxon_two_sided_p')):.3g} two-sided, "
             f"bounded score {number(row.get('median_bounded_kill_growth_score')):.3g}"
         )
 
@@ -760,7 +767,7 @@ def write_report(
         "",
         "## Native PHAGE_LYSIS verification",
         "",
-        "| toxin | iron | contrast | paired n | treatment lysis | control lysis | treatment colicin kills | control colicin kills | kills/lysis delta | tail p | bounded p | receptor median |",
+        "| toxin | iron | contrast | paired n | treatment lysis | control lysis | treatment colicin kills | control colicin kills | kills/lysis delta | tail p 1-sided/2-sided | bounded p 1-sided/2-sided | receptor median |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for r in native:
@@ -769,8 +776,8 @@ def write_report(
             f"| {r['toxin']} | {r['iron_mode']} | {r['treatment']} - {r['control']} | {r['paired_n']} | "
             f"{number(r.get('mortality_lysis_treatment_median')):.1f} | {number(r.get('mortality_lysis_control_median')):.1f} | "
             f"{number(r.get('mortality_colicin_treatment_median')):.1f} | {number(r.get('mortality_colicin_control_median')):.1f} | "
-            f"{number(r.get('kills_per_lysis_paired_delta_median')):.3g} | {number(r.get('tail_median_log10_ratio_wilcoxon_greater_p')):.3g} | "
-            f"{number(r.get('bounded_kill_growth_score_wilcoxon_greater_p')):.3g} | {number(r.get(receptor_key + '_treatment_median')):.2f} |"
+            f"{number(r.get('kills_per_lysis_paired_delta_median')):.3g} | {number(r.get('tail_median_log10_ratio_wilcoxon_greater_p')):.3g}/{number(r.get('tail_median_log10_ratio_wilcoxon_two_sided_p')):.3g} | "
+            f"{number(r.get('bounded_kill_growth_score_wilcoxon_greater_p')):.3g}/{number(r.get('bounded_kill_growth_score_wilcoxon_two_sided_p')):.3g} | {number(r.get(receptor_key + '_treatment_median')):.2f} |"
         )
     lines.extend([
         "",
@@ -778,7 +785,7 @@ def write_report(
         "",
         "1. Ship the CirA dispatch fix now; it corrects an implementation conflation without inflating any biological parameter.",
         "2. Do **not** change shipped `burst_size`, `Kd`, or protease half-life defaults from this audit alone. The sweep is an assay/implementation sensitivity surface under an exogenous SOS probe, and the coarse-grid diagnostic numerics are deliberately different from the PR #534 assay.",
-        "3. Before locking literature-aligned ColIa/ColB defaults, resolve the two structural gaps: species-resolved CirA toxin fields for mixed ColIa/MccV exposure, and explicit coupling (or documented non-coupling) between prophage induction and Group B colicin burst release.",
+        "3. Treat the native zero-killing result as structural, not as evidence that Group B colicins are biologically inert: prophage lysis is exercised but releases no toxin, and the independent plasmid-local `phage_induction_rate=1e-4/generation` is too rare to fire in these 6 h local populations. Before locking literature-aligned ColIa/ColB defaults, resolve the two structural gaps: species-resolved CirA toxin fields for mixed ColIa/MccV exposure, and explicit coupling (or documented non-coupling) between prophage induction and Group B colicin burst release.",
         "4. A minimal follow-up parser change should add `plasmid_overrides.<plasmid>.protease_half_life` before the deferred ColB 900/1800 s axis is interpreted. Any parameter update should then be justified from primary literature and relocked through the positive-control gate in the standard grid assay, not extrapolated solely from this fast local decomposition.",
         "",
         "Lightweight machine-readable outputs: `COLIA_COLB_SENSITIVITY.csv`, `COLIA_COLB_NATIVE_CONTRASTS.csv`, `COLIA_COLB_AUDIT_ROWS.csv`, and `COLIA_COLB_AUDIT_SUMMARY.json`. Raw HDF5 files are deleted immediately after metric extraction.",
