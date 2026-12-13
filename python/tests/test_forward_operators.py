@@ -670,14 +670,37 @@ class TestAdv025ProvenanceConverters:
     def test_superficial_vs_deep_mucus_strata_partition(self) -> None:
         from gut_ibm_tools.forward_ops.units import convert_mucus_strata
 
+        # Concentration units must average per stratum (invariant to unequal sample counts).
         z = np.array([10e-6, 25e-6, 45e-6, 60e-6, 85e-6])
         vals = np.array([100.0, 200.0, 50.0, 40.0, 30.0])
         strata = convert_mucus_strata(z, vals, mucus_thickness_m=100e-6, deep_boundary_m=50e-6)
         assert strata["deep"].matrix == SampleMatrix.DEEP_MUCUS
         assert strata["superficial"].matrix == SampleMatrix.SUPERFICIAL_MUCUS
-        assert float(strata["deep"].value) == pytest.approx(350.0)
-        assert float(strata["superficial"].value) == pytest.approx(70.0)
-        assert float(strata["superficial_to_deep_ratio"].value) == pytest.approx(70.0 / 350.0)
+        assert float(strata["deep"].value) == pytest.approx(350.0 / 3.0)
+        assert float(strata["superficial"].value) == pytest.approx(35.0)
+        assert float(strata["superficial_to_deep_ratio"].value) == pytest.approx(35.0 / (350.0 / 3.0))
+
+        # Identical concentrations across 3 deep vs 1 superficial sample must yield ratio 1.0.
+        uniform = convert_mucus_strata(
+            np.array([10e-6, 20e-6, 30e-6, 80e-6]),
+            np.array([1.0e6, 1.0e6, 1.0e6, 1.0e6]),
+            mucus_thickness_m=100e-6,
+            deep_boundary_m=50e-6,
+        )
+        assert float(uniform["deep"].value) == pytest.approx(1.0e6)
+        assert float(uniform["superficial"].value) == pytest.approx(1.0e6)
+        assert float(uniform["superficial_to_deep_ratio"].value) == pytest.approx(1.0)
+
+        # Extensive per-biopsy totals sum per stratum.
+        counts = convert_mucus_strata(
+            z,
+            vals,
+            unit=AssayUnit.CFU_PER_BIOPSY,
+            mucus_thickness_m=100e-6,
+            deep_boundary_m=50e-6,
+        )
+        assert float(counts["deep"].value) == pytest.approx(350.0)
+        assert float(counts["superficial"].value) == pytest.approx(70.0)
 
 
 class TestAdv025MicroscopyAndScopeSplit:

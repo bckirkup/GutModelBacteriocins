@@ -403,8 +403,15 @@ def convert_mucus_strata(
 
     deep_mask = (z >= 0.0) & (z < boundary)
     sup_mask = (z >= boundary) & (z <= thickness)
-    deep_val = float(np.sum(vals[deep_mask]))
-    sup_val = float(np.sum(vals[sup_mask]))
+    is_extensive_count = unit == AssayUnit.CFU_PER_BIOPSY
+    if is_extensive_count:
+        deep_val = float(np.sum(vals[deep_mask])) if np.any(deep_mask) else 0.0
+        sup_val = float(np.sum(vals[sup_mask])) if np.any(sup_mask) else 0.0
+        agg_mode = "sum"
+    else:
+        deep_val = float(np.mean(vals[deep_mask])) if np.any(deep_mask) else 0.0
+        sup_val = float(np.mean(vals[sup_mask])) if np.any(sup_mask) else 0.0
+        agg_mode = "mean"
     ratio_val = float(sup_val / deep_val) if deep_val > 0.0 else 0.0
 
     params: dict[str, float | str] = {
@@ -412,6 +419,7 @@ def convert_mucus_strata(
         "deep_boundary_m": boundary,
         "n_deep_points": float(np.sum(deep_mask)),
         "n_superficial_points": float(np.sum(sup_mask)),
+        "aggregation": agg_mode,
     }
     assumptions = (
         "epithelial_origin_at_z_zero",
