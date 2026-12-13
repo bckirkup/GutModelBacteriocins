@@ -44,7 +44,6 @@ RECEPTOR_KEY = {"ColIa": "final_mean_receptor_cira", "ColB": "final_mean_recepto
 PRODUCER_TREATMENT = {"ColIa": "colIa_producer", "ColB": "colB_producer"}
 KILL_NULL_TREATMENT = {"ColIa": "colIa_kill_null", "ColB": "colB_kill_null"}
 NATIVE_HALF_LIFE = {"ColIa": 2400.0, "ColB": 900.0}
-BEST_HALF_LIFE = {"ColIa": 2400.0, "ColB": 1800.0}
 
 PROPHAGE_CONFIG = {
     "enabled": True,
@@ -93,7 +92,6 @@ def base_config(
     toxin: str | None,
     burst_size: float | None,
     kd: float | None,
-    half_life: float | None,
     killrate_mode: str,
     native_prophage: bool,
     horizon_s: float,
@@ -199,9 +197,19 @@ def plan_jobs(horizon_s: float) -> list[dict[str, Any]]:
             for kd in (NATIVE_KD[toxin], 0.5e-6):
                 for half_life in half_lives:
                     blocks = {"core_burst_kd"}
-                    if burst == 1.0e4 and kd == NATIVE_KD[toxin] and half_life == NATIVE_HALF_LIFE[toxin]:
+                    native_case = (
+                        math.isclose(burst, 1.0e4, rel_tol=1.0e-12)
+                        and math.isclose(kd, NATIVE_KD[toxin], rel_tol=1.0e-12)
+                        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
+                    )
+                    best_case = (
+                        math.isclose(burst, 1.0e5, rel_tol=1.0e-12)
+                        and math.isclose(kd, 0.5e-6, rel_tol=1.0e-12)
+                        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
+                    )
+                    if native_case:
                         blocks.add("native_parameters")
-                    if burst == 1.0e5 and kd == 0.5e-6 and half_life == BEST_HALF_LIFE[toxin]:
+                    if best_case:
                         blocks.add("best_case_parameters")
                     add(
                         blocks=blocks,
@@ -234,11 +242,11 @@ def plan_jobs(horizon_s: float) -> list[dict[str, Any]]:
 
     # Orthogonal assay-scale x iron verification for native and best-case parameterizations.
     parameter_cases = {
-        "native": (1.0e4, None, None),
-        "best_case": (1.0e5, 0.5e-6, None),
+        "native": (1.0e4, None),
+        "best_case": (1.0e5, 0.5e-6),
     }
     for toxin in TOXINS:
-        for case_name, (burst, kd, best_half) in parameter_cases.items():
+        for case_name, (burst, kd) in parameter_cases.items():
             for assay in ("standard", "mucosal_density"):
                 for iron_label, iron in (("low", LOW_IRON), ("replete", REPLETE_IRON)):
                     half = NATIVE_HALF_LIFE[toxin]
@@ -322,7 +330,6 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
             toxin=None if item["toxin"] == "none" else item["toxin"],
             burst_size=item["burst_size"],
             kd=item["kd"],
-            half_life=item["half_life"],
             killrate_mode=item["killrate_mode"],
             native_prophage=bool(item["native_prophage"]),
             horizon_s=horizon_s,
@@ -447,7 +454,7 @@ def median(values: list[float]) -> float:
 
 def paired_wilcoxon(treatment: list[float], control: list[float], alternative: str = "greater") -> tuple[float, float]:
     diffs = [t - c for t, c in zip(treatment, control, strict=True) if math.isfinite(t) and math.isfinite(c)]
-    nonzero = [d for d in diffs if d != 0.0]
+    nonzero = [d for d in diffs if abs(d) > 0.0]
     if len(nonzero) < 3:
         return math.nan, median(diffs)
     try:
