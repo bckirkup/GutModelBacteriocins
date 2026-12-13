@@ -29,6 +29,10 @@ from typing import Any
 import h5py
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics  # noqa: E402
+
 OUT = REPO / "experiments/advisory_cycle1_phase3/out"
 BIN = REPO / "build-serial/gut_ibm"
 BASE_L3_CFG = (
@@ -99,7 +103,7 @@ def chain_base(seed: int, tag: str) -> dict[str, Any]:
     l3["provenance_file"] = str(OUT / f"{tag}_seed{seed}_prov.json")
     base["metabolism.yield_carbon"] = 0.5
     base["_comment"] = [f"Phase 3 chain sweep tag={tag} seed={seed}"]
-    return base
+    return pin_and_validate_campaign_numerics(base, f"phase3_sweeps:{tag}")
 
 
 def extract_chain(tag: str, seed: int, stool_g: float, rc: int, rt: float) -> dict[str, Any]:
@@ -171,7 +175,7 @@ def run_chain_job(job: tuple[str, int, dict[str, Any], bool]) -> dict[str, Any]:
 
 
 def patch_base(seed: int, h5_path: Path, horizon_s: float = PATCH_HORIZON_S) -> dict[str, Any]:
-    return {
+    cfg = {
         "seed": seed,
         "total_time": horizon_s,
         "bio_dt": 60.0,
@@ -224,6 +228,7 @@ def patch_base(seed: int, h5_path: Path, horizon_s: float = PATCH_HORIZON_S) -> 
             }
         },
     }
+    return pin_and_validate_campaign_numerics(cfg, "phase3_sweeps:patch")
 
 
 def extract_patch(tag: str, seed: int, h5_path: Path, rc: int, rt: float) -> dict[str, Any]:

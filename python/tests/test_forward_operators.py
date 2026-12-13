@@ -553,3 +553,244 @@ class TestForwardOperatorRegressionFindings:
                 replicates_per_mouse=1,
                 unit=AssayUnit.CFU_PER_G_FECES,
             )
+
+
+class TestAdv025ProvenanceConverters:
+    """Unit tests for ADV-025 provenance-stamped Pillar 2 unit converters."""
+
+    def test_biopsy_mass_roundtrip_and_cells_per_ml_conversion(self) -> None:
+        from gut_ibm_tools.forward_ops.units import convert_biopsy_mass
+
+        per_biopsy = AssayQuantity(
+            5.0e4,
+            unit=AssayUnit.CFU_PER_BIOPSY,
+            matrix=SampleMatrix.BIOPSY,
+            target_scope=TargetScope.FOCAL_E_COLI,
+            label="mucosa",
+        )
+        per_mg = convert_biopsy_mass(per_biopsy, biopsy_mass_mg=5.0)
+        assert per_mg.unit == AssayUnit.CFU_PER_MG_BIOPSY
+        assert float(per_mg.value) == pytest.approx(1.0e4)
+        assert per_mg.provenance is not None
+        assert per_mg.provenance.converter == "convert_biopsy_mass"
+        assert "MUC-QPCR-01" in per_mg.provenance.target_ids
+
+        back = convert_biopsy_mass(
+            per_mg,
+            biopsy_mass_mg=5.0,
+            target_unit=AssayUnit.CFU_PER_BIOPSY,
+        )
+        assert float(back.value) == pytest.approx(5.0e4)
+
+        cells = AssayQuantity(
+            1.0e8,
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.FOCAL_E_COLI,
+        )
+        from_cells = convert_biopsy_mass(cells, mucus_density_g_per_ml=1.0)
+        assert float(from_cells.value) == pytest.approx(1.0e5)
+
+        with pytest.raises(IncompatibleDenominatorError):
+            convert_biopsy_mass(
+                AssayQuantity(
+                    10.0,
+                    unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+                    matrix=SampleMatrix.MUCUS,
+                    target_scope=TargetScope.WHOLE_MICROBIOME,
+                )
+            )
+
+    def test_16s_operon_copy_number_conversion_and_roundtrip(self) -> None:
+        from gut_ibm_tools.forward_ops.units import convert_16s_operon_copies
+
+        cells = AssayQuantity(
+            1.0e8,
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.FOCAL_E_COLI,
+        )
+        copies = convert_16s_operon_copies(
+            cells,
+            copies_per_genome=7.0,
+            extraction_efficiency=0.8,
+        )
+        assert copies.unit == AssayUnit.QPCR_COPIES_PER_MG
+        assert float(copies.value) == pytest.approx(1.0e5 * 7.0 * 0.8)
+        assert copies.provenance is not None
+        assert copies.provenance.parameters["copies_per_genome"] == pytest.approx(7.0)
+
+        recovered = convert_16s_operon_copies(
+            copies,
+            copies_per_genome=7.0,
+            extraction_efficiency=0.8,
+            target_unit=AssayUnit.CELLS_PER_ML,
+        )
+        assert float(recovered.value) == pytest.approx(1.0e8)
+
+    def test_whole_microbiome_relative_abundance_and_mismatch_guard(self) -> None:
+        from gut_ibm_tools.forward_ops.units import (
+            convert_whole_microbiome_relative_abundance,
+        )
+
+        focal = AssayQuantity(
+            1.0e7,
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.FOCAL_E_COLI,
+        )
+        background = AssayQuantity(
+            9.9e8,
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+        )
+        rel = convert_whole_microbiome_relative_abundance(
+            focal,
+            background,
+            focal_16s_copies=7.0,
+            background_16s_copies=4.2,
+        )
+        expected = 100.0 * (1.0e7 * 7.0) / (1.0e7 * 7.0 + 9.9e8 * 4.2)
+        assert rel.unit == AssayUnit.RELATIVE_ABUNDANCE_PERCENT
+        assert rel.target_scope == TargetScope.WHOLE_MICROBIOME
+        assert float(rel.value) == pytest.approx(expected, rel=1e-6)
+        assert rel.provenance is not None
+        assert "MUC-16S-01" in rel.provenance.target_ids
+
+        wrong_matrix = AssayQuantity(
+            9.9e8,
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.FECES,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+        )
+        with pytest.raises(IncompatibleDenominatorError):
+            convert_whole_microbiome_relative_abundance(focal, wrong_matrix)
+
+    def test_superficial_vs_deep_mucus_strata_partition(self) -> None:
+        from gut_ibm_tools.forward_ops.units import convert_mucus_strata
+
+        z = np.array([10e-6, 25e-6, 45e-6, 60e-6, 85e-6])
+        vals = np.array([100.0, 200.0, 50.0, 40.0, 30.0])
+        strata = convert_mucus_strata(z, vals, mucus_thickness_m=100e-6, deep_boundary_m=50e-6)
+        assert strata["deep"].matrix == SampleMatrix.DEEP_MUCUS
+        assert strata["superficial"].matrix == SampleMatrix.SUPERFICIAL_MUCUS
+        assert float(strata["deep"].value) == pytest.approx(350.0)
+        assert float(strata["superficial"].value) == pytest.approx(70.0)
+        assert float(strata["superficial_to_deep_ratio"].value) == pytest.approx(70.0 / 350.0)
+
+
+class TestAdv025MicroscopyAndScopeSplit:
+    """Unit tests for 75 um open-FOV crypt lattice, radial z-slices, and scope split."""
+
+    def test_crypt_lattice_fov_enforces_cap_unprobed_flora_and_enrichment(self) -> None:
+        from gut_ibm_tools.forward_ops.microscopy import (
+            CryptLatticeConfig,
+            build_crypt_lattice_fov,
+            export_radial_z_slices,
+            growth_coupled_rrna_fluorescence,
+        )
+
+        cfg = CryptLatticeConfig()
+        centers = cfg.crypt_centers_m
+        assert len(centers) == 9  # 3x3 lattice in 75 um x 75 um open FOV
+
+        # Place 24 focal cells in crypts and 6 in exposed inter-crypt mucus (no N<=1 washout)
+        rng = np.random.default_rng(2026)
+        crypt_pts = np.column_stack([
+            centers[np.arange(24) % len(centers), 0] + rng.uniform(-2e-6, 2e-6, 24),
+            centers[np.arange(24) % len(centers), 1] + rng.uniform(-2e-6, 2e-6, 24),
+            rng.uniform(5e-6, 40e-6, 24),
+        ])
+        exposed_pts = np.column_stack([
+            np.full(6, 2.0e-6),
+            np.linspace(5e-6, 70e-6, 6),
+            rng.uniform(55e-6, 90e-6, 6),
+        ])
+        positions = np.vstack([crypt_pts, exposed_pts])
+        mu_realized = np.concatenate([np.full(24, 4.5e-4), np.full(6, 1.0e-4)])
+        mu_max = 5.0e-4
+
+        rrna = growth_coupled_rrna_fluorescence(mu_realized, mu_max)
+        assert float(np.mean(rrna[:24])) > float(np.mean(rrna[24:]))
+
+        fov = build_crypt_lattice_fov(positions, mu_realized, mu_max, config=cfg, rng=rng)
+        assert fov["fov_width_m"] == pytest.approx(75.0e-6)
+        assert fov["focal_ecoli_fraction"] < 0.122
+        assert fov["unprobed_flora_fraction"] == pytest.approx(0.17, abs=0.01)
+        assert fov["exposed_washout_artifact"] is False
+        assert fov["crypt_to_exposed_density_ratio"] > 5.0
+
+        radial = export_radial_z_slices(
+            fov["focal_positions_m"],
+            fov["focal_intensities"],
+            config=cfg,
+            rng=rng,
+        )
+        assert radial["n_slices"] == len(cfg.z_slice_centers_m)
+        assert radial["deep_to_superficial_intensity_ratio"] > 1.0
+        assert "SPAT-08" in radial["target_ids"]
+
+    def test_explicit_strain_vs_multi_species_scoring_split(self) -> None:
+        from gut_ibm_tools.forward_ops.detection import score_detection_by_scope
+        from gut_ibm_tools.forward_ops.hierarchy import split_hierarchical_scoring
+
+        strain_counts = np.array([[[[998.0, 1.0, 1.0], [998.0, 1.0, 1.0]]]])
+        strain_spec = HierarchySpec(
+            n_cages=1,
+            mice_per_cage=1,
+            replicates_per_mouse=2,
+            unit=AssayUnit.STRAIN_FRACTION,
+            target_scope=TargetScope.STRAIN_WITHIN_E_COLI,
+        )
+        strain_obs = apply_amplicon_sequencing_to_hierarchy(
+            export_hierarchical_samples(strain_counts, strain_spec),
+            n_reads=500,
+            lod_fraction=0.01,
+            rng=np.random.default_rng(11),
+        )
+
+        comm_counts = np.array([[[[25.0, 975.0], [30.0, 970.0]]]])
+        comm_spec = HierarchySpec(
+            n_cages=1,
+            mice_per_cage=1,
+            replicates_per_mouse=2,
+            unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+            target_scope=TargetScope.MULTI_SPECIES_GUT,
+        )
+        comm_obs = apply_amplicon_sequencing_to_hierarchy(
+            export_hierarchical_samples(comm_counts, comm_spec),
+            n_reads=500,
+            lod_fraction=0.01,
+            rng=np.random.default_rng(12),
+        )
+
+        split = split_hierarchical_scoring(strain_obs + comm_obs, focal_indices=(0,))
+        assert split["strain_within_e_coli"]["n_observations"] == 2
+        assert split["multi_species_gut"]["n_observations"] == 2
+        assert split["strain_within_e_coli"]["single_strain_dominant_fraction"] == pytest.approx(1.0)
+        assert split["multi_species_gut"]["mean_focal_community_fraction"] < 0.1
+
+        with pytest.raises(IncompatibleDenominatorError):
+            score_detection_by_scope(
+                strain_obs[0].outcome,
+                target_scope=TargetScope.FOCAL_E_COLI,
+            )
+
+    def test_capability_summary_json_lifts_evaluability_above_50_percent(self, tmp_path) -> None:
+        import json
+
+        from gut_ibm_tools.forward_ops.capabilities import (
+            build_forward_ops_capability_summary,
+            export_forward_ops_capability_summary,
+        )
+
+        summary = build_forward_ops_capability_summary()
+        assert summary["summary"]["total_held_out_targets"] == 32
+        assert summary["summary"]["evaluable_targets"] >= 16
+        assert summary["summary"]["meets_50pct_gate"] is True
+
+        out = export_forward_ops_capability_summary(tmp_path / "cap.json")
+        loaded = json.loads(out.read_text(encoding="utf-8"))
+        assert loaded["summary"]["total_held_out_targets"] == 32
+        assert len(loaded["targets"]) == 32

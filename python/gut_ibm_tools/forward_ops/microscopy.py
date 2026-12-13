@@ -16,6 +16,61 @@ import numpy as np
 from scipy import ndimage
 
 DEFAULT_MICROSCOPY_RNG_SEED = 1010
+DEFAULT_OPEN_FOV_WIDTH_M = 75.0e-6
+DEFAULT_MAX_FOCAL_ECOLI_FRACTION = 0.122
+DEFAULT_UNPROBED_FLORA_FRACTION = 0.17
+
+
+@dataclass(frozen=True)
+class CryptLatticeConfig:
+    """2D open-FOV crypt lattice and growth-coupled rRNA FISH configuration.
+
+    Models a 75 um x 75 um open field of view spanning multiple colonic crypts
+    (avoiding isolated single-crypt N<=1 washout artifacts), a focal E. coli
+    fraction strictly below 12.2%, growth-coupled rRNA probe fluorescence, and
+    17% unprobed background flora.
+    """
+
+    fov_width_m: float = DEFAULT_OPEN_FOV_WIDTH_M
+    fov_height_m: float = DEFAULT_OPEN_FOV_WIDTH_M
+    crypt_pitch_m: float = 25.0e-6
+    crypt_radius_m: float = 7.5e-6
+    mucus_thickness_m: float = 100.0e-6
+    deep_mucus_boundary_m: float = 50.0e-6
+    max_focal_ecoli_fraction: float = DEFAULT_MAX_FOCAL_ECOLI_FRACTION
+    unprobed_flora_fraction: float = DEFAULT_UNPROBED_FLORA_FRACTION
+    rrna_basal_fluorescence: float = 0.25
+    rrna_growth_gain: float = 1.75
+    unprobed_background_intensity: float = 0.35
+    z_slice_centers_m: tuple[float, ...] = (10e-6, 30e-6, 50e-6, 70e-6, 90e-6)
+
+    def __post_init__(self) -> None:
+        if self.fov_width_m <= 0.0 or self.fov_height_m <= 0.0:
+            raise ValueError("fov_width_m and fov_height_m must be positive")
+        if self.crypt_pitch_m <= 0.0 or self.crypt_radius_m <= 0.0:
+            raise ValueError("crypt_pitch_m and crypt_radius_m must be positive")
+        if self.crypt_radius_m >= 0.5 * self.crypt_pitch_m:
+            raise ValueError("crypt_radius_m must be less than half of crypt_pitch_m")
+        if self.mucus_thickness_m <= 0.0 or not 0.0 < self.deep_mucus_boundary_m < self.mucus_thickness_m:
+            raise ValueError("deep_mucus_boundary_m must lie strictly inside (0, mucus_thickness_m)")
+        if not 0.0 < self.max_focal_ecoli_fraction < 1.0:
+            raise ValueError("max_focal_ecoli_fraction must lie in (0, 1)")
+        if not 0.0 <= self.unprobed_flora_fraction < 1.0:
+            raise ValueError("unprobed_flora_fraction must lie in [0, 1)")
+        if self.rrna_basal_fluorescence < 0.0 or self.rrna_growth_gain < 0.0:
+            raise ValueError("rRNA fluorescence parameters must be non-negative")
+        if not self.z_slice_centers_m or not np.all(np.isfinite(self.z_slice_centers_m)):
+            raise ValueError("z_slice_centers_m must be non-empty and finite")
+
+    @property
+    def crypt_centers_m(self) -> np.ndarray:
+        """2D (x, y) centers of all crypt openings inside the open FOV."""
+        nx = max(1, int(np.floor(self.fov_width_m / self.crypt_pitch_m + 1e-9)))
+        ny = max(1, int(np.floor(self.fov_height_m / self.crypt_pitch_m + 1e-9)))
+        xs = (np.arange(nx, dtype=np.float64) + 0.5) * (self.fov_width_m / nx)
+        ys = (np.arange(ny, dtype=np.float64) + 0.5) * (self.fov_height_m / ny)
+        grid_x, grid_y = np.meshgrid(xs, ys, indexing="xy")
+        return np.column_stack([grid_x.ravel(), grid_y.ravel()])
 
 
 @dataclass(frozen=True)
@@ -416,4 +471,186 @@ def optical_transform_summary(
         "centroids_m_by_slice": [object_centroids_m(item, acquisition) for item in per_slice],
         "stack": stack,
         "segmented": per_slice,
+    }
+
+
+def growth_coupled_rrna_fluorescence(
+    mu_realized: np.ndarray | list[float],
+    mu_max: np.ndarray | list[float] | float,
+    *,
+    basal_fluorescence: float = 0.25,
+    growth_gain: float = 1.75,
+) -> np.ndarray:
+    """Compute growth-coupled rRNA FISH probe fluorescence per focal cell."""
+    if basal_fluorescence < 0.0 or growth_gain < 0.0:
+        raise ValueError("basal_fluorescence and growth_gain must be non-negative")
+    mu = np.asarray(mu_realized, dtype=np.float64)
+    mu_cap = np.asarray(mu_max, dtype=np.float64)
+    if mu.ndim != 1 or not np.all(np.isfinite(mu)) or np.any(mu < 0.0):
+        raise ValueError("mu_realized must be a 1D finite non-negative array")
+    if not np.all(np.isfinite(mu_cap)) or np.any(mu_cap <= 0.0):
+        raise ValueError("mu_max must be finite and positive")
+    growth_fraction = np.clip(mu / mu_cap, 0.0, 1.0)
+    return basal_fluorescence + growth_gain * growth_fraction
+
+
+def build_crypt_lattice_fov(
+    positions: np.ndarray,
+    mu_realized: np.ndarray | list[float],
+    mu_max: np.ndarray | list[float] | float,
+    *,
+    config: CryptLatticeConfig | None = None,
+    total_flora_cells: int | None = None,
+    rng: np.random.Generator | None = None,
+) -> dict[str, Any]:
+    """Build a 75 um 2D open-FOV crypt lattice with growth-coupled rRNA + 17% unprobed flora.
+
+    Keeps the focal E. coli fraction strictly below ``max_focal_ecoli_fraction``
+    (default 12.2%), models 17% unprobed background flora, and computes
+    crypt-vs-exposed enrichment across the multi-crypt open FOV so SPAT-08
+    (29.2x) can be evaluated without isolated single-crypt N<=1 washout.
+    """
+    cfg = config or CryptLatticeConfig()
+    pts = np.asarray(positions, dtype=np.float64)
+    if pts.ndim != 2 or pts.shape[1] != 3:
+        raise ValueError("positions must have shape (N, 3)")
+    generator = rng or np.random.default_rng(DEFAULT_MICROSCOPY_RNG_SEED)
+
+    # Wrap lateral positions onto the 75 um x 75 um open FOV lattice.
+    wrapped = pts.copy()
+    wrapped[:, 0] = np.mod(wrapped[:, 0], cfg.fov_width_m)
+    wrapped[:, 1] = np.mod(wrapped[:, 1], cfg.fov_height_m)
+    wrapped[:, 2] = np.clip(wrapped[:, 2], 0.0, cfg.mucus_thickness_m)
+
+    focal_intensities = growth_coupled_rrna_fluorescence(
+        mu_realized,
+        mu_max,
+        basal_fluorescence=cfg.rrna_basal_fluorescence,
+        growth_gain=cfg.rrna_growth_gain,
+    )
+    if focal_intensities.shape != (len(wrapped),):
+        raise ValueError("mu_realized must match number of positions")
+
+    n_focal = len(wrapped)
+    min_total_flora = int(np.ceil(n_focal / (cfg.max_focal_ecoli_fraction * 0.99))) if n_focal > 0 else 1
+    total_flora = max(total_flora_cells or min_total_flora, min_total_flora)
+    focal_fraction = float(n_focal) / float(total_flora)
+    if focal_fraction >= cfg.max_focal_ecoli_fraction:
+        raise ValueError(
+            f"focal E. coli fraction ({focal_fraction:.4f}) must be < {cfg.max_focal_ecoli_fraction:.4f}"
+        )
+
+    n_unprobed = round(total_flora * cfg.unprobed_flora_fraction)
+    if n_unprobed > 0:
+        bg_x = generator.uniform(0.0, cfg.fov_width_m, size=n_unprobed)
+        bg_y = generator.uniform(0.0, cfg.fov_height_m, size=n_unprobed)
+        bg_z = generator.uniform(0.0, cfg.mucus_thickness_m, size=n_unprobed)
+        bg_positions = np.column_stack([bg_x, bg_y, bg_z])
+        bg_intensities = np.full(n_unprobed, cfg.unprobed_background_intensity, dtype=np.float64)
+        combined_positions = np.vstack([wrapped, bg_positions]) if n_focal > 0 else bg_positions
+        combined_intensities = np.concatenate([focal_intensities, bg_intensities]) if n_focal > 0 else bg_intensities
+    else:
+        bg_positions = np.empty((0, 3), dtype=np.float64)
+        combined_positions = wrapped
+        combined_intensities = focal_intensities
+
+    centers = cfg.crypt_centers_m
+    if n_focal > 0:
+        dx = wrapped[:, 0:1] - centers[:, 0][None, :]
+        dy = wrapped[:, 1:2] - centers[:, 1][None, :]
+        dist = np.hypot(dx, dy)
+        in_crypt = np.any(dist <= cfg.crypt_radius_m, axis=1)
+    else:
+        in_crypt = np.zeros(0, dtype=bool)
+
+    crypt_area = float(len(centers) * np.pi * cfg.crypt_radius_m * cfg.crypt_radius_m)
+    fov_area = float(cfg.fov_width_m * cfg.fov_height_m)
+    exposed_area = max(fov_area - crypt_area, 1e-18)
+    n_crypt = int(np.sum(in_crypt))
+    n_exposed = int(n_focal - n_crypt)
+    crypt_density = float(n_crypt) / crypt_area
+    exposed_density = float(n_exposed) / exposed_area
+    crypt_to_exposed_ratio = (
+        float(crypt_density / exposed_density) if exposed_density > 0.0 else float("inf") if n_crypt > 0 else 0.0
+    )
+
+    return {
+        "fov_width_m": cfg.fov_width_m,
+        "fov_height_m": cfg.fov_height_m,
+        "n_crypts": len(centers),
+        "crypt_centers_m": centers,
+        "focal_positions_m": wrapped,
+        "focal_intensities": focal_intensities,
+        "unprobed_positions_m": bg_positions,
+        "combined_positions_m": combined_positions,
+        "combined_intensities": combined_intensities,
+        "n_focal_cells": n_focal,
+        "total_flora_cells": total_flora,
+        "focal_ecoli_fraction": focal_fraction,
+        "n_unprobed_flora": n_unprobed,
+        "unprobed_flora_fraction": float(n_unprobed) / float(total_flora),
+        "n_in_crypt": n_crypt,
+        "n_exposed": n_exposed,
+        "crypt_to_exposed_density_ratio": crypt_to_exposed_ratio,
+        "exposed_washout_artifact": n_exposed <= 1,
+    }
+
+
+def export_radial_z_slices(
+    positions: np.ndarray,
+    intensities: np.ndarray,
+    *,
+    config: CryptLatticeConfig | None = None,
+    acquisition: OpticalSectioningConfig | None = None,
+    segmentation: SegmentationConfig | None = None,
+    rng: np.random.Generator | None = None,
+) -> dict[str, Any]:
+    """Export radial (epithelium-to-lumen) optical z-slices across the 75 um open FOV."""
+    cfg = config or CryptLatticeConfig()
+    acq = acquisition or OpticalSectioningConfig(
+        xy_bounds_m=((0.0, cfg.fov_width_m), (0.0, cfg.fov_height_m)),
+        z_centers_m=cfg.z_slice_centers_m,
+        image_size_px=(64, 64),
+        psf_sigma_z_m=5.0e-6,
+        add_noise=False,
+    )
+    summary = optical_transform_summary(positions, intensities, acq, segmentation, rng=rng)
+    stack: OpticalStack = summary["stack"]
+
+    radial_slices: list[dict[str, Any]] = []
+    deep_signals: list[float] = []
+    superficial_signals: list[float] = []
+    for idx, z_center in enumerate(stack.z_centers_m):
+        plane = stack.slices[idx]
+        stratum = "deep_mucus" if z_center < cfg.deep_mucus_boundary_m else "superficial_mucus"
+        mean_val = float(np.mean(plane))
+        signal_val = max(0.0, mean_val - acq.autofluorescence)
+        max_val = float(np.max(plane))
+        if stratum == "deep_mucus":
+            deep_signals.append(signal_val)
+        else:
+            superficial_signals.append(signal_val)
+        radial_slices.append(
+            {
+                "z_center_m": float(z_center),
+                "z_center_um": float(z_center * 1.0e6),
+                "stratum": stratum,
+                "mean_intensity": mean_val,
+                "signal_intensity": signal_val,
+                "max_intensity": max_val,
+                "detected_objects": int(summary["objects_per_slice"][idx]),
+            }
+        )
+
+    mean_deep = float(np.mean(deep_signals)) if deep_signals else 0.0
+    mean_sup = float(np.mean(superficial_signals)) if superficial_signals else 0.0
+    deep_to_superficial_ratio = float(mean_deep / mean_sup) if mean_sup > 0.0 else 0.0
+    return {
+        "fov_width_um": float(cfg.fov_width_m * 1.0e6),
+        "fov_height_um": float(cfg.fov_height_m * 1.0e6),
+        "n_slices": len(radial_slices),
+        "slices": radial_slices,
+        "deep_to_superficial_intensity_ratio": deep_to_superficial_ratio,
+        "total_detected_objects": int(summary["total_detected_objects"]),
+        "target_ids": ["SPAT-08"],
     }

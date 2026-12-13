@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""CPU-Spot-only AWS Batch submitter for the B4 48 h Layer-2 ensemble sweep.
+
+Enforces the strict compute rule:
+  - ONLY submits to CPU Spot (c6i.large, ~0.28 USD/cell) via ``gutibm-cpu-spot``.
+  - Hard-refuses any GPU queue name so the 16-vCPU GPU Spot quota remains free.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from typing import Any
+
+DEFAULT_CPU_SPOT_QUEUE = "gutibm-cpu-spot"
+DEFAULT_REGION = "us-east-1"
+DEFAULT_PROFILE = "gutibm"
+
+CLOUDSHELL_PROVISION_CMD = (
+    "aws batch create-compute-environment --region us-east-1 "
+    "--compute-environment-name gutibm-cpu-spot-ce --type MANAGED --state ENABLED "
+    "--service-role arn:aws:iam::994254241749:role/aws-service-role/batch.amazonaws.com/AWSServiceRoleForBatch "
+    "--compute-resources 'type=SPOT,allocationStrategy=SPOT_CAPACITY_OPTIMIZED,"
+    "minvCpus=0,maxvCpus=64,instanceTypes=[c6i.large,c6i.xlarge],"
+    "subnets=[subnet-0dfd15e585b9b7e84,subnet-013e6340c89680943,subnet-05c53fe19c7c50781,"
+    "subnet-0cdb5a8652bb8f0c6,subnet-019f9335170c600d9,subnet-0e6e3008d9fa8cf5d],"
+    "securityGroupIds=[sg-0842264e2d23e6b5d],"
+    "instanceRole=arn:aws:iam::994254241749:instance-profile/ecsInstanceRole,"
+    "spotIamFleetRole=arn:aws:iam::994254241749:role/AmazonEC2SpotFleetTaggingRole,"
+    "ec2Configuration=[{imageType=ECS_AL2023}]' && "
+    "until [ \"$(aws batch describe-compute-environments --region us-east-1 "
+    "--compute-environments gutibm-cpu-spot-ce --query 'computeEnvironments[0].status' "
+    "--output text)\" = \"VALID\" ]; do sleep 5; done && "
+    "aws batch create-job-queue --region us-east-1 --job-queue-name gutibm-cpu-spot "
+    "--state ENABLED --priority 1 "
+    "--compute-environment-order order=1,computeEnvironment=gutibm-cpu-spot-ce"
+)
+
+
+def validate_cpu_spot_queue_name(queue_name: str) -> None:
+    """Fail closed if a caller attempts to submit to any GPU or non-CPU queue."""
+    lower = queue_name.strip().lower()
+    if not lower:
+        raise ValueError("job queue name must be non-empty")
+    if "gpu" in lower or "g4dn" in lower or "g5" in lower:
+        raise ValueError(
+            f"GPU Batch submission is strictly forbidden for B4 Layer-2 sweep: {queue_name!r}"
+        )
+    if "cpu" not in lower:
+        raise ValueError(
+            f"B4 Layer-2 sweep must target a dedicated CPU Spot queue (e.g. gutibm-cpu-spot), got {queue_name!r}"
+        )
+
+
+def check_queue_ready(
+    queue_name: str,
+    *,
+    region: str = DEFAULT_REGION,
+    profile: str = DEFAULT_PROFILE,
+) -> dict[str, Any]:
+    validate_cpu_spot_queue_name(queue_name)
+    cp = subprocess.run(
+        [
+            "aws",
+            "--profile",
+            profile,
+            "batch",
+            "describe-job-queues",
+            "--region",
+            region,
+            "--job-queues",
+            queue_name,
+            "--output",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if cp.returncode != 0:
+        return {"ready": False, "error": cp.stderr.strip()}
+    payload = json.loads(cp.stdout)
+    queues = payload.get("jobQueues", [])
+    if not queues:
+        return {"ready": False, "error": f"queue {queue_name!r} does not exist"}
+    q = queues[0]
+    ready = q.get("state") == "ENABLED" and q.get("status") == "VALID"
+    return {
+        "ready": ready,
+        "state": q.get("state"),
+        "status": q.get("status"),
+        "queue_arn": q.get("jobQueueArn"),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--job-queue", default=DEFAULT_CPU_SPOT_QUEUE)
+    parser.add_argument("--region", default=DEFAULT_REGION)
+    parser.add_argument("--profile", default=DEFAULT_PROFILE)
+    parser.add_argument("--check-only", action="store_true")
+    args = parser.parse_args()
+
+    validate_cpu_spot_queue_name(args.job_queue)
+    status = check_queue_ready(args.job_queue, region=args.region, profile=args.profile)
+    print(json.dumps(status, indent=2))
+    if not status["ready"]:
+        print("\nCPU Spot Batch queue is not provisioned yet. Provision in CloudShell:\n", file=sys.stderr)
+        print(CLOUDSHELL_PROVISION_CMD, file=sys.stderr)
+        sys.exit(2)
+    if args.check_only:
+        return
+
+
+if __name__ == "__main__":
+    main()

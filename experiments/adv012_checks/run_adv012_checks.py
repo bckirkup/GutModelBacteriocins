@@ -19,6 +19,10 @@ from pathlib import Path
 import h5py
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics  # noqa: E402
+
 OUT = REPO / "experiments/adv012_checks/out"
 LEDGER = REPO / "experiments/adv012_checks/ADV012_PREFIX_BASELINE_LEDGER.md"
 BIN = REPO / "build-serial/gut_ibm"
@@ -32,7 +36,7 @@ CHAIN_TOTAL_S = 259260.0
 # the parameter being varied is the measured constraint; these are sensitivity
 # measurements, not claims about intact mucosal ecology.
 def patch_base(seed, out_h5):
-    return {
+    cfg = {
         "seed": seed,
         "total_time": PATCH_HORIZON_S,
         "bio_dt": 60.0,
@@ -84,6 +88,7 @@ def patch_base(seed, out_h5):
             }
         },
     }
+    return pin_and_validate_campaign_numerics(cfg, "adv012_checks:patch")
 
 
 def anaerobic_patch(seed, out_h5):
@@ -177,7 +182,7 @@ def chain_base(seed, name):
     base["_comment"] = [
         f"ADV-012 chain sensitivity scenario={name}, seed={seed}; generated pre-fix measurement arm"
     ]
-    return base
+    return pin_and_validate_campaign_numerics(base, f"adv012_checks:chain:{name}")
 
 
 def chain_cfg(name, seed):

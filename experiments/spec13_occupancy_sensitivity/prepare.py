@@ -17,10 +17,14 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics  # noqa: E402
 BASELINE_REATTACH_P0 = 0.05
 REATTACH_SCALES: tuple[tuple[str, float], ...] = (
     ("p0_0p1x", 0.1),
@@ -68,7 +72,7 @@ def build_sensitivity_config(
     layer2 = dict(readout.LAYER2)
     layer2["n_patches"] = layer3["n_patches_per_region"]
 
-    return {
+    cfg = {
         "_comment": [
             "Spec 13 Layer-3 mucosal occupancy 2x3 sensitivity arm (Issue #467 / GAP-05).",
             f"arm={arm}, reattach_p0={reattach_p0} ({scale_factor}x baseline {BASELINE_REATTACH_P0}), seed={seed}.",
@@ -89,6 +93,7 @@ def build_sensitivity_config(
         "layer2": layer2,
         "layer3": layer3,
     }
+    return pin_and_validate_campaign_numerics(cfg, f"spec13_occupancy_sensitivity:{stem}")
 
 
 def generate_all(

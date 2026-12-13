@@ -1,0 +1,99 @@
+"""Unit tests for B4 48 h Layer-2 sweep preparation, PR #531 truncation checks, and drift CIs."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load(name: str, rel_path: str):
+    path = REPO_ROOT / rel_path
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path) -> None:
+    prep = _load("l2_prepare", "experiments/layer2_48h_sweep/prepare.py")
+    manifest = prep.generate_manifest(output_dir=tmp_path)
+    assert manifest["n_seeds"] == 20
+    assert manifest["n_cells"] == 40
+    assert manifest["compute_policy"]["instance_type"] == "c6i.large"
+    assert manifest["compute_policy"]["gpu_allowed"] is False
+
+    for cell in manifest["cells"]:
+        cfg = cell["config"]
+        assert float(cfg["metabolism.yield_carbon"]) == pytest.approx(3.18)
+        assert float(cfg["acid_inhibition_Ki"]) == pytest.approx(2.0)
+        assert cfg["qssa.drift_envelope_policy"] == "auto"
+        assert cfg["closure.enforce_reaction_clip"] is True
+        assert float(cfg["qssa.fmm_near_cutoff"]) == pytest.approx(20.0e-6)
+        assert float(cfg["layer2"]["bloom_factor"]) == pytest.approx(100.0)
+
+
+def test_pr531_hdf5_spot_truncation_check_fails_closed(tmp_path: Path) -> None:
+    az = _load("l2_analyze", "experiments/layer2_48h_sweep/analyze.py")
+
+    clean_h5 = tmp_path / "clean.h5"
+    with h5py.File(clean_h5, "w") as fh:
+        fh.create_dataset("summary/step", data=np.array([0, 60, 2880]))
+        fh.create_dataset("summary/time_s", data=np.array([0.0, 3600.0, 172800.0]))
+    res_clean = az.check_hdf5_spot_truncation(clean_h5)
+    assert res_clean["ok"] is True
+    assert res_clean["status"] == "ok"
+
+    trunc_h5 = tmp_path / "truncated_spot.h5"
+    with h5py.File(trunc_h5, "w") as fh:
+        fh.create_dataset("summary/step", data=np.array([1200, 1260, 2880]))
+        fh.create_dataset("summary/time_s", data=np.array([72000.0, 75600.0, 172800.0]))
+    res_trunc = az.check_hdf5_spot_truncation(trunc_h5)
+    assert res_trunc["ok"] is False
+    assert res_trunc["status"] == "truncated_restart_output"
+
+
+def test_paired_drift_ci_and_b4_gates() -> None:
+    az = _load("l2_analyze_ci", "experiments/layer2_48h_sweep/analyze.py")
+    rng = np.random.default_rng(77)
+    records = []
+    for i in range(20):
+        null_d = float(rng.normal(0.0, 0.02))
+        treat_d = null_d + 0.12 + float(rng.normal(0.0, 0.01))
+        records.append(
+            {
+                "seed": 20261221 + i,
+                "treatment_drift": treat_d,
+                "null_drift": null_d,
+                "treatment_bloom_halted_frac": 0.01,
+                "null_bloom_halted_frac": 0.0,
+                "null_segment_excluded": False,
+                "truncation_ok": True,
+            }
+        )
+    summary = az.compute_paired_drift_summary(records, n_bootstrap=500, rng_seed=77)
+    assert summary["gates"]["bloom_halted_lt_5pct"] is True
+    assert summary["gates"]["false_exclusion_pass"] is True
+    assert summary["gates"]["treatment_delta_gt_2sd_null"] is True
+    assert summary["gates"]["all_passed"] is True
+    assert summary["paired_delta_ci95"][0] > 0.0
+
+    # Fail-closed when any seed fails PR #531 truncation check.
+    records[0]["truncation_ok"] = False
+    with pytest.raises(ValueError, match="truncation"):
+        az.compute_paired_drift_summary(records)
+
+
+def test_submit_cpu_spot_hard_refuses_gpu_queues() -> None:
+    sub = _load("l2_submit", "experiments/layer2_48h_sweep/submit_cpu_spot.py")
+    sub.validate_cpu_spot_queue_name("gutibm-cpu-spot")
+    for bad in ("gutibm-gpu-campaign", "gutibm-gpu-practice", "g5-spot-queue"):
+        with pytest.raises(ValueError, match="GPU"):
+            sub.validate_cpu_spot_queue_name(bad)

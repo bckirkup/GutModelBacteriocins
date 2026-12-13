@@ -14,7 +14,12 @@ from typing import Any
 
 import numpy as np
 
+from .units import IncompatibleDenominatorError, TargetScope
+
 DEFAULT_RNG_SEED = 914
+SUPPORTED_SCORING_SCOPES = frozenset(
+    {TargetScope.STRAIN_WITHIN_E_COLI, TargetScope.MULTI_SPECIES_GUT}
+)
 
 
 class DetectionKind(str, Enum):
@@ -259,3 +264,67 @@ def observe_qpcr_copies(
             "recovery_fraction": qpcr.recovery_fraction,
         },
     )
+
+
+def score_detection_by_scope(
+    outcome: DetectionOutcome,
+    *,
+    target_scope: TargetScope,
+    focal_indices: tuple[int, ...] = (0,),
+) -> dict[str, Any]:
+    """Explicitly split strain_within_e_coli vs multi_species_gut detection scoring.
+
+    Prevents conflating within-E. coli strain dominance/replacement (e.g., COL-07
+    1% pellet CFU LOD and LONG-01..08 longitudinal strain turnover) with
+    multi-species gut community relative-abundance scoring.
+    """
+    if target_scope not in SUPPORTED_SCORING_SCOPES:
+        raise IncompatibleDenominatorError(
+            "score_detection_by_scope requires target_scope in "
+            "{strain_within_e_coli, multi_species_gut}, "
+            f"got {target_scope.value}"
+        )
+    observed = np.asarray(outcome.observed_values, dtype=np.float64).ravel()
+    detected = np.asarray(outcome.detected_mask, dtype=bool).ravel()
+    censored = np.asarray(outcome.censored_mask, dtype=bool).ravel()
+    n_items = len(observed)
+    if n_items == 0:
+        raise ValueError("outcome must contain at least one element")
+    if any(idx < 0 or idx >= n_items for idx in focal_indices):
+        raise ValueError("focal_indices out of bounds for observed_values")
+
+    if target_scope == TargetScope.STRAIN_WITHIN_E_COLI:
+        total = float(np.sum(observed))
+        shares = observed / total if total > 0.0 else np.zeros_like(observed)
+        n_detected = int(np.sum(detected))
+        dominant_idx = int(np.argmax(observed)) if total > 0.0 else -1
+        dominant_share = float(shares[dominant_idx]) if dominant_idx >= 0 else 0.0
+        return {
+            "target_scope": target_scope.value,
+            "detection_kind": outcome.kind.value,
+            "n_detected_strains": n_detected,
+            "n_censored_strains": int(np.sum(censored)),
+            "single_strain_dominant": n_detected == 1,
+            "dominant_strain_index": dominant_idx,
+            "dominant_strain_share": dominant_share,
+            "within_ecoli_shares": shares,
+            "target_ids": ["COL-07", "LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
+        }
+
+    # TargetScope.MULTI_SPECIES_GUT: focal taxa embedded in whole-gut community.
+    focal_mask = np.zeros(n_items, dtype=bool)
+    focal_mask[list(focal_indices)] = True
+    total_comm = float(np.sum(observed))
+    focal_total = float(np.sum(observed[focal_mask]))
+    focal_community_fraction = focal_total / total_comm if total_comm > 0.0 else 0.0
+    return {
+        "target_scope": target_scope.value,
+        "detection_kind": outcome.kind.value,
+        "focal_indices": list(focal_indices),
+        "focal_detected_any": bool(np.any(detected[focal_mask])),
+        "focal_censored_all": bool(np.all(censored[focal_mask])),
+        "focal_community_fraction": focal_community_fraction,
+        "background_community_fraction": max(0.0, 1.0 - focal_community_fraction) if total_comm > 0.0 else 0.0,
+        "n_detected_taxa": int(np.sum(detected)),
+        "target_ids": ["LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
+    }

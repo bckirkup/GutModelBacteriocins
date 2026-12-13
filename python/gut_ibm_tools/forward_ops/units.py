@@ -24,11 +24,14 @@ class AssayUnit(str, Enum):
 
     CFU_PER_G_FECES = "cfu_per_g_feces"
     CFU_PER_BIOPSY = "cfu_per_biopsy"
+    CFU_PER_MG_BIOPSY = "cfu_per_mg_biopsy"
     QPCR_COPIES_PER_MG = "qpcr_copies_per_mg"
+    QPCR_COPIES_PER_G = "qpcr_copies_per_g"
     CELLS_PER_ML = "cells_per_ml"
     RELATIVE_ABUNDANCE_PERCENT = "relative_abundance_percent"
     STRAIN_FRACTION = "strain_fraction"
     LINEAGE_FRACTION = "lineage_fraction"
+    SUPERFICIAL_TO_DEEP_RATIO = "superficial_to_deep_ratio"
 
 
 class SampleMatrix(str, Enum):
@@ -37,6 +40,8 @@ class SampleMatrix(str, Enum):
     FECES = "feces"
     BIOPSY = "biopsy"
     MUCUS = "mucus"
+    SUPERFICIAL_MUCUS = "superficial_mucus"
+    DEEP_MUCUS = "deep_mucus"
     LUMEN = "lumen"
     SIMULATION_SNAPSHOT = "simulation_snapshot"
 
@@ -47,6 +52,7 @@ class TargetScope(str, Enum):
     FOCAL_E_COLI = "focal_e_coli"
     WHOLE_MICROBIOME = "whole_microbiome"
     STRAIN_WITHIN_E_COLI = "strain_within_e_coli"
+    MULTI_SPECIES_GUT = "multi_species_gut"
     ENTEROBACTERIACEAE = "enterobacteriaceae"
     LINEAGE_WITHIN_ENTEROBACTERIACEAE = "lineage_within_enterobacteriaceae"
 
@@ -54,12 +60,27 @@ class TargetScope(str, Enum):
 _UNIT_DIMENSIONS = {
     AssayUnit.CFU_PER_G_FECES: "culturable_count_per_mass",
     AssayUnit.CFU_PER_BIOPSY: "culturable_count_per_biopsy",
+    AssayUnit.CFU_PER_MG_BIOPSY: "culturable_count_per_mass",
     AssayUnit.QPCR_COPIES_PER_MG: "molecular_copies_per_mass",
+    AssayUnit.QPCR_COPIES_PER_G: "molecular_copies_per_mass",
     AssayUnit.CELLS_PER_ML: "cell_count_per_volume",
     AssayUnit.RELATIVE_ABUNDANCE_PERCENT: "community_relative_abundance",
     AssayUnit.STRAIN_FRACTION: "focal_strain_fraction",
     AssayUnit.LINEAGE_FRACTION: "focal_lineage_fraction",
+    AssayUnit.SUPERFICIAL_TO_DEEP_RATIO: "mucus_strata_ratio",
 }
+
+
+@dataclass(frozen=True)
+class ConversionProvenance:
+    """Immutable provenance record attached to every converted AssayQuantity."""
+
+    converter: str
+    source_unit: str
+    target_unit: str
+    parameters: dict[str, float | str]
+    assumptions: tuple[str, ...]
+    target_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -76,6 +97,7 @@ class AssayQuantity:
     matrix: SampleMatrix
     target_scope: TargetScope
     label: str = ""
+    provenance: ConversionProvenance | None = None
 
     def __post_init__(self) -> None:
         array = np.asarray(self.value, dtype=np.float64)
@@ -176,3 +198,272 @@ def relative_abundance_fraction(quantity: AssayQuantity) -> np.ndarray:
     if np.any(values > 100.0):
         raise ValueError("relative abundance percentages must be <= 100")
     return values / 100.0
+
+
+def _require_positive_param(value: float, name: str) -> float:
+    val = float(value)
+    if not np.isfinite(val) or val <= 0.0:
+        raise ValueError(f"{name} must be finite and positive, got {value!r}")
+    return val
+
+
+def convert_biopsy_mass(
+    quantity: AssayQuantity,
+    *,
+    biopsy_mass_mg: float = 5.0,
+    mucus_density_g_per_ml: float = 1.0,
+    target_unit: AssayUnit = AssayUnit.CFU_PER_MG_BIOPSY,
+    label: str = "",
+) -> AssayQuantity:
+    """Provenance-stamped biopsy-mass converter (CFU/biopsy, cells/mL <-> CFU/mg)."""
+    mass_mg = _require_positive_param(biopsy_mass_mg, "biopsy_mass_mg")
+    rho = _require_positive_param(mucus_density_g_per_ml, "mucus_density_g_per_ml")
+    values = np.asarray(quantity.value, dtype=np.float64)
+
+    if quantity.unit == AssayUnit.CFU_PER_BIOPSY and target_unit == AssayUnit.CFU_PER_MG_BIOPSY:
+        converted = values / mass_mg
+        out_matrix = SampleMatrix.BIOPSY
+        assumptions = ("uniform_biopsy_wet_mass_normalization",)
+    elif quantity.unit == AssayUnit.CFU_PER_MG_BIOPSY and target_unit == AssayUnit.CFU_PER_BIOPSY:
+        converted = values * mass_mg
+        out_matrix = SampleMatrix.BIOPSY
+        assumptions = ("uniform_biopsy_wet_mass_scaling",)
+    elif quantity.unit == AssayUnit.CELLS_PER_ML and target_unit == AssayUnit.CFU_PER_MG_BIOPSY:
+        # 1 mL = 1000 mg * rho (g/mL); 1 CFU assumed per viable cell
+        converted = values / (1000.0 * rho)
+        out_matrix = SampleMatrix.BIOPSY
+        assumptions = (
+            "1_cfu_per_viable_cell",
+            "mucus_wet_density_conversion",
+        )
+    else:
+        raise IncompatibleDenominatorError(
+            f"convert_biopsy_mass does not support {quantity.unit.value} -> {target_unit.value}"
+        )
+
+    provenance = ConversionProvenance(
+        converter="convert_biopsy_mass",
+        source_unit=quantity.unit.value,
+        target_unit=target_unit.value,
+        parameters={
+            "biopsy_mass_mg": mass_mg,
+            "mucus_density_g_per_ml": rho,
+        },
+        assumptions=assumptions,
+        target_ids=("MUC-QPCR-01", "MUC-QPCR-02", "MUC-QPCR-03", "MUC-QPCR-04"),
+    )
+    return AssayQuantity(
+        converted,
+        unit=target_unit,
+        matrix=out_matrix,
+        target_scope=quantity.target_scope,
+        label=label or quantity.label,
+        provenance=provenance,
+    )
+
+
+def convert_16s_operon_copies(
+    quantity: AssayQuantity,
+    *,
+    copies_per_genome: float = 7.0,
+    target_unit: AssayUnit = AssayUnit.QPCR_COPIES_PER_MG,
+    extraction_efficiency: float = 1.0,
+    mucus_density_g_per_ml: float = 1.0,
+    label: str = "",
+) -> AssayQuantity:
+    """Provenance-stamped 16S rRNA operon copy-number converter (MUC-QPCR-01..04)."""
+    operons = _require_positive_param(copies_per_genome, "copies_per_genome")
+    eff = _require_positive_param(extraction_efficiency, "extraction_efficiency")
+    if eff > 1.0:
+        raise ValueError("extraction_efficiency must be in (0, 1]")
+    rho = _require_positive_param(mucus_density_g_per_ml, "mucus_density_g_per_ml")
+    values = np.asarray(quantity.value, dtype=np.float64)
+
+    if quantity.unit == AssayUnit.CELLS_PER_ML and target_unit == AssayUnit.QPCR_COPIES_PER_MG:
+        converted = (values / (1000.0 * rho)) * operons * eff
+        out_matrix = quantity.matrix
+    elif quantity.unit == AssayUnit.CFU_PER_MG_BIOPSY and target_unit == AssayUnit.QPCR_COPIES_PER_MG:
+        converted = values * operons * eff
+        out_matrix = SampleMatrix.BIOPSY
+    elif quantity.unit == AssayUnit.CFU_PER_G_FECES and target_unit == AssayUnit.QPCR_COPIES_PER_G:
+        converted = values * operons * eff
+        out_matrix = SampleMatrix.FECES
+    elif quantity.unit == AssayUnit.QPCR_COPIES_PER_MG and target_unit == AssayUnit.CELLS_PER_ML:
+        converted = (values / (operons * eff)) * (1000.0 * rho)
+        out_matrix = quantity.matrix
+    else:
+        raise IncompatibleDenominatorError(
+            f"convert_16s_operon_copies does not support {quantity.unit.value} -> {target_unit.value}"
+        )
+
+    provenance = ConversionProvenance(
+        converter="convert_16s_operon_copies",
+        source_unit=quantity.unit.value,
+        target_unit=target_unit.value,
+        parameters={
+            "copies_per_genome": operons,
+            "extraction_efficiency": eff,
+            "mucus_density_g_per_ml": rho,
+        },
+        assumptions=(
+            "fixed_16s_operon_copy_number_per_genome",
+            "linear_dna_extraction_recovery",
+        ),
+        target_ids=("MUC-QPCR-01", "MUC-QPCR-02", "MUC-QPCR-03", "MUC-QPCR-04"),
+    )
+    return AssayQuantity(
+        converted,
+        unit=target_unit,
+        matrix=out_matrix,
+        target_scope=quantity.target_scope,
+        label=label or quantity.label,
+        provenance=provenance,
+    )
+
+
+def convert_whole_microbiome_relative_abundance(
+    focal_quantity: AssayQuantity,
+    background_quantity: AssayQuantity,
+    *,
+    focal_16s_copies: float = 7.0,
+    background_16s_copies: float = 4.2,
+    label: str = "",
+) -> AssayQuantity:
+    """Compute provenance-stamped whole-microbiome 16S relative abundance (%).
+
+    Combines focal E. coli / Enterobacteriaceae abundance with background
+    microbiota abundance in the same unit and matrix, applying explicit 16S
+    operon copy-number weighting for Pillar 2 MUC-16S-01/03/05 scoring.
+    """
+    if focal_quantity.unit != background_quantity.unit or focal_quantity.matrix != background_quantity.matrix:
+        raise IncompatibleDenominatorError(
+            "focal and background quantities must share unit and matrix: "
+            f"{focal_quantity.describe()} vs {background_quantity.describe()}"
+        )
+    focal_cp = _require_positive_param(focal_16s_copies, "focal_16s_copies")
+    bg_cp = _require_positive_param(background_16s_copies, "background_16s_copies")
+
+    focal_reads = np.asarray(focal_quantity.value, dtype=np.float64) * focal_cp
+    bg_reads = np.asarray(background_quantity.value, dtype=np.float64) * bg_cp
+    total_reads = focal_reads + bg_reads
+    if np.any(total_reads <= 0.0):
+        raise ValueError("total weighted microbiome abundance must be positive")
+    rel_pct = 100.0 * (focal_reads / total_reads)
+
+    provenance = ConversionProvenance(
+        converter="convert_whole_microbiome_relative_abundance",
+        source_unit=focal_quantity.unit.value,
+        target_unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT.value,
+        parameters={
+            "focal_16s_copies": focal_cp,
+            "background_16s_copies": bg_cp,
+            "background_target_scope": background_quantity.target_scope.value,
+        },
+        assumptions=(
+            "compositional_16s_amplicon_closure",
+            "equal_primer_amplification_efficiency",
+        ),
+        target_ids=("MUC-16S-01", "MUC-16S-03", "MUC-16S-05"),
+    )
+    return AssayQuantity(
+        rel_pct,
+        unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+        matrix=focal_quantity.matrix,
+        target_scope=TargetScope.WHOLE_MICROBIOME,
+        label=label or focal_quantity.label,
+        provenance=provenance,
+    )
+
+
+def convert_mucus_strata(
+    z_positions_m: np.ndarray | list[float],
+    values: np.ndarray | list[float],
+    *,
+    mucus_thickness_m: float = 100.0e-6,
+    deep_boundary_m: float = 50.0e-6,
+    unit: AssayUnit = AssayUnit.CELLS_PER_ML,
+    target_scope: TargetScope = TargetScope.FOCAL_E_COLI,
+    label: str = "",
+) -> dict[str, AssayQuantity]:
+    """Partition 3D mucosal observables into deep vs superficial mucus strata.
+
+    Deep mucus spans ``[0, deep_boundary_m)`` (epithelial/crypt-adjacent) and
+    superficial mucus spans ``[deep_boundary_m, mucus_thickness_m]`` (lumen-facing).
+    """
+    thickness = _require_positive_param(mucus_thickness_m, "mucus_thickness_m")
+    boundary = _require_positive_param(deep_boundary_m, "deep_boundary_m")
+    if boundary >= thickness:
+        raise ValueError("deep_boundary_m must be strictly less than mucus_thickness_m")
+    z = np.asarray(z_positions_m, dtype=np.float64)
+    vals = np.asarray(values, dtype=np.float64)
+    if z.ndim != 1 or vals.shape != z.shape or z.size == 0:
+        raise ValueError("z_positions_m and values must be non-empty 1D arrays of equal length")
+    if not np.all(np.isfinite(z)) or not np.all(np.isfinite(vals)) or np.any(vals < 0.0):
+        raise ValueError("z_positions_m must be finite and values must be finite non-negative")
+
+    deep_mask = (z >= 0.0) & (z < boundary)
+    sup_mask = (z >= boundary) & (z <= thickness)
+    deep_val = float(np.sum(vals[deep_mask]))
+    sup_val = float(np.sum(vals[sup_mask]))
+    ratio_val = float(sup_val / deep_val) if deep_val > 0.0 else 0.0
+
+    params: dict[str, float | str] = {
+        "mucus_thickness_m": thickness,
+        "deep_boundary_m": boundary,
+        "n_deep_points": float(np.sum(deep_mask)),
+        "n_superficial_points": float(np.sum(sup_mask)),
+    }
+    assumptions = (
+        "epithelial_origin_at_z_zero",
+        "two_stratum_deep_vs_superficial_mucus_partition",
+    )
+    targets = ("MUC-QPCR-01", "MUC-QPCR-02", "MUC-QPCR-03", "MUC-QPCR-04", "MUC-16S-01", "MUC-16S-03", "MUC-16S-05")
+    prefix = f"{label}_" if label else ""
+
+    return {
+        "deep": AssayQuantity(
+            deep_val,
+            unit=unit,
+            matrix=SampleMatrix.DEEP_MUCUS,
+            target_scope=target_scope,
+            label=f"{prefix}deep_mucus",
+            provenance=ConversionProvenance(
+                converter="convert_mucus_strata",
+                source_unit=unit.value,
+                target_unit=unit.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+        "superficial": AssayQuantity(
+            sup_val,
+            unit=unit,
+            matrix=SampleMatrix.SUPERFICIAL_MUCUS,
+            target_scope=target_scope,
+            label=f"{prefix}superficial_mucus",
+            provenance=ConversionProvenance(
+                converter="convert_mucus_strata",
+                source_unit=unit.value,
+                target_unit=unit.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+        "superficial_to_deep_ratio": AssayQuantity(
+            ratio_val,
+            unit=AssayUnit.SUPERFICIAL_TO_DEEP_RATIO,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=target_scope,
+            label=f"{prefix}superficial_to_deep_ratio",
+            provenance=ConversionProvenance(
+                converter="convert_mucus_strata",
+                source_unit=unit.value,
+                target_unit=AssayUnit.SUPERFICIAL_TO_DEEP_RATIO.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+    }

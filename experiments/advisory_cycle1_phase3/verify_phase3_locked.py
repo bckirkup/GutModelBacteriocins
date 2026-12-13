@@ -19,12 +19,16 @@ import math
 import random
 import statistics
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics  # noqa: E402
 BIN = REPO / "build-serial/gut_ibm"
 BASE_L3_CFG = (
     REPO
@@ -90,7 +94,7 @@ def build_host_cfg(host_preset: str, seed: int, tag: str) -> dict[str, Any]:
     l3["timeseries_file"] = str(OUT_TMP / f"{tag}_seed{seed}_ts.csv")
     l3["provenance_file"] = str(OUT_TMP / f"{tag}_seed{seed}_prov.json")
     base["_comment"] = [f"Phase 3 locked verification tag={tag} host={host_preset} seed={seed}"]
-    return base
+    return pin_and_validate_campaign_numerics(base, f"phase3_locked:{tag}")
 
 
 def extract_chain(tag: str, seed: int, rc: int, rt: float) -> dict[str, Any]:

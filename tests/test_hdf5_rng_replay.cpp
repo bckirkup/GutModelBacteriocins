@@ -486,37 +486,185 @@ void test_checkpoint_fork_reseed_and_tag_repartition() {
 }
 
 #if defined(GUTIBM_HDF5) && defined(GUTIBM_MPI)
-void write_cross_rank_fork_checkpoint(const std::string& path) {
+SimulationConfig make_cross_rank_fork_config() {
   SimulationConfig cfg = make_stochastic_config("");
+  // Keep radial washout gentle enough that agents persist across all 4 MPI
+  // slabs through burn-in + 16-step multi-rank fork + checkpoint-restart.
+  cfg.advection.radial_turnover = 1.0e5;
+  cfg.immigration.rate = 0.20;
+  cfg.cell_bio.motility.enabled = false;
+  return cfg;
+}
+
+void write_cross_rank_fork_checkpoint(const std::string& path) {
+  constexpr Real dt = 60.0;
+  constexpr int burn_steps = 2;
+  SimulationConfig cfg = make_cross_rank_fork_config();
+  cfg.time.total_time = static_cast<Real>(burn_steps) * dt;
   Simulation sim;
   sim.init(cfg);
   assert(sim.domain().nprocs() == 1);
-  sim.step(60.0);
-  assert(HDF5Writer::write_closed_restart(sim, path, 1, sim.time(), 60.0, true));
+  for (int s = 1; s <= burn_steps; ++s) {
+    sim.step(dt);
+    sim.reset_step_events_after_summary(s, sim.time());
+  }
+  assert(HDF5Writer::write_closed_restart(
+      sim, path, burn_steps, sim.time(), dt, true));
 }
 
 void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
+  constexpr Real dt = 60.0;
+  constexpr int split_offset = 8;
+  constexpr int total_fork_steps = 16;
   constexpr uint64_t fork_seed = 2002;
   constexpr uint64_t seed_mix = 0x9e3779b97f4a7c15ULL;
+
   const auto checkpoint = HDF5Reader::load_snapshot(path, "");
   assert(checkpoint.metadata.simulation_rng_states.size() == 1);
   assert(checkpoint.metadata.has_rng_seed && checkpoint.metadata.rng_seed != fork_seed);
+  const int burn_steps = static_cast<int>(checkpoint.metadata.step);
+  assert(burn_steps >= 1);
 
-  SimulationConfig cfg = make_stochastic_config("");
+  SimulationConfig cfg = make_cross_rank_fork_config();
   cfg.seed = fork_seed;
-  Simulation sim;
-  sim.init_from_checkpoint(cfg, path, "");
-  assert(sim.domain().nprocs() == expected_ranks);
-  assert(sim.immigration().start_step() == 1);
+  cfg.time.total_time = static_cast<Real>(burn_steps + total_fork_steps) * dt;
 
-  const auto rank = static_cast<uint64_t>(sim.domain().rank());
+  // 1. Uninterrupted multi-rank fork trajectory from the 1-rank checkpoint.
+  Simulation full_sim;
+  full_sim.init_from_checkpoint(cfg, path, "");
+  assert(full_sim.domain().nprocs() == expected_ranks);
+  assert(full_sim.step_count() == burn_steps);
+  assert(full_sim.immigration().start_step() == burn_steps);
+
+  const auto rank = static_cast<uint64_t>(full_sim.domain().rank());
   RNG expected_simulation(fork_seed ^ (rank * seed_mix));
   RNG expected_immigration(fork_seed ^ seed_mix);
-  assert(sim.rng().engine() == expected_simulation.engine());
-  assert(sim.immigration().rng().engine() == expected_immigration.engine());
+  assert(full_sim.rng().engine() == expected_simulation.engine());
+  assert(full_sim.immigration().rng().engine() == expected_immigration.engine());
+
+  std::vector<StepEvents> full_tail_events;
+  full_tail_events.reserve(static_cast<size_t>(total_fork_steps - split_offset));
+  for (int k = 1; k <= total_fork_steps; ++k) {
+    const int step_num = burn_steps + k;
+    full_sim.step(dt);
+    if (k > split_offset) {
+      full_tail_events.push_back(full_sim.step_events());
+    }
+    full_sim.reset_step_events_after_summary(step_num, full_sim.time());
+  }
+
+  // Confirm stochastic activity and global tag uniqueness across all ranks.
+  long long local_agents = static_cast<long long>(full_sim.agents().size());
+  long long global_agents = 0;
+  MPI_Allreduce(&local_agents, &global_agents, 1, MPI_LONG_LONG, MPI_SUM,
+                MPI_COMM_WORLD);
+  assert(global_agents > 0);
+
+  long long local_divs = static_cast<long long>(full_sim.cumulative_events().divisions);
+  long long global_divs = 0;
+  MPI_Allreduce(&local_divs, &global_divs, 1, MPI_LONG_LONG, MPI_SUM,
+                MPI_COMM_WORLD);
+  assert(global_divs > 0);
+
+  std::vector<int64_t> local_tags;
+  local_tags.reserve(static_cast<size_t>(full_sim.agents().size()));
+  for (Int i = 0; i < full_sim.agents().size(); ++i) {
+    const TagID tag = full_sim.agents()[i].identity.tag;
+    assert(tag > 0);
+    local_tags.push_back(static_cast<int64_t>(tag));
+  }
+  int local_tag_count = static_cast<int>(local_tags.size());
+  std::vector<int> recv_counts(static_cast<size_t>(expected_ranks), 0);
+  MPI_Allgather(&local_tag_count, 1, MPI_INT, recv_counts.data(), 1, MPI_INT,
+                MPI_COMM_WORLD);
+  std::vector<int> displs(static_cast<size_t>(expected_ranks), 0);
+  int total_tags = 0;
+  for (Int r = 0; r < expected_ranks; ++r) {
+    displs[static_cast<size_t>(r)] = total_tags;
+    total_tags += recv_counts[static_cast<size_t>(r)];
+  }
+  std::vector<int64_t> all_tags(static_cast<size_t>(total_tags), 0);
+  MPI_Allgatherv(local_tags.data(), local_tag_count, MPI_INT64_T,
+                 all_tags.data(), recv_counts.data(), displs.data(),
+                 MPI_INT64_T, MPI_COMM_WORLD);
+  std::unordered_set<int64_t> unique_tags;
+  for (int64_t tag : all_tags) {
+    assert(unique_tags.insert(tag).second);
+  }
+
+  // 2. First half of the multi-rank fork + closed multi-rank checkpoint.
+  const std::string split_ckpt_path =
+      path + ".r" + std::to_string(expected_ranks) + ".split.h5";
   if (rank == 0) {
-    std::cout << "PASS: initial fork PRNG streams on " << expected_ranks
-              << " rank(s) (rank zero and immigration independent of nprocs)\n";
+    std::error_code ec;
+    fs::remove(split_ckpt_path, ec);
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  Simulation first_sim;
+  first_sim.init_from_checkpoint(cfg, path, "");
+  for (int k = 1; k <= split_offset; ++k) {
+    const int step_num = burn_steps + k;
+    first_sim.step(dt);
+    first_sim.reset_step_events_after_summary(step_num, first_sim.time());
+  }
+  const int split_step = burn_steps + split_offset;
+  assert(HDF5Writer::write_closed_restart(
+      first_sim, split_ckpt_path, split_step, first_sim.time(), dt, true));
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  // Verify the multi-rank checkpoint stores per-rank RNG state for all ranks.
+  const auto split_snap = HDF5Reader::load_snapshot(split_ckpt_path, "");
+  assert(split_snap.metadata.has_rng_state);
+  assert(split_snap.metadata.simulation_rng_states.size() ==
+         static_cast<size_t>(expected_ranks));
+  for (const auto& s : split_snap.metadata.simulation_rng_states) {
+    assert(!s.empty());
+  }
+  assert(!split_snap.metadata.immigration_rng_state.empty());
+
+  // 3. Restart on expected_ranks from the multi-rank checkpoint and verify
+  //    exact PRNG restoration + bitwise tail trajectory parity.
+  Simulation resumed_sim;
+  resumed_sim.init_from_checkpoint(cfg, split_ckpt_path, "");
+  assert(resumed_sim.domain().nprocs() == expected_ranks);
+  assert(resumed_sim.step_count() == split_step);
+  assert(bitwise_equal(resumed_sim.time(), first_sim.time()));
+  assert(resumed_sim.rng().engine() == first_sim.rng().engine());
+  assert(resumed_sim.immigration().rng().engine() ==
+         first_sim.immigration().rng().engine());
+
+  std::vector<StepEvents> resumed_tail_events;
+  resumed_tail_events.reserve(static_cast<size_t>(total_fork_steps - split_offset));
+  for (int k = split_offset + 1; k <= total_fork_steps; ++k) {
+    const int step_num = burn_steps + k;
+    resumed_sim.step(dt);
+    resumed_tail_events.push_back(resumed_sim.step_events());
+    resumed_sim.reset_step_events_after_summary(step_num, resumed_sim.time());
+  }
+
+  assert(full_tail_events.size() == resumed_tail_events.size());
+  for (size_t i = 0; i < full_tail_events.size(); ++i) {
+    assert_step_events_bitwise_equal(full_tail_events[i], resumed_tail_events[i]);
+  }
+  assert_step_events_bitwise_equal(full_sim.cumulative_events(),
+                                   resumed_sim.cumulative_events());
+  assert_agents_bitwise_equal(full_sim.agents(), resumed_sim.agents());
+  assert_fields_bitwise_equal(full_sim.chemical_field(),
+                              resumed_sim.chemical_field());
+  assert(full_sim.rng().engine() == resumed_sim.rng().engine());
+  assert(full_sim.immigration().rng().engine() ==
+         resumed_sim.immigration().rng().engine());
+
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    std::error_code ec;
+    fs::remove(split_ckpt_path, ec);
+    std::cout << "PASS: 1->" << expected_ranks
+              << "-rank multi-step fork trajectory and checkpoint-restart RNG parity"
+              << " (global_agents=" << global_agents
+              << ", global_divisions=" << global_divs
+              << ", unique_tags=" << unique_tags.size() << ")\n";
   }
 }
 #endif

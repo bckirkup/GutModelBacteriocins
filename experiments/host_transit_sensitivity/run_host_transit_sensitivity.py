@@ -17,6 +17,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics  # noqa: E402
+
 OUT = REPO / "experiments/host_transit_sensitivity/out"
 LEDGER = (
     REPO / "experiments/host_transit_sensitivity/HOST_TRANSIT_SENSITIVITY_LEDGER.md"
@@ -81,7 +85,7 @@ def cfg_for(name, seed, spec):
     base["_comment"] = [
         f"host-transit sensitivity scenario={name}, seed={seed}; generated measurement arm, not a shipped default"
     ]
-    return base
+    return pin_and_validate_campaign_numerics(base, f"host_transit_sensitivity:{name}")
 
 
 def parse_result(name, seed, spec, runtime_s):

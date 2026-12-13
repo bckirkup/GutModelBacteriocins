@@ -13,10 +13,16 @@ import argparse
 import json
 import math
 import statistics
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import validate_campaign_numerics  # noqa: E402
 
 from verify_phase3_locked import (
     OUT_REPO,
@@ -63,6 +69,7 @@ def build_jobs() -> list[dict[str, Any]]:
 
 def run_jobs(jobs: list[dict[str, Any]], workers: int) -> list[dict[str, Any]]:
     def one(job: dict[str, Any]) -> dict[str, Any]:
+        validate_campaign_numerics(job["cfg"], f"verify_adv024_adv018:{job['tag']}")
         cfg_p = OUT_TMP / f"{job['tag']}_seed{job['seed']}.json"
         log_p = OUT_TMP / f"{job['tag']}_seed{job['seed']}.log"
         cfg_p.write_text(json.dumps(job["cfg"], indent=2))
