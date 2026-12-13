@@ -314,9 +314,24 @@ def score_detection_by_scope(
     # TargetScope.MULTI_SPECIES_GUT: focal taxa embedded in whole-gut community.
     focal_mask = np.zeros(n_items, dtype=bool)
     focal_mask[list(focal_indices)] = True
-    total_comm = float(np.sum(observed))
+    detected_total = float(np.sum(observed))
     focal_total = float(np.sum(observed[focal_mask]))
+    if outcome.kind == DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE:
+        # Sequencing observed_values are already relative abundances of the whole
+        # community (censored taxa are set to 0 rather than removed from the pool).
+        total_comm = max(1.0, detected_total) if detected_total > 0.0 else 0.0
+    else:
+        total_comm = detected_total
     focal_community_fraction = focal_total / total_comm if total_comm > 0.0 else 0.0
+    censored_community_fraction = (
+        max(0.0, 1.0 - detected_total)
+        if outcome.kind == DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE and detected_total > 0.0
+        else 0.0
+    )
+    background_detected = float(np.sum(observed[~focal_mask]))
+    background_community_fraction = (
+        background_detected / total_comm if total_comm > 0.0 else 0.0
+    )
     return {
         "target_scope": target_scope.value,
         "detection_kind": outcome.kind.value,
@@ -324,7 +339,8 @@ def score_detection_by_scope(
         "focal_detected_any": bool(np.any(detected[focal_mask])),
         "focal_censored_all": bool(np.all(censored[focal_mask])),
         "focal_community_fraction": focal_community_fraction,
-        "background_community_fraction": max(0.0, 1.0 - focal_community_fraction) if total_comm > 0.0 else 0.0,
+        "background_community_fraction": background_community_fraction,
+        "censored_community_fraction": censored_community_fraction,
         "n_detected_taxa": int(np.sum(detected)),
         "target_ids": ["LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
     }

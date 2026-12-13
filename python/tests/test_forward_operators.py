@@ -732,7 +732,10 @@ class TestAdv025MicroscopyAndScopeSplit:
         assert "SPAT-08" in radial["target_ids"]
 
     def test_explicit_strain_vs_multi_species_scoring_split(self) -> None:
-        from gut_ibm_tools.forward_ops.detection import score_detection_by_scope
+        from gut_ibm_tools.forward_ops.detection import (
+            apply_sequencing_relative_abundance_lod,
+            score_detection_by_scope,
+        )
         from gut_ibm_tools.forward_ops.hierarchy import split_hierarchical_scoring
 
         strain_counts = np.array([[[[998.0, 1.0, 1.0], [998.0, 1.0, 1.0]]]])
@@ -776,6 +779,20 @@ class TestAdv025MicroscopyAndScopeSplit:
                 strain_obs[0].outcome,
                 target_scope=TargetScope.FOCAL_E_COLI,
             )
+
+        # Censored rare background taxa must not inflate focal community fraction.
+        censored_outcome = apply_sequencing_relative_abundance_lod(
+            np.array([0.50, 0.40, 0.05, 0.05]),
+            lod_fraction=0.10,
+        )
+        scored = score_detection_by_scope(
+            censored_outcome,
+            target_scope=TargetScope.MULTI_SPECIES_GUT,
+            focal_indices=(0,),
+        )
+        assert scored["focal_community_fraction"] == pytest.approx(0.50)
+        assert scored["background_community_fraction"] == pytest.approx(0.40)
+        assert scored["censored_community_fraction"] == pytest.approx(0.10)
 
     def test_capability_summary_json_lifts_evaluability_above_50_percent(self, tmp_path) -> None:
         import json
