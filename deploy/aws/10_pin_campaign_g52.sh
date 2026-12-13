@@ -42,8 +42,9 @@ if [[ "${MAX_VCPUS}" != "16" ]]; then
 fi
 
 ce_json() {
+  local name="$1"
   aws batch describe-compute-environments \
-    --compute-environments "$1" --region "${AWS_REGION}" --output json
+    --compute-environments "${name}" --region "${AWS_REGION}" --output json
 }
 
 queue_json() {
@@ -73,6 +74,11 @@ wait_valid_enabled() {
 
 echo "==> Inspect source campaign compute environment ${SOURCE_CE}"
 SOURCE_JSON="$(ce_json "${SOURCE_CE}")"
+if [[ "$(jq '.computeEnvironments | length' <<<"${SOURCE_JSON}")" != "1" && "${SOURCE_CE}" == "gutibm-gpu-campaign-spot-v2" ]]; then
+  echo "  replacement source ${SOURCE_CE} not found; falling back to original ${COMPUTE_ENV_CAMPAIGN}"
+  SOURCE_CE="${COMPUTE_ENV_CAMPAIGN}"
+  SOURCE_JSON="$(ce_json "${SOURCE_CE}")"
+fi
 if [[ "$(jq '.computeEnvironments | length' <<<"${SOURCE_JSON}")" != "1" ]]; then
   echo "ERROR: source compute environment ${SOURCE_CE} was not found uniquely" >&2
   exit 1
@@ -167,6 +173,7 @@ if ((DRY_RUN)); then
   exit 0
 fi
 
+QUEUE_PINNED=0
 for _ in $(seq 1 60); do
   QUEUE_JSON="$(queue_json)"
   if jq -e --arg ce "${PINNED_CE}" \
@@ -175,14 +182,29 @@ for _ in $(seq 1 60); do
        and (.computeEnvironmentOrder | length == 1)
        and ((.computeEnvironmentOrder[0].computeEnvironment | split("/") | .[-1]) == $ce)' \
     <<<"${QUEUE_JSON}" >/dev/null; then
+    QUEUE_PINNED=1
     break
   fi
   echo "  queue ${QUEUE}: waiting for VALID/ENABLED pinned order"
   sleep 5
 done
+if [[ "${QUEUE_PINNED}" != "1" ]]; then
+  echo "ERROR: queue ${QUEUE} did not become VALID/ENABLED with exclusive pinned CE ${PINNED_CE}" >&2
+  exit 1
+fi
 
 FINAL_CE="$(ce_json "${PINNED_CE}")"
 FINAL_QUEUE="$(queue_json)"
+jq -e -n --arg pinned_ce "${PINNED_CE}" \
+  --argjson ce "${FINAL_CE}" --argjson queue "${FINAL_QUEUE}" \
+  '($ce.computeEnvironments[0].computeResources.instanceTypes == ["g5.2xlarge"])
+   and ($ce.computeEnvironments[0].computeResources.maxvCpus == 16)
+   and ($queue.jobQueues[0].computeEnvironmentOrder | length == 1)
+   and (($queue.jobQueues[0].computeEnvironmentOrder[0].computeEnvironment | split("/") | .[-1]) == $pinned_ce)' \
+  >/dev/null || {
+    echo "ERROR: final pinned CE/queue validation failed" >&2
+    exit 1
+  }
 jq -n \
   --argjson ce "${FINAL_CE}" \
   --argjson queue "${FINAL_QUEUE}" \
