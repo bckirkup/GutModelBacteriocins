@@ -125,11 +125,19 @@ def test_submit_cpu_spot_hard_refuses_gpu_queues(tmp_path: Path) -> None:
     planned = sub.submit_manifest_jobs(
         manifest_path,
         queue_name="gutibm-cpu-spot",
-        job_definition="gutibm-cpu-jobdef",
+        job_definition="gutibm-cpu-jobdef:3",
+        s3_prefix="s3://gutibm-campaigns/b4_layer2_48h",
         dry_run=True,
     )
     assert len(planned) == 2
     assert planned[0]["job_name"] == "b4_layer2_producer_seed1"
+    assert "--container-overrides" in planned[0]["command"]
+    overrides = json.loads(
+        planned[0]["command"][planned[0]["command"].index("--container-overrides") + 1]
+    )
+    env_map = {e["name"]: e["value"] for e in overrides["environment"]}
+    assert env_map["INPUT_S3_URI"] == "s3://gutibm-campaigns/b4_layer2_48h/producer_seed1/input.json"
+    assert env_map["OUTPUT_S3_URI"] == "s3://gutibm-campaigns/b4_layer2_48h/producer_seed1/output.h5.gz"
 
 
 def test_analyze_sweep_directory_end_to_end(tmp_path: Path) -> None:

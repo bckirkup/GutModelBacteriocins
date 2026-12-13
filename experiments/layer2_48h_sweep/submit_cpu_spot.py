@@ -20,6 +20,8 @@ DEFAULT_CPU_SPOT_QUEUE = "gutibm-cpu-spot"
 DEFAULT_REGION = "us-east-1"
 DEFAULT_PROFILE = "gutibm"
 _SAFE_AWS_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+_SAFE_JOB_DEF_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}$")
+_SAFE_S3_PREFIX = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._/-]{1,255}$")
 
 CLOUDSHELL_PROVISION_CMD = (
     "aws batch create-compute-environment --region us-east-1 "
@@ -108,11 +110,26 @@ def check_queue_ready(
     }
 
 
+def _require_safe_job_def(value: str) -> str:
+    cleaned = value.strip()
+    if not _SAFE_JOB_DEF_TOKEN.match(cleaned):
+        raise ValueError(f"invalid job_definition: {value!r}")
+    return cleaned
+
+
+def _require_safe_s3_prefix(value: str) -> str:
+    cleaned = value.strip().rstrip("/")
+    if not _SAFE_S3_PREFIX.match(cleaned) or ".." in cleaned:
+        raise ValueError(f"invalid s3_prefix (expected s3://bucket/prefix): {value!r}")
+    return cleaned
+
+
 def submit_manifest_jobs(
     manifest_path: Path,
     *,
     queue_name: str = DEFAULT_CPU_SPOT_QUEUE,
     job_definition: str,
+    s3_prefix: str,
     region: str = DEFAULT_REGION,
     profile: str = DEFAULT_PROFILE,
     dry_run: bool = False,
@@ -120,7 +137,8 @@ def submit_manifest_jobs(
     """Submit all cells in a prepared manifest to the validated CPU Spot Batch queue."""
     validate_cpu_spot_queue_name(queue_name)
     safe_queue = _require_safe_token(queue_name, "job_queue")
-    safe_def = _require_safe_token(job_definition, "job_definition")
+    safe_def = _require_safe_job_def(job_definition)
+    safe_s3 = _require_safe_s3_prefix(s3_prefix)
     safe_region = _require_safe_token(region, "region")
     safe_profile = _require_safe_token(profile, "profile")
     if ".." in manifest_path.parts:
@@ -131,6 +149,15 @@ def submit_manifest_jobs(
     for cell in manifest.get("cells", []):
         tag = _require_safe_token(str(cell["tag"]), "cell_tag")
         job_name = f"b4_layer2_{tag}"
+        overrides = json.dumps(
+            {
+                "environment": [
+                    {"name": "INPUT_S3_URI", "value": f"{safe_s3}/{tag}/input.json"},
+                    {"name": "OUTPUT_S3_URI", "value": f"{safe_s3}/{tag}/output.h5.gz"},
+                    {"name": "CHECKPOINT_S3_PREFIX", "value": f"{safe_s3}/{tag}/checkpoints/"},
+                ]
+            }
+        )
         cmd = [
             "aws",
             "--profile",
@@ -145,6 +172,8 @@ def submit_manifest_jobs(
             safe_queue,
             "--job-definition",
             safe_def,
+            "--container-overrides",
+            overrides,
             "--output",
             "json",
         ]
@@ -163,6 +192,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--job-queue", default=DEFAULT_CPU_SPOT_QUEUE)
     parser.add_argument("--job-definition", default=None)
+    parser.add_argument("--s3-prefix", default=None)
     parser.add_argument(
         "--manifest",
         type=Path,
@@ -175,21 +205,26 @@ def main() -> None:
     args = parser.parse_args()
 
     validate_cpu_spot_queue_name(args.job_queue)
-    status = check_queue_ready(args.job_queue, region=args.region, profile=args.profile)
-    print(json.dumps(status, indent=2))
-    if not status["ready"]:
-        print("\nCPU Spot Batch queue is not provisioned yet. Provision in CloudShell:\n", file=sys.stderr)
-        print(CLOUDSHELL_PROVISION_CMD, file=sys.stderr)
-        sys.exit(2)
-    if args.check_only:
-        return
-    if not args.job_definition:
-        print("Error: --job-definition is required when submitting sweep jobs.", file=sys.stderr)
+    if not args.dry_run:
+        status = check_queue_ready(args.job_queue, region=args.region, profile=args.profile)
+        print(json.dumps(status, indent=2))
+        if not status["ready"]:
+            print("\nCPU Spot Batch queue is not provisioned yet. Provision in CloudShell:\n", file=sys.stderr)
+            print(CLOUDSHELL_PROVISION_CMD, file=sys.stderr)
+            sys.exit(2)
+        if args.check_only:
+            return
+    if not args.job_definition or not args.s3_prefix:
+        print(
+            "Error: --job-definition and --s3-prefix are required when submitting or previewing sweep jobs.",
+            file=sys.stderr,
+        )
         sys.exit(2)
     submitted = submit_manifest_jobs(
         args.manifest,
         queue_name=args.job_queue,
         job_definition=args.job_definition,
+        s3_prefix=args.s3_prefix,
         region=args.region,
         profile=args.profile,
         dry_run=args.dry_run,
