@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
+import json
 import math
 import statistics
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -221,3 +224,124 @@ def compute_paired_drift_summary(
             "all_passed": bloom_gate_pass and false_excl_gate_pass and signal_gate_pass,
         },
     }
+
+
+def _read_cell_metrics(
+    cell_dir: Path,
+    *,
+    expected_horizon_s: float = HORIZON_48H_S,
+) -> dict[str, Any]:
+    csv_path = cell_dir / "layer2_timeseries.csv"
+    h5_candidates = sorted(cell_dir.glob("*.h5"))
+    trunc_csv = check_timeseries_spot_truncation(
+        csv_path, expected_horizon_s=expected_horizon_s
+    )
+    trunc_h5 = (
+        check_hdf5_spot_truncation(
+            h5_candidates[0], expected_horizon_s=expected_horizon_s
+        )
+        if h5_candidates
+        else None
+    )
+    trunc_ok = bool(trunc_csv["ok"]) and (trunc_h5 is None or bool(trunc_h5["ok"]))
+    if not csv_path.is_file():
+        return {"truncation_ok": False, "truncation_csv": trunc_csv, "truncation_h5": trunc_h5}
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows:
+        return {"truncation_ok": False, "truncation_csv": trunc_csv, "truncation_h5": trunc_h5}
+    first, last = rows[0], rows[-1]
+    f0 = float(first.get("focal_fraction", first.get("occupied_fraction", 0.0)))
+    f1 = float(last.get("focal_fraction", last.get("occupied_fraction", 0.0)))
+    bloom_vals = [float(r.get("bloom_halted_fraction", 0.0)) for r in rows]
+    return {
+        "truncation_ok": trunc_ok,
+        "truncation_csv": trunc_csv,
+        "truncation_h5": trunc_h5,
+        "drift": f1 - f0,
+        "bloom_halted_frac": max(bloom_vals) if bloom_vals else 0.0,
+        "segment_excluded": f1 <= 0.0,
+    }
+
+
+def analyze_sweep_directory(
+    output_dir: Path,
+    *,
+    manifest_path: Path | None = None,
+    expected_horizon_s: float = HORIZON_48H_S,
+) -> dict[str, Any]:
+    """Run PR #531 truncation checks and paired drift CI analysis over a sweep directory."""
+    resolved_manifest = manifest_path or (Path(__file__).resolve().parent / "manifest.json")
+    manifest = json.loads(resolved_manifest.read_text(encoding="utf-8"))
+    by_seed: dict[int, dict[str, dict[str, Any]]] = {}
+    for cell in manifest.get("cells", []):
+        seed = int(cell["seed"])
+        arm = str(cell["arm"])
+        tag = str(cell["tag"])
+        by_seed.setdefault(seed, {})[arm] = _read_cell_metrics(
+            output_dir / tag, expected_horizon_s=expected_horizon_s
+        )
+
+    paired_records: list[dict[str, Any]] = []
+    for seed in sorted(by_seed):
+        arms = by_seed[seed]
+        if "producer" not in arms or "null" not in arms:
+            raise ValueError(f"seed {seed} is missing producer or null arm output")
+        prod, null = arms["producer"], arms["null"]
+        paired_records.append(
+            {
+                "seed": seed,
+                "treatment_drift": prod.get("drift", 0.0),
+                "null_drift": null.get("drift", 0.0),
+                "treatment_bloom_halted_frac": prod.get("bloom_halted_frac", 1.0),
+                "null_bloom_halted_frac": null.get("bloom_halted_frac", 1.0),
+                "null_segment_excluded": bool(null.get("segment_excluded", True)),
+                "truncation_ok": bool(prod["truncation_ok"]) and bool(null["truncation_ok"]),
+            }
+        )
+    return compute_paired_drift_summary(paired_records)
+
+
+def _safe_cli_path(path: Path) -> Path:
+    if ".." in path.parts:
+        raise ValueError(f"path traversal component '..' is disallowed: {path}")
+    return path.resolve()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Analyze B4 48 h Layer-2 sweep outputs with PR #531 truncation checks and paired drift CIs."
+    )
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=Path(__file__).resolve().parent / "manifest.json",
+    )
+    parser.add_argument("--horizon-s", type=float, default=HORIZON_48H_S)
+    parser.add_argument("--summary-out", type=Path, default=None)
+    args = parser.parse_args()
+
+    try:
+        output_dir = _safe_cli_path(args.output_dir)
+        manifest_path = _safe_cli_path(args.manifest)
+        summary = analyze_sweep_directory(
+            output_dir,
+            manifest_path=manifest_path,
+            expected_horizon_s=args.horizon_s,
+        )
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, indent=2), file=sys.stderr)
+        sys.exit(2)
+
+    rendered = json.dumps(summary, indent=2)
+    if args.summary_out is not None:
+        safe_out = _safe_cli_path(args.summary_out)
+        safe_out.write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
+    if not summary["gates"]["all_passed"]:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
