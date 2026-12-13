@@ -15,8 +15,8 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
-import boto3
 import submit_canary
+from gut_ibm_tools.path_utils import write_json_file
 
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
@@ -39,6 +39,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def aws_clients() -> tuple[Any, Any, Any, Any]:
+    try:
+        import boto3
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("run_batch_packing_smoke requires boto3; install the python aws extra") from exc
     return boto3.client("batch"), boto3.client("s3"), boto3.client("ecs"), boto3.client("ec2")
 
 
@@ -108,23 +112,6 @@ def submit_smoke(batch: Any, s3: Any, args: argparse.Namespace, run_id: str, inp
     return job_id, job_definition
 
 
-def array_children(batch: Any, array_job_id: str) -> list[dict[str, Any]]:
-    jobs = []
-    token = None
-    while True:
-        kwargs: dict[str, Any] = {"arrayJobId": array_job_id}
-        if token:
-            kwargs["nextToken"] = token
-        response = batch.list_jobs(**kwargs)
-        summaries = response.get("jobSummaryList", [])
-        if summaries:
-            detail = batch.describe_jobs(jobs=[item["jobId"] for item in summaries]).get("jobs", [])
-            jobs.extend(detail)
-        token = response.get("nextToken")
-        if not token:
-            return sorted(jobs, key=lambda item: int(item.get("arrayProperties", {}).get("index", 0)))
-
-
 def epoch_ms(value: Any) -> float | None:
     if value in (None, 0):
         return None
@@ -174,32 +161,49 @@ def overlap_seconds(intervals: list[tuple[float, float]]) -> float:
     return max(0.0, min(stops) - max(starts))
 
 
+def collection_row(job: dict[str, Any], ecs: Any, ec2: Any, cache: dict[str, str], now: float) -> tuple[dict[str, Any], tuple[float, float] | None]:
+    started = epoch_ms(job.get("startedAt"))
+    stopped = epoch_ms(job.get("stoppedAt"))
+    end = stopped
+    if end is None and job.get("status") == "RUNNING":
+        end = now
+    interval = None
+    wall_seconds = None
+    if started is not None and end is not None:
+        interval = (started, end)
+        wall_seconds = end - started
+    instance_type, instance_error = instance_type_for_job(job, ecs, ec2, cache)
+    status = str(job.get("status"))
+    attempts = len(job.get("attempts", []))
+    if not attempts and status not in {"SUBMITTED", "PENDING", "RUNNABLE"}:
+        attempts = 1
+    row = {
+        "job_id": job.get("jobId"),
+        "array_index": job.get("arrayProperties", {}).get("index"),
+        "status": job.get("status"),
+        "status_reason": job.get("statusReason"),
+        "created_at_epoch": epoch_ms(job.get("createdAt")),
+        "started_at_epoch": started,
+        "stopped_at_epoch": stopped,
+        "wall_seconds": wall_seconds,
+        "instance_type": instance_type,
+        "instance_type_error": instance_error,
+        "attempts": attempts,
+    }
+    return row, interval
+
+
 def collect(batch: Any, ecs: Any, ec2: Any, array_job_id: str) -> dict[str, Any]:
-    children = array_children(batch, array_job_id)
+    children = submit_canary.list_array_children(batch, array_job_id)
     cache: dict[str, str] = {}
     rows = []
     intervals = []
     now = time.time()
     for job in children:
-        started = epoch_ms(job.get("startedAt"))
-        stopped = epoch_ms(job.get("stoppedAt"))
-        end = stopped if stopped is not None else (now if job.get("status") == "RUNNING" else None)
-        if started is not None and end is not None:
-            intervals.append((started, end))
-        instance_type, instance_error = instance_type_for_job(job, ecs, ec2, cache)
-        rows.append({
-            "job_id": job.get("jobId"),
-            "array_index": job.get("arrayProperties", {}).get("index"),
-            "status": job.get("status"),
-            "status_reason": job.get("statusReason"),
-            "created_at_epoch": epoch_ms(job.get("createdAt")),
-            "started_at_epoch": started,
-            "stopped_at_epoch": stopped,
-            "wall_seconds": (end - started) if started is not None and end is not None else None,
-            "instance_type": instance_type,
-            "instance_type_error": instance_error,
-            "attempts": len(job.get("attempts", [])) or (1 if job.get("status") not in {"SUBMITTED", "PENDING", "RUNNABLE"} else 0),
-        })
+        row, interval = collection_row(job, ecs, ec2, cache, now)
+        rows.append(row)
+        if interval is not None:
+            intervals.append(interval)
     statuses = sorted({row["status"] for row in rows})
     instance_types = sorted({row["instance_type"] for row in rows if row["instance_type"]})
     overlap = overlap_seconds(intervals)
@@ -213,7 +217,7 @@ def collect(batch: Any, ecs: Any, ec2: Any, array_job_id: str) -> dict[str, Any]
             len(rows) == 2
             and all(row["status"] == "SUCCEEDED" for row in rows)
             and overlap > 0.0
-            and instance_types == ["g5.2xlarge"]
+            and all(row["instance_type"] == "g5.2xlarge" for row in rows)
         ),
     }
 
@@ -224,18 +228,35 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("--image must be an immutable image@sha256:<64 lowercase hex> reference")
     batch, s3, ecs, ec2 = aws_clients()
     queue_shape = submit_canary.validate_g52x_packing_queue(batch, args.job_queue)
-    run_id = args.run_id or uuid.uuid4().hex[:12]
+    existing_record: dict[str, Any] = {}
+    if args.array_job_id and args.output_json.exists():
+        try:
+            existing_record = json.loads(args.output_json.read_text())
+        except json.JSONDecodeError:
+            existing_record = {}
+    if args.array_job_id and args.run_id is None:
+        if existing_record.get("array_job_id") != args.array_job_id or not existing_record.get("run_id"):
+            raise ValueError("--run-id is required when collecting an array without a matching existing smoke record")
+        run_id = str(existing_record["run_id"])
+    else:
+        run_id = args.run_id or uuid.uuid4().hex[:12]
     base = f"adv023_batch_packing_smoke/{run_id}"
     input_prefix = f"s3://{INPUT_BUCKET}/{base}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{base}/outputs"
     checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{base}/checkpoints"
+    collecting_existing = existing_record.get("array_job_id") == args.array_job_id
+    if collecting_existing:
+        input_prefix = str(existing_record.get("input_s3_prefix") or input_prefix)
+        output_prefix = str(existing_record.get("output_s3_prefix") or output_prefix)
+        checkpoint_prefix = str(existing_record.get("checkpoint_s3_prefix") or checkpoint_prefix)
     array_job_id = args.array_job_id
-    job_definition = None
+    job_definition = existing_record.get("job_definition") if collecting_existing else None
     if array_job_id is None:
         array_job_id, job_definition = submit_smoke(
             batch, s3, args, run_id, input_prefix, output_prefix, checkpoint_prefix,
         )
     record = {
+        "array_job_id": array_job_id,
         "purpose": "verify two 8-vCPU/1-GPU jobs run concurrently inside the 16-vCPU L-3819A6DF quota on g5.2xlarge",
         "job_queue": args.job_queue,
         "queue_shape": queue_shape,
@@ -243,8 +264,13 @@ def main(argv: list[str] | None = None) -> int:
         "image": args.image,
         "input_s3_prefix": input_prefix,
         "output_s3_prefix": output_prefix,
+        "checkpoint_s3_prefix": checkpoint_prefix,
         "run_id": run_id,
-        "submitted_at_epoch": int(time.time()),
+        "submitted_at_epoch": (
+            int(existing_record["submitted_at_epoch"])
+            if existing_record.get("array_job_id") == args.array_job_id and existing_record.get("submitted_at_epoch")
+            else int(time.time())
+        ),
         "smoke_total_time_s": SMOKE_TIME_S,
     }
     if args.dry_run or args.submit_only:
@@ -256,8 +282,7 @@ def main(argv: list[str] | None = None) -> int:
                 break
             time.sleep(20)
         record.update(collection)
-    args.output_json.parent.mkdir(parents=True, exist_ok=True)
-    args.output_json.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    write_json_file(args.output_json, record, indent=1, allow_external=True)
     print(json.dumps({"array_job_id": array_job_id, "output_json": str(args.output_json)}, sort_keys=True))
     return 0
 
