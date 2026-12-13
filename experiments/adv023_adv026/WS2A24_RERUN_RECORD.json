@@ -1,6 +1,16 @@
 {
  "array_job_id": "4a183c9d-b8d8-4e90-962f-c56c80640870",
  "array_size": 90,
+ "collected_at_utc": "2026-12-13T01:21:42Z",
+ "collection": {
+  "analysis_json": "experiments/adv023_adv026/WS2A24_BRIDGE_ANALYSIS.json",
+  "bounded_estimator_finite_rows": 90,
+  "contrasts_csv": "experiments/adv023_adv026/WS2A24_BRIDGE_CONTRASTS.csv",
+  "horizon_reached_rows": 90,
+  "output_csv": "experiments/adv023_adv026/WS2A24_LOCKED_BRIDGE.csv",
+  "raw_hdf5_committed": false,
+  "rows": 90
+ },
  "generated_at_utc": "2026-12-12T20:02:38Z",
  "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:35d480dfceec71aea599155cf5145d4c41a95b5b2e0eb7a636a3a44c7c05ad51",
  "image_revision": "6808235f0b4b336470b3bde85e2d994a9a6f39e9",
@@ -21,6 +31,14 @@
  "platform": "aws_batch_cpu",
  "purpose": "matched-horizon Workstream-2A locked-physics rerun after PR534 review found the initial 6h/24h mismatch",
  "run_id": "023ws2a24array01",
+ "runtime": {
+  "attempt_count": 90,
+  "max_child_runtime_s": 3841.349,
+  "mean_child_runtime_s": 1342.661388888889,
+  "median_child_runtime_s": 690.932,
+  "retried_attempts": 0,
+  "total_child_cpu_seconds": 120839.525
+ },
  "seeds": [
   20261211,
   20261212,
@@ -35,6 +53,51 @@
  ],
  "status_counts_at_submission": {
   "RUNNABLE": 90
+ },
+ "status_counts_final": {
+  "SUCCEEDED": 90
+ },
+ "tail_separation_dec_summary": {
+  "eff1pM_nutrient_hetero60_producer_minus_kill_null": {
+   "median_absolute_decade_change": 0.2775,
+   "median_absolute_percent_shift": 112.50723882137373,
+   "median_locked_pr529": -0.043430223488030634,
+   "median_pre_pr529": 0.32924051778496344,
+   "median_signed_percent_shift": -112.50723882137373,
+   "seeds_over_20_percent": "9/10"
+  },
+  "eff1pM_producer_minus_kill_null": {
+   "median_absolute_decade_change": 0.8285,
+   "median_absolute_percent_shift": 51.55647480810296,
+   "median_locked_pr529": 0.8932047496111182,
+   "median_pre_pr529": 1.7233365129876153,
+   "median_signed_percent_shift": -51.55647480810296,
+   "seeds_over_20_percent": "9/10"
+  },
+  "eff1pM_producer_minus_null": {
+   "median_absolute_decade_change": 0.8653,
+   "median_absolute_percent_shift": 56.06030851909257,
+   "median_locked_pr529": 0.6937953405265276,
+   "median_pre_pr529": 1.4693139094852088,
+   "median_signed_percent_shift": -56.06030851909257,
+   "seeds_over_20_percent": "9/10"
+  },
+  "eff3nM_producer_minus_kill_null": {
+   "median_absolute_decade_change": 0.222,
+   "median_absolute_percent_shift": 45.871323820111996,
+   "median_locked_pr529": 0.1753333728926297,
+   "median_pre_pr529": 0.24928558199808398,
+   "median_signed_percent_shift": -2.3906654203680624,
+   "seeds_over_20_percent": "8/10"
+  },
+  "eff44p3nM_producer_minus_kill_null": {
+   "median_absolute_decade_change": 0.1189,
+   "median_absolute_percent_shift": 118.83713553163471,
+   "median_locked_pr529": 0.17944318084038496,
+   "median_pre_pr529": 0.0706994050106277,
+   "median_signed_percent_shift": 90.66885745133115,
+   "seeds_over_20_percent": "9/10"
+  }
  },
  "total_time_s": 86400.0
 }
