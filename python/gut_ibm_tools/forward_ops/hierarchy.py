@@ -18,8 +18,13 @@ from typing import Any
 import numpy as np
 
 from ..path_utils import validate_input_path
-from .detection import DEFAULT_RNG_SEED, DetectionOutcome, observe_amplicon_sequencing
-from .units import AssayUnit, SampleMatrix, TargetScope
+from .detection import (
+    DEFAULT_RNG_SEED,
+    DetectionOutcome,
+    observe_amplicon_sequencing,
+    score_detection_by_scope,
+)
+from .units import AssayUnit, IncompatibleDenominatorError, SampleMatrix, TargetScope
 
 
 @dataclass(frozen=True)
@@ -44,6 +49,10 @@ class HierarchySpec:
             AssayUnit.LINEAGE_FRACTION,
         }:
             raise ValueError("hierarchical composition rows require fraction or relative abundance units")
+        if self.target_scope == TargetScope.MULTI_SPECIES_GUT and self.unit == AssayUnit.STRAIN_FRACTION:
+            raise ValueError(
+                "multi_species_gut scoring requires relative_abundance_percent, not strain_fraction"
+            )
 
 
 @dataclass(frozen=True)
@@ -272,3 +281,66 @@ def hierarchical_detection_summary(
         "mouse_detection_fraction": np.asarray(mouse_fraction, dtype=np.float64),
         "cage_detection_fraction": np.asarray(cage_fraction, dtype=np.float64),
     }
+
+
+def split_hierarchical_scoring(
+    observations: list[HierarchicalObservation],
+    *,
+    focal_indices: tuple[int, ...] = (0,),
+) -> dict[str, dict[str, Any]]:
+    """Explicitly partition hierarchical observations into strain_within_e_coli vs multi_species_gut.
+
+    Refuses to silently pool observations across incompatible target scopes, and
+    returns independent scope-specific rollups for LONG-01..08 and COL-07.
+    """
+    if not observations:
+        raise ValueError("observations must be non-empty")
+
+    grouped: dict[TargetScope, list[HierarchicalObservation]] = {
+        TargetScope.STRAIN_WITHIN_E_COLI: [],
+        TargetScope.MULTI_SPECIES_GUT: [],
+    }
+    for obs in observations:
+        scope = obs.sample.target_scope
+        if scope not in grouped:
+            raise IncompatibleDenominatorError(
+                "split_hierarchical_scoring supports only strain_within_e_coli "
+                f"and multi_species_gut, got {scope.value}"
+            )
+        grouped[scope].append(obs)
+
+    results: dict[str, dict[str, Any]] = {}
+    for scope, bucket in grouped.items():
+        if not bucket:
+            results[scope.value] = {"n_observations": 0}
+            continue
+        rollup = hierarchical_detection_summary(bucket)
+        leaf_scores = [
+            score_detection_by_scope(
+                obs.outcome,
+                target_scope=scope,
+                focal_indices=focal_indices,
+            )
+            for obs in bucket
+        ]
+        summary: dict[str, Any] = {
+            "n_observations": len(bucket),
+            "replicate_detection_fraction": rollup["replicate_detection_fraction"],
+            "mouse_detection_fraction": rollup["mouse_detection_fraction"],
+            "cage_detection_fraction": rollup["cage_detection_fraction"],
+            "leaf_scores": leaf_scores,
+        }
+        if scope == TargetScope.STRAIN_WITHIN_E_COLI:
+            summary["single_strain_dominant_fraction"] = float(
+                np.mean([float(item["single_strain_dominant"]) for item in leaf_scores])
+            )
+        else:
+            summary["mean_focal_community_fraction"] = float(
+                np.mean([float(item["focal_community_fraction"]) for item in leaf_scores])
+            )
+            summary["focal_detected_replicate_fraction"] = float(
+                np.mean([float(item["focal_detected_any"]) for item in leaf_scores])
+            )
+        results[scope.value] = summary
+
+    return results

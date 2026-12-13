@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Prepare B4 48 h 20-seed Layer-2 ensemble sweep configs (ADV-007 / ADV-019).
+
+Pins all locked PR #529/main physics keys and Cycle-3 numerics into every JSON
+input and validates every config fail-closed through ``campaign_numerics.py``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "experiments") not in sys.path:
+    sys.path.insert(0, str(REPO / "experiments"))
+from campaign_numerics import pin_and_validate_campaign_numerics
+
+SWEEP_DIR = Path(__file__).resolve().parent
+HORIZON_48H_S = 172800.0
+DEFAULT_SEEDS_20 = [20261221 + i for i in range(20)]
+
+LOCKED_PHYSICS_KEYS: dict[str, Any] = {
+    "metabolism.yield_carbon": 3.18,
+    "acid_inhibition_Ki": 2.0,
+    "qssa.drift_envelope_policy": "auto",
+    "closure.enforce_reaction_clip": True,
+    "qssa.fmm_near_cutoff": 20.0e-6,
+    "layer2.bloom_factor": 100.0,
+}
+
+
+def build_layer2_arm_config(
+    seed: int,
+    arm: str,
+    *,
+    output_dir: Path,
+    total_time_s: float = HORIZON_48H_S,
+    n_patches: int = 100,
+    live_patch_indices: list[int] | None = None,
+) -> dict[str, Any]:
+    """Build one locked-physics Layer-2 MucusSegment config (producer or null)."""
+    if arm not in ("producer", "null"):
+        raise ValueError(f"arm must be 'producer' or 'null', got {arm!r}")
+
+    tag = f"{arm}_seed{seed}"
+    live_slots = list(live_patch_indices) if live_patch_indices is not None else [0, 1]
+
+    if arm == "producer":
+        strains = [
+            {
+                "type": 1,
+                "name": "ColE2_producer",
+                "count": 10,
+                "plasmids": ["ColE2"],
+            },
+            {
+                "type": 2,
+                "name": "sensitive",
+                "count": 10,
+                "plasmids": [],
+            },
+        ]
+    else:
+        strains = [
+            {
+                "type": 1,
+                "name": "null_control",
+                "count": 10,
+                "plasmids": [],
+            },
+            {
+                "type": 2,
+                "name": "sensitive",
+                "count": 10,
+                "plasmids": [],
+            },
+        ]
+
+    cfg: dict[str, Any] = {
+        "_comment": [
+            f"B4 48 h Layer-2 ensemble sweep arm={arm} seed={seed}",
+            "Locked PR #529/main physics explicitly pinned in every input.",
+        ],
+        "seed": int(seed),
+        "bio_dt": 60.0,
+        "total_time": float(total_time_s),
+        "domain_x": 200.0e-6,
+        "domain_y": 200.0e-6,
+        "domain_z": 100.0e-6,
+        "qssa.drift_envelope_policy": "auto",
+        "closure.enforce_reaction_clip": True,
+        "qssa.fmm_near_cutoff": 20.0e-6,
+        "metabolism.yield_carbon": 3.18,
+        "acid_inhibition_Ki": 2.0,
+        "initial_strains": strains,
+        "layer2": {
+            "enabled": True,
+            "n_patches": int(n_patches),
+            "bloom_factor": 100.0,
+            "initial_patch_fraction": 0.25,
+            "initial_founder_cells": 20,
+            "live_physics_mode": "ladder_delivery",
+            "summary_interval_steps": 60,
+            "timeseries_file": str(output_dir / f"{tag}_ts.csv"),
+            "provenance_file": str(output_dir / f"{tag}_prov.json"),
+            "checkpoint_final": False,
+            "audit": {
+                "patch_indices": live_slots,
+                "interval_s": 21600.0,
+                "halt_on_exceed": False,
+                "lineage_file": str(output_dir / f"{tag}_lineage.csv"),
+            },
+        },
+    }
+    return pin_and_validate_campaign_numerics(cfg, f"layer2_48h_sweep:{tag}")
+
+
+def generate_manifest(
+    *,
+    seeds: list[int] | None = None,
+    output_dir: Path | None = None,
+    total_time_s: float = HORIZON_48H_S,
+) -> dict[str, Any]:
+    """Generate the paired 20-seed (40-cell) CPU Spot manifest and verify all locks."""
+    seed_list = list(seeds or DEFAULT_SEEDS_20)
+    if len(set(seed_list)) != len(seed_list):
+        raise ValueError("seeds must be unique")
+    out_root = output_dir or (SWEEP_DIR / "out")
+    cells: list[dict[str, Any]] = []
+    for seed in seed_list:
+        for arm in ("producer", "null"):
+            cfg = build_layer2_arm_config(
+                seed,
+                arm,
+                output_dir=out_root,
+                total_time_s=total_time_s,
+            )
+            cells.append(
+                {
+                    "cell_id": f"{arm}_seed{seed}",
+                    "arm": arm,
+                    "seed": seed,
+                    "config": cfg,
+                }
+            )
+    return {
+        "campaign": "B4_layer2_48h_20seed_sweep",
+        "compute_policy": {
+            "instance_type": "c6i.large",
+            "purchase_option": "SPOT",
+            "gpu_allowed": False,
+            "estimated_usd_per_cell": 0.28,
+            "job_queue": "gutibm-cpu-spot",
+        },
+        "horizon_s": total_time_s,
+        "n_seeds": len(seed_list),
+        "n_cells": len(cells),
+        "locked_physics": LOCKED_PHYSICS_KEYS,
+        "cells": cells,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", type=Path, default=SWEEP_DIR / "out")
+    parser.add_argument("--horizon-s", type=float, default=HORIZON_48H_S)
+    parser.add_argument("--n-seeds", type=int, default=20)
+    args = parser.parse_args()
+
+    seeds = DEFAULT_SEEDS_20[: args.n_seeds]
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    manifest = generate_manifest(
+        seeds=seeds,
+        output_dir=args.output_dir,
+        total_time_s=args.horizon_s,
+    )
+    configs_dir = args.output_dir / "configs"
+    configs_dir.mkdir(parents=True, exist_ok=True)
+    for cell in manifest["cells"]:
+        cfg_path = configs_dir / f"{cell['cell_id']}.json"
+        cfg_path.write_text(json.dumps(cell["config"], indent=2) + "\n", encoding="utf-8")
+
+    manifest_summary = {k: v for k, v in manifest.items() if k != "cells"}
+    manifest_summary["cell_ids"] = [c["cell_id"] for c in manifest["cells"]]
+    (SWEEP_DIR / "manifest.json").write_text(
+        json.dumps(manifest_summary, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"Prepared {len(manifest['cells'])} locked Layer-2 configs in {configs_dir}")
+
+
+if __name__ == "__main__":
+    main()
