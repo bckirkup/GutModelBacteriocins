@@ -248,6 +248,9 @@ def summarize_objects(args: argparse.Namespace, batch: Any, s3: Any) -> dict[str
                 analyzed.pop("arm", None)
                 analyzed["analysis_status"] = "ok" if analyzed.get("final_producers") is not None else analyzed.get("status", "no_summary")
                 row.update(analyzed)
+            output_path = arm_dir / "output.h5"
+            if output_path.exists():
+                output_path.unlink()
             rows.append(row)
     aggregate_result = aggregate(rows)
     batch_statuses = []

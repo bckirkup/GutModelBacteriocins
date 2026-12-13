@@ -119,6 +119,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not args.dry_run:
         submit_canary.verify_image_revision(ecr, args.image, sha)
         uploaded = submit_canary.upload_inputs(s3, args.package_dir, input_prefix, manifest)
+        manifest_bucket, manifest_base = submit_canary.parse_s3_prefix(input_prefix)
+        s3.put_object(
+            Bucket=manifest_bucket,
+            Key=f"{manifest_base}/manifest.json",
+            Body=(json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode(),
+        )
         verified = submit_canary.count_inputs(s3, input_prefix)
         if uploaded != array_size or verified != array_size:
             raise RuntimeError(f"input upload incomplete: uploaded={uploaded} visible={verified} expected={array_size}")

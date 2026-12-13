@@ -93,10 +93,10 @@ def ensure_job_definition(batch: Any, image: str, dry_run: bool) -> str:
 
 
 def submit_smoke(batch: Any, s3: Any, args: argparse.Namespace, run_id: str, input_prefix: str, output_prefix: str, checkpoint_prefix: str) -> tuple[str, str]:
-    upload_inputs(s3, input_prefix)
     job_definition = ensure_job_definition(batch, args.image, args.dry_run)
     if args.dry_run:
         return "dry-run-array", job_definition
+    upload_inputs(s3, input_prefix)
     job_id = submit_canary.submit_array(
         batch,
         job_name=f"adv023-g52-packing-{run_id}",
@@ -211,6 +211,7 @@ def collect(batch: Any, ecs: Any, ec2: Any, array_job_id: str) -> dict[str, Any]
         "concurrent_overlap_seconds": overlap,
         "packing_pass": bool(
             len(rows) == 2
+            and all(row["status"] == "SUCCEEDED" for row in rows)
             and overlap > 0.0
             and instance_types == ["g5.2xlarge"]
         ),
