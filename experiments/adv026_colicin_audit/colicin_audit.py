@@ -397,8 +397,7 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
     return jobs
 
 
-def run_one(item: dict[str, Any], gut_ibm: Path, binary_sha256: str, overwrite: bool = False) -> dict[str, Any]:
-    job_dir = Path(item["job_dir"])
+def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = False) -> dict[str, Any]:
     row_path = job_dir / "row.json"
     if row_path.exists() and not overwrite:
         return read_json(row_path)
@@ -437,15 +436,18 @@ def run_one(item: dict[str, Any], gut_ibm: Path, binary_sha256: str, overwrite: 
 def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str, Any]]:
     manifest = read_json(work / MANIFEST_NAME)
     jobs = manifest["jobs"]
-    for item in jobs:
-        item["job_dir"] = str(manifest_job_dir(work, item["job_key"]))
+    # Keep job paths as validated Path objects end to end: the manifest is
+    # file content, so any path string round-tripped through its job dicts
+    # would be a file-content-controlled path at the read_json sink
+    # (Sonar pythonsecurity:S2083).
+    entries = [(manifest_job_dir(work, item["job_key"]), item) for item in jobs]
     # Inputs are frozen at prepare time for reproducibility, so a resume after
     # the generator script changed keeps the old settings.  Guard the one
     # scientifically material invariant rather than silently running a
     # contaminated arm: native verification must not carry the exogenous
     # sensitivity-sweep SOS probe, and every sensitivity arm must carry it.
-    for item in jobs:
-        cfg = read_json(Path(item["job_dir"]) / "input.json")
+    for job_dir, item in entries:
+        cfg = read_json(job_dir / "input.json")
         expected_sos = 0.0 if item.get("native_prophage") else SOS_PROBE_RATE
         actual_sos = number(cfg.get("sos_basal_rate"))
         if not math.isclose(actual_sos, expected_sos, rel_tol=1.0e-12, abs_tol=0.0):
@@ -468,7 +470,7 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
         write_json(provenance_path, {"gut_ibm_sha256": binary_sha256})
     rows: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(run_one, item, gut_ibm, binary_sha256, overwrite) for item in jobs]
+        futures = [pool.submit(run_one, job_dir, gut_ibm, binary_sha256, overwrite) for job_dir, _item in entries]
         for done, future in enumerate(as_completed(futures), start=1):
             rows.append(future.result())
             if done % 25 == 0 or done == len(futures):
