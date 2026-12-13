@@ -300,6 +300,46 @@ def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
             )
     return {"queue": job_queue, "compute_environments": details}
 
+BATCH_JOB_STATUSES = (
+    "SUBMITTED",
+    "PENDING",
+    "RUNNABLE",
+    "STARTING",
+    "RUNNING",
+    "SUCCEEDED",
+    "FAILED",
+)
+
+
+def describe_jobs_in_batches(batch: Any, job_ids: list[str]) -> list[dict[str, Any]]:
+    jobs = []
+    for offset in range(0, len(job_ids), 100):
+        jobs.extend(batch.describe_jobs(jobs=job_ids[offset:offset + 100]).get("jobs", []))
+    return jobs
+
+
+def list_array_children(batch: Any, array_job_id: str) -> list[dict[str, Any]]:
+    """Describe array children across every Batch status.
+
+    ListJobs applies RUNNING as its implicit filter when jobStatus is omitted,
+    so terminal children must be requested explicitly.
+    """
+    summaries: dict[str, dict[str, Any]] = {}
+    for status in BATCH_JOB_STATUSES:
+        token = None
+        while True:
+            kwargs: dict[str, Any] = {"arrayJobId": array_job_id, "jobStatus": status}
+            if token:
+                kwargs["nextToken"] = token
+            response = batch.list_jobs(**kwargs)
+            for item in response.get("jobSummaryList", []):
+                summaries[str(item["jobId"])] = item
+            token = response.get("nextToken")
+            if not token:
+                break
+    jobs = describe_jobs_in_batches(batch, sorted(summaries))
+    return sorted(jobs, key=lambda item: int(item.get("arrayProperties", {}).get("index", 0)))
+
 
 def submit_array(
     batch: Any,

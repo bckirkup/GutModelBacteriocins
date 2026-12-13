@@ -65,7 +65,7 @@ def vivo_prophage_bridge() -> dict[str, Any]:
             "locked_pr529": median([pair["locked_pr529"][key] for pair in pairs]),
             "paired_pre_over_locked_ratio": median([
                 pair["pre_pr529"][key] / pair["locked_pr529"][key]
-                for pair in pairs if pair["locked_pr529"][key] != 0.0
+                for pair in pairs if not math.isclose(pair["locked_pr529"][key], 0.0, rel_tol=0.0, abs_tol=1e-300)
             ]),
         }
         for key in keys
