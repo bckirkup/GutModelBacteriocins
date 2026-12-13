@@ -862,15 +862,28 @@ def write_report(
             f"{number(r.get('kills_per_lysis_paired_delta_median')):.3g} | {number(r.get('tail_median_log10_ratio_wilcoxon_greater_p')):.3g}/{number(r.get('tail_median_log10_ratio_wilcoxon_two_sided_p')):.3g} | "
             f"{number(r.get('bounded_kill_growth_score_wilcoxon_greater_p')):.3g}/{number(r.get('bounded_kill_growth_score_wilcoxon_two_sided_p')):.3g} | {number(r.get(receptor_key + '_treatment_median')):.2f} |"
         )
+    native_rows = [r for r in rows if r.get("campaign") == "native_phage_verification"]
+    native_event_rows = [r for r in native_rows if number(r.get("phage_inductions")) > 0.0]
+    native_events = sum(number(r.get("phage_inductions")) for r in native_rows)
+    native_sos = sum(number(r.get("sos_inductions")) for r in native_rows)
+    native_kills = sum(number(r.get("mortality_colicin")) for r in native_rows)
+    native_kill_rows = [r for r in native_rows if number(r.get("mortality_colicin")) > 0.0]
+    firing_seeds = sorted({str(r.get("seed")) for r in native_event_rows})
+    kill_detail = "; ".join(
+        f"{r.get('treatment')} seed {r.get('seed')} {r.get('iron_mode')}-iron: {number(r.get('mortality_colicin')):.0f} death(s)"
+        for r in native_kill_rows
+    ) or "none"
     lines.extend([
         "",
-        "Because both probe SOS inductions and plasmid-local bacteriocin `phage_inductions` are zero throughout these native rows, the tabulated native lyses are prophage-driven; they are therefore direct evidence that the prophage pathway was exercised without releasing ColIa/ColB toxin.",
+        f"- Probe `sos_inductions` total `{native_sos:.0f}` across the {len(native_rows)} native rows, confirming the exogenous sensitivity probe was fully disabled in this verification.",
+        f"- The plasmid-local bacteriocin `phage_inductions` hazard is rare but **not** zero: it fires in {len(native_event_rows)} of {len(native_rows)} rows ({native_events:.0f} events, firing seeds {', '.join(firing_seeds)}; one firing seed repeats across RNG-shared toxin/treatment arms). Rows without a plasmid-hazard event are purely prophage-lysed, so the prophage pathway is exercised in every row; a firing row contains at most one plasmid-hazard lysis because both `FixProphage` and `FixBacteriocin` lysis paths increment `mortality_lysis`.",
+        f"- Native colicin mortality totals `{native_kills:.0f}` death(s) across all native arms ({kill_detail}). The prophage non-coupling conclusion is unchanged: every observed colicin death traceably follows the plasmid-local independent hazard, never a prophage-driven lysis, and even the firing events are far below ecological significance in every paired contrast.",
         "",
         "## Conservative recommendations",
         "",
         "1. Ship the CirA dispatch fix now; it corrects an implementation conflation without inflating any biological parameter.",
         "2. Do **not** change shipped `burst_size`, `Kd`, or protease half-life defaults from this audit alone. The sweep is an assay/implementation sensitivity surface under an exogenous SOS probe, and the coarse-grid diagnostic numerics are deliberately different from the PR #534 assay.",
-        "3. Treat the native zero-killing result as structural, not as evidence that Group B colicins are biologically inert: prophage lysis is exercised but releases no toxin, and the independent plasmid-local `phage_induction_rate=1e-4/generation` is too rare to fire in these 6 h local populations. Before locking literature-aligned ColIa/ColB defaults, resolve the two structural gaps: species-resolved CirA toxin fields for mixed ColIa/MccV exposure, and explicit coupling (or documented non-coupling) between prophage induction and Group B colicin burst release.",
+        f"3. Treat the native near-zero killing as structural, not as evidence that Group B colicins are biologically inert: prophage lysis is exercised in every row but releases no toxin, and the independent plasmid-local `phage_induction_rate=1e-4/generation` fires in only a minority of seeds ({len(firing_seeds)} of {len(SEEDS)}) at this 6 h population scale, producing `{native_kills:.0f}` colicin death(s) across all {len(native_rows)} native rows. Before locking literature-aligned ColIa/ColB defaults, resolve the two structural gaps: species-resolved CirA toxin fields for mixed ColIa/MccV exposure, and explicit coupling (or documented non-coupling) between prophage induction and Group B colicin burst release.",
         "4. A minimal follow-up parser change should add `plasmid_overrides.<plasmid>.protease_half_life` before the deferred ColB 900/1800 s axis is interpreted. Any parameter update should then be justified from primary literature and relocked through the positive-control gate in the standard grid assay, not extrapolated solely from this fast local decomposition.",
         "5. Redesign the iron positive control before using it as a lock gate: the current iron manipulation changes receptor expression and total population/lysis exposure together. A fixed-density assay, matched total-lysis normalization, or direct receptor-expression control is needed to isolate Fur-dependent receptor unlocking.",
         "",
