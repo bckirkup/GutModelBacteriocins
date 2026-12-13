@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import math
 
+DRIFT_ENVELOPE_KEY = "qssa.drift_envelope_policy"
+REACTION_CLIP_KEY = "closure.enforce_reaction_clip"
+FMM_CUTOFF_KEY = "qssa.fmm_near_cutoff"
+
 DEFAULT_PATCH_DOMAIN_M: tuple[float, float, float] = (1.0e-3, 1.0e-3, 100.0e-6)
 DEFAULT_CAMPAIGN_NUMERICS: dict[str, object] = {
-    "qssa.drift_envelope_policy": "auto",
-    "closure.enforce_reaction_clip": True,
-    "qssa.fmm_near_cutoff": 20.0e-6,
+    DRIFT_ENVELOPE_KEY: "auto",
+    REACTION_CLIP_KEY: True,
+    FMM_CUTOFF_KEY: 20.0e-6,
 }
 
 
@@ -27,30 +31,28 @@ def _is_non_live_layer3(cfg: dict) -> bool:
 
 
 def validate_campaign_numerics(cfg: dict, campaign: str) -> None:
-    if cfg.get("closure.enforce_reaction_clip") is not True:
-        raise ValueError(f"{campaign} requires closure.enforce_reaction_clip=true")
+    if cfg.get(REACTION_CLIP_KEY) is not True:
+        raise ValueError(f"{campaign} requires {REACTION_CLIP_KEY}=true")
     if _is_non_live_layer3(cfg):
         disallowed = [
-            k
-            for k in ("qssa.drift_envelope_policy", "qssa.fmm_near_cutoff")
-            if k in cfg
+            k for k in (DRIFT_ENVELOPE_KEY, FMM_CUTOFF_KEY) if k in cfg
         ]
         if disallowed:
             raise ValueError(
                 f"{campaign} non-live layer3 chain must not set live QSSA keys {disallowed}"
             )
         return
-    policy = cfg.get("qssa.drift_envelope_policy")
+    policy = cfg.get(DRIFT_ENVELOPE_KEY)
     if policy not in ("auto", "error"):
         raise ValueError(
-            f"{campaign} requires qssa.drift_envelope_policy in {{'auto', 'error'}}, got {policy!r}"
+            f"{campaign} requires {DRIFT_ENVELOPE_KEY} in {{'auto', 'error'}}, got {policy!r}"
         )
-    cutoff = _positive_number(cfg, "qssa.fmm_near_cutoff", campaign)
+    cutoff = _positive_number(cfg, FMM_CUTOFF_KEY, campaign)
     diagonal = math.hypot(*(_positive_number(cfg, k, campaign) for k in
                             ("domain_x", "domain_y", "domain_z")))
     if not math.isfinite(diagonal) or cutoff >= diagonal:
         raise ValueError(
-            f"{campaign} qssa.fmm_near_cutoff ({cutoff:g}) must be below the "
+            f"{campaign} {FMM_CUTOFF_KEY} ({cutoff:g}) must be below the "
             f"finite domain diagonal ({diagonal:g})"
         )
 
@@ -63,7 +65,7 @@ def pin_and_validate_campaign_numerics(
 ) -> dict:
     """Pin Cycle-3 numerics defaults when absent and fail-closed validate."""
     if _is_non_live_layer3(cfg):
-        cfg.setdefault("closure.enforce_reaction_clip", True)
+        cfg.setdefault(REACTION_CLIP_KEY, True)
     else:
         for key, default_val in DEFAULT_CAMPAIGN_NUMERICS.items():
             cfg.setdefault(key, default_val)

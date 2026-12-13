@@ -15,6 +15,30 @@ import numpy as np
 HORIZON_48H_S = 172800.0
 
 
+def _read_hdf5_steps_and_times(h5_path: Path) -> tuple[list[float], list[float]]:
+    with h5py.File(h5_path, "r") as fh:
+        if "summary/step" in fh:
+            steps = [float(x) for x in fh["summary/step"][:]]
+            times = (
+                [float(x) for x in fh["summary/time_s"][:]]
+                if "summary/time_s" in fh
+                else []
+            )
+            return steps, times
+        step_nums = sorted(
+            int(k.split("_", 1)[1])
+            for k in fh
+            if k.startswith("step_") and k.split("_", 1)[1].isdigit()
+        )
+        steps = [float(s) for s in step_nums]
+        times = [
+            float(fh[f"step_{s}"].attrs["time"])
+            for s in step_nums
+            if "time" in fh[f"step_{s}"].attrs
+        ]
+        return steps, times
+
+
 def check_hdf5_spot_truncation(
     h5_path: Path,
     *,
@@ -29,25 +53,7 @@ def check_hdf5_spot_truncation(
     if not h5_path.is_file():
         return {"status": "missing_file", "ok": False, "path": str(h5_path)}
 
-    with h5py.File(h5_path, "r") as fh:
-        steps: list[float] = []
-        times: list[float] = []
-        if "summary/step" in fh:
-            steps = [float(x) for x in fh["summary/step"][:]]
-            if "summary/time_s" in fh:
-                times = [float(x) for x in fh["summary/time_s"][:]]
-        elif "step_0" in fh or any(k.startswith("step_") for k in fh):
-            step_nums = sorted(
-                int(k.split("_", 1)[1])
-                for k in fh
-                if k.startswith("step_") and k.split("_", 1)[1].isdigit()
-            )
-            steps = [float(s) for s in step_nums]
-            for s in step_nums:
-                grp = fh[f"step_{s}"]
-                if "time" in grp.attrs:
-                    times.append(float(grp.attrs["time"]))
-
+    steps, times = _read_hdf5_steps_and_times(h5_path)
     if not steps:
         return {"status": "no_summary_rows", "ok": False, "path": str(h5_path)}
     if not all(math.isfinite(s) for s in steps):

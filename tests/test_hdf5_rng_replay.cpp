@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <format>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -522,7 +523,7 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
   const auto checkpoint = HDF5Reader::load_snapshot(path, "");
   assert(checkpoint.metadata.simulation_rng_states.size() == 1);
   assert(checkpoint.metadata.has_rng_seed && checkpoint.metadata.rng_seed != fork_seed);
-  const int burn_steps = static_cast<int>(checkpoint.metadata.step);
+  const auto burn_steps = static_cast<int>(checkpoint.metadata.step);
   assert(burn_steps >= 1);
 
   SimulationConfig cfg = make_cross_rank_fork_config();
@@ -554,13 +555,13 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
   }
 
   // Confirm stochastic activity and global tag uniqueness across all ranks.
-  long long local_agents = static_cast<long long>(full_sim.agents().size());
+  auto local_agents = static_cast<long long>(full_sim.agents().size());
   long long global_agents = 0;
   MPI_Allreduce(&local_agents, &global_agents, 1, MPI_LONG_LONG, MPI_SUM,
                 MPI_COMM_WORLD);
   assert(global_agents > 0);
 
-  long long local_divs = static_cast<long long>(full_sim.cumulative_events().divisions);
+  auto local_divs = static_cast<long long>(full_sim.cumulative_events().divisions);
   long long global_divs = 0;
   MPI_Allreduce(&local_divs, &global_divs, 1, MPI_LONG_LONG, MPI_SUM,
                 MPI_COMM_WORLD);
@@ -568,16 +569,16 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
 
   std::vector<int64_t> local_tags;
   local_tags.reserve(static_cast<size_t>(full_sim.agents().size()));
-  for (Int i = 0; i < full_sim.agents().size(); ++i) {
-    const TagID tag = full_sim.agents()[i].identity.tag;
+  for (const auto& agent : full_sim.agents()) {
+    const TagID tag = agent.identity.tag;
     assert(tag > 0);
     local_tags.push_back(static_cast<int64_t>(tag));
   }
-  int local_tag_count = static_cast<int>(local_tags.size());
-  std::vector<int> recv_counts(static_cast<size_t>(expected_ranks), 0);
+  auto local_tag_count = static_cast<int>(local_tags.size());
+  std::vector recv_counts(static_cast<size_t>(expected_ranks), 0);
   MPI_Allgather(&local_tag_count, 1, MPI_INT, recv_counts.data(), 1, MPI_INT,
                 MPI_COMM_WORLD);
-  std::vector<int> displs(static_cast<size_t>(expected_ranks), 0);
+  std::vector displs(static_cast<size_t>(expected_ranks), 0);
   int total_tags = 0;
   for (Int r = 0; r < expected_ranks; ++r) {
     displs[static_cast<size_t>(r)] = total_tags;
@@ -593,8 +594,8 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
   }
 
   // 2. First half of the multi-rank fork + closed multi-rank checkpoint.
-  const std::string split_ckpt_path =
-      path + ".r" + std::to_string(expected_ranks) + ".split.h5";
+  const fs::path split_ckpt_path =
+      std::format("{}.r{}.split.h5", path, expected_ranks);
   if (rank == 0) {
     std::error_code ec;
     fs::remove(split_ckpt_path, ec);
@@ -610,11 +611,11 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
   }
   const int split_step = burn_steps + split_offset;
   assert(HDF5Writer::write_closed_restart(
-      first_sim, split_ckpt_path, split_step, first_sim.time(), dt, true));
+      first_sim, split_ckpt_path.string(), split_step, first_sim.time(), dt, true));
   MPI_Barrier(MPI_COMM_WORLD);
 
   // Verify the multi-rank checkpoint stores per-rank RNG state for all ranks.
-  const auto split_snap = HDF5Reader::load_snapshot(split_ckpt_path, "");
+  const auto split_snap = HDF5Reader::load_snapshot(split_ckpt_path.string(), "");
   assert(split_snap.metadata.has_rng_state);
   assert(split_snap.metadata.simulation_rng_states.size() ==
          static_cast<size_t>(expected_ranks));
@@ -626,7 +627,7 @@ void test_cross_rank_fork(const std::string& path, Int expected_ranks) {
   // 3. Restart on expected_ranks from the multi-rank checkpoint and verify
   //    exact PRNG restoration + bitwise tail trajectory parity.
   Simulation resumed_sim;
-  resumed_sim.init_from_checkpoint(cfg, split_ckpt_path, "");
+  resumed_sim.init_from_checkpoint(cfg, split_ckpt_path.string(), "");
   assert(resumed_sim.domain().nprocs() == expected_ranks);
   assert(resumed_sim.step_count() == split_step);
   assert(bitwise_equal(resumed_sim.time(), first_sim.time()));

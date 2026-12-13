@@ -47,26 +47,25 @@ def _target_entry(
     }
 
 
-def _build_target_catalog() -> list[dict[str, Any]]:
-    targets: list[dict[str, Any]] = []
-
-    # Pillar 2: Mucosal qPCR (MUC-QPCR-01..04) -> 4/4 evaluable
-    for idx in range(1, 5):
-        targets.append(
-            _target_entry(
-                f"MUC-QPCR-{idx:02d}",
-                "pillar2_mucosal_qpcr",
-                evaluable=True,
-                operator_module=_UNITS_MOD,
-                operator_function="convert_16s_operon_copies",
-                target_scope="focal_e_coli",
-                required_unit="qpcr_copies_per_mg",
-                required_matrix="biopsy",
-                notes="Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
-            )
+def _pillar2_qpcr_targets() -> list[dict[str, Any]]:
+    return [
+        _target_entry(
+            f"MUC-QPCR-{idx:02d}",
+            "pillar2_mucosal_qpcr",
+            evaluable=True,
+            operator_module=_UNITS_MOD,
+            operator_function="convert_16s_operon_copies",
+            target_scope="focal_e_coli",
+            required_unit="qpcr_copies_per_mg",
+            required_matrix="biopsy",
+            notes="Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
         )
+        for idx in range(1, 5)
+    ]
 
-    # Pillar 2: Mucosal 16S relative abundance (MUC-16S-01..05) -> 3/5 evaluable (01, 03, 05)
+
+def _pillar2_16s_targets() -> list[dict[str, Any]]:
+    targets: list[dict[str, Any]] = []
     for idx in range(1, 6):
         is_eval = idx in (1, 3, 5)
         targets.append(
@@ -86,8 +85,11 @@ def _build_target_catalog() -> list[dict[str, Any]]:
                 ),
             )
         )
+    return targets
 
-    # Pillar 2/3: Spatial FISH microscopy (SPAT-01..08) -> SPAT-01, SPAT-02, SPAT-08 evaluable (3/8)
+
+def _pillar2_spatial_targets() -> list[dict[str, Any]]:
+    targets: list[dict[str, Any]] = []
     for idx in range(1, 9):
         if idx == 8:
             targets.append(
@@ -131,8 +133,11 @@ def _build_target_catalog() -> list[dict[str, Any]]:
                     notes="Requires explicit multi-species taxon-specific FISH co-localization beyond single-continuum VBF.",
                 )
             )
+    return targets
 
-    # Pillar 3/4: Longitudinal colonization & strain turnover (LONG-01..08) -> 8/8 evaluable
+
+def _pillar3_longitudinal_targets() -> list[dict[str, Any]]:
+    targets: list[dict[str, Any]] = []
     for idx in range(1, 9):
         scope = "strain_within_e_coli" if idx <= 5 else "multi_species_gut"
         unit = "strain_fraction" if idx <= 5 else "relative_abundance_percent"
@@ -149,13 +154,16 @@ def _build_target_catalog() -> list[dict[str, Any]]:
                 notes=f"Explicit {scope} hierarchical detection/censoring scoring.",
             )
         )
+    return targets
 
-    # Pillar 4: Colicin ecology benchmarks (COL-01..07) -> COL-04, COL-06, COL-07 evaluable (3/7)
+
+def _pillar4_colicin_targets() -> list[dict[str, Any]]:
     col_evaluable = {
         4: (_DETECTION_MOD, "observe_selective_cfu_plating", "strain_within_e_coli", "cfu_per_g_feces", "feces", "Selective CFU plating assay for ColE2 competition."),
         6: (_MICROSCOPY_MOD, "optical_transform_summary", "strain_within_e_coli", "strain_fraction", "simulation_snapshot", "Spatial C-S-R coexistence observation."),
         7: (_HIERARCHY_MOD, "split_hierarchical_scoring", "strain_within_e_coli", "strain_fraction", "feces", "Cage/mouse/pellet 1% LOD dominant-strain replacement (Kirkup & Riley 2004)."),
     }
+    targets: list[dict[str, Any]] = []
     for idx in range(1, 8):
         if idx in col_evaluable:
             mod, fn, scope, unit, matrix, note = col_evaluable[idx]
@@ -186,8 +194,17 @@ def _build_target_catalog() -> list[dict[str, Any]]:
                     notes="Mechanistic in vitro/theory benchmark outside forward_ops observation scope.",
                 )
             )
-
     return targets
+
+
+def _build_target_catalog() -> list[dict[str, Any]]:
+    return (
+        _pillar2_qpcr_targets()
+        + _pillar2_16s_targets()
+        + _pillar2_spatial_targets()
+        + _pillar3_longitudinal_targets()
+        + _pillar4_colicin_targets()
+    )
 
 
 def build_forward_ops_capability_summary() -> dict[str, Any]:

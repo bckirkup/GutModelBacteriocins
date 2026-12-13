@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from typing import Any
@@ -17,6 +18,7 @@ from typing import Any
 DEFAULT_CPU_SPOT_QUEUE = "gutibm-cpu-spot"
 DEFAULT_REGION = "us-east-1"
 DEFAULT_PROFILE = "gutibm"
+_SAFE_AWS_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 
 CLOUDSHELL_PROVISION_CMD = (
     "aws batch create-compute-environment --region us-east-1 "
@@ -54,6 +56,13 @@ def validate_cpu_spot_queue_name(queue_name: str) -> None:
         )
 
 
+def _require_safe_token(value: str, name: str) -> str:
+    cleaned = value.strip()
+    if not _SAFE_AWS_TOKEN.match(cleaned):
+        raise ValueError(f"invalid {name}: {value!r}")
+    return cleaned
+
+
 def check_queue_ready(
     queue_name: str,
     *,
@@ -61,17 +70,20 @@ def check_queue_ready(
     profile: str = DEFAULT_PROFILE,
 ) -> dict[str, Any]:
     validate_cpu_spot_queue_name(queue_name)
+    safe_queue = _require_safe_token(queue_name, "job_queue")
+    safe_region = _require_safe_token(region, "region")
+    safe_profile = _require_safe_token(profile, "profile")
     cp = subprocess.run(
         [
             "aws",
             "--profile",
-            profile,
+            safe_profile,
             "batch",
             "describe-job-queues",
             "--region",
-            region,
+            safe_region,
             "--job-queues",
-            queue_name,
+            safe_queue,
             "--output",
             "json",
         ],

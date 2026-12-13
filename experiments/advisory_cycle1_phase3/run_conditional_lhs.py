@@ -37,7 +37,7 @@ BASE_L3_CFG = (
     / "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json"
 )
 OUT_DIR = REPO / "experiments/advisory_cycle1_phase3"
-DEFAULT_TMP = Path("/tmp/gutibm_conditional_lhs")
+DEFAULT_TMP = OUT_DIR / "out" / "conditional_lhs"
 
 CHAIN_ENDPOINT_S = 259200.0
 CHAIN_TOTAL_S = 259260.0
@@ -94,7 +94,7 @@ def spearman_rho(xs: list[float], ys: list[float]) -> float:
     num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
     dx = math.sqrt(sum((a - mx) ** 2 for a in rx))
     dy = math.sqrt(sum((b - my) ** 2 for b in ry))
-    if dx == 0.0 or dy == 0.0:
+    if math.isclose(dx, 0.0, abs_tol=1e-15) or math.isclose(dy, 0.0, abs_tol=1e-15):
         return 0.0
     return num / (dx * dy)
 
@@ -195,7 +195,15 @@ def run_conditional_lhs(
     seed_list = list(seeds or SEEDS_5)
     if len(seed_list) < 5:
         raise ValueError("conditional LHS requires n >= 5 seeds")
-    tmp_dir.mkdir(parents=True, exist_ok=True)
+    safe_tmp = tmp_dir.resolve()
+    if ".." in tmp_dir.parts or not (
+        safe_tmp == OUT_DIR.resolve()
+        or OUT_DIR.resolve() in safe_tmp.parents
+        or REPO.resolve() in safe_tmp.parents
+    ):
+        raise ValueError(f"tmp_dir must resolve inside repository root: {tmp_dir}")
+    safe_tmp.mkdir(parents=True, exist_ok=True)
+    tmp_dir = safe_tmp
     u = latin_hypercube(n_draws, 5, seed=20261212)
 
     draws: list[dict[str, float]] = []

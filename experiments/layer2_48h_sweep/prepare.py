@@ -161,7 +161,7 @@ def generate_manifest(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output-dir", type=Path, default=Path("/tmp/gutibm_layer2_48h"))
+    parser.add_argument("--output-dir", type=Path, default=SWEEP_DIR / "out")
     parser.add_argument("--horizon-s", type=float, default=HORIZON_48H_S)
     parser.add_argument("--n-seeds", type=int, default=20)
     args = parser.parse_args()

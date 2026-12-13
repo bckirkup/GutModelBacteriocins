@@ -494,6 +494,60 @@ def growth_coupled_rrna_fluorescence(
     return basal_fluorescence + growth_gain * growth_fraction
 
 
+def _sample_unprobed_background(
+    cfg: CryptLatticeConfig,
+    n_unprobed: int,
+    wrapped: np.ndarray,
+    focal_intensities: np.ndarray,
+    generator: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if n_unprobed <= 0:
+        return np.empty((0, 3), dtype=np.float64), wrapped, focal_intensities
+    bg_positions = np.column_stack([
+        generator.uniform(0.0, cfg.fov_width_m, size=n_unprobed),
+        generator.uniform(0.0, cfg.fov_height_m, size=n_unprobed),
+        generator.uniform(0.0, cfg.mucus_thickness_m, size=n_unprobed),
+    ])
+    bg_intensities = np.full(
+        n_unprobed, cfg.unprobed_background_intensity, dtype=np.float64
+    )
+    if len(wrapped) == 0:
+        return bg_positions, bg_positions, bg_intensities
+    return (
+        bg_positions,
+        np.vstack([wrapped, bg_positions]),
+        np.concatenate([focal_intensities, bg_intensities]),
+    )
+
+
+def _compute_crypt_enrichment(
+    wrapped: np.ndarray,
+    cfg: CryptLatticeConfig,
+) -> tuple[np.ndarray, int, int, float]:
+    centers = cfg.crypt_centers_m
+    if len(wrapped) > 0:
+        dx = wrapped[:, 0:1] - centers[:, 0][None, :]
+        dy = wrapped[:, 1:2] - centers[:, 1][None, :]
+        in_crypt = np.any(np.hypot(dx, dy) <= cfg.crypt_radius_m, axis=1)
+    else:
+        in_crypt = np.zeros(0, dtype=bool)
+
+    crypt_area = float(len(centers) * np.pi * cfg.crypt_radius_m * cfg.crypt_radius_m)
+    fov_area = float(cfg.fov_width_m * cfg.fov_height_m)
+    exposed_area = max(fov_area - crypt_area, 1e-18)
+    n_crypt = int(np.sum(in_crypt))
+    n_exposed = len(wrapped) - n_crypt
+    crypt_density = float(n_crypt) / crypt_area
+    exposed_density = float(n_exposed) / exposed_area
+    if exposed_density > 0.0:
+        ratio = float(crypt_density / exposed_density)
+    elif n_crypt > 0:
+        ratio = float("inf")
+    else:
+        ratio = 0.0
+    return centers, n_crypt, n_exposed, ratio
+
+
 def build_crypt_lattice_fov(
     positions: np.ndarray,
     mu_realized: np.ndarray | list[float],
@@ -516,7 +570,6 @@ def build_crypt_lattice_fov(
         raise ValueError("positions must have shape (N, 3)")
     generator = rng or np.random.default_rng(DEFAULT_MICROSCOPY_RNG_SEED)
 
-    # Wrap lateral positions onto the 75 um x 75 um open FOV lattice.
     wrapped = pts.copy()
     wrapped[:, 0] = np.mod(wrapped[:, 0], cfg.fov_width_m)
     wrapped[:, 1] = np.mod(wrapped[:, 1], cfg.fov_height_m)
@@ -541,37 +594,11 @@ def build_crypt_lattice_fov(
         )
 
     n_unprobed = round(total_flora * cfg.unprobed_flora_fraction)
-    if n_unprobed > 0:
-        bg_x = generator.uniform(0.0, cfg.fov_width_m, size=n_unprobed)
-        bg_y = generator.uniform(0.0, cfg.fov_height_m, size=n_unprobed)
-        bg_z = generator.uniform(0.0, cfg.mucus_thickness_m, size=n_unprobed)
-        bg_positions = np.column_stack([bg_x, bg_y, bg_z])
-        bg_intensities = np.full(n_unprobed, cfg.unprobed_background_intensity, dtype=np.float64)
-        combined_positions = np.vstack([wrapped, bg_positions]) if n_focal > 0 else bg_positions
-        combined_intensities = np.concatenate([focal_intensities, bg_intensities]) if n_focal > 0 else bg_intensities
-    else:
-        bg_positions = np.empty((0, 3), dtype=np.float64)
-        combined_positions = wrapped
-        combined_intensities = focal_intensities
-
-    centers = cfg.crypt_centers_m
-    if n_focal > 0:
-        dx = wrapped[:, 0:1] - centers[:, 0][None, :]
-        dy = wrapped[:, 1:2] - centers[:, 1][None, :]
-        dist = np.hypot(dx, dy)
-        in_crypt = np.any(dist <= cfg.crypt_radius_m, axis=1)
-    else:
-        in_crypt = np.zeros(0, dtype=bool)
-
-    crypt_area = float(len(centers) * np.pi * cfg.crypt_radius_m * cfg.crypt_radius_m)
-    fov_area = float(cfg.fov_width_m * cfg.fov_height_m)
-    exposed_area = max(fov_area - crypt_area, 1e-18)
-    n_crypt = int(np.sum(in_crypt))
-    n_exposed = int(n_focal - n_crypt)
-    crypt_density = float(n_crypt) / crypt_area
-    exposed_density = float(n_exposed) / exposed_area
-    crypt_to_exposed_ratio = (
-        float(crypt_density / exposed_density) if exposed_density > 0.0 else float("inf") if n_crypt > 0 else 0.0
+    bg_positions, combined_positions, combined_intensities = _sample_unprobed_background(
+        cfg, n_unprobed, wrapped, focal_intensities, generator
+    )
+    centers, n_crypt, n_exposed, crypt_to_exposed_ratio = _compute_crypt_enrichment(
+        wrapped, cfg
     )
 
     return {
