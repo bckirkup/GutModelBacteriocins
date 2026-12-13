@@ -16,7 +16,11 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
-from gut_ibm_tools.path_utils import write_json_file
+from gut_ibm_tools.path_utils import (
+    PathValidationError,
+    validate_input_path,
+    write_json_file,
+)
 
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
@@ -222,21 +226,33 @@ def collect(batch: Any, ecs: Any, ec2: Any, array_job_id: str) -> dict[str, Any]
     }
 
 
+def existing_smoke_record(path: Path) -> dict[str, Any]:
+    try:
+        validated = validate_input_path(path)
+    except PathValidationError:
+        return {}
+    try:
+        record = json.loads(validated.read_text())
+    except json.JSONDecodeError:
+        return {}
+    return record if isinstance(record, dict) else {}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not submit_canary.SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable image@sha256:<64 lowercase hex> reference")
     batch, s3, ecs, ec2 = aws_clients()
     queue_shape = submit_canary.validate_g52x_packing_queue(batch, args.job_queue)
-    existing_record: dict[str, Any] = {}
-    if args.array_job_id and args.output_json.exists():
-        try:
-            existing_record = json.loads(args.output_json.read_text())
-        except json.JSONDecodeError:
-            existing_record = {}
+    existing_record = existing_smoke_record(args.output_json) if args.array_job_id else {}
+    collecting_record = args.array_job_id is not None and existing_record.get("array_job_id") == args.array_job_id
+    if collecting_record and args.run_id is not None and args.run_id != existing_record.get("run_id"):
+        raise ValueError("--run-id conflicts with the matching existing smoke record")
     if args.array_job_id and args.run_id is None:
-        if existing_record.get("array_job_id") != args.array_job_id or not existing_record.get("run_id"):
+        if not collecting_record or not existing_record.get("run_id"):
             raise ValueError("--run-id is required when collecting an array without a matching existing smoke record")
+        run_id = str(existing_record["run_id"])
+    elif collecting_record:
         run_id = str(existing_record["run_id"])
     else:
         run_id = args.run_id or uuid.uuid4().hex[:12]
@@ -244,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     input_prefix = f"s3://{INPUT_BUCKET}/{base}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{base}/outputs"
     checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{base}/checkpoints"
-    collecting_existing = existing_record.get("array_job_id") == args.array_job_id
+    collecting_existing = collecting_record
     if collecting_existing:
         input_prefix = str(existing_record.get("input_s3_prefix") or input_prefix)
         output_prefix = str(existing_record.get("output_s3_prefix") or output_prefix)
@@ -278,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         while True:
             collection = collect(batch, ecs, ec2, array_job_id)
-            if collection["child_jobs"] and all(row["status"] in TERMINAL for row in collection["child_jobs"]):
+            if len(collection["child_jobs"]) == 2 and all(row["status"] in TERMINAL for row in collection["child_jobs"]):
                 break
             time.sleep(20)
         record.update(collection)
