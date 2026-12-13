@@ -85,6 +85,13 @@ class FixReceptor : public Fix {
     size_t diagnostic_index;
   };
 
+  enum class CirAExposureClass {
+    None,
+    Colicin,
+    Microcin,
+    Mixed,
+  };
+
   // Evaluate kill probability for one agent from local toxin field
   Real compute_kill_prob(const Agent& agent, Int agent_index, Real dt) const;
   Real compute_kill_prob(const Agent& agent, Int agent_index, Real dt,
@@ -98,6 +105,13 @@ class FixReceptor : public Fix {
   Real local_toxin_conc(const Agent& agent, Int agent_index,
                         const char* species_name) const;
 
+  // bacteriocin_CirA is a receptor-targeted pooled scalar field.  Within this
+  // layer we can therefore dispatch the CirA kill coefficient only when the
+  // source population is compositionally pure; mixed ColIa/MccV exposure keeps
+  // the conservative microcin coefficient because source decomposition is not
+  // representable without additional toxin fields.
+  CirAExposureClass cira_exposure_class() const;
+
   // Competitive binding fraction: toxin occupancy given ligand competition
   // toxin_aff / ligand_aff scale the respective Kd values for partial resistance
   Real toxin_occupancy(Real tox_conc, Real ligand_conc,
@@ -107,6 +121,7 @@ class FixReceptor : public Fix {
                         Real ligand_aff = 1.0) const;
 
   ReceptorConfig cfg_;
+  Real active_cira_kill_rate_ = 0.0;
 };
 
 }  // namespace gutibm

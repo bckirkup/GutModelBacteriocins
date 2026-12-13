@@ -15,16 +15,22 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <string>
 #include <utility>
+#include <vector>
 
 using namespace gutibm;
 
 static Simulation make_empty_sim(uint64_t seed = 42, bool siderophore = false,
-                                 bool provenance = false) {
+                                 bool provenance = false,
+                                 const std::string& provenance_file = "") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.initial_strains.clear();
   cfg.hdf5.enabled = provenance;
   cfg.hdf5.schedule.provenance = provenance ? 1 : 0;
+  if (!provenance_file.empty()) {
+    cfg.hdf5.filename = provenance_file;
+  }
   cfg.domain.hi = {50e-6, 50e-6, 25e-6};
   cfg.domain.grid_dx = 5e-6;
   cfg.seed = seed;
@@ -599,6 +605,136 @@ void test_decoupled_btub_shielding_and_non_essential_b12_growth() {
   std::cout << "  test_decoupled_btub_shielding_and_non_essential_b12_growth: PASSED\n";
 }
 
+static size_t count_cira_victim_deaths(const BICluster& producer_cluster,
+                                       uint64_t seed) {
+  assert(producer_cluster.target == ReceptorType::CirA);
+  auto sim = make_empty_sim(seed);
+  constexpr size_t victim_count = 2000;
+  Int shared_cell = -1;
+  for (size_t i = 0; i < victim_count; ++i) {
+    Agent victim = make_susceptible_agent(sim);
+    victim.identity.type = 2;
+    victim.receptor_expr.fill(0.0);
+    victim.receptor_expr_base.fill(0.0);
+    victim.genome.receptor_expression.fill(0.0);
+    victim.receptor_expr[to_underlying(ReceptorType::CirA)] = 1.0;
+    victim.receptor_expr_base[to_underlying(ReceptorType::CirA)] = 1.0;
+    victim.genome.receptor_expression[to_underlying(ReceptorType::CirA)] = 1.0;
+    shared_cell = victim.grid_cell;
+    sim.agents().push_back(std::move(victim));
+  }
+
+  Agent producer = make_susceptible_agent(sim);
+  producer.identity.type = 1;
+  producer.genome.bi_loci.push_back(producer_cluster);
+  sim.agents().push_back(std::move(producer));
+
+  auto& chem = sim.chemical_field();
+  const Int i_cira = chem.find(species::BACTERIOCIN_CIRA);
+  assert(i_cira >= 0 && shared_cell >= 0);
+  // Matched CirA exposure: [toxin] = Kd_ColIa,CirA, victim expression = 1,
+  // no competing linearized-enterobactin ligand.  The analytical victim
+  // probabilities for one 60 s step are therefore 2.96% for ColIa at
+  // kill_rate_colicin and 1.49% for MccV at kill_rate_microcin.
+  chem.conc(i_cira, shared_cell) = 3.0e-6;
+
+  FixReceptor fix(sim, ReceptorConfig{});
+  fix.compute(60.0);
+
+  size_t deaths = 0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.identity.type == 2 && agent.state == PhenoState::DEAD) ++deaths;
+  }
+  return deaths;
+}
+
+static Real measure_cira_hazard(const std::vector<BICluster>& producer_clusters,
+                                uint64_t seed, const std::string& file_stem) {
+  assert(!producer_clusters.empty());
+  auto sim = make_empty_sim(
+      seed, false, true,
+      resolve_test_h5_path("GUTIBM_RECEPTOR_CIRA_H5", "cira_" + file_stem));
+  Agent victim = make_susceptible_agent(sim);
+  victim.identity.type = 2;
+  victim.receptor_expr.fill(0.0);
+  victim.receptor_expr[to_underlying(ReceptorType::CirA)] = 1.0;
+  const TagID victim_tag = victim.identity.tag;
+  const Int cell = victim.grid_cell;
+  sim.agents().push_back(std::move(victim));
+
+  Agent producer = make_susceptible_agent(sim);
+  producer.identity.type = 1;
+  for (const BICluster& cluster : producer_clusters) {
+    producer.genome.bi_loci.push_back(cluster);
+  }
+  sim.agents().push_back(std::move(producer));
+
+  auto& chem = sim.chemical_field();
+  const Int i_cira = chem.find(species::BACTERIOCIN_CIRA);
+  assert(i_cira >= 0);
+  chem.conc(i_cira, cell) = 3.0e-6;
+
+  FixReceptor fix(sim, ReceptorConfig{});
+  // The step is deliberately long enough that exp(-hazard) underflows and the
+  // Bernoulli kill is deterministic, while the provenance payload retains the
+  // unsaturated per-receptor hazard for exact rate verification.
+  fix.compute(1.0e9);
+
+  for (const auto& event : sim.kill_provenance()) {
+    if (event.victim_id == victim_tag) {
+      assert(event.toxin_occupancy[2] > 0.0);
+      return event.toxin_hazard[2];
+    }
+  }
+  assert(false && "missing victim CirA kill provenance");
+}
+
+void test_cira_hazard_rate_exactly_doubles_for_colicin_ia() {
+  constexpr uint64_t seed = 8127;
+  const Real colia_hazard = measure_cira_hazard(
+      {PlasmidLibrary::colicin_Ia()}, seed, "colia");
+  const Real mccv_hazard = measure_cira_hazard(
+      {PlasmidLibrary::microcin_V()}, seed, "mccv");
+  assert(std::isfinite(colia_hazard) && std::isfinite(mccv_hazard));
+  assert(colia_hazard > 0.0 && mccv_hazard > 0.0);
+  // At [toxin] = Kd, zero competing ligand, expression = 1, and dt = 1e9 s:
+  // hazard_ColIa = 1e-3 * 0.5 * 1e9 and hazard_MccV = 5e-4 * 0.5 * 1e9.
+  assert(std::abs(colia_hazard - 5.0e5) <= 5.0e-7);
+  assert(std::abs(mccv_hazard - 2.5e5) <= 2.5e-7);
+  assert(std::abs(colia_hazard - 2.0 * mccv_hazard)
+         <= 1.0e-12 * colia_hazard);
+
+  std::cout << "  test_cira_hazard_rate_exactly_doubles_for_colicin_ia: PASSED\n";
+}
+
+void test_mixed_cira_exposure_conservatively_uses_microcin_rate() {
+  constexpr uint64_t seed = 8128;
+  const Real mixed_hazard = measure_cira_hazard(
+      {PlasmidLibrary::colicin_Ia(), PlasmidLibrary::microcin_V()},
+      seed, "mixed");
+  assert(std::abs(mixed_hazard - 2.5e5) <= 2.5e-7);
+  std::cout << "  test_mixed_cira_exposure_conservatively_uses_microcin_rate: PASSED\n";
+}
+
+void test_cira_kill_rate_separates_colicin_ia_from_microcin_v() {
+  constexpr uint64_t seed = 8126;
+  const size_t colia_deaths =
+      count_cira_victim_deaths(PlasmidLibrary::colicin_Ia(), seed);
+  const size_t mccv_deaths =
+      count_cira_victim_deaths(PlasmidLibrary::microcin_V(), seed);
+
+  // Seeded common-random-number paired assay.  The ranges are binomially broad
+  // rather than golden counts; the ordering and margin are the behavioral
+  // contract.  Expected deaths are ~59 (ColIa) versus ~30 (MccV) out of 2000.
+  assert(colia_deaths >= 35 && colia_deaths <= 85);
+  assert(mccv_deaths >= 10 && mccv_deaths <= 50);
+  assert(colia_deaths > mccv_deaths + 10);
+
+  std::cout << "  test_cira_kill_rate_separates_colicin_ia_from_microcin_v: PASSED"
+            << " (ColIa deaths=" << colia_deaths
+            << ", MccV deaths=" << mccv_deaths << ")\n";
+}
+
 int main() {
   std::cout << "=== Receptor Fix Tests ===\n";
   test_high_toxin_kills_susceptible();
@@ -611,6 +747,9 @@ int main() {
   test_burst_kills_same_step();
   test_true_unit_receptor_regression();
   test_decoupled_btub_shielding_and_non_essential_b12_growth();
+  test_cira_hazard_rate_exactly_doubles_for_colicin_ia();
+  test_mixed_cira_exposure_conservatively_uses_microcin_rate();
+  test_cira_kill_rate_separates_colicin_ia_from_microcin_v();
   std::cout << "All receptor fix tests passed.\n";
   return 0;
 }
