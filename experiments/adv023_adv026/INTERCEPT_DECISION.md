@@ -6,7 +6,7 @@ No PR #528 Batch array was cancelled or modified during this audit.
 The cancellation gate is met by direct measurement, not projection:
 
 1. PR #528 does not pin the revised physics in any of its `4200/4200` generated inputs; it executes pre-PR-#529 defaults compiled into SHA `00463426`.
-2. Locked PR #529 physics changes both prophage bridge regimes by far more than the Advisory Board `<=20%` bridge criterion. The Workstream-2A comparison is excluded from the decision gate pending a matched-horizon rerun because the locked bridge arms used 6 h while the archived PR #530 baseline used 24 h.
+2. Locked PR #529 physics changes both prophage bridge regimes and the corrected matched-horizon Workstream-2A anchors beyond the Advisory Board `<=20%` bridge criterion (using median absolute paired shifts; `eff3nM` is seed-variable as documented below).
 3. The live campaign is serialized behind `vivo_core`: at the audit timestamp only `149/1200` vivo-core children had completed while the other `3000` children had not started, with roughly `15–17` days remaining at observed placement.
 
 ## 1. Live PR #528 audit
@@ -45,28 +45,28 @@ No generated PR #528 input contains any of the following keys: `yield_carbon`, `
 
 `acid_inhibition_enabled` remains false in both executions, so the Ki difference is latent unless acid inhibition is explicitly enabled. The Layer-2/3 `reattach_p0`/`bloom_factor` changes may not be exercised by the Layer-1 core, but `yield_carbon` is directly exercised and is sufficient to invalidate the bridge.
 
-## 3. Workstream 2A locked-physics bridge — horizon-confounded, not decision evidence
+## 3. Workstream 2A matched-horizon locked-physics bridge
 
-**Methodological caveat:** the locked WS2A arms inherited the Spec-14 6 h vitro window (`21600 s`), whereas the archived PR #530 confirmation baseline used the locked 24 h horizon (`86400 s`). The numerical table below is therefore a horizon-confounded sensitivity readout, **not** an exact physics-shift measurement, and is excluded from the intercept decision gate pending a matched-horizon rerun.
+This section supersedes the horizon-confounded 6 h sensitivity table included in merged PR #534. The corrected locked rerun used the same `86400 s` (24 h) horizon as the archived PR #530 baseline. All `90/90` locked WS2A arms reached horizon with zero retries/failures; bounded estimator values are finite in `90/90` rows. Paired seeds: `20261211..20261220`.
 
-All `90/90` locked WS2A arms reached their 6 h horizon. Paired seeds: `20261211..20261220`. Median paired producer-vs-control tail-separation contrasts:
+Median paired producer-vs-control tail-separation contrasts:
 
-| cell / contrast | pre-#529 median (decades) | locked median (decades) | median signed shift | median absolute shift |
-|---|---:|---:|---:|---:|
-| `eff1pM producer−kill_null` | 1.7233 | 0.0542 | `-97.0%` | `97.0%` |
-| `eff1pM producer−null` | 1.4693 | -0.0235 | `-101.4%` | `101.4%` |
-| `eff3nM producer−kill_null` | 0.2493 | 0.0163 | `-97.4%` | `102.8%` |
-| `eff44p3nM producer−kill_null` | 0.0707 | 0.0030 | `-66.3%` | `84.4%` |
-| `eff1pM nutrient_hetero60 producer−kill_null` | 0.3292 | 0.0000 | `-100.0%` | `100.0%` |
+| cell / contrast | pre-#529 median (decades) | locked median (decades) | median signed shift | median absolute shift | seeds with `>20%` shift |
+|---|---:|---:|---:|---:|---:|
+| `eff1pM producer−kill_null` | 1.7233 | 0.8932 | `-51.6%` | `51.6%` | `9/10` |
+| `eff1pM producer−null` | 1.4693 | 0.6938 | `-56.1%` | `56.1%` | `9/10` |
+| `eff3nM producer−kill_null` | 0.2493 | 0.1753 | `-2.4%` | `45.9%` | `8/10` |
+| `eff44p3nM producer−kill_null` | 0.0707 | 0.1794 | `+90.7%` | `118.8%` | `9/10` |
+| `eff1pM nutrient_hetero60 producer−kill_null` | 0.3292 | -0.0434 | `-112.5%` | `112.5%` | `9/10` |
 
-Percent magnitudes above 100% reflect sign changes or near-zero/crossing denominators; they are not numerical errors.
+Interpretation: matched horizons remove the artifactual locked-collapse result but do not restore bridge equivalence. The strong `eff1pM` anchor remains positive yet attenuates by about `0.83` decades; nutrient heterogeneity changes sign; `eff44p3nM` strengthens; and `eff3nM` is seed-variable. Percent shifts for `eff3nM`/`eff44p3nM` are unstable because some pre-#529 paired contrasts are near zero, so the per-seed count and absolute decade change are important context: median absolute decade changes are `0.8285` (`eff1pM producer−kill_null`), `0.8653` (`eff1pM producer−null`), `0.2220` (`eff3nM`), `0.1189` (`eff44p3nM`), and `0.2775` (`eff1pM nutrient_hetero60`).
 
-Estimator/equifinality hygiene (valid as estimator stress-readouts on the 6 h locked runs, not as cross-horizon physics evidence):
+Estimator/equifinality hygiene under the corrected 24 h bridge:
 
-- New bounded score is finite in `90/90` WS2A rows; the legacy singular ratio is missing/non-finite in `1/90` rows.
-- Equifinality ridge is broken under locked physics: median treatment lysis count is `4.5` for `eff3nM` versus `0` for `eff1pM nutrient_hetero60`; paired Wilcoxon `p=0.001953125` (`<0.01`).
+- New bounded score is finite in `90/90` WS2A rows.
+- Equifinality ridge remains broken under locked physics: median treatment lysis count is `57` for `eff3nM` versus `13` for `eff1pM nutrient_hetero60`; paired Wilcoxon `p=0.001953125` (`<0.01`).
 
-Artifacts: `WS2A_LOCKED_BRIDGE.csv`, `WS2A_BRIDGE_ANALYSIS.json`, `WS2A_BRIDGE_CONTRASTS.csv`.
+Artifacts: `WS2A24_LOCKED_BRIDGE.csv`, `WS2A24_BRIDGE_ANALYSIS.json`, `WS2A24_BRIDGE_CONTRASTS.csv`, `WS2A24_RERUN_RECORD.json`.
 
 ## 4. Prophage locked-physics bridge
 
