@@ -667,6 +667,17 @@ def write_report(
     completeness: dict[str, Any],
 ) -> None:
     audit_complete = bool(completeness.get("complete"))
+    contrast_rows = [r for r in sensitivity if math.isfinite(number(r.get("lowiron_tail_delta_dec")))]
+    receptor_deltas = [number(r.get("lowiron_receptor_delta")) for r in contrast_rows]
+    tail_deltas = [number(r.get("lowiron_tail_delta_dec")) for r in contrast_rows]
+    kpl_deltas = []
+    grouped_contrast: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+    for row in contrast_rows:
+        key = (row["toxin"], row["assay"], row["burst_size"], row["kd"], row["half_life"], row["killrate_mode"])
+        grouped_contrast.setdefault(key, {})[row["iron_mode"]] = row
+    for pair in grouped_contrast.values():
+        if "low" in pair and "replete" in pair:
+            kpl_deltas.append(number(pair["low"].get("median_kills_per_lysis")) - number(pair["replete"].get("median_kills_per_lysis")))
     passing = [r for r in sensitivity if audit_complete and r.get("passes_full_positive_control_gate")]
     gate_candidates = [r for r in sensitivity if audit_complete and r.get("passes_lowiron_positive_control_gate")]
     best = sorted(sensitivity, key=lambda r: (number(r.get("tail_wilcoxon_greater_p")) if math.isfinite(number(r.get("tail_wilcoxon_greater_p"))) else 99.0, -number(r.get("median_bounded_kill_growth_score"))))[:10]
@@ -789,6 +800,7 @@ def write_report(
         f"- ColB surface endpoints: native `{metric_text(colb_native)}`; strongest tested burst/affinity corner `{metric_text(colb_best)}`.",
         "- Interpretation: at matched strongest burst `1e5` and Kd `0.5 nM`, any remaining ColB/ColIa separation is *not* explained by burst size, affinity, or the CirA kill-rate fix. It is consistent with the untested ColB protease half-life/transport/receptor-target axis, but those mechanisms are not decomposable in this strict-scope run because the half-life override is unavailable.",
         "- Iron contrast interpretation: raw `mortality_colicin` is not a Fur-specific readout because iron-replete arms grow to larger producer/sensitive populations and therefore generate more exogenous SOS lyses and denser exposure. The gate below uses tail separation against the paired kill-null plus the low/replete receptor contrast; `kills_per_lysis` is reported as the intermediate exposure-normalized diagnostic.",
+        f"- Measured iron decomposition across the crossed native/best corners: low iron raises median target-receptor expression by `{min(receptor_deltas):.3g}` to `{max(receptor_deltas):.3g}`, but every low-minus-replete tail-separation contrast is negative (`{min(tail_deltas):.3g}` to `{max(tail_deltas):.3g}` dec). Low-minus-replete kills/lysis deltas are mixed (`{min(kpl_deltas):.3g}` to `{max(kpl_deltas):.3g}`). Thus Fur derepression is real at the receptor level, but this assay does **not** establish a Fur-specific ecological killing advantage independent of population/exposure scaling.",
     ])
     lines.extend([
         "",
@@ -814,6 +826,7 @@ def write_report(
         "2. Do **not** change shipped `burst_size`, `Kd`, or protease half-life defaults from this audit alone. The sweep is an assay/implementation sensitivity surface under an exogenous SOS probe, and the coarse-grid diagnostic numerics are deliberately different from the PR #534 assay.",
         "3. Treat the native zero-killing result as structural, not as evidence that Group B colicins are biologically inert: prophage lysis is exercised but releases no toxin, and the independent plasmid-local `phage_induction_rate=1e-4/generation` is too rare to fire in these 6 h local populations. Before locking literature-aligned ColIa/ColB defaults, resolve the two structural gaps: species-resolved CirA toxin fields for mixed ColIa/MccV exposure, and explicit coupling (or documented non-coupling) between prophage induction and Group B colicin burst release.",
         "4. A minimal follow-up parser change should add `plasmid_overrides.<plasmid>.protease_half_life` before the deferred ColB 900/1800 s axis is interpreted. Any parameter update should then be justified from primary literature and relocked through the positive-control gate in the standard grid assay, not extrapolated solely from this fast local decomposition.",
+        "5. Redesign the iron positive control before using it as a lock gate: the current iron manipulation changes receptor expression and total population/lysis exposure together. A fixed-density assay, matched total-lysis normalization, or direct receptor-expression control is needed to isolate Fur-dependent receptor unlocking.",
         "",
         "Lightweight machine-readable outputs: `COLIA_COLB_SENSITIVITY.csv`, `COLIA_COLB_NATIVE_CONTRASTS.csv`, `COLIA_COLB_AUDIT_ROWS.csv`, and `COLIA_COLB_AUDIT_SUMMARY.json`. Raw HDF5 files are deleted immediately after metric extraction.",
     ])
