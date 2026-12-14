@@ -67,7 +67,7 @@ def remote_digest(tag: str) -> str:
         output = run_cmd([
             "aws", "ecr", "describe-images", "--region", "us-east-1",
             "--repository-name", "gutibm", "--image-ids", f"imageTag={tag}",
-            "--query", "images[0].imageDigest", "--output", "text",
+            "--query", "imageDetails[0].imageDigest", "--output", "text",
         ])
         if output.startswith("sha256:"):
             return output
