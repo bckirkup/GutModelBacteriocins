@@ -44,6 +44,20 @@ JOB_VCPUS = 2
 JOB_MEMORY_MB = 3500
 SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
 SAFE_TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+RUNTIME_EQUIVALENCE_PATHS = [
+    "CMakeLists.txt",
+    "cmake",
+    "src",
+    "deploy/aws/Dockerfile",
+    "deploy/aws/entry.sh",
+    "deploy/aws/checkpoint_retention.sh",
+    "experiments/layer2_48h_sweep/Dockerfile.cpu",
+    "experiments/layer2_48h_sweep/layer2_batch_entry.sh",
+]
+INPUT_GENERATION_EQUIVALENCE_PATHS = [
+    "experiments/campaign_numerics.py",
+    "experiments/layer2_48h_sweep/prepare.py",
+]
 
 CLOUDSHELL_PROVISION_CMD = (
     "aws batch create-compute-environment --region us-east-1 "
@@ -142,6 +156,71 @@ def execution_sha() -> str:
     if git_output(["status", "--porcelain", "--untracked-files=no"]):
         raise RuntimeError("tracked working tree is dirty; commit the B4 harness before submission")
     return git_output(["rev-parse", "HEAD"])
+
+
+def runtime_binary_equivalent(image_revision: str, execution_sha: str) -> bool:
+    if not re.fullmatch(r"[0-9a-f]{40}", image_revision):
+        return False
+    diff = subprocess.run(
+        [
+            "git", "diff", "--name-only", image_revision, execution_sha, "--",
+            *RUNTIME_EQUIVALENCE_PATHS,
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return diff.returncode == 0 and not diff.stdout.strip()
+
+
+def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str) -> dict[str, Any]:
+    revision = submit_canary.image_revision(ecr, image)
+    exact = revision == execution_sha
+    equivalent = exact or runtime_binary_equivalent(revision, execution_sha)
+    if not equivalent:
+        raise ValueError(
+            f"derived CPU image revision {revision or 'missing'} neither matches execution SHA "
+            f"{execution_sha} nor has identical runtime/build inputs"
+        )
+    return {
+        "image_revision": revision,
+        "image_revision_exact_execution_sha": exact,
+        "image_revision_binary_equivalent_to_execution_sha": True,
+        "runtime_equivalence_paths": RUNTIME_EQUIVALENCE_PATHS,
+    }
+
+
+def paths_unchanged(old_sha: str, new_sha: str, paths: list[str]) -> bool:
+    if not re.fullmatch(r"[0-9a-f]{40}", old_sha):
+        return False
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", old_sha, new_sha, "--", *paths],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return diff.returncode == 0 and not diff.stdout.strip()
+
+
+def verify_manifest_generation(manifest: dict[str, Any], execution_sha: str) -> dict[str, Any]:
+    manifest_sha = str(manifest.get("execution_source_sha") or "")
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest_sha):
+        raise ValueError("B4 manifest lacks a full execution_source_sha; regenerate with prepare.py")
+    exact = manifest_sha == execution_sha
+    equivalent = exact or paths_unchanged(manifest_sha, execution_sha, INPUT_GENERATION_EQUIVALENCE_PATHS)
+    if not equivalent:
+        raise ValueError(
+            f"manifest generation SHA {manifest_sha} is neither execution SHA {execution_sha} "
+            "nor input-generator-equivalent; regenerate with prepare.py"
+        )
+    return {
+        "manifest_execution_source_sha": manifest_sha,
+        "manifest_generation_exact_execution_sha": exact,
+        "manifest_generation_equivalent_to_execution_sha": True,
+        "input_generation_equivalence_paths": INPUT_GENERATION_EQUIVALENCE_PATHS,
+    }
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
@@ -308,15 +387,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     manifest = load_manifest(args.manifest)
     cells = validate_manifest_scope(manifest)
     sha = execution_sha()
+    generation_identity = verify_manifest_generation(manifest, sha)
     batch, s3, ecr = aws_clients()
     queue_validation = validate_cpu_queue(batch, args.job_queue)
     if args.check_only:
         return {"queue_validation": queue_validation, "ready": True}
     if not args.image or not SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
-    image_revision = "dry-run" if args.dry_run else submit_canary.image_revision(ecr, args.image)
-    if not args.dry_run and image_revision != sha:
-        raise ValueError(f"derived CPU image revision {image_revision or 'missing'} != execution SHA {sha}")
+    image_identity = {"image_revision": "dry-run"}
+    if not args.dry_run:
+        image_identity = verify_image_revision_or_equivalent(ecr, args.image, sha)
+    image_revision = str(image_identity["image_revision"])
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
     run_id = uuid.uuid4().hex[:12]
     short_sha = sha[:8]
@@ -331,10 +412,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "compute_policy": manifest.get("compute_policy"),
         "cpu_only": True,
         "execution_source_sha": sha,
+        **generation_identity,
         "gpu_allowed": False,
         "horizon_s": HORIZON_S,
         "image": args.image,
         "image_revision": image_revision,
+        "image_revision_exact_execution_sha": image_identity.get("image_revision_exact_execution_sha"),
+        "image_revision_binary_equivalent_to_execution_sha": image_identity.get("image_revision_binary_equivalent_to_execution_sha"),
+        "runtime_equivalence_paths": image_identity.get("runtime_equivalence_paths"),
         "input_s3_prefix": input_prefix,
         "artifact_s3_prefix": artifact_prefix,
         "job_definition": job_definition,

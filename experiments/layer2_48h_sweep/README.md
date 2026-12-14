@@ -7,7 +7,9 @@ physics.
 ## Locked Physics Keys Pinned in Every JSON Input
 
 - `metabolism.yield_carbon = 3.18`
-- `acid_inhibition_Ki = 2.0`
+- `metabolism.acid_inhibition_enabled = false`
+- `metabolism.acid_inhibition_Ki = 2.0`
+- `layer3.reattach_p0 = 5.0e-4`
 - `layer2.bloom_factor = 100.0`
 - `layer2.live_physics_mode = "ladder_delivery"`
 - `qssa.drift_envelope_policy = "auto"`

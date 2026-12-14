@@ -62,14 +62,18 @@ def ecr_login() -> None:
 
 
 def remote_digest(tag: str) -> str:
-    output = run_cmd([
-        "aws", "ecr", "describe-images", "--region", "us-east-1",
-        "--repository-name", "gutibm", "--image-ids", f"imageTag={tag}",
-        "--query", "images[0].imageDigest", "--output", "text",
-    ])
-    if not output.startswith("sha256:"):
-        raise RuntimeError(f"ECR returned no immutable digest for {tag}: {output}")
-    return output
+    output = ""
+    for attempt in range(6):
+        output = run_cmd([
+            "aws", "ecr", "describe-images", "--region", "us-east-1",
+            "--repository-name", "gutibm", "--image-ids", f"imageTag={tag}",
+            "--query", "images[0].imageDigest", "--output", "text",
+        ])
+        if output.startswith("sha256:"):
+            return output
+        if attempt < 5:
+            time.sleep(5)
+    raise RuntimeError(f"ECR returned no immutable digest for {tag}: {output}")
 
 
 def main(argv: list[str] | None = None) -> int:

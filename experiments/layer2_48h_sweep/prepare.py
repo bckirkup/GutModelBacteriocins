@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,9 @@ DEFAULT_SEEDS_20 = [20261221 + i for i in range(20)]
 
 LOCKED_PHYSICS_KEYS: dict[str, Any] = {
     "metabolism.yield_carbon": 3.18,
-    "acid_inhibition_Ki": 2.0,
+    "metabolism.acid_inhibition_enabled": False,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "layer3.reattach_p0": 5.0e-4,
     "qssa.drift_envelope_policy": "auto",
     "closure.enforce_reaction_clip": True,
     "qssa.fmm_near_cutoff": 20.0e-6,
@@ -95,7 +98,9 @@ def build_layer2_arm_config(
         "closure.enforce_reaction_clip": True,
         "qssa.fmm_near_cutoff": 20.0e-6,
         "metabolism.yield_carbon": 3.18,
-        "acid_inhibition_Ki": 2.0,
+        "metabolism.acid_inhibition_enabled": False,
+        "metabolism.acid_inhibition_Ki": 2.0,
+        "layer3.reattach_p0": 5.0e-4,
         "initial_strains": strains,
         "layer2": {
             "enabled": True,
@@ -185,8 +190,12 @@ def generate_manifest(
                     "config": cfg,
                 }
             )
+    execution_sha = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=REPO, text=True,
+    ).strip()
     return {
         "campaign": "B4_layer2_48h_20seed_sweep",
+        "execution_source_sha": execution_sha,
         "compute_policy": {
             "instance_type": "c6i.large",
             "purchase_option": "SPOT",
