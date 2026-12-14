@@ -26,6 +26,7 @@ from prepare import INPUT_JSON, OUTPUT_H5, render_json, write_rendered_json
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SEEDS = list(range(20261211, 20261231))
 ARM_METADATA_JSON = "arm_metadata.json"
+AWS_REGION = "us-east-1"
 PACKAGE = "spec14_prophage_biocontainment_prioritized_core_20seed"
 VITRO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "cryptic_only", "phage_immune_control"]
 VIVO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "phage_immune_control"]
@@ -232,6 +233,7 @@ def write_package(args: argparse.Namespace) -> dict[str, Any]:
     manifest = {
         "package": PACKAGE,
         "execution_source_sha": git_head(),
+        "aws_region": AWS_REGION,
         "authorization": "investigator_authorized_prioritized_20_seed_core_not_full_288x20",
         "full_288x20_factorial_authorized": False,
         "optional_targeted_vivo_probe_included": not args.omit_targeted_sublethal,

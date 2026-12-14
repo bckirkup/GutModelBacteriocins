@@ -116,6 +116,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     expect(manifest.get("submission_authorized") is False, "submission guard missing", errors)
     expect(manifest.get("full_campaign_launch_authorized") is False, "full-launch guard missing", errors)
     expect(compact.get("submission_authorized") is False, "compact submission guard missing", errors)
+    expect(compact.get("aws_region") == manifest.get("aws_region"), "compact/full AWS region mismatch", errors)
     manifest_hash = hashlib.sha256(validate_input_path(args.package_dir / "manifest.json").read_bytes()).hexdigest()
     expect(compact.get("full_manifest_sha256") == manifest_hash, "compact/full manifest hash mismatch", errors)
     row_report = validate_rows(manifest, args.package_dir, errors)
@@ -125,7 +126,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     expect(compact.get("input_inventory_sha256") == digest.hexdigest(), "compact input inventory hash mismatch", errors)
     hdf5_paths = prelaunch_aws.committed_hdf5_paths()
     expect(not hdf5_paths, f"raw HDF5 artifacts are committed in scoped experiment paths: {hdf5_paths[:3]}", errors)
-    aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors)
+    aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors, str(manifest.get("aws_region") or ""))
     valid = not errors
     return {
         "valid": valid,

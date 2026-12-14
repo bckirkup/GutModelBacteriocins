@@ -1,7 +1,7 @@
 """Shared fail-closed AWS/artifact checks for dry-run pre-launch validators."""
 from __future__ import annotations
 
-import os
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -9,8 +9,8 @@ from typing import Any
 import submit_canary
 
 REPO = Path(__file__).resolve().parents[2]
-AWS_REGION = os.environ.get("AWS_DEFAULT_REGION")
 GPU_JOB_QUEUE = "gutibm-gpu-campaign"
+AWS_REGION_RE = re.compile(r"^[a-z0-9-]+$")
 SCOPED_EXPERIMENT_PATHS = [
     "experiments/spec14_sec8",
     "experiments/prophage_biocontainment",
@@ -28,13 +28,16 @@ def committed_hdf5_paths() -> list[str]:
     return sorted(line for line in output.splitlines() if line.endswith((".h5", ".hdf5", ".h5.gz")))
 
 
-def validate_gpu_campaign_queue(skip_aws: bool, errors: list[str]) -> dict[str, Any]:
+def validate_gpu_campaign_queue(skip_aws: bool, errors: list[str], aws_region: str) -> dict[str, Any]:
     """Validate the exact enabled/VALID SPOT g5.2xlarge queue shape.
 
     ``--skip-aws`` is diagnostic-only: it records an incomplete validation
     error rather than reporting an unchecked queue as a pass.
     """
     aws_error_count = len(errors)
+    if not AWS_REGION_RE.fullmatch(aws_region):
+        errors.append(f"manifest AWS region is missing or invalid: {aws_region!r}")
+        return {"checked": False, "valid": False, "reason": "invalid_manifest_region"}
     if skip_aws:
         errors.append("AWS Batch validation skipped; dry-run validation is incomplete")
         return {"checked": False, "valid": False, "reason": "skip_aws"}
@@ -45,7 +48,7 @@ def validate_gpu_campaign_queue(skip_aws: bool, errors: list[str]) -> dict[str, 
         errors.append("boto3 unavailable for AWS Batch dry-run validation")
         return {"checked": False, "valid": False, "error": str(exc)}
     try:
-        batch = boto3.client("batch", region_name=AWS_REGION) if AWS_REGION else boto3.client("batch")
+        batch = boto3.client("batch", region_name=aws_region)
         shape = submit_canary.validate_g52x_packing_queue(batch, GPU_JOB_QUEUE)
         details = shape["compute_environments"]
         if len(details) != 1:
@@ -55,6 +58,7 @@ def validate_gpu_campaign_queue(skip_aws: bool, errors: list[str]) -> dict[str, 
             raise ValueError(f"GPU campaign compute environment is not SPOT: {first.get('type')}")
         report = {
             "checked": True,
+            "aws_region": aws_region,
             "job_queue": GPU_JOB_QUEUE,
             "queue_state": shape["queue_state"],
             "queue_status": shape["queue_status"],

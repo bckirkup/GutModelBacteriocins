@@ -225,6 +225,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "package": PACKAGE,
         "campaign_version": "prophage_core_v2_locked_physics_reanchored_vivo_calibrated_vitro",
         "execution_source_sha": manifest.get("execution_source_sha"),
+        "aws_region": manifest.get("aws_region"),
         "array_size": manifest.get("array_size"),
         "shard_sizes": {name: manifest.get("shards", {}).get(name, {}).get("array_size") for name in SHARD_ORDER},
         "submission_authorized": False,
@@ -250,7 +251,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     write_text_file(args.compact_manifest, json.dumps(compact, indent=1, sort_keys=True) + "\n", allow_external=True)
     hdf5_paths = prelaunch_aws.committed_hdf5_paths()
     expect(not hdf5_paths, f"raw HDF5 artifacts are committed in scoped experiment paths: {hdf5_paths[:3]}", errors)
-    aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors)
+    aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors, str(manifest.get("aws_region") or ""))
     valid = not errors
     return {
         "valid": valid,

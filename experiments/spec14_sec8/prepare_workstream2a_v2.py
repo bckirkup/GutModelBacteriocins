@@ -30,6 +30,7 @@ COMPACT_MANIFEST = "WORKSTREAM2A_V2_PRELAUNCH_MANIFEST.json"
 INPUT_JSON = "input.json"
 ARM_METADATA_JSON = "arm_metadata.json"
 OUTPUT_H5 = "output.h5"
+AWS_REGION = "us-east-1"
 HORIZON_S = 86400.0
 CARBON_FEED = 5.0e-3
 DILUTION_PER_H = 0.4
@@ -223,6 +224,7 @@ def write_package(output_dir: Path, compact_path: Path) -> dict[str, Any]:
     full_manifest = {
         "package": PACKAGE,
         "execution_source_sha": git_head(),
+        "aws_region": AWS_REGION,
         "array_size": len(rows),
         "submission_authorized": False,
         "dry_run_manifest_only": True,
