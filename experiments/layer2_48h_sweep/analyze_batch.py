@@ -14,6 +14,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -29,8 +30,15 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
-from analyze import _read_cell_metrics, analyze_sweep_directory
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
+_LAYER2_ANALYZE_SPEC = importlib.util.spec_from_file_location("layer2_48h_analyze", ROOT / "analyze.py")
+if _LAYER2_ANALYZE_SPEC is None or _LAYER2_ANALYZE_SPEC.loader is None:
+    raise ImportError(f"cannot load Layer-2 analyzer from {ROOT / 'analyze.py'}")
+layer2_analyze = importlib.util.module_from_spec(_LAYER2_ANALYZE_SPEC)
+_LAYER2_ANALYZE_SPEC.loader.exec_module(layer2_analyze)
+_read_cell_metrics = layer2_analyze._read_cell_metrics
+analyze_sweep_directory = layer2_analyze.analyze_sweep_directory
 
 HORIZON_S = 172800.0
 EXPECTED_CELLS = 40
@@ -132,11 +140,21 @@ def status_failures(status: dict[str, Any], tag: str) -> list[str]:
     return failures
 
 
+def scan_run_log(payload: bytes) -> dict[str, int]:
+    text = payload.decode("utf-8", errors="replace")
+    return {
+        "run_log_delivery_infeasible_lines": sum("Delivery infeasible" in line for line in text.splitlines()),
+        "run_log_closure_violation_lines": sum("ClosureViolation" in line or "closure violation" in line.lower() for line in text.splitlines()),
+        "run_log_dysbiosis_lines": sum("DYSBIOSIS" in line for line in text.splitlines()),
+    }
+
+
 def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir: Path) -> tuple[dict[str, Any], list[str]]:
     tag = str(job["tag"])
     prefix = str(record["artifact_s3_prefix"])
     failures = []
     status = download_gzip_json(s3, prefix, tag, "status.json")
+    run_log = download_gzip_bytes(s3, prefix, tag, "run.log")
     payloads = {}
     for name in REQUIRED_ARTIFACTS:
         payloads[name] = download_gzip_bytes(s3, prefix, tag, name)
@@ -158,6 +176,7 @@ def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir:
         "artifact_wall_seconds": status.get("wall_seconds"),
         "steps": status.get("steps"),
         "time_s": status.get("time_s"),
+        **scan_run_log(run_log),
         **metrics,
     }
     return result, failures
@@ -194,6 +213,11 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         "Estimator scope: segment-wide paired drift only; no single-crypt demographic ratios.",
         "Layer-2 live-audit runs produced no Simulation HDF5 output; no fake HDF5 was created.",
         "The PR #531 first-step/horizon truncation checks were applied to the authoritative Layer-2 timeseries.",
+        (f"Run-log scan totals: {analysis['run_log_delivery_infeasible_lines']} `Delivery infeasible` lines, "
+         f"{analysis['run_log_closure_violation_lines']} closure-violation lines, "
+         f"{analysis['run_log_dysbiosis_lines']} dysbiosis lines."),
+        "Delivery-infeasible lines are reported as numerics provenance, not treated as a separate pass/fail gate;",
+        "nonzero exits and closure failures remain fail-closed through status/Batch checks.",
         "Raw artifact bundles remain in immutable S3; committed outputs are lightweight CSV/JSON/Markdown only.",
     ]
     return "\n".join(lines) + "\n"
@@ -263,6 +287,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "paired_summary": paired_summary,
         "raw_hdf5_committed": False,
         "raw_artifact_bundles_committed": False,
+        "run_log_delivery_infeasible_lines": sum(int(row.get("run_log_delivery_infeasible_lines") or 0) for row in rows),
+        "run_log_closure_violation_lines": sum(int(row.get("run_log_closure_violation_lines") or 0) for row in rows),
+        "run_log_dysbiosis_lines": sum(int(row.get("run_log_dysbiosis_lines") or 0) for row in rows),
         "total_batch_wall_seconds": sum(float(row.get("batch_wall_seconds") or 0.0) for row in rows if math.isfinite(float(row.get("batch_wall_seconds") or math.nan))),
         "total_retry_attempts": sum(int(row.get("batch_attempts") or 0) for row in rows),
     }

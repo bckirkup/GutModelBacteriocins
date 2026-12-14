@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -28,7 +29,13 @@ sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
-from prepare import validate_locked_physics_explicit
+
+_LAYER2_PREPARE_SPEC = importlib.util.spec_from_file_location("layer2_48h_prepare", ROOT / "prepare.py")
+if _LAYER2_PREPARE_SPEC is None or _LAYER2_PREPARE_SPEC.loader is None:
+    raise ImportError(f"cannot load Layer-2 prepare module from {ROOT / 'prepare.py'}")
+layer2_prepare = importlib.util.module_from_spec(_LAYER2_PREPARE_SPEC)
+_LAYER2_PREPARE_SPEC.loader.exec_module(layer2_prepare)
+validate_locked_physics_explicit = layer2_prepare.validate_locked_physics_explicit
 
 DEFAULT_CPU_SPOT_QUEUE = "gutibm-cpu-spot"
 DEFAULT_REGION = "us-east-1"
