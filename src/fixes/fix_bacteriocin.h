@@ -55,6 +55,12 @@ struct BacteriocinConfig {
   MucinChargeConfig mucin_charge;
 };
 
+// Add finite-inventory bursts for ReleaseMode::PHAGE_LYSIS clusters carried by
+// a cell lysed by the explicit temperate-prophage module. This helper only
+// appends toxin sources; state transitions and mortality/provenance counters
+// remain owned by the invoking lysis pathway.
+void release_phage_lysis_toxin_bursts(Simulation& sim, const Agent& agent);
+
 class FixBacteriocin : public Fix {
  public:
   FixBacteriocin(Simulation& sim, const BacteriocinConfig& cfg);

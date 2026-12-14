@@ -35,7 +35,9 @@ struct ReceptorConfig {
   // to match measured high-affinity siderophore uptake.
   Real kd_enterobactin    = 1.0e-6;   // enterobactin affinity for FepA (1 nM)
   Real kd_colicinB_fepA   = 2.0e-6;   // Colicin B affinity for FepA (2 nM)
-  Real kd_lin_enterobactin = 5.0e-5;  // linearized enterobactin for CirA (50 nM)
+  // Linearized enterobactin FeEnt* competition at CirA. Yang et al. 2024,
+  // Frontiers in Microbiology (PMC11005823), Table 2: EcoCir KD 7.3 ± 0.4 µM.
+  Real kd_lin_enterobactin = 7.3e-3;  // mol/m^3 (7.3 µM)
   Real kd_colicinIa_cirA  = 3.0e-6;   // Colicin Ia affinity for CirA (3 nM)
   Real kd_colicinM_fhuA   = 2.5e-6;   // Colicin M affinity for FhuA (2.5 nM)
   Real kd_ferrichrome     = 1.0e-5;   // ferrichrome affinity for FhuA (10 nM)

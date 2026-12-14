@@ -1442,6 +1442,10 @@ bool apply_plasmid_override_key(SimulationConfig& cfg,
     override_values.burst_size = value;
     return true;
   }
+  if (field == "protease_half_life") {
+    override_values.protease_half_life = value;
+    return true;
+  }
   throw ConfigError("unknown plasmid override field: " + field);
 }
 

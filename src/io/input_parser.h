@@ -171,6 +171,7 @@ struct SimulationConfig {
     std::optional<Real> retardation;
     std::optional<Real> diff_coeff;
     std::optional<Real> burst_size;
+    std::optional<Real> protease_half_life;
     std::optional<ReleaseMode> release_mode;
   };
   std::map<std::string, PlasmidOverride, std::less<>> plasmid_overrides;

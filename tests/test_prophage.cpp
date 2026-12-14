@@ -12,6 +12,7 @@
 #include "input_parser.h"
 #include "mechanism_capability.h"
 #include "path_utils.h"
+#include "plasmid.h"
 #include "segment.h"
 #include "sim_fingerprint.h"
 #include "simulation.h"
@@ -24,6 +25,7 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #ifdef GUTIBM_HDF5
@@ -293,6 +295,126 @@ void test_cryptic_vs_active_lysogen_and_superinfection_immunity() {
     assert(ev.virions_adsorbed > 100.0);
   }
   std::cout << "  test_cryptic_vs_active_lysogen_and_superinfection_immunity: PASSED\n";
+}
+
+
+Agent make_positioned_agent(Simulation& sim, Int type, const Vec3& position) {
+  Agent a = Agent::create_default(sim.agents().next_tag(), type, position, 0.0);
+  Int ix = 0;
+  Int iy = 0;
+  Int iz = 0;
+  sim.domain().pos_to_grid(a.x, ix, iy, iz);
+  a.grid_cell = sim.domain().cell_index(ix, iy, iz);
+  return a;
+}
+
+struct GroupBLysisOutcome {
+  StepEvents events;
+  size_t burst_count = 0;
+  Int live_sensitive = 0;
+};
+
+GroupBLysisOutcome run_group_b_prophage_lysis_arm(
+    const std::string& plasmid_name, ReceptorType target, uint64_t seed,
+    bool kill_null, bool null_producer, bool bacteriocin_enabled = true) {
+  SimulationConfig cfg = make_closed_prophage_base(seed);
+  cfg.time.total_time = 180.0;
+  cfg.qssa.use_fmm = false;
+  cfg.fixes.receptor.kill_rate_colicin = kill_null ? 0.0 : 1.0e6;
+  cfg.fixes.receptor.kill_rate_microcin = kill_null ? 0.0 : 1.0e6;
+  cfg.prophage.enabled = true;
+  cfg.prophage.k_spont = 1.0e3;
+  cfg.prophage.k_max_damage = 0.0;
+  cfg.prophage.lysis_delay_s = 0.0;
+  cfg.prophage.virion_burst_size = 0.0;
+  cfg.prophage.k_adsorb = 0.0;
+  cfg.prophage.k_virion_decay = 0.0;
+  cfg.prophage.virion_washout_scale = 0.0;
+  cfg.enabled_fixes = bacteriocin_enabled
+      ? std::vector<std::string>{"bacteriocin", "receptor", "prophage"}
+      : std::vector<std::string>{"receptor", "prophage"};
+
+  Simulation sim;
+  sim.init(cfg);
+
+  const Vec3 producer_pos = {30.0e-6, 30.0e-6, 20.0e-6};
+  Agent producer = make_positioned_agent(sim, 1, producer_pos);
+  producer.flags.has_prophage_immunity = true;
+  producer.flags.has_inducible_prophage = true;
+  if (!null_producer) {
+    const PlasmidEntry* entry = PlasmidLibrary::find(plasmid_name);
+    assert(entry != nullptr);
+    producer.genome.bi_loci.push_back(entry->cluster);
+  }
+  sim.agents().push_back(std::move(producer));
+
+  constexpr Int kSensitiveCount = 8;
+  for (Int i = 0; i < kSensitiveCount; ++i) {
+    const Real dx = (i % 2 == 0 ? 1.0 : -1.0) * 1.0e-6;
+    const Real dy = (i < 4 ? 1.0 : -1.0) * 1.0e-6;
+    Agent sensitive = make_positioned_agent(
+        sim, 2, {producer_pos[0] + dx, producer_pos[1] + dy, producer_pos[2]});
+    sensitive.receptor_expr[to_underlying(target)] = 1.0;
+    sensitive.receptor_expr_base[to_underlying(target)] = 1.0;
+    sensitive.genome.receptor_expression[to_underlying(target)] = 1.0;
+    sim.agents().push_back(std::move(sensitive));
+  }
+
+  sim.step(cfg.time.bio_dt);
+  assert(cumulative_total(sim).prophage_inductions == 1);
+  assert(cumulative_total(sim).mortality_lysis == 1);
+  assert(cumulative_total(sim).phage_inductions == 0);
+  if (!null_producer && bacteriocin_enabled) {
+    assert(sim.toxin_bursts().size() == 1);
+    assert(sim.toxin_bursts()[0].target == target);
+  }
+  sim.step(cfg.time.bio_dt);
+
+  GroupBLysisOutcome outcome;
+  outcome.events = cumulative_total(sim);
+  outcome.burst_count = sim.toxin_bursts().size();
+  for (const Agent& a : sim.agents()) {
+    if (a.identity.type == 2 && a.state != PhenoState::DEAD) {
+      ++outcome.live_sensitive;
+    }
+  }
+  return outcome;
+}
+
+void test_group_b_bursts_release_through_explicit_prophage_lysis() {
+  for (const auto& [plasmid, target, seed] : std::vector{
+           std::tuple{std::string("ColIa"), ReceptorType::CirA, 7601ULL},
+           std::tuple{std::string("ColB"), ReceptorType::FepA, 7602ULL}}) {
+    const GroupBLysisOutcome producer =
+        run_group_b_prophage_lysis_arm(plasmid, target, seed, false, false);
+    assert(producer.burst_count == 1);
+    assert(producer.events.mortality_lysis == 1);
+    assert(producer.events.phage_inductions == 0);
+    assert(producer.events.mortality_colicin > 0);
+    assert(producer.live_sensitive < 8);
+
+    const GroupBLysisOutcome kill_null =
+        run_group_b_prophage_lysis_arm(plasmid, target, seed + 10, true, false);
+    assert(kill_null.burst_count == 1);
+    assert(kill_null.events.mortality_lysis == 1);
+    assert(kill_null.events.mortality_colicin == 0);
+    assert(kill_null.live_sensitive == 8);
+
+    const GroupBLysisOutcome null =
+        run_group_b_prophage_lysis_arm(plasmid, target, seed + 20, false, true);
+    assert(null.burst_count == 0);
+    assert(null.events.mortality_lysis == 1);
+    assert(null.events.mortality_colicin == 0);
+    assert(null.live_sensitive == 8);
+  }
+
+  const GroupBLysisOutcome bacteriocin_disabled =
+      run_group_b_prophage_lysis_arm(
+          "ColIa", ReceptorType::CirA, 7650, false, false, false);
+  assert(bacteriocin_disabled.burst_count == 0);
+  assert(bacteriocin_disabled.events.mortality_lysis == 1);
+  assert(bacteriocin_disabled.events.mortality_colicin == 0);
+  std::cout << "  test_group_b_bursts_release_through_explicit_prophage_lysis: PASSED\n";
 }
 
 void test_hill_response_monotonicity() {
@@ -1088,6 +1210,7 @@ int main() {
   test_zero_consumer_toxin_transport_is_skipped();
   test_default_off_bitwise_parity();
   test_cryptic_vs_active_lysogen_and_superinfection_immunity();
+  test_group_b_bursts_release_through_explicit_prophage_lysis();
   test_hill_response_monotonicity();
   test_cell_and_virion_conservation_ledger();
   test_latent_lysis_delay();

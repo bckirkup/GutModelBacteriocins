@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_prophage.h"
+#include "fix_bacteriocin.h"
 #include "prophage_gpu.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -367,6 +368,7 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
 void FixProphage::lyse_induced_agent(Agent& agent, Int i_virion, Real cell_vol,
                                      Real dt) {
   auto& chem = sim_.chemical_field();
+  release_phage_lysis_toxin_bursts(sim_, agent);
   if (cfg_.virion_burst_size > 0.0) {
     const Int cell =
         map_agent_cell_to_storage(chem, sim_.domain(), agent.grid_cell);
@@ -396,6 +398,7 @@ void FixProphage::lyse_induced_agent(Agent& agent, Int i_virion, Real cell_vol,
 void FixProphage::record_lytic_kill(Agent& agent, Int i_virion, Real cell_vol,
                                     Real dt) {
   auto& chem = sim_.chemical_field();
+  release_phage_lysis_toxin_bursts(sim_, agent);
   if (cfg_.virion_burst_size > 0.0) {
     const Int cell =
         map_agent_cell_to_storage(chem, sim_.domain(), agent.grid_cell);

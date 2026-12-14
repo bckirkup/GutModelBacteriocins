@@ -382,7 +382,7 @@ mechanism disable.
 | `protease.default_half_life` | 1800 | s | Default colicin half-life when not set on BI cluster |
 | `protease.dilution_rate` | 1e-4 | 1/s | Fallback dilution for steady-state microcin decay |
 
-Per-colicin `protease_half_life` is set on each `BICluster` in the plasmid library (ColE1/E2: 1800 s, ColB/M: 900 s, ColIa: 2400 s, MccV: 7200 s).
+Per-colicin `protease_half_life` is set on each `BICluster` in the plasmid library. Full-length colonic colicins ColE1, ColE2, ColB, and ColIa use the unified `1800 s` operating value; ColM remains `900 s` because it is a smaller 29.5 kDa murein inhibitor rather than a full-length pore-forming colicin; MccV remains `7200 s`. The unified 1800 s full-length-colicin value is a conservative finite-persistence modeling choice motivated by the intestinal-stability discussion in Bosak et al. 2018 (PMC6095899); it is not a claim that Bosak measured a universal molecular half-life for every colicin. Use `plasmid_overrides.<plasmid>.protease_half_life` for sensitivity analysis rather than editing the library.
 
 ---
 
@@ -798,7 +798,7 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `receptor.kd_colicinE_btuB` | `kd_colicinE_btuB` | 5e-7 | mol/m^3 | Colicin E affinity for BtuB (0.5 nM) |
 | `receptor.kd_enterobactin` | `kd_enterobactin` | 1e-6 | mol/m^3 | FepA affinity for ferric enterobactin (1 nM; Spec 6 §4.1) |
 | `receptor.kd_colicinB_fepA` | `kd_colicinB_fepA` | 2e-6 | mol/m^3 | Colicin B affinity for FepA (2 nM) |
-| `receptor.kd_lin_enterobactin` | `kd_lin_enterobactin` | 5e-5 | mol/m^3 | Linearized enterobactin for CirA (50 nM) |
+| `receptor.kd_lin_enterobactin` | `kd_lin_enterobactin` | 7.3e-3 | mol/m^3 | Linearized enterobactin FeEnt* competition at CirA (7.3 µM). Yang et al. 2024, *Frontiers in Microbiology* (PMC11005823), Table 2: EcoCir KD `7.3 ± 0.4 µM`; replaces the former 50 nM value that overstated CirA competition by ~146x |
 | `receptor.kd_colicinIa_cirA` | `kd_colicinIa_cirA` | 3e-6 | mol/m^3 | Colicin Ia affinity for CirA (3 nM) |
 | `receptor.kd_colicinM_fhuA` | `kd_colicinM_fhuA` | 2.5e-6 | mol/m^3 | Colicin M affinity for FhuA (2.5 nM) |
 | `receptor.kd_ferrichrome` | `kd_ferrichrome` | 1e-5 | mol/m^3 | Ferrichrome affinity for FhuA (10 nM) |
@@ -842,15 +842,16 @@ from pI and local pH as:
 The resolved value is serialized with the BI cluster and is therefore preserved
 through MPI transfer and checkpoint restore. Per-plasmid retardation overrides
 remain authoritative. Per-plasmid defaults in `PlasmidLibrary` also include
-`release_mode`, `is_nuclease`, `diff_coeff`, `burst_size`, and
-`phage_induction_rate` (ColB/ColIa: 1e-4 /generation). Optional overrides use:
+`release_mode`, `is_nuclease`, `diff_coeff`, `burst_size`,
+`protease_half_life`, and `phage_induction_rate` (ColB/ColIa/ColM: 1e-4 /generation). Optional overrides use:
 
 ```json
 "plasmid_overrides": {
   "ColE1": {
     "retardation": 25.0,
     "diff_coeff": 8.0e-11,
-    "burst_size": 200000.0
+    "burst_size": 200000.0,
+    "protease_half_life": 1800.0
   }
 }
 ```
@@ -894,6 +895,19 @@ secreted microcins keep the MW-scaled coefficient unless a per-plasmid override
 is explicit. In Layer-2/3 live patches, an experiment-scoped per-plasmid
 `release_mode` override is part of that effective release contract before the
 diffusivity correction is injected.
+
+
+### Group B release-mode coupling and affinity sensitivity ranges
+
+`ReleaseMode::PHAGE_LYSIS` has two explicitly separated implementations. The independent plasmid-local `phage_induction_rate` remains available only for configurations that do **not** enable the explicit temperate-prophage module. When both `FixProphage` and the bacteriocin fix are enabled, lysogeny is represented explicitly: the independent plasmid-local clock is suppressed for every carrier, and only active inducible lysogens can release through explicit induction/lytic death. That pathway invokes the same finite-inventory bacteriocin burst path for every carried `PHAGE_LYSIS` cluster while avoiding a second induction process or duplicated mortality accounting. Spriewald et al. 2020 (*mBio*, PMC7374059) is the structural motivation for coupling native prophage lysis to colicin release. ColB and ColIa use `phage_induction_rate = 1e-4`/generation as the non-explicit fallback. ColM is also classified as `PHAGE_LYSIS` with the same fallback rate because Thumm et al. 1988 (PMID 2853881) reports that pColBM-Cl139 encodes ColB and ColM without homologous colicin lysis genes; its burst size is conservatively aligned to `1e4` rather than the former SOS-style `2e5`.
+
+ColB uses the measured isoelectric point `pI = 4.5` (Pressler et al. 1986, PMID 2419320, Abstract: purified colicin B isoelectric point), replacing the former `5.4`; this remains in the acidic/LETHAL_HALO transport class but changes pI-derived mucin retardation. ColB and ColIa protease half-lives are unified at `1800 s` as documented above.
+
+Literature sensitivity ranges to sweep rather than treat as exact central constants:
+
+- ColB–FepA toxin Kd: `2–185 nM` (`2e-6–1.85e-4 mol/m^3` in model units). Payne et al. 1997 (*JBC*, DOI `10.1074/jbc.272.35.21950`) reports the live-cell/in-vivo FepA value `185 ± 45 nM` in Results; the lower `2 nM` end is the shipped high-affinity parameterization and is retained as a sensitivity lower bound rather than as a verified Payne measurement, so the positive-control gate spans both regimes.
+- ColIa–CirA affinity: no direct `<155 nM` ColIa measurement was verified. Maurakis et al. 2025 (*Communications Biology*, DOI `10.1038/s42003-025-08846-7`) reports `KD = 155 ± 30 nM` by BLI for **MccV–Cir** (Results/Fig. 5B, purified proteins) (not ColIa–Cir), with additional steady-state/AUC estimates in the mid-nanomolar to low-micromolar range. Treat `<155 nM` as a comparator-informed upper-bound sensitivity scenario for a Cir-targeting colicin, not as a measured ColIa constant.
+- In-vivo prophage induction: De Paepe et al. 2016 (*PLoS Genetics*, DOI `10.1371/journal.pgen.1005861`) estimates `1.6%` of λ lysogens induced per bacterial generation in monoxenic mouse intestine (Results/Table 1; confidence interval `0.6–3.6%`), versus approximately `3e-4` in vitro. This is a lysogen-generation fraction, not directly a fixed per-second hazard.
 
 QSSA maintains four receptor-specific toxin fields (`bacteriocin_BtuB`, `bacteriocin_FepA`, `bacteriocin_CirA`, `bacteriocin_FhuA`) by default. With `chemistry.toxin_lumping = "lumped"`, it instead maintains one `bacteriocin_lumped` field containing all sources, and all receptors read that field. Nuclease colicin bursts continue to use the BtuB cross-induction path in the default mode; lumped mode makes that path read total toxin burden as well. The lumped approximation means a colicin an agent is immune to can contribute to exposure through another receptor, and can also contribute to SOS/ROS cross-induction; these are intentional scientific costs of removing receptor-specific spatial targeting.
 
