@@ -9,7 +9,6 @@ and writes a lightweight identity record.  It never submits a full campaign.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -81,22 +80,6 @@ def verify_clean_execution_sha(manifest: dict[str, Any]) -> str:
     return head
 
 
-def runtime_binary_equivalent(image_revision: str, execution_sha: str) -> bool:
-    if not re.fullmatch(r"[0-9a-f]{40}", image_revision):
-        return False
-    diff = subprocess.run(
-        [
-            "git", "diff", "--name-only", image_revision, execution_sha, "--",
-            *RUNTIME_EQUIVALENCE_PATHS,
-        ],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return diff.returncode == 0 and not diff.stdout.strip()
-
-
 def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str) -> dict[str, Any]:
     revision = submit_canary.image_revision(ecr, image)
     if revision == execution_sha:
@@ -105,7 +88,7 @@ def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str
             "image_revision_exact_execution_sha": True,
             "image_revision_binary_equivalent_to_execution_sha": True,
         }
-    if not runtime_binary_equivalent(revision, execution_sha):
+    if not submit_canary.runtime_binary_equivalent(revision, execution_sha, RUNTIME_EQUIVALENCE_PATHS):
         raise ValueError(
             f"image revision {revision or 'missing'} neither matches execution SHA {execution_sha} "
             "nor has identical runtime/build inputs"
@@ -144,74 +127,8 @@ def default_prefixes(short_sha: str, run_id: str, stage: str) -> tuple[str, str,
     )
 
 
-def parse_s3_prefix(prefix: str) -> tuple[str, str]:
-    without_scheme = prefix.removeprefix("s3://")
-    bucket, _separator, key = without_scheme.partition("/")
-    return bucket, key.rstrip("/")
-
-
-def upload_inputs(s3: Any, package_dir: Path, input_prefix: str, manifest: dict[str, Any]) -> int:
-    bucket, base_key = parse_s3_prefix(input_prefix)
-    uploaded = 0
-    array_size = validated_array_size(manifest)
-    arms = sorted(manifest["arms"], key=lambda row: int(row["array_index"]))
-    for index in range(array_size):
-        arm = arms[index]
-        if int(arm["array_index"]) != index:
-            raise ValueError(f"manifest array indexes are not contiguous at {index}")
-        local = validate_input_path(package_dir / "jobs" / str(index) / "input.json")
-        content = local.read_bytes()
-        if hashlib.sha256(content).hexdigest() != arm["input_sha256"]:
-            raise ValueError(f"input hash changed after packaging at array index {index}")
-        s3.put_object(Bucket=bucket, Key=f"{base_key}/{index}/input.json", Body=content)
-        uploaded += 1
-    return uploaded
-
-
-def count_inputs(s3: Any, input_prefix: str) -> int:
-    bucket, base_key = parse_s3_prefix(input_prefix)
-    count = 0
-    token = None
-    while True:
-        kwargs: dict[str, Any] = {"Bucket": bucket, "Prefix": f"{base_key}/"}
-        if token:
-            kwargs["ContinuationToken"] = token
-        response = s3.list_objects_v2(**kwargs)
-        count += sum(1 for item in response.get("Contents", []) if item.get("Key", "").endswith("/input.json"))
-        token = response.get("NextContinuationToken")
-        if not token:
-            return count
-
-
-def job_definition_container(image: str) -> dict[str, Any]:
-    return {
-        "image": image,
-        "vcpus": 8,
-        "memory": 28000,
-        "resourceRequirements": [{"type": "GPU", "value": "1"}],
-        "jobRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-job-role",
-        "executionRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-execution-role",
-        "privileged": True,
-        "linuxParameters": {"sharedMemorySize": 2048},
-    }
-
-
-def active_job_definitions(batch: Any, name: str) -> list[dict[str, Any]]:
-    definitions = []
-    token = None
-    while True:
-        kwargs: dict[str, Any] = {"jobDefinitionName": name, "status": "ACTIVE"}
-        if token:
-            kwargs["nextToken"] = token
-        response = batch.describe_job_definitions(**kwargs)
-        definitions.extend(response.get("jobDefinitions", []))
-        token = response.get("nextToken")
-        if not token:
-            return definitions
-
-
 def ensure_job_definition(batch: Any, name: str, image: str, dry_run: bool) -> str:
-    for definition in active_job_definitions(batch, name):
+    for definition in submit_canary.active_job_definitions(batch, name):
         container = definition.get("containerProperties", {})
         timeout = definition.get("timeout", {})
         if container.get("image") == image and timeout.get("attemptDurationSeconds") == ATTEMPT_TIMEOUT_SECONDS:
@@ -222,7 +139,7 @@ def ensure_job_definition(batch: Any, name: str, image: str, dry_run: bool) -> s
         jobDefinitionName=name,
         type="container",
         platformCapabilities=["EC2"],
-        containerProperties=job_definition_container(image),
+        containerProperties=submit_canary.job_definition_container(image),
         retryStrategy={
             "attempts": 4,
             "evaluateOnExit": [
@@ -233,23 +150,6 @@ def ensure_job_definition(batch: Any, name: str, image: str, dry_run: bool) -> s
         timeout={"attemptDurationSeconds": ATTEMPT_TIMEOUT_SECONDS},
     )
     return str(response["jobDefinitionArn"])
-
-
-def container_environment(input_prefix: str, output_prefix: str, checkpoint_prefix: str) -> dict[str, Any]:
-    return {
-        "environment": [
-            {"name": "INPUT_S3_PREFIX", "value": input_prefix},
-            {"name": "OUTPUT_S3_PREFIX", "value": output_prefix},
-            {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix},
-            {"name": "MPI_RANKS", "value": "1"},
-            {"name": "OMP_NUM_THREADS", "value": "8"},
-            {"name": "REQUIRE_GPU", "value": "1"},
-            {"name": "RESTART_INTERVAL_STEPS", "value": "60"},
-            {"name": "CHECKPOINT_INTERVAL_SECONDS", "value": "300"},
-            {"name": "CHECKPOINT_ARCHIVE_INTERVAL_STEPS", "value": "1440"},
-            {"name": "CHECKPOINT_RETAIN_NEWEST_K", "value": "2"},
-        ]
-    }
 
 
 def load_manifest(package_dir: Path) -> dict[str, Any]:
@@ -320,8 +220,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "submitted_at_epoch": None,
     }
     if not args.dry_run:
-        uploaded = upload_inputs(s3, package_dir, input_prefix, manifest)
-        verified = count_inputs(s3, input_prefix)
+        uploaded = submit_canary.upload_inputs(s3, package_dir, input_prefix, manifest)
+        verified = submit_canary.count_inputs(s3, input_prefix)
         if uploaded != array_size or verified != array_size:
             raise RuntimeError(f"input upload incomplete or contaminated: uploaded={uploaded} visible={verified} expected={array_size}")
         record["array_job_id"] = submit_array(
@@ -330,7 +230,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             job_queue=args.job_queue,
             job_definition=job_definition,
             array_size=array_size,
-            environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
+            environment=submit_canary.container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
     write_text_file(args.aws_record, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)

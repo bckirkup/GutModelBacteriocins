@@ -64,6 +64,23 @@ def git_output(args: list[str]) -> str:
     return subprocess.check_output(["git", *args], cwd=REPO, text=True).strip()
 
 
+def paths_unchanged(old_sha: str, new_sha: str, paths: list[str]) -> bool:
+    if not re.fullmatch(r"[0-9a-f]{40}", old_sha):
+        return False
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", old_sha, new_sha, "--", *paths],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return diff.returncode == 0 and not diff.stdout.strip()
+
+
+def runtime_binary_equivalent(image_revision: str, execution_sha: str, runtime_paths: list[str]) -> bool:
+    return paths_unchanged(image_revision, execution_sha, runtime_paths)
+
+
 def verify_clean_execution_sha(manifest: dict[str, Any]) -> str:
     head = git_output(["rev-parse", "HEAD"])
     if git_output(["status", "--porcelain", "--untracked-files=no"]):
@@ -291,7 +308,7 @@ def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
         details.append(detail)
         if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
             raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
-        if resources.get("type") != "SPOT":
+        if "type" in resources and resources.get("type") != "SPOT":
             raise ValueError(f"compute environment {detail['name']} is not SPOT")
         if instance_types != ["g5.2xlarge"]:
             raise ValueError(

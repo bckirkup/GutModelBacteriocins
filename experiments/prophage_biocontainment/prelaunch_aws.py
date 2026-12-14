@@ -52,6 +52,8 @@ def validate_gpu_campaign_queue(skip_aws: bool, errors: list[str]) -> dict[str, 
         if len(details) != 1:
             raise ValueError(f"GPU campaign queue must have exactly one compute environment, got {len(details)}")
         first = details[0]
+        if first.get("type") != "SPOT":
+            raise ValueError(f"GPU campaign compute environment is not SPOT: {first.get('type')}")
         report = {
             "checked": True,
             "job_queue": GPU_JOB_QUEUE,

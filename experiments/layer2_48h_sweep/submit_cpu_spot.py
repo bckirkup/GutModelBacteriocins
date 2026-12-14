@@ -52,6 +52,7 @@ ATTEMPT_TIMEOUT_SECONDS = 43200
 JOB_VCPUS = 2
 JOB_MEMORY_MB = 3500
 SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+FULL_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}")
 SAFE_TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 RUNTIME_EQUIVALENCE_PATHS = [
     "CMakeLists.txt",
@@ -174,26 +175,10 @@ def execution_sha() -> str:
     return git_output(["rev-parse", "HEAD"])
 
 
-def runtime_binary_equivalent(image_revision: str, execution_sha: str) -> bool:
-    if not re.fullmatch(r"[0-9a-f]{40}", image_revision):
-        return False
-    diff = subprocess.run(
-        [
-            "git", "diff", "--name-only", image_revision, execution_sha, "--",
-            *RUNTIME_EQUIVALENCE_PATHS,
-        ],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return diff.returncode == 0 and not diff.stdout.strip()
-
-
 def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str) -> dict[str, Any]:
     revision = submit_canary.image_revision(ecr, image)
     exact = revision == execution_sha
-    equivalent = exact or runtime_binary_equivalent(revision, execution_sha)
+    equivalent = exact or submit_canary.runtime_binary_equivalent(revision, execution_sha, RUNTIME_EQUIVALENCE_PATHS)
     if not equivalent:
         raise ValueError(
             f"derived CPU image revision {revision or 'missing'} neither matches execution SHA "
@@ -207,25 +192,12 @@ def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str
     }
 
 
-def paths_unchanged(old_sha: str, new_sha: str, paths: list[str]) -> bool:
-    if not re.fullmatch(r"[0-9a-f]{40}", old_sha):
-        return False
-    diff = subprocess.run(
-        ["git", "diff", "--name-only", old_sha, new_sha, "--", *paths],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return diff.returncode == 0 and not diff.stdout.strip()
-
-
 def verify_manifest_generation(manifest: dict[str, Any], execution_sha: str) -> dict[str, Any]:
     manifest_sha = str(manifest.get("execution_source_sha") or "")
-    if not re.fullmatch(r"[0-9a-f]{40}", manifest_sha):
+    if not FULL_GIT_SHA_RE.fullmatch(manifest_sha):
         raise ValueError("B4 manifest lacks a full execution_source_sha; regenerate with prepare.py")
     exact = manifest_sha == execution_sha
-    equivalent = exact or paths_unchanged(manifest_sha, execution_sha, INPUT_GENERATION_EQUIVALENCE_PATHS)
+    equivalent = exact or submit_canary.paths_unchanged(manifest_sha, execution_sha, INPUT_GENERATION_EQUIVALENCE_PATHS)
     if not equivalent:
         raise ValueError(
             f"manifest generation SHA {manifest_sha} is neither execution SHA {execution_sha} "
@@ -317,22 +289,8 @@ def job_definition_container(image: str) -> dict[str, Any]:
     }
 
 
-def active_job_definitions(batch: Any, name: str) -> list[dict[str, Any]]:
-    definitions = []
-    token = None
-    while True:
-        kwargs: dict[str, Any] = {"jobDefinitionName": name, "status": "ACTIVE"}
-        if token:
-            kwargs["nextToken"] = token
-        response = batch.describe_job_definitions(**kwargs)
-        definitions.extend(response.get("jobDefinitions", []))
-        token = response.get("nextToken")
-        if not token:
-            return definitions
-
-
 def ensure_job_definition(batch: Any, name: str, image: str, dry_run: bool) -> str:
-    for definition in active_job_definitions(batch, name):
+    for definition in submit_canary.active_job_definitions(batch, name):
         container = definition.get("containerProperties", {})
         timeout = definition.get("timeout", {})
         if (
