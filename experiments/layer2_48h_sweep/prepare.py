@@ -215,7 +215,50 @@ def generate_manifest(
     }
 
 
-def write_manifest_preserving_stable_sha(path: Path, manifest: dict[str, Any]) -> bool:
+def manifest_execution_source_sha(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return ""
+    return str(payload.get("execution_source_sha") or "") if isinstance(payload, dict) else ""
+
+
+def manifest_content_equivalent(path: Path, manifest: dict[str, Any]) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(existing, dict):
+        return False
+    old_content = dict(existing)
+    new_content = dict(manifest)
+    old_content.pop("execution_source_sha", None)
+    new_content.pop("execution_source_sha", None)
+    return old_content == new_content
+
+
+def generation_inputs_changed(old_sha: str, new_sha: str) -> bool:
+    if not old_sha or old_sha == new_sha:
+        return old_sha != new_sha
+    diff = subprocess.run(
+        [
+            "git", "diff", "--name-only", old_sha, new_sha, "--",
+            "experiments/campaign_numerics.py",
+            "experiments/layer2_48h_sweep/prepare.py",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return diff.returncode != 0 or bool(diff.stdout.strip())
+
+
+def write_manifest_preserving_stable_sha(path: Path, manifest: dict[str, Any], *, force: bool = False) -> bool:
     """Write a manifest only when its input-defining content changes.
 
     ``execution_source_sha`` is generation provenance, not a content field.  If
@@ -224,7 +267,7 @@ def write_manifest_preserving_stable_sha(path: Path, manifest: dict[str, Any]) -
     blocking the submitter's clean-tree identity check.
     """
     rendered = json.dumps(manifest, indent=2) + "\n"
-    if path.is_file():
+    if path.is_file() and not force:
         try:
             existing = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -260,10 +303,15 @@ def main() -> None:
         cfg_path = configs_dir / f"{cell['cell_id']}.json"
         cfg_path.write_text(json.dumps(cell["config"], indent=2) + "\n", encoding="utf-8")
 
-    write_manifest_preserving_stable_sha(args.output_dir / "manifest.full.json", manifest)
+    full_path = args.output_dir / "manifest.full.json"
+    prior_sha = manifest_execution_source_sha(full_path)
+    generation_changed = generation_inputs_changed(prior_sha, str(manifest["execution_source_sha"]))
+    content_changed = not manifest_content_equivalent(full_path, manifest)
+    rewrite = generation_changed or content_changed
+    write_manifest_preserving_stable_sha(full_path, manifest, force=rewrite)
     manifest_summary = {k: v for k, v in manifest.items() if k != "cells"}
     manifest_summary["cell_ids"] = [c["cell_id"] for c in manifest["cells"]]
-    write_manifest_preserving_stable_sha(SWEEP_DIR / "manifest.json", manifest_summary)
+    write_manifest_preserving_stable_sha(SWEEP_DIR / "manifest.json", manifest_summary, force=rewrite)
     print(f"Prepared {len(manifest['cells'])} locked Layer-2 configs in {configs_dir}")
 
 
