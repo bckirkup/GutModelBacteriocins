@@ -26,6 +26,7 @@ from prepare import INPUT_JSON, OUTPUT_H5, render_json, write_rendered_json
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SEEDS = list(range(20261211, 20261231))
 ARM_METADATA_JSON = "arm_metadata.json"
+AWS_REGION = "us-east-1"
 PACKAGE = "spec14_prophage_biocontainment_prioritized_core_20seed"
 VITRO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "cryptic_only", "phage_immune_control"]
 VIVO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "phage_immune_control"]
@@ -89,6 +90,7 @@ def factorial_rows(
             toxin_arm=toxin_arm,
             seed=seed,
             local_diagnostic=False,
+            operating_point_version="v2_locked",
         )
         rows.append((arm_name(meta, seed), cfg, meta))
     return rows
@@ -160,7 +162,7 @@ def write_shard(
     rows = []
     for index, (name, cfg, meta) in enumerate(planned):
         job_dir = prepare_output_directory(jobs / str(index))
-        cfg["hdf5_file"] = str(job_dir / OUTPUT_H5)
+        cfg["hdf5_file"] = OUTPUT_H5
         write_rendered_json(job_dir / INPUT_JSON, render_json(cfg))
         write_rendered_json(job_dir / ARM_METADATA_JSON, render_json(meta))
         rows.append({
@@ -231,6 +233,7 @@ def write_package(args: argparse.Namespace) -> dict[str, Any]:
     manifest = {
         "package": PACKAGE,
         "execution_source_sha": git_head(),
+        "aws_region": AWS_REGION,
         "authorization": "investigator_authorized_prioritized_20_seed_core_not_full_288x20",
         "full_288x20_factorial_authorized": False,
         "optional_targeted_vivo_probe_included": not args.omit_targeted_sublethal,

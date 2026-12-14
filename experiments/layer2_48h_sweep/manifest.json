@@ -1,5 +1,6 @@
 {
   "campaign": "B4_layer2_48h_20seed_sweep",
+  "execution_source_sha": "980e24629a18772e8d6e08619d44b15c9d261417",
   "compute_policy": {
     "instance_type": "c6i.large",
     "purchase_option": "SPOT",
@@ -12,7 +13,9 @@
   "n_cells": 40,
   "locked_physics": {
     "metabolism.yield_carbon": 3.18,
-    "acid_inhibition_Ki": 2.0,
+    "metabolism.acid_inhibition_enabled": false,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "layer3.reattach_p0": 0.0005,
     "qssa.drift_envelope_policy": "auto",
     "closure.enforce_reaction_clip": true,
     "qssa.fmm_near_cutoff": 2e-05,

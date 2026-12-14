@@ -1,0 +1,54 @@
+{
+ "array_size": 280,
+ "aws_batch_dry_run": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "aws_region": "us-east-1",
+  "checked": true,
+  "compute_environment_type": "SPOT",
+  "compute_environments": [
+   "gutibm-gpu-campaign-spot-g52"
+  ],
+  "g5_2xlarge_packing_concurrency": 2,
+  "instance_types": [
+   "g5.2xlarge"
+  ],
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 16,
+  "queue_state": "ENABLED",
+  "queue_status": "VALID",
+  "valid": true
+ },
+ "block_counts": {
+  "corrinoid_bridge_legacy": 140,
+  "lowiron_receptor_specificity": 100,
+  "sos_timing_attenuation": 40
+ },
+ "committed_hdf5_paths": [],
+ "dry_run_validated": true,
+ "errors": [],
+ "explicit_locked_physics_pin_fraction": 1.0,
+ "full_manifest_sha256": "667d9680da40fefc1b4b4338527527dd4047fed54c65f5451b0088abb90062cd",
+ "input_hash_match_fraction": 1.0,
+ "input_inventory_sha256": "c23c425d289cbb1fb1e70bbf30af105daf4c5a0f4924877f6b1936a363542339",
+ "package": "spec14_workstream2a_confirmation_v2_locked_physics",
+ "paired_seed_count": 20,
+ "raw_hdf5_committed_in_scoped_paths": false,
+ "rows": 280,
+ "runtime_estimate": {
+  "array_size": 280,
+  "basis": "90/90 locked-physics WS2A 24 h bridge Batch children in adv023_adv026/WS2A24_RERUN_RECORD.json",
+  "cost_basis_caveat": "checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role",
+  "estimated_cost_usd_mean_basis": 43.86,
+  "estimated_cost_usd_median_basis": 22.57,
+  "estimated_gpu_hours_mean_basis": 104.429,
+  "estimated_gpu_hours_median_basis": 53.739,
+  "estimated_wall_hours_at_2x_g5_2xlarge_mean_basis": 52.215,
+  "estimated_wall_hours_at_2x_g5_2xlarge_median_basis": 26.87,
+  "mean_child_runtime_s": 1342.661388888889,
+  "median_child_runtime_s": 690.932,
+  "spot_table_usd_per_g5_2xlarge_hour": 0.42
+ },
+ "submission_authorized": false,
+ "valid": true
+}

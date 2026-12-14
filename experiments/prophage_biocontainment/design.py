@@ -22,6 +22,62 @@ from campaign_numerics import validate_campaign_numerics
 QSSA_USE_FMM_KEY = "qssa.use_fmm"
 INITIAL_Z_MAX_KEY = "initial_population.z_max"
 CULTURE_DILUTION_KEY = "culture.dilution_rate"
+CARBON_BOUNDARY_KEY = "carbon.boundary_conc"
+CARBON_EPITHELIAL_TRANSFER_KEY = "carbon.epithelial_transfer_coeff"
+TARGET_BATCH_INSTANCE_TYPE = "g5.2xlarge"
+
+# Explicit locked-physics operating points for replacement campaigns.  The
+# vitro point is the ADV-023 bounded calibration winner: it preserves the
+# original 1.0e-2 mol/m^3 feed but raises continuous dilution to 0.6 h^-1 so
+# null, active-ColE2, and kill-null arms remain below the 1e10 cells/mL
+# dysbiosis guard through a 24 h stress horizon while retaining positive
+# colicin mortality and prophage induction.  The core vitro assay itself keeps
+# its shorter mechanistic horizon; the 24 h calibration horizon is a stricter
+# censoring stress test, not a change of the core endpoint.
+VITRO_CALIBRATED_OPERATING_POINT = {
+    "name": "vitro_calibrated_locked_feed10_dil0p6",
+    "carbon_feed_mol_m3": 1.0e-2,
+    "dilution_per_h": 0.6,
+    "calibration_horizon_s": 86400.0,
+    "calibration_record": "experiments/adv023_vitro_calibration/VITRO_OPERATING_POINT.md",
+    "target_batch_instance_type": TARGET_BATCH_INSTANCE_TYPE,
+}
+VIVO_REANCHORED_OPERATING_POINT = {
+    "name": "vivo_reanchored_locked_y6p36x",
+    # The original finite-transfer operating coefficient was calibrated under
+    # yield_carbon=0.5.  Multiplying it by the locked yield ratio 3.18/0.5
+    # preserves the carbon-delivery flux needed for the same biomass potential.
+    "epithelial_transfer_coeff_m_per_s": 8.55102e-7,
+    "unreanchored_transfer_coeff_m_per_s": 1.3445e-7,
+    "yield_reanchor_ratio": 3.18 / 0.5,
+    "target_batch_instance_type": TARGET_BATCH_INSTANCE_TYPE,
+}
+
+# Legacy defaults remain the backward-compatible builder contract used by the
+# original v1 harness and its design-contract tests.  Prophage Core v2 opts in
+# explicitly to the calibrated/re-anchored points above rather than relying on
+# a silent global default change.
+VITRO_LEGACY_OPERATING_POINT = {
+    "name": "vitro_legacy_feed10_dil0p4",
+    "carbon_feed_mol_m3": 1.0e-2,
+    "dilution_per_h": 0.4,
+    "target_batch_instance_type": TARGET_BATCH_INSTANCE_TYPE,
+}
+VIVO_LEGACY_OPERATING_POINT = {
+    "name": "vivo_legacy_unreanchored_y0p5",
+    "epithelial_transfer_coeff_m_per_s": 1.3445e-7,
+    "target_batch_instance_type": TARGET_BATCH_INSTANCE_TYPE,
+}
+OPERATING_POINT_VERSIONS = {
+    "legacy": {
+        "vitro": VITRO_LEGACY_OPERATING_POINT,
+        "vivo": VIVO_LEGACY_OPERATING_POINT,
+    },
+    "v2_locked": {
+        "vitro": VITRO_CALIBRATED_OPERATING_POINT,
+        "vivo": VIVO_REANCHORED_OPERATING_POINT,
+    },
+}
 
 B12_LEVELS = {
     "1pM": 1.0e-9,   # mol/m^3 effective free ligand
@@ -170,11 +226,11 @@ VITRO = {
     "crypts_enabled": False,
     "motility.enabled": False,
     "carbon_z_gradient": False,
-    # Unjammed chemostat assay, matching the Workstream 2 adjusted canary
-    # corner: 0.4 h^-1 culture dilution with a low-but-growing carbon feed.
-    # This is experiment-only; the shipped C++ dilution default remains zero.
-    CULTURE_DILUTION_KEY: 0.4 / 3600.0,
-    "carbon.boundary_conc": 1.0e-2,
+    # Legacy unjammed chemostat assay default.  This is experiment-only; the
+    # shipped C++ dilution default remains zero.  Core v2 explicitly overlays
+    # the calibrated operating point in build_factorial_config.
+    CULTURE_DILUTION_KEY: VITRO_LEGACY_OPERATING_POINT["dilution_per_h"] / 3600.0,
+    CARBON_BOUNDARY_KEY: VITRO_LEGACY_OPERATING_POINT["carbon_feed_mol_m3"],
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
     INITIAL_Z_MAX_KEY: 0.0001,
@@ -198,16 +254,13 @@ VIVO = {
     # Finite-rate experiment-only carbon feed. A pinned Dirichlet z-profile is
     # an inexhaustible reservoir and, with the monoxenic VBF sink zeroed, has
     # no density-dependent brake. Robin delivery unpins the near-wall
-    # concentration without allowing fixed-flux carbon accumulation. The
-    # sixteenth-strength transfer coefficient keeps the mechanistic monoxenic
-    # arm below the 1e10 cells/mL dysbiosis guard: a full-scale ten-day null
-    # probe reached horizon at 11,156 agents. The quarter-strength probe was
-    # still 24.5k agents and growing at half horizon, and the full-strength
-    # density-ladder coefficient projected into the guard.
+    # concentration without allowing fixed-flux carbon accumulation.  The
+    # coefficient remains the legacy unreanchored default here; Core v2
+    # explicitly overlays the 8.55102e-7 m/s re-anchored coefficient.
     "carbon_z_gradient": False,
-    "carbon.boundary_conc": 0.005,
+    CARBON_BOUNDARY_KEY: 0.005,
     "carbon.epithelial_boundary": "robin",
-    "carbon.epithelial_transfer_coeff": 1.3445e-7,
+    CARBON_EPITHELIAL_TRANSFER_KEY: VIVO_LEGACY_OPERATING_POINT["epithelial_transfer_coeff_m_per_s"],
     "carbon_z_lambda": 2.5e-5,
     "initial_population.placement": "z_slab",
     "initial_population.z_min": 0.0,
@@ -284,13 +337,25 @@ def build_factorial_config(
     toxin_arm: str,
     seed: int,
     local_diagnostic: bool = False,
+    operating_point_version: str = "legacy",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     comm = COMMUNITY_CONTEXTS[community]
     toxin = TOXIN_ARMS[toxin_arm]
     state = PRODUCER_STATES[producer_state]
     prophage_dnase_damage = bool(toxin["prophage_dnase_damage"])
+    try:
+        operating_point = OPERATING_POINT_VERSIONS[operating_point_version][physical_regime]
+    except KeyError as exc:
+        raise ValueError(
+            f"unknown operating point selection {operating_point_version!r}/{physical_regime!r}"
+        ) from exc
     cfg = deepcopy(COMMON)
     cfg.update(deepcopy(PHYSICAL_REGIMES[physical_regime]))
+    if physical_regime == "vitro":
+        cfg[CULTURE_DILUTION_KEY] = operating_point["dilution_per_h"] / 3600.0
+        cfg[CARBON_BOUNDARY_KEY] = operating_point["carbon_feed_mol_m3"]
+    elif physical_regime == "vivo":
+        cfg[CARBON_EPITHELIAL_TRANSFER_KEY] = operating_point["epithelial_transfer_coeff_m_per_s"]
     if local_diagnostic:
         cfg.update({
             "total_time": 1800.0,
@@ -363,6 +428,11 @@ def build_factorial_config(
             "unjammed_chemostat_culture_dilution" if physical_regime == "vitro" else "mucosal_transient_vivo"
         ),
         "culture_dilution_rate_per_s": float(cfg.get(CULTURE_DILUTION_KEY, 0.0)),
+        "operating_point": operating_point["name"],
+        "operating_point_version": operating_point_version,
+        "carbon_feed_mol_m3": float(cfg.get(CARBON_BOUNDARY_KEY, 0.0)),
+        "carbon_epithelial_transfer_coeff_m_per_s": float(cfg.get(CARBON_EPITHELIAL_TRANSFER_KEY, 0.0)),
+        "target_batch_instance_type": TARGET_BATCH_INSTANCE_TYPE,
         "b12_label": b12_label,
         "b12_effective_free_mol_m3": b12,
         "producer_state": producer_state,
