@@ -1,0 +1,17 @@
+# Derived CPU artifact-preserving runtime for the B4 Layer-2 sweep.
+# The base image is immutable and supplies the already validated gut_ibm binary;
+# this layer only replaces the Batch entrypoint so Layer-2 CSV/JSON artifacts
+# are preserved instead of requiring a non-existent Simulation output.h5.
+ARG BASE_IMAGE=994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c
+FROM ${BASE_IMAGE}
+
+ARG EXECUTION_SHA=unknown
+ARG BASE_IMAGE_DIGEST=sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c
+LABEL org.opencontainers.image.revision="${EXECUTION_SHA}"
+LABEL org.opencontainers.image.base.digest="${BASE_IMAGE_DIGEST}"
+LABEL org.opencontainers.image.title="gutibm-layer2-cpu-artifact-runtime"
+
+USER root
+COPY --chown=root:root --chmod=755 experiments/layer2_48h_sweep/layer2_batch_entry.sh /opt/gutibm/layer2_batch_entry.sh
+USER gutibm
+ENTRYPOINT ["/opt/gutibm/layer2_batch_entry.sh"]

@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Collect and analyze the B4 Layer-2 CPU Batch artifact bundle fail-closed.
+
+Layer-2 live-audit runs do not produce a Simulation ``output.h5`` and cannot
+checkpoint their embedded live patches. The authoritative outputs are therefore
+the Layer-2 timeseries/provenance/lineage artifacts uploaded by the CPU wrapper.
+This analyzer verifies every artifact hash, requires all 40 Batch jobs to have
+SUCCEEDED, applies the PR #531 truncation checks to the authoritative series,
+and emits only lightweight committed summaries.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import json
+import math
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+sys.path.insert(0, str(REPO / "python"))
+sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
+
+import submit_canary
+from analyze import _read_cell_metrics, analyze_sweep_directory
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
+HORIZON_S = 172800.0
+EXPECTED_CELLS = 40
+REQUIRED_ARTIFACTS = ("layer2_timeseries.csv", "layer2_provenance.json", "layer2_lineage.csv")
+SUMMARY_CSV = "B4_LAYER2_CELL_SUMMARY.csv"
+ANALYSIS_JSON = "B4_LAYER2_ANALYSIS.json"
+RESULTS_MD = "B4_LAYER2_RESULTS.md"
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--aws-record", type=Path, default=ROOT / "B4_CPU_SPOT_AWS_RECORD.json")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "out" / "manifest.full.json")
+    parser.add_argument("--output-dir", type=Path, default=ROOT)
+    parser.add_argument("--allow-incomplete", action="store_true", help="diagnose partial/failed artifacts without passing gates")
+    return parser.parse_args(argv)
+
+
+def aws_clients() -> tuple[Any, Any]:
+    try:
+        import boto3
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("analyze_batch requires boto3; install the python aws extra") from exc
+    return boto3.client("batch"), boto3.client("s3")
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(path).read_text())
+
+
+def parse_s3_prefix(prefix: str) -> tuple[str, str]:
+    if not prefix.startswith("s3://") or ".." in prefix:
+        raise ValueError(f"unsafe S3 prefix: {prefix}")
+    without_scheme = prefix.removeprefix("s3://")
+    bucket, _separator, key = without_scheme.partition("/")
+    return bucket, key.rstrip("/")
+
+
+def download_gzip_json(s3: Any, prefix: str, tag: str, artifact: str) -> dict[str, Any]:
+    payload = download_gzip_bytes(s3, prefix, tag, artifact)
+    return json.loads(payload.decode("utf-8"))
+
+
+def download_gzip_bytes(s3: Any, prefix: str, tag: str, artifact: str) -> bytes:
+    bucket, base = parse_s3_prefix(prefix)
+    key = f"{base}/{tag}/{artifact}.gz"
+    buffer = io.BytesIO()
+    s3.download_fileobj(bucket, key, buffer)
+    return gzip.decompress(buffer.getvalue())
+
+
+def sha256_hex(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def batch_job_statuses(batch: Any, job_ids: list[str]) -> dict[str, dict[str, Any]]:
+    jobs = submit_canary.describe_jobs_in_batches(batch, job_ids)
+    return {str(job["jobId"]): job for job in jobs}
+
+
+def verify_batch_jobs(batch: Any, record: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    jobs = record.get("jobs", [])
+    job_ids = [str(job.get("job_id") or "") for job in jobs]
+    if len(jobs) != EXPECTED_CELLS or any(not job_id for job_id in job_ids):
+        raise ValueError(f"AWS record must contain {EXPECTED_CELLS} submitted job IDs")
+    statuses = batch_job_statuses(batch, job_ids)
+    missing = [job_id for job_id in job_ids if job_id not in statuses]
+    if missing:
+        raise ValueError(f"Batch jobs missing from describe-jobs: {missing}")
+    return statuses
+
+
+def verify_status_artifacts(status: dict[str, Any], payloads: dict[str, bytes], tag: str) -> list[str]:
+    failures = []
+    artifacts = status.get("artifacts", {})
+    for name in REQUIRED_ARTIFACTS:
+        if name not in payloads:
+            failures.append(f"{tag}:{name}:missing_download")
+            continue
+        expected = artifacts.get(name, {})
+        actual_hash = sha256_hex(payloads[name])
+        if expected.get("sha256") != actual_hash:
+            failures.append(f"{tag}:{name}:sha256_mismatch")
+        if int(expected.get("bytes", -1)) != len(payloads[name]):
+            failures.append(f"{tag}:{name}:byte_count_mismatch")
+    return failures
+
+
+def status_failures(status: dict[str, Any], tag: str) -> list[str]:
+    failures = []
+    if int(status.get("exit_code", 1)) != 0:
+        failures.append(f"{tag}:nonzero_exit")
+    if status.get("termination_cause") != "horizon_reached":
+        failures.append(f"{tag}:termination_{status.get('termination_cause', 'missing')}")
+    if abs(float(status.get("time_s") or 0.0) - HORIZON_S) > 1.0e-3:
+        failures.append(f"{tag}:non_horizon_time")
+    if status.get("ledger_closed") is not True:
+        failures.append(f"{tag}:ledger_not_closed")
+    return failures
+
+
+def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir: Path) -> tuple[dict[str, Any], list[str]]:
+    tag = str(job["tag"])
+    prefix = str(record["artifact_s3_prefix"])
+    failures = []
+    status = download_gzip_json(s3, prefix, tag, "status.json")
+    payloads = {}
+    for name in REQUIRED_ARTIFACTS:
+        payloads[name] = download_gzip_bytes(s3, prefix, tag, name)
+    failures.extend(verify_status_artifacts(status, payloads, tag))
+    failures.extend(status_failures(status, tag))
+    cell_dir.mkdir(parents=True)
+    for name, payload in payloads.items():
+        (cell_dir / name).write_bytes(payload)
+    metrics = _read_cell_metrics(cell_dir, expected_horizon_s=HORIZON_S)
+    result = {
+        "tag": tag,
+        "arm": job["arm"],
+        "seed": int(job["seed"]),
+        "job_id": job["job_id"],
+        "input_sha256": job["input_sha256"],
+        "exit_code": status.get("exit_code"),
+        "termination_cause": status.get("termination_cause"),
+        "ledger_closed": status.get("ledger_closed"),
+        "artifact_wall_seconds": status.get("wall_seconds"),
+        "steps": status.get("steps"),
+        "time_s": status.get("time_s"),
+        **metrics,
+    }
+    return result, failures
+
+
+def csv_text(rows: list[dict[str, Any]]) -> str:
+    if not rows:
+        return ""
+    keys = sorted({key for row in rows for key in row})
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=keys, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
+def markdown_report(analysis: dict[str, Any]) -> str:
+    gates = analysis["paired_summary"]["gates"]
+    lines = [
+        "# B4 48 h Layer-2 CPU Spot sweep results",
+        "",
+        f"Cells analyzed: {analysis['cell_count']} ({analysis['paired_seed_count']} paired seeds).",
+        f"All Batch jobs succeeded: {analysis['all_batch_succeeded']}.",
+        f"All artifact/status/truncation checks passed: {analysis['artifact_checks_passed']}.",
+        "",
+        "| gate | value | pass |",
+        "|---|---:|---|",
+        f"| BloomHalted max fraction | {analysis['paired_summary']['bloom_halted_frac_max']} | {gates['bloom_halted_lt_5pct']} |",
+        f"| null false exclusions | {analysis['paired_summary']['null_false_exclusions']} | {gates['false_exclusion_pass']} |",
+        f"| paired treatment-null drift | {analysis['paired_summary']['paired_delta_mean']} | {gates['treatment_delta_gt_2sd_null']} |",
+        f"| null drift SD | {analysis['paired_summary']['null_drift_sd']} | — |",
+        f"| signal/null-SD ratio | {analysis['paired_summary']['signal_to_null_sd_ratio']} | — |",
+        "",
+        "Estimator scope: segment-wide paired drift only; no single-crypt demographic ratios.",
+        "Layer-2 live-audit runs produced no Simulation HDF5 output; no fake HDF5 was created.",
+        "The PR #531 first-step/horizon truncation checks were applied to the authoritative Layer-2 timeseries.",
+        "Raw artifact bundles remain in immutable S3; committed outputs are lightweight CSV/JSON/Markdown only.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def failure_markdown(analysis: dict[str, Any]) -> str:
+    lines = [
+        "# B4 48 h Layer-2 CPU Spot sweep diagnostics",
+        "",
+        "The sweep did not satisfy fail-closed artifact gates. Failures:",
+        "",
+    ]
+    lines.extend(f"- `{failure}`" for failure in analysis["artifact_failures"])
+    return "\n".join(lines) + "\n"
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    record = read_json(args.aws_record)
+    batch, s3 = aws_clients()
+    statuses = verify_batch_jobs(batch, record)
+    all_batch_succeeded = all(str(status.get("status")) == "SUCCEEDED" for status in statuses.values())
+    if not all_batch_succeeded and not args.allow_incomplete:
+        counts: dict[str, int] = {}
+        for status in statuses.values():
+            state = str(status.get("status", "UNKNOWN"))
+            counts[state] = counts.get(state, 0) + 1
+        raise RuntimeError(f"B4 Batch jobs are not all SUCCEEDED: {counts}")
+
+    rows: list[dict[str, Any]] = []
+    artifact_failures: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="b4-layer2-analysis-") as tmp_name:
+        tmp = Path(tmp_name)
+        for job in record["jobs"]:
+            tag = str(job["tag"])
+            batch_status = statuses[str(job["job_id"])]
+            try:
+                row, failures = collect_cell(s3, record, job, tmp / tag)
+            except (OSError, ValueError, KeyError, json.JSONDecodeError, gzip.BadGzipFile) as exc:
+                row = {"tag": tag, "arm": job["arm"], "seed": int(job["seed"]), "job_id": job["job_id"], "truncation_ok": False}
+                failures = [f"{tag}:artifact_collection_error:{exc}"]
+            row["batch_status"] = batch_status.get("status", "UNKNOWN")
+            row["batch_status_reason"] = batch_status.get("statusReason", "")
+            row["batch_attempts"] = len(batch_status.get("attempts", []))
+            started = int(batch_status.get("startedAt") or 0)
+            stopped = int(batch_status.get("stoppedAt") or 0)
+            row["batch_wall_seconds"] = max(0, stopped - started) / 1000.0 if started and stopped else math.nan
+            rows.append(row)
+            artifact_failures.extend(failures)
+        artifact_failures.extend(
+            f"{row['tag']}:truncation_check_failed" for row in rows if row.get("truncation_ok") is not True
+        )
+        paired_summary = analyze_sweep_directory(tmp, manifest_path=args.manifest, expected_horizon_s=HORIZON_S)
+
+    artifact_checks_passed = not artifact_failures and all_batch_succeeded
+    if artifact_failures and not args.allow_incomplete:
+        # Still emit diagnostics before failing so the durable record names the bad cells.
+        pass
+    analysis = {
+        "analysis_epoch": int(time.time()),
+        "cell_count": len(rows),
+        "paired_seed_count": len({int(row["seed"]) for row in rows if "seed" in row}),
+        "all_batch_succeeded": all_batch_succeeded,
+        "artifact_checks_passed": artifact_checks_passed,
+        "artifact_failures": sorted(artifact_failures),
+        "hdf5_outputs_present": 0,
+        "hdf5_note": "Layer-2 live-audit runs produce authoritative CSV/JSON sidecars, not Simulation output.h5; no fake HDF5 created.",
+        "paired_summary": paired_summary,
+        "raw_hdf5_committed": False,
+        "raw_artifact_bundles_committed": False,
+        "total_batch_wall_seconds": sum(float(row.get("batch_wall_seconds") or 0.0) for row in rows if math.isfinite(float(row.get("batch_wall_seconds") or math.nan))),
+        "total_retry_attempts": sum(int(row.get("batch_attempts") or 0) for row in rows),
+    }
+    write_text_file(args.output_dir / SUMMARY_CSV, csv_text(rows), allow_external=True)
+    write_text_file(args.output_dir / ANALYSIS_JSON, json.dumps(analysis, indent=1, sort_keys=True) + "\n", allow_external=True)
+    report = markdown_report(analysis) if artifact_checks_passed else failure_markdown(analysis)
+    write_text_file(args.output_dir / RESULTS_MD, report, allow_external=True)
+    if not artifact_checks_passed and not args.allow_incomplete:
+        raise RuntimeError(f"B4 artifact/status/truncation checks failed: {sorted(artifact_failures)}")
+    return analysis
+
+
+def main(argv: list[str] | None = None) -> int:
+    analysis = run(parse_args(argv))
+    gates = analysis["paired_summary"]["gates"]
+    print(json.dumps({
+        "cells": analysis["cell_count"],
+        "artifact_checks_passed": analysis["artifact_checks_passed"],
+        "gates": gates,
+    }, sort_keys=True))
+    return 0 if gates["all_passed"] and analysis["artifact_checks_passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
