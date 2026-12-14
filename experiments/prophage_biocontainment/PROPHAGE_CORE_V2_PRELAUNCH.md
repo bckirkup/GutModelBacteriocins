@@ -23,7 +23,7 @@ Cost/runtime scenarios at two concurrent packed `g5.2xlarge` Spot jobs:
 
 These are scenario estimates, not bounds.  Human-community vivo cost under the re-anchored locked operating point is unmeasured; the estimate combines measured stale-core human vivo runtime with measured locked reanchored murine vivo runtime.  A bounded post-v2 canary remains required before any 4200-child launch.
 
-Full-manifest SHA-256: `ac1d44804bb70e45b3731b5f35bcb5b77f4043f0a0bede6377eec2c4e07701ba`
-Input-inventory SHA-256: `a6c0d11a20c719e3a0c07285d356f2b0c6098629c79801587b16bdecc866213f`
+Full-manifest SHA-256: `3aade8470d6db5e183f89de6d597c6474e3629328e184c4b64586f3d0594ee61`
+Input-inventory SHA-256: `0774a00680e37807e1b3e09c92953a17ec2bb37ef1d52b86d766dac105512d1e`
 
 The full numbered input package is intentionally ignored as generated bulk. It is deterministically regenerable at the manifest `execution_source_sha` with `prepare_core_factorial.py --output-dir core_factorial_v2_package`; the compact manifest and this validation report are the committed handoff artifacts.

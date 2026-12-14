@@ -23,7 +23,7 @@ Cost/runtime estimate at two concurrent packed `g5.2xlarge` Spot jobs:
 
 Cost basis: checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role.
 
-Full-manifest SHA-256: `44c64cd2bcb40d50c7772ce0689a7ee52172afb389d6fa837237193e1327f00f`
-Input-inventory SHA-256: `fa4f0b2619f88bf5558f2d5b7229aeda9b5e7d89f38cffcb4a55f9f67f60cef5`
+Full-manifest SHA-256: `d8701df2a3f314b881b208b57c56dc7e1053f7adaa3ef38cc831864f5994cc1b`
+Input-inventory SHA-256: `c23c425d289cbb1fb1e70bbf30af105daf4c5a0f4924877f6b1936a363542339`
 
 The full numbered input package is intentionally ignored as generated bulk. It is deterministically regenerable at the manifest `execution_source_sha` with `prepare_workstream2a_v2.py`; the compact manifest and this validation report are the committed handoff artifacts.
