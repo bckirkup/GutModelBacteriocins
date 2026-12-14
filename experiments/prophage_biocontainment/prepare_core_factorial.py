@@ -89,6 +89,7 @@ def factorial_rows(
             toxin_arm=toxin_arm,
             seed=seed,
             local_diagnostic=False,
+            operating_point_version="v2_locked",
         )
         rows.append((arm_name(meta, seed), cfg, meta))
     return rows
