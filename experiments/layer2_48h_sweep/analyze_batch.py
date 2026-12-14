@@ -182,6 +182,27 @@ def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir:
     return result, failures
 
 
+def failed_paired_summary(error: Exception) -> dict[str, Any]:
+    return {
+        "error": str(error),
+        "n_paired_seeds": 0,
+        "estimator_scope": "segment_wide_paired_drift_no_single_crypt_ratios",
+        "paired_delta_mean": math.nan,
+        "paired_delta_ci95": [math.nan, math.nan],
+        "null_drift_sd": math.nan,
+        "signal_to_null_sd_ratio": None,
+        "bloom_halted_frac_mean": math.nan,
+        "bloom_halted_frac_max": math.nan,
+        "null_false_exclusions": EXPECTED_CELLS // 2,
+        "gates": {
+            "bloom_halted_lt_5pct": False,
+            "false_exclusion_pass": False,
+            "treatment_delta_gt_2sd_null": False,
+            "all_passed": False,
+        },
+    }
+
+
 def csv_text(rows: list[dict[str, Any]]) -> str:
     if not rows:
         return ""
@@ -269,7 +290,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         artifact_failures.extend(
             f"{row['tag']}:truncation_check_failed" for row in rows if row.get("truncation_ok") is not True
         )
-        paired_summary = analyze_sweep_directory(tmp, manifest_path=args.manifest, expected_horizon_s=HORIZON_S)
+        try:
+            paired_summary = analyze_sweep_directory(tmp, manifest_path=args.manifest, expected_horizon_s=HORIZON_S)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            artifact_failures.append(f"paired_summary_error:{exc}")
+            paired_summary = failed_paired_summary(exc)
 
     artifact_checks_passed = not artifact_failures and all_batch_succeeded
     if artifact_failures and not args.allow_incomplete:
