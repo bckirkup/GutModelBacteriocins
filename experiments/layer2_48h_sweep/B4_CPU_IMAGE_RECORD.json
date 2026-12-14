@@ -1,0 +1,15 @@
+{
+ "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "base_image_digest": "sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "built_at_epoch": 1797211888,
+ "dockerfile_sha256": "b426a821be75ae9b8205e78dd3c81e501ea5c2865890f9f2edf0e7dbd9667407",
+ "execution_source_sha": "538879564d2339ee03dd3e547d74f7fd49909cdd",
+ "image_digest": "sha256:0c4c948ba6f2fe61243699cb5ceeef8bd416b5778b4c83884c19e38c557d0895",
+ "image_digest_reference": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:0c4c948ba6f2fe61243699cb5ceeef8bd416b5778b4c83884c19e38c557d0895",
+ "image_pushed_at_utc": "2026-12-14T01:31:28Z",
+ "image_revision": "538879564d2339ee03dd3e547d74f7fd49909cdd",
+ "image_tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:layer2-cpu-53887956",
+ "pushed": true,
+ "record_note": "initial builder completed the push but exited before writing this record because the ECR digest lookup raced eventual consistency; digest and revision were subsequently verified directly",
+ "wrapper_sha256": "6ca5293b2bf1de5a72b98083a0a60afecf46adaf9cdc854cfef2495d1a56d5cf"
+}
