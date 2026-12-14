@@ -71,54 +71,72 @@ def add_example(examples: dict[str, list[str]], key: str, row: dict[str, Any], d
         bucket.append(f"{row.get('shard')}/{row.get('array_index')}:{row.get('arm')}:{detail}")
 
 
+def vitro_operating_point_ok(row: dict[str, Any], cfg: dict[str, Any]) -> bool:
+    return (
+        row.get("operating_point") == VITRO_CALIBRATED_OPERATING_POINT["name"]
+        and close(cfg.get(CARBON_BOUNDARY_KEY), VITRO_CALIBRATED_OPERATING_POINT["carbon_feed_mol_m3"])
+        and close(cfg.get(CULTURE_DILUTION_KEY), VITRO_CALIBRATED_OPERATING_POINT["dilution_per_h"] / 3600.0)
+        and close(cfg.get("total_time"), HORIZON_VITRO_CORE_S)
+    )
+
+
+def vivo_operating_point_ok(row: dict[str, Any], cfg: dict[str, Any]) -> bool:
+    return (
+        row.get("operating_point") == VIVO_REANCHORED_OPERATING_POINT["name"]
+        and close(
+            cfg.get(CARBON_EPITHELIAL_TRANSFER_KEY),
+            VIVO_REANCHORED_OPERATING_POINT["epithelial_transfer_coeff_m_per_s"],
+        )
+    )
+
+
+def factorial_operating_point_ok(row: dict[str, Any], cfg: dict[str, Any]) -> bool:
+    regime = str(row.get("physical_regime"))
+    if regime == "vitro":
+        return vitro_operating_point_ok(row, cfg)
+    if regime == "vivo":
+        return vivo_operating_point_ok(row, cfg)
+    return True
+
+
+def scan_input_row(row: dict[str, Any], cfg: dict[str, Any], input_path: Path) -> dict[str, str]:
+    problems = {}
+    if hashlib.sha256(input_path.read_bytes()).hexdigest() != row.get("input_sha256"):
+        problems["input_hash"] = "sha256 mismatch"
+    pin_regime = "stress_probe" if row.get("kind") == "stress_probe" else str(row.get("physical_regime"))
+    pin_problems = missing_or_mismatched_pins(cfg, physical_regime=pin_regime)
+    if pin_problems:
+        problems["locked_physics"] = json.dumps(pin_problems, sort_keys=True)[:160]
+    if row.get("kind") == "factorial":
+        if not factorial_operating_point_ok(row, cfg):
+            key = f"{row.get('physical_regime')}_operating_point"
+            problems[key] = "operating-point drift"
+        if row.get("target_batch_instance_type") != TARGET_BATCH_INSTANCE_TYPE:
+            problems["batch_target"] = str(row.get("target_batch_instance_type"))
+    return problems
+
+
 def scan_inputs(manifest: dict[str, Any], package_dir: Path, errors: list[str]) -> dict[str, Any]:
     total_rows = 0
-    pin_bad = 0
-    hash_bad = 0
-    operating_bad = 0
+    problem_counts = {"locked_physics": 0, "input_hash": 0, "operating_point": 0, "batch_target": 0}
     examples: dict[str, list[str]] = {}
-    target_bad = 0
     for shard_name, shard in manifest.get("shards", {}).items():
         for row in shard.get("arms", []):
             total_rows += 1
             index = int(row["array_index"])
             input_path = validate_input_path(package_dir / shard_name / "jobs" / str(index) / "input.json")
             cfg = read_json(input_path)
-            if hashlib.sha256(input_path.read_bytes()).hexdigest() != row.get("input_sha256"):
-                hash_bad += 1
-                add_example(examples, "input_hash", row, "sha256 mismatch")
-            pin_regime = "stress_probe" if row.get("kind") == "stress_probe" else str(row.get("physical_regime"))
-            pin_problems = missing_or_mismatched_pins(cfg, physical_regime=pin_regime)
-            if pin_problems:
-                pin_bad += 1
-                add_example(examples, "locked_physics", row, json.dumps(pin_problems, sort_keys=True)[:160])
-            if row.get("kind") == "factorial":
-                regime = str(row.get("physical_regime"))
-                if regime == "vitro":
-                    expected_point = VITRO_CALIBRATED_OPERATING_POINT["name"]
-                    point_ok = row.get("operating_point") == expected_point
-                    feed_ok = close(cfg.get(CARBON_BOUNDARY_KEY), VITRO_CALIBRATED_OPERATING_POINT["carbon_feed_mol_m3"])
-                    dilution_ok = close(
-                        cfg.get(CULTURE_DILUTION_KEY),
-                        VITRO_CALIBRATED_OPERATING_POINT["dilution_per_h"] / 3600.0,
-                    )
-                    horizon_ok = close(cfg.get("total_time"), HORIZON_VITRO_CORE_S)
-                    if not (point_ok and feed_ok and dilution_ok and horizon_ok):
-                        operating_bad += 1
-                        add_example(examples, "vitro_operating_point", row, "feed/dilution/horizon/point mismatch")
-                elif regime == "vivo":
-                    expected_point = VIVO_REANCHORED_OPERATING_POINT["name"]
-                    point_ok = row.get("operating_point") == expected_point
-                    transfer_ok = close(
-                        cfg.get(CARBON_EPITHELIAL_TRANSFER_KEY),
-                        VIVO_REANCHORED_OPERATING_POINT["epithelial_transfer_coeff_m_per_s"],
-                    )
-                    if not (point_ok and transfer_ok):
-                        operating_bad += 1
-                        add_example(examples, "vivo_operating_point", row, "transfer coefficient/point mismatch")
-                if row.get("target_batch_instance_type") != TARGET_BATCH_INSTANCE_TYPE:
-                    target_bad += 1
-                    add_example(examples, "batch_target", row, str(row.get("target_batch_instance_type")))
+            problems = scan_input_row(row, cfg, input_path)
+            problem_counts["locked_physics"] += int("locked_physics" in problems)
+            problem_counts["input_hash"] += int("input_hash" in problems)
+            problem_counts["operating_point"] += int(any(key.endswith("_operating_point") for key in problems))
+            problem_counts["batch_target"] += int("batch_target" in problems)
+            for key, detail in problems.items():
+                add_example(examples, key, row, detail)
+    pin_bad = problem_counts["locked_physics"]
+    hash_bad = problem_counts["input_hash"]
+    operating_bad = problem_counts["operating_point"]
+    target_bad = problem_counts["batch_target"]
     expect(pin_bad == 0, f"{pin_bad}/{total_rows} inputs have missing/mismatched locked physics pins", errors)
     expect(hash_bad == 0, f"{hash_bad}/{total_rows} input hashes do not match manifest", errors)
     expect(operating_bad == 0, f"{operating_bad}/{total_rows} factorial inputs have operating-point drift", errors)
@@ -130,7 +148,6 @@ def scan_inputs(manifest: dict[str, Any], package_dir: Path, errors: list[str]) 
         "operating_point_match_fraction": 1.0 if total_rows and operating_bad == 0 else (total_rows - operating_bad) / max(total_rows, 1),
         "mismatch_examples": examples,
     }
-
 
 
 def runtime_estimate() -> dict[str, Any]:
