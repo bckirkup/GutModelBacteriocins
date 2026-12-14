@@ -301,11 +301,13 @@ def paired_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return contrasts
 
 
-def select_operating_point(summary: dict[str, Any]) -> dict[str, Any]:
+def select_operating_point(summary: dict[str, Any], *, batch_arrays_complete: bool) -> dict[str, Any]:
     evaluations = {}
     passing = []
     for point, stats in summary.items():
         gates = gates_for_point(stats)
+        gates["batch_arrays_complete_succeeded"] = batch_arrays_complete
+        gates["pass"] = all(gates.values())
         evaluations[point] = gates
         if gates["pass"]:
             passing.append(point)
@@ -391,7 +393,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             rows.extend(stage_rows)
             stage_statuses.append(stage_status)
     summary = point_summary(rows)
-    selection = select_operating_point(summary)
+    batch_arrays_complete = all(status.get("terminal_state") == "succeeded" for status in stage_statuses)
+    selection = select_operating_point(summary, batch_arrays_complete=batch_arrays_complete)
     analysis = {
         "analysis_epoch": int(time.time()),
         "row_count": len(rows),
