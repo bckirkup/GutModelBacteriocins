@@ -1,0 +1,112 @@
+{
+ "array_size": 4200,
+ "aws_batch_dry_run": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "checked": true,
+  "compute_environment_type": "SPOT",
+  "compute_environments": [
+   "gutibm-gpu-campaign-spot-g52"
+  ],
+  "g5_2xlarge_packing_concurrency": 2,
+  "instance_types": [
+   "g5.2xlarge"
+  ],
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 16,
+  "queue_state": "ENABLED",
+  "queue_status": "VALID",
+  "valid": true
+ },
+ "committed_hdf5_paths": [],
+ "dry_run_validated": true,
+ "errors": [],
+ "explicit_locked_physics_pin_fraction": 1.0,
+ "full_manifest_sha256": "61d7fc8d4da90309d6ef8be91bbac2b64b157b4f3a7d34359b4739b801ef7f50",
+ "geometry_validation": {
+  "array_size": 4200,
+  "errors": [],
+  "shards": {
+   "acute_sos_probes": {
+    "cell_count": 0,
+    "paired_seed_count": 20
+   },
+   "vitro_core": {
+    "cell_count": 16,
+    "paired_seed_count": 20
+   },
+   "vivo_core": {
+    "cell_count": 12,
+    "paired_seed_count": 20
+   },
+   "vivo_targeted_sublethal": {
+    "cell_count": 2,
+    "paired_seed_count": 20
+   }
+  },
+  "valid": true
+ },
+ "input_hash_match_fraction": 1.0,
+ "input_inventory_sha256": "2ab2059057435d880f4bc29edf7ff234f9a758838b4424fa756398dba9720c62",
+ "mismatch_examples": {},
+ "operating_point_match_fraction": 1.0,
+ "package": "spec14_prophage_biocontainment_prioritized_core_20seed",
+ "raw_hdf5_committed_in_scoped_paths": false,
+ "rows": 4200,
+ "runtime_estimate": {
+  "basis": [
+   "vitro/stress central: selected calibration 24 h mean Batch runtime scaled by the 6 h/24 h horizon ratio; high scenario makes no downscaling",
+   "human vivo: measured PR #528 human_commensal/1pM vivo-core Batch runtimes, because no locked human-vivo replacement measurement exists",
+   "murine vivo: measured PR #540 locked reanchored murine-vivo canary Batch runtimes"
+  ],
+  "cost_basis_caveat": "checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role",
+  "cost_usd_central": 124.5,
+  "cost_usd_high_scenario": 257.52,
+  "shards": {
+   "acute_sos_probes": {
+    "array_size": 80,
+    "central_gpu_hours": 1.449,
+    "central_runtime_s_per_arm": 65.196,
+    "high_gpu_hours": 5.795,
+    "high_runtime_s_per_arm": 260.786
+   },
+   "vitro_core": {
+    "array_size": 2880,
+    "central_gpu_hours": 52.157,
+    "central_runtime_s_per_arm": 65.196,
+    "high_gpu_hours": 208.628,
+    "high_runtime_s_per_arm": 260.786
+   },
+   "vivo_core": {
+    "array_size": 1200,
+    "central_gpu_hours": 234.999,
+    "central_runtime_s_per_arm": 704.996,
+    "high_gpu_hours": 385.856,
+    "high_runtime_s_per_arm": 1157.568
+   },
+   "vivo_targeted_sublethal": {
+    "array_size": 40,
+    "central_gpu_hours": 7.833,
+    "central_runtime_s_per_arm": 704.996,
+    "high_gpu_hours": 12.862,
+    "high_runtime_s_per_arm": 1157.568
+   }
+  },
+  "spot_table_usd_per_g5_2xlarge_hour": 0.42,
+  "total_central_gpu_hours": 296.438,
+  "total_high_gpu_hours": 613.142,
+  "uncertainty": "scenario estimate, not a bound; reanchored human-vivo cost is unmeasured and a post-v2 canary remains required before launch",
+  "wall_days_at_2x_g5_2xlarge_central": 6.176,
+  "wall_days_at_2x_g5_2xlarge_high": 12.774,
+  "wall_hours_at_2x_g5_2xlarge_central": 148.219,
+  "wall_hours_at_2x_g5_2xlarge_high": 306.571
+ },
+ "shard_array_sizes": {
+  "acute_sos_probes": 80,
+  "vitro_core": 2880,
+  "vivo_core": 1200,
+  "vivo_targeted_sublethal": 40
+ },
+ "submission_authorized": false,
+ "valid": true
+}

@@ -1,0 +1,334 @@
+{
+ "analysis_epoch": 1797214147,
+ "paired_contrasts": [
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.03249507819383049,
+   "cole2_minus_kill_null_inductions": -3.0,
+   "cole2_minus_null_inductions": -29.0,
+   "cole2_mortality_colicin": 653.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261201
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.05271048776742049,
+   "cole2_minus_kill_null_inductions": 18.0,
+   "cole2_minus_null_inductions": -24.0,
+   "cole2_mortality_colicin": 646.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261202
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.10061860590554594,
+   "cole2_minus_kill_null_inductions": 3.0,
+   "cole2_minus_null_inductions": 23.0,
+   "cole2_mortality_colicin": 581.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261203
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.06836662612939484,
+   "cole2_minus_kill_null_inductions": 3.0,
+   "cole2_minus_null_inductions": -7.0,
+   "cole2_mortality_colicin": 681.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261204
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.03459006742338541,
+   "cole2_minus_kill_null_inductions": -2.0,
+   "cole2_minus_null_inductions": 11.0,
+   "cole2_mortality_colicin": 737.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261205
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": -0.002395599178762531,
+   "cole2_minus_kill_null_inductions": -29.0,
+   "cole2_minus_null_inductions": -1.0,
+   "cole2_mortality_colicin": 487.0,
+   "operating_point": "feed10p0_dil0p6",
+   "seed": 20261206
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.0173559110891979,
+   "cole2_minus_kill_null_inductions": -49.0,
+   "cole2_minus_null_inductions": -62.0,
+   "cole2_mortality_colicin": 551.0,
+   "operating_point": "feed20p0_dil0p8",
+   "seed": 20261201
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": -0.0020427553110315966,
+   "cole2_minus_kill_null_inductions": -59.0,
+   "cole2_minus_null_inductions": -60.0,
+   "cole2_mortality_colicin": 383.0,
+   "operating_point": "feed20p0_dil0p8",
+   "seed": 20261202
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.014541159734988651,
+   "cole2_minus_kill_null_inductions": -8.0,
+   "cole2_minus_null_inductions": -31.0,
+   "cole2_mortality_colicin": 394.0,
+   "operating_point": "feed5p0_dil0p4",
+   "seed": 20261201
+  },
+  {
+   "cole2_minus_kill_null_inducible_rate_per_day": 0.024548592774052497,
+   "cole2_minus_kill_null_inductions": -31.0,
+   "cole2_minus_null_inductions": -50.0,
+   "cole2_mortality_colicin": 397.0,
+   "operating_point": "feed5p0_dil0p4",
+   "seed": 20261202
+  }
+ ],
+ "point_summary": {
+  "feed10p0_dil0p6": {
+   "by_arm": {
+    "cole2": {
+     "analysis_ok": 6,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 6,
+     "max_final_n_total": 1707.0,
+     "median_batch_wall_seconds": 252.13,
+     "median_divisions": 11502.5,
+     "median_final_n_total": 1308.0,
+     "median_inducible_rate_per_day": 0.22663439508974859,
+     "median_mortality_colicin": 649.5,
+     "median_mortality_lysis": 228.5,
+     "median_prophage_inductions": 123.5,
+     "rows": 6
+    },
+    "cole2_kill_null": {
+     "analysis_ok": 6,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 6,
+     "max_final_n_total": 2677.0,
+     "median_batch_wall_seconds": 246.2175,
+     "median_divisions": 15019.0,
+     "median_final_n_total": 2173.5,
+     "median_inducible_rate_per_day": 0.17657958630897258,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 210.0,
+     "median_prophage_inductions": 124.5,
+     "rows": 6
+    },
+    "null": {
+     "analysis_ok": 6,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 6,
+     "max_final_n_total": 3118.0,
+     "median_batch_wall_seconds": 282.84749999999997,
+     "median_divisions": 15926.0,
+     "median_final_n_total": 2364.0,
+     "median_inducible_rate_per_day": 0.17037808501083318,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 124.5,
+     "median_prophage_inductions": 124.5,
+     "rows": 6
+    }
+   },
+   "carbon_feed_mol_m3": 0.01,
+   "dilution_per_h": 0.6,
+   "false_zero_rate_violations": [],
+   "output_series_failures": [],
+   "rows": 18,
+   "scope_metadata_violations": []
+  },
+  "feed20p0_dil0p8": {
+   "by_arm": {
+    "cole2": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 921.0,
+     "median_batch_wall_seconds": 235.21050000000002,
+     "median_divisions": 10721.0,
+     "median_final_n_total": 858.0,
+     "median_inducible_rate_per_day": 0.18851635846182302,
+     "median_mortality_colicin": 467.0,
+     "median_mortality_lysis": 135.5,
+     "median_prophage_inductions": 65.5,
+     "rows": 2
+    },
+    "cole2_kill_null": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 2347.0,
+     "median_batch_wall_seconds": 242.52249999999998,
+     "median_divisions": 17911.0,
+     "median_final_n_total": 2124.5,
+     "median_inducible_rate_per_day": 0.18085978057273985,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 234.0,
+     "median_prophage_inductions": 119.5,
+     "rows": 2
+    },
+    "null": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 2598.0,
+     "median_batch_wall_seconds": 283.75300000000004,
+     "median_divisions": 20355.5,
+     "median_final_n_total": 2249.5,
+     "median_inducible_rate_per_day": 0.17480229586455426,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 126.5,
+     "median_prophage_inductions": 126.5,
+     "rows": 2
+    }
+   },
+   "carbon_feed_mol_m3": 0.02,
+   "dilution_per_h": 0.8,
+   "false_zero_rate_violations": [],
+   "output_series_failures": [],
+   "rows": 6,
+   "scope_metadata_violations": []
+  },
+  "feed5p0_dil0p4": {
+   "by_arm": {
+    "cole2": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 969.0,
+     "median_batch_wall_seconds": 235.435,
+     "median_divisions": 6273.0,
+     "median_final_n_total": 968.0,
+     "median_inducible_rate_per_day": 0.18612317331090994,
+     "median_mortality_colicin": 395.5,
+     "median_mortality_lysis": 149.0,
+     "median_prophage_inductions": 76.0,
+     "rows": 2
+    },
+    "cole2_kill_null": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 1860.0,
+     "median_batch_wall_seconds": 224.1385,
+     "median_divisions": 8593.0,
+     "median_final_n_total": 1690.0,
+     "median_inducible_rate_per_day": 0.16657829705638938,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 173.0,
+     "median_prophage_inductions": 95.5,
+     "rows": 2
+    },
+    "null": {
+     "analysis_ok": 2,
+     "dysbiosis_guard": 0,
+     "dysbiosis_guard_fraction": 0.0,
+     "horizon_reached": 2,
+     "max_final_n_total": 2386.0,
+     "median_batch_wall_seconds": 265.952,
+     "median_divisions": 10555.0,
+     "median_final_n_total": 2221.5,
+     "median_inducible_rate_per_day": 0.1725562544007187,
+     "median_mortality_colicin": 0.0,
+     "median_mortality_lysis": 116.5,
+     "median_prophage_inductions": 116.5,
+     "rows": 2
+    }
+   },
+   "carbon_feed_mol_m3": 0.005,
+   "dilution_per_h": 0.4,
+   "false_zero_rate_violations": [],
+   "output_series_failures": [],
+   "rows": 6,
+   "scope_metadata_violations": []
+  }
+ },
+ "raw_hdf5_retained": false,
+ "row_count": 30,
+ "selection": {
+  "density_guard_agent_capacity": 10000.000000000002,
+  "density_lower_viability_fraction": 0.1,
+  "density_upper_fraction": 0.8,
+  "evaluations": {
+   "feed10p0_dil0p6": {
+    "active_colicin_killing": true,
+    "all_rows_analysis_ok": true,
+    "all_rows_reached_24h_horizon": true,
+    "all_three_toxin_arms_present": true,
+    "each_arm_median_density_at_least_10pct_guard": true,
+    "no_false_zero_scope_or_series_violations": true,
+    "null_median_density_at_most_80pct_guard": true,
+    "pass": true,
+    "per_arm_dysbiosis_guard_fraction_lt_5pct": true,
+    "prophage_inductions_positive_each_arm": true
+   },
+   "feed20p0_dil0p8": {
+    "active_colicin_killing": true,
+    "all_rows_analysis_ok": true,
+    "all_rows_reached_24h_horizon": true,
+    "all_three_toxin_arms_present": true,
+    "each_arm_median_density_at_least_10pct_guard": false,
+    "no_false_zero_scope_or_series_violations": true,
+    "null_median_density_at_most_80pct_guard": true,
+    "pass": false,
+    "per_arm_dysbiosis_guard_fraction_lt_5pct": true,
+    "prophage_inductions_positive_each_arm": true
+   },
+   "feed5p0_dil0p4": {
+    "active_colicin_killing": true,
+    "all_rows_analysis_ok": true,
+    "all_rows_reached_24h_horizon": true,
+    "all_three_toxin_arms_present": true,
+    "each_arm_median_density_at_least_10pct_guard": false,
+    "no_false_zero_scope_or_series_violations": true,
+    "null_median_density_at_most_80pct_guard": true,
+    "pass": false,
+    "per_arm_dysbiosis_guard_fraction_lt_5pct": true,
+    "prophage_inductions_positive_each_arm": true
+   }
+  },
+  "passing_points": [
+   "feed10p0_dil0p6"
+  ],
+  "ranking_rule": "among hard-gate-passing points, highest carbon feed then lowest dilution",
+  "selected_point": "feed10p0_dil0p6"
+ },
+ "stage_statuses": [
+  {
+   "array_job_id": "a063c39c-c691-4272-a947-9eef13148f90",
+   "batch_status_counts": {
+    "SUCCEEDED": 18
+   },
+   "expected_children": 18,
+   "max_child_wall_seconds": 298.054,
+   "observed_children": 18,
+   "stage": "screen",
+   "terminal_state": "succeeded",
+   "total_child_wall_seconds": 4552.880999999999,
+   "total_retry_attempts": 18
+  },
+  {
+   "array_job_id": "8dc2edcc-7cf0-4952-8c4a-2904254833cf",
+   "batch_status_counts": {
+    "SUCCEEDED": 12
+   },
+   "expected_children": 12,
+   "max_child_wall_seconds": 295.489,
+   "observed_children": 12,
+   "stage": "validation",
+   "terminal_state": "succeeded",
+   "total_child_wall_seconds": 3115.282,
+   "total_retry_attempts": 12
+  }
+ ],
+ "stages_analyzed": [
+  "screen",
+  "validation"
+ ]
+}
