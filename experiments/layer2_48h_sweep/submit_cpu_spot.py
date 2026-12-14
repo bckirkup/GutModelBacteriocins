@@ -43,6 +43,8 @@ INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PREFIX_ROOT = "layer2_48h_sweep"
 JOB_DEFINITION_NAME = "gutibm-b4-layer2-cpu"
+AWS_RECORD_JSON = "B4_CPU_SPOT_AWS_RECORD.json"
+DRY_RUN_AWS_RECORD_JSON = "B4_CPU_SPOT_AWS_RECORD.dryrun.json"
 AUTHORIZED_CELLS = 40
 AUTHORIZED_SEEDS = 20
 HORIZON_S = 172800.0
@@ -95,11 +97,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--job-definition-name", default=JOB_DEFINITION_NAME)
     parser.add_argument("--image", default=None, help="immutable derived CPU image @sha256 digest")
     parser.add_argument("--manifest", type=Path, default=ROOT / "out" / "manifest.full.json")
-    parser.add_argument("--aws-record", type=Path, default=ROOT / "B4_CPU_SPOT_AWS_RECORD.json")
+    parser.add_argument("--aws-record", type=Path, default=None)
     parser.add_argument("--region", default=DEFAULT_REGION)
     parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args(argv)
+
+
+def aws_record_path(args: argparse.Namespace) -> Path:
+    if args.aws_record is not None:
+        return args.aws_record
+    filename = DRY_RUN_AWS_RECORD_JSON if args.dry_run else AWS_RECORD_JSON
+    return ROOT / filename
 
 
 def validate_cpu_spot_queue_name(queue_name: str) -> None:
@@ -489,6 +498,7 @@ def submit_manifest_jobs(
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
+    record_path = aws_record_path(args)
     validate_cpu_spot_queue_name(args.job_queue)
     manifest = load_manifest(args.manifest)
     cells = validate_manifest_scope(manifest)
@@ -551,11 +561,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         uploaded = upload_inputs(s3, cells, input_prefix)
         if uploaded != input_hashes:
             raise RuntimeError("uploaded input hashes diverged from manifest render hashes")
-    write_record(args.aws_record, record)
-    submit_cells(batch, cells, record, args.aws_record, args.dry_run)
+    write_record(record_path, record)
+    submit_cells(batch, cells, record, record_path, args.dry_run)
     if not args.dry_run:
         record["submitted_at_epoch"] = int(time.time())
-        write_record(args.aws_record, record)
+        write_record(record_path, record)
     return record
 
 
