@@ -22,7 +22,7 @@
  "dry_run_validated": true,
  "errors": [],
  "explicit_locked_physics_pin_fraction": 1.0,
- "full_manifest_sha256": "61d7fc8d4da90309d6ef8be91bbac2b64b157b4f3a7d34359b4739b801ef7f50",
+ "full_manifest_sha256": "ac1d44804bb70e45b3731b5f35bcb5b77f4043f0a0bede6377eec2c4e07701ba",
  "geometry_validation": {
   "array_size": 4200,
   "errors": [],
@@ -47,7 +47,7 @@
   "valid": true
  },
  "input_hash_match_fraction": 1.0,
- "input_inventory_sha256": "2ab2059057435d880f4bc29edf7ff234f9a758838b4424fa756398dba9720c62",
+ "input_inventory_sha256": "a6c0d11a20c719e3a0c07285d356f2b0c6098629c79801587b16bdecc866213f",
  "mismatch_examples": {},
  "operating_point_match_fraction": 1.0,
  "package": "spec14_prophage_biocontainment_prioritized_core_20seed",
