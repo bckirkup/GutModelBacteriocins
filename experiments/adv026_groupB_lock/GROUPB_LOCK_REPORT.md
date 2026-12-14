@@ -6,7 +6,7 @@
 - Operating-regime closure (ColIa native plus at least one tested ColB Kd/burst regime): `PASS`.
 - Audit completeness: `200/200` rows; failed `0`; non-horizon/dysbiosis terminations `0`.
 - Verdicts are suppressed unless every planned paired job completes; no AWS Batch jobs were submitted.
-- `PASS` means significant receptor-mediated killing plus significant Fur-dependent receptor unlocking. It does **not** claim a low-iron ecological killing advantage: the matched-lysis decomposition below shows no positive low-minus-replete potency contrast in the passing regimes.
+- `PASS` means significant receptor-mediated killing plus significant Fur-dependent receptor unlocking. It does **not** claim a low-iron ecological killing advantage: the matched-lysis decomposition below shows no statistically significant positive low-minus-replete potency contrast in the passing regimes.
 
 ## Assay and confounding control
 

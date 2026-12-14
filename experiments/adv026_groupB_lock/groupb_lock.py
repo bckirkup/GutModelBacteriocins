@@ -709,7 +709,7 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
         f"- Operating-regime closure (ColIa native plus at least one tested ColB Kd/burst regime): `{'PASS' if any_regime_closure else 'FAIL'}`.",
         f"- Audit completeness: `{complete['row_count']}/{complete['planned_count']}` rows; failed `{complete['failed_rows']}`; non-horizon/dysbiosis terminations `{complete['non_horizon_rows']}`.",
         "- Verdicts are suppressed unless every planned paired job completes; no AWS Batch jobs were submitted.",
-        "- `PASS` means significant receptor-mediated killing plus significant Fur-dependent receptor unlocking. It does **not** claim a low-iron ecological killing advantage: the matched-lysis decomposition below shows no positive low-minus-replete potency contrast in the passing regimes.",
+        "- `PASS` means significant receptor-mediated killing plus significant Fur-dependent receptor unlocking. It does **not** claim a low-iron ecological killing advantage: the matched-lysis decomposition below shows no statistically significant positive low-minus-replete potency contrast in the passing regimes.",
         "",
         "## Assay and confounding control",
         "",
