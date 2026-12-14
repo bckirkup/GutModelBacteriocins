@@ -1,0 +1,98 @@
+{
+  "purpose": "Post-run final-binary canary verifying that the compiled final gut_ibm exactly reproduces representative prophage-coupled experiment outcomes despite the later disabled-bacteriocin feature-combination guard.",
+  "binary": "build-serial/gut_ibm at final working tree before commit",
+  "jobs": [
+    {
+      "job_key": "6ddfb3361e5dc269",
+      "label": "ColIa native low-iron seed 20261213",
+      "metrics": {
+        "mortality_lysis": {
+          "original": 2.0,
+          "final": 2.0,
+          "equal": true
+        },
+        "mortality_colicin": {
+          "original": 4.0,
+          "final": 4.0,
+          "equal": true
+        },
+        "phage_inductions": {
+          "original": 0.0,
+          "final": 0.0,
+          "equal": true
+        },
+        "final_total_agents": {
+          "original": 366.0,
+          "final": 366.0,
+          "equal": true
+        },
+        "final_producers": {
+          "original": 214.0,
+          "final": 214.0,
+          "equal": true
+        },
+        "final_sensitives": {
+          "original": 152.0,
+          "final": 152.0,
+          "equal": true
+        },
+        "tail_median_log10_ratio": {
+          "original": 0.14494681477301083,
+          "final": 0.14494681477301083,
+          "equal": true
+        }
+      }
+    },
+    {
+      "job_key": "0eb88f0d1d0d0489",
+      "label": "ColB Kd 2 nM burst 5e4 low-iron seed 20261213",
+      "metrics": {
+        "mortality_lysis": {
+          "original": 3.0,
+          "final": 3.0,
+          "equal": true
+        },
+        "mortality_colicin": {
+          "original": 1.0,
+          "final": 1.0,
+          "equal": true
+        },
+        "phage_inductions": {
+          "original": 0.0,
+          "final": 0.0,
+          "equal": true
+        },
+        "final_total_agents": {
+          "original": 355.0,
+          "final": 355.0,
+          "equal": true
+        },
+        "final_producers": {
+          "original": 181.0,
+          "final": 181.0,
+          "equal": true
+        },
+        "final_sensitives": {
+          "original": 174.0,
+          "final": 174.0,
+          "equal": true
+        },
+        "tail_median_log10_ratio": {
+          "original": 0.0210185026731486,
+          "final": 0.0210185026731486,
+          "equal": true
+        }
+      }
+    }
+  ],
+  "all_metrics_equal": true,
+  "metrics": [
+    "mortality_lysis",
+    "mortality_colicin",
+    "phage_inductions",
+    "final_total_agents",
+    "final_producers",
+    "final_sensitives",
+    "tail_median_log10_ratio"
+  ]
+}

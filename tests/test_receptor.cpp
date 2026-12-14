@@ -735,6 +735,15 @@ void test_cira_kill_rate_separates_colicin_ia_from_microcin_v() {
             << ", MccV deaths=" << mccv_deaths << ")\n";
 }
 
+
+void test_yang_cira_linearized_enterobactin_default() {
+  // Labeled literature change-detector: Yang et al. 2024 (PMC11005823),
+  // Table 2 EcoCir FeEnt* KD = 7.3 ± 0.4 µM.
+  const ReceptorConfig cfg;
+  assert(std::abs(cfg.kd_lin_enterobactin - 7.3e-3) < 1e-12);
+  std::cout << "  test_yang_cira_linearized_enterobactin_default: PASSED\n";
+}
+
 int main() {
   std::cout << "=== Receptor Fix Tests ===\n";
   test_high_toxin_kills_susceptible();
@@ -743,6 +752,7 @@ int main() {
   test_b12_concentration_sensitivity_and_receptor_knockout();
   test_partial_resistance_reduces_lethality();
   test_cira_uses_ferric_enterobactin_ligand();
+  test_yang_cira_linearized_enterobactin_default();
   test_fepa_uses_ferric_enterobactin_not_iron();
   test_burst_kills_same_step();
   test_true_unit_receptor_regression();

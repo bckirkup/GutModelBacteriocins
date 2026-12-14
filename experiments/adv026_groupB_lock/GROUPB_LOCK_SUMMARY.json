@@ -1,0 +1,45 @@
+{
+ "binary_hashes": [
+  "252a47f5917e403dc31ad1519197fe67a4e0819dc4ac26ca46e708a7daafe01a"
+ ],
+ "complete": true,
+ "failed_job_keys": [],
+ "failed_rows": 0,
+ "horizon_s": 21600.0,
+ "missing_count": 0,
+ "missing_job_keys": [],
+ "mixed_binary_provenance": false,
+ "non_horizon_rows": 0,
+ "operating_regime_closure": true,
+ "passing_low_iron_regimes": [
+  {
+   "burst_size": 50000.0,
+   "kd": 2e-06,
+   "label": "kd2nM_b5e+04",
+   "native_locked": false,
+   "toxin": "ColB"
+  },
+  {
+   "burst_size": 10000.0,
+   "kd": 3e-06,
+   "label": "native",
+   "native_locked": true,
+   "toxin": "ColIa"
+  }
+ ],
+ "planned_count": 200,
+ "row_count": 200,
+ "seeds": [
+  20261211,
+  20261212,
+  20261213,
+  20261214,
+  20261215,
+  20261216,
+  20261217,
+  20261218,
+  20261219,
+  20261220
+ ],
+ "strict_native_positive_control_closure": false
+}

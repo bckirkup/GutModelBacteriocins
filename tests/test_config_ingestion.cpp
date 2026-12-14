@@ -454,6 +454,13 @@ std::vector<Probe> build_probes() {
                       || !it->second.burst_size.has_value()
                       ? 0.0 : *it->second.burst_size;
                 }, 2.0e5));
+  v.push_back(R("plasmid_overrides.ColE1.protease_half_life",
+                [](const SimulationConfig& c) {
+                  const auto it = c.plasmid_overrides.find("ColE1");
+                  return it == c.plasmid_overrides.end()
+                      || !it->second.protease_half_life.has_value()
+                      ? 0.0 : *it->second.protease_half_life;
+                }, 1234.0));
   v.push_back(S("plasmid_overrides.ColE1.release_mode",
                 [](const SimulationConfig& c) {
                   const auto it = c.plasmid_overrides.find("ColE1");
@@ -1235,6 +1242,7 @@ void scan_source_keys(const std::string& path, std::set<std::string, std::less<>
     out.emplace("plasmid_overrides.ColE1.retardation");
     out.emplace("plasmid_overrides.ColE1.diff_coeff");
     out.emplace("plasmid_overrides.ColE1.burst_size");
+    out.emplace("plasmid_overrides.ColE1.protease_half_life");
     out.emplace("plasmid_overrides.ColE1.release_mode");
   }
 }
@@ -1323,7 +1331,7 @@ void test_strain_and_array_keys() {
     },
     "plasmid_overrides": {
       "ColE1": {"retardation": 25.0, "diff_coeff": 8e-11, "burst_size": 2e5,
-                "release_mode": "continuous"}
+                "protease_half_life": 1234.0, "release_mode": "continuous"}
     },
     "fixes": ["metabolism", "mechanics"],
     "hdf5.schedule.grid_species": ["carbon", "oxygen"],
@@ -1395,6 +1403,9 @@ void test_strain_and_array_keys() {
     expect(override_it->second.burst_size.has_value()
                && std::abs(*override_it->second.burst_size - 2e5) < 1e-6,
            "plasmid burst override not ingested");
+    expect(override_it->second.protease_half_life.has_value()
+               && std::abs(*override_it->second.protease_half_life - 1234.0) < 1e-9,
+           "plasmid protease-half-life override not ingested");
     expect(override_it->second.release_mode.has_value()
                && *override_it->second.release_mode == ReleaseMode::CONTINUOUS,
            "plasmid release-mode override not ingested");

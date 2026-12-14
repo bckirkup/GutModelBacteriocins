@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <string_view>
 
 namespace gutibm {
 
@@ -17,7 +18,61 @@ namespace {
 constexpr Real k_ln2 = std::numbers::ln2;
 constexpr Real k_phage_lysis_delay_s = 60.0;
 
+bool fix_active(const SimulationConfig& cfg, std::string_view name) {
+  if (std::ranges::find(cfg.disabled_fixes, name)
+      != cfg.disabled_fixes.end()) {
+    return false;
+  }
+  return cfg.enabled_fixes.empty()
+      || std::ranges::find(cfg.enabled_fixes, name)
+             != cfg.enabled_fixes.end();
+}
+
+bool explicit_prophage_fix_active(const SimulationConfig& cfg) {
+  return cfg.prophage.enabled && fix_active(cfg, "prophage");
+}
+
+void append_lysis_toxin_bursts(Simulation& sim, const Agent& agent,
+                               Real creation_time, bool phage_only,
+                               const BacteriocinConfig& cfg) {
+  const bool use_global_colicin_d =
+      (cfg.D_free_colicin_explicit
+       || cfg.D_free_colicin != kDefaultColicinFreeDiffCoeff)
+      && sim.config().plasmid_overrides.empty();
+
+  for (const auto& bi : agent.genome.bi_loci) {
+    if (bi.release_mode == ReleaseMode::CONTINUOUS) continue;
+    if (phage_only && bi.release_mode != ReleaseMode::PHAGE_LYSIS) continue;
+    if (bi.molecular_weight < 10000.0) continue;
+
+    ToxinBurstSource burst;
+    burst.pos = agent.x;
+    burst.params.diff_coeff =
+        use_global_colicin_d ? cfg.D_free_colicin : bi.diff_coeff;
+    burst.params.retardation = bi.retardation;
+    burst.params.pI = bi.pI;
+    const Real inventory = bi.burst_size / AVOGADRO;
+    burst.params.source_rate = inventory / cfg.burst_release_tau;
+    burst.creation_time = creation_time;
+    burst.release_tau = cfg.burst_release_tau;
+    burst.is_nuclease = bi.is_nuclease;
+    burst.target = bi.target;
+    burst.params.decay_rate = (bi.protease_half_life > 0.0)
+        ? k_ln2 / bi.protease_half_life : 0.0;
+    if (!sim.config().chem_env.protease.enabled) {
+      burst.params.decay_rate = 0.0;
+    }
+    sim.add_toxin_burst(burst);
+  }
+}
+
 }  // namespace
+
+void release_phage_lysis_toxin_bursts(Simulation& sim, const Agent& agent) {
+  if (!fix_active(sim.config(), "bacteriocin")) return;
+  append_lysis_toxin_bursts(sim, agent, sim.time(), true,
+                            sim.config().fixes.bacteriocin);
+}
 
 FixBacteriocin::FixBacteriocin(Simulation& sim, const BacteriocinConfig& cfg)
     : Fix("bacteriocin", sim), cfg_(cfg) {}
@@ -161,6 +216,14 @@ Real FixBacteriocin::nuclease_cross_induction_rate(
 void FixBacteriocin::check_phage_induction(Agent& agent, const BICluster& bi, Real dt) {
   if (agent.state == PhenoState::SOS_INDUCED) return;
   if (bi.phage_induction_rate <= 0.0) return;
+  // When the explicit temperate-prophage module is active, lysogeny is
+  // represented explicitly and only active inducible lysogens can release
+  // through that pathway.  Suppress the independent plasmid-local hazard for
+  // every carrier in that configuration; it remains the fallback for
+  // non-explicit-prophage setups.
+  if (explicit_prophage_fix_active(sim_.config())) {
+    return;
+  }
 
   const Real gen_time = (agent.mu_realized > 0.0)
       ? k_ln2 / agent.mu_realized : 1.0e6;
@@ -175,35 +238,7 @@ void FixBacteriocin::check_phage_induction(Agent& agent, const BICluster& bi, Re
 }
 
 void FixBacteriocin::lyse_agent(Agent& agent) {
-  const Real creation_time = sim_.time();
-  const bool use_global_colicin_d =
-      (cfg_.D_free_colicin_explicit
-       || cfg_.D_free_colicin != kDefaultColicinFreeDiffCoeff)
-      && sim_.config().plasmid_overrides.empty();
-
-  for (const auto& bi : agent.genome.bi_loci) {
-    if (bi.release_mode == ReleaseMode::CONTINUOUS) continue;
-    if (bi.molecular_weight < 10000.0) continue;
-
-    ToxinBurstSource burst;
-    burst.pos = agent.x;
-    burst.params.diff_coeff =
-        use_global_colicin_d ? cfg_.D_free_colicin : bi.diff_coeff;
-    burst.params.retardation = bi.retardation;
-    burst.params.pI = bi.pI;
-    const Real inventory = bi.burst_size / AVOGADRO;
-    burst.params.source_rate = inventory / cfg_.burst_release_tau;
-    burst.creation_time = creation_time;
-    burst.release_tau = cfg_.burst_release_tau;
-    burst.is_nuclease = bi.is_nuclease;
-    burst.target = bi.target;
-    burst.params.decay_rate = (bi.protease_half_life > 0.0)
-        ? k_ln2 / bi.protease_half_life : 0.0;
-    if (!sim_.config().chem_env.protease.enabled) {
-      burst.params.decay_rate = 0.0;
-    }
-    sim_.add_toxin_burst(burst);
-  }
+  append_lysis_toxin_bursts(sim_, agent, sim_.time(), false, cfg_);
 
   agent.state = PhenoState::DEAD;
   sim_.step_events().mortality_lysis++;

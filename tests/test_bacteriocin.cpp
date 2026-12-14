@@ -384,6 +384,78 @@ void test_phage_does_not_trigger_sos_path() {
   std::cout << "  test_phage_does_not_trigger_sos_path: PASSED\n";
 }
 
+
+void test_explicit_prophage_suppresses_independent_plasmid_hazard() {
+  BacteriocinConfig bc;
+
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.initial_strains.clear();
+  cfg.hdf5.enabled = false;
+  cfg.domain.hi = {50e-6, 50e-6, 25e-6};
+  cfg.domain.grid_dx = 5e-6;
+  cfg.seed = 5105;
+  cfg.prophage.enabled = true;
+  cfg.enabled_fixes = {"bacteriocin", "prophage"};
+
+  Simulation lysogen_sim;
+  lysogen_sim.init(cfg);
+  Agent lysogen = make_agent_at_center(lysogen_sim, 1);
+  BICluster col_b = PlasmidLibrary::colicin_B();
+  col_b.phage_induction_rate = 100.0;
+  lysogen.genome.bi_loci.push_back(col_b);
+  lysogen.mu_realized = 5.0e-4;
+  lysogen.flags.has_inducible_prophage = true;
+  lysogen_sim.agents().push_back(std::move(lysogen));
+
+  FixBacteriocin lysogen_fix(lysogen_sim, bc);
+  lysogen_fix.compute(60.0);
+  assert(lysogen_sim.agents()[0].state == PhenoState::NORMAL);
+  assert(lysogen_sim.step_events().phage_inductions == 0);
+
+  SimulationConfig nonlysogen_cfg = cfg;
+  nonlysogen_cfg.seed = 5106;
+  Simulation nonlysogen_sim;
+  nonlysogen_sim.init(nonlysogen_cfg);
+  Agent nonlysogen = make_agent_at_center(nonlysogen_sim, 1);
+  nonlysogen.genome.bi_loci.push_back(col_b);
+  nonlysogen.mu_realized = 5.0e-4;
+  nonlysogen.flags.has_inducible_prophage = false;
+  nonlysogen_sim.agents().push_back(std::move(nonlysogen));
+
+  FixBacteriocin nonlysogen_fix(nonlysogen_sim, bc);
+  nonlysogen_fix.compute(60.0);
+  assert(nonlysogen_sim.agents()[0].state == PhenoState::NORMAL);
+  assert(nonlysogen_sim.step_events().phage_inductions == 0);
+
+  SimulationConfig fallback_cfg = nonlysogen_cfg;
+  fallback_cfg.prophage.enabled = false;
+  fallback_cfg.seed = 5107;
+  Simulation fallback_sim;
+  fallback_sim.init(fallback_cfg);
+  Agent fallback_agent = make_agent_at_center(fallback_sim, 1);
+  fallback_agent.genome.bi_loci.push_back(col_b);
+  fallback_agent.mu_realized = 5.0e-4;
+  fallback_agent.flags.has_inducible_prophage = false;
+  fallback_sim.agents().push_back(std::move(fallback_agent));
+
+  FixBacteriocin fallback_fix(fallback_sim, bc);
+  fallback_fix.compute(60.0);
+  assert(fallback_sim.agents()[0].state == PhenoState::SOS_INDUCED);
+  assert(fallback_sim.step_events().phage_inductions == 1);
+
+  std::cout << "  test_explicit_prophage_suppresses_independent_plasmid_hazard: PASSED\n";
+}
+
+void test_plasmid_protease_half_life_override_reaches_cluster() {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.plasmid_overrides["ColB"].protease_half_life = 1234.0;
+  const PlasmidEntry* entry = PlasmidLibrary::find("ColB");
+  assert(entry != nullptr);
+  const BICluster cluster = configured_plasmid_cluster(cfg, *entry);
+  assert(std::abs(cluster.protease_half_life - 1234.0) < 1e-9);
+  std::cout << "  test_plasmid_protease_half_life_override_reaches_cluster: PASSED\n";
+}
+
 void test_microcin_no_lysis() {
   BacteriocinConfig cfg;
   cfg.sos_basal_rate = 1.0;
@@ -906,6 +978,8 @@ int main() {
   test_no_sos_without_division();
   test_phage_induction();
   test_phage_does_not_trigger_sos_path();
+  test_explicit_prophage_suppresses_independent_plasmid_hazard();
+  test_plasmid_protease_half_life_override_reaches_cluster();
   test_microcin_no_lysis();
   test_cross_induction();
   test_per_colicin_burst_size();

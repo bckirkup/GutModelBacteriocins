@@ -1375,6 +1375,7 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
     emit_override("retardation", values.retardation);
     emit_override("diff_coeff", values.diff_coeff);
     emit_override("burst_size", values.burst_size);
+    emit_override("protease_half_life", values.protease_half_life);
     if (values.release_mode.has_value()) {
       if (!first_value) out << ',';
       string_value("release_mode");

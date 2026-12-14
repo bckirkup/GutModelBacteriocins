@@ -74,23 +74,28 @@ void test_plasmid_library() {
   assert(std::abs(col_e2.pI - 6.5) < 1e-6);
   assert(col_e2.bclass == BacteriocinClass::LETHAL_HALO);
 
-  // ColB: pI 5.4 → LETHAL_HALO
+  // ColB: measured pI 4.5 → LETHAL_HALO
   auto col_b = PlasmidLibrary::colicin_B();
   assert(col_b.target == ReceptorType::FepA);
-  assert(std::abs(col_b.pI - 5.4) < 1e-6);
+  assert(std::abs(col_b.pI - 4.5) < 1e-6);
   assert(col_b.bclass == BacteriocinClass::LETHAL_HALO);
+  assert(std::abs(col_b.protease_half_life - 1800.0) < 1e-9);
 
   // ColIa: pI 7.2 → NEUTRAL
   auto col_ia = PlasmidLibrary::colicin_Ia();
   assert(col_ia.target == ReceptorType::CirA);
   assert(std::abs(col_ia.pI - 7.2) < 1e-6);
   assert(col_ia.bclass == BacteriocinClass::NEUTRAL);
+  assert(std::abs(col_ia.protease_half_life - 1800.0) < 1e-9);
 
   // ColM: pI 9.3 → LETHAL_CORE
   auto col_m = PlasmidLibrary::colicin_M();
   assert(col_m.target == ReceptorType::FhuA);
   assert(std::abs(col_m.pI - 9.3) < 1e-6);
   assert(col_m.bclass == BacteriocinClass::LETHAL_CORE);
+  assert(col_m.release_mode == ReleaseMode::PHAGE_LYSIS);
+  assert(std::abs(col_m.burst_size - 1.0e4) < 1e-9);
+  assert(std::abs(col_m.phage_induction_rate - 1.0e-4) < 1e-12);
 
   // MccV: pI 5.0 → LETHAL_HALO
   auto mcc_v = PlasmidLibrary::microcin_V();
