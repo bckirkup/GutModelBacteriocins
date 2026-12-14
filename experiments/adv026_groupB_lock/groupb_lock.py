@@ -8,7 +8,6 @@ files are reduced immediately to lightweight row JSON and deleted.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 import shutil
@@ -21,7 +20,6 @@ from typing import Any
 
 import h5py
 import numpy as np
-from scipy.stats import wilcoxon
 
 sys.dont_write_bytecode = True
 
@@ -33,7 +31,6 @@ sys.path.insert(0, str(REPO / "python"))
 
 import analyze_workstream2_diagnostic as ws2_analyze
 import colicin_audit as audit_common
-import prepare as sec8_prepare
 
 SEEDS = list(range(20261211, 20261221))
 LOW_IRON = 5.0e-5
@@ -64,33 +61,11 @@ read_json = audit_common.read_json
 file_sha256 = audit_common.file_sha256
 stable_key = audit_common.stable_key
 manifest_job_dir = audit_common.manifest_job_dir
-
-def number(value: Any) -> float:
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return math.nan
-
-
-def finite(value: Any) -> bool:
-    return math.isfinite(number(value))
-
-
-def median(values: list[float]) -> float:
-    vals = [v for v in values if math.isfinite(v)]
-    return float(np.median(vals)) if vals else math.nan
-
-
-def paired_wilcoxon(treatment: list[float], control: list[float], alternative: str = "greater") -> tuple[float, float]:
-    diffs = [t - c for t, c in zip(treatment, control, strict=True) if math.isfinite(t) and math.isfinite(c)]
-    nonzero = [d for d in diffs if abs(d) > 0.0]
-    if len(nonzero) < 3:
-        return math.nan, median(diffs)
-    try:
-        return float(wilcoxon(nonzero, alternative=alternative).pvalue), median(diffs)
-    except ValueError:
-        return math.nan, median(diffs)
-
+write_rows_csv = audit_common.write_rows_csv
+number = audit_common.number
+finite = audit_common.finite
+median = audit_common.median
+paired_wilcoxon = audit_common.paired_wilcoxon
 
 def base_config(
     treatment: str,
@@ -102,40 +77,29 @@ def base_config(
     iron: float,
     horizon_s: float,
 ) -> dict[str, Any]:
-    cfg = sec8_prepare.build_arm_config(
-        "vitro_chemostat",
+    cfg = audit_common.base_config(
         treatment,
         seed,
-        b12_growth_essential=False,
-        iron_conc=iron,
-        plasmid_cost_per_locus=0.003,
-        sos_mode="legacy",
+        assay="standard",
+        iron=iron,
+        release_mode="phage_lysis",
+        toxin=toxin,
+        burst_size=burst_size,
+        kd=kd,
+        killrate_mode="fixed",
+        native_prophage=True,
+        horizon_s=horizon_s,
     )
-    cfg["total_time"] = horizon_s
-    cfg["output_interval"] = 600.0
-    cfg["carbon.boundary_conc"] = CARBON
-    cfg["metabolism.yield_carbon"] = YIELD_CARBON
-    cfg["sos_basal_rate"] = 0.0
-    cfg["sos_lysis_prob"] = 0.0
-    cfg["grid_dx"] = 4.0e-6
-    cfg["chemistry.toxin_evaluation"] = "grid"
-    cfg["hdf5"]["schedule"]["agents"] = 0
-    cfg["hdf5"]["schedule"]["grid"] = 0
-    cfg["hdf5"]["schedule"]["summary"] = 1
-    cfg["fixes"] = ["metabolism", "bacteriocin", "receptor", "prophage", "mechanics"]
+    # The audit uses direct QSSA only for its kill-null controls.  This lock
+    # was executed with the shipped FMM path in every arm, so preserve that
+    # frozen input contract rather than inheriting the audit control tweak.
+    cfg["qssa.use_fmm"] = True
     cfg["prophage"] = dict(PROPHAGE_CONFIG)
-
     if toxin is not None:
         cfg["plasmid_overrides"] = {
-            toxin: {
-                "release_mode": "phage_lysis",
-                "protease_half_life": HALF_LIFE,
-            }
+            toxin: dict(cfg["plasmid_overrides"][toxin]),
         }
-        if burst_size is not None:
-            cfg["plasmid_overrides"][toxin]["burst_size"] = burst_size
-        if kd is not None:
-            cfg[KD_KEY[toxin]] = kd
+        cfg["plasmid_overrides"][toxin]["protease_half_life"] = HALF_LIFE
 
     producer = cfg["initial_strains"][0]
     producer["lysogen_prevalence"] = 1.0
@@ -337,9 +301,11 @@ def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = 
         row = {"status": "execution_failed", "returncode": returncode}
     metadata = read_json(job_dir / "arm_metadata.json")
     row.update(metadata)
-    row["runner_wall_seconds"] = elapsed
-    row["job_key"] = metadata["job_key"]
-    row["gut_ibm_sha256"] = binary_sha256
+    row.update({
+        "runner_wall_seconds": elapsed,
+        "job_key": metadata["job_key"],
+        "gut_ibm_sha256": binary_sha256,
+    })
     write_json(row_path, row)
     output.unlink(missing_ok=True)
     return row
@@ -376,18 +342,6 @@ def collect_rows(work: Path) -> list[dict[str, Any]]:
 
 def public_row(row: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in row.items() if not k.startswith("_series")}
-
-
-def write_rows_csv(rows: list[dict[str, Any]], path: Path) -> None:
-    keys: list[str] = []
-    for row in rows:
-        for key in row:
-            if key not in keys:
-                keys.append(key)
-    with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, keys, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def lookup_control(rows: list[dict[str, Any]], toxin: str, iron: float, seed: int) -> dict[str, Any] | None:
