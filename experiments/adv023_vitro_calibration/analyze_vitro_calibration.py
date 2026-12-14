@@ -156,8 +156,7 @@ def analyze_stage(batch: Any, s3: Any, record: dict[str, Any], tmp: Path, allow_
     for child in sorted(children, key=lambda item: int(item.get("arrayProperties", {}).get("index", -1))):
         index = int(child.get("arrayProperties", {}).get("index", -1))
         meta = dict(arms.get(index, {}))
-        arm_name = str(meta.get("arm", f"{stage}_{index}"))
-        arm_dir = tmp / f"{stage}_{index:02d}_{arm_name}"
+        arm_dir = tmp / f"arm_{index:02d}"
         arm_dir.mkdir(parents=True)
         (arm_dir / "arm_metadata.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
         has_output = download_one_output(s3, str(record["output_s3_prefix"]), index, arm_dir / "output.h5")
