@@ -2,6 +2,7 @@
  "array_size": 4200,
  "aws_batch_dry_run": {
   "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "aws_region": "us-east-1",
   "checked": true,
   "compute_environment_type": "SPOT",
   "compute_environments": [
@@ -22,7 +23,7 @@
  "dry_run_validated": true,
  "errors": [],
  "explicit_locked_physics_pin_fraction": 1.0,
- "full_manifest_sha256": "3aade8470d6db5e183f89de6d597c6474e3629328e184c4b64586f3d0594ee61",
+ "full_manifest_sha256": "94eeca32ef970a8e81ccac60a1b2a18a010be5eeade05bf73ecd657593992b52",
  "geometry_validation": {
   "array_size": 4200,
   "errors": [],

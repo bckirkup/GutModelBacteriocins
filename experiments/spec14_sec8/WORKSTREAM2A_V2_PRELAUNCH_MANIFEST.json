@@ -1,5 +1,6 @@
 {
  "array_size": 280,
+ "aws_region": "us-east-1",
  "blocks": {
   "corrinoid_bridge_legacy": {
    "arms": 140,
@@ -45,9 +46,9 @@
  "compact_manifest": true,
  "culture_dilution_rate_per_s": 0.00011111111111111112,
  "dry_run_manifest_only": true,
- "execution_source_sha": "b299b963422f4e3f3a3d19af405e410fe0428f0f",
+ "execution_source_sha": "1359baae73bc1e5e5872ed2396b9984231f3d080",
  "full_campaign_launch_authorized": false,
- "full_manifest_sha256": "d8701df2a3f314b881b208b57c56dc7e1053f7adaa3ef38cc831864f5994cc1b",
+ "full_manifest_sha256": "667d9680da40fefc1b4b4338527527dd4047fed54c65f5451b0088abb90062cd",
  "full_package_path_is_regenerable": "workstream2a_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
  "input_inventory_sha256": "c23c425d289cbb1fb1e70bbf30af105daf4c5a0f4924877f6b1936a363542339",
  "matched_horizon_s": 86400.0,
