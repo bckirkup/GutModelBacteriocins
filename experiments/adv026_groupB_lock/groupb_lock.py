@@ -9,10 +9,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
-import re
 import shutil
 import subprocess
 import sys
@@ -29,10 +27,12 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
+sys.path.insert(0, str(REPO / "experiments" / "adv026_colicin_audit"))
 sys.path.insert(0, str(REPO / "experiments" / "spec14_sec8"))
 sys.path.insert(0, str(REPO / "python"))
 
 import analyze_workstream2_diagnostic as ws2_analyze
+import colicin_audit as audit_common
 import prepare as sec8_prepare
 
 SEEDS = list(range(20261211, 20261221))
@@ -54,57 +54,16 @@ COLB_BURSTS = (1.0e4, 5.0e4)
 HALF_LIFE = 1800.0
 MANIFEST_NAME = "manifest.json"
 
-PROPHAGE_CONFIG = {
-    "enabled": True,
-    "lysogen_prevalence_init": 0.0,
-    "active_inducible_fraction": 1.0,
-    "k_spont": 2.0e-6,
-    "k_max_damage": 2.0e-3,
-    "K_damage": 1.0e-6,
-    "hill_n": 2.0,
-    "damage_stimulus": 0.0,
-    "nuclease_damage_weight": 0.0,
-    "ros_damage_weight": 1.0,
-    "lysis_delay_s": 0.0,
-    "virion_burst_size": 12.1,
-    "D_virion": 4.0e-12,
-    "virion_retardation": 1.0,
-    "k_virion_decay": 1.0e-4,
-    "virion_washout_scale": 1.0,
-    "k_adsorb": 1.0e-15,
-    "p_lysogeny": 0.19,
-    "adsorption_receptor": "none",
-}
+PROPHAGE_CONFIG = dict(
+    audit_common.PROPHAGE_CONFIG,
+    lysogen_prevalence_init=0.0,
+)
 
-
-def write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=1, sort_keys=True, allow_nan=True) + "\n")
-
-
-def read_json(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text())
-
-
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def stable_key(payload: dict[str, Any]) -> str:
-    text = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=True)
-    return hashlib.sha256(text.encode()).hexdigest()[:16]
-
-
-def manifest_job_dir(work: Path, job_key: Any) -> Path:
-    key = str(job_key)
-    if not re.fullmatch(r"[0-9a-f]{16}", key):
-        raise SystemExit(f"manifest job_key {key!r} is not a safe stable key")
-    return work / "jobs" / key
-
+write_json = audit_common.write_json
+read_json = audit_common.read_json
+file_sha256 = audit_common.file_sha256
+stable_key = audit_common.stable_key
+manifest_job_dir = audit_common.manifest_job_dir
 
 def number(value: Any) -> float:
     try:
@@ -338,6 +297,22 @@ def extract_series(output: Path) -> dict[str, Any]:
     return series
 
 
+def execute_job_binary(job_dir: Path, gut_ibm: Path) -> int:
+    with (job_dir / "stdout.log").open("w") as log:
+        proc = subprocess.Popen(
+            [str(gut_ibm), str(job_dir / "input.json")],
+            cwd=REPO,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
+        try:
+            return proc.wait(timeout=1800)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            raise
+
+
 def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = False) -> dict[str, Any]:
     row_path = job_dir / "row.json"
     if row_path.exists() and not overwrite:
@@ -346,20 +321,11 @@ def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = 
     if overwrite:
         row_path.unlink(missing_ok=True)
         output.unlink(missing_ok=True)
-    log_path = job_dir / "stdout.log"
     started = time.monotonic()
-    with log_path.open("w") as log:
-        proc = subprocess.run(
-            [str(gut_ibm), str(job_dir / "input.json")],
-            cwd=REPO,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            check=False,
-            timeout=1800,
-        )
+    returncode = execute_job_binary(job_dir, gut_ibm)
     elapsed = time.monotonic() - started
     row: dict[str, Any]
-    if proc.returncode == 0 and output.exists():
+    if returncode == 0 and output.exists():
         summarized = ws2_analyze.summarize_run(job_dir)
         row = summarized or {"status": "analysis_missing"}
         if row.get("status") == "complete":
@@ -368,7 +334,7 @@ def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = 
             row["prophage_inductions_final"] = series["prophage_inductions"][-1]
             row["plasmid_hazard_inductions_final"] = number(row.get("phage_inductions"))
     else:
-        row = {"status": "execution_failed", "returncode": proc.returncode}
+        row = {"status": "execution_failed", "returncode": returncode}
     metadata = read_json(job_dir / "arm_metadata.json")
     row.update(metadata)
     row["runner_wall_seconds"] = elapsed
@@ -499,7 +465,7 @@ def summarize_killnull_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, A
             and number(row["mortality_colicin_wilcoxon_greater_p_vs_kill_null"]) < 0.05
             and int(row["non_horizon_terminations"]) == 0
             and number(row["median_prophage_inductions"]) > 0.0
-            and number(row["total_plasmid_hazard_inductions"]) == 0.0
+            and int(row["total_plasmid_hazard_inductions"]) == 0
         )
         out.append(row)
     return out
