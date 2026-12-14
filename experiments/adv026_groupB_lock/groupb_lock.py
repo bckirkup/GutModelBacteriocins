@@ -863,6 +863,15 @@ def main(argv: list[str] | None = None) -> int:
     if not manifest_path.exists():
         work.mkdir(parents=True, exist_ok=True)
         emit_jobs(work, horizon_s)
+    manifest_horizon_s = number(read_json(manifest_path).get("horizon_s"))
+    if args.command in {"run", "all"} and not math.isclose(
+            horizon_s, manifest_horizon_s, rel_tol=1e-12, abs_tol=1e-9):
+        raise SystemExit(
+            f"existing manifest horizon is {manifest_horizon_s/3600.0:g} h, not requested "
+            f"{args.horizon_hours:g} h; use `prepare --force` in a disposable work directory "
+            "or choose a new --work directory rather than mixing horizons"
+        )
+    horizon_s = manifest_horizon_s
     if args.command in {"run", "all"}:
         run_jobs(work, args.workers, overwrite=getattr(args, "overwrite", False))
     if args.command in {"analyze", "all"}:
