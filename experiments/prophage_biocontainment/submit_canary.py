@@ -283,12 +283,16 @@ def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
             "name": environment.get("computeEnvironmentName"),
             "state": environment.get("state"),
             "status": environment.get("status"),
+            "type": resources.get("type"),
+            "allocationStrategy": resources.get("allocationStrategy"),
             "instanceTypes": instance_types,
             "maxvCpus": resources.get("maxvCpus"),
         }
         details.append(detail)
         if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
             raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
+        if resources.get("type") != "SPOT":
+            raise ValueError(f"compute environment {detail['name']} is not SPOT")
         if instance_types != ["g5.2xlarge"]:
             raise ValueError(
                 f"compute environment {detail['name']} admits instance types {instance_types}; "
@@ -298,7 +302,14 @@ def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
             raise ValueError(
                 f"compute environment {detail['name']} maxvCpus={resources.get('maxvCpus')} is not the 16-vCPU packing bound"
             )
-    return {"queue": job_queue, "compute_environments": details}
+    return {
+        "queue": job_queue,
+        "queue_state": queue.get("state"),
+        "queue_status": queue.get("status"),
+        "compute_environments": details,
+        "job_vcpus": 8,
+        "g5_2xlarge_packing_concurrency_per_environment": 2,
+    }
 
 BATCH_JOB_STATUSES = (
     "SUBMITTED",

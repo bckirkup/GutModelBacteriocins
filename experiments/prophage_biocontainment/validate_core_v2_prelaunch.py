@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import math
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,6 +26,7 @@ from design import (
 )
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare_core_factorial import PACKAGE, SHARD_ORDER
+import prelaunch_aws
 from validate_core_manifest import validate as validate_core_geometry
 
 COMPACT_MANIFEST = "PROPHAGE_CORE_V2_PRELAUNCH_MANIFEST.json"
@@ -132,58 +132,6 @@ def scan_inputs(manifest: dict[str, Any], package_dir: Path, errors: list[str]) 
     }
 
 
-def committed_hdf5_paths() -> list[str]:
-    output = subprocess.check_output(
-        ["git", "ls-files", "experiments/spec14_sec8", "experiments/prophage_biocontainment", "experiments/layer2_48h_sweep", "experiments/adv023_vitro_calibration"],
-        cwd=REPO,
-        text=True,
-    )
-    return sorted(line for line in output.splitlines() if line.endswith((".h5", ".hdf5", ".h5.gz")))
-
-
-def validate_gpu_queue(skip_aws: bool, errors: list[str]) -> dict[str, Any]:
-    if skip_aws:
-        return {"checked": False, "reason": "skip_aws"}
-    try:
-        import boto3
-        from botocore.exceptions import BotoCoreError, ClientError
-    except ModuleNotFoundError as exc:
-        errors.append("boto3 unavailable for AWS Batch dry-run validation")
-        return {"checked": False, "error": str(exc)}
-    try:
-        batch = boto3.client("batch", region_name="us-east-1")
-        queues = batch.describe_job_queues(jobQueues=["gutibm-gpu-campaign"]).get("jobQueues", [])
-        expect(len(queues) == 1, "gutibm-gpu-campaign queue is missing or non-unique", errors)
-        if len(queues) != 1:
-            return {"checked": True, "valid": False, "error": "queue_not_unique"}
-        queue = queues[0]
-        ce_names = [str(item.get("computeEnvironment", "")).rsplit("/", 1)[-1] for item in queue.get("computeEnvironmentOrder", [])]
-        environments = batch.describe_compute_environments(computeEnvironments=ce_names).get("computeEnvironments", [])
-        first = environments[0] if environments else {}
-        resources = first.get("computeResources", {})
-        report = {
-            "checked": True,
-            "job_queue": "gutibm-gpu-campaign",
-            "queue_state": queue.get("state"),
-            "queue_status": queue.get("status"),
-            "compute_environments": ce_names,
-            "compute_environment_type": resources.get("type"),
-            "allocation_strategy": resources.get("allocationStrategy"),
-            "instance_types": resources.get("instanceTypes", []),
-            "maxvcpus": resources.get("maxvCpus"),
-            "job_vcpus": 8,
-        }
-        expect(queue.get("state") == "ENABLED", "GPU campaign queue is not ENABLED", errors)
-        expect(resources.get("type") == "SPOT", "GPU campaign CE is not SPOT", errors)
-        expect(resources.get("instanceTypes") == ["g5.2xlarge"], "GPU campaign CE is not pinned exactly to g5.2xlarge", errors)
-        expect(int(resources.get("maxvCpus") or 0) == 16, "GPU campaign CE maxvCpus is not 16", errors)
-        report["g5_2xlarge_packing_concurrency"] = int(resources.get("maxvCpus") or 0) // 8
-        expect(report["g5_2xlarge_packing_concurrency"] == 2, "g5.2xlarge packing concurrency is not 2", errors)
-        return report
-    except (BotoCoreError, ClientError) as exc:
-        errors.append(f"AWS Batch dry-run validation failed: {exc}")
-        return {"checked": True, "valid": False, "error": str(exc)}
-
 
 def runtime_estimate() -> dict[str, Any]:
     vitro_unit_central = SELECTED_CALIBRATION_MEAN_24H_BATCH_S / 4.0
@@ -283,11 +231,9 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "full_package_path_is_regenerable": "core_factorial_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
     }
     write_text_file(args.compact_manifest, json.dumps(compact, indent=1, sort_keys=True) + "\n", allow_external=True)
-    hdf5_paths = committed_hdf5_paths()
+    hdf5_paths = prelaunch_aws.committed_hdf5_paths()
     expect(not hdf5_paths, f"raw HDF5 artifacts are committed in scoped experiment paths: {hdf5_paths[:3]}", errors)
-    aws_error_count = len(errors)
-    aws_batch = validate_gpu_queue(args.skip_aws, errors)
-    aws_batch["valid"] = len(errors) == aws_error_count
+    aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors)
     valid = not errors
     return {
         "valid": valid,
