@@ -1,6 +1,6 @@
 {
   "campaign": "B4_layer2_48h_20seed_sweep",
-  "execution_source_sha": "78c9f9c4dd16bb04468a04c2914454e90b34d13c",
+  "execution_source_sha": "980e24629a18772e8d6e08619d44b15c9d261417",
   "compute_policy": {
     "instance_type": "c6i.large",
     "purchase_option": "SPOT",
