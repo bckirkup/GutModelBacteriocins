@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Shared fail-closed AWS/artifact checks for dry-run pre-launch validators."""
 from __future__ import annotations
 

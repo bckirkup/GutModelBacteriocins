@@ -17,8 +17,8 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments"))
 sys.path.append(str(REPO / "experiments/prophage_biocontainment"))
 
-from adv023_physics_canary.physics_pins import missing_or_mismatched_pins
 import prelaunch_aws
+from adv023_physics_canary.physics_pins import missing_or_mismatched_pins
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare import CARBON_BOUNDARY_KEY
 from prepare_workstream2a_v2 import (

@@ -15,6 +15,7 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments"))
 
+import prelaunch_aws
 from adv023_physics_canary.physics_pins import missing_or_mismatched_pins
 from design import (
     CARBON_BOUNDARY_KEY,
@@ -26,7 +27,6 @@ from design import (
 )
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare_core_factorial import PACKAGE, SHARD_ORDER
-import prelaunch_aws
 from validate_core_manifest import validate as validate_core_geometry
 
 COMPACT_MANIFEST = "PROPHAGE_CORE_V2_PRELAUNCH_MANIFEST.json"
