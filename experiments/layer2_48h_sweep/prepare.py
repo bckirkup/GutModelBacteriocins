@@ -215,6 +215,31 @@ def generate_manifest(
     }
 
 
+def write_manifest_preserving_stable_sha(path: Path, manifest: dict[str, Any]) -> bool:
+    """Write a manifest only when its input-defining content changes.
+
+    ``execution_source_sha`` is generation provenance, not a content field.  If
+    regeneration at a later unrelated HEAD produces the same cells/pins/paths,
+    keeping the prior SHA avoids dirtying the tracked compact manifest and
+    blocking the submitter's clean-tree identity check.
+    """
+    rendered = json.dumps(manifest, indent=2) + "\n"
+    if path.is_file():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing = None
+        if isinstance(existing, dict):
+            old_content = dict(existing)
+            new_content = dict(manifest)
+            old_content.pop("execution_source_sha", None)
+            new_content.pop("execution_source_sha", None)
+            if old_content == new_content:
+                return False
+    path.write_text(rendered, encoding="utf-8")
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=SWEEP_DIR / "out")
@@ -235,14 +260,10 @@ def main() -> None:
         cfg_path = configs_dir / f"{cell['cell_id']}.json"
         cfg_path.write_text(json.dumps(cell["config"], indent=2) + "\n", encoding="utf-8")
 
-    (args.output_dir / "manifest.full.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
+    write_manifest_preserving_stable_sha(args.output_dir / "manifest.full.json", manifest)
     manifest_summary = {k: v for k, v in manifest.items() if k != "cells"}
     manifest_summary["cell_ids"] = [c["cell_id"] for c in manifest["cells"]]
-    (SWEEP_DIR / "manifest.json").write_text(
-        json.dumps(manifest_summary, indent=2) + "\n", encoding="utf-8"
-    )
+    write_manifest_preserving_stable_sha(SWEEP_DIR / "manifest.json", manifest_summary)
     print(f"Prepared {len(manifest['cells'])} locked Layer-2 configs in {configs_dir}")
 
 
