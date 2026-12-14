@@ -18,6 +18,7 @@ import importlib.util
 import io
 import json
 import math
+import re
 import sys
 import tempfile
 import time
@@ -43,6 +44,7 @@ analyze_sweep_directory = layer2_analyze.analyze_sweep_directory
 HORIZON_S = 172800.0
 EXPECTED_CELLS = 40
 REQUIRED_ARTIFACTS = ("layer2_timeseries.csv", "layer2_provenance.json", "layer2_lineage.csv")
+SAFE_TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 SUMMARY_CSV = "B4_LAYER2_CELL_SUMMARY.csv"
 ANALYSIS_JSON = "B4_LAYER2_ANALYSIS.json"
 RESULTS_MD = "B4_LAYER2_RESULTS.md"
@@ -255,8 +257,97 @@ def failure_markdown(analysis: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def canonical_cell_name(index: int) -> str:
+    return f"cell_{index:02d}"
+
+
+def require_safe_tag(tag: str) -> str:
+    if not SAFE_TAG_RE.fullmatch(tag):
+        raise ValueError(f"unsafe cell tag: {tag!r}")
+    return tag
+
+
+def validated_cell_job_pairs(record: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[int, dict[str, Any], dict[str, Any]]]:
+    cells = list(manifest.get("cells", []))
+    jobs = list(record.get("jobs", []))
+    if len(cells) != EXPECTED_CELLS or len(jobs) != EXPECTED_CELLS:
+        raise ValueError(f"manifest/record must each contain {EXPECTED_CELLS} cells")
+    cell_tags = [require_safe_tag(str(cell.get("tag") or "")) for cell in cells]
+    job_tags = [require_safe_tag(str(job.get("tag") or "")) for job in jobs]
+    if len(set(cell_tags)) != len(cell_tags) or len(set(job_tags)) != len(job_tags):
+        raise ValueError("duplicate cell tags in manifest or AWS record")
+    if set(cell_tags) != set(job_tags):
+        raise ValueError("AWS record cell tags do not match the B4 manifest")
+    jobs_by_tag = {str(job["tag"]): job for job in jobs}
+    pairs = []
+    for index, cell in enumerate(cells):
+        tag = str(cell["tag"])
+        job = jobs_by_tag[tag]
+        if str(job.get("arm")) != str(cell.get("arm")) or int(job.get("seed")) != int(cell.get("seed")):
+            raise ValueError(f"AWS record metadata diverges from manifest for {tag}")
+        pairs.append((index, cell, job))
+    return pairs
+
+
+def write_canonical_manifest(manifest: dict[str, Any], path: Path) -> None:
+    remapped = {key: value for key, value in manifest.items() if key != "cells"}
+    remapped_cells = []
+    for index, cell in enumerate(manifest.get("cells", [])):
+        copied = dict(cell)
+        copied["tag"] = canonical_cell_name(index)
+        copied["cell_id"] = canonical_cell_name(index)
+        remapped_cells.append(copied)
+    remapped["cells"] = remapped_cells
+    path.write_text(json.dumps(remapped, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def add_batch_metadata(row: dict[str, Any], batch_status: dict[str, Any]) -> None:
+    row["batch_status"] = batch_status.get("status", "UNKNOWN")
+    row["batch_status_reason"] = batch_status.get("statusReason", "")
+    row["batch_attempts"] = len(batch_status.get("attempts", []))
+    started = int(batch_status.get("startedAt") or 0)
+    stopped = int(batch_status.get("stoppedAt") or 0)
+    row["batch_wall_seconds"] = max(0, stopped - started) / 1000.0 if started and stopped else math.nan
+
+
+def collect_all_cells(
+    s3: Any,
+    record: dict[str, Any],
+    statuses: dict[str, dict[str, Any]],
+    pairs: list[tuple[int, dict[str, Any], dict[str, Any]]],
+    tmp: Path,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    rows: list[dict[str, Any]] = []
+    artifact_failures: list[str] = []
+    for index, _cell, job in pairs:
+        tag = str(job["tag"])
+        batch_status = statuses[str(job["job_id"])]
+        try:
+            row, failures = collect_cell(s3, record, job, tmp / canonical_cell_name(index))
+        except (OSError, ValueError, KeyError) as exc:
+            row = {"tag": tag, "arm": job["arm"], "seed": int(job["seed"]), "job_id": job["job_id"], "truncation_ok": False}
+            failures = [f"{tag}:artifact_collection_error:{exc}"]
+        add_batch_metadata(row, batch_status)
+        rows.append(row)
+        artifact_failures.extend(failures)
+    artifact_failures.extend(
+        f"{row['tag']}:truncation_check_failed" for row in rows if row.get("truncation_ok") is not True
+    )
+    return rows, artifact_failures
+
+
+def paired_summary_or_failure(tmp: Path, manifest_path: Path, artifact_failures: list[str]) -> dict[str, Any]:
+    try:
+        return analyze_sweep_directory(tmp, manifest_path=manifest_path, expected_horizon_s=HORIZON_S)
+    except (OSError, ValueError, KeyError) as exc:
+        artifact_failures.append(f"paired_summary_error:{exc}")
+        return failed_paired_summary(exc)
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     record = read_json(args.aws_record)
+    manifest = read_json(args.manifest)
+    pairs = validated_cell_job_pairs(record, manifest)
     batch, s3 = aws_clients()
     statuses = verify_batch_jobs(batch, record)
     all_batch_succeeded = all(str(status.get("status")) == "SUCCEEDED" for status in statuses.values())
@@ -267,39 +358,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             counts[state] = counts.get(state, 0) + 1
         raise RuntimeError(f"B4 Batch jobs are not all SUCCEEDED: {counts}")
 
-    rows: list[dict[str, Any]] = []
-    artifact_failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="b4-layer2-analysis-") as tmp_name:
         tmp = Path(tmp_name)
-        for job in record["jobs"]:
-            tag = str(job["tag"])
-            batch_status = statuses[str(job["job_id"])]
-            try:
-                row, failures = collect_cell(s3, record, job, tmp / tag)
-            except (OSError, ValueError, KeyError, json.JSONDecodeError, gzip.BadGzipFile) as exc:
-                row = {"tag": tag, "arm": job["arm"], "seed": int(job["seed"]), "job_id": job["job_id"], "truncation_ok": False}
-                failures = [f"{tag}:artifact_collection_error:{exc}"]
-            row["batch_status"] = batch_status.get("status", "UNKNOWN")
-            row["batch_status_reason"] = batch_status.get("statusReason", "")
-            row["batch_attempts"] = len(batch_status.get("attempts", []))
-            started = int(batch_status.get("startedAt") or 0)
-            stopped = int(batch_status.get("stoppedAt") or 0)
-            row["batch_wall_seconds"] = max(0, stopped - started) / 1000.0 if started and stopped else math.nan
-            rows.append(row)
-            artifact_failures.extend(failures)
-        artifact_failures.extend(
-            f"{row['tag']}:truncation_check_failed" for row in rows if row.get("truncation_ok") is not True
-        )
-        try:
-            paired_summary = analyze_sweep_directory(tmp, manifest_path=args.manifest, expected_horizon_s=HORIZON_S)
-        except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
-            artifact_failures.append(f"paired_summary_error:{exc}")
-            paired_summary = failed_paired_summary(exc)
+        canonical_manifest = tmp / "manifest.canonical.json"
+        write_canonical_manifest(manifest, canonical_manifest)
+        rows, artifact_failures = collect_all_cells(s3, record, statuses, pairs, tmp)
+        paired_summary = paired_summary_or_failure(tmp, canonical_manifest, artifact_failures)
 
     artifact_checks_passed = not artifact_failures and all_batch_succeeded
-    if artifact_failures and not args.allow_incomplete:
-        # Still emit diagnostics before failing so the durable record names the bad cells.
-        pass
     analysis = {
         "analysis_epoch": int(time.time()),
         "cell_count": len(rows),
