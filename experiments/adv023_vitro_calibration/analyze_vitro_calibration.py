@@ -29,7 +29,7 @@ sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import analyze as prophage_analyze
 import submit_canary
-from boto3.exceptions import S3DownloadError
+from boto3.exceptions import S3TransferFailedError
 from botocore.exceptions import BotoCoreError, ClientError
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
@@ -118,7 +118,7 @@ def download_one_output(s3: Any, prefix: str, index: int, target: Path) -> bool:
     gz_path = target.with_suffix(".h5.gz")
     try:
         s3.download_file(bucket, key, str(gz_path))
-    except (BotoCoreError, ClientError, S3DownloadError) as exc:
+    except (BotoCoreError, ClientError, S3TransferFailedError) as exc:
         print(f"missing or unreadable output for index {index}: {exc}", file=sys.stderr)
         return False
     try:
