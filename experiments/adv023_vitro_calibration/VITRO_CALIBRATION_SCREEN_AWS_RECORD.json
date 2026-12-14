@@ -1,0 +1,33 @@
+{
+ "array_job_id": "a063c39c-c691-4272-a947-9eef13148f90",
+ "array_size": 18,
+ "attempt_timeout_seconds": 7200,
+ "bounded_calibration_only": true,
+ "bounded_calibration_stage": "screen",
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_vitro_calibration/07354a28/b87b9cb62923/screen/checkpoints",
+ "execution_source_sha": "07354a288cf4f85af94289d7296609c6e5af4a26",
+ "full_campaign_authorized": false,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c",
+ "image_revision": "984e762676f540c51dc465c68fefb8ad23754832",
+ "image_revision_binary_equivalent_to_execution_sha": true,
+ "image_revision_exact_execution_sha": false,
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/adv023_vitro_calibration/07354a28/b87b9cb62923/screen/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-adv023-vitro-calibration:1",
+ "job_name": "adv023-vitcal-screen-07354a28-b87b9cb62923",
+ "job_queue": "gutibm-gpu-campaign",
+ "max_total_calibration_runs": 30,
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/adv023_vitro_calibration/07354a28/b87b9cb62923/screen/outputs",
+ "package": "adv023_vitro_calibration_screen",
+ "paired_seed_count": 2,
+ "run_id": "b87b9cb62923",
+ "runtime_equivalence_paths": [
+  "CMakeLists.txt",
+  "cmake",
+  "src",
+  "deploy/aws/Dockerfile",
+  "deploy/aws/entry.sh",
+  "deploy/aws/checkpoint_retention.sh"
+ ],
+ "stop_after_stage": true,
+ "submitted_at_epoch": 1797209335
+}
