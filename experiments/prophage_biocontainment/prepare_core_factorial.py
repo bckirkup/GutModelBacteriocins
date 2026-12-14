@@ -26,6 +26,7 @@ from prepare import INPUT_JSON, OUTPUT_H5, render_json, write_rendered_json
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SEEDS = list(range(20261211, 20261231))
 ARM_METADATA_JSON = "arm_metadata.json"
+BATCH_HDF5_FILE = f"/tmp/gutibm_job/{OUTPUT_H5}"
 PACKAGE = "spec14_prophage_biocontainment_prioritized_core_20seed"
 VITRO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "cryptic_only", "phage_immune_control"]
 VIVO_PRODUCER_STATES = ["susceptible", "inducible_lysogen", "phage_immune_control"]
@@ -161,7 +162,7 @@ def write_shard(
     rows = []
     for index, (name, cfg, meta) in enumerate(planned):
         job_dir = prepare_output_directory(jobs / str(index))
-        cfg["hdf5_file"] = str(job_dir / OUTPUT_H5)
+        cfg["hdf5_file"] = BATCH_HDF5_FILE
         write_rendered_json(job_dir / INPUT_JSON, render_json(cfg))
         write_rendered_json(job_dir / ARM_METADATA_JSON, render_json(meta))
         rows.append({

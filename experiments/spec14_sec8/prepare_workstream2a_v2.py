@@ -30,6 +30,7 @@ COMPACT_MANIFEST = "WORKSTREAM2A_V2_PRELAUNCH_MANIFEST.json"
 INPUT_JSON = "input.json"
 ARM_METADATA_JSON = "arm_metadata.json"
 OUTPUT_H5 = "output.h5"
+BATCH_HDF5_FILE = f"/tmp/gutibm_job/{OUTPUT_H5}"
 HORIZON_S = 86400.0
 CARBON_FEED = 5.0e-3
 DILUTION_PER_H = 0.4
@@ -211,7 +212,7 @@ def write_package(output_dir: Path, compact_path: Path) -> dict[str, Any]:
     rows = []
     for index, (name, cfg, meta) in enumerate(rows_planned):
         job_dir = prepare_output_directory(jobs / str(index))
-        cfg["hdf5_file"] = str(job_dir / OUTPUT_H5)
+        cfg["hdf5_file"] = BATCH_HDF5_FILE
         write_rendered_json(job_dir / INPUT_JSON, cfg)
         write_rendered_json(job_dir / ARM_METADATA_JSON, meta)
         rows.append({
