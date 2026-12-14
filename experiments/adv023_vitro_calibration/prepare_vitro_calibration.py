@@ -15,6 +15,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -129,24 +130,28 @@ def build_calibration_row(
     return name, cfg, meta
 
 
+def screen_rows(stage: str) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
+    return [
+        build_calibration_row(point_name=point_name, toxin_arm=toxin_arm, seed=seed, stage=stage)
+        for point_name, seed, toxin_arm in product(OPERATING_POINTS, SCREEN_SEEDS, TOXIN_ARMS)
+    ]
+
+
+def validation_rows(stage: str, selected_point: str | None) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
+    if selected_point is None:
+        raise ValueError("--selected-point is required for the validation stage")
+    return [
+        build_calibration_row(point_name=selected_point, toxin_arm=toxin_arm, seed=seed, stage=stage)
+        for seed, toxin_arm in product(VALIDATION_SEEDS, TOXIN_ARMS)
+    ]
+
+
 def planned_rows(stage: str, selected_point: str | None) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
-    rows = []
     if stage == "screen":
-        for point_name in OPERATING_POINTS:
-            for seed in SCREEN_SEEDS:
-                for toxin_arm in TOXIN_ARMS:
-                    rows.append(build_calibration_row(
-                        point_name=point_name, toxin_arm=toxin_arm, seed=seed, stage=stage,
-                    ))
+        rows = screen_rows(stage)
         expected = SCREEN_ARRAY_SIZE
     else:
-        if selected_point is None:
-            raise ValueError("--selected-point is required for the validation stage")
-        for seed in VALIDATION_SEEDS:
-            for toxin_arm in TOXIN_ARMS:
-                rows.append(build_calibration_row(
-                    point_name=selected_point, toxin_arm=toxin_arm, seed=seed, stage=stage,
-                ))
+        rows = validation_rows(stage, selected_point)
         expected = VALIDATION_ARRAY_SIZE
     if len(rows) != expected:
         raise AssertionError(f"{stage} planned {len(rows)} rows, expected {expected}")
