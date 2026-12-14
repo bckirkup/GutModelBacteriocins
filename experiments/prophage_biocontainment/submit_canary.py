@@ -277,8 +277,7 @@ def compute_environment_name(reference: str) -> str:
     return reference.rsplit("/", 1)[-1]
 
 
-def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
-    """Require every campaign queue CE to pack 8-vCPU/1-GPU jobs on g5.2xlarge only."""
+def described_g52x_queue_environments(batch: Any, job_queue: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
     if len(queues) != 1:
         raise ValueError(f"Batch queue {job_queue} was not found uniquely")
@@ -292,41 +291,49 @@ def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
     environments = batch.describe_compute_environments(computeEnvironments=names).get("computeEnvironments", [])
     if len(environments) != len(names):
         raise ValueError(f"Batch queue {job_queue} references missing compute environments: {names}")
-    details = []
-    for environment in environments:
-        resources = environment.get("computeResources", {})
-        instance_types = sorted(resources.get("instanceTypes", []))
-        detail = {
-            "name": environment.get("computeEnvironmentName"),
-            "state": environment.get("state"),
-            "status": environment.get("status"),
-            "type": resources.get("type"),
-            "allocationStrategy": resources.get("allocationStrategy"),
-            "instanceTypes": instance_types,
-            "maxvCpus": resources.get("maxvCpus"),
-        }
-        details.append(detail)
-        if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
-            raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
-        if "type" in resources and resources.get("type") != "SPOT":
-            raise ValueError(f"compute environment {detail['name']} is not SPOT")
-        if instance_types != ["g5.2xlarge"]:
-            raise ValueError(
-                f"compute environment {detail['name']} admits instance types {instance_types}; "
-                "single-GPU campaign jobs are pinned to exactly ['g5.2xlarge']"
-            )
-        if int(resources.get("maxvCpus") or 0) != 16:
-            raise ValueError(
-                f"compute environment {detail['name']} maxvCpus={resources.get('maxvCpus')} is not the 16-vCPU packing bound"
-            )
+    return queue, environments
+
+
+def validated_g52x_environment_detail(environment: dict[str, Any]) -> dict[str, Any]:
+    resources = environment.get("computeResources", {})
+    instance_types = sorted(resources.get("instanceTypes", []))
+    detail = {
+        "name": environment.get("computeEnvironmentName"),
+        "state": environment.get("state"),
+        "status": environment.get("status"),
+        "type": resources.get("type"),
+        "allocationStrategy": resources.get("allocationStrategy"),
+        "instanceTypes": instance_types,
+        "maxvCpus": resources.get("maxvCpus"),
+    }
+    if environment.get("state") != "ENABLED" or environment.get("status") != "VALID":
+        raise ValueError(f"compute environment {detail['name']} is not ENABLED/VALID")
+    if "type" in resources and resources.get("type") != "SPOT":
+        raise ValueError(f"compute environment {detail['name']} is not SPOT")
+    if instance_types != ["g5.2xlarge"]:
+        raise ValueError(
+            f"compute environment {detail['name']} admits instance types {instance_types}; "
+            "single-GPU campaign jobs are pinned to exactly ['g5.2xlarge']"
+        )
+    if int(resources.get("maxvCpus") or 0) != 16:
+        raise ValueError(
+            f"compute environment {detail['name']} maxvCpus={resources.get('maxvCpus')} is not the 16-vCPU packing bound"
+        )
+    return detail
+
+
+def validate_g52x_packing_queue(batch: Any, job_queue: str) -> dict[str, Any]:
+    """Require every campaign queue CE to pack 8-vCPU/1-GPU jobs on g5.2xlarge only."""
+    queue, environments = described_g52x_queue_environments(batch, job_queue)
     return {
         "queue": job_queue,
         "queue_state": queue.get("state"),
         "queue_status": queue.get("status"),
-        "compute_environments": details,
+        "compute_environments": [validated_g52x_environment_detail(environment) for environment in environments],
         "job_vcpus": 8,
         "g5_2xlarge_packing_concurrency_per_environment": 2,
     }
+
 
 BATCH_JOB_STATUSES = (
     "SUBMITTED",
