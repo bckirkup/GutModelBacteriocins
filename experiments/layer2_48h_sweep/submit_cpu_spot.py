@@ -389,6 +389,105 @@ def submit_cells(batch: Any, cells: list[dict[str, Any]], record: dict[str, Any]
         raise AssertionError("dry-run record job rows do not match manifest cells")
 
 
+
+_SAFE_AWS_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+_SAFE_JOB_DEF_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}$")
+_SAFE_S3_PREFIX = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._/-]{1,255}$")
+
+
+def _require_aws_token(value: str, name: str) -> str:
+    cleaned = value.strip()
+    if not _SAFE_AWS_TOKEN.fullmatch(cleaned):
+        raise ValueError(f"invalid {name}: {value!r}")
+    return cleaned
+
+
+def _require_safe_job_def(value: str) -> str:
+    cleaned = value.strip()
+    if not _SAFE_JOB_DEF_TOKEN.fullmatch(cleaned):
+        raise ValueError(f"invalid job_definition: {value!r}")
+    return cleaned
+
+
+def _require_safe_s3_prefix(value: str) -> str:
+    cleaned = value.strip().rstrip("/")
+    if not _SAFE_S3_PREFIX.fullmatch(cleaned) or ".." in cleaned:
+        raise ValueError(f"invalid s3_prefix (expected s3://bucket/prefix): {value!r}")
+    return cleaned
+
+
+def submit_manifest_jobs(
+    manifest_path: Path,
+    *,
+    queue_name: str = DEFAULT_CPU_SPOT_QUEUE,
+    job_definition: str,
+    s3_prefix: str,
+    region: str = DEFAULT_REGION,
+    profile: str = "gutibm",
+    dry_run: bool = False,
+) -> list[dict[str, Any]]:
+    """Compatibility dry-run planner for the original AWS CLI B4 interface.
+
+    The hardened boto3 submission path in ``run`` is authoritative because it
+    uploads hash-checked inputs and records immutable image/artifact identity.
+    This planner remains for the pre-existing design-contract tests and manual
+    preview use; it includes both the legacy output URI and the artifact prefix
+    consumed by ``layer2_batch_entry.sh``.
+    """
+    validate_cpu_spot_queue_name(queue_name)
+    safe_queue = _require_aws_token(queue_name, "job_queue")
+    safe_def = _require_safe_job_def(job_definition)
+    safe_s3 = _require_safe_s3_prefix(s3_prefix)
+    safe_region = _require_aws_token(region, "region")
+    safe_profile = _require_aws_token(profile, "profile")
+    if ".." in manifest_path.parts:
+        raise ValueError(f"path traversal component '..' is disallowed: {manifest_path}")
+    manifest = json.loads(validate_input_path(manifest_path).read_text(encoding="utf-8"))
+
+    planned: list[dict[str, Any]] = []
+    for cell in manifest.get("cells", []):
+        tag = require_safe_tag(str(cell["tag"]))
+        job_name = f"b4_layer2_{tag}"
+        overrides = json.dumps(
+            {
+                "environment": [
+                    {"name": "INPUT_S3_URI", "value": f"{safe_s3}/{tag}/input.json"},
+                    {"name": "OUTPUT_S3_URI", "value": f"{safe_s3}/{tag}/output.h5.gz"},
+                    {"name": "ARTIFACT_S3_PREFIX", "value": f"{safe_s3}/{tag}/"},
+                    {"name": "CHECKPOINT_S3_PREFIX", "value": f"{safe_s3}/{tag}/checkpoints/"},
+                ]
+            }
+        )
+        cmd = [
+            "aws",
+            "--profile",
+            safe_profile,
+            "batch",
+            "submit-job",
+            "--region",
+            safe_region,
+            "--job-name",
+            job_name,
+            "--job-queue",
+            safe_queue,
+            "--job-definition",
+            safe_def,
+            "--container-overrides",
+            overrides,
+            "--output",
+            "json",
+        ]
+        if dry_run:
+            planned.append({"job_name": job_name, "command": cmd, "dry_run": True})
+            continue
+        completed = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if completed.returncode != 0:
+            raise RuntimeError(f"submit-job failed for {job_name}: {completed.stderr.strip()}")
+        payload = json.loads(completed.stdout)
+        planned.append({"job_name": job_name, "job_id": payload.get("jobId")})
+    return planned
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     validate_cpu_spot_queue_name(args.job_queue)
     manifest = load_manifest(args.manifest)

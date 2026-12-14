@@ -100,6 +100,10 @@ def build_layer2_arm_config(
         "metabolism.yield_carbon": 3.18,
         "metabolism.acid_inhibition_enabled": False,
         "metabolism.acid_inhibition_Ki": 2.0,
+        # Legacy flat aliases are parsed identically by input_parser.cpp and
+        # are retained so the original B4 harness contract remains explicit.
+        "acid_inhibition_enabled": False,
+        "acid_inhibition_Ki": 2.0,
         "layer3.reattach_p0": 5.0e-4,
         "initial_strains": strains,
         "layer2": {
