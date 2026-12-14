@@ -221,37 +221,45 @@ def require_safe_tag(tag: str) -> str:
     return tag
 
 
-def validate_manifest_scope(manifest: dict[str, Any]) -> list[dict[str, Any]]:
-    cells = manifest.get("cells", [])
+def validate_cell_scope(cell: dict[str, Any], seen_tags: set[str], seed_arms: dict[int, set[str]]) -> None:
+    tag = require_safe_tag(str(cell.get("tag") or cell.get("cell_id") or ""))
+    if tag in seen_tags:
+        raise ValueError(f"duplicate cell tag {tag}")
+    seen_tags.add(tag)
+    arm = str(cell.get("arm"))
+    seed = int(cell.get("seed"))
+    seed_arms.setdefault(seed, set()).add(arm)
+    cfg = cell.get("config")
+    if not isinstance(cfg, dict):
+        raise TypeError(f"{tag} has no config object")
+    if abs(float(cfg.get("total_time", 0.0)) - HORIZON_S) > 1.0e-9:
+        raise ValueError(f"{tag} does not use the 48 h horizon")
+    layer2 = cfg.get("layer2")
+    if not isinstance(layer2, dict) or layer2.get("enabled") is not True:
+        raise ValueError(f"{tag} is not a layer2-enabled config")
+    validate_locked_physics_explicit(cfg, tag)
+
+
+def validate_manifest_shape(manifest: dict[str, Any], cells: list[dict[str, Any]]) -> None:
     if len(cells) != AUTHORIZED_CELLS or int(manifest.get("n_cells", 0)) != AUTHORIZED_CELLS:
         raise ValueError(f"B4 authorization is exactly {AUTHORIZED_CELLS} cells, got {len(cells)}")
     if int(manifest.get("n_seeds", 0)) != AUTHORIZED_SEEDS:
         raise ValueError(f"B4 authorization is exactly {AUTHORIZED_SEEDS} paired seeds")
     if abs(float(manifest.get("horizon_s", 0.0)) - HORIZON_S) > 1.0e-9:
         raise ValueError(f"B4 horizon must be {HORIZON_S} s")
-    seen_tags = set()
+
+
+def validate_manifest_scope(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    cells = list(manifest.get("cells", []))
+    validate_manifest_shape(manifest, cells)
+    seen_tags: set[str] = set()
     seed_arms: dict[int, set[str]] = {}
     for cell in cells:
-        tag = require_safe_tag(str(cell.get("tag") or cell.get("cell_id") or ""))
-        if tag in seen_tags:
-            raise ValueError(f"duplicate cell tag {tag}")
-        seen_tags.add(tag)
-        arm = str(cell.get("arm"))
-        seed = int(cell.get("seed"))
-        seed_arms.setdefault(seed, set()).add(arm)
-        cfg = cell.get("config")
-        if not isinstance(cfg, dict):
-            raise TypeError(f"{tag} has no config object")
-        if abs(float(cfg.get("total_time", 0.0)) - HORIZON_S) > 1.0e-9:
-            raise ValueError(f"{tag} does not use the 48 h horizon")
-        layer2 = cfg.get("layer2")
-        if not isinstance(layer2, dict) or layer2.get("enabled") is not True:
-            raise ValueError(f"{tag} is not a layer2-enabled config")
-        validate_locked_physics_explicit(cfg, tag)
+        validate_cell_scope(cell, seen_tags, seed_arms)
     incomplete = {seed: sorted(arms) for seed, arms in seed_arms.items() if arms != {"producer", "null"}}
     if len(seed_arms) != AUTHORIZED_SEEDS or incomplete:
         raise ValueError(f"B4 seed pairing is incomplete: {incomplete}")
-    return list(cells)
+    return cells
 
 
 def render_input(cell: dict[str, Any]) -> bytes:
