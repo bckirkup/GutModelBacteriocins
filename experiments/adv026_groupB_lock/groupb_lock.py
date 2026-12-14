@@ -834,7 +834,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=ROOT / "work")
     parser.add_argument("--outdir", type=Path, default=ROOT)
-    parser.add_argument("--horizon-hours", type=float, default=HORIZON_HOURS)
+    parser.add_argument("--horizon-hours", type=float, default=None)
     parser.add_argument("--workers", type=int, default=2)
     sub = parser.add_subparsers(dest="command", required=True)
     prep = sub.add_parser("prepare")
@@ -850,7 +850,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     work = args.work.resolve()
-    horizon_s = args.horizon_hours * 3600.0
+    requested_horizon_s = (args.horizon_hours * 3600.0) if args.horizon_hours is not None else None
+    horizon_s = requested_horizon_s if requested_horizon_s is not None else HORIZON_HOURS * 3600.0
     if args.command == "prepare":
         if work.exists() and any(work.iterdir()):
             if not args.force:
@@ -865,11 +866,12 @@ def main(argv: list[str] | None = None) -> int:
         work.mkdir(parents=True, exist_ok=True)
         emit_jobs(work, horizon_s)
     manifest_horizon_s = number(read_json(manifest_path).get("horizon_s"))
-    if args.command in {"run", "all"} and not math.isclose(
-            horizon_s, manifest_horizon_s, rel_tol=1e-12, abs_tol=1e-9):
+    if (requested_horizon_s is not None and args.command in {"run", "all"}
+            and not math.isclose(
+                requested_horizon_s, manifest_horizon_s, rel_tol=1e-12, abs_tol=1e-9)):
         raise SystemExit(
             f"existing manifest horizon is {manifest_horizon_s/3600.0:g} h, not requested "
-            f"{args.horizon_hours:g} h; use `prepare --force` in a disposable work directory "
+            f"{requested_horizon_s/3600.0:g} h; use `prepare --force` in a disposable work directory "
             "or choose a new --work directory rather than mixing horizons"
         )
     horizon_s = manifest_horizon_s
