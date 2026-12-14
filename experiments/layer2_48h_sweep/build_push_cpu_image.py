@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         ".",
     ]
     print(json.dumps({"building": image_tag, "execution_sha": sha}, sort_keys=True))
+    if not args.no_push:
+        ecr_login()
     run_cmd(build_args)
     record: dict[str, Any] = {
         "base_image": BASE_IMAGE,
