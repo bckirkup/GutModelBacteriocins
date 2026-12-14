@@ -790,6 +790,7 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
 
 
 def analyze(work: Path, outdir: Path, horizon_s: float) -> None:
+    outdir.mkdir(parents=True, exist_ok=True)
     rows = collect_rows(work)
     manifest = read_json(work / MANIFEST_NAME)
     complete = completeness(rows, manifest)
