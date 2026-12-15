@@ -404,7 +404,7 @@ def failure_markdown(analysis: dict[str, Any]) -> str:
         "",
         "| measurement | value |",
         "|---|---:|",
-        f"| Batch jobs `SUCCEEDED` | {analysis['cell_count']}/40 |",
+        f"| Batch jobs `SUCCEEDED` | {analysis['batch_succeeded_count']}/40 |",
         f"| artifact/status/truncation checks passed | {analysis['artifact_checks_passed']} |",
         f"| artifact hash/byte/download failures | {analysis['artifact_integrity_failure_count']} |",
         f"| Batch attempts / retries | {analysis['total_batch_attempts']} / {analysis['total_retry_attempts']} |",
@@ -646,6 +646,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     analysis = {
         "analysis_epoch": int(time.time()),
         "cell_count": len(rows),
+        "batch_succeeded_count": sum(str(row.get("batch_status")) == "SUCCEEDED" for row in rows),
         "paired_seed_count": len({int(row["seed"]) for row in rows if "seed" in row}),
         "all_batch_succeeded": all_batch_succeeded,
         "artifact_checks_passed": artifact_checks_passed,
