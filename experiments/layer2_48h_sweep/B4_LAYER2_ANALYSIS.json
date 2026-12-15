@@ -1,6 +1,6 @@
 {
  "all_batch_succeeded": true,
- "analysis_epoch": 1797301347,
+ "analysis_epoch": 1797302483,
  "artifact_checks_passed": false,
  "artifact_failures": [
   "null_seed20261221:non_horizon_time",
@@ -120,10 +120,11 @@
   "producer_seed20261240:truncation_check_failed"
  ],
  "artifact_integrity_failure_count": 0,
+ "batch_succeeded_count": 40,
  "cell_count": 40,
  "cells_with_delivery_infeasible_lines": 14,
  "cells_with_lineage_rows": 18,
- "cells_with_lineage_rows_but_no_division": 18,
+ "cells_with_lineage_rows_without_census_observed_division": 18,
  "cells_with_live_initial_agents": 18,
  "cells_with_live_initial_agents_and_delivery_infeasible_lines": 14,
  "cells_with_live_initial_agents_without_delivery_infeasible_lines": 4,
