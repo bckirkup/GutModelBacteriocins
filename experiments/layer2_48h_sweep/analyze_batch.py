@@ -503,6 +503,12 @@ def add_batch_metadata(row: dict[str, Any], batch_status: dict[str, Any]) -> Non
     row["batch_wall_seconds"] = max(0, stopped - started) / 1000.0 if started and stopped else math.nan
 
 
+def optional_int(value: Any) -> int | None:
+    if value is None:
+        return None
+    return int(value)
+
+
 def build_pair_diagnostics(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     by_seed: dict[int, dict[str, dict[str, Any]]] = {}
     for row in rows:
@@ -514,22 +520,28 @@ def build_pair_diagnostics(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         null = arms.get("null")
         if producer is None or null is None:
             continue
-        producer_agents = int(producer.get("run_log_live_initial_agents_total") or 0)
-        null_agents = int(null.get("run_log_live_initial_agents_total") or 0)
+        producer_agents = optional_int(producer.get("run_log_live_initial_agents_total"))
+        null_agents = optional_int(null.get("run_log_live_initial_agents_total"))
+        producer_hash = producer.get("timeseries_sha256")
+        null_hash = null.get("timeseries_sha256")
         producer_term = str(producer.get("termination_cause") or "missing")
         null_term = str(null.get("termination_cause") or "missing")
         diagnostics.append({
             "seed": seed,
-            "producer_timeseries_sha256": producer.get("timeseries_sha256"),
-            "null_timeseries_sha256": null.get("timeseries_sha256"),
-            "identical_timeseries": producer.get("timeseries_sha256") == null.get("timeseries_sha256"),
+            "producer_timeseries_sha256": producer_hash,
+            "null_timeseries_sha256": null_hash,
+            "identical_timeseries": producer_hash is not None and null_hash is not None and producer_hash == null_hash,
             "producer_termination_cause": producer_term,
             "null_termination_cause": null_term,
             "both_horizon_reached": producer_term == "horizon_reached" and null_term == "horizon_reached",
             "both_population_stop": producer_term == "population_stop" and null_term == "population_stop",
             "producer_live_initial_agents_total": producer_agents,
             "null_live_initial_agents_total": null_agents,
-            "both_live_slots_initially_empty": max(producer_agents, null_agents) == 0,
+            "both_live_slots_initially_empty": (
+                None
+                if producer_agents is None or null_agents is None
+                else max(producer_agents, null_agents) == 0
+            ),
             "producer_toxin_kill_deaths": int(producer.get("ledger_toxin_kill_deaths") or 0),
             "producer_biological_deaths": int(producer.get("ledger_biological_deaths") or 0),
             "producer_lineage_max_alive_count": int(producer.get("lineage_max_alive_count") or 0),
@@ -547,8 +559,8 @@ def summarize_pair_diagnostics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         "identical_timeseries_pairs": sum(bool(pair["identical_timeseries"]) for pair in pairs),
         "both_horizon_reached_pairs": sum(bool(pair["both_horizon_reached"]) for pair in pairs),
         "both_population_stop_pairs": sum(bool(pair["both_population_stop"]) for pair in pairs),
-        "both_live_slots_initially_empty_pairs": sum(bool(pair["both_live_slots_initially_empty"]) for pair in pairs),
-        "any_live_initial_cells_pairs": sum(not bool(pair["both_live_slots_initially_empty"]) for pair in pairs),
+        "both_live_slots_initially_empty_pairs": sum(pair["both_live_slots_initially_empty"] is True for pair in pairs),
+        "any_live_initial_cells_pairs": sum(pair["both_live_slots_initially_empty"] is False for pair in pairs),
         "producer_toxin_kill_deaths_total": sum(int(pair["producer_toxin_kill_deaths"]) for pair in pairs),
         "producer_biological_deaths_total": sum(int(pair["producer_biological_deaths"]) for pair in pairs),
         "producer_lineage_max_alive_count_max": max((int(pair["producer_lineage_max_alive_count"]) for pair in pairs), default=0),
