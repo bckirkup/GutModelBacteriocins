@@ -130,7 +130,7 @@ producer-vs-null mechanistic contrast:
   root-cause explanation.
 
 Consequently the zero treatment signal is measured but cannot be interpreted
-as evidence for or against treatment efficacy: the producer effect counters
-recorded zero measured events. The canonical readout is `B4_LAYER2_RESULTS.md`, with per-cell
-evidence in `B4_LAYER2_CELL_SUMMARY.csv` and pair/ledger diagnostics in
-`B4_LAYER2_ANALYSIS.json`.
+as evidence for or against treatment efficacy: the cumulative producer effect
+counters are zero. The canonical readout is `B4_LAYER2_RESULTS.md`, with
+per-cell evidence in `B4_LAYER2_CELL_SUMMARY.csv` and pair/ledger diagnostics
+in `B4_LAYER2_ANALYSIS.json`.
