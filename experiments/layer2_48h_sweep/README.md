@@ -95,3 +95,39 @@ submitting the 40 independent CPU jobs. `analyze_batch.py` writes
 `B4_LAYER2_RESULTS.md`, checking `<5%` `BloomHalted`, the paired false-exclusion
 gate, and `|treatment-null drift| > 2 * SD(null_drift)` using segment-wide
 paired drift only (never single-crypt demographic ratios).
+
+## 2026-12-15 execution outcome
+
+The authorized sweep ran as `run_id=0b2f07bd0dce` on `gutibm-cpu-spot` with
+job-definition revision `gutibm-b4-layer2-cpu:1`; raw artifacts remain at
+`s3://gutibm-outputs-994254241749/layer2_48h_sweep/706f8165/0b2f07bd0dce/artifacts`.
+All 40 Batch jobs reached `SUCCEEDED` in one attempt each (zero Spot retries),
+with zero artifact hash/byte/download failures and 3.53 summed instance-hours.
+The fail-closed scientific readout nevertheless failed and is not a valid
+producer-vs-null mechanistic contrast:
+
+- 38/40 cells terminated by `population_stop` before 48 h; the two
+  `horizon_reached` cells still ended at zero occupancy with byte-identical arms.
+- All 20 null segments were excluded at the final recorded row.
+- Fixed audit slots `[0,1]` were both initially empty in 11/20 seeds, consistent
+  with independent 25% patch seeding (56.25% both-empty expectation); this is an
+  instrumentation design consequence, not a Batch artifact.
+- Segment-wide patch-cell retention at 1 h was 5.5% (1095/20000) despite 1022
+  first-hour births. First-hour contraction departures were 19347 versus 580
+  single-cell washouts under the uniform `0.5 min^-1` contraction rate and `0.3`
+  fragment-loss operating point, making fragment contraction the dominant
+  measured patch-emptying channel (not a direct death count).
+- In every initially nonempty live slot, founders never divided and all 360/360
+  terminal founder lineages had emigrated; producer toxin kills and biological
+  deaths were both zero.
+- 16/20 producer/null timeseries pairs were byte-identical.
+- Carbon `Delivery infeasible` appeared 619 times across 14/40 cells, but 4/18
+  nonempty live cells had zero such warnings and still never divided; closure
+  and dysbiosis scans were zero. These warnings are numerics provenance in a
+  subset of nonempty slots, not a sufficient sole root-cause explanation.
+
+Consequently the zero treatment signal is measured but cannot be interpreted
+as evidence for or against treatment efficacy: the toxin pathway had zero
+measured events. The canonical readout is `B4_LAYER2_RESULTS.md`, with per-cell
+evidence in `B4_LAYER2_CELL_SUMMARY.csv` and pair/ledger diagnostics in
+`B4_LAYER2_ANALYSIS.json`.

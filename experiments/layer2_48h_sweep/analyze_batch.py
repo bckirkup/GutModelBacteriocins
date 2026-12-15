@@ -142,13 +142,95 @@ def status_failures(status: dict[str, Any], tag: str) -> list[str]:
     return failures
 
 
-def scan_run_log(payload: bytes) -> dict[str, int]:
+def scan_run_log(payload: bytes) -> dict[str, Any]:
     text = payload.decode("utf-8", errors="replace")
+    lines = text.splitlines()
+    live_initial_agents: list[int] = []
+    for index, line in enumerate(lines):
+        if "GutIBM initialized:" not in line:
+            continue
+        for following in lines[index + 1:index + 8]:
+            match = re.search(r"Global agents:\s*(\d+)", following)
+            if match:
+                live_initial_agents.append(int(match.group(1)))
+                break
     return {
-        "run_log_delivery_infeasible_lines": sum("Delivery infeasible" in line for line in text.splitlines()),
-        "run_log_closure_violation_lines": sum("ClosureViolation" in line or "closure violation" in line.lower() for line in text.splitlines()),
-        "run_log_dysbiosis_lines": sum("DYSBIOSIS" in line for line in text.splitlines()),
+        "run_log_delivery_infeasible_lines": sum("Delivery infeasible" in line for line in lines),
+        "run_log_closure_violation_lines": sum("ClosureViolation" in line or "closure violation" in line.lower() for line in lines),
+        "run_log_dysbiosis_lines": sum("DYSBIOSIS" in line for line in lines),
+        "run_log_live_initial_slots_detected": len(live_initial_agents),
+        "run_log_live_initial_agents_slot0": live_initial_agents[0] if len(live_initial_agents) > 0 else None,
+        "run_log_live_initial_agents_slot1": live_initial_agents[1] if len(live_initial_agents) > 1 else None,
+        "run_log_live_initial_agents_total": sum(live_initial_agents),
     }
+
+
+def provenance_sidecar_metrics(provenance_payload: bytes, lineage_payload: bytes) -> dict[str, Any]:
+    provenance = json.loads(provenance_payload.decode("utf-8"))
+    ledger = provenance.get("ledger", {})
+    result: dict[str, Any] = {}
+    for key in (
+        "initial",
+        "births",
+        "washout",
+        "contraction",
+        "reseeds",
+        "distal",
+        "edge",
+        "external",
+        "deaths",
+        "biological_deaths",
+        "sos_lysis_deaths",
+        "toxin_kill_deaths",
+        "pulse_washout",
+        "pulse_deaths",
+        "prophage_lytic_deaths",
+    ):
+        result[f"ledger_{key}"] = int(ledger.get(key) or 0)
+    lineage_rows = list(csv.DictReader(io.StringIO(lineage_payload.decode("utf-8"))))
+    audit_records = provenance.get("audit_records") or []
+    terminal_lineages: dict[tuple[str, str], dict[str, str]] = {}
+    lineage_last_alive_time_s = None
+    lineage_first_all_zero_time_s = None
+    if lineage_rows:
+        terminal_step = max(int(row.get("step") or 0) for row in lineage_rows)
+        for row in lineage_rows:
+            if int(row.get("step") or 0) == terminal_step:
+                terminal_lineages[(str(row.get("patch_id")), str(row.get("lineage_id")))] = row
+        alive_by_time: dict[float, int] = {}
+        for row in lineage_rows:
+            time_s = float(row.get("time_s") or 0.0)
+            alive_by_time[time_s] = alive_by_time.get(time_s, 0) + int(row.get("alive_count") or 0)
+        positive_times = [time_s for time_s, alive in alive_by_time.items() if alive > 0]
+        if positive_times:
+            lineage_last_alive_time_s = max(positive_times)
+            for time_s in sorted(alive_by_time):
+                if time_s > lineage_last_alive_time_s and alive_by_time[time_s] == 0:
+                    lineage_first_all_zero_time_s = time_s
+                    break
+    for key in (
+        "contraction_rate_per_min",
+        "agent_loss_fraction",
+        "mucus_accessibility",
+        "reattach_prob_per_transit",
+        "establish_prob_single",
+    ):
+        result[f"layer2_{key}"] = float(provenance.get(key) or 0.0)
+    result.update({
+        "lineage_rows": len(lineage_rows),
+        "lineage_max_alive_count": max((int(row.get("alive_count") or 0) for row in lineage_rows), default=0),
+        "lineage_max_emigrants_cum": max((int(row.get("emigrants_cum") or 0) for row in lineage_rows), default=0),
+        "lineage_terminal_lineages": len(terminal_lineages),
+        "lineage_terminal_emigrated_lineages": sum(
+            int(row.get("alive_count") or 0) == 0 and int(row.get("emigrants_cum") or 0) > 0
+            for row in terminal_lineages.values()
+        ),
+        "lineage_last_alive_time_s": lineage_last_alive_time_s,
+        "lineage_first_all_zero_time_s": lineage_first_all_zero_time_s,
+        "audit_max_live": max((int(record.get("n_live") or 0) for record in audit_records), default=0),
+        "audit_max_shadow": max((int(record.get("n_shadow") or 0) for record in audit_records), default=0),
+    })
+    return result
 
 
 def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir: Path) -> tuple[dict[str, Any], list[str]]:
@@ -172,6 +254,7 @@ def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir:
         "seed": int(job["seed"]),
         "job_id": job["job_id"],
         "input_sha256": job["input_sha256"],
+        "timeseries_sha256": sha256_hex(payloads["layer2_timeseries.csv"]),
         "exit_code": status.get("exit_code"),
         "termination_cause": status.get("termination_cause"),
         "ledger_closed": status.get("ledger_closed"),
@@ -179,6 +262,7 @@ def collect_cell(s3: Any, record: dict[str, Any], job: dict[str, Any], cell_dir:
         "steps": status.get("steps"),
         "time_s": status.get("time_s"),
         **scan_run_log(run_log),
+        **provenance_sidecar_metrics(payloads["layer2_provenance.json"], payloads["layer2_lineage.csv"]),
         **metrics,
     }
     return result, failures
@@ -189,13 +273,13 @@ def failed_paired_summary(error: Exception) -> dict[str, Any]:
         "error": str(error),
         "n_paired_seeds": 0,
         "estimator_scope": "segment_wide_paired_drift_no_single_crypt_ratios",
-        "paired_delta_mean": math.nan,
-        "paired_delta_ci95": [math.nan, math.nan],
-        "null_drift_sd": math.nan,
+        "paired_delta_mean": None,
+        "paired_delta_ci95": [None, None],
+        "null_drift_sd": None,
         "signal_to_null_sd_ratio": None,
-        "bloom_halted_frac_mean": math.nan,
-        "bloom_halted_frac_max": math.nan,
-        "null_false_exclusions": EXPECTED_CELLS // 2,
+        "bloom_halted_frac_mean": None,
+        "bloom_halted_frac_max": None,
+        "null_false_exclusions": None,
         "gates": {
             "bloom_halted_lt_5pct": False,
             "false_exclusion_pass": False,
@@ -246,14 +330,123 @@ def markdown_report(analysis: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def failure_class_counts(failures: list[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for failure in failures:
+        if failure.startswith("paired_summary_error"):
+            failure_class = "paired_summary_error"
+        else:
+            parts = failure.split(":")
+            failure_class = parts[1] if len(parts) > 1 else failure
+        counts[failure_class] = counts.get(failure_class, 0) + 1
+    return counts
+
+
 def failure_markdown(analysis: dict[str, Any]) -> str:
+    summary = analysis.get("pair_diagnostic_summary", {})
+    pair_count = int(summary.get("pair_count") or 0)
+    lineage_cells = int(analysis.get("cells_with_lineage_rows") or 0)
+    no_division_cells = int(analysis.get("cells_with_lineage_rows_but_no_division") or 0)
+    producer_toxin_kills = int(summary.get("producer_toxin_kill_deaths_total") or 0)
+    producer_biological_deaths = int(summary.get("producer_biological_deaths_total") or 0)
+    mechanism_unexercised = (
+        producer_toxin_kills == 0
+        and producer_biological_deaths == 0
+        and (lineage_cells == 0 or no_division_cells == lineage_cells)
+    )
+    if mechanism_unexercised:
+        verdict = (
+            "Fail-closed verdict: the authorized sweep executed completely, but it is not a valid "
+            "producer-vs-null mechanistic readout. The producer pathway was never exercised "
+            "(zero toxin kills, zero biological deaths, and no live-lineage division), so these "
+            "results must not be interpreted as evidence for or against treatment efficacy."
+        )
+    else:
+        verdict = (
+            "Fail-closed verdict: the authorized sweep executed completely, but artifact/status/truncation "
+            "gates failed. Inspect the per-cell evidence before drawing any producer-vs-null conclusion."
+        )
+    if mechanism_unexercised:
+        interpretation = (
+            f"Measured facts are separated from inference here: the zero treatment signal is measured, "
+            f"but it is not a biological null result because the toxin pathway had zero measured events. "
+            f"Fixed audit slots `[0,1]` were initially empty in {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} pairs; "
+            f"in every initially nonempty slot, founders never divided and eventually emigrated. "
+            f"First-hour ledger totals show {analysis['first_hour_contraction_total']} contraction departures versus "
+            f"{analysis['first_hour_washout_total']} single-cell washouts, so fragment contraction is the dominant measured "
+            f"patch-emptying channel at segment scale. The {analysis['run_log_delivery_infeasible_lines']} carbon delivery-infeasible "
+            f"lines are numerics provenance in a subset of nonempty slots; because no divisions occurred even in slots "
+            f"without those lines, they are not sufficient as a sole root-cause explanation. Closure and dysbiosis scans "
+            f"remained clean."
+        )
+    else:
+        interpretation = (
+            "Measured facts are separated from inference here: the artifact gates failed, but the producer "
+            "pathway has nonzero measured events in at least one cell. Inspect the per-cell rows and paired "
+            "diagnostics before interpreting any treatment signal. Closure and dysbiosis scan totals are shown above."
+        )
+    retention = analysis.get("first_hour_patch_cell_retention")
+    retention_text = (
+        "n/a"
+        if retention is None
+        else f"{100.0 * float(retention):.1f}% ({analysis['first_hour_patch_cells_total']}/{analysis['initial_patch_cells_total']})"
+    )
+    contraction_range = analysis.get("layer2_contraction_rate_per_min_range") or [0.0, 0.0]
+    loss_range = analysis.get("layer2_agent_loss_fraction_range") or [0.0, 0.0]
+    last_alive_max = analysis.get("lineage_last_alive_time_max_s")
+    first_all_zero_max = analysis.get("lineage_first_all_zero_time_max_s")
+    extinction_timing_text = (
+        "n/a"
+        if last_alive_max is None or first_all_zero_max is None
+        else f"{last_alive_max:.0f} s / {first_all_zero_max:.0f} s"
+    )
     lines = [
         "# B4 48 h Layer-2 CPU Spot sweep diagnostics",
         "",
-        "The sweep did not satisfy fail-closed artifact gates. Failures:",
+        verdict,
         "",
+        "| measurement | value |",
+        "|---|---:|",
+        f"| Batch jobs `SUCCEEDED` | {analysis['cell_count']}/40 |",
+        f"| artifact/status/truncation checks passed | {analysis['artifact_checks_passed']} |",
+        f"| artifact hash/byte/download failures | {analysis['artifact_integrity_failure_count']} |",
+        f"| Batch attempts / retries | {analysis['total_batch_attempts']} / {analysis['total_retry_attempts']} |",
+        f"| summed Batch wall time | {analysis['total_batch_wall_seconds'] / 3600.0:.2f} instance-hours |",
+        f"| `horizon_reached` cells | {analysis['termination_cause_counts'].get('horizon_reached', 0)}/40 |",
+        f"| `population_stop` cells | {analysis['termination_cause_counts'].get('population_stop', 0)}/40 |",
+        f"| patch-cell retention at 1 h | {retention_text} |",
+        f"| first-hour births | {analysis['first_hour_births_total']} |",
+        f"| first-hour contraction / washout departures | {analysis['first_hour_contraction_total']} / {analysis['first_hour_washout_total']} |",
+        f"| contraction rate / fragment loss range | {contraction_range[0]}–{contraction_range[1]} min^-1 / {loss_range[0]}–{loss_range[1]} |",
+        f"| final null segment exclusions | {analysis['null_final_segment_exclusions']}/20 |",
+        "| paired treatment-null drift estimator | not computed; truncation gate failed |",
+        f"| byte-identical producer/null timeseries pairs | {summary.get('identical_timeseries_pairs')}/{pair_count} |",
+        f"| seeds with both fixed live slots initially empty | {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} |",
+        f"| producer toxin-kill deaths | {summary.get('producer_toxin_kill_deaths_total')} |",
+        f"| producer biological deaths | {summary.get('producer_biological_deaths_total')} |",
+        f"| nonempty-lineage cells with no division | {no_division_cells}/{lineage_cells} |",
+        f"| maximum live lineage `alive_count` | {analysis['lineage_max_alive_count_global']} |",
+        f"| terminal founder lineages emigrated | {analysis['lineage_terminal_emigrated_lineages_total']}/{analysis['lineage_terminal_lineages_total']} |",
+        f"| live-lineage extinction timing (last-alive / first-all-zero max) | {extinction_timing_text} |",
+        f"| carbon `Delivery infeasible` lines | {analysis['run_log_delivery_infeasible_lines']} across {analysis['cells_with_delivery_infeasible_lines']}/40 cells |",
+        f"| nonempty live cells without delivery warnings | {analysis['cells_with_live_initial_agents_without_delivery_infeasible_lines']}/{analysis['cells_with_live_initial_agents']} |",
+        f"| closure-violation lines | {analysis['run_log_closure_violation_lines']} |",
+        f"| observed BloomHalted max fraction (not gate-validated) | {analysis['observed_bloom_halted_frac_max']} |",
+        "",
+        "Failure classes (per-cell detail is in the CSV/JSON artifacts):",
+        "",
+        "| failure class | count |",
+        "|---|---:|",
     ]
-    lines.extend(f"- `{failure}`" for failure in analysis["artifact_failures"])
+    for failure_class, count in sorted(failure_class_counts(analysis["artifact_failures"]).items()):
+        lines.append(f"| `{failure_class}` | {count} |")
+    lines.extend([
+        "",
+        interpretation,
+        "",
+        ("No Simulation HDF5 outputs exist for these Layer-2 live-audit runs and no fake HDF5 was created. "
+         "Raw artifact bundles remain in immutable S3; committed outputs are lightweight CSV/JSON/Markdown only."),
+    ])
     return "\n".join(lines) + "\n"
 
 
@@ -308,6 +501,66 @@ def add_batch_metadata(row: dict[str, Any], batch_status: dict[str, Any]) -> Non
     started = int(batch_status.get("startedAt") or 0)
     stopped = int(batch_status.get("stoppedAt") or 0)
     row["batch_wall_seconds"] = max(0, stopped - started) / 1000.0 if started and stopped else math.nan
+
+
+def build_pair_diagnostics(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_seed: dict[int, dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        by_seed.setdefault(int(row["seed"]), {})[str(row["arm"])] = row
+    diagnostics = []
+    for seed in sorted(by_seed):
+        arms = by_seed[seed]
+        producer = arms.get("producer")
+        null = arms.get("null")
+        if producer is None or null is None:
+            continue
+        producer_agents = int(producer.get("run_log_live_initial_agents_total") or 0)
+        null_agents = int(null.get("run_log_live_initial_agents_total") or 0)
+        producer_term = str(producer.get("termination_cause") or "missing")
+        null_term = str(null.get("termination_cause") or "missing")
+        diagnostics.append({
+            "seed": seed,
+            "producer_timeseries_sha256": producer.get("timeseries_sha256"),
+            "null_timeseries_sha256": null.get("timeseries_sha256"),
+            "identical_timeseries": producer.get("timeseries_sha256") == null.get("timeseries_sha256"),
+            "producer_termination_cause": producer_term,
+            "null_termination_cause": null_term,
+            "both_horizon_reached": producer_term == "horizon_reached" and null_term == "horizon_reached",
+            "both_population_stop": producer_term == "population_stop" and null_term == "population_stop",
+            "producer_live_initial_agents_total": producer_agents,
+            "null_live_initial_agents_total": null_agents,
+            "both_live_slots_initially_empty": max(producer_agents, null_agents) == 0,
+            "producer_toxin_kill_deaths": int(producer.get("ledger_toxin_kill_deaths") or 0),
+            "producer_biological_deaths": int(producer.get("ledger_biological_deaths") or 0),
+            "producer_lineage_max_alive_count": int(producer.get("lineage_max_alive_count") or 0),
+            "null_lineage_max_alive_count": int(null.get("lineage_max_alive_count") or 0),
+            "producer_final_occupied_frac": producer.get("final_occupied_frac"),
+            "null_final_occupied_frac": null.get("final_occupied_frac"),
+            "null_segment_excluded_final": bool(null.get("segment_excluded")),
+        })
+    return diagnostics
+
+
+def summarize_pair_diagnostics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "pair_count": len(pairs),
+        "identical_timeseries_pairs": sum(bool(pair["identical_timeseries"]) for pair in pairs),
+        "both_horizon_reached_pairs": sum(bool(pair["both_horizon_reached"]) for pair in pairs),
+        "both_population_stop_pairs": sum(bool(pair["both_population_stop"]) for pair in pairs),
+        "both_live_slots_initially_empty_pairs": sum(bool(pair["both_live_slots_initially_empty"]) for pair in pairs),
+        "any_live_initial_cells_pairs": sum(not bool(pair["both_live_slots_initially_empty"]) for pair in pairs),
+        "producer_toxin_kill_deaths_total": sum(int(pair["producer_toxin_kill_deaths"]) for pair in pairs),
+        "producer_biological_deaths_total": sum(int(pair["producer_biological_deaths"]) for pair in pairs),
+        "producer_lineage_max_alive_count_max": max((int(pair["producer_lineage_max_alive_count"]) for pair in pairs), default=0),
+        "null_segment_excluded_final_pairs": sum(bool(pair["null_segment_excluded_final"]) for pair in pairs),
+    }
+
+
+def count_values(values: list[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return counts
 
 
 def collect_all_cells(
@@ -366,6 +619,21 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         paired_summary = paired_summary_or_failure(tmp, canonical_manifest, artifact_failures)
 
     artifact_checks_passed = not artifact_failures and all_batch_succeeded
+    pair_diagnostics = build_pair_diagnostics(rows)
+    pair_diagnostic_summary = summarize_pair_diagnostics(pair_diagnostics)
+    termination_counts = count_values([str(row.get("termination_cause") or "missing") for row in rows])
+    initial_patch_cells_total = sum(int(row.get("initial_patch_cells") or 0) for row in rows)
+    first_hour_patch_cells_total = sum(int(row.get("first_hour_patch_cells") or 0) for row in rows)
+    lineage_last_alive_times = [
+        float(row["lineage_last_alive_time_s"])
+        for row in rows
+        if row.get("lineage_last_alive_time_s") is not None
+    ]
+    lineage_first_all_zero_times = [
+        float(row["lineage_first_all_zero_time_s"])
+        for row in rows
+        if row.get("lineage_first_all_zero_time_s") is not None
+    ]
     analysis = {
         "analysis_epoch": int(time.time()),
         "cell_count": len(rows),
@@ -373,6 +641,51 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "all_batch_succeeded": all_batch_succeeded,
         "artifact_checks_passed": artifact_checks_passed,
         "artifact_failures": sorted(artifact_failures),
+        "artifact_integrity_failure_count": sum(
+            any(marker in failure for marker in ("missing_download", "sha256_mismatch", "byte_count_mismatch"))
+            for failure in artifact_failures
+        ),
+        "termination_cause_counts": termination_counts,
+        "initial_patch_cells_total": initial_patch_cells_total,
+        "first_hour_patch_cells_total": first_hour_patch_cells_total,
+        "first_hour_patch_cell_retention": (
+            first_hour_patch_cells_total / initial_patch_cells_total if initial_patch_cells_total > 0 else None
+        ),
+        "first_hour_births_total": sum(int(row.get("first_hour_births_cum") or 0) for row in rows),
+        "first_hour_contraction_total": sum(int(row.get("first_hour_contraction_cum") or 0) for row in rows),
+        "first_hour_washout_total": sum(int(row.get("first_hour_washout_cum") or 0) for row in rows),
+        "layer2_contraction_rate_per_min_range": [
+            min((float(row.get("layer2_contraction_rate_per_min") or 0.0) for row in rows), default=0.0),
+            max((float(row.get("layer2_contraction_rate_per_min") or 0.0) for row in rows), default=0.0),
+        ],
+        "layer2_agent_loss_fraction_range": [
+            min((float(row.get("layer2_agent_loss_fraction") or 0.0) for row in rows), default=0.0),
+            max((float(row.get("layer2_agent_loss_fraction") or 0.0) for row in rows), default=0.0),
+        ],
+        "null_final_segment_exclusions": sum(str(row.get("arm")) == "null" and bool(row.get("segment_excluded")) for row in rows),
+        "cells_with_delivery_infeasible_lines": sum(int(row.get("run_log_delivery_infeasible_lines") or 0) > 0 for row in rows),
+        "cells_with_live_initial_agents": sum(int(row.get("run_log_live_initial_agents_total") or 0) > 0 for row in rows),
+        "cells_with_live_initial_agents_and_delivery_infeasible_lines": sum(
+            int(row.get("run_log_live_initial_agents_total") or 0) > 0 and int(row.get("run_log_delivery_infeasible_lines") or 0) > 0
+            for row in rows
+        ),
+        "cells_with_live_initial_agents_without_delivery_infeasible_lines": sum(
+            int(row.get("run_log_live_initial_agents_total") or 0) > 0 and int(row.get("run_log_delivery_infeasible_lines") or 0) == 0
+            for row in rows
+        ),
+        "cells_with_lineage_rows": sum(int(row.get("lineage_rows") or 0) > 0 for row in rows),
+        "cells_with_lineage_rows_but_no_division": sum(
+            int(row.get("lineage_rows") or 0) > 0 and int(row.get("lineage_max_alive_count") or 0) <= 1
+            for row in rows
+        ),
+        "lineage_max_alive_count_global": max((int(row.get("lineage_max_alive_count") or 0) for row in rows), default=0),
+        "lineage_terminal_lineages_total": sum(int(row.get("lineage_terminal_lineages") or 0) for row in rows),
+        "lineage_terminal_emigrated_lineages_total": sum(int(row.get("lineage_terminal_emigrated_lineages") or 0) for row in rows),
+        "lineage_last_alive_time_max_s": max(lineage_last_alive_times, default=None),
+        "lineage_first_all_zero_time_max_s": max(lineage_first_all_zero_times, default=None),
+        "observed_bloom_halted_frac_max": max((float(row.get("bloom_halted_frac") or 0.0) for row in rows), default=0.0),
+        "pair_diagnostics": pair_diagnostics,
+        "pair_diagnostic_summary": pair_diagnostic_summary,
         "hdf5_outputs_present": 0,
         "hdf5_note": "Layer-2 live-audit runs produce authoritative CSV/JSON sidecars, not Simulation output.h5; no fake HDF5 created.",
         "paired_summary": paired_summary,
@@ -382,7 +695,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "run_log_closure_violation_lines": sum(int(row.get("run_log_closure_violation_lines") or 0) for row in rows),
         "run_log_dysbiosis_lines": sum(int(row.get("run_log_dysbiosis_lines") or 0) for row in rows),
         "total_batch_wall_seconds": sum(float(row.get("batch_wall_seconds") or 0.0) for row in rows if math.isfinite(float(row.get("batch_wall_seconds") or math.nan))),
-        "total_retry_attempts": sum(int(row.get("batch_attempts") or 0) for row in rows),
+        "total_batch_attempts": sum(int(row.get("batch_attempts") or 0) for row in rows),
+        "total_retry_attempts": sum(max(0, int(row.get("batch_attempts") or 0) - 1) for row in rows),
     }
     write_text_file(args.output_dir / SUMMARY_CSV, csv_text(rows), allow_external=True)
     write_text_file(args.output_dir / ANALYSIS_JSON, json.dumps(analysis, indent=1, sort_keys=True) + "\n", allow_external=True)

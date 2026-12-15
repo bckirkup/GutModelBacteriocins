@@ -283,11 +283,22 @@ def _read_cell_metrics(
         return {"truncation_ok": False, "truncation_csv": trunc_csv, "truncation_h5": trunc_h5}
     occ0, _, _ = _row_segment_metrics(rows[0])
     occ1, _, n_occ_final = _row_segment_metrics(rows[-1])
+    one_hour = next((row for row in rows if float(row.get("time_s") or 0.0) >= 3600.0), rows[-1])
     bloom_vals = [_row_segment_metrics(r)[1] for r in rows]
     return {
         "truncation_ok": trunc_ok,
         "truncation_csv": trunc_csv,
         "truncation_h5": trunc_h5,
+        "initial_occupied_frac": occ0,
+        "final_occupied_frac": occ1,
+        "initial_patch_cells": int(float(rows[0].get("patch_cells") or 0)),
+        "final_patch_cells": int(float(rows[-1].get("patch_cells") or 0)),
+        "first_hour_time_s": float(one_hour.get("time_s") or 0.0),
+        "first_hour_patch_cells": int(float(one_hour.get("patch_cells") or 0)),
+        "first_hour_pool_cells": int(float(one_hour.get("pool_cells") or 0)),
+        "first_hour_births_cum": int(float(one_hour.get("births_cum") or 0)),
+        "first_hour_contraction_cum": int(float(one_hour.get("contraction_cum") or 0)),
+        "first_hour_washout_cum": int(float(one_hour.get("washout_cum") or 0)),
         "drift": occ1 - occ0,
         "bloom_halted_frac": max(bloom_vals),
         "segment_excluded": n_occ_final <= 0,
