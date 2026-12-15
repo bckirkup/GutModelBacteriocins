@@ -1,0 +1,423 @@
+{
+ "artifact_s3_prefix": "s3://gutibm-outputs-994254241749/layer2_48h_sweep/706f8165/0b2f07bd0dce/artifacts",
+ "artifact_schema": "layer2_cpu_batch_v1",
+ "authorized_cells": 40,
+ "authorized_paired_seeds": 20,
+ "campaign": "B4_layer2_48h_20seed_sweep",
+ "compute_policy": {
+  "estimated_usd_per_cell": 0.28,
+  "gpu_allowed": false,
+  "instance_type": "c6i.large",
+  "job_queue": "gutibm-cpu-spot",
+  "purchase_option": "SPOT"
+ },
+ "cpu_only": true,
+ "execution_source_sha": "706f81654eb8a1b3e12885c0210b139f5fdc0d47",
+ "gpu_allowed": false,
+ "horizon_s": 172800.0,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:a24ab831cc70010fc99546e7e53298174b808850464e1e09ad7cfb9ea14a56a0",
+ "image_revision": "9f8fbbec3c8617e2624f590d2e5acd195c579e51",
+ "image_revision_binary_equivalent_to_execution_sha": true,
+ "image_revision_exact_execution_sha": false,
+ "input_generation_equivalence_paths": [
+  "experiments/campaign_numerics.py",
+  "experiments/layer2_48h_sweep/prepare.py"
+ ],
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/layer2_48h_sweep/706f8165/0b2f07bd0dce/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-b4-layer2-cpu:1",
+ "job_queue": "gutibm-cpu-spot",
+ "jobs": [
+  {
+   "arm": "producer",
+   "input_sha256": "0b08c3416e29f52245f4b283054c5d90bdd3974ee8f6eeaa874867b6e06afdf5",
+   "job_id": "1c5994ba-6bb8-4974-9dbf-0e1a935039b7",
+   "job_name": "b4-layer2-producer_seed20261221-706f8165-0b2f07bd0dce",
+   "seed": 20261221,
+   "submitted_at_epoch": 1797298133,
+   "tag": "producer_seed20261221"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "d523b8ceceaa7947ae7b56bdab73138ee1c11c3be7f7e777702bab6797f70b25",
+   "job_id": "9e10ce93-c809-4f45-8913-5ad05dfa7fa3",
+   "job_name": "b4-layer2-null_seed20261221-706f8165-0b2f07bd0dce",
+   "seed": 20261221,
+   "submitted_at_epoch": 1797298133,
+   "tag": "null_seed20261221"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "83698ac524a225318a3f53f7d713ef2d8308c9745ebda83a2201eeeff4125606",
+   "job_id": "283a384a-4a54-431f-b900-fd8b2f8d6aed",
+   "job_name": "b4-layer2-producer_seed20261222-706f8165-0b2f07bd0dce",
+   "seed": 20261222,
+   "submitted_at_epoch": 1797298133,
+   "tag": "producer_seed20261222"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "9b6878a09a76fe662f2b53e8e08529d6b6bf8943a69d02988cef9ffe04eff4cf",
+   "job_id": "f5a24c7c-ca16-4cb0-a8fe-c56781c2a4b5",
+   "job_name": "b4-layer2-null_seed20261222-706f8165-0b2f07bd0dce",
+   "seed": 20261222,
+   "submitted_at_epoch": 1797298134,
+   "tag": "null_seed20261222"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "de125371a178c33b062aa282fa37cc4676210b25444875dc2e3fb56aba724006",
+   "job_id": "740dbc60-bff8-4f14-841f-5f3a1fb63091",
+   "job_name": "b4-layer2-producer_seed20261223-706f8165-0b2f07bd0dce",
+   "seed": 20261223,
+   "submitted_at_epoch": 1797298134,
+   "tag": "producer_seed20261223"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "c06279301ac3b2f774eb5b7c08692809079134ec057b86e21eec4a3dcbca59f0",
+   "job_id": "ec455560-2b49-4ac5-b6e2-2c390f4b6e92",
+   "job_name": "b4-layer2-null_seed20261223-706f8165-0b2f07bd0dce",
+   "seed": 20261223,
+   "submitted_at_epoch": 1797298134,
+   "tag": "null_seed20261223"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "b4151a1fdea7eae99a41f08cd5e4294f3d447f300ecb73f5d061d81b4d099700",
+   "job_id": "4b04face-0112-4a39-a17a-81c00fef2ef4",
+   "job_name": "b4-layer2-producer_seed20261224-706f8165-0b2f07bd0dce",
+   "seed": 20261224,
+   "submitted_at_epoch": 1797298134,
+   "tag": "producer_seed20261224"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "253fa32728347cc75554fff47b06f52c1eccb979fa21acdd65db2a9caac0587c",
+   "job_id": "0e3cad84-c8ee-4f9f-9eb0-f8e1e94aa2ba",
+   "job_name": "b4-layer2-null_seed20261224-706f8165-0b2f07bd0dce",
+   "seed": 20261224,
+   "submitted_at_epoch": 1797298134,
+   "tag": "null_seed20261224"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "02488f5f56986a6a8ae9816545285469be93a62d25d652df94c2df187bc0726e",
+   "job_id": "cfe3ed84-dd66-4d32-a42b-049aacc71425",
+   "job_name": "b4-layer2-producer_seed20261225-706f8165-0b2f07bd0dce",
+   "seed": 20261225,
+   "submitted_at_epoch": 1797298134,
+   "tag": "producer_seed20261225"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "25d5b2e87fea7ae7a8f5708abc5896fb546dad7804d0cbef3cafc6f60750d1b9",
+   "job_id": "02c90819-e070-4e8a-90f2-f4dda86afcb8",
+   "job_name": "b4-layer2-null_seed20261225-706f8165-0b2f07bd0dce",
+   "seed": 20261225,
+   "submitted_at_epoch": 1797298134,
+   "tag": "null_seed20261225"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "4408f7aeed99b4963091fe89a5caa7d5e05846227d9df5447f05ea75941d37f7",
+   "job_id": "e1bce4c8-7cdc-432b-86ac-eaceb5be4fa7",
+   "job_name": "b4-layer2-producer_seed20261226-706f8165-0b2f07bd0dce",
+   "seed": 20261226,
+   "submitted_at_epoch": 1797298134,
+   "tag": "producer_seed20261226"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "b326b9d4f8c1397076c8d6584e7a92eb5fee8c0f9f4e8ab3a7a4ccf2340e702a",
+   "job_id": "8bd7b4f8-61a6-4284-bc86-83baa436d3e3",
+   "job_name": "b4-layer2-null_seed20261226-706f8165-0b2f07bd0dce",
+   "seed": 20261226,
+   "submitted_at_epoch": 1797298135,
+   "tag": "null_seed20261226"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "ecd804ec9cbec659815f2962427ebe86084c0230419a3b745f3d01c87595766e",
+   "job_id": "372bb029-4914-4efb-96da-9459ce76aa0e",
+   "job_name": "b4-layer2-producer_seed20261227-706f8165-0b2f07bd0dce",
+   "seed": 20261227,
+   "submitted_at_epoch": 1797298135,
+   "tag": "producer_seed20261227"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "18a79aed56366cbec98b176e64f50989677ac41cffd26a50836f6dffce35ca15",
+   "job_id": "c612990e-db36-4f27-ab63-0bfb2b2975fe",
+   "job_name": "b4-layer2-null_seed20261227-706f8165-0b2f07bd0dce",
+   "seed": 20261227,
+   "submitted_at_epoch": 1797298135,
+   "tag": "null_seed20261227"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "c403afcc5713082ebd939afbf53c7605e8be57bcfc2f0d176a4369db3416c4b4",
+   "job_id": "4790d72c-60b9-49b6-851c-70f2debba42d",
+   "job_name": "b4-layer2-producer_seed20261228-706f8165-0b2f07bd0dce",
+   "seed": 20261228,
+   "submitted_at_epoch": 1797298135,
+   "tag": "producer_seed20261228"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "7c68b9e3a028004aa5e3a62834ab5a95b065156f0fdac320c8c23d5c1ad19b62",
+   "job_id": "d4f52cca-2c3b-4789-a001-42f1685da173",
+   "job_name": "b4-layer2-null_seed20261228-706f8165-0b2f07bd0dce",
+   "seed": 20261228,
+   "submitted_at_epoch": 1797298135,
+   "tag": "null_seed20261228"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "2da5eb5a9b0593c9e4c984202c0161d25a47aa4da913875dd780765116c97862",
+   "job_id": "0904a04b-d0dd-471b-8c48-f1d72229c176",
+   "job_name": "b4-layer2-producer_seed20261229-706f8165-0b2f07bd0dce",
+   "seed": 20261229,
+   "submitted_at_epoch": 1797298135,
+   "tag": "producer_seed20261229"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "d6a2ac2040ba25be3d0f6a3036edbf3e7649e1e894b32016697dde519b1d5fce",
+   "job_id": "336e8369-56cd-4986-abab-376f917cbb68",
+   "job_name": "b4-layer2-null_seed20261229-706f8165-0b2f07bd0dce",
+   "seed": 20261229,
+   "submitted_at_epoch": 1797298135,
+   "tag": "null_seed20261229"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "80c8315740ec3719136754f27a7d9b5159c9a43380ef22afe66e14f7fc2cc284",
+   "job_id": "015941a8-23e8-47ad-9dd3-e13efac43741",
+   "job_name": "b4-layer2-producer_seed20261230-706f8165-0b2f07bd0dce",
+   "seed": 20261230,
+   "submitted_at_epoch": 1797298135,
+   "tag": "producer_seed20261230"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "b0c05fd845d1c31432c13af0eea2160c0c73c7c5b5cedc4b642bd186d5299f49",
+   "job_id": "5a164fde-b9ba-4e5d-be01-491bca727916",
+   "job_name": "b4-layer2-null_seed20261230-706f8165-0b2f07bd0dce",
+   "seed": 20261230,
+   "submitted_at_epoch": 1797298136,
+   "tag": "null_seed20261230"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "2897080739f71bb4afe7e0a4677947ab09bd4e007799c6cd2550e9e1ee31fbe3",
+   "job_id": "707a7c63-965c-4d51-b9b4-7fc9fcac99cb",
+   "job_name": "b4-layer2-producer_seed20261231-706f8165-0b2f07bd0dce",
+   "seed": 20261231,
+   "submitted_at_epoch": 1797298136,
+   "tag": "producer_seed20261231"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "bfd23e79faa19773ac33cf28f89196dcea0e331556df49eadb281f04cf18edeb",
+   "job_id": "5a87679b-5886-49f6-9271-63d8c74d454e",
+   "job_name": "b4-layer2-null_seed20261231-706f8165-0b2f07bd0dce",
+   "seed": 20261231,
+   "submitted_at_epoch": 1797298136,
+   "tag": "null_seed20261231"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "e9d637f80c9e6929b10c0f25067b5e9169f97bb71826c7226a28e4f5aa1319a0",
+   "job_id": "fbbe58d7-fcd7-4902-84e0-379a63a60cdb",
+   "job_name": "b4-layer2-producer_seed20261232-706f8165-0b2f07bd0dce",
+   "seed": 20261232,
+   "submitted_at_epoch": 1797298136,
+   "tag": "producer_seed20261232"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "1067dfaa037495d798954942bb556a2387eac7ee96af20da72a043d7c2e640c4",
+   "job_id": "011d3fe5-aa66-4554-a393-7df3ee2c3dd5",
+   "job_name": "b4-layer2-null_seed20261232-706f8165-0b2f07bd0dce",
+   "seed": 20261232,
+   "submitted_at_epoch": 1797298136,
+   "tag": "null_seed20261232"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "47a9bd81918a8eacc6ad1dbb41f890d9b41d86dcedb38c9b903c0ab487ab2683",
+   "job_id": "9270ec3b-2b94-4799-90e5-5bb45b579192",
+   "job_name": "b4-layer2-producer_seed20261233-706f8165-0b2f07bd0dce",
+   "seed": 20261233,
+   "submitted_at_epoch": 1797298136,
+   "tag": "producer_seed20261233"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "5b39d1439a5d1257d35f85b0ae83c476de0b5a2cd7d0134da23cff5087c8ad2a",
+   "job_id": "fe09cdaa-412c-4c14-8f06-40ef811875ec",
+   "job_name": "b4-layer2-null_seed20261233-706f8165-0b2f07bd0dce",
+   "seed": 20261233,
+   "submitted_at_epoch": 1797298136,
+   "tag": "null_seed20261233"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "90e81971b9d3512271ab2d94597d24359d3c8dccd537577948b410fb4aaa7e7b",
+   "job_id": "378eb0c0-d587-4d6f-ad6f-e75f9659bf1d",
+   "job_name": "b4-layer2-producer_seed20261234-706f8165-0b2f07bd0dce",
+   "seed": 20261234,
+   "submitted_at_epoch": 1797298136,
+   "tag": "producer_seed20261234"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "4dbf35bfa48c5d8cf6068af79ebf735fbcabd0665acfb88779ff13fb64a6a242",
+   "job_id": "64da0856-978c-4d99-819e-addfee409475",
+   "job_name": "b4-layer2-null_seed20261234-706f8165-0b2f07bd0dce",
+   "seed": 20261234,
+   "submitted_at_epoch": 1797298137,
+   "tag": "null_seed20261234"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "6b28f1b0ceb0b432a619e45708c5f85384cd724e296ef17b01c5693c9f6b6605",
+   "job_id": "df973cc2-c3b4-4c3a-80b0-cd224fe27505",
+   "job_name": "b4-layer2-producer_seed20261235-706f8165-0b2f07bd0dce",
+   "seed": 20261235,
+   "submitted_at_epoch": 1797298137,
+   "tag": "producer_seed20261235"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "0bc6980615a56adebbcfca5e3d0d155643cf23526a9caaa1a0656195d16d2300",
+   "job_id": "da08531f-aa7a-4880-b768-48ed63e5aeae",
+   "job_name": "b4-layer2-null_seed20261235-706f8165-0b2f07bd0dce",
+   "seed": 20261235,
+   "submitted_at_epoch": 1797298137,
+   "tag": "null_seed20261235"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "22fb080cfcc93585678e816fe632241a04e1ece755b7cc9652ee0c53b231883d",
+   "job_id": "8a367d8b-a4ad-4df0-b1b7-906f5bc52584",
+   "job_name": "b4-layer2-producer_seed20261236-706f8165-0b2f07bd0dce",
+   "seed": 20261236,
+   "submitted_at_epoch": 1797298137,
+   "tag": "producer_seed20261236"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "0f73d0c447d3e4e8dcd657b2c317be44ce3f21a5a008d2797052888b677a49b7",
+   "job_id": "c7e7bec0-a5b4-48ec-a209-6b5699c58f33",
+   "job_name": "b4-layer2-null_seed20261236-706f8165-0b2f07bd0dce",
+   "seed": 20261236,
+   "submitted_at_epoch": 1797298137,
+   "tag": "null_seed20261236"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "6ee16542a14f30f1070046125f4e16fb07cb4fc626a0a747412b02e838419f4d",
+   "job_id": "fbd38a92-7bb3-459c-89be-7d8279356c98",
+   "job_name": "b4-layer2-producer_seed20261237-706f8165-0b2f07bd0dce",
+   "seed": 20261237,
+   "submitted_at_epoch": 1797298137,
+   "tag": "producer_seed20261237"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "464f9338f19288dd718a7f145332e28bdda994c71e653089f49ad621ad8f3776",
+   "job_id": "97a89c75-32db-49d6-8988-07e7263b0944",
+   "job_name": "b4-layer2-null_seed20261237-706f8165-0b2f07bd0dce",
+   "seed": 20261237,
+   "submitted_at_epoch": 1797298137,
+   "tag": "null_seed20261237"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "9689ca53c8ec53f315fb297791c4b276f8cbf15567707b800ffc1e48b963acf6",
+   "job_id": "cc6f68dc-37e4-48c7-96cf-7c15a27a6543",
+   "job_name": "b4-layer2-producer_seed20261238-706f8165-0b2f07bd0dce",
+   "seed": 20261238,
+   "submitted_at_epoch": 1797298137,
+   "tag": "producer_seed20261238"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "5d3a611846e5963d4b3f1415426bc7c7a9ed2a6794edd421cd0f56da17afdd62",
+   "job_id": "821d0dbd-0044-4c6b-9904-4723ec02d315",
+   "job_name": "b4-layer2-null_seed20261238-706f8165-0b2f07bd0dce",
+   "seed": 20261238,
+   "submitted_at_epoch": 1797298138,
+   "tag": "null_seed20261238"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "01f5fdb39b184ceb51a0658e71a4a10e6f556891d509ada426f34d3cf770c9b3",
+   "job_id": "04825274-4aec-4054-9eea-78ceb20cbfaa",
+   "job_name": "b4-layer2-producer_seed20261239-706f8165-0b2f07bd0dce",
+   "seed": 20261239,
+   "submitted_at_epoch": 1797298138,
+   "tag": "producer_seed20261239"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "7c0292946afedcf4c4ba40a3bce1d4d2397ce5a584ac91046e0aeac4146d1066",
+   "job_id": "12b8e1f6-ae4b-41b0-84a7-ff8feb92799d",
+   "job_name": "b4-layer2-null_seed20261239-706f8165-0b2f07bd0dce",
+   "seed": 20261239,
+   "submitted_at_epoch": 1797298138,
+   "tag": "null_seed20261239"
+  },
+  {
+   "arm": "producer",
+   "input_sha256": "aaab4407d9876ec038ded62cbdb77e14b7f6941ca779780876c1a05195adb0c6",
+   "job_id": "980aa3e7-fee4-4216-a6e1-25ce47f2f609",
+   "job_name": "b4-layer2-producer_seed20261240-706f8165-0b2f07bd0dce",
+   "seed": 20261240,
+   "submitted_at_epoch": 1797298138,
+   "tag": "producer_seed20261240"
+  },
+  {
+   "arm": "null",
+   "input_sha256": "db52beaca079f001e43bc12388fce4bd5574cc605fb4c00e1aa059df50ba704d",
+   "job_id": "4c8386ea-c86b-4cfd-836e-ae90d2a46502",
+   "job_name": "b4-layer2-null_seed20261240-706f8165-0b2f07bd0dce",
+   "seed": 20261240,
+   "submitted_at_epoch": 1797298138,
+   "tag": "null_seed20261240"
+  }
+ ],
+ "manifest_execution_source_sha": "980e24629a18772e8d6e08619d44b15c9d261417",
+ "manifest_generation_equivalent_to_execution_sha": true,
+ "manifest_generation_exact_execution_sha": false,
+ "queue_validation": {
+  "compute_environments": [
+   {
+    "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+    "instanceTypes": [
+     "c6i.large"
+    ],
+    "maxvCpus": 80,
+    "name": "gutibm-cpu-spot-ce",
+    "state": "ENABLED",
+    "status": "VALID",
+    "type": "SPOT"
+   }
+  ],
+  "queue": "gutibm-cpu-spot"
+ },
+ "run_id": "0b2f07bd0dce",
+ "runtime_equivalence_paths": [
+  "CMakeLists.txt",
+  "cmake",
+  "src",
+  "deploy/aws/Dockerfile",
+  "deploy/aws/entry.sh",
+  "deploy/aws/checkpoint_retention.sh",
+  "experiments/layer2_48h_sweep/Dockerfile.cpu",
+  "experiments/layer2_48h_sweep/layer2_batch_entry.sh"
+ ],
+ "spot_checkpoint_resume": "unsupported_for_live_audit_layer2_fail_closed",
+ "submitted_at_epoch": 1797298138
+}

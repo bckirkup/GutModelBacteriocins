@@ -2,11 +2,11 @@
 # The base image is immutable and supplies the already validated gut_ibm binary;
 # this layer only replaces the Batch entrypoint so Layer-2 CSV/JSON artifacts
 # are preserved instead of requiring a non-existent Simulation output.h5.
-ARG BASE_IMAGE=994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c
+ARG BASE_IMAGE=994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:30c94a2254ebd5795b6d63a7ce1240f9cbe3f5181c52601adcd6e34b7c3ed3c9
 FROM ${BASE_IMAGE}
 
 ARG EXECUTION_SHA=unknown
-ARG BASE_IMAGE_DIGEST=sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c
+ARG BASE_IMAGE_DIGEST=sha256:30c94a2254ebd5795b6d63a7ce1240f9cbe3f5181c52601adcd6e34b7c3ed3c9
 LABEL org.opencontainers.image.revision="${EXECUTION_SHA}"
 LABEL org.opencontainers.image.base.digest="${BASE_IMAGE_DIGEST}"
 LABEL org.opencontainers.image.title="gutibm-layer2-cpu-artifact-runtime"
