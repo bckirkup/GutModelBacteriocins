@@ -346,37 +346,34 @@ def failure_markdown(analysis: dict[str, Any]) -> str:
     summary = analysis.get("pair_diagnostic_summary", {})
     pair_count = int(summary.get("pair_count") or 0)
     lineage_cells = int(analysis.get("cells_with_lineage_rows") or 0)
-    no_division_cells = int(analysis.get("cells_with_lineage_rows_but_no_division") or 0)
+    no_census_division_cells = int(analysis.get("cells_with_lineage_rows_without_census_observed_division") or 0)
     producer_toxin_kills = int(summary.get("producer_toxin_kill_deaths_total") or 0)
     producer_biological_deaths = int(summary.get("producer_biological_deaths_total") or 0)
-    mechanism_unexercised = (
-        producer_toxin_kills == 0
-        and producer_biological_deaths == 0
-        and (lineage_cells == 0 or no_division_cells == lineage_cells)
-    )
-    if mechanism_unexercised:
+    producer_effect_counters_zero = producer_toxin_kills == 0 and producer_biological_deaths == 0
+    if producer_effect_counters_zero:
         verdict = (
             "Fail-closed verdict: the authorized sweep executed completely, but it is not a valid "
-            "producer-vs-null mechanistic readout. The producer pathway was never exercised "
-            "(zero toxin kills, zero biological deaths, and no live-lineage division), so these "
-            "results must not be interpreted as evidence for or against treatment efficacy."
+            "producer-vs-null mechanistic readout. The producer effect counters are zero "
+            "(zero toxin kills and zero biological deaths), so these results must not be interpreted "
+            "as evidence for or against treatment efficacy."
         )
     else:
         verdict = (
             "Fail-closed verdict: the authorized sweep executed completely, but artifact/status/truncation "
             "gates failed. Inspect the per-cell evidence before drawing any producer-vs-null conclusion."
         )
-    if mechanism_unexercised:
+    if producer_effect_counters_zero:
         interpretation = (
             f"Measured facts are separated from inference here: the zero treatment signal is measured, "
-            f"but it is not a biological null result because the toxin pathway had zero measured events. "
+            f"but it is not a biological null result because the producer effect counters are zero. "
             f"Fixed audit slots `[0,1]` were initially empty in {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} pairs; "
-            f"in every initially nonempty slot, founders never divided and eventually emigrated. "
+            f"in every initially nonempty slot, no division was observed at lineage censuses and every terminal lineage emigrated. "
+            f"Because a divide-and-export event inside a census interval is invisible, this is not proof that zero divisions occurred. "
             f"First-hour ledger totals show {analysis['first_hour_contraction_total']} contraction departures versus "
             f"{analysis['first_hour_washout_total']} single-cell washouts, so fragment contraction is the dominant measured "
             f"patch-emptying channel at segment scale. The {analysis['run_log_delivery_infeasible_lines']} carbon delivery-infeasible "
-            f"lines are numerics provenance in a subset of nonempty slots; because no divisions occurred even in slots "
-            f"without those lines, they are not sufficient as a sole root-cause explanation. Closure and dysbiosis scans "
+            f"lines are numerics provenance in a subset of nonempty slots; because warning-free nonempty cells also failed "
+            f"to retain a persistent lineage, they are not sufficient as a sole root-cause explanation. Closure and dysbiosis scans "
             f"remained clean."
         )
     else:
@@ -424,7 +421,7 @@ def failure_markdown(analysis: dict[str, Any]) -> str:
         f"| seeds with both fixed live slots initially empty | {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} |",
         f"| producer toxin-kill deaths | {summary.get('producer_toxin_kill_deaths_total')} |",
         f"| producer biological deaths | {summary.get('producer_biological_deaths_total')} |",
-        f"| nonempty-lineage cells with no division | {no_division_cells}/{lineage_cells} |",
+        f"| nonempty-lineage cells with no census-observed division | {no_census_division_cells}/{lineage_cells} |",
         f"| maximum live lineage `alive_count` | {analysis['lineage_max_alive_count_global']} |",
         f"| terminal founder lineages emigrated | {analysis['lineage_terminal_emigrated_lineages_total']}/{analysis['lineage_terminal_lineages_total']} |",
         f"| live-lineage extinction timing (last-alive / first-all-zero max) | {extinction_timing_text} |",
@@ -686,7 +683,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             for row in rows
         ),
         "cells_with_lineage_rows": sum(int(row.get("lineage_rows") or 0) > 0 for row in rows),
-        "cells_with_lineage_rows_but_no_division": sum(
+        "cells_with_lineage_rows_without_census_observed_division": sum(
             int(row.get("lineage_rows") or 0) > 0 and int(row.get("lineage_max_alive_count") or 0) <= 1
             for row in rows
         ),

@@ -117,17 +117,20 @@ producer-vs-null mechanistic contrast:
   single-cell washouts under the uniform `0.5 min^-1` contraction rate and `0.3`
   fragment-loss operating point, making fragment contraction the dominant
   measured patch-emptying channel (not a direct death count).
-- In every initially nonempty live slot, founders never divided and all 360/360
-  terminal founder lineages had emigrated; producer toxin kills and biological
-  deaths were both zero.
+- In every initially nonempty live slot, no division was observed at the lineage
+  censuses and all 360/360 terminal founder lineages had emigrated. A
+  divide-and-export event inside a census interval would be invisible, so this
+  is not proof that zero divisions occurred. Producer toxin kills and biological
+  deaths were both exactly zero in the cumulative ledgers.
 - 16/20 producer/null timeseries pairs were byte-identical.
 - Carbon `Delivery infeasible` appeared 619 times across 14/40 cells, but 4/18
-  nonempty live cells had zero such warnings and still never divided; closure
-  and dysbiosis scans were zero. These warnings are numerics provenance in a
-  subset of nonempty slots, not a sufficient sole root-cause explanation.
+  nonempty live cells had zero such warnings and still failed to retain a
+  persistent lineage; closure and dysbiosis scans were zero. These warnings are
+  numerics provenance in a subset of nonempty slots, not a sufficient sole
+  root-cause explanation.
 
 Consequently the zero treatment signal is measured but cannot be interpreted
-as evidence for or against treatment efficacy: the toxin pathway had zero
-measured events. The canonical readout is `B4_LAYER2_RESULTS.md`, with per-cell
+as evidence for or against treatment efficacy: the producer effect counters
+recorded zero measured events. The canonical readout is `B4_LAYER2_RESULTS.md`, with per-cell
 evidence in `B4_LAYER2_CELL_SUMMARY.csv` and pair/ledger diagnostics in
 `B4_LAYER2_ANALYSIS.json`.
