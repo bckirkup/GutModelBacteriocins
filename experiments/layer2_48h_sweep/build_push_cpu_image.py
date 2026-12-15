@@ -20,8 +20,8 @@ import submit_canary
 from gut_ibm_tools.path_utils import write_text_file
 
 ECR_REPO = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm"
-BASE_IMAGE = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c"
-BASE_DIGEST = "sha256:dd0b0e80dc6a9c4db761ead0ea5eb2316e7e634da4321fd5cc59ce403502252c"
+BASE_IMAGE = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:30c94a2254ebd5795b6d63a7ce1240f9cbe3f5181c52601adcd6e34b7c3ed3c9"
+BASE_DIGEST = "sha256:30c94a2254ebd5795b6d63a7ce1240f9cbe3f5181c52601adcd6e34b7c3ed3c9"
 RECORD_JSON = "B4_CPU_IMAGE_RECORD.json"
 
 
