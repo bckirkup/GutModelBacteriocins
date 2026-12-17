@@ -344,6 +344,9 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         "# B4 48 h Layer-2 CPU Spot sweep results",
         "",
         f"Cells analyzed: {analysis['cell_count']} ({analysis['paired_seed_count']} paired seeds).",
+        f"Run ID: `{analysis.get('run_id')}` on `{analysis.get('job_queue')}`; execution source `{analysis.get('execution_source_sha')}`.",
+        f"Runtime image revision `{analysis.get('image_revision')}` is binary-equivalent to the execution source: {analysis.get('image_revision_binary_equivalent_to_execution_sha')}.",
+        f"Raw artifact prefix: `{analysis.get('artifact_s3_prefix')}`.",
         f"All Batch jobs succeeded: {analysis['all_batch_succeeded']}.",
         f"All artifact/status/truncation checks passed: {analysis['artifact_checks_passed']}.",
         "",
@@ -352,6 +355,7 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         f"| BloomHalted max fraction | {analysis['paired_summary']['bloom_halted_frac_max']} | {gates['bloom_halted_lt_5pct']} |",
         f"| null false exclusions | {analysis['paired_summary']['null_false_exclusions']} | {gates['false_exclusion_pass']} |",
         f"| paired treatment-null drift | {analysis['paired_summary']['paired_delta_mean']} | {gates['treatment_delta_gt_2sd_null']} |",
+        f"| paired drift bootstrap 95% CI | {analysis['paired_summary']['paired_delta_ci95']} | — |",
         f"| null drift SD | {analysis['paired_summary']['null_drift_sd']} | — |",
         f"| signal/null-SD ratio | {analysis['paired_summary']['signal_to_null_sd_ratio']} | — |",
         "",
@@ -365,9 +369,12 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         f"| carbon `Delivery infeasible` lines | {analysis['run_log_delivery_infeasible_lines']} |",
         f"| closure-violation lines | {analysis['run_log_closure_violation_lines']} |",
         f"| dysbiosis lines | {analysis['run_log_dysbiosis_lines']} |",
+        f"| producer SOS-lysis deaths | {pair_summary.get('producer_sos_lysis_deaths_total')} |",
         f"| producer toxin-kill deaths | {pair_summary.get('producer_toxin_kill_deaths_total')} |",
         f"| producer biological deaths | {pair_summary.get('producer_biological_deaths_total')} |",
         f"| byte-identical producer/null timeseries pairs | {pair_summary.get('identical_timeseries_pairs')}/{pair_count} |",
+        f"| summed Batch instance-hours | {analysis['total_batch_wall_seconds'] / 3600.0:.2f} |",
+        f"| Spot retry attempts | {analysis['total_retry_attempts']} |",
         "",
         "Estimator scope: segment-wide paired drift only; no single-crypt demographic ratios.",
         "Layer-2 live-audit runs produced no Simulation HDF5 output; no fake HDF5 was created.",
@@ -623,6 +630,7 @@ def pair_diagnostic(seed: int, producer: dict[str, Any], null: dict[str, Any]) -
         "null_live_initial_agents_total": null_agents,
         "all_live_slots_initially_empty": both_slots_initially_empty(producer_agents, null_agents),
         "producer_toxin_kill_deaths": int(producer.get("ledger_toxin_kill_deaths") or 0),
+        "producer_sos_lysis_deaths": int(producer.get("ledger_sos_lysis_deaths") or 0),
         "producer_biological_deaths": int(producer.get("ledger_biological_deaths") or 0),
         "producer_lineage_max_alive_count": int(producer.get("lineage_max_alive_count") or 0),
         "null_lineage_max_alive_count": int(null.get("lineage_max_alive_count") or 0),
@@ -654,6 +662,7 @@ def summarize_pair_diagnostics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         "all_live_slots_initially_empty_pairs": sum(pair["all_live_slots_initially_empty"] is True for pair in pairs),
         "any_live_initial_cells_pairs": sum(pair["all_live_slots_initially_empty"] is False for pair in pairs),
         "producer_toxin_kill_deaths_total": sum(int(pair["producer_toxin_kill_deaths"]) for pair in pairs),
+        "producer_sos_lysis_deaths_total": sum(int(pair["producer_sos_lysis_deaths"]) for pair in pairs),
         "producer_biological_deaths_total": sum(int(pair["producer_biological_deaths"]) for pair in pairs),
         "producer_lineage_max_alive_count_max": max((int(pair["producer_lineage_max_alive_count"]) for pair in pairs), default=0),
         "null_segment_excluded_final_pairs": sum(bool(pair["null_segment_excluded_final"]) for pair in pairs),
@@ -899,6 +908,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         pair_diagnostic_summary,
         paired_summary,
     )
+    for key in (
+        "run_id",
+        "job_queue",
+        "execution_source_sha",
+        "image",
+        "image_revision",
+        "image_revision_exact_execution_sha",
+        "image_revision_binary_equivalent_to_execution_sha",
+        "artifact_s3_prefix",
+        "input_s3_prefix",
+    ):
+        analysis[key] = record.get(key)
     write_analysis_outputs(args.output_dir, rows, analysis, artifact_checks_passed)
     if not artifact_checks_passed and not args.allow_incomplete:
         raise RuntimeError(f"B4 artifact/status/truncation checks failed: {sorted(artifact_failures)}")
