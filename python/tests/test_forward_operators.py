@@ -830,7 +830,45 @@ class TestAdv025MicroscopyAndScopeSplit:
         assert summary["summary"]["evaluable_targets"] >= 16
         assert summary["summary"]["meets_50pct_gate"] is True
 
+        expected_ids = [
+            "MUC-QPCR-01", "MUC-QPCR-02", "MUC-QPCR-03",
+            "MUC-16S-01", "MUC-16S-03", "MUC-16S-05",
+            "SPAT-02", "SPAT-03", "SPAT-04", "SPAT-05", "SPAT-08",
+            "LONG-01", "LONG-02", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08",
+            "COL-01", "COL-04", "COL-05", "COL-06", "COL-07",
+            "SPAT-09", "SPAT-DS-01", "SPAT-DS-02",
+            "TR-12", "HOST-ECO-01", "HOST-ECO-02",
+            "KIN-COL-09", "KIN-COL-10", "KIN-COL-11",
+        ]
+        entries = {entry["target_id"]: entry for entry in summary["targets"]}
+        assert list(entries) == expected_ids
+        assert len(entries) == 32
+        for target_id in ("SPAT-09", "SPAT-DS-01", "SPAT-DS-02"):
+            assert entries[target_id]["pillar"] == "pillar1_spatial_organization"
+            assert entries[target_id]["target_scope"] == "whole_microbiome"
+        for target_id in ("TR-12", "HOST-ECO-01", "HOST-ECO-02"):
+            assert entries[target_id]["target_scope"] == "focal_e_coli"
+        assert entries["KIN-COL-09"]["target_scope"] == "colicin_e2_operon"
+        assert entries["KIN-COL-10"]["target_scope"] == "focal_e_coli"
+        assert entries["KIN-COL-11"]["target_scope"] == "focal_e_coli"
+        removed_ids = {
+            "COL-02", "COL-03", "LONG-03", "MUC-16S-02", "MUC-16S-04",
+            "MUC-QPCR-04", "SPAT-01", "SPAT-06", "SPAT-07",
+        }
+        assert removed_ids.isdisjoint(entries)
+        import importlib
+
+        for entry in entries.values():
+            if not entry["evaluable"]:
+                assert entry["operator_module"] is None
+                assert entry["operator_function"] is None
+                assert entry["notes"]
+                continue
+            module = importlib.import_module(entry["operator_module"])
+            assert callable(getattr(module, entry["operator_function"], None))
+
         out = export_forward_ops_capability_summary(tmp_path / "cap.json")
         loaded = json.loads(out.read_text(encoding="utf-8"))
         assert loaded["summary"]["total_held_out_targets"] == 32
         assert len(loaded["targets"]) == 32
+        assert [entry["target_id"] for entry in loaded["targets"]] == expected_ids
