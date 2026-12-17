@@ -429,6 +429,12 @@ def write_record(path: Path, record: dict[str, Any]) -> None:
     write_text_file(path, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
 
 
+def aws_record_write_path(record_path: Path, default_path: Path, dry_run: bool) -> Path | None:
+    if dry_run and record_path.resolve() == default_path.resolve():
+        return None
+    return record_path
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     manifest = load_manifest(args.package_dir)
     if manifest.get("package") not in ACCEPTED_PACKAGES:
@@ -488,7 +494,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
-    write_record(args.aws_record or default_aws_record_path(str(manifest.get("package"))), record)
+    default_record_path = default_aws_record_path(str(manifest.get("package")))
+    record_path = aws_record_write_path(args.aws_record or default_record_path, default_record_path, args.dry_run)
+    if record_path is not None:
+        write_record(record_path, record)
     return record
 
 

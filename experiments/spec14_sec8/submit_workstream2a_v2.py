@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 import time
 import uuid
@@ -21,6 +22,7 @@ from prepare_workstream2a_v2 import PACKAGE
 from submit_canary import (
     SHA256_IMAGE_RE,
     aws_clients,
+    aws_record_write_path,
     checked_prefix,
     container_environment,
     count_inputs,
@@ -89,9 +91,11 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
     lowiron = blocks.get("lowiron_receptor_specificity", {})
     if lowiron.get("release_coupling") != "explicit_fixprophage_phage_lysis":
         raise ValueError("low-iron block lacks explicit FixProphage release coupling")
-    if float(lowiron.get("burst_size_molecules_per_lysis") or 0.0) != 5.0e4:
+    burst_size = float(lowiron.get("burst_size_molecules_per_lysis") or 0.0)
+    if not math.isclose(burst_size, 5.0e4, rel_tol=0.0, abs_tol=1.0e-12):
         raise ValueError("low-iron block lacks GB-1 burst_size=5.0e4")
-    if float(lowiron.get("exogenous_sos_probe_rate_per_s", 1.0)) != 0.0:
+    sos_probe = float(lowiron.get("exogenous_sos_probe_rate_per_s", 1.0))
+    if not math.isclose(sos_probe, 0.0, rel_tol=0.0, abs_tol=1.0e-15):
         raise ValueError("low-iron block does not pin exogenous SOS probe to zero")
 
 
@@ -164,7 +168,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
         )
         record["submitted_at_epoch"] = int(time.time())
-    write_record(args.aws_record, record)
+    record_path = aws_record_write_path(args.aws_record, AWS_RECORD, args.dry_run)
+    if record_path is not None:
+        write_record(record_path, record)
     return record
 
 
