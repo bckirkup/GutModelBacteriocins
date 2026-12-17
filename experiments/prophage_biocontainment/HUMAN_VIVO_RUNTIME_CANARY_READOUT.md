@@ -30,13 +30,14 @@ Scope: bounded 12-arm locked-physics runtime canary only. This artifact does not
 
 ## Prophage Core v2 planning comparison
 
-- Prelaunch central vivo runtime assumption: 705.0 s/arm; measured median is 1.651x that value.
-- Prelaunch high vivo runtime scenario: 1157.6 s/arm; measured median is 1.005x that value.
+- Prelaunch human-vivo central input: 1289.1 s/arm; measured median is 0.903x that value.
+- Prelaunch human-vivo maximum input: 2186.5 s/arm; measured median is 0.532x that value.
+- For context, the blended human+murine shard scenarios are 705.0 s/arm central and 1157.6 s/arm high; they are not the human-only inputs used for substitution.
 
 | planning case | total GPU-h | cost at table price | wall at 2 concurrent GPUs |
 |---|---:|---:|---:|
 | prelaunch central | 296.438 | $124.50 | 148.2 h (6.18 d) |
-| measured human-vivo substitution | 375.434 | $157.68 | 187.7 h (7.82 d) |
+| measured human-vivo substitution | 274.836 | $115.43 | 137.4 h (5.73 d) |
 | prelaunch high scenario | 613.142 | $257.52 | 306.6 h (12.77 d) |
 
 The substitution case assumes the measured median applies to the human half of `vivo_core` (600 arms) and `vivo_targeted_sublethal` (20 arms), while murine vivo, vitro, and acute-SOS shards stay at their prelaunch central scenario values. It is an inferred planning update, not a measurement of unsampled cells and not a bound.
