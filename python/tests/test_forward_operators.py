@@ -846,6 +846,10 @@ class TestAdv025MicroscopyAndScopeSplit:
         for target_id in ("SPAT-09", "SPAT-DS-01", "SPAT-DS-02"):
             assert entries[target_id]["pillar"] == "pillar1_spatial_organization"
             assert entries[target_id]["target_scope"] == "whole_microbiome"
+        assert entries["SPAT-09"]["evaluable"] is False
+        assert entries["SPAT-09"]["operator_module"] is None
+        assert entries["SPAT-DS-01"]["evaluable"] is True
+        assert entries["SPAT-DS-02"]["evaluable"] is True
         for target_id in ("TR-12", "HOST-ECO-01", "HOST-ECO-02"):
             assert entries[target_id]["target_scope"] == "focal_e_coli"
         assert entries["KIN-COL-09"]["target_scope"] == "colicin_e2_operon"

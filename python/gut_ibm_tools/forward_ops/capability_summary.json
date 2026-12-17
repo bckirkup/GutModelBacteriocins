@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "summary": {
     "total_held_out_targets": 32,
-    "evaluable_targets": 19,
-    "evaluable_fraction": 0.5938,
+    "evaluable_targets": 18,
+    "evaluable_fraction": 0.5625,
     "baseline_evaluable_targets": 1,
     "meets_50pct_gate": true
   },
@@ -300,13 +300,13 @@
     {
       "target_id": "SPAT-09",
       "pillar": "pillar1_spatial_organization",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.units",
-      "operator_function": "convert_mucus_strata",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
       "target_scope": "whole_microbiome",
-      "required_unit": "superficial_to_deep_ratio",
+      "required_unit": "sterile_inner_mucus_depth",
       "required_matrix": "mucus",
-      "notes": "Inner-mucus penetration/sterile-depth contrast. Whole-microbiome z-resolved densities can be partitioned with the existing deep/superficial mucus-strata converter; no taxon-resolved multi-species claim is made."
+      "notes": "Not yet evaluable: repository evidence defines SPAT-09 as inner-mucus penetration/a bacteria-impenetrable sterile mucus barrier, while the existing mucus-strata converter only reports deep/superficial density ratios in the simulated viable niche. Unblocking requires a z-resolved inner-mucus penetration or sterile-depth observation operator with an explicit estimand."
     },
     {
       "target_id": "SPAT-DS-01",

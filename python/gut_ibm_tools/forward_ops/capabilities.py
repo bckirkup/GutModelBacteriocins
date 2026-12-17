@@ -200,13 +200,19 @@ def _authoritative_missing_targets() -> list[dict[str, Any]]:
         _target_entry(
             "SPAT-09",
             "pillar1_spatial_organization",
-            evaluable=True,
-            operator_module=_UNITS_MOD,
-            operator_function="convert_mucus_strata",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
             target_scope="whole_microbiome",
-            required_unit="superficial_to_deep_ratio",
+            required_unit="sterile_inner_mucus_depth",
             required_matrix="mucus",
-            notes="Inner-mucus penetration/sterile-depth contrast. " + mucus_strata_note,
+            notes=(
+                "Not yet evaluable: repository evidence defines SPAT-09 as inner-mucus "
+                "penetration/a bacteria-impenetrable sterile mucus barrier, while the existing "
+                "mucus-strata converter only reports deep/superficial density ratios in the "
+                "simulated viable niche. Unblocking requires a z-resolved inner-mucus penetration "
+                "or sterile-depth observation operator with an explicit estimand."
+            ),
         ),
         _target_entry(
             "SPAT-DS-01",
