@@ -29,9 +29,11 @@ INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PACKAGE_PREFIX = "prophage_biocontainment_two_cell_canary"
 VIVO_VERIFICATION_PACKAGE = "spec14_prophage_biocontainment_vivo_verification"
+HUMAN_VIVO_RUNTIME_PACKAGE = "spec14_prophage_biocontainment_human_vivo_runtime_canary"
 ACCEPTED_PACKAGES = {
     "spec14_prophage_biocontainment_two_cell_canary",
     VIVO_VERIFICATION_PACKAGE,
+    HUMAN_VIVO_RUNTIME_PACKAGE,
 }
 ATTEMPT_TIMEOUT_SECONDS = 21600
 MAX_CANARY_ARRAY_SIZE = 1000
@@ -97,7 +99,12 @@ def checked_prefix(prefix: str, label: str) -> str:
 
 
 def default_prefixes(short_sha: str, run_id: str, package: str | None = None) -> tuple[str, str, str]:
-    prefix = "prophage_biocontainment_vivo_verification" if package == VIVO_VERIFICATION_PACKAGE else PACKAGE_PREFIX
+    if package == VIVO_VERIFICATION_PACKAGE:
+        prefix = "prophage_biocontainment_vivo_verification"
+    elif package == HUMAN_VIVO_RUNTIME_PACKAGE:
+        prefix = "prophage_biocontainment_human_vivo_runtime_canary"
+    else:
+        prefix = PACKAGE_PREFIX
     base = f"{prefix}/{short_sha}/{run_id}"
     return (
         f"s3://{INPUT_BUCKET}/{base}/inputs",
@@ -413,6 +420,8 @@ def load_manifest(package_dir: Path) -> dict[str, Any]:
 def default_aws_record_path(package: str) -> Path:
     if package == VIVO_VERIFICATION_PACKAGE:
         return ROOT / "VIVO_VERIFICATION_AWS_RECORD.json"
+    if package == HUMAN_VIVO_RUNTIME_PACKAGE:
+        return ROOT / "HUMAN_VIVO_RUNTIME_CANARY_AWS_RECORD.json"
     return ROOT / "CANARY_AWS_RECORD.json"
 
 
@@ -438,7 +447,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     batch, s3, ecr = aws_clients()
     array_size = validated_array_size(manifest)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
-    job_kind = "vivo-verification" if manifest.get("package") == VIVO_VERIFICATION_PACKAGE else "two-cell-canary"
+    if manifest.get("package") == VIVO_VERIFICATION_PACKAGE:
+        job_kind = "vivo-verification"
+    elif manifest.get("package") == HUMAN_VIVO_RUNTIME_PACKAGE:
+        job_kind = "human-vivo-runtime-canary"
+    else:
+        job_kind = "two-cell-canary"
     job_name = f"spec14-prophage-{job_kind}-{short_sha}"
     record = {
         "array_job_id": None,

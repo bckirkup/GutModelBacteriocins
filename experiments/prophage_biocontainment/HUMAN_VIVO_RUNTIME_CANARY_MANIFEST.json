@@ -1,0 +1,40 @@
+{
+ "array_size": 12,
+ "authorization": "authorized_bounded_12_arm_human_vivo_runtime_canary_only",
+ "aws_region": "us-east-1",
+ "b12_effective_free_mol_m3": {
+  "1pM": 1e-09,
+  "1uM": 0.001
+ },
+ "b12_levels": [
+  "1pM",
+  "1uM"
+ ],
+ "carbon_epithelial_transfer_coeff_m_per_s": 8.55102e-07,
+ "community_context": "human_commensal",
+ "compact_manifest": true,
+ "execution_source_sha": "4f4afafd0963d4535b1120a95eb54418a24b5517",
+ "full_288x20_factorial_authorized": false,
+ "full_4200_arm_prioritized_core_authorized": false,
+ "full_factorial_authorized": false,
+ "full_manifest_sha256": "a90bb61b8da6649fdfd9659f747bb28b158f297831ccdf779424555f1a4e17bb",
+ "full_package_path_is_regenerable": "human_vivo_runtime_canary_package/ (ignored; regenerate deterministically at execution_source_sha)",
+ "input_inventory_sha256": "6394e600fd2a31f765b05b53646f8d256c1331e184e29f7ccb3070afa9940b79",
+ "operating_point_version": "v2_locked",
+ "package": "spec14_prophage_biocontainment_human_vivo_runtime_canary",
+ "paired_seed_count": 2,
+ "physical_regime": "vivo",
+ "producer_state": "inducible_lysogen",
+ "purpose": "measure locked-physics human-vivo GPU-hours per arm before any larger core launch",
+ "raw_hdf5_committed": false,
+ "seeds": [
+  20261211,
+  20261212
+ ],
+ "stop_after_canary": true,
+ "toxin_arms": [
+  "null",
+  "cole2",
+  "cole1"
+ ]
+}

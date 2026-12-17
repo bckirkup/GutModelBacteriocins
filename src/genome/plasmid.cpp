@@ -82,7 +82,7 @@ BICluster PlasmidLibrary::colicin_B() {
     .molecular_weight = 54800.0,
     .protease_half_life = 1800.0,
     .release_mode    = ReleaseMode::PHAGE_LYSIS,
-    .burst_size      = 1.0e4,
+    .burst_size      = 5.0e4,
     .phage_induction_rate = 1.0e-4,
   };
 }
@@ -99,7 +99,7 @@ BICluster PlasmidLibrary::colicin_Ia() {
     .molecular_weight = 69400.0,
     .protease_half_life = 1800.0,
     .release_mode    = ReleaseMode::PHAGE_LYSIS,
-    .burst_size      = 1.0e4,
+    .burst_size      = 5.0e4,
     .phage_induction_rate = 1.0e-4,
   };
 }
