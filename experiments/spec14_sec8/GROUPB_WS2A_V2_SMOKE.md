@@ -4,31 +4,31 @@ Status: **PASS** pathway-firing gate at `6 h`; this is not an ecological outcome
 
 | treatment | seed | termination | explicit prophage inductions | legacy plasmid hazards | lyses | receptor kills | wall s |
 |---|---:|---|---:|---:|---:|---:|---:|
-| `colB_kill_null` | 20261201 | horizon_reached | 4 | 0 | 4 | 0 | 19.5 |
-| `colB_kill_null` | 20261202 | horizon_reached | 4 | 0 | 4 | 0 | 18.1 |
-| `colB_kill_null` | 20261203 | horizon_reached | 4 | 0 | 4 | 0 | 25.0 |
-| `colB_kill_null` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 21.7 |
-| `colB_kill_null` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 21.5 |
-| `colB_producer` | 20261201 | horizon_reached | 5 | 0 | 5 | 1 | 55.1 |
-| `colB_producer` | 20261202 | horizon_reached | 3 | 0 | 3 | 0 | 38.2 |
-| `colB_producer` | 20261203 | horizon_reached | 2 | 0 | 2 | 0 | 46.9 |
-| `colB_producer` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 21.9 |
-| `colB_producer` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 37.2 |
-| `colIa_kill_null` | 20261201 | horizon_reached | 4 | 0 | 4 | 0 | 24.8 |
-| `colIa_kill_null` | 20261202 | horizon_reached | 4 | 0 | 4 | 0 | 20.0 |
-| `colIa_kill_null` | 20261203 | horizon_reached | 4 | 0 | 4 | 0 | 18.4 |
-| `colIa_kill_null` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 22.9 |
-| `colIa_kill_null` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 19.3 |
-| `colIa_producer` | 20261201 | horizon_reached | 6 | 0 | 6 | 7 | 51.3 |
-| `colIa_producer` | 20261202 | horizon_reached | 4 | 0 | 4 | 5 | 37.6 |
-| `colIa_producer` | 20261203 | horizon_reached | 2 | 0 | 2 | 2 | 25.5 |
-| `colIa_producer` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 20.8 |
-| `colIa_producer` | 20261205 | horizon_reached | 4 | 0 | 4 | 2 | 39.3 |
-| `null` | 20261201 | horizon_reached | 6 | 0 | 6 | 0 | 20.8 |
-| `null` | 20261202 | horizon_reached | 3 | 0 | 3 | 0 | 17.6 |
-| `null` | 20261203 | horizon_reached | 2 | 0 | 2 | 0 | 23.9 |
-| `null` | 20261204 | horizon_reached | 2 | 0 | 2 | 0 | 24.7 |
-| `null` | 20261205 | horizon_reached | 4 | 0 | 4 | 0 | 19.3 |
+| `colB_kill_null` | 20261201 | horizon_reached | 4 | 0 | 4 | 0 | 50.3 |
+| `colB_kill_null` | 20261202 | horizon_reached | 4 | 0 | 4 | 0 | 39.1 |
+| `colB_kill_null` | 20261203 | horizon_reached | 4 | 0 | 4 | 0 | 41.8 |
+| `colB_kill_null` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 45.7 |
+| `colB_kill_null` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 49.7 |
+| `colB_producer` | 20261201 | horizon_reached | 5 | 0 | 5 | 1 | 131.2 |
+| `colB_producer` | 20261202 | horizon_reached | 3 | 0 | 3 | 0 | 88.3 |
+| `colB_producer` | 20261203 | horizon_reached | 2 | 0 | 2 | 0 | 73.8 |
+| `colB_producer` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 45.3 |
+| `colB_producer` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 78.8 |
+| `colIa_kill_null` | 20261201 | horizon_reached | 4 | 0 | 4 | 0 | 50.7 |
+| `colIa_kill_null` | 20261202 | horizon_reached | 4 | 0 | 4 | 0 | 44.3 |
+| `colIa_kill_null` | 20261203 | horizon_reached | 4 | 0 | 4 | 0 | 45.1 |
+| `colIa_kill_null` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 46.6 |
+| `colIa_kill_null` | 20261205 | horizon_reached | 2 | 0 | 2 | 0 | 53.9 |
+| `colIa_producer` | 20261201 | horizon_reached | 6 | 0 | 6 | 7 | 102.3 |
+| `colIa_producer` | 20261202 | horizon_reached | 4 | 0 | 4 | 5 | 85.1 |
+| `colIa_producer` | 20261203 | horizon_reached | 2 | 0 | 2 | 2 | 60.0 |
+| `colIa_producer` | 20261204 | horizon_reached | 0 | 0 | 0 | 0 | 42.3 |
+| `colIa_producer` | 20261205 | horizon_reached | 4 | 0 | 4 | 2 | 87.5 |
+| `null` | 20261201 | horizon_reached | 6 | 0 | 6 | 0 | 49.6 |
+| `null` | 20261202 | horizon_reached | 3 | 0 | 3 | 0 | 38.7 |
+| `null` | 20261203 | horizon_reached | 2 | 0 | 2 | 0 | 40.1 |
+| `null` | 20261204 | horizon_reached | 2 | 0 | 2 | 0 | 48.9 |
+| `null` | 20261205 | horizon_reached | 4 | 0 | 4 | 0 | 32.0 |
 
 - Rows complete: `25/25`; dysbiosis halts: `0`.
 - Explicit prophage inductions total: `73`; lyses total: `73`.

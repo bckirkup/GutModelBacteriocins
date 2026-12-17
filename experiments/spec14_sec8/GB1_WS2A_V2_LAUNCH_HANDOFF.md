@@ -1,6 +1,6 @@
 # GB-1 / WS2A v2 launch handoff
 
-Generated: `2026-12-17T12:20:30Z`
+Generated: `2026-12-17T12:30:03Z`
 Execution source: `50905c067a4189915baacf687bf1c0784098045b` (clean at submission; base `4f4afafd0963d4535b1120a95eb54418a24b5517`)
 
 ## Gates
@@ -14,7 +14,7 @@ Execution source: `50905c067a4189915baacf687bf1c0784098045b` (clean at submissio
 | Human-vivo canary locked pins | PASS, `12/12` inputs explicit (`100%`) |
 | Tesla T4 GPU device gate | PASS in run [50038774181](https://github.com/bckirkup/GutModelBacteriocins/actions/runs/50038774181): `100% tests passed, 0 tests failed out of 25`; `gpu_fmm_parity` passed in `13.79 s` |
 
-Smoke table: `experiments/spec14_sec8/GROUPB_WS2A_V2_SMOKE.md`; machine-readable smoke JSON SHA-256 `ea0fc1b15be445a1f33cd493d9522bd31178da999b62bc67d802d74d93e789cf`; CSV SHA-256 `5cba07405e5010820552df18395fe55224bf67fb29b3402274e3b7a10765f4a3`; Markdown SHA-256 `e5c46f2d9d06fab4a09219e238a7e9a48a15efa8029def57fec2b62050255581`. Local smoke binary SHA-256 `7398b45eb670c0bc11aa025771a91f02ac833a6acbe4928ac38615f4a18fd3ed`.
+Smoke table: `experiments/spec14_sec8/GROUPB_WS2A_V2_SMOKE.md`; machine-readable smoke JSON SHA-256 `4a7c048554de857efdf0777375af8391ce24b61b4b4b8b5aaf7ea608508edb18`; CSV SHA-256 `1e820029fdf12fc1508672c5fc85f24f9d9b189540b4ca899ddadcd2ffa0b876`; Markdown SHA-256 `ba3c0f8d49328e4d2077d25efae14d478665f901dc2bd8adf5f4d41edfe7021c`. Local smoke binary SHA-256 `7398b45eb670c0bc11aa025771a91f02ac833a6acbe4928ac38615f4a18fd3ed`.
 
 ## Runtime image and queue identity
 
