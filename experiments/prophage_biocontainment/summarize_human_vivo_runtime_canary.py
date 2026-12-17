@@ -109,7 +109,9 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
         "all_downloads_succeeded": all(int(row["download_rc"]) == 0 for row in download_rows),
         "single_clean_execution_sha": provenance_shas == {expected_sha},
         "all_horizon_reached": all(row.get("termination_cause") == "horizon_reached" for row in rows),
-        "all_full_10_day_horizon": all(finite_float(row, "termination_time_s") == 864000.0 for row in rows),
+        "all_full_10_day_horizon": all(
+            math.isclose(finite_float(row, "termination_time_s"), 864000.0, rel_tol=0.0, abs_tol=1e-9) for row in rows
+        ),
         "all_explicit_prophage_inductions_nonzero": all(finite_float(row, "prophage_inductions") > 0.0 for row in rows),
         "all_locked_transfer_coeff": all(
             math.isclose(finite_float(row, "carbon_epithelial_transfer_coeff_m_per_s"), 8.55102e-7, rel_tol=0.0, abs_tol=1e-15)
