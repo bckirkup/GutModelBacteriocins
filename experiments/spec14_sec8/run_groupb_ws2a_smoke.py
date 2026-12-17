@@ -131,6 +131,7 @@ def read_output(output: Path) -> dict[str, Any]:
                 "termination_reason_code": scalar_event(provenance, "termination_reason_code"),
                 "termination_time_s": scalar_event(provenance, "termination_time"),
                 "halt_density_cells_per_ml": scalar_event(provenance, "halt_density_cells_per_mL"),
+                "git_sha": text_scalar(provenance, "git_sha"),
             })
         return row
 
@@ -151,8 +152,8 @@ def planned_lowiron_rows(package_dir: Path, seeds: list[int]) -> list[dict[str, 
     return sorted(rows, key=lambda row: (int(row["seed"]), order[str(row["treatment"])]))
 
 
-def smoke_cache_key(binary_sha256: str, input_sha256: str) -> str:
-    return hashlib.sha256(f"{binary_sha256}:{input_sha256}".encode()).hexdigest()
+def smoke_cache_key(binary_sha256: str, input_sha256: str, reducer_sha256: str) -> str:
+    return hashlib.sha256(f"{binary_sha256}:{input_sha256}:{reducer_sha256}".encode()).hexdigest()
 
 
 def write_smoke_input(row: dict[str, Any], package_dir: Path, job_dir: Path, args: argparse.Namespace) -> str:
@@ -182,7 +183,7 @@ def run_one(row: dict[str, Any], package_dir: Path, work_dir: Path, args: argpar
     job_dir = prepare_output_directory(work_dir / "jobs" / job_name)
     row_path = job_dir / "row.json"
     smoke_input_sha256 = write_smoke_input(row, package_dir, job_dir, args)
-    cache_key = smoke_cache_key(args.gut_ibm_sha256, smoke_input_sha256)
+    cache_key = smoke_cache_key(args.gut_ibm_sha256, smoke_input_sha256, args.smoke_script_sha256)
     if row_path.exists() and not args.overwrite:
         cached = read_json(row_path)
         if cached.get("cache_key") == cache_key:
@@ -215,6 +216,7 @@ def run_one(row: dict[str, Any], package_dir: Path, work_dir: Path, args: argpar
     result["cache_key"] = cache_key
     result["smoke_input_sha256"] = smoke_input_sha256
     result["gut_ibm_sha256"] = args.gut_ibm_sha256
+    result["smoke_script_sha256"] = args.smoke_script_sha256
     write_json(row_path, result)
     output.unlink(missing_ok=True)
     return result
@@ -222,7 +224,7 @@ def run_one(row: dict[str, Any], package_dir: Path, work_dir: Path, args: argpar
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     fields = [
-        "treatment", "seed", "status", "termination_cause", "final_time_s",
+        "treatment", "seed", "status", "termination_cause", "git_sha", "final_time_s",
         "prophage_inductions", "plasmid_hazard_inductions", "mortality_lysis",
         "mortality_colicin", "divisions", "runner_wall_seconds",
         "smoke_carbon_feed_mol_m3", "smoke_dilution_rate_per_h",
@@ -248,8 +250,12 @@ def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str,
         row for row in complete
         if abs(number(row.get("final_time_s")) - float(args.horizon_hours) * 3600.0) > 1e-6
     ]
+    git_shas = sorted({str(row.get("git_sha", "")) for row in complete if row.get("git_sha")})
+    single_git_sha = len(git_shas) == 1
     gates = {
         "all_rows_complete": len(complete) == len(rows),
+        "single_binary_git_sha": single_git_sha,
+        "clean_binary_git_sha": single_git_sha and not git_shas[0].endswith("-dirty"),
         "zero_dysbiosis_halts": not dysbiosis,
         "zero_legacy_plasmid_hazard_inductions": math.isclose(legacy, 0.0, abs_tol=1e-12),
         "nonzero_explicit_prophage_inductions": prophage > 0.0,
@@ -268,7 +274,9 @@ def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str,
         "horizon_hours": args.horizon_hours,
         "carbon_feed_mol_m3": args.carbon_feed if args.carbon_feed is not None else 5.0e-3,
         "dilution_per_h": args.dilution_per_h if args.dilution_per_h is not None else 0.4,
-        "execution_source_sha": read_json(args.package_dir / "manifest.json").get("execution_source_sha"),
+        "execution_source_sha": git_shas[0] if single_git_sha else None,
+        "binary_git_shas": git_shas,
+        "package_execution_source_sha": read_json(args.package_dir / "manifest.json").get("execution_source_sha"),
         "gut_ibm_sha256": args.gut_ibm_sha256,
         "dysbiosis_halt_rows": len(dysbiosis),
         "legacy_plasmid_hazard_inductions_total": legacy,
@@ -305,7 +313,7 @@ def render_markdown(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         f"- Legacy plasmid-hazard inductions total: `{summary['legacy_plasmid_hazard_inductions_total']:.0f}` (must be zero).",
         f"- Producer receptor-mediated kills: ColIa `{kills['colIa']:.0f}`, ColB `{kills['colB']:.0f}`.",
         f"- Carbon feed `{summary['carbon_feed_mol_m3']:g} mol/m^3`; dilution `{summary['dilution_per_h']:g} h^-1`.",
-        f"- Execution source `{summary['execution_source_sha']}`; `gut_ibm` SHA-256 `{summary['gut_ibm_sha256']}`.",
+        f"- Execution source `{summary['execution_source_sha']}` measured from `/run_provenance/git_sha`; package input source `{summary['package_execution_source_sha']}`; `gut_ibm` SHA-256 `{summary['gut_ibm_sha256']}`.",
         "- Raw HDF5 files were reduced in the ignored smoke work directory and deleted; only this table, CSV, and JSON are committed.",
     ])
     return "\n".join(lines) + "\n"
@@ -315,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     args.gut_ibm = validate_input_path(args.gut_ibm)
     args.gut_ibm_sha256 = file_sha256(args.gut_ibm)
+    args.smoke_script_sha256 = file_sha256(Path(__file__).resolve())
     args.work_dir = prepare_output_directory(args.work_dir)
     rows_planned = planned_lowiron_rows(args.package_dir, args.seeds)
     prepare_output_directory(args.work_dir / "jobs")
