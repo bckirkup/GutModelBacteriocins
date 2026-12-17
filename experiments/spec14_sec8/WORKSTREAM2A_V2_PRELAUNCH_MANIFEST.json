@@ -17,10 +17,15 @@
   },
   "lowiron_receptor_specificity": {
    "arms": 100,
+   "burst_size_molecules_per_lysis": 50000.0,
    "effective_b12_mol_m3": [
     1e-09
    ],
+   "exogenous_sos_lysis_prob": 0.0,
+   "exogenous_sos_probe_rate_per_s": 0.0,
    "iron_conc_mol_m3": 5e-05,
+   "protease_half_life_s": 1800.0,
+   "release_coupling": "explicit_fixprophage_phage_lysis",
    "sos_mode": "legacy",
    "treatments": [
     "colIa_producer",
@@ -46,11 +51,11 @@
  "compact_manifest": true,
  "culture_dilution_rate_per_s": 0.00011111111111111112,
  "dry_run_manifest_only": true,
- "execution_source_sha": "1359baae73bc1e5e5872ed2396b9984231f3d080",
+ "execution_source_sha": "50905c067a4189915baacf687bf1c0784098045b",
  "full_campaign_launch_authorized": false,
- "full_manifest_sha256": "667d9680da40fefc1b4b4338527527dd4047fed54c65f5451b0088abb90062cd",
+ "full_manifest_sha256": "6fb50c283ace25a2527464afc7f0621503cf287d63ac2224546f1093fcd0fedb",
  "full_package_path_is_regenerable": "workstream2a_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
- "input_inventory_sha256": "c23c425d289cbb1fb1e70bbf30af105daf4c5a0f4924877f6b1936a363542339",
+ "input_inventory_sha256": "6ae6f2a76bcb193ed795ffd272d0ccba0b2c8f6214ea0cd40bd35cfde5ebfe55",
  "matched_horizon_s": 86400.0,
  "package": "spec14_workstream2a_confirmation_v2_locked_physics",
  "paired_seed_count": 20,

@@ -1,0 +1,143 @@
+{
+ "base_commit": "4f4afafd0963d4535b1120a95eb54418a24b5517",
+ "batch_queue_shape": {
+  "allocation_strategy": "SPOT_CAPACITY_OPTIMIZED",
+  "compute_environment": "gutibm-gpu-campaign-spot-g52",
+  "expected_packed_concurrency": 2,
+  "gpu_per_job": 1,
+  "instance_types": [
+   "g5.2xlarge"
+  ],
+  "job_queue": "gutibm-gpu-campaign",
+  "job_vcpus": 8,
+  "maxvcpus": 16,
+  "type": "SPOT"
+ },
+ "campaign_image": {
+  "binary_embeds_dirty_suffix": false,
+  "binary_embeds_execution_source_sha": true,
+  "ecr_revision_label": "50905c067a4189915baacf687bf1c0784098045b",
+  "linux_amd64_manifest_digest": "sha256:ffc7f45b174f06b291c3860d50e3e287bcf8769c4dd7220e328a047c53b33072",
+  "mutable_tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cuda",
+  "reference_used_by_batch": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8935d011eb12e8cbc2c3ee449ddef469d4f083167fda45aac9284cd2109bbcaf",
+  "tag_manifest_list_digest": "sha256:8935d011eb12e8cbc2c3ee449ddef469d4f083167fda45aac9284cd2109bbcaf"
+ },
+ "execution_source_sha": "50905c067a4189915baacf687bf1c0784098045b",
+ "full_4200_arm_prophage_core_authorization": "not authorized; the 12-arm canary is explicitly bounded and stop_after_canary=true",
+ "full_4200_arm_prophage_core_submitted": false,
+ "generated_at_utc": "2026-12-17T12:30:03Z",
+ "gpu_device_gate": {
+  "batch_container_seconds": 33.66,
+  "batch_job_id": "6a3757c0-1ac4-47fb-a584-f85c9a6346e6",
+  "gpu_fmm_parity_seconds": 13.79,
+  "gputest_image_digest": "sha256:2b0403f9994597ffc15bc6bb39f2c6663579107a6e0ee7aa30c58cd40133a67e",
+  "head_sha": "50905c067a4189915baacf687bf1c0784098045b",
+  "result": "success: 100% tests passed, 0 tests failed out of 25",
+  "workflow": "gpu-device-tests.yml",
+  "workflow_run_id": 50038774181,
+  "workflow_url": "https://github.com/bckirkup/GutModelBacteriocins/actions/runs/50038774181"
+ },
+ "human_vivo_runtime_canary": {
+  "array_job_id": "f8bf3da2-c729-4a2d-9257-ba0f5e3de9db",
+  "array_size": 12,
+  "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints",
+  "compact_manifest_file_sha256": "95d13d0a24ca368511c504285378be2ab6bb8732396835820f74aeec1feb18ef",
+  "explicit_locked_physics_pin_coverage": 1.0,
+  "full_manifest_sha256": "d068ab3e78d724cf1a481bbce94d7f604b19828e5d1648713f32e5b802c50202",
+  "initial_batch_verification_at_utc": "2026-12-17T11:39:16Z",
+  "initial_queue_note": "All 12 canary children were RUNNABLE behind the earlier WS2A array at first verification; no canary child had failed or started yet.",
+  "initial_status_summary": {
+   "FAILED": 0,
+   "PENDING": 0,
+   "RUNNABLE": 12,
+   "RUNNING": 0,
+   "STARTING": 0,
+   "SUBMITTED": 0,
+   "SUCCEEDED": 0
+  },
+  "input_inventory_sha256": "6394e600fd2a31f765b05b53646f8d256c1331e184e29f7ccb3070afa9940b79",
+  "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/inputs",
+  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-canary:4",
+  "monitor_commands": [
+   "aws --profile PowerUserAccess-994254241749 batch describe-jobs --region us-east-1 --jobs f8bf3da2-c729-4a2d-9257-ba0f5e3de9db --query 'jobs[0].arrayProperties.statusSummary'",
+   "aws --profile PowerUserAccess-994254241749 batch list-jobs --region us-east-1 --array-job-id f8bf3da2-c729-4a2d-9257-ba0f5e3de9db --job-status FAILED",
+   "aws --profile PowerUserAccess-994254241749 s3 ls s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/ --recursive"
+  ],
+  "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs",
+  "package": "spec14_prophage_biocontainment_human_vivo_runtime_canary",
+  "run_id": "d4c3f9b4b76d",
+  "submitted_at_utc": "2026-12-17T11:28:40Z"
+ },
+ "investigator_lock": "GB-1 2026-12-16: ColB/ColIa retained with burst_size 5.0e4 molecules/lysis",
+ "local_cpp_validation": {
+  "groupb_smoke": {
+   "artifact": "experiments/spec14_sec8/GROUPB_WS2A_V2_SMOKE.md",
+   "artifact_sha256": "ba3c0f8d49328e4d2077d25efae14d478665f901dc2bd8adf5f4d41edfe7021c",
+   "carbon_feed_mol_m3": 0.005,
+   "colB_receptor_kills": 1,
+   "colIa_receptor_kills": 16,
+   "csv_sha256": "1e820029fdf12fc1508672c5fc85f24f9d9b189540b4ca899ddadcd2ffa0b876",
+   "dilution_per_h": 0.4,
+   "dysbiosis_halts": 0,
+   "explicit_prophage_inductions": 73,
+   "fallback_1e_minus_2_carbon_needed": false,
+   "horizon_hours": 6.0,
+   "json_sha256": "4a7c048554de857efdf0777375af8391ce24b61b4b4b8b5aaf7ea608508edb18",
+   "legacy_plasmid_hazard_inductions": 0,
+   "local_gut_ibm_sha256": "7398b45eb670c0bc11aa025771a91f02ac833a6acbe4928ac38615f4a18fd3ed",
+   "measured_binary_git_sha": "50905c067a4189915baacf687bf1c0784098045b",
+   "mortality_lysis_events": 73,
+   "rows_complete": "25/25"
+  },
+  "serial_ctest": "167/167 passed; gpu-labelled tests skipped locally because the VM has no CUDA device"
+ },
+ "raw_hdf5_committed": false,
+ "workstream2a_confirmation_v2": {
+  "array_job_id": "f6946cfc-a863-41a6-9b9e-c12bb502d1e0",
+  "array_size": 280,
+  "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/checkpoints",
+  "compact_manifest_file_sha256": "2b101ac3ab3eba424d43b8a74bdd6f63e7535218c09912d7e2418f68d13013d2",
+  "full_manifest_sha256": "6fb50c283ace25a2527464afc7f0621503cf287d63ac2224546f1093fcd0fedb",
+  "initial_batch_verification_at_utc": "2026-12-17T11:39:16Z",
+  "initial_status_summary": {
+   "FAILED": 0,
+   "PENDING": 0,
+   "RUNNABLE": 276,
+   "RUNNING": 2,
+   "STARTING": 0,
+   "SUBMITTED": 0,
+   "SUCCEEDED": 2
+  },
+  "initial_success_evidence": {
+   "completed_indices": [
+    0,
+    3
+   ],
+   "exit_codes": [
+    0,
+    0
+   ],
+   "measured_child_runtime_s_not_representative": {
+    "0": 268.461,
+    "3": 244.103
+   },
+   "output_objects": [
+    "outputs/0/output.h5.gz",
+    "outputs/3/output.h5.gz"
+   ]
+  },
+  "input_inventory_sha256": "6ae6f2a76bcb193ed795ffd272d0ccba0b2c8f6214ea0cd40bd35cfde5ebfe55",
+  "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/inputs",
+  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-ws2a-confirmation-v2:1",
+  "monitor_commands": [
+   "aws --profile PowerUserAccess-994254241749 batch describe-jobs --region us-east-1 --jobs f6946cfc-a863-41a6-9b9e-c12bb502d1e0 --query 'jobs[0].arrayProperties.statusSummary'",
+   "aws --profile PowerUserAccess-994254241749 batch list-jobs --region us-east-1 --array-job-id f6946cfc-a863-41a6-9b9e-c12bb502d1e0 --job-status FAILED",
+   "aws --profile PowerUserAccess-994254241749 s3 ls s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/ --recursive"
+  ],
+  "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs",
+  "package": "spec14_workstream2a_confirmation_v2_locked_physics",
+  "prelaunch_validation": "PASS, 0 errors across 280 arms and AWS queue/CE shape",
+  "run_id": "061f0831c529",
+  "submitted_at_utc": "2026-12-17T11:28:13Z"
+ }
+}

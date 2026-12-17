@@ -9,6 +9,7 @@ has no submission authority and never uploads or submits anything.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import subprocess
@@ -38,6 +39,41 @@ CORRINOID_TOTAL = 44.3e-6
 FREE_FRACTION = 0.1
 CARRIAGE_COST = 0.003
 LOW_IRON = 5.0e-5
+GROUPB_BURST_SIZE = 5.0e4
+GROUPB_PROTEASE_HALF_LIFE = 1800.0
+GROUPB_PROPHAGE_CONFIG = {
+    "enabled": True,
+    "lysogen_prevalence_init": 0.0,
+    "active_inducible_fraction": 1.0,
+    "k_spont": 2.0e-6,
+    "k_max_damage": 2.0e-3,
+    "K_damage": 1.0e-6,
+    "hill_n": 2.0,
+    "damage_stimulus": 0.0,
+    "nuclease_damage_weight": 0.0,
+    "ros_damage_weight": 1.0,
+    "lysis_delay_s": 0.0,
+    "virion_burst_size": 12.1,
+    "D_virion": 4.0e-12,
+    "virion_retardation": 1.0,
+    "k_virion_decay": 1.0e-4,
+    "virion_washout_scale": 1.0,
+    "k_adsorb": 1.0e-15,
+    "p_lysogeny": 0.19,
+    "adsorption_receptor": "none",
+}
+GROUPB_PLASMID_OVERRIDES = {
+    "ColIa": {
+        "release_mode": "phage_lysis",
+        "burst_size": GROUPB_BURST_SIZE,
+        "protease_half_life": GROUPB_PROTEASE_HALF_LIFE,
+    },
+    "ColB": {
+        "release_mode": "phage_lysis",
+        "burst_size": GROUPB_BURST_SIZE,
+        "protease_half_life": GROUPB_PROTEASE_HALF_LIFE,
+    },
+}
 SEEDS = list(range(20261201, 20261221))
 EFFECTIVE_B12_LEVELS = {
     "eff1pM": 1.0e-9,
@@ -73,6 +109,18 @@ def analog_ratio(effective_b12: float) -> float:
     return CORRINOID_TOTAL * FREE_FRACTION / effective_b12
 
 
+def apply_groupb_prophage_lock(cfg: dict[str, Any]) -> None:
+    """Wire PR #542 explicit prophage-coupled Group B release into one arm."""
+    cfg["fixes"] = ["metabolism", "bacteriocin", "receptor", "prophage", "mechanics"]
+    cfg["sos_basal_rate"] = 0.0
+    cfg["sos_lysis_prob"] = 0.0
+    cfg["prophage"] = copy.deepcopy(GROUPB_PROPHAGE_CONFIG)
+    cfg["plasmid_overrides"] = copy.deepcopy(GROUPB_PLASMID_OVERRIDES)
+    producer = cfg["initial_strains"][0]
+    producer["lysogen_prevalence"] = 1.0
+    producer["active_inducible_fraction"] = 1.0
+
+
 def build_row(
     *,
     block: str,
@@ -97,6 +145,8 @@ def build_row(
     cfg["total_time"] = HORIZON_S
     cfg[CARBON_BOUNDARY_KEY] = CARBON_FEED
     cfg["b12.initial_conc"] = CORRINOID_TOTAL
+    if block == "lowiron_receptor_specificity":
+        apply_groupb_prophage_lock(cfg)
     validate_locked_physics_pins(cfg, physical_regime="vitro_chemostat")
     validate_campaign_config(cfg)
     meta = {
@@ -119,6 +169,16 @@ def build_row(
         "b12_growth_essential": False,
         "locked_yield_carbon": 3.18,
     }
+    if block == "lowiron_receptor_specificity":
+        meta.update({
+            "groupb_release_coupling": "explicit_fixprophage_phage_lysis",
+            "groupb_burst_size_molecules_per_lysis": GROUPB_BURST_SIZE,
+            "groupb_protease_half_life_s": GROUPB_PROTEASE_HALF_LIFE,
+            "producer_lysogen_prevalence": 1.0,
+            "producer_active_inducible_fraction": 1.0,
+            "exogenous_sos_probe_rate_per_s": 0.0,
+            "exogenous_sos_lysis_prob": 0.0,
+        })
     cfg["_workstream2"] = dict(meta)
     name = f"ws2av2_{block}_{effective_label}_{treatment}_s{seed}"
     return name, cfg, meta
@@ -252,6 +312,11 @@ def write_package(output_dir: Path, compact_path: Path) -> dict[str, Any]:
                 "effective_b12_mol_m3": [1.0e-9],
                 "iron_conc_mol_m3": LOW_IRON,
                 "sos_mode": "legacy",
+                "release_coupling": "explicit_fixprophage_phage_lysis",
+                "burst_size_molecules_per_lysis": GROUPB_BURST_SIZE,
+                "protease_half_life_s": GROUPB_PROTEASE_HALF_LIFE,
+                "exogenous_sos_probe_rate_per_s": 0.0,
+                "exogenous_sos_lysis_prob": 0.0,
                 "treatments": ["colIa_producer", "colIa_kill_null", "colB_producer", "colB_kill_null", "null"],
             },
         },

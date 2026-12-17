@@ -25,6 +25,8 @@ from prepare_workstream2a_v2 import (
     CARRIAGE_COST,
     COMPACT_MANIFEST,
     DILUTION_PER_H,
+    GROUPB_BURST_SIZE,
+    GROUPB_PROTEASE_HALF_LIFE,
     HORIZON_S,
     LOW_IRON,
     PACKAGE,
@@ -53,6 +55,27 @@ def expect(condition: bool, message: str, errors: list[str]) -> None:
 
 def close(actual: Any, expected: float) -> bool:
     return isinstance(actual, (int, float)) and math.isclose(float(actual), expected, rel_tol=0.0, abs_tol=1e-15)
+
+
+def validate_groupb_lock(row: dict[str, Any], cfg: dict[str, Any], errors: list[str]) -> None:
+    arm = str(row["arm"])
+    expect(cfg.get("fixes") == ["metabolism", "bacteriocin", "receptor", "prophage", "mechanics"], f"{arm}: explicit FixProphage fix ordering drifted", errors)
+    expect(close(cfg.get("sos_basal_rate"), 0.0), f"{arm}: exogenous SOS probe is nonzero", errors)
+    expect(close(cfg.get("sos_lysis_prob"), 0.0), f"{arm}: SOS lysis probability is nonzero", errors)
+    prophage = cfg.get("prophage")
+    expect(isinstance(prophage, dict) and prophage.get("enabled") is True, f"{arm}: prophage block missing/disabled", errors)
+    if isinstance(prophage, dict):
+        expect(close(prophage.get("lysogen_prevalence_init"), 0.0), f"{arm}: global lysogen prevalence is not zero", errors)
+        expect(close(prophage.get("damage_stimulus"), 0.0), f"{arm}: exogenous prophage damage stimulus is nonzero", errors)
+    producer = cfg.get("initial_strains", [{}])[0]
+    expect(close(producer.get("lysogen_prevalence"), 1.0), f"{arm}: producer/control founder is not fully lysogenized", errors)
+    expect(close(producer.get("active_inducible_fraction"), 1.0), f"{arm}: producer/control lysogen is not fully inducible", errors)
+    overrides = cfg.get("plasmid_overrides", {})
+    for plasmid in ("ColIa", "ColB"):
+        override = overrides.get(plasmid, {})
+        expect(override.get("release_mode") == "phage_lysis", f"{arm}: {plasmid} release mode drifted", errors)
+        expect(close(override.get("burst_size"), GROUPB_BURST_SIZE), f"{arm}: {plasmid} burst size drifted", errors)
+        expect(close(override.get("protease_half_life"), GROUPB_PROTEASE_HALF_LIFE), f"{arm}: {plasmid} protease half-life drifted", errors)
 
 
 def validate_rows(manifest: dict[str, Any], package_dir: Path, errors: list[str]) -> dict[str, Any]:
@@ -92,6 +115,9 @@ def validate_rows(manifest: dict[str, Any], package_dir: Path, errors: list[str]
         expect(cfg.get("metabolism.b12_growth_essential") is False, f"{row['arm']}: B12 growth essential drifted", errors)
         if row.get("confirmation_block") == "lowiron_receptor_specificity":
             expect(close(cfg.get("iron.initial_conc"), LOW_IRON), f"{row['arm']}: low-iron concentration drifted", errors)
+            validate_groupb_lock(row, cfg, errors)
+        else:
+            expect("prophage" not in cfg, f"{row['arm']}: prophage lock leaked outside the low-iron block", errors)
         pairing[(str(row.get("confirmation_block")), str(row.get("effective_b12_label")), str(row.get("treatment")))].add(int(row.get("seed", -1)))
     expect(pin_mismatches == 0, f"{pin_mismatches}/{input_rows} inputs have missing/mismatched locked physics pins", errors)
     expect(input_hash_mismatches == 0, f"{input_hash_mismatches}/{input_rows} input hashes do not match manifest", errors)
@@ -162,7 +188,7 @@ Status: **{status}** dry-run validation; **not submitted** and not launch-author
 | raw HDF5 committed in scoped paths | {report['raw_hdf5_committed_in_scoped_paths']} |
 | AWS Batch queue/CE dry-run | {'PASS' if report['aws_batch_dry_run'].get('valid') else 'FAIL/unchecked'} |
 
-Block geometry: 140 corrinoid/B12 bridge arms (including one shared 20-seed plasmid-free null), 40 SOS timing attenuation arms, and 100 low-iron receptor-specificity arms.  All arms use the unadjusted `5.0e-3 mol/m^3` carbon feed, `0.4 h^-1` dilution, and matched `86400 s` horizon.  The AWS dry-run check verifies the enabled campaign queue is backed by exactly SPOT `g5.2xlarge` at `maxvCpus=16`, giving two packed 8-vCPU/1-GPU jobs; it does not upload inputs, register a job definition, or submit an array.
+Block geometry: 140 corrinoid/B12 bridge arms (including one shared 20-seed plasmid-free null), 40 SOS timing attenuation arms, and 100 low-iron receptor-specificity arms.  All arms use the unadjusted `5.0e-3 mol/m^3` carbon feed, `0.4 h^-1` dilution, and matched `86400 s` horizon.  The low-iron ColIa/ColB block explicitly pins PR #542/GB-1 release physics: active inducible lysogeny on every producer/control founder, `FixProphage` enabled, zero exogenous SOS probe, `release_mode=phage_lysis`, burst `5.0e4` molecules/lysis, and unified `1800 s` protease half-life.  The AWS dry-run check verifies the enabled campaign queue is backed by exactly SPOT `g5.2xlarge` at `maxvCpus=16`, giving two packed 8-vCPU/1-GPU jobs; it does not upload inputs, register a job definition, or submit an array.
 
 Cost/runtime estimate at two concurrent packed `g5.2xlarge` Spot jobs:
 

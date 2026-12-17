@@ -80,6 +80,8 @@ void test_plasmid_library() {
   assert(std::abs(col_b.pI - 4.5) < 1e-6);
   assert(col_b.bclass == BacteriocinClass::LETHAL_HALO);
   assert(std::abs(col_b.protease_half_life - 1800.0) < 1e-9);
+  assert(col_b.release_mode == ReleaseMode::PHAGE_LYSIS);
+  assert(std::abs(col_b.burst_size - 5.0e4) < 1e-9);
 
   // ColIa: pI 7.2 → NEUTRAL
   auto col_ia = PlasmidLibrary::colicin_Ia();
@@ -87,6 +89,8 @@ void test_plasmid_library() {
   assert(std::abs(col_ia.pI - 7.2) < 1e-6);
   assert(col_ia.bclass == BacteriocinClass::NEUTRAL);
   assert(std::abs(col_ia.protease_half_life - 1800.0) < 1e-9);
+  assert(col_ia.release_mode == ReleaseMode::PHAGE_LYSIS);
+  assert(std::abs(col_ia.burst_size - 5.0e4) < 1e-9);
 
   // ColM: pI 9.3 → LETHAL_CORE
   auto col_m = PlasmidLibrary::colicin_M();

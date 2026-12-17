@@ -1,0 +1,38 @@
+{
+ "array_job_id": "f6946cfc-a863-41a6-9b9e-c12bb502d1e0",
+ "array_size": 280,
+ "authorization": "investigator_authorized_ws2a_confirmation_v2_full_280_arm_array",
+ "checkpoint_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/checkpoints",
+ "execution_source_sha": "50905c067a4189915baacf687bf1c0784098045b",
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8935d011eb12e8cbc2c3ee449ddef469d4f083167fda45aac9284cd2109bbcaf",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/inputs",
+ "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-ws2a-confirmation-v2:1",
+ "job_name": "spec14-ws2a-confirmation-v2-50905c06",
+ "job_queue": "gutibm-gpu-campaign",
+ "manifest_sha256": "6fb50c283ace25a2527464afc7f0621503cf287d63ac2224546f1093fcd0fedb",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs",
+ "package": "spec14_workstream2a_confirmation_v2_locked_physics",
+ "paired_seed_count": 20,
+ "queue_shape": {
+  "compute_environments": [
+   {
+    "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+    "instanceTypes": [
+     "g5.2xlarge"
+    ],
+    "maxvCpus": 16,
+    "name": "gutibm-gpu-campaign-spot-g52",
+    "state": "ENABLED",
+    "status": "VALID",
+    "type": "SPOT"
+   }
+  ],
+  "g5_2xlarge_packing_concurrency_per_environment": 2,
+  "job_vcpus": 8,
+  "queue": "gutibm-gpu-campaign",
+  "queue_state": "ENABLED",
+  "queue_status": "VALID"
+ },
+ "run_id": "061f0831c529",
+ "submitted_at_epoch": 1797506893
+}
