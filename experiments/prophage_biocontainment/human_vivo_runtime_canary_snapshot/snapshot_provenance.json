@@ -1,0 +1,5 @@
+{
+ "max_rows_per_arm": 500,
+ "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
+ "summary_csv_policy": "at most 500 rows per arm; rows are evenly spaced and the final row is always retained"
+}
