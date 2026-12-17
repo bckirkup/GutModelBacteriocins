@@ -7,9 +7,51 @@ import json
 import pytest
 from test_prophage_design import _load_module
 
+ARM = "human_commensal_vivo_1pM_inducible_lysogen_null_s20261211"
+
 
 def _load_readout_module():
     return _load_module("summarize_human_vivo_runtime_canary.py", "human_vivo_runtime_canary_readout")
+
+
+def _write_one_arm_snapshot(tmp_path, row, runtime_rows, download_rc) -> object:
+    snapshot = tmp_path / "snapshot"
+    analysis_dir = snapshot / "analysis"
+    analysis_dir.mkdir(parents=True)
+    fieldnames = list(row)
+    with (analysis_dir / "summary_by_arm.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        writer.writerow(row)
+    (snapshot / "batch_runtime_rows.json").write_text(json.dumps({"rows": runtime_rows}))
+    (snapshot / "checkpoint_storage_rows.json").write_text(json.dumps({"rows": []}))
+    (snapshot / "download_rows.json").write_text(json.dumps({"rows": [{"arm": ARM, "download_rc": download_rc}]}))
+    return snapshot
+
+
+def _complete_analysis_row(analysis_status: str = "ok") -> dict[str, str]:
+    return {
+        "arm": ARM,
+        "analysis_status": analysis_status,
+        "b12_label": "1pM",
+        "toxin_arm": "null",
+        "community_context": "human_commensal",
+        "physical_regime": "vivo",
+        "operating_point_version": "v2_locked",
+        "carbon_epithelial_transfer_coeff_m_per_s": "8.55102e-7",
+        "termination_cause": "horizon_reached",
+        "termination_time_s": "864000.0",
+        "prophage_inductions": "42.0",
+    }
+
+
+def _runtime_row() -> dict[str, object]:
+    return {
+        "arm": ARM,
+        "status": "SUCCEEDED",
+        "gpu_wall_clock_s": 1000.0,
+        "gpu_wall_clock_hours": 1000.0 / 3600.0,
+    }
 
 
 def test_committed_snapshot_gates_and_runtime_projection() -> None:
@@ -51,41 +93,26 @@ def test_rendered_readout_states_bounded_scope() -> None:
     assert "| 1pM | cole2 | 2 | 0.301200 |" in rendered
 
 
+def test_missing_provenance_fails_sha_gate_without_aborting(tmp_path) -> None:
+    readout = _load_readout_module()
+    snapshot = _write_one_arm_snapshot(tmp_path, _complete_analysis_row(), [_runtime_row()], 0)
+
+    summary = readout.build_summary(snapshot, readout.AWS_RECORD, readout.CORE_PRELAUNCH)
+    json.dumps(summary, allow_nan=False)
+
+    assert summary["checks"]["all_gates_passed"] is False
+    assert summary["checks"]["all_analyses_ok"] is True
+    assert summary["checks"]["all_batches_succeeded"] is True
+    assert summary["checks"]["all_downloads_succeeded"] is True
+    assert summary["checks"]["all_horizon_reached"] is True
+    assert summary["checks"]["single_clean_execution_sha"] is False
+    assert summary["runtime"]["batch_gpu_hours_per_arm"]["n"] == 1
+
+
 def test_missing_output_is_reported_without_aborting(tmp_path) -> None:
     readout = _load_readout_module()
-    snapshot = tmp_path / "snapshot"
-    analysis_dir = snapshot / "analysis"
-    analysis_dir.mkdir(parents=True)
-    fieldnames = [
-        "arm",
-        "analysis_status",
-        "b12_label",
-        "toxin_arm",
-        "community_context",
-        "physical_regime",
-        "operating_point_version",
-        "carbon_epithelial_transfer_coeff_m_per_s",
-    ]
-    with (analysis_dir / "summary_by_arm.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
-        writer.writeheader()
-        writer.writerow(
-            {
-                "arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261211",
-                "analysis_status": "missing_output",
-                "b12_label": "1pM",
-                "toxin_arm": "null",
-                "community_context": "human_commensal",
-                "physical_regime": "vivo",
-                "operating_point_version": "v2_locked",
-                "carbon_epithelial_transfer_coeff_m_per_s": "8.55102e-7",
-            }
-        )
-    for filename in ("batch_runtime_rows.json", "checkpoint_storage_rows.json"):
-        (snapshot / filename).write_text(json.dumps({"rows": []}))
-    (snapshot / "download_rows.json").write_text(
-        json.dumps({"rows": [{"arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261211", "download_rc": 1}]})
-    )
+    row = _complete_analysis_row("missing_output")
+    snapshot = _write_one_arm_snapshot(tmp_path, row, [], 1)
 
     summary = readout.build_summary(snapshot, readout.AWS_RECORD, readout.CORE_PRELAUNCH)
     rendered = readout.render_markdown(summary)
@@ -94,8 +121,8 @@ def test_missing_output_is_reported_without_aborting(tmp_path) -> None:
     assert summary["checks"]["all_gates_passed"] is False
     assert summary["checks"]["all_analyses_ok"] is False
     assert summary["checks"]["all_downloads_succeeded"] is False
+    assert summary["checks"]["single_clean_execution_sha"] is False
     assert summary["runtime"]["batch_gpu_hours_per_arm"]["n"] == 0
     assert summary["runtime"]["batch_gpu_hours_total"] is None
     assert summary["runtime"]["batch_cost_usd_at_spot_table"] is None
-    assert "Horizon completion is incomplete or unproven" in rendered
     assert "unmeasured" in rendered

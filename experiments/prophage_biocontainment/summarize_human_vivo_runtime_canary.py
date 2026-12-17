@@ -138,7 +138,9 @@ def completion_checks(
         "all_analyses_ok": all(row.get("analysis_status") == "ok" for row in rows),
         "all_batches_succeeded": all(row.get("batch_status") == "SUCCEEDED" for row in rows),
         "all_downloads_succeeded": all(int(row["download_rc"]) == 0 for row in download_rows),
-        "single_clean_execution_sha": provenance_shas == {expected_sha},
+        "single_clean_execution_sha": (
+            sum(1 for row in rows if row.get("git_sha_full")) == len(rows) and provenance_shas == {expected_sha}
+        ),
         "all_horizon_reached": all(row.get("termination_cause") == "horizon_reached" for row in rows),
         "all_full_10_day_horizon": all(
             math.isclose(optional_float(row, "termination_time_s"), 864000.0, rel_tol=0.0, abs_tol=1e-9) for row in rows
