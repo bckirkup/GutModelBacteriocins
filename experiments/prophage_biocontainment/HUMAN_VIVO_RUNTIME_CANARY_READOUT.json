@@ -1,0 +1,372 @@
+{
+ "array_job_id": "f8bf3da2-c729-4a2d-9257-ba0f5e3de9db",
+ "aws_identity": {
+  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-prophage-canary:4",
+  "job_name": "spec14-prophage-human-vivo-runtime-canary-50905c06",
+  "job_queue": "gutibm-gpu-campaign"
+ },
+ "by_condition": [
+  {
+   "b12_label": "1pM",
+   "batch_gpu_hours": {
+    "maximum": 0.32895555555555556,
+    "mean": 0.32308805555555553,
+    "median": 0.32308805555555553,
+    "minimum": 0.31722055555555556,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 893.746200299,
+    "mean": 853.245326474,
+    "median": 853.245326474,
+    "minimum": 812.744452649,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 55.0,
+    "mean": 48.5,
+    "median": 48.5,
+    "minimum": 42.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 55.0,
+    "mean": 48.5,
+    "median": 48.5,
+    "minimum": 42.0,
+    "n": 2
+   },
+   "toxin_arm": "null",
+   "virions_released": {
+    "maximum": 4646.400000000001,
+    "mean": 3424.2999999999984,
+    "median": 3424.2999999999984,
+    "minimum": 2202.1999999999957,
+    "n": 2
+   }
+  },
+  {
+   "b12_label": "1pM",
+   "batch_gpu_hours": {
+    "maximum": 0.3112844444444444,
+    "mean": 0.3011995833333333,
+    "median": 0.3011995833333333,
+    "minimum": 0.29111472222222223,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 785.580517831,
+    "mean": 758.0358026695,
+    "median": 758.0358026695,
+    "minimum": 730.491087508,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 1598.0,
+    "mean": 1529.5,
+    "median": 1529.5,
+    "minimum": 1461.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 427.0,
+    "mean": 387.0,
+    "median": 387.0,
+    "minimum": 347.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 59.0,
+    "mean": 54.5,
+    "median": 54.5,
+    "minimum": 50.0,
+    "n": 2
+   },
+   "toxin_arm": "cole2",
+   "virions_released": {
+    "maximum": 5130.400000000004,
+    "mean": 4967.050000000001,
+    "median": 4967.050000000001,
+    "minimum": 4803.699999999999,
+    "n": 2
+   }
+  },
+  {
+   "b12_label": "1pM",
+   "batch_gpu_hours": {
+    "maximum": 0.2960711111111111,
+    "mean": 0.2909859722222222,
+    "median": 0.2909859722222222,
+    "minimum": 0.2859008333333333,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 739.355774759,
+    "mean": 724.9353417485,
+    "median": 724.9353417485,
+    "minimum": 710.514908738,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 536.0,
+    "mean": 447.0,
+    "median": 447.0,
+    "minimum": 358.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 600.0,
+    "mean": 525.0,
+    "median": 525.0,
+    "minimum": 450.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 55.0,
+    "mean": 45.5,
+    "median": 45.5,
+    "minimum": 36.0,
+    "n": 2
+   },
+   "toxin_arm": "cole1",
+   "virions_released": {
+    "maximum": 895.4000000000008,
+    "mean": 804.6500000000008,
+    "median": 804.6500000000008,
+    "minimum": 713.9000000000007,
+    "n": 2
+   }
+  },
+  {
+   "b12_label": "1uM",
+   "batch_gpu_hours": {
+    "maximum": 0.3295883333333333,
+    "mean": 0.3290226388888889,
+    "median": 0.3290226388888889,
+    "minimum": 0.32845694444444445,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 914.851638615,
+    "mean": 888.1800814705,
+    "median": 888.1800814705,
+    "minimum": 861.508524326,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "minimum": 0.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 55.0,
+    "mean": 51.0,
+    "median": 51.0,
+    "minimum": 47.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 55.0,
+    "mean": 51.0,
+    "median": 51.0,
+    "minimum": 47.0,
+    "n": 2
+   },
+   "toxin_arm": "null",
+   "virions_released": {
+    "maximum": 4864.2000000000035,
+    "mean": 4537.5,
+    "median": 4537.5,
+    "minimum": 4210.799999999996,
+    "n": 2
+   }
+  },
+  {
+   "b12_label": "1uM",
+   "batch_gpu_hours": {
+    "maximum": 0.3292483333333333,
+    "mean": 0.32501319444444443,
+    "median": 0.32501319444444443,
+    "minimum": 0.32077805555555555,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 871.465182534,
+    "mean": 849.973515543,
+    "median": 849.973515543,
+    "minimum": 828.481848552,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 5.0,
+    "mean": 2.5,
+    "median": 2.5,
+    "minimum": 0.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 333.0,
+    "mean": 230.5,
+    "median": 230.5,
+    "minimum": 128.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 89.0,
+    "mean": 60.5,
+    "median": 60.5,
+    "minimum": 32.0,
+    "n": 2
+   },
+   "toxin_arm": "cole2",
+   "virions_released": {
+    "maximum": 6086.300000000002,
+    "mean": 5626.500000000002,
+    "median": 5626.500000000002,
+    "minimum": 5166.700000000002,
+    "n": 2
+   }
+  },
+  {
+   "b12_label": "1uM",
+   "batch_gpu_hours": {
+    "maximum": 0.3296969444444444,
+    "mean": 0.3277041666666667,
+    "median": 0.3277041666666667,
+    "minimum": 0.3257113888888889,
+    "n": 2
+   },
+   "internal_wall_seconds": {
+    "maximum": 889.076684228,
+    "mean": 860.9027409949999,
+    "median": 860.9027409949999,
+    "minimum": 832.728797762,
+    "n": 2
+   },
+   "mortality_colicin": {
+    "maximum": 33.0,
+    "mean": 27.5,
+    "median": 27.5,
+    "minimum": 22.0,
+    "n": 2
+   },
+   "mortality_lysis": {
+    "maximum": 340.0,
+    "mean": 308.0,
+    "median": 308.0,
+    "minimum": 276.0,
+    "n": 2
+   },
+   "n": 2,
+   "prophage_inductions": {
+    "maximum": 56.0,
+    "mean": 51.5,
+    "median": 51.5,
+    "minimum": 47.0,
+    "n": 2
+   },
+   "toxin_arm": "cole1",
+   "virions_released": {
+    "maximum": 4852.100000000006,
+    "mean": 4640.350000000002,
+    "median": 4640.350000000002,
+    "minimum": 4428.5999999999985,
+    "n": 2
+   }
+  }
+ ],
+ "checkpoint_storage": {
+  "bytes": 462251134,
+  "inventory_error_count": 0,
+  "object_count": 159
+ },
+ "checks": {
+  "all_analyses_ok": true,
+  "all_batches_succeeded": true,
+  "all_downloads_succeeded": true,
+  "all_explicit_prophage_inductions_nonzero": true,
+  "all_full_10_day_horizon": true,
+  "all_gates_passed": true,
+  "all_horizon_reached": true,
+  "all_human_commensal_vivo": true,
+  "all_locked_transfer_coeff": true,
+  "all_v2_locked_operating_point": true,
+  "analysis_rows": 12,
+  "single_clean_execution_sha": true
+ },
+ "core_v2_runtime_comparison": {
+  "measured_median_batch_runtime_s_per_arm": 1163.681,
+  "measured_over_prelaunch_central_ratio": 1.6506207127416326,
+  "measured_over_prelaunch_high_ratio": 1.0052808992646654,
+  "measured_substitution": {
+   "assumption": "Human-community vivo_core and vivo_targeted_sublethal arms scale like the sampled inducible-lysogen null/cole2/cole1 arms; murine vivo, vitro, and acute-SOS shards remain at their prelaunch central scenario values.",
+   "basis": "inferred planning substitution, not a measurement of unsampled cells and not a bound",
+   "cost_usd_at_spot_table": 157.682175,
+   "delta_gpu_hours_vs_prelaunch_central": 78.99575,
+   "human_targeted_sublethal_arms": 20,
+   "human_vivo_core_arms": 600,
+   "measured_substituted_human_gpu_hours": 200.41172777777777,
+   "prior_human_central_gpu_hours": 121.41597777777777,
+   "total_gpu_hours": 375.43375000000003,
+   "wall_days_at_two_concurrent_gpus": 7.821536458333334,
+   "wall_hours_at_two_concurrent_gpus": 187.71687500000002
+  },
+  "prelaunch_central_runtime_s_per_vivo_arm": 704.996,
+  "prelaunch_high_runtime_s_per_vivo_arm": 1157.568,
+  "prelaunch_total_central_cost_usd": 124.5,
+  "prelaunch_total_central_gpu_hours": 296.438,
+  "prelaunch_total_high_cost_usd": 257.52,
+  "prelaunch_total_high_gpu_hours": 613.142
+ },
+ "execution_source_sha": "50905c067a4189915baacf687bf1c0784098045b",
+ "full_4200_arm_core_authorized": false,
+ "full_4200_arm_core_submitted": false,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8935d011eb12e8cbc2c3ee449ddef469d4f083167fda45aac9284cd2109bbcaf",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/inputs",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs",
+ "package": "spec14_prophage_biocontainment_human_vivo_runtime_canary",
+ "raw_hdf5_committed": false,
+ "run_id": "d4c3f9b4b76d",
+ "runtime": {
+  "batch_cost_usd_at_spot_table": 1.593491433333333,
+  "batch_gpu_hours_per_arm": {
+   "maximum": 0.3296969444444444,
+   "mean": 0.3161689351851852,
+   "median": 0.3232447222222222,
+   "minimum": 0.2859008333333333,
+   "n": 12
+  },
+  "batch_gpu_hours_total": 3.7940272222222218,
+  "batch_overhead_seconds_per_arm": {
+   "maximum": 339.8322022379999,
+   "mean": 315.66269851658336,
+   "median": 319.8322834679999,
+   "minimum": 271.6663613850001,
+   "n": 12
+  },
+  "internal_simulation_wall_seconds_per_arm": {
+   "maximum": 914.851638615,
+   "mean": 822.5454681500833,
+   "median": 830.6053231569999,
+   "minimum": 710.514908738,
+   "n": 12
+  },
+  "median_batch_seconds_per_arm": 1163.681,
+  "median_internal_seconds_per_arm": 830.6053231569999,
+  "simulated_horizon_s": 864000.0
+ }
+}

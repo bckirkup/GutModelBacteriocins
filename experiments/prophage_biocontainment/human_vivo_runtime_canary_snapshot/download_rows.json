@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 0,
+   "download_rc": 0,
+   "output_bytes": 3969207,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/0/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 1,
+   "download_rc": 0,
+   "output_bytes": 3866836,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/1/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 2,
+   "download_rc": 0,
+   "output_bytes": 3818822,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/2/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 3,
+   "download_rc": 0,
+   "output_bytes": 3818776,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/3/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole1_s20261211",
+   "array_index": 4,
+   "download_rc": 0,
+   "output_bytes": 3637510,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/4/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole1_s20261212",
+   "array_index": 5,
+   "download_rc": 0,
+   "output_bytes": 3672010,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/5/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_null_s20261211",
+   "array_index": 6,
+   "download_rc": 0,
+   "output_bytes": 4016910,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/6/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_null_s20261212",
+   "array_index": 7,
+   "download_rc": 0,
+   "output_bytes": 3969204,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/7/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole2_s20261211",
+   "array_index": 8,
+   "download_rc": 0,
+   "output_bytes": 3957929,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/8/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole2_s20261212",
+   "array_index": 9,
+   "download_rc": 0,
+   "output_bytes": 4038470,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/9/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole1_s20261211",
+   "array_index": 10,
+   "download_rc": 0,
+   "output_bytes": 3910462,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/10/output.h5.gz"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole1_s20261212",
+   "array_index": 11,
+   "download_rc": 0,
+   "output_bytes": 3913308,
+   "uri": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/outputs/11/output.h5.gz"
+  }
+ ]
+}

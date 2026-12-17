@@ -1,0 +1,112 @@
+{
+ "rows": [
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261211",
+   "array_index": 0,
+   "bytes": 40286480,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/0/"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_null_s20261212",
+   "array_index": 1,
+   "bytes": 36361050,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/1/"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole2_s20261211",
+   "array_index": 2,
+   "bytes": 37632053,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/2/"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole2_s20261212",
+   "array_index": 3,
+   "bytes": 36922569,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/3/"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole1_s20261211",
+   "array_index": 4,
+   "bytes": 38094446,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/4/"
+  },
+  {
+   "arm": "human_commensal_vivo_1pM_inducible_lysogen_cole1_s20261212",
+   "array_index": 5,
+   "bytes": 38520717,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/5/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_null_s20261211",
+   "array_index": 6,
+   "bytes": 37209615,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/6/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_null_s20261212",
+   "array_index": 7,
+   "bytes": 40383020,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/7/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole2_s20261211",
+   "array_index": 8,
+   "bytes": 37147825,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/8/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole2_s20261212",
+   "array_index": 9,
+   "bytes": 43147515,
+   "inventory_rc": 0,
+   "object_count": 14,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/9/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole1_s20261211",
+   "array_index": 10,
+   "bytes": 38576872,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/10/"
+  },
+  {
+   "arm": "human_commensal_vivo_1uM_inducible_lysogen_cole1_s20261212",
+   "array_index": 11,
+   "bytes": 37968972,
+   "inventory_rc": 0,
+   "object_count": 13,
+   "physical_regime": "vivo",
+   "prefix": "s3://gutibm-outputs-994254241749/prophage_biocontainment_human_vivo_runtime_canary/50905c06/d4c3f9b4b76d/checkpoints/11/"
+  }
+ ]
+}
