@@ -214,7 +214,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         "smoke_carbon_feed_mol_m3", "smoke_dilution_rate_per_h",
     ]
     with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -35,5 +35,5 @@ Status: **PASS** pathway-firing gate at `6 h`; this is not an ecological outcome
 - Legacy plasmid-hazard inductions total: `0` (must be zero).
 - Producer receptor-mediated kills: ColIa `16`, ColB `1`.
 - Carbon feed `0.005 mol/m^3`; dilution `0.4 h^-1`.
-- Execution source `4f4afafd0963d4535b1120a95eb54418a24b5517`; `gut_ibm` SHA-256 `2b6d0c86b2786904abdc3919184fe4b53ebf5ebc240740ef6741d503935d09b4`.
+- Execution source `50905c067a4189915baacf687bf1c0784098045b`; `gut_ibm` SHA-256 `2b6d0c86b2786904abdc3919184fe4b53ebf5ebc240740ef6741d503935d09b4`.
 - Raw HDF5 files were reduced in the ignored smoke work directory and deleted; only this table, CSV, and JSON are committed.
