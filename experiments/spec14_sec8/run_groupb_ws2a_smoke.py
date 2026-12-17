@@ -14,6 +14,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 import time
@@ -39,6 +40,7 @@ INPUT_JSON = "input.json"
 TREATMENTS = ("colIa_producer", "colIa_kill_null", "colB_producer", "colB_kill_null", "null")
 DEFAULT_SEEDS = list(range(20261201, 20261206))
 REQUIRED_SUMMARY_DATASETS = {"n_by_type", "time", "events", "mean_receptor_expr"}
+CLEAN_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -255,7 +257,7 @@ def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str,
     gates = {
         "all_rows_complete": len(complete) == len(rows),
         "single_binary_git_sha": single_git_sha,
-        "clean_binary_git_sha": single_git_sha and not git_shas[0].endswith("-dirty"),
+        "clean_binary_git_sha": single_git_sha and CLEAN_GIT_SHA_RE.fullmatch(git_shas[0]) is not None,
         "zero_dysbiosis_halts": not dysbiosis,
         "zero_legacy_plasmid_hazard_inductions": math.isclose(legacy, 0.0, abs_tol=1e-12),
         "nonzero_explicit_prophage_inductions": prophage > 0.0,
@@ -274,7 +276,7 @@ def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str,
         "horizon_hours": args.horizon_hours,
         "carbon_feed_mol_m3": args.carbon_feed if args.carbon_feed is not None else 5.0e-3,
         "dilution_per_h": args.dilution_per_h if args.dilution_per_h is not None else 0.4,
-        "execution_source_sha": git_shas[0] if single_git_sha else None,
+        "execution_source_sha": git_shas[0] if single_git_sha and CLEAN_GIT_SHA_RE.fullmatch(git_shas[0]) else None,
         "binary_git_shas": git_shas,
         "package_execution_source_sha": read_json(args.package_dir / "manifest.json").get("execution_source_sha"),
         "gut_ibm_sha256": args.gut_ibm_sha256,
