@@ -435,6 +435,14 @@ def aws_record_write_path(record_path: Path, default_path: Path, dry_run: bool) 
     return record_path
 
 
+def canary_job_kind(package: str) -> str:
+    if package == VIVO_VERIFICATION_PACKAGE:
+        return "vivo-verification"
+    if package == HUMAN_VIVO_RUNTIME_PACKAGE:
+        return "human-vivo-runtime-canary"
+    return "two-cell-canary"
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     manifest = load_manifest(args.package_dir)
     if manifest.get("package") not in ACCEPTED_PACKAGES:
@@ -453,12 +461,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     batch, s3, ecr = aws_clients()
     array_size = validated_array_size(manifest)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
-    if manifest.get("package") == VIVO_VERIFICATION_PACKAGE:
-        job_kind = "vivo-verification"
-    elif manifest.get("package") == HUMAN_VIVO_RUNTIME_PACKAGE:
-        job_kind = "human-vivo-runtime-canary"
-    else:
-        job_kind = "two-cell-canary"
+    job_kind = canary_job_kind(str(manifest.get("package")))
     job_name = f"spec14-prophage-{job_kind}-{short_sha}"
     record = {
         "array_job_id": None,
