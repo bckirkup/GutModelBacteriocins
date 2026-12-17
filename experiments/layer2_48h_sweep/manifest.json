@@ -1,6 +1,6 @@
 {
   "campaign": "B4_layer2_48h_20seed_sweep",
-  "execution_source_sha": "980e24629a18772e8d6e08619d44b15c9d261417",
+  "execution_source_sha": "92ea8c58785fb8be4466b717772dad94e9ff7cfc",
   "compute_policy": {
     "instance_type": "c6i.large",
     "purchase_option": "SPOT",
@@ -19,7 +19,14 @@
     "qssa.drift_envelope_policy": "auto",
     "closure.enforce_reaction_clip": true,
     "qssa.fmm_near_cutoff": 2e-05,
-    "layer2.bloom_factor": 100.0
+    "layer2.bloom_factor": 100.0,
+    "b12.initial_conc": 1e-09,
+    "receptor.btub_competitor_conc": 1e-09,
+    "metabolism.b12_growth_essential": false,
+    "layer2.live_physics_mode": "inherit",
+    "layer2.live_oxygen_preset": "tissue_robin_healthy",
+    "layer2.agent_loss_fraction": 0.2,
+    "layer2.invalid_patch_fraction_stop": 1.0
   },
   "cell_ids": [
     "producer_seed20261221",

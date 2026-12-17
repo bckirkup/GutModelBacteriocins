@@ -11,10 +11,27 @@ physics.
 - `metabolism.acid_inhibition_Ki = 2.0`
 - `layer3.reattach_p0 = 5.0e-4`
 - `layer2.bloom_factor = 100.0`
-- `layer2.live_physics_mode = "ladder_delivery"`
+- `layer2.live_physics_mode = "inherit"`
+- `layer2.live_oxygen_preset = "tissue_robin_healthy"`
+- `layer2.agent_loss_fraction = 0.2`
+- `layer2.invalid_patch_fraction_stop = 1.0`
+- `b12.initial_conc = 1.0e-9`
+- `receptor.btub_competitor_conc = 1.0e-9`
+- `metabolism.b12_growth_essential = false`
 - `qssa.drift_envelope_policy = "auto"`
 - `closure.enforce_reaction_clip = true`
 - `qssa.fmm_near_cutoff = 20.0e-6`
+
+The repaired generator matches the PR #529 live-canary operating point inside
+each audit incubator: 60 µm cubic live patches, full initial patch occupancy,
+a 120-cell seeded pool, 2 h transit, reattachment 0.5, establishment 0.05,
+hourly audits, and 12 crypt-first populated live audit slots selected by the
+same seeded patch-type stream. The sweep intentionally retains its 100-patch
+segment width; the canary-matched corrections are the live incubator physics,
+initial seeding, retention, and audit-slot selection, not the segment width.
+The corrinoid axis uses the canonical effective-free 1 pM pool for BtuB
+competition while decoupling B12 growth essentiality, so ColE2 is not made
+artificially inert by the shipped bulk-corrinoid shielding default.
 
 The committed compact `manifest.json` summarizes the regenerable 40-cell input
 manifest. The full numbered input JSONs are generated bulk under `out/` and are

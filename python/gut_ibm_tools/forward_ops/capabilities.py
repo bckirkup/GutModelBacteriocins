@@ -1,9 +1,9 @@
 """Machine-readable forward_ops capability summary for held-out empirical scoring.
 
-Maps all 32 held-out empirical targets (Pillar 2 MUC-QPCR-01..04,
-MUC-16S-01..05, SPAT-01..08, LONG-01..08, COL-01..07) to their forward
+Maps all 32 authoritative held-out falsification targets to their forward
 operators, target scopes, and evaluability status so Workbench can re-score
-targets cleanly without silent denominator pooling.
+targets cleanly without silent denominator pooling. Calibration or purely
+observational rows are not counted as held-out targets.
 """
 
 from __future__ import annotations
@@ -60,29 +60,24 @@ def _pillar2_qpcr_targets() -> list[dict[str, Any]]:
             required_matrix="biopsy",
             notes="Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
         )
-        for idx in range(1, 5)
+        for idx in range(1, 4)
     ]
 
 
 def _pillar2_16s_targets() -> list[dict[str, Any]]:
     targets: list[dict[str, Any]] = []
-    for idx in range(1, 6):
-        is_eval = idx in (1, 3, 5)
+    for idx in (1, 3, 5):
         targets.append(
             _target_entry(
                 f"MUC-16S-{idx:02d}",
                 "pillar2_mucosal_16s",
-                evaluable=is_eval,
-                operator_module=_UNITS_MOD if is_eval else None,
-                operator_function="convert_whole_microbiome_relative_abundance" if is_eval else None,
+                evaluable=True,
+                operator_module=_UNITS_MOD,
+                operator_function="convert_whole_microbiome_relative_abundance",
                 target_scope="whole_microbiome",
                 required_unit="relative_abundance_percent",
                 required_matrix="mucus",
-                notes=(
-                    "Whole-microbiome compositional 16S converter + mucus strata partition."
-                    if is_eval
-                    else "Requires multi-taxon anaerobic species dynamics beyond VBF continuum."
-                ),
+                notes="Whole-microbiome compositional 16S converter + mucus strata partition.",
             )
         )
     return targets
@@ -90,7 +85,7 @@ def _pillar2_16s_targets() -> list[dict[str, Any]]:
 
 def _pillar2_spatial_targets() -> list[dict[str, Any]]:
     targets: list[dict[str, Any]] = []
-    for idx in range(1, 9):
+    for idx in (2, 3, 4, 5, 8):
         if idx == 8:
             targets.append(
                 _target_entry(
@@ -105,7 +100,7 @@ def _pillar2_spatial_targets() -> list[dict[str, Any]]:
                     notes="75 um 2D open-FOV crypt lattice (<12.2% E. coli), growth-coupled rRNA + 17% unprobed flora, radial z-slice export.",
                 )
             )
-        elif idx in (1, 2):
+        elif idx == 2:
             targets.append(
                 _target_entry(
                     f"SPAT-{idx:02d}",
@@ -138,7 +133,7 @@ def _pillar2_spatial_targets() -> list[dict[str, Any]]:
 
 def _pillar3_longitudinal_targets() -> list[dict[str, Any]]:
     targets: list[dict[str, Any]] = []
-    for idx in range(1, 9):
+    for idx in (1, 2, 4, 5, 6, 7, 8):
         scope = "strain_within_e_coli" if idx <= 5 else "multi_species_gut"
         unit = "strain_fraction" if idx <= 5 else "relative_abundance_percent"
         targets.append(
@@ -162,7 +157,7 @@ def _pillar4_colicin_targets() -> list[dict[str, Any]]:
         7: (_HIERARCHY_MOD, "split_hierarchical_scoring", "strain_within_e_coli", "strain_fraction", "feces", "Cage/mouse/pellet 1% LOD dominant-strain replacement (Kirkup & Riley 2004)."),
     }
     targets: list[dict[str, Any]] = []
-    for idx in range(1, 8):
+    for idx in (1, 4, 5, 6, 7):
         if idx in col_evaluable:
             mod, fn, scope, unit, matrix, note = col_evaluable[idx]
             targets.append(
@@ -195,6 +190,146 @@ def _pillar4_colicin_targets() -> list[dict[str, Any]]:
     return targets
 
 
+def _authoritative_missing_targets() -> list[dict[str, Any]]:
+    """Held-out falsification rows omitted by PR #537's sequential-ID registry."""
+    mucus_strata_note = (
+        "Whole-microbiome z-resolved densities can be partitioned with the existing "
+        "deep/superficial mucus-strata converter; no taxon-resolved multi-species claim is made."
+    )
+    entries = [
+        _target_entry(
+            "SPAT-09",
+            "pillar1_spatial_organization",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="whole_microbiome",
+            required_unit="sterile_inner_mucus_depth",
+            required_matrix="mucus",
+            notes=(
+                "Not yet evaluable: repository evidence defines SPAT-09 as inner-mucus "
+                "penetration/a bacteria-impenetrable sterile mucus barrier, while the existing "
+                "mucus-strata converter only reports deep/superficial density ratios in the "
+                "simulated viable niche. Unblocking requires a z-resolved inner-mucus penetration "
+                "or sterile-depth observation operator with an explicit estimand."
+            ),
+        ),
+        _target_entry(
+            "SPAT-DS-01",
+            "pillar1_spatial_organization",
+            evaluable=True,
+            operator_module=_UNITS_MOD,
+            operator_function="convert_mucus_strata",
+            target_scope="whole_microbiome",
+            required_unit="superficial_to_deep_ratio",
+            required_matrix="mucus",
+            notes="Deep/superficial whole-community mucus stratification row. " + mucus_strata_note,
+        ),
+        _target_entry(
+            "SPAT-DS-02",
+            "pillar1_spatial_organization",
+            evaluable=True,
+            operator_module=_UNITS_MOD,
+            operator_function="convert_mucus_strata",
+            target_scope="whole_microbiome",
+            required_unit="superficial_to_deep_ratio",
+            required_matrix="mucus",
+            notes="Second deep/superficial whole-community mucus stratification row. " + mucus_strata_note,
+        ),
+        _target_entry(
+            "TR-12",
+            "pillar3_transit_turnover",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="focal_e_coli",
+            required_unit="producer_frequency",
+            required_matrix="feces",
+            notes=(
+                "Not yet evaluable: forward_ops has no cross-host transit-turnover operator "
+                "mapping regional transit time to colicin-producer frequency; unblocking requires "
+                "a host-transit campaign exporter plus producer-phenotype scoring."
+            ),
+        ),
+        _target_entry(
+            "HOST-ECO-01",
+            "pillar3_host_ecology",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="focal_e_coli",
+            required_unit="unspecified",
+            required_matrix="host_sample",
+            notes=(
+                "Not yet evaluable: the repository has no authoritative forward operator for this "
+                "host-ecology focal-E.-coli measurement; unblocking requires the target assay "
+                "definition and a Layer-3 host-sample exporter with explicit units/matrix."
+            ),
+        ),
+        _target_entry(
+            "HOST-ECO-02",
+            "pillar3_host_ecology",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="focal_e_coli",
+            required_unit="unspecified",
+            required_matrix="host_sample",
+            notes=(
+                "Not yet evaluable: the repository has no authoritative forward operator for this "
+                "host-ecology focal-E.-coli measurement; unblocking requires the target assay "
+                "definition and a Layer-3 host-sample exporter with explicit units/matrix."
+            ),
+        ),
+        _target_entry(
+            "KIN-COL-09",
+            "pillar4_colicin_kinetics",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="colicin_e2_operon",
+            required_unit="operon_induction_kinetic",
+            required_matrix="in_vitro_culture",
+            notes=(
+                "Not yet evaluable: forward_ops has no ColE2 operon reporter/induction-state "
+                "operator or SOS-to-lysis timing exporter; unblocking requires a single-cell "
+                "operon-kinetics observation model."
+            ),
+        ),
+        _target_entry(
+            "KIN-COL-10",
+            "pillar4_colicin_kinetics",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="focal_e_coli",
+            required_unit="kinetic_rate",
+            required_matrix="in_vitro_culture",
+            notes=(
+                "Not yet evaluable: CFU/qPCR observation operators do not by themselves estimate "
+                "the target colicin kinetic rate; unblocking requires a time-series kinetic-fit "
+                "operator with an explicit mass-action or lysis-release estimand."
+            ),
+        ),
+        _target_entry(
+            "KIN-COL-11",
+            "pillar4_colicin_kinetics",
+            evaluable=False,
+            operator_module=None,
+            operator_function=None,
+            target_scope="focal_e_coli",
+            required_unit="kinetic_rate",
+            required_matrix="in_vitro_culture",
+            notes=(
+                "Not yet evaluable: CFU/qPCR observation operators do not by themselves estimate "
+                "the target colicin kinetic rate; unblocking requires a time-series kinetic-fit "
+                "operator with an explicit mass-action or lysis-release estimand."
+            ),
+        ),
+    ]
+    return entries
+
+
 def _build_target_catalog() -> list[dict[str, Any]]:
     return (
         _pillar2_qpcr_targets()
@@ -202,6 +337,7 @@ def _build_target_catalog() -> list[dict[str, Any]]:
         + _pillar2_spatial_targets()
         + _pillar3_longitudinal_targets()
         + _pillar4_colicin_targets()
+        + _authoritative_missing_targets()
     )
 
 

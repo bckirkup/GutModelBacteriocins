@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "summary": {
     "total_held_out_targets": 32,
-    "evaluable_targets": 19,
-    "evaluable_fraction": 0.5938,
+    "evaluable_targets": 18,
+    "evaluable_fraction": 0.5625,
     "baseline_evaluable_targets": 1,
     "meets_50pct_gate": true
   },
@@ -77,17 +77,6 @@
       "notes": "Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters."
     },
     {
-      "target_id": "MUC-QPCR-04",
-      "pillar": "pillar2_mucosal_qpcr",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.units",
-      "operator_function": "convert_16s_operon_copies",
-      "target_scope": "focal_e_coli",
-      "required_unit": "qpcr_copies_per_mg",
-      "required_matrix": "biopsy",
-      "notes": "Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters."
-    },
-    {
       "target_id": "MUC-16S-01",
       "pillar": "pillar2_mucosal_16s",
       "evaluable": true,
@@ -97,17 +86,6 @@
       "required_unit": "relative_abundance_percent",
       "required_matrix": "mucus",
       "notes": "Whole-microbiome compositional 16S converter + mucus strata partition."
-    },
-    {
-      "target_id": "MUC-16S-02",
-      "pillar": "pillar2_mucosal_16s",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "whole_microbiome",
-      "required_unit": "relative_abundance_percent",
-      "required_matrix": "mucus",
-      "notes": "Requires multi-taxon anaerobic species dynamics beyond VBF continuum."
     },
     {
       "target_id": "MUC-16S-03",
@@ -121,17 +99,6 @@
       "notes": "Whole-microbiome compositional 16S converter + mucus strata partition."
     },
     {
-      "target_id": "MUC-16S-04",
-      "pillar": "pillar2_mucosal_16s",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "whole_microbiome",
-      "required_unit": "relative_abundance_percent",
-      "required_matrix": "mucus",
-      "notes": "Requires multi-taxon anaerobic species dynamics beyond VBF continuum."
-    },
-    {
       "target_id": "MUC-16S-05",
       "pillar": "pillar2_mucosal_16s",
       "evaluable": true,
@@ -141,17 +108,6 @@
       "required_unit": "relative_abundance_percent",
       "required_matrix": "mucus",
       "notes": "Whole-microbiome compositional 16S converter + mucus strata partition."
-    },
-    {
-      "target_id": "SPAT-01",
-      "pillar": "pillar2_spatial_fish",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.microscopy",
-      "operator_function": "export_radial_z_slices",
-      "target_scope": "focal_e_coli",
-      "required_unit": "cells_per_ml",
-      "required_matrix": "mucus",
-      "notes": "Optical z-sectioning + radial mucus depth profile."
     },
     {
       "target_id": "SPAT-02",
@@ -198,28 +154,6 @@
       "notes": "Requires explicit multi-species taxon-specific FISH co-localization beyond single-continuum VBF."
     },
     {
-      "target_id": "SPAT-06",
-      "pillar": "pillar2_spatial_fish",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "multi_species_gut",
-      "required_unit": "cells_per_ml",
-      "required_matrix": "mucus",
-      "notes": "Requires explicit multi-species taxon-specific FISH co-localization beyond single-continuum VBF."
-    },
-    {
-      "target_id": "SPAT-07",
-      "pillar": "pillar2_spatial_fish",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "multi_species_gut",
-      "required_unit": "cells_per_ml",
-      "required_matrix": "mucus",
-      "notes": "Requires explicit multi-species taxon-specific FISH co-localization beyond single-continuum VBF."
-    },
-    {
       "target_id": "SPAT-08",
       "pillar": "pillar2_spatial_fish",
       "evaluable": true,
@@ -243,17 +177,6 @@
     },
     {
       "target_id": "LONG-02",
-      "pillar": "pillar3_longitudinal",
-      "evaluable": true,
-      "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
-      "operator_function": "split_hierarchical_scoring",
-      "target_scope": "strain_within_e_coli",
-      "required_unit": "strain_fraction",
-      "required_matrix": "feces",
-      "notes": "Explicit strain_within_e_coli hierarchical detection/censoring scoring."
-    },
-    {
-      "target_id": "LONG-03",
       "pillar": "pillar3_longitudinal",
       "evaluable": true,
       "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
@@ -330,28 +253,6 @@
       "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
     },
     {
-      "target_id": "COL-02",
-      "pillar": "pillar4_colicin_ecology",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "strain_within_e_coli",
-      "required_unit": "strain_fraction",
-      "required_matrix": "simulation_snapshot",
-      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
-    },
-    {
-      "target_id": "COL-03",
-      "pillar": "pillar4_colicin_ecology",
-      "evaluable": false,
-      "operator_module": null,
-      "operator_function": null,
-      "target_scope": "strain_within_e_coli",
-      "required_unit": "strain_fraction",
-      "required_matrix": "simulation_snapshot",
-      "notes": "Benchmark measure (relative fitness / coexistence / in vitro theory) is outside forward_ops observation-operator scope."
-    },
-    {
       "target_id": "COL-04",
       "pillar": "pillar4_colicin_ecology",
       "evaluable": false,
@@ -394,6 +295,105 @@
       "required_unit": "strain_fraction",
       "required_matrix": "feces",
       "notes": "Cage/mouse/pellet 1% LOD dominant-strain replacement (Kirkup & Riley 2004)."
+    },
+    {
+      "target_id": "SPAT-09",
+      "pillar": "pillar1_spatial_organization",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "whole_microbiome",
+      "required_unit": "sterile_inner_mucus_depth",
+      "required_matrix": "mucus",
+      "notes": "Not yet evaluable: repository evidence defines SPAT-09 as inner-mucus penetration/a bacteria-impenetrable sterile mucus barrier, while the existing mucus-strata converter only reports deep/superficial density ratios in the simulated viable niche. Unblocking requires a z-resolved inner-mucus penetration or sterile-depth observation operator with an explicit estimand."
+    },
+    {
+      "target_id": "SPAT-DS-01",
+      "pillar": "pillar1_spatial_organization",
+      "evaluable": true,
+      "operator_module": "gut_ibm_tools.forward_ops.units",
+      "operator_function": "convert_mucus_strata",
+      "target_scope": "whole_microbiome",
+      "required_unit": "superficial_to_deep_ratio",
+      "required_matrix": "mucus",
+      "notes": "Deep/superficial whole-community mucus stratification row. Whole-microbiome z-resolved densities can be partitioned with the existing deep/superficial mucus-strata converter; no taxon-resolved multi-species claim is made."
+    },
+    {
+      "target_id": "SPAT-DS-02",
+      "pillar": "pillar1_spatial_organization",
+      "evaluable": true,
+      "operator_module": "gut_ibm_tools.forward_ops.units",
+      "operator_function": "convert_mucus_strata",
+      "target_scope": "whole_microbiome",
+      "required_unit": "superficial_to_deep_ratio",
+      "required_matrix": "mucus",
+      "notes": "Second deep/superficial whole-community mucus stratification row. Whole-microbiome z-resolved densities can be partitioned with the existing deep/superficial mucus-strata converter; no taxon-resolved multi-species claim is made."
+    },
+    {
+      "target_id": "TR-12",
+      "pillar": "pillar3_transit_turnover",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "focal_e_coli",
+      "required_unit": "producer_frequency",
+      "required_matrix": "feces",
+      "notes": "Not yet evaluable: forward_ops has no cross-host transit-turnover operator mapping regional transit time to colicin-producer frequency; unblocking requires a host-transit campaign exporter plus producer-phenotype scoring."
+    },
+    {
+      "target_id": "HOST-ECO-01",
+      "pillar": "pillar3_host_ecology",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "focal_e_coli",
+      "required_unit": "unspecified",
+      "required_matrix": "host_sample",
+      "notes": "Not yet evaluable: the repository has no authoritative forward operator for this host-ecology focal-E.-coli measurement; unblocking requires the target assay definition and a Layer-3 host-sample exporter with explicit units/matrix."
+    },
+    {
+      "target_id": "HOST-ECO-02",
+      "pillar": "pillar3_host_ecology",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "focal_e_coli",
+      "required_unit": "unspecified",
+      "required_matrix": "host_sample",
+      "notes": "Not yet evaluable: the repository has no authoritative forward operator for this host-ecology focal-E.-coli measurement; unblocking requires the target assay definition and a Layer-3 host-sample exporter with explicit units/matrix."
+    },
+    {
+      "target_id": "KIN-COL-09",
+      "pillar": "pillar4_colicin_kinetics",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "colicin_e2_operon",
+      "required_unit": "operon_induction_kinetic",
+      "required_matrix": "in_vitro_culture",
+      "notes": "Not yet evaluable: forward_ops has no ColE2 operon reporter/induction-state operator or SOS-to-lysis timing exporter; unblocking requires a single-cell operon-kinetics observation model."
+    },
+    {
+      "target_id": "KIN-COL-10",
+      "pillar": "pillar4_colicin_kinetics",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "focal_e_coli",
+      "required_unit": "kinetic_rate",
+      "required_matrix": "in_vitro_culture",
+      "notes": "Not yet evaluable: CFU/qPCR observation operators do not by themselves estimate the target colicin kinetic rate; unblocking requires a time-series kinetic-fit operator with an explicit mass-action or lysis-release estimand."
+    },
+    {
+      "target_id": "KIN-COL-11",
+      "pillar": "pillar4_colicin_kinetics",
+      "evaluable": false,
+      "operator_module": null,
+      "operator_function": null,
+      "target_scope": "focal_e_coli",
+      "required_unit": "kinetic_rate",
+      "required_matrix": "in_vitro_culture",
+      "notes": "Not yet evaluable: CFU/qPCR observation operators do not by themselves estimate the target colicin kinetic rate; unblocking requires a time-series kinetic-fit operator with an explicit mass-action or lysis-release estimand."
     }
   ]
 }
