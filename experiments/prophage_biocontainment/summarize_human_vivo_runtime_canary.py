@@ -122,8 +122,9 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
             row.get("community_context") == "human_commensal" and row.get("physical_regime") == "vivo" for row in rows
         ),
     }
-    boolean_gates = [value for key, value in checks.items() if key != "analysis_rows"]
-    checks["all_gates_passed"] = len(rows) == 12 and all(boolean_gates)
+    checks["all_gates_passed"] = len(rows) == 12 and all(
+        value for key, value in checks.items() if key != "analysis_rows"
+    )
 
     batch_hours = [row["batch_gpu_wall_clock_hours"] for row in rows]
     internal_seconds = [row["termination_wall_seconds"] for row in rows]
