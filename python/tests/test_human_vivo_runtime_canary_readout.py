@@ -14,18 +14,19 @@ def _load_readout_module():
     return _load_module("summarize_human_vivo_runtime_canary.py", "human_vivo_runtime_canary_readout")
 
 
-def _write_one_arm_snapshot(tmp_path, row, runtime_rows, download_rc) -> object:
+def _write_snapshot(tmp_path, rows, runtime_rows, download_rc) -> object:
     snapshot = tmp_path / "snapshot"
     analysis_dir = snapshot / "analysis"
     analysis_dir.mkdir(parents=True)
-    fieldnames = list(row)
+    fieldnames = list(rows[0])
     with (analysis_dir / "summary_by_arm.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
-        writer.writerow(row)
+        writer.writerows(rows)
     (snapshot / "batch_runtime_rows.json").write_text(json.dumps({"rows": runtime_rows}))
     (snapshot / "checkpoint_storage_rows.json").write_text(json.dumps({"rows": []}))
-    (snapshot / "download_rows.json").write_text(json.dumps({"rows": [{"arm": ARM, "download_rc": download_rc}]}))
+    downloads = [{"arm": row["arm"], "download_rc": download_rc} for row in rows]
+    (snapshot / "download_rows.json").write_text(json.dumps({"rows": downloads}))
     return snapshot
 
 
@@ -95,7 +96,7 @@ def test_rendered_readout_states_bounded_scope() -> None:
 
 def test_missing_provenance_fails_sha_gate_without_aborting(tmp_path) -> None:
     readout = _load_readout_module()
-    snapshot = _write_one_arm_snapshot(tmp_path, _complete_analysis_row(), [_runtime_row()], 0)
+    snapshot = _write_snapshot(tmp_path, [_complete_analysis_row()], [_runtime_row()], 0)
 
     summary = readout.build_summary(snapshot, readout.AWS_RECORD, readout.CORE_PRELAUNCH)
     json.dumps(summary, allow_nan=False)
@@ -109,10 +110,26 @@ def test_missing_provenance_fails_sha_gate_without_aborting(tmp_path) -> None:
     assert summary["runtime"]["batch_gpu_hours_per_arm"]["n"] == 1
 
 
+def test_partial_batch_runtime_is_not_labeled_total(tmp_path) -> None:
+    readout = _load_readout_module()
+    second_arm = "human_commensal_vivo_1pM_inducible_lysogen_null_s20261212"
+    rows = [_complete_analysis_row(), {**_complete_analysis_row(), "arm": second_arm}]
+
+    snapshot = _write_snapshot(tmp_path, rows, [_runtime_row()], 0)
+    summary = readout.build_summary(snapshot, readout.AWS_RECORD, readout.CORE_PRELAUNCH)
+    rendered = readout.render_markdown(summary)
+
+    assert summary["runtime"]["batch_runtime_measured_row_count"] == 1
+    assert summary["runtime"]["batch_runtime_missing_row_count"] == 1
+    assert summary["runtime"]["batch_gpu_hours_total_is_partial"] is True
+    assert "Partial measured Batch total across 1/2 arms" in rendered
+    assert "missing usable Batch timing rows: 1" in rendered
+
+
 def test_missing_output_is_reported_without_aborting(tmp_path) -> None:
     readout = _load_readout_module()
     row = _complete_analysis_row("missing_output")
-    snapshot = _write_one_arm_snapshot(tmp_path, row, [], 1)
+    snapshot = _write_snapshot(tmp_path, [row], [], 1)
 
     summary = readout.build_summary(snapshot, readout.AWS_RECORD, readout.CORE_PRELAUNCH)
     rendered = readout.render_markdown(summary)

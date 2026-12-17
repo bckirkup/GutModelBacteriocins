@@ -183,6 +183,8 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
     measured_median_internal_s = statistics.median(internal_seconds) if internal_seconds else None
     total_batch_hours = sum(batch_hours) if batch_hours else None
     total_batch_cost = total_batch_hours * SPOT_USD_PER_G5_2XLARGE_HOUR if total_batch_hours is not None else None
+    measured_batch_runtime_rows = len(batch_hours)
+    missing_batch_runtime_rows = len(rows) - measured_batch_runtime_rows
 
     estimate = core_prelaunch["runtime_estimate"]
     vivo_shard = estimate["shards"]["vivo_core"]
@@ -258,6 +260,9 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
             "batch_gpu_hours_per_arm": distribution(batch_hours),
             "batch_gpu_hours_total": total_batch_hours,
             "batch_cost_usd_at_spot_table": total_batch_cost,
+            "batch_runtime_measured_row_count": measured_batch_runtime_rows,
+            "batch_runtime_missing_row_count": missing_batch_runtime_rows,
+            "batch_gpu_hours_total_is_partial": missing_batch_runtime_rows > 0,
             "internal_simulation_wall_seconds_per_arm": distribution(internal_seconds),
             "batch_overhead_seconds_per_arm": distribution(overhead_seconds),
             "median_batch_seconds_per_arm": measured_median_s,
@@ -298,6 +303,18 @@ def render_markdown(summary: dict[str, Any]) -> str:
     substitution = comparison["measured_substitution"]
     batch = runtime["batch_gpu_hours_per_arm"]
     overhead = runtime["batch_overhead_seconds_per_arm"]
+    if runtime["batch_gpu_hours_total_is_partial"]:
+        batch_total_line = (
+            f"- Partial measured Batch total across {runtime['batch_runtime_measured_row_count']}/{summary['checks']['analysis_rows']} arms: "
+            f"{format_optional(runtime['batch_gpu_hours_total'], '.6f')} GPU-h "
+            f"(${format_optional(runtime['batch_cost_usd_at_spot_table'], '.2f')} table price); "
+            f"missing usable Batch timing rows: {runtime['batch_runtime_missing_row_count']}."
+        )
+    else:
+        batch_total_line = (
+            f"- Canary total: {format_optional(runtime['batch_gpu_hours_total'], '.6f')} GPU-h "
+            f"(${format_optional(runtime['batch_cost_usd_at_spot_table'], '.2f')} at the declared $0.42/g5.2xlarge-h Spot table price)."
+        )
     lines = [
         "# Human-vivo runtime canary readout",
         "",
@@ -316,7 +333,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "## Measured runtime",
         "",
         f"- Batch occupancy: median {format_optional(runtime['median_batch_seconds_per_arm'], '.1f')} s/arm ({format_optional(batch.get('median'), '.6f')} GPU-h/arm), mean {format_optional(batch.get('mean'), '.6f')}, range [{format_optional(batch.get('minimum'), '.6f')}, {format_optional(batch.get('maximum'), '.6f')}] GPU-h/arm.",
-        f"- Canary total: {format_optional(runtime['batch_gpu_hours_total'], '.6f')} GPU-h (${format_optional(runtime['batch_cost_usd_at_spot_table'], '.2f')} at the declared $0.42/g5.2xlarge-h Spot table price).",
+        batch_total_line,
         f"- In-container simulation wall: median {format_optional(runtime['median_internal_seconds_per_arm'], '.1f')} s/arm; Batch overhead outside the solver median {format_optional(overhead.get('median'), '.1f')} s/arm.",
         (
             "- Every arm reached the full 864000 s (10 day) horizon; no arm terminated through the dysbiosis-density guard."

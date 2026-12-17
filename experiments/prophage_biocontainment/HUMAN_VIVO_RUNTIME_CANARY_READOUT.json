@@ -355,6 +355,7 @@
    "n": 12
   },
   "batch_gpu_hours_total": 3.7940272222222218,
+  "batch_gpu_hours_total_is_partial": false,
   "batch_overhead_seconds_per_arm": {
    "maximum": 339.8322022379999,
    "mean": 315.66269851658336,
@@ -362,6 +363,8 @@
    "minimum": 271.6663613850001,
    "n": 12
   },
+  "batch_runtime_measured_row_count": 12,
+  "batch_runtime_missing_row_count": 0,
   "internal_simulation_wall_seconds_per_arm": {
    "maximum": 914.851638615,
    "mean": 822.5454681500833,
