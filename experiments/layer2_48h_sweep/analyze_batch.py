@@ -185,6 +185,8 @@ def scan_run_log(payload: bytes) -> dict[str, Any]:
         "run_log_live_initial_slots_detected": len(live_initial_agents),
         "run_log_live_initial_agents_slot0": live_initial_agents[0] if len(live_initial_agents) > 0 else None,
         "run_log_live_initial_agents_slot1": live_initial_agents[1] if len(live_initial_agents) > 1 else None,
+        "run_log_live_initial_agents_min": min(live_initial_agents, default=None),
+        "run_log_live_initial_agents_max": max(live_initial_agents, default=None),
         "run_log_live_initial_agents_total": sum(live_initial_agents),
     }
 
@@ -336,6 +338,8 @@ def csv_text(rows: list[dict[str, Any]]) -> str:
 
 def markdown_report(analysis: dict[str, Any]) -> str:
     gates = analysis["paired_summary"]["gates"]
+    pair_summary = analysis.get("pair_diagnostic_summary", {})
+    pair_count = int(pair_summary.get("pair_count") or 0)
     lines = [
         "# B4 48 h Layer-2 CPU Spot sweep results",
         "",
@@ -350,6 +354,20 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         f"| paired treatment-null drift | {analysis['paired_summary']['paired_delta_mean']} | {gates['treatment_delta_gt_2sd_null']} |",
         f"| null drift SD | {analysis['paired_summary']['null_drift_sd']} | — |",
         f"| signal/null-SD ratio | {analysis['paired_summary']['signal_to_null_sd_ratio']} | — |",
+        "",
+        "| operational verification | value |",
+        "|---|---:|",
+        f"| `horizon_reached` cells | {analysis['termination_cause_counts'].get('horizon_reached', 0)}/{analysis['cell_count']} |",
+        f"| `population_stop` cells | {analysis['termination_cause_counts'].get('population_stop', 0)}/{analysis['cell_count']} |",
+        f"| cells with every detected live slot initially populated | {analysis['cells_with_all_live_slots_initially_populated']}/{analysis['cell_count']} |",
+        f"| cells with final patch occupancy | {analysis['final_occupied_cells']}/{analysis['cell_count']} |",
+        f"| cumulative division births | {analysis['final_births_total']} |",
+        f"| carbon `Delivery infeasible` lines | {analysis['run_log_delivery_infeasible_lines']} |",
+        f"| closure-violation lines | {analysis['run_log_closure_violation_lines']} |",
+        f"| dysbiosis lines | {analysis['run_log_dysbiosis_lines']} |",
+        f"| producer toxin-kill deaths | {pair_summary.get('producer_toxin_kill_deaths_total')} |",
+        f"| producer biological deaths | {pair_summary.get('producer_biological_deaths_total')} |",
+        f"| byte-identical producer/null timeseries pairs | {pair_summary.get('identical_timeseries_pairs')}/{pair_count} |",
         "",
         "Estimator scope: segment-wide paired drift only; no single-crypt demographic ratios.",
         "Layer-2 live-audit runs produced no Simulation HDF5 output; no fake HDF5 was created.",
@@ -405,7 +423,7 @@ def failure_interpretation(
     return (
         f"Measured facts are separated from inference here: the zero treatment signal is measured, "
         f"but it is not a biological null result because the producer effect counters are zero. "
-        f"Fixed audit slots `[0,1]` were initially empty in {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} pairs; "
+        f"All live audit slots were initially empty in {summary.get('all_live_slots_initially_empty_pairs')}/{pair_count} pairs; "
         f"in every initially nonempty slot, no division was observed at lineage censuses and every terminal lineage emigrated. "
         f"Because a divide-and-export event inside a census interval is invisible, this is not proof that zero divisions occurred. "
         f"First-hour ledger totals show {analysis['first_hour_contraction_total']} contraction departures versus "
@@ -456,7 +474,7 @@ def failure_measurement_rows(
         f"| final null segment exclusions | {analysis['null_final_segment_exclusions']}/20 |",
         "| paired treatment-null drift estimator | not computed; truncation gate failed |",
         f"| byte-identical producer/null timeseries pairs | {summary.get('identical_timeseries_pairs')}/{pair_count} |",
-        f"| seeds with both fixed live slots initially empty | {summary.get('both_live_slots_initially_empty_pairs')}/{pair_count} |",
+        f"| seeds with every live audit slot initially empty | {summary.get('all_live_slots_initially_empty_pairs')}/{pair_count} |",
         f"| producer toxin-kill deaths | {summary.get('producer_toxin_kill_deaths_total')} |",
         f"| producer biological deaths | {summary.get('producer_biological_deaths_total')} |",
         f"| nonempty-lineage cells with no census-observed division | {no_census_division_cells}/{lineage_cells} |",
@@ -603,7 +621,7 @@ def pair_diagnostic(seed: int, producer: dict[str, Any], null: dict[str, Any]) -
         "both_population_stop": same_termination(producer_term, null_term, "population_stop"),
         "producer_live_initial_agents_total": producer_agents,
         "null_live_initial_agents_total": null_agents,
-        "both_live_slots_initially_empty": both_slots_initially_empty(producer_agents, null_agents),
+        "all_live_slots_initially_empty": both_slots_initially_empty(producer_agents, null_agents),
         "producer_toxin_kill_deaths": int(producer.get("ledger_toxin_kill_deaths") or 0),
         "producer_biological_deaths": int(producer.get("ledger_biological_deaths") or 0),
         "producer_lineage_max_alive_count": int(producer.get("lineage_max_alive_count") or 0),
@@ -633,8 +651,8 @@ def summarize_pair_diagnostics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         "identical_timeseries_pairs": sum(bool(pair["identical_timeseries"]) for pair in pairs),
         "both_horizon_reached_pairs": sum(bool(pair["both_horizon_reached"]) for pair in pairs),
         "both_population_stop_pairs": sum(bool(pair["both_population_stop"]) for pair in pairs),
-        "both_live_slots_initially_empty_pairs": sum(pair["both_live_slots_initially_empty"] is True for pair in pairs),
-        "any_live_initial_cells_pairs": sum(pair["both_live_slots_initially_empty"] is False for pair in pairs),
+        "all_live_slots_initially_empty_pairs": sum(pair["all_live_slots_initially_empty"] is True for pair in pairs),
+        "any_live_initial_cells_pairs": sum(pair["all_live_slots_initially_empty"] is False for pair in pairs),
         "producer_toxin_kill_deaths_total": sum(int(pair["producer_toxin_kill_deaths"]) for pair in pairs),
         "producer_biological_deaths_total": sum(int(pair["producer_biological_deaths"]) for pair in pairs),
         "producer_lineage_max_alive_count_max": max((int(pair["producer_lineage_max_alive_count"]) for pair in pairs), default=0),
@@ -706,6 +724,8 @@ def patch_census_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "first_hour_births_total": sum(int(row.get("first_hour_births_cum") or 0) for row in rows),
         "first_hour_contraction_total": sum(int(row.get("first_hour_contraction_cum") or 0) for row in rows),
         "first_hour_washout_total": sum(int(row.get("first_hour_washout_cum") or 0) for row in rows),
+        "final_births_total": sum(int(row.get("ledger_births") or 0) for row in rows),
+        "final_occupied_cells": sum(float(row.get("final_occupied_frac") or 0.0) > 0.0 for row in rows),
     }
 
 
@@ -737,10 +757,19 @@ def row_without_census_observed_division(row: dict[str, Any]) -> bool:
     return row_has_lineage_rows(row) and int(row.get("lineage_max_alive_count") or 0) <= 1
 
 
+def row_has_all_live_slots_initially_populated(row: dict[str, Any]) -> bool:
+    slots = int(row.get("run_log_live_initial_slots_detected") or 0)
+    minimum = row.get("run_log_live_initial_agents_min")
+    return slots == 12 and minimum is not None and int(minimum) > 0
+
+
 def delivery_live_metrics(rows: list[dict[str, Any]]) -> dict[str, int]:
     return {
         "cells_with_delivery_infeasible_lines": sum(row_has_delivery_infeasible(row) for row in rows),
         "cells_with_live_initial_agents": sum(row_has_live_initial_agents(row) for row in rows),
+        "cells_with_all_live_slots_initially_populated": sum(
+            row_has_all_live_slots_initially_populated(row) for row in rows
+        ),
         "cells_with_live_initial_agents_and_delivery_infeasible_lines": sum(
             row_has_live_initial_agents(row) and row_has_delivery_infeasible(row)
             for row in rows

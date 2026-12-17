@@ -33,7 +33,92 @@ LOCKED_PHYSICS_KEYS: dict[str, Any] = {
     "closure.enforce_reaction_clip": True,
     "qssa.fmm_near_cutoff": 20.0e-6,
     "layer2.bloom_factor": 100.0,
+    # Canonical effective-free corrinoid axis: BtuB receptor shielding is the
+    # measured corrinoid pool, while growth is decoupled so the 1 pM ligand
+    # does not impose an artificial B12 auxotrophy.
+    "b12.initial_conc": 1.0e-9,
+    "receptor.btub_competitor_conc": 1.0e-9,
+    "metabolism.b12_growth_essential": False,
+    "layer2.live_physics_mode": "inherit",
+    "layer2.live_oxygen_preset": "tissue_robin_healthy",
+    "layer2.agent_loss_fraction": 0.2,
+    "layer2.invalid_patch_fraction_stop": 1.0,
 }
+
+_MASK64 = (1 << 64) - 1
+_GOLDEN64 = 0x9E3779B97F4A7C15
+
+
+def _splitmix64(value: int) -> int:
+    value = (value + _GOLDEN64) & _MASK64
+    value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & _MASK64
+    value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & _MASK64
+    return (value ^ (value >> 31)) & _MASK64
+
+
+class _Mt19937_64:
+    """libstdc++ mt19937_64 stream used to mirror Layer-2 patch typing."""
+
+    def __init__(self, seed: int) -> None:
+        self.state = [seed & _MASK64] + [0] * 311
+        self.index = 312
+        for i in range(1, 312):
+            prior = self.state[i - 1]
+            self.state[i] = (6364136223846793005 * (prior ^ (prior >> 62)) + i) & _MASK64
+
+    def _twist(self) -> None:
+        for i in range(312):
+            x = (self.state[i] & 0xFFFFFFFF80000000) | (self.state[(i + 1) % 312] & 0x7FFFFFFF)
+            xa = x >> 1
+            if x & 1:
+                xa ^= 0xB5026F5AA96619E9
+            self.state[i] = self.state[(i + 156) % 312] ^ xa
+        self.index = 0
+
+    def next(self) -> int:
+        if self.index >= 312:
+            self._twist()
+        x = self.state[self.index]
+        self.index += 1
+        x ^= (x >> 29) & 0x5555555555555555
+        x ^= (x << 17) & 0x71D67FFFEDA60000
+        x ^= (x << 37) & 0xFFF7EEE000000000
+        return (x ^ (x >> 43)) & _MASK64
+
+    def uniform(self) -> float:
+        return self.next() / float(1 << 64)
+
+
+def predicted_layer2_patch_types(seed: int, n_patches: int) -> list[str]:
+    """Predict MucusSegment patch types for the fixed PR #529 canary fractions.
+
+    The engine seeds patch i with splitmix64(seed ^ splitmix64(i)) and consumes
+    one uniform for type assignment before any colonist draws.  Mirroring that
+    first draw lets the generator choose crypt audit slots exactly as the
+    advisory_phase1 live canary does, without changing simulation C++.
+    """
+    types: list[str] = []
+    for patch_id in range(n_patches):
+        rng = _Mt19937_64(_splitmix64(int(seed) ^ _splitmix64(patch_id)))
+        u = rng.uniform()
+        if u < 0.30:
+            types.append("crypt")
+        elif u < 0.65:
+            types.append("exposed_proximal")
+        else:
+            types.append("exposed_distal")
+    return types
+
+
+def choose_live_patch_indices(seed: int, n_patches: int, n_live: int = 12) -> list[int]:
+    """Choose populated crypt-first audit slots like the PR #529 live canary."""
+    types = predicted_layer2_patch_types(seed, n_patches)
+    crypt = [idx for idx, kind in enumerate(types) if kind == "crypt"]
+    exposed = [idx for idx, kind in enumerate(types) if kind != "crypt"]
+    chosen = sorted((crypt + exposed)[:n_live])
+    if len(chosen) != n_live:
+        raise ValueError(f"seed {seed} has fewer than {n_live} patches available for live audit")
+    return chosen
 
 
 def build_layer2_arm_config(
@@ -50,7 +135,11 @@ def build_layer2_arm_config(
         raise ValueError(f"arm must be 'producer' or 'null', got {arm!r}")
 
     tag = f"{arm}_seed{seed}"
-    live_slots = list(live_patch_indices) if live_patch_indices is not None else [0, 1]
+    live_slots = (
+        list(live_patch_indices)
+        if live_patch_indices is not None
+        else choose_live_patch_indices(seed, int(n_patches), n_live=12)
+    )
 
     if arm == "producer":
         strains = [
@@ -105,21 +194,55 @@ def build_layer2_arm_config(
         "acid_inhibition_enabled": False,
         "acid_inhibition_Ki": 2.0,
         "layer3.reattach_p0": 5.0e-4,
+        "b12.initial_conc": 1.0e-9,
+        "receptor.btub_competitor_conc": 1.0e-9,
+        "metabolism.b12_growth_essential": False,
         "initial_strains": strains,
         "layer2": {
             "enabled": True,
             "n_patches": int(n_patches),
             "bloom_factor": 100.0,
-            "initial_patch_fraction": 0.25,
+            # PR #529 live-canary operating point: 60 um cubic live-patch
+            # geometry, every patch initially occupied, a seeded luminal pool,
+            # 2 h transit, and high reattachment/establishment.  The failed
+            # B4 run instead used sparse independent seeding, default 300 um
+            # patches, 4 h transit, and ladder_delivery oxygen-off physics.
+            "patch_lateral_m": 60.0e-6,
+            "patch_depth_m": 60.0e-6,
+            "initial_patch_fraction": 1.0,
             "initial_founder_cells": 20,
-            "live_physics_mode": "ladder_delivery",
+            "initial_pool_cells": 120,
+            "contraction_rate_per_min": 0.5,
+            "agent_loss_fraction": 0.2,
+            "transit_half_life_s": 2.0 * 3600.0,
+            "reattach_prob_per_transit": 0.5,
+            "establish_prob_single": 0.05,
+            "crypt_fraction": 0.30,
+            "crypt_disruption_prob": 0.07,
+            "crypt_single_cell_loss_per_h": 0.02,
+            "crypt_supply_mult": 2.0,
+            "proximal_fraction": 0.35,
+            "proximal_disruption_prob": 0.50,
+            "proximal_single_cell_loss_per_h": 0.10,
+            "proximal_supply_mult": 1.0,
+            "distal_fraction": 0.35,
+            "distal_disruption_prob": 0.50,
+            "distal_single_cell_loss_per_h": 0.20,
+            "distal_supply_mult": 0.5,
+            "establish_ratio": 10.0,
+            "occupancy_min_agents": 1,
+            "bloom_sustain_s": 3600.0,
+            "invalid_patch_fraction_stop": 1.0,
+            "live_physics_mode": "inherit",
+            "live_oxygen_preset": "tissue_robin_healthy",
+            "live_crypt_contraction_shelter_scale": 0.0,
             "summary_interval_steps": 60,
             "timeseries_file": str(output_dir / f"{tag}_ts.csv"),
             "provenance_file": str(output_dir / f"{tag}_prov.json"),
             "checkpoint_final": False,
             "audit": {
                 "patch_indices": live_slots,
-                "interval_s": 21600.0,
+                "interval_s": 3600.0,
                 "halt_on_exceed": False,
                 "lineage_file": str(output_dir / f"{tag}_lineage.csv"),
             },

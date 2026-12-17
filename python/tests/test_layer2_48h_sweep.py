@@ -22,6 +22,19 @@ def _load(name: str, rel_path: str):
     return mod
 
 
+def test_pr529_crypt_first_audit_slots_match_fixed_seed_vectors() -> None:
+    prep = _load("l2_prepare_slots", "experiments/layer2_48h_sweep/prepare.py")
+    expected = {
+        20261221: [2, 3, 10, 11, 12, 16, 17, 19, 21, 25, 28, 30],
+        20261222: [0, 1, 6, 7, 9, 13, 20, 29, 30, 33, 34, 39],
+        20261235: [5, 16, 23, 26, 32, 36, 51, 52, 58, 65, 67, 68],
+    }
+    for seed, slots in expected.items():
+        assert prep.choose_live_patch_indices(seed, 100) == slots
+        patch_types = prep.predicted_layer2_patch_types(seed, 100)
+        assert all(patch_types[int(slot)] == "crypt" for slot in slots)
+
+
 def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path) -> None:
     prep = _load("l2_prepare", "experiments/layer2_48h_sweep/prepare.py")
     manifest = prep.generate_manifest(output_dir=tmp_path)
@@ -38,6 +51,19 @@ def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path) -> None:
         assert cfg["closure.enforce_reaction_clip"] is True
         assert float(cfg["qssa.fmm_near_cutoff"]) == pytest.approx(20.0e-6)
         assert float(cfg["layer2"]["bloom_factor"]) == pytest.approx(100.0)
+        assert float(cfg["b12.initial_conc"]) == pytest.approx(1.0e-9)
+        assert float(cfg["receptor.btub_competitor_conc"]) == pytest.approx(1.0e-9)
+        assert cfg["metabolism.b12_growth_essential"] is False
+        assert cfg["layer2"]["live_physics_mode"] == "inherit"
+        assert cfg["layer2"]["live_oxygen_preset"] == "tissue_robin_healthy"
+        assert float(cfg["layer2"]["patch_lateral_m"]) == pytest.approx(60.0e-6)
+        assert float(cfg["layer2"]["initial_patch_fraction"]) == pytest.approx(1.0)
+        assert float(cfg["layer2"]["agent_loss_fraction"]) == pytest.approx(0.2)
+        assert float(cfg["layer2"]["invalid_patch_fraction_stop"]) == pytest.approx(1.0)
+        slots = cfg["layer2"]["audit"]["patch_indices"]
+        assert len(slots) == 12
+        patch_types = prep.predicted_layer2_patch_types(int(cfg["seed"]), int(cfg["layer2"]["n_patches"]))
+        assert all(patch_types[int(slot)] == "crypt" for slot in slots)
         strain_types = [s["type"] for s in cfg["initial_strains"]]
         assert strain_types == [1, 2]
         assert len(set(strain_types)) == len(strain_types)
@@ -138,6 +164,17 @@ def test_submit_cpu_spot_hard_refuses_gpu_queues(tmp_path: Path) -> None:
     env_map = {e["name"]: e["value"] for e in overrides["environment"]}
     assert env_map["INPUT_S3_URI"] == "s3://gutibm-campaigns/b4_layer2_48h/producer_seed1/input.json"
     assert env_map["OUTPUT_S3_URI"] == "s3://gutibm-campaigns/b4_layer2_48h/producer_seed1/output.h5.gz"
+
+
+def test_batch_log_scan_requires_twelve_populated_live_slots() -> None:
+    ab = _load("l2_analyze_batch", "experiments/layer2_48h_sweep/analyze_batch.py")
+    banner = "GutIBM initialized:\n  Local agents: 20  Global agents: 20\n"
+    metrics = ab.scan_run_log((banner * 12).encode())
+    assert metrics["run_log_live_initial_slots_detected"] == 12
+    assert metrics["run_log_live_initial_agents_min"] == 20
+    assert ab.row_has_all_live_slots_initially_populated(metrics) is True
+    sparse = ab.scan_run_log((banner * 11).encode())
+    assert ab.row_has_all_live_slots_initially_populated(sparse) is False
 
 
 def test_analyze_sweep_directory_end_to_end(tmp_path: Path) -> None:
