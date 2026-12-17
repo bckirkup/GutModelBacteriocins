@@ -96,14 +96,11 @@ def format_optional(value: Any, digits: str) -> str:
         return "unmeasured"
 
 
-def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path: Path) -> dict[str, Any]:
-    analysis_rows = read_rows(snapshot_dir / "analysis" / "summary_by_arm.csv")
-    runtime_rows = read_json(snapshot_dir / "batch_runtime_rows.json")["rows"]
-    download_rows = read_json(snapshot_dir / "download_rows.json")["rows"]
-    checkpoint_rows = read_json(snapshot_dir / "checkpoint_storage_rows.json")["rows"]
-    aws_record = read_json(aws_record_path)
-    core_prelaunch = read_json(core_prelaunch_path)
-
+def merge_analysis_rows(
+    analysis_rows: list[dict[str, str]],
+    runtime_rows: list[dict[str, Any]],
+    snapshot_dir: Path,
+) -> tuple[list[dict[str, Any]], set[str]]:
     runtime_by_arm = {row["arm"]: row for row in runtime_rows}
     rows = []
     provenance_shas = set()
@@ -127,8 +124,15 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
         if merged["git_sha_full"]:
             provenance_shas.add(merged["git_sha_full"])
         rows.append(merged)
+    return rows, provenance_shas
 
-    expected_sha = str(aws_record["execution_source_sha"])
+
+def completion_checks(
+    rows: list[dict[str, Any]],
+    download_rows: list[dict[str, Any]],
+    expected_sha: str,
+    provenance_shas: set[str],
+) -> dict[str, Any]:
     checks = {
         "analysis_rows": len(rows),
         "all_analyses_ok": all(row.get("analysis_status") == "ok" for row in rows),
@@ -152,6 +156,21 @@ def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path
     checks["all_gates_passed"] = len(rows) == 12 and all(
         value for key, value in checks.items() if key != "analysis_rows"
     )
+    return checks
+
+
+def build_summary(snapshot_dir: Path, aws_record_path: Path, core_prelaunch_path: Path) -> dict[str, Any]:
+    analysis_rows = read_rows(snapshot_dir / "analysis" / "summary_by_arm.csv")
+    runtime_rows = read_json(snapshot_dir / "batch_runtime_rows.json")["rows"]
+    download_rows = read_json(snapshot_dir / "download_rows.json")["rows"]
+    checkpoint_rows = read_json(snapshot_dir / "checkpoint_storage_rows.json")["rows"]
+    aws_record = read_json(aws_record_path)
+    core_prelaunch = read_json(core_prelaunch_path)
+
+    rows, provenance_shas = merge_analysis_rows(analysis_rows, runtime_rows, snapshot_dir)
+
+    expected_sha = str(aws_record["execution_source_sha"])
+    checks = completion_checks(rows, download_rows, expected_sha, provenance_shas)
 
     batch_hours = finite_values(rows, "batch_gpu_wall_clock_hours")
     batch_seconds = finite_values(rows, "batch_gpu_wall_clock_s")
