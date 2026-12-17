@@ -389,7 +389,6 @@ def build_forward_ops_capability_summary() -> dict[str, Any]:
             "multi_species_gut",
             "enterobacteriaceae",
             "lineage_within_enterobacteriaceae",
-            "colicin_e2_operon",
         ],
         "targets": targets,
     }

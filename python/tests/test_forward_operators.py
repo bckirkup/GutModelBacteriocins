@@ -843,6 +843,8 @@ class TestAdv025MicroscopyAndScopeSplit:
         entries = {entry["target_id"]: entry for entry in summary["targets"]}
         assert list(entries) == expected_ids
         assert len(entries) == 32
+        valid_scopes = {scope.value for scope in TargetScope}
+        assert all(scope in valid_scopes for scope in summary["supported_target_scopes"])
         for target_id in ("SPAT-09", "SPAT-DS-01", "SPAT-DS-02"):
             assert entries[target_id]["pillar"] == "pillar1_spatial_organization"
             assert entries[target_id]["target_scope"] == "whole_microbiome"

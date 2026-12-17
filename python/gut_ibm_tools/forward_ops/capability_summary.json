@@ -40,8 +40,7 @@
     "strain_within_e_coli",
     "multi_species_gut",
     "enterobacteriaceae",
-    "lineage_within_enterobacteriaceae",
-    "colicin_e2_operon"
+    "lineage_within_enterobacteriaceae"
   ],
   "targets": [
     {
