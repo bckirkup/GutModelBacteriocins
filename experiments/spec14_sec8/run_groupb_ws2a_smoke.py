@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import subprocess
@@ -27,8 +28,14 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    prepare_output_file,
+    validate_input_path,
+    write_text_file,
+)
 
+INPUT_JSON = "input.json"
 TREATMENTS = ("colIa_producer", "colIa_kill_null", "colB_producer", "colB_kill_null", "null")
 DEFAULT_SEEDS = list(range(20261201, 20261206))
 REQUIRED_SUMMARY_DATASETS = {"n_by_type", "time", "events", "mean_receptor_expr"}
@@ -56,14 +63,10 @@ def read_json(path: Path) -> dict[str, Any]:
 
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
+    with validate_input_path(path).open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def git_head() -> str:
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
 
 
 def write_json(path: Path, payload: dict[str, Any] | list[dict[str, Any]]) -> None:
@@ -148,8 +151,12 @@ def planned_lowiron_rows(package_dir: Path, seeds: list[int]) -> list[dict[str, 
     return sorted(rows, key=lambda row: (int(row["seed"]), order[str(row["treatment"])]))
 
 
-def write_smoke_input(row: dict[str, Any], package_dir: Path, job_dir: Path, args: argparse.Namespace) -> None:
-    source = validate_input_path(package_dir / "jobs" / str(row["array_index"]) / "input.json")
+def smoke_cache_key(binary_sha256: str, input_sha256: str) -> str:
+    return hashlib.sha256(f"{binary_sha256}:{input_sha256}".encode()).hexdigest()
+
+
+def write_smoke_input(row: dict[str, Any], package_dir: Path, job_dir: Path, args: argparse.Namespace) -> str:
+    source = validate_input_path(package_dir / "jobs" / str(row["array_index"]) / INPUT_JSON)
     cfg = read_json(source)
     horizon_s = float(args.horizon_hours) * 3600.0
     cfg["total_time"] = horizon_s
@@ -159,7 +166,7 @@ def write_smoke_input(row: dict[str, Any], package_dir: Path, job_dir: Path, arg
         cfg["carbon.boundary_conc"] = float(args.carbon_feed)
     if args.dilution_per_h is not None:
         cfg["culture.dilution_rate"] = float(args.dilution_per_h) / 3600.0
-    write_json(job_dir / "input.json", cfg)
+    write_json(job_dir / INPUT_JSON, cfg)
     metadata = dict(row)
     metadata.update({
         "smoke_horizon_s": horizon_s,
@@ -167,23 +174,27 @@ def write_smoke_input(row: dict[str, Any], package_dir: Path, job_dir: Path, arg
         "smoke_dilution_rate_per_h": float(cfg["culture.dilution_rate"]) * 3600.0,
     })
     write_json(job_dir / "arm_metadata.json", metadata)
+    return file_sha256(job_dir / INPUT_JSON)
 
 
 def run_one(row: dict[str, Any], package_dir: Path, work_dir: Path, args: argparse.Namespace) -> dict[str, Any]:
     job_name = f"{row['treatment']}_s{row['seed']}"
-    job_dir = work_dir / "jobs" / job_name
-    job_dir.mkdir(parents=True, exist_ok=True)
+    job_dir = prepare_output_directory(work_dir / "jobs" / job_name)
     row_path = job_dir / "row.json"
+    smoke_input_sha256 = write_smoke_input(row, package_dir, job_dir, args)
+    cache_key = smoke_cache_key(args.gut_ibm_sha256, smoke_input_sha256)
     if row_path.exists() and not args.overwrite:
-        return read_json(row_path)
-    write_smoke_input(row, package_dir, job_dir, args)
+        cached = read_json(row_path)
+        if cached.get("cache_key") == cache_key:
+            return cached
     output = job_dir / "output.h5"
     output.unlink(missing_ok=True)
     started = time.monotonic()
-    with (job_dir / "stdout.log").open("w") as log:
+    stdout_path = prepare_output_file(job_dir / "stdout.log")
+    with stdout_path.open("w") as log:
         try:
             proc = subprocess.run(
-                [str(args.gut_ibm), str(job_dir / "input.json")],
+                [str(args.gut_ibm), str(job_dir / INPUT_JSON)],
                 cwd=REPO,
                 stdout=log,
                 stderr=subprocess.STDOUT,
@@ -201,6 +212,9 @@ def run_one(row: dict[str, Any], package_dir: Path, work_dir: Path, args: argpar
     metadata = read_json(job_dir / "arm_metadata.json")
     result.update(metadata)
     result["runner_wall_seconds"] = elapsed
+    result["cache_key"] = cache_key
+    result["smoke_input_sha256"] = smoke_input_sha256
+    result["gut_ibm_sha256"] = args.gut_ibm_sha256
     write_json(row_path, result)
     output.unlink(missing_ok=True)
     return result
@@ -213,10 +227,11 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         "mortality_colicin", "divisions", "runner_wall_seconds",
         "smoke_carbon_feed_mol_m3", "smoke_dilution_rate_per_h",
     ]
-    with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    handle = io.StringIO()
+    writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    write_text_file(path, handle.getvalue(), allow_external=True)
 
 
 def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, Any]:
@@ -253,8 +268,8 @@ def summarize(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str,
         "horizon_hours": args.horizon_hours,
         "carbon_feed_mol_m3": args.carbon_feed if args.carbon_feed is not None else 5.0e-3,
         "dilution_per_h": args.dilution_per_h if args.dilution_per_h is not None else 0.4,
-        "execution_source_sha": git_head(),
-        "gut_ibm_sha256": file_sha256(args.gut_ibm),
+        "execution_source_sha": read_json(args.package_dir / "manifest.json").get("execution_source_sha"),
+        "gut_ibm_sha256": args.gut_ibm_sha256,
         "dysbiosis_halt_rows": len(dysbiosis),
         "legacy_plasmid_hazard_inductions_total": legacy,
         "explicit_prophage_inductions_total": prophage,
@@ -298,9 +313,11 @@ def render_markdown(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    args.gut_ibm = validate_input_path(args.gut_ibm)
+    args.gut_ibm_sha256 = file_sha256(args.gut_ibm)
+    args.work_dir = prepare_output_directory(args.work_dir)
     rows_planned = planned_lowiron_rows(args.package_dir, args.seeds)
-    work_jobs = args.work_dir / "jobs"
-    work_jobs.mkdir(parents=True, exist_ok=True)
+    prepare_output_directory(args.work_dir / "jobs")
     rows = []
     if args.workers < 1:
         raise ValueError("--workers must be positive")
@@ -313,6 +330,11 @@ def main(argv: list[str] | None = None) -> int:
             row = futures[future]
             rows.append(future.result())
             print(json.dumps({"completed": index, "total": len(rows_planned), "treatment": row["treatment"], "seed": row["seed"]}), flush=True)
+    planned_order = {
+        (str(row["treatment"]), int(row["seed"])): index
+        for index, row in enumerate(rows_planned)
+    }
+    rows.sort(key=lambda row: planned_order[(str(row["treatment"]), int(row["seed"]))])
     summary = summarize(rows, args)
     prefix = ROOT / args.output_prefix
     write_json(Path(f"{prefix}.json"), {"summary": summary, "rows": rows})
