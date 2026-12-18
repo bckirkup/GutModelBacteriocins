@@ -26,7 +26,7 @@ import statistics
 import subprocess
 import sys
 import time
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -361,10 +361,13 @@ def extend_provenance(
     merged_parameters = dict(prov.parameters)
     if parameters:
         merged_parameters.update(parameters)
-    return replace(
-        prov,
+    return ConversionProvenance(
+        converter=prov.converter,
+        source_unit=prov.source_unit,
+        target_unit=prov.target_unit,
         parameters=merged_parameters,
         assumptions=tuple(prov.assumptions) + tuple(assumptions),
+        target_ids=tuple(prov.target_ids),
     )
 
 
