@@ -163,9 +163,6 @@ class QSSASolver {
   bool agent_sampling() const { return cfg_.toxin_evaluation == "agents"; }
   bool toxin_lumping() const { return cfg_.toxin_lumping == "lumped"; }
 
-  const GreensFunction& gf() const { return gf_; }
-
- private:
   struct SampledToxinField {
     std::vector<Vec3> sources;
     std::vector<GreensFunctionParams> params;
@@ -175,6 +172,44 @@ class QSSASolver {
     FMM fmm;
     bool fmm_ready = false;
   };
+
+  struct SampledFieldSnapshot {
+    const AgentPool* sampled_agents = nullptr;
+    std::array<SampledToxinField, 4> sampled_fields;
+    std::array<SampledToxinField, 4> sampled_nuclease_fields;
+    bool sampled_nuclease_sources = false;
+    std::array<Int, 4> sampled_species_indices{{-1, -1, -1, -1}};
+  };
+
+  [[nodiscard]] SampledFieldSnapshot snapshot_sampled_fields() const {
+    return SampledFieldSnapshot{
+        sampled_agents_,
+        sampled_fields_,
+        sampled_nuclease_fields_,
+        sampled_nuclease_sources_,
+        sampled_species_indices_,
+    };
+  }
+
+  void restore_sampled_fields(const SampledFieldSnapshot& snap) {
+    sampled_agents_ = snap.sampled_agents;
+    sampled_fields_ = snap.sampled_fields;
+    sampled_nuclease_fields_ = snap.sampled_nuclease_fields;
+    sampled_nuclease_sources_ = snap.sampled_nuclease_sources;
+    sampled_species_indices_ = snap.sampled_species_indices;
+  }
+
+  void restore_sampled_fields(SampledFieldSnapshot&& snap) {
+    sampled_agents_ = snap.sampled_agents;
+    sampled_fields_ = std::move(snap.sampled_fields);
+    sampled_nuclease_fields_ = std::move(snap.sampled_nuclease_fields);
+    sampled_nuclease_sources_ = snap.sampled_nuclease_sources;
+    sampled_species_indices_ = snap.sampled_species_indices;
+  }
+
+  const GreensFunction& gf() const { return gf_; }
+
+ private:
 
   void solve_bacteriocin_field_fmm(
       const std::vector<Vec3>& sources,

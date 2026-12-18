@@ -407,6 +407,10 @@ void ColonicChain::write_checkpoint(const std::string& path) const {
     write_scalar_i64(fg.f, (base + "/deposit_tag").c_str(),
                      static_cast<int64_t>(rs.next_deposit_tag));
     write_scalar_f64(fg.f, (base + "/exit_upscale").c_str(), rs.exit_upscale);
+    write_scalar_f64(fg.f, (base + "/cont_mucosal_births").c_str(),
+                     rs.cont_mucosal_births);
+    write_scalar_f64(fg.f, (base + "/cont_mucosal_deaths").c_str(),
+                     rs.cont_mucosal_deaths);
     rs.lumen.write_state(fg.f, base + "/lumen");
   }
 }
@@ -445,23 +449,24 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
     } else {
       rs.exit_upscale = 0.0;
     }
+    if (const std::string cb_path = base + "/cont_mucosal_births";
+        H5Lexists(fg.f, cb_path.c_str(), H5P_DEFAULT) > 0) {
+      rs.cont_mucosal_births = read_scalar_f64(fg.f, cb_path.c_str());
+    } else {
+      rs.cont_mucosal_births = 0.0;
+    }
+    if (const std::string cd_path = base + "/cont_mucosal_deaths";
+        H5Lexists(fg.f, cd_path.c_str(), H5P_DEFAULT) > 0) {
+      rs.cont_mucosal_deaths = read_scalar_f64(fg.f, cd_path.c_str());
+    } else {
+      rs.cont_mucosal_deaths = 0.0;
+    }
     rs.lumen.read_state(fg.f, base + "/lumen");
     wire_region(r);
   }
 
   ledger_.initial_cells = read_scalar_f64(fg.f, "/ledger/initial_cells");
-  ledger_.mucosal_births = 0.0;
-  ledger_.mucosal_deaths = 0.0;
-  ledger_.mucosal_exit_upscale = 0.0;
-  for (const RegionState& rs : regions_) {
-    ledger_.mucosal_births +=
-        static_cast<Real>(rs.segment->ledger().births);
-    ledger_.mucosal_deaths +=
-        static_cast<Real>(rs.segment->ledger().biological_deaths +
-                          rs.segment->ledger().pulse_washout +
-                          rs.segment->ledger().pulse_deaths);
-    ledger_.mucosal_exit_upscale += rs.exit_upscale;
-  }
+  refresh_mucosal_ledger();
   ledger_.luminal_births =
       read_scalar_f64(fg.f, "/ledger/luminal_births");
   ledger_.stool_exports = read_scalar_f64(fg.f, "/ledger/stool_exports");

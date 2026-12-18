@@ -76,7 +76,7 @@ SimulationConfig::InitialStrain make_strain(Int type_id,
   s.count = count;
   s.mu_max = 3.5e-4;
   if (producer) {
-    s.plasmids.push_back("ColE2");
+    s.plasmids.emplace_back("ColE2");
   }
   s.receptor_expression["BtuB"] = 1.0;
   return s;
@@ -135,23 +135,33 @@ SimulationConfig make_option_b_chain_config(Int n_patches_per_region,
 
 struct TempFileGuard {
   std::filesystem::path path;
+  explicit TempFileGuard(std::filesystem::path p) : path(std::move(p)) {}
   ~TempFileGuard() {
     std::error_code ec;
     std::filesystem::remove(path, ec);
   }
+  TempFileGuard(const TempFileGuard&) = delete;
+  TempFileGuard& operator=(const TempFileGuard&) = delete;
+  TempFileGuard(TempFileGuard&&) = delete;
+  TempFileGuard& operator=(TempFileGuard&&) = delete;
 };
 
+bool contains_substring(std::string_view haystack, std::string_view needle) {
+  return !std::ranges::search(haystack, needle).empty();
+}
+
 SimulationConfig parse_json_text(std::string_view json_text) {
-  const std::string path = gutibm::secure_temp_file("gutibm_pr_a5_cfg_");
+  const std::filesystem::path path{
+      gutibm::secure_temp_file("gutibm_pr_a5_cfg_")};
   TempFileGuard guard{path};
   {
     std::ofstream ofs(path, std::ios::trunc);
     ofs << json_text;
   }
-  return InputParser::parse(path);
+  return InputParser::parse(path.string());
 }
 
-std::string read_text_file(const std::string& path) {
+std::string read_text_file(const std::filesystem::path& path) {
   std::ifstream in(path);
   return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
@@ -165,14 +175,15 @@ void test_layer3_area_scaling_and_outer_deposit() {
   constexpr Real kHorizon72h = 72.0 * 3600.0;
   SimulationConfig cfg = make_option_b_chain_config(kPatches, kHorizon72h);
 
-  const std::string prov_path = gutibm::secure_temp_file("gutibm_pr_a5_prov_");
+  const std::filesystem::path prov_path{
+      gutibm::secure_temp_file("gutibm_pr_a5_prov_")};
   TempFileGuard prov_guard{prov_path};
-  cfg.layer3.provenance_file = prov_path;
+  cfg.layer3.provenance_file = prov_path.string();
 
   ColonicChain chain;
   chain.init(cfg);
   const int rc = chain.run();
-  check(rc == static_cast<int>(TerminationCause::HorizonReached),
+  check(rc == gutibm::to_underlying(TerminationCause::HorizonReached),
         "72 h Option B Layer-3 run must reach HorizonReached");
   check(chain.ledger_closed(),
         "72 h Option B Layer-3 chain ledger must stay closed");
@@ -255,15 +266,15 @@ void test_layer3_area_scaling_and_outer_deposit() {
 
   // Verify additive Option B fields in provenance JSON.
   const std::string prov = read_text_file(prov_path);
-  check(prov.find("\"use_patch_table_v2\": true") != std::string::npos,
+  check(contains_substring(prov, R"("use_patch_table_v2": true)"),
         "provenance must record use_patch_table_v2=true");
-  check(prov.find("\"inner_penetration\": 0.01") != std::string::npos,
+  check(contains_substring(prov, R"("inner_penetration": 0.01)"),
         "provenance must record regional inner_penetration");
-  check(prov.find("\"outer_retention\": 0.4") != std::string::npos,
+  check(contains_substring(prov, R"("outer_retention": 0.4)"),
         "provenance must record regional outer_retention");
-  check(prov.find("\"deposit_stratum\": \"outer\"") != std::string::npos,
+  check(contains_substring(prov, R"("deposit_stratum": "outer")"),
         "provenance must record deposit_stratum=outer");
-  check(prov.find("\"patch_table_version\": \"2.0.0\"") != std::string::npos,
+  check(contains_substring(prov, R"("patch_table_version": "2.0.0")"),
         "provenance must record patch_table_version=2.0.0");
 
   std::cout << std::format(
@@ -584,8 +595,225 @@ void test_layer3_config_parsing_and_validation() {
       },
       "inner_direct with PatchTableV2 mode must fail closed");
 
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_option_b_chain_config(8, 600.0);
+        bad.layer3.use_patch_table_v2 = false;
+        bad.layer2.use_patch_table_v2 = false;
+        bad.layer2.genotype_aware_tabulated = false;
+        bad.layer3.cecum.deposit_stratum = DepositStratum::InnerDirect;
+        ColonicChain chain;
+        chain.init(bad);
+      },
+      "inner_direct in legacy Layer-3 mode must also fail closed");
+
   std::cout << "  PASS (valid keys parsed; all fail-closed checks threw ConfigError)\n";
 }
+
+// ── Test 5: ContinuousPoolExitsReachLumenAndScale ───────────────────────────
+
+void test_continuous_pool_exits_reach_lumen_and_scale() {
+  std::cout << "[test] ContinuousPoolExitsReachLumenAndScale\n";
+
+  // Start with a sterile lumen so every luminal cell must come from
+  // continuous mucosal pool exits in PatchTableV2 mode.
+  SimulationConfig cfg = make_option_b_chain_config(16, 3600.0);
+  cfg.layer3.lumen_seed_cells = 0.0;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 20;
+  cfg.layer2.initial_pool_cells = 50;
+
+  ColonicChain unscaled;
+  unscaled.init(cfg);
+  for (Int s = 0; s < 30; ++s) {
+    unscaled.step(kBioDt);
+    check(unscaled.ledger_closed(),
+          "unscaled PatchTableV2 chain ledger must stay closed with sterile lumen");
+  }
+  const Real lumen_unscaled = unscaled.region(0).lumen.total_cells() +
+                              unscaled.region(1).lumen.total_cells() +
+                              unscaled.region(2).lumen.total_cells();
+  check(lumen_unscaled > 0.0,
+        "continuous mucosal pool exits must populate the luminal compartment");
+  check(unscaled.ledger().stool_exports > 0.0,
+        "continuous mucosal pool exits must propagate to stool exports");
+
+  // Also verify area-fraction upscaling routes excess cleanly into exit_upscale.
+  SimulationConfig scaled_cfg = cfg;
+  scaled_cfg.layer3.scale_pool_exit_by_area_fraction = true;
+  ColonicChain scaled;
+  scaled.init(scaled_cfg);
+  for (Int s = 0; s < 30; ++s) {
+    scaled.step(kBioDt);
+    check(scaled.ledger_closed(),
+          "area-scaled PatchTableV2 chain ledger must stay closed");
+  }
+  const Real lumen_scaled = scaled.region(0).lumen.total_cells() +
+                            scaled.region(1).lumen.total_cells() +
+                            scaled.region(2).lumen.total_cells();
+  check(lumen_scaled > lumen_unscaled * 10.0,
+        "scale_pool_exit_by_area_fraction must amplify continuous exits into lumen");
+  check(scaled.ledger().mucosal_exit_upscale > 0.0,
+        "area-scaled continuous exits must record positive mucosal_exit_upscale");
+
+  std::cout << std::format(
+      "  PASS (lumen_unscaled={:.2f}, lumen_scaled={:.2e}, upscale={:.2e})\n",
+      lumen_unscaled, lumen_scaled, scaled.ledger().mucosal_exit_upscale);
+}
+
+// ── Test 6: PatchTableV2WithLiveAuditSlotClosesLedger ───────────────────────
+
+void test_patch_table_v2_with_live_audit_slot_closes_ledger() {
+  std::cout << "[test] PatchTableV2WithLiveAuditSlotClosesLedger\n";
+
+  SimulationConfig cfg = make_option_b_chain_config(10, 1200.0);
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 6;
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.interval_s = 600.0;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer3.lumen_seed_cells = 200.0;
+
+  ColonicChain chain;
+  chain.init(cfg);
+  check(chain.region(0).segment.live_slot_count() == 1,
+        "expected one live audit slot in cecum");
+  for (Int s = 0; s < 10; ++s) {
+    chain.step(kBioDt);
+    check(chain.termination_cause() == TerminationCause::IncompleteUnknown,
+          "live-audit PatchTableV2 chain must not halt on ClosureViolation");
+    check(chain.ledger_closed(),
+          "PatchTableV2 chain with live audit slot must maintain closed ledger");
+  }
+  std::cout << std::format(
+      "  PASS (stocks={:.2f}, expected={:.2f})\n",
+      chain.stocks(), chain.ledger().expected_stocks());
+}
+
+// ── Test 7: Layer3JsonGlobalVsRegionalOverridePrecedence ────────────────────
+
+void test_layer3_json_override_precedence() {
+  std::cout << "[test] Layer3JsonGlobalVsRegionalOverridePrecedence\n";
+
+  // Regional overrides listed BEFORE global defaults, including overriding
+  // cecum_ligand_b12_mol_m3 back to the built-in default 1.0e-9 while global
+  // ligand_b12_mol_m3 is 3.0e-9.
+  const std::string regional_first = R"({
+    "seed": 4321,
+    "layer3": {
+      "enabled": true,
+      "host_preset": "human_mri",
+      "use_patch_table_v2": true,
+      "allow_reference_patch_table_v2": true,
+      "cecum_inner_penetration": 0.25,
+      "cecum_outer_retention": 0.35,
+      "cecum_ligand_b12_mol_m3": 1.0e-9,
+      "cecum_ligand_iron_mol_m3": 5.0e-5,
+      "inner_penetration": 0.60,
+      "outer_retention": 0.70,
+      "ligand_b12_mol_m3": 3.0e-9,
+      "ligand_iron_mol_m3": 8.0e-5
+    }
+  })";
+
+  const std::string global_first = R"({
+    "seed": 4321,
+    "layer3": {
+      "enabled": true,
+      "host_preset": "human_mri",
+      "use_patch_table_v2": true,
+      "allow_reference_patch_table_v2": true,
+      "inner_penetration": 0.60,
+      "outer_retention": 0.70,
+      "ligand_b12_mol_m3": 3.0e-9,
+      "ligand_iron_mol_m3": 8.0e-5,
+      "cecum_inner_penetration": 0.25,
+      "cecum_outer_retention": 0.35,
+      "cecum_ligand_b12_mol_m3": 1.0e-9,
+      "cecum_ligand_iron_mol_m3": 5.0e-5
+    }
+  })";
+
+  for (const std::string_view json_text : {std::string_view{regional_first},
+                                           std::string_view{global_first}}) {
+    SimulationConfig cfg = parse_json_text(json_text);
+    cfg.initial_strains.clear();
+    cfg.initial_strains.push_back(make_strain(0, 10, true));
+    cfg.layer3.n_patches_per_region = 8;
+
+    ColonicChain chain;
+    chain.init(cfg);
+
+    const auto& cecum = chain.region(0).config;
+    const auto& trans = chain.region(1).config;
+    const auto& desc = chain.region(2).config;
+
+    check(std::abs(cecum.inner_penetration - 0.25) <= 1.0e-12,
+          "cecum_inner_penetration must survive global default in both key orders");
+    check(std::abs(cecum.outer_retention - 0.35) <= 1.0e-12,
+          "cecum_outer_retention must survive global default in both key orders");
+    check(std::abs(cecum.ligand_b12_mol_m3 - 1.0e-9) <= 1.0e-18,
+          "explicit cecum override back to built-in 1e-9 must beat global 3e-9");
+    check(std::abs(cecum.ligand_iron_mol_m3 - 5.0e-5) <= 1.0e-15,
+          "explicit cecum override back to built-in 5e-5 must beat global 8e-5");
+
+    for (const auto* other : {&trans, &desc}) {
+      check(std::abs(other->inner_penetration - 0.60) <= 1.0e-12,
+            "unset region must inherit global inner_penetration");
+      check(std::abs(other->outer_retention - 0.70) <= 1.0e-12,
+            "unset region must inherit global outer_retention");
+      check(std::abs(other->ligand_b12_mol_m3 - 3.0e-9) <= 1.0e-18,
+            "unset region must inherit global ligand_b12_mol_m3");
+      check(std::abs(other->ligand_iron_mol_m3 - 8.0e-5) <= 1.0e-15,
+            "unset region must inherit global ligand_iron_mol_m3");
+    }
+  }
+  std::cout << "  PASS (regional overrides preserved in both JSON key orders)\n";
+}
+
+#ifdef GUTIBM_HDF5
+// ── Test 8: PatchTableV2CheckpointRoundTripPreservesLedger ──────────────────
+
+void test_patch_table_v2_checkpoint_roundtrip() {
+  std::cout << "[test] PatchTableV2CheckpointRoundTripPreservesLedger\n";
+
+  SimulationConfig cfg = make_option_b_chain_config(12, 3600.0);
+  const std::filesystem::path ckpt_path{
+      gutibm::secure_temp_file("gutibm_pr_a5_ckpt_")};
+  TempFileGuard ckpt_guard{ckpt_path};
+
+  ColonicChain orig;
+  orig.init(cfg);
+  for (Int s = 0; s < 15; ++s) {
+    orig.step(kBioDt);
+  }
+  check(orig.ledger_closed(), "original PatchTableV2 chain ledger must close");
+  orig.write_checkpoint(ckpt_path.string());
+
+  ColonicChain restored;
+  restored.init_from_checkpoint(cfg, ckpt_path.string());
+  check(restored.ledger_closed(),
+        "restored PatchTableV2 chain ledger must close immediately");
+  check(std::abs(restored.ledger().mucosal_births -
+                 orig.ledger().mucosal_births) <= 1.0e-9,
+        "restored cont_mucosal_births must match original");
+  check(std::abs(restored.ledger().mucosal_deaths -
+                 orig.ledger().mucosal_deaths) <= 1.0e-9,
+        "restored cont_mucosal_deaths must match original");
+  check(restored.fingerprint() == orig.fingerprint(),
+        "restored chain fingerprint must match original");
+
+  for (Int s = 0; s < 10; ++s) {
+    orig.step(kBioDt);
+    restored.step(kBioDt);
+  }
+  check(restored.ledger_closed(),
+        "restored PatchTableV2 chain ledger must stay closed after stepping");
+  check(restored.fingerprint() == orig.fingerprint(),
+        "restored PatchTableV2 trajectory must remain bit-identical");
+  std::cout << "  PASS (PatchTableV2 Layer-3 checkpoint round-trip bit-identical)\n";
+}
+#endif
 
 }  // namespace
 
@@ -594,6 +822,12 @@ int main() {
   test_layer3_decoupled_mucus_no_kink();
   test_layer3_lumen_boundary_and_outer_barrier();
   test_layer3_config_parsing_and_validation();
+  test_continuous_pool_exits_reach_lumen_and_scale();
+  test_patch_table_v2_with_live_audit_slot_closes_ledger();
+  test_layer3_json_override_precedence();
+#ifdef GUTIBM_HDF5
+  test_patch_table_v2_checkpoint_roundtrip();
+#endif
   std::cout << "ALL PR-A5 LAYER-3 INTERFACE CONTRACT TESTS PASSED\n";
   return 0;
 }

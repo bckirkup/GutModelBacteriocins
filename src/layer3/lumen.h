@@ -95,6 +95,9 @@ class LumenCompartment {
   // mucosal sliver to the full regional mucosal surface (1 / area_fraction)
   // when Layer3Config::scale_pool_exit_by_area_fraction is enabled.
   void add_cells(const std::vector<Agent>& cells, Real scale = 1.0);
+  // Continuous per-strain mucosal departures routed from genotype-aware
+  // tabulated segments (PatchTableV2 mode).
+  void add_strain_cells(const Agent& exemplar, Real count);
 
   // Phase 1: compute the step from the pre-step snapshot. `occupancy`
   // is the region mucosal occupancy fraction for p_attach.

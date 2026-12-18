@@ -277,6 +277,10 @@ class MucusSegment {
   // cells still count as distal_losses at this ledger; the receiving
   // (luminal) ledger books the same cells as arrivals.
   void set_pool_exit_sink(std::function<void(std::vector<Agent>&&)> sink);
+  // Route continuous genotype-tabulated pool distal exits (cells by strain) to
+  // a caller (Layer-3 ColonicChain) instead of dropping them.
+  void set_continuous_pool_exit_sink(
+      std::function<void(const std::vector<Real>&)> sink);
   // Suppress standalone segment-level PopulationStop when an external luminal
   // compartment (Layer-3 ColonicChain) can re-colonize empty Active patches.
   void set_allow_empty_survival(bool allow) { allow_empty_survival_ = allow; }
@@ -356,6 +360,10 @@ class MucusSegment {
   [[nodiscard]] Real cum_sos_lyses() const { return cum_sos_lyses_; }
   [[nodiscard]] Real cum_colicin_kills() const { return cum_colicin_kills_; }
   [[nodiscard]] Real max_ledger_rel_err() const { return max_ledger_rel_err_; }
+  // Exact total mucosal cell stock (continuous inner/outer/pool + live slot
+  // living agents + discrete pool packets in genotype-aware mode; integer
+  // patch+pool cells in legacy mode).
+  [[nodiscard]] Real total_exact_mucosal_cells() const;
   [[nodiscard]] const std::vector<Real>& pool_by_strain() const {
     return pool_by_strain_;
   }
@@ -420,8 +428,10 @@ class MucusSegment {
 #ifdef GUTIBM_HDF5
   // Prefixed group bodies used by write/init_from_checkpoint_group;
   // declared against hid_t so callers only pass the file and a path.
-  void write_state(hid_t fid, const std::string& prefix) const;
-  void read_state(hid_t fid, const std::string& prefix);
+  void write_state(hid_t fid, const std::string& prefix,
+                   const std::string& staging_dir) const;
+  void read_state(hid_t fid, const std::string& prefix,
+                  const std::string& staging_dir);
 #endif
 
   // helpers
@@ -503,6 +513,7 @@ class MucusSegment {
   // Layer-3 coupling state (inert in standalone runs).
   Real contraction_rate_override_ = -1.0;  // <0 = use config value
   std::function<void(std::vector<Agent>&&)> pool_exit_sink_;
+  std::function<void(const std::vector<Real>&)> continuous_pool_exit_sink_;
   bool allow_empty_survival_ = false;
 
   // Option B (PR-A3) genotype-aware dual-stratum & 2D lattice state.

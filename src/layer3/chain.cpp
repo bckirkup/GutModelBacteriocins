@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <numbers>
 #include <numeric>
 
 namespace gutibm {
@@ -126,7 +127,6 @@ const char* deposit_stratum_name(DepositStratum s) {
 
 namespace {
 
-constexpr Real kLn2 = 0.69314718055994530942;
 constexpr Real kDefaultB12MolM3 = 1.0e-9;
 constexpr Real kDefaultIronMolM3 = 5.0e-5;
 
@@ -143,8 +143,7 @@ bool is_nonneg_finite(Real v) {
   return std::isfinite(v) && v >= 0.0;
 }
 
-void validate_option_b_region_config(const Layer3RegionConfig& rc,
-                                     bool genotype_mode) {
+void validate_option_b_region_config(const Layer3RegionConfig& rc) {
   if (!is_valid_sentinel_or_unit(rc.inner_penetration) ||
       !is_valid_sentinel_or_unit(rc.outer_retention)) {
     throw ConfigError(
@@ -156,10 +155,10 @@ void validate_option_b_region_config(const Layer3RegionConfig& rc,
     throw ConfigError(
         "layer3 region ligand concentrations must be finite and >= 0");
   }
-  if (genotype_mode && rc.deposit_stratum == DepositStratum::InnerDirect) {
+  if (rc.deposit_stratum == DepositStratum::InnerDirect) {
     throw ConfigError(
-        "layer3 deposit_stratum='inner_direct' is unsupported in "
-        "genotype_aware_tabulated / PatchTableV2 mode; use 'outer'");
+        "layer3 deposit_stratum='inner_direct' is not yet supported in "
+        "Layer-3 ColonicChain; use 'outer'");
   }
 }
 
@@ -167,6 +166,12 @@ void validate_option_b_layer3_config(
     const SimulationConfig& cfg,
     const std::vector<Layer3RegionConfig>& regions_cfg) {
   const Layer3Config& c = cfg.layer3;
+  if (!is_valid_sentinel_or_unit(c.inner_penetration) ||
+      !is_valid_sentinel_or_unit(c.outer_retention)) {
+    throw ConfigError(
+        "layer3 inner_penetration and outer_retention must be -1 "
+        "(inherit) or in [0, 1]");
+  }
   if (!is_nonneg_finite(c.ligand_b12_mol_m3) ||
       !is_nonneg_finite(c.ligand_iron_mol_m3)) {
     throw ConfigError("layer3 ligand concentrations must be finite and >= 0");
@@ -183,10 +188,8 @@ void validate_option_b_layer3_config(
         "layer3.guild_id_by_strain size ({}) must match initial_strains size ({})",
         c.guild_id_by_strain.size(), cfg.initial_strains.size()));
   }
-  const bool genotype_mode =
-      c.use_patch_table_v2 || cfg.layer2.resolved_genotype_aware_tabulated();
   for (const Layer3RegionConfig& rc : regions_cfg) {
-    validate_option_b_region_config(rc, genotype_mode);
+    validate_option_b_region_config(rc);
   }
 }
 
@@ -218,22 +221,19 @@ void apply_option_b_region_overrides(const Layer3Config& c,
   const bool receptor_uses_default =
       (l2.colicin_ligand_conc_mol_m3 == kDefaultB12MolM3);
   if (l2.colicin_receptor == "BtuB" &&
-      (rc.ligand_b12_mol_m3 != kDefaultB12MolM3 || receptor_uses_default)) {
+      (rc.has_ligand_b12 || rc.ligand_b12_mol_m3 != kDefaultB12MolM3 ||
+       receptor_uses_default)) {
     l2.colicin_ligand_conc_mol_m3 = rc.ligand_b12_mol_m3;
   } else if (is_iron_receptor(l2.colicin_receptor) &&
-             (rc.ligand_iron_mol_m3 != kDefaultIronMolM3 ||
+             (rc.has_ligand_iron ||
+              rc.ligand_iron_mol_m3 != kDefaultIronMolM3 ||
               receptor_uses_default)) {
     l2.colicin_ligand_conc_mol_m3 = rc.ligand_iron_mol_m3;
   }
 }
 
 Real segment_mucosal_cells(const MucusSegment& seg) {
-  if (seg.genotype_aware_tabulated_active()) {
-    const SegmentEcologySummary eco = seg.ecology_summary();
-    return eco.inner_cells + eco.outer_cells + eco.pool_cells;
-  }
-  const SegmentObservables obs = seg.observables();
-  return static_cast<Real>(obs.patch_cells + obs.pool_cells);
+  return seg.total_exact_mucosal_cells();
 }
 
 size_t resolve_strain_index(const Agent& exemplar,
@@ -242,9 +242,9 @@ size_t resolve_strain_index(const Agent& exemplar,
   if (n_strains == 0) return 0;
   constexpr TagID kMarkerMask = static_cast<TagID>(0xFF) << 48;
   if ((exemplar.identity.tag & kMarkerMask) == kSeedMarker) {
-    const uint64_t raw = static_cast<uint64_t>(exemplar.identity.tag) &
-                         0xFFFFFFFFULL;
-    if (raw >= 1 && raw <= n_strains) {
+    if (const uint64_t raw =
+            static_cast<uint64_t>(exemplar.identity.tag) & 0xFFFFFFFFULL;
+        raw >= 1 && raw <= n_strains) {
       return static_cast<size_t>(raw - 1);
     }
   }
@@ -259,7 +259,7 @@ size_t resolve_strain_index(const Agent& exemplar,
 std::vector<Real> normalize_lumen_strain_weights(
     const LumenCompartment& lumen, const SimulationConfig& cfg) {
   const size_t n_strains = cfg.initial_strains.size();
-  std::vector<Real> weights(n_strains, 0.0);
+  std::vector weights(n_strains, Real{0.0});
   if (n_strains == 0) return weights;
   Real total = 0.0;
   for (const auto& [id, lin] : lumen.lineages()) {
@@ -532,16 +532,24 @@ void ColonicChain::resolve_common_config(const SimulationConfig& cfg) {
     regions_cfg_.assign(kRegionCount, c.transverse);
   }
   for (Layer3RegionConfig& rc : regions_cfg_) {
-    if (c.deposit_stratum != DepositStratum::Outer &&
-        rc.deposit_stratum == DepositStratum::Outer) {
+    if (!rc.has_inner_penetration && rc.inner_penetration == -1.0 &&
+        (c.has_inner_penetration || c.inner_penetration >= 0.0)) {
+      rc.inner_penetration = c.inner_penetration;
+    }
+    if (!rc.has_outer_retention && rc.outer_retention == -1.0 &&
+        (c.has_outer_retention || c.outer_retention >= 0.0)) {
+      rc.outer_retention = c.outer_retention;
+    }
+    if (!rc.has_deposit_stratum && rc.deposit_stratum == DepositStratum::Outer &&
+        (c.has_deposit_stratum || c.deposit_stratum != DepositStratum::Outer)) {
       rc.deposit_stratum = c.deposit_stratum;
     }
-    if (c.ligand_b12_mol_m3 != kDefaultB12MolM3 &&
-        rc.ligand_b12_mol_m3 == kDefaultB12MolM3) {
+    if (!rc.has_ligand_b12 && rc.ligand_b12_mol_m3 == kDefaultB12MolM3 &&
+        (c.has_ligand_b12 || c.ligand_b12_mol_m3 != kDefaultB12MolM3)) {
       rc.ligand_b12_mol_m3 = c.ligand_b12_mol_m3;
     }
-    if (c.ligand_iron_mol_m3 != kDefaultIronMolM3 &&
-        rc.ligand_iron_mol_m3 == kDefaultIronMolM3) {
+    if (!rc.has_ligand_iron && rc.ligand_iron_mol_m3 == kDefaultIronMolM3 &&
+        (c.has_ligand_iron || c.ligand_iron_mol_m3 != kDefaultIronMolM3)) {
       rc.ligand_iron_mol_m3 = c.ligand_iron_mol_m3;
     }
   }
@@ -563,6 +571,7 @@ void ColonicChain::resolve_common_config(const SimulationConfig& cfg) {
 
   regions_.clear();
   regions_.resize(kRegionCount);
+  strain_exemplars_ = seed_lumen_exemplars();
   region_cfgs_.clear();
   order_.resize(kRegionCount);
   std::iota(order_.begin(), order_.end(), 0);
@@ -618,9 +627,29 @@ void ColonicChain::wire_region(Int r) {
       [this, i, exit_scale](std::vector<Agent>&& cells) {
         const auto moved = std::move(cells);
         const auto n_cells = static_cast<Real>(moved.size());
+        if (n_cells <= 0.0) return;
         regions_[i].lumen.add_cells(moved, exit_scale);
-        if (exit_scale != 1.0 && n_cells > 0.0) {
+        regions_[i].last_step_mucosal_exits += n_cells;
+        if (exit_scale != 1.0) {
           regions_[i].exit_upscale += n_cells * (exit_scale - 1.0);
+        }
+      });
+  rs.segment->set_continuous_pool_exit_sink(
+      [this, i, exit_scale](const std::vector<Real>& exited_by_strain) {
+        Real total_exited = 0.0;
+        const size_t n =
+            std::min(exited_by_strain.size(), strain_exemplars_.size());
+        for (size_t s = 0; s < n; ++s) {
+          const Real count = exited_by_strain[s];
+          if (count <= 0.0) continue;
+          regions_[i].lumen.add_strain_cells(strain_exemplars_[s],
+                                             count * exit_scale);
+          total_exited += count;
+        }
+        if (total_exited <= 0.0) return;
+        regions_[i].last_step_mucosal_exits += total_exited;
+        if (exit_scale != 1.0) {
+          regions_[i].exit_upscale += total_exited * (exit_scale - 1.0);
         }
       });
   rs.segment->set_contraction_rate_per_min(
@@ -630,7 +659,6 @@ void ColonicChain::wire_region(Int r) {
 void ColonicChain::init(const SimulationConfig& cfg) {
   resolve_common_config(cfg);
   const Layer3Config& c = cfg.layer3;
-  const std::vector<Agent> exemplars = seed_lumen_exemplars();
 
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto i = static_cast<size_t>(r);
@@ -642,7 +670,7 @@ void ColonicChain::init(const SimulationConfig& cfg) {
     rs.segment = std::make_unique<MucusSegment>();
     rs.segment->init(rcfg);
     wire_region(r);
-    rs.lumen.init(regions_cfg_[i], exemplars, c.lumen_seed_cells);
+    rs.lumen.init(regions_cfg_[i], strain_exemplars_, c.lumen_seed_cells);
   }
 
   ledger_ = {};
@@ -714,7 +742,7 @@ void ColonicChain::process_reattach(Int r, Real dt,
   const auto idx = static_cast<size_t>(r);
   RegionState& rs = regions_[idx];
   const size_t n_strains = cfg_->initial_strains.size();
-  std::vector<Real> strain_deposited(n_strains, 0.0);
+  std::vector strain_deposited(n_strains, Real{0.0});
   Real total_deposited = 0.0;
 
   auto finalize_arrival_metrics = [&rs, dt, &total_deposited, &strain_deposited, cfg = cfg_]() {
@@ -778,46 +806,51 @@ void ColonicChain::process_reattach(Int r, Real dt,
 }
 
 void ColonicChain::update_region_step_metrics(
-    Int r, Real dt, const SegmentEcologySummary& pre_eco,
-    const SegmentLedger& pre_ledger) {
+    Int r, Real dt, Real pre_mucosal_cells,
+    const SegmentEcologySummary& pre_eco, const SegmentLedger& pre_ledger) {
   const auto idx = static_cast<size_t>(r);
   RegionState& rs = regions_[idx];
   const Real inv_dt = (dt > 0.0) ? (1.0 / dt) : 0.0;
+  const SegmentLedger& post_ledger = rs.segment->ledger();
 
   if (rs.segment->genotype_aware_tabulated_active()) {
     const SegmentEcologySummary post_eco = rs.segment->ecology_summary();
-    const Real m0 = pre_eco.inner_cells + pre_eco.outer_cells + pre_eco.pool_cells;
-    const Real m1 =
-        post_eco.inner_cells + post_eco.outer_cells + post_eco.pool_cells;
+    const Real post_mucosal_cells = segment_mucosal_cells(*rs.segment);
     const Real d_sos =
         std::max<Real>(0.0, post_eco.cum_sos_lyses - pre_eco.cum_sos_lyses);
     const Real d_kills = std::max<Real>(
         0.0, post_eco.cum_colicin_kills - pre_eco.cum_colicin_kills);
-    const Real net_non_lysis = (m1 - m0) + d_sos + d_kills;
-    if (net_non_lysis >= 0.0) {
-      rs.cont_mucosal_births += net_non_lysis;
+    const auto d_live_deaths = static_cast<Real>(
+        (post_ledger.biological_deaths - pre_ledger.biological_deaths) +
+        (post_ledger.pulse_washout - pre_ledger.pulse_washout) +
+        (post_ledger.pulse_deaths - pre_ledger.pulse_deaths));
+    const Real d_deaths = d_sos + d_kills + std::max<Real>(0.0, d_live_deaths);
+    const Real d_exits = rs.last_step_mucosal_exits;
+    if (const Real net_births =
+            (post_mucosal_cells - pre_mucosal_cells) + d_deaths + d_exits;
+        net_births >= 0.0) {
+      rs.cont_mucosal_births += net_births;
+      rs.cont_mucosal_deaths += d_deaths;
     } else {
-      rs.cont_mucosal_deaths += -net_non_lysis;
+      rs.cont_mucosal_deaths += d_deaths - net_births;
     }
-    rs.cont_mucosal_deaths += d_sos + d_kills;
 
     const Layer2Config& l2 = region_cfgs_[idx].layer2;
-    const Real k_decay = kLn2 / std::max<Real>(l2.transit_half_life_s, 1e-12);
-    const Real r_pool_exit = k_decay * rs.segment->pool_exit_rate_scale();
+    const Real k_decay =
+        std::numbers::ln2 / std::max<Real>(l2.transit_half_life_s, 1e-12);
     const Real p_est_eff = std::min<Real>(
         1.0, rs.segment->effective_establish_prob_single() *
                  std::max<Real>(1.0, l2.establish_ratio));
     const Real r_pool_reseed =
         k_decay * rs.segment->effective_reattach_prob_per_transit() * p_est_eff;
     const Real pool_mid = 0.5 * (pre_eco.pool_cells + post_eco.pool_cells);
-    rs.last_shed_to_lumen_rate_per_s = pool_mid * r_pool_exit;
+    rs.last_shed_to_lumen_rate_per_s = d_exits * inv_dt;
     rs.last_pool_reseed_rate_per_s = pool_mid * r_pool_reseed;
     rs.last_colicin_kill_rate_per_s = d_kills * inv_dt;
     rs.last_sos_lysis_rate_per_s = d_sos * inv_dt;
     return;
   }
 
-  const SegmentLedger& post_ledger = rs.segment->ledger();
   rs.last_shed_to_lumen_rate_per_s =
       static_cast<Real>(post_ledger.distal_losses - pre_ledger.distal_losses) *
       inv_dt;
@@ -833,27 +866,24 @@ void ColonicChain::update_region_step_metrics(
       inv_dt;
 }
 
-void ColonicChain::step(Real dt) {
-  if (termination_cause_ != TerminationCause::IncompleteUnknown) return;
+bool ColonicChain::step_mucosal_phase(Real dt) {
   const Layer3Config& c = cfg_->layer3;
-
-  last_hapc_ = draw_hapc(dt, step_count_);
-
   // Mucosal phase: every region's segment steps with the HAPC-boosted
   // contraction rate; pool exits are routed into the same region's
-  // lumen by the per-region sink.
+  // lumen by the per-region sinks.
   for (const Int idx : order_) {
-    RegionState& rs = regions_[static_cast<size_t>(idx)];
+    const auto u_idx = static_cast<size_t>(idx);
+    RegionState& rs = regions_[u_idx];
     const bool genotype_active = rs.segment->genotype_aware_tabulated_active();
+    const Real pre_mucosal = segment_mucosal_cells(*rs.segment);
     const SegmentEcologySummary pre_eco =
         genotype_active ? rs.segment->ecology_summary()
                         : SegmentEcologySummary{};
     const SegmentLedger pre_ledger = rs.segment->ledger();
+    rs.last_step_mucosal_exits = 0.0;
     rs.segment->set_contraction_rate_per_min(
-        regions_cfg_[static_cast<size_t>(idx)].contraction_k0_per_min +
-        (last_hapc_.regions[static_cast<size_t>(idx)]
-             ? c.alpha_hapc_per_min
-             : 0.0));
+        regions_cfg_[u_idx].contraction_k0_per_min +
+        (last_hapc_.regions[u_idx] ? c.alpha_hapc_per_min : 0.0));
     rs.segment->step(dt);
     if (rs.segment->termination_cause() !=
         TerminationCause::IncompleteUnknown) {
@@ -861,11 +891,15 @@ void ColonicChain::step(Real dt) {
                 std::format("region {} ({}): {}", idx,
                             region_name(static_cast<RegionKind>(idx)),
                             rs.segment->termination_detail()));
-      return;
+      return false;
     }
-    update_region_step_metrics(idx, dt, pre_eco, pre_ledger);
+    update_region_step_metrics(idx, dt, pre_mucosal, pre_eco, pre_ledger);
   }
+  return true;
+}
 
+void ColonicChain::step_luminal_phase(Real dt) {
+  const Layer3Config& c = cfg_->layer3;
   // Luminal phase — two-phase update (G3): all plans are computed
   // against the pre-step snapshot before any state is committed, so
   // region processing order cannot affect the result.
@@ -877,7 +911,8 @@ void ColonicChain::step(Real dt) {
         regions_[static_cast<size_t>(r - 1)].lumen.scalars();
   }
   for (Int r = 0; r < kRegionCount; ++r) {
-    RegionState& rs = regions_[static_cast<size_t>(r)];
+    const auto u_r = static_cast<size_t>(r);
+    RegionState& rs = regions_[u_r];
     const SegmentObservables obs = rs.segment->observables();
     const Real occ =
         static_cast<Real>(obs.n_occupied_total) /
@@ -885,37 +920,35 @@ void ColonicChain::step(Real dt) {
     // Only the simulated sliver of the region's mucosa can receive
     // reattachment attempts drawn from the whole regional lumen.
     const Real area_fraction = region_area_fraction(r);
-    plans[static_cast<size_t>(r)] = rs.lumen.compute(
-        dt, regions_cfg_[static_cast<size_t>(r)], c, physio_,
-        inflow[static_cast<size_t>(r)], occ, area_fraction, step_count_,
-        static_cast<int>(r), cfg_->seed);
+    plans[u_r] = rs.lumen.compute(
+        dt, regions_cfg_[u_r], c, physio_, inflow[u_r], occ, area_fraction,
+        step_count_, static_cast<int>(r), cfg_->seed);
   }
 
   // Apply phase: reattach attempts instantiate genotype-exemplar cells
   // into the region's mucosa; upstream outflow arrives at survival.
   for (const Int idx : order_) {
-    RegionState& rs = regions_[static_cast<size_t>(idx)];
+    const auto u_idx = static_cast<size_t>(idx);
+    RegionState& rs = regions_[u_idx];
     std::map<TagID, Int> deposited;
-    process_reattach(idx, dt, plans[static_cast<size_t>(idx)], deposited);
+    process_reattach(idx, dt, plans[u_idx], deposited);
     const LumenStepPlan* upstream =
         idx > 0 ? &plans[static_cast<size_t>(idx - 1)] : nullptr;
     const Real upstream_survival =
-        idx > 0 ? regions_cfg_[static_cast<size_t>(idx - 1)]
-                      .outflow_survival
+        idx > 0 ? regions_cfg_[static_cast<size_t>(idx - 1)].outflow_survival
                 : 0.0;
-    rs.lumen.apply(plans[static_cast<size_t>(idx)], upstream,
-                   upstream_survival, deposited);
-    last_mean_mu_[static_cast<size_t>(idx)] =
-        plans[static_cast<size_t>(idx)].mean_mu_per_s;
-    ledger_.luminal_births += plans[static_cast<size_t>(idx)].births;
+    rs.lumen.apply(plans[u_idx], upstream, upstream_survival, deposited);
+    last_mean_mu_[u_idx] = plans[u_idx].mean_mu_per_s;
+    ledger_.luminal_births += plans[u_idx].births;
   }
 
   // Inter-region transfer bookkeeping: outflow cells that do not
   // survive the trip are luminal deaths; region 2's survivors are
   // stool. Arrivals themselves are added inside apply().
   for (Int r = 0; r < kRegionCount; ++r) {
-    const Real out = plans[static_cast<size_t>(r)].outflow_cells;
-    const Real surv = regions_cfg_[static_cast<size_t>(r)].outflow_survival;
+    const auto u_r = static_cast<size_t>(r);
+    const Real out = plans[u_r].outflow_cells;
+    const Real surv = regions_cfg_[u_r].outflow_survival;
     ledger_.luminal_deaths += out * (1.0 - surv);
     if (r == kRegionCount - 1) {
       ledger_.stool_exports += out * surv;
@@ -929,7 +962,9 @@ void ColonicChain::step(Real dt) {
       ledger_.purged += rs.lumen.purge(c.purge_fraction);
     }
   }
+}
 
+void ColonicChain::refresh_mucosal_ledger() {
   ledger_.mucosal_births = 0.0;
   ledger_.mucosal_deaths = 0.0;
   ledger_.mucosal_exit_upscale = 0.0;
@@ -947,6 +982,17 @@ void ColonicChain::step(Real dt) {
     }
     ledger_.mucosal_exit_upscale += rs.exit_upscale;
   }
+}
+
+void ColonicChain::step(Real dt) {
+  if (termination_cause_ != TerminationCause::IncompleteUnknown) return;
+
+  last_hapc_ = draw_hapc(dt, step_count_);
+  if (!step_mucosal_phase(dt)) {
+    return;
+  }
+  step_luminal_phase(dt);
+  refresh_mucosal_ledger();
 
   if (!ledger_closed()) {
     terminate(TerminationCause::ClosureViolation,

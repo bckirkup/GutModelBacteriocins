@@ -60,9 +60,10 @@ class HDF5Writer {
   // Write a self-contained closed restart file (create → one full step → close).
   // Includes summary/agents/lineage/genome/grid (all species). Returns false if
   // HDF5 is unavailable or the file could not be created.
-  static bool write_closed_restart(Simulation& sim, const std::string& path,
-                                   Int step, Real time, Real dt,
-                                   bool preserve_event_counters = true);
+  static bool write_closed_restart(
+      Simulation& sim, const std::string& path, Int step, Real time, Real dt,
+      bool preserve_event_counters = true,
+      uint64_t min_free_bytes = (2ULL << 30));
 
  private:
   bool layer_due(Int interval, Int step) const;

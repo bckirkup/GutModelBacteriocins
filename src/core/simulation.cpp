@@ -2266,6 +2266,60 @@ void Simulation::update_bacteriocin_fields() {
   bacteriocin_.grid_materialized = materialize_grid;
 }
 
+Simulation::BacteriocinOutputSnapshot
+Simulation::snapshot_bacteriocin_output_state() const {
+  BacteriocinOutputSnapshot snap;
+  if (!qssa_.agent_sampling()) return snap;
+  snap.active = true;
+  snap.bursts = bacteriocin_.bursts;
+  snap.fields_current = bacteriocin_.fields_current;
+  snap.grid_materialized = bacteriocin_.grid_materialized;
+  snap.qssa_samples = qssa_.snapshot_sampled_fields();
+
+  auto save_species = [this, &snap](Int idx) {
+    if (idx < 0) return;
+    for (const auto& [saved_idx, _] : snap.toxin_grids) {
+      if (saved_idx == idx) return;
+    }
+    snap.toxin_grids.emplace_back(idx, chem_.raw_species_concentration(idx));
+    snap.toxin_host_dirty.emplace_back(idx, chem_.host_conc_dirty(idx));
+  };
+  for (const ReceptorType target : species::BACTERIOCIN_RECEPTOR_TARGETS) {
+    if (const char* name = species::bacteriocin_species_for(target);
+        name != nullptr) {
+      save_species(chem_.find(name));
+    }
+  }
+  save_species(chem_.find(species::BACTERIOCIN_LUMPED));
+  return snap;
+}
+
+void Simulation::restore_bacteriocin_sampled_state(
+    const BacteriocinOutputSnapshot& snap) {
+  if (!snap.active) return;
+  bacteriocin_.bursts = snap.bursts;
+  qssa_.restore_sampled_fields(snap.qssa_samples);
+}
+
+void Simulation::restore_bacteriocin_output_state(
+    BacteriocinOutputSnapshot&& snap) {
+  if (!snap.active) return;
+  bacteriocin_.bursts = std::move(snap.bursts);
+  bacteriocin_.fields_current = snap.fields_current;
+  bacteriocin_.grid_materialized = snap.grid_materialized;
+  qssa_.restore_sampled_fields(std::move(snap.qssa_samples));
+  for (size_t i = 0; i < snap.toxin_grids.size(); ++i) {
+    const Int idx = snap.toxin_grids[i].first;
+    chem_.raw_mutable_species_concentration(idx) =
+        std::move(snap.toxin_grids[i].second);
+    if (snap.toxin_host_dirty[i].second) {
+      chem_.mark_host_conc_dirty(idx);
+    } else {
+      chem_.clear_host_conc_dirty(idx);
+    }
+  }
+}
+
 void Simulation::materialize_bacteriocin_fields_for_output() {
   if (!qssa_.agent_sampling()) return;
   prune_toxin_bursts(clock_.time);

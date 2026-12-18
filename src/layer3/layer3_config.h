@@ -147,6 +147,14 @@ struct Layer3RegionConfig {
   DepositStratum deposit_stratum = DepositStratum::Outer;
   Real ligand_b12_mol_m3 = 1.0e-9;
   Real ligand_iron_mol_m3 = 5.0e-5;
+  // Explicit-override tracking so global defaults never erase regional
+  // overrides regardless of JSON key ordering (including overrides back to
+  // built-in default numeric values).
+  bool has_inner_penetration = false;
+  bool has_outer_retention = false;
+  bool has_deposit_stratum = false;
+  bool has_ligand_b12 = false;
+  bool has_ligand_iron = false;
 };
 
 using RegionConfig = Layer3RegionConfig;
@@ -274,6 +282,13 @@ struct Layer3Config {
   DepositStratum deposit_stratum = DepositStratum::Outer;
   Real ligand_b12_mol_m3 = 1.0e-9;
   Real ligand_iron_mol_m3 = 5.0e-5;
+  Real inner_penetration = -1.0;
+  Real outer_retention = -1.0;
+  bool has_inner_penetration = false;
+  bool has_outer_retention = false;
+  bool has_deposit_stratum = false;
+  bool has_ligand_b12 = false;
+  bool has_ligand_iron = false;
 };
 
 }  // namespace gutibm

@@ -30,6 +30,8 @@ extern "C" {
 #include <cmath>
 #include <filesystem>
 #include <format>
+#include <limits>
+#include <sys/stat.h>
 #endif
 
 #include <algorithm>
@@ -133,22 +135,53 @@ void write_pulses_json(std::ofstream& out,
 
 #ifdef GUTIBM_HDF5
 
-struct ScopedTempFile {
-  std::string path;
+constexpr size_t kMaxCheckpointPatches = 1000000;
+constexpr size_t kMaxCheckpointStrains = 4096;
+constexpr size_t kMaxCheckpointEmigrants = 10000000;
+constexpr size_t kMaxCheckpointSimH5Bytes = 512ULL * 1024ULL * 1024ULL;
+constexpr uint64_t kLiveSlotMinFreeBytes = 16ULL << 20;
 
-  explicit ScopedTempFile(const std::string& prefix)
-      : path(secure_temp_file(prefix)) {}
-  ~ScopedTempFile() {
+[[nodiscard]] std::string parent_dir_for_staging(const std::string& file_path) {
+  const std::filesystem::path p(file_path);
+  if (p.has_parent_path() && !p.parent_path().empty()) {
+    return p.parent_path().string();
+  }
+  return ".";
+}
+
+struct ScopedPrivateTempDir {
+  std::string dir;
+
+  ScopedPrivateTempDir(const std::string& parent_dir, const std::string& prefix)
+      : dir(secure_temp_dir_in(parent_dir, prefix)) {}
+  ~ScopedPrivateTempDir() {
     std::error_code ec;
-    if (!path.empty()) {
-      std::filesystem::remove(path, ec);
-      std::filesystem::remove(path + ".tmp", ec);
+    if (!dir.empty()) {
+      std::filesystem::remove_all(dir, ec);
     }
   }
-  ScopedTempFile(const ScopedTempFile&) = delete;
-  ScopedTempFile& operator=(const ScopedTempFile&) = delete;
-  ScopedTempFile(ScopedTempFile&&) = delete;
-  ScopedTempFile& operator=(ScopedTempFile&&) = delete;
+  ScopedPrivateTempDir(const ScopedPrivateTempDir&) = delete;
+  ScopedPrivateTempDir& operator=(const ScopedPrivateTempDir&) = delete;
+  ScopedPrivateTempDir(ScopedPrivateTempDir&&) = delete;
+  ScopedPrivateTempDir& operator=(ScopedPrivateTempDir&&) = delete;
+};
+
+struct ScopedStagingFile {
+  std::string path;
+  bool committed = false;
+
+  ScopedStagingFile(const std::string& parent_dir, const std::string& prefix)
+      : path(secure_temp_file_in(parent_dir, prefix)) {}
+  ~ScopedStagingFile() {
+    if (!committed && !path.empty()) {
+      std::error_code ec;
+      std::filesystem::remove(path, ec);
+    }
+  }
+  ScopedStagingFile(const ScopedStagingFile&) = delete;
+  ScopedStagingFile& operator=(const ScopedStagingFile&) = delete;
+  ScopedStagingFile(ScopedStagingFile&&) = delete;
+  ScopedStagingFile& operator=(ScopedStagingFile&&) = delete;
 };
 
 [[nodiscard]] std::vector<char> read_binary_file(const std::string& file_path) {
@@ -174,6 +207,7 @@ void write_binary_file(const std::string& file_path,
   if (!out) {
     throw IOError("cannot stage live-slot checkpoint for restore: " + file_path);
   }
+  (void)chmod(file_path.c_str(), S_IRUSR | S_IWUSR);
   if (!buf.empty() &&
       !out.write(buf.data(), static_cast<std::streamsize>(buf.size()))) {
     throw IOError("failed writing staged live-slot checkpoint: " + file_path);
@@ -197,11 +231,11 @@ void harvest_restored_live_fragments(LivePatchState& st, bool crypt_shelter) {
     }
     eligible.push_back(i);
   }
-  const Int n = static_cast<Int>(eligible.size());
+  const auto n = static_cast<Int>(eligible.size());
   const Int take = std::min<Int>(
       n, static_cast<Int>(
              std::ceil(st.pending_fragment_fraction * static_cast<Real>(n))));
-  std::sort(eligible.begin(), eligible.end(), [&agents](Int lhs, Int rhs) {
+  std::ranges::sort(eligible, [&agents](Int lhs, Int rhs) {
     return agents[lhs].x[0] > agents[rhs].x[0];
   });
   bool new_run = true;
@@ -231,7 +265,7 @@ void write_shadow_patch(hid_t fid, const std::string& sp, const Patch& shadow) {
   write_scalar_i64(fid, (sp + "/next_cell_tag").c_str(),
                    static_cast<int64_t>(shadow.next_cell_tag));
   write_scalar_f64(fid, (sp + "/bloom_excess_since").c_str(),
-                   static_cast<double>(shadow.bloom_excess_since));
+                   shadow.bloom_excess_since);
   write_scalar_i64(fid, (sp + "/colonist_count").c_str(),
                    static_cast<int64_t>(shadow.colonists.size()));
   std::vector<char> blob;
@@ -250,7 +284,7 @@ void read_shadow_patch(hid_t fid, const std::string& sp, Patch& shadow) {
   shadow.next_cell_tag =
       static_cast<TagID>(read_scalar_i64(fid, (sp + "/next_cell_tag").c_str()));
   shadow.bloom_excess_since =
-      static_cast<Real>(read_scalar_f64(fid, (sp + "/bloom_excess_since").c_str()));
+      read_scalar_f64(fid, (sp + "/bloom_excess_since").c_str());
   const int64_t expected_count =
       read_scalar_i64(fid, (sp + "/colonist_count").c_str());
   const auto blob = read_vec<char>(fid, (sp + "/colonists").c_str(), H5T_STD_I8LE);
@@ -274,6 +308,7 @@ void write_single_live_slot(
     Int patch_id,
     const LivePatchState& st,
     Real bio_dt,
+    const std::string& staging_dir,
     const std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>&
         genotype_shadows) {
   make_group(fid, slot_path);
@@ -281,13 +316,13 @@ void write_single_live_slot(
   write_scalar_i64(fid, (slot_path + "/live_seed").c_str(),
                    static_cast<int64_t>(st.live_seed));
   write_scalar_f64(fid, (slot_path + "/window_start_time").c_str(),
-                   static_cast<double>(st.window_start_time));
+                   st.window_start_time);
   write_scalar_i64(fid, (slot_path + "/shadow_valid").c_str(),
                    st.shadow_valid ? 1 : 0);
   write_scalar_f64(fid, (slot_path + "/pending_fragment_fraction").c_str(),
-                   static_cast<double>(st.pending_fragment_fraction));
+                   st.pending_fragment_fraction);
   write_scalar_f64(fid, (slot_path + "/pending_fragment_harvest_scale").c_str(),
-                   static_cast<double>(st.pending_fragment_harvest_scale));
+                   st.pending_fragment_harvest_scale);
   write_scalar_i64(fid, (slot_path + "/last_live_birth_count").c_str(),
                    st.last_live_birth_count);
   write_scalar_i64(fid, (slot_path + "/last_live_death_count").c_str(),
@@ -327,15 +362,18 @@ void write_single_live_slot(
               H5T_NATIVE_DOUBLE, it->second.second);
   }
 
-  ScopedTempFile tmp("gutibm_l2_live_save_");
-  const bool ok = HDF5Writer::write_closed_restart(
-      *st.sim, tmp.path, st.sim->step_count(), st.sim->time(), bio_dt, true);
-  if (!ok) {
+  ScopedPrivateTempDir tmp_dir(staging_dir, ".gutibm_l2_live_save_");
+  const std::string slot_h5 =
+      (std::filesystem::path(tmp_dir.dir) / "slot.h5").string();
+  if (const bool ok = HDF5Writer::write_closed_restart(
+          *st.sim, slot_h5, st.sim->step_count(), st.sim->time(), bio_dt, true,
+          kLiveSlotMinFreeBytes);
+      !ok) {
     throw HDF5Error(
         std::format("failed to serialize live slot {} Simulation state",
                     patch_id));
   }
-  const std::vector<char> sim_bytes = read_binary_file(tmp.path);
+  const std::vector<char> sim_bytes = read_binary_file(slot_h5);
   write_vec(fid, (slot_path + "/sim_h5_bytes").c_str(), H5T_STD_I8LE,
             sim_bytes);
 }
@@ -375,10 +413,12 @@ void read_live_slot_metadata(
   }
   rng_from_string(rng_vec[0].c_str(), st.fragment_rng);
 
-  const auto emig_lineages = read_vec<int64_t>(
-      fid, (slot_path + "/emigrants_lineage_ids").c_str(), H5T_NATIVE_INT64);
-  const auto emig_counts = read_vec<int64_t>(
-      fid, (slot_path + "/emigrants_counts").c_str(), H5T_NATIVE_INT64);
+  const auto emig_lineages = read_vec_1d_checked<int64_t>(
+      fid, (slot_path + "/emigrants_lineage_ids").c_str(), H5T_NATIVE_INT64,
+      kMaxCheckpointEmigrants);
+  const auto emig_counts = read_vec_1d_checked<int64_t>(
+      fid, (slot_path + "/emigrants_counts").c_str(), H5T_NATIVE_INT64,
+      kMaxCheckpointEmigrants);
   if (emig_lineages.size() != emig_counts.size()) {
     throw HDF5Error("layer2 checkpoint live emigrants arrays inconsistent");
   }
@@ -394,10 +434,11 @@ void read_live_slot_metadata(
   const std::string g_out = slot_path + "/genotype_shadow_outer";
   if (H5Lexists(fid, g_in.c_str(), H5P_DEFAULT) > 0 &&
       H5Lexists(fid, g_out.c_str(), H5P_DEFAULT) > 0) {
-    auto inner = read_vec<double>(fid, g_in.c_str(), H5T_NATIVE_DOUBLE);
-    auto outer = read_vec<double>(fid, g_out.c_str(), H5T_NATIVE_DOUBLE);
-    genotype_shadows.emplace(patch_id,
-                             std::make_pair(std::move(inner), std::move(outer)));
+    auto inner = read_vec_1d_checked<double>(
+        fid, g_in.c_str(), H5T_NATIVE_DOUBLE, kMaxCheckpointStrains);
+    auto outer = read_vec_1d_checked<double>(
+        fid, g_out.c_str(), H5T_NATIVE_DOUBLE, kMaxCheckpointStrains);
+    genotype_shadows.try_emplace(patch_id, std::move(inner), std::move(outer));
   }
 }
 
@@ -421,6 +462,7 @@ void write_all_live_slots(
     const std::string& live_root,
     const std::map<Int, LivePatchState>& live,
     Real bio_dt,
+    const std::string& staging_dir,
     const std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>&
         genotype_shadows) {
   make_group(fid, live_root);
@@ -431,7 +473,7 @@ void write_all_live_slots(
     live_patch_ids.push_back(patch_id);
     const std::string slot_path =
         std::format("{}/slot_{}", live_root, slot_idx);
-    write_single_live_slot(fid, slot_path, patch_id, st, bio_dt,
+    write_single_live_slot(fid, slot_path, patch_id, st, bio_dt, staging_dir,
                            genotype_shadows);
     ++slot_idx;
   }
@@ -444,19 +486,23 @@ void write_all_live_slots(
     const std::string& slot_path,
     Int patch_id,
     SimulationConfig live_cfg,
+    const std::string& staging_dir,
     std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>&
         genotype_shadows) {
   LivePatchState st;
   read_live_slot_metadata(fid, slot_path, patch_id, st, genotype_shadows);
 
-  const auto sim_bytes = read_vec<char>(
-      fid, (slot_path + "/sim_h5_bytes").c_str(), H5T_STD_I8LE);
-  ScopedTempFile tmp("gutibm_l2_live_load_");
-  write_binary_file(tmp.path, sim_bytes);
+  const auto sim_bytes = read_vec_1d_checked<char>(
+      fid, (slot_path + "/sim_h5_bytes").c_str(), H5T_STD_I8LE,
+      kMaxCheckpointSimH5Bytes);
+  ScopedPrivateTempDir tmp_dir(staging_dir, ".gutibm_l2_live_load_");
+  const std::string slot_h5 =
+      (std::filesystem::path(tmp_dir.dir) / "slot.h5").string();
+  write_binary_file(slot_h5, sim_bytes);
 
   mucin_diffusivity::apply_to_live_config(live_cfg);
   st.sim = std::make_unique<Simulation>();
-  st.sim->init_from_checkpoint(live_cfg, tmp.path, "");
+  st.sim->init_from_checkpoint(live_cfg, slot_h5, "");
   sync_live_event_baselines(st);
   return st;
 }
@@ -557,8 +603,8 @@ void read_genotype_tabulated_state(hid_t fid,
                                    const std::string& gp_root,
                                    const SimulationConfig& cfg,
                                    GenotypeStateTarget& dst) {
-  const Layer2Config& c = cfg.layer2;
-  if (c.use_patch_table_v2 && !c.patch_table_v2_path.empty()) {
+  if (const Layer2Config& c = cfg.layer2;
+      c.use_patch_table_v2 && !c.patch_table_v2_path.empty()) {
     dst.table_v2 = std::make_unique<layer2::PatchTableV2>(
         layer2::PatchTableV2::load_and_verify(
             c.patch_table_v2_path, cfg.fixes.metabolism.yield_carbon,
@@ -570,25 +616,38 @@ void read_genotype_tabulated_state(hid_t fid,
   }
   dst.patch_table_version = dst.table_v2->provenance().schema_version;
 
-  const auto n_strains = static_cast<size_t>(
-      read_scalar_i64(fid, (gp_root + "/n_strains").c_str()));
-  const auto roles_i32 = read_vec<int32_t>(
-      fid, (gp_root + "/strain_roles").c_str(), H5T_NATIVE_INT32);
+  const int64_t n_strains_raw =
+      read_scalar_i64(fid, (gp_root + "/n_strains").c_str());
+  if (n_strains_raw < 0 ||
+      static_cast<uint64_t>(n_strains_raw) > kMaxCheckpointStrains) {
+    throw HDF5Error("layer2 checkpoint genotype n_strains out of bounds");
+  }
+  const auto n_strains = static_cast<size_t>(n_strains_raw);
+  const auto roles_i32 = read_vec_1d_checked<int32_t>(
+      fid, (gp_root + "/strain_roles").c_str(), H5T_NATIVE_INT32,
+      kMaxCheckpointStrains);
+  if (roles_i32.size() != n_strains) {
+    throw HDF5Error("layer2 checkpoint genotype strain_roles length mismatch");
+  }
   dst.strain_roles.clear();
   dst.strain_roles.reserve(roles_i32.size());
   for (const int32_t r : roles_i32) {
     dst.strain_roles.push_back(static_cast<StrainColicinRole>(r));
   }
-  dst.pool_by_strain = read_vec<double>(
-      fid, (gp_root + "/pool_by_strain").c_str(), H5T_NATIVE_DOUBLE);
+  dst.pool_by_strain = read_vec_1d_checked<double>(
+      fid, (gp_root + "/pool_by_strain").c_str(), H5T_NATIVE_DOUBLE,
+      kMaxCheckpointStrains);
+  if (dst.pool_by_strain.size() != n_strains) {
+    throw HDF5Error("layer2 checkpoint genotype pool_by_strain length mismatch");
+  }
   const std::string single_ds = gp_root + "/pool_single_by_strain";
   const std::string frag_ds = gp_root + "/pool_fragment_by_strain";
   if (H5Lexists(fid, single_ds.c_str(), H5P_DEFAULT) > 0 &&
       H5Lexists(fid, frag_ds.c_str(), H5P_DEFAULT) > 0) {
-    dst.pool_single_by_strain =
-        read_vec<double>(fid, single_ds.c_str(), H5T_NATIVE_DOUBLE);
-    dst.pool_fragment_by_strain =
-        read_vec<double>(fid, frag_ds.c_str(), H5T_NATIVE_DOUBLE);
+    dst.pool_single_by_strain = read_vec_1d_checked<double>(
+        fid, single_ds.c_str(), H5T_NATIVE_DOUBLE, kMaxCheckpointStrains);
+    dst.pool_fragment_by_strain = read_vec_1d_checked<double>(
+        fid, frag_ds.c_str(), H5T_NATIVE_DOUBLE, kMaxCheckpointStrains);
     if (dst.pool_single_by_strain.size() != n_strains ||
         dst.pool_fragment_by_strain.size() != n_strains) {
       throw HDF5Error(
@@ -598,12 +657,19 @@ void read_genotype_tabulated_state(hid_t fid,
     dst.pool_single_by_strain = dst.pool_by_strain;
     dst.pool_fragment_by_strain.assign(n_strains, 0.0);
   }
-  const auto inner_flat = read_vec<double>(
-      fid, (gp_root + "/n_inner_flat").c_str(), H5T_NATIVE_DOUBLE);
-  const auto outer_flat = read_vec<double>(
-      fid, (gp_root + "/n_outer_flat").c_str(), H5T_NATIVE_DOUBLE);
-  if (inner_flat.size() != dst.patches.size() * n_strains ||
-      outer_flat.size() != dst.patches.size() * n_strains) {
+  if (n_strains > 0 &&
+      dst.patches.size() > std::numeric_limits<size_t>::max() / n_strains) {
+    throw HDF5Error("layer2 checkpoint genotype flat array size overflow");
+  }
+  const size_t expected_flat = dst.patches.size() * n_strains;
+  const auto inner_flat = read_vec_1d_checked<double>(
+      fid, (gp_root + "/n_inner_flat").c_str(), H5T_NATIVE_DOUBLE,
+      expected_flat);
+  const auto outer_flat = read_vec_1d_checked<double>(
+      fid, (gp_root + "/n_outer_flat").c_str(), H5T_NATIVE_DOUBLE,
+      expected_flat);
+  if (inner_flat.size() != expected_flat ||
+      outer_flat.size() != expected_flat) {
     throw HDF5Error("layer2 checkpoint genotype strain arrays inconsistent");
   }
   for (size_t i = 0; i < dst.patches.size(); ++i) {
@@ -674,6 +740,11 @@ int MucusSegment::run() {
     last_lin_step = step_count_;
   }
 
+  if (termination_cause_ == TerminationCause::HorizonReached &&
+      time_ < cfg_->time.total_time) {
+    termination_cause_ = TerminationCause::IncompleteUnknown;
+    termination_detail_.clear();
+  }
   while (time_ < cfg_->time.total_time &&
          termination_cause_ == TerminationCause::IncompleteUnknown) {
     step(dt);
@@ -895,29 +966,43 @@ void MucusSegment::write_checkpoint_group(const std::string& path,
   throw ConfigError("layer2 checkpoint requires a GUTIBM_HDF5 build");
 #else
   validate_output_file_path(path);
+  const std::string staging_dir = parent_dir_for_staging(path);
 
-  hid_t fid = -1;
   if (truncate) {
-    fid = H5Fcreate(path.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT,
-                    H5P_DEFAULT);
-  } else {
-    fid = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
+    ScopedStagingFile staged(staging_dir, ".gutibm_l2_ckpt_");
+    {
+      const hid_t fid = H5Fcreate(staged.path.c_str(), H5F_ACC_TRUNC,
+                                  H5P_DEFAULT, H5P_DEFAULT);
+      if (fid < 0) {
+        throw HDF5Error("cannot create staged layer2 checkpoint: " +
+                        staged.path);
+      }
+      const FileGuard guard{fid};
+      write_state(fid, prefix, staging_dir);
+    }
+    std::error_code rename_ec;
+    std::filesystem::rename(staged.path, path, rename_ec);
+    if (rename_ec) {
+      throw HDF5Error("cannot publish layer2 checkpoint '" + path +
+                      "': " + rename_ec.message());
+    }
+    staged.committed = true;
+    return;
   }
+
+  const hid_t fid = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
   if (fid < 0) {
     throw HDF5Error("cannot open layer2 checkpoint for write: " + path);
   }
-  struct FileGuard {
-    hid_t f;
-    ~FileGuard() { H5Fclose(f); }
-  } guard{fid};
-
-  write_state(fid, prefix);
+  const FileGuard guard{fid};
+  write_state(fid, prefix, staging_dir);
 #endif  // GUTIBM_HDF5
 }
 
 #ifdef GUTIBM_HDF5
 void MucusSegment::write_state(hid_t fid,
-                               const std::string& prefix) const {
+                               const std::string& prefix,
+                               const std::string& staging_dir) const {
   const auto p = [&prefix](const char* leaf) {
     return prefix + leaf;
   };
@@ -1003,6 +1088,9 @@ void MucusSegment::write_state(hid_t fid,
                    static_cast<int64_t>(next_packet_id_));
   write_scalar_f64(fid, p("/audit_next_time").c_str(),
                    static_cast<double>(audit_next_time_));
+  write_scalar_i64(fid, p("/termination_cause").c_str(),
+                   static_cast<int64_t>(to_underlying(termination_cause_)));
+  write_str_vec(fid, p("/termination_detail").c_str(), {termination_detail_});
 
   write_scalar_i64(fid, p("/ledger/initial_cells").c_str(),
                    ledger_.initial_cells);
@@ -1145,7 +1233,7 @@ void MucusSegment::write_state(hid_t fid,
 
   if (!live_.empty()) {
     write_all_live_slots(fid, p("/live_slots"), live_, cfg_->time.bio_dt,
-                         live_genotype_shadows_);
+                         staging_dir, live_genotype_shadows_);
   }
 
   if (genotype_tabulated_active_) {
@@ -1182,17 +1270,16 @@ void MucusSegment::init_from_checkpoint_group(
   if (fid < 0) {
     throw HDF5Error("cannot open layer2 checkpoint: " + h5_file);
   }
-  struct FileGuard {
-    hid_t f;
-    ~FileGuard() { H5Fclose(f); }
-  } guard{fid};
+  const FileGuard guard{fid};
 
-  read_state(fid, prefix);
+  read_state(fid, prefix, parent_dir_for_staging(h5_file));
 #endif  // GUTIBM_HDF5
 }
 
 #ifdef GUTIBM_HDF5
-void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
+void MucusSegment::read_state(hid_t fid,
+                              const std::string& prefix,
+                              const std::string& staging_dir) {
   const auto gp = [&prefix](const char* leaf) {
     return prefix + leaf;
   };
@@ -1217,6 +1304,21 @@ void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
       read_scalar_i64(fid, gp("/next_packet_id").c_str()));
   audit_next_time_ = static_cast<Real>(
       read_scalar_f64(fid, gp("/audit_next_time").c_str()));
+  const int64_t raw_cause = read_scalar_i64_opt(
+      fid, gp("/termination_cause"),
+      static_cast<int64_t>(to_underlying(TerminationCause::IncompleteUnknown)));
+  if (raw_cause < static_cast<int64_t>(to_underlying(TerminationCause::HorizonReached)) ||
+      raw_cause > static_cast<int64_t>(to_underlying(TerminationCause::AuditDivergence))) {
+    throw HDF5Error("layer2 checkpoint termination_cause out of range");
+  }
+  termination_cause_ = static_cast<TerminationCause>(raw_cause);
+  if (const std::string detail_ds = gp("/termination_detail");
+      H5Lexists(fid, detail_ds.c_str(), H5P_DEFAULT) > 0) {
+    const auto details = read_str_vec(fid, detail_ds.c_str());
+    termination_detail_ = details.empty() ? std::string{} : details.front();
+  } else {
+    termination_detail_.clear();
+  }
 
   ledger_.initial_cells =
       read_scalar_i64(fid, gp("/ledger/initial_cells").c_str());
@@ -1430,8 +1532,9 @@ void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
 
   if (const std::string live_root = gp("/live_slots");
       H5Lexists(fid, live_root.c_str(), H5P_DEFAULT) > 0) {
-    const auto live_patch_ids = read_vec<int64_t>(
-        fid, (live_root + "/patch_ids").c_str(), H5T_NATIVE_INT64);
+    const auto live_patch_ids = read_vec_1d_checked<int64_t>(
+        fid, (live_root + "/patch_ids").c_str(), H5T_NATIVE_INT64,
+        kMaxCheckpointPatches);
     for (size_t k = 0; k < live_patch_ids.size(); ++k) {
       const auto patch_id = static_cast<Int>(live_patch_ids[k]);
       if (patch_id < 0 || static_cast<size_t>(patch_id) >= patches_.size()) {
@@ -1440,7 +1543,7 @@ void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
       Patch& patch = patches_[static_cast<size_t>(patch_id)];
       LivePatchState st = load_single_live_slot(
           fid, std::format("{}/slot_{}", live_root, k), patch_id,
-          live_config_for(patch), live_genotype_shadows_);
+          live_config_for(patch), staging_dir, live_genotype_shadows_);
       st.sim->set_departure_hook([this, patch_id](const Agent& agent) {
         live_.at(patch_id).harvested_singles.push_back(agent);
       });
@@ -1450,7 +1553,7 @@ void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
       });
       patch.live = true;
       patch.colonists.clear();
-      live_.emplace(patch_id, std::move(st));
+      live_.try_emplace(patch_id, std::move(st));
     }
   } else if (!live_indices.empty()) {
     throw ConfigError(

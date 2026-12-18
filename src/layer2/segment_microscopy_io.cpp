@@ -17,6 +17,7 @@
 extern "C" {
 #include <hdf5.h>
 }
+#include <format>
 #endif
 
 #include <algorithm>
@@ -25,7 +26,6 @@ extern "C" {
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <format>
 #include <limits>
 #include <string>
 #include <string_view>
@@ -60,20 +60,20 @@ constexpr Real kDefaultPatchExtentUm = 60.0;
 }
 
 [[nodiscard]] uint8_t encode_agent_state_flags(const Agent& agent) noexcept {
-  uint8_t flags = 0;
+  unsigned int flags = 0U;
   if (agent.state == PhenoState::SOS_INDUCED) {
-    flags |= kStateFlagSosInduced;
+    flags |= static_cast<unsigned int>(kStateFlagSosInduced);
   }
   if (agent.respired_oxygen_rate > 0.0) {
-    flags |= kStateFlagRespiring;
+    flags |= static_cast<unsigned int>(kStateFlagRespiring);
   }
   if (agent.realized_fermentation_fraction > 0.0) {
-    flags |= kStateFlagFermenting;
+    flags |= static_cast<unsigned int>(kStateFlagFermenting);
   }
   if (agent.motility.is_stopped) {
-    flags |= kStateFlagMucinBound;
+    flags |= static_cast<unsigned int>(kStateFlagMucinBound);
   }
-  return flags;
+  return static_cast<uint8_t>(flags);
 }
 
 [[nodiscard]] LeanAgentRecord make_agent_record(const Agent& agent,
@@ -169,7 +169,7 @@ void fill_slot_z_profile(const Simulation& sim,
   const auto vbf_density = static_cast<float>(sim.vbf().density());
   if (nz <= 0) {
     for (int b = 0; b < n_z_bins; ++b) {
-      const size_t base = static_cast<size_t>(b) * kRadialZProfileChannels;
+      const auto base = static_cast<size_t>(b) * kRadialZProfileChannels;
       slot_out[base + 3] = vbf_density;
     }
     return;
@@ -185,10 +185,10 @@ void fill_slot_z_profile(const Simulation& sim,
         average_z_slice(domain, chem, iz, o2_idx, carbon_idx, colicin_indices);
   }
 
-  std::vector<Real> bin_o2(static_cast<size_t>(n_z_bins), 0.0);
-  std::vector<Real> bin_c(static_cast<size_t>(n_z_bins), 0.0);
-  std::vector<Real> bin_col(static_cast<size_t>(n_z_bins), 0.0);
-  std::vector<int> bin_counts(static_cast<size_t>(n_z_bins), 0);
+  std::vector bin_o2(static_cast<size_t>(n_z_bins), Real{0.0});
+  std::vector bin_c(static_cast<size_t>(n_z_bins), Real{0.0});
+  std::vector bin_col(static_cast<size_t>(n_z_bins), Real{0.0});
+  std::vector bin_counts(static_cast<size_t>(n_z_bins), 0);
 
   for (Int iz = 0; iz < nz; ++iz) {
     const Real z_frac = (static_cast<Real>(iz) + 0.5) / static_cast<Real>(nz);
@@ -228,35 +228,55 @@ void fill_slot_z_profile(const Simulation& sim,
 
 #ifdef GUTIBM_HDF5
 
+enum class H5HandleKind : uint8_t {
+  None = 0,
+  File = 1,
+  Group = 2,
+  Dataset = 3,
+  Dataspace = 4,
+  Datatype = 5,
+  Attribute = 6,
+  PropertyList = 7,
+};
+
 struct H5Handle {
   hid_t id = -1;
-  herr_t (*close_fn)(hid_t) = nullptr;
+  H5HandleKind kind = H5HandleKind::None;
 
   H5Handle() = default;
-  H5Handle(hid_t handle, herr_t (*closer)(hid_t)) noexcept
-      : id(handle), close_fn(closer) {}
-  ~H5Handle() {
-    if (id >= 0 && close_fn != nullptr) {
-      close_fn(id);
-    }
-  }
+  H5Handle(hid_t handle, H5HandleKind handle_kind) noexcept
+      : id(handle), kind(handle_kind) {}
+  ~H5Handle() { reset(); }
   H5Handle(const H5Handle&) = delete;
   H5Handle& operator=(const H5Handle&) = delete;
-  H5Handle(H5Handle&& other) noexcept : id(other.id), close_fn(other.close_fn) {
+  H5Handle(H5Handle&& other) noexcept : id(other.id), kind(other.kind) {
     other.id = -1;
-    other.close_fn = nullptr;
+    other.kind = H5HandleKind::None;
   }
   H5Handle& operator=(H5Handle&& other) noexcept {
     if (this != &other) {
-      if (id >= 0 && close_fn != nullptr) {
-        close_fn(id);
-      }
+      reset();
       id = other.id;
-      close_fn = other.close_fn;
+      kind = other.kind;
       other.id = -1;
-      other.close_fn = nullptr;
+      other.kind = H5HandleKind::None;
     }
     return *this;
+  }
+  void reset() noexcept {
+    if (id < 0) return;
+    switch (kind) {
+      case H5HandleKind::File: (void)H5Fclose(id); break;
+      case H5HandleKind::Group: (void)H5Gclose(id); break;
+      case H5HandleKind::Dataset: (void)H5Dclose(id); break;
+      case H5HandleKind::Dataspace: (void)H5Sclose(id); break;
+      case H5HandleKind::Datatype: (void)H5Tclose(id); break;
+      case H5HandleKind::Attribute: (void)H5Aclose(id); break;
+      case H5HandleKind::PropertyList: (void)H5Pclose(id); break;
+      case H5HandleKind::None: break;
+    }
+    id = -1;
+    kind = H5HandleKind::None;
   }
   [[nodiscard]] bool valid() const noexcept { return id >= 0; }
 };
@@ -271,7 +291,7 @@ void insert_compound_member(hid_t compound_tid,
 }
 
 [[nodiscard]] H5Handle make_agent_compound_type(bool native_mem) {
-  H5Handle tid{H5Tcreate(H5T_COMPOUND, sizeof(LeanAgentRecord)), &H5Tclose};
+  H5Handle tid{H5Tcreate(H5T_COMPOUND, sizeof(LeanAgentRecord)), H5HandleKind::Datatype};
   if (!tid.valid()) {
     throw HDF5Error("cannot create LeanAgentRecord HDF5 compound type");
   }
@@ -296,7 +316,7 @@ void insert_compound_member(hid_t compound_tid,
 }
 
 [[nodiscard]] H5Handle make_lattice_compound_type(bool native_mem) {
-  H5Handle tid{H5Tcreate(H5T_COMPOUND, sizeof(LeanLatticePatchRecord)), &H5Tclose};
+  H5Handle tid{H5Tcreate(H5T_COMPOUND, sizeof(LeanLatticePatchRecord)), H5HandleKind::Datatype};
   if (!tid.valid()) {
     throw HDF5Error("cannot create LeanLatticePatchRecord HDF5 compound type");
   }
@@ -321,16 +341,16 @@ void write_str_attr(hid_t loc_id, const char* name, std::string_view value) {
   if (H5Aexists(loc_id, name) > 0 && H5Adelete(loc_id, name) < 0) {
     throw HDF5Error(std::format("cannot replace HDF5 attribute '{}'", name));
   }
-  H5Handle atype{H5Tcopy(H5T_C_S1), &H5Tclose};
+  H5Handle atype{H5Tcopy(H5T_C_S1), H5HandleKind::Datatype};
   if (!atype.valid() ||
       H5Tset_size(atype.id, value.empty() ? 1 : value.size()) < 0 ||
       H5Tset_cset(atype.id, H5T_CSET_UTF8) < 0 ||
       H5Tset_strpad(atype.id, H5T_STR_NULLPAD) < 0) {
     throw HDF5Error(std::format("cannot configure string type for attr '{}'", name));
   }
-  H5Handle space{H5Screate(H5S_SCALAR), &H5Sclose};
+  H5Handle space{H5Screate(H5S_SCALAR), H5HandleKind::Dataspace};
   H5Handle attr{H5Acreate2(loc_id, name, atype.id, space.id, H5P_DEFAULT, H5P_DEFAULT),
-                &H5Aclose};
+                H5HandleKind::Attribute};
   const char empty_byte = '\0';
   const void* ptr = value.empty() ? static_cast<const void*>(&empty_byte)
                                   : static_cast<const void*>(value.data());
@@ -348,9 +368,9 @@ void write_scalar_attr(hid_t loc_id,
   if (H5Aexists(loc_id, name) > 0 && H5Adelete(loc_id, name) < 0) {
     throw HDF5Error(std::format("cannot replace HDF5 attribute '{}'", name));
   }
-  H5Handle space{H5Screate(H5S_SCALAR), &H5Sclose};
+  H5Handle space{H5Screate(H5S_SCALAR), H5HandleKind::Dataspace};
   H5Handle attr{H5Acreate2(loc_id, name, file_type, space.id, H5P_DEFAULT, H5P_DEFAULT),
-                &H5Aclose};
+                H5HandleKind::Attribute};
   if (!space.valid() || !attr.valid() || H5Awrite(attr.id, mem_type, &value) < 0) {
     throw HDF5Error(std::format("cannot write scalar attribute '{}'", name));
   }
@@ -368,7 +388,7 @@ void write_nd_dataset(hid_t group_id,
                       const DatasetWriteDesc& desc,
                       const std::vector<hsize_t>& dims,
                       const std::vector<hsize_t>& chunks) {
-  const int rank = static_cast<int>(dims.size());
+  const auto rank = static_cast<int>(dims.size());
   bool non_empty = !dims.empty();
   for (const hsize_t d : dims) {
     if (d == 0) {
@@ -376,7 +396,7 @@ void write_nd_dataset(hid_t group_id,
     }
   }
 
-  H5Handle space{H5Screate_simple(rank, dims.data(), nullptr), &H5Sclose};
+  H5Handle space{H5Screate_simple(rank, dims.data(), nullptr), H5HandleKind::Dataspace};
   if (!space.valid()) {
     throw HDF5Error(std::format("cannot create dataspace for '{}'", desc.name));
   }
@@ -384,7 +404,7 @@ void write_nd_dataset(hid_t group_id,
   H5Handle dcpl;
   hid_t dcpl_id = H5P_DEFAULT;
   if (non_empty && desc.compression_level > 0) {
-    dcpl = H5Handle{H5Pcreate(H5P_DATASET_CREATE), &H5Pclose};
+    dcpl = H5Handle{H5Pcreate(H5P_DATASET_CREATE), H5HandleKind::PropertyList};
     if (!dcpl.valid() ||
         H5Pset_chunk(dcpl.id, rank, chunks.data()) < 0 ||
         H5Pset_shuffle(dcpl.id) < 0 ||
@@ -397,7 +417,7 @@ void write_nd_dataset(hid_t group_id,
   H5Handle dset{
       H5Dcreate2(group_id, desc.name, desc.file_type, space.id, H5P_DEFAULT,
                  dcpl_id, H5P_DEFAULT),
-      &H5Dclose};
+      H5HandleKind::Dataset};
   if (!dset.valid()) {
     throw HDF5Error(std::format("cannot create dataset '{}'", desc.name));
   }
@@ -422,8 +442,8 @@ struct SnapshotGeometryMeta {
     const std::vector<LeanLatticePatchRecord>& lattice) {
   SnapshotGeometryMeta meta;
   const SegmentEcologySummary eco = seg.ecology_summary();
-  meta.inner_thickness_um = static_cast<double>(eco.inner_thickness_um);
-  meta.outer_thickness_um = static_cast<double>(eco.outer_thickness_um);
+  meta.inner_thickness_um = eco.inner_thickness_um;
+  meta.outer_thickness_um = eco.outer_thickness_um;
 
   if (!lattice.empty()) {
     uint8_t max_ix = 0;
@@ -443,16 +463,15 @@ struct SnapshotGeometryMeta {
   if (seg.live_slot_count() > 0) {
     if (const Simulation* sim = seg.live_slot_simulation(0); sim != nullptr) {
       const Vec3 sz = sim->domain().size();
-      meta.patch_width_um = static_cast<double>(sz[0] * kUmPerMeter);
-      meta.patch_height_um = static_cast<double>(sz[1] * kUmPerMeter);
-      meta.total_depth_um = static_cast<double>(sz[2] * kUmPerMeter);
+      meta.patch_width_um = sz[0] * kUmPerMeter;
+      meta.patch_height_um = sz[1] * kUmPerMeter;
+      meta.total_depth_um = sz[2] * kUmPerMeter;
       return meta;
     }
   }
   if (eco.segment_area_mm2 > 0.0 && !seg.patches().empty()) {
     const double per_patch_mm2 =
-        static_cast<double>(eco.segment_area_mm2) /
-        static_cast<double>(seg.patches().size());
+        eco.segment_area_mm2 / static_cast<double>(seg.patches().size());
     const double side_um = std::sqrt(per_patch_mm2) * 1000.0;
     meta.patch_width_um = side_um;
     meta.patch_height_um = side_um;
@@ -470,7 +489,7 @@ struct SnapshotGeometryMeta {
   } else {
     raw_fid = H5Fcreate(h5_path.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
   }
-  H5Handle fid{raw_fid, &H5Fclose};
+  H5Handle fid{raw_fid, H5HandleKind::File};
   if (!fid.valid()) {
     throw HDF5Error("cannot open lean microscopy snapshot file: " + h5_path);
   }
@@ -482,7 +501,7 @@ struct SnapshotGeometryMeta {
       (H5Lexists(fid, "/snapshots", H5P_DEFAULT) > 0)
           ? H5Gopen2(fid, "/snapshots", H5P_DEFAULT)
           : H5Gcreate2(fid, "/snapshots", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT),
-      &H5Gclose};
+      H5HandleKind::Group};
   if (!snaps.valid()) {
     throw HDF5Error("cannot open or create /snapshots group");
   }
@@ -492,7 +511,7 @@ struct SnapshotGeometryMeta {
   }
   H5Handle step_grp{
       H5Gcreate2(snaps.id, step_key.c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT),
-      &H5Gclose};
+      H5HandleKind::Group};
   if (!step_grp.valid()) {
     throw HDF5Error("cannot create snapshot step group: " + step_key);
   }
@@ -509,7 +528,7 @@ void write_step_attributes(hid_t step_grp,
   write_scalar_attr<uint64_t>(step_grp, "step_idx", H5T_STD_U64LE,
                               H5T_NATIVE_UINT64, step_idx);
   write_scalar_attr<double>(step_grp, "time_s", H5T_IEEE_F64LE,
-                            H5T_NATIVE_DOUBLE, static_cast<double>(time_s));
+                            H5T_NATIVE_DOUBLE, time_s);
   write_scalar_attr<int64_t>(step_grp, "n_live_patches", H5T_STD_I64LE,
                              H5T_NATIVE_INT64, static_cast<int64_t>(n_live));
   write_scalar_attr<int64_t>(step_grp, "n_z_bins", H5T_STD_I64LE,
@@ -524,10 +543,10 @@ void write_step_attributes(hid_t step_grp,
                              H5T_NATIVE_INT64, meta.lattice_ny);
   write_scalar_attr<double>(step_grp, "patch_spacing_um", H5T_IEEE_F64LE,
                             H5T_NATIVE_DOUBLE,
-                            static_cast<double>(options.patch_spacing_um));
+                            options.patch_spacing_um);
   write_scalar_attr<double>(step_grp, "z_barrier_um", H5T_IEEE_F64LE,
                             H5T_NATIVE_DOUBLE,
-                            static_cast<double>(options.z_barrier_um));
+                            options.z_barrier_um);
   write_scalar_attr<double>(step_grp, "patch_width_um", H5T_IEEE_F64LE,
                             H5T_NATIVE_DOUBLE, meta.patch_width_um);
   write_scalar_attr<double>(step_grp, "patch_height_um", H5T_IEEE_F64LE,
@@ -576,7 +595,7 @@ std::vector<float> collect_radial_z_profiles(const MucusSegment& seg,
   const size_t n_live = seg.live_slot_count();
   const size_t stride =
       static_cast<size_t>(n_z_bins) * static_cast<size_t>(kRadialZProfileChannels);
-  std::vector<float> out(n_live * stride, 0.0F);
+  std::vector out(n_live * stride, 0.0F);
   for (size_t slot_idx = 0; slot_idx < n_live; ++slot_idx) {
     const Simulation* sim = seg.live_slot_simulation(slot_idx);
     if (sim == nullptr) {
@@ -641,7 +660,7 @@ void write_lean_microscopy_snapshot([[maybe_unused]] const std::string& h5_path,
       collect_lean_lattice_records(seg);
   const SnapshotGeometryMeta meta = infer_geometry_meta(seg, lattice);
 
-  std::vector<float> z_bins_um(static_cast<size_t>(options.n_z_bins), 0.0F);
+  std::vector z_bins_um(static_cast<size_t>(options.n_z_bins), 0.0F);
   const double dz_um = meta.total_depth_um / static_cast<double>(options.n_z_bins);
   for (int b = 0; b < options.n_z_bins; ++b) {
     z_bins_um[static_cast<size_t>(b)] =
@@ -658,7 +677,7 @@ void write_lean_microscopy_snapshot([[maybe_unused]] const std::string& h5_path,
 
   const H5Handle agent_file_tid = make_agent_compound_type(false);
   const H5Handle agent_mem_tid = make_agent_compound_type(true);
-  const hsize_t n_agents = static_cast<hsize_t>(agents.size());
+  const auto n_agents = static_cast<hsize_t>(agents.size());
   write_nd_dataset(
       step_grp.id,
       DatasetWriteDesc{"agents", agent_file_tid.id, agent_mem_tid.id,
@@ -685,7 +704,7 @@ void write_lean_microscopy_snapshot([[maybe_unused]] const std::string& h5_path,
 
   const H5Handle lattice_file_tid = make_lattice_compound_type(false);
   const H5Handle lattice_mem_tid = make_lattice_compound_type(true);
-  const hsize_t n_lattice = static_cast<hsize_t>(lattice.size());
+  const auto n_lattice = static_cast<hsize_t>(lattice.size());
   write_nd_dataset(
       step_grp.id,
       DatasetWriteDesc{"lattice_summary", lattice_file_tid.id, lattice_mem_tid.id,

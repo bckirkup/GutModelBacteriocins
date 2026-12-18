@@ -23,6 +23,14 @@ void validate_output_file_path(const std::string& path);
 // Create a private temporary file with an unpredictable name (0600).
 std::string secure_temp_file(const std::string& prefix);
 
+// Create a private temporary file (0600) inside an existing directory `dir`.
+std::string secure_temp_file_in(const std::string& dir,
+                                const std::string& prefix);
+
+// Create a private temporary directory (0700) inside an existing directory `dir`.
+std::string secure_temp_dir_in(const std::string& dir,
+                               const std::string& prefix);
+
 // Resolve an HDF5 test output path from an env override or secure temp.
 std::string resolve_test_h5_path(const char* env_var, const std::string& tag);
 

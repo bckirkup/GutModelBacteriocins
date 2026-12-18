@@ -2665,22 +2665,27 @@ bool apply_layer3_region_option_b_field(Layer3RegionConfig& rc,
   }
   if (field == "inner_penetration") {
     rc.inner_penetration = parse_unit_interval_real(key, val);
+    rc.has_inner_penetration = true;
     return true;
   }
   if (field == "outer_retention") {
     rc.outer_retention = parse_unit_interval_real(key, val);
+    rc.has_outer_retention = true;
     return true;
   }
   if (field == "deposit_stratum") {
     rc.deposit_stratum = parse_deposit_stratum(key, val);
+    rc.has_deposit_stratum = true;
     return true;
   }
   if (field == "ligand_b12_mol_m3") {
     rc.ligand_b12_mol_m3 = parse_nonneg_config_real(key, val);
+    rc.has_ligand_b12 = true;
     return true;
   }
   if (field == "ligand_iron_mol_m3") {
     rc.ligand_iron_mol_m3 = parse_nonneg_config_real(key, val);
+    rc.has_ligand_iron = true;
     return true;
   }
   return false;
@@ -2691,25 +2696,18 @@ bool apply_layer3_option_b_key(Layer3Config& c,
                                std::string_view sub,
                                const std::string& val) {
   if (sub == "inner_penetration") {
-    const Real v = parse_unit_interval_real(key, val);
-    c.cecum.inner_penetration = v;
-    c.transverse.inner_penetration = v;
-    c.descending.inner_penetration = v;
+    c.inner_penetration = parse_unit_interval_real(key, val);
+    c.has_inner_penetration = true;
     return true;
   }
   if (sub == "outer_retention") {
-    const Real v = parse_unit_interval_real(key, val);
-    c.cecum.outer_retention = v;
-    c.transverse.outer_retention = v;
-    c.descending.outer_retention = v;
+    c.outer_retention = parse_unit_interval_real(key, val);
+    c.has_outer_retention = true;
     return true;
   }
   if (sub == "deposit_stratum") {
-    const DepositStratum s = parse_deposit_stratum(key, val);
-    c.deposit_stratum = s;
-    c.cecum.deposit_stratum = s;
-    c.transverse.deposit_stratum = s;
-    c.descending.deposit_stratum = s;
+    c.deposit_stratum = parse_deposit_stratum(key, val);
+    c.has_deposit_stratum = true;
     return true;
   }
   if (sub == "use_patch_table_v2") {
@@ -2733,19 +2731,13 @@ bool apply_layer3_option_b_key(Layer3Config& c,
     return true;
   }
   if (sub == "ligand_b12_mol_m3") {
-    const Real v = parse_nonneg_config_real(key, val);
-    c.ligand_b12_mol_m3 = v;
-    c.cecum.ligand_b12_mol_m3 = v;
-    c.transverse.ligand_b12_mol_m3 = v;
-    c.descending.ligand_b12_mol_m3 = v;
+    c.ligand_b12_mol_m3 = parse_nonneg_config_real(key, val);
+    c.has_ligand_b12 = true;
     return true;
   }
   if (sub == "ligand_iron_mol_m3") {
-    const Real v = parse_nonneg_config_real(key, val);
-    c.ligand_iron_mol_m3 = v;
-    c.cecum.ligand_iron_mol_m3 = v;
-    c.transverse.ligand_iron_mol_m3 = v;
-    c.descending.ligand_iron_mol_m3 = v;
+    c.ligand_iron_mol_m3 = parse_nonneg_config_real(key, val);
+    c.has_ligand_iron = true;
     return true;
   }
   return false;

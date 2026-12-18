@@ -67,6 +67,15 @@ void LumenCompartment::add_cells(const std::vector<Agent>& cells, Real scale) {
   }
 }
 
+void LumenCompartment::add_strain_cells(const Agent& exemplar, Real count) {
+  if (count <= 0.0) return;
+  auto& lin = lineages_[exemplar.genome.lineage_id];
+  if (lin.count <= 0.0) {
+    lin.exemplar = exemplar;
+  }
+  lin.count += count;
+}
+
 LumenStepPlan LumenCompartment::compute(
     Real dt, const Layer3RegionConfig& rc, const Layer3Config& global,
     const LumenPhysio& physio, const LuminalScalars& upstream_scalars,

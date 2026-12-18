@@ -222,6 +222,19 @@ class Simulation {
   // Persistent SOS lysis burst sources (protease decay)
   void add_toxin_burst(const ToxinBurstSource& burst);
   void prune_toxin_bursts(Real current_time);
+  struct BacteriocinOutputSnapshot {
+    bool active = false;
+    std::vector<ToxinBurstSource> bursts;
+    bool fields_current = false;
+    bool grid_materialized = false;
+    QSSASolver::SampledFieldSnapshot qssa_samples;
+    std::vector<std::pair<Int, std::vector<Real>>> toxin_grids;
+    std::vector<std::pair<Int, bool>> toxin_host_dirty;
+  };
+
+  [[nodiscard]] BacteriocinOutputSnapshot snapshot_bacteriocin_output_state() const;
+  void restore_bacteriocin_sampled_state(const BacteriocinOutputSnapshot& snap);
+  void restore_bacteriocin_output_state(BacteriocinOutputSnapshot&& snap);
   void materialize_bacteriocin_fields_for_output();
   const std::vector<ToxinBurstSource>& toxin_bursts() const {
     return bacteriocin_.bursts;

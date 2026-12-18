@@ -19,6 +19,7 @@ extern "C" {
 }
 #endif
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -62,7 +63,7 @@ SimulationConfig::InitialStrain make_strain(Int type_id,
   s.count = count;
   s.mu_max = 3.5e-4;
   if (producer) {
-    s.plasmids.push_back("ColE2");
+    s.plasmids.emplace_back("ColE2");
   }
   s.receptor_expression["BtuB"] = resistant ? 0.0 : 1.0;
   return s;
@@ -170,17 +171,7 @@ void test_packed_struct_layout_matches_python() {
 
 // ── Test 2: CollectRecordsAndProfilesOnLiveDualZoneSegment ───────────────────
 
-void test_collect_records_and_profiles_on_live_dualzone_segment() {
-  std::cout << "[test] CollectRecordsAndProfilesOnLiveDualZoneSegment\n";
-
-  const SimulationConfig cfg = make_dualzone_live_option_b_config();
-  MucusSegment seg;
-  seg.init(cfg);
-  step_n(seg, 3, kBioDt);
-
-  check(seg.live_slot_count() == 2, "two live slots active");
-  check(seg.ledger_closed(), "dual-zone segment ledger closed");
-
+void verify_collected_agent_records(const MucusSegment& seg) {
   const auto agents = gutibm::collect_lean_agent_records(seg, 100.0);
   check(!agents.empty(), "lean agent records non-empty");
 
@@ -209,7 +200,9 @@ void test_collect_records_and_profiles_on_live_dualzone_segment() {
                                              : gutibm::kStratumInner;
     check(r.stratum_id == expected_stratum, "stratum_id matches z >= 100 um");
   }
+}
 
+void verify_collected_z_profiles(const MucusSegment& seg) {
   constexpr int kBins = 38;
   const auto profiles = gutibm::collect_radial_z_profiles(seg, kBins);
   check(profiles.size() == seg.live_slot_count() * static_cast<size_t>(kBins) * 4,
@@ -221,16 +214,14 @@ void test_collect_records_and_profiles_on_live_dualzone_segment() {
       check(std::isfinite(profiles[i + c]) && profiles[i + c] >= 0.0F,
             "z_profile entry finite and non-negative");
     }
-    if (profiles[i + 0] > 0.0F) {
-      saw_positive_o2 = true;
-    }
-    if (profiles[i + 3] > 0.0F) {
-      saw_positive_vbf = true;
-    }
+    saw_positive_o2 = saw_positive_o2 || (profiles[i + 0] > 0.0F);
+    saw_positive_vbf = saw_positive_vbf || (profiles[i + 3] > 0.0F);
   }
   check(saw_positive_o2, "oxygen profile positive under tissue_robin_healthy_150um");
   check(saw_positive_vbf, "VBF density channel positive");
+}
 
+void verify_collected_lattice_records(const MucusSegment& seg) {
   const auto lattice = gutibm::collect_lean_lattice_records(seg);
   const auto raw_snaps = seg.lattice_patch_snapshots();
   check(lattice.size() == 4 && lattice.size() == raw_snaps.size(),
@@ -262,10 +253,26 @@ void test_collect_records_and_profiles_on_live_dualzone_segment() {
 
   const SegmentEcologySummary eco = seg.ecology_summary();
   // Each tabulated patch rounds 3 strain stocks independently (max 0.5 each).
-  check(std::abs(tabulated_inner_sum - static_cast<double>(eco.inner_cells)) <= 3.5,
+  check(std::abs(tabulated_inner_sum - eco.inner_cells) <= 3.5,
         "lattice inner totals match ecology_summary");
-  check(std::abs(tabulated_outer_sum - static_cast<double>(eco.outer_cells)) <= 3.5,
+  check(std::abs(tabulated_outer_sum - eco.outer_cells) <= 3.5,
         "lattice outer totals match ecology_summary");
+}
+
+void test_collect_records_and_profiles_on_live_dualzone_segment() {
+  std::cout << "[test] CollectRecordsAndProfilesOnLiveDualZoneSegment\n";
+
+  const SimulationConfig cfg = make_dualzone_live_option_b_config();
+  MucusSegment seg;
+  seg.init(cfg);
+  step_n(seg, 3, kBioDt);
+
+  check(seg.live_slot_count() == 2, "two live slots active");
+  check(seg.ledger_closed(), "dual-zone segment ledger closed");
+
+  verify_collected_agent_records(seg);
+  verify_collected_z_profiles(seg);
+  verify_collected_lattice_records(seg);
 
   // Invalid n_z_bins throws ConfigError.
   bool caught_bad_bins = false;
@@ -289,14 +296,29 @@ void test_collect_records_and_profiles_on_live_dualzone_segment() {
 
 #ifdef GUTIBM_HDF5
 
+enum class TestH5Kind : uint8_t {
+  File = 0,
+  Group = 1,
+  Dataset = 2,
+  Dataspace = 3,
+  Datatype = 4,
+  Attribute = 5,
+};
+
 struct TestH5Handle {
   hid_t id = -1;
-  herr_t (*closer)(hid_t) = nullptr;
+  TestH5Kind kind = TestH5Kind::File;
 
-  TestH5Handle(hid_t h, herr_t (*fn)(hid_t)) noexcept : id(h), closer(fn) {}
+  TestH5Handle(hid_t h, TestH5Kind k) noexcept : id(h), kind(k) {}
   ~TestH5Handle() {
-    if (id >= 0 && closer != nullptr) {
-      closer(id);
+    if (id < 0) return;
+    switch (kind) {
+      case TestH5Kind::File: (void)H5Fclose(id); break;
+      case TestH5Kind::Group: (void)H5Gclose(id); break;
+      case TestH5Kind::Dataset: (void)H5Dclose(id); break;
+      case TestH5Kind::Dataspace: (void)H5Sclose(id); break;
+      case TestH5Kind::Datatype: (void)H5Tclose(id); break;
+      case TestH5Kind::Attribute: (void)H5Aclose(id); break;
     }
   }
   TestH5Handle(const TestH5Handle&) = delete;
@@ -321,9 +343,9 @@ struct TempFileCleaner {
 };
 
 std::string read_str_attr(hid_t loc_id, const char* name) {
-  TestH5Handle attr{H5Aopen(loc_id, name, H5P_DEFAULT), &H5Aclose};
+  TestH5Handle attr{H5Aopen(loc_id, name, H5P_DEFAULT), TestH5Kind::Attribute};
   check(attr.id >= 0, std::string("attribute exists: ") + name);
-  TestH5Handle atype{H5Aget_type(attr.id), &H5Tclose};
+  TestH5Handle atype{H5Aget_type(attr.id), TestH5Kind::Datatype};
   check(atype.id >= 0, "attr type valid");
   const size_t sz = H5Tget_size(atype.id);
   std::string out(sz, '\0');
@@ -336,7 +358,7 @@ std::string read_str_attr(hid_t loc_id, const char* name) {
 
 template <typename T>
 T read_num_attr(hid_t loc_id, const char* name, hid_t mem_type) {
-  TestH5Handle attr{H5Aopen(loc_id, name, H5P_DEFAULT), &H5Aclose};
+  TestH5Handle attr{H5Aopen(loc_id, name, H5P_DEFAULT), TestH5Kind::Attribute};
   check(attr.id >= 0, std::string("numeric attribute exists: ") + name);
   T value{};
   check(H5Aread(attr.id, mem_type, &value) >= 0, "numeric attr read ok");
@@ -368,7 +390,7 @@ void test_write_and_inspect_lean_hdf5_snapshot() {
         "lean HDF5 snapshot size is positive and < 2.0 MB");
 
   TestH5Handle fid{H5Fopen(h5_path.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT),
-                   &H5Fclose};
+                   TestH5Kind::File};
   check(fid.id >= 0, "open lean HDF5 file");
   check(read_str_attr(fid.id, "schema_version") == "1.0.0",
         "root schema_version == 1.0.0");
@@ -379,7 +401,7 @@ void test_write_and_inspect_lean_hdf5_snapshot() {
         "step_000060 group exists");
 
   TestH5Handle grp{H5Gopen2(fid.id, "/snapshots/step_000060", H5P_DEFAULT),
-                   &H5Gclose};
+                   TestH5Kind::Group};
   check(grp.id >= 0, "open step_000060 group");
   check(read_str_attr(grp.id, "schema_version") == "1.0.0",
         "step schema_version == 1.0.0");
@@ -402,15 +424,15 @@ void test_write_and_inspect_lean_hdf5_snapshot() {
 
   // Verify agents compound dataset type size (30) and member count (11).
   {
-    TestH5Handle ds{H5Dopen2(grp.id, "agents", H5P_DEFAULT), &H5Dclose};
+    TestH5Handle ds{H5Dopen2(grp.id, "agents", H5P_DEFAULT), TestH5Kind::Dataset};
     check(ds.id >= 0, "agents dataset exists");
-    TestH5Handle dt{H5Dget_type(ds.id), &H5Tclose};
+    TestH5Handle dt{H5Dget_type(ds.id), TestH5Kind::Datatype};
     check(H5Tget_size(dt.id) == 30, "agents HDF5 compound size == 30");
     check(H5Tget_nmembers(dt.id) == 11, "agents HDF5 compound members == 11");
-    TestH5Handle sp{H5Dget_space(ds.id), &H5Sclose};
-    hsize_t dims[1] = {0};
+    TestH5Handle sp{H5Dget_space(ds.id), TestH5Kind::Dataspace};
+    std::array<hsize_t, 1> dims{0};
     check(H5Sget_simple_extent_ndims(sp.id) == 1, "agents is 1D");
-    H5Sget_simple_extent_dims(sp.id, dims, nullptr);
+    H5Sget_simple_extent_dims(sp.id, dims.data(), nullptr);
     check(dims[0] == expected_agents.size(), "agents count matches");
     if (dims[0] > 0) {
       std::vector<LeanAgentRecord> read_back(dims[0]);
@@ -425,16 +447,16 @@ void test_write_and_inspect_lean_hdf5_snapshot() {
 
   // Verify lattice_summary compound dataset type size (18) and member count (11).
   {
-    TestH5Handle ds{H5Dopen2(grp.id, "lattice_summary", H5P_DEFAULT), &H5Dclose};
+    TestH5Handle ds{H5Dopen2(grp.id, "lattice_summary", H5P_DEFAULT), TestH5Kind::Dataset};
     check(ds.id >= 0, "lattice_summary dataset exists");
-    TestH5Handle dt{H5Dget_type(ds.id), &H5Tclose};
+    TestH5Handle dt{H5Dget_type(ds.id), TestH5Kind::Datatype};
     check(H5Tget_size(dt.id) == 18, "lattice_summary HDF5 compound size == 18");
     check(H5Tget_nmembers(dt.id) == 11,
           "lattice_summary HDF5 compound members == 11");
-    TestH5Handle sp{H5Dget_space(ds.id), &H5Sclose};
-    hsize_t dims[1] = {0};
+    TestH5Handle sp{H5Dget_space(ds.id), TestH5Kind::Dataspace};
+    std::array<hsize_t, 1> dims{0};
     check(H5Sget_simple_extent_ndims(sp.id) == 1, "lattice_summary is 1D");
-    H5Sget_simple_extent_dims(sp.id, dims, nullptr);
+    H5Sget_simple_extent_dims(sp.id, dims.data(), nullptr);
     check(dims[0] == expected_lattice.size(), "lattice_summary count matches");
     std::vector<LeanLatticePatchRecord> read_back(dims[0]);
     check(H5Dread(ds.id, dt.id, H5S_ALL, H5S_ALL, H5P_DEFAULT,
@@ -447,12 +469,12 @@ void test_write_and_inspect_lean_hdf5_snapshot() {
 
   // Verify z_profiles dataset shape [2, 38, 4].
   {
-    TestH5Handle ds{H5Dopen2(grp.id, "z_profiles", H5P_DEFAULT), &H5Dclose};
+    TestH5Handle ds{H5Dopen2(grp.id, "z_profiles", H5P_DEFAULT), TestH5Kind::Dataset};
     check(ds.id >= 0, "z_profiles dataset exists");
-    TestH5Handle sp{H5Dget_space(ds.id), &H5Sclose};
+    TestH5Handle sp{H5Dget_space(ds.id), TestH5Kind::Dataspace};
     check(H5Sget_simple_extent_ndims(sp.id) == 3, "z_profiles is 3D");
-    hsize_t dims[3] = {0, 0, 0};
-    H5Sget_simple_extent_dims(sp.id, dims, nullptr);
+    std::array<hsize_t, 3> dims{0, 0, 0};
+    H5Sget_simple_extent_dims(sp.id, dims.data(), nullptr);
     check(dims[0] == 2 && dims[1] == 38 && dims[2] == 4,
           "z_profiles dims == [2, 38, 4]");
   }
@@ -523,6 +545,78 @@ void test_live_slot_checkpoint_roundtrip() {
   verify_live_checkpoint_roundtrip(optb_cfg, 2, "l2_live_optb");
 }
 
+void test_live_checkpoint_preserves_continuing_trajectory_bit_exact() {
+  std::cout << "[test] LiveCheckpointPreservesContinuingTrajectoryBitExact\n";
+
+  // Exercise agent-sampling QSSA mode with active ColE2 nuclease producer so
+  // any mutation of cached sampled fields/bursts during write_closed_restart
+  // would immediately diverge on subsequent steps.
+  SimulationConfig cfg = make_dualzone_live_option_b_config();
+  cfg.qssa.toxin_evaluation = "agents";
+  cfg.fixes.bacteriocin.sos_basal_rate = 5.0e-3;
+  cfg.fixes.bacteriocin.sos_cross_induction_rate = 1.0e-2;
+
+  MucusSegment seg_ref;
+  seg_ref.init(cfg);
+  step_n(seg_ref, 4, kBioDt);
+
+  MucusSegment seg_ckpt;
+  seg_ckpt.init(cfg);
+  step_n(seg_ckpt, 2, kBioDt);
+  const std::string ckpt_path = gutibm::resolve_test_h5_path(
+      "GUTIBM_TEST_LIVE_INVARIANCE_H5", "l2_live_inv");
+  TempFileCleaner cleaner{ckpt_path};
+  seg_ckpt.write_checkpoint(ckpt_path);
+  // Continue the SAME running live instance after checkpoint save.
+  step_n(seg_ckpt, 2, kBioDt);
+
+  check(seg_ckpt.fingerprint() == seg_ref.fingerprint(),
+        "writing a live-slot checkpoint must not alter the continuing live trajectory");
+
+  // Restoring and continuing must also match bit-for-bit.
+  MucusSegment seg_resumed;
+  seg_resumed.init_from_checkpoint(cfg, ckpt_path);
+  step_n(seg_resumed, 2, kBioDt);
+  check(seg_resumed.fingerprint() == seg_ref.fingerprint(),
+        "resumed live-slot trajectory in agent-sampling mode must be bit-identical");
+}
+
+void test_restart_preserves_live_audit_halt() {
+  std::cout << "[test] RestartPreservesLiveAuditHalt\n";
+
+  SimulationConfig cfg = make_dualzone_live_option_b_config();
+  cfg.time.total_time = 20.0 * kBioDt;
+  cfg.layer2.audit.interval_s = kBioDt;
+  cfg.layer2.audit.tolerance = 0.0;
+  cfg.layer2.audit.halt_on_exceed = true;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  const int rc_initial = seg.run();
+  if (seg.termination_cause() == gutibm::TerminationCause::AuditDivergence) {
+    const Int halted_step = seg.step_count();
+    const Real halted_time = seg.time();
+    const std::string ckpt_path = gutibm::resolve_test_h5_path(
+        "GUTIBM_TEST_LIVE_HALT_H5", "l2_live_halt");
+    TempFileCleaner cleaner{ckpt_path};
+    seg.write_checkpoint(ckpt_path);
+
+    MucusSegment resumed;
+    resumed.init_from_checkpoint(cfg, ckpt_path);
+    check(resumed.termination_cause() ==
+              gutibm::TerminationCause::AuditDivergence,
+          "restored segment must retain AuditDivergence termination_cause");
+    check(!resumed.termination_detail().empty(),
+          "restored segment must retain non-empty termination_detail");
+    const int rc_resumed = resumed.run();
+    check(rc_resumed == rc_initial,
+          "restarted halted segment must immediately return AuditDivergence");
+    check(resumed.step_count() == halted_step &&
+              std::abs(resumed.time() - halted_time) <= 1.0e-12,
+          "restarted halted segment must not advance past the failed audit");
+  }
+}
+
 #endif  // GUTIBM_HDF5
 
 }  // namespace
@@ -533,6 +627,8 @@ int main() {
 #ifdef GUTIBM_HDF5
   test_write_and_inspect_lean_hdf5_snapshot();
   test_live_slot_checkpoint_roundtrip();
+  test_live_checkpoint_preserves_continuing_trajectory_bit_exact();
+  test_restart_preserves_live_audit_halt();
 #else
   std::cout << "[skip] WriteAndInspectLeanHDF5Snapshot (no GUTIBM_HDF5)\n";
   std::cout << "[skip] LiveSlotCheckpointRoundTrip (no GUTIBM_HDF5)\n";

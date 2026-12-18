@@ -551,10 +551,15 @@ bool MucusSegment::insert_agents_into_genotype_patch(
   return true;
 }
 
-bool MucusSegment::is_population_extinct() const {
+void MucusSegment::set_continuous_pool_exit_sink(
+    std::function<void(const std::vector<Real>&)> sink) {
+  continuous_pool_exit_sink_ = std::move(sink);
+}
+
+Real MucusSegment::total_exact_mucosal_cells() const {
   if (!genotype_tabulated_active_) {
     const SegmentObservables stocks = observables();
-    return stocks.patch_cells + stocks.pool_cells == 0;
+    return static_cast<Real>(stocks.patch_cells + stocks.pool_cells);
   }
   Real exact_total = total_continuous_cells();
   for (const auto& [patch_id, st] : live_) {
@@ -564,7 +569,11 @@ bool MucusSegment::is_population_extinct() const {
   for (const auto& pkt : pool_) {
     exact_total += static_cast<Real>(pkt.cells.size());
   }
-  return exact_total <= 0.0;
+  return exact_total;
+}
+
+bool MucusSegment::is_population_extinct() const {
+  return total_exact_mucosal_cells() <= 0.0;
 }
 
 void MucusSegment::reset_live_genotype_shadow_from_live(Int patch_id) {
@@ -845,6 +854,7 @@ Real MucusSegment::apply_genotype_pool_phase(
 
   Real step_pool_exit = 0.0;
   std::vector reattach_by_strain(n_strains, Real{0.0});
+  std::vector exited_by_strain(n_strains, Real{0.0});
   for (size_t s = 0; s < n_strains; ++s) {
     const StratumRemoval rem_s = compute_stratum_removal(
         pool_single_by_strain_[s], {0.0, 0.0, r_reattach_single, r_pool_exit},
@@ -859,7 +869,12 @@ Real MucusSegment::apply_genotype_pool_phase(
     pool_by_strain_[s] =
         pool_single_by_strain_[s] + pool_fragment_by_strain_[s];
     reattach_by_strain[s] = rem_s.transfer + rem_f.transfer;
-    step_pool_exit += rem_s.emig + rem_f.emig;
+    const Real exited_s = rem_s.emig + rem_f.emig;
+    exited_by_strain[s] = exited_s;
+    step_pool_exit += exited_s;
+  }
+  if (continuous_pool_exit_sink_ && step_pool_exit > 0.0) {
+    continuous_pool_exit_sink_(exited_by_strain);
   }
   if (active_tabulated <= 0) {
     return step_pool_exit;

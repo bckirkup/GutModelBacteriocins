@@ -146,6 +146,7 @@ class ColonicChain {
     Real exit_upscale = 0.0;     // cumulative (1/area_fraction - 1) mucosal exits
     Real cont_mucosal_births = 0.0;
     Real cont_mucosal_deaths = 0.0;
+    Real last_step_mucosal_exits = 0.0;
     Real last_shed_to_lumen_rate_per_s = 0.0;
     Real last_pool_reseed_rate_per_s = 0.0;
     Real last_colicin_kill_rate_per_s = 0.0;
@@ -167,9 +168,12 @@ class ColonicChain {
   [[nodiscard]] std::vector<Agent> seed_lumen_exemplars() const;
   void process_reattach(Int r, Real dt, const LumenStepPlan& plan,
                         std::map<TagID, Int>& deposited);
-  void update_region_step_metrics(Int r, Real dt,
+  void update_region_step_metrics(Int r, Real dt, Real pre_mucosal_cells,
                                   const SegmentEcologySummary& pre_eco,
                                   const SegmentLedger& pre_ledger);
+  [[nodiscard]] bool step_mucosal_phase(Real dt);
+  void step_luminal_phase(Real dt);
+  void refresh_mucosal_ledger();
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
   void emit_timeseries_row(std::ofstream& out) const;
@@ -184,6 +188,7 @@ class ColonicChain {
   LumenPhysio physio_;
   std::vector<Layer3RegionConfig> regions_cfg_;  // resolved (uniform-aware)
   std::vector<RegionState> regions_;             // kRegionCount
+  std::vector<Agent> strain_exemplars_;          // founder exemplars for continuous exits
   // Per-region SimulationConfig copies backing each segment's cfg_
   // pointer; deque so addresses are stable across the init loop.
   std::deque<SimulationConfig> region_cfgs_;
