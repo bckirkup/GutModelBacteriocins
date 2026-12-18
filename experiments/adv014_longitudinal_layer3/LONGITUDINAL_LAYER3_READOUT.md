@@ -8,19 +8,21 @@
 - Mucosal patch panel: 20 patches per region, 60 um lateral by 60 um deep; initial patch fraction 0.2.
 - Compute: CPU-only serial `build-serial/gut_ibm`; AWS Batch was not used, cloud spend was zero, and no GPU queue or GPU binary was used.
 - Restart method: exact Layer-3 checkpoint restart at each daily boundary, with lineage stocks exported before the transient HDF5 state was replaced.
+- Closure validation recomputes expected and actual population stocks from exact checkpoint state rather than the six-significant-digit provenance JSON.
 
 ## Single-seed continuous benchmark
 
 | horizon_d | wall_s | max_rss_MiB | closure_error |
 |---:|---:|---:|---:|
-| 30 | 5.195 | 19.75 | 0 |
-| 180 | 27.18 | 20.89 | 0 |
-| 365 | 53.99 | 20.85 | 0 |
+| 30 | 5.095 | 19.63 | 2.19e-13 |
+| 180 | 27.21 | 21.04 | 1.42e-12 |
+| 365 | 53.72 | 20.68 | 9.43e-12 |
 
 ## Ensemble runtime and closure
 
-- Ensemble wall time: 899.12 s using 2 local worker(s).
-- Maximum ledger closure error across accepted daily chunks: 0.
+- Ensemble wall time: 810.78 s using 2 local worker(s).
+- Maximum ledger closure error across accepted daily chunks: 2.51e-11.
+- Nonzero exact closure values at this scale are consistent with double-precision accumulation/summation roundoff; they do not by themselves establish a population leak.
 
 ## Scope and matrix limits
 
@@ -62,7 +64,7 @@ LONG-08 replacement is a structural zero in a closed genotype axis, not a biolog
 - Classified genotype series: 80 of 80; ADF evaluated on 80 positive-throughout series.
 - ADF SLM-stationarity proxy fraction on true fractions: 0.1125; multinomial-read-observed sensitivity: 1; median temporal coefficient of variation: 0.0002995.
 - Taylor exponent alpha: 0.5103; R squared: 0.02195; Wolff reference exponent: approximately 1.8.
-- Gamma AFD median moment shape: 1.115e+07; fraction with gamma KS p greater than 0.05: 0.9. The very large shape values reflect extremely small temporal variance around nearly fixed compositions, not realistic ecological fluctuation.
+- Gamma AFD median moment shape: 1.115e+07; fraction with uncalibrated gamma KS p greater than 0.05: 0.9. These p values are descriptive rather than calibrated goodness-of-fit results; the very large shape values reflect extremely small temporal variance around nearly fixed compositions, not realistic ecological fluctuation.
 
 ## Estimand notes
 
