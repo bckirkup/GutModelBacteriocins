@@ -16,7 +16,11 @@ from botocore.exceptions import ClientError
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 REGION = "us-east-1"
 INSTANCE_TYPE = "c6i.large"
@@ -67,7 +71,7 @@ def job_wall_seconds(job: dict[str, Any]) -> float:
 
 def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_indices: set[int]) -> dict[str, Any]:
     bucket, base_key = parse_s3(output_prefix)
-    results_dir.mkdir(parents=True, exist_ok=True)
+    results_dir = prepare_output_directory(results_dir)
     downloaded = []
     missing = []
     bytes_total = 0
