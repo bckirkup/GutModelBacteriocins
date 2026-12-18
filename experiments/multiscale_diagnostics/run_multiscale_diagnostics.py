@@ -2097,17 +2097,39 @@ def evidence_completeness_errors(
             f"probe1 has {ladder_count} ladder rows and {bonus_count} bonus rows"
         )
 
-    probe2_csv_rows = [item.get("csv_row", {}) for item in probe2.get("rows", [])]
-    grid_count = sum(int(row.get("stability_confirmation", -1)) == 0 for row in probe2_csv_rows)
+    probe2_items = probe2.get("rows", [])
+    probe2_csv_rows = [item.get("csv_row", {}) for item in probe2_items]
+    grid_items = [
+        item for item in probe2_items if int(item.get("csv_row", {}).get("stability_confirmation", -1)) == 0
+    ]
+    grid_count = len(grid_items)
     if grid_count != 16:
         errors.append(f"probe2 has {grid_count} 24 h grid rows")
+    else:
+        expected_stability_count = len(select_probe2_stability_cells(grid_items))
+        stability_count = sum(
+            int(row.get("stability_confirmation", -1)) == 1 for row in probe2_csv_rows
+        )
+        if stability_count != expected_stability_count:
+            errors.append(
+                f"probe2 has {stability_count} 72 h rows for {expected_stability_count} selected cells"
+            )
 
-    expected_probe3_rows = 3 * len(probe3.get("executed_conditions", []))
+    executed_conditions = probe3.get("executed_conditions", [])
+    expected_probe3_rows = 3 * len(executed_conditions)
     if expected_probe3_rows == 0 or len(probe3.get("rows", [])) != expected_probe3_rows:
         errors.append(
             f"probe3 has {len(probe3.get('rows', []))} aggregate rows for "
-            f"{len(probe3.get('executed_conditions', []))} executed conditions"
+            f"{len(executed_conditions)} executed conditions"
         )
+    seed_records = probe3.get("seed_records", {})
+    expected_seeds = list(LAYER3_SEEDS)
+    for condition in executed_conditions:
+        seeds = sorted(int(record.get("seed", -1)) for record in seed_records.get(condition, []))
+        if seeds != expected_seeds:
+            errors.append(
+                f"probe3 condition {condition} has seeds {seeds}, expected {expected_seeds}"
+            )
     return errors
 
 

@@ -166,6 +166,61 @@ def test_cached_record_requires_matching_binary_fingerprint(tmp_path: Path) -> N
     assert module.cached_record(record_path, "config-sha", "rebuilt-binary-sha") is None
 
 
+def probe2_completeness_item(
+    carbon: float,
+    dilution: float,
+    *,
+    stability: int,
+    final_agents: int = 300,
+    slope: float | None = 0.01,
+) -> dict[str, Any]:
+    return {
+        "csv_row": {
+            "stability_confirmation": stability,
+            "termination_cause": "horizon_reached",
+            "final_agents": final_agents,
+            "dN_dt_last_6h": slope,
+        },
+        "cell": {"carbon_boundary_conc_mol_m3": carbon, "dilution_per_h": dilution},
+    }
+
+
+def test_incomplete_probe2_stability_cache_is_rejected() -> None:
+    module = load_module()
+    grid = [
+        probe2_completeness_item(carbon, dilution, stability=0)
+        for carbon in module.PROBE2_CARBON_BOUNDARIES
+        for dilution in module.PROBE2_DILUTIONS_PER_H
+    ]
+    partial_stability = [
+        probe2_completeness_item(0.001, 0.1, stability=1),
+        probe2_completeness_item(0.0025, 0.25, stability=1),
+    ]
+
+    errors = module.evidence_completeness_errors(
+        {"rows": []},
+        {"rows": grid + partial_stability},
+        {"rows": [], "executed_conditions": []},
+    )
+
+    assert any("72 h rows" in error for error in errors)
+
+
+def test_incomplete_probe3_seed_cache_is_rejected() -> None:
+    module = load_module()
+    errors = module.evidence_completeness_errors(
+        {"rows": []},
+        {"rows": []},
+        {
+            "rows": [{}, {}, {}],
+            "executed_conditions": ["baseline_locked"],
+            "seed_records": {"baseline_locked": [{"seed": module.PRIMARY_SEED}]},
+        },
+    )
+
+    assert any("baseline_locked" in error and "seeds" in error for error in errors)
+
+
 def test_incomplete_cached_evidence_is_rejected_before_overwrite() -> None:
     module = load_module()
 
