@@ -747,6 +747,15 @@ bool ChemicalFieldGpu::apply_diffusion(const Domain& domain,
     return false;
   }
 
+  // Luminal Robin boundaries are host-only. Fall back before launching any
+  // species so diffusion cannot split partially between device and host.
+  for (Int s = 0; s < nspec_; ++s) {
+    const ChemicalSpec& spec = field.spec(s);
+    if (spec.diffuses() && spec.luminal_robin_enabled) {
+      return false;
+    }
+  }
+
   bool applied = false;
   d_boundary_injected_.zero();
   const Int owned_storage_begin = owned_storage_x_begin();
