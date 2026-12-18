@@ -9,16 +9,51 @@ image-analysis observables.
 from __future__ import annotations
 
 import heapq
+import math
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 from scipy import ndimage
 
+from .lean_snapshot import (
+    AGENT_RECORD_DTYPE,
+    LATTICE_PATCH_DTYPE,
+    LEAN_SNAPSHOT_SCHEMA_VERSION,
+    PATCH_TYPE_CRYPT,
+    PATCH_TYPE_EXPOSED_DISTAL,
+    PATCH_TYPE_EXPOSED_PROXIMAL,
+    STATE_FLAG_FERMENTING,
+    STATE_FLAG_MUCIN_BOUND,
+    STATE_FLAG_RESPIRING,
+    STATE_FLAG_SOS_INDUCED,
+    STRATUM_INNER,
+    STRATUM_OUTER,
+    list_layer2_lean_snapshot_steps,
+    read_layer2_lean_snapshot,
+    score_lean_snapshot_spat08_spat09_spat03,
+    write_layer2_lean_snapshot,
+)
+
 DEFAULT_MICROSCOPY_RNG_SEED = 1010
 DEFAULT_OPEN_FOV_WIDTH_M = 75.0e-6
 DEFAULT_MAX_FOCAL_ECOLI_FRACTION = 0.122
 DEFAULT_UNPROBED_FLORA_FRACTION = 0.17
+DEFAULT_OPTICAL_PSF_SIGMA_XY_M = 100e-9
+DEFAULT_RADIAL_PSF_SIGMA_Z_M = 5.0e-6
+DEFAULT_AUTOFLUORESCENCE = 0.15
+DEFAULT_READ_NOISE_STD = 0.05
+MAX_FINITE_INTENSITY_RATIO = 1.0e6
+_MOORE_NEIGHBOR_SHIFTS = (
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+    (0, -1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+)
 
 
 @dataclass(frozen=True)
@@ -43,8 +78,13 @@ class CryptLatticeConfig:
     rrna_growth_gain: float = 1.75
     unprobed_background_intensity: float = 0.35
     z_slice_centers_m: tuple[float, ...] = (10e-6, 30e-6, 50e-6, 70e-6, 90e-6)
+    psf_sigma_xy_m: float = DEFAULT_OPTICAL_PSF_SIGMA_XY_M
+    psf_sigma_z_m: float = DEFAULT_RADIAL_PSF_SIGMA_Z_M
+    autofluorescence: float = DEFAULT_AUTOFLUORESCENCE
+    read_noise_std: float = DEFAULT_READ_NOISE_STD
+    image_size_px: tuple[int, int] = (64, 64)
 
-    def __post_init__(self) -> None:
+    def _validate_geometry(self) -> None:
         if self.fov_width_m <= 0.0 or self.fov_height_m <= 0.0:
             raise ValueError("fov_width_m and fov_height_m must be positive")
         if self.crypt_pitch_m <= 0.0 or self.crypt_radius_m <= 0.0:
@@ -53,6 +93,8 @@ class CryptLatticeConfig:
             raise ValueError("crypt_radius_m must be less than half of crypt_pitch_m")
         if self.mucus_thickness_m <= 0.0 or not 0.0 < self.deep_mucus_boundary_m < self.mucus_thickness_m:
             raise ValueError("deep_mucus_boundary_m must lie strictly inside (0, mucus_thickness_m)")
+
+    def _validate_optics(self) -> None:
         if not 0.0 < self.max_focal_ecoli_fraction < 1.0:
             raise ValueError("max_focal_ecoli_fraction must lie in (0, 1)")
         if not 0.0 <= self.unprobed_flora_fraction < 1.0:
@@ -61,16 +103,72 @@ class CryptLatticeConfig:
             raise ValueError("rRNA fluorescence parameters must be non-negative")
         if not self.z_slice_centers_m or not np.all(np.isfinite(self.z_slice_centers_m)):
             raise ValueError("z_slice_centers_m must be non-empty and finite")
+        if self.psf_sigma_xy_m <= 0.0 or self.psf_sigma_z_m <= 0.0:
+            raise ValueError("PSF sigmas must be positive")
+        if self.autofluorescence < 0.0 or self.read_noise_std < 0.0:
+            raise ValueError("noise amplitudes must be non-negative")
+        if min(self.image_size_px) < 8:
+            raise ValueError("image_size_px entries must be at least 8 pixels")
+
+    def __post_init__(self) -> None:
+        self._validate_geometry()
+        self._validate_optics()
+
+    @property
+    def grid_nx(self) -> int:
+        """Number of crypt lattice columns spanning the open FOV."""
+        return max(1, int(np.floor(self.fov_width_m / self.crypt_pitch_m + 1e-9)))
+
+    @property
+    def grid_ny(self) -> int:
+        """Number of crypt lattice rows spanning the open FOV."""
+        return max(1, int(np.floor(self.fov_height_m / self.crypt_pitch_m + 1e-9)))
 
     @property
     def crypt_centers_m(self) -> np.ndarray:
         """2D (x, y) centers of all crypt openings inside the open FOV."""
-        nx = max(1, int(np.floor(self.fov_width_m / self.crypt_pitch_m + 1e-9)))
-        ny = max(1, int(np.floor(self.fov_height_m / self.crypt_pitch_m + 1e-9)))
+        nx = self.grid_nx
+        ny = self.grid_ny
         xs = (np.arange(nx, dtype=np.float64) + 0.5) * (self.fov_width_m / nx)
         ys = (np.arange(ny, dtype=np.float64) + 0.5) * (self.fov_height_m / ny)
         grid_x, grid_y = np.meshgrid(xs, ys, indexing="xy")
         return np.column_stack([grid_x.ravel(), grid_y.ravel()])
+
+
+# Duncan 2021 distal-colon 150 um dual-zone mucus preset (100 um inner dense
+# Muc2 barrier + 50 um outer loose mucus) tiled over 12 live 60 um x 60 um
+# audit patches (4x3 open FOV = 240 um x 180 um) with matching optical PSF defaults.
+DUNCAN_2021_150UM_CONFIG = CryptLatticeConfig(
+    fov_width_m=240.0e-6,
+    fov_height_m=180.0e-6,
+    crypt_pitch_m=60.0e-6,
+    crypt_radius_m=12.0e-6,
+    mucus_thickness_m=150.0e-6,
+    deep_mucus_boundary_m=100.0e-6,
+    z_slice_centers_m=(15e-6, 40e-6, 65e-6, 90e-6, 115e-6, 140e-6),
+    psf_sigma_xy_m=DEFAULT_OPTICAL_PSF_SIGMA_XY_M,
+    psf_sigma_z_m=DEFAULT_RADIAL_PSF_SIGMA_Z_M,
+    autofluorescence=DEFAULT_AUTOFLUORESCENCE,
+    read_noise_std=DEFAULT_READ_NOISE_STD,
+    image_size_px=(64, 64),
+)
+
+# Mondragon-Palomino 2022 colonic crypt lattice preset (75 um inter-crypt pitch,
+# 20 um crypt radius, 10x10 crypt FOV = 750 um x 750 um) on 150 um dual-zone mucus.
+MONDRAGON_2022_75UM_CONFIG = CryptLatticeConfig(
+    fov_width_m=750.0e-6,
+    fov_height_m=750.0e-6,
+    crypt_pitch_m=75.0e-6,
+    crypt_radius_m=20.0e-6,
+    mucus_thickness_m=150.0e-6,
+    deep_mucus_boundary_m=100.0e-6,
+    z_slice_centers_m=(15e-6, 40e-6, 65e-6, 90e-6, 115e-6, 140e-6),
+    psf_sigma_xy_m=DEFAULT_OPTICAL_PSF_SIGMA_XY_M,
+    psf_sigma_z_m=DEFAULT_RADIAL_PSF_SIGMA_Z_M,
+    autofluorescence=DEFAULT_AUTOFLUORESCENCE,
+    read_noise_std=DEFAULT_READ_NOISE_STD,
+    image_size_px=(64, 64),
+)
 
 
 @dataclass(frozen=True)
@@ -623,6 +721,27 @@ def build_crypt_lattice_fov(
     }
 
 
+def _compute_stratum_ratios(
+    mean_deep: float,
+    mean_sup: float,
+) -> tuple[float, float, float]:
+    """Return ``(deep_to_sup, sup_to_deep, outer_vs_inner_log2fc)`` with finite bounds."""
+    deep_to_sup = float(mean_deep / mean_sup) if mean_sup > 0.0 else 0.0
+    if mean_deep > 0.0 and mean_sup > 0.0:
+        sup_to_deep = float(mean_sup / mean_deep)
+        outer_vs_inner_log2fc = float(math.log2(sup_to_deep))
+    elif mean_sup > 0.0:
+        sup_to_deep = MAX_FINITE_INTENSITY_RATIO
+        outer_vs_inner_log2fc = float(math.log2(MAX_FINITE_INTENSITY_RATIO))
+    elif mean_deep > 0.0:
+        sup_to_deep = 0.0
+        outer_vs_inner_log2fc = float(-math.log2(MAX_FINITE_INTENSITY_RATIO))
+    else:
+        sup_to_deep = 0.0
+        outer_vs_inner_log2fc = 0.0
+    return deep_to_sup, sup_to_deep, outer_vs_inner_log2fc
+
+
 def export_radial_z_slices(
     positions: np.ndarray,
     intensities: np.ndarray,
@@ -632,13 +751,16 @@ def export_radial_z_slices(
     segmentation: SegmentationConfig | None = None,
     rng: np.random.Generator | None = None,
 ) -> dict[str, Any]:
-    """Export radial (epithelium-to-lumen) optical z-slices across the 75 um open FOV."""
+    """Export radial (epithelium-to-lumen) optical z-slices across the open FOV."""
     cfg = config or CryptLatticeConfig()
     acq = acquisition or OpticalSectioningConfig(
         xy_bounds_m=((0.0, cfg.fov_width_m), (0.0, cfg.fov_height_m)),
         z_centers_m=cfg.z_slice_centers_m,
-        image_size_px=(64, 64),
-        psf_sigma_z_m=5.0e-6,
+        image_size_px=cfg.image_size_px,
+        psf_sigma_xy_m=cfg.psf_sigma_xy_m,
+        psf_sigma_z_m=cfg.psf_sigma_z_m,
+        autofluorescence=cfg.autofluorescence,
+        read_noise_std=cfg.read_noise_std,
         add_noise=False,
     )
     summary = optical_transform_summary(positions, intensities, acq, segmentation, rng=rng)
@@ -671,13 +793,86 @@ def export_radial_z_slices(
 
     mean_deep = float(np.mean(deep_signals)) if deep_signals else 0.0
     mean_sup = float(np.mean(superficial_signals)) if superficial_signals else 0.0
-    deep_to_superficial_ratio = float(mean_deep / mean_sup) if mean_sup > 0.0 else 0.0
+    deep_to_superficial_ratio, superficial_to_deep_ratio, outer_vs_inner_log2fc = (
+        _compute_stratum_ratios(mean_deep, mean_sup)
+    )
     return {
         "fov_width_um": float(cfg.fov_width_m * 1.0e6),
         "fov_height_um": float(cfg.fov_height_m * 1.0e6),
         "n_slices": len(radial_slices),
         "slices": radial_slices,
+        "mean_deep_signal_intensity": mean_deep,
+        "mean_superficial_signal_intensity": mean_sup,
         "deep_to_superficial_intensity_ratio": deep_to_superficial_ratio,
+        "superficial_to_deep_intensity_ratio": superficial_to_deep_ratio,
+        "outer_vs_inner_log2fc": outer_vs_inner_log2fc,
         "total_detected_objects": int(summary["total_detected_objects"]),
         "target_ids": ["SPAT-08"],
     }
+
+
+def compute_morans_i_2d(grid_vals: np.ndarray) -> float:
+    """Compute 2D 8-neighbor periodic Moore-neighborhood Moran's I for SPAT-03."""
+    values = np.asarray(grid_vals, dtype=np.float64)
+    if values.ndim != 2 or values.shape[0] < 2 or values.shape[1] < 2:
+        raise ValueError("grid_vals must be a 2D array with shape at least (2, 2)")
+    if not np.all(np.isfinite(values)):
+        raise ValueError("grid_vals must contain finite values")
+
+    n_cells = values.size
+    centered = values - float(np.mean(values))
+    denom = float(np.sum(centered * centered))
+    if denom <= 1e-18:
+        return 0.0
+
+    numerator = 0.0
+    for dr, dc in _MOORE_NEIGHBOR_SHIFTS:
+        shifted = np.roll(np.roll(centered, dr, axis=0), dc, axis=1)
+        numerator += float(np.sum(centered * shifted))
+    weight_sum = float(len(_MOORE_NEIGHBOR_SHIFTS) * n_cells)
+    return float((float(n_cells) / weight_sum) * (numerator / denom))
+
+
+__all__ = [
+    "AGENT_RECORD_DTYPE",
+    "CryptLatticeConfig",
+    "DEFAULT_AUTOFLUORESCENCE",
+    "DEFAULT_MAX_FOCAL_ECOLI_FRACTION",
+    "DEFAULT_MICROSCOPY_RNG_SEED",
+    "DEFAULT_OPEN_FOV_WIDTH_M",
+    "DEFAULT_OPTICAL_PSF_SIGMA_XY_M",
+    "DEFAULT_RADIAL_PSF_SIGMA_Z_M",
+    "DEFAULT_READ_NOISE_STD",
+    "DEFAULT_UNPROBED_FLORA_FRACTION",
+    "DUNCAN_2021_150UM_CONFIG",
+    "LATTICE_PATCH_DTYPE",
+    "LEAN_SNAPSHOT_SCHEMA_VERSION",
+    "MAX_FINITE_INTENSITY_RATIO",
+    "MONDRAGON_2022_75UM_CONFIG",
+    "OpticalSectioningConfig",
+    "OpticalStack",
+    "PATCH_TYPE_CRYPT",
+    "PATCH_TYPE_EXPOSED_DISTAL",
+    "PATCH_TYPE_EXPOSED_PROXIMAL",
+    "STATE_FLAG_FERMENTING",
+    "STATE_FLAG_MUCIN_BOUND",
+    "STATE_FLAG_RESPIRING",
+    "STATE_FLAG_SOS_INDUCED",
+    "STRATUM_INNER",
+    "STRATUM_OUTER",
+    "SegmentationConfig",
+    "SegmentedObjects",
+    "build_crypt_lattice_fov",
+    "compute_morans_i_2d",
+    "export_radial_z_slices",
+    "growth_coupled_rrna_fluorescence",
+    "list_layer2_lean_snapshot_steps",
+    "object_centroids_m",
+    "optical_transform_summary",
+    "read_layer2_lean_snapshot",
+    "render_optical_z_stack",
+    "score_lean_snapshot_spat08_spat09_spat03",
+    "segment_optical_slice",
+    "segment_optical_stack",
+    "write_layer2_lean_snapshot",
+]
