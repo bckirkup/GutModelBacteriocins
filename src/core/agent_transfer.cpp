@@ -27,7 +27,7 @@ struct AgentSpatialXfer {
   double outer_radius;
 };
 
-struct AgentMetabolismXfer {
+struct LegacyAgentMetabolismXfer {
   double mu_max;
   double mu_realized;
   double biomass;
@@ -40,6 +40,10 @@ struct AgentMetabolismXfer {
   double km_iron;
   double km_b12;
   double km_carbon;
+};
+
+struct AgentMetabolismXfer {
+  LegacyAgentMetabolismXfer base;
   double can_utilize_carbon2;
 };
 
@@ -85,21 +89,6 @@ struct AgentGenomeXfer {
 
 constexpr int32_t kAgentTransferV2Magic = -2;
 
-struct LegacyAgentMetabolismXfer {
-  double mu_max;
-  double mu_realized;
-  double biomass;
-  double maintenance;
-  double realized_fermentation_fraction;
-  double pending_growth_chemistry_biomass;
-  double respired_oxygen_rate;
-  std::array<double, NUM_RECEPTORS> receptor_expr;
-  std::array<double, NUM_RECEPTORS> receptor_expr_base;
-  double km_iron;
-  double km_b12;
-  double km_carbon;
-};
-
 struct LegacyAgentLifecycleXfer {
   int32_t state;
   double age;
@@ -132,20 +121,7 @@ AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   AgentTransferData d{};
   d.identity = leg.identity;
   d.spatial = leg.spatial;
-  d.metabolism.mu_max = leg.metabolism.mu_max;
-  d.metabolism.mu_realized = leg.metabolism.mu_realized;
-  d.metabolism.biomass = leg.metabolism.biomass;
-  d.metabolism.maintenance = leg.metabolism.maintenance;
-  d.metabolism.realized_fermentation_fraction =
-      leg.metabolism.realized_fermentation_fraction;
-  d.metabolism.pending_growth_chemistry_biomass =
-      leg.metabolism.pending_growth_chemistry_biomass;
-  d.metabolism.respired_oxygen_rate = leg.metabolism.respired_oxygen_rate;
-  d.metabolism.receptor_expr = leg.metabolism.receptor_expr;
-  d.metabolism.receptor_expr_base = leg.metabolism.receptor_expr_base;
-  d.metabolism.km_iron = leg.metabolism.km_iron;
-  d.metabolism.km_b12 = leg.metabolism.km_b12;
-  d.metabolism.km_carbon = leg.metabolism.km_carbon;
+  d.metabolism.base = leg.metabolism;
   d.metabolism.can_utilize_carbon2 = 0.0;
   d.lifecycle.state = leg.lifecycle.state;
   d.lifecycle.age = leg.lifecycle.age;
@@ -193,22 +169,22 @@ void pack_agent(const Agent& a, AgentTransferData& d) {
   d.spatial.radius = a.radius;
   d.spatial.mass = a.mass;
   d.spatial.outer_radius = a.outer_radius;
-  d.metabolism.mu_max = a.mu_max;
-  d.metabolism.mu_realized = a.mu_realized;
-  d.metabolism.biomass = a.biomass;
-  d.metabolism.maintenance = a.maintenance;
-  d.metabolism.realized_fermentation_fraction =
+  d.metabolism.base.mu_max = a.mu_max;
+  d.metabolism.base.mu_realized = a.mu_realized;
+  d.metabolism.base.biomass = a.biomass;
+  d.metabolism.base.maintenance = a.maintenance;
+  d.metabolism.base.realized_fermentation_fraction =
       a.realized_fermentation_fraction;
-  d.metabolism.pending_growth_chemistry_biomass =
+  d.metabolism.base.pending_growth_chemistry_biomass =
       a.pending_growth_chemistry_biomass;
-  d.metabolism.respired_oxygen_rate = a.respired_oxygen_rate;
+  d.metabolism.base.respired_oxygen_rate = a.respired_oxygen_rate;
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    d.metabolism.receptor_expr[k] = a.receptor_expr[k];
+    d.metabolism.base.receptor_expr[k] = a.receptor_expr[k];
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    d.metabolism.receptor_expr_base[k] = a.receptor_expr_base[k];
-  d.metabolism.km_iron = a.km.km_iron;
-  d.metabolism.km_b12 = a.km.km_b12;
-  d.metabolism.km_carbon = a.km.km_carbon;
+    d.metabolism.base.receptor_expr_base[k] = a.receptor_expr_base[k];
+  d.metabolism.base.km_iron = a.km.km_iron;
+  d.metabolism.base.km_b12 = a.km.km_b12;
+  d.metabolism.base.km_carbon = a.km.km_carbon;
   d.metabolism.can_utilize_carbon2 = a.can_utilize_carbon2;
   d.lifecycle.state = static_cast<int32_t>(to_underlying(a.state));
   d.lifecycle.age = a.timers.age;
@@ -269,27 +245,27 @@ void pack_bi_cluster(const BICluster& c, BIClusterTransferData& d) {
 Agent unpack_agent(const AgentTransferData& d, const BIClusterTransferData* bi_data) {
   Agent a = Agent::create_default(d.identity.tag, d.identity.type,
                                   {d.spatial.x[0], d.spatial.x[1], d.spatial.x[2]},
-                                  d.metabolism.mu_max);
+                                  d.metabolism.base.mu_max);
   a.identity.owner_rank = d.identity.owner_rank;
   for (int k = 0; k < 3; ++k) a.v[k] = d.spatial.v[k];
   a.radius = d.spatial.radius;
   a.mass = d.spatial.mass;
   a.outer_radius = d.spatial.outer_radius;
-  a.mu_realized = d.metabolism.mu_realized;
-  a.biomass = d.metabolism.biomass;
-  a.maintenance = d.metabolism.maintenance;
+  a.mu_realized = d.metabolism.base.mu_realized;
+  a.biomass = d.metabolism.base.biomass;
+  a.maintenance = d.metabolism.base.maintenance;
   a.realized_fermentation_fraction =
-      d.metabolism.realized_fermentation_fraction;
+      d.metabolism.base.realized_fermentation_fraction;
   a.pending_growth_chemistry_biomass =
-      d.metabolism.pending_growth_chemistry_biomass;
-  a.respired_oxygen_rate = d.metabolism.respired_oxygen_rate;
+      d.metabolism.base.pending_growth_chemistry_biomass;
+  a.respired_oxygen_rate = d.metabolism.base.respired_oxygen_rate;
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    a.receptor_expr[k] = d.metabolism.receptor_expr[k];
+    a.receptor_expr[k] = d.metabolism.base.receptor_expr[k];
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    a.receptor_expr_base[k] = d.metabolism.receptor_expr_base[k];
-  a.km.km_iron = d.metabolism.km_iron;
-  a.km.km_b12 = d.metabolism.km_b12;
-  a.km.km_carbon = d.metabolism.km_carbon;
+    a.receptor_expr_base[k] = d.metabolism.base.receptor_expr_base[k];
+  a.km.km_iron = d.metabolism.base.km_iron;
+  a.km.km_b12 = d.metabolism.base.km_b12;
+  a.km.km_carbon = d.metabolism.base.km_carbon;
   a.can_utilize_carbon2 = d.metabolism.can_utilize_carbon2;
   a.state = static_cast<PhenoState>(d.lifecycle.state);
   a.timers.age = d.lifecycle.age;

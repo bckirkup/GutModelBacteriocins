@@ -125,6 +125,15 @@ void apply_founder_genotype(Agent& agent,
                             const SimulationConfig::InitialStrain& strain,
                             const SimulationConfig& cfg,
                             uint64_t founder_stream_id) {
+  if (!std::isfinite(strain.growth_rate_multiplier)
+      || strain.growth_rate_multiplier <= 0.0) {
+    throw ConfigError(
+        "initial_strains[].growth_rate_multiplier must be positive and finite");
+  }
+  if (strain.growth_rate_multiplier != 1.0) {
+    agent.mu_max *= strain.growth_rate_multiplier;
+    agent.mu_realized = agent.mu_max;
+  }
   assign_plasmids(agent, strain.plasmids, cfg, /*rank=*/0);
   for (const auto& [name, expression] : strain.receptor_expression) {
     const auto receptor = receptor_type_from_name(name);

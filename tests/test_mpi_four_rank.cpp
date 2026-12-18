@@ -7,6 +7,7 @@
 #include "input_parser.h"
 #include "mpi_test_helpers.h"
 #include "plasmid.h"
+#include "species_names.h"
 
 #include <array>
 #include <cassert>
@@ -109,6 +110,68 @@ void test_reaction_sum_four_ranks() {
 
   if (rank == 0) {
     std::cout << "  test_reaction_sum_four_ranks: PASSED\n";
+  }
+}
+
+void test_bulk_chemostat_seed_uses_global_owned_mean() {
+  require_mpi_ranks(4);
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+  SimulationConfig cfg = make_mpi_config(918273, 0);
+  cfg.chemistry_decomposition = "slab";
+  cfg.domain.grid_halo_width = 2;
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.fixes.metabolism.uptake_limit = "none";
+  cfg.carbon_bulk_chemostat_mode = true;
+  cfg.carbon_initial_conc = 5.0;
+  cfg.carbon_boundary_conc = 5.0;
+  cfg.culture_dilution_rate = 0.0;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  cfg.vbf.mucin_liberation = 0.0;
+  cfg.vbf.carbon_sink_vmax = 0.0;
+  cfg.vbf.agent_carbon_coupling = 0.0;
+  cfg.vbf.nutrient_sink = 0.0;
+  cfg.enabled_fixes = {"metabolism"};
+  for (auto& chemical : cfg.chemicals) {
+    if (chemical.name == species::CARBON) {
+      chemical.z_gradient_enabled = false;
+      chemical.initial_conc = 5.0;
+      chemical.boundary_conc = 5.0;
+      chemical.bulk_chemostat_mode = true;
+    }
+  }
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  ChemicalField& chem = sim.chemical_field();
+  const Int carbon = chem.find(species::CARBON);
+  assert(carbon >= 0);
+  assert(chem.slab_mode());
+
+  auto& carbon_values = chem.mutable_species_concentration(carbon);
+  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
+    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
+      for (Int ix = chem.owned_storage_x_begin();
+           ix < chem.owned_storage_x_end(); ++ix) {
+        const Int cell = (iz * chem.global_ny() + iy) * chem.storage_nx() + ix;
+        carbon_values[static_cast<size_t>(cell)] = static_cast<Real>(rank + 1);
+      }
+    }
+  }
+
+  sim.step(60.0);
+
+  // Four equal x-slabs start at 1, 2, 3, and 4 mol/m^3. The first bulk
+  // step must count each owned cell once and seed the vessel at mean 2.5.
+  for (Int cell = 0; cell < chem.ncells(); ++cell) {
+    assert(std::abs(chem.conc(carbon, cell) - 2.5) < 1e-14);
+  }
+
+  if (rank == 0) {
+    std::cout << "  test_bulk_chemostat_seed_uses_global_owned_mean: PASSED\n";
   }
 }
 
@@ -400,6 +463,7 @@ int main(int argc, char** argv) {
 
   test_four_rank_slab_decomposition();
   test_reaction_sum_four_ranks();
+  test_bulk_chemostat_seed_uses_global_owned_mean();
   test_flux_delivery_four_ranks();
   test_init_population_partitioned_four_ranks();
   test_migration_across_four_ranks();

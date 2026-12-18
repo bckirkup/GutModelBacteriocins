@@ -207,7 +207,9 @@ void tag_crypt_resident(Agent& agent, const AdvectionField& advection) {
 Real fallback_mu_max(const SimulationConfig& cfg, Int type) {
   for (const auto& strain : cfg.initial_strains) {
     if (strain.type == type && strain.mu_max > 0.0) {
-      return strain.mu_max;
+      return strain.growth_rate_multiplier == 1.0
+          ? strain.mu_max
+          : strain.mu_max * strain.growth_rate_multiplier;
     }
   }
   return 5.0e-4;
@@ -1799,8 +1801,8 @@ bool Simulation::closure_violation(std::string& detail) {
       }
     }
   }
-  const Int carbon2 = chem_.find(species::CARBON2);
-  if (reaction_gate && !local_violation && carbon2 >= 0) {
+  if (const Int carbon2 = chem_.find(species::CARBON2);
+      reaction_gate && !local_violation && carbon2 >= 0) {
     const auto& flux = chem_.flux_accounting();
     const Real demand2 = flux.uptake_demand_for_step(carbon2);
     const Real clip2 = flux.reaction_clip_for_step(carbon2);
@@ -2213,6 +2215,11 @@ void Simulation::step(Real dt) {
     fix->post_step(dt);
   }
 
+  // Optional global spatial position mixing (COL-06: Kerr 2002 mixed control).
+  if (cfg_.culture_mix_positions_each_step) {
+    mix_agent_positions();
+  }
+
   // Migrate agents that crossed slab boundaries
   migrate_agents();
   profiler.lap(step_profile_.mpi_migrate_s);
@@ -2290,10 +2297,13 @@ void Simulation::update_bacteriocin_fields() {
        && cfg_.culture_dilution_rate > 0.0)
       ? cfg_.culture_dilution_rate
       : 0.0;
+  const ExogenousToxinBackground exogenous_bg =
+      evaluate_exogenous_bacteriocin_background(
+          cfg_.fixes.bacteriocin, clock_.time, cfg_.culture_dilution_rate);
   qssa_.solve_all_bacteriocin_fields(
       agents_, bacteriocin_.bursts, clock_.time, cfg_.chem_env.protease,
       advection_, chem_, chem_gpu_ptr, materialize_grid,
-      coupled_dilution_rate);
+      coupled_dilution_rate, exogenous_bg);
   bacteriocin_.fields_current = true;
   bacteriocin_.grid_materialized = materialize_grid;
 }
@@ -2307,9 +2317,13 @@ void Simulation::materialize_bacteriocin_fields_for_output() {
        && cfg_.culture_dilution_rate > 0.0)
       ? cfg_.culture_dilution_rate
       : 0.0;
+  const ExogenousToxinBackground exogenous_bg =
+      evaluate_exogenous_bacteriocin_background(
+          cfg_.fixes.bacteriocin, clock_.time, cfg_.culture_dilution_rate);
   qssa_.solve_all_bacteriocin_fields(
       agents_, bacteriocin_.bursts, clock_.time, cfg_.chem_env.protease,
-      advection_, chem_, chem_gpu_ptr, true, coupled_dilution_rate);
+      advection_, chem_, chem_gpu_ptr, true, coupled_dilution_rate,
+      exogenous_bg);
   bacteriocin_.fields_current = true;
   bacteriocin_.grid_materialized = true;
 }
@@ -2341,6 +2355,7 @@ void Simulation::module_chemistry(Real dt) {
       .gpu_active = gpu_.active,
       .delivery_mode = cfg_.fixes.metabolism.uptake_limit_mode
           == UptakeLimitMode::Delivery,
+      .bulk_chemostat_mode = cfg_.carbon_bulk_chemostat_mode,
       .agents_gpu = gpu_.agents,
       .chem_gpu = gpu_.chem,
       .chem = chem_,
@@ -2511,6 +2526,119 @@ void Simulation::apply_culture_dilution(Real dt) {
     }
     lineage_.record_washout(agent.identity.tag, agent.genome.lineage_id,
                             agent.x);
+  }
+}
+
+void Simulation::mix_agent_positions() {
+  const Vec3& lo = domain_.lo();
+  const Vec3& hi = domain_.hi();
+  const Int my_rank = domain_.rank();
+
+  for (Agent& agent : agents_) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    const Real radius = std::max(agent.radius, 0.0);
+    for (int d = 0; d < 3; ++d) {
+      const Real span = hi[d] - lo[d];
+      const Real pad = std::min(radius, 0.5 * span);
+      const Real min_coord = lo[d] + pad;
+      const Real max_coord = hi[d] - pad;
+      Real coord = (max_coord > min_coord)
+          ? rng_.uniform(min_coord, max_coord)
+          : 0.5 * (lo[d] + hi[d]);
+      if (span > 0.0 && coord >= hi[d]) {
+        coord = std::nextafter(hi[d], lo[d]);
+      }
+      agent.x[d] = coord;
+    }
+    agent.v = {0.0, 0.0, 0.0};
+    agent.identity.owner_rank = domain_.owner_rank(agent.x);
+  }
+
+#ifdef GUTIBM_MPI
+  int mpi_initialized = 0;
+  int mpi_finalized = 0;
+  MPI_Initialized(&mpi_initialized);
+  MPI_Finalized(&mpi_finalized);
+  const Int nprocs = domain_.nprocs();
+  if (mpi_initialized != 0 && mpi_finalized == 0 && nprocs > 1) {
+    std::vector<std::vector<Agent>> outgoing(static_cast<size_t>(nprocs));
+    std::vector<Int> to_remove;
+    for (Int i = 0; i < agents_.size(); ++i) {
+      const Agent& a = agents_[i];
+      if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+      const Int dest = std::clamp(domain_.owner_rank(a.x), Int{0}, nprocs - 1);
+      if (dest != my_rank) {
+        outgoing[static_cast<size_t>(dest)].push_back(a);
+        to_remove.push_back(i);
+      }
+    }
+    std::sort(to_remove.rbegin(), to_remove.rend());
+    for (Int idx : to_remove) {
+      agents_.remove(idx);
+    }
+
+    std::vector<int> send_counts(static_cast<size_t>(nprocs), 0);
+    std::vector<int> send_displs(static_cast<size_t>(nprocs), 0);
+    std::vector<std::vector<char>> per_rank_bufs(static_cast<size_t>(nprocs));
+    int total_send = 0;
+    for (Int r = 0; r < nprocs; ++r) {
+      const auto ri = static_cast<size_t>(r);
+      if (!outgoing[ri].empty()) {
+        agent_transfer_serialize(outgoing[ri], per_rank_bufs[ri]);
+        send_counts[ri] = static_cast<int>(per_rank_bufs[ri].size());
+      }
+      send_displs[ri] = total_send;
+      total_send += send_counts[ri];
+    }
+
+    std::vector<char> send_flat(static_cast<size_t>(total_send));
+    for (Int r = 0; r < nprocs; ++r) {
+      const auto ri = static_cast<size_t>(r);
+      if (send_counts[ri] > 0) {
+        std::memcpy(send_flat.data() + send_displs[ri],
+                    per_rank_bufs[ri].data(),
+                    static_cast<size_t>(send_counts[ri]));
+      }
+    }
+
+    std::vector<int> recv_counts(static_cast<size_t>(nprocs), 0);
+    MPI_Alltoall(send_counts.data(), 1, MPI_INT,
+                 recv_counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
+
+    std::vector<int> recv_displs(static_cast<size_t>(nprocs), 0);
+    int total_recv = 0;
+    for (Int r = 0; r < nprocs; ++r) {
+      const auto ri = static_cast<size_t>(r);
+      recv_displs[ri] = total_recv;
+      total_recv += recv_counts[ri];
+    }
+    std::vector<char> recv_flat(static_cast<size_t>(total_recv));
+    MPI_Alltoallv(send_flat.data(), send_counts.data(), send_displs.data(),
+                  MPI_CHAR, recv_flat.data(), recv_counts.data(),
+                  recv_displs.data(), MPI_CHAR, MPI_COMM_WORLD);
+
+    for (Int r = 0; r < nprocs; ++r) {
+      const auto ri = static_cast<size_t>(r);
+      if (recv_counts[ri] <= 0) continue;
+      std::vector<char> chunk(
+          recv_flat.begin() + recv_displs[ri],
+          recv_flat.begin() + recv_displs[ri] + recv_counts[ri]);
+      auto incoming = agent_transfer_deserialize(chunk);
+      for (Agent& a : incoming) {
+        a.identity.owner_rank = my_rank;
+        a.flags.is_ghost = false;
+        agents_.push_back(std::move(a));
+      }
+    }
+  }
+#else
+  (void)my_rank;
+#endif
+
+  rebuild_spatial_hash();
+  update_grid_coupling();
+  if (gpu_.active) {
+    gpu_.agents.sync_from_host(agents_);
   }
 }
 

@@ -21,6 +21,11 @@
 #include "fix.h"
 #include "agent.h"
 #include "plasmid.h"
+#include "qssa_solver.h"
+
+#include <functional>
+#include <map>
+#include <string>
 
 namespace gutibm {
 
@@ -58,8 +63,25 @@ struct BacteriocinConfig {
   // Defaults to false for exact backward compatibility with legacy configs.
   bool couple_dilution_washout = false;
 
+  // Opt-in uniform exogenous cell-free bacteriocin filtrate background (COL-05,
+  // mol/m^3 at t = 0), keyed by canonical PlasmidLibrary name (e.g. ColE2).
+  // Empty by default for exact backward compatibility.
+  std::map<std::string, Real, std::less<>> exogenous_conc;
+
+  // Optional first-order decay rate (1/s) for exogenous filtrate concentration.
+  // When couple_dilution_washout is true and culture.dilution_rate > 0, the
+  // effective decay rate is k_exo_eff = exogenous_decay_rate + culture.dilution_rate.
+  Real exogenous_decay_rate = 0.0;
+
   MucinChargeConfig mucin_charge;
 };
+
+// Evaluate the uniform exogenous bacteriocin background at simulation time t:
+// C_exo,b(t) = C_exo,b,0 * exp(-k_exo_eff * t).
+[[nodiscard]] ExogenousToxinBackground evaluate_exogenous_bacteriocin_background(
+    const BacteriocinConfig& cfg,
+    Real current_time,
+    Real culture_dilution_rate);
 
 // Add finite-inventory bursts for ReleaseMode::PHAGE_LYSIS clusters carried by
 // a cell lysed by the explicit temperate-prophage module. This helper only

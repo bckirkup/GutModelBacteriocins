@@ -147,6 +147,9 @@ struct SimulationConfig {
   // Optional well-mixed culture dilution rate (1/s). Zero retains the
   // closed-batch/mucus default; positive values are chemostat-style assays.
   Real culture_dilution_rate = 0.0;
+  // Optional global spatial position mixing once per biological step (COL-06,
+  // Kerr et al. 2002 mixed-plate / mixed-flask control). Defaults to false.
+  bool culture_mix_positions_each_step = false;
   std::string carbon_epithelial_boundary = "dirichlet";
   Real carbon_epithelial_transfer_coeff = 0.0;
   Real carbon_epithelial_flux = 0.0;
@@ -185,6 +188,7 @@ struct SimulationConfig {
     std::map<std::string, Real, std::less<>> receptor_expression;
     std::optional<Real> lysogen_prevalence;
     std::optional<Real> active_inducible_fraction;
+    Real growth_rate_multiplier = 1.0;
     Real can_utilize_carbon2 = 0.0;
   };
   struct PlasmidOverride {

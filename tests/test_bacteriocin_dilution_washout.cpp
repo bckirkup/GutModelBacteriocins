@@ -6,6 +6,7 @@
 #include "advection.h"
 #include "chemical_field.h"
 #include "config_json.h"
+#include "config_test_helpers.h"
 #include "domain.h"
 #include "error.h"
 #include "fix_bacteriocin.h"
@@ -20,8 +21,6 @@
 #include <array>
 #include <cassert>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <numbers>
 #include <string>
@@ -75,29 +74,7 @@ ToxinBurstSource trigger_sos_lysis_burst(const SimulationConfig& cfg,
   return sim.toxin_bursts().front();
 }
 
-class ScopedConfigFile {
- public:
-  ScopedConfigFile(const std::string& filename, const std::string& contents)
-      : path_(std::filesystem::current_path() / filename) {
-    std::ofstream out(path_);
-    assert(out.is_open());
-    out << contents;
-    assert(out.good());
-  }
-
-  ScopedConfigFile(const ScopedConfigFile&) = delete;
-  ScopedConfigFile& operator=(const ScopedConfigFile&) = delete;
-
-  ~ScopedConfigFile() {
-    std::error_code ec;
-    std::filesystem::remove(path_, ec);
-  }
-
-  std::string path() const { return path_.string(); }
-
- private:
-  std::filesystem::path path_;
-};
+using gutibm::test::ScopedConfigFile;
 
 void test_parser_default_and_explicit_modes() {
   // 1. Default config leaves coupling disabled for strict backward compatibility.

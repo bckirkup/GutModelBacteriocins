@@ -7,8 +7,9 @@
    ----------------------------------------------------------------------- */
 
 #include "config_json.h"
-#include "hdf5_writer.h"
+#include "config_test_helpers.h"
 #include "error.h"
+#include "hdf5_writer.h"
 #include "input_parser.h"
 #include "mechanism_capability.h"
 #include "simulation.h"
@@ -18,64 +19,50 @@
 #include <cassert>
 #include <cmath>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
-#include <limits>
 #include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace gutibm;
+using gutibm::test::ScopedConfigFile;
 
 namespace {
 
-// RAII temporary config file in current working directory (avoids hardcoded
-// shared temp paths per SonarCloud S5443).
-struct ScopedConfigFile {
-  std::filesystem::path path;
-
-  ScopedConfigFile(const std::string& tag, const std::string& body)
-      : path(std::filesystem::current_path()
-             / ("gutibm_test_secondary_carbon_" + tag + ".json")) {
-    std::ofstream out(path);
-    assert(out.good());
-    out << body;
-    out.close();
-  }
-
-  ~ScopedConfigFile() {
-    std::error_code ec;
-    std::filesystem::remove(path, ec);
-  }
-
-  ScopedConfigFile(const ScopedConfigFile&) = delete;
-  ScopedConfigFile& operator=(const ScopedConfigFile&) = delete;
+struct Carbon2BaseOptions {
+  Real c1_feed = 5.0;
+  Real c1_init = 5.0;
+  bool c2_enabled = false;
+  Real c2_feed = 0.0;
+  Real c2_init = 0.0;
+  bool bulk_chemostat = true;
+  Real dilution_rate_per_s = 0.0;
+  std::string_view uptake_limit = "delivery";
 };
 
-SimulationConfig make_chemostat_base(Real c1_feed, Real c1_init,
-                                     bool c2_enabled,
-                                     Real c2_feed, Real c2_init,
-                                     Real dilution_rate_per_s,
-                                     const std::string& uptake_limit = "delivery") {
+SimulationConfig make_carbon2_base(const Carbon2BaseOptions& opt) {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.lo = {0.0, 0.0, 0.0};
   cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
   cfg.domain.grid_dx = 25.0e-6;  // 4x4x4 = 64 cells, V = 1e-12 m^3
   cfg.species_subset = "carbon_only";
-  cfg.carbon_boundary_conc = c1_feed;
-  cfg.carbon_initial_conc = c1_init;
-  cfg.carbon_bulk_chemostat_mode = true;
-  cfg.culture_dilution_rate = dilution_rate_per_s;
+  cfg.carbon_boundary_conc = opt.c1_feed;
+  cfg.carbon_initial_conc = opt.c1_init;
+  cfg.carbon_bulk_chemostat_mode = opt.bulk_chemostat;
+  cfg.culture_dilution_rate = opt.dilution_rate_per_s;
   for (auto& spec : cfg.chemicals) {
     if (spec.name == species::CARBON) {
       spec.z_gradient_enabled = false;
-      spec.boundary_conc = c1_feed;
-      spec.initial_conc = c1_init;
-      spec.bulk_chemostat_mode = true;
+      spec.boundary_conc = opt.c1_feed;
+      spec.initial_conc = opt.c1_init;
+      spec.bulk_chemostat_mode = opt.bulk_chemostat;
     }
   }
-  cfg.carbon2.enabled = c2_enabled;
-  cfg.carbon2.boundary_conc = c2_feed;
-  cfg.carbon2.initial_conc = c2_init;
+  cfg.carbon2.enabled = opt.c2_enabled;
+  cfg.carbon2.boundary_conc = opt.c2_feed;
+  cfg.carbon2.initial_conc = opt.c2_init;
   cfg.carbon2.Km = 5.0e-3;
   cfg.carbon2.diffusivity = 5.0e-10;
   cfg.vbf.mucin_liberation = 0.0;
@@ -86,84 +73,81 @@ SimulationConfig make_chemostat_base(Real c1_feed, Real c1_init,
   cfg.advection.distal_transit_time = 1.0e20;
   cfg.advection.crypts_enabled = false;
   cfg.advection.peristaltic_enabled = false;
-  cfg.fixes.metabolism.uptake_limit = uptake_limit;
+  cfg.fixes.metabolism.uptake_limit = std::string(opt.uptake_limit);
   cfg.fixes.metabolism.iron_uptake_enabled = false;
   cfg.fixes.metabolism.b12_uptake_enabled = false;
   cfg.fixes.metabolism.eut_enabled = false;
   cfg.closure.enforce_reaction_clip = true;
   cfg.closure.reaction_clip_tolerance_fraction = 0.0;
-  cfg.closure.enforce_delivery_realization = true;
+  cfg.closure.enforce_delivery_realization = opt.bulk_chemostat;
   cfg.dysbiosis_threshold = 0.0;
   cfg.hdf5.enabled = false;
   cfg.enabled_fixes = {"metabolism"};
   cfg.initial_population.placement = "z_slab";
-  cfg.initial_population.z_min = 5.0e-6;
-  cfg.initial_population.z_max = 95.0e-6;
+  cfg.initial_population.z_min = opt.bulk_chemostat ? 5.0e-6 : 40.0e-6;
+  cfg.initial_population.z_max = opt.bulk_chemostat ? 95.0e-6 : 60.0e-6;
   cfg.initial_population.async_cell_cycle = false;
-  cfg.time.bio_dt = 60.0;
-  cfg.time.total_time = 3600.0;
-  cfg.time.output_interval = 3600.0;
-  cfg.seed = 20260403;
+  cfg.time.bio_dt = opt.bulk_chemostat ? 60.0 : 30.0;
+  cfg.time.total_time = opt.bulk_chemostat ? 3600.0 : 600.0;
+  cfg.time.output_interval = cfg.time.total_time;
+  cfg.seed = opt.bulk_chemostat ? 20260403 : 20260404;
   return cfg;
 }
 
-SimulationConfig make_spatial_base(Real c1_conc, bool c2_enabled,
-                                   Real c2_conc,
-                                   const std::string& uptake_limit) {
-  SimulationConfig cfg = InputParser::default_config();
-  cfg.domain.lo = {0.0, 0.0, 0.0};
-  cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
-  cfg.domain.grid_dx = 25.0e-6;
-  cfg.species_subset = "carbon_only";
-  cfg.carbon_boundary_conc = c1_conc;
-  cfg.carbon_initial_conc = c1_conc;
-  cfg.carbon_bulk_chemostat_mode = false;
-  cfg.culture_dilution_rate = 0.0;
-  for (auto& spec : cfg.chemicals) {
-    if (spec.name == species::CARBON) {
-      spec.z_gradient_enabled = false;
-      spec.boundary_conc = c1_conc;
-      spec.initial_conc = c1_conc;
+SimulationConfig::InitialStrain make_strain(
+    Int type, Int count, Real mu_max, Real u2) {
+  SimulationConfig::InitialStrain s;
+  s.type = type;
+  s.count = count;
+  s.mu_max = mu_max;
+  s.can_utilize_carbon2 = u2;
+  return s;
+}
+
+Real live_owned_biomass(const Simulation& sim) {
+  Real total = 0.0;
+  for (const Agent& a : sim.agents()) {
+    if (a.state != PhenoState::DEAD && !a.flags.is_ghost) {
+      total += a.biomass;
     }
   }
-  cfg.carbon2.enabled = c2_enabled;
-  cfg.carbon2.boundary_conc = c2_conc;
-  cfg.carbon2.initial_conc = c2_conc;
-  cfg.carbon2.Km = 5.0e-3;
-  cfg.carbon2.diffusivity = 5.0e-10;
-  cfg.vbf.mucin_liberation = 0.0;
-  cfg.vbf.carbon_sink_vmax = 0.0;
-  cfg.vbf.agent_carbon_coupling = 0.0;
-  cfg.vbf.nutrient_sink = 0.0;
-  cfg.advection.radial_turnover = 1.0e20;
-  cfg.advection.distal_transit_time = 1.0e20;
-  cfg.advection.crypts_enabled = false;
-  cfg.advection.peristaltic_enabled = false;
-  cfg.fixes.metabolism.uptake_limit = uptake_limit;
-  cfg.fixes.metabolism.iron_uptake_enabled = false;
-  cfg.fixes.metabolism.b12_uptake_enabled = false;
-  cfg.fixes.metabolism.eut_enabled = false;
-  cfg.closure.enforce_reaction_clip = true;
-  cfg.closure.reaction_clip_tolerance_fraction = 0.0;
-  cfg.closure.enforce_delivery_realization = false;
-  cfg.dysbiosis_threshold = 0.0;
-  cfg.hdf5.enabled = false;
-  cfg.enabled_fixes = {"metabolism"};
-  cfg.initial_population.placement = "z_slab";
-  cfg.initial_population.z_min = 40.0e-6;
-  cfg.initial_population.z_max = 60.0e-6;
-  cfg.time.bio_dt = 30.0;
-  cfg.time.total_time = 600.0;
-  cfg.time.output_interval = 600.0;
-  cfg.seed = 20260404;
-  return cfg;
+  return total;
 }
 
-void assert_throws_config_error(const std::string& tag, const std::string& json) {
-  ScopedConfigFile f(tag, json);
+std::pair<Real, Real> strain_biomass_pair(const Simulation& sim) {
+  Real m_res = 0.0;
+  Real m_inv = 0.0;
+  for (const Agent& a : sim.agents()) {
+    if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+    if (a.identity.type == 1) m_res += a.biomass;
+    if (a.identity.type == 2) m_inv += a.biomass;
+  }
+  return {m_res, m_inv};
+}
+
+std::tuple<Int, Real, Real> run_default_off_case(
+    SimulationConfig cfg, Int strain_count, Real u2_val,
+    int n_steps, Real dt_step) {
+  cfg.initial_strains = {make_strain(1, strain_count, 5.5e-4, u2_val)};
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.chemical_field().find(species::CARBON2) < 0);
+  for (int step = 0; step < n_steps; ++step) {
+    sim.step(dt_step);
+  }
+  const Int ic = sim.chemical_field().find(species::CARBON);
+  return {sim.agents().size(), live_owned_biomass(sim),
+          sim.chemical_field().conc(ic, 0)};
+}
+
+void assert_throws_config_error(std::string_view tag, const std::string& json) {
+  ScopedConfigFile f("gutibm_test_secondary_carbon_" + std::string(tag) + ".json",
+                     json);
   bool threw = false;
   try {
-    (void)InputParser::parse(f.path.string());
+    (void)InputParser::parse(f.path());
   } catch (const ConfigError&) {
     threw = true;
   }
@@ -190,7 +174,7 @@ void test_parser_defaults_and_validation() {
 
   // Flat dot keys + bool-to-float coercion + partial float on initial_strains
   {
-    ScopedConfigFile f("flat", R"({
+    ScopedConfigFile f("gutibm_test_secondary_carbon_flat.json", R"({
       "carbon2.enabled": true,
       "carbon2.boundary_conc": 5.0,
       "carbon2.initial_conc": 2.5,
@@ -205,7 +189,7 @@ void test_parser_defaults_and_validation() {
         {"type": 3, "count": 5, "mu_max": 5.5e-4, "can_utilize_carbon2": 0.35}
       ]
     })");
-    const SimulationConfig cfg = InputParser::parse(f.path.string());
+    const SimulationConfig cfg = InputParser::parse(f.path());
     assert(cfg.carbon2.enabled);
     assert(std::abs(cfg.carbon2.boundary_conc - 5.0) < 1e-12);
     assert(cfg.carbon2.initial_conc.has_value());
@@ -230,14 +214,13 @@ void test_parser_defaults_and_validation() {
     }
     assert(found_c2);
 
-    // Layer-2/3 capability guard flags carbon2.enabled
     const auto unexec = unexecuted_mechanism_params(cfg);
     assert(std::ranges::find(unexec, "carbon2.enabled") != unexec.end());
 
-    // ConfigJson serialize/parse round-trip
     const std::string serialized = ConfigJson::serialize_document(cfg);
-    ScopedConfigFile rt("roundtrip", serialized);
-    const SimulationConfig parsed_rt = InputParser::parse(rt.path.string());
+    ScopedConfigFile rt("gutibm_test_secondary_carbon_roundtrip.json",
+                        serialized);
+    const SimulationConfig parsed_rt = InputParser::parse(rt.path());
     assert(parsed_rt.carbon2.enabled == cfg.carbon2.enabled);
     assert(std::abs(parsed_rt.carbon2.boundary_conc - cfg.carbon2.boundary_conc) < 1e-12);
     assert(parsed_rt.carbon2.initial_conc.has_value());
@@ -252,7 +235,7 @@ void test_parser_defaults_and_validation() {
 
   // Nested "carbon2": {...} object + default initial_conc -> boundary_conc
   {
-    ScopedConfigFile f("nested", R"({
+    ScopedConfigFile f("gutibm_test_secondary_carbon_nested.json", R"({
       "carbon2": {
         "enabled": true,
         "boundary_conc": 3.5,
@@ -262,7 +245,7 @@ void test_parser_defaults_and_validation() {
         "epithelial_flux": 1.0e-7
       }
     })");
-    const SimulationConfig cfg = InputParser::parse(f.path.string());
+    const SimulationConfig cfg = InputParser::parse(f.path());
     assert(cfg.carbon2.enabled);
     assert(!cfg.carbon2.initial_conc.has_value());
     bool found_c2 = false;
@@ -300,93 +283,39 @@ void test_parser_defaults_and_validation() {
 }
 
 void test_default_off_bit_for_bit_parity() {
-  // Bulk chemostat parity when carbon2.enabled == false (even if strain has u2=1)
-  auto run_bulk = [](Real u2_val, Real c2_feed) {
-    SimulationConfig cfg = make_chemostat_base(5.0, 0.05, false, c2_feed, c2_feed, 0.40 / 3600.0);
-    SimulationConfig::InitialStrain s;
-    s.type = 1;
-    s.count = 40;
-    s.mu_max = 5.5e-4;
-    s.can_utilize_carbon2 = u2_val;
-    cfg.initial_strains = {s};
-    InputParser::finalize_config(cfg);
+  const auto bulk_a = run_default_off_case(
+      make_carbon2_base({.c1_feed = 5.0, .c1_init = 0.05, .c2_enabled = false,
+                         .c2_feed = 0.0, .c2_init = 0.0, .bulk_chemostat = true,
+                         .dilution_rate_per_s = 0.40 / 3600.0}),
+      40, 0.0, 20, 60.0);
+  const auto bulk_b = run_default_off_case(
+      make_carbon2_base({.c1_feed = 5.0, .c1_init = 0.05, .c2_enabled = false,
+                         .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = true,
+                         .dilution_rate_per_s = 0.40 / 3600.0}),
+      40, 1.0, 20, 60.0);
+  assert(bulk_a == bulk_b);
 
-    Simulation sim;
-    sim.init(cfg);
-    assert(sim.chemical_field().find(species::CARBON2) < 0);
-    for (int step = 0; step < 20; ++step) {
-      sim.step(60.0);
-    }
-    const Int ic = sim.chemical_field().find(species::CARBON);
-    Real total_biomass = 0.0;
-    for (const Agent& a : sim.agents()) {
-      if (a.state != PhenoState::DEAD && !a.flags.is_ghost) {
-        total_biomass += a.biomass;
-      }
-    }
-    return std::tuple{sim.agents().size(), total_biomass,
-                      sim.chemical_field().conc(ic, 0)};
-  };
-
-  const auto [n_a, m_a, c_a] = run_bulk(0.0, 0.0);
-  const auto [n_b, m_b, c_b] = run_bulk(1.0, 5.0);
-  assert(n_a == n_b);
-  assert(m_a == m_b);
-  assert(c_a == c_b);
-
-  // Spatial 3D PDE parity when carbon2.enabled == false
-  auto run_spatial = [](Real u2_val, Real c2_conc) {
-    SimulationConfig cfg = make_spatial_base(0.05, false, c2_conc, "delivery");
-    SimulationConfig::InitialStrain s;
-    s.type = 1;
-    s.count = 20;
-    s.mu_max = 5.5e-4;
-    s.can_utilize_carbon2 = u2_val;
-    cfg.initial_strains = {s};
-    InputParser::finalize_config(cfg);
-
-    Simulation sim;
-    sim.init(cfg);
-    assert(sim.chemical_field().find(species::CARBON2) < 0);
-    for (int step = 0; step < 10; ++step) {
-      sim.step(30.0);
-    }
-    const Int ic = sim.chemical_field().find(species::CARBON);
-    Real total_biomass = 0.0;
-    for (const Agent& a : sim.agents()) {
-      if (a.state != PhenoState::DEAD && !a.flags.is_ghost) {
-        total_biomass += a.biomass;
-      }
-    }
-    return std::tuple{sim.agents().size(), total_biomass,
-                      sim.chemical_field().conc(ic, 0)};
-  };
-
-  const auto [sn_a, sm_a, sc_a] = run_spatial(0.0, 0.0);
-  const auto [sn_b, sm_b, sc_b] = run_spatial(1.0, 5.0);
-  assert(sn_a == sn_b);
-  assert(sm_a == sm_b);
-  assert(sc_a == sc_b);
+  const auto spatial_a = run_default_off_case(
+      make_carbon2_base({.c1_feed = 0.05, .c1_init = 0.05, .c2_enabled = false,
+                         .c2_feed = 0.0, .c2_init = 0.0, .bulk_chemostat = false}),
+      20, 0.0, 10, 30.0);
+  const auto spatial_b = run_default_off_case(
+      make_carbon2_base({.c1_feed = 0.05, .c1_init = 0.05, .c2_enabled = false,
+                         .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = false}),
+      20, 1.0, 10, 30.0);
+  assert(spatial_a == spatial_b);
 
   std::cout << "  test_default_off_bit_for_bit_parity: PASSED\n";
 }
 
 void test_inheritance_on_division_and_immigration_pulse() {
-  SimulationConfig cfg = make_chemostat_base(
-      5.0, 5.0, true, 5.0, 5.0, 0.0);
-  SimulationConfig::InitialStrain resident;
-  resident.type = 1;
-  resident.count = 10;
-  resident.mu_max = 5.5e-4;
-  resident.can_utilize_carbon2 = 0.0;
-
-  SimulationConfig::InitialStrain invader;
-  invader.type = 2;
-  invader.count = 0;  // injected strictly via immigration pulse
-  invader.mu_max = 5.5e-4;
-  invader.can_utilize_carbon2 = 0.85;
-
-  cfg.initial_strains = {resident, invader};
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = 5.0, .c1_init = 5.0, .c2_enabled = true,
+       .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = true});
+  cfg.initial_strains = {
+      make_strain(1, 10, 5.5e-4, 0.0),
+      make_strain(2, 0, 5.5e-4, 0.85),  // injected strictly via immigration pulse
+  };
   cfg.immigration.enabled = true;
   cfg.immigration.schedule = "pulse";
   cfg.immigration.step = 1;
@@ -401,8 +330,6 @@ void test_inheritance_on_division_and_immigration_pulse() {
   sim.init(cfg);
   assert(sim.agents().size() == 10);
 
-  // Run enough steps for pulse injection (at t=60s) AND multiple cell divisions
-  // (doubling time ~1260s -> 3600s yields >= 2 doublings).
   for (int step = 0; step < 60; ++step) {
     sim.step(60.0);
   }
@@ -431,34 +358,19 @@ void test_inheritance_on_division_and_immigration_pulse() {
 }
 
 void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
-                                          const char* label) {
-  // Exact discrete mass balance across mixed population (u2=0, 0.5, 1.0)
-  // including saturated (f1 + f2 > 1) and unsaturated regimes.
-  SimulationConfig cfg = make_chemostat_base(
-      2.0, 0.25, true, 1.5, 0.30, dilution_rate_per_s);
-  cfg.fixes.metabolism.division_threshold = 1.0e9;  // no division noise on dM check
+                                          std::string_view label) {
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = 2.0, .c1_init = 0.25, .c2_enabled = true,
+       .c2_feed = 1.5, .c2_init = 0.30, .bulk_chemostat = true,
+       .dilution_rate_per_s = dilution_rate_per_s});
+  cfg.fixes.metabolism.division_threshold = 1.0e9;
   cfg.fixes.metabolism.maintenance_rate = 0.0;
   cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
-
-  SimulationConfig::InitialStrain s1;
-  s1.type = 1;
-  s1.count = 80;
-  s1.mu_max = 5.5e-4;
-  s1.can_utilize_carbon2 = 0.0;
-
-  SimulationConfig::InitialStrain s2;
-  s2.type = 2;
-  s2.count = 40;
-  s2.mu_max = 5.5e-4;
-  s2.can_utilize_carbon2 = 1.0;
-
-  SimulationConfig::InitialStrain s3;
-  s3.type = 3;
-  s3.count = 30;
-  s3.mu_max = 4.0e-4;
-  s3.can_utilize_carbon2 = 0.5;
-
-  cfg.initial_strains = {s1, s2, s3};
+  cfg.initial_strains = {
+      make_strain(1, 80, 5.5e-4, 0.0),
+      make_strain(2, 40, 5.5e-4, 1.0),
+      make_strain(3, 30, 4.0e-4, 0.5),
+  };
   InputParser::finalize_config(cfg);
 
   Simulation sim;
@@ -472,14 +384,6 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
       * static_cast<Real>(sim.domain().ncells());
   const Real Y_C = cfg.fixes.metabolism.yield_carbon;
 
-  auto total_biomass = [&]() {
-    Real m = 0.0;
-    for (const Agent& a : sim.agents()) {
-      if (a.state != PhenoState::DEAD && !a.flags.is_ghost) m += a.biomass;
-    }
-    return m;
-  };
-
   Real max_residual = 0.0;
   Real cum_u1 = 0.0;
   Real cum_u2 = 0.0;
@@ -487,14 +391,14 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
   for (int step = 0; step < 25; ++step) {
     const Real c1_before = chem.conc(ic1, 0);
     const Real c2_before = chem.conc(ic2, 0);
-    const Real m_before = total_biomass();
+    const Real m_before = live_owned_biomass(sim);
     const Int n_before = sim.agents().size();
 
     sim.step(60.0);
 
     const Real c1_after = chem.conc(ic1, 0);
     const Real c2_after = chem.conc(ic2, 0);
-    const Real m_after = total_biomass();
+    const Real m_after = live_owned_biomass(sim);
     const Int n_after = sim.agents().size();
     const auto& flux = chem.flux_accounting();
 
@@ -503,8 +407,6 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
     assert(flux.reaction_clip_for_step(ic1) == 0.0);
     assert(flux.reaction_clip_for_step(ic2) == 0.0);
 
-    // Exact per-substrate conservation:
-    // dC - boundary_in_mol / V + agent_uptake_mol / V == 0
     const Real b1_mol = flux.boundary_last_step[static_cast<size_t>(ic1)];
     const Real b2_mol = flux.boundary_last_step[static_cast<size_t>(ic2)];
     const Real u1_mol = flux.agent_uptake_for_step(ic1);
@@ -516,10 +418,6 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
     const Real res2 = std::abs((c2_after - c2_before) - b2_mol / V + u2_mol / V);
     max_residual = std::max({max_residual, res1, res2});
 
-    // When no cell was removed by dilution washout in this step (all steps
-    // when D=0, and all non-washout steps when D>0), total biomass gain
-    // closes exact stoichiometry against combined carbon uptake:
-    // dC1 + dC2 - (b1 + b2)/V + Y_C * dM / V == 0
     if (n_after == n_before) {
       const Real dM = m_after - m_before;
       const Real res_tot = std::abs(
@@ -532,11 +430,8 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
 
   assert(cum_u1 > 0.0);
   assert(cum_u2 > 0.0);
-  if (dilution_rate_per_s == 0.0) {
-    assert(exact_biomass_steps == 25);
-  } else {
-    assert(exact_biomass_steps >= 5);
-  }
+  assert(dilution_rate_per_s == 0.0 ? exact_biomass_steps == 25
+                                    : exact_biomass_steps >= 5);
   assert(max_residual < 1.0e-11);
 
   std::cout << "  test_two_substrate_mass_conservation (" << label
@@ -547,14 +442,11 @@ void test_two_substrate_mass_conservation(Real dilution_rate_per_s,
 void test_private_niche_selectivity_chemostat() {
   // Part 1: Resident-only (u2=0) leaves carbon2 strictly untouched.
   {
-    SimulationConfig cfg = make_chemostat_base(
-        0.01, 0.005, true, 5.0, 5.0, 0.40 / 3600.0);
-    SimulationConfig::InitialStrain res;
-    res.type = 1;
-    res.count = 100;
-    res.mu_max = 5.5e-4;
-    res.can_utilize_carbon2 = 0.0;
-    cfg.initial_strains = {res};
+    SimulationConfig cfg = make_carbon2_base(
+        {.c1_feed = 0.01, .c1_init = 0.005, .c2_enabled = true,
+         .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = true,
+         .dilution_rate_per_s = 0.40 / 3600.0});
+    cfg.initial_strains = {make_strain(1, 100, 5.5e-4, 0.0)};
     InputParser::finalize_config(cfg);
 
     Simulation sim;
@@ -571,43 +463,26 @@ void test_private_niche_selectivity_chemostat() {
   // Part 2: Depleted C1 + abundant C2 -> invader (u2=1) vastly outgrows
   // resident (u2=0) and consumes C2.
   {
-    SimulationConfig cfg = make_chemostat_base(
-        1.0e-4, 1.0e-4, true, 5.0, 5.0, 0.0);
+    SimulationConfig cfg = make_carbon2_base(
+        {.c1_feed = 1.0e-4, .c1_init = 1.0e-4, .c2_enabled = true,
+         .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = true});
     cfg.fixes.metabolism.division_threshold = 1.0e9;
-
-    SimulationConfig::InitialStrain res;
-    res.type = 1;
-    res.count = 50;
-    res.mu_max = 5.5e-4;
-    res.can_utilize_carbon2 = 0.0;
-
-    SimulationConfig::InitialStrain inv;
-    inv.type = 2;
-    inv.count = 50;
-    inv.mu_max = 5.5e-4;
-    inv.can_utilize_carbon2 = 1.0;
-
-    cfg.initial_strains = {res, inv};
+    cfg.initial_strains = {
+        make_strain(1, 50, 5.5e-4, 0.0),
+        make_strain(2, 50, 5.5e-4, 1.0),
+    };
     InputParser::finalize_config(cfg);
 
     Simulation sim;
     sim.init(cfg);
     const Int ic2 = sim.chemical_field().find(species::CARBON2);
-    Real m_res_0 = 0.0, m_inv_0 = 0.0;
-    for (const Agent& a : sim.agents()) {
-      if (a.identity.type == 1) m_res_0 += a.biomass;
-      if (a.identity.type == 2) m_inv_0 += a.biomass;
-    }
+    const auto [m_res_0, m_inv_0] = strain_biomass_pair(sim);
 
     for (int step = 0; step < 30; ++step) {
       sim.step(60.0);
     }
 
-    Real m_res_1 = 0.0, m_inv_1 = 0.0;
-    for (const Agent& a : sim.agents()) {
-      if (a.identity.type == 1) m_res_1 += a.biomass;
-      if (a.identity.type == 2) m_inv_1 += a.biomass;
-    }
+    const auto [m_res_1, m_inv_1] = strain_biomass_pair(sim);
     const Real res_ratio = m_res_1 / m_res_0;
     const Real inv_ratio = m_inv_1 / m_inv_0;
     const Real c2_final = sim.chemical_field().conc(ic2, 0);
@@ -622,26 +497,19 @@ void test_private_niche_selectivity_chemostat() {
 }
 
 void test_spatial_3d_pde_selectivity_and_stoichiometry(
-    const std::string& uptake_limit) {
+    std::string_view uptake_limit) {
   const Real c1_init = (uptake_limit == "delivery") ? 1.0e-4 : 5.0e-4;
   const Real dt_step = (uptake_limit == "delivery") ? 30.0 : 10.0;
   const int n_steps = (uptake_limit == "delivery") ? 20 : 60;
-  SimulationConfig cfg = make_spatial_base(c1_init, true, 5.0, uptake_limit);
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = c1_init, .c1_init = c1_init, .c2_enabled = true,
+       .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = false,
+       .uptake_limit = uptake_limit});
   cfg.fixes.metabolism.division_threshold = 1.0e9;
-
-  SimulationConfig::InitialStrain res;
-  res.type = 1;
-  res.count = 20;
-  res.mu_max = 5.5e-4;
-  res.can_utilize_carbon2 = 0.0;
-
-  SimulationConfig::InitialStrain inv;
-  inv.type = 2;
-  inv.count = 20;
-  inv.mu_max = 5.5e-4;
-  inv.can_utilize_carbon2 = 1.0;
-
-  cfg.initial_strains = {res, inv};
+  cfg.initial_strains = {
+      make_strain(1, 20, 5.5e-4, 0.0),
+      make_strain(2, 20, 5.5e-4, 1.0),
+  };
   InputParser::finalize_config(cfg);
 
   Simulation sim;
@@ -653,11 +521,7 @@ void test_spatial_3d_pde_selectivity_and_stoichiometry(
   assert(!chem.spec(ic2).bulk_chemostat_mode);
   assert(chem.spec(ic2).diffuses());
 
-  Real m_res_0 = 0.0, m_inv_0 = 0.0;
-  for (const Agent& a : sim.agents()) {
-    if (a.identity.type == 1) m_res_0 += a.biomass;
-    if (a.identity.type == 2) m_inv_0 += a.biomass;
-  }
+  const auto [m_res_0, m_inv_0] = strain_biomass_pair(sim);
 
   Real cum_u1 = 0.0;
   Real cum_u2 = 0.0;
@@ -669,12 +533,7 @@ void test_spatial_3d_pde_selectivity_and_stoichiometry(
     cum_u2 += chem.flux_accounting().agent_uptake_for_step(ic2);
   }
 
-  Real m_res_1 = 0.0, m_inv_1 = 0.0;
-  for (const Agent& a : sim.agents()) {
-    if (a.identity.type == 1) m_res_1 += a.biomass;
-    if (a.identity.type == 2) m_inv_1 += a.biomass;
-  }
-
+  const auto [m_res_1, m_inv_1] = strain_biomass_pair(sim);
   const Real res_ratio = m_res_1 / m_res_0;
   const Real inv_ratio = m_inv_1 / m_inv_0;
   const Real dM_tot = (m_res_1 - m_res_0) + (m_inv_1 - m_inv_0);
@@ -695,7 +554,6 @@ void test_spatial_3d_pde_selectivity_and_stoichiometry(
             << ", rel_stoich_err=" << rel_stoich_err << ")\n";
 }
 
-
 #ifdef GUTIBM_HDF5
 void test_hdf5_checkpoint_round_trip() {
   struct ScopedH5File {
@@ -714,26 +572,17 @@ void test_hdf5_checkpoint_round_trip() {
   };
 
   ScopedH5File h5("gutibm_test_secondary_carbon_ckpt.h5");
-  SimulationConfig cfg = make_chemostat_base(5.0, 5.0e-3, true, 5.0, 5.0,
-                                             0.40 / 3600.0);
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = 5.0, .c1_init = 5.0e-3, .c2_enabled = true,
+       .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = true,
+       .dilution_rate_per_s = 0.40 / 3600.0});
   cfg.species_subset = "full";
-  cfg.hdf5.enabled = false;
   cfg.time.total_time = 120.0;
   cfg.time.bio_dt = 60.0;
-
-  SimulationConfig::InitialStrain res;
-  res.type = 1;
-  res.count = 15;
-  res.mu_max = 5.0e-4;
-  res.can_utilize_carbon2 = 0.0;
-
-  SimulationConfig::InitialStrain inv;
-  inv.type = 2;
-  inv.count = 10;
-  inv.mu_max = 5.0e-4;
-  inv.can_utilize_carbon2 = 0.75;
-
-  cfg.initial_strains = {res, inv};
+  cfg.initial_strains = {
+      make_strain(1, 15, 5.0e-4, 0.0),
+      make_strain(2, 10, 5.0e-4, 0.75),
+  };
   InputParser::finalize_config(cfg);
 
   Real c2_before = 0.0;
@@ -754,7 +603,8 @@ void test_hdf5_checkpoint_round_trip() {
   Simulation sim_read;
   sim_read.init_from_checkpoint(cfg, h5.path.string());
 
-  int n_res = 0, n_inv = 0;
+  int n_res = 0;
+  int n_inv = 0;
   for (const Agent& a : sim_read.agents()) {
     if (a.identity.type == 1) {
       assert(std::abs(a.can_utilize_carbon2 - 0.0) < 1e-12);

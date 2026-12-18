@@ -302,6 +302,7 @@ class Simulation {
   void rebuild_spatial_hash();
   void remove_dead_agents();
   void apply_culture_dilution(Real dt);
+  void mix_agent_positions();
   void apply_outer_mucus_turnover(Real dt);
   void apply_mucus_dualzone_barrier(const std::vector<Real>& prev_z);
   void check_washout();

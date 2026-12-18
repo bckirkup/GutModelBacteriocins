@@ -113,11 +113,24 @@ class FixMetabolism : public Fix {
   Real delivery_field_funding(
       Int species_index, const Agent& agent, Real amount,
       const std::vector<Real>& requested_by_cell) const;
+  struct BulkPreparedAgents;
+  Real compute_delivery_carbon_ceiling(
+      const Agent& agent, Int species_index, Real demand_total, Real dt) const;
+  void accumulate_delivery_demand(
+      const Agent& agent, Real pending, std::vector<Real>& demand_by_cell) const;
+  Real resolve_delivery_funding(
+      Int species_index, const Agent& agent, Real pending,
+      const std::vector<Real>& demand_by_cell) const;
   void prepare_delivery_uptake(Agent& agent, Real dt);
   void prepare_delivery_oxygen(Agent& agent, Real dt);
   void commit_delivery_uptake(Real dt);
   void commit_delivery_carbon(Real dt, Int carbon);
   void commit_delivery_oxygen(Real dt, Int oxygen);
+  void prepare_bulk_agents(Real dt, Real c1_bulk, Real c2_bulk,
+                           bool two_substrate, BulkPreparedAgents& out);
+  void apply_bulk_agent_growth_step(Agent& agent, Real dt,
+                                    Real d_biomass, Real d_biomass_pos,
+                                    Real maint_rate, Real maint_funded_frac);
   void compute_bulk_chemostat(Real dt);
   void compute_bulk_chemostat_two_substrate(Real dt);
   Real compute_non_carbon_growth_factor(Agent& agent, Real dt,
@@ -129,6 +142,10 @@ class FixMetabolism : public Fix {
   void charge_carbon_maintenance(Agent& agent, Real dt);
   void prepare_carbon_maintenance();
   void grow_agent(Agent& agent, Real dt);
+  void apply_carbon_growth_uptake(const Agent& agent, Real d_biomass,
+                                  Real dt, Real cell_vol, Int i_carbon);
+  void apply_acetate_growth_chemistry(const Agent& agent, Real d_biomass,
+                                      Real dt, Real cell_vol, Int i_acetate);
   void apply_growth_chemistry(const Agent& agent, Real d_biomass, Real dt);
   Real realized_carbon_cost(const Agent& agent) const;
   void apply_siderophore_chemistry(Real dt);
