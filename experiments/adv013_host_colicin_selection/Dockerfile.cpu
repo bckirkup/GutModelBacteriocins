@@ -1,0 +1,50 @@
+# CPU-only ADV-013 Layer-1 Batch runtime.  No CUDA, MPI, or OpenMP runtime is
+# installed or enabled; every job is one serial c6i.large process.
+FROM ubuntu:22.04 AS build
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates cmake gnupg gpg-agent software-properties-common \
+ && add-apt-repository -y ppa:ubuntu-toolchain-r/test \
+ && apt-get update && apt-get install -y --no-install-recommends \
+      g++-13 gcc-13 libhdf5-dev zlib1g-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG EXECUTION_SHA=unknown
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY cmake ./cmake
+COPY src ./src
+RUN CC=gcc-13 CXX=g++-13 cmake -B build \
+      -DGUTIBM_USE_MPI=OFF \
+      -DGUTIBM_USE_HDF5=ON \
+      -DGUTIBM_USE_CUDA=OFF \
+      -DGUTIBM_USE_OPENMP=OFF \
+      -DBUILD_TESTING=OFF \
+      -DGUTIBM_GIT_SHA="${EXECUTION_SHA}" \
+      -DCMAKE_BUILD_TYPE=Release \
+ && cmake --build build -j"$(nproc)" --target gut_ibm
+
+FROM ubuntu:22.04
+ARG EXECUTION_SHA=unknown
+LABEL org.opencontainers.image.revision="${EXECUTION_SHA}"
+LABEL org.opencontainers.image.title="gutibm-adv013-cpu-chemostat-runtime"
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates gnupg gpg-agent software-properties-common \
+ && add-apt-repository -y ppa:ubuntu-toolchain-r/test \
+ && apt-get update && apt-get install -y --no-install-recommends \
+      awscli gzip libhdf5-103-1 libstdc++6 python3 \
+ && apt-get purge -y software-properties-common \
+ && apt-get autoremove -y \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 1000 --shell /bin/bash gutibm
+
+WORKDIR /opt/gutibm
+COPY --from=build --chown=root:root --chmod=755 /src/build/gut_ibm /opt/gutibm/gut_ibm
+COPY --chown=root:root --chmod=755 experiments/adv013_host_colicin_selection/adv013_batch_entry.sh /opt/gutibm/adv013_batch_entry.sh
+RUN sed -i 's/\r$//' /opt/gutibm/adv013_batch_entry.sh
+USER gutibm
+ENV GUTIBM_BINARY=/opt/gutibm/gut_ibm
+ENTRYPOINT ["/opt/gutibm/adv013_batch_entry.sh"]

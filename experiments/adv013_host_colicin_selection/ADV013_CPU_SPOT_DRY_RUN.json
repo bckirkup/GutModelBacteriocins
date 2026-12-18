@@ -1,0 +1,53 @@
+{
+ "array_size": 540,
+ "canary_base_index": null,
+ "dry_run": true,
+ "exact_execution_sha": false,
+ "execution_sha": "1b5220019d234019ab8b43d2c1a768579015c5a5",
+ "gpu_hours": 0.0,
+ "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:2b0c468b687e1ff9618cee8ecb8708d277c2a68d2c7fb0587b7041321bfc2265",
+ "image_revision": "edd3015cddd84a19904293c8ca949fdb69b358a3",
+ "input_s3_prefix": "s3://gutibm-inputs-994254241749/adv013_host_colicin_selection/1b522001/be2cff180894/inputs",
+ "instance_type": "c6i.large",
+ "job_memory_mb": 3500,
+ "job_queue": "gutibm-cpu-spot",
+ "job_vcpus": 2,
+ "mode": "full",
+ "output_s3_prefix": "s3://gutibm-outputs-994254241749/adv013_host_colicin_selection/1b522001/be2cff180894/outputs",
+ "queue_evidence": {
+  "compute_environments": [
+   {
+    "instanceTypes": [
+     "c6i.large"
+    ],
+    "maxvCpus": 80,
+    "name": "gutibm-cpu-spot-ce",
+    "type": "SPOT"
+   }
+  ],
+  "queue": {
+   "computeEnvironmentOrder": [
+    {
+     "computeEnvironment": "arn:aws:batch:us-east-1:994254241749:compute-environment/gutibm-cpu-spot-ce",
+     "order": 1
+    }
+   ],
+   "jobQueueArn": "arn:aws:batch:us-east-1:994254241749:job-queue/gutibm-cpu-spot",
+   "jobQueueName": "gutibm-cpu-spot",
+   "jobQueueType": "ECS",
+   "jobStateTimeLimitActions": [],
+   "priority": 1,
+   "serviceEnvironmentOrder": [],
+   "state": "ENABLED",
+   "status": "VALID",
+   "statusReason": "JobQueue Healthy",
+   "tags": {}
+  }
+ },
+ "run_id": "be2cff180894",
+ "runtime_equivalent": true,
+ "schema": "adv013_cpu_spot_aws_record.v1",
+ "spot_cost_cap_usd": 15.0,
+ "submitted": false,
+ "submitted_at_epoch": null
+}

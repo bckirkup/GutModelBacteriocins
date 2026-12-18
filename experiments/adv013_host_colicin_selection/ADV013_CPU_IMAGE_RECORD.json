@@ -1,0 +1,15 @@
+{
+  "image_digest_reference": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:2b0c468b687e1ff9618cee8ecb8708d277c2a68d2c7fb0587b7041321bfc2265",
+  "image_tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:adv013-cpu-edd3015c",
+  "image_digest": "sha256:2b0c468b687e1ff9618cee8ecb8708d277c2a68d2c7fb0587b7041321bfc2265",
+  "image_revision": "edd3015cddd84a19904293c8ca949fdb69b358a3",
+  "runtime_equivalent_execution_sha": "e8cc6cb4c86b6e13f24284289830f24c6f0c3814",
+  "cpu_only": true,
+  "gpu_enabled": false,
+  "local_container_smoke": {
+    "status": "passed",
+    "simulated_seconds": 600,
+    "exit_code": 0,
+    "note": "direct binary smoke in the pushed image; initial packaging failure was missing GLIBCXX_3.4.32 and was fixed before this image"
+  }
+}
