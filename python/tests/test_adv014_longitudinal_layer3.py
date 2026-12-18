@@ -125,6 +125,17 @@ def test_regional_difference_uses_all_region_pairs(analyzer) -> None:
     assert analyzer.max_abs_pairwise_regional_difference(true_stack) == pytest.approx(0.3)
 
 
+def test_ensemble_manifest_marks_completion_state(runner, tmp_path: Path) -> None:
+    binary = tmp_path / "gut_ibm"
+    binary.write_bytes(b"synthetic-binary")
+    runner.write_ensemble_manifest(tmp_path, binary, [11], 365, [], run_complete=False)
+    incomplete = json.loads((tmp_path / "ensemble_manifest.json").read_text(encoding="utf-8"))
+    assert incomplete["run_complete"] is False
+    runner.write_ensemble_manifest(tmp_path, binary, [11], 365, [{"seed": 11}], run_complete=True)
+    complete = json.loads((tmp_path / "ensemble_manifest.json").read_text(encoding="utf-8"))
+    assert complete["run_complete"] is True
+
+
 def test_checkpoint_exact_closure_uses_exact_state(runner, tmp_path: Path) -> None:
     checkpoint_path = tmp_path / "state.h5"
     with h5py.File(checkpoint_path, "w") as checkpoint:
@@ -232,9 +243,20 @@ def _write_synthetic_ensemble(root: Path, seeds=(11, 12), days: int = 365) -> Pa
         "patch_depth_m": 60.0e-6,
         "initial_patch_fraction": 0.2,
         "binary": {"sha256": "synthetic"},
+        "run_complete": True,
     }
     (ensemble / "ensemble_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return ensemble
+
+
+def test_analyze_rejects_incomplete_ensemble_manifest(analyzer, tmp_path: Path) -> None:
+    ensemble = _write_synthetic_ensemble(tmp_path)
+    manifest_path = ensemble / "ensemble_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["run_complete"] = False
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="ensemble manifest marks the run incomplete"):
+        analyzer.analyze(ensemble, benchmark_path=None, output_dir=tmp_path / "artifacts")
 
 
 def test_analyze_end_to_end_scope_limits_and_readout_tables(analyzer, tmp_path: Path) -> None:

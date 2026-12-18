@@ -618,7 +618,15 @@ def binary_manifest(binary: Path) -> dict[str, Any]:
     }
 
 
-def write_ensemble_manifest(out_dir: Path, binary: Path, seeds: list[int], horizon_days: int, summaries: list[dict[str, Any]]) -> None:
+def write_ensemble_manifest(
+    out_dir: Path,
+    binary: Path,
+    seeds: list[int],
+    horizon_days: int,
+    summaries: list[dict[str, Any]],
+    *,
+    run_complete: bool,
+) -> None:
     write_json(
         out_dir / "ensemble_manifest.json",
         {
@@ -637,6 +645,7 @@ def write_ensemble_manifest(out_dir: Path, binary: Path, seeds: list[int], horiz
             "regions": list(REGION_NAMES),
             "locked_physics_keys": LOCKED_PHYSICS_KEYS,
             "seed_summaries": summaries,
+            "run_complete": run_complete,
         },
     )
 
@@ -673,6 +682,7 @@ def command_ensemble(args: argparse.Namespace) -> dict[str, Any]:
     workers = int(args.workers)
     if workers < 1:
         raise ValueError("workers must be >= 1")
+    write_ensemble_manifest(out_dir, args.binary, seeds, args.horizon_days, [], run_complete=False)
     started = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [
@@ -687,7 +697,7 @@ def command_ensemble(args: argparse.Namespace) -> dict[str, Any]:
         ]
         summaries = [future.result() for future in futures]
     wall_s = time.monotonic() - started
-    write_ensemble_manifest(out_dir, args.binary, seeds, args.horizon_days, summaries)
+    write_ensemble_manifest(out_dir, args.binary, seeds, args.horizon_days, summaries, run_complete=True)
     payload = {
         "campaign": CAMPAIGN,
         "wall_s": wall_s,

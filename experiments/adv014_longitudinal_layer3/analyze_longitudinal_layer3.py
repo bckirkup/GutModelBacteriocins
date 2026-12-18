@@ -1001,6 +1001,16 @@ def render_readout(
     return text
 
 
+def load_ensemble_manifest(ensemble_dir: Path) -> dict[str, Any]:
+    manifest_path = ensemble_dir / "ensemble_manifest.json"
+    if not manifest_path.is_file():
+        return {}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("run_complete") is False:
+        raise ValueError("ensemble manifest marks the run incomplete; refusing mixed-run scoring")
+    return manifest
+
+
 def analyze(
     ensemble_dir: Path,
     benchmark_path: Path | None = None,
@@ -1013,8 +1023,7 @@ def analyze(
         benchmark_candidate = validate_path_syntax(benchmark_path)
         if benchmark_candidate.exists():
             validated_benchmark_path = validate_input_path(benchmark_candidate)
-    manifest_path = ensemble_dir / "ensemble_manifest.json"
-    raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    raw_manifest = load_ensemble_manifest(ensemble_dir)
     manifest = dict(raw_manifest)
     if "binary" in manifest:
         manifest["binary"] = binary_provenance(raw_manifest)
