@@ -56,6 +56,7 @@ def test_locked_physics_and_native_pulse_encoding(generator) -> None:
     cfg = rare["config"]
     assert cfg["carbon.boundary_conc"] == pytest.approx(5.0e-3)
     assert cfg["metabolism.b12_growth_essential"] is False
+    assert cfg["b12.initial_conc"] == pytest.approx(44.3e-6)
     assert cfg["metabolism.yield_carbon"] == pytest.approx(3.18)
     assert cfg["metabolism.acid_inhibition_enabled"] is False
     assert cfg["metabolism.plasmid_cost_per_locus"] == pytest.approx(0.003)

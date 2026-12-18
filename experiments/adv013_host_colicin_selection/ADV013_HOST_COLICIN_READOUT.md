@@ -32,7 +32,7 @@ Therefore TR-12 is implemented only as the explicitly labeled **Layer-1 Well-Mix
 
 ## Parser/physics lock notes
 
-`ColB` `pI` is a compiled plasmid-library property. The JSON parser exposes no `plasmid_overrides` field for `pI`, so this campaign does not attempt to override it. The compiled default in force is `ColB pI = 4.5`; other JSON-exposed locked numerics are pinned in every generated config and checked by `pin_and_validate_campaign_numerics`.
+Generated configs now carry the WS2A v2 pooled corrinoid initialization `b12.initial_conc = 4.43e-5 mol/m^3`, free fraction `0.1`, and effective-corrinoid analog Kd ratio (`4430` for `eff1pM`, `0.1` for `eff44p3nM`). `ColB` `pI` is a compiled plasmid-library property. The JSON parser exposes no `plasmid_overrides` field for `pI`, so this campaign does not attempt to override it. The compiled default in force is `ColB pI = 4.5`; other JSON-exposed locked numerics are pinned in every generated config and checked by `pin_and_validate_campaign_numerics`.
 
 Compiled-only recorded values include `ColB pI = 4.5`, ColB/ColIa burst size `5.0e4`, ColE2 burst size `5.0e4`, and colicin protease half-life `1800 s`.
 

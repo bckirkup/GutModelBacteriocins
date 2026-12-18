@@ -128,6 +128,7 @@ def base_config(treatment: str, seed: int, corrinoid: str) -> dict[str, Any]:
         plasmid_cost_per_locus=CARRIAGE_COST,
     )
     cfg = copy.deepcopy(cfg)
+    cfg["b12.initial_conc"] = CORRINOID_TOTAL
     cfg["hdf5"] = {
         "schedule": {"summary": HDF5_AGENT_SCHEDULE_STEPS, "agents": HDF5_AGENT_SCHEDULE_STEPS, "grid": 0, "lineage": 0, "genome": 0}
     }
@@ -289,6 +290,7 @@ def manifest(cells: list[dict[str, Any]]) -> dict[str, Any]:
         "corrinoid_levels": EFFECTIVE_B12_LEVELS,
         "corrinoid_total_mol_m3": CORRINOID_TOTAL,
         "corrinoid_free_fraction": FREE_FRACTION,
+        "b12_initial_conc_mol_m3": CORRINOID_TOTAL,
         "carbon_feed_mol_m3": 5.0e-3,
         "b12_growth_essential": False,
         "plasmid_cost_per_locus": CARRIAGE_COST,
