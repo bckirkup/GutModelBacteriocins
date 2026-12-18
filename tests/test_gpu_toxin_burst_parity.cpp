@@ -128,6 +128,12 @@ void add_burst(Simulation& sim, Real strength) {
   sim.add_toxin_burst(burst);
 }
 
+bool owned_storage_cell(const ChemicalField& chem, Int cell) {
+  const Int ix = cell % chem.storage_nx();
+  return ix >= chem.owned_storage_x_begin()
+      && ix < chem.owned_storage_x_end();
+}
+
 BurstRun run_case(bool gpu_enabled, Real strength,
                   Real b12_conc = 0.0, Real btuB_competitor_conc = -1.0,
                   const char* lumping = "per_receptor",
@@ -153,12 +159,14 @@ BurstRun run_case(bool gpu_enabled, Real strength,
       lumped ? species::BACTERIOCIN_LUMPED : species::BACTERIOCIN_BTUB);
   assert(toxin >= 0);
   BurstRun result;
-  result.field.resize(static_cast<size_t>(sim.chemical_field().ncells()));
+  result.field.reserve(static_cast<size_t>(
+      sim.chemical_field().owned_ncells()));
   for (Int cell = 0; cell < sim.chemical_field().ncells(); ++cell) {
+    if (!owned_storage_cell(sim.chemical_field(), cell)) continue;
     const Real value = sim.chemical_field().conc(toxin, cell);
     assert(std::isfinite(value));
     assert(value >= 0.0);
-    result.field[static_cast<size_t>(cell)] = value;
+    result.field.push_back(value);
     result.maximum = std::max(result.maximum, value);
     result.minimum = std::min(result.minimum, value);
     result.mean += value;
