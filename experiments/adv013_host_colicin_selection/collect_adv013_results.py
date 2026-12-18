@@ -11,8 +11,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from botocore.exceptions import ClientError
-
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
@@ -98,6 +96,8 @@ def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_in
 
 
 def current_spot_price(ec2: Any) -> dict[str, Any]:
+    from botocore.exceptions import ClientError
+
     try:
         response = ec2.describe_spot_price_history(
             InstanceTypes=[INSTANCE_TYPE],
