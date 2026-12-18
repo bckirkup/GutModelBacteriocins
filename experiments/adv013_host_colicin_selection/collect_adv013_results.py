@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
 from gut_ibm_tools.path_utils import (
-    prepare_output_directory,
+    prepare_output_file,
     validate_input_path,
     write_text_file,
 )
@@ -69,9 +69,15 @@ def job_wall_seconds(job: dict[str, Any]) -> float:
     return 0.0
 
 
+def prepare_results_directory(results_dir: Path) -> Path:
+    """Validate/create an external result directory without committing a probe file."""
+    anchor = prepare_output_file(results_dir / ".adv013-results-dir.anchor")
+    return anchor.parent
+
+
 def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_indices: set[int]) -> dict[str, Any]:
     bucket, base_key = parse_s3(output_prefix)
-    results_dir = prepare_output_directory(results_dir)
+    results_dir = prepare_results_directory(results_dir)
     downloaded = []
     missing = []
     bytes_total = 0
@@ -85,7 +91,8 @@ def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_in
             continue
         compressed = obj["Body"].read()
         bytes_total += len(compressed)
-        target.write_bytes(gzip.decompress(compressed))
+        trusted_target = prepare_output_file(target)
+        trusted_target.write_bytes(gzip.decompress(compressed))
         downloaded.append(index)
     return {"downloaded": downloaded, "missing": missing, "compressed_bytes": bytes_total}
 
