@@ -1,0 +1,147 @@
+{
+ "checked_at_utc": "2026-12-18T03:33:58.200142Z",
+ "compute_environment": {
+  "desiredvCpus": 16,
+  "instanceTypes": [
+   "g5.2xlarge"
+  ],
+  "maxvCpus": 16,
+  "name": "gutibm-gpu-campaign-spot-g52",
+  "state": "ENABLED",
+  "status": "VALID",
+  "statusReason": "ComputeEnvironment Healthy"
+ },
+ "container_log_evidence": [
+  {
+   "first_events": [
+    "Downloading input: s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_core_v2/90175f35/671d195d6deb/inputs/vivo_core/1/input.json",
+    "Completed 4.5 KiB/4.5 KiB (66.5 KiB/s) with 1 file(s) remaining | download: s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_core_v2/90175f35/671d195d6deb/inputs/vivo_core/1/input.json to ../../tmp/gutibm_job/input.json",
+    "Status/checkpoint sync every 300s (memory guard=1)",
+    "Running /opt/gutibm/gut_ibm (mpi_ranks=1)",
+    "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.114749 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md",
+    "GutIBM initialized:"
+   ],
+   "job_id": "4f1ae1c0-796c-49c6-a004-d59dcc49181e:1",
+   "log_stream": "gutibm-prophage-core/default/62bf29706b3e4eecb345efa0ea0f9d90"
+  },
+  {
+   "first_events": [
+    "Downloading input: s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_core_v2/90175f35/671d195d6deb/inputs/vivo_core/3/input.json",
+    "Completed 4.5 KiB/4.5 KiB (66.3 KiB/s) with 1 file(s) remaining | download: s3://gutibm-inputs-994254241749/spec14_prophage_biocontainment_core_v2/90175f35/671d195d6deb/inputs/vivo_core/3/input.json to ../../tmp/gutibm_job/input.json",
+    "Status/checkpoint sync every 300s (memory guard=1)",
+    "Running /opt/gutibm/gut_ibm (mpi_ranks=1)",
+    "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.114749 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md",
+    "GutIBM initialized:"
+   ],
+   "job_id": "4f1ae1c0-796c-49c6-a004-d59dcc49181e:3",
+   "log_stream": "gutibm-prophage-core/default/47096d402d684554a07741e5c8648e20"
+  }
+ ],
+ "input_object_count_total": 4200,
+ "input_object_counts": {
+  "acute_sos_probes": 80,
+  "vitro_core": 2880,
+  "vivo_core": 1200,
+  "vivo_targeted_sublethal": 40
+ },
+ "interpretation": "PASS for launch smoke: exact input object counts are 4200/4200; vivo_core children 1 and 3 are RUNNING; CloudWatch shows successful S3 input download, GutIBM initialization, GPU ON, and simulation progress; zero FAILED children across all four arrays. Other children remain RUNNABLE behind the two available g5.2xlarge child slots.",
+ "shards": {
+  "acute_sos_probes": {
+   "failed_count": 0,
+   "failed_ids": [],
+   "parent_status": "PENDING",
+   "running_count": 0,
+   "running_ids": [],
+   "starting_count": 0,
+   "status_summary": {
+    "FAILED": 0,
+    "PENDING": 0,
+    "RUNNABLE": 80,
+    "RUNNING": 0,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 0
+   },
+   "succeeded_count": 0,
+   "succeeded_ids": []
+  },
+  "vitro_core": {
+   "failed_count": 0,
+   "failed_ids": [],
+   "parent_status": "PENDING",
+   "running_count": 0,
+   "running_ids": [],
+   "starting_count": 0,
+   "status_summary": {
+    "FAILED": 0,
+    "PENDING": 0,
+    "RUNNABLE": 2880,
+    "RUNNING": 0,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 0
+   },
+   "succeeded_count": 0,
+   "succeeded_ids": []
+  },
+  "vivo_core": {
+   "failed_count": 0,
+   "failed_ids": [],
+   "parent_status": "PENDING",
+   "running_count": 2,
+   "running_details": [
+    {
+     "index": 3,
+     "jobId": "4f1ae1c0-796c-49c6-a004-d59dcc49181e:3",
+     "startedAt": 1797564792003,
+     "statusReason": null
+    },
+    {
+     "index": 1,
+     "jobId": "4f1ae1c0-796c-49c6-a004-d59dcc49181e:1",
+     "startedAt": 1797564766886,
+     "statusReason": null
+    }
+   ],
+   "running_ids": [
+    "4f1ae1c0-796c-49c6-a004-d59dcc49181e:1",
+    "4f1ae1c0-796c-49c6-a004-d59dcc49181e:3"
+   ],
+   "starting_count": 0,
+   "status_summary": {
+    "FAILED": 0,
+    "PENDING": 0,
+    "RUNNABLE": 1198,
+    "RUNNING": 2,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 0
+   },
+   "succeeded_count": 0,
+   "succeeded_ids": []
+  },
+  "vivo_targeted_sublethal": {
+   "failed_count": 0,
+   "failed_ids": [],
+   "parent_status": "PENDING",
+   "running_count": 0,
+   "running_ids": [],
+   "starting_count": 0,
+   "status_summary": {
+    "FAILED": 0,
+    "PENDING": 0,
+    "RUNNABLE": 40,
+    "RUNNING": 0,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 0
+   },
+   "succeeded_count": 0,
+   "succeeded_ids": []
+  }
+ },
+ "total_failed": 0,
+ "total_running": 2,
+ "total_starting": 0,
+ "total_succeeded": 0
+}

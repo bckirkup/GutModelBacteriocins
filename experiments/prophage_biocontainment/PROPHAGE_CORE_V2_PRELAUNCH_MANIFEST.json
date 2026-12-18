@@ -10,9 +10,9 @@
  },
  "campaign_version": "prophage_core_v2_locked_physics_reanchored_vivo_calibrated_vitro",
  "compact_manifest": true,
- "execution_source_sha": "15c63e91ff991b6431bacb390d74b16b2f18e389",
+ "execution_source_sha": "90175f35d88b1d6f98ffbaa6ac47c2804273cab6",
  "full_campaign_launch_authorized": true,
- "full_manifest_sha256": "5c2c301789d248b95e2f6eb1d093d01150a6b8e482ad9cd0d847b2b17982b17d",
+ "full_manifest_sha256": "c6fffa2ad59efa7d617452636555963a62a60d7e6de9d1d1b2aab6ce839fdd65",
  "full_package_path_is_regenerable": "core_factorial_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
  "input_inventory_sha256": "0774a00680e37807e1b3e09c92953a17ec2bb37ef1d52b86d766dac105512d1e",
  "investigator_authorization": {
