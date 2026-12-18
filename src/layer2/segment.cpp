@@ -661,6 +661,8 @@ void MucusSegment::init(const SimulationConfig& cfg) {
   patch_table_version_.clear();
   strain_roles_.clear();
   pool_by_strain_.clear();
+  pool_single_by_strain_.clear();
+  pool_fragment_by_strain_.clear();
   cont_ledger_ = {};
   f_producer_initial_ = 0.0;
   cum_sos_lyses_ = 0.0;
@@ -1206,7 +1208,9 @@ void MucusSegment::step_live(Patch& patch, Real dt) {
   }
   st.harvested_singles.clear();
 
-  shadow_step(patch, dt);
+  if (!genotype_tabulated_active_) {
+    shadow_step(patch, dt);
+  }
 }
 
 void MucusSegment::shadow_step(Patch& live_patch, Real dt) {
@@ -1329,7 +1333,7 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
     LivePatchState& st = live_.at(patch.id);
     apply_pulse_to_live_agents(st.sim->agents(), pulse, pulse_rng, washed,
                                killed);
-    if (st.shadow_valid) {
+    if (!genotype_tabulated_active_ && st.shadow_valid) {
       RNG shadow_rng;
       shadow_rng.seed(mix_seed(cfg_->seed, static_cast<uint64_t>(patch.id),
                                shadow_salt));
@@ -1421,6 +1425,9 @@ void MucusSegment::step(Real dt) {
 
 bool MucusSegment::insert_pool_packet(Patch& dest, std::vector<Agent>& cells) {
   if (!dest.live) {
+    if (genotype_tabulated_active_) {
+      return insert_agents_into_genotype_patch(dest, cells);
+    }
     for (auto& cell : cells) {
       cell.flags.in_crypt = false;
       dest.colonists.push_back(std::move(cell));
@@ -1577,8 +1584,7 @@ void MucusSegment::run_level_guards() {
     return;
   }
 
-  const SegmentObservables stocks = observables();
-  if (!allow_empty_survival_ && stocks.patch_cells + stocks.pool_cells == 0) {
+  if (!allow_empty_survival_ && is_population_extinct()) {
     terminate(TerminationCause::PopulationStop,
               "all cells lost from patches and pool");
     return;
@@ -1622,6 +1628,10 @@ void MucusSegment::audit_check() {
   const auto& c = cfg_->layer2;
   if (audit_next_time_ < 0.0 || time_ < audit_next_time_) return;
   audit_next_time_ += c.audit.interval_s;
+  if (genotype_tabulated_active_) {
+    audit_check_genotype();
+    return;
+  }
   for (auto& [id, st] : live_) {
     // Live count excludes corpses retained by the CDI persistence
     // window; the tabulated shadow holds live cells only.

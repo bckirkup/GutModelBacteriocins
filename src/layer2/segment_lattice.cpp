@@ -19,14 +19,16 @@
 #include <cstdint>
 #include <format>
 #include <limits>
+#include <numbers>
 #include <numeric>
+#include <optional>
+#include <ranges>
 #include <string_view>
 
 namespace gutibm {
 
 namespace {
 
-constexpr Real kLn2 = 0.6931471805599453;
 constexpr Real kStratumExchangeRatePerS = 5.0e-5;
 constexpr Real kLatticeEmigHalfCells = 10.0;
 constexpr Real kMinCapacityCells = 1.0;
@@ -49,7 +51,7 @@ uint64_t combine_u64(uint64_t h, uint64_t v) noexcept {
 }
 
 uint64_t combine_real(uint64_t h, Real v) noexcept {
-  const double canonical = (v == 0.0) ? 0.0 : static_cast<double>(v);
+  const auto canonical = (v == 0.0) ? 0.0 : static_cast<double>(v);
   return combine_u64(h, std::bit_cast<uint64_t>(canonical));
 }
 
@@ -61,20 +63,20 @@ uint64_t combine_real(uint64_t h, Real v) noexcept {
 
 [[nodiscard]] layer2::OxygenRegime resolve_oxygen_regime(
     std::string_view preset) noexcept {
+  using enum layer2::OxygenRegime;
   if (preset == "anoxic" || preset == "o2_off") {
-    return layer2::OxygenRegime::Anoxic;
+    return Anoxic;
   }
   if (preset == "tissue_robin_inflamed") {
-    return layer2::OxygenRegime::TissueRobinInflamed;
+    return TissueRobinInflamed;
   }
-  return layer2::OxygenRegime::TissueRobinHealthy;
+  return TissueRobinHealthy;
 }
 
 [[nodiscard]] layer2::GeometryStratum resolve_geometry_stratum(
     const Layer2Config& c) noexcept {
-  return c.use_dualzone_150um_stratum
-             ? layer2::GeometryStratum::DistalDualZone150um
-             : layer2::GeometryStratum::CecalCrypt60um;
+  using enum layer2::GeometryStratum;
+  return c.use_dualzone_150um_stratum ? DistalDualZone150um : CecalCrypt60um;
 }
 
 [[nodiscard]] Real role_growth_multiplier(
@@ -96,30 +98,31 @@ uint64_t combine_real(uint64_t h, Real v) noexcept {
 [[nodiscard]] StrainColicinRole infer_strain_role(
     const SimulationConfig::InitialStrain& strain,
     std::string_view active_receptor) noexcept {
+  using enum StrainColicinRole;
   if (!strain.plasmids.empty()) {
-    return StrainColicinRole::Producer;
+    return Producer;
   }
-  if (const auto it = strain.receptor_expression.find(active_receptor);
-      it != strain.receptor_expression.end()) {
-    return receptor_expression_is_resistant(it->second)
-               ? StrainColicinRole::Resistant
-               : StrainColicinRole::Sensitive;
+  const auto target = receptor_type_from_name(active_receptor);
+  if (!target.has_value()) {
+    return Sensitive;
   }
-  const bool any_resistant = std::any_of(
-      strain.receptor_expression.begin(), strain.receptor_expression.end(),
-      [](const auto& kv) {
-        return receptor_expression_is_resistant(kv.second);
-      });
-  return any_resistant ? StrainColicinRole::Resistant
-                       : StrainColicinRole::Sensitive;
+  for (const auto& [name, expr] : strain.receptor_expression) {
+    if (const auto rec = receptor_type_from_name(name);
+        rec.has_value() && *rec == *target) {
+      return receptor_expression_is_resistant(expr) ? Resistant : Sensitive;
+    }
+  }
+  // Unspecified receptors default to expression 1.0 (sensitive), matching
+  // src/genome/founder_genotype.cpp.
+  return Sensitive;
 }
 
 [[nodiscard]] uint16_t clamp_u16_count(Real count) noexcept {
   if (!std::isfinite(count) || count <= 0.0) return 0;
   const Real rounded = std::round(count);
-  constexpr Real kMaxU16 =
-      static_cast<Real>(std::numeric_limits<uint16_t>::max());
-  if (rounded >= kMaxU16) {
+  if (constexpr auto kMaxU16 =
+          static_cast<Real>(std::numeric_limits<uint16_t>::max());
+      rounded >= kMaxU16) {
     return std::numeric_limits<uint16_t>::max();
   }
   return static_cast<uint16_t>(rounded);
@@ -136,7 +139,7 @@ uint64_t combine_real(uint64_t h, Real v) noexcept {
 [[nodiscard]] std::vector<Real> proportional_strain_split(
     Real total_cells,
     const std::vector<SimulationConfig::InitialStrain>& strains) {
-  std::vector<Real> out(strains.size(), 0.0);
+  std::vector out(strains.size(), Real{0.0});
   if (total_cells <= 0.0 || strains.empty()) {
     return out;
   }
@@ -151,7 +154,7 @@ uint64_t combine_real(uint64_t h, Real v) noexcept {
   Real assigned = 0.0;
   const size_t last = strains.size() - 1;
   for (size_t i = 0; i < last; ++i) {
-    const Real w = static_cast<Real>(std::max<Int>(strains[i].count, 0));
+    const auto w = static_cast<Real>(std::max<Int>(strains[i].count, 0));
     out[i] = total_cells * (w / weight_sum);
     assigned += out[i];
   }
@@ -179,7 +182,8 @@ struct PatchStepResult {
   std::vector<Real> d_inner;
   std::vector<Real> d_outer;
   std::vector<Real> emig_each_neighbor;
-  std::vector<Real> emig_to_pool;
+  std::vector<Real> emig_to_pool_single;
+  std::vector<Real> emig_to_pool_fragment;
   Real births = 0.0;
   Real sos_lyses = 0.0;
   Real colicin_kills = 0.0;
@@ -208,6 +212,11 @@ struct StratumRoleCounts {
   Real out_c = 0.0;
   Real out_s = 0.0;
   Real out_r = 0.0;
+};
+
+struct SheddingRates {
+  Real wash_single = 0.0;
+  Real contract_fragment = 0.0;
 };
 
 [[nodiscard]] StratumRemoval compute_stratum_removal(Real n_cells,
@@ -256,13 +265,14 @@ struct StratumRoleCounts {
     const layer2::PatchTableEntryV2& entry,
     const std::vector<StrainColicinRole>& roles,
     const PatchStepContext& ctx,
-    Real r_shed_base) {
+    const SheddingRates& shed) {
   const size_t n_strains = roles.size();
   PatchStepResult res;
   res.d_inner.assign(n_strains, 0.0);
   res.d_outer.assign(n_strains, 0.0);
   res.emig_each_neighbor.assign(n_strains, 0.0);
-  res.emig_to_pool.assign(n_strains, 0.0);
+  res.emig_to_pool_single.assign(n_strains, 0.0);
+  res.emig_to_pool_fragment.assign(n_strains, 0.0);
 
   const Real n_in_tot = sum_vector(patch.n_inner_by_strain);
   const Real n_out_tot = sum_vector(patch.n_outer_by_strain);
@@ -288,7 +298,11 @@ struct StratumRoleCounts {
   const Real g_out = std::max<Real>(0.0, 1.0 - n_out_tot / k_out);
   const Real r_out_to_in = ctx.alpha_in * kStratumExchangeRatePerS;
   const Real local_frac = ctx.lattice_enabled ? ctx.p_local : 0.0;
+  const Real r_shed_base = shed.wash_single + shed.contract_fragment;
+  const Real single_share =
+      (r_shed_base > 0.0) ? (shed.wash_single / r_shed_base) : 1.0;
 
+  using enum StrainColicinRole;
   for (size_t s = 0; s < n_strains; ++s) {
     const StrainColicinRole role = roles[s];
     const Real n_in = patch.n_inner_by_strain[s];
@@ -300,10 +314,8 @@ struct StratumRoleCounts {
     const Real birth_out =
         n_out * entry.mu_eff_outer_per_s * mu_mult * g_out * ctx.dt;
 
-    const Real r_sos =
-        (role == StrainColicinRole::Producer) ? ctx.sos_rate_per_s : 0.0;
-    const Real r_kill =
-        (role == StrainColicinRole::Sensitive) ? k_kill : 0.0;
+    const Real r_sos = (role == Producer) ? ctx.sos_rate_per_s : 0.0;
+    const Real r_kill = (role == Sensitive) ? k_kill : 0.0;
 
     const StratumRemoval rem_in = compute_stratum_removal(
         n_in, {r_sos, r_kill, kStratumExchangeRatePerS, 0.0}, ctx.dt);
@@ -315,7 +327,9 @@ struct StratumRoleCounts {
     res.d_inner[s] = birth_in - rem_in.removed + rem_out.transfer;
     res.d_outer[s] = birth_out - rem_out.removed + rem_in.transfer;
     res.emig_each_neighbor[s] = (rem_out.emig * local_frac) / 8.0;
-    res.emig_to_pool[s] = rem_out.emig * (1.0 - local_frac);
+    const Real to_pool = rem_out.emig * (1.0 - local_frac);
+    res.emig_to_pool_single[s] = to_pool * single_share;
+    res.emig_to_pool_fragment[s] = to_pool * (1.0 - single_share);
     res.births += birth_in + birth_out;
     res.sos_lyses += rem_in.sos + rem_out.sos;
     res.colicin_kills += rem_in.kill + rem_out.kill;
@@ -352,12 +366,13 @@ void scatter_moore_neighbors(const Patch& source,
                              const std::vector<Real>& emig_each,
                              const Layer2Config& c,
                              std::vector<Patch>& patches,
-                             std::vector<Real>& d_pool) noexcept {
+                             std::vector<Real>& d_pool_fallback) noexcept {
   for (const auto& [dx, dy] : kMooreOffsets) {
     const Int nb_idx = neighbor_patch_index(source.ix, source.iy, dx, dy, c);
     Patch& nb = patches[static_cast<size_t>(nb_idx)];
     const bool nb_receives = !nb.live && nb.status == PatchStatus::Active;
-    std::vector<Real>& target = nb_receives ? nb.n_outer_by_strain : d_pool;
+    std::vector<Real>& target =
+        nb_receives ? nb.n_outer_by_strain : d_pool_fallback;
     add_vector_scaled(target, emig_each, 1.0);
   }
 }
@@ -384,16 +399,22 @@ void accumulate_role_count(StrainColicinRole role,
 
 void add_agent_to_role_counts(const Agent& agent,
                               Real inner_depth_m,
+                              std::optional<ReceptorType> active_receptor,
                               StratumRoleCounts& counts) noexcept {
+  using enum StrainColicinRole;
   const bool is_inner = agent.flags.in_crypt || agent.x[2] < inner_depth_m;
-  StrainColicinRole role = StrainColicinRole::Sensitive;
+  StrainColicinRole role = Sensitive;
   if (!agent.genome.bi_loci.empty()) {
-    role = StrainColicinRole::Producer;
-  } else if (agent.state == PhenoState::RESISTANT ||
-             std::any_of(agent.genome.receptor_expression.begin(),
-                         agent.genome.receptor_expression.end(),
-                         receptor_expression_is_resistant)) {
-    role = StrainColicinRole::Resistant;
+    role = Producer;
+  } else if (active_receptor.has_value()) {
+    if (const auto rec_idx = static_cast<size_t>(to_underlying(*active_receptor));
+        rec_idx < agent.genome.receptor_expression.size() &&
+        receptor_expression_is_resistant(
+            agent.genome.receptor_expression[rec_idx])) {
+      role = Resistant;
+    }
+  } else if (agent.state == PhenoState::RESISTANT) {
+    role = Resistant;
   }
   if (is_inner) {
     accumulate_role_count(role, 1.0, counts.in_c, counts.in_s, counts.in_r);
@@ -402,29 +423,25 @@ void add_agent_to_role_counts(const Agent& agent,
   }
 }
 
-void accumulate_agent_range(const std::vector<Agent>& agents,
-                            Real inner_depth_m,
-                            StratumRoleCounts& counts) noexcept {
+template <typename Range>
+void accumulate_agents(const Range& agents,
+                       Real inner_depth_m,
+                       std::optional<ReceptorType> active_receptor,
+                       StratumRoleCounts& counts) noexcept {
   for (const auto& agent : agents) {
     if (agent.state != PhenoState::DEAD) {
-      add_agent_to_role_counts(agent, inner_depth_m, counts);
-    }
-  }
-}
-
-void accumulate_live_pool(const AgentPool& agents,
-                          Real inner_depth_m,
-                          StratumRoleCounts& counts) noexcept {
-  for (const auto& agent : agents) {
-    if (agent.state != PhenoState::DEAD) {
-      add_agent_to_role_counts(agent, inner_depth_m, counts);
+      add_agent_to_role_counts(agent, inner_depth_m, active_receptor, counts);
     }
   }
 }
 
 [[nodiscard]] PatchStepContext build_patch_step_context(
-    const Layer2Config& c, Real dt, Real alpha_in, Real r_out,
-    Real contraction_rate_per_s, bool lattice_enabled) {
+    const Layer2Config& c,
+    Real dt,
+    Real alpha_in,
+    Real r_out,
+    Real contraction_rate_per_s,
+    bool lattice_enabled) {
   PatchStepContext ctx;
   ctx.dt = dt;
   ctx.patch_area_mm2 = layer2::PatchTableV2::patch_area_mm2_from_meters(
@@ -442,6 +459,14 @@ void accumulate_live_pool(const AgentPool& agents,
   return ctx;
 }
 
+[[nodiscard]] Int count_living_agents(const AgentPool& agents) noexcept {
+  Int count = 0;
+  for (const auto& a : agents) {
+    if (a.state != PhenoState::DEAD) ++count;
+  }
+  return count;
+}
+
 }  // namespace
 
 // ── PR-A3 Option B Config Validation ─────────────────────────────────────────
@@ -456,16 +481,14 @@ void validate_layer2_option_b_config(const Layer2Config& c) {
         "layer2.outer_retention must be -1 (legacy) or finite in [0, 1]");
   }
   if (c.lattice_nx <= 0 || c.lattice_ny <= 0) {
-    throw ConfigError("layer2.lattice_nx and layer2.lattice_ny must be > 0");
+    throw ConfigError("layer2.lattice_nx and lattice_ny must be > 0");
   }
-  if (c.lattice_enabled) {
-    const int64_t expected =
-        static_cast<int64_t>(c.lattice_nx) * static_cast<int64_t>(c.lattice_ny);
-    if (expected != static_cast<int64_t>(c.n_patches)) {
-      throw ConfigError(std::format(
-          "layer2 lattice dimensions {}x{}={} must equal n_patches ({})",
-          c.lattice_nx, c.lattice_ny, expected, c.n_patches));
-    }
+  if (c.lattice_enabled &&
+      static_cast<int64_t>(c.lattice_nx) * static_cast<int64_t>(c.lattice_ny) !=
+          static_cast<int64_t>(c.n_patches)) {
+    throw ConfigError(std::format(
+        "layer2.lattice_nx * lattice_ny ({} * {}) must equal n_patches ({})",
+        c.lattice_nx, c.lattice_ny, c.n_patches));
   }
   if (!std::isfinite(c.patch_spacing_um) || c.patch_spacing_um <= 0.0) {
     throw ConfigError("layer2.patch_spacing_um must be finite and > 0");
@@ -478,11 +501,12 @@ void validate_layer2_option_b_config(const Layer2Config& c) {
       !c.allow_reference_patch_table_v2) {
     throw ConfigError(
         "layer2.use_patch_table_v2 requires layer2.patch_table_v2_path "
-        "(fail-closed unless layer2.allow_reference_patch_table_v2 = true)");
+        "(or explicit allow_reference_patch_table_v2=true for unit tests)");
   }
   if (!layer2::receptor_type_from_string(c.colicin_receptor).has_value()) {
     throw ConfigError(std::format(
-        "layer2.colicin_receptor '{}' must be BtuB, FepA, CirA, or FhuA",
+        "unknown layer2.colicin_receptor '{}': expected BtuB, FepA, CirA, or "
+        "FhuA",
         c.colicin_receptor));
   }
   if (!std::isfinite(c.colicin_ligand_conc_mol_m3) ||
@@ -497,7 +521,123 @@ void validate_layer2_option_b_config(const Layer2Config& c) {
   }
 }
 
+// ── Strain Mapping, Reseed Routing, Extinction & V2 Live Audit Helpers ───────
+
+std::optional<size_t> MucusSegment::strain_index_for_type(
+    Int strain_type) const noexcept {
+  if (cfg_ == nullptr) return std::nullopt;
+  const auto& strains = cfg_->initial_strains;
+  for (size_t s = 0; s < strains.size(); ++s) {
+    if (strains[s].type == strain_type) {
+      return s;
+    }
+  }
+  return std::nullopt;
+}
+
+bool MucusSegment::insert_agents_into_genotype_patch(
+    Patch& dest,
+    const std::vector<Agent>& cells) {
+  std::vector arrival_counts(strain_roles_.size(), Real{0.0});
+  for (const auto& cell : cells) {
+    const auto idx = strain_index_for_type(cell.identity.type);
+    if (!idx.has_value()) {
+      return false;
+    }
+    arrival_counts[*idx] += 1.0;
+  }
+  add_vector_scaled(dest.n_outer_by_strain, arrival_counts, 1.0);
+  cont_ledger_.external_arrivals += static_cast<Real>(cells.size());
+  return true;
+}
+
+bool MucusSegment::is_population_extinct() const {
+  if (!genotype_tabulated_active_) {
+    const SegmentObservables stocks = observables();
+    return stocks.patch_cells + stocks.pool_cells == 0;
+  }
+  Real exact_total = total_continuous_cells();
+  for (const auto& [patch_id, st] : live_) {
+    (void)patch_id;
+    exact_total += static_cast<Real>(count_living_agents(st.sim->agents()));
+  }
+  for (const auto& pkt : pool_) {
+    exact_total += static_cast<Real>(pkt.cells.size());
+  }
+  return exact_total <= 0.0;
+}
+
+void MucusSegment::reset_live_genotype_shadow_from_live(Int patch_id) {
+  const auto it = live_.find(patch_id);
+  if (it == live_.end()) return;
+  const Layer2Config& c = cfg_->layer2;
+  const Real inner_depth_m =
+      c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
+  const size_t n_strains = strain_roles_.size();
+  std::vector in_v(n_strains, Real{0.0});
+  std::vector out_v(n_strains, Real{0.0});
+  for (const auto& agent : it->second.sim->agents()) {
+    if (agent.state == PhenoState::DEAD) continue;
+    const auto idx = strain_index_for_type(agent.identity.type);
+    if (!idx.has_value()) continue;
+    if (agent.flags.in_crypt || agent.x[2] < inner_depth_m) {
+      in_v[*idx] += 1.0;
+    } else {
+      out_v[*idx] += 1.0;
+    }
+  }
+  live_genotype_shadows_.insert_or_assign(
+      patch_id, std::make_pair(std::move(in_v), std::move(out_v)));
+}
+
+void MucusSegment::audit_check_genotype() {
+  const auto& c = cfg_->layer2;
+  for (const auto& [id, st] : live_) {
+    const Int n_live = count_living_agents(st.sim->agents());
+    Real n_shadow_real = 0.0;
+    if (const auto it = live_genotype_shadows_.find(id);
+        it != live_genotype_shadows_.end()) {
+      n_shadow_real =
+          sum_vector(it->second.first) + sum_vector(it->second.second);
+    }
+    const auto n_shadow = static_cast<Int>(std::llround(n_shadow_real));
+    const Real denom = std::max<Real>(n_shadow_real, 1.0);
+    const Real rel = std::abs(static_cast<Real>(n_live) - n_shadow_real) / denom;
+    audit_records_.emplace_back(time_, id, n_live, n_shadow, rel);
+    if (rel > c.audit.tolerance && c.audit.halt_on_exceed) {
+      terminate(TerminationCause::AuditDivergence,
+                std::format("audit patch {} diverged: live={} shadow={} "
+                            "(rel {:.3f} > {:.3f})",
+                            id, n_live, n_shadow, rel, c.audit.tolerance));
+      return;
+    }
+    reset_live_genotype_shadow_from_live(id);
+  }
+}
+
 // ── Genotype-Aware Dual-Stratum & 2D Lattice Initialization ──────────────────
+
+void MucusSegment::seed_continuous_pool_from_packets(size_t n_strains) {
+  pool_single_by_strain_.assign(n_strains, 0.0);
+  pool_fragment_by_strain_.assign(n_strains, 0.0);
+  for (const auto& pkt : pool_) {
+    std::vector<Real>& bucket = (pkt.kind == PacketKind::Fragment)
+                                    ? pool_fragment_by_strain_
+                                    : pool_single_by_strain_;
+    for (const auto& cell : pkt.cells) {
+      if (const auto idx = strain_index_for_type(cell.identity.type);
+          idx.has_value()) {
+        bucket[*idx] += 1.0;
+      }
+    }
+  }
+  pool_by_strain_.assign(n_strains, 0.0);
+  for (size_t s = 0; s < n_strains; ++s) {
+    pool_by_strain_[s] =
+        pool_single_by_strain_[s] + pool_fragment_by_strain_[s];
+  }
+  pool_.clear();
+}
 
 void MucusSegment::init_genotype_tabulated() {
   const Layer2Config& c = cfg_->layer2;
@@ -551,28 +691,12 @@ void MucusSegment::init_genotype_tabulated() {
     patch.colonists.clear();
   }
 
-  Real initial_pool = 0.0;
-  for (const auto& pkt : pool_) {
-    initial_pool += static_cast<Real>(pkt.cells.size());
-  }
-  pool_by_strain_ =
-      proportional_strain_split(initial_pool, cfg_->initial_strains);
-  pool_.clear();
+  seed_continuous_pool_from_packets(n_strains);
 
   live_genotype_shadows_.clear();
   for (const auto& [patch_id, st] : live_) {
-    const auto shares = proportional_strain_split(
-        static_cast<Real>(st.shadow.colonists.size()), cfg_->initial_strains);
-    std::vector<Real> in_v(n_strains, 0.0);
-    std::vector<Real> out_v(n_strains, 0.0);
-    const Real inner_frac =
-        (patches_[static_cast<size_t>(patch_id)].type == PatchType::Crypt)
-            ? alpha_in
-            : (0.5 * alpha_in);
-    add_vector_scaled(in_v, shares, inner_frac);
-    add_vector_scaled(out_v, shares, 1.0 - inner_frac);
-    live_genotype_shadows_.emplace(
-        patch_id, std::make_pair(std::move(in_v), std::move(out_v)));
+    (void)st;
+    reset_live_genotype_shadow_from_live(patch_id);
   }
 
   reset_ecology_baseline();
@@ -626,8 +750,8 @@ void MucusSegment::deposit_to_outer_stratum(
     throw ConfigError(
         "deposit_to_outer_stratum requires genotype_aware_tabulated mode");
   }
-  const size_t n_strains = strain_roles_.size();
-  if (cells_by_strain.size() != n_strains) {
+  if (const size_t n_strains = strain_roles_.size();
+      cells_by_strain.size() != n_strains) {
     throw ConfigError(
         "deposit_to_outer_stratum strain vector length mismatch");
   }
@@ -647,22 +771,23 @@ void MucusSegment::deposit_to_outer_stratum(
       ++active_tabulated;
     }
   }
-  if (active_tabulated > 0) {
+  if (active_tabulated == 0) {
+    add_vector_scaled(pool_single_by_strain_, cells_by_strain, 1.0);
+    add_vector_scaled(pool_by_strain_, cells_by_strain, 1.0);
+  } else {
     const Real inv_n = 1.0 / static_cast<Real>(active_tabulated);
     for (auto& patch : patches_) {
       if (patch.live || patch.status != PatchStatus::Active) continue;
       add_vector_scaled(patch.n_outer_by_strain, cells_by_strain, inv_n);
     }
-  } else {
-    add_vector_scaled(pool_by_strain_, cells_by_strain, 1.0);
   }
   cont_ledger_.external_arrivals += added_total;
 }
 
-// ── Per-Step G3 Order-Invariant Dual-Stratum & 2D Lattice Driver ───────────
+// ── Genotype-Aware Dual-Stratum & 2D Lattice Stepping (G3 Order-Invariant) ──
 
 void MucusSegment::update_live_shadow_genotype(Int patch_id, Real dt) {
-  auto it = live_genotype_shadows_.find(patch_id);
+  const auto it = live_genotype_shadows_.find(patch_id);
   if (it == live_genotype_shadows_.end()) return;
   const Layer2Config& c = cfg_->layer2;
   const Patch& real_patch = patches_[static_cast<size_t>(patch_id)];
@@ -678,41 +803,63 @@ void MucusSegment::update_live_shadow_genotype(Int patch_id, Real dt) {
   const auto entry = table_v2_->lookup(
       type_config(real_patch.type).supply_mult, ctx.o2_regime,
       ctx.geom_stratum);
-  const Real r_shed = effective_single_cell_loss_per_s(real_patch.type);
+  const SheddingRates shed{effective_single_cell_loss_per_s(real_patch.type),
+                           0.0};
   const PatchStepResult res = evaluate_patch_step(
-      shadow_patch, *table_v2_, entry, strain_roles_, ctx, r_shed);
+      shadow_patch, *table_v2_, entry, strain_roles_, ctx, shed);
+  const Real f_keep = real_patch.disrupted
+                          ? std::clamp<Real>(
+                                1.0 - effective_agent_loss_fraction(
+                                          real_patch.type),
+                                0.0, 1.0)
+                          : 1.0;
+  const Real f_keep_inner =
+      (real_patch.disrupted && !c.resolved_live_crypt_flow()) ? f_keep : 1.0;
   for (size_t s = 0; s < strain_roles_.size(); ++s) {
     it->second.first[s] =
-        std::max<Real>(0.0, it->second.first[s] + res.d_inner[s]);
+        std::max<Real>(0.0, it->second.first[s] + res.d_inner[s]) *
+        f_keep_inner;
     it->second.second[s] =
-        std::max<Real>(0.0, it->second.second[s] + res.d_outer[s]);
+        std::max<Real>(0.0, it->second.second[s] + res.d_outer[s]) * f_keep;
   }
 }
 
-Real MucusSegment::apply_genotype_pool_phase(Real dt,
-                                             const std::vector<Real>& d_pool,
-                                             Int active_tabulated) {
+Real MucusSegment::apply_genotype_pool_phase(
+    Real dt,
+    const std::vector<Real>& d_pool_single,
+    const std::vector<Real>& d_pool_fragment,
+    Int active_tabulated) {
   const Layer2Config& c = cfg_->layer2;
   const size_t n_strains = strain_roles_.size();
-  const Real k_decay = kLn2 / std::max<Real>(c.transit_half_life_s, 1e-12);
+  const Real k_decay =
+      std::numbers::ln2 / std::max<Real>(c.transit_half_life_s, 1e-12);
   const Real r_pool_exit = k_decay * pool_exit_rate_scale();
-  const Real p_est_eff = std::min<Real>(
-      1.0, effective_establish_prob_single() *
-               std::max<Real>(1.0, c.establish_ratio));
-  const Real r_pool_reattach =
-      (active_tabulated > 0)
-          ? (k_decay * effective_reattach_prob_per_transit() * p_est_eff)
-          : 0.0;
+  const Real reattach_base = k_decay * effective_reattach_prob_per_transit();
+  const Real p_est_single = effective_establish_prob_single();
+  const Real p_est_frag = std::min<Real>(
+      1.0, p_est_single * std::max<Real>(1.0, c.establish_ratio));
+  const Real r_reattach_single =
+      (active_tabulated > 0) ? (reattach_base * p_est_single) : 0.0;
+  const Real r_reattach_frag =
+      (active_tabulated > 0) ? (reattach_base * p_est_frag) : 0.0;
 
   Real step_pool_exit = 0.0;
-  std::vector<Real> reattach_by_strain(n_strains, 0.0);
+  std::vector reattach_by_strain(n_strains, Real{0.0});
   for (size_t s = 0; s < n_strains; ++s) {
-    const StratumRemoval rem_pool = compute_stratum_removal(
-        pool_by_strain_[s], {0.0, 0.0, r_pool_reattach, r_pool_exit}, dt);
+    const StratumRemoval rem_s = compute_stratum_removal(
+        pool_single_by_strain_[s], {0.0, 0.0, r_reattach_single, r_pool_exit},
+        dt);
+    const StratumRemoval rem_f = compute_stratum_removal(
+        pool_fragment_by_strain_[s], {0.0, 0.0, r_reattach_frag, r_pool_exit},
+        dt);
+    pool_single_by_strain_[s] = std::max<Real>(
+        0.0, pool_single_by_strain_[s] - rem_s.removed + d_pool_single[s]);
+    pool_fragment_by_strain_[s] = std::max<Real>(
+        0.0, pool_fragment_by_strain_[s] - rem_f.removed + d_pool_fragment[s]);
     pool_by_strain_[s] =
-        std::max<Real>(0.0, pool_by_strain_[s] - rem_pool.removed + d_pool[s]);
-    reattach_by_strain[s] = rem_pool.transfer;
-    step_pool_exit += rem_pool.emig;
+        pool_single_by_strain_[s] + pool_fragment_by_strain_[s];
+    reattach_by_strain[s] = rem_s.transfer + rem_f.transfer;
+    step_pool_exit += rem_s.emig + rem_f.emig;
   }
   if (active_tabulated <= 0) {
     return step_pool_exit;
@@ -732,7 +879,7 @@ void MucusSegment::step_live_slots_genotype(Real dt,
   const Real p_contract = contraction_rate_per_s * dt;
   const bool fire =
       p_contract > 0.0 && contraction_stream_.bernoulli(p_contract);
-  for (auto& [patch_id, st] : live_) {
+  for (const auto& [patch_id, st] : live_) {
     (void)st;
     Patch& patch = patches_[static_cast<size_t>(patch_id)];
     if (patch.status != PatchStatus::Active) continue;
@@ -770,18 +917,19 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
 
     const auto entry = table_v2_->lookup(
         type_config(patch.type).supply_mult, ctx.o2_regime, ctx.geom_stratum);
-    const Real r_contract = ctx.contraction_rate_per_s *
-                            effective_disruption_prob(patch.type) *
-                            effective_agent_loss_fraction(patch.type);
-    const Real r_shed =
-        effective_single_cell_loss_per_s(patch.type) + r_contract;
+    const SheddingRates shed{
+        effective_single_cell_loss_per_s(patch.type),
+        ctx.contraction_rate_per_s * effective_disruption_prob(patch.type) *
+            effective_agent_loss_fraction(patch.type),
+    };
     results[u_idx] = evaluate_patch_step(patch, *table_v2_, entry,
-                                         strain_roles_, ctx, r_shed);
+                                         strain_roles_, ctx, shed);
   }
 
   // Pass 2: reduce in canonical patch.id order (0..N-1) so floating-point
   // accumulation is bit-exact invariant to any permutation of `order_` (G3).
-  std::vector<Real> d_pool(n_strains, 0.0);
+  std::vector d_pool_single(n_strains, Real{0.0});
+  std::vector d_pool_fragment(n_strains, Real{0.0});
   Real step_births = 0.0;
   Real step_sos = 0.0;
   Real step_kills = 0.0;
@@ -798,10 +946,12 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
           std::max<Real>(0.0, patch.n_inner_by_strain[s] + r.d_inner[s]);
       patch.n_outer_by_strain[s] =
           std::max<Real>(0.0, patch.n_outer_by_strain[s] + r.d_outer[s]);
-      d_pool[s] += r.emig_to_pool[s];
+      d_pool_single[s] += r.emig_to_pool_single[s];
+      d_pool_fragment[s] += r.emig_to_pool_fragment[s];
     }
     if (c.lattice_enabled) {
-      scatter_moore_neighbors(patch, r.emig_each_neighbor, c, patches_, d_pool);
+      scatter_moore_neighbors(patch, r.emig_each_neighbor, c, patches_,
+                              d_pool_single);
     }
     step_births += r.births;
     step_sos += r.sos_lyses;
@@ -809,8 +959,8 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
     step_washout += r.washout;
   }
 
-  const Real step_pool_exit =
-      apply_genotype_pool_phase(dt, d_pool, active_tabulated);
+  const Real step_pool_exit = apply_genotype_pool_phase(
+      dt, d_pool_single, d_pool_fragment, active_tabulated);
 
   cont_ledger_.births += step_births;
   cont_ledger_.sos_lyses += step_sos;
@@ -857,12 +1007,24 @@ void MucusSegment::apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
   Real cont_wash = 0.0;
   Real cont_kill = 0.0;
   for (auto& patch : patches_) {
-    if (patch.live || patch.status != PatchStatus::Active) continue;
-    const bool targeted =
-        pulse.patch_types.empty() ||
-        std::find(pulse.patch_types.begin(), pulse.patch_types.end(),
-                  patch.type) != pulse.patch_types.end();
-    if (!targeted) continue;
+    if (patch.status != PatchStatus::Active) continue;
+    if (const bool targeted =
+            pulse.patch_types.empty() ||
+            std::ranges::find(pulse.patch_types, patch.type) !=
+                pulse.patch_types.end();
+        !targeted) {
+      continue;
+    }
+    if (patch.live) {
+      if (const auto it = live_genotype_shadows_.find(patch.id);
+          it != live_genotype_shadows_.end()) {
+        for (size_t s = 0; s < strain_roles_.size(); ++s) {
+          it->second.first[s] *= f_keep;
+          it->second.second[s] *= f_keep;
+        }
+      }
+      continue;
+    }
     for (size_t s = 0; s < strain_roles_.size(); ++s) {
       const Real tot =
           patch.n_inner_by_strain[s] + patch.n_outer_by_strain[s];
@@ -918,13 +1080,10 @@ Real MucusSegment::live_shadow_parity_ratio() const {
   Real ratio_sum = 0.0;
   size_t count = 0;
   for (const auto& [patch_id, st] : live_) {
-    Int n_live = 0;
-    for (const auto& a : st.sim->agents()) {
-      if (a.state != PhenoState::DEAD) ++n_live;
-    }
-    Real n_shadow = static_cast<Real>(st.shadow.colonists.size());
-    const auto it = live_genotype_shadows_.find(patch_id);
-    if (genotype_tabulated_active_ && it != live_genotype_shadows_.end()) {
+    const Int n_live = count_living_agents(st.sim->agents());
+    auto n_shadow = static_cast<Real>(st.shadow.colonists.size());
+    if (const auto it = live_genotype_shadows_.find(patch_id);
+        genotype_tabulated_active_ && it != live_genotype_shadows_.end()) {
       n_shadow = sum_vector(it->second.first) + sum_vector(it->second.second);
     }
     ratio_sum += static_cast<Real>(n_live) / std::max<Real>(1.0, n_shadow);
@@ -968,6 +1127,7 @@ std::vector<LatticePatchSnapshot> MucusSegment::lattice_patch_snapshots()
   const Layer2Config& c = cfg_->layer2;
   const Real inner_depth_m =
       c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
+  const auto active_receptor = receptor_type_from_name(c.colicin_receptor);
 
   for (const auto& patch : patches_) {
     LatticePatchSnapshot snap;
@@ -978,9 +1138,9 @@ std::vector<LatticePatchSnapshot> MucusSegment::lattice_patch_snapshots()
 
     StratumRoleCounts counts;
     if (patch.live) {
-      const auto it = live_.find(patch.id);
-      if (it != live_.end()) {
-        accumulate_live_pool(it->second.sim->agents(), inner_depth_m, counts);
+      if (const auto it = live_.find(patch.id); it != live_.end()) {
+        accumulate_agents(it->second.sim->agents(), inner_depth_m,
+                             active_receptor, counts);
       }
     } else if (genotype_tabulated_active_) {
       for (size_t s = 0; s < strain_roles_.size(); ++s) {
@@ -990,7 +1150,8 @@ std::vector<LatticePatchSnapshot> MucusSegment::lattice_patch_snapshots()
                               counts.out_c, counts.out_s, counts.out_r);
       }
     } else {
-      accumulate_agent_range(patch.colonists, inner_depth_m, counts);
+      accumulate_agents(patch.colonists, inner_depth_m, active_receptor,
+                             counts);
     }
 
     snap.n_inner_c = clamp_u16_count(counts.in_c);
@@ -1039,7 +1200,7 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
 
   Int inner_occ = 0;
   Int outer_occ = 0;
-  const Real occ_thresh = static_cast<Real>(c.occupancy_min_agents);
+  const auto occ_thresh = static_cast<Real>(c.occupancy_min_agents);
 
   if (genotype_tabulated_active_) {
     summary.pool_cells = sum_vector(pool_by_strain_);
@@ -1065,7 +1226,7 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
     }
   }
 
-  const Real n_p = static_cast<Real>(std::max<size_t>(1, patches_.size()));
+  const auto n_p = static_cast<Real>(std::max<size_t>(1, patches_.size()));
   summary.inner_occupancy_frac = static_cast<Real>(inner_occ) / n_p;
   summary.outer_occupancy_frac = static_cast<Real>(outer_occ) / n_p;
   if (summary.segment_area_mm2 > 0.0) {
@@ -1094,6 +1255,12 @@ uint64_t MucusSegment::hash_genotype_state(uint64_t h) const {
     for (const Real v : patch.n_outer_by_strain) {
       h = combine_real(h, v);
     }
+  }
+  for (const Real v : pool_single_by_strain_) {
+    h = combine_real(h, v);
+  }
+  for (const Real v : pool_fragment_by_strain_) {
+    h = combine_real(h, v);
   }
   for (const Real v : pool_by_strain_) {
     h = combine_real(h, v);

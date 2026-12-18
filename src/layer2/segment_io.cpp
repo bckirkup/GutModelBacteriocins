@@ -465,6 +465,8 @@ struct GenotypeStateView {
   const std::vector<Patch>& patches;
   const std::vector<StrainColicinRole>& strain_roles;
   const std::vector<Real>& pool_by_strain;
+  const std::vector<Real>& pool_single_by_strain;
+  const std::vector<Real>& pool_fragment_by_strain;
   const ContinuousSegmentLedger& cont_ledger;
   Real f_producer_initial = 0.0;
   Real cum_sos_lyses = 0.0;
@@ -478,6 +480,8 @@ struct GenotypeStateTarget {
   std::string& patch_table_version;
   std::vector<StrainColicinRole>& strain_roles;
   std::vector<Real>& pool_by_strain;
+  std::vector<Real>& pool_single_by_strain;
+  std::vector<Real>& pool_fragment_by_strain;
   ContinuousSegmentLedger& cont_ledger;
   Real& f_producer_initial;
   Real& cum_sos_lyses;
@@ -501,6 +505,10 @@ void write_genotype_tabulated_state(hid_t fid,
             roles_i32);
   write_vec(fid, (gp_root + "/pool_by_strain").c_str(), H5T_NATIVE_DOUBLE,
             view.pool_by_strain);
+  write_vec(fid, (gp_root + "/pool_single_by_strain").c_str(),
+            H5T_NATIVE_DOUBLE, view.pool_single_by_strain);
+  write_vec(fid, (gp_root + "/pool_fragment_by_strain").c_str(),
+            H5T_NATIVE_DOUBLE, view.pool_fragment_by_strain);
 
   std::vector<double> inner_flat;
   std::vector<double> outer_flat;
@@ -573,6 +581,23 @@ void read_genotype_tabulated_state(hid_t fid,
   }
   dst.pool_by_strain = read_vec<double>(
       fid, (gp_root + "/pool_by_strain").c_str(), H5T_NATIVE_DOUBLE);
+  const std::string single_ds = gp_root + "/pool_single_by_strain";
+  const std::string frag_ds = gp_root + "/pool_fragment_by_strain";
+  if (H5Lexists(fid, single_ds.c_str(), H5P_DEFAULT) > 0 &&
+      H5Lexists(fid, frag_ds.c_str(), H5P_DEFAULT) > 0) {
+    dst.pool_single_by_strain =
+        read_vec<double>(fid, single_ds.c_str(), H5T_NATIVE_DOUBLE);
+    dst.pool_fragment_by_strain =
+        read_vec<double>(fid, frag_ds.c_str(), H5T_NATIVE_DOUBLE);
+    if (dst.pool_single_by_strain.size() != n_strains ||
+        dst.pool_fragment_by_strain.size() != n_strains) {
+      throw HDF5Error(
+          "layer2 checkpoint genotype pool split arrays inconsistent");
+    }
+  } else {
+    dst.pool_single_by_strain = dst.pool_by_strain;
+    dst.pool_fragment_by_strain.assign(n_strains, 0.0);
+  }
   const auto inner_flat = read_vec<double>(
       fid, (gp_root + "/n_inner_flat").c_str(), H5T_NATIVE_DOUBLE);
   const auto outer_flat = read_vec<double>(
@@ -1126,6 +1151,7 @@ void MucusSegment::write_state(hid_t fid,
   if (genotype_tabulated_active_) {
     const GenotypeStateView view{
         patches_,          strain_roles_,      pool_by_strain_,
+        pool_single_by_strain_, pool_fragment_by_strain_,
         cont_ledger_,      f_producer_initial_, cum_sos_lyses_,
         cum_colicin_kills_, max_ledger_rel_err_};
     write_genotype_tabulated_state(fid, p("/genotype_state"), view);
@@ -1437,12 +1463,15 @@ void MucusSegment::read_state(hid_t fid, const std::string& prefix) {
     genotype_tabulated_active_ = true;
     GenotypeStateTarget target{
         patches_,           table_v2_,         patch_table_version_,
-        strain_roles_,      pool_by_strain_,   cont_ledger_,
+        strain_roles_,      pool_by_strain_,   pool_single_by_strain_,
+        pool_fragment_by_strain_, cont_ledger_,
         f_producer_initial_, cum_sos_lyses_,   cum_colicin_kills_,
         max_ledger_rel_err_};
     read_genotype_tabulated_state(fid, gp_root, *cfg_, target);
   } else {
     genotype_tabulated_active_ = false;
+    pool_single_by_strain_.clear();
+    pool_fragment_by_strain_.clear();
     table_v2_.reset();
   }
 

@@ -7,6 +7,8 @@
    deposition contract, and config parser fail-closed validation.
    ----------------------------------------------------------------------- */
 
+#include "chain.h"
+#include "layer3_config.h"
 #include "error.h"
 #include "input_parser.h"
 #include "patch_table_v2.h"
@@ -26,11 +28,16 @@
 #include <fstream>
 #include <iostream>
 #include <numeric>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <vector>
 
+using gutibm::Agent;
+using gutibm::ColonicChain;
 using gutibm::ConfigError;
+using gutibm::TerminationCause;
+using gutibm::Vec3;
 using gutibm::InputParser;
 using gutibm::Int;
 using gutibm::Layer2Config;
@@ -74,7 +81,7 @@ SimulationConfig::InitialStrain make_strain(Int type_id,
   s.count = count;
   s.mu_max = 3.5e-4;
   if (producer) {
-    s.plasmids.push_back("ColE2");
+    s.plasmids.emplace_back("ColE2");
   }
   s.receptor_expression["BtuB"] = resistant ? 0.0 : 1.0;
   return s;
@@ -161,21 +168,20 @@ void test_decoupled_mucus_no_kink_sweep() {
     check(seg.has_decoupled_mucus(), "decoupled mucus must be active");
 
     // Verify smooth analytic barrier scaling laws directly.
+    using enum PatchType;
     const Real expected_exit = 1.0 - 0.85 * r_out;
     const Real expected_shear = 1.0 - 0.70 * r_out;
     check(std::abs(seg.pool_exit_rate_scale() - expected_exit) < 1e-12,
           "pool_exit_rate_scale must equal 1 - 0.85 * r_out");
-    check(std::abs(seg.effective_single_cell_loss_per_s(
-                       PatchType::ExposedProximal) -
+    check(std::abs(seg.effective_single_cell_loss_per_s(ExposedProximal) -
                    cfg.layer2.exposed_proximal.single_cell_loss_per_s *
                        expected_shear) < 1e-12,
           "exposed single-cell loss must scale smoothly by 1 - 0.70 * r_out");
-    check(std::abs(seg.effective_disruption_prob(PatchType::ExposedProximal) -
+    check(std::abs(seg.effective_disruption_prob(ExposedProximal) -
                    cfg.layer2.exposed_proximal.disruption_prob *
                        expected_shear) < 1e-12,
           "exposed disruption_prob must scale smoothly by 1 - 0.70 * r_out");
-    check(std::abs(seg.effective_agent_loss_fraction(
-                       PatchType::ExposedProximal) -
+    check(std::abs(seg.effective_agent_loss_fraction(ExposedProximal) -
                    cfg.layer2.agent_loss_fraction * expected_shear) < 1e-12,
           "exposed agent_loss_fraction must scale smoothly by 1 - 0.70 * r_out");
 
@@ -248,7 +254,7 @@ void test_g3_order_invariance_and_ledger() {
   std::vector<Int> canonical(36);
   std::iota(canonical.begin(), canonical.end(), 0);
   std::vector<Int> reversed = canonical;
-  std::reverse(reversed.begin(), reversed.end());
+  std::ranges::reverse(reversed);
   std::vector<Int> strided;
   strided.reserve(36);
   for (Int i = 0; i < 36; ++i) {
@@ -355,8 +361,8 @@ CoexistenceOutcome run_col06_arm(Real p_local, uint64_t seed) {
     std::swap(perm[i], perm[j]);
   }
   for (Int s = 0; s < 3; ++s) {
-    std::vector<Real> n_in(3, 0.0);
-    std::vector<Real> n_out(3, 0.0);
+    std::vector n_in(3, Real{0.0});
+    std::vector n_out(3, Real{0.0});
     n_out[static_cast<size_t>(s)] = 60.0;
     for (Int k = 0; k < 4; ++k) {
       seg.set_patch_strain_counts(perm[static_cast<size_t>(s * 4 + k)],
@@ -555,7 +561,7 @@ void test_area_scaling_and_outer_deposition_contract() {
 void test_config_parser_and_fail_closed_validation() {
   std::cout << "[test] ConfigParserAndFailClosedValidation\n";
 
-  // Write a temporary valid PatchTableV2 JSON file via a private temp path.
+  // Write a temporary valid PatchTableV2 JSON file via secure_temp_file.
   const std::string tmp_table_path =
       gutibm::secure_temp_file("gutibm_pr_a3_ptv2_");
   {
@@ -590,7 +596,8 @@ void test_config_parser_and_fail_closed_validation() {
       "}}\n",
       tmp_table_path);
 
-  const std::string tmp_cfg_path = gutibm::secure_temp_file("gutibm_pr_a3_cfg_");
+  const std::string tmp_cfg_path =
+      gutibm::secure_temp_file("gutibm_pr_a3_cfg_");
   {
     std::ofstream ofs(tmp_cfg_path, std::ios::trunc);
     ofs << json_text;
@@ -717,6 +724,364 @@ void test_config_parser_and_fail_closed_validation() {
   std::cout << "  PASS\n";
 }
 
+
+// ---------------------------------------------------------------------------
+// 7. Devin #1: Live audits gate on active V2 genotype shadow & window reset
+// ---------------------------------------------------------------------------
+void test_devin1_live_audit_uses_v2_shadow() {
+  std::cout << "[test] Devin1_LiveAuditUsesV2Shadow\n";
+
+  // Part A: V2 shadow tracks live slot, receives matching pulse perturbations,
+  // records V2 audit entries, and resets from live state on audit rollover.
+  SimulationConfig cfg = make_base_option_b_config(4, true);
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.interval_s = 120.0;
+  cfg.layer2.audit.tolerance = 0.50;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer2.patch_lateral_m = 40.0e-6;
+  cfg.layer2.patch_depth_m = 40.0e-6;
+  cfg.domain.grid_dx = 10.0e-6;
+  cfg.layer2.initial_founder_cells = 20;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.pulses.emplace_back(120.0, 0.5, 0.0, std::vector<PatchType>{});
+
+  MucusSegment seg;
+  seg.init(cfg);
+  step_n(seg, 4, 60.0);
+  check(!seg.audit_records().empty(),
+        "audit_check must emit records in genotype_aware_tabulated mode");
+  const auto& rec = seg.audit_records().front();
+  check(rec.patch_id == 0 && rec.n_shadow > 0,
+        "V2 audit record must compare against non-zero V2 genotype shadow");
+  check(seg.live_shadow_parity_ratio() > 0.25 &&
+            seg.live_shadow_parity_ratio() < 4.0,
+        "live_shadow_parity_ratio must remain well-calibrated after pulse");
+
+  // Part B: With zero tolerance and halt_on_exceed=true, live vs V2 shadow
+  // divergence triggers TerminationCause::AuditDivergence.
+  SimulationConfig cfg_halt = cfg;
+  cfg_halt.layer2.audit.interval_s = 60.0;
+  cfg_halt.layer2.audit.tolerance = 1.0e-6;
+  cfg_halt.layer2.audit.halt_on_exceed = true;
+  cfg_halt.layer2.pulses.clear();
+  cfg_halt.layer2.crypt.supply_mult = 5.0;
+  cfg_halt.layer2.exposed_proximal.supply_mult = 5.0;
+  cfg_halt.layer2.exposed_distal.supply_mult = 5.0;
+  MucusSegment seg_halt;
+  seg_halt.init(cfg_halt);
+  step_n(seg_halt, 12, 60.0);
+  check(seg_halt.termination_cause() == TerminationCause::AuditDivergence,
+        "V2 live audit must halt on AuditDivergence when tolerance exceeded");
+
+  std::cout << "  PASS (records=" << seg.audit_records().size()
+            << ", parity=" << seg.live_shadow_parity_ratio() << ")\n";
+}
+
+// ---------------------------------------------------------------------------
+// 8. Devin #2: Reseeds & try_deposit route into genotype patch outer stratum
+// ---------------------------------------------------------------------------
+void test_devin2_reseed_and_try_deposit_into_genotype_patch() {
+  std::cout << "[test] Devin2_ReseedAndTryDepositIntoGenotypePatch\n";
+
+  SimulationConfig cfg = make_base_option_b_config(4, false);
+  cfg.layer2.inner_penetration = 0.0;
+  cfg.layer2.outer_retention = 0.5;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 10;
+  cfg.layer2.initial_pool_cells = 0;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  const SegmentEcologySummary before = seg.ecology_summary();
+
+  // Valid strain (type == 1 -> strain index 1) enters outer stratum only.
+  Agent valid = Agent::create_default(9001, 1, Vec3{1e-5, 1e-5, 1e-5}, 3.5e-4);
+  check(seg.try_deposit(std::move(valid), 12345ULL),
+        "try_deposit must accept configured strain type");
+  const SegmentEcologySummary after_valid = seg.ecology_summary();
+  check(std::abs((after_valid.outer_cells - before.outer_cells) - 1.0) < 1e-9,
+        "try_deposit must increment genotype outer_cells by +1");
+  check(after_valid.inner_cells == 0.0,
+        "try_deposit must not bypass inner_penetration=0");
+  check(std::abs((after_valid.cells_by_strain[1] - before.cells_by_strain[1]) -
+                 1.0) < 1e-9,
+        "try_deposit must credit exact strain bucket");
+  for (const auto& patch : seg.patches()) {
+    check(patch.colonists.empty(),
+          "genotype patch colonists must remain empty after try_deposit");
+  }
+
+  // Unmapped strain (type == 999) MUST be rejected without mutating stocks.
+  Agent unknown =
+      Agent::create_default(9002, 999, Vec3{1e-5, 1e-5, 1e-5}, 3.5e-4);
+  check(!seg.try_deposit(std::move(unknown), 67890ULL),
+        "try_deposit must reject unmapped strain ID");
+  const SegmentEcologySummary after_unknown = seg.ecology_summary();
+  check(std::abs(after_unknown.outer_cells - after_valid.outer_cells) < 1e-12,
+        "rejected try_deposit must not mutate outer_cells");
+
+  // Conservation ledger must remain closed after subsequent steps.
+  step_n(seg, 15, 60.0);
+  check(seg.ledger_closed(),
+        "conservation ledger must remain closed after try_deposit");
+
+  // Live-slot packet reseed into genotype tabulated patches via pool_phase.
+  SimulationConfig cfg_live = make_base_option_b_config(4, true);
+  cfg_live.layer2.audit.patch_index = 0;
+  cfg_live.layer2.audit.halt_on_exceed = false;
+  cfg_live.layer2.patch_lateral_m = 40.0e-6;
+  cfg_live.layer2.patch_depth_m = 40.0e-6;
+  cfg_live.domain.grid_dx = 10.0e-6;
+  cfg_live.layer2.initial_founder_cells = 20;
+  cfg_live.layer2.contraction_rate_per_min = 6.0;
+  cfg_live.layer2.crypt.disruption_prob = 0.9;
+  cfg_live.layer2.exposed_proximal.disruption_prob = 0.9;
+  cfg_live.layer2.exposed_distal.disruption_prob = 0.9;
+  cfg_live.layer2.agent_loss_fraction = 0.5;
+  cfg_live.layer2.reattach_prob_per_transit = 0.95;
+  cfg_live.layer2.establish_prob_single = 0.95;
+  cfg_live.layer2.establish_ratio = 1.0;
+
+  MucusSegment seg_live;
+  seg_live.init(cfg_live);
+  step_n(seg_live, 12, 60.0);
+  check(seg_live.ledger_closed(),
+        "ledger must close when live-slot packets reseed genotype patches");
+  for (const auto& patch : seg_live.patches()) {
+    if (!patch.live) {
+      check(patch.colonists.empty(),
+            "live-slot reseeds must enter n_outer_by_strain, not colonists");
+    }
+  }
+
+  std::cout << "  PASS (max_err=" << seg.max_ledger_rel_err()
+            << ", live_err=" << seg_live.max_ledger_rel_err() << ")\n";
+}
+
+// ---------------------------------------------------------------------------
+// 9. Devin #3: Partial receptor map checks ONLY the selected colicin receptor
+// ---------------------------------------------------------------------------
+void test_devin3_selected_receptor_partial_map() {
+  std::cout << "[test] Devin3_SelectedReceptorPartialMap\n";
+
+  SimulationConfig cfg = make_base_option_b_config(4, false);
+  cfg.layer2.colicin_receptor = "BtuB";
+  cfg.layer2.colicin_ligand_conc_mol_m3 = 1.0e-9;
+  cfg.layer2.use_dualzone_150um_stratum = true;
+  cfg.layer2.inner_penetration = 0.2;
+  cfg.layer2.outer_retention = 0.8;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+
+  // Strain 0: BtuB-targeting producer
+  SimulationConfig::InitialStrain s_prod;
+  s_prod.type = 0;
+  s_prod.count = 10;
+  s_prod.mu_max = 3.5e-4;
+  s_prod.plasmids.emplace_back("ColE2");
+
+  // Strain 1: Partial receptor map with ONLY FepA knocked down (BtuB omitted ->
+  // default expression 1.0 -> MUST remain BtuB-sensitive!).
+  SimulationConfig::InitialStrain s_fepa_only;
+  s_fepa_only.type = 1;
+  s_fepa_only.count = 10;
+  s_fepa_only.mu_max = 3.5e-4;
+  s_fepa_only.receptor_expression["FepA"] = 0.0;
+
+  // Strain 2: True BtuB-resistant mutant.
+  SimulationConfig::InitialStrain s_btub_res;
+  s_btub_res.type = 2;
+  s_btub_res.count = 10;
+  s_btub_res.mu_max = 3.5e-4;
+  s_btub_res.receptor_expression["BtuB"] = 0.0;
+
+  cfg.initial_strains = {s_prod, s_fepa_only, s_btub_res};
+
+  MucusSegment seg;
+  seg.init(cfg);
+  using enum StrainColicinRole;
+  const auto& roles = seg.strain_roles();
+  check(roles.size() == 3, "expected 3 inferred strain roles");
+  check(roles[0] == Producer, "strain 0 must be Producer");
+  check(roles[1] == Sensitive,
+        "FepA-only knockdown must remain Sensitive to BtuB colicin");
+  check(roles[2] == Resistant,
+        "BtuB knockdown must be Resistant to BtuB colicin");
+
+  for (Int pid = 0; pid < 4; ++pid) {
+    seg.set_patch_strain_counts(pid, {0.0, 0.0, 0.0}, {100.0, 100.0, 100.0});
+  }
+  step_n(seg, 120, 300.0);
+  const SegmentEcologySummary sum = seg.ecology_summary();
+  check(sum.cum_colicin_kills > 1.0,
+        "FepA-only strain must experience active BtuB colicin killing");
+  check(sum.cells_by_strain[1] < sum.cells_by_strain[2],
+        "BtuB-sensitive (FepA-knockdown) strain must decline below BtuB-resistant");
+
+  std::cout << "  PASS (kills=" << sum.cum_colicin_kills
+            << ", s_fepa_only=" << sum.cells_by_strain[1]
+            << ", s_btub_res=" << sum.cells_by_strain[2] << ")\n";
+}
+
+// ---------------------------------------------------------------------------
+// 10. Devin #4: Sub-0.5 fractional stocks across patches must not falsely go extinct
+// ---------------------------------------------------------------------------
+void test_devin4_fractional_stocks_not_extinct() {
+  std::cout << "[test] Devin4_FractionalStocksNotExtinct\n";
+
+  SimulationConfig cfg = make_base_option_b_config(10, true);
+  cfg.layer2.inner_penetration = 0.0;
+  cfg.layer2.outer_retention = 0.9;
+  cfg.layer2.initial_pool_cells = 0;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  for (Int pid = 0; pid < 10; ++pid) {
+    // 0.30 cells per patch rounds to 0 per patch, but sums to 3.0 > 0 cells!
+    seg.set_patch_strain_counts(pid, {0.0, 0.0}, {0.15, 0.15});
+  }
+  step_n(seg, 10, 60.0);
+  check(seg.termination_cause() == TerminationCause::IncompleteUnknown,
+        "positive fractional stocks summing >= 1 must not trigger PopulationStop");
+  check(seg.ecology_summary().outer_cells > 0.0,
+        "fractional stocks must remain alive");
+
+  // True zero stock still triggers PopulationStop cleanly.
+  MucusSegment seg_zero;
+  seg_zero.init(cfg);
+  for (Int pid = 0; pid < 10; ++pid) {
+    seg_zero.set_patch_strain_counts(pid, {0.0, 0.0}, {0.0, 0.0});
+  }
+  seg_zero.step(60.0);
+  check(seg_zero.termination_cause() == TerminationCause::PopulationStop,
+        "exact zero total stock must still trigger PopulationStop");
+
+  std::cout << "  PASS (outer_cells=" << seg.ecology_summary().outer_cells
+            << ")\n";
+}
+
+// ---------------------------------------------------------------------------
+// 11. Devin #5: Separate single vs fragment pool establishment probabilities
+// ---------------------------------------------------------------------------
+void test_devin5_single_vs_fragment_pool_establishment() {
+  std::cout << "[test] Devin5_SingleVsFragmentPoolEstablishment\n";
+
+  auto run_singles = [](Real establish_ratio) -> Real {
+    SimulationConfig cfg = make_base_option_b_config(4, true);
+    cfg.layer2.inner_penetration = 0.0;
+    cfg.layer2.outer_retention = 0.5;
+    cfg.layer2.initial_patch_fraction = 0.0;
+    cfg.layer2.initial_founder_cells = 0;
+    cfg.layer2.initial_pool_cells = 100;
+    cfg.layer2.contraction_rate_per_min = 0.0;
+    cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+    cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+    cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+    cfg.layer2.reattach_prob_per_transit = 0.2;
+    cfg.layer2.establish_prob_single = 0.05;
+    cfg.layer2.establish_ratio = establish_ratio;
+
+    MucusSegment seg;
+    seg.init(cfg);
+    check(seg.pool_fragment_by_strain()[0] == 0.0,
+          "initial seeded singles must not enter fragment pool");
+    step_n(seg, 10, 60.0);
+    return seg.ecology_summary().outer_cells;
+  };
+
+  const Real singles_r1 = run_singles(1.0);
+  const Real singles_r8 = run_singles(8.0);
+  check(singles_r1 > 0.0, "seeded singles must reattach to outer mucus");
+  check(std::abs(singles_r1 - singles_r8) < 1e-12,
+        "single-cell pool establishment must NOT scale with establish_ratio");
+
+  auto run_fragments = [](Real establish_ratio) -> std::pair<Real, Real> {
+    SimulationConfig cfg = make_base_option_b_config(4, true);
+    cfg.layer2.inner_penetration = 0.0;
+    cfg.layer2.outer_retention = 0.5;
+    cfg.layer2.initial_patch_fraction = 1.0;
+    cfg.layer2.initial_founder_cells = 40;
+    cfg.layer2.initial_pool_cells = 0;
+    cfg.layer2.contraction_rate_per_min = 4.0;
+    cfg.layer2.crypt.disruption_prob = 0.5;
+    cfg.layer2.exposed_proximal.disruption_prob = 0.5;
+    cfg.layer2.exposed_distal.disruption_prob = 0.5;
+    cfg.layer2.agent_loss_fraction = 0.3;
+    cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+    cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+    cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+    cfg.layer2.reattach_prob_per_transit = 0.25;
+    cfg.layer2.establish_prob_single = 0.05;
+    cfg.layer2.establish_ratio = establish_ratio;
+
+    MucusSegment seg;
+    seg.init(cfg);
+    step_n(seg, 30, 60.0);
+    const Real frag_pool = seg.pool_fragment_by_strain()[0] +
+                           seg.pool_fragment_by_strain()[1];
+    const Real sing_pool =
+        seg.pool_single_by_strain()[0] + seg.pool_single_by_strain()[1];
+    check(sing_pool == 0.0 && frag_pool > 0.0,
+          "contraction sloughing must populate fragment pool only");
+    return {seg.ecology_summary().outer_cells, frag_pool};
+  };
+
+  const auto [frag_outer_r1, frag_pool_r1] = run_fragments(1.0);
+  const auto [frag_outer_r8, frag_pool_r8] = run_fragments(8.0);
+  check(frag_outer_r8 > frag_outer_r1 && frag_pool_r8 < frag_pool_r1,
+        "fragment pool establishment must increase with establish_ratio");
+
+  std::cout << "  PASS (singles_r1=" << singles_r1 << ", singles_r8="
+            << singles_r8 << ", frag_outer_r1=" << frag_outer_r1
+            << ", frag_outer_r8=" << frag_outer_r8 << ")\n";
+}
+
+// ---------------------------------------------------------------------------
+// 12. Devin #6 & #7: Genotype-aware Layer-3 ColonicChain closure & contract
+// ---------------------------------------------------------------------------
+void test_devin6_7_chain_closure_and_contract() {
+  std::cout << "[test] Devin6_7_ChainClosureAndContract\n";
+
+  // With PR-A4b (#565) and PR-A5 (#566) merged into this branch, ColonicChain
+  // runs genotype_aware_tabulated / PatchTableV2 end-to-end with Outer
+  // deposition and exact chain-level ledger closure, while InnerDirect fails
+  // closed.
+  SimulationConfig chain_cfg = make_base_option_b_config(4, true);
+  chain_cfg.layer3.enabled = true;
+  chain_cfg.layer3.use_patch_table_v2 = true;
+  chain_cfg.layer3.allow_reference_patch_table_v2 = true;
+  chain_cfg.layer3.deposit_stratum = gutibm::DepositStratum::Outer;
+
+  ColonicChain chain;
+  chain.init(chain_cfg);
+  for (int step = 0; step < 5; ++step) {
+    chain.step(300.0);
+    check(chain.termination_cause() == TerminationCause::IncompleteUnknown,
+          "genotype-aware ColonicChain must remain active without closure fault");
+    check(chain.ledger_closed(),
+          "genotype-aware ColonicChain ledger must remain closed");
+  }
+  check(chain.stocks() > 0.0,
+        "genotype-aware ColonicChain must retain positive stocks");
+
+  expect_config_error(
+      [&chain_cfg]() {
+        SimulationConfig bad_cfg = chain_cfg;
+        bad_cfg.layer3.deposit_stratum = gutibm::DepositStratum::InnerDirect;
+        ColonicChain bad_chain;
+        bad_chain.init(bad_cfg);
+      },
+      "ColonicChain must fail closed on InnerDirect in genotype-aware mode");
+
+  std::cout << "  PASS (stocks=" << chain.stocks() << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -726,6 +1091,12 @@ int main() {
   test_adv019_sparse_vs_dense_sign_flip();
   test_area_scaling_and_outer_deposition_contract();
   test_config_parser_and_fail_closed_validation();
+  test_devin1_live_audit_uses_v2_shadow();
+  test_devin2_reseed_and_try_deposit_into_genotype_patch();
+  test_devin3_selected_receptor_partial_map();
+  test_devin4_fractional_stocks_not_extinct();
+  test_devin5_single_vs_fragment_pool_establishment();
+  test_devin6_7_chain_closure_and_contract();
   std::cout << "ALL layer2_lattice_colicin TESTS PASSED\n";
   return 0;
 }

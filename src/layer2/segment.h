@@ -45,6 +45,7 @@ extern "C" {
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -358,6 +359,12 @@ class MucusSegment {
   [[nodiscard]] const std::vector<Real>& pool_by_strain() const {
     return pool_by_strain_;
   }
+  [[nodiscard]] const std::vector<Real>& pool_single_by_strain() const {
+    return pool_single_by_strain_;
+  }
+  [[nodiscard]] const std::vector<Real>& pool_fragment_by_strain() const {
+    return pool_fragment_by_strain_;
+  }
   [[nodiscard]] const std::vector<StrainColicinRole>& strain_roles() const {
     return strain_roles_;
   }
@@ -430,14 +437,24 @@ class MucusSegment {
   // Option B (PR-A3) genotype-aware dual-stratum & 2D lattice helpers
   // implemented in segment_lattice.cpp.
   void init_genotype_tabulated();
+  void seed_continuous_pool_from_packets(size_t n_strains);
   void step_genotype_tabulated(Real dt);
   void apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
                                       Int& washed,
                                       Int& killed);
+  [[nodiscard]] std::optional<size_t> strain_index_for_type(
+      Int strain_type) const noexcept;
+  [[nodiscard]] bool insert_agents_into_genotype_patch(
+      Patch& dest, const std::vector<Agent>& cells);
+  [[nodiscard]] bool is_population_extinct() const;
+  void reset_live_genotype_shadow_from_live(Int patch_id);
+  void audit_check_genotype();
   void update_live_shadow_genotype(Int patch_id, Real dt);
-  [[nodiscard]] Real apply_genotype_pool_phase(Real dt,
-                                               const std::vector<Real>& d_pool,
-                                               Int active_tabulated);
+  [[nodiscard]] Real apply_genotype_pool_phase(
+      Real dt,
+      const std::vector<Real>& d_pool_single,
+      const std::vector<Real>& d_pool_fragment,
+      Int active_tabulated);
   void step_live_slots_genotype(Real dt, Real contraction_rate_per_s);
   [[nodiscard]] Real total_continuous_cells() const;
   [[nodiscard]] uint64_t hash_genotype_state(uint64_t h) const;
@@ -494,6 +511,8 @@ class MucusSegment {
   std::string patch_table_version_;
   std::vector<StrainColicinRole> strain_roles_;
   std::vector<Real> pool_by_strain_;
+  std::vector<Real> pool_single_by_strain_;
+  std::vector<Real> pool_fragment_by_strain_;
   ContinuousSegmentLedger cont_ledger_;
   Real f_producer_initial_ = 0.0;
   Real cum_sos_lyses_ = 0.0;
