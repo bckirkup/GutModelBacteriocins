@@ -1751,6 +1751,58 @@ void test_prophage_fixture_and_required_species() {
   std::cout << "  test_prophage_fixture_and_required_species: PASSED\n";
 }
 
+void test_luminal_robin_rejects_carbon_z_gradient() {
+  SimulationConfig incompatible = InputParser::default_config();
+  incompatible.mucus_dualzone.lumen_top_carbon_robin = true;
+  bool rejected = false;
+  try {
+    InputParser::finalize_config(incompatible);
+  } catch (const ConfigError& error) {
+    rejected = std::string(error.what())
+        == "mucus_dualzone.lumen_top_carbon_robin cannot be combined with "
+           "carbon_z_gradient=true";
+  }
+  assert(rejected);
+
+  SimulationConfig compatible = incompatible;
+  assert(InputParser::apply_flat_key(
+      compatible, "carbon_z_gradient", "false"));
+  InputParser::finalize_config(compatible);
+  const auto carbon = std::ranges::find_if(
+      compatible.chemicals,
+      [](const ChemicalSpec& spec) { return spec.name == species::CARBON; });
+  assert(carbon != compatible.chemicals.end());
+  assert(carbon->luminal_robin_enabled);
+  std::cout << "  test_luminal_robin_rejects_carbon_z_gradient: PASSED\n";
+}
+
+void test_dualzone_requires_outer_mucus_layer() {
+  SimulationConfig standalone = InputParser::default_config();
+  standalone.mucus_dualzone.enabled = true;
+  bool rejected = false;
+  try {
+    InputParser::finalize_config(standalone);
+  } catch (const ConfigError& error) {
+    rejected = std::string(error.what())
+        == "mucus_dualzone.enabled requires mucus domain z-depth greater than "
+           "mucus_dualzone.inner_thickness_m";
+  }
+  assert(rejected);
+
+  SimulationConfig intended_patch = InputParser::default_config();
+  intended_patch.layer2.enabled = true;
+  intended_patch.layer2.patch_depth_m = 150.0e-6;
+  intended_patch.mucus_dualzone.enabled = true;
+  InputParser::finalize_config(intended_patch);
+
+  SimulationConfig intended_chain = InputParser::default_config();
+  intended_chain.layer3.enabled = true;
+  intended_chain.layer2.patch_depth_m = 150.0e-6;
+  intended_chain.mucus_dualzone.enabled = true;
+  InputParser::finalize_config(intended_chain);
+  std::cout << "  test_dualzone_requires_outer_mucus_layer: PASSED\n";
+}
+
 int main() {
   std::cout << "=== Input Parser Example Tests ===\n";
   test_single_colony_example();
@@ -1818,6 +1870,8 @@ int main() {
   test_spec14_bacteriocin_and_btub_decoupling_keys();
   test_qssa_namespaced_keys_and_object();
   test_prophage_fixture_and_required_species();
+  test_luminal_robin_rejects_carbon_z_gradient();
+  test_dualzone_requires_outer_mucus_layer();
   std::cout << "All input parser example tests passed.\n";
   return 0;
 }

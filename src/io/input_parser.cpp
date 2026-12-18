@@ -957,6 +957,14 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
           "config key 'mucus_dualzone.lumen_top_carbon_transfer_m_per_s' must "
           "be finite and non-negative");
     }
+    const Real mucus_depth = cfg.layer2.enabled || cfg.layer3.enabled
+        ? cfg.layer2.patch_depth_m
+        : cfg.domain.hi[2] - cfg.domain.lo[2];
+    if (mdz.enabled && mdz.inner_thickness_m >= mucus_depth) {
+      throw ConfigError(
+          "mucus_dualzone.enabled requires mucus domain z-depth greater than "
+          "mucus_dualzone.inner_thickness_m");
+    }
   }
   if (const Int carbon_idx =
           find_chemical_spec(cfg.chemicals, species::CARBON);
@@ -989,6 +997,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         cfg.carbon_epithelial_boundary,
         cfg.carbon_epithelial_transfer_coeff, cfg.carbon_epithelial_flux);
     if (cfg.mucus_dualzone.lumen_top_carbon_robin) {
+      if (carbon.z_gradient_enabled) {
+        throw ConfigError(
+            "mucus_dualzone.lumen_top_carbon_robin cannot be combined with "
+            "carbon_z_gradient=true");
+      }
       carbon.luminal_robin_enabled = true;
       carbon.luminal_boundary_conc =
           cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3;

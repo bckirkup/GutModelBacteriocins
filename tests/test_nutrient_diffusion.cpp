@@ -931,6 +931,37 @@ void test_single_z_luminal_robin_closes_single_cell_equation() {
   std::cout << "  test_single_z_luminal_robin_closes_single_cell_equation: PASSED\n";
 }
 
+void test_luminal_robin_top_exchange_and_inventory_closure() {
+  Domain domain = make_domain(3, 3, 8);
+  ChemicalSpec spec = diffusing_species(1.0e-9, 0.0, 0.0);
+  spec.name = species::CARBON;
+  spec.luminal_robin_enabled = true;
+  spec.luminal_boundary_conc = 1.0e-2;
+  spec.luminal_transfer_coeff = 2.0e-6;
+  ChemicalField chem;
+  chem.init(domain, {spec});
+  const Real before = inventory(chem, domain);
+
+  chem.apply_diffusion(domain, 60.0);
+  chem.flux_accounting().commit_boundary_and_reaction_step();
+
+  const Real after = inventory(chem, domain);
+  const Real recorded = chem.flux_accounting().boundary_interval[0];
+  const Int top = domain.cell_index(1, 1, domain.nz() - 1);
+  const Int below = domain.cell_index(1, 1, domain.nz() - 2);
+  const Real top_conc = chem.conc(0, top);
+  const Real below_conc = chem.conc(0, below);
+  const Real tolerance =
+      1.0e-12 * (std::abs(before) + std::abs(after) + std::abs(recorded)
+                 + 1.0e-30);
+  assert(recorded > 0.0);
+  assert(top_conc > 0.0);
+  assert(top_conc < spec.luminal_boundary_conc);
+  assert(top_conc > below_conc);
+  assert(std::abs((after - before) - recorded) < tolerance);
+  std::cout << "  test_luminal_robin_top_exchange_and_inventory_closure: PASSED\n";
+}
+
 void test_boundary_accounting_is_boundary_concentration_sensitive() {
   Domain domain = make_domain(5, 4, 6);
   std::array<Real, 3> boundary_values = {0.25, 1.0, 4.0};
@@ -1279,6 +1310,7 @@ int main() {
   test_large_timestep_is_positive_and_finite();
   test_boundary_accounting_closes_diffusion_only_inventory();
   test_single_z_luminal_robin_closes_single_cell_equation();
+  test_luminal_robin_top_exchange_and_inventory_closure();
   test_boundary_accounting_is_boundary_concentration_sensitive();
   test_gradient_boundary_accounting_is_nonzero();
   test_delivery_boundary_conservation_and_sensitivity();
