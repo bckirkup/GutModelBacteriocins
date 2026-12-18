@@ -40,6 +40,11 @@ def submitter():
     return load_module("adv013_submitter_test", EXPERIMENT / "submit_cpu_spot.py")
 
 
+@pytest.fixture(scope="module")
+def collector():
+    return load_module("adv013_collector_test", EXPERIMENT / "collect_adv013_results.py")
+
+
 def test_campaign_shape_and_pairing(generator) -> None:
     cells = generator.generate_cells()
     assert len(cells) == 540
@@ -194,6 +199,15 @@ def test_full_submission_cost_gate_is_fail_closed(submitter, generator, tmp_path
     evidence = submitter.enforce_full_cost_gate(cells, record)
     assert evidence["equivalent_24h_cells"] == pytest.approx(960.0)
     assert evidence["projected_cost_usd_upper_bound"] < 15.0
+
+
+def test_results_directory_validation_accepts_external_and_current_directory(collector, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    external = collector.prepare_results_directory(tmp_path / "results")
+    assert external.is_dir()
+    monkeypatch.chdir(tmp_path)
+    current = collector.prepare_results_directory(Path("."))
+    assert current == Path(".")
+    assert current.is_dir()
 
 
 def test_no_raw_hdf5_is_committed_in_experiment() -> None:
