@@ -1802,6 +1802,14 @@ uint64_t MucusSegment::fingerprint() const {
   return h;
 }
 
+void MucusSegment::set_patch_status_for_testing(Int patch_id,
+                                                PatchStatus status) {
+  if (patch_id < 0 || static_cast<size_t>(patch_id) >= patches_.size()) {
+    throw ConfigError("set_patch_status_for_testing patch_id out of range");
+  }
+  patches_[static_cast<size_t>(patch_id)].status = status;
+}
+
 Real MucusSegment::colicin_ligand_conc_mol_m3_for_testing() const {
   return cfg_->layer2.colicin_ligand_conc_mol_m3;
 }

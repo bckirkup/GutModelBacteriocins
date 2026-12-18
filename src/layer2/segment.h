@@ -267,6 +267,7 @@ class MucusSegment {
   // Test hook: permute the per-step patch iteration order. Under G3 the
   // trajectory must be identical for any permutation.
   void permute_patch_order_for_testing(const std::vector<Int>& order);
+  void set_patch_status_for_testing(Int patch_id, PatchStatus status);
 
   // Test-only readback of the effective Layer-2 receptor-ligand concentration
   // after Layer-3 region inheritance/override resolution.

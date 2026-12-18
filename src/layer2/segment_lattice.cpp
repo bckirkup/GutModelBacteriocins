@@ -190,6 +190,7 @@ struct PatchStepResult {
   std::vector<Real> emig_each_neighbor;
   std::vector<Real> emig_to_pool_single;
   std::vector<Real> emig_to_pool_fragment;
+  Real emig_single_fraction = 1.0;
   Real births = 0.0;
   Real sos_lyses = 0.0;
   Real colicin_kills = 0.0;
@@ -307,6 +308,7 @@ struct SheddingRates {
   const Real r_shed_base = shed.wash_single + shed.contract_fragment;
   const Real single_share =
       (r_shed_base > 0.0) ? (shed.wash_single / r_shed_base) : 1.0;
+  res.emig_single_fraction = single_share;
 
   using enum StrainColicinRole;
   for (size_t s = 0; s < n_strains; ++s) {
@@ -370,16 +372,20 @@ void add_vector_scaled(std::vector<Real>& dst,
 
 void scatter_moore_neighbors(const Patch& source,
                              const std::vector<Real>& emig_each,
+                             Real single_fraction,
                              const Layer2Config& c,
                              std::vector<Patch>& patches,
-                             std::vector<Real>& d_pool_fallback) noexcept {
+                             std::vector<Real>& d_pool_single,
+                             std::vector<Real>& d_pool_fragment) noexcept {
   for (const auto& [dx, dy] : kMooreOffsets) {
     const Int nb_idx = neighbor_patch_index(source.ix, source.iy, dx, dy, c);
     Patch& nb = patches[static_cast<size_t>(nb_idx)];
-    const bool nb_receives = !nb.live && nb.status == PatchStatus::Active;
-    std::vector<Real>& target =
-        nb_receives ? nb.n_outer_by_strain : d_pool_fallback;
-    add_vector_scaled(target, emig_each, 1.0);
+    if (!nb.live && nb.status == PatchStatus::Active) {
+      add_vector_scaled(nb.n_outer_by_strain, emig_each, 1.0);
+      continue;
+    }
+    add_vector_scaled(d_pool_single, emig_each, single_fraction);
+    add_vector_scaled(d_pool_fragment, emig_each, 1.0 - single_fraction);
   }
 }
 
@@ -971,8 +977,9 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
       d_pool_fragment[s] += r.emig_to_pool_fragment[s];
     }
     if (c.lattice_enabled) {
-      scatter_moore_neighbors(patch, r.emig_each_neighbor, c, patches_,
-                              d_pool_single);
+      scatter_moore_neighbors(patch, r.emig_each_neighbor,
+                              r.emig_single_fraction, c, patches_,
+                              d_pool_single, d_pool_fragment);
     }
     step_births += r.births;
     step_sos += r.sos_lyses;

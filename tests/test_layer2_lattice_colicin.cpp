@@ -1023,6 +1023,46 @@ std::pair<Real, Real> run_fragment_pool_establishment(Real establish_ratio) {
   return {seg.ecology_summary().outer_cells, frag_pool};
 }
 
+void test_blocked_neighbor_fallback_preserves_fragment_channel() {
+  std::cout << "[test] BlockedNeighborFallbackPreservesFragmentChannel\n";
+
+  SimulationConfig cfg = make_base_option_b_config(9, true);
+  cfg.layer2.lattice_enabled = true;
+  cfg.layer2.lattice_nx = 3;
+  cfg.layer2.lattice_ny = 3;
+  cfg.layer2.lattice_p_local = 1.0;
+  cfg.layer2.lattice_periodic_bc = false;
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_founder_cells = 0;
+  cfg.layer2.crypt = {0.0, 1.0, 1.0e-3, 1.0};
+  cfg.layer2.exposed_proximal = {1.0, 1.0, 1.0e-3, 1.0};
+  cfg.layer2.exposed_distal = {0.0, 1.0, 1.0e-3, 1.0};
+  cfg.layer2.contraction_rate_per_min = 60.0;
+  cfg.layer2.agent_loss_fraction = 0.5;
+  cfg.layer2.transit_half_life_s = 1.0e12;
+  cfg.layer2.reattach_prob_per_transit = 0.0;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  seg.set_allow_empty_survival(true);
+  constexpr Int center = 4;
+  for (Int patch = 0; patch < 9; ++patch) {
+    if (patch != center) {
+      seg.set_patch_status_for_testing(patch, gutibm::PatchStatus::SpatialHalted);
+    }
+  }
+  seg.set_patch_strain_counts(center, {0.0, 0.0}, {100.0, 0.0});
+  seg.step(kBioDt);
+
+  check(seg.pool_single_by_strain()[0] > 0.0,
+        "blocked lattice neighbors must still export single-cell packets");
+  check(seg.pool_fragment_by_strain()[0] > 0.0,
+        "blocked lattice neighbors must preserve the contraction-fragment "
+        "channel instead of relabeling every fallback cell as single");
+  std::cout << "  PASS (single=" << seg.pool_single_by_strain()[0]
+            << ", fragment=" << seg.pool_fragment_by_strain()[0] << ")\n";
+}
+
 void test_devin5_single_vs_fragment_pool_establishment() {
   std::cout << "[test] Devin5_SingleVsFragmentPoolEstablishment\n";
 
@@ -1127,6 +1167,7 @@ int main() {
   test_devin2_reseed_and_try_deposit_into_genotype_patch();
   test_devin3_selected_receptor_partial_map();
   test_devin4_fractional_stocks_not_extinct();
+  test_blocked_neighbor_fallback_preserves_fragment_channel();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();
   test_checkpoint_rejects_changed_lattice_dimensions();
