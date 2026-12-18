@@ -93,6 +93,7 @@ ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real 
   bool applied_vbf_on_gpu = false;
   if (in.gpu_active && !reactions_on_device) {
     in.chem_gpu.sync_reactions_to_device(in.chem);
+    reactions_on_device = true;
   }
   if (in.gpu_active) {
     in.chem_gpu.reset_vbf_totals();
