@@ -186,9 +186,24 @@
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -258,52 +273,146 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
         "literature_target_definition": "Earley 2019 Table 1: median total bacterial 16S copy number per mg mucus, HC n=20, median 4.25e7, IQR width 1.26e8",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
         },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05,
         "total_community_density_cells_ml": 100000000.0
       },
       "n_replicates": 20,
@@ -509,9 +618,24 @@
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -581,54 +705,148 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
         "literature_target_definition": "Lyra Methods: log10 genomes per gram wet weight, accounting for standard-species genome size and 16S rDNA copy number",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "region": "cecum",
         "region_label": "right/ascending",
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
         },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05,
         "terminal_window": "66-72 h median per seed"
       },
       "n_replicates": 20,
@@ -836,9 +1054,24 @@
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -908,54 +1141,148 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
         "literature_target_definition": "Lyra Methods: log10 genomes per gram wet weight, accounting for standard-species genome size and 16S rDNA copy number",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "region": "descending",
         "region_label": "left/descending-sigmoid",
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
         },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05,
         "terminal_window": "66-72 h median per seed"
       },
       "n_replicates": 20,
@@ -988,8 +1315,8 @@
           "converter": "convert_mucus_strata",
           "parameters": {
             "aggregation": "mean",
-            "deep_boundary_m": 3e-05,
-            "mucus_thickness_m": 6e-05,
+            "deep_boundary_m": 7.5e-05,
+            "mucus_thickness_m": 0.00015,
             "n_deep_points": 1.0,
             "n_superficial_points": 1.0
           },
@@ -1141,14 +1468,29 @@
       "empirical_unit": "relative_abundance_percent",
       "evidence_provenance": {
         "base_layer3_config": "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json",
-        "depth_profile": "flat depth-blind Layer-3 profile at z=15 and 45 um within the locked 60 um patch depth",
+        "depth_profile": "flat depth-blind Layer-3 profile at z=37.5 and 112.5 um within the inherited 150 um tabulated patch depth (boundary at 75 um)",
         "engine_scope_limitations": [
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -1218,52 +1560,146 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "pooling": "mucosal-area-weighted cecum+transverse+descending terminal 6 h medians",
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
-        }
+        },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05
       },
       "n_replicates": 20,
       "notes": "Central-range agreement would still be partial because of the numerator proxy.",
@@ -1295,8 +1731,8 @@
           "converter": "convert_mucus_strata",
           "parameters": {
             "aggregation": "mean",
-            "deep_boundary_m": 3e-05,
-            "mucus_thickness_m": 6e-05,
+            "deep_boundary_m": 7.5e-05,
+            "mucus_thickness_m": 0.00015,
             "n_deep_points": 1.0,
             "n_superficial_points": 1.0
           },
@@ -1450,14 +1886,29 @@
       "empirical_unit": "relative_abundance_percent",
       "evidence_provenance": {
         "base_layer3_config": "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json",
-        "depth_profile": "flat depth-blind Layer-3 profile at z=15 and 45 um within the locked 60 um patch depth",
+        "depth_profile": "flat depth-blind Layer-3 profile at z=37.5 and 112.5 um within the inherited 150 um tabulated patch depth (boundary at 75 um)",
         "engine_scope_limitations": [
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -1527,52 +1978,146 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "pooling": "descending-region terminal 6 h medians only, matching the distal Ringel target",
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
-        }
+        },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05
       },
       "n_replicates": 20,
       "notes": "This is a lower-bound proxy for phylum Proteobacteria and cannot legitimately pass as an exact phylum measurement.",
@@ -1603,8 +2148,8 @@
           "converter": "convert_mucus_strata",
           "parameters": {
             "aggregation": "mean",
-            "deep_boundary_m": 3e-05,
-            "mucus_thickness_m": 6e-05,
+            "deep_boundary_m": 7.5e-05,
+            "mucus_thickness_m": 0.00015,
             "n_deep_points": 1.0,
             "n_superficial_points": 1.0
           },
@@ -1718,14 +2263,29 @@
       "empirical_unit": "superficial_to_deep_ratio",
       "evidence_provenance": {
         "base_layer3_config": "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json",
-        "depth_profile": "flat depth-blind Layer-3 profile at z=15 and 45 um within the locked 60 um patch depth",
+        "depth_profile": "flat depth-blind Layer-3 profile at z=37.5 and 112.5 um within the inherited 150 um tabulated patch depth (boundary at 75 um)",
         "engine_scope_limitations": [
           "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
           "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
           "Layer-3 regional observables are depth-blind and provide no z coordinate",
+          "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits",
           "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
         ],
         "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+        "explicit_engine_defaults": {
+          "metabolism.acetate_pKa": 4.76,
+          "metabolism.acid_inhibition_max": 0.8,
+          "oxygen.anaerobic_carbon_cost_factor": 4.1,
+          "oxygen.anaerobic_mu_factor": 0.55,
+          "oxygen.ferm_acid_yield": 1.0
+        },
+        "hardcoded_agent_constants": {
+          "agent_km_carbon_mol_m3": 0.005,
+          "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+          "cell_density_kg_m3": 1100.0,
+          "initial_agent_radius_m": 5e-07,
+          "initial_agent_wet_mass_kg": 5.759586531581286e-16
+        },
         "host_preset_regions": [
           {
             "background_scfa_mol_m3": 125,
@@ -1795,52 +2355,146 @@
         ],
         "layer2_patch_table_numerics": {
           "agent_loss_fraction": 0.2,
+          "bloom_factor": 100.0,
+          "bloom_sustain_s": 3600.0,
+          "cell_radius_m": 5e-07,
           "contraction_rate_per_min": 0.5,
+          "crypt_disruption_prob": 0.07,
           "crypt_fraction": 0.1,
+          "crypt_single_cell_loss_per_h": 0.02,
+          "crypt_supply_mult": 2.0,
+          "distal_disruption_prob": 0.5,
           "distal_fraction": 0.45,
+          "distal_single_cell_loss_per_h": 0.2,
+          "distal_supply_mult": 0.5,
           "establish_prob_single": 0.01,
           "establish_ratio": 10.0,
           "initial_founder_cells": 20,
           "initial_patch_fraction": 0.01,
+          "invalid_patch_fraction_stop": 1.0,
+          "live_oxygen_preset": "tissue_robin_healthy",
+          "live_physics_mode": "inherit",
+          "mucus_thickness_m": 0.0002,
+          "n_patches": 400,
+          "occupancy_min_agents": 1,
+          "patch_depth_m": 0.00015,
+          "patch_lateral_m": 0.0003,
+          "proximal_disruption_prob": 0.5,
           "proximal_fraction": 0.45,
+          "proximal_single_cell_loss_per_h": 0.1,
+          "proximal_supply_mult": 1.0,
           "reattach_prob_per_transit": 0.05,
+          "spatial_packing_fraction": 0.6,
           "transit_half_life_h": 4.0
         },
         "layer3_chain_numerics": {
           "alpha_hapc_per_min": 0.2,
+          "cecum_contraction_k0_per_min": 0.5,
+          "cecum_lumen_carbon_mol_m3": 0.008,
+          "cecum_outflow_survival": 0.92,
+          "cecum_ph": 6.25,
+          "descending_contraction_k0_per_min": 0.3,
+          "descending_lumen_carbon_mol_m3": 0.0025,
+          "descending_outflow_survival": 0.88,
+          "descending_ph": 6.8,
+          "enabled": true,
           "f_edge": 0.2,
+          "flatness_bound": 4.0,
           "hapc_antegrade_fraction": 0.95,
           "hapc_day_fraction": 0.8,
+          "hapc_day_start_h": 8.0,
           "hapc_rate_per_day": 6.0,
+          "host_preset": "human_mri",
           "lumen_seed_cells": 3000,
           "n_patches_per_region": 400,
-          "reattach_p0": 0.0005
+          "purge_at_s": -1.0,
+          "purge_fraction": 0.9,
+          "reattach_p0": 0.0005,
+          "summary_interval_steps": 60,
+          "transverse_contraction_k0_per_min": 0.4,
+          "transverse_lumen_carbon_mol_m3": 0.005,
+          "transverse_outflow_survival": 0.9,
+          "transverse_ph": 6.6,
+          "uniform_profile": false
+        },
+        "layer3_effective_runtime": {
+          "lumen_anaerobic_maintenance_factor": 5.5,
+          "lumen_carbon_maintenance_rate": 2.1e-05,
+          "purge_at_s": -1,
+          "purge_fraction": 0.9,
+          "scale_pool_exit_by_area_fraction": false
         },
         "layer3_manifest": "experiments/adv015_held_out_scoring/evidence/layer3_run_manifest.json",
+        "patch_grid_area_fractions_unclamped": {
+          "cecum": 0.0004137931034482758,
+          "descending": 0.0003130434782608695,
+          "transverse": 0.00036734693877551013
+        },
+        "patch_table_ladder_provenance": {
+          "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+          "ladder_domain_um": [
+            200.0,
+            200.0,
+            100.0
+          ],
+          "ladder_volume_ml": 4e-06,
+          "mu_frac_rows": [
+            0.029,
+            0.083,
+            0.082,
+            0.197,
+            0.189
+          ],
+          "peak_agent_rows": [
+            100,
+            100,
+            122,
+            1063,
+            9046
+          ],
+          "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+          "supply_mult_rows": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
+        },
         "pooling": "mucosal-area-weighted cecum+transverse+descending terminal 6 h medians",
         "regional_terminal_state": {
           "cecum": {
+            "endpoint_external_arrivals_across_seeds": 53.0,
+            "endpoint_pool_reseeds_across_seeds": 142.0,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0189820515993695,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.4703454885305,
             "terminal_median_acid_inhibition_block_across_seeds": 0.5296545114695,
             "terminal_median_occ_frac_across_seeds": 0.045,
-            "terminal_median_patch_cells_across_seeds": 25.0
+            "terminal_median_patch_cells_across_seeds": 25.0,
+            "terminal_median_pool_cells_across_seeds": 105.5
           },
           "descending": {
+            "endpoint_external_arrivals_across_seeds": 95.0,
+            "endpoint_pool_reseeds_across_seeds": 0.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.0,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.787568477226,
             "terminal_median_acid_inhibition_block_across_seeds": 0.212431522774,
             "terminal_median_occ_frac_across_seeds": 0.0025,
-            "terminal_median_patch_cells_across_seeds": 1.0
+            "terminal_median_patch_cells_across_seeds": 1.0,
+            "terminal_median_pool_cells_across_seeds": 14.0
           },
           "transverse": {
+            "endpoint_external_arrivals_across_seeds": 111.0,
+            "endpoint_pool_reseeds_across_seeds": 20.5,
             "endpoint_to_terminal_median_ratio_across_seeds": 1.180742485942901,
             "terminal_median_acid_growth_multiplier_across_seeds": 0.667158947951,
             "terminal_median_acid_inhibition_block_across_seeds": 0.332841052049,
             "terminal_median_occ_frac_across_seeds": 0.0125,
-            "terminal_median_patch_cells_across_seeds": 6.0
+            "terminal_median_patch_cells_across_seeds": 6.0,
+            "terminal_median_pool_cells_across_seeds": 37.5
           }
-        }
+        },
+        "simulated_patch_area_m2_per_region": 3.5999999999999994e-05
       },
       "n_replicates": 20,
       "notes": "A ratio of exactly 1 is the structural depth-blind prediction, not evidence of biological mixing.",

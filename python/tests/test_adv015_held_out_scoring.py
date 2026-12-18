@@ -124,6 +124,28 @@ def test_adv015_conversion_provenance_non_empty_and_typed() -> None:
             assert record["target_id"] in entry["target_ids"]
 
 
+def test_adv015_depth_blind_strata_use_tabulated_patch_geometry() -> None:
+    payload = load_scores_json()
+    record = next(item for item in payload["records"] if item["target_id"] == "MUC-16S-05")
+    strata = next(
+        entry
+        for entry in record["conversion_provenance"]
+        if entry["converter"] == "convert_mucus_strata"
+    )
+    assert math.isclose(
+        float(strata["parameters"]["mucus_thickness_m"]),
+        150.0e-6,
+        rel_tol=0.0,
+        abs_tol=1e-15,
+    )
+    assert math.isclose(
+        float(strata["parameters"]["deep_boundary_m"]),
+        75.0e-6,
+        rel_tol=0.0,
+        abs_tol=1e-15,
+    )
+
+
 def test_adv015_json_schema_and_verdicts() -> None:
     payload = load_scores_json()
     assert payload["schema_version"] == "adv015_held_out_scores_v1"
@@ -198,6 +220,11 @@ def test_adv015_committed_seed_ledgers_have_required_replication() -> None:
     assert all(int(row["rc"]) == 0 for row in spat_rows)
     assert all(int(row["ledger_closed"]) == 1 for row in layer3_rows)
     assert all(float(row["terminal_median_cfu_ml"]) >= 0.0 for row in layer3_rows)
+    assert all(float(row["terminal_median_pool_cells"]) >= 0.0 for row in layer3_rows)
+    assert all(float(row["endpoint_external_arrivals_cum"]) >= 0.0 for row in layer3_rows)
+    assert any(float(row["endpoint_external_arrivals_cum"]) > 0.0 for row in layer3_rows)
+    assert all(float(row["endpoint_pool_reseeds_cum"]) >= 0.0 for row in layer3_rows)
+    assert any(float(row["endpoint_pool_reseeds_cum"]) > 0.0 for row in layer3_rows)
     assert all(float(row["reached_time_s"]) > 0.0 for row in spat_rows)
     assert all(float(row["reached_time_s"]) <= float(row["requested_time_s"]) + 1e-6 for row in spat_rows)
     assert all(int(row["horizon_completed"]) in {0, 1} for row in spat_rows)
@@ -255,8 +282,36 @@ def test_adv015_manifests_record_exact_locked_physics_pins() -> None:
     defaults = layer3_manifest["explicit_engine_defaults"]
     assert math.isclose(defaults["metabolism.acid_inhibition_max"], 0.8, rel_tol=0.0, abs_tol=1e-12)
     assert math.isclose(defaults["metabolism.acetate_pKa"], 4.76, rel_tol=0.0, abs_tol=1e-12)
+    assert math.isclose(defaults["oxygen.anaerobic_mu_factor"], 0.55, rel_tol=0.0, abs_tol=1e-12)
+    assert math.isclose(defaults["oxygen.anaerobic_carbon_cost_factor"], 4.1, rel_tol=0.0, abs_tol=1e-12)
+    assert math.isclose(defaults["oxygen.ferm_acid_yield"], 1.0, rel_tol=0.0, abs_tol=1e-12)
+    hardcoded = layer3_manifest["hardcoded_agent_constants"]
+    assert math.isclose(hardcoded["agent_km_carbon_mol_m3"], 5.0e-3, rel_tol=0.0, abs_tol=1e-15)
+    assert "lineage exemplar" in hardcoded["biomass_note"]
+    assert math.isclose(hardcoded["initial_agent_wet_mass_kg"], 5.759586531581286e-16, rel_tol=1e-12, abs_tol=0.0)
+    ladder = layer3_manifest["patch_table_ladder_provenance"]
+    assert ladder["ladder_domain_um"] == [200.0, 200.0, 100.0]
+    assert math.isclose(ladder["ladder_volume_ml"], 4.0e-6, rel_tol=0.0, abs_tol=1e-15)
+    patch = layer3_manifest["layer2_patch_table_numerics"]
+    assert math.isclose(patch["patch_lateral_m"], 300.0e-6, rel_tol=0.0, abs_tol=1e-15)
+    assert math.isclose(patch["patch_depth_m"], 150.0e-6, rel_tol=0.0, abs_tol=1e-15)
+    assert math.isclose(patch["mucus_thickness_m"], 200.0e-6, rel_tol=0.0, abs_tol=1e-15)
+    assert patch["occupancy_min_agents"] == 1
+    coverage = layer3_manifest["patch_grid_area_fractions_unclamped"]
+    assert set(coverage) == {"cecum", "transverse", "descending"}
+    assert all(0.0 < float(value) < 1.0 for value in coverage.values())
+    assert math.isclose(coverage["cecum"], 3.6e-5 / 0.087, rel_tol=1e-12, abs_tol=0.0)
+    assert math.isclose(coverage["transverse"], 3.6e-5 / 0.098, rel_tol=1e-12, abs_tol=0.0)
+    assert math.isclose(coverage["descending"], 3.6e-5 / 0.115, rel_tol=1e-12, abs_tol=0.0)
+    runtime = layer3_manifest["layer3_effective_runtime"]
+    assert runtime["scale_pool_exit_by_area_fraction"] is False
+    assert math.isclose(runtime["lumen_carbon_maintenance_rate"], 2.1e-5, rel_tol=1e-12, abs_tol=0.0)
     assert any(
         "applies undissociated-acetate inhibition unconditionally" in item
+        for item in layer3_manifest["engine_scope_limitations"]
+    )
+    assert any(
+        "try_deposit" in item and "local pool packets" in item
         for item in layer3_manifest["engine_scope_limitations"]
     )
     corrinoid = spat_manifest["locked_corrinoid_numerics"]

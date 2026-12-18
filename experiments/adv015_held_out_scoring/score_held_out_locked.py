@@ -126,12 +126,57 @@ LOCKED_PHYSICS_PINS: dict[str, Any] = {
 }
 
 # Engine defaults made explicit in Layer-3 inputs because the non-live chain
-# uses them even when the enable flag is false.  They are exact parser defaults,
-# not retuned scoring parameters.
+# resolves them into luminal physiology while the engine provenance does not
+# expose them all.  They are exact parser defaults, not retuned scoring parameters.
 LAYER3_EXPLICIT_ENGINE_DEFAULTS: dict[str, Any] = {
     "metabolism.acid_inhibition_max": 0.8,
     "metabolism.acetate_pKa": 4.76,
+    "oxygen.anaerobic_mu_factor": 0.55,
+    "oxygen.anaerobic_carbon_cost_factor": 4.1,
+    "oxygen.ferm_acid_yield": 1.0,
 }
+
+# Engine-resolved constants that are not configurable through the non-live
+# Layer-3 input surface at the locked execution SHA.  They determine the
+# luminal Monod half-saturation and the scale of the carbon budget, so they are
+# evidence provenance rather than adjustable scoring parameters.
+LAYER3_HARDCODED_AGENT_CONSTANTS: dict[str, Any] = {
+    "agent_km_carbon_mol_m3": 5.0e-3,
+    "initial_agent_radius_m": 0.5e-6,
+    "cell_density_kg_m3": 1100.0,
+    "initial_agent_wet_mass_kg": 5.759586531581286e-16,
+    "biomass_note": "luminal growth uses each lineage exemplar's current biomass; radius and biomass vary through growth/division",
+}
+
+PATCH_TABLE_LADDER_PROVENANCE: dict[str, Any] = {
+    "source": "docs/CARBON_LADDER_CAMPAIGN.md (#314, commit a115447), compiled into src/layer2/patch_table.h",
+    "ladder_domain_um": [200.0, 200.0, 100.0],
+    "ladder_volume_ml": 4.0e-6,
+    "supply_mult_rows": [0.25, 0.5, 1.0, 2.0, 4.0],
+    "peak_agent_rows": [100, 100, 122, 1063, 9046],
+    "mu_frac_rows": [0.029, 0.083, 0.082, 0.197, 0.189],
+    "capacity_scaling": "linear in patch volume relative to ladder_volume_ml; log-linear in supply_mult with end clamping",
+}
+
+# Tabulated patch-table geometry/guard defaults inherited from Layer2Config at
+# the locked execution SHA.  They are made explicit only to remove hidden parser
+# defaults from the evidence record; the values are not scoring choices.
+LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS: dict[str, Any] = {
+    "patch_lateral_m": 300.0e-6,
+    "patch_depth_m": 150.0e-6,
+    "mucus_thickness_m": 200.0e-6,
+    "occupancy_min_agents": 1,
+    "bloom_sustain_s": 3600.0,
+    "spatial_packing_fraction": 0.6,
+    "cell_radius_m": 0.5e-6,
+}
+LAYER3_DEPTH_BOUNDARY_M = 0.5 * float(
+    LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS["patch_depth_m"]
+)
+LAYER3_DEPTH_Z_M = (
+    0.25 * float(LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS["patch_depth_m"]),
+    0.75 * float(LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS["patch_depth_m"]),
+)
 
 LAYER3_ENGINE_SCOPE_LIMITATIONS = [
     (
@@ -144,6 +189,10 @@ LAYER3_ENGINE_SCOPE_LIMITATIONS = [
         "state propagates as lineage identity but no colicin mechanism dynamics execute"
     ),
     "Layer-3 regional observables are depth-blind and provide no z coordinate",
+    (
+        "external Layer-3 reattachment attempts call MucusSegment::try_deposit directly; the layer2 "
+        "reattach_prob_per_transit/establishment probabilities apply to local pool packets, not to those external chain deposits"
+    ),
     "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population",
 ]
 
@@ -387,6 +436,7 @@ def layer3_config(seed: int) -> dict[str, Any]:
 
     l2 = base["layer2"]
     l2["n_patches"] = 400
+    l2.update(LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS)
     l2["bloom_factor"] = 100.0
     l2["live_physics_mode"] = "inherit"
     l2["live_oxygen_preset"] = "tissue_robin_healthy"
@@ -511,33 +561,27 @@ def execute_layer3_evidence() -> None:
     first_prov = json.loads(first_prov_path.read_text(encoding="utf-8"))
     first_cfg_path = WORK_DIR / "layer3" / f"human_mri_seed{LAYER3_SEEDS[0]}.json"
     first_cfg = json.loads(first_cfg_path.read_text(encoding="utf-8"))
-    layer2_numerics = {
-        key: first_cfg["layer2"][key]
-        for key in (
-            "initial_patch_fraction",
-            "initial_founder_cells",
-            "contraction_rate_per_min",
-            "agent_loss_fraction",
-            "transit_half_life_h",
-            "reattach_prob_per_transit",
-            "establish_prob_single",
-            "establish_ratio",
-            "crypt_fraction",
-            "proximal_fraction",
-            "distal_fraction",
-        )
-    }
+    layer2_numerics = dict(first_cfg["layer2"])
     layer3_numerics = {
-        key: first_cfg["layer3"][key]
+        key: value
+        for key, value in first_cfg["layer3"].items()
+        if key not in ("timeseries_file", "provenance_file")
+    }
+    patch_lateral_m = float(first_cfg["layer2"]["patch_lateral_m"])
+    patch_count = int(first_cfg["layer3"]["n_patches_per_region"])
+    simulated_patch_area_m2 = patch_count * patch_lateral_m * patch_lateral_m
+    patch_grid_area_fractions = {
+        region["name"]: simulated_patch_area_m2 / float(region["mucosal_area_m2"])
+        for region in first_prov["layer3"]["regions"]
+    }
+    effective_layer3_runtime = {
+        key: first_prov["layer3"].get(key)
         for key in (
-            "lumen_seed_cells",
-            "hapc_rate_per_day",
-            "hapc_antegrade_fraction",
-            "hapc_day_fraction",
-            "alpha_hapc_per_min",
-            "f_edge",
-            "reattach_p0",
-            "n_patches_per_region",
+            "scale_pool_exit_by_area_fraction",
+            "lumen_carbon_maintenance_rate",
+            "lumen_anaerobic_maintenance_factor",
+            "purge_at_s",
+            "purge_fraction",
         )
     }
     write_json(
@@ -553,7 +597,10 @@ def execute_layer3_evidence() -> None:
             "layer3_chain_numerics": layer3_numerics,
             "host_preset": "human_mri",
             "host_preset_regions": first_prov["layer3"]["regions"],
+            "layer3_effective_runtime": effective_layer3_runtime,
             "host_scale_consistency": first_prov["layer3"].get("host_scale_consistency"),
+            "simulated_patch_area_m2_per_region": simulated_patch_area_m2,
+            "patch_grid_area_fractions_unclamped": patch_grid_area_fractions,
             "horizon_s": CHAIN_ENDPOINT_S,
             "config_total_time_s": CHAIN_TOTAL_S,
             "terminal_window_start_s": TERMINAL_WINDOW_START_S,
@@ -562,6 +609,8 @@ def execute_layer3_evidence() -> None:
             "seeds": LAYER3_SEEDS,
             "locked_physics_pins": LOCKED_PHYSICS_PINS,
             "explicit_engine_defaults": LAYER3_EXPLICIT_ENGINE_DEFAULTS,
+            "hardcoded_agent_constants": LAYER3_HARDCODED_AGENT_CONSTANTS,
+            "patch_table_ladder_provenance": PATCH_TABLE_LADDER_PROVENANCE,
             "corrinoid_numerics_note": (
                 "B12/corrinoid mechanism parameters are intentionally absent from non-live "
                 "Layer-3 inputs because the engine rejects mechanism-dynamics parameters there"
@@ -656,6 +705,9 @@ def extract_layer3_seed(
                 "endpoint_cfu_ml": f"{float(endpoint_row['mean_cfu_ml']):.12g}",
                 "terminal_median_occ_frac": f"{statistics.median(float(row['occ_frac']) for row in regional):.12g}",
                 "terminal_median_patch_cells": f"{statistics.median(float(row['patch_cells']) for row in regional):.12g}",
+                "terminal_median_pool_cells": f"{statistics.median(float(row['pool_cells']) for row in regional):.12g}",
+                "endpoint_external_arrivals_cum": f"{float(endpoint_row['external_cum']):.12g}",
+                "endpoint_pool_reseeds_cum": f"{float(endpoint_row['reseeds_cum']):.12g}",
                 "terminal_median_lumen_cells": f"{statistics.median(float(row['lumen_cells']) for row in regional):.12g}",
                 "terminal_median_lumen_carbon_mol_m3": f"{statistics.median(float(row['lumen_carbon_mol_m3']) for row in regional):.12g}",
                 "terminal_median_lumen_acetate_mol_m3": f"{statistics.median(float(row['lumen_acetate_mol_m3']) for row in regional):.12g}",
@@ -979,6 +1031,15 @@ def regional_terminal_state(rows: list[dict[str, str]]) -> dict[str, dict[str, f
             "terminal_median_patch_cells_across_seeds": statistics.median(
                 float(row["terminal_median_patch_cells"]) for row in regional
             ),
+            "terminal_median_pool_cells_across_seeds": statistics.median(
+                float(row["terminal_median_pool_cells"]) for row in regional
+            ),
+            "endpoint_external_arrivals_across_seeds": statistics.median(
+                float(row["endpoint_external_arrivals_cum"]) for row in regional
+            ),
+            "endpoint_pool_reseeds_across_seeds": statistics.median(
+                float(row["endpoint_pool_reseeds_cum"]) for row in regional
+            ),
             "endpoint_to_terminal_median_ratio_across_seeds": statistics.median(endpoint_ratios),
             "terminal_median_acid_growth_multiplier_across_seeds": statistics.median(
                 float(row["terminal_median_acid_growth_multiplier"]) for row in regional
@@ -1225,11 +1286,17 @@ def score_qpcr_targets(
                 "execution_binary_git_sha": layer3_manifest.get("execution_binary_git_sha"),
                 "literature_target_definition": "Earley 2019 Table 1: median total bacterial 16S copy number per mg mucus, HC n=20, median 4.25e7, IQR width 1.26e8",
                 "host_preset_regions": layer3_manifest.get("host_preset_regions"),
+                "layer3_effective_runtime": layer3_manifest.get("layer3_effective_runtime"),
                 "host_scale_consistency": layer3_manifest.get("host_scale_consistency"),
+                "simulated_patch_area_m2_per_region": layer3_manifest.get("simulated_patch_area_m2_per_region"),
+                "patch_grid_area_fractions_unclamped": layer3_manifest.get("patch_grid_area_fractions_unclamped"),
                 "base_layer3_config": layer3_manifest.get("base_layer3_config"),
                 "initial_strains": layer3_manifest.get("initial_strains"),
                 "layer2_patch_table_numerics": layer3_manifest.get("layer2_patch_table_numerics"),
                 "layer3_chain_numerics": layer3_manifest.get("layer3_chain_numerics"),
+                "explicit_engine_defaults": layer3_manifest.get("explicit_engine_defaults"),
+                "hardcoded_agent_constants": layer3_manifest.get("hardcoded_agent_constants"),
+                "patch_table_ladder_provenance": layer3_manifest.get("patch_table_ladder_provenance"),
                 "engine_scope_limitations": layer3_manifest.get("engine_scope_limitations", LAYER3_ENGINE_SCOPE_LIMITATIONS),
                 "regional_terminal_state": terminal_state,
             },
@@ -1361,11 +1428,17 @@ def score_qpcr_targets(
                     "execution_binary_git_sha": layer3_manifest.get("execution_binary_git_sha"),
                     "literature_target_definition": "Lyra Methods: log10 genomes per gram wet weight, accounting for standard-species genome size and 16S rDNA copy number",
                     "host_preset_regions": layer3_manifest.get("host_preset_regions"),
+                    "layer3_effective_runtime": layer3_manifest.get("layer3_effective_runtime"),
                     "host_scale_consistency": layer3_manifest.get("host_scale_consistency"),
+                    "simulated_patch_area_m2_per_region": layer3_manifest.get("simulated_patch_area_m2_per_region"),
+                    "patch_grid_area_fractions_unclamped": layer3_manifest.get("patch_grid_area_fractions_unclamped"),
                     "base_layer3_config": layer3_manifest.get("base_layer3_config"),
                     "initial_strains": layer3_manifest.get("initial_strains"),
                     "layer2_patch_table_numerics": layer3_manifest.get("layer2_patch_table_numerics"),
                     "layer3_chain_numerics": layer3_manifest.get("layer3_chain_numerics"),
+                    "explicit_engine_defaults": layer3_manifest.get("explicit_engine_defaults"),
+                    "hardcoded_agent_constants": layer3_manifest.get("hardcoded_agent_constants"),
+                    "patch_table_ladder_provenance": layer3_manifest.get("patch_table_ladder_provenance"),
                     "engine_scope_limitations": layer3_manifest.get("engine_scope_limitations", LAYER3_ENGINE_SCOPE_LIMITATIONS),
                     "regional_terminal_state": terminal_state,
                 },
@@ -1444,13 +1517,13 @@ def depth_blind_strata_values(
     superficial_rel: list[float] = []
     ratios: list[float] = []
     provs: list[ConversionProvenance] = []
-    z = [15.0e-6, 45.0e-6]
+    z = list(LAYER3_DEPTH_Z_M)
     for idx, (focal, background) in enumerate(zip(focal_values, background_values, strict=True)):
         strata = convert_mucus_strata(
             z,
             [focal, focal],
-            mucus_thickness_m=60.0e-6,
-            deep_boundary_m=30.0e-6,
+            mucus_thickness_m=float(LAYER3_EXPLICIT_PATCH_TABLE_DEFAULTS["patch_depth_m"]),
+            deep_boundary_m=LAYER3_DEPTH_BOUNDARY_M,
             unit=AssayUnit.CELLS_PER_ML,
             target_scope=TargetScope.FOCAL_E_COLI,
             label=f"{label}_seed{idx}",
@@ -1535,14 +1608,23 @@ def score_16s_targets(
     evidence = {
         "layer3_manifest": str(LAYER3_MANIFEST.relative_to(REPO)),
         "pooling": "mucosal-area-weighted cecum+transverse+descending terminal 6 h medians",
-        "depth_profile": "flat depth-blind Layer-3 profile at z=15 and 45 um within the locked 60 um patch depth",
+        "depth_profile": (
+            "flat depth-blind Layer-3 profile at z=37.5 and 112.5 um within the inherited "
+            "150 um tabulated patch depth (boundary at 75 um)"
+        ),
+        "simulated_patch_area_m2_per_region": layer3_manifest.get("simulated_patch_area_m2_per_region"),
+        "patch_grid_area_fractions_unclamped": layer3_manifest.get("patch_grid_area_fractions_unclamped"),
         "execution_binary_git_sha": layer3_manifest.get("execution_binary_git_sha"),
         "host_preset_regions": layer3_manifest.get("host_preset_regions"),
+        "layer3_effective_runtime": layer3_manifest.get("layer3_effective_runtime"),
         "host_scale_consistency": layer3_manifest.get("host_scale_consistency"),
         "base_layer3_config": layer3_manifest.get("base_layer3_config"),
         "initial_strains": layer3_manifest.get("initial_strains"),
         "layer2_patch_table_numerics": layer3_manifest.get("layer2_patch_table_numerics"),
         "layer3_chain_numerics": layer3_manifest.get("layer3_chain_numerics"),
+        "explicit_engine_defaults": layer3_manifest.get("explicit_engine_defaults"),
+        "hardcoded_agent_constants": layer3_manifest.get("hardcoded_agent_constants"),
+        "patch_table_ladder_provenance": layer3_manifest.get("patch_table_ladder_provenance"),
         "engine_scope_limitations": layer3_manifest.get("engine_scope_limitations", LAYER3_ENGINE_SCOPE_LIMITATIONS),
         "regional_terminal_state": regional_terminal_state(layer3_rows),
     }
@@ -1888,7 +1970,8 @@ def format_host_preset_line(record: ScoreRecord) -> str:
         (
             f"{region['name']}: transit {fmt_num(region['transit_h'])} h, volume {fmt_num(region['lumen_volume_L'])} L, "
             f"mucosal area {fmt_num(region['mucosal_area_m2'])} m2, accessibility {fmt_num(region['mucus_accessibility'])}, "
-            f"lumen carbon {fmt_num(region['lumen_carbon_mol_m3'])} mol/m3"
+            f"pH {fmt_num(region['ph'])}, lumen carbon {fmt_num(region['lumen_carbon_mol_m3'])} mol/m3, "
+            f"background SCFA {fmt_num(region['background_scfa_mol_m3'])} mol/m3"
         )
         for region in regions
     )
@@ -1910,11 +1993,60 @@ def format_layer3_numerics_line(record: ScoreRecord) -> str:
         )
     l2 = prov.get("layer2_patch_table_numerics") or {}
     l3 = prov.get("layer3_chain_numerics") or {}
+    coverage = prov.get("patch_grid_area_fractions_unclamped") or {}
+    coverage_text = "; ".join(
+        f"{region} {float(coverage[region]):.4%}"
+        for region in REGION_ORDER
+        if region in coverage
+    ) or "unavailable"
+    patch_volume_ml = (
+        float(l2.get("patch_lateral_m", 0.0)) ** 2
+        * float(l2.get("patch_depth_m", 0.0))
+        * 1.0e6
+    )
+    runtime = prov.get("layer3_effective_runtime") or {}
+    engine = prov.get("explicit_engine_defaults") or {}
+    hardcoded = prov.get("hardcoded_agent_constants") or {}
+    ladder = prov.get("patch_table_ladder_provenance") or {}
+    ladder_domain = ladder.get("ladder_domain_um") or []
+    ladder_text = (
+        f"{fmt_num(ladder_domain[0])} x {fmt_num(ladder_domain[1])} x {fmt_num(ladder_domain[2])} um"
+        if len(ladder_domain) == 3
+        else "unavailable"
+    )
     return (
         f"- Layer-3 chain numerics: base config `{prov.get('base_layer3_config')}`, initial strain {strain_text}; "
+        f"tabulated patch geometry {fmt_num(float(l2.get('patch_lateral_m', 0.0)) * 1e6)} x {fmt_num(float(l2.get('patch_lateral_m', 0.0)) * 1e6)} x {fmt_num(float(l2.get('patch_depth_m', 0.0)) * 1e6)} um "
+        f"(volume {fmt_num(patch_volume_ml)} mL), occupancy threshold {fmt_num(l2.get('occupancy_min_agents'))} cell; "
+        f"compiled patch-table ladder domain {ladder_text}, volume {fmt_num(ladder.get('ladder_volume_ml'))} mL, with linear volume capacity scaling; "
+        f"simulated patch-grid mucosal coverage for reattachment scaling is {coverage_text}; "
+        f"human preset scale_pool_exit_by_area_fraction={runtime.get('scale_pool_exit_by_area_fraction')}, "
+        f"lumen carbon maintenance {fmt_num(runtime.get('lumen_carbon_maintenance_rate'))} mol/(s kg) x anaerobic factor {fmt_num(runtime.get('lumen_anaerobic_maintenance_factor'))}; "
+        f"explicit luminal engine defaults acid inhibition max {fmt_num(engine.get('metabolism.acid_inhibition_max'))}, acetate pKa {fmt_num(engine.get('metabolism.acetate_pKa'))}, anaerobic mu factor {fmt_num(engine.get('oxygen.anaerobic_mu_factor'))}, anaerobic carbon cost factor {fmt_num(engine.get('oxygen.anaerobic_carbon_cost_factor'))}, fermentation acid yield {fmt_num(engine.get('oxygen.ferm_acid_yield'))}; "
+        f"hardcoded exemplar Km_carbon {fmt_num(hardcoded.get('agent_km_carbon_mol_m3'))} mol/m3 and initial wet mass {fmt_num(hardcoded.get('initial_agent_wet_mass_kg'))} kg (lineage biomass is dynamic); "
         f"lumen_seed_cells {fmt_num(l3.get('lumen_seed_cells'))}, HAPC {fmt_num(l3.get('hapc_rate_per_day'))}/day, "
         f"layer2 reattach_prob_per_transit {fmt_num(l2.get('reattach_prob_per_transit'))}, establish_prob_single {fmt_num(l2.get('establish_prob_single'))}, "
         f"initial_patch_fraction {fmt_num(l2.get('initial_patch_fraction'))}, initial_founder_cells {fmt_num(l2.get('initial_founder_cells'))}."
+    )
+
+
+def format_patch_grid_caveat_line(record: ScoreRecord) -> str:
+    prov = record.evidence_provenance
+    coverage = prov.get("patch_grid_area_fractions_unclamped") or {}
+    if not coverage:
+        return "- Layer-3 patch-grid structural caveat: unavailable in the committed evidence manifest."
+    coverage_text = "; ".join(
+        f"{region} {float(coverage[region]):.4%}"
+        for region in REGION_ORDER
+        if region in coverage
+    ) or "unavailable"
+    runtime = prov.get("layer3_effective_runtime") or {}
+    return (
+        "- Layer-3 structural numerics caveat: reattachment attempts are multiplied by the simulated "
+        f"patch-grid area fractions ({coverage_text}), while the human preset has "
+        f"scale_pool_exit_by_area_fraction={runtime.get('scale_pool_exit_by_area_fraction')}. "
+        "The mucosal scores therefore measure the engine's reduced patch-grid representation, not a "
+        "full regional mucosal surface realization; this provenance does not establish how scores would change under another geometry."
     )
 
 
@@ -1928,6 +2060,9 @@ def format_regional_terminal_state_line(record: ScoreRecord) -> str:
         parts.append(
             f"{region} occupancy {state['terminal_median_occ_frac_across_seeds']:.3%}, "
             f"total patch cells {fmt_num(state['terminal_median_patch_cells_across_seeds'])}, "
+            f"pool cells {fmt_num(state['terminal_median_pool_cells_across_seeds'])}, "
+            f"endpoint external arrivals {fmt_num(state['endpoint_external_arrivals_across_seeds'])}, "
+            f"endpoint local pool reseeds {fmt_num(state['endpoint_pool_reseeds_across_seeds'])}, "
             f"endpoint/terminal-median ratio {fmt_num(state['endpoint_to_terminal_median_ratio_across_seeds'])}, "
             f"terminal acid growth multiplier {fmt_num(state['terminal_median_acid_growth_multiplier_across_seeds'])}"
         )
@@ -2017,8 +2152,10 @@ def render_readout(records: list[ScoreRecord]) -> str:
             "- Every new input passed `experiments/campaign_numerics.py::pin_and_validate_campaign_numerics` fail-closed validation.",
             "- Layer-3 evidence: 20 seeds, `human_mri`, 72 h endpoint, no purge, 400 tabulated patches per region, terminal 66-72 h median per seed and region; configured total_time is one 60 s step past the endpoint so the exact 72 h row is emitted. The terminal median is used rather than a single final sample because synchronized division waves make final-step densities phase-dependent.",
             "- Layer-3 engine scope limitation: `metabolism.acid_inhibition_enabled=false` is explicit in every input but is inert in the non-live chain because `LumenCompartment` applies undissociated-acetate inhibition unconditionally with the pinned Ki and configured acid_inhibition_max. C++ correction is outside ADV-015 scope, so mucosal rows are engine-of-record locked-input measurements, not a clean acid-inhibition-off counterfactual.",
+            "- Layer-3 reattachment scope limitation: external chain reattachment attempts call `MucusSegment::try_deposit` directly, so the tabulated layer2 `reattach_prob_per_transit` and establishment probabilities govern local pool recycling rather than those external deposits.",
             format_host_preset_line(qpcr_record),
             format_layer3_numerics_line(qpcr_record),
+            format_patch_grid_caveat_line(qpcr_record),
             format_regional_terminal_state_line(qpcr_record),
             spat_execution_line,
             spat_founder_line,
