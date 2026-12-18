@@ -10,6 +10,7 @@
 #include "input_parser.h"
 #include "config_json.h"
 #include "species_names.h"
+#include "path_utils.h"
 #include "error.h"
 #include <algorithm>
 #include <cassert>
@@ -26,7 +27,8 @@ using namespace gutibm;
 namespace {
 
 std::string write_temp_json(const std::string& name, const std::string& body) {
-  const std::string path = "/tmp/gutibm_test_bulk_chemostat_" + name + ".json";
+  const std::string path =
+      secure_temp_file("gutibm_test_bulk_chemostat_" + name + "_");
   std::ofstream out(path);
   assert(out.good());
   out << body;
