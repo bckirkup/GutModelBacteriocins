@@ -1326,13 +1326,7 @@ def aggregate_probe3_records(records: list[dict[str, Any]], condition: str) -> l
             ]
             for metric in ("occupancy_frac", "patch_cells", "pool_cells", "mean_cfu_ml")
         }
-        lyra_values = [
-            lyra_log10_genome_equiv_per_g(
-                float(record["regional_terminal_medians"][region]["mean_cfu_ml"])
-            )
-            for record in records
-        ]
-        finite_lyra = [value for value in lyra_values if value is not None]
+        median_mean_cfu = statistics.median(metrics["mean_cfu_ml"])
         window_ledgers = all(
             bool(record["regional_terminal_medians"][region]["ledger_closed_terminal_window"])
             for record in records
@@ -1344,8 +1338,8 @@ def aggregate_probe3_records(records: list[dict[str, Any]], condition: str) -> l
                 "occupancy_frac": statistics.median(metrics["occupancy_frac"]),
                 "patch_cells": statistics.median(metrics["patch_cells"]),
                 "pool_cells": statistics.median(metrics["pool_cells"]),
-                "mean_cfu_ml": statistics.median(metrics["mean_cfu_ml"]),
-                "log10_genome_equiv_per_g": statistics.median(finite_lyra) if finite_lyra else None,
+                "mean_cfu_ml": median_mean_cfu,
+                "log10_genome_equiv_per_g": lyra_log10_genome_equiv_per_g(median_mean_cfu),
                 "left_over_right_ratio": left_over_right,
                 "stool_cfu_per_g": stool_median,
                 "host_scale_warning": int(host_warning),
@@ -1970,7 +1964,7 @@ def build_readout(
         "- Probe 1 `measured_mu_frac` is the cell-time-weighted mean of per-minute console `mu_avg`, divided by `5e-4 /s`; the founder count at t=0 is included in `peak_agents` but not in the mu average. Console mu values carry the engine's three-significant-digit progress precision.",
         "- Probe 2 `dN_dt_last_6h` is a least-squares slope of `log10(N)` over the final 6 h of that row's horizon, using per-minute console rows with N > 0. Times use the exact fixed step index because rounded console time strings lose precision after the first progress line. The oscillation diagnostics reported in the direct answer are the maximum absolute and RMS residuals around that fitted line. The practical-equilibrium reporting band is |slope| <= 0.001 log10/h (about 1.4% net change over 6 h) plus detrended max residual <= 0.01 log10 (about +/-2.3% in N); these are explicit readout criteria, not engine parameters.",
         "- Probe 3 regional values are medians across five seeds of each seed's median over hourly terminal samples from 66 through 72 h. Following the exact PR-552 driver, the engine `total_time` is 259260 s (72 h plus one 60 s step), while the terminal extraction window ends at 259200 s exactly.",
-        "- `log10_genome_equiv_per_g` applies the PR-552 Lyra forward chain explicitly: cells/mL to CFU/mg at mucus density 1.0 g/mL, seven 16S operons per genome, mg-to-g scaling, then division by seven operons per genome. At density 1.0 the constants cancel numerically, but the full chain is retained for provenance.",
+        "- `log10_genome_equiv_per_g` applies the PR-552 Lyra forward chain explicitly to the five-seed median `mean_cfu_ml`: cells/mL to CFU/mg at mucus density 1.0 g/mL, seven 16S operons per genome, mg-to-g scaling, then division by seven operons per genome. At density 1.0 the constants cancel numerically, but the full chain is retained for provenance. Transforming the median density keeps zero-density seeds inside the median instead of dropping them because log10(0) is undefined.",
         "- `left_over_right_ratio` is the median across seeds of descending/cecum terminal median `mean_cfu_ml` within each seed.",
         "- Probe 3 aggregation rows are condition-level medians across the five seeds, not independent seed rows; per-seed extraction records remain in the transient work tree during execution but are not the committed deliverable.",
         "",

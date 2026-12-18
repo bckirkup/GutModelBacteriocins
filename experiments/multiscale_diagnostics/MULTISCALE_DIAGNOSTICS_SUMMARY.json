@@ -1136,7 +1136,7 @@
     "patch_cells": 1.0,
     "pool_cells": 15.0,
     "mean_cfu_ml": 185.185,
-    "log10_genome_equiv_per_g": 2.2773662164403996,
+    "log10_genome_equiv_per_g": 2.2676058058823325,
     "left_over_right_ratio": 0.042390010529689146,
     "stool_cfu_per_g": 1687930.0,
     "host_scale_warning": 0,

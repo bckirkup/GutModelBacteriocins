@@ -100,6 +100,44 @@ def test_ws2a_import_tolerates_foreign_prepare_module(monkeypatch) -> None:
     assert sys.modules["prepare"] is foreign_prepare
 
 
+def probe3_record_for_density(descending_mean_cfu: float) -> dict[str, Any]:
+    regional = {}
+    for region in ("cecum", "transverse", "descending"):
+        mean_cfu = descending_mean_cfu if region == "descending" else 1000.0
+        regional[region] = {
+            "occupancy_frac": 0.1,
+            "patch_cells": 1.0,
+            "pool_cells": 1.0,
+            "mean_cfu_ml": mean_cfu,
+            "ledger_closed_terminal_window": True,
+        }
+    return {
+        "regional_terminal_medians": regional,
+        "stool_cfu_per_g": 0.0,
+        "host_scale_warning": False,
+        "ledger_closed_endpoint": True,
+    }
+
+
+def test_probe3_genome_density_transforms_median_without_dropping_zero_seed() -> None:
+    module = load_module()
+    records = [
+        probe3_record_for_density(value)
+        for value in (0.0, 100.0, 200.0, 300.0, 400.0)
+    ]
+
+    rows = module.aggregate_probe3_records(records, "synthetic")
+    descending = next(row for row in rows if row["region"] == "descending")
+
+    assert descending["mean_cfu_ml"] == 200.0
+    assert math.isclose(
+        descending["log10_genome_equiv_per_g"],
+        math.log10(200.0),
+        rel_tol=0.0,
+        abs_tol=1.0e-12,
+    )
+
+
 def test_cached_record_requires_matching_binary_fingerprint(tmp_path: Path) -> None:
     module = load_module()
     record_path = tmp_path / "record.json"

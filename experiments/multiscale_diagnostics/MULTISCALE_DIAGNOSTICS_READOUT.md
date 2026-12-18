@@ -106,7 +106,7 @@ Serial one-job-at-a-time wall time: Probe 1 398.5 s, Probe 2 3778 s, Probe 3 exe
 | baseline_locked | descending | 0.0025 | 1 | 15 | 186.2 | 2.27 | 0.04993 | 1.496e+06 | 0 | 1 |
 | area_scaled_pool_exit | cecum | 0.04 | 23 | 114 | 4369 | 3.64 | 0.04239 | 1.688e+06 | 0 | 1 |
 | area_scaled_pool_exit | transverse | 0.0075 | 4 | 33 | 759.1 | 2.88 | 0.04239 | 1.688e+06 | 0 | 1 |
-| area_scaled_pool_exit | descending | 0.0025 | 1 | 15 | 185.2 | 2.277 | 0.04239 | 1.688e+06 | 0 | 1 |
+| area_scaled_pool_exit | descending | 0.0025 | 1 | 15 | 185.2 | 2.268 | 0.04239 | 1.688e+06 | 0 | 1 |
 | post_purge_baseline | cecum | 0.0275 | 18 | 46 | 3222 | 3.508 | 0.08363 | 1.296e+06 | 0 | 1 |
 | post_purge_baseline | transverse | 0.01 | 5 | 34 | 922.4 | 2.965 | 0.08363 | 1.296e+06 | 0 | 1 |
 | post_purge_baseline | descending | 0.0025 | 1 | 14 | 186.2 | 2.27 | 0.08363 | 1.296e+06 | 0 | 1 |
@@ -116,7 +116,7 @@ Serial one-job-at-a-time wall time: Probe 1 398.5 s, Probe 2 3778 s, Probe 3 exe
 - Probe 1 `measured_mu_frac` is the cell-time-weighted mean of per-minute console `mu_avg`, divided by `5e-4 /s`; the founder count at t=0 is included in `peak_agents` but not in the mu average. Console mu values carry the engine's three-significant-digit progress precision.
 - Probe 2 `dN_dt_last_6h` is a least-squares slope of `log10(N)` over the final 6 h of that row's horizon, using per-minute console rows with N > 0. Times use the exact fixed step index because rounded console time strings lose precision after the first progress line. The oscillation diagnostics reported in the direct answer are the maximum absolute and RMS residuals around that fitted line. The practical-equilibrium reporting band is |slope| <= 0.001 log10/h (about 1.4% net change over 6 h) plus detrended max residual <= 0.01 log10 (about +/-2.3% in N); these are explicit readout criteria, not engine parameters.
 - Probe 3 regional values are medians across five seeds of each seed's median over hourly terminal samples from 66 through 72 h. Following the exact PR-552 driver, the engine `total_time` is 259260 s (72 h plus one 60 s step), while the terminal extraction window ends at 259200 s exactly.
-- `log10_genome_equiv_per_g` applies the PR-552 Lyra forward chain explicitly: cells/mL to CFU/mg at mucus density 1.0 g/mL, seven 16S operons per genome, mg-to-g scaling, then division by seven operons per genome. At density 1.0 the constants cancel numerically, but the full chain is retained for provenance.
+- `log10_genome_equiv_per_g` applies the PR-552 Lyra forward chain explicitly to the five-seed median `mean_cfu_ml`: cells/mL to CFU/mg at mucus density 1.0 g/mL, seven 16S operons per genome, mg-to-g scaling, then division by seven operons per genome. At density 1.0 the constants cancel numerically, but the full chain is retained for provenance. Transforming the median density keeps zero-density seeds inside the median instead of dropping them because log10(0) is undefined.
 - `left_over_right_ratio` is the median across seeds of descending/cecum terminal median `mean_cfu_ml` within each seed.
 - Probe 3 aggregation rows are condition-level medians across the five seeds, not independent seed rows; per-seed extraction records remain in the transient work tree during execution but are not the committed deliverable.
 
