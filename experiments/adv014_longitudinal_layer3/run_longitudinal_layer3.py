@@ -383,7 +383,59 @@ def read_provenance(path: Path) -> dict[str, Any]:
     return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
 
 
-def validate_chunk_success(provenance: dict[str, Any], *, day: int, execution: dict[str, Any]) -> dict[str, Any]:
+def checkpoint_exact_closure(checkpoint_path: Path) -> dict[str, float]:
+    """Compute the Layer-3 population ledger from exact checkpoint state."""
+    import h5py
+
+    path = validate_input_path(checkpoint_path)
+    with h5py.File(path, "r") as checkpoint:
+        ledger = {
+            key: float(checkpoint[f"ledger/{key}"][()])
+            for key in (
+                "initial_cells",
+                "mucosal_births",
+                "mucosal_deaths",
+                "luminal_births",
+                "mucosal_exit_upscale",
+                "stool_exports",
+                "luminal_deaths",
+                "purged",
+            )
+        }
+        stocks = 0.0
+        for region in range(len(REGION_NAMES)):
+            base = f"regions/{region}"
+            for dataset in (
+                f"{base}/segment/patches/colonist_counts",
+                f"{base}/segment/pool/cell_counts",
+                f"{base}/lumen/counts",
+            ):
+                for value in checkpoint[dataset][...]:
+                    stocks += float(value)
+    expected = (
+        ledger["initial_cells"]
+        + ledger["mucosal_births"]
+        + ledger["luminal_births"]
+        + ledger["mucosal_exit_upscale"]
+        - ledger["stool_exports"]
+        - ledger["luminal_deaths"]
+        - ledger["mucosal_deaths"]
+        - ledger["purged"]
+    )
+    return {
+        "stocks": stocks,
+        "expected_stocks": expected,
+        "closure_error": abs(stocks - expected) / max(abs(expected), 1.0),
+    }
+
+
+def validate_chunk_success(
+    provenance: dict[str, Any],
+    *,
+    day: int,
+    execution: dict[str, Any],
+    exact_closure: dict[str, float] | None = None,
+) -> dict[str, Any]:
     termination = provenance.get("termination", {})
     ledger = provenance.get("ledger", {})
     if execution["returncode"] != 0:
@@ -402,9 +454,16 @@ def validate_chunk_success(provenance: dict[str, Any], *, day: int, execution: d
         )
     if ledger.get("closed") is not True:
         raise RuntimeError(f"day {day} ledger did not close")
-    stocks = float(ledger.get("stocks", math.nan))
-    expected = float(ledger.get("expected_stocks", math.nan))
-    closure_error = abs(stocks - expected) / max(abs(expected), 1.0)
+    if exact_closure is None:
+        stocks = float(ledger.get("stocks", math.nan))
+        expected = float(ledger.get("expected_stocks", math.nan))
+        closure_error = abs(stocks - expected) / max(abs(expected), 1.0)
+        closure_basis = "rounded_provenance_fallback"
+    else:
+        stocks = float(exact_closure["stocks"])
+        expected = float(exact_closure["expected_stocks"])
+        closure_error = float(exact_closure["closure_error"])
+        closure_basis = "exact_checkpoint_state"
     if not math.isfinite(closure_error) or closure_error > 1.0e-10:
         raise RuntimeError(f"day {day} closure error {closure_error:g}")
     return {
@@ -415,6 +474,7 @@ def validate_chunk_success(provenance: dict[str, Any], *, day: int, execution: d
         "closure_error": closure_error,
         "stocks": stocks,
         "expected_stocks": expected,
+        "closure_basis": closure_basis,
     }
 
 
@@ -457,7 +517,8 @@ def run_seed_daily_restarts(
         write_json(config_path, cfg)
         execution = execute_binary(binary, config_path, log_path, metrics_path)
         provenance = read_provenance(provenance_path)
-        status = validate_chunk_success(provenance, day=day, execution=execution)
+        exact_closure = checkpoint_exact_closure(next_path)
+        status = validate_chunk_success(provenance, day=day, execution=execution, exact_closure=exact_closure)
         row = extract_checkpoint_lineages(next_path, seed=seed, day=day)
         row["execution"] = {
             "wall_s": execution["wall_s"],
@@ -467,6 +528,7 @@ def run_seed_daily_restarts(
             "closure_error": status["closure_error"],
             "stocks": status["stocks"],
             "expected_stocks": status["expected_stocks"],
+            "closure_basis": status["closure_basis"],
         }
         with jsonl_path.open("a", encoding="utf-8") as out:
             out.write(json.dumps(row, sort_keys=True) + "\n")
@@ -521,7 +583,8 @@ def run_continuous_benchmark(
     write_json(config_path, cfg)
     execution = execute_binary(binary, config_path, log_path, metrics_path)
     provenance = read_provenance(provenance_path)
-    status = validate_chunk_success(provenance, day=horizon_days, execution=execution)
+    exact_closure = checkpoint_exact_closure(checkpoint)
+    status = validate_chunk_success(provenance, day=horizon_days, execution=execution, exact_closure=exact_closure)
     result = {
         "seed": int(seed),
         "horizon_days": int(horizon_days),
@@ -534,6 +597,7 @@ def run_continuous_benchmark(
         "closure_error": status["closure_error"],
         "stocks": status["stocks"],
         "expected_stocks": status["expected_stocks"],
+        "closure_basis": status["closure_basis"],
         "checkpoint_bytes": checkpoint.stat().st_size if checkpoint.exists() else 0,
     }
     write_json(run_dir / "benchmark_result.json", result)

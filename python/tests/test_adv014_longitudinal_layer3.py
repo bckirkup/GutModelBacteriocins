@@ -9,6 +9,7 @@ import math
 import struct
 from pathlib import Path
 
+import h5py
 import numpy as np
 import pytest
 
@@ -108,6 +109,32 @@ def test_manifest_seed_filter_excludes_stale_seed_rows(analyzer) -> None:
     assert sorted(filtered) == [11, 12]
     with pytest.raises(ValueError, match="manifest seeds lack daily lineage rows"):
         analyzer.filter_records_to_manifest(records, {"seeds": [11, 14]})
+
+
+def test_checkpoint_exact_closure_uses_exact_state(runner, tmp_path: Path) -> None:
+    checkpoint_path = tmp_path / "state.h5"
+    with h5py.File(checkpoint_path, "w") as checkpoint:
+        ledger = checkpoint.create_group("ledger")
+        for key in (
+            "mucosal_births",
+            "mucosal_deaths",
+            "luminal_births",
+            "mucosal_exit_upscale",
+            "stool_exports",
+            "luminal_deaths",
+            "purged",
+        ):
+            ledger.create_dataset(key, data=0.0)
+        ledger.create_dataset("initial_cells", data=100000000.0)
+        for region in range(3):
+            base = f"regions/{region}"
+            checkpoint.create_dataset(f"{base}/segment/patches/colonist_counts", data=np.asarray([33333333], dtype=np.int64))
+            checkpoint.create_dataset(f"{base}/segment/pool/cell_counts", data=np.asarray([], dtype=np.int64))
+            checkpoint.create_dataset(f"{base}/lumen/counts", data=np.asarray([], dtype=np.float64))
+    exact = runner.checkpoint_exact_closure(checkpoint_path)
+    assert exact["stocks"] == pytest.approx(99999999.0)
+    assert exact["expected_stocks"] == pytest.approx(100000000.0)
+    assert exact["closure_error"] == pytest.approx(1.0e-8)
 
 
 def test_censored_long07_series_counts_as_nonstationary_not_excluded(analyzer) -> None:

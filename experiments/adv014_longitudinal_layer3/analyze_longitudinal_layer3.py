@@ -816,6 +816,7 @@ def execution_provenance_lines(manifest: dict[str, Any]) -> list[str]:
         f"- Mucosal patch panel: {manifest.get('n_patches_per_region')} patches per region, {fmt(float(manifest.get('patch_lateral_m', 0.0)) * 1e6, 3)} um lateral by {fmt(float(manifest.get('patch_depth_m', 0.0)) * 1e6, 3)} um deep; initial patch fraction {fmt(manifest.get('initial_patch_fraction'), 3)}.",
         "- Compute: CPU-only serial `build-serial/gut_ibm`; AWS Batch was not used, cloud spend was zero, and no GPU queue or GPU binary was used.",
         "- Restart method: exact Layer-3 checkpoint restart at each daily boundary, with lineage stocks exported before the transient HDF5 state was replaced.",
+        "- Closure validation recomputes expected and actual population stocks from exact checkpoint state rather than the six-significant-digit provenance JSON.",
         "",
     ]
 
@@ -849,6 +850,7 @@ def ensemble_section_lines(ensemble_summary: dict[str, Any] | None) -> list[str]
         "",
         f"- Ensemble wall time: {fmt(ensemble_summary.get('wall_s'), 5)} s using {ensemble_summary.get('workers')} local worker(s).",
         f"- Maximum ledger closure error across accepted daily chunks: {fmt(max_closure, 3)}.",
+        "- Nonzero exact closure values at this scale are consistent with double-precision accumulation/summation roundoff; they do not by themselves establish a population leak.",
         "",
     ]
 
