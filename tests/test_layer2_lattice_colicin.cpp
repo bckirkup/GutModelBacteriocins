@@ -1082,6 +1082,38 @@ void test_devin6_7_chain_closure_and_contract() {
   std::cout << "  PASS (stocks=" << chain.stocks() << ")\n";
 }
 
+void test_checkpoint_rejects_changed_lattice_dimensions() {
+  std::cout << "[test] CheckpointRejectsChangedLatticeDimensions\n";
+
+  SimulationConfig cfg = make_base_option_b_config(36, true);
+  cfg.layer2.lattice_enabled = true;
+  cfg.layer2.lattice_nx = 6;
+  cfg.layer2.lattice_ny = 6;
+  MucusSegment seg;
+  seg.init(cfg);
+
+  const std::string path =
+      gutibm::resolve_test_h5_path(nullptr, "l2_lattice_resize_ckpt");
+  seg.write_checkpoint(path);
+
+  SimulationConfig smaller = cfg;
+  smaller.layer2.n_patches = 16;
+  smaller.layer2.lattice_nx = 4;
+  smaller.layer2.lattice_ny = 4;
+  bool caught = false;
+  try {
+    MucusSegment restored;
+    restored.init_from_checkpoint(smaller, path);
+  } catch (const gutibm::HDF5Error&) {
+    caught = true;
+  }
+  check(caught,
+        "checkpoint with 36 patches must not resume into a 4x4 lattice");
+  std::error_code ec;
+  std::filesystem::remove(path, ec);
+  std::cout << "  PASS\n";
+}
+
 }  // namespace
 
 int main() {
@@ -1097,6 +1129,7 @@ int main() {
   test_devin4_fractional_stocks_not_extinct();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();
+  test_checkpoint_rejects_changed_lattice_dimensions();
   std::cout << "ALL layer2_lattice_colicin TESTS PASSED\n";
   return 0;
 }

@@ -1390,6 +1390,10 @@ void MucusSegment::read_checkpoint_patches(hid_t fid,
           ? read_vec<int64_t>(fid, gp("/patches/iy").c_str(), H5T_NATIVE_INT64)
           : std::vector<int64_t>{};
 
+  if (patch_ids.size() != static_cast<size_t>(cfg_->layer2.n_patches)) {
+    throw HDF5Error(
+        "layer2 checkpoint patch count does not match configured n_patches");
+  }
   live_.clear();
   live_genotype_shadows_.clear();
   audit_records_.clear();
