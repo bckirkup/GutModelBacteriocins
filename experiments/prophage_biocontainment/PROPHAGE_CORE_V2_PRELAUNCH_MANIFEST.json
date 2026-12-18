@@ -10,9 +10,9 @@
  },
  "campaign_version": "prophage_core_v2_locked_physics_reanchored_vivo_calibrated_vitro",
  "compact_manifest": true,
- "execution_source_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+ "execution_source_sha": "15c63e91ff991b6431bacb390d74b16b2f18e389",
  "full_campaign_launch_authorized": true,
- "full_manifest_sha256": "e75f0c34fc96bed9bdd874413c4cfca06db92d8e3543e9716b85b27d77febc6b",
+ "full_manifest_sha256": "5c2c301789d248b95e2f6eb1d093d01150a6b8e482ad9cd0d847b2b17982b17d",
  "full_package_path_is_regenerable": "core_factorial_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
  "input_inventory_sha256": "0774a00680e37807e1b3e09c92953a17ec2bb37ef1d52b86d766dac105512d1e",
  "investigator_authorization": {
@@ -50,12 +50,13 @@
  "runtime_estimate": {
   "basis": [
    "vitro/stress central: selected calibration 24 h mean Batch runtime scaled by the 6 h/24 h horizon ratio; high scenario makes no downscaling",
-   "human vivo central: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
+   "human vivo central scenario: measured PR #528 human_commensal/1pM vivo-core Batch runtimes",
    "human vivo high scenario: measured PR #528 human_commensal/1pM vivo-core maximum Batch runtime retained as a conservative scenario input",
+   "planning substitution: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
    "murine vivo: measured PR #540 locked reanchored murine-vivo canary Batch runtimes"
   ],
   "cost_basis_caveat": "checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role",
-  "cost_usd_central": 115.43,
+  "cost_usd_central": 124.5,
   "cost_usd_high_scenario": 257.52,
   "measured_human_vivo_substitution": {
    "basis": "inferred PR #547 planning substitution, not a measurement of unsampled cells and not a bound",
@@ -86,26 +87,26 @@
    },
    "vivo_core": {
     "array_size": 1200,
-    "central_gpu_hours": 214.094,
-    "central_runtime_s_per_arm": 642.28,
+    "central_gpu_hours": 234.999,
+    "central_runtime_s_per_arm": 704.996,
     "high_gpu_hours": 385.856,
     "high_runtime_s_per_arm": 1157.568
    },
    "vivo_targeted_sublethal": {
     "array_size": 40,
-    "central_gpu_hours": 7.136,
-    "central_runtime_s_per_arm": 642.281,
+    "central_gpu_hours": 7.833,
+    "central_runtime_s_per_arm": 704.996,
     "high_gpu_hours": 12.862,
     "high_runtime_s_per_arm": 1157.568
    }
   },
   "spot_table_usd_per_g5_2xlarge_hour": 0.42,
-  "total_central_gpu_hours": 274.836,
+  "total_central_gpu_hours": 296.438,
   "total_high_gpu_hours": 613.142,
   "uncertainty": "scenario estimate, not a bound; the PR #547 substitution is inferred for unsampled human-vivo cells and high-runtime outcomes remain scenario inputs",
-  "wall_days_at_2x_g5_2xlarge_central": 5.726,
+  "wall_days_at_2x_g5_2xlarge_central": 6.176,
   "wall_days_at_2x_g5_2xlarge_high": 12.774,
-  "wall_hours_at_2x_g5_2xlarge_central": 137.418,
+  "wall_hours_at_2x_g5_2xlarge_central": 148.219,
   "wall_hours_at_2x_g5_2xlarge_high": 306.571
  },
  "shard_sizes": {

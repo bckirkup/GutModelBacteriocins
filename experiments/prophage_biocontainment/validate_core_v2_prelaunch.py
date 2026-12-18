@@ -172,12 +172,12 @@ def runtime_estimate() -> dict[str, Any]:
         "acute_sos_probes": {"count": 80, "central_s": vitro_unit_central, "high_s": vitro_unit_high},
         "vivo_core": {
             "count": 1200,
-            "central_s": (600 * PR547_HUMAN_VIVO_MEASURED_MEDIAN_BATCH_S + 600 * PR540_MURINE_REANCHORED_VIVO_MEAN_BATCH_S) / 1200,
+            "central_s": (600 * PR528_HUMAN_VIVO_MEAN_BATCH_S + 600 * PR540_MURINE_REANCHORED_VIVO_MEAN_BATCH_S) / 1200,
             "high_s": (600 * PR528_HUMAN_VIVO_MAX_BATCH_S + 600 * PR540_MURINE_REANCHORED_VIVO_MAX_BATCH_S) / 1200,
         },
         "vivo_targeted_sublethal": {
             "count": 40,
-            "central_s": (20 * PR547_HUMAN_VIVO_MEASURED_MEDIAN_BATCH_S + 20 * PR540_MURINE_REANCHORED_VIVO_MEAN_BATCH_S) / 40,
+            "central_s": (20 * PR528_HUMAN_VIVO_MEAN_BATCH_S + 20 * PR540_MURINE_REANCHORED_VIVO_MEAN_BATCH_S) / 40,
             "high_s": (20 * PR528_HUMAN_VIVO_MAX_BATCH_S + 20 * PR540_MURINE_REANCHORED_VIVO_MAX_BATCH_S) / 40,
         },
     }
@@ -199,8 +199,9 @@ def runtime_estimate() -> dict[str, Any]:
     return {
         "basis": [
             "vitro/stress central: selected calibration 24 h mean Batch runtime scaled by the 6 h/24 h horizon ratio; high scenario makes no downscaling",
-            "human vivo central: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
+            "human vivo central scenario: measured PR #528 human_commensal/1pM vivo-core Batch runtimes",
             "human vivo high scenario: measured PR #528 human_commensal/1pM vivo-core maximum Batch runtime retained as a conservative scenario input",
+            "planning substitution: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
             "murine vivo: measured PR #540 locked reanchored murine-vivo canary Batch runtimes",
         ],
         "uncertainty": "scenario estimate, not a bound; the PR #547 substitution is inferred for unsampled human-vivo cells and high-runtime outcomes remain scenario inputs",
@@ -375,10 +376,11 @@ Cost/runtime scenarios at two concurrent packed `g5.2xlarge` Spot jobs:
 
 | scenario | GPU-hours | wall time | table cost |
 |---|---:|---:|---:|
-| measured human-vivo substitution central | {estimate['total_central_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_central']:.2f} d | ${estimate['cost_usd_central']:.2f} |
+| prelaunch central scenario | {estimate['total_central_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_central']:.2f} d | ${estimate['cost_usd_central']:.2f} |
+| PR #547 measured human-vivo substitution | {substitution['total_gpu_hours']:.2f} | {substitution['wall_days_at_two_concurrent_gpus']:.2f} d | ${substitution['spot_table_cost_usd']:.2f} |
 | high-runtime scenario | {estimate['total_high_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_high']:.2f} d | ${estimate['cost_usd_high_scenario']:.2f} |
 
-These are scenario estimates, not bounds.  The central case substitutes the PR #547 measured median locked human-vivo runtime for the human half of `vivo_core` and `vivo_targeted_sublethal`, while murine vivo, vitro, and acute-SOS shards retain their prelaunch central scenario values; it is not a measurement of unsampled cells.
+These are scenario estimates, not bounds.  The substitution case replaces stale-core human-vivo runtime with the PR #547 measured median for the human half of `vivo_core` and `vivo_targeted_sublethal`, while murine vivo, vitro, and acute-SOS shards retain their prelaunch central scenario values; it is not a measurement of unsampled cells.
 
 Full-manifest SHA-256: `{report['full_manifest_sha256']}`
 Input-inventory SHA-256: `{report['input_inventory_sha256']}`
