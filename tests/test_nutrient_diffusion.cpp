@@ -895,6 +895,42 @@ void test_boundary_accounting_closes_diffusion_only_inventory() {
   std::cout << "  test_boundary_accounting_closes_diffusion_only_inventory: PASSED\n";
 }
 
+void test_single_z_luminal_robin_closes_single_cell_equation() {
+  constexpr Real dt = 60.0;
+  constexpr Real initial = 0.2;
+  constexpr Real luminal_conc = 1.0;
+  constexpr Real transfer = 1.0e-5;
+  Domain domain = make_domain(1, 1, 1);
+  ChemicalSpec spec = diffusing_species(2.1e-9, initial, 0.0);
+  spec.name = species::CARBON;
+  spec.epithelial_boundary_mode = EpithelialBoundaryMode::Flux;
+  spec.epithelial_flux = 0.0;
+  spec.luminal_robin_enabled = true;
+  spec.luminal_boundary_conc = luminal_conc;
+  spec.luminal_transfer_coeff = transfer;
+  ChemicalField chem;
+  chem.init(domain, {spec});
+  const Real before = inventory(chem, domain);
+
+  chem.apply_diffusion(domain, dt);
+  chem.flux_accounting().commit_boundary_and_reaction_step();
+
+  const Real beta = transfer * dt / domain.dx_z();
+  const Real expected_conc =
+      (initial + beta * luminal_conc) / (1.0 + beta);
+  const Real actual_conc = chem.conc(0, domain.cell_index(0, 0, 0));
+  const Real expected_boundary =
+      beta * (luminal_conc - actual_conc) * domain.cell_volume();
+  const Real after = inventory(chem, domain);
+  const Real recorded = chem.flux_accounting().boundary_interval[0];
+  assert(std::abs(actual_conc - expected_conc) <= 1.0e-14);
+  assert(std::abs(recorded - expected_boundary)
+         <= 1.0e-14 * std::abs(expected_boundary));
+  assert(std::abs((after - before) - recorded)
+         <= 1.0e-14 * std::abs(recorded));
+  std::cout << "  test_single_z_luminal_robin_closes_single_cell_equation: PASSED\n";
+}
+
 void test_boundary_accounting_is_boundary_concentration_sensitive() {
   Domain domain = make_domain(5, 4, 6);
   std::array<Real, 3> boundary_values = {0.25, 1.0, 4.0};
@@ -1242,6 +1278,7 @@ int main() {
   test_configured_z_gradient_is_background_fixed_point();
   test_large_timestep_is_positive_and_finite();
   test_boundary_accounting_closes_diffusion_only_inventory();
+  test_single_z_luminal_robin_closes_single_cell_equation();
   test_boundary_accounting_is_boundary_concentration_sensitive();
   test_gradient_boundary_accounting_is_nonzero();
   test_delivery_boundary_conservation_and_sensitivity();

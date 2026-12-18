@@ -965,9 +965,19 @@ class DeliveryBottomLineSolver {
     std::vector lower(static_cast<size_t>(std::max(size_ - 1, 0)), -alpha_);
     std::vector upper(static_cast<size_t>(std::max(size_ - 1, 0)), -alpha_);
     std::vector diagonal(static_cast<size_t>(size_), 1.0 + 2.0 * alpha_);
-    diagonal.front() = mode_ == EpithelialBoundaryMode::Robin
-        ? 1.0 + alpha_ + beta_ : 1.0 + alpha_;
-    diagonal.back() = 1.0 + alpha_ + top_beta;
+    if (size_ == 1) {
+      Real bottom_coeff = 0.0;
+      if (mode_ == EpithelialBoundaryMode::Robin) {
+        bottom_coeff = beta_;
+      } else if (mode_ == EpithelialBoundaryMode::Dirichlet) {
+        bottom_coeff = alpha_;
+      }
+      diagonal.front() = 1.0 + bottom_coeff + top_beta;
+    } else {
+      diagonal.front() = mode_ == EpithelialBoundaryMode::Robin
+          ? 1.0 + alpha_ + beta_ : 1.0 + alpha_;
+      diagonal.back() = 1.0 + alpha_ + top_beta;
+    }
     factorization_.factorize(lower, diagonal, upper);
   }
 
