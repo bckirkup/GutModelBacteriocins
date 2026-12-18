@@ -20,7 +20,7 @@
 #include <array>
 #include <cassert>
 #include <cmath>
-#include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <numbers>
@@ -75,79 +75,92 @@ ToxinBurstSource trigger_sos_lysis_burst(const SimulationConfig& cfg,
   return sim.toxin_bursts().front();
 }
 
+class ScopedConfigFile {
+ public:
+  ScopedConfigFile(const std::string& filename, const std::string& contents)
+      : path_(std::filesystem::current_path() / filename) {
+    std::ofstream out(path_);
+    assert(out.is_open());
+    out << contents;
+    assert(out.good());
+  }
+
+  ScopedConfigFile(const ScopedConfigFile&) = delete;
+  ScopedConfigFile& operator=(const ScopedConfigFile&) = delete;
+
+  ~ScopedConfigFile() {
+    std::error_code ec;
+    std::filesystem::remove(path_, ec);
+  }
+
+  std::string path() const { return path_.string(); }
+
+ private:
+  std::filesystem::path path_;
+};
+
 void test_parser_default_and_explicit_modes() {
   // 1. Default config leaves coupling disabled for strict backward compatibility.
   const SimulationConfig def = InputParser::default_config();
   assert(!def.fixes.bacteriocin.couple_dilution_washout);
 
-  // 2. Flat dot-key JSON, nested JSON, bare key, and explicit false.
-  const std::string flat_path = "/tmp/test_pr_d1_flat.json";
-  {
-    std::ofstream out(flat_path);
-    out << "{\n"
-        << "  \"culture.dilution_rate\": 0.00016666666666666666,\n"
-        << "  \"bacteriocin.couple_dilution_washout\": true\n"
-        << "}\n";
-  }
-  const SimulationConfig flat_cfg = InputParser::parse(flat_path);
-  std::remove(flat_path.c_str());
+  // 2. Flat dot-key JSON, nested JSON, and explicit false.
+  const SimulationConfig flat_cfg = [&]() {
+    ScopedConfigFile f("_test_pr_d1_flat.json",
+                       "{\n"
+                       "  \"culture.dilution_rate\": 0.00016666666666666666,\n"
+                       "  \"bacteriocin.couple_dilution_washout\": true\n"
+                       "}\n");
+    return InputParser::parse(f.path());
+  }();
   assert(flat_cfg.fixes.bacteriocin.couple_dilution_washout);
   assert(std::abs(flat_cfg.culture_dilution_rate - (0.60 / 3600.0)) < 1.0e-18);
 
-  const std::string nested_path = "/tmp/test_pr_d1_nested.json";
-  {
-    std::ofstream out(nested_path);
-    out << "{\n"
-        << "  \"culture.dilution_rate\": 0.00011111111111111112,\n"
-        << "  \"bacteriocin\": {\n"
-        << "    \"couple_dilution_washout\": true\n"
-        << "  }\n"
-        << "}\n";
-  }
-  const SimulationConfig nested_cfg = InputParser::parse(nested_path);
-  std::remove(nested_path.c_str());
+  const SimulationConfig nested_cfg = [&]() {
+    ScopedConfigFile f("_test_pr_d1_nested.json",
+                       "{\n"
+                       "  \"culture.dilution_rate\": 0.00011111111111111112,\n"
+                       "  \"bacteriocin\": {\n"
+                       "    \"couple_dilution_washout\": true\n"
+                       "  }\n"
+                       "}\n");
+    return InputParser::parse(f.path());
+  }();
   assert(nested_cfg.fixes.bacteriocin.couple_dilution_washout);
 
-  const std::string false_path = "/tmp/test_pr_d1_false.json";
-  {
-    std::ofstream out(false_path);
-    out << "{\n"
-        << "  \"bacteriocin\": {\n"
-        << "    \"couple_dilution_washout\": false\n"
-        << "  }\n"
-        << "}\n";
-  }
-  const SimulationConfig false_cfg = InputParser::parse(false_path);
-  std::remove(false_path.c_str());
+  const SimulationConfig false_cfg = [&]() {
+    ScopedConfigFile f("_test_pr_d1_false.json",
+                       "{\n"
+                       "  \"bacteriocin\": {\n"
+                       "    \"couple_dilution_washout\": false\n"
+                       "  }\n"
+                       "}\n");
+    return InputParser::parse(f.path());
+  }();
   assert(!false_cfg.fixes.bacteriocin.couple_dilution_washout);
 
-  // 3. Round-trip through ConfigJson::serialize.
+  // 3. Round-trip through ConfigJson::serialize_document.
   const std::string serialized = ConfigJson::serialize_document(flat_cfg);
-  const std::string rt_path = "/tmp/test_pr_d1_roundtrip.json";
-  {
-    std::ofstream out(rt_path);
-    out << serialized;
-  }
-  const SimulationConfig rt_cfg = InputParser::parse(rt_path);
-  std::remove(rt_path.c_str());
+  const SimulationConfig rt_cfg = [&]() {
+    ScopedConfigFile f("_test_pr_d1_roundtrip.json", serialized);
+    return InputParser::parse(f.path());
+  }();
   assert(rt_cfg.fixes.bacteriocin.couple_dilution_washout);
 
   // 4. Negative culture.dilution_rate remains rejected.
-  const std::string neg_path = "/tmp/test_pr_d1_neg.json";
-  {
-    std::ofstream out(neg_path);
-    out << "{\n"
-        << "  \"culture.dilution_rate\": -1.0e-4,\n"
-        << "  \"bacteriocin.couple_dilution_washout\": true\n"
-        << "}\n";
-  }
   bool threw = false;
-  try {
-    (void)InputParser::parse(neg_path);
-  } catch (const ConfigError&) {
-    threw = true;
+  {
+    ScopedConfigFile f("_test_pr_d1_neg.json",
+                       "{\n"
+                       "  \"culture.dilution_rate\": -1.0e-4,\n"
+                       "  \"bacteriocin.couple_dilution_washout\": true\n"
+                       "}\n");
+    try {
+      (void)InputParser::parse(f.path());
+    } catch (const ConfigError&) {
+      threw = true;
+    }
   }
-  std::remove(neg_path.c_str());
   assert(threw);
 
   std::cout << "  test_parser_default_and_explicit_modes: PASSED\n";
