@@ -140,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
     cells = manifest.get("cells", [])
     if len(cells) != 600 or int(manifest.get("n_cells", 0)) != 600:
         raise ValueError(f"ADV-013 authorization is exactly 600 cells, got {len(cells)}")
+    if manifest.get("execution_source_sha") != sha:
+        raise ValueError(f"manifest execution_source_sha {manifest.get('execution_source_sha')} != clean HEAD {sha}; regenerate")
     batch, s3, ecr = clients()
     queue_evidence = validate_queue(batch)
     image_evidence = verify_image(ecr, args.image, sha)

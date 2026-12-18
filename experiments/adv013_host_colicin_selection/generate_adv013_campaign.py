@@ -223,7 +223,7 @@ def add_cell(
     )
     cfg["_adv013"] = meta
     validate_locked_config(cfg, tag)
-    payload = json.dumps(cfg, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    payload = (json.dumps(cfg, indent=1, sort_keys=True) + "\n").encode("utf-8")
     cells.append({
         "tag": tag,
         "index": len(cells),
