@@ -143,6 +143,35 @@ def test_analyzer_reads_native_hdf5_contract(analyzer, tmp_path: Path) -> None:
     assert np.isfinite(row["relative_fitness_24h"])
 
 
+def summary_row(block: str, frequency: str, arm: str, seed: int = 20261201) -> dict:
+    return {
+        "index": 0, "tag": "synthetic", "block": block, "frequency_label": frequency,
+        "corrinoid": "eff1pM", "seed": seed, "arm": arm, "dilution_per_h": 0.4,
+        "has_24h_census": 1, "has_end_census": 1,
+        "producer_fraction_24h": 0.2, "producer_fraction_end": 0.3,
+        "delta_log10_ps_24h": 0.1, "delta_log10_ps_end": 0.2,
+        "relative_fitness_24h": 1.5, "toxin_kill_deaths": 2.0, "sos_lysis_deaths": 1.0,
+        "established_gt_f0_end": 1, "established_gt_half_end": 0, "extinct_end": 0,
+        "extinct_24h": 0, "termination_cause": "horizon_reached",
+    }
+
+
+def test_analyzer_deduplicates_frequency_slices_and_writes_summaries(analyzer, tmp_path: Path) -> None:
+    rows = [
+        summary_row("col01", "rare_lt1pct", "cole2_producer"),
+        summary_row("col01", "balanced_50pct", "cole2_producer"),
+        summary_row("tr12_turnover", "balanced_50pct_baseline0p4h", "cole2_producer"),
+    ]
+    analyzer.analyze(rows, tmp_path)
+    col04_csv = (tmp_path / "col04_freq_per_arm_summary.csv").read_text(encoding="utf-8")
+    assert "freq0p5pct" in col04_csv
+    assert "freq50pct" in col04_csv
+    assert "col01_rare_lt1pct_24h_dedup" in col04_csv
+    summaries = json.loads((tmp_path / "adv013_block_summaries.json").read_text(encoding="utf-8"))
+    assert summaries["private_carbon_rescue"] == "Out-of-Scope (Single-Carbon Engine Limit)"
+    assert summaries["col04_ghazaryan_reference"]["relative_fitness_w"] == pytest.approx(1.94)
+
+
 def test_no_raw_hdf5_is_committed_in_experiment() -> None:
     output = subprocess.check_output(
         ["git", "ls-files", "experiments/adv013_host_colicin_selection"], cwd=REPO, text=True

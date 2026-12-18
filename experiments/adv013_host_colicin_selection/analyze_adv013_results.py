@@ -256,16 +256,99 @@ def tr12_spearman(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return output
 
 
+
+def finite(row: dict[str, Any], key: str) -> bool:
+    try:
+        return math.isfinite(float(row.get(key, math.nan)))
+    except (TypeError, ValueError):
+        return False
+
+
+def mean_finite(rows: list[dict[str, Any]], key: str) -> float:
+    values = [float(row[key]) for row in rows if finite(row, key)]
+    return float(np.mean(values)) if values else math.nan
+
+
+def rate(rows: list[dict[str, Any]], key: str) -> float:
+    values = [float(row[key]) for row in rows if row.get(key) not in ("", None)]
+    return float(np.mean(values)) if values else math.nan
+
+
+def group_summary(rows: list[dict[str, Any]], block: str, keys: list[str], metrics: list[str]) -> list[dict[str, Any]]:
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for row in rows:
+        if row["block"] != block:
+            continue
+        groups.setdefault(tuple(row[key] for key in keys), []).append(row)
+    output = []
+    for values, group_rows in sorted(groups.items()):
+        item: dict[str, Any] = dict(zip(keys, values, strict=True))
+        item["n_rows"] = len(group_rows)
+        item["n_24h_census"] = sum(int(row.get("has_24h_census", 0)) for row in group_rows)
+        item["n_end_census"] = sum(int(row.get("has_end_census", 0)) for row in group_rows)
+        for metric in metrics:
+            item[f"mean_{metric}"] = mean_finite(group_rows, metric)
+            item[f"median_{metric}"] = float(np.median([float(row[metric]) for row in group_rows if finite(row, metric)])) if any(finite(row, metric) for row in group_rows) else math.nan
+        item["mean_toxin_kill_deaths"] = mean_finite(group_rows, "toxin_kill_deaths")
+        item["mean_sos_lysis_deaths"] = mean_finite(group_rows, "sos_lysis_deaths")
+        output.append(item)
+    return output
+
+
+def block_summaries(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    col01 = group_summary(
+        rows, "col01", ["frequency_label", "corrinoid", "arm"],
+        ["producer_fraction_24h", "producer_fraction_end", "delta_log10_ps_24h", "delta_log10_ps_end"],
+    )
+    for item in col01:
+        subset = [row for row in rows if row["block"] == "col01" and row["frequency_label"] == item["frequency_label"] and row["corrinoid"] == item["corrinoid"] and row["arm"] == item["arm"]]
+        item["establishment_rate_gt_f0_end"] = rate(subset, "established_gt_f0_end")
+        item["establishment_rate_gt_half_end"] = rate(subset, "established_gt_half_end")
+        item["extinction_rate_end"] = rate(subset, "extinct_end")
+    col04 = group_summary(
+        rows, "col04", ["frequency_label", "corrinoid", "arm"],
+        ["producer_fraction_24h", "delta_log10_ps_24h", "relative_fitness_24h"],
+    )
+    for item in col04:
+        subset = [row for row in rows if row["block"] == "col04" and row["frequency_label"] == item["frequency_label"] and row["corrinoid"] == item["corrinoid"] and row["arm"] == item["arm"]]
+        item["n_finite_relative_fitness"] = sum(1 for row in subset if finite(row, "relative_fitness_24h"))
+        item["n_censored_relative_fitness"] = sum(1 for row in subset if not finite(row, "relative_fitness_24h"))
+        item["extinction_rate_24h"] = rate(subset, "extinct_24h")
+    tr12 = group_summary(
+        rows, "tr12_turnover", ["dilution_per_h", "corrinoid", "arm"],
+        ["producer_fraction_24h", "delta_log10_ps_24h", "relative_fitness_24h"],
+    )
+    for item in tr12:
+        subset = [row for row in rows if row["block"] == "tr12_turnover" and row["dilution_per_h"] == item["dilution_per_h"] and row["corrinoid"] == item["corrinoid"] and row["arm"] == item["arm"]]
+        item["termination_causes"] = sorted({row["termination_cause"] for row in subset})
+        item["guard_halt_count"] = sum(1 for row in subset if row["termination_cause"] == "dysbiosis_guard")
+    return {
+        "schema": "adv013_block_summaries.v1",
+        "col01": col01,
+        "col04": col04,
+        "col04_ghazaryan_reference": {
+            "study": "Ghazaryan et al. 2019",
+            "relative_fitness_w": 1.94,
+            "uncertainty": 0.38,
+            "reported_frequency_threshold": "0.5%-2% producer initial frequency",
+        },
+        "tr12_turnover": tr12,
+        "private_carbon_rescue": "Out-of-Scope (Single-Carbon Engine Limit)",
+    }
+
 def analyze(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
     rows = sorted(rows, key=lambda row: int(row["index"]))
     col01 = [row for row in rows if row["block"] == "col01"]
     col04 = [row for row in rows if row["block"] == "col04"]
     for source in col01:
-        if source["frequency_label"] == "rare_lt1pct":
+        reused_spec = {
+            "rare_lt1pct": ("freq0p5pct", "col01_rare_lt1pct_24h_dedup"),
+            "balanced_50pct": ("freq50pct", "col01_balanced_50pct_24h_dedup"),
+        }.get(source["frequency_label"])
+        if reused_spec is not None:
             reused = dict(source)
             reused["block"] = "col04"
-            reused["frequency_label"] = "freq0p5pct"
-            reused["source_block"] = "col01_rare_lt1pct_24h_dedup"
+            reused["frequency_label"], reused["source_block"] = reused_spec
             col04.append(reused)
             rows.append(reused)
     col04 = sorted(col04, key=lambda row: (row["frequency_label"], row["corrinoid"], row["arm"], row["seed"]))
@@ -283,6 +366,7 @@ def analyze(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
         "tr12_verdict_label": "TR-12 Layer-1 Well-Mixed Turnover Analog (Whole-Gut Layer-3 Blocked on Live-Patch Serialization)",
     }
     write_text_file(out_dir / "adv013_paired_stats.json", json.dumps(stats_data, indent=1, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(out_dir / "adv013_block_summaries.json", json.dumps(block_summaries(rows), indent=1, sort_keys=True) + "\n", allow_external=True)
     return stats_data
 
 
