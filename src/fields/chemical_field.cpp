@@ -3881,11 +3881,22 @@ StiffOxygenColumnAccum solve_stiff_oxygen_sweep_column(
   const bool track_agent =
       ctx.prescribed_active && ctx.prescribed_sink != nullptr;
   StiffOxygenColumnAccum accum;
-  if (is_dirichlet && track_agent) {
+  if (is_dirichlet) {
     const Int wall_cell = cell_index_fn(ix, iy, 0);
-    accum.face_exchange += consume_dirichlet_wall_demand(
-        (*ctx.prescribed_sink)[static_cast<size_t>(wall_cell)],
-        ctx.boundary.boundary_conc);
+    const auto wall_index = static_cast<size_t>(wall_cell);
+    if (ctx.boundary.boundary_conc > 0.0) {
+      // The pinned wall layer is outside the tridiagonal unknowns; its
+      // first-order VBF demand is fully supplied by the boundary reservoir.
+      const Real wall_vbf_mass = ctx.sink_rate[wall_index] * ctx.dt
+          * ctx.boundary.boundary_conc * ctx.boundary.cell_volume;
+      ctx.total_sink_realized[wall_index] += wall_vbf_mass;
+      accum.face_exchange += wall_vbf_mass;
+    }
+    if (track_agent) {
+      accum.face_exchange += consume_dirichlet_wall_demand(
+          (*ctx.prescribed_sink)[wall_index],
+          ctx.boundary.boundary_conc);
+    }
   }
   for (Int iz = z_start; iz < ctx.nz; ++iz) {
     const auto cell = static_cast<size_t>(cell_index_fn(ix, iy, iz));
