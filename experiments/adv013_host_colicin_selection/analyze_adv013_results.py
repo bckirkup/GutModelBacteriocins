@@ -115,12 +115,14 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
         p24, s24 = type_counts(h5, t24_agent_step) if has_24h else (-1, -1)
         pend, send = type_counts(h5, end_agent_step) if has_end else (-1, -1)
         initial_total = p0 + s0
-        if int(cell["invader_pulse_count"]) > 0:
+        pulsed = int(cell["invader_pulse_count"]) > 0
+        if pulsed:
             n_inv0 = int(cell["invader_pulse_count"])
             n_res0 = s0
         else:
             n_inv0 = p0
             n_res0 = s0
+        n_eq = s0 if pulsed else initial_total
         f0 = n_inv0 / max(1, n_inv0 + n_res0)
         logratio0 = ratio_log10(p0, s0)
         logratio24 = ratio_log10(p24, s24)
@@ -133,7 +135,7 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
             "frequency_label": cell["frequency_label"], "corrinoid": cell["corrinoid"],
             "seed": int(cell["seed"]), "arm": cell["arm"],
             "dilution_per_h": float(cell["dilution_per_h"]),
-            "n_inv_0": n_inv0, "n_res_0": n_res0, "n_eq": initial_total, "f0": f0,
+            "n_inv_0": n_inv0, "n_res_0": n_res0, "n_eq": n_eq, "f0": f0,
             "p0": p0, "s0": s0, "p24": p24 if has_24h else "", "s24": s24 if has_24h else "",
             "p_end": pend if has_end else "", "s_end": send if has_end else "",
             "has_24h_census": int(has_24h), "has_end_census": int(has_end),
