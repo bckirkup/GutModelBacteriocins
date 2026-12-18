@@ -100,6 +100,20 @@ def test_ws2a_import_tolerates_foreign_prepare_module(monkeypatch) -> None:
     assert sys.modules["prepare"] is foreign_prepare
 
 
+def test_cached_record_requires_matching_binary_fingerprint(tmp_path: Path) -> None:
+    module = load_module()
+    record_path = tmp_path / "record.json"
+    payload = {
+        "config_sha256": "config-sha",
+        "extraction_version": module.EXTRACTION_VERSION,
+        "binary_sha256": "binary-sha",
+    }
+    record_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    assert module.cached_record(record_path, "config-sha", "binary-sha") == payload
+    assert module.cached_record(record_path, "config-sha", "rebuilt-binary-sha") is None
+
+
 def test_incomplete_cached_evidence_is_rejected_before_overwrite() -> None:
     module = load_module()
 

@@ -24,6 +24,7 @@ import statistics
 import subprocess
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -476,13 +477,24 @@ def run_engine_config(cfg: dict[str, Any], config_path: Path, log_path: Path, ti
     return parse_wall_seconds(time_path, fallback_wall), log_text
 
 
-def cached_record(path: Path, config_sha: str) -> dict[str, Any] | None:
+@lru_cache(maxsize=1)
+def binary_content_sha256() -> str:
+    ensure_execution_binary()
+    digest = hashlib.sha256()
+    with BINARY.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def cached_record(path: Path, config_sha: str, binary_sha: str) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     payload = json.loads(path.read_text(encoding="utf-8"))
     if (
         payload.get("config_sha256") == config_sha
         and payload.get("extraction_version") == EXTRACTION_VERSION
+        and payload.get("binary_sha256") == binary_sha
     ):
         return payload
     return None
@@ -503,7 +515,8 @@ def execute_live_record(
     probe_dir = WORK_DIR / probe
     row_path = probe_dir / "records" / f"{run_id}.json"
     config_sha = canonical_sha256(cfg)
-    cached = cached_record(row_path, config_sha)
+    binary_sha = binary_content_sha256()
+    cached = cached_record(row_path, config_sha, binary_sha)
     if cached is not None:
         return cached
 
@@ -539,6 +552,7 @@ def execute_live_record(
         "probe": probe,
         "extraction_version": EXTRACTION_VERSION,
         "config_sha256": config_sha,
+        "binary_sha256": binary_sha,
         "binary_git_sha": provenance.get("git_sha", "unavailable"),
         "termination_cause": termination["termination_cause"],
         "termination_time_s": termination["termination_time_s"],
@@ -1035,7 +1049,8 @@ def execute_probe3_seed(condition: str, seed: int) -> dict[str, Any]:
     row_path = WORK_DIR / "probe3" / "records" / f"{run_id}.json"
     cfg = layer3_base_config(seed, condition, run_id)
     config_sha = canonical_sha256(cfg)
-    cached = cached_record(row_path, config_sha)
+    binary_sha = binary_content_sha256()
+    cached = cached_record(row_path, config_sha, binary_sha)
     if cached is not None:
         return cached
 
@@ -1083,6 +1098,7 @@ def extract_probe3_record(
         "seed": seed,
         "extraction_version": EXTRACTION_VERSION,
         "config_sha256": config_sha,
+        "binary_sha256": binary_content_sha256(),
         "wall_s": wall_s,
         "termination": prov.get("termination", {}),
         "host_scale_warning": bool(
@@ -1127,7 +1143,10 @@ def execute_probe3() -> dict[str, Any]:
     }
 
 def current_extraction_record(record: dict[str, Any]) -> bool:
-    return int(record.get("extraction_version", -1)) == EXTRACTION_VERSION
+    return (
+        int(record.get("extraction_version", -1)) == EXTRACTION_VERSION
+        and record.get("binary_sha256") == binary_content_sha256()
+    )
 
 
 def load_cached_probe1() -> dict[str, Any]:
