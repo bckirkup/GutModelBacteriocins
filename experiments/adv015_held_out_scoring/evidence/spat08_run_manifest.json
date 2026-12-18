@@ -1,0 +1,115 @@
+{
+  "crypt_lattice_config": {
+    "crypt_pitch_m": 2.5e-05,
+    "crypt_radius_m": 7.5e-06,
+    "deep_mucus_boundary_m": 3e-05,
+    "fov_height_m": 6e-05,
+    "fov_width_m": 6e-05,
+    "max_focal_ecoli_fraction": 0.122,
+    "mucus_thickness_m": 6e-05,
+    "rrna_basal_fluorescence": 0.25,
+    "rrna_growth_gain": 1.75,
+    "unprobed_background_intensity": 0.35,
+    "unprobed_flora_fraction": 0.17,
+    "z_slice_centers_m": [
+      1e-05,
+      2e-05,
+      4e-05,
+      5e-05
+    ]
+  },
+  "execution_binary": "/home/ubuntu/repos/GutModelBacteriocins/build-serial/gut_ibm",
+  "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+  "execution_policy": "local_cpu_serial_one_job_at_a_time",
+  "founder_composition": "10 null_control type-1 plus 10 sensitive type-2 founders; no ColE2 producer, matching the null-control spatial baseline",
+  "horizon_s": 172800.0,
+  "locked_corrinoid_numerics": {
+    "b12.initial_conc": 1e-09,
+    "metabolism.b12_growth_essential": false,
+    "receptor.btub_competitor_conc": 1e-09
+  },
+  "locked_physics_pins": {
+    "layer2.bloom_factor": 100.0,
+    "layer2.live_oxygen_preset": "tissue_robin_healthy",
+    "layer2.live_physics_mode": "inherit",
+    "layer3.reattach_p0": 0.0005,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "metabolism.acid_inhibition_enabled": false,
+    "metabolism.yield_carbon": 3.18
+  },
+  "n_seeds_completed": 5,
+  "n_seeds_requested": 5,
+  "patch_type_supply_proxy": "exposed_proximal supply_mult=1x, carbon boundary/initial 5e-3 mol/m3",
+  "run_records": [
+    {
+      "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+      "config_sha256": "d8ef64541d0cf3d3896f29f71b9e04aaa72496f6d88a2197995be76c78ffd0a1",
+      "horizon_completed": 0,
+      "n_alive": 1,
+      "oxygen_negative_excursion_events": 262412,
+      "rc": 0,
+      "reached_time_s": 14880.0,
+      "seed": 20261221,
+      "termination_cause": "population_stop",
+      "wall_s": 2.622
+    },
+    {
+      "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+      "config_sha256": "826f58a47caea2fbea77b1b6475c69572f2dad04f01dfa1febd2791a5d8a55f6",
+      "horizon_completed": 0,
+      "n_alive": 1,
+      "oxygen_negative_excursion_events": 215387,
+      "rc": 0,
+      "reached_time_s": 10620.0,
+      "seed": 20261222,
+      "termination_cause": "population_stop",
+      "wall_s": 3.478
+    },
+    {
+      "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+      "config_sha256": "06f73177a0d270950fb13c95656cca59d3e9adaf0f33028b71de67c1eef3034f",
+      "horizon_completed": 0,
+      "n_alive": 1,
+      "oxygen_negative_excursion_events": 106608,
+      "rc": 0,
+      "reached_time_s": 6480.0,
+      "seed": 20261223,
+      "termination_cause": "population_stop",
+      "wall_s": 1.825
+    },
+    {
+      "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+      "config_sha256": "76a5e7404121400295409625704a6e98d71c743da93d3cceeec02f53ed64bc06",
+      "horizon_completed": 0,
+      "n_alive": 1,
+      "oxygen_negative_excursion_events": 687757,
+      "rc": 0,
+      "reached_time_s": 32280.0,
+      "seed": 20261224,
+      "termination_cause": "population_stop",
+      "wall_s": 7.897
+    },
+    {
+      "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+      "config_sha256": "def7e442ac9d530b55daf15f45ffa354ab2b84facb5048d3475193bdab073a14",
+      "horizon_completed": 0,
+      "n_alive": 1,
+      "oxygen_negative_excursion_events": 166173,
+      "rc": 0,
+      "reached_time_s": 13440.0,
+      "seed": 20261225,
+      "termination_cause": "population_stop",
+      "wall_s": 2.475
+    }
+  ],
+  "schema_version": "adv015_spat08_evidence_v1",
+  "seeds": [
+    20261221,
+    20261222,
+    20261223,
+    20261224,
+    20261225
+  ],
+  "spatial_proxy_caveat": "direct 60 um live-patch-equivalent realization; coupled Layer-2 luminal reseeding, contraction turnover, and patch-type supply are absent",
+  "total_wall_s": 18.342
+}

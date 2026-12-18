@@ -1,0 +1,312 @@
+{
+  "base_layer3_config": "experiments/spec13_occupancy_sensitivity/configs/gradient_p0_1p0x_seed1001.json",
+  "campaign_numerics": {
+    "closure.enforce_reaction_clip": true,
+    "qssa.drift_envelope_policy": "not_applicable_non_live_layer3"
+  },
+  "config_total_time_s": 259260.0,
+  "corrinoid_numerics_note": "B12/corrinoid mechanism parameters are intentionally absent from non-live Layer-3 inputs because the engine rejects mechanism-dynamics parameters there",
+  "engine_scope_limitations": [
+    "metabolism.acid_inhibition_enabled=false is explicit in the input, but the non-live Layer-3 LumenCompartment applies undissociated-acetate inhibition unconditionally using the pinned Ki and configured acid_inhibition_max; C++ changes are outside ADV-015 scope",
+    "tabulated Layer-3 patches are genotype-blind demography, so the inherited ColE1 initial-strain state propagates as lineage identity but no colicin mechanism dynamics execute",
+    "Layer-3 regional observables are depth-blind and provide no z coordinate",
+    "layer3 flora_density_cfu_ml is a fixed FISH-scale total-community denominator, not a dynamically simulated population"
+  ],
+  "execution_binary": "/home/ubuntu/repos/GutModelBacteriocins/build-serial/gut_ibm",
+  "execution_binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
+  "execution_policy": "local_cpu_serial_one_job_at_a_time",
+  "explicit_engine_defaults": {
+    "metabolism.acetate_pKa": 4.76,
+    "metabolism.acid_inhibition_max": 0.8
+  },
+  "horizon_s": 259200.0,
+  "host_preset": "human_mri",
+  "host_preset_regions": [
+    {
+      "background_scfa_mol_m3": 125,
+      "contraction_k0_per_min": 0.5,
+      "flora_density_cfu_ml": 100000000.0,
+      "lumen_carbon_mol_m3": 0.008,
+      "lumen_volume_L": 0.203,
+      "mucosal_area_m2": 0.087,
+      "mucus_accessibility": 0.9,
+      "name": "cecum",
+      "outflow_survival": 0.92,
+      "patch_supply_scale": 1,
+      "ph": 6.25,
+      "scalar_mix_h": 0,
+      "transit_h": 12
+    },
+    {
+      "background_scfa_mol_m3": 100,
+      "contraction_k0_per_min": 0.4,
+      "flora_density_cfu_ml": 100000000.0,
+      "lumen_carbon_mol_m3": 0.005,
+      "lumen_volume_L": 0.198,
+      "mucosal_area_m2": 0.098,
+      "mucus_accessibility": 0.7,
+      "name": "transverse",
+      "outflow_survival": 0.9,
+      "patch_supply_scale": 1,
+      "ph": 6.6,
+      "scalar_mix_h": 0,
+      "transit_h": 8
+    },
+    {
+      "background_scfa_mol_m3": 80,
+      "contraction_k0_per_min": 0.3,
+      "flora_density_cfu_ml": 100000000.0,
+      "lumen_carbon_mol_m3": 0.0025,
+      "lumen_volume_L": 0.16,
+      "mucosal_area_m2": 0.115,
+      "mucus_accessibility": 0.05,
+      "name": "descending",
+      "outflow_survival": 0.88,
+      "patch_supply_scale": 1,
+      "ph": 6.8,
+      "scalar_mix_h": 0,
+      "transit_h": 10
+    }
+  ],
+  "host_scale_consistency": {
+    "host_scale_warning": false,
+    "hydraulic_to_stool_ratio": 3,
+    "implied_descending_outflow_g_per_day": 384,
+    "stool_g_per_day": 128,
+    "total_lumen_volume_L": 0.561,
+    "total_mucosal_area_m2": 0.3,
+    "total_transit_h": 30
+  },
+  "initial_strains": [
+    {
+      "conjugative": false,
+      "count": 100,
+      "mu_max": 0.0005,
+      "plasmids": [
+        "ColE1"
+      ],
+      "type": 1
+    }
+  ],
+  "layer2_patch_table_numerics": {
+    "agent_loss_fraction": 0.2,
+    "contraction_rate_per_min": 0.5,
+    "crypt_fraction": 0.1,
+    "distal_fraction": 0.45,
+    "establish_prob_single": 0.01,
+    "establish_ratio": 10.0,
+    "initial_founder_cells": 20,
+    "initial_patch_fraction": 0.01,
+    "proximal_fraction": 0.45,
+    "reattach_prob_per_transit": 0.05,
+    "transit_half_life_h": 4.0
+  },
+  "layer3_chain_numerics": {
+    "alpha_hapc_per_min": 0.2,
+    "f_edge": 0.2,
+    "hapc_antegrade_fraction": 0.95,
+    "hapc_day_fraction": 0.8,
+    "hapc_rate_per_day": 6.0,
+    "lumen_seed_cells": 3000,
+    "n_patches_per_region": 400,
+    "reattach_p0": 0.0005
+  },
+  "locked_physics_pins": {
+    "layer2.bloom_factor": 100.0,
+    "layer2.live_oxygen_preset": "tissue_robin_healthy",
+    "layer2.live_physics_mode": "inherit",
+    "layer3.reattach_p0": 0.0005,
+    "metabolism.acid_inhibition_Ki": 2.0,
+    "metabolism.acid_inhibition_enabled": false,
+    "metabolism.yield_carbon": 3.18
+  },
+  "n_seeds_completed": 20,
+  "n_seeds_requested": 20,
+  "run_records": [
+    {
+      "config_sha256": "e91000888a36a8d1a4cf9df66e0b240bfa8c74ba74f93ca0787fe95bd5cca4c4",
+      "rc": 0,
+      "seed": 20261221,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.226
+    },
+    {
+      "config_sha256": "43c1959660367829edc17aa906e532e6b4d8954a40bb6d994bf9955c543b74ad",
+      "rc": 0,
+      "seed": 20261222,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 1.97
+    },
+    {
+      "config_sha256": "479101aef5c262dc2d172c08c7cc4e2239967e8f240e4c60680073a24e4783fb",
+      "rc": 0,
+      "seed": 20261223,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 4.276
+    },
+    {
+      "config_sha256": "2aeb908055eeae704fc7ef80f1bc11d136e779404cd3ccea7cf9f72230b71bc4",
+      "rc": 0,
+      "seed": 20261224,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.123
+    },
+    {
+      "config_sha256": "4659524228c69c0757523f05dddc384f245400be619e57bf354cdfa8009cb4c2",
+      "rc": 0,
+      "seed": 20261225,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.173
+    },
+    {
+      "config_sha256": "55156133b6d0bc6bbce17a25603a67c8bf892be7202f7836959f7f05a033f03f",
+      "rc": 0,
+      "seed": 20261226,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.373
+    },
+    {
+      "config_sha256": "3a3b92fc3c0879c20a3944ae719d1d37ef69c152c19fd894efd42dd5fd0a7502",
+      "rc": 0,
+      "seed": 20261227,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.773
+    },
+    {
+      "config_sha256": "56cc6a04c5e1f30e084c71ffd43d136541895f27e8714d7a6f5fc2da27a91914",
+      "rc": 0,
+      "seed": 20261228,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 4.578
+    },
+    {
+      "config_sha256": "54ffa4ab78fffdad2ebf35e527fedc403dedec60b53df9ab9c1d195b00873adb",
+      "rc": 0,
+      "seed": 20261229,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.98
+    },
+    {
+      "config_sha256": "59d1bf0339586944fedee506fe0ec11c01e373e3b31e627bb5b8c87233931e1a",
+      "rc": 0,
+      "seed": 20261230,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.822
+    },
+    {
+      "config_sha256": "bb5dd788fa80793fc1742f458af453a9d2d5658ead38a9b64507630e9fed3056",
+      "rc": 0,
+      "seed": 20261231,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.578
+    },
+    {
+      "config_sha256": "6a5c23a18a96b626aa8f1c8491770c3d681545268028f165d59399dcd3b5b5eb",
+      "rc": 0,
+      "seed": 20261232,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.574
+    },
+    {
+      "config_sha256": "415e2e94cdb128ebffb4e0da8a5cdcb80d3322f43a96fbbf0df9c80b0e46430b",
+      "rc": 0,
+      "seed": 20261233,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.888
+    },
+    {
+      "config_sha256": "781e0ed4e110abf9390a2e3d0578c4a4e55e45db53e1e8c908913566dd0ff6ba",
+      "rc": 0,
+      "seed": 20261234,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 4.326
+    },
+    {
+      "config_sha256": "5e950a0e47f0120d049bb47bd6c9104dbb01ca4c3de0c8c1d7109871cad18b38",
+      "rc": 0,
+      "seed": 20261235,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.922
+    },
+    {
+      "config_sha256": "35f0ad4633c78d18523bba147c9080b97ec1fbe303d4caecaa41c9ff41b00777",
+      "rc": 0,
+      "seed": 20261236,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.521
+    },
+    {
+      "config_sha256": "5d559ee04c1ce40d866ee8b7e2724089a8c44db7505664e2ee6a1659a15db81b",
+      "rc": 0,
+      "seed": 20261237,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 3.123
+    },
+    {
+      "config_sha256": "674e134618f6ae058ad627542608fd65436dfbe366b286d2ca13fab6257a167a",
+      "rc": 0,
+      "seed": 20261238,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.071
+    },
+    {
+      "config_sha256": "c2d6384e34ee9d9a8e0b37d0c39cdcef3417a680eaf3fbcb7bf7626ef299fcc1",
+      "rc": 0,
+      "seed": 20261239,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 2.321
+    },
+    {
+      "config_sha256": "92175223d614d6fe4a49a89035f91e690f0c11304c02ac933d33814b3cd31f11",
+      "rc": 0,
+      "seed": 20261240,
+      "termination_cause": 0,
+      "termination_detail": "reached configured horizon",
+      "wall_s": 4.628
+    }
+  ],
+  "schema_version": "adv015_layer3_evidence_v1",
+  "seeds": [
+    20261221,
+    20261222,
+    20261223,
+    20261224,
+    20261225,
+    20261226,
+    20261227,
+    20261228,
+    20261229,
+    20261230,
+    20261231,
+    20261232,
+    20261233,
+    20261234,
+    20261235,
+    20261236,
+    20261237,
+    20261238,
+    20261239,
+    20261240
+  ],
+  "terminal_window_start_s": 237600.0,
+  "total_wall_s": 65.282
+}
