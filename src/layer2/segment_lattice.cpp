@@ -453,6 +453,33 @@ void accumulate_agents(const Range& agents,
   }
 }
 
+template <typename Lookup>
+void accumulate_live_census(const AgentPool& agents,
+                            Real inner_depth_m,
+                            const Lookup& strain_index,
+                            Real occupancy_threshold,
+                            SegmentEcologySummary& summary,
+                            Int& inner_occupied,
+                            Int& outer_occupied) {
+  Real inner = 0.0;
+  Real outer = 0.0;
+  for (const auto& agent : agents) {
+    if (agent.state == PhenoState::DEAD) continue;
+    const auto idx = strain_index(agent.identity.type);
+    if (!idx.has_value()) continue;
+    if (agent.flags.in_crypt || agent.x[2] < inner_depth_m) {
+      inner += 1.0;
+    } else {
+      outer += 1.0;
+    }
+    summary.cells_by_strain[*idx] += 1.0;
+  }
+  summary.inner_cells += inner;
+  summary.outer_cells += outer;
+  if (inner >= occupancy_threshold) ++inner_occupied;
+  if (outer >= occupancy_threshold) ++outer_occupied;
+}
+
 [[nodiscard]] PatchStepContext build_patch_step_context(
     const Layer2Config& c,
     Real dt,
@@ -1229,6 +1256,8 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
       genotype_tabulated_active_ ? strain_roles_.size()
                                  : cfg_->initial_strains.size();
   summary.cells_by_strain.assign(n_strains, 0.0);
+  const Real inner_depth_m =
+      c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
 
   Int inner_occ = 0;
   Int outer_occ = 0;
@@ -1237,8 +1266,18 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
   if (genotype_tabulated_active_) {
     summary.pool_cells = sum_vector(pool_by_strain_);
     add_vector_scaled(summary.cells_by_strain, pool_by_strain_, 1.0);
+    const auto strain_index = [this](Int strain_type) {
+      return strain_index_for_type(strain_type);
+    };
     for (const auto& patch : patches_) {
-      if (patch.live) continue;
+      if (patch.live) {
+        if (const auto it = live_.find(patch.id); it != live_.end()) {
+          accumulate_live_census(it->second.sim->agents(), inner_depth_m,
+                                 strain_index, occ_thresh, summary, inner_occ,
+                                 outer_occ);
+        }
+        continue;
+      }
       const Real pin = sum_vector(patch.n_inner_by_strain);
       const Real pout = sum_vector(patch.n_outer_by_strain);
       summary.inner_cells += pin;

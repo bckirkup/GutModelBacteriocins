@@ -1101,6 +1101,32 @@ void test_patch_table_v2_edge_shedding_reaches_single_pool() {
             << ", patch=" << edge.patches()[0].n_outer_by_strain[0] << ")\n";
 }
 
+void test_live_patch_included_in_genotype_census() {
+  std::cout << "[test] LivePatchIncludedInGenotypeCensus\n";
+
+  SimulationConfig cfg = make_base_option_b_config(4, true);
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer2.patch_lateral_m = 40.0e-6;
+  cfg.layer2.patch_depth_m = 40.0e-6;
+  cfg.domain.grid_dx = 10.0e-6;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 5;
+  cfg.layer2.initial_pool_cells = 0;
+  cfg.layer2.occupancy_min_agents = 4;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  const SegmentEcologySummary sum = seg.ecology_summary();
+  const Real census = sum.inner_cells + sum.outer_cells + sum.pool_cells;
+  check(std::abs(census - seg.total_exact_mucosal_cells()) < 1.0e-9,
+        "genotype census must include live audit cells");
+  check(std::abs(sum.inner_occupancy_frac - 0.25) < 1.0e-12,
+        "live audit patch must count toward stratum occupancy");
+  std::cout << "  PASS (census=" << census
+            << ", exact=" << seg.total_exact_mucosal_cells() << ")\n";
+}
+
 void test_genotype_pulse_preserves_fractional_loss_accounting() {
   std::cout << "[test] GenotypePulsePreservesFractionalLossAccounting\n";
 
@@ -1235,6 +1261,7 @@ int main() {
   test_devin4_fractional_stocks_not_extinct();
   test_blocked_neighbor_fallback_preserves_fragment_channel();
   test_patch_table_v2_edge_shedding_reaches_single_pool();
+  test_live_patch_included_in_genotype_census();
   test_genotype_pulse_preserves_fractional_loss_accounting();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();

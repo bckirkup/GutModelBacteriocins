@@ -243,16 +243,15 @@ void verify_collected_lattice_records(const MucusSegment& seg) {
               lattice[i].n_outer_s == raw_snaps[i].n_outer_s &&
               lattice[i].n_outer_r == raw_snaps[i].n_outer_r,
           "lattice stratum/strain counts match snapshot");
-    if (lattice[i].patch_id != 0 && lattice[i].patch_id != 3) {
-      tabulated_inner_sum += static_cast<double>(
-          lattice[i].n_inner_c + lattice[i].n_inner_s + lattice[i].n_inner_r);
-      tabulated_outer_sum += static_cast<double>(
-          lattice[i].n_outer_c + lattice[i].n_outer_s + lattice[i].n_outer_r);
-    }
+    tabulated_inner_sum += static_cast<double>(
+        lattice[i].n_inner_c + lattice[i].n_inner_s + lattice[i].n_inner_r);
+    tabulated_outer_sum += static_cast<double>(
+        lattice[i].n_outer_c + lattice[i].n_outer_s + lattice[i].n_outer_r);
   }
 
   const SegmentEcologySummary eco = seg.ecology_summary();
-  // Each tabulated patch rounds 3 strain stocks independently (max 0.5 each).
+  // Each continuous patch rounds 3 strain stocks independently; live audit
+  // patch counts are exact integers.
   check(std::abs(tabulated_inner_sum - eco.inner_cells) <= 3.5,
         "lattice inner totals match ecology_summary");
   check(std::abs(tabulated_outer_sum - eco.outer_cells) <= 3.5,
