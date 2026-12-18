@@ -15,6 +15,7 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <string>
 #include <vector>
 
 using namespace gutibm;
@@ -61,7 +62,9 @@ void print_kill_diagnostic(const char* label,
 }
 #endif
 
-SimulationConfig make_config(bool gpu_enabled) {
+SimulationConfig make_config(bool gpu_enabled,
+                             const char* lumping = "per_receptor",
+                             const char* decomposition = "replicated") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.hi = {100.0e-6, 100.0e-6, 50.0e-6};
   cfg.domain.grid_dx = 5.0e-6;
@@ -75,6 +78,13 @@ SimulationConfig make_config(bool gpu_enabled) {
   cfg.gpu.device_id = 0;
   cfg.qssa.toxin_cutoff = 200.0e-6;
   cfg.qssa.use_fmm = false;
+  cfg.qssa.toxin_lumping = lumping;
+  cfg.chemistry_decomposition = decomposition;
+  if (cfg.chemistry_decomposition == "slab") {
+    cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+    cfg.domain.grid_halo_width = static_cast<Int>(
+        std::ceil(cfg.domain.ghost_width / cfg.domain.grid_dx));
+  }
   cfg.chem_env.siderophore.enabled = false;
   for (auto& chemical : cfg.chemicals) {
     if (chemical.name == species::B12) {
@@ -113,9 +123,11 @@ void add_burst(Simulation& sim, Real strength) {
 }
 
 BurstRun run_case(bool gpu_enabled, Real strength,
-                  Real b12_conc = 0.0, Real btuB_competitor_conc = -1.0) {
+                  Real b12_conc = 0.0, Real btuB_competitor_conc = -1.0,
+                  const char* lumping = "per_receptor",
+                  const char* decomposition = "replicated") {
   Simulation sim;
-  SimulationConfig cfg = make_config(gpu_enabled);
+  SimulationConfig cfg = make_config(gpu_enabled, lumping, decomposition);
   cfg.b12_initial_conc = b12_conc;
   for (auto& chemical : cfg.chemicals) {
     if (chemical.name == species::B12) {
@@ -128,7 +140,9 @@ BurstRun run_case(bool gpu_enabled, Real strength,
   add_burst(sim, strength);
   sim.step(cfg.time.bio_dt);
 
-  const Int toxin = sim.chemical_field().find(species::BACTERIOCIN_BTUB);
+  const bool lumped = std::string(lumping) == "lumped";
+  const Int toxin = sim.chemical_field().find(
+      lumped ? species::BACTERIOCIN_LUMPED : species::BACTERIOCIN_BTUB);
   assert(toxin >= 0);
   BurstRun result;
   result.field.resize(static_cast<size_t>(sim.chemical_field().ncells()));
@@ -170,21 +184,29 @@ void compare_fields(const BurstRun& cpu, const BurstRun& gpu) {
 
 int main() {
   std::cout << "=== GPU Toxin Burst Parity ===\n";
+  const Real strength = 1.0e-18;
+  const BurstRun cpu = run_case(false, strength);
+  const BurstRun cpu_slab = run_case(false, strength, 0.0, -1.0,
+                                     "per_receptor", "slab");
+  const BurstRun cpu_lumped_slab = run_case(false, strength, 0.0, -1.0,
+                                            "lumped", "slab");
+  assert(cpu.maximum > 0.0);
+  assert(cpu_slab.maximum > 0.0);
+  assert(cpu_lumped_slab.maximum > 0.0);
+  std::cout << "  CPU reference: max=" << cpu.maximum
+            << " kills=" << cpu.colicin_kills << "\n";
+  std::cout << "  CPU slab reference: max=" << cpu_slab.maximum
+            << " lumped_max=" << cpu_lumped_slab.maximum << "\n";
+
   if (const int gpu_status = test::require_gpu("gpu_toxin_burst_parity");
       gpu_status != 0) {
     return gpu_status;
   }
 
 #ifndef GUTIBM_CUDA
-  const BurstRun cpu = run_case(false, 1.0e-18);
-  assert(cpu.maximum > 0.0);
-  std::cout << "  CPU reference: max=" << cpu.maximum
-            << " kills=" << cpu.colicin_kills << "\n";
   std::cout << "  SKIPPED (CUDA not compiled in)\n";
   return 0;
 #else
-  const Real strength = 1.0e-18;
-  const BurstRun cpu = run_case(false, strength);
   const BurstRun gpu = run_case(true, strength);
   compare_fields(cpu, gpu);
 
@@ -215,6 +237,19 @@ int main() {
     // kill, so intermediate CPU/GPU counts need not match exactly.
     assert(std::abs(cpu_kills[i] - gpu_kills[i]) <= 1);
   }
+  const BurstRun gpu_slab = run_case(true, strength, 0.0, -1.0,
+                                     "per_receptor", "slab");
+  compare_fields(cpu_slab, gpu_slab);
+  assert(gpu_slab.maximum > 0.0);
+  assert(gpu_slab.colicin_kills > 0);
+
+  const BurstRun gpu_lumped_slab = run_case(true, strength, 0.0, -1.0,
+                                            "lumped", "slab");
+  compare_fields(cpu_lumped_slab, gpu_lumped_slab);
+  assert(cpu_lumped_slab.maximum > 0.0);
+  assert(gpu_lumped_slab.maximum > 0.0);
+  assert(gpu_lumped_slab.colicin_kills > 0);
+
   const BurstRun cpu_decoupled = run_case(false, 10.0 * strength, 1.0e-3, 0.0);
   const BurstRun gpu_decoupled = run_case(true, 10.0 * strength, 1.0e-3, 0.0);
   assert(cpu_decoupled.colicin_kills == target_count);
