@@ -199,6 +199,26 @@ void test_parser_defaults_and_validation() {
     assert(threw);
   }
 
+  // Spatial uptake ceilings have no well-mixed bulk semantics: refuse them
+  // rather than bypassing their non-carbon caps while still charging uptake.
+  for (const char* mode : {"voxel", "sherwood"}) {
+    const std::string body = std::string(
+        "{\n"
+        "  \"carbon.bulk_chemostat_mode\": true,\n"
+        "  \"carbon_z_gradient\": false,\n"
+        "  \"metabolism.uptake_limit\": \"") + mode + "\"\n}\n";
+    const std::string path = write_temp_json(
+        std::string("conflict_uptake_") + mode, body);
+    bool threw = false;
+    try {
+      (void)InputParser::parse(path);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    std::remove(path.c_str());
+    assert(threw);
+  }
+
   std::cout << "  test_parser_defaults_and_validation: PASSED\n";
 }
 
