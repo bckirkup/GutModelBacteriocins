@@ -79,6 +79,9 @@ struct InitialPopulationConfig {
   Real anatomic_exclusion_floor = 20.0e-6;
   Real anatomic_exponential_scale = 40.0e-6;
   Real anatomic_outer_extent = 150.0e-6;
+  // Optional asynchronous steady-state founder mass/radius initialization:
+  // p(m) = 2 m0 / m^2 on [m0, 2 m0), mean = 2 ln(2) m0.
+  bool async_cell_cycle = false;
 };
 
 struct FixPluginsConfig {
@@ -122,6 +125,8 @@ struct SimulationConfig {
   VBFConfig vbf;
   Real carbon_boundary_conc = 5.0e-3;
   Real carbon_z_amplitude = 0.0;
+  std::optional<Real> carbon_initial_conc;
+  bool carbon_bulk_chemostat_mode = false;
   Real iron_initial_conc = 1.0e-4;
   Real iron_boundary_conc = 1.0e-4;
   Real b12_initial_conc = 1.0e-3;

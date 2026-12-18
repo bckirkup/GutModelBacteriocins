@@ -4200,6 +4200,7 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
   const Int nz = domain.nz();
 
   for (Int s = 0; s < nspec_; ++s) {
+    if (specs_[s].bulk_chemostat_mode) continue;
     const Real bc = specs_[s].boundary_conc;
 
     // z=0 (epithelial surface): Dirichlet for nutrients. When a z-gradient is
@@ -4228,6 +4229,7 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
 void ChemicalField::apply_boundaries_slab(const Domain& domain) {
   const Real cell_volume = domain.cell_volume();
   for (Int s = 0; s < nspec_; ++s) {
+    if (specs_[s].bulk_chemostat_mode) continue;
     auto& concentration = conc_[static_cast<size_t>(s)];
     if (specs_[s].epithelial_boundary_mode
         == EpithelialBoundaryMode::Dirichlet) {

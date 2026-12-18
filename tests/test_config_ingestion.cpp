@@ -221,6 +221,11 @@ std::vector<Probe> build_probes() {
                 anatomic_outer_extent, 200e-6));
   v.push_back(R("initial_population_anatomic_outer_extent",
                 anatomic_outer_extent, 200e-6, false));
+  add_ns_bool(v, "initial_population.async_cell_cycle",
+              "initial_population_async_cell_cycle",
+              [](const SimulationConfig& c) {
+                return c.initial_population.async_cell_cycle;
+              });
 
   // ── Domain ───────────────────────────────────────────────────────────────
   v.push_back(R("grid_dx", [](const SimulationConfig& c) { return c.domain.grid_dx; }));
@@ -405,6 +410,14 @@ std::vector<Probe> build_probes() {
               [](const SimulationConfig& c) { return c.carbon_boundary_conc; });
   add_ns_real(v, "carbon.z_amplitude", "carbon_z_amplitude",
               [](const SimulationConfig& c) { return c.carbon_z_amplitude; });
+  add_ns_real(v, "carbon.initial_conc", "carbon_initial_conc",
+              [](const SimulationConfig& c) {
+                return c.carbon_initial_conc.value_or(0.0);
+              });
+  add_ns_bool(v, "carbon.bulk_chemostat_mode", "carbon_bulk_chemostat_mode",
+              [](const SimulationConfig& c) {
+                return c.carbon_bulk_chemostat_mode;
+              });
   v.push_back(R("b12.initial_conc",
                 [](const SimulationConfig& c) { return c.b12_initial_conc; }));
   v.push_back(R("b12_initial_conc",
@@ -1101,7 +1114,7 @@ std::vector<Probe> build_probes() {
 const std::set<std::string, std::less<>>& array_and_strain_keys() {
   static const std::set<std::string, std::less<>> keys = {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
-      "immigration", "initial_population", "chemistry", "domain", "chemistry_stride",
+      "immigration", "initial_population", "carbon", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "metabolism", "receptor", "prophage", "qssa",
       "layer2", "layer3", "audit", "pulses",

@@ -118,6 +118,9 @@ class FixMetabolism : public Fix {
   void commit_delivery_uptake(Real dt);
   void commit_delivery_carbon(Real dt, Int carbon);
   void commit_delivery_oxygen(Real dt, Int oxygen);
+  void compute_bulk_chemostat(Real dt);
+  Real compute_non_carbon_growth_factor(Agent& agent, Real dt,
+                                        Real s_carbon);
   void compute_growth_rate(Agent& agent, Real dt);
   Real uptake_limit_fraction(const Agent& agent, Real d_biomass, Real dt,
                              bool record_diagnostics);

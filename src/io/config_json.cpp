@@ -926,6 +926,8 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
       cursor.parse_advection_object(cfg);
     } else if (key == "washout") {
       cursor.parse_prefixed_object(cfg, "washout", "washout");
+    } else if (key == "carbon") {
+      cursor.parse_prefixed_object(cfg, "carbon", "carbon");
     } else if (key == "chemistry") {
       cursor.parse_chemistry_object(cfg);
     } else if (key == "qssa") {
@@ -1028,6 +1030,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.initial_population.anatomic_exponential_scale);
   real_key("initial_population.anatomic_outer_extent",
            cfg.initial_population.anatomic_outer_extent);
+  bool_key("initial_population.async_cell_cycle",
+           cfg.initial_population.async_cell_cycle);
   bool_key("immigration.enabled", cfg.immigration.enabled);
   int_key("immigration.count", cfg.immigration.count);
   int_key("immigration.strain_index", cfg.immigration.strain_index);
@@ -1073,6 +1077,16 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("vbf_carbon_sink_km", cfg.vbf.carbon_sink_km);
   real_key("vbf.agent_carbon_coupling", cfg.vbf.agent_carbon_coupling);
   real_key("carbon_boundary_conc", cfg.carbon_boundary_conc);
+  bool_key("carbon.bulk_chemostat_mode", cfg.carbon_bulk_chemostat_mode);
+  if (cfg.carbon_initial_conc.has_value()) {
+    real_key("carbon.initial_conc", *cfg.carbon_initial_conc);
+  }
+  for (const auto& spec : cfg.chemicals) {
+    if (spec.name == "carbon") {
+      bool_key("carbon_z_gradient", spec.z_gradient_enabled);
+      break;
+    }
+  }
   real_key("iron.initial_conc", cfg.iron_initial_conc);
   real_key("iron.boundary_conc", cfg.iron_boundary_conc);
   real_key("culture.dilution_rate", cfg.culture_dilution_rate);

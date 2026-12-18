@@ -915,10 +915,25 @@ void Simulation::init_population(const SimulationConfig& cfg) {
         pos[2] = rng_.uniform(z_min, z_max);
       }
 
+      const Real async_u = cfg.initial_population.async_cell_cycle
+          ? rng_.uniform(0.0, 1.0 - 1.0e-9) : 0.0;
+
       // Only keep agents that belong to this rank's slab
       if (!domain_.is_local(pos)) continue;
 
       Agent a = create_strain_agent(strain, pos, !anatomic, founder_serial);
+      if (cfg.initial_population.async_cell_cycle) {
+        // Exact steady-state exponential cell-cycle mass distribution:
+        // p(m) = 2 m0 / m^2 on [m0, 2 m0), inverse-CDF m = 2 m0 / (2 - u),
+        // mean = 2 ln(2) m0.
+        const Real m0 = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
+        const Real m = (2.0 * m0) / (2.0 - async_u);
+        a.biomass = m;
+        a.mass = m;
+        const Real vol = m / CELL_DENSITY_DEFAULT;
+        a.radius = std::cbrt(3.0 * vol / (4.0 * PI));
+        a.outer_radius = a.radius * 1.05;
+      }
       agents_.push_back(std::move(a));
     }
   }
@@ -1722,7 +1737,7 @@ bool Simulation::closure_violation(std::string& detail) {
   const bool delivery_mode =
       cfg_.fixes.metabolism.uptake_limit == "delivery";
   const bool delivery_gate = cfg_.closure.enforce_delivery_realization
-      && delivery_mode;
+      && delivery_mode && !cfg_.carbon_bulk_chemostat_mode;
   const bool reaction_gate = cfg_.closure.enforce_reaction_clip;
   if (!delivery_gate && !reaction_gate) {
     return false;

@@ -10,10 +10,16 @@
 #include "metabolic_mode.h"
 #include "error.h"
 #include "delivery_support.h"
+#include "vbf_mucin_liberation.h"
 #include <cassert>
 #include <cmath>
 #include <algorithm>
+#include <map>
+#include <utility>
 #include <vector>
+#ifdef GUTIBM_MPI
+#include <mpi.h>
+#endif
 #ifdef GUTIBM_OPENMP
 #include <omp.h>
 #include <utility>
@@ -257,7 +263,7 @@ GpuDeliverySupportCsr build_delivery_support_csr(
 template <typename SupportLookup>
 bool try_gpu_metabolism(Simulation& sim, const MetabolismConfig& cfg, Real dt,
                         const SupportLookup& support_lookup) {
-  if (!sim.gpu_active()) return false;
+  if (!sim.gpu_active() || sim.config().carbon_bulk_chemostat_mode) return false;
 
   auto& agents = sim.agents();
   Int local_agent_count = 0;
@@ -441,7 +447,427 @@ bool try_gpu_metabolism(Simulation& sim, const MetabolismConfig& cfg, Real dt,
 
 }  // namespace
 
+namespace {
+
+struct BulkCarbonGroup {
+  Real km_carbon = 0.0;
+  Real g_factor = 0.0;
+  Real yield_biomass_per_vol = 0.0;  // sum_i (y_i * m_i) / V  [mol / m^3]
+};
+
+Real solve_bulk_carbon_substep(
+    Real c_prev, Real r_prime, Real dilution_rate, Real sub_dt,
+    Real maintenance_rate, Real vbf_vmax, Real vbf_km,
+    const std::vector<BulkCarbonGroup>& groups) {
+  if (r_prime <= 0.0) return 0.0;
+  const Real linear_coeff = 1.0 + dilution_rate * sub_dt;
+  const Real c_hi = r_prime / linear_coeff;
+  if (groups.empty() && vbf_vmax <= 0.0) {
+    return c_hi;
+  }
+
+  auto eval = [&](Real c) -> std::pair<Real, Real> {
+    Real f = linear_coeff * c - r_prime;
+    Real df = linear_coeff;
+    if (vbf_vmax > 0.0) {
+      if (vbf_km > 0.0) {
+        const Real denom = vbf_km + c;
+        f += sub_dt * vbf_vmax * (c / denom);
+        df += sub_dt * vbf_vmax * (vbf_km / (denom * denom));
+      } else if (c > 0.0) {
+        f += sub_dt * vbf_vmax;
+      }
+    }
+    for (const auto& grp : groups) {
+      Real monod = 0.0;
+      Real dmonod = 0.0;
+      if (grp.km_carbon > 0.0) {
+        const Real denom = grp.km_carbon + c;
+        monod = c / denom;
+        dmonod = grp.km_carbon / (denom * denom);
+      } else if (c > 0.0) {
+        monod = 1.0;
+      }
+      const Real mu = grp.g_factor * monod - maintenance_rate;
+      if (mu > 0.0) {
+        f += sub_dt * grp.yield_biomass_per_vol * mu;
+        df += sub_dt * grp.yield_biomass_per_vol * grp.g_factor * dmonod;
+      }
+    }
+    return {f, df};
+  };
+
+  if (eval(c_hi).first <= 0.0) {
+    return c_hi;
+  }
+
+  Real lo = 0.0;
+  Real hi = c_hi;
+  Real c = std::clamp(c_prev, lo, hi);
+  if (c <= lo || c >= hi) {
+    c = 0.5 * (lo + hi);
+  }
+  const Real f_tol = 1.0e-14 * std::max(1.0, r_prime);
+  for (int iter = 0; iter < 64; ++iter) {
+    const auto [f, df] = eval(c);
+    if (std::abs(f) <= f_tol) {
+      return c;
+    }
+    if (f < 0.0) {
+      lo = c;
+    } else {
+      hi = c;
+    }
+    if (hi - lo <= 1.0e-14 * std::max(1.0, hi)) {
+      return 0.5 * (lo + hi);
+    }
+    Real next = (df > 0.0) ? (c - f / df) : (0.5 * (lo + hi));
+    if (!std::isfinite(next) || next <= lo || next >= hi) {
+      next = 0.5 * (lo + hi);
+    }
+    c = next;
+  }
+  return 0.5 * (lo + hi);
+}
+
+Real vbf_bulk_carbon_sink_rate(Real c, Real vmax, Real km) {
+  if (vmax <= 0.0 || c <= 0.0) return 0.0;
+  if (km <= 0.0) return vmax;
+  return vmax * c / (km + c);
+}
+
+}  // namespace
+
+void FixMetabolism::compute_bulk_chemostat(Real dt) {
+  auto& chem = sim_.chemical_field();
+  const auto& domain = sim_.domain();
+  const Int i_carbon = chem.find(species::CARBON);
+  const Real total_volume =
+      domain.cell_volume() * static_cast<Real>(domain.ncells());
+  if (i_carbon < 0 || dt <= 0.0 || total_volume <= 0.0) {
+    return;
+  }
+
+  Real c_bulk = chem.ncells() > 0
+      ? std::max(0.0, chem.conc(i_carbon, 0)) : 0.0;
+  auto& agents = sim_.agents();
+  const size_t n_agents = static_cast<size_t>(agents.size());
+  std::vector<Real> g_factors(n_agents, 0.0);
+  std::vector<Real> carbon_yields(n_agents, 0.0);
+  std::vector<Real> maint_rates(n_agents, 0.0);
+  std::vector<uint8_t> is_live_owned(n_agents, 0);
+
+  std::map<std::pair<Real, Real>, Real> local_groups;
+  Real local_maint_rate_mol_s = 0.0;
+  Int local_live_count = 0;
+
+  const auto& oxygen_cfg = sim_.config().chem_env.oxygen;
+  for (size_t idx = 0; idx < n_agents; ++idx) {
+    Agent& agent = agents[static_cast<Int>(idx)];
+    if (agent.state == PhenoState::DEAD) continue;
+    if (agent.grid_cell < 0) {
+      agent.mu_realized = 0.0;
+      continue;
+    }
+
+    const Real g = compute_non_carbon_growth_factor(agent, dt, c_bulk);
+    g_factors[idx] = g;
+
+    if (cfg_.uptake_limit_mode == UptakeLimitMode::Delivery
+        && !agent.flags.is_ghost
+        && agent.pending_growth_chemistry_biomass > 0.0) {
+      apply_growth_chemistry(agent, agent.pending_growth_chemistry_biomass, dt);
+      agent.pending_growth_chemistry_biomass = 0.0;
+    }
+    agent.pending_growth_carbon = 0.0;
+    agent.pending_maintenance_carbon = 0.0;
+    agent.pending_carbon_ceiling = 0.0;
+    agent.pending_carbon_funding = 0.0;
+    agent.pending_biomass = 0.0;
+    agent.pending_oxygen_growth = 0.0;
+    agent.pending_oxygen_maintenance = 0.0;
+    agent.pending_oxygen_ceiling = 0.0;
+    agent.pending_oxygen_funding = 0.0;
+
+    if (agent.flags.is_ghost) continue;
+
+    is_live_owned[idx] = 1;
+    ++local_live_count;
+    const Real y_c = realized_carbon_cost(agent);
+    carbon_yields[idx] = y_c;
+    const Real ym = y_c * agent.biomass;
+    if (g > 0.0 && ym > 0.0) {
+      local_groups[{agent.km.km_carbon, g}] += ym;
+    }
+
+    if (cfg_.carbon_maintenance_rate > 0.0) {
+      const Real maintenance_factor = oxygen_cfg.metabolic_switch_enabled
+          ? metabolic_mode::interpolate(
+                1.0, oxygen_cfg.anaerobic_maintenance_factor,
+                agent.realized_fermentation_fraction)
+          : 1.0;
+      const Real rate = cfg_.carbon_maintenance_rate
+          * maintenance_factor * agent.biomass;
+      maint_rates[idx] = rate;
+      local_maint_rate_mol_s += rate;
+    }
+  }
+
+  Real global_maint_rate_mol_s = local_maint_rate_mol_s;
+  Real global_live_count = static_cast<Real>(local_live_count);
+  std::vector<BulkCarbonGroup> groups;
+
+#ifdef GUTIBM_MPI
+  int mpi_initialized = 0;
+  int mpi_finalized = 0;
+  MPI_Initialized(&mpi_initialized);
+  MPI_Finalized(&mpi_finalized);
+  if (mpi_initialized && !mpi_finalized && domain.nprocs() > 1) {
+    Real scalar_totals[2] = {local_maint_rate_mol_s, global_live_count};
+    MPI_Allreduce(MPI_IN_PLACE, scalar_totals, 2, MPI_DOUBLE, MPI_SUM,
+                  MPI_COMM_WORLD);
+    global_maint_rate_mol_s = scalar_totals[0];
+    global_live_count = scalar_totals[1];
+
+    std::vector<Real> send_buf;
+    send_buf.reserve(local_groups.size() * 3);
+    for (const auto& [key, ym] : local_groups) {
+      send_buf.push_back(key.first);
+      send_buf.push_back(key.second);
+      send_buf.push_back(ym);
+    }
+    const int local_doubles = static_cast<int>(send_buf.size());
+    std::vector<int> recv_counts(static_cast<size_t>(domain.nprocs()), 0);
+    MPI_Allgather(&local_doubles, 1, MPI_INT, recv_counts.data(), 1, MPI_INT,
+                  MPI_COMM_WORLD);
+    std::vector<int> displs(static_cast<size_t>(domain.nprocs()), 0);
+    int total_doubles = 0;
+    for (int r = 0; r < domain.nprocs(); ++r) {
+      displs[static_cast<size_t>(r)] = total_doubles;
+      total_doubles += recv_counts[static_cast<size_t>(r)];
+    }
+    std::vector<Real> recv_buf(static_cast<size_t>(total_doubles), 0.0);
+    if (total_doubles > 0) {
+      MPI_Allgatherv(send_buf.data(), local_doubles, MPI_DOUBLE,
+                     recv_buf.data(), recv_counts.data(), displs.data(),
+                     MPI_DOUBLE, MPI_COMM_WORLD);
+    }
+    std::map<std::pair<Real, Real>, Real> global_groups;
+    for (int i = 0; i + 2 < total_doubles; i += 3) {
+      const auto idx = static_cast<size_t>(i);
+      global_groups[{recv_buf[idx], recv_buf[idx + 1]}] += recv_buf[idx + 2];
+    }
+    groups.reserve(global_groups.size());
+    for (const auto& [key, ym] : global_groups) {
+      groups.push_back({key.first, key.second, ym / total_volume});
+    }
+  } else
+#endif
+  {
+    groups.reserve(local_groups.size());
+    for (const auto& [key, ym] : local_groups) {
+      groups.push_back({key.first, key.second, ym / total_volume});
+    }
+  }
+
+  // Domain-averaged VBF carbon source and sink (zero in standard vitro assays).
+  const auto& vbf_cfg = sim_.vbf().config();
+  const auto& mucin_cfg = sim_.config().chem_env.mucin;
+  const Int i_mucin = chem.find(species::MUCIN);
+  Real vbf_source_rate = 0.0;
+  if (vbf_cfg.use_dynamic_mucin && mucin_cfg.enabled && i_mucin >= 0) {
+    Real local_liberation_mol_s = 0.0;
+    const Real cell_vol = domain.cell_volume();
+    const Int x_begin = chem.slab_mode()
+        ? chem.owned_storage_x_begin() : 0;
+    const Int x_end = chem.slab_mode()
+        ? chem.owned_storage_x_end() : domain.nx();
+    const Int storage_nx = chem.slab_mode() ? chem.storage_nx() : domain.nx();
+    for (Int iz = 0; iz < domain.nz(); ++iz) {
+      const Real z_rel = (iz + 0.5) * domain.dx_z();
+      const Real z_weight = vbf_cfg.mucin_z_gradient_enabled
+          ? std::exp(-z_rel / vbf_cfg.mucin_z_gradient_lambda) : 1.0;
+      for (Int iy = 0; iy < domain.ny(); ++iy) {
+        for (Int ix = x_begin; ix < x_end; ++ix) {
+          const Int cell = (iz * domain.ny() + iy) * storage_nx + ix;
+          const Real lib = vbf::implicit_mucin_liberation(
+              chem.conc(i_mucin, cell), mucin_cfg.k_liberation,
+              vbf_cfg.density, z_weight, mucin_cfg.Km_degradation, dt);
+          local_liberation_mol_s += lib * cell_vol;
+        }
+      }
+    }
+#ifdef GUTIBM_MPI
+    if (mpi_initialized && !mpi_finalized && chem.slab_mode()
+        && domain.nprocs() > 1) {
+      MPI_Allreduce(MPI_IN_PLACE, &local_liberation_mol_s, 1, MPI_DOUBLE,
+                    MPI_SUM, MPI_COMM_WORLD);
+    }
+#endif
+    vbf_source_rate = local_liberation_mol_s / total_volume;
+  } else if (vbf_cfg.mucin_liberation > 0.0 && domain.nz() > 0) {
+    Real sum_rate = 0.0;
+    for (Int iz = 0; iz < domain.nz(); ++iz) {
+      const Real z_rel = (iz + 0.5) * domain.dx_z();
+      sum_rate += sim_.vbf().mucin_rate(z_rel);
+    }
+    vbf_source_rate = sum_rate / static_cast<Real>(domain.nz());
+  }
+
+  const Real vbf_vmax = std::max(
+      0.0, vbf_cfg.carbon_sink_vmax
+               + vbf_cfg.agent_carbon_coupling
+                     * (global_live_count / total_volume));
+  const Real vbf_km = vbf_cfg.carbon_sink_km;
+
+  const Real dilution_rate = std::max(0.0, sim_.config().culture_dilution_rate);
+  const Real c_feed = std::max(0.0, chem.spec(i_carbon).boundary_conc);
+  const Real target_sub = std::max(dt / 1.0, dilution_rate * dt / 0.05);
+  const Int n_sub = std::clamp(
+      static_cast<Int>(std::ceil(target_sub)), Int{1}, Int{600});
+  const Real sub_dt = dt / static_cast<Real>(n_sub);
+
+  std::vector<Real> c_traj(static_cast<size_t>(n_sub), 0.0);
+  const Real maint_vol_rate = global_maint_rate_mol_s / total_volume;
+  Real chemostat_boundary_conc = 0.0;
+  Real vbf_source_conc = 0.0;
+  Real vbf_sink_conc = 0.0;
+  Real maint_paid_frac_sum = 0.0;
+
+  for (Int k = 0; k < n_sub; ++k) {
+    const Real r_k = c_bulk + sub_dt * (dilution_rate * c_feed + vbf_source_rate);
+    const Real maint_req_conc = maint_vol_rate * sub_dt;
+    Real c_next = 0.0;
+    if (maint_req_conc > 0.0 && maint_req_conc >= r_k) {
+      maint_paid_frac_sum += r_k / maint_req_conc;
+      c_next = 0.0;
+    } else {
+      if (maint_req_conc > 0.0) {
+        maint_paid_frac_sum += 1.0;
+      }
+      const Real r_prime = std::max(0.0, r_k - maint_req_conc);
+      c_next = solve_bulk_carbon_substep(
+          c_bulk, r_prime, dilution_rate, sub_dt, cfg_.maintenance_rate,
+          vbf_vmax, vbf_km, groups);
+    }
+    c_traj[static_cast<size_t>(k)] = c_next;
+    chemostat_boundary_conc += dilution_rate * (c_feed - c_next) * sub_dt;
+    vbf_source_conc += vbf_source_rate * sub_dt;
+    vbf_sink_conc += vbf_bulk_carbon_sink_rate(c_next, vbf_vmax, vbf_km) * sub_dt;
+    c_bulk = c_next;
+  }
+
+  const Real maint_funded_frac = global_maint_rate_mol_s > 0.0
+      ? std::clamp(maint_paid_frac_sum / static_cast<Real>(n_sub), 0.0, 1.0)
+      : 1.0;
+
+  // Fill uniform bulk carbon concentration across the grid (owned + halos).
+  auto& carbon_conc = chem.mutable_species_concentration(i_carbon);
+  std::ranges::fill(carbon_conc, c_bulk);
+
+  // Cache Monod integrals per unique Km_carbon so agent updates are O(N).
+  struct MonodStats {
+    Real integral = 0.0;
+    Real min_val = 1.0;
+    Real max_val = 0.0;
+  };
+  std::map<Real, MonodStats> monod_cache;
+  auto get_monod_stats = [&](Real km_c) -> const MonodStats& {
+    auto it = monod_cache.find(km_c);
+    if (it != monod_cache.end()) return it->second;
+    MonodStats stats;
+    for (Real c_k : c_traj) {
+      const Real m = km_c > 0.0
+          ? (c_k / (km_c + c_k))
+          : (c_k > 0.0 ? 1.0 : 0.0);
+      stats.integral += m * sub_dt;
+      stats.min_val = std::min(stats.min_val, m);
+      stats.max_val = std::max(stats.max_val, m);
+    }
+    return monod_cache.emplace(km_c, stats).first->second;
+  };
+
+  for (size_t idx = 0; idx < n_agents; ++idx) {
+    Agent& agent = agents[static_cast<Int>(idx)];
+    if (agent.state == PhenoState::DEAD || agent.grid_cell < 0) continue;
+    const Real g = g_factors[idx];
+    const Real km_c = agent.km.km_carbon;
+    const MonodStats& mstats = get_monod_stats(km_c);
+    const Real mu_int = g * mstats.integral - cfg_.maintenance_rate * dt;
+    Real mu_pos_int = 0.0;
+    if (cfg_.maintenance_rate <= 0.0
+        || g * mstats.min_val >= cfg_.maintenance_rate) {
+      mu_pos_int = std::max(0.0, mu_int);
+    } else if (g * mstats.max_val <= cfg_.maintenance_rate) {
+      mu_pos_int = 0.0;
+    } else {
+      for (Real c_k : c_traj) {
+        const Real m = km_c > 0.0
+            ? (c_k / (km_c + c_k))
+            : (c_k > 0.0 ? 1.0 : 0.0);
+        const Real mu_k = g * m - cfg_.maintenance_rate;
+        if (mu_k > 0.0) {
+          mu_pos_int += mu_k * sub_dt;
+        }
+      }
+    }
+
+    agent.mu_realized = mu_int / dt;
+    if (!is_live_owned[idx]) continue;
+
+    const Real d_biomass = agent.biomass * mu_int;
+    const Real d_biomass_pos = agent.biomass * mu_pos_int;
+    const Real growth_carbon_mol = d_biomass_pos * carbon_yields[idx];
+
+    agent.biomass = std::max(agent.biomass + d_biomass, 1.0e-20);
+    const Real vol = agent.biomass / CELL_DENSITY_DEFAULT;
+    agent.radius = std::cbrt(3.0 * vol / (4.0 * PI));
+    agent.mass = agent.biomass;
+    agent.timers.age += dt;
+
+    chem.flux_accounting().add_uptake_demand(i_carbon, growth_carbon_mol);
+    chem.flux_accounting().add_agent_uptake(i_carbon, growth_carbon_mol);
+    if (maint_rates[idx] > 0.0) {
+      const Real maint_req = maint_rates[idx] * dt;
+      const Real maint_paid = maint_req * maint_funded_frac;
+      chem.flux_accounting().add_maintenance(i_carbon, maint_paid);
+      if (maint_req > maint_paid + 1.0e-30) {
+        chem.flux_accounting().add_maintenance_shortfall(
+            i_carbon, maint_req - maint_paid);
+        chem.flux_accounting().add_maintenance_limited_agents(i_carbon, 1.0);
+      }
+    }
+
+    if (d_biomass_pos > 0.0) {
+      apply_growth_chemistry(agent, d_biomass_pos, dt);
+    }
+    if (cfg_.uptake_limit_mode == UptakeLimitMode::Delivery
+        && oxygen_cfg.delivery_uptake_enabled) {
+      prepare_delivery_oxygen(agent, dt);
+    }
+  }
+
+  const Real boundary_volume = chem.slab_mode()
+      ? static_cast<Real>(chem.owned_ncells()) * domain.cell_volume()
+      : total_volume;
+  chem.flux_accounting().add_boundary(
+      i_carbon, boundary_volume * chemostat_boundary_conc);
+  if (vbf_source_conc != 0.0 || vbf_sink_conc != 0.0) {
+    chem.flux_accounting().add_interval(
+        i_carbon, 0.0, total_volume * vbf_source_conc,
+        total_volume * vbf_sink_conc, 0.0);
+  }
+}
+
 void FixMetabolism::compute(Real dt) {
+  if (sim_.config().carbon_bulk_chemostat_mode) {
+    prepare_delivery_support_cache();
+    compute_bulk_chemostat(dt);
+    apply_siderophore_chemistry(dt);
+    perform_divisions();
+    return;
+  }
+
   prepare_delivery_support_cache();
   if (try_gpu_metabolism(sim_, cfg_, dt, [this](const Agent& agent) -> const std::vector<Int>& {
         return delivery_support_cells(agent);
@@ -573,7 +999,9 @@ void FixMetabolism::commit_delivery_uptake(Real dt) {
   }
   const auto& chem = sim_.chemical_field();
   const Int carbon = chem.find(species::CARBON);
-  commit_delivery_carbon(dt, carbon);
+  if (!(carbon >= 0 && chem.spec(carbon).bulk_chemostat_mode)) {
+    commit_delivery_carbon(dt, carbon);
+  }
   const Int oxygen = chem.find(species::OXYGEN);
   if (oxygen >= 0
       && sim_.config().chem_env.oxygen.delivery_uptake_enabled) {
@@ -741,7 +1169,8 @@ void FixMetabolism::post_chemistry(Real dt) {
   if (cfg_.uptake_limit_mode != UptakeLimitMode::Delivery) return;
   auto& chem = sim_.chemical_field();
   bool committed_on_gpu = false;
-  if (sim_.gpu_active() && dt > 0.0 && sim_.agents().size() > 0) {
+  if (sim_.gpu_active() && !sim_.config().carbon_bulk_chemostat_mode
+      && dt > 0.0 && sim_.agents().size() > 0) {
     auto& ag = sim_.agents_gpu();
     const auto& cg = sim_.chem_gpu();
     ag.sync_from_host(sim_.agents());
@@ -1050,26 +1479,20 @@ Real FixMetabolism::realized_carbon_cost(const Agent& agent) const {
       agent.realized_fermentation_fraction);
 }
 
-void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
+Real FixMetabolism::compute_non_carbon_growth_factor(
+    Agent& agent, Real dt, Real s_carbon) {
   auto& chem = sim_.chemical_field();
-  Int cell = agent.grid_cell;
-  if (cell < 0) {
-    agent.mu_realized = 0.0;
-    return;
-  }
+  const Int cell = agent.grid_cell;
+  if (cell < 0) return 0.0;
 
-  // Get local concentrations
-  Int i_carbon = chem.find(species::CARBON);
-  Int i_iron   = chem.find(species::IRON);
-  Int i_b12    = chem.find(species::B12);
+  const Int i_iron = chem.find(species::IRON);
+  const Int i_b12  = chem.find(species::B12);
 
   const bool b12_growth_limited =
       cfg_.b12_uptake_enabled && cfg_.b12_growth_essential;
-  Real S_carbon = (i_carbon >= 0)
-      ? chem.conc_global(i_carbon, cell) : 1.0;
-  Real S_iron   = (cfg_.iron_uptake_enabled && i_iron >= 0)
+  const Real S_iron = (cfg_.iron_uptake_enabled && i_iron >= 0)
       ? chem.conc_global(i_iron, cell) : 1.0;
-  Real S_b12    = (b12_growth_limited && i_b12 >= 0)
+  const Real S_b12  = (b12_growth_limited && i_b12 >= 0)
       ? chem.conc_global(i_b12, cell) : 1.0;
 
   if (const auto& fur_cfg = sim_.config().cell_bio.fur;
@@ -1086,32 +1509,23 @@ void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
     }
   }
 
-  // Receptor-modified Km values
-  // When receptor expression drops, effective Km increases (worse affinity)
-  // Receptor expressions for graded iron uptake + partial resistance
-  int ri_fepA = to_underlying(ReceptorType::FepA);
-  int ri_btuB = to_underlying(ReceptorType::BtuB);
-  int ri_iroN = to_underlying(ReceptorType::IroN);
-  int ri_iutA = to_underlying(ReceptorType::IutA);
-  int ri_fiu  = to_underlying(ReceptorType::Fiu);
-  Real expr_fepA = agent.receptor_expr[ri_fepA];
-  Real expr_iroN = agent.receptor_expr[ri_iroN];
-  Real expr_iutA = agent.receptor_expr[ri_iutA];
-  Real expr_fiu  = agent.receptor_expr[ri_fiu];
-  Real expr_btuB = agent.receptor_expr[ri_btuB];
+  const int ri_fepA = to_underlying(ReceptorType::FepA);
+  const int ri_btuB = to_underlying(ReceptorType::BtuB);
+  const int ri_iroN = to_underlying(ReceptorType::IroN);
+  const int ri_iutA = to_underlying(ReceptorType::IutA);
+  const int ri_fiu  = to_underlying(ReceptorType::Fiu);
+  const Real expr_fepA = agent.receptor_expr[ri_fepA];
+  const Real expr_iroN = agent.receptor_expr[ri_iroN];
+  const Real expr_iutA = agent.receptor_expr[ri_iutA];
+  const Real expr_fiu  = agent.receptor_expr[ri_fiu];
+  const Real expr_btuB = std::max(agent.receptor_expr[ri_btuB], 0.01);
 
-  // Prevent division by zero
-  expr_btuB = std::max(expr_btuB, 0.01);
+  const Real lig_aff_fepA = std::max(agent.genome.ligand_affinity[ri_fepA], 0.01);
+  const Real lig_aff_btuB = std::max(agent.genome.ligand_affinity[ri_btuB], 0.01);
+  const Real lig_aff_iroN = std::max(agent.genome.ligand_affinity[ri_iroN], 0.01);
+  const Real lig_aff_iutA = std::max(agent.genome.ligand_affinity[ri_iutA], 0.01);
+  const Real lig_aff_fiu  = std::max(agent.genome.ligand_affinity[ri_fiu],  0.01);
 
-  // Partial resistance ligand_affinity modulates effective Km
-  Real lig_aff_fepA = std::max(agent.genome.ligand_affinity[ri_fepA], 0.01);
-  Real lig_aff_btuB = std::max(agent.genome.ligand_affinity[ri_btuB], 0.01);
-  Real lig_aff_iroN = std::max(agent.genome.ligand_affinity[ri_iroN], 0.01);
-  Real lig_aff_iutA = std::max(agent.genome.ligand_affinity[ri_iutA], 0.01);
-  Real lig_aff_fiu  = std::max(agent.genome.ligand_affinity[ri_fiu],  0.01);
-
-  // Graded iron uptake: each receptor contributes proportional to expression,
-  // ligand affinity, and its own Km
   Real monod_iron = 1.0;
   if (cfg_.iron_uptake_enabled) {
     Real iron_uptake = 0.0;
@@ -1126,38 +1540,37 @@ void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
     monod_iron = iron_uptake / (1.0 + expr_iroN + expr_iutA + expr_fiu);
   }
 
-  Real Km_b12  = agent.km.km_b12  / (expr_btuB * lig_aff_btuB);
-  Real Km_carb = agent.km.km_carbon;
-
-  // Triple Monod kinetics (uncoupled)
-  Real monod_carbon = S_carbon / (Km_carb + S_carbon);
-  Real monod_b12 = b12_growth_limited
+  const Real Km_b12 = agent.km.km_b12 / (expr_btuB * lig_aff_btuB);
+  const Real monod_b12 = b12_growth_limited
       ? S_b12 / (Km_b12 + S_b12) : 1.0;
 
-  Real mu = agent.mu_max * monod_carbon * monod_iron * monod_b12;
+  Real g = agent.mu_max * monod_iron * monod_b12;
 
   if (const auto& o2cfg = sim_.config().chem_env.oxygen; o2cfg.enabled) {
-    if (Int i_o2 = chem.find(species::OXYGEN); i_o2 >= 0) {
+    if (const Int i_o2 = chem.find(species::OXYGEN); i_o2 >= 0) {
       const Real s_o2 = chem.conc_global(i_o2, cell);
       if (o2cfg.metabolic_switch_enabled) {
         const Real availability =
             metabolic_mode::oxygen_availability(s_o2, o2cfg.Km);
         if (o2cfg.respiration_driver_mode == RespirationDriver::Ambient) {
+          const Real km_carb = agent.km.km_carbon;
+          const Real monod_c = (km_carb + s_carbon > 0.0)
+              ? (s_carbon / (km_carb + s_carbon)) : 0.0;
           const Real instantaneous = metabolic_mode::fermentation_fraction(
-              availability, mu, o2cfg.mu_crit);
+              availability, g * monod_c, o2cfg.mu_crit);
           agent.realized_fermentation_fraction = metabolic_mode::relax(
               agent.realized_fermentation_fraction, instantaneous,
               dt, o2cfg.tau_metabolic_switch);
         }
-        mu *= metabolic_mode::interpolate(o2cfg.aerobic_mu_factor,
-                                          o2cfg.anaerobic_mu_factor,
-                                          agent.realized_fermentation_fraction);
+        g *= metabolic_mode::interpolate(o2cfg.aerobic_mu_factor,
+                                         o2cfg.anaerobic_mu_factor,
+                                         agent.realized_fermentation_fraction);
       } else {
         const Real availability =
             metabolic_mode::oxygen_availability(s_o2, o2cfg.Km);
         const Real monod_o2_boost =
             1.0 + o2cfg.boost_max * availability;
-        mu *= monod_o2_boost;
+        g *= monod_o2_boost;
       }
     }
   }
@@ -1170,48 +1583,57 @@ void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
           acetate, sim_.config().fixes.bacteriocin.mucin_charge.ph,
           cfg_.acetate_pKa, cfg_.acid_inhibition_Ki,
           cfg_.acid_inhibition_max);
-      mu *= 1.0 - inhibition;
+      g *= 1.0 - inhibition;
     }
   }
 
-  // Metabolic penalties for receptor downregulation
-  // BtuB loss → MetE pathway required (proteome cost)
-  // Acetate inhibits MetE, scaling the penalty with local [acetate]
-  // + concentration-dependent ethanolamine utilization loss
   if (expr_btuB < 0.5) {
     Real metE_eff = cfg_.metE_penalty;
-    if (Int i_acetate = chem.find(species::ACETATE); i_acetate >= 0) {
-      Real acetate_conc = chem.conc_global(i_acetate, cell);
-      Real acetate_factor = 1.0
+    if (const Int i_acetate = chem.find(species::ACETATE); i_acetate >= 0) {
+      const Real acetate_conc = chem.conc_global(i_acetate, cell);
+      const Real acetate_factor = 1.0
           + (cfg_.metE_acetate_max_factor - 1.0)
             * acetate_conc / (cfg_.metE_acetate_km + acetate_conc);
       metE_eff *= acetate_factor;
     }
     Real eut_conc = 0.0;
     if (cfg_.eut_enabled) {
-      if (Int i_eut = chem.find(species::ETHANOLAMINE); i_eut >= 0) {
-      eut_conc = chem.conc_global(i_eut, cell);
+      if (const Int i_eut = chem.find(species::ETHANOLAMINE); i_eut >= 0) {
+        eut_conc = chem.conc_global(i_eut, cell);
       }
     }
-    Real eut_effect = cfg_.eut_enabled
+    const Real eut_effect = cfg_.eut_enabled
         ? cfg_.eut_max_penalty * eut_conc / (cfg_.eut_km + eut_conc) : 0.0;
-    mu *= (1.0 - metE_eff - eut_effect);
+    g *= (1.0 - metE_eff - eut_effect);
   }
 
-  // Plasmid maintenance cost (reduced by compensatory mutations per VADI §79)
   if (!agent.genome.bi_loci.empty()) {
     const Real per_locus = std::max(
         0.0, cfg_.plasmid_cost_per_locus
         - agent.genome.plasmid_cost_amelioration);
     Real plasmid_cost = per_locus * agent.genome.bi_loci.size();
     plasmid_cost = std::min(plasmid_cost, cfg_.plasmid_cost_cap);
-    mu *= (1.0 - plasmid_cost);
+    g *= (1.0 - plasmid_cost);
   }
 
-  // Subtract maintenance
-  mu -= cfg_.maintenance_rate;
+  return g;
+}
 
-  agent.mu_realized = mu;
+void FixMetabolism::compute_growth_rate(Agent& agent, Real dt) {
+  auto& chem = sim_.chemical_field();
+  const Int cell = agent.grid_cell;
+  if (cell < 0) {
+    agent.mu_realized = 0.0;
+    return;
+  }
+  const Int i_carbon = chem.find(species::CARBON);
+  const Real S_carbon = (i_carbon >= 0)
+      ? chem.conc_global(i_carbon, cell) : 1.0;
+  const Real g = compute_non_carbon_growth_factor(agent, dt, S_carbon);
+  const Real Km_carb = agent.km.km_carbon;
+  const Real monod_carbon = (Km_carb + S_carbon > 0.0)
+      ? (S_carbon / (Km_carb + S_carbon)) : 0.0;
+  agent.mu_realized = g * monod_carbon - cfg_.maintenance_rate;
 }
 
 Real FixMetabolism::uptake_limit_fraction(
@@ -1287,7 +1709,8 @@ void FixMetabolism::apply_growth_chemistry(
 
   if (d_biomass <= 0.0 || dt <= 0.0) return;
 
-  if (i_carbon >= 0 && cell_vol > 0.0) {
+  if (i_carbon >= 0 && cell_vol > 0.0
+      && !chem.spec(i_carbon).bulk_chemostat_mode) {
     const Real carbon_yield = realized_carbon_cost(agent);
     Real delta_c = d_biomass * carbon_yield / (cell_vol * dt);
     if (cfg_.uptake_limit_mode != UptakeLimitMode::Delivery) {
