@@ -1397,7 +1397,8 @@ std::string format_memory_guard_diagnostic(
 
 }  // namespace
 
-ChemicalField::ChemicalField(const ChemicalField& other) {
+ChemicalField::ChemicalField(const ChemicalField& other)
+    : negative_o2_excursions_(other.negative_o2_excursions_) {
   other.materialize_all_from_device();
   nspec_ = other.nspec_;
   ncells_ = other.ncells_;
@@ -1432,7 +1433,6 @@ ChemicalField::ChemicalField(const ChemicalField& other) {
   prescribed_active_ = other.prescribed_active_;
   flux_accounting_ = other.flux_accounting_;
   debug_initial_content_ = other.debug_initial_content_;
-  negative_o2_excursions_ = other.negative_o2_excursions_;
 }
 
 ChemicalField& ChemicalField::operator=(const ChemicalField& other) {
@@ -2993,36 +2993,48 @@ void diffuse_periodic_y_slab_delivery(
   }
 }
 
-Real diffuse_bounded_z_slab(
-    std::vector<Real>& concentration, const Domain& domain,
-    Int storage_nx, Int halo_width, Real alpha, Real boundary_conc,
-    Real cell_volume, const TopRobinParameters& top_robin = {}) {
+struct SlabBoundedZParams {
+  std::vector<Real>& concentration;
+  const Domain& domain;
+  Int storage_nx = 0;
+  Int halo_width = 0;
+  Real alpha = 0.0;
+  Real boundary_conc = 0.0;
+  Real cell_volume = 0.0;
+  TopRobinParameters top_robin{};
+};
+
+Real diffuse_bounded_z_slab(const SlabBoundedZParams& params) {
+  auto& concentration = params.concentration;
+  const Domain& domain = params.domain;
   const Int ny = domain.ny();
   const Int nz = domain.nz();
   const Int local_nx = domain.local_grid_nx();
   if (nz <= 1) return 0.0;
+  const TopRobinParameters& top_robin = params.top_robin;
   const Real top_beta = top_robin.enabled ? top_robin.beta : 0.0;
   const Real top_source = top_robin.enabled
       ? top_robin.beta * top_robin.boundary_conc : 0.0;
-  const NeumannTopLineSolver solver(nz - 1, alpha, top_beta);
+  const NeumannTopLineSolver solver(nz - 1, params.alpha, top_beta);
   Real face_exchange = 0.0;
   for (Int iy = 0; iy < ny; ++iy) {
     for (Int ix = 0; ix < local_nx; ++ix) {
-      std::vector<Real> line(static_cast<size_t>(nz - 1));
+      std::vector line(static_cast<size_t>(nz - 1), Real{0.0});
       for (Int iz = 1; iz < nz; ++iz) {
         line[static_cast<size_t>(iz - 1)] = concentration[
             static_cast<size_t>(slab_storage_index(
-                halo_width + ix, iy, iz, storage_nx, ny))];
+                params.halo_width + ix, iy, iz, params.storage_nx, ny))];
       }
-      solver.solve(line, boundary_conc, top_source);
-      face_exchange += alpha * (boundary_conc - line.front()) * cell_volume;
+      solver.solve(line, params.boundary_conc, top_source);
+      face_exchange +=
+          params.alpha * (params.boundary_conc - line.front()) * params.cell_volume;
       if (top_robin.enabled) {
         face_exchange += top_robin.beta
-            * (top_robin.boundary_conc - line.back()) * cell_volume;
+            * (top_robin.boundary_conc - line.back()) * params.cell_volume;
       }
       for (Int iz = 1; iz < nz; ++iz) {
         concentration[static_cast<size_t>(slab_storage_index(
-            halo_width + ix, iy, iz, storage_nx, ny))] =
+            params.halo_width + ix, iy, iz, params.storage_nx, ny))] =
             line[static_cast<size_t>(iz - 1)];
       }
     }
@@ -3665,9 +3677,9 @@ Real transport_slab_z(const SlabDiffusionContext& context) {
         ? diffuse_bounded_z_slab_delivery(
               z_transport, context.diffusion_boundary, top_robin)
         : diffuse_bounded_z_slab(
-              context.concentration, context.domain, context.storage_nx,
-              context.halo_width, context.alpha_z,
-              context.diffusion_boundary, context.cell_volume, top_robin);
+              {context.concentration, context.domain, context.storage_nx,
+               context.halo_width, context.alpha_z,
+               context.diffusion_boundary, context.cell_volume, top_robin});
     return boundary;
   }
   const Real beta = context.chemical.epithelial_boundary_mode
@@ -3706,6 +3718,83 @@ struct StiffOxygenColumnResult {
   uint64_t negative_cells = 0;
 };
 
+DeliveryBoundaryParameters make_delivery_boundary_parameters(
+    const ChemicalSpec& chemical, const Domain& domain, Real dt) {
+  const TopRobinParameters top_robin =
+      make_top_robin_parameters(chemical, domain, dt);
+  const Real beta = chemical.epithelial_boundary_mode
+      == EpithelialBoundaryMode::Robin
+      ? chemical.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
+  const Real flux_source = chemical.epithelial_boundary_mode
+      == EpithelialBoundaryMode::Flux
+      ? chemical.epithelial_flux * dt / domain.dx_z() : 0.0;
+  return {chemical.boundary_conc, beta, flux_source,
+          chemical.epithelial_boundary_mode, domain.cell_volume(),
+          top_robin.enabled, top_robin.boundary_conc, top_robin.beta};
+}
+
+void apply_stiff_z_boundary_diagonal(
+    std::vector<Real>& diagonal, Real alpha,
+    const DeliveryBoundaryParameters& boundary) {
+  if (boundary.mode == EpithelialBoundaryMode::Robin) {
+    diagonal.front() += -alpha + boundary.beta;
+  } else if (boundary.mode == EpithelialBoundaryMode::Flux) {
+    diagonal.front() -= alpha;
+  }
+  diagonal.back() += boundary.top_robin_enabled
+      ? -alpha + boundary.top_beta : -alpha;
+}
+
+void solve_stiff_oxygen_tridiagonal(
+    const StiffOxygenColumnInput& in, const std::vector<Real>& gamma_max,
+    const std::vector<uint8_t>& saturated, std::vector<Real>& diagonal,
+    std::vector<Real>& rhs) {
+  const size_t n = in.c_pre.size();
+  const Real cell_volume = in.boundary.cell_volume;
+  for (size_t k = 0; k < n; ++k) {
+    const bool is_sat = (saturated[k] != 0);
+    const Real g = is_sat ? 0.0 : gamma_max[k];
+    diagonal[k] = 1.0 + 2.0 * in.alpha + in.sink_dt[k] + g;
+    rhs[k] = is_sat
+        ? in.c_pre[k] - in.agent_demand_mass[k] / cell_volume
+        : in.c_pre[k];
+  }
+  apply_stiff_z_boundary_diagonal(diagonal, in.alpha, in.boundary);
+  const Real bottom_source = delivery_boundary_source(in.alpha, in.boundary);
+  const Real top_source = delivery_top_source(in.boundary);
+  solve_tridiagonal_with_diagonal(
+      rhs, diagonal, in.alpha, bottom_source, top_source);
+}
+
+bool mark_saturated_oxygen_cells(
+    const std::vector<Real>& demand, const std::vector<Real>& c_thresh,
+    const std::vector<Real>& conc, std::vector<uint8_t>& saturated) {
+  bool changed = false;
+  for (size_t k = 0; k < conc.size(); ++k) {
+    if (demand[k] > 0.0 && saturated[k] == 0 && conc[k] > c_thresh[k]) {
+      saturated[k] = 1;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+void reconcile_stiff_oxygen_column(
+    const StiffOxygenColumnInput& in, const std::vector<Real>& gamma_max,
+    const std::vector<uint8_t>& saturated, StiffOxygenColumnResult& out) {
+  const Real cell_volume = in.boundary.cell_volume;
+  for (size_t k = 0; k < out.conc.size(); ++k) {
+    if (out.conc[k] < 0.0) {
+      ++out.negative_cells;
+    }
+    if (in.agent_demand_mass[k] <= 0.0) continue;
+    out.agent_realized_mass[k] = saturated[k] != 0
+        ? in.agent_demand_mass[k]
+        : std::clamp(gamma_max[k] * out.conc[k] * cell_volume,
+                     0.0, in.agent_demand_mass[k]);
+  }
+}
+
 // Solves the Z-coupled M-matrix tridiagonal system with full bulk VBF sink
 // (sink_dt = sink_rate * dt) and implicit first-order agent O2 uptake capped
 // at each voxel's requested demand M_dem via monotone active-set iteration.
@@ -3721,9 +3810,9 @@ StiffOxygenColumnResult solve_stiff_oxygen_z_column(
   if (n == 0) return out;
 
   const Real cell_volume = in.boundary.cell_volume;
-  std::vector<Real> c_thresh(n, kConcFloor);
-  std::vector<Real> gamma_max(n, 0.0);
-  std::vector<uint8_t> saturated(n, 0);
+  std::vector c_thresh(n, kConcFloor);
+  std::vector gamma_max(n, Real{0.0});
+  std::vector saturated(n, uint8_t{0});
   bool has_agent = false;
   for (size_t k = 0; k < n; ++k) {
     c_thresh[k] = std::max(in.c_pre[k], kConcFloor);
@@ -3733,78 +3822,104 @@ StiffOxygenColumnResult solve_stiff_oxygen_z_column(
     }
   }
 
-  const Real bottom_source = delivery_boundary_source(in.alpha, in.boundary);
-  const Real top_source = delivery_top_source(in.boundary);
-  std::vector<Real> diagonal(n, 0.0);
-  std::vector<Real> rhs(n, 0.0);
-
-  auto solve_once = [&]() {
-    for (size_t k = 0; k < n; ++k) {
-      const Real g = saturated[k] != 0 ? 0.0 : gamma_max[k];
-      diagonal[k] = 1.0 + 2.0 * in.alpha + in.sink_dt[k] + g;
-      rhs[k] = saturated[k] != 0
-          ? in.c_pre[k] - in.agent_demand_mass[k] / cell_volume
-          : in.c_pre[k];
+  std::vector diagonal(n, Real{0.0});
+  std::vector rhs(n, Real{0.0});
+  solve_stiff_oxygen_tridiagonal(in, gamma_max, saturated, diagonal, rhs);
+  for (size_t iter = 0; has_agent && iter < n; ++iter) {
+    if (!mark_saturated_oxygen_cells(
+            in.agent_demand_mass, c_thresh, rhs, saturated)) {
+      break;
     }
-    if (in.boundary.mode == EpithelialBoundaryMode::Robin) {
-      diagonal.front() += -in.alpha + in.boundary.beta;
-    } else if (in.boundary.mode == EpithelialBoundaryMode::Flux) {
-      diagonal.front() -= in.alpha;
-    }
-    diagonal.back() += in.boundary.top_robin_enabled
-        ? -in.alpha + in.boundary.top_beta : -in.alpha;
-    solve_tridiagonal_with_diagonal(
-        rhs, diagonal, in.alpha, bottom_source, top_source);
-  };
-
-  solve_once();
-  if (has_agent) {
-    for (size_t iter = 0; iter < n; ++iter) {
-      bool changed = false;
-      for (size_t k = 0; k < n; ++k) {
-        if (in.agent_demand_mass[k] > 0.0 && saturated[k] == 0
-            && rhs[k] > c_thresh[k]) {
-          saturated[k] = 1;
-          changed = true;
-        }
-      }
-      if (!changed) break;
-      solve_once();
-    }
+    solve_stiff_oxygen_tridiagonal(in, gamma_max, saturated, diagonal, rhs);
   }
 
   out.conc = rhs;
   out.boundary_exchange = delivery_face_exchange(in.alpha, in.boundary, rhs);
-  for (size_t k = 0; k < n; ++k) {
-    if (out.conc[k] < 0.0) {
-      ++out.negative_cells;
-    }
-    if (in.agent_demand_mass[k] > 0.0) {
-      const Real realized = saturated[k] != 0
-          ? in.agent_demand_mass[k]
-          : std::clamp(gamma_max[k] * out.conc[k] * cell_volume,
-                       0.0, in.agent_demand_mass[k]);
-      out.agent_realized_mass[k] = realized;
+  reconcile_stiff_oxygen_column(in, gamma_max, saturated, out);
+  return out;
+}
+
+struct StiffOxygenSweepContext {
+  Int nx = 0;
+  Int ny = 0;
+  Int nz = 0;
+  Real alpha_z = 0.0;
+  Real dt = 0.0;
+  DeliveryBoundaryParameters boundary;
+  std::vector<Real>& concentration;
+  const std::vector<Real>& sink_rate;
+  std::vector<Real>& total_sink_realized;
+  std::vector<Real>* prescribed_sink = nullptr;
+  bool prescribed_active = false;
+};
+
+struct StiffOxygenColumnScratch {
+  std::vector<Real> c_pre;
+  std::vector<Real> sink_dt;
+  std::vector<Real> agent_dem;
+};
+
+struct StiffOxygenColumnAccum {
+  Real face_exchange = 0.0;
+  uint64_t negative_cells = 0;
+};
+
+Real consume_dirichlet_wall_demand(
+    Real& wall_dem, Real boundary_conc) {
+  if (boundary_conc > 0.0) return wall_dem;
+  wall_dem = 0.0;
+  return 0.0;
+}
+
+template <typename CellIndexFn>
+StiffOxygenColumnAccum solve_stiff_oxygen_sweep_column(
+    const StiffOxygenSweepContext& ctx, StiffOxygenColumnScratch& scratch,
+    Int ix, Int iy, CellIndexFn cell_index_fn) {
+  const bool is_dirichlet =
+      ctx.boundary.mode == EpithelialBoundaryMode::Dirichlet;
+  const Int z_start = is_dirichlet ? 1 : 0;
+  const bool track_agent =
+      ctx.prescribed_active && ctx.prescribed_sink != nullptr;
+  StiffOxygenColumnAccum accum;
+  if (is_dirichlet && track_agent) {
+    const Int wall_cell = cell_index_fn(ix, iy, 0);
+    accum.face_exchange += consume_dirichlet_wall_demand(
+        (*ctx.prescribed_sink)[static_cast<size_t>(wall_cell)],
+        ctx.boundary.boundary_conc);
+  }
+  for (Int iz = z_start; iz < ctx.nz; ++iz) {
+    const auto cell = static_cast<size_t>(cell_index_fn(ix, iy, iz));
+    const auto idx = static_cast<size_t>(iz - z_start);
+    scratch.c_pre[idx] = std::max(ctx.concentration[cell], 0.0);
+    scratch.sink_dt[idx] = ctx.sink_rate[cell] * ctx.dt;
+    scratch.agent_dem[idx] =
+        track_agent ? std::max((*ctx.prescribed_sink)[cell], 0.0) : 0.0;
+  }
+  const StiffOxygenColumnResult res = solve_stiff_oxygen_z_column(
+      {scratch.c_pre, scratch.sink_dt, scratch.agent_dem,
+       ctx.alpha_z, ctx.boundary});
+  accum.face_exchange += res.boundary_exchange;
+  accum.negative_cells += res.negative_cells;
+  for (Int iz = z_start; iz < ctx.nz; ++iz) {
+    const auto cell = static_cast<size_t>(cell_index_fn(ix, iy, iz));
+    const auto idx = static_cast<size_t>(iz - z_start);
+    ctx.concentration[cell] = res.conc[idx];
+    ctx.total_sink_realized[cell] +=
+        scratch.sink_dt[idx] * res.conc[idx] * ctx.boundary.cell_volume;
+    if (track_agent) {
+      (*ctx.prescribed_sink)[cell] = res.agent_realized_mass[idx];
     }
   }
-  return out;
+  return accum;
 }
 
 template <typename CellIndexFn>
 Real diffuse_stiff_oxygen_z_impl(
-    Int nx, Int ny, Int nz, Real alpha_z, Real dt,
-    const DeliveryBoundaryParameters& boundary,
-    std::vector<Real>& concentration,
-    const std::vector<Real>& sink_rate,
-    std::vector<Real>& total_sink_realized,
-    std::vector<Real>* prescribed_sink,
-    bool prescribed_active,
-    uint64_t& negative_excursions_out,
+    const StiffOxygenSweepContext& ctx, uint64_t& negative_excursions_out,
     CellIndexFn cell_index_fn) {
-  const bool is_dirichlet =
-      boundary.mode == EpithelialBoundaryMode::Dirichlet;
-  const Int z_start = is_dirichlet ? 1 : 0;
-  const Int col_len = nz - z_start;
+  const Int z_start =
+      ctx.boundary.mode == EpithelialBoundaryMode::Dirichlet ? 1 : 0;
+  const Int col_len = ctx.nz - z_start;
   if (col_len <= 0) return 0.0;
 
   Real face_exchange = 0.0;
@@ -3813,47 +3928,19 @@ Real diffuse_stiff_oxygen_z_impl(
   #pragma omp parallel reduction(+ : face_exchange, negative_count)
   #endif
   {
-    std::vector<Real> c_pre(static_cast<size_t>(col_len), 0.0);
-    std::vector<Real> sink_dt(static_cast<size_t>(col_len), 0.0);
-    std::vector<Real> agent_dem(static_cast<size_t>(col_len), 0.0);
+    StiffOxygenColumnScratch scratch{
+        std::vector(static_cast<size_t>(col_len), Real{0.0}),
+        std::vector(static_cast<size_t>(col_len), Real{0.0}),
+        std::vector(static_cast<size_t>(col_len), Real{0.0})};
     #ifdef GUTIBM_OPENMP
     #pragma omp for collapse(2) schedule(static)
     #endif
-    for (Int iy = 0; iy < ny; ++iy) {
-      for (Int ix = 0; ix < nx; ++ix) {
-        if (is_dirichlet && prescribed_active && prescribed_sink != nullptr) {
-          const Int wall_cell = cell_index_fn(ix, iy, 0);
-          Real& wall_dem = (*prescribed_sink)[static_cast<size_t>(wall_cell)];
-          if (boundary.boundary_conc > 0.0) {
-            face_exchange += wall_dem;
-          } else {
-            wall_dem = 0.0;
-          }
-        }
-        for (Int iz = z_start; iz < nz; ++iz) {
-          const Int cell = cell_index_fn(ix, iy, iz);
-          const auto idx = static_cast<size_t>(iz - z_start);
-          c_pre[idx] = std::max(concentration[static_cast<size_t>(cell)], 0.0);
-          sink_dt[idx] = sink_rate[static_cast<size_t>(cell)] * dt;
-          agent_dem[idx] = (prescribed_active && prescribed_sink != nullptr)
-              ? std::max((*prescribed_sink)[static_cast<size_t>(cell)], 0.0)
-              : 0.0;
-        }
-        const StiffOxygenColumnResult res = solve_stiff_oxygen_z_column(
-            {c_pre, sink_dt, agent_dem, alpha_z, boundary});
-        face_exchange += res.boundary_exchange;
-        negative_count += res.negative_cells;
-        for (Int iz = z_start; iz < nz; ++iz) {
-          const Int cell = cell_index_fn(ix, iy, iz);
-          const auto idx = static_cast<size_t>(iz - z_start);
-          concentration[static_cast<size_t>(cell)] = res.conc[idx];
-          total_sink_realized[static_cast<size_t>(cell)] +=
-              sink_dt[idx] * res.conc[idx] * boundary.cell_volume;
-          if (prescribed_active && prescribed_sink != nullptr) {
-            (*prescribed_sink)[static_cast<size_t>(cell)] =
-                res.agent_realized_mass[idx];
-          }
-        }
+    for (Int iy = 0; iy < ctx.ny; ++iy) {
+      for (Int ix = 0; ix < ctx.nx; ++ix) {
+        const StiffOxygenColumnAccum col = solve_stiff_oxygen_sweep_column(
+            ctx, scratch, ix, iy, cell_index_fn);
+        face_exchange += col.face_exchange;
+        negative_count += col.negative_cells;
       }
     }
   }
@@ -4264,6 +4351,93 @@ void ChemicalField::record_o2_negative_excursions(
   negative_o2_excursions_ += static_cast<uint64_t>(std::llround(delta_events));
 }
 
+
+void ChemicalField::apply_stiff_oxygen_z_coupled(
+    const Domain& domain, Int spec, Real dt, bool slab_mode) {
+  const auto spec_idx = static_cast<size_t>(spec);
+  const ChemicalSpec& chemical = specs_[spec_idx];
+  const Real effective_diffusion = chemical.diff_coeff / chemical.retardation;
+  const Real alpha_x = effective_diffusion * dt
+      / (domain.dx_x() * domain.dx_x());
+  const Real alpha_y = effective_diffusion * dt
+      / (domain.dx_y() * domain.dx_y());
+  const Real alpha_z = effective_diffusion * dt
+      / (domain.dx_z() * domain.dx_z());
+  const bool p_active = prescribed_active_[spec_idx];
+  const auto prescribed_snapshot = prescribed_sink_[spec_idx];
+
+  auto pin_epithelial_if_dirichlet = [&]() {
+    if (chemical.epithelial_boundary_mode
+        != EpithelialBoundaryMode::Dirichlet) {
+      return;
+    }
+    const Real pinned = slab_mode
+        ? set_epithelial_boundary_slab(
+              conc_[spec_idx], domain, storage_nx_, halo_width_,
+              chemical.boundary_conc, domain.cell_volume())
+        : set_epithelial_boundary(
+              conc_[spec_idx], domain, chemical.boundary_conc,
+              domain.cell_volume());
+    flux_accounting_.add_boundary(spec, pinned);
+  };
+
+  pin_epithelial_if_dirichlet();
+  // Pure lateral diffusion in X and Y: full bulk VBF sink and implicit
+  // first-order agent O2 uptake are folded into the coupled Z solve.
+  if (slab_mode) {
+    diffuse_periodic_x_slab(
+        {conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_x});
+    diffuse_periodic_y_slab(
+        conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_y);
+  } else {
+    diffuse_periodic_x(conc_[spec_idx], domain, alpha_x);
+    diffuse_periodic_y(conc_[spec_idx], domain, alpha_y);
+  }
+
+  const DeliveryBoundaryParameters boundary_params =
+      make_delivery_boundary_parameters(chemical, domain, dt);
+  const Int sweep_nx = slab_mode ? domain.local_grid_nx() : domain.nx();
+  const StiffOxygenSweepContext sweep_ctx{
+      sweep_nx, domain.ny(), domain.nz(), alpha_z, dt, boundary_params,
+      conc_[spec_idx], sink_rate_[spec_idx], total_sink_realized_[spec_idx],
+      &prescribed_sink_[spec_idx], p_active};
+  const Real boundary = slab_mode
+      ? diffuse_stiff_oxygen_z_impl(
+            sweep_ctx, negative_o2_excursions_,
+            [storage_nx = storage_nx_, halo_width = halo_width_,
+             ny = domain.ny()](Int ix, Int iy, Int iz) {
+              return slab_storage_index(
+                  halo_width + ix, iy, iz, storage_nx, ny);
+            })
+      : diffuse_stiff_oxygen_z_impl(
+            sweep_ctx, negative_o2_excursions_,
+            [&domain](Int ix, Int iy, Int iz) {
+              return domain.cell_index(ix, iy, iz);
+            });
+  flux_accounting_.add_boundary(spec, boundary);
+  pin_epithelial_if_dirichlet();
+
+  const auto owns_cell = [this](Int cell) { return owns_global_cell(cell); };
+  const auto storage_cell = [this](Int cell) {
+    return global_to_storage_cell(cell);
+  };
+  DeliveryRetryResult result;
+  result.negative_after_solve = collective_negative(
+      has_negative_owned_cell(
+          conc_[spec_idx], global_ncells_, owns_cell, storage_cell));
+  if (p_active) {
+    const Real before_sum = owned_prescribed_sum(
+        prescribed_snapshot, global_ncells_, owns_cell, storage_cell);
+    const Real after_sum = owned_prescribed_sum(
+        prescribed_sink_[spec_idx], global_ncells_, owns_cell, storage_cell);
+    result.delivery_reduction = std::max(0.0, before_sum - after_sum);
+    result.rationing_factor = minimum_prescribed_ratio(
+        prescribed_snapshot, prescribed_sink_[spec_idx], global_ncells_,
+        owns_cell, storage_cell);
+  }
+  record_delivery_rationing(spec, chemical, result);
+}
+
 void ChemicalField::apply_diffusion_species(
     const Domain& domain, Real dt, Int s) {
   const ChemicalSpec& chemical = specs_[s];
@@ -4286,68 +4460,7 @@ void ChemicalField::apply_diffusion_species(
       / (domain.dx_z() * domain.dx_z());
 
   if (use_stiff_oxygen_z_coupled(domain, s, dt)) {
-    const auto spec_idx = static_cast<size_t>(s);
-    const bool p_active = prescribed_active_[spec_idx];
-    const auto prescribed_snapshot = prescribed_sink_[spec_idx];
-    if (chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Dirichlet) {
-      const Real pin_before = set_epithelial_boundary(
-          conc_[spec_idx], domain, chemical.boundary_conc,
-          domain.cell_volume());
-      flux_accounting_.add_boundary(s, pin_before);
-    }
-    // Pure lateral diffusion in X and Y: full bulk VBF sink and implicit
-    // first-order agent O2 uptake are folded into the coupled Z solve.
-    diffuse_periodic_x(conc_[spec_idx], domain, alpha_x);
-    diffuse_periodic_y(conc_[spec_idx], domain, alpha_y);
-
-    const TopRobinParameters top_robin =
-        make_top_robin_parameters(chemical, domain, dt);
-    const Real beta = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Robin
-        ? chemical.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
-    const Real flux_source = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Flux
-        ? chemical.epithelial_flux * dt / domain.dx_z() : 0.0;
-    const DeliveryBoundaryParameters boundary_params{
-        chemical.boundary_conc, beta, flux_source,
-        chemical.epithelial_boundary_mode, domain.cell_volume(),
-        top_robin.enabled, top_robin.boundary_conc, top_robin.beta};
-    const Real boundary = diffuse_stiff_oxygen_z_impl(
-        domain.nx(), domain.ny(), domain.nz(), alpha_z, dt, boundary_params,
-        conc_[spec_idx], sink_rate_[spec_idx], total_sink_realized_[spec_idx],
-        &prescribed_sink_[spec_idx], p_active, negative_o2_excursions_,
-        [&domain](Int ix, Int iy, Int iz) {
-          return domain.cell_index(ix, iy, iz);
-        });
-    flux_accounting_.add_boundary(s, boundary);
-    if (chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Dirichlet) {
-      const Real pin_after = set_epithelial_boundary(
-          conc_[spec_idx], domain, chemical.boundary_conc,
-          domain.cell_volume());
-      flux_accounting_.add_boundary(s, pin_after);
-    }
-    const auto owns_cell = [this](Int cell) { return owns_global_cell(cell); };
-    const auto storage_cell = [this](Int cell) {
-      return global_to_storage_cell(cell);
-    };
-    DeliveryRetryResult result;
-    result.negative_after_solve = collective_negative(
-        has_negative_owned_cell(
-            conc_[spec_idx], global_ncells_, owns_cell, storage_cell));
-    result.retry_events = 0.0;
-    if (p_active) {
-      const Real before_sum = owned_prescribed_sum(
-          prescribed_snapshot, global_ncells_, owns_cell, storage_cell);
-      const Real after_sum = owned_prescribed_sum(
-          prescribed_sink_[spec_idx], global_ncells_, owns_cell, storage_cell);
-      result.delivery_reduction = std::max(0.0, before_sum - after_sum);
-      result.rationing_factor = minimum_prescribed_ratio(
-          prescribed_snapshot, prescribed_sink_[spec_idx], global_ncells_,
-          owns_cell, storage_cell);
-    }
-    record_delivery_rationing(s, chemical, result);
+    apply_stiff_oxygen_z_coupled(domain, s, dt, false);
     return;
   }
 
@@ -4453,28 +4566,18 @@ void ChemicalField::apply_bounded_z_diffusion(const Domain& domain, Real dt,
       chemical.diff_coeff / chemical.retardation;
   const Real alpha = effective_diffusion * dt
       / (domain.dx_z() * domain.dx_z());
-  const TopRobinParameters top_robin =
-      make_top_robin_parameters(chemical, domain, dt);
   if (chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Dirichlet) {
     flux_accounting_.add_boundary(
         spec, diffuse_bounded_z(
                   conc_[static_cast<size_t>(spec)], domain, alpha,
-                  chemical.boundary_conc, domain.cell_volume(), top_robin));
+                  chemical.boundary_conc, domain.cell_volume(),
+                  make_top_robin_parameters(chemical, domain, dt)));
   } else {
-    const Real beta = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Robin
-        ? chemical.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
-    const Real flux_source = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Flux
-        ? chemical.epithelial_flux * dt / domain.dx_z() : 0.0;
     flux_accounting_.add_boundary(
         spec, diffuse_bounded_z_delivery(
                   conc_[static_cast<size_t>(spec)], domain, alpha,
-                  {chemical.boundary_conc, beta, flux_source,
-                   chemical.epithelial_boundary_mode, domain.cell_volume(),
-                   top_robin.enabled, top_robin.boundary_conc,
-                   top_robin.beta}));
+                  make_delivery_boundary_parameters(chemical, domain, dt)));
   }
 }
 
@@ -4506,71 +4609,7 @@ void ChemicalField::apply_diffusion_slab_species(
       / (domain.dx_z() * domain.dx_z());
 
   if (use_stiff_oxygen_z_coupled(domain, s, dt)) {
-    const auto spec_idx = static_cast<size_t>(s);
-    const bool p_active = prescribed_active_[spec_idx];
-    const auto prescribed_snapshot = prescribed_sink_[spec_idx];
-    if (chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Dirichlet) {
-      const Real pin_before = set_epithelial_boundary_slab(
-          conc_[spec_idx], domain, storage_nx_, halo_width_,
-          chemical.boundary_conc, domain.cell_volume());
-      flux_accounting_.add_boundary(s, pin_before);
-    }
-    diffuse_periodic_x_slab(
-        {conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_x});
-    diffuse_periodic_y_slab(
-        conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_y);
-
-    const TopRobinParameters top_robin =
-        make_top_robin_parameters(chemical, domain, dt);
-    const Real beta = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Robin
-        ? chemical.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
-    const Real flux_source = chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Flux
-        ? chemical.epithelial_flux * dt / domain.dx_z() : 0.0;
-    const DeliveryBoundaryParameters boundary_params{
-        chemical.boundary_conc, beta, flux_source,
-        chemical.epithelial_boundary_mode, domain.cell_volume(),
-        top_robin.enabled, top_robin.boundary_conc, top_robin.beta};
-    const Int storage_nx = storage_nx_;
-    const Int halo_width = halo_width_;
-    const Int ny = domain.ny();
-    const Real boundary = diffuse_stiff_oxygen_z_impl(
-        domain.local_grid_nx(), ny, domain.nz(), alpha_z, dt, boundary_params,
-        conc_[spec_idx], sink_rate_[spec_idx], total_sink_realized_[spec_idx],
-        &prescribed_sink_[spec_idx], p_active, negative_o2_excursions_,
-        [storage_nx, halo_width, ny](Int ix, Int iy, Int iz) {
-          return slab_storage_index(halo_width + ix, iy, iz, storage_nx, ny);
-        });
-    flux_accounting_.add_boundary(s, boundary);
-    if (chemical.epithelial_boundary_mode
-        == EpithelialBoundaryMode::Dirichlet) {
-      const Real pin_after = set_epithelial_boundary_slab(
-          conc_[spec_idx], domain, storage_nx_, halo_width_,
-          chemical.boundary_conc, domain.cell_volume());
-      flux_accounting_.add_boundary(s, pin_after);
-    }
-    const auto owns_cell = [this](Int cell) { return owns_global_cell(cell); };
-    const auto storage_cell = [this](Int cell) {
-      return global_to_storage_cell(cell);
-    };
-    DeliveryRetryResult result;
-    result.negative_after_solve = collective_negative(
-        has_negative_owned_cell(
-            conc_[spec_idx], global_ncells_, owns_cell, storage_cell));
-    result.retry_events = 0.0;
-    if (p_active) {
-      const Real before_sum = owned_prescribed_sum(
-          prescribed_snapshot, global_ncells_, owns_cell, storage_cell);
-      const Real after_sum = owned_prescribed_sum(
-          prescribed_sink_[spec_idx], global_ncells_, owns_cell, storage_cell);
-      result.delivery_reduction = std::max(0.0, before_sum - after_sum);
-      result.rationing_factor = minimum_prescribed_ratio(
-          prescribed_snapshot, prescribed_sink_[spec_idx], global_ncells_,
-          owns_cell, storage_cell);
-    }
-    record_delivery_rationing(s, chemical, result);
+    apply_stiff_oxygen_z_coupled(domain, s, dt, true);
     return;
   }
 

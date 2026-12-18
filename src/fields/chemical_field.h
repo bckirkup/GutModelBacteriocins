@@ -846,6 +846,8 @@ class ChemicalField {
 
   [[nodiscard]] bool use_stiff_oxygen_z_coupled(
       const Domain& domain, Int spec, Real dt) const;
+  void apply_stiff_oxygen_z_coupled(
+      const Domain& domain, Int spec, Real dt, bool slab_mode);
   void record_o2_negative_excursions(Int spec, Real prior_neg_events);
   void apply_diffusion_slab(const Domain& domain, Real dt);
   void apply_diffusion_species(const Domain& domain, Real dt, Int spec);

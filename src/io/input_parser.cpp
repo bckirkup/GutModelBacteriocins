@@ -1914,26 +1914,14 @@ bool apply_misc_key(SimulationConfig& cfg, std::string_view key, const std::stri
 
 bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::string& val) {
   if (key == "oxygen.preset" || key == "oxygen_preset") {
-    if (val == "tissue_robin_healthy" || val == "tissue_robin_healthy_150um"
-        || val == "tissue_robin_inflamed") {
-      const bool inflamed = (val == "tissue_robin_inflamed");
-      const bool healthy_150um = (val == "tissue_robin_healthy_150um");
-      Real k_transfer = oxygen_presets::healthy_transfer_coeff;
-      Real vbf_sink = oxygen_presets::healthy_vbf_sink;
-      if (inflamed) {
-        k_transfer = oxygen_presets::inflamed_transfer_coeff;
-        vbf_sink = oxygen_presets::inflamed_vbf_sink;
-      } else if (healthy_150um) {
-        k_transfer = oxygen_presets::healthy_150um_transfer_coeff;
-        vbf_sink = oxygen_presets::healthy_150um_vbf_sink;
-      }
+    if (const auto preset = oxygen_presets::lookup_robin_preset(val)) {
       cfg.chem_env.oxygen.preset = val;
       cfg.chem_env.oxygen.enabled = true;
       cfg.oxygen_epithelial_boundary = "robin";
       cfg.chem_env.oxygen.epithelial_conc = oxygen_presets::tissue_conc;
-      cfg.oxygen_epithelial_transfer_coeff = k_transfer;
+      cfg.oxygen_epithelial_transfer_coeff = preset->transfer_coeff;
       cfg.oxygen_epithelial_flux = 0.0;
-      cfg.chem_env.oxygen.vbf_sink = vbf_sink;
+      cfg.chem_env.oxygen.vbf_sink = preset->vbf_sink;
       cfg.oxygen_z_gradient_enabled = false;
       cfg.chem_env.oxygen.delivery_uptake_enabled = true;
       cfg.chem_env.oxygen.respiration_driver = "funded";

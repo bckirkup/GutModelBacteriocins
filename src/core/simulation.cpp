@@ -2326,6 +2326,16 @@ void Simulation::reset_chemistry_placement() {
   chemistry_delivery_host_forced_ = false;
 }
 
+namespace {
+std::vector<Real> snapshot_agent_z(const AgentPool& agents) {
+  std::vector prev_z(static_cast<size_t>(agents.size()), Real{0.0});
+  for (Int i = 0; i < agents.size(); ++i) {
+    prev_z[static_cast<size_t>(i)] = agents[i].x[2];
+  }
+  return prev_z;
+}
+}  // namespace
+
 void Simulation::apply_mucus_dualzone_barrier(
     const std::vector<Real>& prev_z) {
   if (!cfg_.mucus_dualzone.enabled) return;
@@ -2340,11 +2350,10 @@ void Simulation::apply_mucus_dualzone_barrier(
         || agent.flags.in_crypt) {
       continue;
     }
-    if (prev_z[static_cast<size_t>(i)] >= z_barrier && agent.x[2] < z_barrier) {
-      if (!rng_.bernoulli(alpha_in)) {
-        const Real reflected = z_barrier + (z_barrier - agent.x[2]);
-        agent.x[2] = std::min(reflected, z_cap);
-      }
+    if (prev_z[static_cast<size_t>(i)] >= z_barrier && agent.x[2] < z_barrier
+        && !rng_.bernoulli(alpha_in)) {
+      const Real reflected = z_barrier + (z_barrier - agent.x[2]);
+      agent.x[2] = std::min(reflected, z_cap);
     }
   }
 }
@@ -2353,13 +2362,9 @@ void Simulation::module_physics(Real dt) {
   // Crypt migration (stochastic entry/exit) before advection
   crypt_migration(dt);
 
-  std::vector<Real> prev_z;
-  if (cfg_.mucus_dualzone.enabled) {
-    prev_z.resize(static_cast<size_t>(agents_.size()));
-    for (Int i = 0; i < agents_.size(); ++i) {
-      prev_z[static_cast<size_t>(i)] = agents_[i].x[2];
-    }
-  }
+  std::vector<Real> prev_z =
+      cfg_.mucus_dualzone.enabled ? snapshot_agent_z(agents_)
+                                  : std::vector<Real>{};
 
   // Advection pass: each agent independent (read-only on fields)
   #ifdef GUTIBM_OPENMP
@@ -2384,10 +2389,7 @@ void Simulation::module_physics(Real dt) {
 
   if (cfg_.mucus_dualzone.enabled) {
     apply_mucus_dualzone_barrier(prev_z);
-    prev_z.resize(static_cast<size_t>(agents_.size()));
-    for (Int i = 0; i < agents_.size(); ++i) {
-      prev_z[static_cast<size_t>(i)] = agents_[i].x[2];
-    }
+    prev_z = snapshot_agent_z(agents_);
   }
 
   // Mechanical repulsion handled by FixMechanics (registered as a fix)
