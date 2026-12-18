@@ -303,6 +303,11 @@ class Simulation {
   void remove_dead_agents();
   void apply_culture_dilution(Real dt);
   void mix_agent_positions();
+#ifdef GUTIBM_MPI
+  void redistribute_mixed_agents_mpi();
+  std::vector<std::vector<Agent>> extract_outgoing_mixed_agents(Int nprocs);
+  void exchange_mixed_agents_alltoall(Int nprocs);
+#endif
   void apply_outer_mucus_turnover(Real dt);
   void apply_mucus_dualzone_barrier(const std::vector<Real>& prev_z);
   void check_washout();

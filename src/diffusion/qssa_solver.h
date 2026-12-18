@@ -107,7 +107,7 @@ struct ToxinBurstSource {
 // Uniform exogenous cell-free bacteriocin filtrate background (COL-05)
 // evaluated at current simulation time t, aggregated by receptor slot
 // (BtuB=0, FepA=1, CirA=2, FhuA=3) and lumped total.
-inline constexpr Int exogenous_receptor_slot(ReceptorType target) noexcept {
+constexpr Int exogenous_receptor_slot(ReceptorType target) noexcept {
   using enum ReceptorType;
   switch (target) {
     case BtuB: return 0;
@@ -235,15 +235,34 @@ class QSSASolver {
       const AgentPool& agents,
       ChemicalFieldGpu* chem_gpu,
       Real uniform_background = 0.0);
+  struct ToxinSourceSlice {
+    const std::vector<Vec3>& sources;
+    const std::vector<GreensFunctionParams>& params;
+    const std::vector<Real>& strength_factors;
+  };
+
+  struct CollectedToxinSources {
+    const std::vector<Vec3>& sources;
+    const std::vector<GreensFunctionParams>& params;
+    const std::vector<Real>& strength_factors;
+    const std::vector<bool>& is_nuclease;
+    const std::vector<ReceptorType>& targets;
+  };
+
   void sample_nuclease_sources(
-      const std::vector<Vec3>& sources,
-      const std::vector<GreensFunctionParams>& params,
-      const std::vector<Real>& strength_factors,
-      const std::vector<bool>& is_nuclease,
-      const std::vector<ReceptorType>& targets,
+      const CollectedToxinSources& collected,
       const AgentPool& agents,
       ChemicalFieldGpu* chem_gpu = nullptr,
       const ExogenousToxinBackground& exogenous_bg = {});
+
+  void materialize_species_field(
+      const ToxinSourceSlice& slice,
+      const AdvectionField& adv,
+      ChemicalField& chem,
+      Int species_idx,
+      ChemicalFieldGpu* chem_gpu,
+      bool materialize_grid,
+      Real exogenous_background) const;
 
   // Lumped mode has one field over all sources, so both entry points do the
   // same work regardless of which receptor target was requested.

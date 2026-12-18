@@ -608,32 +608,8 @@ class JsonCursor {
         parse_prefixed_object(cfg, "bacteriocin.mucin_charge",
                               "bacteriocin.mucin_charge");
       } else if (key == "exogenous_conc") {
-        if (!match('{')) {
-          throw ConfigError("expected JSON object for bacteriocin.exogenous_conc");
-        }
-        skip_ws();
-        if (!match('}')) {
-          while (true) {
-            const std::string toxin_name = parse_string();
-            if (!match(':')) {
-              throw ConfigError("expected ':' in bacteriocin.exogenous_conc");
-            }
-            const Real value = parse_number();
-            std::ostringstream numeric_text;
-            numeric_text << std::setprecision(17) << value;
-            if (!InputParser::apply_flat_key(
-                    cfg, "bacteriocin.exogenous_conc." + toxin_name,
-                    numeric_text.str())) {
-              throw ConfigError(
-                  "unknown toxin name in bacteriocin.exogenous_conc: " + toxin_name);
-            }
-            skip_ws();
-            if (match('}')) break;
-            if (!match(',')) {
-              throw ConfigError("expected ',' in bacteriocin.exogenous_conc");
-            }
-          }
-        }
+        parse_prefixed_object(cfg, "bacteriocin.exogenous_conc",
+                              "bacteriocin.exogenous_conc");
       } else {
         apply_json_scalar(cfg, "bacteriocin." + key, *this);
       }

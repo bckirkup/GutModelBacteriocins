@@ -1494,8 +1494,8 @@ constexpr std::array<std::string_view, 11> kBacteriocinChemicalKeys = {
 
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,
                            const std::string& val) {
-  constexpr std::string_view exo_prefix = "bacteriocin.exogenous_conc.";
-  if (key.starts_with(exo_prefix)) {
+  if (constexpr std::string_view exo_prefix = "bacteriocin.exogenous_conc.";
+      key.starts_with(exo_prefix)) {
     const std::string toxin_name(key.substr(exo_prefix.size()));
     const PlasmidEntry* entry = PlasmidLibrary::find(toxin_name);
     if (entry == nullptr) {

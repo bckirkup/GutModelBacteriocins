@@ -24,6 +24,7 @@
 #include "config_json.h"
 #include "error.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -1305,8 +1306,9 @@ void scan_source_keys(const std::string& path, std::set<std::string, std::less<>
     out.emplace("plasmid_overrides.ColE1.protease_half_life");
     out.emplace("plasmid_overrides.ColE1.release_mode");
   }
-  if (src.find("constexpr std::string_view exo_prefix = \"bacteriocin.exogenous_conc.\"")
-      != std::string::npos) {
+  if (constexpr std::string_view exo_marker =
+          "constexpr std::string_view exo_prefix = \"bacteriocin.exogenous_conc.\"";
+      !std::ranges::search(src, exo_marker).empty()) {
     out.emplace("bacteriocin.exogenous_conc.ColE2");
   }
 }
