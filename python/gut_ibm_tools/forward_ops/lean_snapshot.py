@@ -368,7 +368,7 @@ def _list_h5_steps(validated_path: Path) -> list[int]:
             return []
         return sorted(
             parsed
-            for name in handle[_SNAPSHOTS_GROUP].keys()
+            for name in handle[_SNAPSHOTS_GROUP]
             if (parsed := _parse_step_idx(name)) is not None
         )
 
@@ -644,7 +644,7 @@ def score_lean_snapshot_spat08_spat09_spat03(
     occ_frac, morans_i = _compute_lattice_spat03_metrics(snap, meta, compute_morans_i_2d)
 
     return {
-        "n_agents": int(len(agents)),
+        "n_agents": len(agents),
         "spat08_gt_inner_agents": n_inner,
         "spat08_gt_outer_agents": n_outer,
         "spat08_gt_outer_inner_ratio": gt_ratio,

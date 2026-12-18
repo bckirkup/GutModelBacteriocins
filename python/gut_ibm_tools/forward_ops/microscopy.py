@@ -835,7 +835,6 @@ def compute_morans_i_2d(grid_vals: np.ndarray) -> float:
 
 __all__ = [
     "AGENT_RECORD_DTYPE",
-    "CryptLatticeConfig",
     "DEFAULT_AUTOFLUORESCENCE",
     "DEFAULT_MAX_FOCAL_ECOLI_FRACTION",
     "DEFAULT_MICROSCOPY_RNG_SEED",
@@ -849,8 +848,6 @@ __all__ = [
     "LEAN_SNAPSHOT_SCHEMA_VERSION",
     "MAX_FINITE_INTENSITY_RATIO",
     "MONDRAGON_2022_75UM_CONFIG",
-    "OpticalSectioningConfig",
-    "OpticalStack",
     "PATCH_TYPE_CRYPT",
     "PATCH_TYPE_EXPOSED_DISTAL",
     "PATCH_TYPE_EXPOSED_PROXIMAL",
@@ -860,6 +857,9 @@ __all__ = [
     "STATE_FLAG_SOS_INDUCED",
     "STRATUM_INNER",
     "STRATUM_OUTER",
+    "CryptLatticeConfig",
+    "OpticalSectioningConfig",
+    "OpticalStack",
     "SegmentationConfig",
     "SegmentedObjects",
     "build_crypt_lattice_fov",

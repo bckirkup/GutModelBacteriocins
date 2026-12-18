@@ -122,7 +122,7 @@ def _synthesize_dualzone_snapshot(
 ) -> dict[str, np.ndarray]:
     """Create a synthetic 12-live-patch 150 um dual-zone snapshot + 10x10 lattice."""
     rng = np.random.default_rng(seed)
-    n_inner_per_patch = max(1, int(round(2.0 * n_outer_per_patch * (alpha_inner / 1.46))))
+    n_inner_per_patch = max(1, round(2.0 * n_outer_per_patch * (alpha_inner / 1.46)))
     ids = patch_ids if patch_ids is not None else tuple(range(n_live_patches))
     agents = _build_synthetic_agents(ids, n_inner_per_patch, n_outer_per_patch, rng)
     z_bins, z_profiles = _build_synthetic_z_profiles(len(ids))
