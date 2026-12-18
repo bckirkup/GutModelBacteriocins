@@ -757,9 +757,10 @@ void add_uniform_species_background(ChemicalField& chem,
                                     Real value,
                                     ChemicalFieldGpu* chem_gpu) {
   if (value <= 0.0) return;
-  if (chem_gpu != nullptr && chem_gpu->active()) {
-    chem_gpu->sync_species_concentrations_to_host(chem, species_idx);
-  }
+  // Download only when the device copy is authoritative. A host-produced
+  // solve leaves the device stale, so an unconditional sync would overwrite
+  // the fresh source field before the filtrate is added.
+  chem.materialize_species_from_device(species_idx);
   chem.mark_host_conc_dirty(species_idx);
   for_each_owned_concentration(
       chem, species_idx, [value](Real& cell) { cell += value; });
@@ -854,7 +855,7 @@ void QSSASolver::solve_lumped_bacteriocin_fields(
     sample_bacteriocin_field(sources, params, strength_factors, agents,
                              ReceptorType::BtuB, chem_gpu, exo);
   }
-  if (!materialize_grid) {
+  if (!materialize_grid && cfg_.toxin_evaluation == "agents") {
     zero_species_field(chem, lumped_idx, chem_gpu);
   } else if (sources.empty()) {
     if (exo > 0.0) {

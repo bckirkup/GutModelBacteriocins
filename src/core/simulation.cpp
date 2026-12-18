@@ -50,6 +50,16 @@ namespace gutibm {
 namespace {
 
 constexpr uint64_t kImmigrationSeedMix = 0x9e3779b97f4a7c15ULL;
+constexpr uint64_t kMixPositionsSeedMix = 0xd1b54a32d192ed03ULL;
+constexpr uint64_t kMixPositionsRankMix = 0x9e3779b97f4a7c15ULL;
+constexpr uint64_t kMixPositionsStepMix = 0xbf58476d1ce4e5b9ULL;
+
+uint64_t mix_positions_seed(uint64_t seed, Int rank, Int step) {
+  uint64_t mixed = seed ^ kMixPositionsSeedMix;
+  mixed ^= (static_cast<uint64_t>(rank) + 1ULL) * kMixPositionsRankMix;
+  mixed ^= (static_cast<uint64_t>(step) + 1ULL) * kMixPositionsStepMix;
+  return mixed;
+}
 
 void reject_unsupported_slab_surfaces(
     const SimulationConfig& cfg, const Domain& domain) {
@@ -2203,6 +2213,15 @@ void Simulation::step(Real dt) {
   check_washout();
   remove_dead_agents();
 
+  // Mixing and washout change agent order and positions. Refresh nuclease
+  // samples so the next biology step's SOS induction reads the post-mix
+  // exposure for the cells that now occupy each local index.
+  if (cfg_.culture_mix_positions_each_step
+      && bacteriocin_fields_have_consumers()) {
+    bacteriocin_.fields_current = false;
+    update_bacteriocin_fields();
+  }
+
   // Compute global statistics
   allreduce_global_stats();
   profiler.lap(step_profile_.cleanup_s);
@@ -2501,9 +2520,14 @@ void Simulation::mix_agent_positions() {
   const Vec3& lo = domain_.lo();
   const Vec3& hi = domain_.hi();
   const Int my_rank = domain_.rank();
+  // Rank- and step-distinct stream: founder placement draws the same values
+  // on every rank, so mixing from rng_ would overlap equal-radius cells.
+  RNG mix_rng(mix_positions_seed(cfg_.seed, my_rank, clock_.step_count));
 
   for (Agent& agent : agents_) {
     if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    // Leave luminal departures in place so check_washout can still remove them.
+    if (!agent.flags.in_crypt && agent.x[2] >= hi[2]) continue;
     const Real radius = std::max(agent.radius, 0.0);
     for (int d = 0; d < 3; ++d) {
       const Real span = hi[d] - lo[d];
@@ -2511,7 +2535,7 @@ void Simulation::mix_agent_positions() {
       const Real min_coord = lo[d] + pad;
       const Real max_coord = hi[d] - pad;
       Real coord = (max_coord > min_coord)
-          ? rng_.uniform(min_coord, max_coord)
+          ? mix_rng.uniform(min_coord, max_coord)
           : 0.5 * (lo[d] + hi[d]);
       if (span > 0.0 && coord >= hi[d]) {
         coord = std::nextafter(hi[d], lo[d]);

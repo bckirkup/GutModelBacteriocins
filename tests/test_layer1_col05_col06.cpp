@@ -348,6 +348,30 @@ void test_col05_exogenous_filtrate_killing_and_decay() {
   std::cout << "[PASS] COL-05 exogenous filtrate killing, decay, and dilution coupling\n";
 }
 
+void test_col05_lumped_grid_filtrate_without_grid_dumps() {
+  // Default hdf5.schedule.grid is 0, so materialize_grid is false on every
+  // biology step. Lumped grid evaluation must still keep the filtrate field.
+  constexpr Int kN = 250;
+  constexpr Int kSteps = 30;
+  SimulationConfig cfg =
+      make_col05_config("ColE2", 2.0e-6, 0.0, 0.0, false, "grid", kN);
+  cfg.qssa.toxin_lumping = "lumped";
+  InputParser::finalize_config(cfg);
+  const auto lumped_out = run_col05(cfg, kSteps);
+  assert(lumped_out.colicin_kills > 20);
+  assert(lumped_out.live_end < kN);
+
+  SimulationConfig zero_cfg =
+      make_col05_config("ColE2", 0.0, 0.0, 0.0, false, "grid", kN);
+  zero_cfg.qssa.toxin_lumping = "lumped";
+  InputParser::finalize_config(zero_cfg);
+  const auto zero_out = run_col05(zero_cfg, kSteps);
+  assert(zero_out.colicin_kills == 0);
+  assert(zero_out.live_end == kN);
+
+  std::cout << "[PASS] COL-05 lumped grid filtrate remains active without grid dumps\n";
+}
+
 void test_col06_global_position_mixing() {
   auto make_cluster_sim = [](bool mix_positions, uint64_t seed) {
     SimulationConfig cfg = InputParser::default_config();
@@ -437,6 +461,64 @@ void test_col06_global_position_mixing() {
   }
 
   std::cout << "[PASS] COL-06 global spatial position mixing and determinism\n";
+}
+
+void test_col06_mixing_preserves_luminal_washout() {
+  auto make_washout_sim = [](bool mix_positions) {
+    SimulationConfig cfg = InputParser::default_config();
+    cfg.seed = 4242ULL;
+    cfg.hdf5.enabled = false;
+    cfg.dysbiosis_threshold = 0.0;
+    cfg.domain.lo = {0.0, 0.0, 0.0};
+    cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+    cfg.domain.grid_dx = 25.0e-6;
+    cfg.time.bio_dt = 60.0;
+    cfg.advection.mucus_thickness = 100.0e-6;
+    cfg.advection.radial_turnover = 1.0e20;
+    cfg.advection.distal_transit_time = 1.0e20;
+    cfg.advection.peristaltic_enabled = false;
+    cfg.advection.crypts_enabled = false;
+    cfg.cell_bio.motility.enabled = false;
+    cfg.culture_mix_positions_each_step = mix_positions;
+    cfg.enabled_fixes = {"receptor"};
+    SimulationConfig::InitialStrain strain;
+    strain.type = 0;
+    strain.count = 8;
+    strain.mu_max = 5.0e-4;
+    cfg.initial_strains = {strain};
+    cfg.initial_population.placement = "uniform";
+    InputParser::finalize_config(cfg);
+    return cfg;
+  };
+
+  auto run_outlet_departure = [&](bool mix_positions) {
+    const SimulationConfig cfg = make_washout_sim(mix_positions);
+    Simulation sim;
+    sim.init(cfg);
+    assert(sim.agents().size() > 0);
+    Agent& outlet = sim.agents()[0];
+    outlet.flags.in_crypt = false;
+    outlet.x[2] = cfg.domain.hi[2];
+    const TagID outlet_tag = outlet.identity.tag;
+    sim.step(cfg.time.bio_dt);
+    bool outlet_alive = false;
+    for (const Agent& agent : sim.agents()) {
+      if (agent.identity.tag == outlet_tag && agent.state != PhenoState::DEAD
+          && !agent.flags.is_ghost) {
+        outlet_alive = true;
+      }
+    }
+    return std::pair<bool, Int>{outlet_alive, sim.step_events().outflow_boundary};
+  };
+
+  const auto unmixed = run_outlet_departure(false);
+  const auto mixed = run_outlet_departure(true);
+  assert(!unmixed.first);
+  assert(unmixed.second >= 1);
+  assert(!mixed.first);
+  assert(mixed.second >= 1);
+
+  std::cout << "[PASS] COL-06 mixing preserves luminal washout\n";
 }
 
 void test_col06_growth_rate_multiplier_inheritance_and_modes() {
@@ -610,7 +692,9 @@ int main() {
   test_parser_validation_and_roundtrip();
   test_default_off_bit_for_bit_parity();
   test_col05_exogenous_filtrate_killing_and_decay();
+  test_col05_lumped_grid_filtrate_without_grid_dumps();
   test_col06_global_position_mixing();
+  test_col06_mixing_preserves_luminal_washout();
   test_col06_growth_rate_multiplier_inheritance_and_modes();
   std::cout << "All PR-D4 Layer-1 COL-05/COL-06 unit tests passed.\n";
   return 0;
