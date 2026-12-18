@@ -2551,8 +2551,8 @@ void Simulation::mix_agent_positions() {
   int mpi_finalized = 0;
   MPI_Initialized(&mpi_initialized);
   MPI_Finalized(&mpi_finalized);
-  const Int nprocs = domain_.nprocs();
-  if (mpi_initialized != 0 && mpi_finalized == 0 && nprocs > 1) {
+  if (const Int nprocs = domain_.nprocs();
+      mpi_initialized != 0 && mpi_finalized == 0 && nprocs > 1) {
     std::vector<std::vector<Agent>> outgoing(static_cast<size_t>(nprocs));
     std::vector<Int> to_remove;
     for (Int i = 0; i < agents_.size(); ++i) {
@@ -2569,8 +2569,8 @@ void Simulation::mix_agent_positions() {
       agents_.remove(idx);
     }
 
-    std::vector<int> send_counts(static_cast<size_t>(nprocs), 0);
-    std::vector<int> send_displs(static_cast<size_t>(nprocs), 0);
+    std::vector send_counts(static_cast<size_t>(nprocs), 0);
+    std::vector send_displs(static_cast<size_t>(nprocs), 0);
     std::vector<std::vector<char>> per_rank_bufs(static_cast<size_t>(nprocs));
     int total_send = 0;
     for (Int r = 0; r < nprocs; ++r) {
@@ -2593,11 +2593,11 @@ void Simulation::mix_agent_positions() {
       }
     }
 
-    std::vector<int> recv_counts(static_cast<size_t>(nprocs), 0);
+    std::vector recv_counts(static_cast<size_t>(nprocs), 0);
     MPI_Alltoall(send_counts.data(), 1, MPI_INT,
                  recv_counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
 
-    std::vector<int> recv_displs(static_cast<size_t>(nprocs), 0);
+    std::vector recv_displs(static_cast<size_t>(nprocs), 0);
     int total_recv = 0;
     for (Int r = 0; r < nprocs; ++r) {
       const auto ri = static_cast<size_t>(r);

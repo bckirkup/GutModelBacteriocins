@@ -20,6 +20,7 @@
 #include <iostream>
 #include <limits>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace gutibm;
@@ -40,12 +41,12 @@ SimulationConfig make_chemostat_config(Real c_feed, Real c_init,
                                        Real dilution_rate_per_s,
                                        Int n_founders,
                                        bool async_founders,
-                                       const std::string& uptake_limit = "delivery",
-                                       const std::string& species_subset = "carbon_only") {
+                                       std::string_view uptake_limit = "delivery",
+                                       std::string_view species_subset = "carbon_only") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.lo = {0.0, 0.0, 0.0};
   cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
-  cfg.domain.grid_dx = 25.0e-6;  // 4x4x4 = 64 cells, V = 1e-12 m^3
+  cfg.domain.grid_dx = 25.0e-6;  // 64 cells, volume 1e-12 m^3
   cfg.species_subset = species_subset;
   cfg.carbon_boundary_conc = c_feed;
   cfg.carbon_initial_conc = c_init;

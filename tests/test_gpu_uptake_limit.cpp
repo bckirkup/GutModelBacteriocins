@@ -568,8 +568,7 @@ SimulationConfig make_bulk_chemostat_ambient_oxygen_config() {
 }
 
 void prepare_bulk_oxygen_and_predivision(Simulation& simulation) {
-  for (Int i = 0; i < simulation.agents().size(); ++i) {
-    Agent& agent = simulation.agents()[i];
+  for (Agent& agent : simulation.agents()) {
     if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
     agent.biomass *= 1.95;
     agent.mass = agent.biomass;
