@@ -1,0 +1,604 @@
+/* -----------------------------------------------------------------------
+   GutIBM – Multiscale Redesign Track A (Option B, PR-A5):
+   Unit tests for the harmonized Layer-2 -> Layer-3 interface contract
+   (Tracks B & C):
+     1. Layer3AreaScalingAndOuterDeposit
+     2. Layer3DecoupledMucusNoKink
+     3. Layer3LumenBoundaryAndOuterBarrier
+     4. Layer3ConfigParsingAndValidation
+   ----------------------------------------------------------------------- */
+
+#include "chain.h"
+#include "error.h"
+#include "input_parser.h"
+#include "layer3_config.h"
+#include "segment.h"
+#include "types.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <iostream>
+#include <numeric>
+#include <iterator>
+#include <string>
+#include <string_view>
+#include <vector>
+
+using gutibm::ColonicChain;
+using gutibm::ConfigError;
+using gutibm::DepositStratum;
+using gutibm::InputParser;
+using gutibm::Int;
+using gutibm::Layer2Config;
+using gutibm::Layer3Config;
+using gutibm::LumenBoundaryState;
+using gutibm::MucusSegment;
+using gutibm::Real;
+using gutibm::RegionMicroEcologyExport;
+using gutibm::SimulationConfig;
+using gutibm::TerminationCause;
+using gutibm::apply_layer3_host_preset;
+
+namespace {
+
+constexpr Real kBioDt = 60.0;
+
+void check(bool cond, std::string_view msg) {
+  if (!cond) {
+    std::cerr << "FAIL: " << msg << '\n';
+    std::exit(1);
+  }
+}
+
+template <typename Fn>
+void expect_config_error(Fn&& fn, std::string_view label) {
+  bool caught = false;
+  try {
+    fn();
+  } catch (const ConfigError&) {
+    caught = true;
+  }
+  check(caught, label);
+}
+
+SimulationConfig::InitialStrain make_strain(Int type_id,
+                                            Int count,
+                                            bool producer) {
+  SimulationConfig::InitialStrain s;
+  s.type = type_id;
+  s.count = count;
+  s.mu_max = 3.5e-4;
+  if (producer) {
+    s.plasmids.push_back("ColE2");
+  }
+  s.receptor_expression["BtuB"] = 1.0;
+  return s;
+}
+
+SimulationConfig make_option_b_chain_config(Int n_patches_per_region,
+                                            Real total_time_s) {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.hdf5.enabled = false;
+  cfg.enabled_fixes = {};
+  cfg.seed = 20261218;
+  cfg.time.bio_dt = kBioDt;
+  cfg.time.total_time = total_time_s;
+
+  cfg.initial_strains.clear();
+  cfg.initial_strains.push_back(make_strain(0, 10, true));
+  cfg.initial_strains.push_back(make_strain(1, 10, false));
+
+  Layer2Config& l2 = cfg.layer2;
+  l2.enabled = true;
+  l2.n_patches = n_patches_per_region;
+  l2.patch_lateral_m = 60.0e-6;
+  l2.patch_depth_m = 150.0e-6;
+  l2.mucus_thickness_m = 150.0e-6;
+  l2.crypt = {0.20, 0.10, 5.6e-6, 1.0};
+  l2.exposed_proximal = {0.50, 0.50, 2.8e-5, 1.0};
+  l2.exposed_distal = {0.30, 0.50, 5.6e-5, 1.0};
+  l2.initial_patch_fraction = 0.25;
+  l2.initial_founder_cells = 10;
+  l2.bloom_factor = 0.0;
+  l2.invalid_patch_fraction_stop = 1.0;
+
+  Layer3Config& l3 = cfg.layer3;
+  l3.enabled = true;
+  apply_layer3_host_preset(l3, "human_mri");
+  l3.n_patches_per_region = n_patches_per_region;
+  l3.use_patch_table_v2 = true;
+  l3.allow_reference_patch_table_v2 = true;
+  l3.use_dualzone_150um_stratum = true;
+  l3.deposit_stratum = DepositStratum::Outer;
+  l3.guild_id_by_strain = {0, 0};
+
+  l3.cecum.inner_penetration = 0.01;
+  l3.cecum.outer_retention = 0.40;
+  l3.cecum.deposit_stratum = DepositStratum::Outer;
+
+  l3.transverse.inner_penetration = 0.005;
+  l3.transverse.outer_retention = 0.45;
+  l3.transverse.deposit_stratum = DepositStratum::Outer;
+
+  l3.descending.inner_penetration = 0.0;
+  l3.descending.outer_retention = 0.50;
+  l3.descending.deposit_stratum = DepositStratum::Outer;
+  return cfg;
+}
+
+struct TempFileGuard {
+  std::filesystem::path path;
+  ~TempFileGuard() {
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+  }
+};
+
+SimulationConfig parse_json_text(std::string_view json_text,
+                                 std::string_view stem) {
+  const std::filesystem::path path =
+      std::filesystem::temp_directory_path() /
+      std::format("gutibm_pr_a5_{}.json", stem);
+  TempFileGuard guard{path};
+  {
+    std::ofstream ofs(path, std::ios::trunc);
+    ofs << json_text;
+  }
+  return InputParser::parse(path.string());
+}
+
+std::string read_text_file(const std::string& path) {
+  std::ifstream in(path);
+  return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+// ── Test 1: Layer3AreaScalingAndOuterDeposit ────────────────────────────────
+
+void test_layer3_area_scaling_and_outer_deposit() {
+  std::cout << "[test] Layer3AreaScalingAndOuterDeposit\n";
+
+  constexpr Int kPatches = 40;
+  constexpr Real kHorizon72h = 72.0 * 3600.0;
+  SimulationConfig cfg = make_option_b_chain_config(kPatches, kHorizon72h);
+
+  const std::filesystem::path prov_file =
+      std::filesystem::temp_directory_path() /
+      "test_pr_a5_layer3_provenance.json";
+  TempFileGuard prov_guard{prov_file};
+  const std::string prov_path = prov_file.string();
+  cfg.layer3.provenance_file = prov_path;
+
+  ColonicChain chain;
+  chain.init(cfg);
+  const int rc = chain.run();
+  check(rc == static_cast<int>(TerminationCause::HorizonReached),
+        "72 h Option B Layer-3 run must reach HorizonReached");
+  check(chain.ledger_closed(),
+        "72 h Option B Layer-3 chain ledger must stay closed");
+
+  const std::vector<RegionMicroEcologyExport> exports =
+      chain.export_region_micro_ecology();
+  check(exports.size() == 3, "must export all 3 colonic regions");
+
+  const std::array<std::string_view, 3> expected_names = {
+      "cecum", "transverse", "descending"};
+  const Real expected_area_mm2 =
+      static_cast<Real>(kPatches) * (cfg.layer2.patch_lateral_m * 1.0e3) *
+      (cfg.layer2.patch_lateral_m * 1.0e3);
+
+  for (size_t i = 0; i < 3; ++i) {
+    const RegionMicroEcologyExport& exp = exports[i];
+    const RegionMicroEcologyExport single = chain.region_micro_ecology(i);
+    check(exp.region_name == expected_names[i], "region name mismatch");
+    check(single.region_name == exp.region_name,
+          "region_micro_ecology(i) must match export_region_micro_ecology()[i]");
+    check(exp.patch_table_version == "2.0.0",
+          "patch_table_version must be 2.0.0");
+    check(exp.max_negative_o2_excursions == 0,
+          "max_negative_o2_excursions must be 0");
+    check(std::abs(exp.segment_area_mm2 - expected_area_mm2) <= 1.0e-9,
+          "segment_area_mm2 must match basal area n_patches * lateral^2");
+    check(exp.guild_id_by_strain == std::vector<uint8_t>({0, 0}),
+          "guild_id_by_strain must be preserved");
+    check(exp.cells_by_strain.size() == 2,
+          "cells_by_strain length must equal initial_strains.size()");
+
+    const Real strain_sum = std::accumulate(
+        exp.cells_by_strain.begin(), exp.cells_by_strain.end(), 0.0);
+    const Real stratum_sum =
+        exp.strata.inner_cells + exp.strata.outer_cells + exp.strata.pool_cells;
+    const Real tol = 1.0e-6 * std::max<Real>(1.0, stratum_sum);
+    check(std::abs(strain_sum - stratum_sum) <= tol,
+          std::format("strain/stratum conservation violated in {}: {} vs {}",
+                      exp.region_name, strain_sum, stratum_sum));
+
+    check(std::isfinite(exp.shed_to_lumen_rate_per_s) &&
+              exp.shed_to_lumen_rate_per_s >= 0.0,
+          "shed_to_lumen_rate_per_s must be finite and non-negative");
+    check(std::isfinite(exp.pool_reseed_rate_per_s) &&
+              exp.pool_reseed_rate_per_s >= 0.0,
+          "pool_reseed_rate_per_s must be finite and non-negative");
+    check(std::isfinite(exp.colicin_kill_rate_per_s) &&
+              exp.colicin_kill_rate_per_s >= 0.0,
+          "colicin_kill_rate_per_s must be finite and non-negative");
+    check(std::isfinite(exp.sos_lysis_rate_per_s) &&
+              exp.sos_lysis_rate_per_s >= 0.0,
+          "sos_lysis_rate_per_s must be finite and non-negative");
+
+    const Real expected_outer_dens =
+        exp.strata.outer_cells / exp.segment_area_mm2;
+    check(std::abs(exp.strata.outer_density_per_mm2 - expected_outer_dens) <=
+              1.0e-6 * std::max<Real>(1.0, expected_outer_dens),
+          "outer_density_per_mm2 must equal outer_cells / segment_area_mm2");
+  }
+
+  // Healthy physiological check: area-scaled cecum biomass must NOT saturate at
+  // the legacy 8.4 log10 volume-amplified overshoot (nor pin inner occupancy at 1.0).
+  const RegionMicroEcologyExport& cecum = exports[0];
+  const Real cecum_total = cecum.strata.inner_cells + cecum.strata.outer_cells +
+                           cecum.strata.pool_cells;
+  const Real cecum_area_mm2 = cfg.layer3.cecum.mucosal_area_m2 * 1.0e6;
+  const Real cecum_extrap_cells =
+      (cecum_total / cecum.segment_area_mm2) * cecum_area_mm2;
+  const Real cecum_extrap_log10 =
+      std::log10(std::max<Real>(1.0, cecum_extrap_cells));
+  check(cecum_total > 0.0 && cecum_extrap_log10 < 8.4,
+        std::format("cecum area-scaled mucosal biomass must stay <8.4 log10, got {:.3f}",
+                    cecum_extrap_log10));
+  check(cecum.strata.inner_occupancy_frac > 0.0 &&
+            cecum.strata.inner_occupancy_frac < 0.95,
+        std::format("cecum inner_occupancy_frac must be in (0, 0.95), got {:.3f}",
+                    cecum.strata.inner_occupancy_frac));
+  check(exports[2].strata.inner_cells == 0.0,
+        "descending colon with inner_penetration=0.0 must remain inner-sterile");
+
+  // Verify additive Option B fields in provenance JSON.
+  const std::string prov = read_text_file(prov_path);
+  check(prov.find("\"use_patch_table_v2\": true") != std::string::npos,
+        "provenance must record use_patch_table_v2=true");
+  check(prov.find("\"inner_penetration\": 0.01") != std::string::npos,
+        "provenance must record regional inner_penetration");
+  check(prov.find("\"outer_retention\": 0.4") != std::string::npos,
+        "provenance must record regional outer_retention");
+  check(prov.find("\"deposit_stratum\": \"outer\"") != std::string::npos,
+        "provenance must record deposit_stratum=outer");
+  check(prov.find("\"patch_table_version\": \"2.0.0\"") != std::string::npos,
+        "provenance must record patch_table_version=2.0.0");
+
+  std::cout << std::format(
+      "  PASS (cecum_extrap_log10={:.3f}, inner_occ={:.3f}, outer_occ={:.3f}, "
+      "desc_inner={:.3f})\n",
+      cecum_extrap_log10, cecum.strata.inner_occupancy_frac,
+      cecum.strata.outer_occupancy_frac, exports[2].strata.inner_cells);
+}
+
+// ── Test 2: Layer3DecoupledMucusNoKink ──────────────────────────────────────
+
+void test_layer3_decoupled_mucus_no_kink() {
+  std::cout << "[test] Layer3DecoupledMucusNoKink\n";
+
+  // Verify per-region propagation of distinct (inner_penetration, outer_retention).
+  SimulationConfig prop_cfg = make_option_b_chain_config(16, 3600.0);
+  prop_cfg.layer3.cecum.inner_penetration = 0.80;
+  prop_cfg.layer3.cecum.outer_retention = 0.30;
+  prop_cfg.layer3.transverse.inner_penetration = 0.45;
+  prop_cfg.layer3.transverse.outer_retention = 0.60;
+  prop_cfg.layer3.descending.inner_penetration = 0.05;
+  prop_cfg.layer3.descending.outer_retention = 0.85;
+
+  ColonicChain prop_chain;
+  prop_chain.init(prop_cfg);
+
+  const std::array<Real, 3> exp_in = {0.80, 0.45, 0.05};
+  const std::array<Real, 3> exp_out = {0.30, 0.60, 0.85};
+  for (Int r = 0; r < 3; ++r) {
+    const MucusSegment& seg = prop_chain.region(r).segment;
+    const auto idx = static_cast<size_t>(r);
+    check(seg.has_decoupled_mucus(),
+          "segment must activate decoupled mucus mode");
+    check(std::abs(seg.effective_inner_penetration() - exp_in[idx]) <= 1.0e-12,
+          "regional inner_penetration must propagate cleanly to MucusSegment");
+    check(std::abs(seg.effective_outer_retention() - exp_out[idx]) <= 1.0e-12,
+          "regional outer_retention must propagate cleanly to MucusSegment");
+  }
+
+  // Sweep outer_retention uniformly across 0.50 to verify zero legacy 0.50 kink.
+  const std::array<Real, 5> sweep_vals = {0.30, 0.40, 0.50, 0.60, 0.70};
+  std::array<Real, 5> pool_exit_scales{};
+  std::array<Real, 5> outer_cells_24h{};
+
+  for (size_t k = 0; k < sweep_vals.size(); ++k) {
+    SimulationConfig cfg = make_option_b_chain_config(16, 24.0 * 3600.0);
+    cfg.layer3.uniform_profile = true;
+    cfg.layer3.transverse.inner_penetration = 0.25;
+    cfg.layer3.transverse.outer_retention = sweep_vals[k];
+    cfg.layer2.initial_patch_fraction = 1.0;
+    cfg.layer2.initial_founder_cells = 10;
+
+    ColonicChain chain;
+    chain.init(cfg);
+    pool_exit_scales[k] = chain.region(0).segment.pool_exit_rate_scale();
+    for (Int step = 0; step < 360; ++step) {
+      chain.step(kBioDt);
+    }
+    check(chain.ledger_closed(), "sweep chain ledger must remain closed");
+    const RegionMicroEcologyExport exp = chain.region_micro_ecology(0);
+    outer_cells_24h[k] = exp.strata.outer_cells + exp.strata.pool_cells;
+  }
+
+  // Exact linearity of pool_exit_rate_scale across 0.50 (second diff == 0).
+  const Real d2_exit_mid =
+      (pool_exit_scales[3] - pool_exit_scales[2]) -
+      (pool_exit_scales[2] - pool_exit_scales[1]);
+  check(std::abs(d2_exit_mid) <= 1.0e-12,
+        std::format("pool_exit_rate_scale has kink at 0.50: d2={:.3e}",
+                    d2_exit_mid));
+
+  // Smooth monotone outer+pool response across 0.50 (no abrupt kink).
+  for (size_t k = 1; k < sweep_vals.size(); ++k) {
+    check(outer_cells_24h[k] >= outer_cells_24h[k - 1] - 1.0e-6,
+          "outer+pool retention response must be non-decreasing with outer_retention");
+  }
+  const Real slope_lo = outer_cells_24h[2] - outer_cells_24h[1];
+  const Real slope_hi = outer_cells_24h[3] - outer_cells_24h[2];
+  const Real max_slope = std::max(std::abs(slope_lo), std::abs(slope_hi));
+  const Real kink_ratio =
+      (max_slope > 1.0e-9) ? (std::abs(slope_hi - slope_lo) / max_slope) : 0.0;
+  check(kink_ratio < 0.35,
+        std::format("outer_retention sweep shows excessive kink across 0.50 "
+                    "(slope_lo={:.3f}, slope_hi={:.3f}, ratio={:.3f})",
+                    slope_lo, slope_hi, kink_ratio));
+
+  std::cout << std::format(
+      "  PASS (d2_exit={:.2e}, slope_lo={:.2f}, slope_hi={:.2f}, "
+      "kink_ratio={:.3f})\n",
+      d2_exit_mid, slope_lo, slope_hi, kink_ratio);
+}
+
+// ── Test 3: Layer3LumenBoundaryAndOuterBarrier ──────────────────────────────
+
+void test_layer3_lumen_boundary_and_outer_barrier() {
+  std::cout << "[test] Layer3LumenBoundaryAndOuterBarrier\n";
+
+  SimulationConfig cfg = make_option_b_chain_config(20, 6.0 * 3600.0);
+  // Start mucosa completely sterile so all mucosal biomass must enter via
+  // luminal reattachment through DepositStratum::Outer.
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_founder_cells = 10;
+  cfg.layer2.initial_pool_cells = 0;
+
+  cfg.layer3.reattach_p0 = 0.5;
+  cfg.layer3.lumen_seed_cells = 1.0e5;
+  cfg.layer3.ligand_b12_mol_m3 = 2.5e-8;
+  cfg.layer3.ligand_iron_mol_m3 = 7.5e-5;
+
+  for (auto* rc : {&cfg.layer3.cecum, &cfg.layer3.transverse,
+                   &cfg.layer3.descending}) {
+    rc->inner_penetration = 0.0;
+    rc->outer_retention = 0.50;
+    rc->deposit_stratum = DepositStratum::Outer;
+    rc->mucosal_area_m2 = 1.0e-6;  // ensure non-zero reattachment probability
+    rc->ligand_b12_mol_m3 = 2.5e-8;
+    rc->ligand_iron_mol_m3 = 7.5e-5;
+  }
+
+  ColonicChain chain;
+  chain.init(cfg);
+  Real peak_arrival_rate = 0.0;
+  for (Int step = 0; step < 360; ++step) {
+    chain.step(kBioDt);
+    for (size_t i = 0; i < 3; ++i) {
+      peak_arrival_rate = std::max(
+          peak_arrival_rate, chain.lumen_boundary_state(i).external_arrival_rate_per_s);
+    }
+  }
+  check(chain.ledger_closed(),
+        "outer-barrier chain ledger must close across luminal deposits");
+  check(peak_arrival_rate > 0.0,
+        "lumen_boundary_state must record positive external_arrival_rate_per_s during deposition");
+
+  Real max_arrival_rate = peak_arrival_rate;
+  for (size_t i = 0; i < 3; ++i) {
+    const RegionMicroEcologyExport exp = chain.region_micro_ecology(i);
+    check(exp.strata.inner_cells == 0.0,
+          std::format("inner_penetration=0.0 must keep inner_cells==0 in {}, got {:.3e}",
+                      exp.region_name, exp.strata.inner_cells));
+    check(exp.strata.inner_occupancy_frac == 0.0,
+          "inner_penetration=0.0 must keep inner_occupancy_frac==0");
+    check(exp.strata.outer_cells > 0.0,
+          std::format("DepositStratum::Outer must populate outer_cells>0 in {}",
+                      exp.region_name));
+    check(exp.strata.outer_to_inner_vol_ratio == 0.0,
+          "outer_to_inner_vol_ratio must safely report 0.0 when inner_cells==0");
+
+    const LumenBoundaryState lbs = chain.lumen_boundary_state(i);
+    check(std::isfinite(lbs.carbon_conc_mol_m3) &&
+              lbs.carbon_conc_mol_m3 >= 0.0,
+          "lumen carbon_conc_mol_m3 must be finite and non-negative");
+    check(std::abs(lbs.ligand_b12_mol_m3 - 2.5e-8) <= 1.0e-18,
+          "lumen_boundary_state must expose configured B12 concentration");
+    check(std::abs(lbs.ligand_iron_mol_m3 - 7.5e-5) <= 1.0e-15,
+          "lumen_boundary_state must expose configured iron concentration");
+    check(lbs.transit_dilution_per_s > 0.0,
+          "transit_dilution_per_s must be positive");
+    check(lbs.external_arrival_rate_per_s >= 0.0,
+          "external_arrival_rate_per_s must be non-negative");
+    max_arrival_rate = std::max(max_arrival_rate, lbs.external_arrival_rate_per_s);
+    check(lbs.deposit_stratum == DepositStratum::Outer,
+          "lumen_boundary_state deposit_stratum must be DepositStratum::Outer");
+    check(lbs.arrival_strain_weights.size() == 2,
+          "arrival_strain_weights must match strain count");
+    const Real weight_sum = std::accumulate(
+        lbs.arrival_strain_weights.begin(), lbs.arrival_strain_weights.end(), 0.0);
+    check(std::abs(weight_sum - 1.0) <= 1.0e-9,
+          "arrival_strain_weights must sum to 1.0");
+  }
+
+  expect_config_error(
+      [&chain]() { (void)chain.region_micro_ecology(3); },
+      "region_micro_ecology(3) must throw ConfigError");
+  expect_config_error(
+      [&chain]() { (void)chain.lumen_boundary_state(3); },
+      "lumen_boundary_state(3) must throw ConfigError");
+
+  std::cout << std::format(
+      "  PASS (cecum_inner={:.1f}, cecum_outer={:.2f}, max_arrival_rate={:.3e}/s)\n",
+      chain.region_micro_ecology(0).strata.inner_cells,
+      chain.region_micro_ecology(0).strata.outer_cells,
+      max_arrival_rate);
+}
+
+// ── Test 4: Layer3ConfigParsingAndValidation ────────────────────────────────
+
+void test_layer3_config_parsing_and_validation() {
+  std::cout << "[test] Layer3ConfigParsingAndValidation\n";
+
+  const std::string valid_json = R"({
+    "seed": 1234,
+    "layer3": {
+      "enabled": true,
+      "host_preset": "human_mri",
+      "use_patch_table_v2": true,
+      "allow_reference_patch_table_v2": true,
+      "use_dualzone_150um_stratum": true,
+      "deposit_stratum": "outer",
+      "cecum_inner_penetration": 0.42,
+      "cecum_outer_retention": 0.55,
+      "transverse_inner_penetration": 0.18,
+      "transverse_outer_retention": 0.62,
+      "descending_inner_penetration": 0.0,
+      "descending_outer_retention": 0.70,
+      "guild_id_by_strain": "0,1",
+      "ligand_b12_mol_m3": 3.0e-9,
+      "ligand_iron_mol_m3": 4.0e-5
+    }
+  })";
+
+  const SimulationConfig parsed = parse_json_text(valid_json, "valid");
+  const Layer3Config& l3 = parsed.layer3;
+  check(l3.enabled, "layer3.enabled must parse true");
+  check(l3.use_patch_table_v2, "layer3.use_patch_table_v2 must parse true");
+  check(l3.allow_reference_patch_table_v2,
+        "layer3.allow_reference_patch_table_v2 must parse true");
+  check(l3.use_dualzone_150um_stratum,
+        "layer3.use_dualzone_150um_stratum must parse true");
+  check(l3.deposit_stratum == DepositStratum::Outer,
+        "layer3.deposit_stratum must parse outer");
+  check(std::abs(l3.cecum.inner_penetration - 0.42) <= 1.0e-12,
+        "cecum_inner_penetration mismatch");
+  check(std::abs(l3.cecum.outer_retention - 0.55) <= 1.0e-12,
+        "cecum_outer_retention mismatch");
+  check(std::abs(l3.transverse.inner_penetration - 0.18) <= 1.0e-12,
+        "transverse_inner_penetration mismatch");
+  check(std::abs(l3.transverse.outer_retention - 0.62) <= 1.0e-12,
+        "transverse_outer_retention mismatch");
+  check(std::abs(l3.descending.inner_penetration - 0.0) <= 1.0e-12,
+        "descending_inner_penetration mismatch");
+  check(std::abs(l3.descending.outer_retention - 0.70) <= 1.0e-12,
+        "descending_outer_retention mismatch");
+  check(l3.guild_id_by_strain == std::vector<uint8_t>({0, 1}),
+        "guild_id_by_strain must parse {0, 1}");
+  check(std::abs(l3.ligand_b12_mol_m3 - 3.0e-9) <= 1.0e-18,
+        "ligand_b12_mol_m3 mismatch");
+  check(std::abs(l3.ligand_iron_mol_m3 - 4.0e-5) <= 1.0e-15,
+        "ligand_iron_mol_m3 mismatch");
+
+  // Also verify inner_direct parses cleanly for legacy/invasive mode.
+  const SimulationConfig parsed_direct = parse_json_text(R"({
+    "layer3": {
+      "enabled": true,
+      "deposit_stratum": "inner_direct"
+    }
+  })", "inner_direct");
+  check(parsed_direct.layer3.deposit_stratum == DepositStratum::InnerDirect,
+        "deposit_stratum=inner_direct must parse");
+
+  // Fail-closed validation checks on invalid JSON keys.
+  expect_config_error(
+      []() {
+        (void)parse_json_text(R"({
+          "layer3": { "inner_penetration": 1.5 }
+        })", "bad_in_global");
+      },
+      "layer3.inner_penetration=1.5 must throw ConfigError");
+
+  expect_config_error(
+      []() {
+        (void)parse_json_text(R"({
+          "layer3": { "cecum_inner_penetration": 1.5 }
+        })", "bad_in_cecum");
+      },
+      "layer3.cecum_inner_penetration=1.5 must throw ConfigError");
+
+  expect_config_error(
+      []() {
+        (void)parse_json_text(R"({
+          "layer3": { "outer_retention": -0.25 }
+        })", "bad_out");
+      },
+      "layer3.outer_retention=-0.25 must throw ConfigError");
+
+  expect_config_error(
+      []() {
+        (void)parse_json_text(R"({
+          "layer3": { "deposit_stratum": "invalid_stratum" }
+        })", "bad_strat_global");
+      },
+      "unknown layer3.deposit_stratum must throw ConfigError");
+
+  expect_config_error(
+      []() {
+        (void)parse_json_text(R"({
+          "layer3": { "cecum_deposit_stratum": "lumen_bypass" }
+        })", "bad_strat_cecum");
+      },
+      "unknown layer3.cecum_deposit_stratum must throw ConfigError");
+
+  // Fail-closed chain init checks.
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_option_b_chain_config(8, 600.0);
+        bad.layer3.allow_reference_patch_table_v2 = false;
+        bad.layer3.patch_table_v2_path.clear();
+        ColonicChain chain;
+        chain.init(bad);
+      },
+      "use_patch_table_v2 without path or reference flag must fail closed");
+
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_option_b_chain_config(8, 600.0);
+        bad.layer3.guild_id_by_strain = {0, 1, 2};
+        ColonicChain chain;
+        chain.init(bad);
+      },
+      "guild_id_by_strain size mismatch must fail closed");
+
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_option_b_chain_config(8, 600.0);
+        bad.layer3.cecum.deposit_stratum = DepositStratum::InnerDirect;
+        ColonicChain chain;
+        chain.init(bad);
+      },
+      "inner_direct with PatchTableV2 mode must fail closed");
+
+  std::cout << "  PASS (valid keys parsed; all fail-closed checks threw ConfigError)\n";
+}
+
+}  // namespace
+
+int main() {
+  test_layer3_area_scaling_and_outer_deposit();
+  test_layer3_decoupled_mucus_no_kink();
+  test_layer3_lumen_boundary_and_outer_barrier();
+  test_layer3_config_parsing_and_validation();
+  std::cout << "ALL PR-A5 LAYER-3 INTERFACE CONTRACT TESTS PASSED\n";
+  return 0;
+}

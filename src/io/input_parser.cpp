@@ -2616,6 +2616,141 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   return apply_layer2_option_b_key(c, key, sub, val);
 }
 
+DepositStratum parse_deposit_stratum(std::string_view key,
+                                     const std::string& val) {
+  std::string lowered = trim_config(val);
+  std::ranges::transform(lowered, lowered.begin(), [](unsigned char ch) {
+    return static_cast<char>(std::tolower(ch));
+  });
+  if (lowered == "outer") {
+    return DepositStratum::Outer;
+  }
+  if (lowered == "inner_direct") {
+    return DepositStratum::InnerDirect;
+  }
+  throw ConfigError(std::format(
+      "{} must be 'outer' or 'inner_direct', got '{}'", key, val));
+}
+
+Real parse_nonneg_config_real(std::string_view key, const std::string& val) {
+  const Real parsed = parse_config_real(key, val);
+  if (!std::isfinite(parsed) || parsed < 0.0) {
+    throw ConfigError(std::format("{} must be finite and non-negative", key));
+  }
+  return parsed;
+}
+
+std::vector<uint8_t> parse_guild_id_list(std::string_view key,
+                                         const std::string& val) {
+  const std::vector<Int> raw = parse_config_int_list(key, val);
+  std::vector<uint8_t> out;
+  out.reserve(raw.size());
+  for (const Int id : raw) {
+    if (id < 0 || id > 255) {
+      throw ConfigError(std::format(
+          "{} entry {} must be in [0, 255]", key, id));
+    }
+    out.push_back(static_cast<uint8_t>(id));
+  }
+  return out;
+}
+
+bool apply_layer3_region_option_b_field(Layer3RegionConfig& rc,
+                                        std::string_view key,
+                                        std::string_view field,
+                                        const std::string& val) {
+  if (field == "mucus_accessibility") {
+    rc.mucus_accessibility = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (field == "inner_penetration") {
+    rc.inner_penetration = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (field == "outer_retention") {
+    rc.outer_retention = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (field == "deposit_stratum") {
+    rc.deposit_stratum = parse_deposit_stratum(key, val);
+    return true;
+  }
+  if (field == "ligand_b12_mol_m3") {
+    rc.ligand_b12_mol_m3 = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (field == "ligand_iron_mol_m3") {
+    rc.ligand_iron_mol_m3 = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  return false;
+}
+
+bool apply_layer3_option_b_key(Layer3Config& c,
+                               std::string_view key,
+                               std::string_view sub,
+                               const std::string& val) {
+  if (sub == "inner_penetration") {
+    const Real v = parse_unit_interval_real(key, val);
+    c.cecum.inner_penetration = v;
+    c.transverse.inner_penetration = v;
+    c.descending.inner_penetration = v;
+    return true;
+  }
+  if (sub == "outer_retention") {
+    const Real v = parse_unit_interval_real(key, val);
+    c.cecum.outer_retention = v;
+    c.transverse.outer_retention = v;
+    c.descending.outer_retention = v;
+    return true;
+  }
+  if (sub == "deposit_stratum") {
+    const DepositStratum s = parse_deposit_stratum(key, val);
+    c.deposit_stratum = s;
+    c.cecum.deposit_stratum = s;
+    c.transverse.deposit_stratum = s;
+    c.descending.deposit_stratum = s;
+    return true;
+  }
+  if (sub == "use_patch_table_v2") {
+    c.use_patch_table_v2 = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "patch_table_v2_path") {
+    c.patch_table_v2_path = val;
+    return true;
+  }
+  if (sub == "allow_reference_patch_table_v2") {
+    c.allow_reference_patch_table_v2 = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "use_dualzone_150um_stratum") {
+    c.use_dualzone_150um_stratum = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "guild_id_by_strain") {
+    c.guild_id_by_strain = parse_guild_id_list(key, val);
+    return true;
+  }
+  if (sub == "ligand_b12_mol_m3") {
+    const Real v = parse_nonneg_config_real(key, val);
+    c.ligand_b12_mol_m3 = v;
+    c.cecum.ligand_b12_mol_m3 = v;
+    c.transverse.ligand_b12_mol_m3 = v;
+    c.descending.ligand_b12_mol_m3 = v;
+    return true;
+  }
+  if (sub == "ligand_iron_mol_m3") {
+    const Real v = parse_nonneg_config_real(key, val);
+    c.ligand_iron_mol_m3 = v;
+    c.cecum.ligand_iron_mol_m3 = v;
+    c.transverse.ligand_iron_mol_m3 = v;
+    c.descending.ligand_iron_mol_m3 = v;
+    return true;
+  }
+  return false;
+}
+
 bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
                       const std::string& val) {
   if (!key.starts_with("layer3.")) return false;
@@ -2682,7 +2817,7 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
       rc->background_scfa_mol_m3 = parsed;
       return true;
     }
-    return false;
+    return apply_layer3_region_option_b_field(*rc, key, field, val);
   }
 
   if (sub == "enabled") { c.enabled = parse_bool_config(val); return true; }
@@ -2727,7 +2862,7 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "checkpoint_file") { c.checkpoint_file = val; return true; }
   if (sub == "checkpoint_interval_steps") { c.checkpoint_interval_steps = parse_config_int(key, val); return true; }
   if (sub == "checkpoint_final") { c.checkpoint_final = parse_bool_config(val); return true; }
-  return false;
+  return apply_layer3_option_b_key(c, key, sub, val);
 }
 
 bool apply_memory_key(SimulationConfig& cfg, std::string_view key,
