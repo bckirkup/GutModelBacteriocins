@@ -217,6 +217,7 @@ gutibm_add_test(kill_provenance test_kill_provenance.cpp LABELS "unit")
 gutibm_add_test(layer2_segment test_layer2_segment.cpp
   LABELS "unit"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+gutibm_add_test(patch_table_v2 test_patch_table_v2.cpp LABELS "unit")
 gutibm_add_test(layer2_reentry test_layer2_reentry.cpp LABELS "unit"
   SHARDS eligibility boundary_witness rejected_boundary)
 gutibm_add_test(layer3_chain test_layer3_chain.cpp
