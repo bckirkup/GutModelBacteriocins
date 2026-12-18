@@ -133,6 +133,14 @@ def test_failed_collection_gate_is_not_rendered_as_pass() -> None:
     assert "Completion/provenance gates pass" not in rendered
 
 
+def test_zero_event_gate_requires_finite_measurements() -> None:
+    collector = _collector()
+
+    assert collector.all_zero_events([{"phage_inductions": 0.0}], "phage_inductions")
+    assert not collector.all_zero_events([{}], "phage_inductions")
+    assert not collector.all_zero_events([{"phage_inductions": float("nan")}], "phage_inductions")
+
+
 def test_skip_runtime_query_requires_preserved_rows(tmp_path) -> None:
     collector = _collector()
     rows = [{"array_index": 0, "job_id": "job:0"}, {"array_index": 1, "job_id": "job:1"}]

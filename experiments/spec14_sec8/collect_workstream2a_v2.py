@@ -722,7 +722,10 @@ def event_count(row: dict[str, Any], key: str) -> float:
 
 
 def all_zero_events(rows: list[dict[str, Any]], key: str) -> bool:
-    return all(math.isclose(event_count(row, key), 0.0, rel_tol=0.0, abs_tol=1e-12) for row in rows)
+    return all(
+        finite_or_none(row.get(key)) is not None and math.isclose(event_count(row, key), 0.0, rel_tol=0.0, abs_tol=1e-12)
+        for row in rows
+    )
 
 
 def all_positive_events(rows: list[dict[str, Any]], key: str) -> bool:
