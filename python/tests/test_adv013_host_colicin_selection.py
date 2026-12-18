@@ -66,6 +66,7 @@ def test_locked_physics_and_native_pulse_encoding(generator) -> None:
     assert cfg["initial_strains"][0]["count"] == 0
     assert cfg["initial_strains"][1]["count"] == 1000
     assert cfg["hdf5"]["schedule"]["agents"] == 240
+    assert cfg["hdf5"]["schedule"]["summary"] == 240
     assert cfg["qssa.drift_envelope_policy"] == "auto"
     assert cfg["closure.enforce_reaction_clip"] is True
     assert cfg["qssa.fmm_near_cutoff"] == pytest.approx(20.0e-6)

@@ -123,7 +123,7 @@ def base_config(treatment: str, seed: int, corrinoid: str) -> dict[str, Any]:
     )
     cfg = copy.deepcopy(cfg)
     cfg["hdf5"] = {
-        "schedule": {"summary": 1, "agents": HDF5_AGENT_SCHEDULE_STEPS, "grid": 0, "lineage": 0, "genome": 0}
+        "schedule": {"summary": HDF5_AGENT_SCHEDULE_STEPS, "agents": HDF5_AGENT_SCHEDULE_STEPS, "grid": 0, "lineage": 0, "genome": 0}
     }
     cfg["restart.enabled"] = False
     cfg["restart.interval_steps"] = 0
