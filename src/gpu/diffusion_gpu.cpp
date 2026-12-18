@@ -60,7 +60,8 @@ PeriodicPcrCoeffs build_periodic_coeffs(int n, double alpha) {
 bool species_diffusion_eligible(const ChemicalSpec& spec, Real dt,
                                 const Domain& domain) {
   return dt > 0.0 && domain.dx_x() > 0.0 && domain.dx_y() > 0.0
-      && domain.dx_z() > 0.0 && spec.diffuses();
+      && domain.dx_z() > 0.0 && spec.diffuses()
+      && !spec.luminal_robin_enabled;
 }
 
 bool apply_species_diffusion_on_device(const Domain& domain,

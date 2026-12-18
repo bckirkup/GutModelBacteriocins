@@ -441,6 +441,20 @@ bool try_gpu_metabolism(Simulation& sim, const MetabolismConfig& cfg, Real dt,
 
 }  // namespace
 
+namespace {
+void apply_daughter_dualzone_barrier(const Agent& parent, Agent& daughter,
+                                     const Simulation& sim, RNG& rng) {
+  const auto& dz = sim.config().mucus_dualzone;
+  if (!dz.enabled || parent.flags.in_crypt) return;
+  const Real z_barrier = sim.domain().lo()[2] + dz.inner_thickness_m;
+  if (parent.x[2] < z_barrier || daughter.x[2] >= z_barrier) return;
+  if (rng.bernoulli(dz.inner_penetration)) return;
+  const Real reflected = z_barrier + (z_barrier - daughter.x[2]);
+  const Real z_cap = std::max(z_barrier, sim.domain().hi()[2] - 1.0e-12);
+  daughter.x[2] = std::min(reflected, z_cap);
+}
+}  // namespace
+
 void FixMetabolism::compute(Real dt) {
   prepare_delivery_support_cache();
   if (try_gpu_metabolism(sim_, cfg_, dt, [this](const Agent& agent) -> const std::vector<Int>& {
@@ -1021,6 +1035,8 @@ void FixMetabolism::perform_divisions() {
       daughter.x[2] = a.x[2] + offset * std::cos(phi);
 
       sim_.domain().apply_pbc(daughter.x);
+
+      apply_daughter_dualzone_barrier(a, daughter, sim_, rng);
 
       daughter.timers.age = 0.0;
       a.timers.age = 0.0;

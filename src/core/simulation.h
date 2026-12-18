@@ -103,6 +103,9 @@ class Simulation {
 
   ChemicalField&         chemical_field()       { return chem_; }
   const ChemicalField&   chemical_field() const { return chem_; }
+  [[nodiscard]] uint64_t negative_o2_excursions() const {
+    return chem_.negative_o2_excursions();
+  }
 
   AdvectionField&        advection()       { return advection_; }
   const AdvectionField&  advection() const { return advection_; }
@@ -299,6 +302,8 @@ class Simulation {
   void rebuild_spatial_hash();
   void remove_dead_agents();
   void apply_culture_dilution(Real dt);
+  void apply_outer_mucus_turnover(Real dt);
+  void apply_mucus_dualzone_barrier(const std::vector<Real>& prev_z);
   void check_washout();
   void crypt_migration(Real dt);
   void take_lineage_snapshot();

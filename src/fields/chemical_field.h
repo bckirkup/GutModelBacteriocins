@@ -536,6 +536,12 @@ struct ChemicalSpec {
   Real epithelial_flux = 0.0;             // fixed flux J (mol/m^2/s)
   bool delivery_enabled = false;         // agent delivery sink participates
 
+  // Optional luminal (z = L_z) Robin boundary (e.g., 150 um dual-zone top carbon).
+  // Disabled by default (pure zero-flux Neumann at z = L_z).
+  bool luminal_robin_enabled = false;
+  Real luminal_boundary_conc = 0.0;      // Robin reservoir conc at z = L_z (mol/m^3)
+  Real luminal_transfer_coeff = 0.0;     // Robin transfer coeff at z = L_z (m/s)
+
   bool diffuses() const {
     return diffusion_enabled && diff_coeff > 0.0 && retardation > 0.0;
   }
@@ -779,6 +785,13 @@ class ChemicalField {
     return conc_[static_cast<size_t>(spec)];
   }
 
+  // Cumulative count of negative-O2 cell occurrences observed across diffusion
+  // sweeps (strictly 0 under the stiff-sink Z-coupled implicit O2 solver).
+  [[nodiscard]] uint64_t negative_o2_excursions() const {
+    return negative_o2_excursions_;
+  }
+  void reset_negative_o2_excursions() { negative_o2_excursions_ = 0; }
+
  private:
   void ensure_host_conc_current(Int spec) const {
     if (gpu_link_ != nullptr
@@ -829,7 +842,13 @@ class ChemicalField {
   std::vector<bool> prescribed_active_;
   NutrientFluxAccounting flux_accounting_;
   std::vector<Real> debug_initial_content_;
+  uint64_t negative_o2_excursions_ = 0;
 
+  [[nodiscard]] bool use_stiff_oxygen_z_coupled(
+      const Domain& domain, Int spec, Real dt) const;
+  void apply_stiff_oxygen_z_coupled(
+      const Domain& domain, Int spec, Real dt, bool slab_mode);
+  void record_o2_negative_excursions(Int spec, Real prior_neg_events);
   void apply_diffusion_slab(const Domain& domain, Real dt);
   void apply_diffusion_species(const Domain& domain, Real dt, Int spec);
   void apply_diffusion_slab_species(const Domain& domain, Real dt, Int spec);

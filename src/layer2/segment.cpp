@@ -328,13 +328,15 @@ void validate_layer2_live_physics_and_pulses(const Layer2Config& c) {
         "or 'inherit'");
   }
   if (c.live_oxygen_preset != "tissue_robin_healthy" &&
+      c.live_oxygen_preset != "tissue_robin_healthy_150um" &&
       c.live_oxygen_preset != "tissue_robin_inflamed" &&
       c.live_oxygen_preset != "anoxic" &&
       c.live_oxygen_preset != "o2_off" &&
       c.live_oxygen_preset != "inherit") {
     throw ConfigError(
         "layer2.live_oxygen_preset must be 'tissue_robin_healthy', "
-        "'tissue_robin_inflamed', 'anoxic', 'o2_off', or 'inherit'");
+        "'tissue_robin_healthy_150um', 'tissue_robin_inflamed', 'anoxic', "
+        "'o2_off', or 'inherit'");
   }
   if (!std::isfinite(c.live_crypt_contraction_shelter_scale) ||
       c.live_crypt_contraction_shelter_scale < 0.0 ||
@@ -801,21 +803,13 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
     return;
   }
 
-  if (oxygen_preset == "tissue_robin_healthy" ||
-      oxygen_preset == "tissue_robin_inflamed") {
-    const bool inflamed = (oxygen_preset == "tissue_robin_inflamed");
-    const Real k_transfer = inflamed
-        ? oxygen_presets::inflamed_transfer_coeff
-        : oxygen_presets::healthy_transfer_coeff;
-    const Real vbf_sink = inflamed
-        ? oxygen_presets::inflamed_vbf_sink
-        : oxygen_presets::healthy_vbf_sink;
+  if (const auto preset = oxygen_presets::lookup_robin_preset(oxygen_preset)) {
     live.chem_env.oxygen.enabled = true;
     live.oxygen_epithelial_boundary = "robin";
     live.chem_env.oxygen.epithelial_conc = oxygen_presets::tissue_conc;
-    live.oxygen_epithelial_transfer_coeff = k_transfer;
+    live.oxygen_epithelial_transfer_coeff = preset->transfer_coeff;
     live.oxygen_epithelial_flux = 0.0;
-    live.chem_env.oxygen.vbf_sink = vbf_sink;
+    live.chem_env.oxygen.vbf_sink = preset->vbf_sink;
     live.oxygen_z_gradient_enabled = false;
     live.chem_env.oxygen.delivery_uptake_enabled = true;
     live.chem_env.oxygen.respiration_driver = "funded";
@@ -846,7 +840,7 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
     o2_spec->boundary_conc = live.chem_env.oxygen.epithelial_conc;
     o2_spec->z_gradient_enabled = false;
     o2_spec->epithelial_boundary_mode = EpithelialBoundaryMode::Robin;
-    o2_spec->epithelial_transfer_coeff = k_transfer;
+    o2_spec->epithelial_transfer_coeff = preset->transfer_coeff;
     o2_spec->epithelial_flux = 0.0;
     o2_spec->delivery_enabled = true;
     return;
