@@ -51,7 +51,7 @@
       "reached_time_s": 14880.0,
       "seed": 20261221,
       "termination_cause": "population_stop",
-      "wall_s": 2.622
+      "wall_s": 2.372
     },
     {
       "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
@@ -63,7 +63,7 @@
       "reached_time_s": 10620.0,
       "seed": 20261222,
       "termination_cause": "population_stop",
-      "wall_s": 3.478
+      "wall_s": 1.77
     },
     {
       "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
@@ -75,7 +75,7 @@
       "reached_time_s": 6480.0,
       "seed": 20261223,
       "termination_cause": "population_stop",
-      "wall_s": 1.825
+      "wall_s": 1.066
     },
     {
       "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
@@ -87,7 +87,7 @@
       "reached_time_s": 32280.0,
       "seed": 20261224,
       "termination_cause": "population_stop",
-      "wall_s": 7.897
+      "wall_s": 5.079
     },
     {
       "binary_git_sha": "6e070bdcbab312be8aba1cbcc6db18002f8c0964",
@@ -99,7 +99,7 @@
       "reached_time_s": 13440.0,
       "seed": 20261225,
       "termination_cause": "population_stop",
-      "wall_s": 2.475
+      "wall_s": 2.32
     }
   ],
   "schema_version": "adv015_spat08_evidence_v1",
@@ -111,5 +111,5 @@
     20261225
   ],
   "spatial_proxy_caveat": "direct 60 um live-patch-equivalent realization; coupled Layer-2 luminal reseeding, contraction turnover, and patch-type supply are absent",
-  "total_wall_s": 18.342
+  "total_wall_s": 12.636
 }

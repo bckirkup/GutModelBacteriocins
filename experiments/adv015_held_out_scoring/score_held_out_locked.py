@@ -842,6 +842,18 @@ def cleanup_restart_artifacts(restart_dir: Path) -> None:
         pass
 
 
+def focal_superficial_to_deep_ratio(
+    n_positions: int,
+    deep_count: int,
+    superficial_count: int,
+) -> float:
+    if n_positions == 0 or superficial_count == 0:
+        return 0.0
+    if deep_count == 0:
+        return math.inf
+    return float(superficial_count / deep_count)
+
+
 def extract_spatial_seed(
     seed: int,
     cfg: dict[str, Any],
@@ -886,12 +898,11 @@ def extract_spatial_seed(
     z_values = positions[:, 2] if len(positions) else np.asarray([], dtype=np.float64)
     deep_count = int(np.sum(z_values < lattice_cfg.deep_mucus_boundary_m))
     superficial_count = int(len(positions) - deep_count)
-    if len(positions):
-        focal_sup_to_deep_density = (
-            float(superficial_count / deep_count) if deep_count > 0 else 0.0
-        )
-    else:
-        focal_sup_to_deep_density = 0.0
+    focal_sup_to_deep_density = focal_superficial_to_deep_ratio(
+        len(positions),
+        deep_count,
+        superficial_count,
+    )
 
     # Raw restart HDF5 is an execution artifact only.  Delete it immediately
     # after extraction so the ADV-015 tree never contains committed or reusable

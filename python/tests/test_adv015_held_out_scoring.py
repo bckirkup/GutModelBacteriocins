@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -50,6 +52,16 @@ EXPECTED_CSV_FIELDS = [
 
 def reject_nonstandard_json_constant(value: str) -> None:
     raise ValueError(f"non-standard JSON constant in ADV-015 scores: {value}")
+
+
+def load_adv015_module():
+    script = ADV015 / "score_held_out_locked.py"
+    spec = importlib.util.spec_from_file_location("adv015_score_held_out_locked", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_scores_json() -> dict:
@@ -191,6 +203,37 @@ def test_adv015_committed_seed_ledgers_have_required_replication() -> None:
     assert all(int(row["oxygen_negative_excursion_events"]) >= 0 for row in spat_rows)
     assert all(0.0 <= float(row["terminal_median_acid_growth_multiplier"]) <= 1.0 for row in layer3_rows)
     assert all(0.0 <= float(row["terminal_median_acid_inhibition_block"]) <= 1.0 for row in layer3_rows)
+    for row in spat_rows:
+        deep_count = int(row["deep_count"])
+        superficial_count = int(row["superficial_count"])
+        ratio = float(row["focal_sup_to_deep_density_ratio"])
+        if deep_count == 0 and superficial_count > 0:
+            assert math.isinf(ratio)
+        elif deep_count > 0:
+            assert math.isclose(ratio, superficial_count / deep_count, rel_tol=1e-12, abs_tol=0.0)
+
+
+def test_adv015_spatial_zero_denominator_ratio_semantics() -> None:
+    module = load_adv015_module()
+    assert math.isinf(module.focal_superficial_to_deep_ratio(1, 0, 1))
+    assert math.isclose(
+        module.focal_superficial_to_deep_ratio(2, 1, 1),
+        1.0,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        module.focal_superficial_to_deep_ratio(1, 1, 0),
+        0.0,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        module.focal_superficial_to_deep_ratio(0, 0, 0),
+        0.0,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    )
 
 
 def test_adv015_manifests_record_exact_locked_physics_pins() -> None:
