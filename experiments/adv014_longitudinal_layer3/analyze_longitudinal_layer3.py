@@ -285,6 +285,13 @@ def compare_label(included: bool | None) -> str:
     return "consistent_ci_overlap" if included else "inconsistent"
 
 
+def max_abs_pairwise_regional_difference(true_stack: np.ndarray) -> float:
+    arr = np.asarray(true_stack, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[0] < 1:
+        raise ValueError("regional true fractions must be a two-dimensional array")
+    return float(np.max(np.ptp(arr, axis=0)))
+
+
 def long01_score(
     records: dict[int, list[dict[str, Any]]],
     seeds: list[int],
@@ -320,7 +327,7 @@ def long01_score(
         true_stack = np.vstack(regional_true)
         max_true_regional_difference = max(
             max_true_regional_difference,
-            float(np.max(np.abs(true_stack - true_stack[0:1, :]))),
+            max_abs_pairwise_regional_difference(true_stack),
         )
         min_distal_true_fraction = min(
             min_distal_true_fraction,

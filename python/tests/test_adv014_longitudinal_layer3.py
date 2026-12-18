@@ -120,6 +120,11 @@ def test_manifest_seed_filter_excludes_stale_seed_rows(analyzer) -> None:
         analyzer.filter_records_to_manifest(records, {"seeds": [11, 14]})
 
 
+def test_regional_difference_uses_all_region_pairs(analyzer) -> None:
+    true_stack = np.asarray([[0.2], [0.1], [0.4]])
+    assert analyzer.max_abs_pairwise_regional_difference(true_stack) == pytest.approx(0.3)
+
+
 def test_checkpoint_exact_closure_uses_exact_state(runner, tmp_path: Path) -> None:
     checkpoint_path = tmp_path / "state.h5"
     with h5py.File(checkpoint_path, "w") as checkpoint:
