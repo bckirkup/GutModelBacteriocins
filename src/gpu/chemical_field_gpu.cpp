@@ -1206,7 +1206,8 @@ bool ChemicalFieldGpu::apply_boundaries(const Domain& domain,
     if (spec.bulk_chemostat_mode) continue;
     double* d_conc = d_conc_[static_cast<size_t>(s)].data();
     bool touched = false;
-    if (spec.epithelial_boundary_mode
+    const bool qssa_toxin = species::is_toxin_species(spec.name);
+    if (!qssa_toxin && spec.epithelial_boundary_mode
         == EpithelialBoundaryMode::Dirichlet) {
       gpu::launch_set_epithelial_boundary(
           d_conc, nx, ny, owned_storage_begin, owned_storage_end,
@@ -1214,7 +1215,8 @@ bool ChemicalFieldGpu::apply_boundaries(const Domain& domain,
           d_boundary_injected_.data() + s, gpu_compute_stream());
       touched = true;
     }
-    if (!spec.diffusion_enabled && spec.name != species::MUCIN && nz >= 2) {
+    if (!qssa_toxin && !spec.diffusion_enabled
+        && spec.name != species::MUCIN && nz >= 2) {
       gpu::launch_set_luminal_neumann(
           d_conc, nx, ny, nz,
           owned_storage_begin, owned_storage_end,
