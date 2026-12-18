@@ -32,7 +32,12 @@ LABEL org.opencontainers.image.title="gutibm-adv013-cpu-chemostat-runtime"
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      awscli ca-certificates gzip libhdf5-103-1 python3 \
+      ca-certificates gnupg gpg-agent software-properties-common \
+ && add-apt-repository -y ppa:ubuntu-toolchain-r/test \
+ && apt-get update && apt-get install -y --no-install-recommends \
+      awscli gzip libhdf5-103-1 libstdc++6 python3 \
+ && apt-get purge -y software-properties-common \
+ && apt-get autoremove -y \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 1000 --shell /bin/bash gutibm
 
