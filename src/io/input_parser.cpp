@@ -997,6 +997,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         cfg.carbon_epithelial_boundary,
         cfg.carbon_epithelial_transfer_coeff, cfg.carbon_epithelial_flux);
     if (cfg.mucus_dualzone.lumen_top_carbon_robin) {
+      if (carbon.z_gradient_enabled) {
+        throw ConfigError(
+            "mucus_dualzone.lumen_top_carbon_robin cannot be combined with "
+            "carbon_z_gradient=true");
+      }
       carbon.luminal_robin_enabled = true;
       carbon.luminal_boundary_conc =
           cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3;

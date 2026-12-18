@@ -1751,6 +1751,31 @@ void test_prophage_fixture_and_required_species() {
   std::cout << "  test_prophage_fixture_and_required_species: PASSED\n";
 }
 
+void test_luminal_robin_rejects_carbon_z_gradient() {
+  SimulationConfig incompatible = InputParser::default_config();
+  incompatible.mucus_dualzone.lumen_top_carbon_robin = true;
+  bool rejected = false;
+  try {
+    InputParser::finalize_config(incompatible);
+  } catch (const ConfigError& error) {
+    const std::string message = error.what();
+    rejected = message.find("lumen_top_carbon_robin") != std::string::npos
+        && message.find("carbon_z_gradient") != std::string::npos;
+  }
+  assert(rejected);
+
+  SimulationConfig compatible = incompatible;
+  assert(InputParser::apply_flat_key(
+      compatible, "carbon_z_gradient", "false"));
+  InputParser::finalize_config(compatible);
+  const auto carbon = std::ranges::find_if(
+      compatible.chemicals,
+      [](const ChemicalSpec& spec) { return spec.name == species::CARBON; });
+  assert(carbon != compatible.chemicals.end());
+  assert(carbon->luminal_robin_enabled);
+  std::cout << "  test_luminal_robin_rejects_carbon_z_gradient: PASSED\n";
+}
+
 int main() {
   std::cout << "=== Input Parser Example Tests ===\n";
   test_single_colony_example();
@@ -1818,6 +1843,7 @@ int main() {
   test_spec14_bacteriocin_and_btub_decoupling_keys();
   test_qssa_namespaced_keys_and_object();
   test_prophage_fixture_and_required_species();
+  test_luminal_robin_rejects_carbon_z_gradient();
   std::cout << "All input parser example tests passed.\n";
   return 0;
 }
