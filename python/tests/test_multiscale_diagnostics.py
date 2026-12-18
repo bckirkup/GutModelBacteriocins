@@ -166,6 +166,37 @@ def test_cached_record_requires_matching_binary_fingerprint(tmp_path: Path) -> N
     assert module.cached_record(record_path, "config-sha", "rebuilt-binary-sha") is None
 
 
+def test_cache_reduction_record_validation_does_not_require_local_binary(
+    tmp_path: Path, monkeypatch
+) -> None:
+    module = load_module()
+    monkeypatch.setattr(module, "BINARY", tmp_path / "missing-gut-ibm")
+    module.binary_content_sha256.cache_clear()
+
+    assert module.current_extraction_record(
+        {"extraction_version": module.EXTRACTION_VERSION, "binary_sha256": "cached-binary"}
+    )
+
+
+def test_evidence_binary_consistency_rejects_mixed_cache() -> None:
+    module = load_module()
+    probe1 = {
+        "rows": [
+            {"record": {"binary_sha256": "build-a", "binary_git_sha": module.BASELINE_SHA}}
+        ]
+    }
+    probe2 = {
+        "rows": [
+            {"record": {"binary_sha256": "build-b", "binary_git_sha": module.BASELINE_SHA}}
+        ]
+    }
+    probe3 = {"seed_records": {"baseline_locked": [{"binary_sha256": "build-b"}]}}
+
+    errors = module.evidence_binary_consistency_errors(probe1, probe2, probe3)
+
+    assert any("2 distinct binary fingerprints" in error for error in errors)
+
+
 def probe2_completeness_item(
     carbon: float,
     dilution: float,

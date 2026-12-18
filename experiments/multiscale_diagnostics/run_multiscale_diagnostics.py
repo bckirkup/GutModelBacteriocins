@@ -1145,7 +1145,7 @@ def execute_probe3() -> dict[str, Any]:
 def current_extraction_record(record: dict[str, Any]) -> bool:
     return (
         int(record.get("extraction_version", -1)) == EXTRACTION_VERSION
-        and record.get("binary_sha256") == binary_content_sha256()
+        and bool(record.get("binary_sha256"))
     )
 
 
@@ -2081,6 +2081,44 @@ def reduce_cached() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     return load_cached_probe1(), load_cached_probe2(), load_cached_probe3()
 
 
+def evidence_binary_consistency_errors(
+    probe1: dict[str, Any], probe2: dict[str, Any], probe3: dict[str, Any]
+) -> list[str]:
+    fingerprints = set()
+    git_shas = set()
+    live_record_seen = False
+    evidence_seen = False
+    for probe in (probe1, probe2):
+        for item in probe.get("rows", []):
+            evidence_seen = True
+            live_record_seen = True
+            record = item.get("record", {})
+            if record.get("binary_sha256"):
+                fingerprints.add(str(record["binary_sha256"]))
+            if record.get("binary_git_sha"):
+                git_shas.add(str(record["binary_git_sha"]))
+    for records in probe3.get("seed_records", {}).values():
+        for record in records:
+            evidence_seen = True
+            if record.get("binary_sha256"):
+                fingerprints.add(str(record["binary_sha256"]))
+    if probe3.get("rows") and not probe3.get("seed_records"):
+        evidence_seen = True
+    if not evidence_seen:
+        return []
+
+    errors = []
+    if len(fingerprints) != 1:
+        errors.append(
+            f"evidence records have {len(fingerprints)} distinct binary fingerprints"
+        )
+    if live_record_seen and git_shas != {BASELINE_SHA}:
+        errors.append(
+            f"live evidence binary git SHAs are {sorted(git_shas)}, expected {[BASELINE_SHA]}"
+        )
+    return errors
+
+
 def evidence_completeness_errors(
     probe1: dict[str, Any], probe2: dict[str, Any], probe3: dict[str, Any]
 ) -> list[str]:
@@ -2130,6 +2168,7 @@ def evidence_completeness_errors(
             errors.append(
                 f"probe3 condition {condition} has seeds {seeds}, expected {expected_seeds}"
             )
+    errors.extend(evidence_binary_consistency_errors(probe1, probe2, probe3))
     return errors
 
 
