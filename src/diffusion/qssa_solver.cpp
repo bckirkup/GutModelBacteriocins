@@ -710,10 +710,10 @@ void filter_nuclease_sources_by_target(
   }
 }
 
-void zero_species_field(ChemicalField& chem,
-                        Int species_idx,
-                        ChemicalFieldGpu* chem_gpu) {
-  chem.mark_host_conc_dirty(species_idx);
+template <typename CellOp>
+void for_each_owned_concentration(ChemicalField& chem,
+                                  Int species_idx,
+                                  CellOp op) {
   #ifdef GUTIBM_OPENMP
   #pragma omp parallel for collapse(3) schedule(static)
   #endif
@@ -723,10 +723,17 @@ void zero_species_field(ChemicalField& chem,
            ix < chem.owned_storage_x_end(); ++ix) {
         const Int c = iz * chem.storage_nx() * chem.global_ny()
             + iy * chem.storage_nx() + ix;
-        chem.conc(species_idx, c) = 0.0;
+        op(chem.conc(species_idx, c));
       }
     }
   }
+}
+
+void zero_species_field(ChemicalField& chem,
+                        Int species_idx,
+                        ChemicalFieldGpu* chem_gpu) {
+  chem.mark_host_conc_dirty(species_idx);
+  for_each_owned_concentration(chem, species_idx, [](Real& cell) { cell = 0.0; });
   if (chem_gpu != nullptr && chem_gpu->active()) {
     chem_gpu->zero_species_concentration_on_device(species_idx);
     chem.clear_host_conc_dirty(species_idx);
@@ -738,19 +745,8 @@ void fill_uniform_species_field(ChemicalField& chem,
                                 Real value,
                                 ChemicalFieldGpu* chem_gpu) {
   chem.mark_host_conc_dirty(species_idx);
-  #ifdef GUTIBM_OPENMP
-  #pragma omp parallel for collapse(3) schedule(static)
-  #endif
-  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
-    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
-      for (Int ix = chem.owned_storage_x_begin();
-           ix < chem.owned_storage_x_end(); ++ix) {
-        const Int c = iz * chem.storage_nx() * chem.global_ny()
-            + iy * chem.storage_nx() + ix;
-        chem.conc(species_idx, c) = value;
-      }
-    }
-  }
+  for_each_owned_concentration(
+      chem, species_idx, [value](Real& cell) { cell = value; });
   if (chem_gpu != nullptr && chem_gpu->active()) {
     chem_gpu->sync_species_concentrations_to_device(chem, species_idx);
   }
@@ -765,22 +761,45 @@ void add_uniform_species_background(ChemicalField& chem,
     chem_gpu->sync_species_concentrations_to_host(chem, species_idx);
   }
   chem.mark_host_conc_dirty(species_idx);
-  #ifdef GUTIBM_OPENMP
-  #pragma omp parallel for collapse(3) schedule(static)
-  #endif
-  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
-    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
-      for (Int ix = chem.owned_storage_x_begin();
-           ix < chem.owned_storage_x_end(); ++ix) {
-        const Int c = iz * chem.storage_nx() * chem.global_ny()
-            + iy * chem.storage_nx() + ix;
-        chem.conc(species_idx, c) += value;
-      }
-    }
-  }
+  for_each_owned_concentration(
+      chem, species_idx, [value](Real& cell) { cell += value; });
   if (chem_gpu != nullptr && chem_gpu->active()) {
     chem_gpu->sync_species_concentrations_to_device(chem, species_idx);
   }
+}
+
+struct AssembledToxinSources {
+  std::vector<Vec3> sources;
+  std::vector<GreensFunctionParams> params;
+  std::vector<Real> strengths;
+  std::vector<bool> is_nuclease;
+  std::vector<ReceptorType> targets;
+};
+
+struct ToxinSourceAssemblyInput {
+  const AgentPool& agents;
+  const std::vector<ToxinBurstSource>& bursts;
+  Real current_time = 0.0;
+  const QSSAConfig& cfg;
+  const ProteaseConfig& protease;
+  const AdvectionField& adv;
+  const Domain& domain;
+  const GreensFunction& gf;
+  Real culture_dilution_rate = 0.0;
+};
+
+AssembledToxinSources assemble_toxin_sources(const ToxinSourceAssemblyInput& in) {
+  AssembledToxinSources out;
+  MicrocinSourceBuffers buffers{
+      out.sources, out.params, out.strengths, out.is_nuclease, out.targets};
+  collect_microcin_sources(in.agents, in.cfg, in.protease, in.adv, in.domain,
+                           in.culture_dilution_rate, buffers);
+  append_burst_sources(in.bursts, in.current_time, in.domain, buffers);
+  apply_qssa_source_params(
+      in.cfg, in.domain, in.adv, in.gf, out.sources, out.targets, out.params);
+  exchange_toxin_sources(out.sources, out.params, out.strengths, out.is_nuclease,
+                         out.targets);
+  return out;
 }
 
 }  // namespace
@@ -869,35 +888,26 @@ void QSSASolver::solve_bacteriocin_field(
     Real culture_dilution_rate,
     const ExogenousToxinBackground& exogenous_bg) {
 
-  std::vector<Vec3> all_sources;
-  std::vector<GreensFunctionParams> all_params;
-  std::vector<Real> all_strengths;
-  std::vector<bool> is_nuclease;
-  std::vector<ReceptorType> all_targets;
-  MicrocinSourceBuffers buffers{all_sources, all_params, all_strengths, is_nuclease, all_targets};
-
-  collect_microcin_sources(agents, cfg_, protease, adv, *domain_,
-                           culture_dilution_rate, buffers);
-  append_burst_sources(bursts, current_time, *domain_, buffers);
-  apply_qssa_source_params(
-      cfg_, *domain_, adv, gf_, all_sources, all_targets, all_params);
-  exchange_toxin_sources(all_sources, all_params, all_strengths, is_nuclease,
-                         all_targets);
-  sample_nuclease_sources(all_sources, all_params, all_strengths, is_nuclease,
-                          all_targets, agents, chem_gpu, exogenous_bg);
+  AssembledToxinSources assembled = assemble_toxin_sources(
+      {agents, bursts, current_time, cfg_, protease, adv, *domain_, gf_,
+       culture_dilution_rate});
+  sample_nuclease_sources(assembled.sources, assembled.params, assembled.strengths,
+                          assembled.is_nuclease, assembled.targets, agents,
+                          chem_gpu, exogenous_bg);
 
   if (cfg_.toxin_lumping == "lumped") {
     solve_lumped_bacteriocin_fields(
-        agents, all_sources, all_params, all_strengths, adv, chem, chem_gpu,
-        materialize_grid, exogenous_bg);
+        agents, assembled.sources, assembled.params, assembled.strengths, adv,
+        chem, chem_gpu, materialize_grid, exogenous_bg);
     return;
   }
 
   std::vector<Vec3> sources;
   std::vector<GreensFunctionParams> params;
   std::vector<Real> strength_factors;
-  filter_sources_by_target(all_sources, all_params, all_strengths, all_targets, target,
-                           sources, params, strength_factors);
+  filter_sources_by_target(assembled.sources, assembled.params, assembled.strengths,
+                           assembled.targets, target, sources, params,
+                           strength_factors);
 
   const Int target_slot = toxin_sample_index(target);
   const Real exo = target_slot >= 0
@@ -996,27 +1006,17 @@ void QSSASolver::solve_all_bacteriocin_fields(
   std::vector<Int> solved_indices;
   solved_indices.reserve(species::BACTERIOCIN_RECEPTOR_TARGETS.size());
 
-  std::vector<Vec3> all_sources;
-  std::vector<GreensFunctionParams> all_params;
-  std::vector<Real> all_strengths;
-  std::vector<bool> is_nuclease;
-  std::vector<ReceptorType> all_targets;
-  MicrocinSourceBuffers buffers{all_sources, all_params, all_strengths,
-                                is_nuclease, all_targets};
-  collect_microcin_sources(agents, cfg_, protease, adv, *domain_,
-                           culture_dilution_rate, buffers);
-  append_burst_sources(bursts, current_time, *domain_, buffers);
-  apply_qssa_source_params(
-      cfg_, *domain_, adv, gf_, all_sources, all_targets, all_params);
-  exchange_toxin_sources(all_sources, all_params, all_strengths, is_nuclease,
-                         all_targets);
-  sample_nuclease_sources(all_sources, all_params, all_strengths, is_nuclease,
-                          all_targets, agents, chem_gpu, exogenous_bg);
+  AssembledToxinSources assembled = assemble_toxin_sources(
+      {agents, bursts, current_time, cfg_, protease, adv, *domain_, gf_,
+       culture_dilution_rate});
+  sample_nuclease_sources(assembled.sources, assembled.params, assembled.strengths,
+                          assembled.is_nuclease, assembled.targets, agents,
+                          chem_gpu, exogenous_bg);
 
   if (cfg_.toxin_lumping == "lumped") {
     solve_lumped_bacteriocin_fields(
-        agents, all_sources, all_params, all_strengths, adv, chem, chem_gpu,
-        materialize_grid, exogenous_bg);
+        agents, assembled.sources, assembled.params, assembled.strengths, adv,
+        chem, chem_gpu, materialize_grid, exogenous_bg);
     return;
   }
 
@@ -1038,9 +1038,9 @@ void QSSASolver::solve_all_bacteriocin_fields(
       if (sample_idx >= 0) {
         sampled_species_indices_[static_cast<size_t>(sample_idx)] = idx;
       }
-      filter_sources_by_target(all_sources, all_params, all_strengths,
-                               all_targets, target, sources, params,
-                               strength_factors);
+      filter_sources_by_target(assembled.sources, assembled.params,
+                               assembled.strengths, assembled.targets, target,
+                               sources, params, strength_factors);
       sample_bacteriocin_field(sources, params, strength_factors, agents,
                                target, chem_gpu, exo);
       if (!materialize_grid) {
@@ -1072,8 +1072,9 @@ void QSSASolver::solve_all_bacteriocin_fields(
     const Real exo = sample_idx >= 0
         ? exogenous_bg.per_receptor[static_cast<size_t>(sample_idx)]
         : 0.0;
-    filter_sources_by_target(all_sources, all_params, all_strengths, all_targets,
-                             target, sources, params, strength_factors);
+    filter_sources_by_target(assembled.sources, assembled.params,
+                             assembled.strengths, assembled.targets, target,
+                             sources, params, strength_factors);
     if (sources.empty()) {
       if (exo > 0.0) {
         fill_uniform_species_field(chem, idx, exo, chem_gpu);

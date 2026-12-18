@@ -7,6 +7,7 @@
    ----------------------------------------------------------------------- */
 
 #include "config_json.h"
+#include "config_test_helpers.h"
 #include "error.h"
 #include "fix_bacteriocin.h"
 #include "input_parser.h"
@@ -19,39 +20,14 @@
 #include <array>
 #include <cassert>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
 using namespace gutibm;
+using gutibm::test::ScopedConfigFile;
 
 namespace {
-
-class ScopedConfigFile {
- public:
-  ScopedConfigFile(const std::string& filename, const std::string& contents)
-      : path_(std::filesystem::current_path() / filename) {
-    std::ofstream out(path_);
-    assert(out.is_open());
-    out << contents;
-    assert(out.good());
-  }
-
-  ScopedConfigFile(const ScopedConfigFile&) = delete;
-  ScopedConfigFile& operator=(const ScopedConfigFile&) = delete;
-
-  ~ScopedConfigFile() {
-    std::error_code ec;
-    std::filesystem::remove(path_, ec);
-  }
-
-  [[nodiscard]] std::string string_path() const { return path_.string(); }
-
- private:
-  std::filesystem::path path_;
-};
 
 bool expect_config_error(const std::string& filename, const std::string& json) {
   ScopedConfigFile file(filename, json);
