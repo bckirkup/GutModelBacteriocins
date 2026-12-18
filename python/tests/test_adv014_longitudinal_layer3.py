@@ -91,6 +91,17 @@ def test_adf_lag0_distinguishes_stationary_ar1_from_random_walk(analyzer) -> Non
     assert random_walk_result["stationary"] is False
 
 
+def test_binary_provenance_rejects_manifest_paths_outside_repo(analyzer) -> None:
+    outside = analyzer.binary_provenance({"binary": {"binary": "/etc/passwd", "sha256": "synthetic"}})
+    assert outside["binary"] == "/etc/passwd"
+    assert outside["expected_source_sha_embedded"] is None
+
+    inside_path = analyzer.REPO / "python" / "setup.py"
+    inside = analyzer.binary_provenance({"binary": {"binary": str(inside_path), "sha256": "synthetic"}})
+    assert inside["binary"] == "python/setup.py"
+    assert inside["expected_source_sha_embedded"] is False
+
+
 def test_censored_long07_series_counts_as_nonstationary_not_excluded(analyzer) -> None:
     series = np.full(365, 0.25)
     series[100] = 0.0

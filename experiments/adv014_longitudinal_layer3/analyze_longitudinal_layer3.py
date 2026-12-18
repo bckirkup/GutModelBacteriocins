@@ -38,6 +38,7 @@ from gut_ibm_tools.forward_ops.units import (
 from gut_ibm_tools.path_utils import (
     PathValidationError,
     validate_input_path,
+    validate_input_path_within,
     validate_path_syntax,
     write_text_file,
 )
@@ -767,23 +768,19 @@ def write_scores_csv(path: Path, results: dict[str, dict[str, Any]]) -> None:
     write_text_file(path, buffer.getvalue(), allow_external=True)
 
 
-def repo_display_path(path: Path) -> str:
-    try:
-        return str(path.resolve().relative_to(REPO.resolve()))
-    except (OSError, ValueError):
-        return str(path)
-
-
 def binary_provenance(manifest: dict[str, Any]) -> dict[str, Any]:
     binary_info = dict(manifest.get("binary", {}))
     binary_path = binary_info.get("binary")
     embedded = None
     display = binary_path
     if binary_path:
-        path = Path(str(binary_path))
-        display = repo_display_path(path)
-        if path.is_file():
-            embedded = EXPECTED_CLEAN_BASE_SHA.encode("ascii") in path.read_bytes()
+        try:
+            validated_binary = validate_input_path_within(REPO, str(binary_path))
+        except PathValidationError:
+            validated_binary = None
+        if validated_binary is not None:
+            display = str(validated_binary.relative_to(REPO.resolve()))
+            embedded = EXPECTED_CLEAN_BASE_SHA.encode("ascii") in validated_binary.read_bytes()
     return {
         **binary_info,
         "binary": display,
