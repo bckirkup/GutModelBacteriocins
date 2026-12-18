@@ -32,6 +32,7 @@ extern "C" {
 #endif
 
 #include <cstring>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
@@ -55,6 +56,27 @@ const char* kTimeseriesHeader =
     "lumen_cells,lumen_lineages,lumen_mu_per_s,"
     "lumen_carbon_mol_m3,lumen_acetate_mol_m3,"
     "stool_cum,deaths_cum,purged_cum,stocks,expected,ledger_ok,hapc";
+
+struct ScopedStagedCheckpoint {
+  std::string path;
+  bool committed = false;
+
+  explicit ScopedStagedCheckpoint(const std::string& checkpoint_path) {
+    const std::filesystem::path parent =
+        std::filesystem::path(checkpoint_path).parent_path().empty()
+            ? std::filesystem::path(".")
+            : std::filesystem::path(checkpoint_path).parent_path();
+    path = secure_temp_file_in(parent.string(), ".gutibm_l3_ckpt_");
+  }
+  ~ScopedStagedCheckpoint() {
+    if (!committed) {
+      std::error_code ec;
+      std::filesystem::remove(path, ec);
+    }
+  }
+  ScopedStagedCheckpoint(const ScopedStagedCheckpoint&) = delete;
+  ScopedStagedCheckpoint& operator=(const ScopedStagedCheckpoint&) = delete;
+};
 
 std::string json_quote(const std::string& s) {
   std::string out;
@@ -376,43 +398,56 @@ void LumenCompartment::read_state(hid_t fid, const std::string& prefix) {
 
 void ColonicChain::write_checkpoint(const std::string& path) const {
   validate_output_file_path(path);
-  // Segments own their subtrees; the first call creates the file.
+  ScopedStagedCheckpoint staged(path);
+
+  // Build the complete multi-region file beside the target without exposing a
+  // partially written chain checkpoint, then publish it with one rename.
   for (Int r = 0; r < kRegionCount; ++r) {
     regions_[static_cast<size_t>(r)].segment->write_checkpoint_group(
-        path, "/regions/" + std::to_string(r) + "/segment", r == 0);
+        staged.path, "/regions/" + std::to_string(r) + "/segment", r == 0);
   }
-  FileGuard fg{H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT)};
-  if (fg.f < 0) {
-    throw HDF5Error("cannot reopen layer3 checkpoint: " + path);
+  {
+    FileGuard fg{H5Fopen(staged.path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT)};
+    if (fg.f < 0) {
+      throw HDF5Error("cannot reopen layer3 checkpoint: " + staged.path);
+    }
+    write_scalar_i64(fg.f, "/format_version", 3);
+    write_scalar_i64(fg.f, "/seed", static_cast<int64_t>(cfg_->seed));
+    write_scalar_f64(fg.f, "/time", time_);
+    write_scalar_i64(fg.f, "/step_count", step_count_);
+    write_scalar_i64(fg.f, "/purged_flag", purged_ ? 1 : 0);
+    make_group(fg.f, "/ledger");
+    write_scalar_f64(fg.f, "/ledger/initial_cells", ledger_.initial_cells);
+    write_scalar_f64(fg.f, "/ledger/mucosal_births", ledger_.mucosal_births);
+    write_scalar_f64(fg.f, "/ledger/mucosal_deaths", ledger_.mucosal_deaths);
+    write_scalar_f64(fg.f, "/ledger/luminal_births", ledger_.luminal_births);
+    write_scalar_f64(fg.f, "/ledger/mucosal_exit_upscale",
+                     ledger_.mucosal_exit_upscale);
+    write_scalar_f64(fg.f, "/ledger/stool_exports", ledger_.stool_exports);
+    write_scalar_f64(fg.f, "/ledger/luminal_deaths",
+                     ledger_.luminal_deaths);
+    write_scalar_f64(fg.f, "/ledger/purged", ledger_.purged);
+    for (Int r = 0; r < kRegionCount; ++r) {
+      const RegionState& rs = regions_[static_cast<size_t>(r)];
+      const std::string base = "/regions/" + std::to_string(r);
+      write_scalar_i64(fg.f, (base + "/deposit_tag").c_str(),
+                       static_cast<int64_t>(rs.next_deposit_tag));
+      write_scalar_f64(fg.f, (base + "/exit_upscale").c_str(), rs.exit_upscale);
+      write_scalar_f64(fg.f, (base + "/cont_mucosal_births").c_str(),
+                       rs.cont_mucosal_births);
+      write_scalar_f64(fg.f, (base + "/cont_mucosal_deaths").c_str(),
+                       rs.cont_mucosal_deaths);
+      rs.lumen.write_state(fg.f, base + "/lumen");
+    }
   }
-  write_scalar_i64(fg.f, "/format_version", 3);
-  write_scalar_i64(fg.f, "/seed", static_cast<int64_t>(cfg_->seed));
-  write_scalar_f64(fg.f, "/time", time_);
-  write_scalar_i64(fg.f, "/step_count", step_count_);
-  write_scalar_i64(fg.f, "/purged_flag", purged_ ? 1 : 0);
-  make_group(fg.f, "/ledger");
-  write_scalar_f64(fg.f, "/ledger/initial_cells", ledger_.initial_cells);
-  write_scalar_f64(fg.f, "/ledger/mucosal_births", ledger_.mucosal_births);
-  write_scalar_f64(fg.f, "/ledger/mucosal_deaths", ledger_.mucosal_deaths);
-  write_scalar_f64(fg.f, "/ledger/luminal_births", ledger_.luminal_births);
-  write_scalar_f64(fg.f, "/ledger/mucosal_exit_upscale",
-                   ledger_.mucosal_exit_upscale);
-  write_scalar_f64(fg.f, "/ledger/stool_exports", ledger_.stool_exports);
-  write_scalar_f64(fg.f, "/ledger/luminal_deaths",
-                   ledger_.luminal_deaths);
-  write_scalar_f64(fg.f, "/ledger/purged", ledger_.purged);
-  for (Int r = 0; r < kRegionCount; ++r) {
-    const RegionState& rs = regions_[static_cast<size_t>(r)];
-    const std::string base = "/regions/" + std::to_string(r);
-    write_scalar_i64(fg.f, (base + "/deposit_tag").c_str(),
-                     static_cast<int64_t>(rs.next_deposit_tag));
-    write_scalar_f64(fg.f, (base + "/exit_upscale").c_str(), rs.exit_upscale);
-    write_scalar_f64(fg.f, (base + "/cont_mucosal_births").c_str(),
-                     rs.cont_mucosal_births);
-    write_scalar_f64(fg.f, (base + "/cont_mucosal_deaths").c_str(),
-                     rs.cont_mucosal_deaths);
-    rs.lumen.write_state(fg.f, base + "/lumen");
+
+  std::error_code rename_ec;
+  std::filesystem::rename(staged.path, path, rename_ec);
+  if (rename_ec) {
+    throw IOError("cannot publish layer3 checkpoint " + path + ": " +
+                  rename_ec.message());
   }
+  staged.committed = true;
 }
 
 void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
