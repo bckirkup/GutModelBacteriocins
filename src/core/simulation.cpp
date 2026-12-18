@@ -2309,6 +2309,7 @@ void Simulation::module_chemistry(Real dt) {
       .gpu_active = gpu_.active,
       .delivery_mode = cfg_.fixes.metabolism.uptake_limit_mode
           == UptakeLimitMode::Delivery,
+      .bulk_chemostat_mode = cfg_.carbon_bulk_chemostat_mode,
       .agents_gpu = gpu_.agents,
       .chem_gpu = gpu_.chem,
       .chem = chem_,

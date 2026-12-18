@@ -806,6 +806,14 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         "'delivery', got '"
         + metabolism.uptake_limit + "'");
   }
+  if (cfg.carbon_bulk_chemostat_mode
+      && (metabolism.uptake_limit_mode == UptakeLimitMode::Voxel
+          || metabolism.uptake_limit_mode == UptakeLimitMode::Sherwood)) {
+    throw ConfigError(
+        "carbon.bulk_chemostat_mode=true does not support spatial "
+        "metabolism.uptake_limit modes 'voxel' or 'sherwood'; use 'none' "
+        "or 'delivery'");
+  }
   if (metabolism.delivery_far_field_radius < 0.0) {
     throw ConfigError(
         "metabolism.delivery_far_field_radius must be non-negative");

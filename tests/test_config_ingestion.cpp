@@ -583,10 +583,10 @@ std::vector<Probe> build_probes() {
   v.push_back(R("km_iron_fiu", [](const SimulationConfig& c) { return c.fixes.metabolism.km_iron_fiu; }));
   v.push_back(S("uptake_limit",
                 [](const SimulationConfig& c) { return c.fixes.metabolism.uptake_limit; },
-                "sherwood"));
+                "sherwood", false));
   v.push_back(S("metabolism.uptake_limit",
                 [](const SimulationConfig& c) { return c.fixes.metabolism.uptake_limit; },
-                "delivery", false));
+                "delivery"));
   v.push_back(B("acid_inhibition_enabled",
                 [](const SimulationConfig& c) {
                   return c.fixes.metabolism.acid_inhibition_enabled;

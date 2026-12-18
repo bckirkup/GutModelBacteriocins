@@ -40,12 +40,13 @@ SimulationConfig make_chemostat_config(Real c_feed, Real c_init,
                                        Real dilution_rate_per_s,
                                        Int n_founders,
                                        bool async_founders,
-                                       const std::string& uptake_limit = "delivery") {
+                                       const std::string& uptake_limit = "delivery",
+                                       const std::string& species_subset = "carbon_only") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.lo = {0.0, 0.0, 0.0};
   cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
   cfg.domain.grid_dx = 25.0e-6;  // 4x4x4 = 64 cells, V = 1e-12 m^3
-  cfg.species_subset = "carbon_only";
+  cfg.species_subset = species_subset;
   cfg.carbon_boundary_conc = c_feed;
   cfg.carbon_initial_conc = c_init;
   cfg.carbon_bulk_chemostat_mode = true;
@@ -199,6 +200,26 @@ void test_parser_defaults_and_validation() {
     assert(threw);
   }
 
+  // Spatial uptake ceilings have no well-mixed bulk semantics: refuse them
+  // rather than bypassing their non-carbon caps while still charging uptake.
+  for (const char* mode : {"voxel", "sherwood"}) {
+    const std::string body = std::string(
+        "{\n"
+        "  \"carbon.bulk_chemostat_mode\": true,\n"
+        "  \"carbon_z_gradient\": false,\n"
+        "  \"metabolism.uptake_limit\": \"") + mode + "\"\n}\n";
+    const std::string path = write_temp_json(
+        std::string("conflict_uptake_") + mode, body);
+    bool threw = false;
+    try {
+      (void)InputParser::parse(path);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    std::remove(path.c_str());
+    assert(threw);
+  }
+
   std::cout << "  test_parser_defaults_and_validation: PASSED\n";
 }
 
@@ -328,6 +349,141 @@ void test_closed_batch_stoichiometric_exhaustion() {
             << ", N_final=" << sim.agents().size() << ")\n";
 }
 
+void test_zero_km_vbf_sink_mass_closure() {
+  constexpr Real c0 = 1.0e-3;
+  struct Case {
+    Real vmax;
+    Real expected_final_c;
+    Real expected_sink_conc;
+  };
+  const std::vector<Case> cases = {
+      {0.0, c0, 0.0},
+      {5.0e-4, 5.0e-4, 5.0e-4},
+      {2.0e-3, 0.0, c0},
+  };
+
+  std::vector<Real> final_cs;
+  std::vector<Real> sink_concs;
+  for (const auto& test_case : cases) {
+    SimulationConfig cfg =
+        make_chemostat_config(0.0, c0, 0.0, 0, false, "none");
+    cfg.fixes.metabolism.maintenance_rate = 0.0;
+    cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+    cfg.vbf.carbon_sink_vmax = test_case.vmax;
+    cfg.vbf.carbon_sink_km = 0.0;
+    InputParser::finalize_config(cfg);
+
+    Simulation sim;
+    sim.init(cfg);
+    sim.step(1.0);
+
+    const auto& chem = sim.chemical_field();
+    const Int i_carbon = chem.find(species::CARBON);
+    assert(i_carbon >= 0);
+    const Real c_final = chem.conc(i_carbon, 0);
+    const Real total_vol =
+        sim.domain().cell_volume() * static_cast<Real>(sim.domain().ncells());
+    const Real vbf_sink_mol =
+        chem.flux_accounting().vbf_sink_for_step(i_carbon);
+    const Real sink_conc = vbf_sink_mol / total_vol;
+
+    assert(c_final >= 0.0);
+    assert(std::abs(c_final - test_case.expected_final_c) < 1e-12);
+    assert(std::abs(sink_conc - test_case.expected_sink_conc) < 1e-12);
+    assert(chem.flux_accounting().reaction_clip_for_step(i_carbon) == 0.0);
+    const Real mass_residual = total_vol * (c_final - c0) + vbf_sink_mol;
+    assert(std::abs(mass_residual) < 1e-12 * total_vol * c0);
+    final_cs.push_back(c_final);
+    sink_concs.push_back(sink_conc);
+  }
+
+  assert(final_cs[0] > final_cs[1]);
+  assert(final_cs[1] > final_cs[2]);
+  assert(sink_concs[0] < sink_concs[1]);
+  assert(sink_concs[1] < sink_concs[2]);
+
+  std::cout << "  test_zero_km_vbf_sink_mass_closure: PASSED\n";
+}
+
+void test_nonuniform_inventory_seed_uses_global_mean() {
+  SimulationConfig cfg =
+      make_chemostat_config(0.0, 1.0, 0.0, 0, false, "none");
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  const Int i_carbon = sim.chemical_field().find(species::CARBON);
+  assert(i_carbon >= 0);
+  auto& carbon = sim.chemical_field().mutable_species_concentration(i_carbon);
+  const Int ncells = sim.chemical_field().ncells();
+  for (Int cell = 0; cell < ncells; ++cell) {
+    carbon[static_cast<size_t>(cell)] = cell < ncells / 2 ? 5.0 : 1.0;
+  }
+
+  sim.step(60.0);
+
+  const auto& chem = sim.chemical_field();
+  for (Int cell = 0; cell < ncells; ++cell) {
+    assert(std::abs(chem.conc(i_carbon, cell) - 3.0) < 1e-14);
+  }
+  const auto& flux = chem.flux_accounting();
+  assert(flux.reaction_clip_for_step(i_carbon) == 0.0);
+  assert(std::abs(flux.boundary_for_step(i_carbon)) < 1e-30);
+  assert(std::abs(flux.vbf_sink_for_step(i_carbon)) < 1e-30);
+  assert(std::abs(flux.agent_uptake_for_step(i_carbon)) < 1e-30);
+
+  std::cout << "  test_nonuniform_inventory_seed_uses_global_mean: PASSED\n";
+}
+
+void test_bulk_division_keeps_delivery_oxygen_on_requester() {
+  SimulationConfig cfg = make_chemostat_config(
+      5.0, 5.0, 0.0, 1, false, "delivery", "nutrient_only");
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.chem_env.oxygen.enabled = true;
+  cfg.chem_env.oxygen.delivery_uptake_enabled = true;
+  cfg.chem_env.oxygen.respiration_driver = "funded";
+  cfg.chem_env.oxygen.metabolic_switch_enabled = true;
+  cfg.chem_env.oxygen.tau_metabolic_switch = 1.0;
+  cfg.chem_env.oxygen.epithelial_conc = 1.0;
+  cfg.chem_env.oxygen.q_consumption = 1.0e-13;
+  cfg.chem_env.oxygen.q_maintenance = 0.0;
+  cfg.chem_env.oxygen.vbf_sink = 0.0;
+  cfg.oxygen_z_gradient_enabled = false;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.agents().size() == 1);
+  Agent& founder = sim.agents()[0];
+  founder.x = {37.5e-6, 37.5e-6, 37.5e-6};
+  founder.grid_cell = 21;
+  founder.biomass *= 1.95;
+  founder.mass = founder.biomass;
+  const Real volume = founder.biomass / CELL_DENSITY_DEFAULT;
+  founder.radius = std::cbrt(3.0 * volume / (4.0 * PI));
+  founder.outer_radius = founder.radius * 1.05;
+
+  sim.step(60.0);
+
+  assert(sim.agents().size() == 2);
+  Int respiring_count = 0;
+  Real max_fermentation = 0.0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    if (agent.respired_oxygen_rate > 0.0) ++respiring_count;
+    max_fermentation = std::max(
+        max_fermentation, agent.realized_fermentation_fraction);
+  }
+  std::cerr << "    respiring_count=" << respiring_count
+            << " max_fermentation=" << max_fermentation << "\n";
+  assert(respiring_count == 1);
+  assert(max_fermentation < 1.0e-6);
+
+  std::cout << "  test_bulk_division_keeps_delivery_oxygen_on_requester: PASSED\n";
+}
+
 void test_async_cell_cycle_distribution() {
   const Real m0 = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
   const Real expected_mean = 2.0 * std::log(2.0) * m0;
@@ -400,6 +556,9 @@ int main() {
   verify_chemostat_mass_balance_for_dilution(0.0333, "D=0.0333/h");
   verify_chemostat_mass_balance_for_dilution(0.60, "D=0.60/h");
   test_closed_batch_stoichiometric_exhaustion();
+  test_zero_km_vbf_sink_mass_closure();
+  test_nonuniform_inventory_seed_uses_global_mean();
+  test_bulk_division_keeps_delivery_oxygen_on_requester();
   test_async_cell_cycle_distribution();
   std::cout << "All bulk chemostat & async founder tests passed.\n";
   return 0;
