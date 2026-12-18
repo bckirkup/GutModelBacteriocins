@@ -1001,13 +1001,17 @@ def numericize_rows(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
     return converted
 
 
-def load_preserved_runtime_rows(snapshot_dir: Path, array_size: int) -> list[dict[str, Any]]:
+def load_preserved_runtime_rows(snapshot_dir: Path, array_size: int, array_job_id: str) -> list[dict[str, Any]]:
     rows = read_json(snapshot_dir / BATCH_RUNTIME_FILENAME)["rows"]
     if len(rows) < array_size:
         raise RuntimeError(
             f"--skip-runtime-query requires an existing complete {BATCH_RUNTIME_FILENAME}; "
             f"found {len(rows)} rows for {array_size} arms"
         )
+    expected_prefix = f"{array_job_id}:"
+    stale = [row for row in rows[:array_size] if not str(row.get("job_id", "")).startswith(expected_prefix)]
+    if stale:
+        raise RuntimeError(f"preserved Batch rows belong to a different array job: {stale[0].get('job_id')}")
     return rows
 
 
@@ -1031,7 +1035,7 @@ def main(argv: list[str] | None = None) -> int:
     region = str(compact_manifest.get("aws_region", "us-east-1"))
     preserved_runtime_rows = None
     if args.skip_runtime_query and not args.skip_download:
-        preserved_runtime_rows = load_preserved_runtime_rows(args.snapshot_dir, array_size)
+        preserved_runtime_rows = load_preserved_runtime_rows(args.snapshot_dir, array_size, str(aws_record["array_job_id"]))
     if args.skip_download:
         input_rows, downloads, rows, runtime_rows = load_snapshot(args.snapshot_dir)
     else:

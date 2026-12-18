@@ -135,8 +135,11 @@ def test_failed_collection_gate_is_not_rendered_as_pass() -> None:
 
 def test_skip_runtime_query_requires_preserved_rows(tmp_path) -> None:
     collector = _collector()
-    collector.write_json(tmp_path / collector.BATCH_RUNTIME_FILENAME, {"rows": [{"array_index": 0}, {"array_index": 1}]})
+    rows = [{"array_index": 0, "job_id": "job:0"}, {"array_index": 1, "job_id": "job:1"}]
+    collector.write_json(tmp_path / collector.BATCH_RUNTIME_FILENAME, {"rows": rows})
 
-    assert len(collector.load_preserved_runtime_rows(tmp_path, 2)) == 2
+    assert len(collector.load_preserved_runtime_rows(tmp_path, 2, "job")) == 2
     with pytest.raises(RuntimeError, match="requires an existing complete"):
-        collector.load_preserved_runtime_rows(tmp_path, 3)
+        collector.load_preserved_runtime_rows(tmp_path, 3, "job")
+    with pytest.raises(RuntimeError, match="different array job"):
+        collector.load_preserved_runtime_rows(tmp_path, 2, "other-job")
