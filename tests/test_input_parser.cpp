@@ -1776,6 +1776,27 @@ void test_luminal_robin_rejects_carbon_z_gradient() {
   std::cout << "  test_luminal_robin_rejects_carbon_z_gradient: PASSED\n";
 }
 
+void test_dualzone_requires_outer_mucus_layer() {
+  SimulationConfig standalone = InputParser::default_config();
+  standalone.mucus_dualzone.enabled = true;
+  bool rejected = false;
+  try {
+    InputParser::finalize_config(standalone);
+  } catch (const ConfigError& error) {
+    rejected = std::string(error.what())
+        == "mucus_dualzone.enabled requires mucus domain z-depth greater than "
+           "mucus_dualzone.inner_thickness_m";
+  }
+  assert(rejected);
+
+  SimulationConfig intended_patch = InputParser::default_config();
+  intended_patch.layer2.enabled = true;
+  intended_patch.layer2.patch_depth_m = 150.0e-6;
+  intended_patch.mucus_dualzone.enabled = true;
+  InputParser::finalize_config(intended_patch);
+  std::cout << "  test_dualzone_requires_outer_mucus_layer: PASSED\n";
+}
+
 int main() {
   std::cout << "=== Input Parser Example Tests ===\n";
   test_single_colony_example();
@@ -1844,6 +1865,7 @@ int main() {
   test_qssa_namespaced_keys_and_object();
   test_prophage_fixture_and_required_species();
   test_luminal_robin_rejects_carbon_z_gradient();
+  test_dualzone_requires_outer_mucus_layer();
   std::cout << "All input parser example tests passed.\n";
   return 0;
 }
