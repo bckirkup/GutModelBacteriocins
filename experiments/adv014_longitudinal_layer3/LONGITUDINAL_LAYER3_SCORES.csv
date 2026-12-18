@@ -1,0 +1,8 @@
+target_id,verdict,numeric_comparison,measured_mean,ci95_lo,ci95_hi,target,scope,matrix
+LONG-01,partial,inconsistent,4.0,4.0,4.0,3.5 genotypes/host; more than 0.50 of multi-genotype hosts regionally structured,strain_within_e_coli,descending-lumen stool proxy plus three regional lumen stocks
+LONG-02,model_scope_limit,not_identifiable,,,,0.83 immigration / 0.17 evolution,strain_within_e_coli,
+LONG-04,partial,inconsistent,1.0,1.0,1.0,approximately 0.975 six-month resident retention,multi_species_gut,descending-lumen stool proxy
+LONG-05,model_scope_limit,not_identifiable,,,,Bacteroides fragilis multi-year coexistence,multi_species_gut,
+LONG-06,partial,inconsistent,1.0,1.0,1.0,0.93-0.95 one-year adult strain persistence,multi_species_gut,descending-lumen stool proxy
+LONG-07,partial,inconsistent,0.1125,0.0,0.2410919478523812,0.79 fraction stationary under stochastic-logistic dynamics; gamma AFD and Taylor-law diagnostics,multi_species_gut,descending-lumen stool proxy true daily fractions with operator-observed sensitivity
+LONG-08,partial,not_identifiable_structural_zero,0.0,0.0,0.0,approximately 0.025 six-month replacement,multi_species_gut,descending-lumen stool proxy
