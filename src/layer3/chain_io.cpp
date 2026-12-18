@@ -202,6 +202,12 @@ void ColonicChain::write_provenance(const std::string& path) const {
   out << "    \"lumen_seed_cells\": " << c.lumen_seed_cells << ",\n";
   out << "    \"purge_at_s\": " << c.purge_at_s << ",\n";
   out << "    \"purge_fraction\": " << c.purge_fraction << ",\n";
+  out << "    \"use_patch_table_v2\": "
+      << (c.use_patch_table_v2 ? "true" : "false") << ",\n";
+  out << "    \"use_dualzone_150um_stratum\": "
+      << (c.use_dualzone_150um_stratum ? "true" : "false") << ",\n";
+  out << "    \"deposit_stratum\": "
+      << json_quote(deposit_stratum_name(c.deposit_stratum)) << ",\n";
   out << "    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
     const Layer3RegionConfig& rc = regions_cfg_[static_cast<size_t>(r)];
@@ -218,7 +224,11 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"mucosal_area_m2\": " << rc.mucosal_area_m2
         << ", \"scalar_mix_h\": " << rc.scalar_mix_h
         << ", \"background_scfa_mol_m3\": " << rc.background_scfa_mol_m3
-        << ", \"mucus_accessibility\": " << rc.mucus_accessibility << "}"
+        << ", \"mucus_accessibility\": " << rc.mucus_accessibility
+        << ", \"inner_penetration\": " << rc.inner_penetration
+        << ", \"outer_retention\": " << rc.outer_retention
+        << ", \"deposit_stratum\": "
+        << json_quote(deposit_stratum_name(rc.deposit_stratum)) << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
   const HostScaleConsistency hsc =
@@ -261,11 +271,12 @@ void ColonicChain::write_provenance(const std::string& path) const {
   out << "  \"observables\": {\n    \"stool_cfu_per_g\": "
       << stool_cfu_per_g() << ",\n    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
-    const RegionState& rs = regions_[static_cast<size_t>(r)];
+    const auto idx = static_cast<size_t>(r);
+    const RegionState& rs = regions_[idx];
     const SegmentObservables obs = rs.segment->observables();
+    const RegionMicroEcologyExport eco = region_micro_ecology(idx);
     const Real fraction =
-        obs.segment_mean_cfu_ml / regions_cfg_[static_cast<size_t>(r)]
-                              .flora_density_cfu_ml;
+        obs.segment_mean_cfu_ml / regions_cfg_[idx].flora_density_cfu_ml;
     out << "      {\"name\": "
         << json_quote(region_name(static_cast<RegionKind>(r)))
         << ", \"occupancy_frac\": "
@@ -277,11 +288,18 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"lumen_cells\": " << rs.lumen.total_cells()
         << ", \"lumen_lineages\": " << rs.lumen.lineages().size()
         << ", \"lumen_mean_mu_per_s\": "
-        << last_mean_mu_[static_cast<size_t>(r)]
+        << last_mean_mu_[idx]
         << ", \"lumen_carbon_mol_m3\": "
         << rs.lumen.scalars().carbon_mol_m3
         << ", \"lumen_acetate_mol_m3\": "
-        << rs.lumen.scalars().acetate_mol_m3 << "}"
+        << rs.lumen.scalars().acetate_mol_m3
+        << ", \"inner_cells\": " << eco.strata.inner_cells
+        << ", \"outer_cells\": " << eco.strata.outer_cells
+        << ", \"pool_cells\": " << eco.strata.pool_cells
+        << ", \"inner_occupancy_frac\": " << eco.strata.inner_occupancy_frac
+        << ", \"outer_occupancy_frac\": " << eco.strata.outer_occupancy_frac
+        << ", \"patch_table_version\": "
+        << json_quote(eco.patch_table_version) << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
   }
   out << "    ]\n  }\n}\n";

@@ -127,6 +127,14 @@ class ColonicChain {
   [[nodiscard]] LumenObservables lumen_observables(Int i) const;
   [[nodiscard]] Real stool_cfu_per_g() const;
 
+  // Harmonized Layer-2 -> Layer-3 Option B / Track B & C read-only exports.
+  [[nodiscard]] RegionMicroEcologyExport region_micro_ecology(
+      size_t region_idx) const;
+  [[nodiscard]] std::vector<RegionMicroEcologyExport>
+  export_region_micro_ecology() const;
+  [[nodiscard]] LumenBoundaryState lumen_boundary_state(
+      size_t region_idx) const;
+
   // Checkpoint I/O (requires GUTIBM_HDF5).
   void write_checkpoint(const std::string& path) const;
 
@@ -136,6 +144,14 @@ class ColonicChain {
     LumenCompartment lumen;
     TagID next_deposit_tag = 0;  // prefix | (0xFF<<48) | serial
     Real exit_upscale = 0.0;     // cumulative (1/area_fraction - 1) mucosal exits
+    Real cont_mucosal_births = 0.0;
+    Real cont_mucosal_deaths = 0.0;
+    Real last_shed_to_lumen_rate_per_s = 0.0;
+    Real last_pool_reseed_rate_per_s = 0.0;
+    Real last_colicin_kill_rate_per_s = 0.0;
+    Real last_sos_lysis_rate_per_s = 0.0;
+    Real last_external_arrival_rate_per_s = 0.0;
+    std::vector<Real> last_arrival_strain_weights;
   };
 
   void validate_config() const;
@@ -149,8 +165,11 @@ class ColonicChain {
   // Attaches the pool-exit sink and the region contraction override.
   void wire_region(Int r);
   [[nodiscard]] std::vector<Agent> seed_lumen_exemplars() const;
-  void process_reattach(Int r, const LumenStepPlan& plan,
+  void process_reattach(Int r, Real dt, const LumenStepPlan& plan,
                         std::map<TagID, Int>& deposited);
+  void update_region_step_metrics(Int r, Real dt,
+                                  const SegmentEcologySummary& pre_eco,
+                                  const SegmentLedger& pre_ledger);
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
   void emit_timeseries_row(std::ofstream& out) const;
