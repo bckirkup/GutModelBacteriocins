@@ -13,6 +13,7 @@
 
 #include "types.h"
 #include <array>
+#include <string_view>
 
 namespace gutibm::species {
 
@@ -52,6 +53,12 @@ inline const char* bacteriocin_species_for(ReceptorType target, bool lumped) {
 
 inline constexpr std::array<ReceptorType, 4> BACTERIOCIN_RECEPTOR_TARGETS = {
     ReceptorType::BtuB, ReceptorType::FepA, ReceptorType::CirA, ReceptorType::FhuA};
+
+constexpr bool is_toxin_species(std::string_view name) {
+  return name == BACTERIOCIN_BTUB || name == BACTERIOCIN_FEPA
+      || name == BACTERIOCIN_CIRA || name == BACTERIOCIN_FHUA
+      || name == BACTERIOCIN_LUMPED;
+}
 
 }  // namespace gutibm::species
 

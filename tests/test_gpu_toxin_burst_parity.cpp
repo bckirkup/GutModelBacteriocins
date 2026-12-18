@@ -15,6 +15,7 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,7 @@ namespace {
 struct BurstRun {
   std::vector<Real> field;
   Real maximum = 0.0;
+  Real minimum = std::numeric_limits<Real>::max();
   Real mean = 0.0;
   Int colicin_kills = 0;
 };
@@ -64,7 +66,8 @@ void print_kill_diagnostic(const char* label,
 
 SimulationConfig make_config(bool gpu_enabled,
                              const char* lumping = "per_receptor",
-                             const char* decomposition = "replicated") {
+                             const char* decomposition = "replicated",
+                             Real exogenous_conc = 0.0) {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.hi = {100.0e-6, 100.0e-6, 50.0e-6};
   cfg.domain.grid_dx = 5.0e-6;
@@ -93,6 +96,9 @@ SimulationConfig make_config(bool gpu_enabled,
   }
   cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
   cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
+  if (exogenous_conc > 0.0) {
+    cfg.fixes.bacteriocin.exogenous_conc["ColE1"] = exogenous_conc;
+  }
   cfg.fixes.receptor.kill_rate_colicin = 1.0e6;
 
   cfg.initial_strains.clear();
@@ -122,12 +128,20 @@ void add_burst(Simulation& sim, Real strength) {
   sim.add_toxin_burst(burst);
 }
 
+bool owned_storage_cell(const ChemicalField& chem, Int cell) {
+  const Int ix = cell % chem.storage_nx();
+  return ix >= chem.owned_storage_x_begin()
+      && ix < chem.owned_storage_x_end();
+}
+
 BurstRun run_case(bool gpu_enabled, Real strength,
                   Real b12_conc = 0.0, Real btuB_competitor_conc = -1.0,
                   const char* lumping = "per_receptor",
-                  const char* decomposition = "replicated") {
+                  const char* decomposition = "replicated",
+                  Real exogenous_conc = 0.0) {
   Simulation sim;
-  SimulationConfig cfg = make_config(gpu_enabled, lumping, decomposition);
+  SimulationConfig cfg = make_config(
+      gpu_enabled, lumping, decomposition, exogenous_conc);
   cfg.b12_initial_conc = b12_conc;
   for (auto& chemical : cfg.chemicals) {
     if (chemical.name == species::B12) {
@@ -145,13 +159,16 @@ BurstRun run_case(bool gpu_enabled, Real strength,
       lumped ? species::BACTERIOCIN_LUMPED : species::BACTERIOCIN_BTUB);
   assert(toxin >= 0);
   BurstRun result;
-  result.field.resize(static_cast<size_t>(sim.chemical_field().ncells()));
+  result.field.reserve(static_cast<size_t>(
+      sim.chemical_field().owned_ncells()));
   for (Int cell = 0; cell < sim.chemical_field().ncells(); ++cell) {
+    if (!owned_storage_cell(sim.chemical_field(), cell)) continue;
     const Real value = sim.chemical_field().conc(toxin, cell);
     assert(std::isfinite(value));
     assert(value >= 0.0);
-    result.field[static_cast<size_t>(cell)] = value;
+    result.field.push_back(value);
     result.maximum = std::max(result.maximum, value);
+    result.minimum = std::min(result.minimum, value);
     result.mean += value;
   }
   result.mean /= static_cast<Real>(result.field.size());
@@ -178,12 +195,27 @@ void compare_fields(const BurstRun& cpu, const BurstRun& gpu) {
             << " mean=" << cpu.mean
             << " max_relative=" << max_relative << "\n";
 }
+
+void compare_exogenous_lumped_slab(Real strength) {
+  constexpr Real exogenous = 1.0e-6;
+  const BurstRun cpu = run_case(false, strength, 0.0, -1.0,
+                                "lumped", "slab", exogenous);
+  const BurstRun gpu = run_case(true, strength, 0.0, -1.0,
+                                "lumped", "slab", exogenous);
+  compare_fields(cpu, gpu);
+  assert(cpu.minimum >= exogenous);
+  assert(gpu.minimum >= exogenous);
+  std::cout << "  exogenous lumped slab parity: min=" << gpu.minimum
+            << " max=" << gpu.maximum << "\n";
+}
 #endif
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   std::cout << "=== GPU Toxin Burst Parity ===\n";
+  const bool exogenous_residency_probe = argc > 1
+      && std::string(argv[1]) == "exogenous-slab";
   const Real strength = 1.0e-18;
   const BurstRun cpu = run_case(false, strength);
   const BurstRun cpu_slab = run_case(false, strength, 0.0, -1.0,
@@ -207,6 +239,12 @@ int main() {
   std::cout << "  SKIPPED (CUDA not compiled in)\n";
   return 0;
 #else
+  if (exogenous_residency_probe) {
+    compare_exogenous_lumped_slab(strength);
+    std::cout << "Exogenous slab residency probe passed.\n";
+    return 0;
+  }
+
   const BurstRun gpu = run_case(true, strength);
   compare_fields(cpu, gpu);
 
@@ -249,6 +287,7 @@ int main() {
   assert(cpu_lumped_slab.maximum > 0.0);
   assert(gpu_lumped_slab.maximum > 0.0);
   assert(gpu_lumped_slab.colicin_kills > 0);
+  compare_exogenous_lumped_slab(strength);
 
   const BurstRun cpu_decoupled = run_case(false, 10.0 * strength, 1.0e-3, 0.0);
   const BurstRun gpu_decoupled = run_case(true, 10.0 * strength, 1.0e-3, 0.0);

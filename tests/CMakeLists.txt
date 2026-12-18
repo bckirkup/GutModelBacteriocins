@@ -453,6 +453,18 @@ gutibm_add_test(neumann_image_series_gpu test_neumann_image_series_gpu.cpp
   LABELS "gpu")
 gutibm_add_test(robin_lumen_gpu test_robin_lumen_gpu.cpp LABELS "gpu")
 gutibm_add_test(gpu_toxin_burst_parity test_gpu_toxin_burst_parity.cpp LABELS "gpu;integration")
+set_tests_properties(gpu_toxin_burst_parity PROPERTIES
+  ENVIRONMENT "GUTIBM_GPU_CONC_RESIDENCY=1")
+add_executable(test_gpu_toxin_burst_parity_no_conc_residency
+  test_gpu_toxin_burst_parity.cpp)
+gutibm_enable_test_assertions(test_gpu_toxin_burst_parity_no_conc_residency)
+target_link_libraries(test_gpu_toxin_burst_parity_no_conc_residency PRIVATE gutibm)
+add_test(NAME gpu_toxin_burst_parity_no_conc_residency
+         COMMAND test_gpu_toxin_burst_parity_no_conc_residency exogenous-slab)
+set_tests_properties(gpu_toxin_burst_parity_no_conc_residency PROPERTIES
+  LABELS "gpu;integration"
+  SKIP_RETURN_CODE 77
+  ENVIRONMENT "GUTIBM_GPU_CONC_RESIDENCY=0")
 gutibm_add_test(gpu_toxin_source_clearing
   test_gpu_toxin_source_clearing.cpp LABELS "gpu")
 gutibm_add_test(gpu_nutrient_feedback test_gpu_nutrient_feedback.cpp LABELS "gpu;integration")

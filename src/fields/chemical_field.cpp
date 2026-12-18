@@ -4720,9 +4720,11 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
     if (specs_[s].bulk_chemostat_mode) continue;
     const Real bc = specs_[s].boundary_conc;
 
-    // z=0 (epithelial surface): Dirichlet for nutrients. When a z-gradient is
-    // configured, this is the peak concentration at the epithelium.
-    if (specs_[s].epithelial_boundary_mode
+    // z=0 (epithelial surface): Dirichlet for nutrients. QSSA toxin fields
+    // are not PDE-diffused species; their Green's-function solve already owns
+    // boundary behavior, so nutrient boundary overwriting must not erase them.
+    const bool qssa_toxin = species::is_toxin_species(specs_[s].name);
+    if (!qssa_toxin && specs_[s].epithelial_boundary_mode
         == EpithelialBoundaryMode::Dirichlet) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
@@ -4734,8 +4736,8 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
     // Non-diffusing fields retain the legacy mirrored top layer, except the
     // immobile mucin polymer field whose depth-weighted degradation leaves a
     // distinct top-layer concentration that must not be overwritten.
-    if (!specs_[s].diffusion_enabled && specs_[s].name != species::MUCIN
-        && nz >= 2) {
+    if (!qssa_toxin && !specs_[s].diffusion_enabled
+        && specs_[s].name != species::MUCIN && nz >= 2) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
       mirror_non_diffusing_top_layer(conc_, domain, s);
@@ -4748,7 +4750,8 @@ void ChemicalField::apply_boundaries_slab(const Domain& domain) {
   for (Int s = 0; s < nspec_; ++s) {
     if (specs_[s].bulk_chemostat_mode) continue;
     auto& concentration = conc_[static_cast<size_t>(s)];
-    if (specs_[s].epithelial_boundary_mode
+    const bool qssa_toxin = species::is_toxin_species(specs_[s].name);
+    if (!qssa_toxin && specs_[s].epithelial_boundary_mode
         == EpithelialBoundaryMode::Dirichlet) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
@@ -4757,8 +4760,8 @@ void ChemicalField::apply_boundaries_slab(const Domain& domain) {
                  concentration, domain, storage_nx_, halo_width_,
                  specs_[s].boundary_conc, cell_volume));
     }
-    if (!specs_[s].diffusion_enabled && specs_[s].name != species::MUCIN
-        && domain.nz() >= 2) {
+    if (!qssa_toxin && !specs_[s].diffusion_enabled
+        && specs_[s].name != species::MUCIN && domain.nz() >= 2) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
       set_luminal_neumann_boundary_slab(

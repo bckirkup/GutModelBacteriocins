@@ -349,14 +349,6 @@ bool parse_bool_config(std::string_view val) {
   return lower == "true" || lower == "yes" || lower == "on";
 }
 
-bool is_toxin_species(std::string_view name) {
-  return name == species::BACTERIOCIN_BTUB
-      || name == species::BACTERIOCIN_FEPA
-      || name == species::BACTERIOCIN_CIRA
-      || name == species::BACTERIOCIN_FHUA
-      || name == species::BACTERIOCIN_LUMPED;
-}
-
 void disable_subset_mechanism(SimulationConfig& cfg,
                               std::string_view fix_name,
                               std::string_view audit_name) {
@@ -421,7 +413,7 @@ void apply_species_subset(SimulationConfig& cfg) {
   retained.reserve(cfg.chemicals.size());
   for (const auto& spec : cfg.chemicals) {
     const bool keep = cfg.species_subset == "nutrient_only"
-        ? (!is_toxin_species(spec.name) && spec.name != species::VIRION)
+        ? (!species::is_toxin_species(spec.name) && spec.name != species::VIRION)
         : spec.name == species::CARBON;
     if (keep) retained.push_back(spec);
   }
@@ -643,7 +635,7 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
              != kDefaultColicinFreeDiffCoeff) {
     cfg.qssa.fallback_diff_coeff = cfg.fixes.bacteriocin.D_free_colicin;
     for (auto& spec : cfg.chemicals) {
-      if (is_toxin_species(spec.name)) {
+      if (species::is_toxin_species(spec.name)) {
         spec.diff_coeff = cfg.fixes.bacteriocin.D_free_colicin;
       }
     }
@@ -684,7 +676,7 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
   // Keep the parser guard on sqrt(decay_rate / D_eff) * H rather than using
   // distal or radial lumen velocities.
   for (const auto& spec : cfg.chemicals) {
-    if (!is_toxin_species(spec.name) || spec.diffusion_enabled) continue;
+    if (!species::is_toxin_species(spec.name) || spec.diffusion_enabled) continue;
     const Real d_eff = spec.diff_coeff / spec.retardation;
     const Real k_h = d_eff > 0.0 && spec.decay_rate > 0.0
         ? std::sqrt(spec.decay_rate / d_eff) * slab_height : 0.0;
@@ -1449,7 +1441,7 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     cfg.fixes.bacteriocin.D_free_colicin_explicit = true;
     cfg.qssa.fallback_diff_coeff = d_free;
     for (auto& c : cfg.chemicals) {
-      if (is_toxin_species(c.name)) {
+      if (species::is_toxin_species(c.name)) {
         c.diff_coeff = d_free;
       }
     }
