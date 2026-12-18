@@ -1019,6 +1019,7 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     }
   }
   validate_layer2_live_physics_and_pulses(cfg.layer2);
+  validate_layer2_option_b_config(cfg.layer2);
 }
 
 namespace {
@@ -2450,6 +2451,43 @@ std::vector<Int> parse_config_int_list(std::string_view key,
   return out;
 }
 
+Real parse_unit_interval_real(std::string_view key, const std::string& val) {
+  const Real parsed = parse_config_real(key, val);
+  if (!std::isfinite(parsed) || parsed < 0.0 || parsed > 1.0) {
+    throw ConfigError(std::format("{} must be finite and in [0, 1]", key));
+  }
+  return parsed;
+}
+
+bool apply_layer2_option_b_key(Layer2Config& c,
+                               std::string_view key,
+                               std::string_view sub,
+                               const std::string& val) {
+  if (sub == "inner_penetration") {
+    c.inner_penetration = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "outer_retention") {
+    c.outer_retention = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "lattice_enabled") { c.lattice_enabled = parse_bool_config(val); return true; }
+  if (sub == "lattice_nx") { c.lattice_nx = parse_positive_config_int(key, val); return true; }
+  if (sub == "lattice_ny") { c.lattice_ny = parse_positive_config_int(key, val); return true; }
+  if (sub == "patch_spacing_um") { c.patch_spacing_um = parse_positive_config_real(key, val); return true; }
+  if (sub == "lattice_p_local") { c.lattice_p_local = parse_config_real(key, val); return true; }
+  if (sub == "lattice_periodic_bc") { c.lattice_periodic_bc = parse_bool_config(val); return true; }
+  if (sub == "use_patch_table_v2") { c.use_patch_table_v2 = parse_bool_config(val); return true; }
+  if (sub == "patch_table_v2_path") { c.patch_table_v2_path = val; return true; }
+  if (sub == "allow_reference_patch_table_v2") { c.allow_reference_patch_table_v2 = parse_bool_config(val); return true; }
+  if (sub == "genotype_aware_tabulated") { c.genotype_aware_tabulated = parse_bool_config(val); return true; }
+  if (sub == "colicin_receptor") { c.colicin_receptor = val; return true; }
+  if (sub == "colicin_ligand_conc_mol_m3") { c.colicin_ligand_conc_mol_m3 = parse_config_real(key, val); return true; }
+  if (sub == "sos_basal_lysis_rate_per_s") { c.sos_basal_lysis_rate_per_s = parse_config_real(key, val); return true; }
+  if (sub == "use_dualzone_150um_stratum") { c.use_dualzone_150um_stratum = parse_bool_config(val); return true; }
+  return false;
+}
+
 // Spec 13 Phase 1 — Layer-2 mucus-segment keys (layer2.*). All flat;
 // per-type fields are spelled layer2.<crypt|proximal|distal>_<field>
 // where field ∈ {fraction, disruption_prob, single_cell_loss_per_h,
@@ -2575,7 +2613,7 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "checkpoint_file") { c.checkpoint_file = val; return true; }
   if (sub == "checkpoint_interval_steps") { c.checkpoint_interval_steps = parse_config_int(key, val); return true; }
   if (sub == "checkpoint_final") { c.checkpoint_final = parse_bool_config(val); return true; }
-  return false;
+  return apply_layer2_option_b_key(c, key, sub, val);
 }
 
 bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,

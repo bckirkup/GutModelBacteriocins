@@ -13,6 +13,7 @@
 
 #include "types.h"
 #include <algorithm>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -36,6 +37,14 @@ const char* patch_status_name(PatchStatus s);
 // Two loss channels feed the one luminal pool (S1).
 enum class PacketKind : Int { Single = 0, Fragment = 1 };
 const char* packet_kind_name(PacketKind k);
+
+// Colicin ecological role for genotype-aware tabulated patches (PR-A3).
+enum class StrainColicinRole : uint8_t {
+  Neutral = 0,
+  Producer = 1,
+  Sensitive = 2,
+  Resistant = 3,
+};
 
 struct Layer2TypeConfig {
   Real fraction = 0.0;                // anatomical fraction of all patches
@@ -120,6 +129,36 @@ struct Layer2Config {
   // simulated viable niche is outer mucus, while the SPAT-09/SPAT-10 evidence
   // is used only as an axial boundary on successful access/retention.
   Real mucus_accessibility = 0.5;
+
+  // Decoupled smooth mucus barrier parameters (Track B / Option B PR-A3).
+  // Sentinel -1.0 preserves legacy mucus_accessibility bit-identically.
+  // When >= 0.0, each must be finite in [0.0, 1.0]:
+  //   inner_penetration: linear steric entry probability alpha_in into inner
+  //     mucus / crypts (zero piecewise kink).
+  //   outer_retention: physical outer-mucus gel retention r_out scaling pool
+  //     exit smoothly as (1 - 0.85 * r_out) and exposed luminal shear smoothly
+  //     as (1 - 0.70 * r_out).
+  Real inner_penetration = -1.0;
+  Real outer_retention = -1.0;
+
+  // Opt-in 2D patch lattice for spatial dispersal (PR-A3; COL-06 & SPAT-03).
+  bool lattice_enabled = false;
+  Int lattice_nx = 10;
+  Int lattice_ny = 10;
+  Real patch_spacing_um = 75.0;  // Mondragon-Palomino 2022 inter-crypt pitch
+  Real lattice_p_local = 0.90;   // fraction routed to 8-neighbor Moore ring
+  bool lattice_periodic_bc = true;
+
+  // Opt-in PatchTableV2 & genotype-aware dual-stratum tabulated patches.
+  bool use_patch_table_v2 = false;
+  std::string patch_table_v2_path;
+  bool allow_reference_patch_table_v2 = false;
+  bool genotype_aware_tabulated = false;
+  std::string colicin_receptor = "BtuB";  // BtuB | FepA | CirA | FhuA
+  Real colicin_ligand_conc_mol_m3 = 1.0e-9;  // 1 pM low-B12 baseline
+  Real sos_basal_lysis_rate_per_s = 1.0e-5;
+  bool use_dualzone_150um_stratum = false;
+  std::vector<StrainColicinRole> strain_colicin_roles;
 
   // Spec 13 Phase 3 (Layer-3 coupling): growth-edge shedding sheds a
   // fraction of each step's tabulated births into the pool as Single
@@ -231,11 +270,37 @@ struct Layer2Config {
            live_crypt_contraction_shelter_scale > 0.0 &&
            crypt.disruption_prob < exposed_proximal.disruption_prob;
   }
+
+  [[nodiscard]] bool has_decoupled_mucus() const {
+    return inner_penetration >= 0.0 || outer_retention >= 0.0;
+  }
+
+  [[nodiscard]] Real effective_inner_penetration() const {
+    if (inner_penetration >= 0.0) {
+      return std::clamp<Real>(inner_penetration, 0.0, 1.0);
+    }
+    return std::clamp<Real>(mucus_accessibility / 0.5, 0.0, 1.0);
+  }
+
+  [[nodiscard]] Real effective_outer_retention() const {
+    if (outer_retention >= 0.0) {
+      return std::clamp<Real>(outer_retention, 0.0, 1.0);
+    }
+    return std::clamp<Real>(mucus_accessibility, 0.0, 1.0);
+  }
+
+  [[nodiscard]] bool resolved_genotype_aware_tabulated() const {
+    return genotype_aware_tabulated || use_patch_table_v2 || lattice_enabled;
+  }
 };
 
 // Validates live_physics_mode, live_crypt_contraction_shelter_scale, and all
 // Layer2Pulse entries; throws ConfigError on invalid values.
 void validate_layer2_live_physics_and_pulses(const Layer2Config& c);
+
+// Validates decoupled mucus barrier, 2D patch lattice, PatchTableV2, and
+// genotype-aware colicin fields (PR-A3); throws ConfigError on invalid values.
+void validate_layer2_option_b_config(const Layer2Config& c);
 
 }  // namespace gutibm
 

@@ -9,6 +9,7 @@
 #include "error.h"
 #include "input_parser.h"
 #include "patch_table.h"
+#include "patch_table_v2.h"
 #include "founder_genotype.h"
 #include "mechanism_capability.h"
 #include "mucin_diffusivity.h"
@@ -138,7 +139,27 @@ const Layer2TypeConfig& MucusSegment::type_config(PatchType t) const {
   return cfg_->layer2.exposed_proximal;
 }
 
+bool MucusSegment::has_decoupled_mucus() const {
+  return cfg_ != nullptr && cfg_->layer2.has_decoupled_mucus();
+}
+
+Real MucusSegment::effective_inner_penetration() const {
+  return cfg_ != nullptr ? cfg_->layer2.effective_inner_penetration() : 1.0;
+}
+
+Real MucusSegment::effective_outer_retention() const {
+  return cfg_ != nullptr ? cfg_->layer2.effective_outer_retention() : 0.5;
+}
+
+Real MucusSegment::decoupled_exposed_shear_scale() const {
+  constexpr Real kExposedShearSlope = 0.70;
+  return 1.0 - kExposedShearSlope * effective_outer_retention();
+}
+
 Real MucusSegment::accessibility_penetration_scale() const {
+  if (has_decoupled_mucus()) {
+    return effective_inner_penetration();
+  }
   // The neutral legacy point is 0.5: at and above it protected
   // Crypt/inner-mucus targets are as accessible as in the shipped uniform
   // kernel. Below it, penetration into that protected niche declines
@@ -160,6 +181,9 @@ Real MucusSegment::effective_disruption_prob(PatchType type) const {
   if (type == PatchType::Crypt) {
     return base;
   }
+  if (has_decoupled_mucus()) {
+    return std::clamp(base * decoupled_exposed_shear_scale(), 0.0, 1.0);
+  }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
     return base;
@@ -173,6 +197,9 @@ Real MucusSegment::effective_single_cell_loss_per_s(PatchType type) const {
   if (type == PatchType::Crypt) {
     return base;
   }
+  if (has_decoupled_mucus()) {
+    return std::max<Real>(0.0, base * decoupled_exposed_shear_scale());
+  }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
     return base;
@@ -185,6 +212,9 @@ Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
   const Real base = cfg_->layer2.agent_loss_fraction;
   if (type == PatchType::Crypt) {
     return base;
+  }
+  if (has_decoupled_mucus()) {
+    return std::clamp(base * decoupled_exposed_shear_scale(), 0.0, 1.0);
   }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
@@ -202,6 +232,12 @@ Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
 
 Real MucusSegment::effective_reattach_prob_per_transit() const {
   const Real base = cfg_->layer2.reattach_prob_per_transit;
+  if (has_decoupled_mucus()) {
+    constexpr Real kDecoupledReattachSlope = 2.0;
+    const Real scale =
+        1.0 + kDecoupledReattachSlope * effective_outer_retention();
+    return std::min<Real>(1.0, base * scale);
+  }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
     return base;
@@ -223,6 +259,10 @@ Real MucusSegment::effective_reattach_prob_per_transit() const {
 
 Real MucusSegment::effective_establish_prob_single() const {
   const Real base = cfg_->layer2.establish_prob_single;
+  if (has_decoupled_mucus()) {
+    const Real scale = 1.0 + effective_outer_retention();
+    return std::min<Real>(1.0, base * scale);
+  }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
     return base;
@@ -239,6 +279,10 @@ Real MucusSegment::effective_establish_prob_single() const {
 }
 
 Real MucusSegment::pool_exit_rate_scale() const {
+  if (has_decoupled_mucus()) {
+    constexpr Real kPoolExitSlope = 0.85;
+    return 1.0 - kPoolExitSlope * effective_outer_retention();
+  }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
     return 1.0;
@@ -398,6 +442,7 @@ void MucusSegment::validate_config() const {
     throw ConfigError("layer2 requires at least one initial_strains entry");
   }
   validate_layer2_live_physics_and_pulses(c);
+  validate_layer2_option_b_config(c);
   if (c.audit.patch_index != -1 && !c.audit.patch_indices.empty()) {
     throw ConfigError(
         "layer2 cannot specify both audit.patch_index and audit.patch_indices");
@@ -611,6 +656,17 @@ void MucusSegment::init(const SimulationConfig& cfg) {
   next_packet_id_ = 0;
   termination_cause_ = TerminationCause::IncompleteUnknown;
   termination_detail_.clear();
+  genotype_tabulated_active_ = false;
+  table_v2_.reset();
+  patch_table_version_.clear();
+  strain_roles_.clear();
+  pool_by_strain_.clear();
+  cont_ledger_ = {};
+  f_producer_initial_ = 0.0;
+  cum_sos_lyses_ = 0.0;
+  cum_colicin_kills_ = 0.0;
+  max_ledger_rel_err_ = 0.0;
+  live_genotype_shadows_.clear();
 
   for (size_t i = 0; i < patches_.size(); ++i) {
     patches_[i].id = static_cast<Int>(i);
@@ -628,6 +684,9 @@ void MucusSegment::init(const SimulationConfig& cfg) {
   seed_initial_pool();
 
   init_live_slots();
+  if (c.resolved_genotype_aware_tabulated()) {
+    init_genotype_tabulated();
+  }
   admissibility_check();
 
   Int stocks = 0;
@@ -654,6 +713,16 @@ Int MucusSegment::patch_count(const Patch& patch) const {
       if (a.state != PhenoState::DEAD) ++n;
     }
     return n;
+  }
+  if (genotype_tabulated_active_) {
+    Real total = 0.0;
+    for (const Real v : patch.n_inner_by_strain) {
+      total += v;
+    }
+    for (const Real v : patch.n_outer_by_strain) {
+      total += v;
+    }
+    return static_cast<Int>(std::llround(total));
   }
   return static_cast<Int>(patch.colonists.size());
 }
@@ -1251,8 +1320,10 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
     pulse_rng.seed(mix_seed(cfg_->seed, static_cast<uint64_t>(patch.id),
                             pulse_salt));
     if (!patch.live) {
-      apply_pulse_to_colonists(patch.colonists, pulse, pulse_rng, washed,
-                               killed);
+      if (!genotype_tabulated_active_) {
+        apply_pulse_to_colonists(patch.colonists, pulse, pulse_rng, washed,
+                                 killed);
+      }
       continue;
     }
     LivePatchState& st = live_.at(patch.id);
@@ -1267,6 +1338,9 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
       apply_pulse_to_colonists(st.shadow.colonists, pulse, shadow_rng,
                                shadow_washed, shadow_killed);
     }
+  }
+  if (genotype_tabulated_active_) {
+    apply_pulse_genotype_tabulated(pulse, washed, killed);
   }
   ledger_.pulse_washout += washed;
   ledger_.pulse_deaths += killed;
@@ -1294,6 +1368,11 @@ void MucusSegment::apply_pulses(Real dt) {
 
 void MucusSegment::step(Real dt) {
   if (termination_cause_ != TerminationCause::IncompleteUnknown) return;
+
+  if (genotype_tabulated_active_) {
+    step_genotype_tabulated(dt);
+    return;
+  }
 
   const Real rate = contraction_rate_override_ >= 0.0
                         ? contraction_rate_override_
@@ -1606,6 +1685,13 @@ SegmentObservables MucusSegment::observables() const {
   for (const auto& packet : pool_) {
     obs.pool_cells += static_cast<Int>(packet.cells.size());
   }
+  if (genotype_tabulated_active_) {
+    Real cont_pool = 0.0;
+    for (const Real v : pool_by_strain_) {
+      cont_pool += v;
+    }
+    obs.pool_cells += static_cast<Int>(std::llround(cont_pool));
+  }
   obs.pool_packets = static_cast<Int>(pool_.size());
 
   for (Int t = 0; t < kPatchTypeCount; ++t) {
@@ -1628,6 +1714,9 @@ SegmentObservables MucusSegment::observables() const {
 }
 
 bool MucusSegment::ledger_closed() const {
+  if (genotype_tabulated_active_) {
+    return max_ledger_rel_err_ < 1.0e-9;
+  }
   if (ledger_.biological_deaths !=
       ledger_.sos_lysis_deaths + ledger_.toxin_kill_deaths +
           ledger_.prophage_lytic_deaths) {
@@ -1645,6 +1734,9 @@ bool MucusSegment::ledger_closed() const {
 
 uint64_t MucusSegment::fingerprint() const {
   uint64_t h = 0x9e3779b97f4a7c15ULL;
+  if (genotype_tabulated_active_) {
+    return hash_genotype_state(h);
+  }
   for (const auto& patch : patches_) {
     h = hash_combine(h, static_cast<uint64_t>(patch.id));
     h = hash_combine(h, static_cast<uint64_t>(to_underlying(patch.type)));

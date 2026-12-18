@@ -282,6 +282,11 @@ void MucusSegment::write_provenance(const std::string& path) const {
   out << "  \"establish_prob_single\": " << c.establish_prob_single << ",\n";
   out << "  \"establish_ratio\": " << c.establish_ratio << ",\n";
   out << "  \"mucus_accessibility\": " << c.mucus_accessibility << ",\n";
+  out << "  \"inner_penetration\": " << c.inner_penetration << ",\n";
+  out << "  \"outer_retention\": " << c.outer_retention << ",\n";
+  out << "  \"lattice_enabled\": " << (c.lattice_enabled ? "true" : "false") << ",\n";
+  out << "  \"genotype_aware_tabulated\": "
+      << (genotype_tabulated_active_ ? "true" : "false") << ",\n";
   out << "  \"mucin_diffusivity_model\": \"layer23_mw_charge_v1\",\n";
   write_live_physics_json(out, c);
   out << "  \"termination_cause\": \""
