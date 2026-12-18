@@ -40,12 +40,13 @@ SimulationConfig make_chemostat_config(Real c_feed, Real c_init,
                                        Real dilution_rate_per_s,
                                        Int n_founders,
                                        bool async_founders,
-                                       const std::string& uptake_limit = "delivery") {
+                                       const std::string& uptake_limit = "delivery",
+                                       const std::string& species_subset = "carbon_only") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.lo = {0.0, 0.0, 0.0};
   cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
   cfg.domain.grid_dx = 25.0e-6;  // 4x4x4 = 64 cells, V = 1e-12 m^3
-  cfg.species_subset = "carbon_only";
+  cfg.species_subset = species_subset;
   cfg.carbon_boundary_conc = c_feed;
   cfg.carbon_initial_conc = c_init;
   cfg.carbon_bulk_chemostat_mode = true;
@@ -436,6 +437,53 @@ void test_nonuniform_inventory_seed_uses_global_mean() {
   std::cout << "  test_nonuniform_inventory_seed_uses_global_mean: PASSED\n";
 }
 
+void test_bulk_division_keeps_delivery_oxygen_on_requester() {
+  SimulationConfig cfg = make_chemostat_config(
+      5.0, 5.0, 0.0, 1, false, "delivery", "nutrient_only");
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.chem_env.oxygen.enabled = true;
+  cfg.chem_env.oxygen.delivery_uptake_enabled = true;
+  cfg.chem_env.oxygen.respiration_driver = "funded";
+  cfg.chem_env.oxygen.metabolic_switch_enabled = true;
+  cfg.chem_env.oxygen.tau_metabolic_switch = 1.0;
+  cfg.chem_env.oxygen.epithelial_conc = 1.0;
+  cfg.chem_env.oxygen.q_consumption = 1.0e-13;
+  cfg.chem_env.oxygen.q_maintenance = 0.0;
+  cfg.chem_env.oxygen.vbf_sink = 0.0;
+  cfg.oxygen_z_gradient_enabled = false;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.agents().size() == 1);
+  Agent& founder = sim.agents()[0];
+  founder.x = {37.5e-6, 37.5e-6, 37.5e-6};
+  founder.grid_cell = 21;
+  founder.biomass *= 1.95;
+  founder.mass = founder.biomass;
+  const Real volume = founder.biomass / CELL_DENSITY_DEFAULT;
+  founder.radius = std::cbrt(3.0 * volume / (4.0 * PI));
+  founder.outer_radius = founder.radius * 1.05;
+
+  sim.step(60.0);
+
+  assert(sim.agents().size() == 2);
+  Int respiring_count = 0;
+  Real max_fermentation = 0.0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    if (agent.respired_oxygen_rate > 0.0) ++respiring_count;
+    max_fermentation = std::max(
+        max_fermentation, agent.realized_fermentation_fraction);
+  }
+  std::cerr << "    respiring_count=" << respiring_count
+            << " max_fermentation=" << max_fermentation << "\n";
+  assert(respiring_count == 1);
+  assert(max_fermentation < 1.0e-6);
+
+  std::cout << "  test_bulk_division_keeps_delivery_oxygen_on_requester: PASSED\n";
+}
+
 void test_async_cell_cycle_distribution() {
   const Real m0 = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
   const Real expected_mean = 2.0 * std::log(2.0) * m0;
@@ -510,6 +558,7 @@ int main() {
   test_closed_batch_stoichiometric_exhaustion();
   test_zero_km_vbf_sink_mass_closure();
   test_nonuniform_inventory_seed_uses_global_mean();
+  test_bulk_division_keeps_delivery_oxygen_on_requester();
   test_async_cell_cycle_distribution();
   std::cout << "All bulk chemostat & async founder tests passed.\n";
   return 0;

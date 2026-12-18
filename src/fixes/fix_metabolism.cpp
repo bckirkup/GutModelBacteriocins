@@ -1488,6 +1488,14 @@ void FixMetabolism::perform_divisions() {
     if (a.biomass >= cfg_.division_threshold * initial_mass) {
       // Create daughter cell
       Agent daughter = a;
+      if (sim_.config().carbon_bulk_chemostat_mode) {
+        // The parent's delivery oxygen request was deposited once before
+        // division; the daughter cannot also claim a share of that request.
+        daughter.pending_oxygen_growth = 0.0;
+        daughter.pending_oxygen_maintenance = 0.0;
+        daughter.pending_oxygen_ceiling = 0.0;
+        daughter.pending_oxygen_funding = 0.0;
+      }
       daughter.identity.tag = agents.next_tag();
       daughter.genome.parent_id = a.identity.tag;
       daughter.genome.generation = a.genome.generation + 1;
