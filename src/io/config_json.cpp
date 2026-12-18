@@ -378,6 +378,19 @@ class JsonCursor {
         strain.count = static_cast<Int>(parse_number());
       } else if (key == "mu_max") {
         strain.mu_max = parse_number();
+      } else if (key == "can_utilize_carbon2") {
+        skip_ws();
+        Real value = 0.0;
+        if (pos_ < text_.size() && (text_[pos_] == 't' || text_[pos_] == 'f')) {
+          value = parse_bool() ? 1.0 : 0.0;
+        } else {
+          value = parse_number();
+        }
+        if (!std::isfinite(value) || value < 0.0 || value > 1.0) {
+          throw ConfigError(
+              "can_utilize_carbon2 must be finite and in [0, 1]");
+        }
+        strain.can_utilize_carbon2 = value;
       } else if (key == "plasmids") {
         strain.plasmids = parse_string_array();
       } else if (key == "conjugative") {
@@ -928,6 +941,8 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
       cursor.parse_prefixed_object(cfg, "washout", "washout");
     } else if (key == "carbon") {
       cursor.parse_prefixed_object(cfg, "carbon", "carbon");
+    } else if (key == "carbon2") {
+      cursor.parse_prefixed_object(cfg, "carbon2", "carbon2");
     } else if (key == "chemistry") {
       cursor.parse_chemistry_object(cfg);
     } else if (key == "qssa") {
@@ -1096,6 +1111,17 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   if (cfg.carbon_initial_conc.has_value()) {
     real_key("carbon.initial_conc", *cfg.carbon_initial_conc);
   }
+  bool_key("carbon2.enabled", cfg.carbon2.enabled);
+  real_key("carbon2.boundary_conc", cfg.carbon2.boundary_conc);
+  if (cfg.carbon2.initial_conc.has_value()) {
+    real_key("carbon2.initial_conc", *cfg.carbon2.initial_conc);
+  }
+  real_key("carbon2.Km", cfg.carbon2.Km);
+  real_key("carbon2.diffusivity", cfg.carbon2.diffusivity);
+  string_key("carbon2.epithelial_boundary", cfg.carbon2.epithelial_boundary);
+  real_key("carbon2.epithelial_transfer_coeff",
+           cfg.carbon2.epithelial_transfer_coeff);
+  real_key("carbon2.epithelial_flux", cfg.carbon2.epithelial_flux);
   for (const auto& spec : cfg.chemicals) {
     if (spec.name == "carbon") {
       bool_key("carbon_z_gradient", spec.z_gradient_enabled);
@@ -1362,6 +1388,7 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
     out << "{\"type\":" << strain.type
         << ",\"count\":" << strain.count
         << ",\"mu_max\":" << strain.mu_max
+        << ",\"can_utilize_carbon2\":" << strain.can_utilize_carbon2
         << ",\"conjugative\":" << (strain.conjugative ? "true" : "false")
         << ",\"cdi_type\":" << strain.cdi_type
         << ",\"cdi_immunity\":" << strain.cdi_immunity

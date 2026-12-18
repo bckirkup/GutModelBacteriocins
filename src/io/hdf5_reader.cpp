@@ -170,6 +170,7 @@ HDF5CheckpointAgents read_agents(hid_t file, const std::string& step) {
       dst = read_dataset_1d<int32_t>(file, prefix + name, H5T_NATIVE_INT32);
     }
   };
+  read_opt_double("can_utilize_carbon2", out.can_utilize_carbon2);
   read_opt_double("mass", out.mass);
   read_opt_double("outer_radius", out.outer_radius);
   read_opt_double("age", out.age);
@@ -212,6 +213,7 @@ HDF5CheckpointAgents read_agents(hid_t file, const std::string& step) {
   };
   const auto n = out.id.size();
   check_opt_len(out.mu_max.size(), n, "mu_max");
+  check_opt_len(out.can_utilize_carbon2.size(), n, "can_utilize_carbon2");
   check_opt_len(out.realized_fermentation_fraction.size(), n, "realized fermentation");
   check_opt_len(out.respired_oxygen_rate.size(), n, "respired oxygen rate");
   check_opt_len(out.in_crypt.size(), n, "in_crypt");

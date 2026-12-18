@@ -512,6 +512,71 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
 
   apply_species_subset(cfg);
 
+  // Validate secondary private carbon configuration (PR-D3).
+  {
+    const auto& c2 = cfg.carbon2;
+    if (!std::isfinite(c2.boundary_conc) || c2.boundary_conc < 0.0) {
+      throw ConfigError(
+          "config key 'carbon2.boundary_conc' must be finite and non-negative");
+    }
+    if (c2.initial_conc.has_value()
+        && (!std::isfinite(*c2.initial_conc) || *c2.initial_conc < 0.0)) {
+      throw ConfigError(
+          "config key 'carbon2.initial_conc' must be finite and non-negative");
+    }
+    if (!std::isfinite(c2.Km) || c2.Km <= 0.0) {
+      throw ConfigError(
+          "config key 'carbon2.Km' must be positive and finite");
+    }
+    if (!std::isfinite(c2.diffusivity) || c2.diffusivity < 0.0) {
+      throw ConfigError(
+          "config key 'carbon2.diffusivity' must be finite and non-negative");
+    }
+    (void)parse_epithelial_boundary_mode(
+        "carbon2.epithelial_boundary", c2.epithelial_boundary);
+    if (!std::isfinite(c2.epithelial_transfer_coeff)
+        || c2.epithelial_transfer_coeff < 0.0) {
+      throw ConfigError(
+          "config key 'carbon2.epithelial_transfer_coeff' must be finite "
+          "and non-negative");
+    }
+    if (!std::isfinite(c2.epithelial_flux)) {
+      throw ConfigError(
+          "config key 'carbon2.epithelial_flux' must be finite");
+    }
+  }
+  for (const auto& strain : cfg.initial_strains) {
+    if (!std::isfinite(strain.can_utilize_carbon2)
+        || strain.can_utilize_carbon2 < 0.0
+        || strain.can_utilize_carbon2 > 1.0) {
+      throw ConfigError(
+          "initial_strains[].can_utilize_carbon2 must be finite and in [0, 1]");
+    }
+  }
+  if (cfg.carbon2.enabled) {
+    const Real c2_init =
+        cfg.carbon2.initial_conc.value_or(cfg.carbon2.boundary_conc);
+    const bool c2_diffuses = cfg.carbon2.diffusivity > 0.0;
+    const Int idx = find_chemical_spec(cfg.chemicals, species::CARBON2);
+    if (idx < 0) {
+      cfg.chemicals.emplace_back(
+          species::CARBON2, cfg.carbon2.diffusivity, 1.0,
+          c2_init, cfg.carbon2.boundary_conc,
+          0.0, false, k_z_lambda, c2_diffuses);
+    } else {
+      auto& spec = cfg.chemicals[static_cast<size_t>(idx)];
+      spec.diff_coeff = cfg.carbon2.diffusivity;
+      spec.initial_conc = c2_init;
+      spec.boundary_conc = cfg.carbon2.boundary_conc;
+      spec.z_gradient_enabled = false;
+      spec.diffusion_enabled = c2_diffuses;
+    }
+  } else {
+    std::erase_if(cfg.chemicals, [](const ChemicalSpec& spec) {
+      return spec.name == species::CARBON2;
+    });
+  }
+
   if (cfg.chem_env.oxygen.enabled) {
     const Int idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
     if (idx < 0) {
@@ -898,6 +963,14 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
       cfg.chemicals[static_cast<size_t>(carbon)].delivery_enabled =
           !cfg.carbon_bulk_chemostat_mode;
     }
+    if (cfg.carbon2.enabled) {
+      if (const Int carbon2 =
+              find_chemical_spec(cfg.chemicals, species::CARBON2);
+          carbon2 >= 0) {
+        cfg.chemicals[static_cast<size_t>(carbon2)].delivery_enabled =
+            !cfg.carbon_bulk_chemostat_mode;
+      }
+    }
     if (cfg.chem_env.oxygen.delivery_uptake_enabled) {
       const Int oxygen = find_chemical_spec(cfg.chemicals, species::OXYGEN);
       if (oxygen >= 0) {
@@ -977,6 +1050,24 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
       carbon.luminal_robin_enabled = false;
       carbon.luminal_boundary_conc = 0.0;
       carbon.luminal_transfer_coeff = 0.0;
+    }
+  }
+  if (cfg.carbon2.enabled) {
+    if (const Int carbon2_idx =
+            find_chemical_spec(cfg.chemicals, species::CARBON2);
+        carbon2_idx >= 0) {
+      auto& c2 = cfg.chemicals[static_cast<size_t>(carbon2_idx)];
+      c2.bulk_chemostat_mode = cfg.carbon_bulk_chemostat_mode;
+      c2.initial_conc =
+          cfg.carbon2.initial_conc.value_or(cfg.carbon2.boundary_conc);
+      c2.boundary_conc = cfg.carbon2.boundary_conc;
+      c2.diff_coeff = cfg.carbon2.diffusivity;
+      c2.diffusion_enabled = cfg.carbon2.diffusivity > 0.0;
+      configure_epithelial_boundary(
+          c2, "carbon2", "carbon2.epithelial_boundary",
+          cfg.carbon2.epithelial_boundary,
+          cfg.carbon2.epithelial_transfer_coeff,
+          cfg.carbon2.epithelial_flux);
     }
   }
   const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
@@ -1389,6 +1480,67 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
   if (key == "carbon.epithelial_flux"
       || key == "carbon_epithelial_flux") {
     cfg.carbon_epithelial_flux = parse_config_real(key, val);
+    return true;
+  }
+  if (key == "carbon2.enabled" || key == "carbon2_enabled") {
+    cfg.carbon2.enabled = parse_bool_config(val);
+    return true;
+  }
+  if (key == "carbon2.boundary_conc" || key == "carbon2_boundary_conc") {
+    const Real conc = parse_config_real(key, val);
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite and non-negative");
+    }
+    cfg.carbon2.boundary_conc = conc;
+    return true;
+  }
+  if (key == "carbon2.initial_conc" || key == "carbon2_initial_conc") {
+    const Real conc = parse_config_real(key, val);
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite and non-negative");
+    }
+    cfg.carbon2.initial_conc = conc;
+    return true;
+  }
+  if (key == "carbon2.Km" || key == "carbon2_Km") {
+    cfg.carbon2.Km = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (key == "carbon2.diffusivity" || key == "carbon2_diffusivity") {
+    const Real d = parse_config_real(key, val);
+    if (!std::isfinite(d) || d < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite and non-negative");
+    }
+    cfg.carbon2.diffusivity = d;
+    return true;
+  }
+  if (key == "carbon2.epithelial_boundary"
+      || key == "carbon2_epithelial_boundary") {
+    (void)parse_epithelial_boundary_mode(key, val);
+    cfg.carbon2.epithelial_boundary = val;
+    return true;
+  }
+  if (key == "carbon2.epithelial_transfer_coeff"
+      || key == "carbon2_epithelial_transfer_coeff") {
+    const Real coeff = parse_config_real(key, val);
+    if (!std::isfinite(coeff) || coeff < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite and non-negative");
+    }
+    cfg.carbon2.epithelial_transfer_coeff = coeff;
+    return true;
+  }
+  if (key == "carbon2.epithelial_flux"
+      || key == "carbon2_epithelial_flux") {
+    const Real flux = parse_config_real(key, val);
+    if (!std::isfinite(flux)) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite");
+    }
+    cfg.carbon2.epithelial_flux = flux;
     return true;
   }
   if (key == "oxygen.z_gradient" || key == "oxygen_z_gradient") {

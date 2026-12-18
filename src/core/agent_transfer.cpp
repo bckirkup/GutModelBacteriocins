@@ -40,6 +40,7 @@ struct AgentMetabolismXfer {
   double km_iron;
   double km_b12;
   double km_carbon;
+  double can_utilize_carbon2;
 };
 
 struct AgentLifecycleXfer {
@@ -84,6 +85,21 @@ struct AgentGenomeXfer {
 
 constexpr int32_t kAgentTransferV2Magic = -2;
 
+struct LegacyAgentMetabolismXfer {
+  double mu_max;
+  double mu_realized;
+  double biomass;
+  double maintenance;
+  double realized_fermentation_fraction;
+  double pending_growth_chemistry_biomass;
+  double respired_oxygen_rate;
+  std::array<double, NUM_RECEPTORS> receptor_expr;
+  std::array<double, NUM_RECEPTORS> receptor_expr_base;
+  double km_iron;
+  double km_b12;
+  double km_carbon;
+};
+
 struct LegacyAgentLifecycleXfer {
   int32_t state;
   double age;
@@ -97,7 +113,7 @@ struct LegacyAgentLifecycleXfer {
 struct LegacyAgentTransferData {
   AgentIdentityXfer identity;
   AgentSpatialXfer spatial;
-  AgentMetabolismXfer metabolism;
+  LegacyAgentMetabolismXfer metabolism;
   LegacyAgentLifecycleXfer lifecycle;
   AgentMotilityXfer motility;
   AgentGenomeXfer genome;
@@ -116,7 +132,21 @@ AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   AgentTransferData d{};
   d.identity = leg.identity;
   d.spatial = leg.spatial;
-  d.metabolism = leg.metabolism;
+  d.metabolism.mu_max = leg.metabolism.mu_max;
+  d.metabolism.mu_realized = leg.metabolism.mu_realized;
+  d.metabolism.biomass = leg.metabolism.biomass;
+  d.metabolism.maintenance = leg.metabolism.maintenance;
+  d.metabolism.realized_fermentation_fraction =
+      leg.metabolism.realized_fermentation_fraction;
+  d.metabolism.pending_growth_chemistry_biomass =
+      leg.metabolism.pending_growth_chemistry_biomass;
+  d.metabolism.respired_oxygen_rate = leg.metabolism.respired_oxygen_rate;
+  d.metabolism.receptor_expr = leg.metabolism.receptor_expr;
+  d.metabolism.receptor_expr_base = leg.metabolism.receptor_expr_base;
+  d.metabolism.km_iron = leg.metabolism.km_iron;
+  d.metabolism.km_b12 = leg.metabolism.km_b12;
+  d.metabolism.km_carbon = leg.metabolism.km_carbon;
+  d.metabolism.can_utilize_carbon2 = 0.0;
   d.lifecycle.state = leg.lifecycle.state;
   d.lifecycle.age = leg.lifecycle.age;
   d.lifecycle.sos_timer = leg.lifecycle.sos_timer;
@@ -179,6 +209,7 @@ void pack_agent(const Agent& a, AgentTransferData& d) {
   d.metabolism.km_iron = a.km.km_iron;
   d.metabolism.km_b12 = a.km.km_b12;
   d.metabolism.km_carbon = a.km.km_carbon;
+  d.metabolism.can_utilize_carbon2 = a.can_utilize_carbon2;
   d.lifecycle.state = static_cast<int32_t>(to_underlying(a.state));
   d.lifecycle.age = a.timers.age;
   d.lifecycle.sos_timer = a.timers.sos_timer;
@@ -259,6 +290,7 @@ Agent unpack_agent(const AgentTransferData& d, const BIClusterTransferData* bi_d
   a.km.km_iron = d.metabolism.km_iron;
   a.km.km_b12 = d.metabolism.km_b12;
   a.km.km_carbon = d.metabolism.km_carbon;
+  a.can_utilize_carbon2 = d.metabolism.can_utilize_carbon2;
   a.state = static_cast<PhenoState>(d.lifecycle.state);
   a.timers.age = d.lifecycle.age;
   a.timers.sos_timer = d.lifecycle.sos_timer;

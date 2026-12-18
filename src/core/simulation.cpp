@@ -213,6 +213,15 @@ Real fallback_mu_max(const SimulationConfig& cfg, Int type) {
   return 5.0e-4;
 }
 
+Real fallback_can_utilize_carbon2(const SimulationConfig& cfg, Int type) {
+  for (const auto& strain : cfg.initial_strains) {
+    if (strain.type == type) {
+      return std::clamp(strain.can_utilize_carbon2, 0.0, 1.0);
+    }
+  }
+  return 0.0;
+}
+
 std::vector<size_t> build_bi_offsets(const std::vector<Int>& num_bi_loci) {
   const size_t n = num_bi_loci.size();
   std::vector<size_t> offsets(n + 1, 0);
@@ -1111,6 +1120,13 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
     } else {
       a.mu_max = fallback_mu_max(cfg_, atoms.type[i]);
     }
+    if (i < atoms.can_utilize_carbon2.size()) {
+      a.can_utilize_carbon2 =
+          std::clamp(atoms.can_utilize_carbon2[i], 0.0, 1.0);
+    } else {
+      a.can_utilize_carbon2 =
+          fallback_can_utilize_carbon2(cfg_, atoms.type[i]);
+    }
     if (i < atoms.realized_fermentation_fraction.size()) {
       a.realized_fermentation_fraction =
           std::clamp(atoms.realized_fermentation_fraction[i], 0.0, 1.0);
@@ -1406,6 +1422,7 @@ Agent Simulation::create_strain_agent(
   Agent agent = Agent::create_default(agents_.next_tag(), strain.type, pos,
                                       strain.mu_max);
   agent.identity.owner_rank = domain_.rank();
+  agent.can_utilize_carbon2 = strain.can_utilize_carbon2;
   apply_founder_genotype(agent, strain, cfg_, founder_stream_id);
   if (tag_crypt) tag_crypt_resident(agent, advection_);
   if (cfg_.cell_bio.motility.enabled) {
@@ -1780,6 +1797,21 @@ bool Simulation::closure_violation(std::string& detail) {
             "species=carbon step={} reaction_clip={} tolerance={}",
             clock_.step_count, clip, tolerance);
       }
+    }
+  }
+  const Int carbon2 = chem_.find(species::CARBON2);
+  if (reaction_gate && !local_violation && carbon2 >= 0) {
+    const auto& flux = chem_.flux_accounting();
+    const Real demand2 = flux.uptake_demand_for_step(carbon2);
+    const Real clip2 = flux.reaction_clip_for_step(carbon2);
+    const Real tolerance2 =
+        cfg_.closure.reaction_clip_tolerance_fraction *
+        std::max(demand2, std::numeric_limits<Real>::epsilon());
+    if (clip2 > tolerance2) {
+      local_violation = true;
+      detail = std::format(
+          "species=carbon2 step={} reaction_clip={} tolerance={}",
+          clock_.step_count, clip2, tolerance2);
     }
   }
 #ifdef GUTIBM_MPI

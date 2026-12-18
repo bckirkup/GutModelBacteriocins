@@ -15,6 +15,7 @@ void test_round_trip_preserves_state() {
   a.flags.in_crypt = true;
   a.flags.microcin_penalty_applied = true;
   a.mu_realized = 1.2e-5;
+  a.can_utilize_carbon2 = 0.75;
   a.respired_oxygen_rate = 2.5e-19;
   a.motility.prev_ai2 = 3.5e-8;
   a.genome.toxin_affinity[to_underlying(ReceptorType::BtuB)] = 0.05;
@@ -41,6 +42,7 @@ void test_round_trip_preserves_state() {
   assert(b.flags.in_crypt == true);
   assert(b.flags.microcin_penalty_applied == true);
   assert(std::abs(b.mu_realized - a.mu_realized) < 1e-20);
+  assert(std::abs(b.can_utilize_carbon2 - a.can_utilize_carbon2) < 1e-15);
   assert(std::abs(b.respired_oxygen_rate - a.respired_oxygen_rate) < 1e-30);
   assert(std::abs(b.motility.prev_ai2 - a.motility.prev_ai2) < 1e-20);
   assert(b.genome.has_conjugative_plasmid == true);

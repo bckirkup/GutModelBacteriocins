@@ -1044,6 +1044,8 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
 #ifdef GUTIBM_HDF5
   const auto& chem = sim.chemical_field();
   const double mean_carbon = field_mean(chem, chem.find(species::CARBON));
+  const Int carbon2_idx = chem.find(species::CARBON2);
+  const double mean_carbon2 = (carbon2_idx >= 0) ? field_mean(chem, carbon2_idx) : 0.0;
   const double mean_iron = field_mean(chem, chem.find(species::IRON));
   const double mean_oxygen = field_mean(chem, chem.find(species::OXYGEN));
   const auto toxin_max = [&sim, &chem](const char* name) {
@@ -1405,6 +1407,9 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
 
   ensure_group(fid, group + "/chem", cfg_);
   write_scalar_dataset(fid, group + "/chem/mean_carbon", H5T_NATIVE_DOUBLE, &mean_carbon);
+  if (carbon2_idx >= 0) {
+    write_scalar_dataset(fid, group + "/chem/mean_carbon2", H5T_NATIVE_DOUBLE, &mean_carbon2);
+  }
   write_scalar_dataset(fid, group + "/chem/mean_iron", H5T_NATIVE_DOUBLE, &mean_iron);
   write_scalar_dataset(fid, group + "/chem/mean_oxygen", H5T_NATIVE_DOUBLE, &mean_oxygen);
   write_scalar_dataset(fid, group + "/chem/max_toxin_BtuB", H5T_NATIVE_DOUBLE, &max_btuB);
@@ -1660,6 +1665,7 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
   std::vector<double> z(static_cast<size_t>(n));
   std::vector<double> mu(static_cast<size_t>(n));
   std::vector<double> mu_max(static_cast<size_t>(n));
+  std::vector<double> can_utilize_carbon2(static_cast<size_t>(n));
   std::vector<double> realized_fermentation_fraction(static_cast<size_t>(n));
   std::vector<double> respired_oxygen_rate(static_cast<size_t>(n));
   std::vector<double> biomass(static_cast<size_t>(n));
@@ -1705,6 +1711,7 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
     z[idx] = a.x[2];
     mu[idx] = a.mu_realized;
     mu_max[idx] = a.mu_max;
+    can_utilize_carbon2[idx] = a.can_utilize_carbon2;
     realized_fermentation_fraction[idx] = a.realized_fermentation_fraction;
     respired_oxygen_rate[idx] = a.respired_oxygen_rate;
     biomass[idx] = a.biomass;
@@ -1758,6 +1765,8 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
   write_dataset_1d(fid, group + "/z", H5T_NATIVE_DOUBLE, z.data(), local_n, cfg_);
   write_dataset_1d(fid, group + "/mu_realized", H5T_NATIVE_DOUBLE, mu.data(), local_n, cfg_);
   write_dataset_1d(fid, group + "/mu_max", H5T_NATIVE_DOUBLE, mu_max.data(), local_n, cfg_);
+  write_dataset_1d(fid, group + "/can_utilize_carbon2", H5T_NATIVE_DOUBLE,
+                   can_utilize_carbon2.data(), local_n, cfg_);
   write_dataset_1d(fid, group + "/realized_fermentation_fraction",
                    H5T_NATIVE_DOUBLE, realized_fermentation_fraction.data(),
                    local_n, cfg_);

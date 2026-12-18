@@ -120,6 +120,7 @@ endfunction()
 gutibm_add_test(metabolic_mode test_metabolic_mode.cpp LABELS "unit;metabolism")
 gutibm_add_test(metabolism test_metabolism.cpp LABELS "unit;metabolism")
 gutibm_add_test(bulk_chemostat test_bulk_chemostat.cpp LABELS "unit;metabolism")
+gutibm_add_test(secondary_carbon test_secondary_carbon.cpp LABELS "unit;metabolism")
 
 # ── Fast unit tests (default CI gate) ────────────────────────────────────
 gutibm_add_test(assertions_enabled test_assertions_enabled.cpp LABELS "unit")

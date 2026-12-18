@@ -57,14 +57,16 @@ bool sum_reactions_with_optional_device(ChemistryPipelineInput& in,
 
 ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real dt) {
   ChemistryPipelineResult result;
+  const bool gpu_chem_enabled =
+      in.gpu_active && in.chem.find(species::CARBON2) < 0;
   bool reactions_on_device = false;
-  if (in.gpu_active) {
+  if (gpu_chem_enabled) {
     in.chem_gpu.sync_reactions_to_device(in.chem);
     reactions_on_device = true;
   }
 
   bool oxygen_on_gpu = false;
-  if (in.gpu_active) {
+  if (gpu_chem_enabled) {
     oxygen_on_gpu = gpu_solve_nutrient_depletion(
         in.agents_gpu, in.num_agents, in.chem_gpu, in.chem,
         in.oxygen, in.domain);
@@ -91,10 +93,10 @@ ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real 
     in.chem.flux_accounting().commit_agent_uptake_step();
   }
   bool applied_vbf_on_gpu = false;
-  if (in.gpu_active && !reactions_on_device) {
+  if (gpu_chem_enabled && !reactions_on_device) {
     in.chem_gpu.sync_reactions_to_device(in.chem);
   }
-  if (in.gpu_active) {
+  if (gpu_chem_enabled) {
     in.chem_gpu.reset_vbf_totals();
     applied_vbf_on_gpu = gpu_apply_vbf_coupling(
         in.chem_gpu, in.chem, in.domain, in.vbf,
@@ -168,7 +170,7 @@ ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real 
           oxygen, 0.0, 0.0, vbf_totals.oxygen_sink, 0.0);
     }
   }
-  if (in.gpu_active && applied_vbf_on_gpu) {
+  if (gpu_chem_enabled && applied_vbf_on_gpu) {
     in.chem_gpu.audit_reactions(in.chem);
     result.reactions_on_gpu = in.chem_gpu.apply_reactions(dt, in.domain);
     if (result.reactions_on_gpu) {
@@ -211,7 +213,7 @@ ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real 
     }
   }
 
-  if (in.gpu_active && result.reactions_on_gpu) {
+  if (gpu_chem_enabled && result.reactions_on_gpu) {
     if (in.delivery_mode) {
       result.delivery_on_gpu =
           in.chem.apply_diffusion_gpu(in.chem_gpu, in.domain, dt);
