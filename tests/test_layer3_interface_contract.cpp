@@ -12,6 +12,7 @@
 #include "error.h"
 #include "input_parser.h"
 #include "layer3_config.h"
+#include "path_utils.h"
 #include "segment.h"
 #include "types.h"
 
@@ -140,17 +141,14 @@ struct TempFileGuard {
   }
 };
 
-SimulationConfig parse_json_text(std::string_view json_text,
-                                 std::string_view stem) {
-  const std::filesystem::path path =
-      std::filesystem::temp_directory_path() /
-      std::format("gutibm_pr_a5_{}.json", stem);
+SimulationConfig parse_json_text(std::string_view json_text) {
+  const std::string path = gutibm::secure_temp_file("gutibm_pr_a5_cfg_");
   TempFileGuard guard{path};
   {
     std::ofstream ofs(path, std::ios::trunc);
     ofs << json_text;
   }
-  return InputParser::parse(path.string());
+  return InputParser::parse(path);
 }
 
 std::string read_text_file(const std::string& path) {
@@ -167,11 +165,8 @@ void test_layer3_area_scaling_and_outer_deposit() {
   constexpr Real kHorizon72h = 72.0 * 3600.0;
   SimulationConfig cfg = make_option_b_chain_config(kPatches, kHorizon72h);
 
-  const std::filesystem::path prov_file =
-      std::filesystem::temp_directory_path() /
-      "test_pr_a5_layer3_provenance.json";
-  TempFileGuard prov_guard{prov_file};
-  const std::string prov_path = prov_file.string();
+  const std::string prov_path = gutibm::secure_temp_file("gutibm_pr_a5_prov_");
+  TempFileGuard prov_guard{prov_path};
   cfg.layer3.provenance_file = prov_path;
 
   ColonicChain chain;
@@ -480,7 +475,7 @@ void test_layer3_config_parsing_and_validation() {
     }
   })";
 
-  const SimulationConfig parsed = parse_json_text(valid_json, "valid");
+  const SimulationConfig parsed = parse_json_text(valid_json);
   const Layer3Config& l3 = parsed.layer3;
   check(l3.enabled, "layer3.enabled must parse true");
   check(l3.use_patch_table_v2, "layer3.use_patch_table_v2 must parse true");
@@ -515,7 +510,7 @@ void test_layer3_config_parsing_and_validation() {
       "enabled": true,
       "deposit_stratum": "inner_direct"
     }
-  })", "inner_direct");
+  })");
   check(parsed_direct.layer3.deposit_stratum == DepositStratum::InnerDirect,
         "deposit_stratum=inner_direct must parse");
 
@@ -524,7 +519,7 @@ void test_layer3_config_parsing_and_validation() {
       []() {
         (void)parse_json_text(R"({
           "layer3": { "inner_penetration": 1.5 }
-        })", "bad_in_global");
+        })");
       },
       "layer3.inner_penetration=1.5 must throw ConfigError");
 
@@ -532,7 +527,7 @@ void test_layer3_config_parsing_and_validation() {
       []() {
         (void)parse_json_text(R"({
           "layer3": { "cecum_inner_penetration": 1.5 }
-        })", "bad_in_cecum");
+        })");
       },
       "layer3.cecum_inner_penetration=1.5 must throw ConfigError");
 
@@ -540,7 +535,7 @@ void test_layer3_config_parsing_and_validation() {
       []() {
         (void)parse_json_text(R"({
           "layer3": { "outer_retention": -0.25 }
-        })", "bad_out");
+        })");
       },
       "layer3.outer_retention=-0.25 must throw ConfigError");
 
@@ -548,7 +543,7 @@ void test_layer3_config_parsing_and_validation() {
       []() {
         (void)parse_json_text(R"({
           "layer3": { "deposit_stratum": "invalid_stratum" }
-        })", "bad_strat_global");
+        })");
       },
       "unknown layer3.deposit_stratum must throw ConfigError");
 
@@ -556,7 +551,7 @@ void test_layer3_config_parsing_and_validation() {
       []() {
         (void)parse_json_text(R"({
           "layer3": { "cecum_deposit_stratum": "lumen_bypass" }
-        })", "bad_strat_cecum");
+        })");
       },
       "unknown layer3.cecum_deposit_stratum must throw ConfigError");
 
