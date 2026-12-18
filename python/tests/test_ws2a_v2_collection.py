@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -119,6 +120,20 @@ def test_committed_snapshot_shape() -> None:
     assert len(summary_rows) == 280
     assert len({row["arm"] for row in summary_rows}) == 280
     assert series_rows == 280 * 289
+
+
+def test_snapshot_provenance_hashes_match_committed_files() -> None:
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    snapshot = repo_root / "experiments" / "spec14_sec8" / "workstream2a_v2_snapshot"
+    provenance = json.loads((snapshot / "snapshot_provenance.json").read_text())
+    expectations = {
+        "arm_metadata_csv_sha256": "arm_metadata.csv",
+        "per_arm_summary_csv_sha256": "per_arm_summary.csv",
+        "time_series_csv_gz_sha256": "time_series.csv.gz",
+    }
+
+    for key, filename in expectations.items():
+        assert hashlib.sha256((snapshot / filename).read_bytes()).hexdigest() == provenance[key]
 
 
 def test_failed_collection_gate_is_not_rendered_as_pass() -> None:
