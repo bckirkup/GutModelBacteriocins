@@ -13,6 +13,7 @@
 #include "error.h"
 #include "hdf5_test_helpers.h"
 
+#include <algorithm>
 #include <cassert>
 #include <array>
 #include <cmath>
@@ -22,6 +23,7 @@
 #include <iostream>
 #include <numbers>
 #include <string>
+#include <vector>
 
 #ifdef GUTIBM_MPI
 #include <mpi.h>
@@ -1503,6 +1505,142 @@ void test_multirank_closure_violation_is_synchronized() {
   }
 }
 
+void test_multirank_mixing_assigns_rank_distinct_positions() {
+  require_mpi_ranks(2);
+
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  SimulationConfig cfg = make_mpi_config(9001, 24);
+  cfg.culture_mix_positions_each_step = true;
+  cfg.enabled_fixes = {"receptor"};
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.advection.crypts_enabled = false;
+  Simulation sim;
+  sim.init(cfg);
+  sim.step(cfg.time.bio_dt);
+
+  std::vector<double> local_xyz;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    local_xyz.push_back(agent.x[0]);
+    local_xyz.push_back(agent.x[1]);
+    local_xyz.push_back(agent.x[2]);
+  }
+  const int local_n = static_cast<int>(local_xyz.size());
+  int nprocs = 1;
+  MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
+  std::vector<int> counts(static_cast<size_t>(nprocs), 0);
+  MPI_Allgather(&local_n, 1, MPI_INT, counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
+  std::vector<int> displs(static_cast<size_t>(nprocs), 0);
+  int total = 0;
+  for (int r = 0; r < nprocs; ++r) {
+    displs[static_cast<size_t>(r)] = total;
+    total += counts[static_cast<size_t>(r)];
+  }
+  std::vector<double> all_xyz(static_cast<size_t>(total), 0.0);
+  MPI_Allgatherv(local_xyz.data(), local_n, MPI_DOUBLE, all_xyz.data(),
+                 counts.data(), displs.data(), MPI_DOUBLE, MPI_COMM_WORLD);
+
+  const int n_cells = total / 3;
+  assert(n_cells > 0);
+  for (int i = 0; i < n_cells; ++i) {
+    for (int j = i + 1; j < n_cells; ++j) {
+      const bool same =
+          all_xyz[static_cast<size_t>(3 * i)] == all_xyz[static_cast<size_t>(3 * j)]
+          && all_xyz[static_cast<size_t>(3 * i + 1)]
+              == all_xyz[static_cast<size_t>(3 * j + 1)]
+          && all_xyz[static_cast<size_t>(3 * i + 2)]
+              == all_xyz[static_cast<size_t>(3 * j + 2)];
+      assert(!same);
+    }
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    std::cout << "  test_multirank_mixing_assigns_rank_distinct_positions: PASSED\n";
+  }
+}
+
+void test_multirank_mixing_refreshes_nuclease_samples() {
+  require_mpi_ranks(2);
+
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  SimulationConfig cfg = make_mpi_config(9002, 20);
+  cfg.culture_mix_positions_each_step = true;
+  cfg.enabled_fixes = {"bacteriocin", "receptor"};
+  cfg.fixes.bacteriocin.sos_basal_rate = 1.0;
+  cfg.fixes.bacteriocin.sos_lysis_prob = 1.0;
+  cfg.fixes.bacteriocin.sos_lysis_delay_mean_s = 60.0;
+  cfg.qssa.toxin_evaluation = "agents";
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.advection.crypts_enabled = false;
+  cfg.initial_strains[0].count = 8;
+  cfg.initial_strains[0].plasmids = {"ColE2"};
+  SimulationConfig::InitialStrain sensitive = cfg.initial_strains[0];
+  sensitive.type = 2;
+  sensitive.count = 16;
+  sensitive.plasmids.clear();
+  cfg.initial_strains.push_back(sensitive);
+  Simulation sim;
+  sim.init(cfg);
+
+  bool saw_nuclease = false;
+  for (int step = 0; step < 6; ++step) {
+    sim.step(cfg.time.bio_dt);
+    Real local_max = 0.0;
+    for (Int i = 0; i < sim.agents().size(); ++i) {
+      const Agent& agent = sim.agents()[i];
+      if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+      local_max = std::max(local_max, sim.qssa().sampled_nuclease_conc(i));
+    }
+    Real global_max = 0.0;
+    MPI_Allreduce(&local_max, &global_max, 1, MPI_DOUBLE, MPI_MAX,
+                  MPI_COMM_WORLD);
+    if (global_max > 0.0) {
+      saw_nuclease = true;
+      std::vector<Real> cached;
+      std::vector<TagID> tags;
+      for (Int i = 0; i < sim.agents().size(); ++i) {
+        const Agent& agent = sim.agents()[i];
+        if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+        tags.push_back(agent.identity.tag);
+        cached.push_back(sim.qssa().sampled_nuclease_conc(i));
+      }
+      // End-of-step refresh runs before the clock advances, so compare at
+      // the same burst age the mixed step used.
+      const Real refresh_time = sim.time() - cfg.time.bio_dt;
+      sim.qssa().solve_all_bacteriocin_fields(
+          sim.agents(), sim.toxin_bursts(), refresh_time, cfg.chem_env.protease,
+          sim.advection(), sim.chemical_field(), nullptr, false);
+      for (Int i = 0; i < sim.agents().size(); ++i) {
+        const Agent& agent = sim.agents()[i];
+        if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+        const auto it = std::find(tags.begin(), tags.end(), agent.identity.tag);
+        assert(it != tags.end());
+        const Real refreshed = sim.qssa().sampled_nuclease_conc(i);
+        const Real previous = cached[static_cast<size_t>(it - tags.begin())];
+        assert(std::abs(refreshed - previous)
+               <= 1.0e-12 * std::max(1.0, std::abs(refreshed)));
+      }
+      break;
+    }
+  }
+  int local_saw = saw_nuclease ? 1 : 0;
+  int global_saw = 0;
+  MPI_Allreduce(&local_saw, &global_saw, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+  assert(global_saw == 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    std::cout << "  test_multirank_mixing_refreshes_nuclease_samples: PASSED\n";
+  }
+}
+
 void test_multirank_prophage_founder_parity_and_migration() {
   require_mpi_ranks(2);
 
@@ -1677,6 +1815,8 @@ int main(int argc, char** argv) {
   test_adaptive_dt_is_rank_identical();
   test_multirank_immigration_ownership();
   test_multirank_closure_violation_is_synchronized();
+  test_multirank_mixing_assigns_rank_distinct_positions();
+  test_multirank_mixing_refreshes_nuclease_samples();
   test_multirank_prophage_founder_parity_and_migration();
 #ifdef GUTIBM_HDF5
   test_global_event_counter_reduction();
