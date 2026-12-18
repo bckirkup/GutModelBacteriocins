@@ -109,6 +109,20 @@ def load_daily_records(ensemble_dir: Path) -> dict[int, list[dict[str, Any]]]:
     return records
 
 
+def filter_records_to_manifest(
+    records: dict[int, list[dict[str, Any]]],
+    manifest: dict[str, Any],
+) -> dict[int, list[dict[str, Any]]]:
+    manifest_seeds = manifest.get("seeds")
+    if not manifest_seeds:
+        return records
+    seeds = [int(seed) for seed in manifest_seeds]
+    missing = [seed for seed in seeds if seed not in records]
+    if missing:
+        raise ValueError(f"manifest seeds lack daily lineage rows: {missing}")
+    return {seed: records[seed] for seed in seeds}
+
+
 def aggregate_genotype_counts(row: dict[str, Any], region: str) -> np.ndarray:
     counts = np.zeros(len(GENOTYPES), dtype=np.float64)
     index = {genotype: i for i, genotype in enumerate(GENOTYPES)}
@@ -984,7 +998,12 @@ def analyze(
         benchmark_candidate = validate_path_syntax(benchmark_path)
         if benchmark_candidate.exists():
             validated_benchmark_path = validate_input_path(benchmark_candidate)
-    records = load_daily_records(ensemble_dir)
+    manifest_path = ensemble_dir / "ensemble_manifest.json"
+    raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    manifest = dict(raw_manifest)
+    if "binary" in manifest:
+        manifest["binary"] = binary_provenance(raw_manifest)
+    records = filter_records_to_manifest(load_daily_records(ensemble_dir), raw_manifest)
     seeds = sorted(records)
     horizon_days = max(len(rows) for rows in records.values())
     if any(len(rows) != horizon_days for rows in records.values()):
@@ -992,11 +1011,6 @@ def analyze(
     if horizon_days < 365:
         raise ValueError("operator-ready scoring requires a 365-day daily horizon")
 
-    manifest_path = ensemble_dir / "ensemble_manifest.json"
-    raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    manifest = dict(raw_manifest)
-    if "binary" in manifest:
-        manifest["binary"] = binary_provenance(raw_manifest)
     ensemble_summary_path = ensemble_dir / "ensemble_run_summary.json"
     ensemble_summary = json.loads(ensemble_summary_path.read_text(encoding="utf-8")) if ensemble_summary_path.is_file() else None
     benchmark = json.loads(validated_benchmark_path.read_text(encoding="utf-8")) if validated_benchmark_path is not None else None

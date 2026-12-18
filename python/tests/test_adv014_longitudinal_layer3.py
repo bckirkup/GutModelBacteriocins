@@ -102,6 +102,14 @@ def test_binary_provenance_rejects_manifest_paths_outside_repo(analyzer) -> None
     assert inside["expected_source_sha_embedded"] is False
 
 
+def test_manifest_seed_filter_excludes_stale_seed_rows(analyzer) -> None:
+    records = {11: [{"day": 1}], 12: [{"day": 1}], 13: [{"day": 1}]}
+    filtered = analyzer.filter_records_to_manifest(records, {"seeds": [11, 12]})
+    assert sorted(filtered) == [11, 12]
+    with pytest.raises(ValueError, match="manifest seeds lack daily lineage rows"):
+        analyzer.filter_records_to_manifest(records, {"seeds": [11, 14]})
+
+
 def test_censored_long07_series_counts_as_nonstationary_not_excluded(analyzer) -> None:
     series = np.full(365, 0.25)
     series[100] = 0.0
