@@ -1,0 +1,1964 @@
+{
+ "rows": [
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261201",
+   "array_index": 0,
+   "download_rc": 0,
+   "output_bytes": 27059581,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/0/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261202",
+   "array_index": 1,
+   "download_rc": 0,
+   "output_bytes": 26559421,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/1/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261203",
+   "array_index": 2,
+   "download_rc": 0,
+   "output_bytes": 25520274,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/2/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261204",
+   "array_index": 3,
+   "download_rc": 0,
+   "output_bytes": 24759516,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/3/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261205",
+   "array_index": 4,
+   "download_rc": 0,
+   "output_bytes": 25625058,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/4/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261206",
+   "array_index": 5,
+   "download_rc": 0,
+   "output_bytes": 25426034,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/5/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261207",
+   "array_index": 6,
+   "download_rc": 0,
+   "output_bytes": 27063960,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/6/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261208",
+   "array_index": 7,
+   "download_rc": 0,
+   "output_bytes": 26338519,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/7/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261209",
+   "array_index": 8,
+   "download_rc": 0,
+   "output_bytes": 26311946,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/8/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261210",
+   "array_index": 9,
+   "download_rc": 0,
+   "output_bytes": 25259677,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/9/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261211",
+   "array_index": 10,
+   "download_rc": 0,
+   "output_bytes": 24497061,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/10/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261212",
+   "array_index": 11,
+   "download_rc": 0,
+   "output_bytes": 22850978,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/11/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261213",
+   "array_index": 12,
+   "download_rc": 0,
+   "output_bytes": 26289630,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/12/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261214",
+   "array_index": 13,
+   "download_rc": 0,
+   "output_bytes": 25710636,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/13/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261215",
+   "array_index": 14,
+   "download_rc": 0,
+   "output_bytes": 24978235,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/14/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261216",
+   "array_index": 15,
+   "download_rc": 0,
+   "output_bytes": 24841565,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/15/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261217",
+   "array_index": 16,
+   "download_rc": 0,
+   "output_bytes": 25198116,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/16/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261218",
+   "array_index": 17,
+   "download_rc": 0,
+   "output_bytes": 24802181,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/17/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261219",
+   "array_index": 18,
+   "download_rc": 0,
+   "output_bytes": 25693872,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/18/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_shared_null_null_s20261220",
+   "array_index": 19,
+   "download_rc": 0,
+   "output_bytes": 24902766,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/19/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261201",
+   "array_index": 20,
+   "download_rc": 0,
+   "output_bytes": 25356948,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/20/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261201",
+   "array_index": 21,
+   "download_rc": 0,
+   "output_bytes": 26140343,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/21/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261202",
+   "array_index": 22,
+   "download_rc": 0,
+   "output_bytes": 24004475,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/22/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261202",
+   "array_index": 23,
+   "download_rc": 0,
+   "output_bytes": 26607024,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/23/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261203",
+   "array_index": 24,
+   "download_rc": 0,
+   "output_bytes": 26587489,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/24/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261203",
+   "array_index": 25,
+   "download_rc": 0,
+   "output_bytes": 24680217,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/25/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261204",
+   "array_index": 26,
+   "download_rc": 0,
+   "output_bytes": 24021562,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/26/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261204",
+   "array_index": 27,
+   "download_rc": 0,
+   "output_bytes": 25077761,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/27/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261205",
+   "array_index": 28,
+   "download_rc": 0,
+   "output_bytes": 24067788,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/28/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261205",
+   "array_index": 29,
+   "download_rc": 0,
+   "output_bytes": 24943671,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/29/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261206",
+   "array_index": 30,
+   "download_rc": 0,
+   "output_bytes": 24842800,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/30/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261206",
+   "array_index": 31,
+   "download_rc": 0,
+   "output_bytes": 24540688,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/31/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261207",
+   "array_index": 32,
+   "download_rc": 0,
+   "output_bytes": 24876265,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/32/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261207",
+   "array_index": 33,
+   "download_rc": 0,
+   "output_bytes": 27947112,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/33/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261208",
+   "array_index": 34,
+   "download_rc": 0,
+   "output_bytes": 26994005,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/34/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261208",
+   "array_index": 35,
+   "download_rc": 0,
+   "output_bytes": 28710360,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/35/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261209",
+   "array_index": 36,
+   "download_rc": 0,
+   "output_bytes": 24621645,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/36/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261209",
+   "array_index": 37,
+   "download_rc": 0,
+   "output_bytes": 25723357,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/37/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261210",
+   "array_index": 38,
+   "download_rc": 0,
+   "output_bytes": 23646851,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/38/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261210",
+   "array_index": 39,
+   "download_rc": 0,
+   "output_bytes": 25621398,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/39/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261211",
+   "array_index": 40,
+   "download_rc": 0,
+   "output_bytes": 25321264,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/40/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261211",
+   "array_index": 41,
+   "download_rc": 0,
+   "output_bytes": 24760116,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/41/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261212",
+   "array_index": 42,
+   "download_rc": 0,
+   "output_bytes": 23036729,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/42/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261212",
+   "array_index": 43,
+   "download_rc": 0,
+   "output_bytes": 25061011,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/43/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261213",
+   "array_index": 44,
+   "download_rc": 0,
+   "output_bytes": 24060665,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/44/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261213",
+   "array_index": 45,
+   "download_rc": 0,
+   "output_bytes": 26668523,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/45/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261214",
+   "array_index": 46,
+   "download_rc": 0,
+   "output_bytes": 25353867,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/46/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261214",
+   "array_index": 47,
+   "download_rc": 0,
+   "output_bytes": 25412060,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/47/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261215",
+   "array_index": 48,
+   "download_rc": 0,
+   "output_bytes": 23608780,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/48/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261215",
+   "array_index": 49,
+   "download_rc": 0,
+   "output_bytes": 23062669,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/49/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261216",
+   "array_index": 50,
+   "download_rc": 0,
+   "output_bytes": 25306484,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/50/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261216",
+   "array_index": 51,
+   "download_rc": 0,
+   "output_bytes": 27043379,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/51/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261217",
+   "array_index": 52,
+   "download_rc": 0,
+   "output_bytes": 23291864,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/52/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261217",
+   "array_index": 53,
+   "download_rc": 0,
+   "output_bytes": 22946317,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/53/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261218",
+   "array_index": 54,
+   "download_rc": 0,
+   "output_bytes": 25269859,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/54/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261218",
+   "array_index": 55,
+   "download_rc": 0,
+   "output_bytes": 24497242,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/55/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261219",
+   "array_index": 56,
+   "download_rc": 0,
+   "output_bytes": 24964862,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/56/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261219",
+   "array_index": 57,
+   "download_rc": 0,
+   "output_bytes": 28351149,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/57/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_producer_s20261220",
+   "array_index": 58,
+   "download_rc": 0,
+   "output_bytes": 25320976,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/58/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff1pM_kill_null_s20261220",
+   "array_index": 59,
+   "download_rc": 0,
+   "output_bytes": 25863703,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/59/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261201",
+   "array_index": 60,
+   "download_rc": 0,
+   "output_bytes": 25518832,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/60/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261201",
+   "array_index": 61,
+   "download_rc": 0,
+   "output_bytes": 26139645,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/61/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261202",
+   "array_index": 62,
+   "download_rc": 0,
+   "output_bytes": 25285690,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/62/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261202",
+   "array_index": 63,
+   "download_rc": 0,
+   "output_bytes": 26605176,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/63/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261203",
+   "array_index": 64,
+   "download_rc": 0,
+   "output_bytes": 24023042,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/64/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261203",
+   "array_index": 65,
+   "download_rc": 0,
+   "output_bytes": 24688176,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/65/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261204",
+   "array_index": 66,
+   "download_rc": 0,
+   "output_bytes": 25687637,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/66/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261204",
+   "array_index": 67,
+   "download_rc": 0,
+   "output_bytes": 25081507,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/67/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261205",
+   "array_index": 68,
+   "download_rc": 0,
+   "output_bytes": 25900810,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/68/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261205",
+   "array_index": 69,
+   "download_rc": 0,
+   "output_bytes": 24938740,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/69/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261206",
+   "array_index": 70,
+   "download_rc": 0,
+   "output_bytes": 25946512,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/70/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261206",
+   "array_index": 71,
+   "download_rc": 0,
+   "output_bytes": 24540673,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/71/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261207",
+   "array_index": 72,
+   "download_rc": 0,
+   "output_bytes": 25578524,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/72/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261207",
+   "array_index": 73,
+   "download_rc": 0,
+   "output_bytes": 27957793,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/73/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261208",
+   "array_index": 74,
+   "download_rc": 0,
+   "output_bytes": 27587522,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/74/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261208",
+   "array_index": 75,
+   "download_rc": 0,
+   "output_bytes": 28711639,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/75/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261209",
+   "array_index": 76,
+   "download_rc": 0,
+   "output_bytes": 27095040,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/76/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261209",
+   "array_index": 77,
+   "download_rc": 0,
+   "output_bytes": 25719863,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/77/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261210",
+   "array_index": 78,
+   "download_rc": 0,
+   "output_bytes": 24371928,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/78/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261210",
+   "array_index": 79,
+   "download_rc": 0,
+   "output_bytes": 25617908,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/79/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261211",
+   "array_index": 80,
+   "download_rc": 0,
+   "output_bytes": 24698086,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/80/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261211",
+   "array_index": 81,
+   "download_rc": 0,
+   "output_bytes": 24757536,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/81/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261212",
+   "array_index": 82,
+   "download_rc": 0,
+   "output_bytes": 23964639,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/82/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261212",
+   "array_index": 83,
+   "download_rc": 0,
+   "output_bytes": 25062328,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/83/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261213",
+   "array_index": 84,
+   "download_rc": 0,
+   "output_bytes": 25755251,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/84/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261213",
+   "array_index": 85,
+   "download_rc": 0,
+   "output_bytes": 26666364,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/85/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261214",
+   "array_index": 86,
+   "download_rc": 0,
+   "output_bytes": 23943750,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/86/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261214",
+   "array_index": 87,
+   "download_rc": 0,
+   "output_bytes": 25407713,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/87/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261215",
+   "array_index": 88,
+   "download_rc": 0,
+   "output_bytes": 25783300,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/88/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261215",
+   "array_index": 89,
+   "download_rc": 0,
+   "output_bytes": 23061230,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/89/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261216",
+   "array_index": 90,
+   "download_rc": 0,
+   "output_bytes": 25681490,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/90/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261216",
+   "array_index": 91,
+   "download_rc": 0,
+   "output_bytes": 27038936,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/91/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261217",
+   "array_index": 92,
+   "download_rc": 0,
+   "output_bytes": 23331587,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/92/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261217",
+   "array_index": 93,
+   "download_rc": 0,
+   "output_bytes": 22944331,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/93/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261218",
+   "array_index": 94,
+   "download_rc": 0,
+   "output_bytes": 24876371,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/94/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261218",
+   "array_index": 95,
+   "download_rc": 0,
+   "output_bytes": 24499528,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/95/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261219",
+   "array_index": 96,
+   "download_rc": 0,
+   "output_bytes": 26730510,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/96/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261219",
+   "array_index": 97,
+   "download_rc": 0,
+   "output_bytes": 28350383,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/97/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_producer_s20261220",
+   "array_index": 98,
+   "download_rc": 0,
+   "output_bytes": 25330020,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/98/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff3nM_kill_null_s20261220",
+   "array_index": 99,
+   "download_rc": 0,
+   "output_bytes": 25861357,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/99/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261201",
+   "array_index": 100,
+   "download_rc": 0,
+   "output_bytes": 26370523,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/100/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261201",
+   "array_index": 101,
+   "download_rc": 0,
+   "output_bytes": 26138340,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/101/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261202",
+   "array_index": 102,
+   "download_rc": 0,
+   "output_bytes": 25979956,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/102/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261202",
+   "array_index": 103,
+   "download_rc": 0,
+   "output_bytes": 26599928,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/103/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261203",
+   "array_index": 104,
+   "download_rc": 0,
+   "output_bytes": 26478621,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/104/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261203",
+   "array_index": 105,
+   "download_rc": 0,
+   "output_bytes": 24682672,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/105/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261204",
+   "array_index": 106,
+   "download_rc": 0,
+   "output_bytes": 26727911,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/106/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261204",
+   "array_index": 107,
+   "download_rc": 0,
+   "output_bytes": 25074148,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/107/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261205",
+   "array_index": 108,
+   "download_rc": 0,
+   "output_bytes": 28180030,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/108/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261205",
+   "array_index": 109,
+   "download_rc": 0,
+   "output_bytes": 24943668,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/109/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261206",
+   "array_index": 110,
+   "download_rc": 0,
+   "output_bytes": 27785077,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/110/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261206",
+   "array_index": 111,
+   "download_rc": 0,
+   "output_bytes": 24536929,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/111/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261207",
+   "array_index": 112,
+   "download_rc": 0,
+   "output_bytes": 27328978,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/112/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261207",
+   "array_index": 113,
+   "download_rc": 0,
+   "output_bytes": 27955103,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/113/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261208",
+   "array_index": 114,
+   "download_rc": 0,
+   "output_bytes": 27823346,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/114/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261208",
+   "array_index": 115,
+   "download_rc": 0,
+   "output_bytes": 28707201,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/115/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261209",
+   "array_index": 116,
+   "download_rc": 0,
+   "output_bytes": 26674984,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/116/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261209",
+   "array_index": 117,
+   "download_rc": 0,
+   "output_bytes": 25714137,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/117/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261210",
+   "array_index": 118,
+   "download_rc": 0,
+   "output_bytes": 26442441,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/118/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261210",
+   "array_index": 119,
+   "download_rc": 0,
+   "output_bytes": 25621498,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/119/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261211",
+   "array_index": 120,
+   "download_rc": 0,
+   "output_bytes": 25751454,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/120/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261211",
+   "array_index": 121,
+   "download_rc": 0,
+   "output_bytes": 24756285,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/121/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261212",
+   "array_index": 122,
+   "download_rc": 0,
+   "output_bytes": 23962172,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/122/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261212",
+   "array_index": 123,
+   "download_rc": 0,
+   "output_bytes": 25065506,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/123/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261213",
+   "array_index": 124,
+   "download_rc": 0,
+   "output_bytes": 25699647,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/124/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261213",
+   "array_index": 125,
+   "download_rc": 0,
+   "output_bytes": 26670163,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/125/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261214",
+   "array_index": 126,
+   "download_rc": 0,
+   "output_bytes": 25264564,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/126/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261214",
+   "array_index": 127,
+   "download_rc": 0,
+   "output_bytes": 25413309,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/127/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261215",
+   "array_index": 128,
+   "download_rc": 0,
+   "output_bytes": 25178258,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/128/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261215",
+   "array_index": 129,
+   "download_rc": 0,
+   "output_bytes": 23060023,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/129/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261216",
+   "array_index": 130,
+   "download_rc": 0,
+   "output_bytes": 27993473,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/130/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261216",
+   "array_index": 131,
+   "download_rc": 0,
+   "output_bytes": 27039250,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/131/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261217",
+   "array_index": 132,
+   "download_rc": 0,
+   "output_bytes": 23731675,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/132/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261217",
+   "array_index": 133,
+   "download_rc": 0,
+   "output_bytes": 22943923,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/133/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261218",
+   "array_index": 134,
+   "download_rc": 0,
+   "output_bytes": 24594202,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/134/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261218",
+   "array_index": 135,
+   "download_rc": 0,
+   "output_bytes": 24498308,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/135/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261219",
+   "array_index": 136,
+   "download_rc": 0,
+   "output_bytes": 25903589,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/136/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261219",
+   "array_index": 137,
+   "download_rc": 0,
+   "output_bytes": 28352427,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/137/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_producer_s20261220",
+   "array_index": 138,
+   "download_rc": 0,
+   "output_bytes": 26729153,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/138/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_corrinoid_bridge_legacy_eff44p3nM_kill_null_s20261220",
+   "array_index": 139,
+   "download_rc": 0,
+   "output_bytes": 25854878,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/139/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261201",
+   "array_index": 140,
+   "download_rc": 0,
+   "output_bytes": 25291738,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/140/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261201",
+   "array_index": 141,
+   "download_rc": 0,
+   "output_bytes": 26165754,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/141/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261202",
+   "array_index": 142,
+   "download_rc": 0,
+   "output_bytes": 27524691,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/142/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261202",
+   "array_index": 143,
+   "download_rc": 0,
+   "output_bytes": 29409892,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/143/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261203",
+   "array_index": 144,
+   "download_rc": 0,
+   "output_bytes": 25921945,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/144/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261203",
+   "array_index": 145,
+   "download_rc": 0,
+   "output_bytes": 25952760,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/145/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261204",
+   "array_index": 146,
+   "download_rc": 0,
+   "output_bytes": 24935757,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/146/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261204",
+   "array_index": 147,
+   "download_rc": 0,
+   "output_bytes": 25088054,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/147/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261205",
+   "array_index": 148,
+   "download_rc": 0,
+   "output_bytes": 28849436,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/148/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261205",
+   "array_index": 149,
+   "download_rc": 0,
+   "output_bytes": 29396116,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/149/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261206",
+   "array_index": 150,
+   "download_rc": 0,
+   "output_bytes": 25151540,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/150/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261206",
+   "array_index": 151,
+   "download_rc": 0,
+   "output_bytes": 24897962,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/151/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261207",
+   "array_index": 152,
+   "download_rc": 0,
+   "output_bytes": 24637180,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/152/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261207",
+   "array_index": 153,
+   "download_rc": 0,
+   "output_bytes": 25486298,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/153/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261208",
+   "array_index": 154,
+   "download_rc": 0,
+   "output_bytes": 28750422,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/154/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261208",
+   "array_index": 155,
+   "download_rc": 0,
+   "output_bytes": 29157413,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/155/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261209",
+   "array_index": 156,
+   "download_rc": 0,
+   "output_bytes": 27000013,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/156/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261209",
+   "array_index": 157,
+   "download_rc": 0,
+   "output_bytes": 27234545,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/157/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261210",
+   "array_index": 158,
+   "download_rc": 0,
+   "output_bytes": 24849596,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/158/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261210",
+   "array_index": 159,
+   "download_rc": 0,
+   "output_bytes": 24802105,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/159/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261211",
+   "array_index": 160,
+   "download_rc": 0,
+   "output_bytes": 23690583,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/160/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261211",
+   "array_index": 161,
+   "download_rc": 0,
+   "output_bytes": 23450261,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/161/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261212",
+   "array_index": 162,
+   "download_rc": 0,
+   "output_bytes": 22233891,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/162/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261212",
+   "array_index": 163,
+   "download_rc": 0,
+   "output_bytes": 21967434,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/163/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261213",
+   "array_index": 164,
+   "download_rc": 0,
+   "output_bytes": 25888480,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/164/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261213",
+   "array_index": 165,
+   "download_rc": 0,
+   "output_bytes": 26701304,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/165/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261214",
+   "array_index": 166,
+   "download_rc": 0,
+   "output_bytes": 24671168,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/166/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261214",
+   "array_index": 167,
+   "download_rc": 0,
+   "output_bytes": 24163131,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/167/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261215",
+   "array_index": 168,
+   "download_rc": 0,
+   "output_bytes": 26252704,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/168/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261215",
+   "array_index": 169,
+   "download_rc": 0,
+   "output_bytes": 25171843,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/169/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261216",
+   "array_index": 170,
+   "download_rc": 0,
+   "output_bytes": 27476549,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/170/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261216",
+   "array_index": 171,
+   "download_rc": 0,
+   "output_bytes": 27888218,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/171/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261217",
+   "array_index": 172,
+   "download_rc": 0,
+   "output_bytes": 24833991,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/172/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261217",
+   "array_index": 173,
+   "download_rc": 0,
+   "output_bytes": 25113172,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/173/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261218",
+   "array_index": 174,
+   "download_rc": 0,
+   "output_bytes": 24680974,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/174/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261218",
+   "array_index": 175,
+   "download_rc": 0,
+   "output_bytes": 26494562,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/175/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261219",
+   "array_index": 176,
+   "download_rc": 0,
+   "output_bytes": 26812972,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/176/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261219",
+   "array_index": 177,
+   "download_rc": 0,
+   "output_bytes": 25728624,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/177/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_producer_s20261220",
+   "array_index": 178,
+   "download_rc": 0,
+   "output_bytes": 25903688,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/178/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_sos_timing_attenuation_eff1pM_kill_null_s20261220",
+   "array_index": 179,
+   "download_rc": 0,
+   "output_bytes": 26924708,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/179/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261201",
+   "array_index": 180,
+   "download_rc": 0,
+   "output_bytes": 20628636,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/180/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261201",
+   "array_index": 181,
+   "download_rc": 0,
+   "output_bytes": 20725602,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/181/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261201",
+   "array_index": 182,
+   "download_rc": 0,
+   "output_bytes": 20618973,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/182/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261201",
+   "array_index": 183,
+   "download_rc": 0,
+   "output_bytes": 20724072,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/183/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261201",
+   "array_index": 184,
+   "download_rc": 0,
+   "output_bytes": 20572317,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/184/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261202",
+   "array_index": 185,
+   "download_rc": 0,
+   "output_bytes": 19849340,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/185/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261202",
+   "array_index": 186,
+   "download_rc": 0,
+   "output_bytes": 20152620,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/186/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261202",
+   "array_index": 187,
+   "download_rc": 0,
+   "output_bytes": 20246575,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/187/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261202",
+   "array_index": 188,
+   "download_rc": 0,
+   "output_bytes": 20147422,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/188/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261202",
+   "array_index": 189,
+   "download_rc": 0,
+   "output_bytes": 19904191,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/189/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261203",
+   "array_index": 190,
+   "download_rc": 0,
+   "output_bytes": 19876069,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/190/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261203",
+   "array_index": 191,
+   "download_rc": 0,
+   "output_bytes": 20113831,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/191/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261203",
+   "array_index": 192,
+   "download_rc": 0,
+   "output_bytes": 20144109,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/192/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261203",
+   "array_index": 193,
+   "download_rc": 0,
+   "output_bytes": 20110952,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/193/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261203",
+   "array_index": 194,
+   "download_rc": 0,
+   "output_bytes": 19851926,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/194/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261204",
+   "array_index": 195,
+   "download_rc": 0,
+   "output_bytes": 20122037,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/195/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261204",
+   "array_index": 196,
+   "download_rc": 0,
+   "output_bytes": 19963962,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/196/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261204",
+   "array_index": 197,
+   "download_rc": 0,
+   "output_bytes": 19983514,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/197/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261204",
+   "array_index": 198,
+   "download_rc": 0,
+   "output_bytes": 19968346,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/198/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261204",
+   "array_index": 199,
+   "download_rc": 0,
+   "output_bytes": 20256250,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/199/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261205",
+   "array_index": 200,
+   "download_rc": 0,
+   "output_bytes": 20000251,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/200/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261205",
+   "array_index": 201,
+   "download_rc": 0,
+   "output_bytes": 19697582,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/201/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261205",
+   "array_index": 202,
+   "download_rc": 0,
+   "output_bytes": 19930233,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/202/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261205",
+   "array_index": 203,
+   "download_rc": 0,
+   "output_bytes": 19697193,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/203/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261205",
+   "array_index": 204,
+   "download_rc": 0,
+   "output_bytes": 19720691,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/204/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261206",
+   "array_index": 205,
+   "download_rc": 0,
+   "output_bytes": 20166958,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/205/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261206",
+   "array_index": 206,
+   "download_rc": 0,
+   "output_bytes": 20142758,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/206/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261206",
+   "array_index": 207,
+   "download_rc": 0,
+   "output_bytes": 20189612,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/207/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261206",
+   "array_index": 208,
+   "download_rc": 0,
+   "output_bytes": 20137392,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/208/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261206",
+   "array_index": 209,
+   "download_rc": 0,
+   "output_bytes": 20130942,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/209/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261207",
+   "array_index": 210,
+   "download_rc": 0,
+   "output_bytes": 19922186,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/210/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261207",
+   "array_index": 211,
+   "download_rc": 0,
+   "output_bytes": 20271167,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/211/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261207",
+   "array_index": 212,
+   "download_rc": 0,
+   "output_bytes": 20336500,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/212/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261207",
+   "array_index": 213,
+   "download_rc": 0,
+   "output_bytes": 20272490,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/213/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261207",
+   "array_index": 214,
+   "download_rc": 0,
+   "output_bytes": 20175557,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/214/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261208",
+   "array_index": 215,
+   "download_rc": 0,
+   "output_bytes": 20270434,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/215/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261208",
+   "array_index": 216,
+   "download_rc": 0,
+   "output_bytes": 20085888,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/216/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261208",
+   "array_index": 217,
+   "download_rc": 0,
+   "output_bytes": 20421769,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/217/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261208",
+   "array_index": 218,
+   "download_rc": 0,
+   "output_bytes": 20085147,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/218/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261208",
+   "array_index": 219,
+   "download_rc": 0,
+   "output_bytes": 20386538,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/219/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261209",
+   "array_index": 220,
+   "download_rc": 0,
+   "output_bytes": 20033830,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/220/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261209",
+   "array_index": 221,
+   "download_rc": 0,
+   "output_bytes": 20738374,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/221/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261209",
+   "array_index": 222,
+   "download_rc": 0,
+   "output_bytes": 20466885,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/222/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261209",
+   "array_index": 223,
+   "download_rc": 0,
+   "output_bytes": 20735631,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/223/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261209",
+   "array_index": 224,
+   "download_rc": 0,
+   "output_bytes": 20243283,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/224/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261210",
+   "array_index": 225,
+   "download_rc": 0,
+   "output_bytes": 20330217,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/225/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261210",
+   "array_index": 226,
+   "download_rc": 0,
+   "output_bytes": 20530151,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/226/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261210",
+   "array_index": 227,
+   "download_rc": 0,
+   "output_bytes": 20548883,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/227/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261210",
+   "array_index": 228,
+   "download_rc": 0,
+   "output_bytes": 20531679,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/228/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261210",
+   "array_index": 229,
+   "download_rc": 0,
+   "output_bytes": 20097932,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/229/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261211",
+   "array_index": 230,
+   "download_rc": 0,
+   "output_bytes": 19935515,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/230/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261211",
+   "array_index": 231,
+   "download_rc": 0,
+   "output_bytes": 20096695,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/231/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261211",
+   "array_index": 232,
+   "download_rc": 0,
+   "output_bytes": 20319574,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/232/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261211",
+   "array_index": 233,
+   "download_rc": 0,
+   "output_bytes": 20096510,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/233/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261211",
+   "array_index": 234,
+   "download_rc": 0,
+   "output_bytes": 20163315,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/234/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261212",
+   "array_index": 235,
+   "download_rc": 0,
+   "output_bytes": 19687995,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/235/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261212",
+   "array_index": 236,
+   "download_rc": 0,
+   "output_bytes": 20084836,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/236/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261212",
+   "array_index": 237,
+   "download_rc": 0,
+   "output_bytes": 20492731,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/237/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261212",
+   "array_index": 238,
+   "download_rc": 0,
+   "output_bytes": 20079544,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/238/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261212",
+   "array_index": 239,
+   "download_rc": 0,
+   "output_bytes": 19868589,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/239/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261213",
+   "array_index": 240,
+   "download_rc": 0,
+   "output_bytes": 20483035,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/240/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261213",
+   "array_index": 241,
+   "download_rc": 0,
+   "output_bytes": 20180493,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/241/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261213",
+   "array_index": 242,
+   "download_rc": 0,
+   "output_bytes": 20478405,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/242/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261213",
+   "array_index": 243,
+   "download_rc": 0,
+   "output_bytes": 20181104,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/243/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261213",
+   "array_index": 244,
+   "download_rc": 0,
+   "output_bytes": 20195671,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/244/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261214",
+   "array_index": 245,
+   "download_rc": 0,
+   "output_bytes": 20530568,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/245/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261214",
+   "array_index": 246,
+   "download_rc": 0,
+   "output_bytes": 20949789,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/246/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261214",
+   "array_index": 247,
+   "download_rc": 0,
+   "output_bytes": 20645035,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/247/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261214",
+   "array_index": 248,
+   "download_rc": 0,
+   "output_bytes": 20950004,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/248/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261214",
+   "array_index": 249,
+   "download_rc": 0,
+   "output_bytes": 20325277,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/249/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261215",
+   "array_index": 250,
+   "download_rc": 0,
+   "output_bytes": 20065822,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/250/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261215",
+   "array_index": 251,
+   "download_rc": 0,
+   "output_bytes": 20585115,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/251/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261215",
+   "array_index": 252,
+   "download_rc": 0,
+   "output_bytes": 20082047,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/252/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261215",
+   "array_index": 253,
+   "download_rc": 0,
+   "output_bytes": 20580911,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/253/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261215",
+   "array_index": 254,
+   "download_rc": 0,
+   "output_bytes": 20029687,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/254/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261216",
+   "array_index": 255,
+   "download_rc": 0,
+   "output_bytes": 20273318,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/255/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261216",
+   "array_index": 256,
+   "download_rc": 0,
+   "output_bytes": 20688531,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/256/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261216",
+   "array_index": 257,
+   "download_rc": 0,
+   "output_bytes": 20594398,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/257/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261216",
+   "array_index": 258,
+   "download_rc": 0,
+   "output_bytes": 20687977,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/258/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261216",
+   "array_index": 259,
+   "download_rc": 0,
+   "output_bytes": 20564911,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/259/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261217",
+   "array_index": 260,
+   "download_rc": 0,
+   "output_bytes": 19596499,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/260/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261217",
+   "array_index": 261,
+   "download_rc": 0,
+   "output_bytes": 19631289,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/261/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261217",
+   "array_index": 262,
+   "download_rc": 0,
+   "output_bytes": 19619091,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/262/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261217",
+   "array_index": 263,
+   "download_rc": 0,
+   "output_bytes": 19630884,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/263/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261217",
+   "array_index": 264,
+   "download_rc": 0,
+   "output_bytes": 20225503,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/264/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261218",
+   "array_index": 265,
+   "download_rc": 0,
+   "output_bytes": 19833119,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/265/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261218",
+   "array_index": 266,
+   "download_rc": 0,
+   "output_bytes": 20441023,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/266/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261218",
+   "array_index": 267,
+   "download_rc": 0,
+   "output_bytes": 20022831,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/267/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261218",
+   "array_index": 268,
+   "download_rc": 0,
+   "output_bytes": 20442851,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/268/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261218",
+   "array_index": 269,
+   "download_rc": 0,
+   "output_bytes": 20333163,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/269/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261219",
+   "array_index": 270,
+   "download_rc": 0,
+   "output_bytes": 20147660,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/270/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261219",
+   "array_index": 271,
+   "download_rc": 0,
+   "output_bytes": 20318158,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/271/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261219",
+   "array_index": 272,
+   "download_rc": 0,
+   "output_bytes": 20295349,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/272/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261219",
+   "array_index": 273,
+   "download_rc": 0,
+   "output_bytes": 20317701,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/273/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261219",
+   "array_index": 274,
+   "download_rc": 0,
+   "output_bytes": 20330082,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/274/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_producer_s20261220",
+   "array_index": 275,
+   "download_rc": 0,
+   "output_bytes": 20477037,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/275/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colIa_kill_null_s20261220",
+   "array_index": 276,
+   "download_rc": 0,
+   "output_bytes": 20017183,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/276/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_producer_s20261220",
+   "array_index": 277,
+   "download_rc": 0,
+   "output_bytes": 20067474,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/277/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_colB_kill_null_s20261220",
+   "array_index": 278,
+   "download_rc": 0,
+   "output_bytes": 20013193,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/278/output.h5.gz"
+  },
+  {
+   "arm": "ws2av2_lowiron_receptor_specificity_eff1pM_null_s20261220",
+   "array_index": 279,
+   "download_rc": 0,
+   "output_bytes": 20374693,
+   "uri": "s3://gutibm-outputs-994254241749/spec14_workstream2a_confirmation_v2/50905c06/061f0831c529/outputs/279/output.h5.gz"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "arm_metadata_csv_sha256": "3616da7b62d29572df761b888a1c5fa9376e6069fc8f26dfe63a8fc3645c654d",
+ "per_arm_summary_csv_sha256": "d55fb39d9e17a381f5b6c8590b6b0fa3de950690b242c626191f450c34e41c04",
+ "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
+ "series_step_stride": 5,
+ "time_series_csv_gz_sha256": "a965f163daed3e86a3c09afd6846d35284762b9980632bcda3203c3f2cc60716",
+ "time_series_policy": "summary rows every fifth 60 s step plus the final step; gzip-compressed aggregate CSV with numeric values rounded to 8 significant digits"
+}
