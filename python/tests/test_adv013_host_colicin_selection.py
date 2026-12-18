@@ -37,14 +37,15 @@ def analyzer():
 
 def test_campaign_shape_and_pairing(generator) -> None:
     cells = generator.generate_cells()
-    assert len(cells) == 600
+    assert len(cells) == 540
     counts = {}
     pairs = {}
     for cell in cells:
         counts[cell["block"]] = counts.get(cell["block"], 0) + 1
         key = (cell["block"], cell["frequency_label"], cell["corrinoid"], cell["seed"], cell["dilution_per_h"])
         pairs.setdefault(key, set()).add(cell["arm"])
-    assert counts == {"col01": 120, "col04": 180, "tr12_turnover": 300}
+    assert counts == {"col01": 120, "col04": 120, "tr12_turnover": 300}
+    assert not any(cell["frequency_label"] == "freq0p5pct" for cell in cells)
     assert all(arms == {"cole2_producer", "cole2_kill_null", "shared_null"} for arms in pairs.values())
     assert len({cell["tag"] for cell in cells}) == len(cells)
 
@@ -61,10 +62,10 @@ def test_locked_physics_and_native_pulse_encoding(generator) -> None:
     assert cfg["culture.dilution_rate"] == pytest.approx(0.4 / 3600.0)
     assert cfg["immigration.enabled"] is True
     assert cfg["immigration.schedule"] == "pulse"
-    assert cfg["immigration.count"] == 5
+    assert cfg["immigration.count"] == 15
     assert cfg["immigration.step"] == 1439
     assert cfg["initial_strains"][0]["count"] == 0
-    assert cfg["initial_strains"][1]["count"] == 1000
+    assert cfg["initial_strains"][1]["count"] == 3000
     assert cfg["hdf5"]["schedule"]["agents"] == 240
     assert cfg["hdf5"]["schedule"]["summary"] == 240
     assert cfg["qssa.drift_envelope_policy"] == "auto"

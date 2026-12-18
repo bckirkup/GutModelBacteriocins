@@ -117,7 +117,7 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
         initial_total = p0 + s0
         pulsed = int(cell["invader_pulse_count"]) > 0
         if pulsed:
-            n_inv0 = int(cell["invader_pulse_count"])
+            n_inv0 = p0
             n_res0 = s0
         else:
             n_inv0 = p0
@@ -260,6 +260,15 @@ def analyze(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
     rows = sorted(rows, key=lambda row: int(row["index"]))
     col01 = [row for row in rows if row["block"] == "col01"]
     col04 = [row for row in rows if row["block"] == "col04"]
+    for source in col01:
+        if source["frequency_label"] == "rare_lt1pct":
+            reused = dict(source)
+            reused["block"] = "col04"
+            reused["frequency_label"] = "freq0p5pct"
+            reused["source_block"] = "col01_rare_lt1pct_24h_dedup"
+            col04.append(reused)
+            rows.append(reused)
+    col04 = sorted(col04, key=lambda row: (row["frequency_label"], row["corrinoid"], row["arm"], row["seed"]))
     tr12 = [row for row in rows if row["block"] == "tr12_turnover"]
     write_csv(out_dir / "col01_per_arm_summary.csv", col01)
     write_csv(out_dir / "col04_freq_per_arm_summary.csv", col04)

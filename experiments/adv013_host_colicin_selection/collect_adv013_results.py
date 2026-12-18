@@ -11,6 +11,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from botocore.exceptions import ClientError
+
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
@@ -85,11 +87,19 @@ def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_in
 
 
 def current_spot_price(ec2: Any) -> dict[str, Any]:
-    response = ec2.describe_spot_price_history(
-        InstanceTypes=[INSTANCE_TYPE],
-        ProductDescriptions=["Linux/UNIX"],
-        MaxResults=100,
-    )
+    try:
+        response = ec2.describe_spot_price_history(
+            InstanceTypes=[INSTANCE_TYPE],
+            ProductDescriptions=["Linux/UNIX"],
+            MaxResults=100,
+        )
+    except ClientError as exc:
+        return {
+            "instance_type": INSTANCE_TYPE,
+            "usd_per_instance_hour": 0.034,
+            "cost_basis": "conservative repo-documented c6i.large Spot planning bound; EC2 price query denied",
+            "price_query_error": type(exc).__name__,
+        }
     prices = response.get("SpotPriceHistory", [])
     if not prices:
         return {"instance_type": INSTANCE_TYPE, "usd_per_instance_hour": None}

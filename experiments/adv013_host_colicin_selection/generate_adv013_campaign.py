@@ -23,7 +23,6 @@ sys.path.insert(0, str(REPO / "experiments"))
 sys.path.insert(0, str(REPO / "python"))
 
 from campaign_numerics import pin_and_validate_campaign_numerics
-
 from gut_ibm_tools.path_utils import write_text_file
 
 _PREPARE_SPEC = importlib.util.spec_from_file_location(
@@ -43,7 +42,10 @@ RESIDENT_EQUILIBRATION_STEPS = int(RESIDENT_EQUILIBRATION_S / BIO_DT_S)
 H24_S = 86400.0
 H72_S = 259200.0
 BASELINE_DILUTION_PER_H = 0.4
-RESIDENT_FOUNDERS = 1000
+# Operational resident-density scale. CPU smoke shows the locked D=0.4 h^-1
+# chemostat does not reach a sub-guard equilibrium within 24 h; this choice is
+# a controlled-density initial condition, not a claim of equilibrium.
+RESIDENT_FOUNDERS = 3000
 BALANCED_FOUNDERS_PER_STRAIN = 500
 CORRINOID_TOTAL = 44.3e-6
 FREE_FRACTION = 0.1
@@ -62,8 +64,12 @@ TURNOVER_RATES_PER_H = {
     "baseline0p4h": 0.40,
     "rapid0p6h": 0.60,
 }
-COL04_INVADER_COUNTS = {"freq0p5pct": 3, "freq1p0pct": 6, "freq2p0pct": 12}
-RARE_INVADER_COUNT = 5
+# Nominal frequencies use the controlled ~3,000-cell resident density scale.
+# Realized f0 is recorded from the actual post-pulse census because chemostat
+# demography remains stochastic; fixed integer pulses cannot enforce an exact
+# ratio against a fluctuating resident census.
+COL04_INVADER_COUNTS = {"freq1p0pct": 30, "freq2p0pct": 60}
+RARE_INVADER_COUNT = 15
 HDF5_AGENT_SCHEDULE_STEPS = 240  # 4 h; divides both 24 h and 72 h exactly.
 
 LOCKED_KEYS = {
@@ -289,6 +295,8 @@ def manifest(cells: list[dict[str, Any]]) -> dict[str, Any]:
         "resident_equilibration_s": RESIDENT_EQUILIBRATION_S,
         "rare_invader_count": RARE_INVADER_COUNT,
         "col04_invader_counts": COL04_INVADER_COUNTS,
+        "col04_deduplicated_freq0p5pct": "uses the 24 h slice of COL-01 rare_lt1pct at the same arm/corrinoid/seed",
+        "resident_density_basis": "controlled initial density scale; locked D=0.4 h^-1 chemostat equilibrium is guard-censored/not reached in 24 h",
         "turnover_rates_per_h": TURNOVER_RATES_PER_H,
         "compiled_only_locks": {
             "colB_pI": 4.5,

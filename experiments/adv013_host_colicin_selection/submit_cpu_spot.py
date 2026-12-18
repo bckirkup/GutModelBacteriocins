@@ -18,7 +18,6 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
-
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 QUEUE = "gutibm-cpu-spot"
@@ -132,14 +131,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--image", required=True)
     parser.add_argument("--record", type=Path, default=ROOT / "ADV013_CPU_SPOT_AWS_RECORD.json")
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--canary", action="store_true", help="submit 20 fresh seeds at one representative producer cell")
     args = parser.parse_args(argv)
     if not IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be immutable repo@sha256 digest")
     sha = execution_sha()
     manifest = json.loads(validate_input_path(args.manifest).read_text(encoding="utf-8"))
     cells = manifest.get("cells", [])
-    if len(cells) != 600 or int(manifest.get("n_cells", 0)) != 600:
-        raise ValueError(f"ADV-013 authorization is exactly 600 cells, got {len(cells)}")
+    if len(cells) != 540 or int(manifest.get("n_cells", 0)) != 540:
+        raise ValueError(f"ADV-013 authorization is exactly 540 deduplicated cells, got {len(cells)}")
+    canary_base_index = None
+    if args.canary:
+        base = next((cell for cell in cells if cell["index"] == 7), None)
+        if base is None or base["arm"] != "cole2_producer" or base["block"] != "tr12_turnover":
+            raise ValueError("canary base index 7 is not the intended TR-12 producer cell")
+        canary_base_index = int(base["index"])
+        canary_cells = []
+        for idx in range(20):
+            clone = dict(base)
+            clone["config"] = dict(base["config"])
+            clone["seed"] = 20261301 + idx
+            clone["config"]["seed"] = clone["seed"]
+            clone["index"] = idx
+            clone["tag"] = f"canary_tr12_producer_s{clone['seed']}"
+            canary_cells.append(clone)
+        cells = canary_cells
     if manifest.get("execution_source_sha") != sha:
         raise ValueError(f"manifest execution_source_sha {manifest.get('execution_source_sha')} != clean HEAD {sha}; regenerate")
     batch, s3, ecr = clients()
@@ -155,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         "job_queue": QUEUE, "queue_evidence": queue_evidence, **image_evidence,
         "job_vcpus": JOB_VCPUS, "job_memory_mb": JOB_MEMORY_MB, "gpu_hours": 0.0,
         "spot_cost_cap_usd": 15.0, "instance_type": "c6i.large", "submitted": False,
+        "mode": "canary" if args.canary else "full", "canary_base_index": canary_base_index,
         "submitted_at_epoch": None, "array_size": len(cells),
     }
     if args.check_only:
@@ -164,8 +181,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     record["input_sha256"] = upload_inputs(s3, cells, input_prefix)
     record["job_definition"] = ensure_job_definition(batch, args.image)
+    mode_slug = "canary" if args.canary else "full"
     response = batch.submit_job(
-        jobName=f"adv013-host-colicin-{short_sha}-{run_id}",
+        jobName=f"adv013-host-colicin-{mode_slug}-{short_sha}-{run_id}",
         jobQueue=QUEUE,
         jobDefinition=record["job_definition"],
         arrayProperties={"size": len(cells)},
