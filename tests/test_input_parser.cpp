@@ -1758,9 +1758,9 @@ void test_luminal_robin_rejects_carbon_z_gradient() {
   try {
     InputParser::finalize_config(incompatible);
   } catch (const ConfigError& error) {
-    const std::string message = error.what();
-    rejected = message.find("lumen_top_carbon_robin") != std::string::npos
-        && message.find("carbon_z_gradient") != std::string::npos;
+    rejected = std::string(error.what())
+        == "mucus_dualzone.lumen_top_carbon_robin cannot be combined with "
+           "carbon_z_gradient=true";
   }
   assert(rejected);
 
