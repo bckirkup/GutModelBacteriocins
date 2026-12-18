@@ -57,7 +57,8 @@ def reject_nonstandard_json_constant(value: str) -> None:
 def load_adv015_module():
     script = ADV015 / "score_held_out_locked.py"
     spec = importlib.util.spec_from_file_location("adv015_score_held_out_locked", script)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
