@@ -84,6 +84,22 @@ def test_cli_emit_manifest_produces_180_jobs(tmp_path: Path) -> None:
     assert len(arm_ids) == 180
 
 
+def test_cli_rejects_parent_traversal_output(tmp_path: Path) -> None:
+    bad_path = tmp_path / ".." / "escape_manifest.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--emit-manifest",
+            str(bad_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0
+
+
 def test_schema_rejects_nonzero_negative_o2_excursions() -> None:
     mod = _load_campaign_module()
     bad_table = copy.deepcopy(mod.build_synthetic_reference_table())
@@ -136,9 +152,23 @@ def test_reducer_fail_closed_on_negative_o2_and_succeeds_when_clean(
                 json.dumps(rec), encoding="utf-8"
             )
 
-    reduced = mod.reduce_calibration_results(
-        clean_dir, git_sha="4540795", schema_path=SCHEMA_PATH
+    out_json = tmp_path / "reduced_ptv2.json"
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--reduce",
+            str(clean_dir),
+            "--out",
+            str(out_json),
+            "--git-sha",
+            "4540795",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
     )
+    reduced = json.loads(out_json.read_text(encoding="utf-8"))
     assert len(reduced["entries"]) == 30
     assert reduced["provenance"]["max_negative_o2_excursions"] == 0
 

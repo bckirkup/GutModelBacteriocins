@@ -16,12 +16,20 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <map>
 #include <set>
 #include <sstream>
 #include <utility>
 #include <variant>
+
+#if __has_include(<format>)
+#include <format>
+#define GUTIBM_HAS_STD_FORMAT 1
+#else
+#define GUTIBM_HAS_STD_FORMAT 0
+#endif
 
 namespace gutibm::layer2 {
 
@@ -34,8 +42,9 @@ using gutibm::to_underlying;
 // ── Minimal strict RFC-8259 JSON DOM parser (zero external deps) ──────────
 
 struct JsonValue;
-using JsonObject = std::map<std::string, JsonValue>;
+using JsonObject = std::map<std::string, JsonValue, std::less<>>;
 using JsonArray = std::vector<JsonValue>;
+using KeySet = std::set<std::string, std::less<>>;
 
 struct JsonValue {
   using Storage =
@@ -128,6 +137,11 @@ class StrictJsonParser {
  private:
   static constexpr int kMaxDepth = 32;
 
+  [[nodiscard]] bool has_digit() const noexcept {
+    return pos_ < text_.size() &&
+           std::isdigit(static_cast<unsigned char>(text_[pos_])) != 0;
+  }
+
   void skip_ws() noexcept {
     while (pos_ < text_.size()) {
       const char c = text_[pos_];
@@ -146,6 +160,50 @@ class StrictJsonParser {
       return true;
     }
     return false;
+  }
+
+  void consume_digits(std::string_view err_msg) {
+    if (!has_digit()) {
+      throw ConfigError(std::string(err_msg));
+    }
+    while (has_digit()) {
+      ++pos_;
+    }
+  }
+
+  void consume_integer_part() {
+    if (pos_ < text_.size() && text_[pos_] == '-') {
+      ++pos_;
+    }
+    if (!has_digit()) {
+      throw ConfigError("PatchTableV2 JSON: invalid number");
+    }
+    if (text_[pos_] == '0') {
+      ++pos_;
+      return;
+    }
+    consume_digits("PatchTableV2 JSON: invalid integer digits");
+  }
+
+  [[nodiscard]] bool consume_fraction_part() {
+    if (pos_ >= text_.size() || text_[pos_] != '.') {
+      return false;
+    }
+    ++pos_;
+    consume_digits("PatchTableV2 JSON: invalid fractional number");
+    return true;
+  }
+
+  [[nodiscard]] bool consume_exponent_part() {
+    if (pos_ >= text_.size() || (text_[pos_] != 'e' && text_[pos_] != 'E')) {
+      return false;
+    }
+    ++pos_;
+    if (pos_ < text_.size() && (text_[pos_] == '+' || text_[pos_] == '-')) {
+      ++pos_;
+    }
+    consume_digits("PatchTableV2 JSON: invalid exponent in number");
+    return true;
   }
 
   [[nodiscard]] JsonValue parse_value(int depth) {
@@ -179,7 +237,7 @@ class StrictJsonParser {
         throw ConfigError("PatchTableV2 JSON: expected ':' after object key");
       }
       JsonValue val = parse_value(depth);
-      if (auto [it, inserted] = obj.emplace(std::move(key), std::move(val));
+      if (auto [it, inserted] = obj.try_emplace(std::move(key), std::move(val));
           !inserted) {
         throw ConfigError("PatchTableV2 JSON: duplicate key '" + it->first + "'");
       }
@@ -282,48 +340,11 @@ class StrictJsonParser {
 
   [[nodiscard]] JsonValue parse_number() {
     const std::size_t start = pos_;
-    bool is_int = true;
-    if (pos_ < text_.size() && text_[pos_] == '-') {
-      ++pos_;
-    }
-    if (pos_ >= text_.size() || !std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-      throw ConfigError("PatchTableV2 JSON: invalid number");
-    }
-    if (text_[pos_] == '0') {
-      ++pos_;
-    } else {
-      while (pos_ < text_.size() &&
-             std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-        ++pos_;
-      }
-    }
-    if (pos_ < text_.size() && text_[pos_] == '.') {
-      is_int = false;
-      ++pos_;
-      if (pos_ >= text_.size() ||
-          !std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-        throw ConfigError("PatchTableV2 JSON: invalid fractional number");
-      }
-      while (pos_ < text_.size() &&
-             std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-        ++pos_;
-      }
-    }
-    if (pos_ < text_.size() && (text_[pos_] == 'e' || text_[pos_] == 'E')) {
-      is_int = false;
-      ++pos_;
-      if (pos_ < text_.size() && (text_[pos_] == '+' || text_[pos_] == '-')) {
-        ++pos_;
-      }
-      if (pos_ >= text_.size() ||
-          !std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-        throw ConfigError("PatchTableV2 JSON: invalid exponent in number");
-      }
-      while (pos_ < text_.size() &&
-             std::isdigit(static_cast<unsigned char>(text_[pos_]))) {
-        ++pos_;
-      }
-    }
+    consume_integer_part();
+    const bool has_frac = consume_fraction_part();
+    const bool has_exp = consume_exponent_part();
+    const bool is_int = !has_frac && !has_exp;
+
     const std::string token(text_.substr(start, pos_ - start));
     char* end_ptr = nullptr;
     const double val = std::strtod(token.c_str(), &end_ptr);
@@ -341,17 +362,17 @@ class StrictJsonParser {
 // ── Schema/field validation helpers ───────────────────────────────────────
 
 const JsonValue& require_field(const JsonObject& obj,
-                               const std::string& key,
+                               std::string_view key,
                                std::string_view section) {
   if (auto it = obj.find(key); it != obj.end()) {
     return it->second;
   }
-  throw ConfigError("PatchTableV2: missing required field '" + key + "' in " +
-                    std::string(section));
+  throw ConfigError("PatchTableV2: missing required field '" + std::string(key) +
+                    "' in " + std::string(section));
 }
 
 void reject_unknown_keys(const JsonObject& obj,
-                         const std::set<std::string>& allowed,
+                         const KeySet& allowed,
                          std::string_view section) {
   for (const auto& [key, unused] : obj) {
     (void)unused;
@@ -410,6 +431,35 @@ std::array<double, 2> parse_iqr_pair(const JsonValue& val,
   return {lo, hi};
 }
 
+std::string format_neg_o2_error(int excursions) {
+#if GUTIBM_HAS_STD_FORMAT
+  return std::format(
+      "PatchTableV2: fail-closed numerics gate rejected table with "
+      "max_negative_o2_excursions={} (must be 0)",
+      excursions);
+#else
+  std::ostringstream oss;
+  oss << "PatchTableV2: fail-closed numerics gate rejected table with "
+      << "max_negative_o2_excursions=" << excursions << " (must be 0)";
+  return oss.str();
+#endif
+}
+
+std::string format_grid_count_error(std::size_t expected_total,
+                                    std::size_t found_total) {
+#if GUTIBM_HAS_STD_FORMAT
+  return std::format(
+      "PatchTableV2: expected {} grid entries (minimum 30), found {}",
+      expected_total,
+      found_total);
+#else
+  std::ostringstream oss;
+  oss << "PatchTableV2: expected " << expected_total
+      << " grid entries (minimum 30), found " << found_total;
+  return oss.str();
+#endif
+}
+
 PatchTableProvenance parse_provenance(const JsonObject& root_obj) {
   const std::string& schema_version =
       require_field(root_obj, "schema_version", "root").as_string("schema_version");
@@ -420,7 +470,7 @@ PatchTableProvenance parse_provenance(const JsonObject& root_obj) {
 
   const JsonObject& prov_obj =
       require_field(root_obj, "provenance", "root").as_object("provenance");
-  static const std::set<std::string> kAllowedProvKeys = {
+  static const KeySet kAllowedProvKeys = {
       "git_sha",
       "yield_carbon_mol_per_kg",
       "acid_inhibition_enabled",
@@ -487,10 +537,7 @@ PatchTableProvenance parse_provenance(const JsonObject& root_obj) {
       require_field(prov_obj, "max_negative_o2_excursions", "provenance")
           .as_int("max_negative_o2_excursions");
   if (prov.max_negative_o2_excursions != 0) {
-    throw ConfigError(
-        "PatchTableV2: fail-closed numerics gate rejected table with "
-        "max_negative_o2_excursions=" +
-        std::to_string(prov.max_negative_o2_excursions) + " (must be 0)");
+    throw ConfigError(format_neg_o2_error(prov.max_negative_o2_excursions));
   }
 
   if (auto it = prov_obj.find("created_utc"); it != prov_obj.end()) {
@@ -523,7 +570,7 @@ void verify_runtime_provenance(const PatchTableProvenance& prov,
 std::vector<double> parse_axes(const JsonObject& root_obj) {
   const JsonObject& axes_obj =
       require_field(root_obj, "axes", "root").as_object("axes");
-  static const std::set<std::string> kAllowedAxesKeys = {
+  static const KeySet kAllowedAxesKeys = {
       "supply_mult", "oxygen_regime", "geometry_stratum"};
   reject_unknown_keys(axes_obj, kAllowedAxesKeys, "axes");
 
@@ -580,7 +627,7 @@ std::vector<double> parse_axes(const JsonObject& root_obj) {
 
 ReceptorKernelParams parse_receptor_params(const JsonObject& rec_obj,
                                            std::string_view name) {
-  static const std::set<std::string> kAllowedRecKeys = {
+  static const KeySet kAllowedRecKeys = {
       "kd_tox_mol_m3", "kd_lig_mol_m3", "kill_rate_per_s", "ligand_scale"};
   reject_unknown_keys(rec_obj, kAllowedRecKeys, name);
 
@@ -605,7 +652,7 @@ ColicinKernelDefaultsV2 parse_colicin_defaults(const JsonObject& root_obj) {
   const JsonObject& col_obj =
       require_field(root_obj, "colicin_kernel_defaults", "root")
           .as_object("colicin_kernel_defaults");
-  static const std::set<std::string> kAllowedColKeys = {
+  static const KeySet kAllowedColKeys = {
       "T_unit_patch_mol_m3",
       "k_clear_ref_per_s",
       "spatial_hetero_overlap",
@@ -661,8 +708,7 @@ ColicinKernelDefaultsV2 parse_colicin_defaults(const JsonObject& root_obj) {
   const JsonObject& recs_obj =
       require_field(col_obj, "receptors", "colicin_kernel_defaults")
           .as_object("receptors");
-  static const std::set<std::string> kAllowedReceptorNames = {
-      "BtuB", "FepA", "CirA", "FhuA"};
+  static const KeySet kAllowedReceptorNames = {"BtuB", "FepA", "CirA", "FhuA"};
   reject_unknown_keys(recs_obj, kAllowedReceptorNames, "receptors");
 
   for (const auto& name : kAllowedReceptorNames) {
@@ -678,7 +724,7 @@ ColicinKernelDefaultsV2 parse_colicin_defaults(const JsonObject& root_obj) {
 }
 
 PatchTableEntryV2 parse_entry(const JsonObject& obj) {
-  static const std::set<std::string> kAllowedEntryKeys = {
+  static const KeySet kAllowedEntryKeys = {
       "supply_mult",
       "oxygen_regime",
       "geometry_stratum",
@@ -803,13 +849,130 @@ std::optional<std::size_t> find_supply_index(const std::vector<double>& axis,
   return std::nullopt;
 }
 
-double lerp(double a, double b, double w) noexcept {
-  return a + w * (b - a);
-}
-
 double round_to_decimals(double value, int decimals) noexcept {
   const double scale = std::pow(10.0, static_cast<double>(decimals));
   return std::round(value * scale) / scale;
+}
+
+void append_reference_header(std::ostringstream& out,
+                             const ColicinKernelDefaultsV2& defaults) {
+  out << "{\n";
+  out << R"(  "schema_version": "2.0.0",)" << "\n";
+  out << R"(  "provenance": {)" << "\n";
+  out << R"(    "git_sha": "4540795",)" << "\n";
+  out << R"(    "yield_carbon_mol_per_kg": )" << PatchTableV2::kReferenceYieldCarbon << ",\n";
+  out << R"(    "acid_inhibition_enabled": false,)" << "\n";
+  out << R"(    "acid_inhibition_Ki_mM": 2.0,)" << "\n";
+  out << R"(    "grid_dx_m": 4.0e-6,)" << "\n";
+  out << R"(    "bio_dt_s": 60.0,)" << "\n";
+  out << R"(    "calibration_horizon_s": 86400.0,)" << "\n";
+  out << R"(    "seeds_per_point": 5,)" << "\n";
+  out << R"(    "oxygen_preset_hash": ")" << PatchTableV2::kReferenceOxygenPresetHash
+      << R"(",)" << "\n";
+  out << R"(    "max_negative_o2_excursions": 0,)" << "\n";
+  out << R"(    "created_utc": "2026-12-18T00:00:00Z")" << "\n";
+  out << "  },\n";
+  out << R"(  "axes": {)" << "\n";
+  out << R"(    "supply_mult": [0.25, 0.5, 1.0, 2.0, 4.0],)" << "\n";
+  out << R"(    "oxygen_regime": ["anoxic", "tissue_robin_healthy", "tissue_robin_inflamed"],)"
+      << "\n";
+  out << R"(    "geometry_stratum": ["cecal_crypt_60um", "distal_dualzone_150um"])" << "\n";
+  out << "  },\n";
+  out << R"(  "colicin_kernel_defaults": {)" << "\n";
+  out << R"(    "T_unit_patch_mol_m3": )" << defaults.T_unit_patch_mol_m3 << ",\n";
+  out << R"(    "k_clear_ref_per_s": )" << defaults.k_clear_ref_per_s << ",\n";
+  out << R"(    "spatial_hetero_overlap": )" << defaults.spatial_hetero_overlap << ",\n";
+  out << R"(    "plasmid_carriage_cost_mu_frac": )"
+      << defaults.plasmid_carriage_cost_mu_frac << ",\n";
+  out << R"(    "resistance_cost_mu_frac": )" << defaults.resistance_cost_mu_frac << ",\n";
+  out << R"(    "hill_exponent": )" << defaults.hill_exponent << ",\n";
+  out << R"(    "receptors": {)" << "\n";
+  static constexpr std::array<ReceptorType, 4> kReceptors = {
+      ReceptorType::BtuB, ReceptorType::FepA, ReceptorType::CirA, ReceptorType::FhuA};
+  for (std::size_t r = 0; r < kReceptors.size(); ++r) {
+    const auto rec = kReceptors[r];
+    const auto& p = defaults.receptors[to_underlying(rec)];
+    out << R"(      ")" << to_string(rec) << R"(": {)"
+        << R"("kd_tox_mol_m3": )" << p.kd_tox_mol_m3 << ", "
+        << R"("kd_lig_mol_m3": )" << p.kd_lig_mol_m3 << ", "
+        << R"("kill_rate_per_s": )" << p.kill_rate_per_s << ", "
+        << R"("ligand_scale": )" << p.ligand_scale << "}";
+    out << (r + 1 < kReceptors.size() ? ",\n" : "\n");
+  }
+  out << "    }\n";
+  out << "  },\n";
+}
+
+void append_reference_entry(std::ostringstream& out,
+                            GeometryStratum geom,
+                            OxygenRegime o2,
+                            double sm,
+                            const ColicinKernelDefaultsV2& defaults,
+                            bool& first_entry) {
+  static constexpr std::array<double, 3> kO2Mult = {0.55, 1.00, 1.45};
+  static constexpr std::array<double, 3> kO2Ferm = {1.00, 0.62, 0.18};
+  static constexpr std::array<double, 3> kO2Apical = {0.0, 14.61, 41.65};
+  static constexpr std::array<double, 3> kO2Top = {0.0, 9.22, 36.10};
+
+  const bool is_cecal = (geom == GeometryStratum::CecalCrypt60um);
+  const double inner_um = is_cecal ? 30.0 : 100.0;
+  const double outer_um = is_cecal ? 30.0 : 50.0;
+  const double retard = is_cecal ? 1.5 : 3.5;
+  const double area_mm2 = 0.0036;
+  const auto o_idx = static_cast<std::size_t>(to_underlying(o2));
+
+  const double base_k = 2.8e4 * std::pow(sm, 1.15) * kO2Mult[o_idx];
+  const double k_in = round_to_decimals((is_cecal ? 0.55 : 0.032) * base_k, 1);
+  const double k_out = round_to_decimals((is_cecal ? 0.45 : 0.95) * base_k, 1);
+  const double mu_base =
+      1.6e-4 * (sm / (0.6 + sm)) * (0.7 + 0.3 * kO2Mult[o_idx]);
+  const double k_clear = round_to_decimals(defaults.k_clear_ref_per_s / retard, 7);
+  const double rho_half = round_to_decimals(250.0 / area_mm2, 1);
+
+  if (!first_entry) {
+    out << ",\n";
+  }
+  first_entry = false;
+  out << "    {\n";
+  out << R"(      "supply_mult": )" << sm << ",\n";
+  out << R"(      "oxygen_regime": ")" << to_string(o2) << R"(",)" << "\n";
+  out << R"(      "geometry_stratum": ")" << to_string(geom) << R"(",)" << "\n";
+  out << R"(      "patch_area_mm2_ref": )" << area_mm2 << ",\n";
+  out << R"(      "inner_thickness_um": )" << inner_um << ",\n";
+  out << R"(      "outer_thickness_um": )" << outer_um << ",\n";
+  out << R"(      "K_inner_per_mm2": )" << k_in << ",\n";
+  out << R"(      "K_outer_per_mm2": )" << k_out << ",\n";
+  out << R"(      "mu_eff_inner_per_s": )" << round_to_decimals(mu_base, 7) << ",\n";
+  out << R"(      "mu_eff_outer_per_s": )" << round_to_decimals(mu_base * 0.92, 7) << ",\n";
+  out << R"(      "f_ferment_mean": )" << kO2Ferm[o_idx] << ",\n";
+  out << R"(      "o2_apical_mmHg_mean": )" << kO2Apical[o_idx] << ",\n";
+  out << R"(      "o2_top_mmHg_mean": )" << kO2Top[o_idx] << ",\n";
+  out << R"(      "T_unit_patch_mol_m3": )" << defaults.T_unit_patch_mol_m3 << ",\n";
+  out << R"(      "k_clear_mucus_per_s": )" << k_clear << ",\n";
+  out << R"(      "rho_half_colicin_per_mm2": )" << rho_half << ",\n";
+  out << R"(      "K_inner_iqr_per_mm2": [)" << round_to_decimals(0.85 * k_in, 1)
+      << ", " << round_to_decimals(1.15 * k_in, 1) << "],\n";
+  out << R"(      "K_outer_iqr_per_mm2": [)" << round_to_decimals(0.85 * k_out, 1)
+      << ", " << round_to_decimals(1.15 * k_out, 1) << "],\n";
+  out << R"(      "n_seeds_verified": 5)" << "\n";
+  out << "    }";
+}
+
+void append_reference_entries_for_stratum(std::ostringstream& out,
+                                          GeometryStratum geom,
+                                          const ColicinKernelDefaultsV2& defaults,
+                                          bool& first_entry) {
+  static constexpr std::array<OxygenRegime, 3> kO2 = {
+      OxygenRegime::Anoxic,
+      OxygenRegime::TissueRobinHealthy,
+      OxygenRegime::TissueRobinInflamed,
+  };
+  static constexpr std::array<double, 5> kSupply = {0.25, 0.5, 1.0, 2.0, 4.0};
+  for (const auto o2 : kO2) {
+    for (const double sm : kSupply) {
+      append_reference_entry(out, geom, o2, sm, defaults, first_entry);
+    }
+  }
 }
 
 }  // namespace
@@ -818,21 +981,23 @@ double round_to_decimals(double value, int decimals) noexcept {
 
 std::optional<OxygenRegime> oxygen_regime_from_string(
     std::string_view name) noexcept {
-  if (name == "anoxic") return OxygenRegime::Anoxic;
-  if (name == "tissue_robin_healthy") return OxygenRegime::TissueRobinHealthy;
-  if (name == "tissue_robin_inflamed") return OxygenRegime::TissueRobinInflamed;
+  using enum OxygenRegime;
+  if (name == "anoxic") return Anoxic;
+  if (name == "tissue_robin_healthy") return TissueRobinHealthy;
+  if (name == "tissue_robin_inflamed") return TissueRobinInflamed;
   return std::nullopt;
 }
 
 std::string_view to_string(OxygenRegime regime) noexcept {
+  using enum OxygenRegime;
   switch (regime) {
-    case OxygenRegime::Anoxic:
+    case Anoxic:
       return "anoxic";
-    case OxygenRegime::TissueRobinHealthy:
+    case TissueRobinHealthy:
       return "tissue_robin_healthy";
-    case OxygenRegime::TissueRobinInflamed:
+    case TissueRobinInflamed:
       return "tissue_robin_inflamed";
-    case OxygenRegime::Count:
+    case Count:
       break;
   }
   return "unknown";
@@ -840,18 +1005,20 @@ std::string_view to_string(OxygenRegime regime) noexcept {
 
 std::optional<GeometryStratum> geometry_stratum_from_string(
     std::string_view name) noexcept {
-  if (name == "cecal_crypt_60um") return GeometryStratum::CecalCrypt60um;
-  if (name == "distal_dualzone_150um") return GeometryStratum::DistalDualZone150um;
+  using enum GeometryStratum;
+  if (name == "cecal_crypt_60um") return CecalCrypt60um;
+  if (name == "distal_dualzone_150um") return DistalDualZone150um;
   return std::nullopt;
 }
 
 std::string_view to_string(GeometryStratum stratum) noexcept {
+  using enum GeometryStratum;
   switch (stratum) {
-    case GeometryStratum::CecalCrypt60um:
+    case CecalCrypt60um:
       return "cecal_crypt_60um";
-    case GeometryStratum::DistalDualZone150um:
+    case DistalDualZone150um:
       return "distal_dualzone_150um";
-    case GeometryStratum::Count:
+    case Count:
       break;
   }
   return "unknown";
@@ -859,24 +1026,26 @@ std::string_view to_string(GeometryStratum stratum) noexcept {
 
 std::optional<ReceptorType> receptor_type_from_string(
     std::string_view name) noexcept {
-  if (name == "BtuB") return ReceptorType::BtuB;
-  if (name == "FepA") return ReceptorType::FepA;
-  if (name == "CirA") return ReceptorType::CirA;
-  if (name == "FhuA") return ReceptorType::FhuA;
+  using enum ReceptorType;
+  if (name == "BtuB") return BtuB;
+  if (name == "FepA") return FepA;
+  if (name == "CirA") return CirA;
+  if (name == "FhuA") return FhuA;
   return std::nullopt;
 }
 
 std::string_view to_string(ReceptorType receptor) noexcept {
+  using enum ReceptorType;
   switch (receptor) {
-    case ReceptorType::BtuB:
+    case BtuB:
       return "BtuB";
-    case ReceptorType::FepA:
+    case FepA:
       return "FepA";
-    case ReceptorType::CirA:
+    case CirA:
       return "CirA";
-    case ReceptorType::FhuA:
+    case FhuA:
       return "FhuA";
-    case ReceptorType::Count:
+    case Count:
       break;
   }
   return "unknown";
@@ -925,7 +1094,7 @@ PatchTableV2 PatchTableV2::load_from_json_string(
   const JsonValue root = parser.parse_document();
   const JsonObject& root_obj = root.as_object("root");
 
-  static const std::set<std::string> kAllowedRootKeys = {
+  static const KeySet kAllowedRootKeys = {
       "schema_version",
       "provenance",
       "axes",
@@ -949,9 +1118,7 @@ PatchTableV2 PatchTableV2::load_from_json_string(
   const std::size_t expected_total =
       kNumGeometryStrata * kNumOxygenRegimes * table.supply_axis_.size();
   if (entries_arr.size() < kMinGridEntries || entries_arr.size() != expected_total) {
-    throw ConfigError("PatchTableV2: expected " + std::to_string(expected_total) +
-                      " grid entries (minimum 30), found " +
-                      std::to_string(entries_arr.size()));
+    throw ConfigError(format_grid_count_error(expected_total, entries_arr.size()));
   }
 
   table.entries_.resize(expected_total);
@@ -978,120 +1145,18 @@ PatchTableV2 PatchTableV2::load_from_json_string(
 }
 
 std::string PatchTableV2::make_reference_json_for_tests() {
-  static constexpr std::array<double, 5> kSupply = {0.25, 0.5, 1.0, 2.0, 4.0};
-  static constexpr std::array<OxygenRegime, 3> kO2 = {
-      OxygenRegime::Anoxic,
-      OxygenRegime::TissueRobinHealthy,
-      OxygenRegime::TissueRobinInflamed,
-  };
   static constexpr std::array<GeometryStratum, 2> kGeom = {
       GeometryStratum::CecalCrypt60um,
       GeometryStratum::DistalDualZone150um,
   };
-  static constexpr std::array<double, 3> kO2Mult = {0.55, 1.00, 1.45};
-  static constexpr std::array<double, 3> kO2Ferm = {1.00, 0.62, 0.18};
-  static constexpr std::array<double, 3> kO2Apical = {0.0, 14.61, 41.65};
-  static constexpr std::array<double, 3> kO2Top = {0.0, 9.22, 36.10};
-
   const ColicinKernelDefaultsV2 defaults;
   std::ostringstream out;
   out << std::setprecision(10);
-  out << "{\n";
-  out << "  \"schema_version\": \"2.0.0\",\n";
-  out << "  \"provenance\": {\n";
-  out << "    \"git_sha\": \"4540795\",\n";
-  out << "    \"yield_carbon_mol_per_kg\": " << kReferenceYieldCarbon << ",\n";
-  out << "    \"acid_inhibition_enabled\": false,\n";
-  out << "    \"acid_inhibition_Ki_mM\": 2.0,\n";
-  out << "    \"grid_dx_m\": 4.0e-6,\n";
-  out << "    \"bio_dt_s\": 60.0,\n";
-  out << "    \"calibration_horizon_s\": 86400.0,\n";
-  out << "    \"seeds_per_point\": 5,\n";
-  out << "    \"oxygen_preset_hash\": \"" << kReferenceOxygenPresetHash << "\",\n";
-  out << "    \"max_negative_o2_excursions\": 0,\n";
-  out << "    \"created_utc\": \"2026-12-18T00:00:00Z\"\n";
-  out << "  },\n";
-  out << "  \"axes\": {\n";
-  out << "    \"supply_mult\": [0.25, 0.5, 1.0, 2.0, 4.0],\n";
-  out << "    \"oxygen_regime\": [\"anoxic\", \"tissue_robin_healthy\", \"tissue_robin_inflamed\"],\n";
-  out << "    \"geometry_stratum\": [\"cecal_crypt_60um\", \"distal_dualzone_150um\"]\n";
-  out << "  },\n";
-  out << "  \"colicin_kernel_defaults\": {\n";
-  out << "    \"T_unit_patch_mol_m3\": " << defaults.T_unit_patch_mol_m3 << ",\n";
-  out << "    \"k_clear_ref_per_s\": " << defaults.k_clear_ref_per_s << ",\n";
-  out << "    \"spatial_hetero_overlap\": " << defaults.spatial_hetero_overlap << ",\n";
-  out << "    \"plasmid_carriage_cost_mu_frac\": "
-      << defaults.plasmid_carriage_cost_mu_frac << ",\n";
-  out << "    \"resistance_cost_mu_frac\": " << defaults.resistance_cost_mu_frac << ",\n";
-  out << "    \"hill_exponent\": " << defaults.hill_exponent << ",\n";
-  out << "    \"receptors\": {\n";
-  static constexpr std::array<ReceptorType, 4> kReceptors = {
-      ReceptorType::BtuB, ReceptorType::FepA, ReceptorType::CirA, ReceptorType::FhuA};
-  for (std::size_t r = 0; r < kReceptors.size(); ++r) {
-    const auto rec = kReceptors[r];
-    const auto& p = defaults.receptors[to_underlying(rec)];
-    out << "      \"" << to_string(rec) << "\": {"
-        << "\"kd_tox_mol_m3\": " << p.kd_tox_mol_m3 << ", "
-        << "\"kd_lig_mol_m3\": " << p.kd_lig_mol_m3 << ", "
-        << "\"kill_rate_per_s\": " << p.kill_rate_per_s << ", "
-        << "\"ligand_scale\": " << p.ligand_scale << "}";
-    out << (r + 1 < kReceptors.size() ? ",\n" : "\n");
-  }
-  out << "    }\n";
-  out << "  },\n";
-  out << "  \"entries\": [\n";
-
+  append_reference_header(out, defaults);
+  out << R"(  "entries": [)" << "\n";
   bool first_entry = true;
   for (const auto geom : kGeom) {
-    const bool is_cecal = (geom == GeometryStratum::CecalCrypt60um);
-    const double inner_um = is_cecal ? 30.0 : 100.0;
-    const double outer_um = is_cecal ? 30.0 : 50.0;
-    const double retard = is_cecal ? 1.5 : 3.5;
-    const double area_mm2 = 0.0036;
-    for (const auto o2 : kO2) {
-      const auto o_idx = static_cast<std::size_t>(to_underlying(o2));
-      for (const double sm : kSupply) {
-        const double base_k = 2.8e4 * std::pow(sm, 1.15) * kO2Mult[o_idx];
-        const double k_in =
-            round_to_decimals((is_cecal ? 0.55 : 0.032) * base_k, 1);
-        const double k_out =
-            round_to_decimals((is_cecal ? 0.45 : 0.95) * base_k, 1);
-        const double mu_base =
-            1.6e-4 * (sm / (0.6 + sm)) * (0.7 + 0.3 * kO2Mult[o_idx]);
-        const double k_clear =
-            round_to_decimals(defaults.k_clear_ref_per_s / retard, 7);
-        const double rho_half = round_to_decimals(250.0 / area_mm2, 1);
-
-        if (!first_entry) {
-          out << ",\n";
-        }
-        first_entry = false;
-        out << "    {\n";
-        out << "      \"supply_mult\": " << sm << ",\n";
-        out << "      \"oxygen_regime\": \"" << to_string(o2) << "\",\n";
-        out << "      \"geometry_stratum\": \"" << to_string(geom) << "\",\n";
-        out << "      \"patch_area_mm2_ref\": " << area_mm2 << ",\n";
-        out << "      \"inner_thickness_um\": " << inner_um << ",\n";
-        out << "      \"outer_thickness_um\": " << outer_um << ",\n";
-        out << "      \"K_inner_per_mm2\": " << k_in << ",\n";
-        out << "      \"K_outer_per_mm2\": " << k_out << ",\n";
-        out << "      \"mu_eff_inner_per_s\": " << round_to_decimals(mu_base, 7) << ",\n";
-        out << "      \"mu_eff_outer_per_s\": "
-            << round_to_decimals(mu_base * 0.92, 7) << ",\n";
-        out << "      \"f_ferment_mean\": " << kO2Ferm[o_idx] << ",\n";
-        out << "      \"o2_apical_mmHg_mean\": " << kO2Apical[o_idx] << ",\n";
-        out << "      \"o2_top_mmHg_mean\": " << kO2Top[o_idx] << ",\n";
-        out << "      \"T_unit_patch_mol_m3\": " << defaults.T_unit_patch_mol_m3 << ",\n";
-        out << "      \"k_clear_mucus_per_s\": " << k_clear << ",\n";
-        out << "      \"rho_half_colicin_per_mm2\": " << rho_half << ",\n";
-        out << "      \"K_inner_iqr_per_mm2\": [" << round_to_decimals(0.85 * k_in, 1)
-            << ", " << round_to_decimals(1.15 * k_in, 1) << "],\n";
-        out << "      \"K_outer_iqr_per_mm2\": [" << round_to_decimals(0.85 * k_out, 1)
-            << ", " << round_to_decimals(1.15 * k_out, 1) << "],\n";
-        out << "      \"n_seeds_verified\": 5\n";
-        out << "    }";
-      }
-    }
+    append_reference_entries_for_stratum(out, geom, defaults, first_entry);
   }
   out << "\n  ]\n}\n";
   return out.str();
@@ -1147,38 +1212,42 @@ PatchTableEntryV2 PatchTableV2::lookup(double supply_mult,
   out.oxygen_regime = oxygen_regime;
   out.geometry_stratum = geometry_stratum;
   out.patch_area_mm2_ref =
-      std::max(0.0, lerp(e0.patch_area_mm2_ref, e1.patch_area_mm2_ref, w));
+      std::max(0.0, std::lerp(e0.patch_area_mm2_ref, e1.patch_area_mm2_ref, w));
   out.inner_thickness_um =
-      std::max(0.0, lerp(e0.inner_thickness_um, e1.inner_thickness_um, w));
+      std::max(0.0, std::lerp(e0.inner_thickness_um, e1.inner_thickness_um, w));
   out.outer_thickness_um =
-      std::max(0.0, lerp(e0.outer_thickness_um, e1.outer_thickness_um, w));
+      std::max(0.0, std::lerp(e0.outer_thickness_um, e1.outer_thickness_um, w));
   out.K_inner_per_mm2 =
-      std::max(0.0, lerp(e0.K_inner_per_mm2, e1.K_inner_per_mm2, w));
+      std::max(0.0, std::lerp(e0.K_inner_per_mm2, e1.K_inner_per_mm2, w));
   out.K_outer_per_mm2 =
-      std::max(0.0, lerp(e0.K_outer_per_mm2, e1.K_outer_per_mm2, w));
+      std::max(0.0, std::lerp(e0.K_outer_per_mm2, e1.K_outer_per_mm2, w));
   out.mu_eff_inner_per_s =
-      std::max(0.0, lerp(e0.mu_eff_inner_per_s, e1.mu_eff_inner_per_s, w));
+      std::max(0.0, std::lerp(e0.mu_eff_inner_per_s, e1.mu_eff_inner_per_s, w));
   out.mu_eff_outer_per_s =
-      std::max(0.0, lerp(e0.mu_eff_outer_per_s, e1.mu_eff_outer_per_s, w));
+      std::max(0.0, std::lerp(e0.mu_eff_outer_per_s, e1.mu_eff_outer_per_s, w));
   out.f_ferment_mean =
-      std::clamp(lerp(e0.f_ferment_mean, e1.f_ferment_mean, w), 0.0, 1.0);
+      std::clamp(std::lerp(e0.f_ferment_mean, e1.f_ferment_mean, w), 0.0, 1.0);
   out.o2_apical_mmHg_mean =
-      std::max(0.0, lerp(e0.o2_apical_mmHg_mean, e1.o2_apical_mmHg_mean, w));
+      std::max(0.0, std::lerp(e0.o2_apical_mmHg_mean, e1.o2_apical_mmHg_mean, w));
   out.o2_top_mmHg_mean =
-      std::max(0.0, lerp(e0.o2_top_mmHg_mean, e1.o2_top_mmHg_mean, w));
+      std::max(0.0, std::lerp(e0.o2_top_mmHg_mean, e1.o2_top_mmHg_mean, w));
   out.T_unit_patch_mol_m3 =
-      std::max(0.0, lerp(e0.T_unit_patch_mol_m3, e1.T_unit_patch_mol_m3, w));
+      std::max(0.0, std::lerp(e0.T_unit_patch_mol_m3, e1.T_unit_patch_mol_m3, w));
   out.k_clear_mucus_per_s =
-      std::max(0.0, lerp(e0.k_clear_mucus_per_s, e1.k_clear_mucus_per_s, w));
+      std::max(0.0, std::lerp(e0.k_clear_mucus_per_s, e1.k_clear_mucus_per_s, w));
   out.rho_half_colicin_per_mm2 = std::max(
-      0.0, lerp(e0.rho_half_colicin_per_mm2, e1.rho_half_colicin_per_mm2, w));
+      0.0, std::lerp(e0.rho_half_colicin_per_mm2, e1.rho_half_colicin_per_mm2, w));
   out.K_inner_iqr_per_mm2 = {
-      std::max(0.0, lerp(e0.K_inner_iqr_per_mm2[0], e1.K_inner_iqr_per_mm2[0], w)),
-      std::max(0.0, lerp(e0.K_inner_iqr_per_mm2[1], e1.K_inner_iqr_per_mm2[1], w)),
+      std::max(0.0,
+               std::lerp(e0.K_inner_iqr_per_mm2[0], e1.K_inner_iqr_per_mm2[0], w)),
+      std::max(0.0,
+               std::lerp(e0.K_inner_iqr_per_mm2[1], e1.K_inner_iqr_per_mm2[1], w)),
   };
   out.K_outer_iqr_per_mm2 = {
-      std::max(0.0, lerp(e0.K_outer_iqr_per_mm2[0], e1.K_outer_iqr_per_mm2[0], w)),
-      std::max(0.0, lerp(e0.K_outer_iqr_per_mm2[1], e1.K_outer_iqr_per_mm2[1], w)),
+      std::max(0.0,
+               std::lerp(e0.K_outer_iqr_per_mm2[0], e1.K_outer_iqr_per_mm2[0], w)),
+      std::max(0.0,
+               std::lerp(e0.K_outer_iqr_per_mm2[1], e1.K_outer_iqr_per_mm2[1], w)),
   };
   out.n_seeds_verified = std::min(e0.n_seeds_verified, e1.n_seeds_verified);
   return out;

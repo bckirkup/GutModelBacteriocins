@@ -18,14 +18,26 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import statistics
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (  # noqa: E402
+    validate_input_path,
+    validate_input_path_within,
+    validate_path_syntax,
+    write_json_file,
+)
+
 SCHEMA_PATH = REPO_ROOT / "data" / "patch_table_v2_schema.json"
 
 SCHEMA_VERSION = "2.0.0"
@@ -51,6 +63,7 @@ LOCKED_PINS = {
 }
 
 SUPPLY_MULTS = [0.25, 0.5, 1.0, 2.0, 4.0]
+COLICIN_SUPPLY_MULTS = [0.5, 1.0, 2.0]
 OXYGEN_REGIMES = {
     O2_ANOXIC: {
         "enabled": False,
@@ -136,16 +149,6 @@ TRACK_C_COLICIN_DEFAULTS = {
 }
 
 DEFAULT_SEEDS = [20262001, 20262002, 20262003, 20262004, 20262005]
-
-
-def _validate_cli_path(path: Path) -> Path:
-    """Reject null bytes and parent-directory traversal on user CLI paths."""
-    raw = str(path)
-    if "\0" in raw or not path.parts:
-        raise ValueError(f"Invalid CLI path: {raw!r}")
-    if ".." in path.parts:
-        raise ValueError(f"Path contains parent-directory traversal: {raw!r}")
-    return path
 
 
 def oxygen_preset_hash() -> str:
@@ -252,87 +255,93 @@ def _build_colicin_job(
     }
 
 
+def _build_demographic_jobs(active_seeds: list[int]) -> list[dict[str, Any]]:
+    grid = itertools.product(
+        GEOMETRY_STRATA.items(),
+        OXYGEN_REGIMES.items(),
+        SUPPLY_MULTS,
+        active_seeds,
+    )
+    return [
+        _build_demographic_job(geom_name, g, o2_name, o2, sm, seed)
+        for (geom_name, g), (o2_name, o2), sm, seed in grid
+    ]
+
+
+def _build_colicin_jobs(active_seeds: list[int]) -> list[dict[str, Any]]:
+    grid = itertools.product(
+        GEOMETRY_STRATA.items(),
+        COLICIN_SUPPLY_MULTS,
+        active_seeds,
+    )
+    return [
+        _build_colicin_job(geom_name, g, sm, seed)
+        for (geom_name, g), sm, seed in grid
+    ]
+
+
 def build_calibration_manifest(
     seeds: list[int] | None = None,
 ) -> list[dict[str, Any]]:
     """Build exact 150 demographic + 30 colicin-kernel Layer-1 calibration specs."""
     active_seeds = DEFAULT_SEEDS if seeds is None else seeds
-    jobs: list[dict[str, Any]] = []
-    # 1. 30-point demographic tensor (5 supply x 3 O2 x 2 geometry x 5 seeds = 150)
-    for geom_name, g in GEOMETRY_STRATA.items():
-        for o2_name, o2 in OXYGEN_REGIMES.items():
-            for sm in SUPPLY_MULTS:
-                for seed in active_seeds:
-                    jobs.append(
-                        _build_demographic_job(geom_name, g, o2_name, o2, sm, seed)
-                    )
-
-    # 2. 6-point colicin-kernel calibration block (2 geometries x 3 densities x 5 seeds = 30)
-    for geom_name, g in GEOMETRY_STRATA.items():
-        for sm in [0.5, 1.0, 2.0]:
-            for seed in active_seeds:
-                jobs.append(_build_colicin_job(geom_name, g, sm, seed))
-    return jobs
+    return _build_demographic_jobs(active_seeds) + _build_colicin_jobs(active_seeds)
 
 
-def build_synthetic_reference_table(git_sha: str = "4540795") -> dict[str, Any]:
-    """Generate a schema-valid synthetic example table (strictly for schema &
-    pipeline self-testing — NOT empirical calibration output)."""
-    entries: list[dict[str, Any]] = []
+def _synthetic_entry(
+    geom_name: str,
+    g: dict[str, Any],
+    o2_name: str,
+    sm: float,
+) -> dict[str, Any]:
     o2_mult = {O2_ANOXIC: 0.55, O2_HEALTHY: 1.00, O2_INFLAMED: 1.45}
     o2_ferm = {O2_ANOXIC: 1.00, O2_HEALTHY: 0.62, O2_INFLAMED: 0.18}
     o2_apical = {O2_ANOXIC: 0.0, O2_HEALTHY: 14.61, O2_INFLAMED: 41.65}
     o2_top = {O2_ANOXIC: 0.0, O2_HEALTHY: 9.22, O2_INFLAMED: 36.10}
 
-    for geom_name, g in GEOMETRY_STRATA.items():
-        area_mm2 = (g["Lx_m"] * 1e3) * (g["Ly_m"] * 1e3)
-        for o2_name in OXYGEN_REGIMES:
-            for sm in SUPPLY_MULTS:
-                base_k_mm2 = 2.8e4 * (sm**1.15) * o2_mult[o2_name]
-                if geom_name == GEOM_CECAL_60UM:
-                    k_in = round(0.55 * base_k_mm2, 1)
-                    k_out = round(0.45 * base_k_mm2, 1)
-                else:
-                    # Distal dual-zone: outer enriched ~29x over inner at alpha_in=0.05
-                    k_out = round(0.95 * base_k_mm2, 1)
-                    k_in = round(0.032 * base_k_mm2, 1)
-                mu_base = 1.6e-4 * (sm / (0.6 + sm)) * (0.7 + 0.3 * o2_mult[o2_name])
-                entries.append(
-                    {
-                        "supply_mult": sm,
-                        "oxygen_regime": o2_name,
-                        "geometry_stratum": geom_name,
-                        "patch_area_mm2_ref": round(area_mm2, 6),
-                        "inner_thickness_um": g["inner_thickness_um"],
-                        "outer_thickness_um": g["outer_thickness_um"],
-                        "K_inner_per_mm2": k_in,
-                        "K_outer_per_mm2": k_out,
-                        "mu_eff_inner_per_s": round(mu_base, 7),
-                        "mu_eff_outer_per_s": round(mu_base * 0.92, 7),
-                        "f_ferment_mean": o2_ferm[o2_name],
-                        "o2_apical_mmHg_mean": o2_apical[o2_name],
-                        "o2_top_mmHg_mean": o2_top[o2_name],
-                        "T_unit_patch_mol_m3": TRACK_C_COLICIN_DEFAULTS[
-                            "T_unit_patch_mol_m3"
-                        ],
-                        "k_clear_mucus_per_s": round(
-                            TRACK_C_COLICIN_DEFAULTS["k_clear_ref_per_s"]
-                            / g["colicin_mucus_retardation"],
-                            7,
-                        ),
-                        "rho_half_colicin_per_mm2": round(250.0 / area_mm2, 1),
-                        "K_inner_iqr_per_mm2": [
-                            round(0.85 * k_in, 1),
-                            round(1.15 * k_in, 1),
-                        ],
-                        "K_outer_iqr_per_mm2": [
-                            round(0.85 * k_out, 1),
-                            round(1.15 * k_out, 1),
-                        ],
-                        "n_seeds_verified": len(DEFAULT_SEEDS),
-                    }
-                )
+    area_mm2 = (g["Lx_m"] * 1e3) * (g["Ly_m"] * 1e3)
+    base_k_mm2 = 2.8e4 * (sm**1.15) * o2_mult[o2_name]
+    if geom_name == GEOM_CECAL_60UM:
+        k_in = round(0.55 * base_k_mm2, 1)
+        k_out = round(0.45 * base_k_mm2, 1)
+    else:
+        # Distal dual-zone: outer enriched ~29x over inner at alpha_in=0.05
+        k_out = round(0.95 * base_k_mm2, 1)
+        k_in = round(0.032 * base_k_mm2, 1)
+    mu_base = 1.6e-4 * (sm / (0.6 + sm)) * (0.7 + 0.3 * o2_mult[o2_name])
+    return {
+        "supply_mult": sm,
+        "oxygen_regime": o2_name,
+        "geometry_stratum": geom_name,
+        "patch_area_mm2_ref": round(area_mm2, 6),
+        "inner_thickness_um": g["inner_thickness_um"],
+        "outer_thickness_um": g["outer_thickness_um"],
+        "K_inner_per_mm2": k_in,
+        "K_outer_per_mm2": k_out,
+        "mu_eff_inner_per_s": round(mu_base, 7),
+        "mu_eff_outer_per_s": round(mu_base * 0.92, 7),
+        "f_ferment_mean": o2_ferm[o2_name],
+        "o2_apical_mmHg_mean": o2_apical[o2_name],
+        "o2_top_mmHg_mean": o2_top[o2_name],
+        "T_unit_patch_mol_m3": TRACK_C_COLICIN_DEFAULTS["T_unit_patch_mol_m3"],
+        "k_clear_mucus_per_s": round(
+            TRACK_C_COLICIN_DEFAULTS["k_clear_ref_per_s"]
+            / g["colicin_mucus_retardation"],
+            7,
+        ),
+        "rho_half_colicin_per_mm2": round(250.0 / area_mm2, 1),
+        "K_inner_iqr_per_mm2": [round(0.85 * k_in, 1), round(1.15 * k_in, 1)],
+        "K_outer_iqr_per_mm2": [round(0.85 * k_out, 1), round(1.15 * k_out, 1)],
+        "n_seeds_verified": len(DEFAULT_SEEDS),
+    }
 
+
+def _build_table_envelope(
+    git_sha: str,
+    seeds_per_point: int,
+    max_neg_o2: int,
+    entries: list[dict[str, Any]],
+) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "provenance": {
@@ -343,135 +352,7 @@ def build_synthetic_reference_table(git_sha: str = "4540795") -> dict[str, Any]:
             "grid_dx_m": LOCKED_PINS["grid_dx_m"],
             "bio_dt_s": LOCKED_PINS["bio_dt_s"],
             "calibration_horizon_s": LOCKED_PINS["calibration_horizon_s"],
-            "seeds_per_point": len(DEFAULT_SEEDS),
-            "oxygen_preset_hash": oxygen_preset_hash(),
-            "max_negative_o2_excursions": 0,
-            "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        },
-        "axes": {
-            "supply_mult": SUPPLY_MULTS,
-            "oxygen_regime": list(OXYGEN_REGIMES.keys()),
-            "geometry_stratum": list(GEOMETRY_STRATA.keys()),
-        },
-        "colicin_kernel_defaults": TRACK_C_COLICIN_DEFAULTS,
-        "entries": entries,
-    }
-
-
-def _iqr_bounds(values: list[float]) -> list[float]:
-    ordered = sorted(values)
-    if len(ordered) == 1:
-        return [ordered[0], ordered[0]]
-    quantiles = statistics.quantiles(ordered, n=4, method="inclusive")
-    return [round(quantiles[0], 3), round(quantiles[2], 3)]
-
-
-def reduce_calibration_results(
-    results_dir: Path,
-    git_sha: str,
-    schema_path: Path = SCHEMA_PATH,
-) -> dict[str, Any]:
-    """Fail-closed reducer aggregating per-seed JSON summaries into PatchTableV2."""
-    validated_dir = _validate_cli_path(results_dir)
-    if not validated_dir.is_dir():
-        raise FileNotFoundError(f"Results directory does not exist: {validated_dir}")
-
-    grouped: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
-    max_neg_o2 = 0
-    for json_file in sorted(validated_dir.glob("*.json")):
-        rec = json.loads(json_file.read_text(encoding="utf-8"))
-        neg_o2 = int(rec.get("negative_o2_excursions", 0))
-        max_neg_o2 = max(max_neg_o2, neg_o2)
-        if neg_o2 > 0:
-            raise ValueError(
-                f"Fail-closed numerics gate failed in {json_file.name}: "
-                f"negative_o2_excursions={neg_o2}"
-            )
-        if rec.get("block", BLOCK_DEMOGRAPHIC) != BLOCK_DEMOGRAPHIC:
-            continue
-        key = (
-            str(rec["geometry_stratum"]),
-            str(rec["oxygen_regime"]),
-            float(rec["supply_mult"]),
-        )
-        grouped.setdefault(key, []).append(rec)
-
-    entries: list[dict[str, Any]] = []
-    min_seeds = 10**9
-    for geom_name, g in GEOMETRY_STRATA.items():
-        area_mm2 = (g["Lx_m"] * 1e3) * (g["Ly_m"] * 1e3)
-        for o2_name in OXYGEN_REGIMES:
-            for sm in SUPPLY_MULTS:
-                recs = grouped.get((geom_name, o2_name, sm), [])
-                if len(recs) < 3:
-                    raise ValueError(
-                        f"Insufficient verified seeds ({len(recs)} < 3) for "
-                        f"({geom_name}, {o2_name}, {sm})"
-                    )
-                min_seeds = min(min_seeds, len(recs))
-                k_in_vals = [float(r["K_inner_per_mm2"]) for r in recs]
-                k_out_vals = [float(r["K_outer_per_mm2"]) for r in recs]
-                entries.append(
-                    {
-                        "supply_mult": sm,
-                        "oxygen_regime": o2_name,
-                        "geometry_stratum": geom_name,
-                        "patch_area_mm2_ref": round(area_mm2, 6),
-                        "inner_thickness_um": g["inner_thickness_um"],
-                        "outer_thickness_um": g["outer_thickness_um"],
-                        "K_inner_per_mm2": round(statistics.median(k_in_vals), 3),
-                        "K_outer_per_mm2": round(statistics.median(k_out_vals), 3),
-                        "mu_eff_inner_per_s": round(
-                            statistics.median(
-                                float(r["mu_eff_inner_per_s"]) for r in recs
-                            ),
-                            8,
-                        ),
-                        "mu_eff_outer_per_s": round(
-                            statistics.median(
-                                float(r["mu_eff_outer_per_s"]) for r in recs
-                            ),
-                            8,
-                        ),
-                        "f_ferment_mean": round(
-                            statistics.mean(float(r["f_ferment_mean"]) for r in recs), 6
-                        ),
-                        "o2_apical_mmHg_mean": round(
-                            statistics.mean(
-                                float(r["o2_apical_mmHg_mean"]) for r in recs
-                            ),
-                            4,
-                        ),
-                        "o2_top_mmHg_mean": round(
-                            statistics.mean(float(r["o2_top_mmHg_mean"]) for r in recs),
-                            4,
-                        ),
-                        "T_unit_patch_mol_m3": TRACK_C_COLICIN_DEFAULTS[
-                            "T_unit_patch_mol_m3"
-                        ],
-                        "k_clear_mucus_per_s": round(
-                            TRACK_C_COLICIN_DEFAULTS["k_clear_ref_per_s"]
-                            / g["colicin_mucus_retardation"],
-                            7,
-                        ),
-                        "rho_half_colicin_per_mm2": round(250.0 / area_mm2, 1),
-                        "K_inner_iqr_per_mm2": _iqr_bounds(k_in_vals),
-                        "K_outer_iqr_per_mm2": _iqr_bounds(k_out_vals),
-                        "n_seeds_verified": len(recs),
-                    }
-                )
-
-    table = {
-        "schema_version": SCHEMA_VERSION,
-        "provenance": {
-            "git_sha": git_sha,
-            "yield_carbon_mol_per_kg": LOCKED_PINS["yield_carbon_mol_per_kg"],
-            "acid_inhibition_enabled": LOCKED_PINS["acid_inhibition_enabled"],
-            "acid_inhibition_Ki_mM": LOCKED_PINS["acid_inhibition_Ki_mM"],
-            "grid_dx_m": LOCKED_PINS["grid_dx_m"],
-            "bio_dt_s": LOCKED_PINS["bio_dt_s"],
-            "calibration_horizon_s": LOCKED_PINS["calibration_horizon_s"],
-            "seeds_per_point": min_seeds,
+            "seeds_per_point": seeds_per_point,
             "oxygen_preset_hash": oxygen_preset_hash(),
             "max_negative_o2_excursions": max_neg_o2,
             "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -484,6 +365,126 @@ def reduce_calibration_results(
         "colicin_kernel_defaults": TRACK_C_COLICIN_DEFAULTS,
         "entries": entries,
     }
+
+
+def build_synthetic_reference_table(git_sha: str = "4540795") -> dict[str, Any]:
+    """Generate a schema-valid synthetic example table (strictly for schema &
+    pipeline self-testing — NOT empirical calibration output)."""
+    grid = itertools.product(GEOMETRY_STRATA.items(), OXYGEN_REGIMES, SUPPLY_MULTS)
+    entries = [
+        _synthetic_entry(geom_name, g, o2_name, sm)
+        for (geom_name, g), o2_name, sm in grid
+    ]
+    return _build_table_envelope(git_sha, len(DEFAULT_SEEDS), 0, entries)
+
+
+def _iqr_bounds(values: list[float]) -> list[float]:
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return [ordered[0], ordered[0]]
+    quantiles = statistics.quantiles(ordered, n=4, method="inclusive")
+    return [round(quantiles[0], 3), round(quantiles[2], 3)]
+
+
+def _load_demographic_groups(
+    results_dir: Path,
+) -> tuple[dict[tuple[str, str, float], list[dict[str, Any]]], int]:
+    validated_dir = validate_path_syntax(results_dir)
+    if not validated_dir.is_dir():
+        raise FileNotFoundError(f"Results directory does not exist: {validated_dir}")
+    resolved_dir = validated_dir.resolve()
+
+    grouped: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
+    max_neg_o2 = 0
+    for json_file in sorted(resolved_dir.glob("*.json")):
+        trusted_file = validate_input_path_within(resolved_dir, json_file.name)
+        rec = json.loads(trusted_file.read_text(encoding="utf-8"))
+        neg_o2 = int(rec.get("negative_o2_excursions", 0))
+        max_neg_o2 = max(max_neg_o2, neg_o2)
+        if neg_o2 > 0:
+            raise ValueError(
+                f"Fail-closed numerics gate failed in {trusted_file.name}: "
+                f"negative_o2_excursions={neg_o2}"
+            )
+        if rec.get("block", BLOCK_DEMOGRAPHIC) != BLOCK_DEMOGRAPHIC:
+            continue
+        key = (
+            str(rec["geometry_stratum"]),
+            str(rec["oxygen_regime"]),
+            float(rec["supply_mult"]),
+        )
+        grouped.setdefault(key, []).append(rec)
+    return grouped, max_neg_o2
+
+
+def _reduce_grid_point(
+    geom_name: str,
+    g: dict[str, Any],
+    o2_name: str,
+    sm: float,
+    recs: list[dict[str, Any]],
+) -> dict[str, Any]:
+    if len(recs) < 3:
+        raise ValueError(
+            f"Insufficient verified seeds ({len(recs)} < 3) for "
+            f"({geom_name}, {o2_name}, {sm})"
+        )
+    area_mm2 = (g["Lx_m"] * 1e3) * (g["Ly_m"] * 1e3)
+    k_in_vals = [float(r["K_inner_per_mm2"]) for r in recs]
+    k_out_vals = [float(r["K_outer_per_mm2"]) for r in recs]
+    return {
+        "supply_mult": sm,
+        "oxygen_regime": o2_name,
+        "geometry_stratum": geom_name,
+        "patch_area_mm2_ref": round(area_mm2, 6),
+        "inner_thickness_um": g["inner_thickness_um"],
+        "outer_thickness_um": g["outer_thickness_um"],
+        "K_inner_per_mm2": round(statistics.median(k_in_vals), 3),
+        "K_outer_per_mm2": round(statistics.median(k_out_vals), 3),
+        "mu_eff_inner_per_s": round(
+            statistics.median(float(r["mu_eff_inner_per_s"]) for r in recs), 8
+        ),
+        "mu_eff_outer_per_s": round(
+            statistics.median(float(r["mu_eff_outer_per_s"]) for r in recs), 8
+        ),
+        "f_ferment_mean": round(
+            statistics.mean(float(r["f_ferment_mean"]) for r in recs), 6
+        ),
+        "o2_apical_mmHg_mean": round(
+            statistics.mean(float(r["o2_apical_mmHg_mean"]) for r in recs), 4
+        ),
+        "o2_top_mmHg_mean": round(
+            statistics.mean(float(r["o2_top_mmHg_mean"]) for r in recs), 4
+        ),
+        "T_unit_patch_mol_m3": TRACK_C_COLICIN_DEFAULTS["T_unit_patch_mol_m3"],
+        "k_clear_mucus_per_s": round(
+            TRACK_C_COLICIN_DEFAULTS["k_clear_ref_per_s"]
+            / g["colicin_mucus_retardation"],
+            7,
+        ),
+        "rho_half_colicin_per_mm2": round(250.0 / area_mm2, 1),
+        "K_inner_iqr_per_mm2": _iqr_bounds(k_in_vals),
+        "K_outer_iqr_per_mm2": _iqr_bounds(k_out_vals),
+        "n_seeds_verified": len(recs),
+    }
+
+
+def reduce_calibration_results(
+    results_dir: Path,
+    git_sha: str,
+    schema_path: Path = SCHEMA_PATH,
+) -> dict[str, Any]:
+    """Fail-closed reducer aggregating per-seed JSON summaries into PatchTableV2."""
+    grouped, max_neg_o2 = _load_demographic_groups(results_dir)
+    grid = itertools.product(GEOMETRY_STRATA.items(), OXYGEN_REGIMES, SUPPLY_MULTS)
+    entries = [
+        _reduce_grid_point(
+            geom_name, g, o2_name, sm, grouped.get((geom_name, o2_name, sm), [])
+        )
+        for (geom_name, g), o2_name, sm in grid
+    ]
+    min_seeds = min(e["n_seeds_verified"] for e in entries)
+    table = _build_table_envelope(git_sha, min_seeds, max_neg_o2, entries)
     validate_against_schema(table, schema_path=schema_path)
     return table
 
@@ -493,7 +494,8 @@ def validate_against_schema(
     schema_path: Path = SCHEMA_PATH,
 ) -> dict[str, Any]:
     """Validate table completeness, provenance lock, and JSON schema compliance."""
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    trusted_schema = validate_input_path(schema_path)
+    schema = json.loads(trusted_schema.read_text(encoding="utf-8"))
     validator_used = "builtin_structural"
     try:
         import jsonschema  # type: ignore
@@ -577,7 +579,7 @@ def _run_self_test(manifest: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def main() -> None:
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="PatchTableV2 30-point calibration generator & validator"
     )
@@ -607,26 +609,24 @@ def main() -> None:
         help="Git commit SHA recorded in provenance when running --reduce",
     )
     args = parser.parse_args()
+    if args.reduce and not args.out:
+        parser.error("--reduce requires --out <path>")
+    return args
 
+
+def main() -> None:
+    args = _parse_args()
     manifest = build_calibration_manifest()
     if args.emit_manifest:
-        out_path = _validate_cli_path(args.emit_manifest)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        print(f"Wrote {len(manifest)} calibration jobs to {out_path}")
+        write_json_file(args.emit_manifest, manifest, indent=2, allow_external=True)
+        print(f"Wrote {len(manifest)} calibration jobs to {args.emit_manifest}")
 
     if args.reduce:
-        if not args.out:
-            parser.error("--reduce requires --out <path>")
-        out_table_path = _validate_cli_path(args.out)
         reduced = reduce_calibration_results(args.reduce, git_sha=args.git_sha)
-        out_table_path.parent.mkdir(parents=True, exist_ok=True)
-        out_table_path.write_text(
-            json.dumps(reduced, indent=2) + "\n", encoding="utf-8"
-        )
+        write_json_file(args.out, reduced, indent=2, allow_external=True)
         print(
             f"Wrote validated PatchTableV2 ({len(reduced['entries'])} entries) "
-            f"to {out_table_path}"
+            f"to {args.out}"
         )
 
     if args.self_test or (not args.emit_manifest and not args.reduce):

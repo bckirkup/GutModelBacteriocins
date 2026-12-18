@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 using gutibm::ConfigError;
 using gutibm::layer2::GeometryStratum;
@@ -31,6 +32,9 @@ using gutibm::layer2::capacity_outer_cells;
 
 namespace {
 
+static_assert(std::is_base_of_v<std::runtime_error, ConfigError>,
+              "ConfigError must inherit std::runtime_error");
+
 std::string replace_once(std::string text,
                          std::string_view target,
                          std::string_view replacement) {
@@ -42,19 +46,14 @@ std::string replace_once(std::string text,
 
 template <typename Fn>
 void expect_throws_config_error(Fn&& fn, std::string_view label) {
-  bool threw_runtime = false;
   bool threw_config = false;
   try {
     fn();
   } catch (const ConfigError&) {
     threw_config = true;
-    threw_runtime = true;
-  } catch (const std::runtime_error&) {
-    threw_runtime = true;
   }
-  if (!threw_runtime || !threw_config) {
-    std::cerr << "FAIL: expected ConfigError (std::runtime_error) for "
-              << label << "\n";
+  if (!threw_config) {
+    std::cerr << "FAIL: expected ConfigError for " << label << "\n";
     assert(false);
   }
 }
@@ -85,21 +84,21 @@ void test_fail_closed_provenance_rejection() {
 
   // 1. yield_carbon_mol_per_kg mismatch (3.18 -> 3.17) MUST throw.
   expect_throws_config_error(
-      [&]() {
+      [&valid_json, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(valid_json, 3.17, acid_en, o2_hash);
       },
       "yield_carbon_mol_per_kg mismatch");
 
   // 2. acid_inhibition_enabled mismatch (false -> true) MUST throw.
   expect_throws_config_error(
-      [&]() {
+      [&valid_json, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(valid_json, yield_c, true, o2_hash);
       },
       "acid_inhibition_enabled mismatch");
 
   // 3. oxygen_preset_hash mismatch MUST throw.
   expect_throws_config_error(
-      [&]() {
+      [&valid_json, yield_c, acid_en]() {
         (void)PatchTableV2::load_from_json_string(
             valid_json, yield_c, acid_en, "deadbeef00000000");
       },
@@ -108,16 +107,16 @@ void test_fail_closed_provenance_rejection() {
   // 4. max_negative_o2_excursions > 0 (0 -> 1) MUST throw even in legacy mode.
   const std::string neg_o2_json = replace_once(
       valid_json,
-      "\"max_negative_o2_excursions\": 0",
-      "\"max_negative_o2_excursions\": 1");
+      R"("max_negative_o2_excursions": 0)",
+      R"("max_negative_o2_excursions": 1)");
   expect_throws_config_error(
-      [&]() {
+      [&neg_o2_json, yield_c, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
             neg_o2_json, yield_c, acid_en, o2_hash, false);
       },
       "max_negative_o2_excursions == 1");
   expect_throws_config_error(
-      [&]() {
+      [&neg_o2_json, yield_c, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
             neg_o2_json, yield_c, acid_en, o2_hash, true);
       },
@@ -126,10 +125,10 @@ void test_fail_closed_provenance_rejection() {
   // 5. schema_version mismatch ("2.0.0" -> "1.0.0") MUST throw.
   const std::string bad_ver_json = replace_once(
       valid_json,
-      "\"schema_version\": \"2.0.0\"",
-      "\"schema_version\": \"1.0.0\"");
+      R"("schema_version": "2.0.0")",
+      R"("schema_version": "1.0.0")");
   expect_throws_config_error(
-      [&]() {
+      [&bad_ver_json, yield_c, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
             bad_ver_json, yield_c, acid_en, o2_hash);
       },
@@ -141,7 +140,7 @@ void test_fail_closed_provenance_rejection() {
   const std::string truncated_grid =
       valid_json.substr(0, last_obj) + "\n  ]\n}\n";
   expect_throws_config_error(
-      [&]() {
+      [&truncated_grid, yield_c, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
             truncated_grid, yield_c, acid_en, o2_hash);
       },
@@ -150,10 +149,10 @@ void test_fail_closed_provenance_rejection() {
   // 7. Invalid negative density value MUST throw.
   const std::string neg_k_json = replace_once(
       valid_json,
-      "\"K_inner_per_mm2\": ",
-      "\"K_inner_per_mm2\": -1.0, \"_bad\": ");
+      R"("K_inner_per_mm2": )",
+      R"("K_inner_per_mm2": -1.0, "_bad": )");
   expect_throws_config_error(
-      [&]() {
+      [&neg_k_json, yield_c, acid_en, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
             neg_k_json, yield_c, acid_en, o2_hash);
       },
@@ -238,8 +237,7 @@ void test_log_linear_interpolation_and_bounds() {
   const double w_035 = (std::log(0.35) - std::log(0.25)) /
                        (std::log(0.5) - std::log(0.25));
   const double expected_k_out_035 =
-      node_entries[0].K_outer_per_mm2 +
-      w_035 * (node_entries[1].K_outer_per_mm2 - node_entries[0].K_outer_per_mm2);
+      std::lerp(node_entries[0].K_outer_per_mm2, node_entries[1].K_outer_per_mm2, w_035);
   assert(std::abs(e_035.K_outer_per_mm2 - expected_k_out_035) < 1e-9);
 
   assert(node_entries[0].K_outer_per_mm2 < e_035.K_outer_per_mm2 &&
