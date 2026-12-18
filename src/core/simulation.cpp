@@ -2177,6 +2177,7 @@ void Simulation::step(Real dt) {
 
   // Cleanup
   apply_culture_dilution(dt);
+  apply_outer_mucus_turnover(dt);
   check_washout();
   remove_dead_agents();
 
@@ -2325,9 +2326,40 @@ void Simulation::reset_chemistry_placement() {
   chemistry_delivery_host_forced_ = false;
 }
 
+void Simulation::apply_mucus_dualzone_barrier(
+    const std::vector<Real>& prev_z) {
+  if (!cfg_.mucus_dualzone.enabled) return;
+  const Real z_barrier =
+      domain_.lo()[2] + cfg_.mucus_dualzone.inner_thickness_m;
+  const Real z_cap = std::max(z_barrier, domain_.hi()[2] - 1.0e-12);
+  const Real alpha_in = cfg_.mucus_dualzone.inner_penetration;
+  const Int count = std::min(static_cast<Int>(prev_z.size()), agents_.size());
+  for (Int i = 0; i < count; ++i) {
+    Agent& agent = agents_[i];
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || agent.flags.in_crypt) {
+      continue;
+    }
+    if (prev_z[static_cast<size_t>(i)] >= z_barrier && agent.x[2] < z_barrier) {
+      if (!rng_.bernoulli(alpha_in)) {
+        const Real reflected = z_barrier + (z_barrier - agent.x[2]);
+        agent.x[2] = std::min(reflected, z_cap);
+      }
+    }
+  }
+}
+
 void Simulation::module_physics(Real dt) {
   // Crypt migration (stochastic entry/exit) before advection
   crypt_migration(dt);
+
+  std::vector<Real> prev_z;
+  if (cfg_.mucus_dualzone.enabled) {
+    prev_z.resize(static_cast<size_t>(agents_.size()));
+    for (Int i = 0; i < agents_.size(); ++i) {
+      prev_z[static_cast<size_t>(i)] = agents_[i].x[2];
+    }
+  }
 
   // Advection pass: each agent independent (read-only on fields)
   #ifdef GUTIBM_OPENMP
@@ -2350,12 +2382,24 @@ void Simulation::module_physics(Real dt) {
     domain_.apply_pbc(a.x);
   }
 
+  if (cfg_.mucus_dualzone.enabled) {
+    apply_mucus_dualzone_barrier(prev_z);
+    prev_z.resize(static_cast<size_t>(agents_.size()));
+    for (Int i = 0; i < agents_.size(); ++i) {
+      prev_z[static_cast<size_t>(i)] = agents_[i].x[2];
+    }
+  }
+
   // Mechanical repulsion handled by FixMechanics (registered as a fix)
   for (const auto& fix : fixes_) {
     if (fix->name() == "mechanics") {
       fix->compute(dt);
       break;
     }
+  }
+
+  if (cfg_.mucus_dualzone.enabled) {
+    apply_mucus_dualzone_barrier(prev_z);
   }
 }
 
@@ -2403,6 +2447,41 @@ void Simulation::apply_culture_dilution(Real dt) {
       event.position = agent.x;
       event.strain = agent.identity.type;
       event.cause = ProvenanceCause::DILUTION;
+      record_kill_provenance(event);
+    }
+    lineage_.record_washout(agent.identity.tag, agent.genome.lineage_id,
+                            agent.x);
+  }
+}
+
+void Simulation::apply_outer_mucus_turnover(Real dt) {
+  if (!cfg_.mucus_dualzone.enabled
+      || cfg_.mucus_dualzone.outer_radial_turnover_per_s <= 0.0
+      || dt <= 0.0) {
+    return;
+  }
+  const Real z_barrier =
+      domain_.lo()[2] + cfg_.mucus_dualzone.inner_thickness_m;
+  const Real p_remove =
+      1.0 - std::exp(-cfg_.mucus_dualzone.outer_radial_turnover_per_s * dt);
+  for (Agent& agent : agents_) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || agent.flags.in_crypt) {
+      continue;
+    }
+    if (agent.x[2] < z_barrier) continue;
+    if (!rng_.bernoulli(p_remove)) continue;
+    if (departure_hook_) {
+      departure_hook_(agent);
+    }
+    agent.state = PhenoState::DEAD;
+    ++event_ledger_.step_events.outflow_boundary;
+    if (provenance_enabled()) {
+      KillProvenanceEvent event;
+      event.victim_id = agent.identity.tag;
+      event.position = agent.x;
+      event.strain = agent.identity.type;
+      event.cause = ProvenanceCause::BOUNDARY;
       record_kill_provenance(event);
     }
     lineage_.record_washout(agent.identity.tag, agent.genome.lineage_id,

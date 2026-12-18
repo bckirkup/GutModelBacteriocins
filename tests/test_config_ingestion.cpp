@@ -1080,6 +1080,41 @@ std::vector<Probe> build_probes() {
                   return c.layer2.live_align_patch_table_delivery;
                 }));
 
+  // ── Dual-zone mucus steric barrier & top-carbon Robin (PR-A1) ─────────────
+  v.push_back(B("mucus_dualzone.enabled",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.enabled;
+                }));
+  v.push_back(R("mucus_dualzone.inner_thickness_m",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.inner_thickness_m;
+                },
+                80.0e-6));
+  v.push_back(R("mucus_dualzone.inner_penetration",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.inner_penetration;
+                },
+                0.42));
+  v.push_back(R("mucus_dualzone.outer_radial_turnover_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.outer_radial_turnover_per_s;
+                },
+                5.0e-5));
+  v.push_back(B("mucus_dualzone.lumen_top_carbon_robin",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_robin;
+                }));
+  v.push_back(R("mucus_dualzone.lumen_top_carbon_conc_mol_m3",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_conc_mol_m3;
+                },
+                2.5e-2));
+  v.push_back(R("mucus_dualzone.lumen_top_carbon_transfer_m_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_transfer_m_per_s;
+                },
+                5.0e-6));
+
   // ── Host ChemicalField OOM guard ──────────────────────────────────────────
   v.push_back(R("memory.max_host_chemical_gb",
                 [](const SimulationConfig& c) {
@@ -1103,7 +1138,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
       "immigration", "initial_population", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
-      "metabolism", "receptor", "prophage", "qssa",
+      "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
       "layer2", "layer3", "audit", "pulses",
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",

@@ -1022,6 +1022,17 @@ void FixMetabolism::perform_divisions() {
 
       sim_.domain().apply_pbc(daughter.x);
 
+      if (sim_.config().mucus_dualzone.enabled && !a.flags.in_crypt) {
+        const Real z_barrier = sim_.domain().lo()[2]
+            + sim_.config().mucus_dualzone.inner_thickness_m;
+        if (a.x[2] >= z_barrier && daughter.x[2] < z_barrier
+            && !rng.bernoulli(sim_.config().mucus_dualzone.inner_penetration)) {
+          const Real reflected = z_barrier + (z_barrier - daughter.x[2]);
+          const Real z_cap = std::max(z_barrier, sim_.domain().hi()[2] - 1.0e-12);
+          daughter.x[2] = std::min(reflected, z_cap);
+        }
+      }
+
       daughter.timers.age = 0.0;
       a.timers.age = 0.0;
       daughter.receptor_expr_base = a.receptor_expr_base;

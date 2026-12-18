@@ -170,6 +170,8 @@ struct Layer2Config {
   // (resolved_live_inherit_oxygen() == true):
   //   "tissue_robin_healthy" (default): 55 uM tissue reservoir, k = 1.2e-6 m/s,
   //     vbf_sink = 1.0e-1 /s, funded delivery respiration.
+  //   "tissue_robin_healthy_150um": 55 uM tissue reservoir, k = 6.0e-6 m/s,
+  //     vbf_sink = 1.0e-1 /s, calibrated for Z-coupled 150 um dual-zone mucus.
   //   "tissue_robin_inflamed": 55 uM tissue reservoir, k = 3.6e-6 m/s,
   //     vbf_sink = 2.0e-4 /s, funded delivery respiration.
   //   "anoxic" / "o2_off": anoxic null (oxygen disabled).

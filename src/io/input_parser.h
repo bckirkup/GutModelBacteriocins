@@ -197,6 +197,21 @@ struct SimulationConfig {
   Real dysbiosis_sampling_interval = 300.0;  // simulated seconds
   Int dysbiosis_sample_count = 7;            // 30-minute trajectory window
 
+  // Multiscale Redesign Track A (PR-A1): opt-in 150 um dual-zone mucus steric
+  // barrier (inner dense Muc2 layer + outer loose mucus) and optional luminal
+  // top-carbon Robin boundary at z = L_z. Disabled by default for zero
+  // regression on Track D anoxic and legacy 60 um runs.
+  struct MucusDualZoneConfig {
+    bool enabled = false;
+    Real inner_thickness_m = 100.0e-6;            // z_barrier (m)
+    Real inner_penetration = 0.05;                // alpha_in in [0, 1]
+    Real outer_radial_turnover_per_s = 0.0;       // washout rate for z >= z_barrier (1/s)
+    bool lumen_top_carbon_robin = false;          // Robin carbon BC at z = L_z
+    Real lumen_top_carbon_conc_mol_m3 = 1.0e-2;   // luminal carbon reservoir (mol/m^3)
+    Real lumen_top_carbon_transfer_m_per_s = 2.0e-6;  // luminal carbon k (m/s)
+  };
+  MucusDualZoneConfig mucus_dualzone;
+
   // Spec 13 Phase 1 — Layer-2 mucus segment. Disabled by default; when
   // enabled, main() runs MucusSegment instead of Simulation.
   Layer2Config layer2;

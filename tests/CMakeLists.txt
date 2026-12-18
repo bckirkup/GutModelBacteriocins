@@ -192,6 +192,7 @@ gutibm_add_test(chemical_field_residency
 gutibm_add_test(acetate_mete test_acetate_mete.cpp LABELS "unit")
 gutibm_add_test(protease_decay test_protease_decay.cpp LABELS "unit")
 gutibm_add_test(oxygen_gradient test_oxygen_gradient.cpp LABELS "unit")
+gutibm_add_test(layer1_o2_positivity test_layer1_o2_positivity.cpp LABELS "unit")
 gutibm_add_test(O2_growth_boost test_O2_growth_boost.cpp LABELS "unit")
 gutibm_add_test(mucin_liberation test_mucin_liberation.cpp LABELS "unit")
 gutibm_add_test(vbf_velocity_channel test_vbf_velocity_channel.cpp LABELS "unit")
