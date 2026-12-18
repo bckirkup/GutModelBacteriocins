@@ -2104,13 +2104,19 @@ def observed_live_binary_git_shas(
     )
 
 
+def binary_git_sha_value(record: dict[str, Any]) -> str:
+    value = str(record.get("binary_git_sha") or "")
+    if value in {"unavailable", "unknown-git-unavailable"}:
+        return ""
+    return value
+
+
 def live_binary_provenance_errors(live_records: list[dict[str, Any]]) -> list[str]:
     if not live_records:
         return []
-    git_shas = {
-        str(record["binary_git_sha"]) for record in live_records if record.get("binary_git_sha")
-    }
-    missing_count = sum(1 for record in live_records if not record.get("binary_git_sha"))
+    sha_values = [binary_git_sha_value(record) for record in live_records]
+    git_shas = {value for value in sha_values if value}
+    missing_count = sum(1 for value in sha_values if not value)
     errors = []
     if missing_count:
         errors.append(f"{missing_count} live evidence records lack binary git provenance")

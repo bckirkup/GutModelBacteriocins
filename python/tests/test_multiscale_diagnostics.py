@@ -208,6 +208,18 @@ def test_evidence_binary_consistency_accepts_reproduction_revision() -> None:
     assert module.evidence_binary_consistency_errors(probe1, probe2, probe3) == []
 
 
+def test_evidence_binary_consistency_rejects_unknown_git_placeholder() -> None:
+    module = load_module()
+    record = {"binary_sha256": "build-a", "binary_git_sha": "unknown-git-unavailable"}
+    probe1 = {"rows": [{"record": record}]}
+    probe2 = {"rows": [{"record": dict(record)}]}
+    probe3 = {"seed_records": {"baseline_locked": [{"binary_sha256": "build-a"}]}}
+
+    errors = module.evidence_binary_consistency_errors(probe1, probe2, probe3)
+
+    assert any("lack binary git provenance" in error for error in errors)
+
+
 def probe2_completeness_item(
     carbon: float,
     dilution: float,
