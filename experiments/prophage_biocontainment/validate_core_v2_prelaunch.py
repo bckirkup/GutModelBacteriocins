@@ -26,7 +26,7 @@ from design import (
     VIVO_REANCHORED_OPERATING_POINT,
 )
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
-from prepare_core_factorial import PACKAGE, SHARD_ORDER
+from prepare_core_factorial import EXPECTED_SHARD_SIZES, PACKAGE, SHARD_ORDER
 from validate_core_manifest import validate as validate_core_geometry
 
 COMPACT_MANIFEST = "PROPHAGE_CORE_V2_PRELAUNCH_MANIFEST.json"
@@ -40,6 +40,20 @@ PR540_MURINE_REANCHORED_VIVO_MEAN_BATCH_S = 120.88
 PR540_MURINE_REANCHORED_VIVO_MAX_BATCH_S = 128.65
 G5_2XLARGE_SPOT_TABLE_USD_PER_H = 0.42
 G5_2XLARGE_CONCURRENCY = 2
+PR547_HUMAN_VIVO_MEASURED_MEDIAN_BATCH_S = 1163.681
+ACTIVE_BATCH_STATUSES = ["SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING"]
+INVESTIGATOR_AUTHORIZATION = {
+    "authorized_on": "2026-12-17",
+    "authorized_by": "bckirkup",
+    "scope": "spec14_prophage_biocontainment_prioritized_core_20seed full 4200-arm launch across vivo_core, vivo_targeted_sublethal, vitro_core, and acute_sos_probes",
+    "human_vivo_runtime_canary_pr": 547,
+    "ws2a_confirmation_v2_readout_pr": 548,
+    "measured_planning_case": {
+        "total_gpu_hours": 274.8360543478261,
+        "spot_table_cost_usd": 115.43114282608697,
+        "wall_days_at_two_concurrent_gpus": 5.725751132246377,
+    },
+}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -185,10 +199,12 @@ def runtime_estimate() -> dict[str, Any]:
     return {
         "basis": [
             "vitro/stress central: selected calibration 24 h mean Batch runtime scaled by the 6 h/24 h horizon ratio; high scenario makes no downscaling",
-            "human vivo: measured PR #528 human_commensal/1pM vivo-core Batch runtimes, because no locked human-vivo replacement measurement exists",
+            "human vivo central scenario: measured PR #528 human_commensal/1pM vivo-core Batch runtimes",
+            "human vivo high scenario: measured PR #528 human_commensal/1pM vivo-core maximum Batch runtime retained as a conservative scenario input",
+            "planning substitution: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
             "murine vivo: measured PR #540 locked reanchored murine-vivo canary Batch runtimes",
         ],
-        "uncertainty": "scenario estimate, not a bound; reanchored human-vivo cost is unmeasured and a post-v2 canary remains required before launch",
+        "uncertainty": "scenario estimate, not a bound; the PR #547 substitution is inferred for unsampled human-vivo cells and high-runtime outcomes remain scenario inputs",
         "shards": shards,
         "total_central_gpu_hours": round(total_central, 3),
         "total_high_gpu_hours": round(total_high, 3),
@@ -199,6 +215,16 @@ def runtime_estimate() -> dict[str, Any]:
         "spot_table_usd_per_g5_2xlarge_hour": G5_2XLARGE_SPOT_TABLE_USD_PER_H,
         "cost_usd_central": round(total_central * G5_2XLARGE_SPOT_TABLE_USD_PER_H, 2),
         "cost_usd_high_scenario": round(total_high * G5_2XLARGE_SPOT_TABLE_USD_PER_H, 2),
+        "measured_human_vivo_substitution": {
+            **INVESTIGATOR_AUTHORIZATION["measured_planning_case"],
+            "measured_median_batch_s_per_arm": PR547_HUMAN_VIVO_MEASURED_MEDIAN_BATCH_S,
+            "measured_median_batch_gpu_hours_per_arm": 0.3232447222222222,
+            "human_vivo_core_arms_substituted": 600,
+            "human_targeted_sublethal_arms_substituted": 20,
+            "prior_human_central_gpu_hours": 222.01367342995167,
+            "measured_substituted_human_gpu_hours": 200.41172777777777,
+            "basis": "inferred PR #547 planning substitution, not a measurement of unsampled cells and not a bound",
+        },
         "cost_basis_caveat": "checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role",
     }
 
@@ -210,11 +236,58 @@ def inventory_hash(rows: list[dict[str, Any]]) -> str:
     return digest.hexdigest()
 
 
+def active_batch_jobs(skip_aws: bool, aws_region: str, errors: list[str]) -> dict[str, Any]:
+    if skip_aws:
+        return {"checked": False, "valid": False, "reason": "skip_aws", "active_count": None, "jobs": []}
+    try:
+        import boto3
+        from botocore.exceptions import BotoCoreError, ClientError
+    except ModuleNotFoundError as exc:
+        errors.append("boto3 unavailable for active Batch conflict validation")
+        return {"checked": False, "valid": False, "error": str(exc), "active_count": None, "jobs": []}
+    try:
+        batch = boto3.client("batch", region_name=aws_region)
+        jobs = []
+        for status in ACTIVE_BATCH_STATUSES:
+            token = None
+            while True:
+                request: dict[str, Any] = {"jobQueue": "gutibm-gpu-campaign", "jobStatus": status}
+                if token:
+                    request["nextToken"] = token
+                response = batch.list_jobs(**request)
+                jobs.extend(
+                    {
+                        "job_id": row.get("jobId"),
+                        "job_name": row.get("jobName"),
+                        "status": row.get("status", status),
+                    }
+                    for row in response.get("jobSummaryList", [])
+                )
+                token = response.get("nextToken")
+                if not token:
+                    break
+    except (BotoCoreError, ClientError) as exc:
+        errors.append(f"active Batch conflict validation failed: {exc}")
+        return {"checked": True, "valid": False, "error": str(exc), "active_count": None, "jobs": []}
+    if jobs:
+        errors.append(f"{len(jobs)} non-terminal Batch jobs already occupy gutibm-gpu-campaign before launch")
+    return {"checked": True, "valid": not jobs, "active_count": len(jobs), "jobs": jobs[:20]}
+
+
 def validate(args: argparse.Namespace) -> dict[str, Any]:
     errors: list[str] = []
     manifest = read_json(args.package_dir / "manifest.json")
     geometry = validate_core_geometry(manifest)
     errors.extend(str(error) for error in geometry.get("errors", []))
+    full_launch_package = (
+        manifest.get("optional_targeted_vivo_probe_included") is True
+        and int(manifest.get("array_size", -1)) == sum(EXPECTED_SHARD_SIZES.values())
+        and all(
+            int(manifest.get("shards", {}).get(name, {}).get("array_size", -1)) == expected
+            for name, expected in EXPECTED_SHARD_SIZES.items()
+        )
+    )
+    expect(full_launch_package, "full launch authorization requires the complete 4200-arm four-shard package", errors)
     scan = scan_inputs(manifest, args.package_dir, errors)
     rows = [row for shard_name in SHARD_ORDER for row in manifest.get("shards", {}).get(shard_name, {}).get("arms", [])]
     manifest_hash = hashlib.sha256(validate_input_path(args.package_dir / "manifest.json").read_bytes()).hexdigest()
@@ -228,8 +301,9 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "aws_region": manifest.get("aws_region"),
         "array_size": manifest.get("array_size"),
         "shard_sizes": {name: manifest.get("shards", {}).get(name, {}).get("array_size") for name in SHARD_ORDER},
-        "submission_authorized": False,
-        "full_campaign_launch_authorized": False,
+        "submission_authorized": full_launch_package,
+        "full_campaign_launch_authorized": full_launch_package,
+        "investigator_authorization": INVESTIGATOR_AUTHORIZATION,
         "paired_seed_count": manifest.get("paired_seed_count"),
         "operating_points": {
             "vitro": VITRO_CALIBRATED_OPERATING_POINT,
@@ -252,22 +326,27 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     hdf5_paths = prelaunch_aws.committed_hdf5_paths()
     expect(not hdf5_paths, f"raw HDF5 artifacts are committed in scoped experiment paths: {hdf5_paths[:3]}", errors)
     aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors, str(manifest.get("aws_region") or ""))
+    active_jobs = active_batch_jobs(args.skip_aws, str(manifest.get("aws_region") or ""), errors)
     valid = not errors
     return {
         "valid": valid,
         "errors": errors,
         "package": PACKAGE,
+        "execution_source_sha": manifest.get("execution_source_sha"),
         "array_size": manifest.get("array_size"),
         "shard_array_sizes": {name: manifest.get("shards", {}).get(name, {}).get("array_size") for name in SHARD_ORDER},
         "geometry_validation": geometry,
         "dry_run_validated": valid,
-        "submission_authorized": False,
+        "submission_authorized": full_launch_package,
+        "full_campaign_launch_authorized": full_launch_package,
+        "investigator_authorization": INVESTIGATOR_AUTHORIZATION,
         "raw_hdf5_committed_in_scoped_paths": bool(hdf5_paths),
         "committed_hdf5_paths": hdf5_paths,
         "full_manifest_sha256": manifest_hash,
         "input_inventory_sha256": input_hash,
         **scan,
         "aws_batch_dry_run": aws_batch,
+        "active_batch_conflicts": active_jobs,
         "runtime_estimate": estimate,
     }
 
@@ -281,30 +360,36 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"{name}={shard_array_sizes.get(name, '?')} arms"
         for name in shard_sizes
     )
+    substitution = estimate["measured_human_vivo_substitution"]
     return f"""# Prophage Core v2 pre-launch manifest
 
-Status: **{status}** dry-run validation; **not submitted** and not launch-authorized.
+Status: **{status}** dry-run validation; investigator-authorized on `2026-12-17` and ready for submission.
 
 | item | value |
 |---|---:|
 | package | `{report['package']}` |
+| execution source SHA | `{report['execution_source_sha']}` |
 | array size | {report['array_size']} arms |
 | explicit locked-physics pin coverage | {100.0 * report['explicit_locked_physics_pin_fraction']:.1f}% |
 | input hash coverage | {100.0 * report['input_hash_match_fraction']:.1f}% |
 | operating-point coverage | {100.0 * report['operating_point_match_fraction']:.1f}% |
 | raw HDF5 committed in scoped paths | {report['raw_hdf5_committed_in_scoped_paths']} |
 | AWS Batch queue/CE dry-run | {'PASS' if report['aws_batch_dry_run'].get('valid') else 'FAIL/unchecked'} |
+| conflicting active Batch jobs | {report['active_batch_conflicts'].get('active_count')} |
 
-Geometry validation: {shard_text}.  The vitro core keeps its `21600 s` mechanistic endpoint but uses the ADV-023 calibrated feed/dilution operating point (`1.0e-2 mol/m^3`, `0.6 h^-1`) that was stress-tested through `86400 s`; vivo uses the explicit re-anchored Robin transfer coefficient `8.55102e-7 m/s`.  All rows target packed `g5.2xlarge` jobs.  The AWS dry-run check verifies queue/CE shape only; it does not upload inputs, register a job definition, or submit arrays.
+Investigator authorization: bckirkup authorized the full 4,200-arm Prophage Core v2 launch on 2026-12-17 after reviewing the completed 12/12 human-vivo runtime canary (PR #547) and completed 280/280 WS2A Confirmation v2 readout (PR #548).  The PR #547 measured substitution planning case is {substitution['total_gpu_hours']:.3f} GPU-h, ${substitution['spot_table_cost_usd']:.2f} at the declared Spot table price, and {substitution['wall_days_at_two_concurrent_gpus']:.2f} d at two concurrent `g5.2xlarge` jobs.
+
+Geometry validation: {shard_text}.  The vitro core keeps its `21600 s` mechanistic endpoint but uses the ADV-023 calibrated feed/dilution operating point (`1.0e-2 mol/m^3`, `0.6 h^-1`) that was stress-tested through `86400 s`; vivo uses the explicit re-anchored Robin transfer coefficient `8.55102e-7 m/s`.  All rows target packed `g5.2xlarge` jobs.  The AWS dry-run check verifies queue/CE shape and confirms zero non-terminal Batch jobs already occupy the campaign queue; it does not upload inputs, register a job definition, or submit arrays.
 
 Cost/runtime scenarios at two concurrent packed `g5.2xlarge` Spot jobs:
 
 | scenario | GPU-hours | wall time | table cost |
 |---|---:|---:|---:|
-| central | {estimate['total_central_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_central']:.2f} d | ${estimate['cost_usd_central']:.2f} |
+| prelaunch central scenario | {estimate['total_central_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_central']:.2f} d | ${estimate['cost_usd_central']:.2f} |
+| PR #547 measured human-vivo substitution | {substitution['total_gpu_hours']:.2f} | {substitution['wall_days_at_two_concurrent_gpus']:.2f} d | ${substitution['spot_table_cost_usd']:.2f} |
 | high-runtime scenario | {estimate['total_high_gpu_hours']:.2f} | {estimate['wall_days_at_2x_g5_2xlarge_high']:.2f} d | ${estimate['cost_usd_high_scenario']:.2f} |
 
-These are scenario estimates, not bounds.  Human-community vivo cost under the re-anchored locked operating point is unmeasured; the estimate combines measured stale-core human vivo runtime with measured locked reanchored murine vivo runtime.  A bounded post-v2 canary remains required before any 4200-child launch.
+These are scenario estimates, not bounds.  The substitution case replaces stale-core human-vivo runtime with the PR #547 measured median for the human half of `vivo_core` and `vivo_targeted_sublethal`, while murine vivo, vitro, and acute-SOS shards retain their prelaunch central scenario values; it is not a measurement of unsampled cells.
 
 Full-manifest SHA-256: `{report['full_manifest_sha256']}`
 Input-inventory SHA-256: `{report['input_inventory_sha256']}`

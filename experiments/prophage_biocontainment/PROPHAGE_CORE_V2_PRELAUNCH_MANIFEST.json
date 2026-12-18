@@ -10,11 +10,23 @@
  },
  "campaign_version": "prophage_core_v2_locked_physics_reanchored_vivo_calibrated_vitro",
  "compact_manifest": true,
- "execution_source_sha": "1359baae73bc1e5e5872ed2396b9984231f3d080",
- "full_campaign_launch_authorized": false,
- "full_manifest_sha256": "94eeca32ef970a8e81ccac60a1b2a18a010be5eeade05bf73ecd657593992b52",
+ "execution_source_sha": "90175f35d88b1d6f98ffbaa6ac47c2804273cab6",
+ "full_campaign_launch_authorized": true,
+ "full_manifest_sha256": "c6fffa2ad59efa7d617452636555963a62a60d7e6de9d1d1b2aab6ce839fdd65",
  "full_package_path_is_regenerable": "core_factorial_v2_package/ (ignored; regenerate deterministically at execution_source_sha)",
  "input_inventory_sha256": "0774a00680e37807e1b3e09c92953a17ec2bb37ef1d52b86d766dac105512d1e",
+ "investigator_authorization": {
+  "authorized_by": "bckirkup",
+  "authorized_on": "2026-12-17",
+  "human_vivo_runtime_canary_pr": 547,
+  "measured_planning_case": {
+   "spot_table_cost_usd": 115.43114282608697,
+   "total_gpu_hours": 274.8360543478261,
+   "wall_days_at_two_concurrent_gpus": 5.725751132246377
+  },
+  "scope": "spec14_prophage_biocontainment_prioritized_core_20seed full 4200-arm launch across vivo_core, vivo_targeted_sublethal, vitro_core, and acute_sos_probes",
+  "ws2a_confirmation_v2_readout_pr": 548
+ },
  "operating_points": {
   "vitro": {
    "calibration_horizon_s": 86400.0,
@@ -38,12 +50,26 @@
  "runtime_estimate": {
   "basis": [
    "vitro/stress central: selected calibration 24 h mean Batch runtime scaled by the 6 h/24 h horizon ratio; high scenario makes no downscaling",
-   "human vivo: measured PR #528 human_commensal/1pM vivo-core Batch runtimes, because no locked human-vivo replacement measurement exists",
+   "human vivo central scenario: measured PR #528 human_commensal/1pM vivo-core Batch runtimes",
+   "human vivo high scenario: measured PR #528 human_commensal/1pM vivo-core maximum Batch runtime retained as a conservative scenario input",
+   "planning substitution: measured PR #547 locked human-vivo runtime-canary median Batch runtime (0.323245 GPU-h/arm)",
    "murine vivo: measured PR #540 locked reanchored murine-vivo canary Batch runtimes"
   ],
   "cost_basis_caveat": "checked-in approximate us-east-1 g5.2xlarge Spot table price; live Spot-price lookup is not available to the repo role",
   "cost_usd_central": 124.5,
   "cost_usd_high_scenario": 257.52,
+  "measured_human_vivo_substitution": {
+   "basis": "inferred PR #547 planning substitution, not a measurement of unsampled cells and not a bound",
+   "human_targeted_sublethal_arms_substituted": 20,
+   "human_vivo_core_arms_substituted": 600,
+   "measured_median_batch_gpu_hours_per_arm": 0.3232447222222222,
+   "measured_median_batch_s_per_arm": 1163.681,
+   "measured_substituted_human_gpu_hours": 200.41172777777777,
+   "prior_human_central_gpu_hours": 222.01367342995167,
+   "spot_table_cost_usd": 115.43114282608697,
+   "total_gpu_hours": 274.8360543478261,
+   "wall_days_at_two_concurrent_gpus": 5.725751132246377
+  },
   "shards": {
    "acute_sos_probes": {
     "array_size": 80,
@@ -77,7 +103,7 @@
   "spot_table_usd_per_g5_2xlarge_hour": 0.42,
   "total_central_gpu_hours": 296.438,
   "total_high_gpu_hours": 613.142,
-  "uncertainty": "scenario estimate, not a bound; reanchored human-vivo cost is unmeasured and a post-v2 canary remains required before launch",
+  "uncertainty": "scenario estimate, not a bound; the PR #547 substitution is inferred for unsampled human-vivo cells and high-runtime outcomes remain scenario inputs",
   "wall_days_at_2x_g5_2xlarge_central": 6.176,
   "wall_days_at_2x_g5_2xlarge_high": 12.774,
   "wall_hours_at_2x_g5_2xlarge_central": 148.219,
@@ -89,5 +115,5 @@
   "vivo_core": 1200,
   "vivo_targeted_sublethal": 40
  },
- "submission_authorized": false
+ "submission_authorized": true
 }
