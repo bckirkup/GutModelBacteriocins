@@ -841,7 +841,34 @@ def sign_summary(row: dict[str, Any]) -> str:
     return f"{row['tail_positive_n']}/{row['valid_n']} positive"
 
 
+def render_incomplete_readout(readout: dict[str, Any]) -> str:
+    runtime = readout["runtime"]
+    lines = [
+        "# Workstream 2A Confirmation v2 collection readout",
+        "",
+        "Scope: collection and bounded readout of the completed 280-arm WS2A v2 array. Raw HDF5 remains in S3 and is not committed.",
+        "",
+        "## Collection status",
+        "",
+        "- COLLECTION INCOMPLETE OR INVALID: one or more completion/provenance gates fail; do not treat downstream values as final collection evidence.",
+        f"- Completion gates: `{json.dumps(readout['checks'], sort_keys=True)}`",
+        "",
+        "## Identity",
+        "",
+        f"- Execution SHA: `{readout['execution_source_sha']}`",
+        f"- Array job: `{readout['array_job_id']}`; run ID `{readout['run_id']}`",
+        f"- Output prefix: `{readout['output_s3_prefix']}`",
+        "",
+        "## Measured runtime",
+        "",
+        f"- Batch total: {fmt(runtime['batch_gpu_hours_total'], '.6f')} GPU-h; median {fmt(runtime['batch_gpu_hours_median_per_arm'], '.6f')} GPU-h/arm.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def render_readout(readout: dict[str, Any]) -> str:
+    if not bool(readout["checks"].get("all_gates_passed")):
+        return render_incomplete_readout(readout)
     runtime = readout["runtime"]
     eff1 = contrast_row(readout, "eff1pM", "producer_minus_kill_null")
     eff3 = contrast_row(readout, "eff3nM", "producer_minus_kill_null")
@@ -854,11 +881,9 @@ def render_readout(readout: dict[str, Any]) -> str:
     colb_pathway = pathway_row(readout, lowiron, "colB_producer")
     colia_control_pathway = pathway_row(readout, lowiron, "colIa_kill_null")
     null_pathway = pathway_row(readout, lowiron, "null")
-    gates_passed = bool(readout["checks"].get("all_gates_passed"))
     completion_line = (
-        "- Completion/provenance gates pass for all 280 arms: full 24 h horizons, one clean execution SHA, exact input-inventory hash match, zero dysbiosis halts, and zero failed Batch/download/analysis rows."
-        if gates_passed
-        else "- COLLECTION INCOMPLETE OR INVALID: one or more completion/provenance gates fail; do not treat downstream values as final collection evidence. See the completion-gates JSON."
+        "- Completion/provenance gates pass for all 280 arms: full 24 h horizons, one clean execution SHA, "
+        "exact input-inventory hash match, zero dysbiosis halts, and zero failed Batch/download/analysis rows."
     )
     lines = [
         "# Workstream 2A Confirmation v2 collection readout",

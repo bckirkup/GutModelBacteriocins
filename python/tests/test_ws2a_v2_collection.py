@@ -133,6 +133,20 @@ def test_failed_collection_gate_is_not_rendered_as_pass() -> None:
     assert "Completion/provenance gates pass" not in rendered
 
 
+def test_empty_failed_collection_renders_failure() -> None:
+    collector = _collector()
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    spec_dir = repo_root / "experiments" / "spec14_sec8"
+    aws_record = json.loads((spec_dir / "WORKSTREAM2A_V2_AWS_RECORD.json").read_text())
+    compact_manifest = json.loads((spec_dir / "WORKSTREAM2A_V2_PRELAUNCH_MANIFEST.json").read_text())
+
+    readout = collector.build_readout([], [], [], [], aws_record, compact_manifest)
+    rendered = collector.render_readout(readout)
+
+    assert not readout["checks"]["all_gates_passed"]
+    assert "COLLECTION INCOMPLETE OR INVALID" in rendered
+
+
 def test_zero_event_gate_requires_finite_measurements() -> None:
     collector = _collector()
 
