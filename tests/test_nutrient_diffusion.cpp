@@ -407,6 +407,13 @@ SimulationConfig oxygen_ledger_config(
   cfg.fixes.metabolism.maintenance_rate = 0.0;
   cfg.fixes.metabolism.division_threshold = 1.0e9;
   InputParser::finalize_config(cfg);
+  const auto oxygen_spec = std::ranges::find_if(
+      cfg.chemicals,
+      [](const ChemicalSpec& spec) { return spec.name == species::OXYGEN; });
+  assert(oxygen_spec != cfg.chemicals.end());
+  assert(oxygen_spec->epithelial_boundary_mode
+         == EpithelialBoundaryMode::Dirichlet);
+  assert(oxygen_spec->boundary_conc > 0.0);
   return cfg;
 }
 
@@ -428,6 +435,40 @@ struct OxygenLedgerArm {
   Real vbf_sink_rate;
 };
 
+Real total_sink_realized_owned(const ChemicalField& chem, Int oxygen) {
+  Real total = 0.0;
+  for (Int cell = 0; cell < chem.global_ncells(); ++cell) {
+    if (chem.owns_global_cell(cell)) {
+      total += chem.total_sink_realized_global(oxygen, cell);
+    }
+  }
+  return total;
+}
+
+Real agent_sink_realized_owned(const ChemicalField& chem, Int oxygen) {
+  Real total = 0.0;
+  for (Int cell = 0; cell < chem.global_ncells(); ++cell) {
+    if (chem.owns_global_cell(cell)) {
+      total += chem.sink_realized_global(oxygen, cell);
+    }
+  }
+  return total;
+}
+
+Real wall_vbf_realized_total(
+    const Simulation& sim, const ChemicalField& chem, Int oxygen) {
+  Real total = 0.0;
+  for (Int iy = 0; iy < sim.domain().ny(); ++iy) {
+    for (Int ix = 0; ix < sim.domain().nx(); ++ix) {
+      const Int cell = sim.domain().cell_index(ix, iy, 0);
+      if (chem.owns_global_cell(cell)) {
+        total += chem.vbf_sink_realized_global(oxygen, cell);
+      }
+    }
+  }
+  return total;
+}
+
 void test_oxygen_inventory_ledger_closure() {
   constexpr Real dt = 60.0;
   constexpr Real tolerance = 1.0e-9;
@@ -441,7 +482,9 @@ void test_oxygen_inventory_ledger_closure() {
       OxygenLedgerArm{"model init, gradient on, 10 steps", false, true, 10, 0.0},
       OxygenLedgerArm{"uniform init, gradient off, 10 steps", true, false, 10, 0.0},
       OxygenLedgerArm{"model init, gradient on, VBF sink, 10 steps",
-                      false, true, 10, 1.0e-3}};
+                      false, true, 10, 1.0e-3},
+      OxygenLedgerArm{"model init, gradient off, stiff wall VBF sink, 3 steps",
+                      false, false, 3, 1.0e-1}};
 
   for (const OxygenLedgerArm& arm : arms) {
     Simulation sim;
@@ -466,12 +509,7 @@ void test_oxygen_inventory_ledger_closure() {
       sim.step(dt);
       const Real after = oxygen_inventory(sim, oxygen);
       const auto& flux = chem.flux_accounting();
-      Real total_sink_realized = 0.0;
-      for (Int cell = 0; cell < chem.global_ncells(); ++cell) {
-        if (!chem.owns_global_cell(cell)) continue;
-        total_sink_realized +=
-            chem.total_sink_realized_global(oxygen, cell);
-      }
+      const Real total_sink_realized = total_sink_realized_owned(chem, oxygen);
       const Real boundary = flux.boundary_for_step(oxygen);
       const Real gradient_source = flux.gradient_source_for_step(oxygen);
       const Real vbf_source = flux.vbf_source_for_step(oxygen);
@@ -489,27 +527,40 @@ void test_oxygen_inventory_ledger_closure() {
           std::max(worst_relative_residual, relative_residual);
       assert(std::isfinite(relative_residual));
       assert(relative_residual <= tolerance);
-      if (arm.vbf_sink_rate > 0.0) {
-        assert(vbf_sink > 0.0);
-        assert(vbf_sink <= total_sink_realized);
-        Real agent_sink_realized = 0.0;
-        for (Int cell = 0; cell < chem.global_ncells(); ++cell) {
-          if (!chem.owns_global_cell(cell)) continue;
-          agent_sink_realized += chem.sink_realized_global(oxygen, cell);
-        }
-        assert(std::abs(
-                   total_sink_realized - vbf_sink - agent_sink_realized)
-               <= accounting_tolerance
-                   * std::max(std::abs(agent_sink_realized), 1.0e-30));
-        if (arm.vbf_sink_rate > 0.0) {
-          assert(flux.negative_delivery_mass_for_step(oxygen) > 0.0);
-          assert(flux.negative_delivery_events_for_step(oxygen) > 0.0);
-        }
-        std::cout << "  test_oxygen_inventory_ledger_closure: " << arm.name
-                  << " step=" << step
-                  << " vbf_sink=" << vbf_sink
-                  << " total_sink_realized=" << total_sink_realized
-                  << " agent_sink_realized=" << agent_sink_realized << "\n";
+      if (arm.vbf_sink_rate <= 0.0) continue;
+      assert(vbf_sink > 0.0);
+      assert(vbf_sink <= total_sink_realized);
+      const Real agent_sink_realized = agent_sink_realized_owned(chem, oxygen);
+      Real wall_vbf_realized = 0.0;
+      const bool stiff_wall_arm =
+          !arm.z_gradient && arm.vbf_sink_rate >= 5.0e-2;
+      if (stiff_wall_arm) {
+        wall_vbf_realized = wall_vbf_realized_total(sim, chem, oxygen);
+        const Real wall_expected = arm.vbf_sink_rate * dt
+            * chem.spec(oxygen).boundary_conc * sim.domain().cell_volume()
+            * static_cast<Real>(sim.domain().nx() * sim.domain().ny());
+        assert(wall_vbf_realized > 0.0);
+        assert(std::abs(wall_vbf_realized - wall_expected)
+               <= accounting_tolerance * wall_expected);
+      }
+      std::cout << "  test_oxygen_inventory_ledger_closure: " << arm.name
+                << " step=" << step
+                << " vbf_sink=" << vbf_sink
+                << " total_sink_realized=" << total_sink_realized
+                << " agent_sink_realized=" << agent_sink_realized
+                << " wall_vbf_realized=" << wall_vbf_realized
+                << " partition_residual="
+                << (total_sink_realized - vbf_sink - agent_sink_realized)
+                << "\n";
+      assert(std::abs(
+                 total_sink_realized - vbf_sink - agent_sink_realized)
+             <= accounting_tolerance
+                 * std::max(
+                     {std::abs(total_sink_realized), std::abs(vbf_sink),
+                      std::abs(agent_sink_realized), 1.0e-30}));
+      if (!stiff_wall_arm) {
+        assert(flux.negative_delivery_mass_for_step(oxygen) > 0.0);
+        assert(flux.negative_delivery_events_for_step(oxygen) > 0.0);
       }
     }
     std::cout << "  test_oxygen_inventory_ledger_closure: " << arm.name
