@@ -79,6 +79,51 @@ void append_lysis_toxin_bursts(Simulation& sim, const Agent& agent,
 
 }  // namespace
 
+ExogenousToxinBackground evaluate_exogenous_bacteriocin_background(
+    const BacteriocinConfig& cfg,
+    Real current_time,
+    Real culture_dilution_rate) {
+  ExogenousToxinBackground bg;
+  if (cfg.exogenous_conc.empty()) {
+    return bg;
+  }
+
+  Real k_exo_eff = std::max(0.0, cfg.exogenous_decay_rate);
+  if (cfg.couple_dilution_washout && culture_dilution_rate > 0.0) {
+    k_exo_eff += culture_dilution_rate;
+  }
+  const Real decay_factor = (k_exo_eff > 0.0 && current_time > 0.0)
+      ? std::exp(-k_exo_eff * current_time)
+      : 1.0;
+
+  for (const auto& [name, conc0] : cfg.exogenous_conc) {
+    if (conc0 <= 0.0) continue;
+    const PlasmidEntry* entry = PlasmidLibrary::find(name);
+    if (entry == nullptr) continue;
+
+    const Real conc = conc0 * decay_factor;
+    if (conc <= 0.0) continue;
+
+    const Int slot = exogenous_receptor_slot(entry->cluster.target);
+    if (slot < 0 || slot >= 4) continue;
+    const auto slot_idx = static_cast<size_t>(slot);
+    bg.per_receptor[slot_idx] += conc;
+    if (entry->cluster.is_nuclease) {
+      bg.per_receptor_nuclease[slot_idx] += conc;
+    }
+    bg.total_lumped += conc;
+    bg.any_nonzero = true;
+    if (entry->cluster.target == ReceptorType::CirA) {
+      if (entry->cluster.molecular_weight < 10000.0) {
+        bg.cira_has_microcin = true;
+      } else {
+        bg.cira_has_colicin = true;
+      }
+    }
+  }
+  return bg;
+}
+
 void release_phage_lysis_toxin_bursts(Simulation& sim, const Agent& agent) {
   if (!fix_active(sim.config(), "bacteriocin")) return;
   append_lysis_toxin_bursts(sim, agent, sim.time(), true,

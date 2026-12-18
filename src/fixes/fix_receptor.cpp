@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_receptor.h"
+#include "fix_bacteriocin.h"
 #include "species_names.h"
 #include "simulation.h"
 #include "receptor_gpu.h"
@@ -49,6 +50,12 @@ FixReceptor::CirAExposureClass FixReceptor::cira_exposure_class() const {
       colicin_source = true;
     }
   }
+  const ExogenousToxinBackground exo_bg =
+      evaluate_exogenous_bacteriocin_background(
+          sim_.config().fixes.bacteriocin, sim_.time(),
+          sim_.config().culture_dilution_rate);
+  colicin_source = colicin_source || exo_bg.cira_has_colicin;
+  microcin_source = microcin_source || exo_bg.cira_has_microcin;
 #ifdef GUTIBM_MPI
   int initialized = 0;
   int finalized = 0;
@@ -92,8 +99,12 @@ void FixReceptor::compute(Real dt) {
     gpu_cfg.kill_rate_microcin = cfg_.kill_rate_colicin;
   }
 
+  const bool has_exogenous_bacteriocin =
+      evaluate_exogenous_bacteriocin_background(
+          sim_.config().fixes.bacteriocin, sim_.time(),
+          sim_.config().culture_dilution_rate).any_nonzero;
   bool gpu_ok = false;
-  if (sim_.gpu_active()) {
+  if (sim_.gpu_active() && !has_exogenous_bacteriocin) {
     auto& ag = sim_.agents_gpu();
     ag.sync_from_host(agents);
     std::vector<double> gpu_probs;
