@@ -10,6 +10,7 @@
 #include "error.h"
 #include "input_parser.h"
 #include "patch_table_v2.h"
+#include "path_utils.h"
 #include "random.h"
 #include "segment.h"
 #include "simulation.h"
@@ -554,9 +555,9 @@ void test_area_scaling_and_outer_deposition_contract() {
 void test_config_parser_and_fail_closed_validation() {
   std::cout << "[test] ConfigParserAndFailClosedValidation\n";
 
-  // Write a temporary valid PatchTableV2 JSON file under /tmp.
+  // Write a temporary valid PatchTableV2 JSON file via a private temp path.
   const std::string tmp_table_path =
-      "/tmp/test_pr_a3_patch_table_v2_ref.json";
+      gutibm::secure_temp_file("gutibm_pr_a3_ptv2_");
   {
     std::ofstream ofs(tmp_table_path, std::ios::trunc);
     ofs << PatchTableV2::make_reference_json_for_tests();
@@ -589,7 +590,7 @@ void test_config_parser_and_fail_closed_validation() {
       "}}\n",
       tmp_table_path);
 
-  const std::string tmp_cfg_path = "/tmp/test_pr_a3_config.json";
+  const std::string tmp_cfg_path = gutibm::secure_temp_file("gutibm_pr_a3_cfg_");
   {
     std::ofstream ofs(tmp_cfg_path, std::ios::trunc);
     ofs << json_text;
