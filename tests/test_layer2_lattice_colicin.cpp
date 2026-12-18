@@ -1063,6 +1063,44 @@ void test_blocked_neighbor_fallback_preserves_fragment_channel() {
             << ", fragment=" << seg.pool_fragment_by_strain()[0] << ")\n";
 }
 
+void test_patch_table_v2_edge_shedding_reaches_single_pool() {
+  std::cout << "[test] PatchTableV2EdgeSheddingReachesSinglePool\n";
+
+  auto make_edge_config = [](Real edge_fraction) {
+    SimulationConfig cfg = make_base_option_b_config(1, true);
+    cfg.layer2.initial_patch_fraction = 0.0;
+    cfg.layer2.initial_founder_cells = 0;
+    cfg.layer2.initial_pool_cells = 0;
+    cfg.layer2.crypt = {1.0, 1.0, 0.0, 1.0};
+    cfg.layer2.exposed_proximal = {0.0, 0.0, 0.0, 1.0};
+    cfg.layer2.exposed_distal = {0.0, 0.0, 0.0, 1.0};
+    cfg.layer2.contraction_rate_per_min = 0.0;
+    cfg.layer2.sos_basal_lysis_rate_per_s = 0.0;
+    cfg.layer2.edge_shed_fraction = edge_fraction;
+    return cfg;
+  };
+
+  const SimulationConfig cfg_no_edge = make_edge_config(0.0);
+  const SimulationConfig cfg_edge = make_edge_config(1.0);
+  MucusSegment no_edge;
+  MucusSegment edge;
+  no_edge.init(cfg_no_edge);
+  edge.init(cfg_edge);
+  no_edge.set_patch_strain_counts(0, {0.0, 0.0}, {1.0, 0.0});
+  edge.set_patch_strain_counts(0, {0.0, 0.0}, {1.0, 0.0});
+  no_edge.step(kBioDt);
+  edge.step(kBioDt);
+
+  check(edge.pool_single_by_strain()[0] >
+            no_edge.pool_single_by_strain()[0] + 1.0e-9,
+        "PatchTableV2 growth-edge shedding must reach the single-cell pool");
+  check(edge.patches()[0].n_outer_by_strain[0] <
+            no_edge.patches()[0].n_outer_by_strain[0],
+        "shed newborns must leave the source patch");
+  std::cout << "  PASS (pool=" << edge.pool_single_by_strain()[0]
+            << ", patch=" << edge.patches()[0].n_outer_by_strain[0] << ")\n";
+}
+
 void test_devin5_single_vs_fragment_pool_establishment() {
   std::cout << "[test] Devin5_SingleVsFragmentPoolEstablishment\n";
 
@@ -1168,6 +1206,7 @@ int main() {
   test_devin3_selected_receptor_partial_map();
   test_devin4_fractional_stocks_not_extinct();
   test_blocked_neighbor_fallback_preserves_fragment_channel();
+  test_patch_table_v2_edge_shedding_reaches_single_pool();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();
   test_checkpoint_rejects_changed_lattice_dimensions();

@@ -174,6 +174,7 @@ struct PatchStepContext {
   Real alpha_in = 0.0;
   Real r_out = 0.0;
   Real contraction_rate_per_s = 0.0;
+  Real edge_shed_fraction = 0.0;
   Real ligand_conc_mol_m3 = 0.0;
   Real sos_rate_per_s = 0.0;
   Real p_local = 0.0;
@@ -332,11 +333,16 @@ struct SheddingRates {
     const StratumRemoval rem_out = compute_stratum_removal(
         n_out, {r_sos, r_kill, r_out_to_in, r_emig}, ctx.dt);
 
-    res.d_inner[s] = birth_in - rem_in.removed + rem_out.transfer;
-    res.d_outer[s] = birth_out - rem_out.removed + rem_in.transfer;
+    const Real edge_births =
+        ctx.edge_shed_fraction * (birth_in + birth_out);
+    res.d_inner[s] = birth_in * (1.0 - ctx.edge_shed_fraction) -
+                     rem_in.removed + rem_out.transfer;
+    res.d_outer[s] = birth_out * (1.0 - ctx.edge_shed_fraction) -
+                     rem_out.removed + rem_in.transfer;
     res.emig_each_neighbor[s] = (rem_out.emig * local_frac) / 8.0;
     const Real to_pool = rem_out.emig * (1.0 - local_frac);
-    res.emig_to_pool_single[s] = to_pool * single_share;
+    res.emig_to_pool_single[s] =
+        to_pool * single_share + edge_births;
     res.emig_to_pool_fragment[s] = to_pool * (1.0 - single_share);
     res.births += birth_in + birth_out;
     res.sos_lyses += rem_in.sos + rem_out.sos;
@@ -461,6 +467,7 @@ void accumulate_agents(const Range& agents,
   ctx.alpha_in = alpha_in;
   ctx.r_out = r_out;
   ctx.contraction_rate_per_s = std::max<Real>(0.0, contraction_rate_per_s);
+  ctx.edge_shed_fraction = c.edge_shed_fraction;
   ctx.ligand_conc_mol_m3 = c.colicin_ligand_conc_mol_m3;
   ctx.sos_rate_per_s = c.sos_basal_lysis_rate_per_s;
   ctx.p_local = c.lattice_p_local;
