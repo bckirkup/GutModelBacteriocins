@@ -328,6 +328,62 @@ void test_closed_batch_stoichiometric_exhaustion() {
             << ", N_final=" << sim.agents().size() << ")\n";
 }
 
+void test_zero_km_vbf_sink_mass_closure() {
+  constexpr Real c0 = 1.0e-3;
+  struct Case {
+    Real vmax;
+    Real expected_final_c;
+    Real expected_sink_conc;
+  };
+  const std::vector<Case> cases = {
+      {0.0, c0, 0.0},
+      {5.0e-4, 5.0e-4, 5.0e-4},
+      {2.0e-3, 0.0, c0},
+  };
+
+  std::vector<Real> final_cs;
+  std::vector<Real> sink_concs;
+  for (const auto& test_case : cases) {
+    SimulationConfig cfg =
+        make_chemostat_config(0.0, c0, 0.0, 0, false, "none");
+    cfg.fixes.metabolism.maintenance_rate = 0.0;
+    cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+    cfg.vbf.carbon_sink_vmax = test_case.vmax;
+    cfg.vbf.carbon_sink_km = 0.0;
+    InputParser::finalize_config(cfg);
+
+    Simulation sim;
+    sim.init(cfg);
+    sim.step(1.0);
+
+    const auto& chem = sim.chemical_field();
+    const Int i_carbon = chem.find(species::CARBON);
+    assert(i_carbon >= 0);
+    const Real c_final = chem.conc(i_carbon, 0);
+    const Real total_vol =
+        sim.domain().cell_volume() * static_cast<Real>(sim.domain().ncells());
+    const Real vbf_sink_mol =
+        chem.flux_accounting().vbf_sink_for_step(i_carbon);
+    const Real sink_conc = vbf_sink_mol / total_vol;
+
+    assert(c_final >= 0.0);
+    assert(std::abs(c_final - test_case.expected_final_c) < 1e-12);
+    assert(std::abs(sink_conc - test_case.expected_sink_conc) < 1e-12);
+    assert(chem.flux_accounting().reaction_clip_for_step(i_carbon) == 0.0);
+    const Real mass_residual = total_vol * (c_final - c0) + vbf_sink_mol;
+    assert(std::abs(mass_residual) < 1e-12 * total_vol * c0);
+    final_cs.push_back(c_final);
+    sink_concs.push_back(sink_conc);
+  }
+
+  assert(final_cs[0] > final_cs[1]);
+  assert(final_cs[1] > final_cs[2]);
+  assert(sink_concs[0] < sink_concs[1]);
+  assert(sink_concs[1] < sink_concs[2]);
+
+  std::cout << "  test_zero_km_vbf_sink_mass_closure: PASSED\n";
+}
+
 void test_nonuniform_inventory_seed_uses_global_mean() {
   SimulationConfig cfg =
       make_chemostat_config(0.0, 1.0, 0.0, 0, false, "none");
@@ -432,6 +488,7 @@ int main() {
   verify_chemostat_mass_balance_for_dilution(0.0333, "D=0.0333/h");
   verify_chemostat_mass_balance_for_dilution(0.60, "D=0.60/h");
   test_closed_batch_stoichiometric_exhaustion();
+  test_zero_km_vbf_sink_mass_closure();
   test_nonuniform_inventory_seed_uses_global_mean();
   test_async_cell_cycle_distribution();
   std::cout << "All bulk chemostat & async founder tests passed.\n";

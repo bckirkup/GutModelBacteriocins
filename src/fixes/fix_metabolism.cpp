@@ -455,16 +455,35 @@ struct BulkCarbonGroup {
   Real yield_biomass_per_vol = 0.0;  // sum_i (y_i * m_i) / V  [mol / m^3]
 };
 
-Real solve_bulk_carbon_substep(
+struct BulkCarbonSubstepResult {
+  Real concentration = 0.0;
+  Real vbf_sink_rate = 0.0;
+};
+
+Real vbf_bulk_carbon_sink_rate(Real c, Real vmax, Real km) {
+  if (vmax <= 0.0 || c <= 0.0) return 0.0;
+  if (km <= 0.0) return vmax;
+  return vmax * c / (km + c);
+}
+
+BulkCarbonSubstepResult solve_bulk_carbon_substep(
     Real c_prev, Real r_prime, Real dilution_rate, Real sub_dt,
     Real maintenance_rate, Real vbf_vmax, Real vbf_km,
     const std::vector<BulkCarbonGroup>& groups) {
-  if (r_prime <= 0.0) return 0.0;
+  if (r_prime <= 0.0) return {};
   const Real linear_coeff = 1.0 + dilution_rate * sub_dt;
   const Real c_hi = r_prime / linear_coeff;
   if (groups.empty() && vbf_vmax <= 0.0) {
-    return c_hi;
+    return {c_hi, 0.0};
   }
+  if (vbf_vmax > 0.0 && vbf_km <= 0.0
+      && sub_dt * vbf_vmax >= r_prime) {
+    return {0.0, r_prime / sub_dt};
+  }
+  const auto continuous_result = [&](Real c) {
+    return BulkCarbonSubstepResult{
+        c, vbf_bulk_carbon_sink_rate(c, vbf_vmax, vbf_km)};
+  };
 
   auto eval = [&](Real c) -> std::pair<Real, Real> {
     Real f = linear_coeff * c - r_prime;
@@ -498,7 +517,7 @@ Real solve_bulk_carbon_substep(
   };
 
   if (eval(c_hi).first <= 0.0) {
-    return c_hi;
+    return continuous_result(c_hi);
   }
 
   Real lo = 0.0;
@@ -511,7 +530,7 @@ Real solve_bulk_carbon_substep(
   for (int iter = 0; iter < 64; ++iter) {
     const auto [f, df] = eval(c);
     if (std::abs(f) <= f_tol) {
-      return c;
+      return continuous_result(c);
     }
     if (f < 0.0) {
       lo = c;
@@ -519,7 +538,7 @@ Real solve_bulk_carbon_substep(
       hi = c;
     }
     if (hi - lo <= 1.0e-14 * std::max(1.0, hi)) {
-      return 0.5 * (lo + hi);
+      return continuous_result(0.5 * (lo + hi));
     }
     Real next = (df > 0.0) ? (c - f / df) : (0.5 * (lo + hi));
     if (!std::isfinite(next) || next <= lo || next >= hi) {
@@ -527,13 +546,7 @@ Real solve_bulk_carbon_substep(
     }
     c = next;
   }
-  return 0.5 * (lo + hi);
-}
-
-Real vbf_bulk_carbon_sink_rate(Real c, Real vmax, Real km) {
-  if (vmax <= 0.0 || c <= 0.0) return 0.0;
-  if (km <= 0.0) return vmax;
-  return vmax * c / (km + c);
+  return continuous_result(0.5 * (lo + hi));
 }
 
 Real bulk_owned_mean_concentration(
@@ -773,22 +786,24 @@ void FixMetabolism::compute_bulk_chemostat(Real dt) {
     const Real r_k = c_bulk + sub_dt * (dilution_rate * c_feed + vbf_source_rate);
     const Real maint_req_conc = maint_vol_rate * sub_dt;
     Real c_next = 0.0;
+    Real vbf_sink_rate = 0.0;
     if (maint_req_conc > 0.0 && maint_req_conc >= r_k) {
       maint_paid_frac_sum += r_k / maint_req_conc;
-      c_next = 0.0;
     } else {
       if (maint_req_conc > 0.0) {
         maint_paid_frac_sum += 1.0;
       }
       const Real r_prime = std::max(0.0, r_k - maint_req_conc);
-      c_next = solve_bulk_carbon_substep(
+      const BulkCarbonSubstepResult substep = solve_bulk_carbon_substep(
           c_bulk, r_prime, dilution_rate, sub_dt, cfg_.maintenance_rate,
           vbf_vmax, vbf_km, groups);
+      c_next = substep.concentration;
+      vbf_sink_rate = substep.vbf_sink_rate;
     }
     c_traj[static_cast<size_t>(k)] = c_next;
     chemostat_boundary_conc += dilution_rate * (c_feed - c_next) * sub_dt;
     vbf_source_conc += vbf_source_rate * sub_dt;
-    vbf_sink_conc += vbf_bulk_carbon_sink_rate(c_next, vbf_vmax, vbf_km) * sub_dt;
+    vbf_sink_conc += vbf_sink_rate * sub_dt;
     c_bulk = c_next;
   }
 
