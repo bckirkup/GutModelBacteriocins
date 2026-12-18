@@ -125,7 +125,8 @@ class QSSASolver {
       Int toxin_species_idx,
       ReceptorType target,
       ChemicalFieldGpu* chem_gpu = nullptr,
-      bool materialize_grid = true);
+      bool materialize_grid = true,
+      Real culture_dilution_rate = 0.0);
 
   // Solve all four per-receptor bacteriocin fields.
   void solve_all_bacteriocin_fields(
@@ -136,7 +137,8 @@ class QSSASolver {
       const AdvectionField& adv,
       ChemicalField& chem,
       ChemicalFieldGpu* chem_gpu = nullptr,
-      bool materialize_grid = true);
+      bool materialize_grid = true,
+      Real culture_dilution_rate = 0.0);
 
   // Compute nutrient depletion zones around colonies
   void solve_nutrient_depletion(

@@ -497,6 +497,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("bacteriocin.sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0));
   v.push_back(R("bacteriocin.sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37));
   v.push_back(R("bacteriocin.sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4));
+  v.push_back(B("bacteriocin.couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }));
   v.push_back(R("bacteriocin.sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }, 2.5e-6, false));
   v.push_back(R("bacteriocin.sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }, 9.0e2, false));
   v.push_back(R("bacteriocin.burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }, 420.0, false));
@@ -504,6 +505,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0, false));
   v.push_back(R("sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37, false));
   v.push_back(R("sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4, false));
+  v.push_back(B("couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }, false));
   v.push_back(R("D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11));
   v.push_back(R("bacteriocin.D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11, false));
   v.push_back(R("burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }));

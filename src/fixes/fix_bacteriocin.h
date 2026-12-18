@@ -52,6 +52,12 @@ struct BacteriocinConfig {
   Real sos_lysis_delay_cv = 0.0;       // lognormal coefficient of variation
   Real sos_growth_gate_exponent = 0.0; // 0 disables growth/nutrient gating
 
+  // Opt-in coupling of chemostat culture.dilution_rate (D, 1/s) into soluble
+  // bacteriocin clearance (k_eff = k_prot + D for lysis bursts; replaces the
+  // protease.dilution_rate fallback with D for continuous microcins when D > 0).
+  // Defaults to false for exact backward compatibility with legacy configs.
+  bool couple_dilution_washout = false;
+
   MucinChargeConfig mucin_charge;
 };
 
