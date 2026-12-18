@@ -905,6 +905,38 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
       }
     }
   }
+  {
+    const auto& mdz = cfg.mucus_dualzone;
+    if (!std::isfinite(mdz.inner_thickness_m) || mdz.inner_thickness_m < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.inner_thickness_m' must be finite and "
+          "non-negative");
+    }
+    if (!std::isfinite(mdz.inner_penetration) || mdz.inner_penetration < 0.0
+        || mdz.inner_penetration > 1.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.inner_penetration' must be finite and "
+          "in [0, 1]");
+    }
+    if (!std::isfinite(mdz.outer_radial_turnover_per_s)
+        || mdz.outer_radial_turnover_per_s < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.outer_radial_turnover_per_s' must be "
+          "finite and non-negative");
+    }
+    if (!std::isfinite(mdz.lumen_top_carbon_conc_mol_m3)
+        || mdz.lumen_top_carbon_conc_mol_m3 < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.lumen_top_carbon_conc_mol_m3' must be "
+          "finite and non-negative");
+    }
+    if (!std::isfinite(mdz.lumen_top_carbon_transfer_m_per_s)
+        || mdz.lumen_top_carbon_transfer_m_per_s < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.lumen_top_carbon_transfer_m_per_s' must "
+          "be finite and non-negative");
+    }
+  }
   if (const Int carbon_idx =
           find_chemical_spec(cfg.chemicals, species::CARBON);
       carbon_idx >= 0) {
@@ -935,6 +967,17 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         carbon, "carbon", "carbon.epithelial_boundary",
         cfg.carbon_epithelial_boundary,
         cfg.carbon_epithelial_transfer_coeff, cfg.carbon_epithelial_flux);
+    if (cfg.mucus_dualzone.lumen_top_carbon_robin) {
+      carbon.luminal_robin_enabled = true;
+      carbon.luminal_boundary_conc =
+          cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3;
+      carbon.luminal_transfer_coeff =
+          cfg.mucus_dualzone.lumen_top_carbon_transfer_m_per_s;
+    } else {
+      carbon.luminal_robin_enabled = false;
+      carbon.luminal_boundary_conc = 0.0;
+      carbon.luminal_transfer_coeff = 0.0;
+    }
   }
   const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
   if (oxygen_idx >= 0) {
@@ -1392,11 +1435,15 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     cfg.fixes.bacteriocin.sos_growth_gate_exponent = parse_config_real(key, val);
     return true;
   }
+  if (key == "couple_dilution_washout") {
+    cfg.fixes.bacteriocin.couple_dilution_washout = parse_bool_config(val);
+    return true;
+  }
   return false;
 }
 
 constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
-constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
+constexpr std::array<std::string_view, 10> kBacteriocinChemicalKeys = {
     "sos_lysis_prob",
     "D_free_colicin",
     "sos_basal_rate",
@@ -1406,6 +1453,7 @@ constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
     "sos_lysis_delay_mean_s",
     "sos_lysis_delay_cv",
     "sos_growth_gate_exponent",
+    "couple_dilution_washout",
 };
 
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,
@@ -1926,19 +1974,14 @@ bool apply_misc_key(SimulationConfig& cfg, std::string_view key, const std::stri
 
 bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::string& val) {
   if (key == "oxygen.preset" || key == "oxygen_preset") {
-    if (val == "tissue_robin_healthy" || val == "tissue_robin_inflamed") {
-      const bool inflamed = (val == "tissue_robin_inflamed");
+    if (const auto preset = oxygen_presets::lookup_robin_preset(val)) {
       cfg.chem_env.oxygen.preset = val;
       cfg.chem_env.oxygen.enabled = true;
       cfg.oxygen_epithelial_boundary = "robin";
       cfg.chem_env.oxygen.epithelial_conc = oxygen_presets::tissue_conc;
-      cfg.oxygen_epithelial_transfer_coeff = inflamed
-          ? oxygen_presets::inflamed_transfer_coeff
-          : oxygen_presets::healthy_transfer_coeff;
+      cfg.oxygen_epithelial_transfer_coeff = preset->transfer_coeff;
       cfg.oxygen_epithelial_flux = 0.0;
-      cfg.chem_env.oxygen.vbf_sink = inflamed
-          ? oxygen_presets::inflamed_vbf_sink
-          : oxygen_presets::healthy_vbf_sink;
+      cfg.chem_env.oxygen.vbf_sink = preset->vbf_sink;
       cfg.oxygen_z_gradient_enabled = false;
       cfg.chem_env.oxygen.delivery_uptake_enabled = true;
       cfg.chem_env.oxygen.respiration_driver = "funded";
@@ -1964,7 +2007,8 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
     }
     throw ConfigError(
         "invalid oxygen.preset: expected 'tissue_robin_healthy', "
-        "'tissue_robin_inflamed', 'anoxic', or 'o2_off', got '" + val + "'");
+        "'tissue_robin_healthy_150um', 'tissue_robin_inflamed', 'anoxic', or "
+        "'o2_off', got '" + val + "'");
   }
   if (key == "oxygen.enabled" || key == "oxygen_enabled") {
     cfg.chem_env.oxygen.enabled = parse_bool_config(val); return true;
@@ -2671,7 +2715,70 @@ bool apply_memory_key(SimulationConfig& cfg, std::string_view key,
   return false;
 }
 
-constexpr std::array<FlatKeyHandler, 35> k_flat_key_handlers = {
+bool apply_mucus_dualzone_key(SimulationConfig& cfg, std::string_view key,
+                              const std::string& val) {
+  if (key == "mucus_dualzone.enabled") {
+    cfg.mucus_dualzone.enabled = parse_bool_config(val);
+    return true;
+  }
+  if (key == "mucus_dualzone.inner_thickness_m") {
+    const Real thickness = parse_config_real(key, val);
+    if (!std::isfinite(thickness) || thickness < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.inner_thickness_m' must be finite and "
+          "non-negative");
+    }
+    cfg.mucus_dualzone.inner_thickness_m = thickness;
+    return true;
+  }
+  if (key == "mucus_dualzone.inner_penetration") {
+    const Real penetration = parse_config_real(key, val);
+    if (!std::isfinite(penetration) || penetration < 0.0 || penetration > 1.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.inner_penetration' must be finite and "
+          "in [0, 1]");
+    }
+    cfg.mucus_dualzone.inner_penetration = penetration;
+    return true;
+  }
+  if (key == "mucus_dualzone.outer_radial_turnover_per_s") {
+    const Real turnover = parse_config_real(key, val);
+    if (!std::isfinite(turnover) || turnover < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.outer_radial_turnover_per_s' must be "
+          "finite and non-negative");
+    }
+    cfg.mucus_dualzone.outer_radial_turnover_per_s = turnover;
+    return true;
+  }
+  if (key == "mucus_dualzone.lumen_top_carbon_robin") {
+    cfg.mucus_dualzone.lumen_top_carbon_robin = parse_bool_config(val);
+    return true;
+  }
+  if (key == "mucus_dualzone.lumen_top_carbon_conc_mol_m3") {
+    const Real conc = parse_config_real(key, val);
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.lumen_top_carbon_conc_mol_m3' must be "
+          "finite and non-negative");
+    }
+    cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3 = conc;
+    return true;
+  }
+  if (key == "mucus_dualzone.lumen_top_carbon_transfer_m_per_s") {
+    const Real transfer = parse_config_real(key, val);
+    if (!std::isfinite(transfer) || transfer < 0.0) {
+      throw ConfigError(
+          "config key 'mucus_dualzone.lumen_top_carbon_transfer_m_per_s' must "
+          "be finite and non-negative");
+    }
+    cfg.mucus_dualzone.lumen_top_carbon_transfer_m_per_s = transfer;
+    return true;
+  }
+  return false;
+}
+
+constexpr std::array<FlatKeyHandler, 36> k_flat_key_handlers = {
   apply_time_key,
   apply_domain_key,
   apply_chemistry_key,
@@ -2705,6 +2812,7 @@ constexpr std::array<FlatKeyHandler, 35> k_flat_key_handlers = {
   apply_motility_key,
   apply_quorum_sensing_key,
   apply_prophage_key,
+  apply_mucus_dualzone_key,
   apply_layer2_key,
   apply_layer3_key,
 };

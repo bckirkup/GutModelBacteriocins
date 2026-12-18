@@ -11,12 +11,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from botocore.exceptions import ClientError
-
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "python"))
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    validate_input_path,
+    write_text_file,
+)
 
 REGION = "us-east-1"
 INSTANCE_TYPE = "c6i.large"
@@ -65,9 +67,15 @@ def job_wall_seconds(job: dict[str, Any]) -> float:
     return 0.0
 
 
+def prepare_results_directory(results_dir: Path) -> Path:
+    """Validate/create an external result directory without committing a probe file."""
+    anchor = prepare_output_file(results_dir / ".adv013-results-dir.anchor")
+    return anchor.parent
+
+
 def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_indices: set[int]) -> dict[str, Any]:
     bucket, base_key = parse_s3(output_prefix)
-    results_dir.mkdir(parents=True, exist_ok=True)
+    results_dir = prepare_results_directory(results_dir)
     downloaded = []
     missing = []
     bytes_total = 0
@@ -81,12 +89,15 @@ def download_outputs(s3: Any, output_prefix: str, results_dir: Path, expected_in
             continue
         compressed = obj["Body"].read()
         bytes_total += len(compressed)
-        target.write_bytes(gzip.decompress(compressed))
+        trusted_target = prepare_output_file(target)
+        trusted_target.write_bytes(gzip.decompress(compressed))
         downloaded.append(index)
     return {"downloaded": downloaded, "missing": missing, "compressed_bytes": bytes_total}
 
 
 def current_spot_price(ec2: Any) -> dict[str, Any]:
+    from botocore.exceptions import ClientError
+
     try:
         response = ec2.describe_spot_price_history(
             InstanceTypes=[INSTANCE_TYPE],

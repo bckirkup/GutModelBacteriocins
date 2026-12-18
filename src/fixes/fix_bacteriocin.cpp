@@ -52,16 +52,27 @@ void append_lysis_toxin_bursts(Simulation& sim, const Agent& agent,
     burst.params.retardation = bi.retardation;
     burst.params.pI = bi.pI;
     const Real inventory = bi.burst_size / AVOGADRO;
+    // Keep release_tau and source_rate = inventory / release_tau unchanged even
+    // when dilution coupling is enabled: QSSA evaluates C(x, t) from the
+    // screened steady-state Green's function with Q(t) = (M0/tau) exp(-age/tau),
+    // so the domain- and time-integrated bulk dose equals
+    //   int_0^inf int_V C dV dt = (int_0^inf Q(t) dt) / k_eff = M0 / (k_prot + D),
+    // matching the exact well-mixed chemostat mass balance without discarding
+    // unreleased burst inventory or breaking burst_release_tau invariance.
     burst.params.source_rate = inventory / cfg.burst_release_tau;
     burst.creation_time = creation_time;
     burst.release_tau = cfg.burst_release_tau;
     burst.is_nuclease = bi.is_nuclease;
     burst.target = bi.target;
-    burst.params.decay_rate = (bi.protease_half_life > 0.0)
-        ? k_ln2 / bi.protease_half_life : 0.0;
-    if (!sim.config().chem_env.protease.enabled) {
-      burst.params.decay_rate = 0.0;
+    Real decay_rate = (sim.config().chem_env.protease.enabled
+                       && bi.protease_half_life > 0.0)
+        ? k_ln2 / bi.protease_half_life
+        : 0.0;
+    if (cfg.couple_dilution_washout
+        && sim.config().culture_dilution_rate > 0.0) {
+      decay_rate += sim.config().culture_dilution_rate;
     }
+    burst.params.decay_rate = decay_rate;
     sim.add_toxin_burst(burst);
   }
 }

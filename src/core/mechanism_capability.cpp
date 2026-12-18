@@ -42,6 +42,8 @@ std::vector<std::string> unexecuted_mechanism_params(
             "fixes.bacteriocin.microcin_mu_penalty", out);
     flag_if(v.D_free_colicin != d.D_free_colicin,
             "fixes.bacteriocin.D_free_colicin", out);
+    flag_if(v.couple_dilution_washout != d.couple_dilution_washout,
+            "fixes.bacteriocin.couple_dilution_washout", out);
     flag_if(v.mucin_charge.r_min != d.mucin_charge.r_min,
             "fixes.bacteriocin.mucin_charge.r_min", out);
     flag_if(v.mucin_charge.amplitude != d.mucin_charge.amplitude,

@@ -609,6 +609,7 @@ void collect_microcin_sources(const AgentPool& agents,
                               const ProteaseConfig& protease,
                               const AdvectionField& adv,
                               const Domain& domain,
+                              Real culture_dilution_rate,
                               MicrocinSourceBuffers& out) {
   for (const Agent& a : agents) {
     if (a.state == PhenoState::DEAD || a.state == PhenoState::SOS_INDUCED) continue;
@@ -636,8 +637,15 @@ void collect_microcin_sources(const AgentPool& agents,
       const Real protease_decay = (protease.enabled
                                    && bi.protease_half_life > 0.0)
           ? k_ln2 / bi.protease_half_life : 0.0;
+      // When bacteriocin.couple_dilution_washout is enabled with D > 0, replace
+      // the arbitrary protease.dilution_rate fallback with culture_dilution_rate
+      // rather than summing both (avoids double-counting washout and honors
+      // low chemostat dilution rates below the legacy 1e-4 s^-1 fallback).
+      const Real dilution_fallback = (culture_dilution_rate > 0.0)
+          ? culture_dilution_rate
+          : protease.dilution_rate;
       const Real dilution_decay = std::max(
-          adv.washout_rate(a.x[2]), protease.dilution_rate);
+          adv.washout_rate(a.x[2]), dilution_fallback);
       gfp.decay_rate = protease_decay + dilution_decay;
 
       out.sources.push_back(a.x);
@@ -798,7 +806,8 @@ void QSSASolver::solve_bacteriocin_field(
     Int toxin_species_idx,
     ReceptorType target,
     ChemicalFieldGpu* chem_gpu,
-    bool materialize_grid) {
+    bool materialize_grid,
+    Real culture_dilution_rate) {
 
   std::vector<Vec3> all_sources;
   std::vector<GreensFunctionParams> all_params;
@@ -807,7 +816,8 @@ void QSSASolver::solve_bacteriocin_field(
   std::vector<ReceptorType> all_targets;
   MicrocinSourceBuffers buffers{all_sources, all_params, all_strengths, is_nuclease, all_targets};
 
-  collect_microcin_sources(agents, cfg_, protease, adv, *domain_, buffers);
+  collect_microcin_sources(agents, cfg_, protease, adv, *domain_,
+                           culture_dilution_rate, buffers);
   append_burst_sources(bursts, current_time, *domain_, buffers);
   apply_qssa_source_params(
       cfg_, *domain_, adv, gf_, all_sources, all_targets, all_params);
@@ -905,7 +915,8 @@ void QSSASolver::solve_all_bacteriocin_fields(
     const AdvectionField& adv,
     ChemicalField& chem,
     ChemicalFieldGpu* chem_gpu,
-    bool materialize_grid) {
+    bool materialize_grid,
+    Real culture_dilution_rate) {
   std::vector<Int> solved_indices;
   solved_indices.reserve(species::BACTERIOCIN_RECEPTOR_TARGETS.size());
 
@@ -916,7 +927,8 @@ void QSSASolver::solve_all_bacteriocin_fields(
   std::vector<ReceptorType> all_targets;
   MicrocinSourceBuffers buffers{all_sources, all_params, all_strengths,
                                 is_nuclease, all_targets};
-  collect_microcin_sources(agents, cfg_, protease, adv, *domain_, buffers);
+  collect_microcin_sources(agents, cfg_, protease, adv, *domain_,
+                           culture_dilution_rate, buffers);
   append_burst_sources(bursts, current_time, *domain_, buffers);
   apply_qssa_source_params(
       cfg_, *domain_, adv, gf_, all_sources, all_targets, all_params);

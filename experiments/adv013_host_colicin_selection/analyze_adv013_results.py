@@ -116,12 +116,8 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
         pend, send = type_counts(h5, end_agent_step) if has_end else (-1, -1)
         initial_total = p0 + s0
         pulsed = int(cell["invader_pulse_count"]) > 0
-        if pulsed:
-            n_inv0 = p0
-            n_res0 = s0
-        else:
-            n_inv0 = p0
-            n_res0 = s0
+        n_inv0 = p0
+        n_res0 = s0
         n_eq = s0 if pulsed else initial_total
         f0 = n_inv0 / max(1, n_inv0 + n_res0)
         logratio0 = ratio_log10(p0, s0)

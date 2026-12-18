@@ -510,6 +510,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("bacteriocin.sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0));
   v.push_back(R("bacteriocin.sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37));
   v.push_back(R("bacteriocin.sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4));
+  v.push_back(B("bacteriocin.couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }));
   v.push_back(R("bacteriocin.sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }, 2.5e-6, false));
   v.push_back(R("bacteriocin.sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }, 9.0e2, false));
   v.push_back(R("bacteriocin.burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }, 420.0, false));
@@ -517,6 +518,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0, false));
   v.push_back(R("sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37, false));
   v.push_back(R("sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4, false));
+  v.push_back(B("couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }, false));
   v.push_back(R("D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11));
   v.push_back(R("bacteriocin.D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11, false));
   v.push_back(R("burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }));
@@ -1093,6 +1095,41 @@ std::vector<Probe> build_probes() {
                   return c.layer2.live_align_patch_table_delivery;
                 }));
 
+  // ── Dual-zone mucus steric barrier & top-carbon Robin (PR-A1) ─────────────
+  v.push_back(B("mucus_dualzone.enabled",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.enabled;
+                }));
+  v.push_back(R("mucus_dualzone.inner_thickness_m",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.inner_thickness_m;
+                },
+                80.0e-6));
+  v.push_back(R("mucus_dualzone.inner_penetration",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.inner_penetration;
+                },
+                0.42));
+  v.push_back(R("mucus_dualzone.outer_radial_turnover_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.outer_radial_turnover_per_s;
+                },
+                5.0e-5));
+  v.push_back(B("mucus_dualzone.lumen_top_carbon_robin",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_robin;
+                }));
+  v.push_back(R("mucus_dualzone.lumen_top_carbon_conc_mol_m3",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_conc_mol_m3;
+                },
+                2.5e-2));
+  v.push_back(R("mucus_dualzone.lumen_top_carbon_transfer_m_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucus_dualzone.lumen_top_carbon_transfer_m_per_s;
+                },
+                5.0e-6));
+
   // ── Host ChemicalField OOM guard ──────────────────────────────────────────
   v.push_back(R("memory.max_host_chemical_gb",
                 [](const SimulationConfig& c) {
@@ -1116,7 +1153,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
       "immigration", "initial_population", "carbon", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
-      "metabolism", "receptor", "prophage", "qssa",
+      "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
       "layer2", "layer3", "audit", "pulses",
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",

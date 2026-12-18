@@ -193,6 +193,7 @@ gutibm_add_test(chemical_field_residency
 gutibm_add_test(acetate_mete test_acetate_mete.cpp LABELS "unit")
 gutibm_add_test(protease_decay test_protease_decay.cpp LABELS "unit")
 gutibm_add_test(oxygen_gradient test_oxygen_gradient.cpp LABELS "unit")
+gutibm_add_test(layer1_o2_positivity test_layer1_o2_positivity.cpp LABELS "unit")
 gutibm_add_test(O2_growth_boost test_O2_growth_boost.cpp LABELS "unit")
 gutibm_add_test(mucin_liberation test_mucin_liberation.cpp LABELS "unit")
 gutibm_add_test(vbf_velocity_channel test_vbf_velocity_channel.cpp LABELS "unit")
@@ -218,6 +219,7 @@ gutibm_add_test(kill_provenance test_kill_provenance.cpp LABELS "unit")
 gutibm_add_test(layer2_segment test_layer2_segment.cpp
   LABELS "unit"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+gutibm_add_test(patch_table_v2 test_patch_table_v2.cpp LABELS "unit")
 gutibm_add_test(layer2_reentry test_layer2_reentry.cpp LABELS "unit"
   SHARDS eligibility boundary_witness rejected_boundary)
 gutibm_add_test(layer3_chain test_layer3_chain.cpp
@@ -228,6 +230,7 @@ gutibm_add_test(divisions_by_type test_divisions_by_type.cpp LABELS "unit;hdf5")
 gutibm_add_test(vbf_accounting test_vbf_accounting.cpp LABELS "unit")
 gutibm_add_test(data_defaults test_data_defaults.cpp LABELS "unit")
 gutibm_add_test(bacteriocin test_bacteriocin.cpp LABELS "unit")
+gutibm_add_test(bacteriocin_dilution_washout test_bacteriocin_dilution_washout.cpp LABELS "unit")
 gutibm_add_test(per_receptor_toxin test_per_receptor_toxin.cpp LABELS "unit")
 gutibm_add_test(toxin_lumping test_toxin_lumping.cpp LABELS "unit")
 gutibm_add_test(species_subset test_species_subset.cpp LABELS "unit")

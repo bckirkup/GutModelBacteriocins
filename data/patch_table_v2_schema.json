@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gutibm.org/schemas/patch_table_v2.schema.json",
+  "title": "GutIBM Layer-2 PatchTableV2 Locked-Physics 3D Surrogate Tensor",
+  "description": "Area-normalized, dual-stratum, receptor-competitive Layer-1->Layer-2 surrogate table harmonized across Multiscale Redesign Tracks A, B, C, and D.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "provenance",
+    "axes",
+    "colicin_kernel_defaults",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "git_sha",
+        "yield_carbon_mol_per_kg",
+        "acid_inhibition_enabled",
+        "acid_inhibition_Ki_mM",
+        "grid_dx_m",
+        "bio_dt_s",
+        "calibration_horizon_s",
+        "seeds_per_point",
+        "oxygen_preset_hash",
+        "max_negative_o2_excursions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "git_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        },
+        "yield_carbon_mol_per_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "acid_inhibition_enabled": {
+          "type": "boolean"
+        },
+        "acid_inhibition_Ki_mM": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "grid_dx_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "bio_dt_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "calibration_horizon_s": {
+          "type": "number",
+          "minimum": 43200.0
+        },
+        "seeds_per_point": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "oxygen_preset_hash": {
+          "type": "string",
+          "minLength": 8
+        },
+        "max_negative_o2_excursions": {
+          "type": "integer",
+          "const": 0,
+          "description": "Fail-closed numerics gate: calibration runs MUST have zero negative-O2 excursions."
+        },
+        "created_utc": {
+          "type": "string"
+        }
+      }
+    },
+    "axes": {
+      "type": "object",
+      "required": [
+        "supply_mult",
+        "oxygen_regime",
+        "geometry_stratum"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "supply_mult": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          }
+        },
+        "oxygen_regime": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "enum": [
+              "anoxic",
+              "tissue_robin_healthy",
+              "tissue_robin_inflamed"
+            ]
+          }
+        },
+        "geometry_stratum": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cecal_crypt_60um",
+              "distal_dualzone_150um"
+            ]
+          }
+        }
+      }
+    },
+    "colicin_kernel_defaults": {
+      "type": "object",
+      "description": "Track C WS2A v2 receptor-competitive kernel anchor harmonized with FixReceptor::toxin_occupancy.",
+      "required": [
+        "T_unit_patch_mol_m3",
+        "k_clear_ref_per_s",
+        "spatial_hetero_overlap",
+        "plasmid_carriage_cost_mu_frac",
+        "resistance_cost_mu_frac",
+        "hill_exponent",
+        "receptors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "T_unit_patch_mol_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "k_clear_ref_per_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "spatial_hetero_overlap": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "plasmid_carriage_cost_mu_frac": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.5
+        },
+        "resistance_cost_mu_frac": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.5
+        },
+        "hill_exponent": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 4.0
+        },
+        "receptors": {
+          "type": "object",
+          "required": [
+            "BtuB",
+            "FepA",
+            "CirA",
+            "FhuA"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(BtuB|FepA|CirA|FhuA)$": {
+              "type": "object",
+              "required": [
+                "kd_tox_mol_m3",
+                "kd_lig_mol_m3",
+                "kill_rate_per_s",
+                "ligand_scale"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kd_tox_mol_m3": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "kd_lig_mol_m3": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "kill_rate_per_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "ligand_scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 30,
+      "items": {
+        "type": "object",
+        "required": [
+          "supply_mult",
+          "oxygen_regime",
+          "geometry_stratum",
+          "patch_area_mm2_ref",
+          "inner_thickness_um",
+          "outer_thickness_um",
+          "K_inner_per_mm2",
+          "K_outer_per_mm2",
+          "mu_eff_inner_per_s",
+          "mu_eff_outer_per_s",
+          "f_ferment_mean",
+          "o2_apical_mmHg_mean",
+          "o2_top_mmHg_mean",
+          "T_unit_patch_mol_m3",
+          "k_clear_mucus_per_s",
+          "rho_half_colicin_per_mm2",
+          "n_seeds_verified"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supply_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "oxygen_regime": {
+            "type": "string",
+            "enum": [
+              "anoxic",
+              "tissue_robin_healthy",
+              "tissue_robin_inflamed"
+            ]
+          },
+          "geometry_stratum": {
+            "type": "string",
+            "enum": [
+              "cecal_crypt_60um",
+              "distal_dualzone_150um"
+            ]
+          },
+          "patch_area_mm2_ref": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "inner_thickness_um": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "outer_thickness_um": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "K_inner_per_mm2": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "K_outer_per_mm2": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "mu_eff_inner_per_s": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "mu_eff_outer_per_s": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "f_ferment_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "o2_apical_mmHg_mean": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "o2_top_mmHg_mean": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "T_unit_patch_mol_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "k_clear_mucus_per_s": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "rho_half_colicin_per_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "K_inner_iqr_per_mm2": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          },
+          "K_outer_iqr_per_mm2": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          },
+          "n_seeds_verified": {
+            "type": "integer",
+            "minimum": 3
+          }
+        }
+      }
+    }
+  }
+}

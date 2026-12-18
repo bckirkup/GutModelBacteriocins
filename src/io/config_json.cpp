@@ -940,6 +940,8 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
       cursor.parse_prefixed_object(cfg, "receptor", "receptor");
     } else if (key == "prophage") {
       cursor.parse_prefixed_object(cfg, "prophage", "prophage");
+    } else if (key == "mucus_dualzone") {
+      cursor.parse_prefixed_object(cfg, "mucus_dualzone", "mucus_dualzone");
     } else {
       apply_json_scalar(cfg, key, cursor);
     }
@@ -1052,6 +1054,19 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   string_key("chemistry.toxin_evaluation", cfg.qssa.toxin_evaluation);
   string_key("chemistry.toxin_lumping", cfg.qssa.toxin_lumping);
   real_key("mucus_thickness", cfg.advection.mucus_thickness);
+  bool_key("mucus_dualzone.enabled", cfg.mucus_dualzone.enabled);
+  real_key("mucus_dualzone.inner_thickness_m",
+           cfg.mucus_dualzone.inner_thickness_m);
+  real_key("mucus_dualzone.inner_penetration",
+           cfg.mucus_dualzone.inner_penetration);
+  real_key("mucus_dualzone.outer_radial_turnover_per_s",
+           cfg.mucus_dualzone.outer_radial_turnover_per_s);
+  bool_key("mucus_dualzone.lumen_top_carbon_robin",
+           cfg.mucus_dualzone.lumen_top_carbon_robin);
+  real_key("mucus_dualzone.lumen_top_carbon_conc_mol_m3",
+           cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3);
+  real_key("mucus_dualzone.lumen_top_carbon_transfer_m_per_s",
+           cfg.mucus_dualzone.lumen_top_carbon_transfer_m_per_s);
   real_key("radial_turnover", cfg.advection.radial_turnover);
   string_key("washout.trap", cfg.advection.washout_trap
       == WashoutTrapMode::IMPOSED ? "imposed" : "emergent");
@@ -1266,6 +1281,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.fixes.bacteriocin.sos_lysis_delay_cv);
   real_key("bacteriocin.sos_growth_gate_exponent",
            cfg.fixes.bacteriocin.sos_growth_gate_exponent);
+  bool_key("bacteriocin.couple_dilution_washout",
+           cfg.fixes.bacteriocin.couple_dilution_washout);
   real_key("bacteriocin.mucin_charge.r_min",
            cfg.fixes.bacteriocin.mucin_charge.r_min);
   real_key("bacteriocin.mucin_charge.amplitude",
