@@ -144,6 +144,36 @@ int main() {
   fallback_field.apply_diffusion(mixed_delivery_domain, 1.0);
   assert(fallback_field.conc_data() == expected_host.conc_data());
 
+  ChemicalSpec luminal_carbon =
+      diffusing_species("luminal_carbon", EpithelialBoundaryMode::Dirichlet);
+  luminal_carbon.luminal_robin_enabled = true;
+  luminal_carbon.luminal_boundary_conc = 1.0;
+  luminal_carbon.luminal_transfer_coeff = 1.0e-5;
+  ChemicalSpec gpu_eligible =
+      diffusing_species("gpu_eligible", EpithelialBoundaryMode::Dirichlet);
+  const std::vector luminal_mix{luminal_carbon, gpu_eligible};
+  ChemicalField luminal_expected;
+  luminal_expected.init(route_domain, luminal_mix);
+  ChemicalField luminal_fallback;
+  luminal_fallback.init(route_domain, luminal_mix);
+  const Int perturb_cell = route_domain.cell_index(2, 2, 3);
+  luminal_expected.conc(1, perturb_cell) = 1.0;
+  luminal_fallback.conc(1, perturb_cell) = 1.0;
+  const Int luminal_top = route_domain.cell_index(2, 2, 5);
+  const Real luminal_top_before =
+      luminal_expected.conc(0, luminal_top);
+  const auto luminal_before = luminal_fallback.conc_data();
+  ChemicalFieldGpu facade_gpu;
+  facade_gpu.init(luminal_fallback);
+  assert(!facade_gpu.apply_diffusion(route_domain, luminal_fallback, 1.0));
+  assert(luminal_fallback.conc_data() == luminal_before);
+  luminal_expected.apply_diffusion(route_domain, 1.0);
+  luminal_fallback.apply_diffusion(route_domain, 1.0);
+  luminal_expected.flux_accounting().commit_boundary_and_reaction_step();
+  assert(luminal_fallback.conc_data() == luminal_expected.conc_data());
+  assert(luminal_expected.conc(0, luminal_top) != luminal_top_before);
+  assert(luminal_expected.flux_accounting().boundary_last_step[0] != 0.0);
+
   std::cout << "GPU diffusion species-mask predicates passed.\n";
   return 0;
 }
