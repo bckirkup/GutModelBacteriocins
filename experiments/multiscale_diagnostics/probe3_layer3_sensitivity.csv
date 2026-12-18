@@ -1,0 +1,10 @@
+condition,region,occupancy_frac,patch_cells,pool_cells,mean_cfu_ml,log10_genome_equiv_per_g,left_over_right_ratio,stool_cfu_per_g,host_scale_warning,ledger_closed
+baseline_locked,cecum,0.0425,23,86,4187.97,3.622003562,0.0499280152372,1496280,0,1
+baseline_locked,transverse,0.0125,6,39,1125.39,3.05130305178,0.0499280152372,1496280,0,1
+baseline_locked,descending,0.0025,1,15,186.22,2.27002632231,0.0499280152372,1496280,0,1
+area_scaled_pool_exit,cecum,0.04,23,114,4368.6,3.64034228144,0.0423900105297,1687930,0,1
+area_scaled_pool_exit,transverse,0.0075,4,33,759.089,2.88029269809,0.0423900105297,1687930,0,1
+area_scaled_pool_exit,descending,0.0025,1,15,185.185,2.26760580588,0.0423900105297,1687930,0,1
+post_purge_baseline,cecum,0.0275,18,46,3222.43,3.50818349206,0.0836309007388,1295540,0,1
+post_purge_baseline,transverse,0.01,5,34,922.422,2.96492965244,0.0836309007388,1295540,0,1
+post_purge_baseline,descending,0.0025,1,14,186.22,2.27002632231,0.0836309007388,1295540,0,1
