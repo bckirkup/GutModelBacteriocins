@@ -502,12 +502,12 @@ void test_col06_mixing_preserves_luminal_washout() {
     return std::pair<bool, Int>{outlet_alive, sim.step_events().outflow_boundary};
   };
 
-  const auto unmixed = run_outlet_departure(false);
-  const auto mixed = run_outlet_departure(true);
-  assert(!unmixed.first);
-  assert(unmixed.second >= 1);
-  assert(!mixed.first);
-  assert(mixed.second >= 1);
+  const auto [unmixed_alive, unmixed_outflow] = run_outlet_departure(false);
+  const auto [mixed_alive, mixed_outflow] = run_outlet_departure(true);
+  assert(!unmixed_alive);
+  assert(unmixed_outflow >= 1);
+  assert(!mixed_alive);
+  assert(mixed_outflow >= 1);
 
   std::cout << "[PASS] COL-06 mixing preserves luminal washout\n";
 }

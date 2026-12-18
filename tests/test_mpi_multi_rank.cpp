@@ -1528,18 +1528,18 @@ void test_multirank_mixing_assigns_rank_distinct_positions() {
     local_xyz.push_back(agent.x[1]);
     local_xyz.push_back(agent.x[2]);
   }
-  const int local_n = static_cast<int>(local_xyz.size());
+  const auto local_n = static_cast<int>(local_xyz.size());
   int nprocs = 1;
   MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
-  std::vector<int> counts(static_cast<size_t>(nprocs), 0);
+  std::vector counts(static_cast<size_t>(nprocs), 0);
   MPI_Allgather(&local_n, 1, MPI_INT, counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
-  std::vector<int> displs(static_cast<size_t>(nprocs), 0);
+  std::vector displs(static_cast<size_t>(nprocs), 0);
   int total = 0;
   for (int r = 0; r < nprocs; ++r) {
     displs[static_cast<size_t>(r)] = total;
     total += counts[static_cast<size_t>(r)];
   }
-  std::vector<double> all_xyz(static_cast<size_t>(total), 0.0);
+  std::vector all_xyz(static_cast<size_t>(total), 0.0);
   MPI_Allgatherv(local_xyz.data(), local_n, MPI_DOUBLE, all_xyz.data(),
                  counts.data(), displs.data(), MPI_DOUBLE, MPI_COMM_WORLD);
 
@@ -1560,6 +1560,50 @@ void test_multirank_mixing_assigns_rank_distinct_positions() {
   MPI_Barrier(MPI_COMM_WORLD);
   if (rank == 0) {
     std::cout << "  test_multirank_mixing_assigns_rank_distinct_positions: PASSED\n";
+  }
+}
+
+bool live_nonghost(const Agent& agent) {
+  return agent.state != PhenoState::DEAD && !agent.flags.is_ghost;
+}
+
+Real max_sampled_nuclease(Simulation& sim) {
+  Real local_max = 0.0;
+  for (Int i = 0; i < sim.agents().size(); ++i) {
+    const Agent& agent = sim.agents()[i];
+    if (!live_nonghost(agent)) continue;
+    local_max = std::max(local_max, sim.qssa().sampled_nuclease_conc(i));
+  }
+  return local_max;
+}
+
+struct CachedNucleaseSample {
+  TagID tag = 0;
+  Real concentration = 0.0;
+};
+
+std::vector<CachedNucleaseSample> cache_nuclease_samples(Simulation& sim) {
+  std::vector<CachedNucleaseSample> samples;
+  for (Int i = 0; i < sim.agents().size(); ++i) {
+    const Agent& agent = sim.agents()[i];
+    if (!live_nonghost(agent)) continue;
+    samples.emplace_back(agent.identity.tag,
+                         sim.qssa().sampled_nuclease_conc(i));
+  }
+  return samples;
+}
+
+void assert_nuclease_cache_refreshed(
+    Simulation& sim, const std::vector<CachedNucleaseSample>& samples) {
+  for (Int i = 0; i < sim.agents().size(); ++i) {
+    const Agent& agent = sim.agents()[i];
+    if (!live_nonghost(agent)) continue;
+    const auto it = std::ranges::find(
+        samples, agent.identity.tag, &CachedNucleaseSample::tag);
+    assert(it != samples.end());
+    const Real refreshed = sim.qssa().sampled_nuclease_conc(i);
+    assert(std::abs(refreshed - it->concentration)
+           <= 1.0e-12 * std::max(1.0, std::abs(refreshed)));
   }
 }
 
@@ -1592,43 +1636,22 @@ void test_multirank_mixing_refreshes_nuclease_samples() {
   bool saw_nuclease = false;
   for (int step = 0; step < 6; ++step) {
     sim.step(cfg.time.bio_dt);
-    Real local_max = 0.0;
-    for (Int i = 0; i < sim.agents().size(); ++i) {
-      const Agent& agent = sim.agents()[i];
-      if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
-      local_max = std::max(local_max, sim.qssa().sampled_nuclease_conc(i));
-    }
+    Real local_max = max_sampled_nuclease(sim);
     Real global_max = 0.0;
     MPI_Allreduce(&local_max, &global_max, 1, MPI_DOUBLE, MPI_MAX,
                   MPI_COMM_WORLD);
-    if (global_max > 0.0) {
-      saw_nuclease = true;
-      std::vector<Real> cached;
-      std::vector<TagID> tags;
-      for (Int i = 0; i < sim.agents().size(); ++i) {
-        const Agent& agent = sim.agents()[i];
-        if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
-        tags.push_back(agent.identity.tag);
-        cached.push_back(sim.qssa().sampled_nuclease_conc(i));
-      }
-      // End-of-step refresh runs before the clock advances, so compare at
-      // the same burst age the mixed step used.
-      const Real refresh_time = sim.time() - cfg.time.bio_dt;
-      sim.qssa().solve_all_bacteriocin_fields(
-          sim.agents(), sim.toxin_bursts(), refresh_time, cfg.chem_env.protease,
-          sim.advection(), sim.chemical_field(), nullptr, false);
-      for (Int i = 0; i < sim.agents().size(); ++i) {
-        const Agent& agent = sim.agents()[i];
-        if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
-        const auto it = std::find(tags.begin(), tags.end(), agent.identity.tag);
-        assert(it != tags.end());
-        const Real refreshed = sim.qssa().sampled_nuclease_conc(i);
-        const Real previous = cached[static_cast<size_t>(it - tags.begin())];
-        assert(std::abs(refreshed - previous)
-               <= 1.0e-12 * std::max(1.0, std::abs(refreshed)));
-      }
-      break;
-    }
+    if (global_max <= 0.0) continue;
+    saw_nuclease = true;
+    const std::vector<CachedNucleaseSample> samples =
+        cache_nuclease_samples(sim);
+    // End-of-step refresh runs before the clock advances, so compare at
+    // the same burst age the mixed step used.
+    const Real refresh_time = sim.time() - cfg.time.bio_dt;
+    sim.qssa().solve_all_bacteriocin_fields(
+        sim.agents(), sim.toxin_bursts(), refresh_time, cfg.chem_env.protease,
+        sim.advection(), sim.chemical_field(), nullptr, false);
+    assert_nuclease_cache_refreshed(sim, samples);
+    break;
   }
   int local_saw = saw_nuclease ? 1 : 0;
   int global_saw = 0;
