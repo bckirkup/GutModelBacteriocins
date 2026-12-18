@@ -58,9 +58,12 @@ The deduplicated total is 540, not 600, because the 0.5% COL-04 condition is exa
 | Resident-only `D=0.4 h^-1`, 1,000 founders | 7,529 agents at 24 h; `mu_avg` about `0.000133 s^-1` versus dilution `0.000111 s^-1` | not equilibrium at 24 h |
 | Resident-only `D=0.4 h^-1`, 7,500 founders | fell transiently to about 2,864, re-entered the same growth trajectory, then hit dysbiosis guard at step 1,405 (84,300 s, about 23.4 h) with 13,110 agents | no usable sub-guard resident equilibrium; rare-invader “into resident equilibrium” is not representable under the locked zero-C++ configuration |
 | Resident-only `D=0.4 h^-1`, 3,000 founders | hit dysbiosis guard at step 1,325 (about 22.1 h) with 11,600 agents | the provisional 3,000-resident pulse burn-in does not survive to the intended 24 h invasion time |
+| TR-12 `D=0.4 h^-1`, ColE2 producer, 500+500 founders | stopped after 2,765 s wall at step 1,337/1,440, still incomplete | high-founder producer cost is incompatible with routine full-sweep execution without protocol redesign |
 | Pushed CPU image direct smoke | 600 simulated seconds exited 0 | container runtime is functional after the libstdc++ repair |
 
 Consequence measured before the Batch hold: the current generator's 3,000-resident pulse initialization is a controlled-density initial condition, **not** an equilibrium claim, and the resident-only smoke indicates that even this provisional condition is expected to guard-halt before the pulse. It is retained only as a frozen pre-audit design artifact, not as a validated runnable campaign protocol. Realized `N_inv_0`, `N_res_0`, `N_eq`, and `f0` are analyzer outputs from the post-pulse census rather than assumed nominal values.
+
+Machine-readable smoke facts are committed in `ADV013_LOCAL_SMOKE_RECORD.json`.
 
 ## Backend validation without submission
 
@@ -73,6 +76,8 @@ The immutable CPU image is recorded in `ADV013_CPU_IMAGE_RECORD.json`. A submit 
 - no AWS Batch array job was submitted.
 
 The cost record cannot be final until an authorized canary/full array runs. The collector records measured child wall-hours and uses the current Spot quote when IAM permits it; otherwise it records the conservative repo-documented planning bound of 0.034 USD per c6i.large-hour and labels the result as an upper-bound estimate rather than an invoice.
+
+Inference, not a submission-ready price: scaling the prior WS2A mean 24 h child runtime (`1342.7 s`, measured at the much cheaper 60+60-founder operating point) linearly by the proposed horizons gives about 358 instance-hours for 540 cells, or 12.2 USD at the 0.034 USD/h planning bound before Spot/VM performance differences. That is already close to the 15 USD cap; the measured 500+500-founder producer smoke is far more expensive, so the frozen pre-audit design has no credible cost margin.
 
 ## Analysis contract
 

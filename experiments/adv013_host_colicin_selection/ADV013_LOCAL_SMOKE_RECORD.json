@@ -1,0 +1,67 @@
+{
+ "batch_execution": "not launched; Benjamin halted Batch pending vitro_chemostat operating-envelope/protocol audit",
+ "entries": {
+  "resident1000_d04_24h": {
+   "config": "resident-only D=0.4 h^-1, 1000 type-2 founders",
+   "dilution_per_s": 0.000111,
+   "final_agents": 7529,
+   "final_mu_avg_per_s": 0.000133,
+   "interpretation": "still growing at 24 h; not resident equilibrium",
+   "result": "horizon_reached",
+   "simulated_hours": 24.0,
+   "wall_seconds_observed": 300
+  },
+  "resident3000_d04_24h": {
+   "config": "resident-only D=0.4 h^-1, 3000 type-2 founders",
+   "final_agents": 11600,
+   "guard_step": 1325,
+   "guard_time_h": 22.1,
+   "interpretation": "provisional 3000-resident pulse burn-in does not survive to the intended 24 h invasion time",
+   "result": "dysbiosis_guard",
+   "wall_seconds_observed": 385
+  },
+  "resident7500_d04_24h": {
+   "config": "resident-only D=0.4 h^-1, 7500 type-2 founders",
+   "final_agents": 13110,
+   "guard_step": 1405,
+   "guard_time_h": 23.4167,
+   "guard_time_s": 84300,
+   "interpretation": "high-density seeding transiently falls then rejoins the growth trajectory; no sub-guard equilibrium",
+   "result": "dysbiosis_guard",
+   "wall_seconds_observed": 582
+  },
+  "tr12_d0333_shared_null": {
+   "config": "TR-12 balanced shared_null D=0.0333 h^-1 seed 20261201, pre-corrinoid-pool-fix input; shared_null has no toxin so B12 competition does not affect the measurement",
+   "final_agents": 11132,
+   "guard_step": 535,
+   "guard_time_h": 8.9167,
+   "guard_time_s": 32100,
+   "interpretation": "human-transit analog is censored before the 24 h endpoint",
+   "result": "dysbiosis_guard",
+   "wall_seconds_observed": 187
+  },
+  "tr12_d04_producer_500founders": {
+   "config": "TR-12 balanced ColE2 producer D=0.4 h^-1, 500+500 founders, pre-corrinoid-pool-fix input; incomplete smoke, deliberately stopped after cost boundary was established",
+   "interpretation": "high-founder producer CPU cost is incompatible with routine full-sweep execution without protocol redesign",
+   "last_step_observed": 1337,
+   "result": "stopped_before_endpoint",
+   "total_steps": 1440,
+   "wall_seconds_observed": 2765
+  },
+  "tr12_d0600_shared_null": {
+   "config": "TR-12 balanced shared_null D=0.60 h^-1 seed 20261201, pre-corrinoid-pool-fix input; shared_null has no toxin so B12 competition does not affect the measurement",
+   "delta_log10_ps_24h": -0.11700948846493411,
+   "final_agents": 351,
+   "interpretation": "upper dilution endpoint does not totally wash out neutral control",
+   "result": "horizon_reached",
+   "simulated_hours": 24.0,
+   "sos_lysis_deaths": 0,
+   "toxin_kill_deaths": 0,
+   "type1_final": 152,
+   "type2_final": 199,
+   "wall_seconds_observed": 93
+  }
+ },
+ "execution_context": "local VM serial CPU binary /home/ubuntu/repos/GutModelBacteriocins/build-serial/gut_ibm; smokes are not Batch jobs and incur 0.0 GPU-h",
+ "schema": "adv013_local_smoke_record.v1"
+}
