@@ -28,11 +28,27 @@ import h5py
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+sys.path.insert(0, str(REPO / "python"))
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    validate_input_path,
+    write_text_file,
+)
+
 COMPACT_MANIFEST = ROOT / "WORKSTREAM2A_V2_PRELAUNCH_MANIFEST.json"
 AWS_RECORD = ROOT / "WORKSTREAM2A_V2_AWS_RECORD.json"
 SNAPSHOT_DIR = ROOT / "workstream2a_v2_snapshot"
 READOUT_MD = ROOT / "WS2A_V2_COLLECTION_READOUT.md"
 READOUT_JSON = ROOT / "WS2A_V2_COLLECTION_READOUT.json"
+ARM_METADATA_FILENAME = "arm_metadata.csv"
+PER_ARM_SUMMARY_FILENAME = "per_arm_summary.csv"
+TIME_SERIES_FILENAME = "time_series.csv.gz"
+DOWNLOAD_ROWS_FILENAME = "download_rows.json"
+BATCH_RUNTIME_FILENAME = "batch_runtime_rows.json"
+PROVENANCE_ROWS_FILENAME = "provenance_rows.json"
+SNAPSHOT_PROVENANCE_FILENAME = "snapshot_provenance.json"
 S3_PREFIX_RE = re.compile(r"^s3://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._/-]*)?$")
 ARM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 SERIES_STEP_STRIDE = 5
@@ -118,12 +134,11 @@ def render_json(payload: Any) -> str:
 
 
 def write_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_json(payload))
+    write_text_file(path, render_json(payload), allow_external=True)
 
 
 def read_json(path: Path) -> Any:
-    return json.loads(path.read_text())
+    return json.loads(validate_input_path(path).read_text())
 
 
 def finite_or_none(value: Any) -> float | None:
@@ -316,7 +331,7 @@ def late_slope(points: list[tuple[float, float]], end_time: float) -> float | No
     mean_t = statistics.fmean(hours)
     mean_y = statistics.fmean(values)
     denominator = sum((time - mean_t) ** 2 for time in hours)
-    if denominator == 0.0:
+    if math.isclose(denominator, 0.0, rel_tol=0.0, abs_tol=1e-15):
         return None
     return sum((time - mean_t) * (value - mean_y) for time, value in zip(hours, values)) / denominator
 
@@ -541,12 +556,12 @@ def query_batch_runtime(array_job_id: str, array_size: int, profile: str, region
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | None = None) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     keys = fieldnames or sorted({key for row in rows for key in row})
-    with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=keys, extrasaction="ignore", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=keys, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    write_text_file(path, output.getvalue(), allow_external=True)
 
 
 def compact_csv_value(value: Any) -> Any:
@@ -558,9 +573,9 @@ def compact_csv_value(value: Any) -> Any:
 
 
 def write_series_gzip(path: Path, rows: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    trusted_path = prepare_output_file(path)
     with (
-        path.open("wb") as raw_handle,
+        trusted_path.open("wb") as raw_handle,
         gzip.GzipFile(filename="", mode="wb", fileobj=raw_handle, mtime=0) as gzip_handle,
         io.TextIOWrapper(gzip_handle, newline="") as handle,
     ):
@@ -572,7 +587,7 @@ def write_series_gzip(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
+    with validate_input_path(path).open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
@@ -701,6 +716,23 @@ def summarize_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return output
 
 
+def event_count(row: dict[str, Any], key: str) -> float:
+    value = finite_or_none(row.get(key))
+    return value if value is not None else 0.0
+
+
+def all_zero_events(rows: list[dict[str, Any]], key: str) -> bool:
+    return all(math.isclose(event_count(row, key), 0.0, rel_tol=0.0, abs_tol=1e-12) for row in rows)
+
+
+def all_positive_events(rows: list[dict[str, Any]], key: str) -> bool:
+    return all(event_count(row, key) > 0.0 for row in rows)
+
+
+def any_positive_events(rows: list[dict[str, Any]], key: str) -> bool:
+    return any(event_count(row, key) > 0.0 for row in rows)
+
+
 def completion_checks(
     rows: list[dict[str, Any]],
     downloads: list[dict[str, Any]],
@@ -728,10 +760,10 @@ def completion_checks(
         "all_horizon_reached": len(complete) == EXPECTED_ARRAY_SIZE and all(row.get("termination_cause") == "horizon_reached" for row in complete),
         "all_full_24h_horizon": len(complete) == EXPECTED_ARRAY_SIZE
         and all(math.isclose(float(row.get("termination_time_s", math.nan)), EXPECTED_HORIZON_S, rel_tol=0.0, abs_tol=1e-9) for row in complete),
-        "zero_dysbiosis_halts": all(float(row.get("halt_density_cells_per_mL") or 0.0) == 0.0 for row in complete),
-        "lowiron_legacy_plasmid_hazards_zero": all(float(row.get("phage_inductions") or 0.0) == 0.0 for row in lowiron_producers),
-        "lowiron_explicit_prophage_nonzero": bool(lowiron_producers) and all(float(row.get("prophage_inductions") or 0.0) > 0.0 for row in lowiron_producers),
-        "lowiron_receptor_kills_nonzero": bool(lowiron_producers) and any(float(row.get("mortality_colicin") or 0.0) > 0.0 for row in lowiron_producers),
+        "zero_dysbiosis_halts": all_zero_events(complete, "halt_density_cells_per_mL"),
+        "lowiron_legacy_plasmid_hazards_zero": all_zero_events(lowiron_producers, "phage_inductions"),
+        "lowiron_explicit_prophage_nonzero": bool(lowiron_producers) and all_positive_events(lowiron_producers, "prophage_inductions"),
+        "lowiron_receptor_kills_nonzero": bool(lowiron_producers) and any_positive_events(lowiron_producers, "mortality_colicin"),
         "lowiron_colia_receptor_kills_nonzero": bool(colia_producers)
         and (median_or_none([row_float(row, "mortality_colicin") for row in colia_producers]) or 0.0) > 0.0,
         "lowiron_colb_receptor_kills_nonzero": bool(colb_producers)
@@ -819,6 +851,12 @@ def render_readout(readout: dict[str, Any]) -> str:
     colb_pathway = pathway_row(readout, lowiron, "colB_producer")
     colia_control_pathway = pathway_row(readout, lowiron, "colIa_kill_null")
     null_pathway = pathway_row(readout, lowiron, "null")
+    gates_passed = bool(readout["checks"].get("all_gates_passed"))
+    completion_line = (
+        "- Completion/provenance gates pass for all 280 arms: full 24 h horizons, one clean execution SHA, exact input-inventory hash match, zero dysbiosis halts, and zero failed Batch/download/analysis rows."
+        if gates_passed
+        else "- COLLECTION INCOMPLETE OR INVALID: one or more completion/provenance gates fail; do not treat downstream values as final collection evidence. See the completion-gates JSON."
+    )
     lines = [
         "# Workstream 2A Confirmation v2 collection readout",
         "",
@@ -826,7 +864,7 @@ def render_readout(readout: dict[str, Any]) -> str:
         "",
         "## Key measured outcomes",
         "",
-        "- Completion/provenance gates pass for all 280 arms: full 24 h horizons, one clean execution SHA, exact input-inventory hash match, zero dysbiosis halts, and zero failed Batch/download/analysis rows.",
+        completion_line,
         f"- Corrinoid shielding attenuates the producer advantage monotonically in the median paired tail estimator: eff1pM {fmt(eff1['tail_median_log10_ratio_median_delta'], '+.3f')} decades ({sign_summary(eff1)}), eff3nM {fmt(eff3['tail_median_log10_ratio_median_delta'], '+.3f')} ({sign_summary(eff3)}), eff44p3nM {fmt(eff44['tail_median_log10_ratio_median_delta'], '+.3f')} ({sign_summary(eff44)}).",
         f"- Nutrient-heterogeneous SOS timing attenuates the eff1pM producer-vs-kill-null contrast from {fmt(eff1['tail_median_log10_ratio_median_delta'], '+.3f')} to {fmt(hetero['tail_median_log10_ratio_median_delta'], '+.3f')} tail decades ({sign_summary(hetero)}).",
         f"- Explicit prophage coupling rescues low-iron pathway exercise: median explicit prophage inductions are {fmt(colia_pathway['median_prophage_inductions'], '.6g')} (ColIa producer) and {fmt(colb_pathway['median_prophage_inductions'], '.6g')} (ColB producer), with zero legacy plasmid hazards.",
@@ -888,6 +926,11 @@ def render_readout(readout: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def trusted_snapshot_directory(path: Path) -> Path:
+    trusted_metadata_path = prepare_output_file(path / ARM_METADATA_FILENAME)
+    return trusted_metadata_path.parent
+
+
 def write_snapshot(
     snapshot_dir: Path,
     input_rows: list[dict[str, Any]],
@@ -897,40 +940,38 @@ def write_snapshot(
     provenance_rows: list[dict[str, Any]],
     runtime_rows: list[dict[str, Any]],
 ) -> dict[str, str]:
+    snapshot_dir = trusted_snapshot_directory(snapshot_dir)
     expected_files = {
-        "arm_metadata.csv",
-        "per_arm_summary.csv",
-        "time_series.csv.gz",
-        "download_rows.json",
-        "batch_runtime_rows.json",
-        "provenance_rows.json",
-        "snapshot_provenance.json",
+        ARM_METADATA_FILENAME,
+        PER_ARM_SUMMARY_FILENAME,
+        TIME_SERIES_FILENAME,
+        DOWNLOAD_ROWS_FILENAME,
+        BATCH_RUNTIME_FILENAME,
+        PROVENANCE_ROWS_FILENAME,
+        SNAPSHOT_PROVENANCE_FILENAME,
     }
-    if snapshot_dir.exists():
-        if not snapshot_dir.is_dir():
-            raise FileExistsError(f"snapshot path exists and is not a directory: {snapshot_dir}")
-        unexpected = sorted(path.name for path in snapshot_dir.iterdir() if path.name not in expected_files)
-        if unexpected:
-            raise FileExistsError(f"snapshot directory has unexpected files, refusing to overwrite: {unexpected[0]}")
-    else:
-        snapshot_dir.mkdir(parents=True)
-    write_csv(snapshot_dir / "arm_metadata.csv", input_rows)
-    write_csv(snapshot_dir / "per_arm_summary.csv", rows)
-    write_series_gzip(snapshot_dir / "time_series.csv.gz", series_rows)
-    write_json(snapshot_dir / "download_rows.json", {"rows": downloads})
-    write_json(snapshot_dir / "batch_runtime_rows.json", {"rows": runtime_rows})
-    write_json(snapshot_dir / "provenance_rows.json", {"rows": provenance_rows})
+    if not snapshot_dir.is_dir():
+        raise FileExistsError(f"snapshot path exists and is not a directory: {snapshot_dir}")
+    unexpected = sorted(path.name for path in snapshot_dir.iterdir() if path.name not in expected_files)
+    if unexpected:
+        raise FileExistsError(f"snapshot directory has unexpected files, refusing to overwrite: {unexpected[0]}")
+    write_csv(snapshot_dir / ARM_METADATA_FILENAME, input_rows)
+    write_csv(snapshot_dir / PER_ARM_SUMMARY_FILENAME, rows)
+    write_series_gzip(snapshot_dir / TIME_SERIES_FILENAME, series_rows)
+    write_json(snapshot_dir / DOWNLOAD_ROWS_FILENAME, {"rows": downloads})
+    write_json(snapshot_dir / BATCH_RUNTIME_FILENAME, {"rows": runtime_rows})
+    write_json(snapshot_dir / PROVENANCE_ROWS_FILENAME, {"rows": provenance_rows})
     hashes = {
-        "arm_metadata_csv_sha256": sha256_file(snapshot_dir / "arm_metadata.csv"),
-        "per_arm_summary_csv_sha256": sha256_file(snapshot_dir / "per_arm_summary.csv"),
-        "time_series_csv_gz_sha256": sha256_file(snapshot_dir / "time_series.csv.gz"),
+        "arm_metadata_csv_sha256": sha256_file(snapshot_dir / ARM_METADATA_FILENAME),
+        "per_arm_summary_csv_sha256": sha256_file(snapshot_dir / PER_ARM_SUMMARY_FILENAME),
+        "time_series_csv_gz_sha256": sha256_file(snapshot_dir / TIME_SERIES_FILENAME),
     }
     write_json(
-        snapshot_dir / "snapshot_provenance.json",
+        snapshot_dir / SNAPSHOT_PROVENANCE_FILENAME,
         {
             "series_step_stride": SERIES_STEP_STRIDE,
             "raw_hdf5_retention": "raw output.h5.gz objects remain in S3 and are not committed",
-            "time_series_policy": "summary rows every fifth 60 s step plus the final step; gzip-compressed aggregate CSV",
+            "time_series_policy": "summary rows every fifth 60 s step plus the final step; gzip-compressed aggregate CSV with numeric values rounded to 8 significant digits",
             **hashes,
         },
     )
@@ -938,7 +979,7 @@ def write_snapshot(
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="") as handle:
+    with validate_input_path(path).open(newline="") as handle:
         return list(csv.DictReader(handle))
 
 
@@ -960,11 +1001,21 @@ def numericize_rows(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
     return converted
 
 
+def load_preserved_runtime_rows(snapshot_dir: Path, array_size: int) -> list[dict[str, Any]]:
+    rows = read_json(snapshot_dir / BATCH_RUNTIME_FILENAME)["rows"]
+    if len(rows) < array_size:
+        raise RuntimeError(
+            f"--skip-runtime-query requires an existing complete {BATCH_RUNTIME_FILENAME}; "
+            f"found {len(rows)} rows for {array_size} arms"
+        )
+    return rows
+
+
 def load_snapshot(snapshot_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    input_rows = numericize_rows(read_csv_rows(snapshot_dir / "arm_metadata.csv"))
-    rows = numericize_rows(read_csv_rows(snapshot_dir / "per_arm_summary.csv"))
-    downloads = read_json(snapshot_dir / "download_rows.json")["rows"]
-    runtime_rows = read_json(snapshot_dir / "batch_runtime_rows.json")["rows"]
+    input_rows = numericize_rows(read_csv_rows(snapshot_dir / ARM_METADATA_FILENAME))
+    rows = numericize_rows(read_csv_rows(snapshot_dir / PER_ARM_SUMMARY_FILENAME))
+    downloads = read_json(snapshot_dir / DOWNLOAD_ROWS_FILENAME)["rows"]
+    runtime_rows = read_json(snapshot_dir / BATCH_RUNTIME_FILENAME)["rows"]
     return input_rows, downloads, rows, runtime_rows
 
 
@@ -978,6 +1029,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.limit is not None:
         array_size = min(array_size, args.limit)
     region = str(compact_manifest.get("aws_region", "us-east-1"))
+    preserved_runtime_rows = None
+    if args.skip_runtime_query and not args.skip_download:
+        preserved_runtime_rows = load_preserved_runtime_rows(args.snapshot_dir, array_size)
     if args.skip_download:
         input_rows, downloads, rows, runtime_rows = load_snapshot(args.snapshot_dir)
     else:
@@ -990,16 +1044,17 @@ def main(argv: list[str] | None = None) -> int:
             region,
             args.workers,
         )
-        runtime_rows = []
-        if not args.skip_runtime_query:
+        if preserved_runtime_rows is None:
             runtime_rows = query_batch_runtime(str(aws_record["array_job_id"]), array_size, args.aws_profile, region)
+        else:
+            runtime_rows = preserved_runtime_rows
         write_snapshot(args.snapshot_dir, input_rows, downloads, rows, series_rows, provenance_rows, runtime_rows)
     readout = build_readout(rows, downloads, runtime_rows, input_rows, aws_record, compact_manifest)
     write_json(args.readout_json, readout)
-    args.readout_md.parent.mkdir(parents=True, exist_ok=True)
-    args.readout_md.write_text(render_readout(readout))
-    print(json.dumps({"rows": len(rows), "all_gates_passed": readout["checks"]["all_gates_passed"]}, sort_keys=True))
-    return 0
+    write_text_file(args.readout_md, render_readout(readout), allow_external=True)
+    all_gates_passed = bool(readout["checks"]["all_gates_passed"])
+    print(json.dumps({"rows": len(rows), "all_gates_passed": all_gates_passed}, sort_keys=True))
+    return 0 if all_gates_passed else 1
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import gzip
 import importlib.util
+import json
 import pathlib
 
 import pytest
@@ -12,7 +13,8 @@ import pytest
 def _collector():
     script_path = pathlib.Path(__file__).resolve().parents[2] / "experiments" / "spec14_sec8" / "collect_workstream2a_v2.py"
     spec = importlib.util.spec_from_file_location("ws2a_v2_collection", script_path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -117,3 +119,24 @@ def test_committed_snapshot_shape() -> None:
     assert len(summary_rows) == 280
     assert len({row["arm"] for row in summary_rows}) == 280
     assert series_rows == 280 * 289
+
+
+def test_failed_collection_gate_is_not_rendered_as_pass() -> None:
+    collector = _collector()
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    readout = json.loads((repo_root / "experiments" / "spec14_sec8" / "WS2A_V2_COLLECTION_READOUT.json").read_text())
+    readout["checks"]["all_gates_passed"] = False
+
+    rendered = collector.render_readout(readout)
+
+    assert "COLLECTION INCOMPLETE OR INVALID" in rendered
+    assert "Completion/provenance gates pass" not in rendered
+
+
+def test_skip_runtime_query_requires_preserved_rows(tmp_path) -> None:
+    collector = _collector()
+    collector.write_json(tmp_path / collector.BATCH_RUNTIME_FILENAME, {"rows": [{"array_index": 0}, {"array_index": 1}]})
+
+    assert len(collector.load_preserved_runtime_rows(tmp_path, 2)) == 2
+    with pytest.raises(RuntimeError, match="requires an existing complete"):
+        collector.load_preserved_runtime_rows(tmp_path, 3)
