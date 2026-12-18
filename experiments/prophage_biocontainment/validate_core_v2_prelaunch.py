@@ -26,7 +26,7 @@ from design import (
     VIVO_REANCHORED_OPERATING_POINT,
 )
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
-from prepare_core_factorial import PACKAGE, SHARD_ORDER
+from prepare_core_factorial import EXPECTED_SHARD_SIZES, PACKAGE, SHARD_ORDER
 from validate_core_manifest import validate as validate_core_geometry
 
 COMPACT_MANIFEST = "PROPHAGE_CORE_V2_PRELAUNCH_MANIFEST.json"
@@ -279,6 +279,15 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     manifest = read_json(args.package_dir / "manifest.json")
     geometry = validate_core_geometry(manifest)
     errors.extend(str(error) for error in geometry.get("errors", []))
+    full_launch_package = (
+        manifest.get("optional_targeted_vivo_probe_included") is True
+        and int(manifest.get("array_size", -1)) == sum(EXPECTED_SHARD_SIZES.values())
+        and all(
+            int(manifest.get("shards", {}).get(name, {}).get("array_size", -1)) == expected
+            for name, expected in EXPECTED_SHARD_SIZES.items()
+        )
+    )
+    expect(full_launch_package, "full launch authorization requires the complete 4200-arm four-shard package", errors)
     scan = scan_inputs(manifest, args.package_dir, errors)
     rows = [row for shard_name in SHARD_ORDER for row in manifest.get("shards", {}).get(shard_name, {}).get("arms", [])]
     manifest_hash = hashlib.sha256(validate_input_path(args.package_dir / "manifest.json").read_bytes()).hexdigest()
@@ -292,8 +301,8 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "aws_region": manifest.get("aws_region"),
         "array_size": manifest.get("array_size"),
         "shard_sizes": {name: manifest.get("shards", {}).get(name, {}).get("array_size") for name in SHARD_ORDER},
-        "submission_authorized": True,
-        "full_campaign_launch_authorized": True,
+        "submission_authorized": full_launch_package,
+        "full_campaign_launch_authorized": full_launch_package,
         "investigator_authorization": INVESTIGATOR_AUTHORIZATION,
         "paired_seed_count": manifest.get("paired_seed_count"),
         "operating_points": {
@@ -328,8 +337,8 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         "shard_array_sizes": {name: manifest.get("shards", {}).get(name, {}).get("array_size") for name in SHARD_ORDER},
         "geometry_validation": geometry,
         "dry_run_validated": valid,
-        "submission_authorized": True,
-        "full_campaign_launch_authorized": True,
+        "submission_authorized": full_launch_package,
+        "full_campaign_launch_authorized": full_launch_package,
         "investigator_authorization": INVESTIGATOR_AUTHORIZATION,
         "raw_hdf5_committed_in_scoped_paths": bool(hdf5_paths),
         "committed_hdf5_paths": hdf5_paths,
