@@ -245,6 +245,8 @@ def test_analyze_end_to_end_scope_limits_and_readout_tables(analyzer, tmp_path: 
     assert 0.0 <= results["LONG-07"]["measured_slm_stationary_fraction"]["mean"] <= 1.0
     assert results["LONG-07"]["measured_slm_stationary_fraction"]["ci95_lo"] >= 0.0
     assert results["LONG-07"]["measured_slm_stationary_fraction"]["ci95_hi"] <= 1.0
+    assert "fraction_gamma_ks_p_gt_0p05_uncalibrated" in results["LONG-07"]["gamma_afd"]
+    assert "uncalibrated" in results["LONG-07"]["method_limitations"][1]
     split = payload["forward_operator_evidence"]["long01"]["split"]
     assert split["strain_within_e_coli"]["n_observations"] == 6
     assert split["multi_species_gut"]["n_observations"] == 0

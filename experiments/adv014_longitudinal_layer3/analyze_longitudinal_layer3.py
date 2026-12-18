@@ -527,7 +527,7 @@ def series_slm_diagnostics(series: np.ndarray) -> dict[str, Any]:
         "variance": variance,
         "cv": cv,
         "gamma_shape_moment": shape,
-        "gamma_ks_p": gamma_p,
+        "gamma_ks_p_uncalibrated": gamma_p,
         "first_third_mean": float(np.mean(first)),
         "latter_two_thirds_mean": float(np.mean(latter)),
         "first_third_variance": float(np.var(first, ddof=1)),
@@ -614,8 +614,8 @@ def summarize_true_long07_series(
             temporal_cvs.append(float(diag["cv"]))
         if math.isfinite(float(diag["gamma_shape_moment"])):
             gamma_shapes.append(float(diag["gamma_shape_moment"]))
-        if diag.get("gamma_ks_p") is not None:
-            gamma_passes.append(float(float(diag["gamma_ks_p"]) > 0.05))
+        if diag.get("gamma_ks_p_uncalibrated") is not None:
+            gamma_passes.append(float(float(diag["gamma_ks_p_uncalibrated"]) > 0.05))
     host_stationary_fractions = [
         float(np.mean(flags)) for flags in stationary_by_seed.values() if flags
     ]
@@ -682,7 +682,7 @@ def long07_score(
     gamma = {
         "n_series": len(gamma_shapes),
         "median_shape_moment": float(np.median(gamma_shapes)) if gamma_shapes else None,
-        "fraction_gamma_ks_p_gt_0p05": float(np.mean(gamma_passes)) if gamma_passes else None,
+        "fraction_gamma_ks_p_gt_0p05_uncalibrated": float(np.mean(gamma_passes)) if gamma_passes else None,
     }
     observed_stationary_summary, observed_adf_count = summarize_observed_long07_series(observed_series, seeds)
     result = {
@@ -700,7 +700,7 @@ def long07_score(
         "matrix": f"{STOOL_PROXY_MATRIX} true daily fractions with operator-observed sensitivity",
         "method_limitations": [
             "The exact Wolff Text-S1 transition-likelihood goodness-of-fit test was unavailable; the stationary fraction is a lag-0 ADF mean-reversion proxy for SLM stationarity, not the paper's exact test.",
-            "Gamma diagnostics use moment-shaped normalized abundances and KS tests rather than the paper's rescaled pooled bin fit.",
+            "Gamma diagnostics use moment-shaped normalized abundances and KS tests rather than the paper's rescaled pooled bin fit; because the shape is estimated from the same autocorrelated series, the KS p values are descriptive and uncalibrated rather than formal goodness-of-fit results.",
             "Only focal Enterobacteriaceae genotype series are present; there is no whole-community panel.",
             "Series with any censored zero day are classified as non-stationary rather than silently excluded, avoiding a persistence-conditioned upward bias.",
             "Primary dynamics use true regional fractions because independent multinomial read noise can itself look mean-reverting; the operator-observed stationary fraction is reported as a sensitivity, not as the primary biological measurement.",
@@ -947,7 +947,7 @@ def long07_detail_lines(results: dict[str, dict[str, Any]]) -> list[str]:
         f"- Classified genotype series: {long07['n_evaluable_series']} of {len(long07['series_diagnostics'])}; ADF evaluated on {long07['n_adf_evaluated_series']} positive-throughout series.",
         f"- ADF SLM-stationarity proxy fraction on true fractions: {fmt(long07['measured_slm_stationary_fraction']['mean'])}; multinomial-read-observed sensitivity: {fmt(long07['operator_observed_stationary_fraction_sensitivity']['mean'])}; median temporal coefficient of variation: {fmt(long07['median_temporal_cv'])}.",
         f"- Taylor exponent alpha: {fmt(long07['taylor_law'].get('alpha'))}; R squared: {fmt(long07['taylor_law'].get('r_squared'))}; Wolff reference exponent: approximately 1.8.",
-        f"- Gamma AFD median moment shape: {fmt(long07['gamma_afd'].get('median_shape_moment'))}; fraction with gamma KS p greater than 0.05: {fmt(long07['gamma_afd'].get('fraction_gamma_ks_p_gt_0p05'))}. The very large shape values reflect extremely small temporal variance around nearly fixed compositions, not realistic ecological fluctuation.",
+        f"- Gamma AFD median moment shape: {fmt(long07['gamma_afd'].get('median_shape_moment'))}; fraction with uncalibrated gamma KS p greater than 0.05: {fmt(long07['gamma_afd'].get('fraction_gamma_ks_p_gt_0p05_uncalibrated'))}. These p values are descriptive rather than calibrated goodness-of-fit results; the very large shape values reflect extremely small temporal variance around nearly fixed compositions, not realistic ecological fluctuation.",
         "",
     ]
 
