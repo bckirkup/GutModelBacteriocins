@@ -152,6 +152,8 @@ constexpr uint64_t kLiveSlotMinFreeBytes = 16ULL << 20;
 struct ScopedPrivateTempDir {
   std::string dir;
 
+  explicit ScopedPrivateTempDir(const std::string& existing_dir)
+      : dir(existing_dir) {}
   ScopedPrivateTempDir(const std::string& parent_dir, const std::string& prefix)
       : dir(secure_temp_dir_in(parent_dir, prefix)) {}
   ~ScopedPrivateTempDir() {
@@ -486,7 +488,6 @@ void write_all_live_slots(
     const std::string& slot_path,
     Int patch_id,
     SimulationConfig live_cfg,
-    const std::string& staging_dir,
     std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>&
         genotype_shadows) {
   LivePatchState st;
@@ -495,7 +496,10 @@ void write_all_live_slots(
   const auto sim_bytes = read_vec_1d_checked<char>(
       fid, (slot_path + "/sim_h5_bytes").c_str(), H5T_STD_I8LE,
       kMaxCheckpointSimH5Bytes);
-  ScopedPrivateTempDir tmp_dir(staging_dir, ".gutibm_l2_live_load_");
+  // Extraction is transient rather than atomic checkpoint publication, so it
+  // need not share the checkpoint directory. Using the validated system temp
+  // root also permits restart from read-only checkpoint storage.
+  ScopedPrivateTempDir tmp_dir(secure_temp_dir(".gutibm_l2_live_load_"));
   const std::string slot_h5 =
       (std::filesystem::path(tmp_dir.dir) / "slot.h5").string();
   write_binary_file(slot_h5, sim_bytes);
@@ -1272,7 +1276,7 @@ void MucusSegment::init_from_checkpoint_group(
   }
   const FileGuard guard{fid};
 
-  read_state(fid, prefix, parent_dir_for_staging(h5_file));
+  read_state(fid, prefix);
 #endif  // GUTIBM_HDF5
 }
 
@@ -1556,8 +1560,7 @@ void MucusSegment::read_checkpoint_pulses(hid_t fid, const std::string& prefix) 
 }
 
 void MucusSegment::read_state(hid_t fid,
-                              const std::string& prefix,
-                              const std::string& staging_dir) {
+                              const std::string& prefix) {
   read_checkpoint_header(fid, prefix);
   read_checkpoint_patches(fid, prefix);
   const auto gp = [&prefix](const char* leaf) {
@@ -1584,7 +1587,7 @@ void MucusSegment::read_state(hid_t fid,
       Patch& patch = patches_[static_cast<size_t>(patch_id)];
       LivePatchState st = load_single_live_slot(
           fid, std::format("{}/slot_{}", live_root, k), patch_id,
-          live_config_for(patch), staging_dir, live_genotype_shadows_);
+          live_config_for(patch), live_genotype_shadows_);
       st.sim->set_departure_hook([this, patch_id](const Agent& agent) {
         live_.at(patch_id).harvested_singles.push_back(agent);
       });

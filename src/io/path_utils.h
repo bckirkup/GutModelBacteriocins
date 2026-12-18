@@ -27,6 +27,9 @@ std::string secure_temp_file(const std::string& prefix);
 std::string secure_temp_file_in(const std::string& dir,
                                 const std::string& prefix);
 
+// Create a private temporary directory (0700) in the validated system temp dir.
+std::string secure_temp_dir(const std::string& prefix);
+
 // Create a private temporary directory (0700) inside an existing directory `dir`.
 std::string secure_temp_dir_in(const std::string& dir,
                                const std::string& prefix);

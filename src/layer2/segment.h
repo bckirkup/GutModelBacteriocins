@@ -435,8 +435,7 @@ class MucusSegment {
   // declared against hid_t so callers only pass the file and a path.
   void write_state(hid_t fid, const std::string& prefix,
                    const std::string& staging_dir) const;
-  void read_state(hid_t fid, const std::string& prefix,
-                  const std::string& staging_dir);
+  void read_state(hid_t fid, const std::string& prefix);
   void read_checkpoint_header(hid_t fid, const std::string& prefix);
   void read_checkpoint_patches(hid_t fid, const std::string& prefix);
   void read_checkpoint_pool(hid_t fid, const std::string& prefix);

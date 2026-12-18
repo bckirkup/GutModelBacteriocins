@@ -212,6 +212,10 @@ std::string secure_temp_file(const std::string& prefix) {
   return secure_temp_file_in(temp_directory(), prefix);
 }
 
+std::string secure_temp_dir(const std::string& prefix) {
+  return secure_temp_dir_in(temp_directory(), prefix);
+}
+
 std::string resolve_test_h5_path(const char* env_var, const std::string& tag) {
   validate_path_syntax(tag);
 

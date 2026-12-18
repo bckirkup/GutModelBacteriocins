@@ -546,6 +546,34 @@ void test_live_slot_checkpoint_roundtrip() {
   verify_live_checkpoint_roundtrip(optb_cfg, 2, "l2_live_optb");
 }
 
+void test_live_slot_checkpoint_restores_from_read_only_directory() {
+  std::cout << "[test] LiveSlotCheckpointRestoresFromReadOnlyDirectory\n";
+
+  const SimulationConfig cfg = make_dualzone_live_option_b_config();
+  MucusSegment seg;
+  seg.init(cfg);
+  step_n(seg, 2, kBioDt);
+
+  const std::string parent = gutibm::secure_temp_dir("gutibm_ro_l2_ckpt_");
+  const std::string ckpt_path =
+      (std::filesystem::path(parent) / "checkpoint.h5").string();
+  seg.write_checkpoint(ckpt_path);
+
+  std::error_code ec;
+  std::filesystem::permissions(parent, std::filesystem::perms::owner_write,
+                               std::filesystem::perm_options::remove, ec);
+  check(!ec, "failed to make checkpoint directory read-only");
+  MucusSegment resumed;
+  resumed.init_from_checkpoint(cfg, ckpt_path);
+  check(resumed.fingerprint() == seg.fingerprint(),
+        "read-only checkpoint restore must preserve the live-slot state");
+
+  std::filesystem::permissions(parent, std::filesystem::perms::owner_write,
+                               std::filesystem::perm_options::add, ec);
+  std::filesystem::remove_all(parent, ec);
+  std::cout << "  PASS\n";
+}
+
 void test_live_checkpoint_preserves_continuing_trajectory_bit_exact() {
   std::cout << "[test] LiveCheckpointPreservesContinuingTrajectoryBitExact\n";
 
@@ -628,6 +656,7 @@ int main() {
 #ifdef GUTIBM_HDF5
   test_write_and_inspect_lean_hdf5_snapshot();
   test_live_slot_checkpoint_roundtrip();
+  test_live_slot_checkpoint_restores_from_read_only_directory();
   test_live_checkpoint_preserves_continuing_trajectory_bit_exact();
   test_restart_preserves_live_audit_halt();
 #else
