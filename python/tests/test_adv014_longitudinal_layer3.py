@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import math
@@ -98,9 +99,17 @@ def test_binary_provenance_rejects_manifest_paths_outside_repo(analyzer) -> None
     assert outside["expected_source_sha_embedded"] is None
 
     inside_path = analyzer.REPO / "python" / "setup.py"
-    inside = analyzer.binary_provenance({"binary": {"binary": str(inside_path), "sha256": "synthetic"}})
+    digest = hashlib.sha256(inside_path.read_bytes()).hexdigest()
+    inside = analyzer.binary_provenance({"binary": {"binary": str(inside_path), "sha256": digest}})
     assert inside["binary"] == "python/setup.py"
     assert inside["expected_source_sha_embedded"] is False
+
+    mismatched = analyzer.binary_provenance({"binary": {"binary": str(inside_path), "sha256": "stale-digest"}})
+    assert mismatched["expected_source_sha_embedded"] is None
+    missing_digest = analyzer.binary_provenance({"binary": {"binary": str(inside_path)}})
+    assert missing_digest["expected_source_sha_embedded"] is None
+    historical = analyzer.binary_provenance({"binary": {"binary": "missing-binary", "sha256": "stale-digest", "expected_source_sha_embedded": True}})
+    assert historical["expected_source_sha_embedded"] is True
 
 
 def test_manifest_seed_filter_excludes_stale_seed_rows(analyzer) -> None:

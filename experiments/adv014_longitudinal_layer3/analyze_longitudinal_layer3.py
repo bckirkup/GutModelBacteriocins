@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import math
@@ -785,7 +786,8 @@ def write_scores_csv(path: Path, results: dict[str, dict[str, Any]]) -> None:
 def binary_provenance(manifest: dict[str, Any]) -> dict[str, Any]:
     binary_info = dict(manifest.get("binary", {}))
     binary_path = binary_info.get("binary")
-    embedded = None
+    recorded_embedded = binary_info.get("expected_source_sha_embedded")
+    embedded = recorded_embedded if isinstance(recorded_embedded, bool) else None
     display = binary_path
     if binary_path:
         try:
@@ -794,7 +796,11 @@ def binary_provenance(manifest: dict[str, Any]) -> dict[str, Any]:
             validated_binary = None
         if validated_binary is not None:
             display = str(validated_binary.relative_to(REPO.resolve()))
-            embedded = EXPECTED_CLEAN_BASE_SHA.encode("ascii") in validated_binary.read_bytes()
+            if embedded is None:
+                blob = validated_binary.read_bytes()
+                recorded_sha256 = binary_info.get("sha256")
+                if recorded_sha256 and hashlib.sha256(blob).hexdigest() == recorded_sha256:
+                    embedded = EXPECTED_CLEAN_BASE_SHA.encode("ascii") in blob
     return {
         **binary_info,
         "binary": display,
