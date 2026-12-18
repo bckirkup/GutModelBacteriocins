@@ -1828,11 +1828,18 @@ def project_columns(rows: list[dict[str, Any]], columns: list[str]) -> list[dict
     return [{column: row.get(column) for column in columns} for row in rows]
 
 
+def format_binary_git_provenance(binary_git_shas: list[str]) -> str:
+    if not binary_git_shas:
+        return "unavailable"
+    return ", ".join(f"`{sha}`" for sha in binary_git_shas)
+
+
 def build_readout(
     probe1_rows: list[dict[str, Any]],
     probe2_rows: list[dict[str, Any]],
     probe3_rows: list[dict[str, Any]],
     findings: dict[str, Any],
+    binary_git_shas: list[str],
 ) -> str:
     probe1_answer = format_probe1_answer(probe1_rows)
     probe2_answer = format_probe2_answer(findings["probe2"])
@@ -1846,7 +1853,7 @@ def build_readout(
         "",
         f"**Evidence class:** {DIAGNOSTIC_LABEL}.",
         "",
-        f"Measured locally on the serial CPU binary built from clean `{BASELINE_SHA}`; interpretations below are labeled inferred where they go beyond direct rows. Seeds are embedded in the CSVs. No AWS Batch jobs were submitted; GPU use was 0.0 GPU-h and cloud spend was 0.00 USD.",
+        f"Measured locally on the serial CPU binary with git provenance {format_binary_git_provenance(binary_git_shas)} against branch baseline `{BASELINE_SHA}`; interpretations below are labeled inferred where they go beyond direct rows. Seeds are embedded in the CSVs. No AWS Batch jobs were submitted; GPU use was 0.0 GPU-h and cloud spend was 0.00 USD.",
         "",
         f"Serial one-job-at-a-time wall time: Probe 1 {compact_number(findings['probe1']['total_wall_s'], 4)} s, Probe 2 {compact_number(findings['probe2']['total_wall_s'], 4)} s, Probe 3 executable subset {compact_number(findings['probe3']['total_wall_s'], 4)} s.",
         "",
@@ -2021,12 +2028,7 @@ def write_deliverables(
             probe3_rows, probe3["blocked_conditions"], probe3.get("seed_records")
         ),
     }
-    binary_shas = sorted(
-        {
-            str(item["record"].get("binary_git_sha", "unavailable"))
-            for item in probe1["rows"] + probe2["rows"]
-        }
-    )
+    binary_shas = observed_live_binary_git_shas(probe1, probe2)
     summary = json_safe(
         {
             "schema_version": "multiscale_diagnostics_v1",
@@ -2072,7 +2074,7 @@ def write_deliverables(
         }
     )
     write_json_file(SUMMARY_JSON, summary, indent=1, allow_external=True)
-    readout = build_readout(probe1_rows, probe2_rows, probe3_rows, findings)
+    readout = build_readout(probe1_rows, probe2_rows, probe3_rows, findings, binary_shas)
     write_text_file(READOUT_MD, readout, allow_external=True)
     return summary
 
@@ -2089,6 +2091,32 @@ def live_evidence_records(
         for probe in (probe1, probe2)
         for item in probe.get("rows", [])
     ]
+
+
+def observed_live_binary_git_shas(
+    probe1: dict[str, Any], probe2: dict[str, Any]
+) -> list[str]:
+    return sorted(
+        {
+            str(item["record"].get("binary_git_sha", "unavailable"))
+            for item in probe1["rows"] + probe2["rows"]
+        }
+    )
+
+
+def live_binary_provenance_errors(live_records: list[dict[str, Any]]) -> list[str]:
+    if not live_records:
+        return []
+    git_shas = {
+        str(record["binary_git_sha"]) for record in live_records if record.get("binary_git_sha")
+    }
+    missing_count = sum(1 for record in live_records if not record.get("binary_git_sha"))
+    errors = []
+    if missing_count:
+        errors.append(f"{missing_count} live evidence records lack binary git provenance")
+    if len(git_shas) != 1:
+        errors.append(f"live evidence records have {len(git_shas)} distinct binary git SHAs")
+    return errors
 
 
 def layer3_evidence_records(probe3: dict[str, Any]) -> list[dict[str, Any]]:
@@ -2114,18 +2142,12 @@ def evidence_binary_consistency_errors(
     fingerprints = {
         str(record["binary_sha256"]) for record in all_records if record.get("binary_sha256")
     }
-    git_shas = {
-        str(record["binary_git_sha"]) for record in live_records if record.get("binary_git_sha")
-    }
     errors = []
     if len(fingerprints) != 1:
         errors.append(
             f"evidence records have {len(fingerprints)} distinct binary fingerprints"
         )
-    if live_records and git_shas != {BASELINE_SHA}:
-        errors.append(
-            f"live evidence binary git SHAs are {sorted(git_shas)}, expected {[BASELINE_SHA]}"
-        )
+    errors.extend(live_binary_provenance_errors(live_records))
     return errors
 
 

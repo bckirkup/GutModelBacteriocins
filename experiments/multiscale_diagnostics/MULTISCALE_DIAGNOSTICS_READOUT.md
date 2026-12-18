@@ -2,7 +2,7 @@
 
 **Evidence class:** empirical engine-behavior diagnostics for multiscale redesign (NOT held-out scoring or parameter retuning).
 
-Measured locally on the serial CPU binary built from clean `ba69b1264ee8073ccda4edb6df81a0435a225ce6`; interpretations below are labeled inferred where they go beyond direct rows. Seeds are embedded in the CSVs. No AWS Batch jobs were submitted; GPU use was 0.0 GPU-h and cloud spend was 0.00 USD.
+Measured locally on the serial CPU binary with git provenance `ba69b1264ee8073ccda4edb6df81a0435a225ce6` against branch baseline `ba69b1264ee8073ccda4edb6df81a0435a225ce6`; interpretations below are labeled inferred where they go beyond direct rows. Seeds are embedded in the CSVs. No AWS Batch jobs were submitted; GPU use was 0.0 GPU-h and cloud spend was 0.00 USD.
 
 Serial one-job-at-a-time wall time: Probe 1 398.5 s, Probe 2 3778 s, Probe 3 executable subset 55.23 s.
 

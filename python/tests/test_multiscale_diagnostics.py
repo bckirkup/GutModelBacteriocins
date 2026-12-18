@@ -197,6 +197,17 @@ def test_evidence_binary_consistency_rejects_mixed_cache() -> None:
     assert any("2 distinct binary fingerprints" in error for error in errors)
 
 
+def test_evidence_binary_consistency_accepts_reproduction_revision() -> None:
+    module = load_module()
+    reproduction_sha = "03eac47b0fabd40d91a8121768768d8c5231ae13"
+    record = {"binary_sha256": "build-a", "binary_git_sha": reproduction_sha}
+    probe1 = {"rows": [{"record": record}]}
+    probe2 = {"rows": [{"record": dict(record)}]}
+    probe3 = {"seed_records": {"baseline_locked": [{"binary_sha256": "build-a"}]}}
+
+    assert module.evidence_binary_consistency_errors(probe1, probe2, probe3) == []
+
+
 def probe2_completeness_item(
     carbon: float,
     dilution: float,
