@@ -54,7 +54,7 @@ inline const char* bacteriocin_species_for(ReceptorType target, bool lumped) {
 inline constexpr std::array<ReceptorType, 4> BACTERIOCIN_RECEPTOR_TARGETS = {
     ReceptorType::BtuB, ReceptorType::FepA, ReceptorType::CirA, ReceptorType::FhuA};
 
-inline constexpr bool is_toxin_species(std::string_view name) {
+constexpr bool is_toxin_species(std::string_view name) {
   return name == BACTERIOCIN_BTUB || name == BACTERIOCIN_FEPA
       || name == BACTERIOCIN_CIRA || name == BACTERIOCIN_FHUA
       || name == BACTERIOCIN_LUMPED;
