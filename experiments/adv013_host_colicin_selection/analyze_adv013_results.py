@@ -102,12 +102,17 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
         initial_agent_step = nearest_agent_step(h5, invasion_s)
         t24_agent_step = nearest_agent_step(h5, invasion_s + H24_S)
         end_agent_step = nearest_agent_step(h5, invasion_s + horizon_s)
-        final_summary_step = nearest_summary_step(h5, invasion_s + horizon_s)
-        if initial_agent_step is None or end_agent_step is None:
-            raise ValueError(f"{h5_path}: missing initial/final agent census")
+        summary_steps = sorted(h5["summary"], key=step_number)
+        if not summary_steps:
+            raise ValueError(f"{h5_path}: no summary census")
+        final_summary_step = summary_steps[-1]
+        if initial_agent_step is None:
+            raise ValueError(f"{h5_path}: missing initial agent census")
         p0, s0 = type_counts(h5, initial_agent_step)
-        p24, s24 = type_counts(h5, t24_agent_step) if t24_agent_step is not None else (0, 0)
-        pend, send = type_counts(h5, end_agent_step)
+        has_24h = t24_agent_step is not None
+        has_end = end_agent_step is not None
+        p24, s24 = type_counts(h5, t24_agent_step) if has_24h else (-1, -1)
+        pend, send = type_counts(h5, end_agent_step) if has_end else (-1, -1)
         initial_total = p0 + s0
         if int(cell["invader_pulse_count"]) > 0:
             n_inv0 = int(cell["invader_pulse_count"])
@@ -128,15 +133,17 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
             "seed": int(cell["seed"]), "arm": cell["arm"],
             "dilution_per_h": float(cell["dilution_per_h"]),
             "n_inv_0": n_inv0, "n_res_0": n_res0, "n_eq": initial_total, "f0": f0,
-            "p0": p0, "s0": s0, "p24": p24, "s24": s24, "p_end": pend, "s_end": send,
-            "producer_fraction_24h": p24 / max(1, p24 + s24),
-            "producer_fraction_end": pend / max(1, pend + send),
+            "p0": p0, "s0": s0, "p24": p24 if has_24h else "", "s24": s24 if has_24h else "",
+            "p_end": pend if has_end else "", "s_end": send if has_end else "",
+            "has_24h_census": int(has_24h), "has_end_census": int(has_end),
+            "producer_fraction_24h": p24 / max(1, p24 + s24) if has_24h else math.nan,
+            "producer_fraction_end": pend / max(1, pend + send) if has_end else math.nan,
             "delta_log10_ps_24h": logratio24 - logratio0 if math.isfinite(logratio24) and math.isfinite(logratio0) else math.nan,
             "delta_log10_ps_end": logratio_end - logratio0 if math.isfinite(logratio_end) and math.isfinite(logratio0) else math.nan,
             "relative_fitness_24h": relfit,
-            "extinct_24h": int(p24 == 0), "extinct_end": int(pend == 0),
-            "established_gt_f0_end": int((pend / max(1, pend + send)) > f0),
-            "established_gt_half_end": int((pend / max(1, pend + send)) > 0.5),
+            "extinct_24h": int(p24 == 0) if has_24h else "", "extinct_end": int(pend == 0) if has_end else "",
+            "established_gt_f0_end": int((pend / max(1, pend + send)) > f0) if has_end else "",
+            "established_gt_half_end": int((pend / max(1, pend + send)) > 0.5) if has_end else "",
             "toxin_kill_deaths": cumulative(h5, final_summary_step, "cumulative_mortality_colicin"),
             "sos_lysis_deaths": cumulative(h5, final_summary_step, "cumulative_mortality_lysis"),
             "cumulative_divisions": cumulative(h5, final_summary_step, "cumulative_divisions"),
