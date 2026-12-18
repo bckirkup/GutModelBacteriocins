@@ -1535,13 +1535,16 @@ def format_compiled_capacity_lines(
     groups = (x2_a, x2_b, x4_a, x4_b)
     if not all(group is not None for group in groups):
         return []
+    x2_replicated = all(int(group["n"]) >= 3 for group in (x2_a, x2_b))
+    x2_label = "replicated" if x2_replicated else "single-seed"
+    x2_caveat = "" if x2_replicated else " That x2 result remains a hypothesis pending replication."
     return [
         (
-            "Measured answer at the replicated x2 supply: the compiled capacity row is not accurate under locked Phase-3 physics. "
+            f"Measured answer at the {x2_label} x2 supply: the compiled capacity row is not accurate under locked Phase-3 physics. "
             f"Median new/old peak ratios are {compact_number(x2_a['peak_ratio'])} (A x2) and "
             f"{compact_number(x2_b['peak_ratio'])} (B x2); equivalently the compiled peak is "
             f"{compact_number(inverse_ratio(x2_a['peak_ratio']))}x and {compact_number(inverse_ratio(x2_b['peak_ratio']))}x "
-            "as high as the measured medians."
+            f"as high as the measured medians.{x2_caveat}"
         ),
         (
             "Single-seed x4 evidence points the same way but remains a hypothesis pending replication: "

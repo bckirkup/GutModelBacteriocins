@@ -119,6 +119,20 @@ def probe3_record_for_density(descending_mean_cfu: float) -> dict[str, Any]:
     }
 
 
+def test_probe1_capacity_answer_labels_single_seed_x2() -> None:
+    module = load_module()
+    group_cache = {
+        2.0: ({"n": 1, "peak_ratio": 0.5}, {"n": 1, "peak_ratio": 0.5}),
+        4.0: ({"n": 1, "peak_ratio": 0.25}, {"n": 1, "peak_ratio": 0.25}),
+    }
+
+    lines = module.format_compiled_capacity_lines(group_cache)
+
+    assert "single-seed x2 supply" in lines[0]
+    assert "replicated x2 supply" not in lines[0]
+    assert "hypothesis pending replication" in lines[0]
+
+
 def test_probe3_genome_density_transforms_median_without_dropping_zero_seed() -> None:
     module = load_module()
     records = [
