@@ -104,6 +104,29 @@ struct ToxinBurstSource {
   ReceptorType target = ReceptorType::BtuB;
 };
 
+// Uniform exogenous cell-free bacteriocin filtrate background (COL-05)
+// evaluated at current simulation time t, aggregated by receptor slot
+// (BtuB=0, FepA=1, CirA=2, FhuA=3) and lumped total.
+inline constexpr Int exogenous_receptor_slot(ReceptorType target) noexcept {
+  using enum ReceptorType;
+  switch (target) {
+    case BtuB: return 0;
+    case FepA: return 1;
+    case CirA: return 2;
+    case FhuA: return 3;
+    default: return -1;
+  }
+}
+
+struct ExogenousToxinBackground {
+  std::array<Real, 4> per_receptor{};
+  std::array<Real, 4> per_receptor_nuclease{};
+  Real total_lumped = 0.0;
+  bool any_nonzero = false;
+  bool cira_has_colicin = false;
+  bool cira_has_microcin = false;
+};
+
 class QSSASolver {
  public:
   QSSASolver() = default;
@@ -126,7 +149,8 @@ class QSSASolver {
       ReceptorType target,
       ChemicalFieldGpu* chem_gpu = nullptr,
       bool materialize_grid = true,
-      Real culture_dilution_rate = 0.0);
+      Real culture_dilution_rate = 0.0,
+      const ExogenousToxinBackground& exogenous_bg = {});
 
   // Solve all four per-receptor bacteriocin fields.
   void solve_all_bacteriocin_fields(
@@ -138,7 +162,8 @@ class QSSASolver {
       ChemicalField& chem,
       ChemicalFieldGpu* chem_gpu = nullptr,
       bool materialize_grid = true,
-      Real culture_dilution_rate = 0.0);
+      Real culture_dilution_rate = 0.0,
+      const ExogenousToxinBackground& exogenous_bg = {});
 
   // Compute nutrient depletion zones around colonies
   void solve_nutrient_depletion(
@@ -171,6 +196,7 @@ class QSSASolver {
     std::vector<GreensFunctionParams> params;
     std::vector<Real> strength_factors;
     std::vector<Real> samples;
+    Real uniform_background = 0.0;
     GreensFunctionParams avg_params;
     FMM fmm;
     bool fmm_ready = false;
@@ -191,21 +217,24 @@ class QSSASolver {
       const std::vector<Real>& strength_factors,
       const AgentPool& agents,
       ReceptorType target,
-      ChemicalFieldGpu* chem_gpu = nullptr);
+      ChemicalFieldGpu* chem_gpu = nullptr,
+      Real uniform_background = 0.0);
   void sample_nuclease_field(
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,
       const std::vector<Real>& strength_factors,
       const AgentPool& agents,
       ReceptorType target,
-      ChemicalFieldGpu* chem_gpu = nullptr);
+      ChemicalFieldGpu* chem_gpu = nullptr,
+      Real uniform_background = 0.0);
   void prepare_sampled_field(
       SampledToxinField& field,
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,
       const std::vector<Real>& strength_factors,
       const AgentPool& agents,
-      ChemicalFieldGpu* chem_gpu);
+      ChemicalFieldGpu* chem_gpu,
+      Real uniform_background = 0.0);
   void sample_nuclease_sources(
       const std::vector<Vec3>& sources,
       const std::vector<GreensFunctionParams>& params,
@@ -213,7 +242,8 @@ class QSSASolver {
       const std::vector<bool>& is_nuclease,
       const std::vector<ReceptorType>& targets,
       const AgentPool& agents,
-      ChemicalFieldGpu* chem_gpu = nullptr);
+      ChemicalFieldGpu* chem_gpu = nullptr,
+      const ExogenousToxinBackground& exogenous_bg = {});
 
   // Lumped mode has one field over all sources, so both entry points do the
   // same work regardless of which receptor target was requested.
@@ -225,7 +255,8 @@ class QSSASolver {
       const AdvectionField& adv,
       ChemicalField& chem,
       ChemicalFieldGpu* chem_gpu,
-      bool materialize_grid);
+      bool materialize_grid,
+      const ExogenousToxinBackground& exogenous_bg);
 
   Int sampled_slot_for_species(Int species_idx) const;
   bool try_sample_field_gpu(SampledToxinField& field,

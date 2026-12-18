@@ -511,6 +511,12 @@ std::vector<Probe> build_probes() {
   v.push_back(R("bacteriocin.sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37));
   v.push_back(R("bacteriocin.sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4));
   v.push_back(B("bacteriocin.couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }));
+  v.push_back(R("bacteriocin.exogenous_decay_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.exogenous_decay_rate; }, 2.5e-4));
+  v.push_back(R("bacteriocin.exogenous_conc.ColE2",
+                [](const SimulationConfig& c) {
+                  const auto it = c.fixes.bacteriocin.exogenous_conc.find("ColE2");
+                  return it == c.fixes.bacteriocin.exogenous_conc.end() ? 0.0 : it->second;
+                }, 1.5e-6));
   v.push_back(R("bacteriocin.sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }, 2.5e-6, false));
   v.push_back(R("bacteriocin.sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }, 9.0e2, false));
   v.push_back(R("bacteriocin.burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }, 420.0, false));
@@ -519,6 +525,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37, false));
   v.push_back(R("sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4, false));
   v.push_back(B("couple_dilution_washout", [](const SimulationConfig& c) { return c.fixes.bacteriocin.couple_dilution_washout; }, false));
+  v.push_back(R("exogenous_decay_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.exogenous_decay_rate; }, 2.5e-4, false));
   v.push_back(R("D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11));
   v.push_back(R("bacteriocin.D_free_colicin", [](const SimulationConfig& c) { return c.fixes.bacteriocin.D_free_colicin; }, 7.0e-11, false));
   v.push_back(R("burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }));
@@ -655,6 +662,8 @@ std::vector<Probe> build_probes() {
   v.push_back(R("culture_dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
   v.push_back(R("chemostat.dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
   v.push_back(R("chemostat_dilution_rate", [](const SimulationConfig& c) { return c.culture_dilution_rate; }, 1.2e-4, false));
+  add_ns_bool(v, "culture.mix_positions_each_step", "culture_mix_positions_each_step",
+              [](const SimulationConfig& c) { return c.culture_mix_positions_each_step; });
   // Alias for kd_b12_btuB (writes the same field); non-primary so it does not
   // collide with kd_b12_btuB in the combined full-document JSON test.
   v.push_back(R("kd_corrinoid_btuB", [](const SimulationConfig& c) { return c.fixes.receptor.kd_b12_btuB; }, false));
@@ -1153,13 +1162,14 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
       "immigration", "initial_population", "carbon", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
+      "exogenous_conc", "culture",
       "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
       "layer2", "layer3", "audit", "pulses",
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
       "type",         "count",
-      "mu_max",          "plasmids", "conjugative", "cdi_type",
+      "mu_max",          "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
       "cdi_immunity", "receptor_expression", "receptor_genotype", "receptors",
       "lysogen_prevalence", "active_inducible_fraction",
       "plasmid_overrides", "hdf5.schedule.grid_species",
@@ -1295,6 +1305,10 @@ void scan_source_keys(const std::string& path, std::set<std::string, std::less<>
     out.emplace("plasmid_overrides.ColE1.protease_half_life");
     out.emplace("plasmid_overrides.ColE1.release_mode");
   }
+  if (src.find("constexpr std::string_view exo_prefix = \"bacteriocin.exogenous_conc.\"")
+      != std::string::npos) {
+    out.emplace("bacteriocin.exogenous_conc.ColE2");
+  }
 }
 
 std::string source_path(const char* rel) {
@@ -1369,7 +1383,7 @@ void test_strain_and_array_keys() {
   const std::string json = R"({
     "_comment": "strain + array key ingestion probe",
     "initial_strains": [
-      {"type": 3, "count": 9, "mu_max": 7e-4, "plasmids": ["ColE1", "ColB"],
+      {"type": 3, "count": 9, "mu_max": 7e-4, "growth_rate_multiplier": 0.85, "plasmids": ["ColE1", "ColB"],
        "conjugative": true, "cdi_type": 5, "cdi_immunity": 6,
        "receptor_expression": {"BtuB": 0.0, "FepA": 0.35},
        "lysogen_prevalence": 0.75, "active_inducible_fraction": 0.4}
@@ -1403,6 +1417,8 @@ void test_strain_and_array_keys() {
     expect(s.type == 3, "strain 'type' not ingested");
     expect(s.count == 9, "strain 'count' not ingested");
     expect(std::abs(s.mu_max - 7e-4) < 1e-12, "strain 'mu_max' not ingested");
+    expect(std::abs(s.growth_rate_multiplier - 0.85) < 1e-12,
+           "strain 'growth_rate_multiplier' not ingested");
     expect(s.plasmids.size() == 2 && s.plasmids[0] == "ColE1" && s.plasmids[1] == "ColB",
            "strain 'plasmids' not ingested");
     expect(s.conjugative, "strain 'conjugative' not ingested");

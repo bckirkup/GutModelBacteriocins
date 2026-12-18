@@ -733,6 +733,56 @@ void zero_species_field(ChemicalField& chem,
   }
 }
 
+void fill_uniform_species_field(ChemicalField& chem,
+                                Int species_idx,
+                                Real value,
+                                ChemicalFieldGpu* chem_gpu) {
+  chem.mark_host_conc_dirty(species_idx);
+  #ifdef GUTIBM_OPENMP
+  #pragma omp parallel for collapse(3) schedule(static)
+  #endif
+  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
+    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
+      for (Int ix = chem.owned_storage_x_begin();
+           ix < chem.owned_storage_x_end(); ++ix) {
+        const Int c = iz * chem.storage_nx() * chem.global_ny()
+            + iy * chem.storage_nx() + ix;
+        chem.conc(species_idx, c) = value;
+      }
+    }
+  }
+  if (chem_gpu != nullptr && chem_gpu->active()) {
+    chem_gpu->sync_species_concentrations_to_device(chem, species_idx);
+  }
+}
+
+void add_uniform_species_background(ChemicalField& chem,
+                                    Int species_idx,
+                                    Real value,
+                                    ChemicalFieldGpu* chem_gpu) {
+  if (value <= 0.0) return;
+  if (chem_gpu != nullptr && chem_gpu->active()) {
+    chem_gpu->sync_species_concentrations_to_host(chem, species_idx);
+  }
+  chem.mark_host_conc_dirty(species_idx);
+  #ifdef GUTIBM_OPENMP
+  #pragma omp parallel for collapse(3) schedule(static)
+  #endif
+  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
+    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
+      for (Int ix = chem.owned_storage_x_begin();
+           ix < chem.owned_storage_x_end(); ++ix) {
+        const Int c = iz * chem.storage_nx() * chem.global_ny()
+            + iy * chem.storage_nx() + ix;
+        chem.conc(species_idx, c) += value;
+      }
+    }
+  }
+  if (chem_gpu != nullptr && chem_gpu->active()) {
+    chem_gpu->sync_species_concentrations_to_device(chem, species_idx);
+  }
+}
+
 }  // namespace
 
 void QSSASolver::init(const QSSAConfig& cfg, const Domain& domain,
@@ -769,7 +819,8 @@ void QSSASolver::solve_lumped_bacteriocin_fields(
     const AdvectionField& adv,
     ChemicalField& chem,
     ChemicalFieldGpu* chem_gpu,
-    bool materialize_grid) {
+    bool materialize_grid,
+    const ExogenousToxinBackground& exogenous_bg) {
   const Int lumped_idx =
       chem.find(species::BACTERIOCIN_LUMPED);
   if (lumped_idx < 0) {
@@ -777,17 +828,25 @@ void QSSASolver::solve_lumped_bacteriocin_fields(
         "lumped toxin field is missing from the chemical field");
   }
 
+  const Real exo = exogenous_bg.total_lumped;
   if (cfg_.toxin_evaluation == "agents") {
     sampled_species_indices_.fill(lumped_idx);
     sampled_agents_ = &agents;
     sample_bacteriocin_field(sources, params, strength_factors, agents,
-                             ReceptorType::BtuB, chem_gpu);
+                             ReceptorType::BtuB, chem_gpu, exo);
   }
-  if (!materialize_grid || sources.empty()) {
+  if (!materialize_grid) {
     zero_species_field(chem, lumped_idx, chem_gpu);
+  } else if (sources.empty()) {
+    if (exo > 0.0) {
+      fill_uniform_species_field(chem, lumped_idx, exo, chem_gpu);
+    } else {
+      zero_species_field(chem, lumped_idx, chem_gpu);
+    }
   } else {
     solve_bacteriocin_field_from_sources(
         sources, params, strength_factors, adv, chem, lumped_idx, chem_gpu);
+    add_uniform_species_background(chem, lumped_idx, exo, chem_gpu);
   }
 
   if (chem_gpu != nullptr && chem_gpu->active()) {
@@ -807,7 +866,8 @@ void QSSASolver::solve_bacteriocin_field(
     ReceptorType target,
     ChemicalFieldGpu* chem_gpu,
     bool materialize_grid,
-    Real culture_dilution_rate) {
+    Real culture_dilution_rate,
+    const ExogenousToxinBackground& exogenous_bg) {
 
   std::vector<Vec3> all_sources;
   std::vector<GreensFunctionParams> all_params;
@@ -824,12 +884,12 @@ void QSSASolver::solve_bacteriocin_field(
   exchange_toxin_sources(all_sources, all_params, all_strengths, is_nuclease,
                          all_targets);
   sample_nuclease_sources(all_sources, all_params, all_strengths, is_nuclease,
-                          all_targets, agents, chem_gpu);
+                          all_targets, agents, chem_gpu, exogenous_bg);
 
   if (cfg_.toxin_lumping == "lumped") {
     solve_lumped_bacteriocin_fields(
         agents, all_sources, all_params, all_strengths, adv, chem, chem_gpu,
-        materialize_grid);
+        materialize_grid, exogenous_bg);
     return;
   }
 
@@ -839,21 +899,31 @@ void QSSASolver::solve_bacteriocin_field(
   filter_sources_by_target(all_sources, all_params, all_strengths, all_targets, target,
                            sources, params, strength_factors);
 
+  const Int target_slot = toxin_sample_index(target);
+  const Real exo = target_slot >= 0
+      ? exogenous_bg.per_receptor[static_cast<size_t>(target_slot)]
+      : 0.0;
+
   if (cfg_.toxin_evaluation == "agents") {
     sampled_species_indices_.fill(-1);
-    if (const Int sample_idx = toxin_sample_index(target); sample_idx >= 0) {
-      sampled_species_indices_[static_cast<size_t>(sample_idx)] =
+    if (target_slot >= 0) {
+      sampled_species_indices_[static_cast<size_t>(target_slot)] =
           toxin_species_idx;
     }
     sample_bacteriocin_field(sources, params, strength_factors, agents,
-                             target, chem_gpu);
+                             target, chem_gpu, exo);
     if (materialize_grid) {
       if (sources.empty()) {
-        zero_species_field(chem, toxin_species_idx, chem_gpu);
+        if (exo > 0.0) {
+          fill_uniform_species_field(chem, toxin_species_idx, exo, chem_gpu);
+        } else {
+          zero_species_field(chem, toxin_species_idx, chem_gpu);
+        }
       } else {
         solve_bacteriocin_field_from_sources(
             sources, params, strength_factors, adv, chem, toxin_species_idx,
             chem_gpu);
+        add_uniform_species_background(chem, toxin_species_idx, exo, chem_gpu);
       }
     } else {
       zero_species_field(chem, toxin_species_idx, chem_gpu);
@@ -861,11 +931,16 @@ void QSSASolver::solve_bacteriocin_field(
     return;
   }
   if (sources.empty()) {
-    zero_species_field(chem, toxin_species_idx, chem_gpu);
+    if (exo > 0.0) {
+      fill_uniform_species_field(chem, toxin_species_idx, exo, chem_gpu);
+    } else {
+      zero_species_field(chem, toxin_species_idx, chem_gpu);
+    }
     return;
   }
   solve_bacteriocin_field_from_sources(sources, params, strength_factors, adv,
                                        chem, toxin_species_idx, chem_gpu);
+  add_uniform_species_background(chem, toxin_species_idx, exo, chem_gpu);
 }
 
 void QSSASolver::solve_bacteriocin_field_from_sources(
@@ -916,7 +991,8 @@ void QSSASolver::solve_all_bacteriocin_fields(
     ChemicalField& chem,
     ChemicalFieldGpu* chem_gpu,
     bool materialize_grid,
-    Real culture_dilution_rate) {
+    Real culture_dilution_rate,
+    const ExogenousToxinBackground& exogenous_bg) {
   std::vector<Int> solved_indices;
   solved_indices.reserve(species::BACTERIOCIN_RECEPTOR_TARGETS.size());
 
@@ -935,12 +1011,12 @@ void QSSASolver::solve_all_bacteriocin_fields(
   exchange_toxin_sources(all_sources, all_params, all_strengths, is_nuclease,
                          all_targets);
   sample_nuclease_sources(all_sources, all_params, all_strengths, is_nuclease,
-                          all_targets, agents, chem_gpu);
+                          all_targets, agents, chem_gpu, exogenous_bg);
 
   if (cfg_.toxin_lumping == "lumped") {
     solve_lumped_bacteriocin_fields(
         agents, all_sources, all_params, all_strengths, adv, chem, chem_gpu,
-        materialize_grid);
+        materialize_grid, exogenous_bg);
     return;
   }
 
@@ -955,20 +1031,30 @@ void QSSASolver::solve_all_bacteriocin_fields(
       if (name == nullptr) continue;
       Int idx = chem.find(name);
       if (idx < 0) continue;
-      if (const Int sample_idx = toxin_sample_index(target);
-          sample_idx >= 0) {
+      const Int sample_idx = toxin_sample_index(target);
+      const Real exo = sample_idx >= 0
+          ? exogenous_bg.per_receptor[static_cast<size_t>(sample_idx)]
+          : 0.0;
+      if (sample_idx >= 0) {
         sampled_species_indices_[static_cast<size_t>(sample_idx)] = idx;
       }
       filter_sources_by_target(all_sources, all_params, all_strengths,
                                all_targets, target, sources, params,
                                strength_factors);
       sample_bacteriocin_field(sources, params, strength_factors, agents,
-                               target, chem_gpu);
-      if (sources.empty() || !materialize_grid) {
+                               target, chem_gpu, exo);
+      if (!materialize_grid) {
         zero_species_field(chem, idx, chem_gpu);
+      } else if (sources.empty()) {
+        if (exo > 0.0) {
+          fill_uniform_species_field(chem, idx, exo, chem_gpu);
+        } else {
+          zero_species_field(chem, idx, chem_gpu);
+        }
       } else {
         solve_bacteriocin_field_from_sources(
             sources, params, strength_factors, adv, chem, idx, chem_gpu);
+        add_uniform_species_background(chem, idx, exo, chem_gpu);
       }
       sources.clear();
       params.clear();
@@ -982,13 +1068,22 @@ void QSSASolver::solve_all_bacteriocin_fields(
     if (name == nullptr) continue;
     Int idx = chem.find(name);
     if (idx < 0) continue;
+    const Int sample_idx = toxin_sample_index(target);
+    const Real exo = sample_idx >= 0
+        ? exogenous_bg.per_receptor[static_cast<size_t>(sample_idx)]
+        : 0.0;
     filter_sources_by_target(all_sources, all_params, all_strengths, all_targets,
                              target, sources, params, strength_factors);
     if (sources.empty()) {
-      zero_species_field(chem, idx, chem_gpu);
+      if (exo > 0.0) {
+        fill_uniform_species_field(chem, idx, exo, chem_gpu);
+      } else {
+        zero_species_field(chem, idx, chem_gpu);
+      }
     } else {
       solve_bacteriocin_field_from_sources(
           sources, params, strength_factors, adv, chem, idx, chem_gpu);
+      add_uniform_species_background(chem, idx, exo, chem_gpu);
     }
     sources.clear();
     params.clear();
@@ -1056,15 +1151,25 @@ void QSSASolver::prepare_sampled_field(
     const std::vector<GreensFunctionParams>& params,
     const std::vector<Real>& strength_factors,
     const AgentPool& agents,
-    ChemicalFieldGpu* chem_gpu) {
+    ChemicalFieldGpu* chem_gpu,
+    Real uniform_background) {
   field.sources = sources;
   field.params = params;
   field.strength_factors = strength_factors;
-  field.samples.assign(static_cast<size_t>(agents.size()), 0.0);
+  field.uniform_background = std::max(uniform_background, 0.0);
+  field.samples.assign(static_cast<size_t>(agents.size()),
+                       field.uniform_background);
   field.fmm_ready = false;
   sampled_agents_ = &agents;
   if (sources.empty()) return;
-  if (try_sample_field_gpu(field, agents, chem_gpu)) return;
+  if (try_sample_field_gpu(field, agents, chem_gpu)) {
+    if (field.uniform_background > 0.0) {
+      for (Real& sample : field.samples) {
+        sample += field.uniform_background;
+      }
+    }
+    return;
+  }
 
   std::vector<Real> strengths;
   field.avg_params = weighted_avg_params(
@@ -1080,7 +1185,8 @@ void QSSASolver::prepare_sampled_field(
   #endif
   for (Int i = 0; i < agents.size(); ++i) {
     field.samples[static_cast<size_t>(i)] =
-        std::max(evaluate_sample(field, agents[i].x), 0.0);
+        std::max(evaluate_sample(field, agents[i].x), 0.0)
+        + field.uniform_background;
   }
 }
 
@@ -1090,12 +1196,13 @@ void QSSASolver::sample_bacteriocin_field(
     const std::vector<Real>& strength_factors,
     const AgentPool& agents,
     ReceptorType target,
-    ChemicalFieldGpu* chem_gpu) {
+    ChemicalFieldGpu* chem_gpu,
+    Real uniform_background) {
   const Int sample_idx = toxin_sample_index(target);
   if (sample_idx < 0) return;
   auto& field = sampled_fields_[static_cast<size_t>(sample_idx)];
   prepare_sampled_field(field, sources, params, strength_factors, agents,
-                        chem_gpu);
+                        chem_gpu, uniform_background);
 }
 
 void QSSASolver::sample_nuclease_field(
@@ -1104,11 +1211,12 @@ void QSSASolver::sample_nuclease_field(
     const std::vector<Real>& strength_factors,
     const AgentPool& agents,
     ReceptorType target,
-    ChemicalFieldGpu* chem_gpu) {
+    ChemicalFieldGpu* chem_gpu,
+    Real uniform_background) {
   auto& field = sampled_nuclease_fields_[
       static_cast<size_t>(toxin_sample_index(target))];
   prepare_sampled_field(field, sources, params, strength_factors, agents,
-                        chem_gpu);
+                        chem_gpu, uniform_background);
 }
 
 void QSSASolver::sample_nuclease_sources(
@@ -1118,22 +1226,29 @@ void QSSASolver::sample_nuclease_sources(
     const std::vector<bool>& is_nuclease,
     const std::vector<ReceptorType>& targets,
     const AgentPool& agents,
-    ChemicalFieldGpu* chem_gpu) {
-  sampled_nuclease_sources_ = std::ranges::any_of(
-      is_nuclease, [](bool value) {
-        return value;
-      });
+    ChemicalFieldGpu* chem_gpu,
+    const ExogenousToxinBackground& exogenous_bg) {
+  const bool has_exogenous_nuclease = std::ranges::any_of(
+      exogenous_bg.per_receptor_nuclease,
+      [](Real conc) { return conc > 0.0; });
+  sampled_nuclease_sources_ = has_exogenous_nuclease
+      || std::ranges::any_of(is_nuclease, [](bool value) { return value; });
   if (!sampled_nuclease_sources_) return;
 
   std::vector<Vec3> nuclease_sources;
   std::vector<GreensFunctionParams> nuclease_params;
   std::vector<Real> nuclease_strengths;
   for (ReceptorType target : species::BACTERIOCIN_RECEPTOR_TARGETS) {
+    const Int slot = toxin_sample_index(target);
+    const Real exo_nuc = slot >= 0
+        ? exogenous_bg.per_receptor_nuclease[static_cast<size_t>(slot)]
+        : 0.0;
     filter_nuclease_sources_by_target(
         sources, params, strength_factors, is_nuclease, targets, target,
         nuclease_sources, nuclease_params, nuclease_strengths);
     sample_nuclease_field(nuclease_sources, nuclease_params,
-                          nuclease_strengths, agents, target, chem_gpu);
+                          nuclease_strengths, agents, target, chem_gpu,
+                          exo_nuc);
     nuclease_sources.clear();
     nuclease_params.clear();
     nuclease_strengths.clear();
@@ -1168,7 +1283,8 @@ Real QSSASolver::sampled_toxin_conc(Int agent_index, Int species_idx) const {
   const auto& field = sampled_fields_[static_cast<size_t>(sample_idx)];
   if (agent_index >= static_cast<Int>(field.samples.size())) {
     return std::max(
-        evaluate_sample(field, (*sampled_agents_)[agent_index].x), 0.0);
+        evaluate_sample(field, (*sampled_agents_)[agent_index].x), 0.0)
+        + field.uniform_background;
   }
   return field.samples[static_cast<size_t>(agent_index)];
 }

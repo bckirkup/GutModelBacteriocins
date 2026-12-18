@@ -622,6 +622,22 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     throw ConfigError(
         "config key 'bacteriocin.sos_growth_gate_exponent' must be finite and non-negative");
   }
+  if (!std::isfinite(cfg.fixes.bacteriocin.exogenous_decay_rate)
+      || cfg.fixes.bacteriocin.exogenous_decay_rate < 0.0) {
+    throw ConfigError(
+        "config key 'bacteriocin.exogenous_decay_rate' must be finite and non-negative");
+  }
+  for (const auto& [toxin_name, conc] : cfg.fixes.bacteriocin.exogenous_conc) {
+    if (PlasmidLibrary::find(toxin_name) == nullptr) {
+      throw ConfigError(
+          "unknown toxin name in bacteriocin.exogenous_conc: " + toxin_name);
+    }
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError(
+          "config key 'bacteriocin.exogenous_conc." + toxin_name
+          + "' must be finite and non-negative");
+    }
+  }
   if (cfg.fixes.bacteriocin.D_free_colicin_explicit
       || cfg.fixes.bacteriocin.D_free_colicin
              != kDefaultColicinFreeDiffCoeff) {
@@ -751,6 +767,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
                         + pp.adsorption_receptor + "'");
     }
     for (const auto& strain : cfg.initial_strains) {
+      if (!std::isfinite(strain.growth_rate_multiplier)
+          || strain.growth_rate_multiplier <= 0.0) {
+        throw ConfigError(
+            "initial_strains[].growth_rate_multiplier must be positive and finite");
+      }
       if (strain.lysogen_prevalence.has_value()) {
         check_unit("initial_strains[].lysogen_prevalence",
                    *strain.lysogen_prevalence);
@@ -1033,6 +1054,11 @@ bool apply_time_key(SimulationConfig& cfg, std::string_view key, const std::stri
   if (key == "culture.dilution_rate" || key == "culture_dilution_rate"
       || key == "chemostat.dilution_rate" || key == "chemostat_dilution_rate") {
     cfg.culture_dilution_rate = parse_config_real(key, val);
+    return true;
+  }
+  if (key == "culture.mix_positions_each_step"
+      || key == "culture_mix_positions_each_step") {
+    cfg.culture_mix_positions_each_step = parse_bool_config(val);
     return true;
   }
   return false;
@@ -1439,11 +1465,20 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     cfg.fixes.bacteriocin.couple_dilution_washout = parse_bool_config(val);
     return true;
   }
+  if (key == "exogenous_decay_rate") {
+    const Real rate = parse_config_real(key, val);
+    if (!std::isfinite(rate) || rate < 0.0) {
+      throw ConfigError(
+          "config key 'bacteriocin.exogenous_decay_rate' must be finite and non-negative");
+    }
+    cfg.fixes.bacteriocin.exogenous_decay_rate = rate;
+    return true;
+  }
   return false;
 }
 
 constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
-constexpr std::array<std::string_view, 10> kBacteriocinChemicalKeys = {
+constexpr std::array<std::string_view, 11> kBacteriocinChemicalKeys = {
     "sos_lysis_prob",
     "D_free_colicin",
     "sos_basal_rate",
@@ -1454,10 +1489,31 @@ constexpr std::array<std::string_view, 10> kBacteriocinChemicalKeys = {
     "sos_lysis_delay_cv",
     "sos_growth_gate_exponent",
     "couple_dilution_washout",
+    "exogenous_decay_rate",
 };
 
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,
                            const std::string& val) {
+  constexpr std::string_view exo_prefix = "bacteriocin.exogenous_conc.";
+  if (key.starts_with(exo_prefix)) {
+    const std::string toxin_name(key.substr(exo_prefix.size()));
+    const PlasmidEntry* entry = PlasmidLibrary::find(toxin_name);
+    if (entry == nullptr) {
+      throw ConfigError(
+          "unknown toxin name in bacteriocin.exogenous_conc: " + toxin_name);
+    }
+    const Real conc = parse_config_real(key, val);
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError(
+          "config key '" + std::string(key) + "' must be finite and non-negative");
+    }
+    if (conc > 0.0) {
+      cfg.fixes.bacteriocin.exogenous_conc[entry->name] = conc;
+    } else {
+      cfg.fixes.bacteriocin.exogenous_conc.erase(entry->name);
+    }
+    return true;
+  }
   if (key.starts_with(kBacteriocinPrefix)) {
     const std::string_view chemical_key = key.substr(kBacteriocinPrefix.size());
     if (std::ranges::find(kBacteriocinChemicalKeys, chemical_key)

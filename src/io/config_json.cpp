@@ -378,6 +378,13 @@ class JsonCursor {
         strain.count = static_cast<Int>(parse_number());
       } else if (key == "mu_max") {
         strain.mu_max = parse_number();
+      } else if (key == "growth_rate_multiplier") {
+        const Real value = parse_number();
+        if (!std::isfinite(value) || value <= 0.0) {
+          throw ConfigError(
+              "initial_strains[].growth_rate_multiplier must be positive and finite");
+        }
+        strain.growth_rate_multiplier = value;
       } else if (key == "plasmids") {
         strain.plasmids = parse_string_array();
       } else if (key == "conjugative") {
@@ -600,6 +607,33 @@ class JsonCursor {
       if (key == "mucin_charge") {
         parse_prefixed_object(cfg, "bacteriocin.mucin_charge",
                               "bacteriocin.mucin_charge");
+      } else if (key == "exogenous_conc") {
+        if (!match('{')) {
+          throw ConfigError("expected JSON object for bacteriocin.exogenous_conc");
+        }
+        skip_ws();
+        if (!match('}')) {
+          while (true) {
+            const std::string toxin_name = parse_string();
+            if (!match(':')) {
+              throw ConfigError("expected ':' in bacteriocin.exogenous_conc");
+            }
+            const Real value = parse_number();
+            std::ostringstream numeric_text;
+            numeric_text << std::setprecision(17) << value;
+            if (!InputParser::apply_flat_key(
+                    cfg, "bacteriocin.exogenous_conc." + toxin_name,
+                    numeric_text.str())) {
+              throw ConfigError(
+                  "unknown toxin name in bacteriocin.exogenous_conc: " + toxin_name);
+            }
+            skip_ws();
+            if (match('}')) break;
+            if (!match(',')) {
+              throw ConfigError("expected ',' in bacteriocin.exogenous_conc");
+            }
+          }
+        }
       } else {
         apply_json_scalar(cfg, "bacteriocin." + key, *this);
       }
@@ -926,6 +960,8 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
       cursor.parse_advection_object(cfg);
     } else if (key == "washout") {
       cursor.parse_prefixed_object(cfg, "washout", "washout");
+    } else if (key == "culture") {
+      cursor.parse_prefixed_object(cfg, "culture", "culture");
     } else if (key == "carbon") {
       cursor.parse_prefixed_object(cfg, "carbon", "carbon");
     } else if (key == "chemistry") {
@@ -1105,6 +1141,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("iron.initial_conc", cfg.iron_initial_conc);
   real_key("iron.boundary_conc", cfg.iron_boundary_conc);
   real_key("culture.dilution_rate", cfg.culture_dilution_rate);
+  bool_key("culture.mix_positions_each_step",
+           cfg.culture_mix_positions_each_step);
   if (cfg.carbon_z_amplitude > 0.0) {
     real_key("carbon_z_amplitude", cfg.carbon_z_amplitude);
   }
@@ -1283,6 +1321,13 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.fixes.bacteriocin.sos_growth_gate_exponent);
   bool_key("bacteriocin.couple_dilution_washout",
            cfg.fixes.bacteriocin.couple_dilution_washout);
+  real_key("bacteriocin.exogenous_decay_rate",
+           cfg.fixes.bacteriocin.exogenous_decay_rate);
+  for (const auto& [toxin_name, conc] : cfg.fixes.bacteriocin.exogenous_conc) {
+    if (conc > 0.0) {
+      real_key("bacteriocin.exogenous_conc." + toxin_name, conc);
+    }
+  }
   real_key("bacteriocin.mucin_charge.r_min",
            cfg.fixes.bacteriocin.mucin_charge.r_min);
   real_key("bacteriocin.mucin_charge.amplitude",
@@ -1362,6 +1407,7 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
     out << "{\"type\":" << strain.type
         << ",\"count\":" << strain.count
         << ",\"mu_max\":" << strain.mu_max
+        << ",\"growth_rate_multiplier\":" << strain.growth_rate_multiplier
         << ",\"conjugative\":" << (strain.conjugative ? "true" : "false")
         << ",\"cdi_type\":" << strain.cdi_type
         << ",\"cdi_immunity\":" << strain.cdi_immunity
