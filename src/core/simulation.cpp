@@ -2237,9 +2237,15 @@ void Simulation::update_bacteriocin_fields() {
   ChemicalFieldGpu* chem_gpu_ptr = gpu_.active ? &gpu_.chem : nullptr;
   const bool materialize_grid =
       hdf5_.grid_output_due(clock_.step_count + 1);
+  const Real coupled_dilution_rate =
+      (cfg_.fixes.bacteriocin.couple_dilution_washout
+       && cfg_.culture_dilution_rate > 0.0)
+      ? cfg_.culture_dilution_rate
+      : 0.0;
   qssa_.solve_all_bacteriocin_fields(
       agents_, bacteriocin_.bursts, clock_.time, cfg_.chem_env.protease,
-      advection_, chem_, chem_gpu_ptr, materialize_grid);
+      advection_, chem_, chem_gpu_ptr, materialize_grid,
+      coupled_dilution_rate);
   bacteriocin_.fields_current = true;
   bacteriocin_.grid_materialized = materialize_grid;
 }
@@ -2248,9 +2254,14 @@ void Simulation::materialize_bacteriocin_fields_for_output() {
   if (!qssa_.agent_sampling()) return;
   prune_toxin_bursts(clock_.time);
   ChemicalFieldGpu* chem_gpu_ptr = gpu_.active ? &gpu_.chem : nullptr;
+  const Real coupled_dilution_rate =
+      (cfg_.fixes.bacteriocin.couple_dilution_washout
+       && cfg_.culture_dilution_rate > 0.0)
+      ? cfg_.culture_dilution_rate
+      : 0.0;
   qssa_.solve_all_bacteriocin_fields(
       agents_, bacteriocin_.bursts, clock_.time, cfg_.chem_env.protease,
-      advection_, chem_, chem_gpu_ptr, true);
+      advection_, chem_, chem_gpu_ptr, true, coupled_dilution_rate);
   bacteriocin_.fields_current = true;
   bacteriocin_.grid_materialized = true;
 }

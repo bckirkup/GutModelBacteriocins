@@ -1342,11 +1342,15 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     cfg.fixes.bacteriocin.sos_growth_gate_exponent = parse_config_real(key, val);
     return true;
   }
+  if (key == "couple_dilution_washout") {
+    cfg.fixes.bacteriocin.couple_dilution_washout = parse_bool_config(val);
+    return true;
+  }
   return false;
 }
 
 constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
-constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
+constexpr std::array<std::string_view, 10> kBacteriocinChemicalKeys = {
     "sos_lysis_prob",
     "D_free_colicin",
     "sos_basal_rate",
@@ -1356,6 +1360,7 @@ constexpr std::array<std::string_view, 9> kBacteriocinChemicalKeys = {
     "sos_lysis_delay_mean_s",
     "sos_lysis_delay_cv",
     "sos_growth_gate_exponent",
+    "couple_dilution_washout",
 };
 
 bool apply_bacteriocin_key(SimulationConfig& cfg, std::string_view key,

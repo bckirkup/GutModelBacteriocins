@@ -1252,6 +1252,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.fixes.bacteriocin.sos_lysis_delay_cv);
   real_key("bacteriocin.sos_growth_gate_exponent",
            cfg.fixes.bacteriocin.sos_growth_gate_exponent);
+  bool_key("bacteriocin.couple_dilution_washout",
+           cfg.fixes.bacteriocin.couple_dilution_washout);
   real_key("bacteriocin.mucin_charge.r_min",
            cfg.fixes.bacteriocin.mucin_charge.r_min);
   real_key("bacteriocin.mucin_charge.amplitude",
