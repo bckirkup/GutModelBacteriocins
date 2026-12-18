@@ -1570,9 +1570,9 @@ bool live_nonghost(const Agent& agent) {
 Real max_sampled_nuclease(Simulation& sim) {
   Real local_max = 0.0;
   for (Int i = 0; i < sim.agents().size(); ++i) {
-    const Agent& agent = sim.agents()[i];
-    if (!live_nonghost(agent)) continue;
-    local_max = std::max(local_max, sim.qssa().sampled_nuclease_conc(i));
+    if (const Agent& agent = sim.agents()[i]; live_nonghost(agent)) {
+      local_max = std::max(local_max, sim.qssa().sampled_nuclease_conc(i));
+    }
   }
   return local_max;
 }
@@ -1585,10 +1585,10 @@ struct CachedNucleaseSample {
 std::vector<CachedNucleaseSample> cache_nuclease_samples(Simulation& sim) {
   std::vector<CachedNucleaseSample> samples;
   for (Int i = 0; i < sim.agents().size(); ++i) {
-    const Agent& agent = sim.agents()[i];
-    if (!live_nonghost(agent)) continue;
-    samples.emplace_back(agent.identity.tag,
-                         sim.qssa().sampled_nuclease_conc(i));
+    if (const Agent& agent = sim.agents()[i]; live_nonghost(agent)) {
+      samples.emplace_back(agent.identity.tag,
+                           sim.qssa().sampled_nuclease_conc(i));
+    }
   }
   return samples;
 }
@@ -1596,14 +1596,14 @@ std::vector<CachedNucleaseSample> cache_nuclease_samples(Simulation& sim) {
 void assert_nuclease_cache_refreshed(
     Simulation& sim, const std::vector<CachedNucleaseSample>& samples) {
   for (Int i = 0; i < sim.agents().size(); ++i) {
-    const Agent& agent = sim.agents()[i];
-    if (!live_nonghost(agent)) continue;
-    const auto it = std::ranges::find(
-        samples, agent.identity.tag, &CachedNucleaseSample::tag);
-    assert(it != samples.end());
-    const Real refreshed = sim.qssa().sampled_nuclease_conc(i);
-    assert(std::abs(refreshed - it->concentration)
-           <= 1.0e-12 * std::max(1.0, std::abs(refreshed)));
+    if (const Agent& agent = sim.agents()[i]; live_nonghost(agent)) {
+      const auto it = std::ranges::find(
+          samples, agent.identity.tag, &CachedNucleaseSample::tag);
+      assert(it != samples.end());
+      const Real refreshed = sim.qssa().sampled_nuclease_conc(i);
+      assert(std::abs(refreshed - it->concentration)
+             <= 1.0e-12 * std::max(1.0, std::abs(refreshed)));
+    }
   }
 }
 

@@ -625,6 +625,114 @@ void print_gpu_status_banner(bool gpu_active, const GpuConfig& gpu) {
   }
 }
 
+#ifdef GUTIBM_MPI
+struct RankedByteMessage {
+  std::vector<int> counts;
+  std::vector<int> displs;
+  std::vector<char> flat;
+};
+
+std::vector<std::vector<Agent>> partition_agents_by_owner_rank(
+    AgentPool& agents, const Domain& domain, Int nprocs, Int my_rank) {
+  std::vector<std::vector<Agent>> outgoing(static_cast<size_t>(nprocs));
+  std::vector<Int> to_remove;
+  for (Int i = 0; i < agents.size(); ++i) {
+    const Agent& agent = agents[i];
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    const Int dest = std::clamp(domain.owner_rank(agent.x), Int{0}, nprocs - 1);
+    if (dest == my_rank) continue;
+    outgoing[static_cast<size_t>(dest)].push_back(agent);
+    to_remove.push_back(i);
+  }
+  std::sort(to_remove.rbegin(), to_remove.rend());
+  for (Int idx : to_remove) {
+    agents.remove(idx);
+  }
+  return outgoing;
+}
+
+RankedByteMessage pack_ranked_agents(
+    const std::vector<std::vector<Agent>>& outgoing) {
+  const auto nprocs = static_cast<Int>(outgoing.size());
+  RankedByteMessage message;
+  message.counts.assign(static_cast<size_t>(nprocs), 0);
+  message.displs.assign(static_cast<size_t>(nprocs), 0);
+  std::vector<std::vector<char>> per_rank_bufs(static_cast<size_t>(nprocs));
+  int total_send = 0;
+  for (Int rank = 0; rank < nprocs; ++rank) {
+    const auto ri = static_cast<size_t>(rank);
+    if (!outgoing[ri].empty()) {
+      agent_transfer_serialize(outgoing[ri], per_rank_bufs[ri]);
+      message.counts[ri] = static_cast<int>(per_rank_bufs[ri].size());
+    }
+    message.displs[ri] = total_send;
+    total_send += message.counts[ri];
+  }
+  message.flat.resize(static_cast<size_t>(total_send));
+  for (Int rank = 0; rank < nprocs; ++rank) {
+    const auto ri = static_cast<size_t>(rank);
+    if (message.counts[ri] <= 0) continue;
+    std::memcpy(message.flat.data() + message.displs[ri],
+                per_rank_bufs[ri].data(),
+                static_cast<size_t>(message.counts[ri]));
+  }
+  return message;
+}
+
+RankedByteMessage exchange_ranked_bytes(const RankedByteMessage& send) {
+  const auto nprocs = static_cast<Int>(send.counts.size());
+  RankedByteMessage received;
+  received.counts.assign(static_cast<size_t>(nprocs), 0);
+  MPI_Alltoall(send.counts.data(), 1, MPI_INT,
+               received.counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
+  received.displs.assign(static_cast<size_t>(nprocs), 0);
+  int total_recv = 0;
+  for (Int rank = 0; rank < nprocs; ++rank) {
+    const auto ri = static_cast<size_t>(rank);
+    received.displs[ri] = total_recv;
+    total_recv += received.counts[ri];
+  }
+  received.flat.resize(static_cast<size_t>(total_recv));
+  MPI_Alltoallv(send.flat.data(), send.counts.data(), send.displs.data(),
+                MPI_CHAR, received.flat.data(), received.counts.data(),
+                received.displs.data(), MPI_CHAR, MPI_COMM_WORLD);
+  return received;
+}
+
+void append_received_agents(const RankedByteMessage& received,
+                            AgentPool& agents, Int my_rank) {
+  for (size_t rank = 0; rank < received.counts.size(); ++rank) {
+    if (received.counts[rank] <= 0) continue;
+    std::vector<char> chunk(
+        received.flat.begin() + received.displs[rank],
+        received.flat.begin() + received.displs[rank] + received.counts[rank]);
+    auto incoming = agent_transfer_deserialize(chunk);
+    for (Agent& agent : incoming) {
+      agent.identity.owner_rank = my_rank;
+      agent.flags.is_ghost = false;
+      agents.push_back(std::move(agent));
+    }
+  }
+}
+
+void redistribute_agents_by_owner_rank(AgentPool& agents,
+                                       const Domain& domain,
+                                       Int my_rank) {
+  int mpi_initialized = 0;
+  int mpi_finalized = 0;
+  MPI_Initialized(&mpi_initialized);
+  MPI_Finalized(&mpi_finalized);
+  const Int nprocs = domain.nprocs();
+  if (mpi_initialized == 0 || mpi_finalized != 0 || nprocs <= 1) return;
+
+  const auto outgoing = partition_agents_by_owner_rank(
+      agents, domain, nprocs, my_rank);
+  const RankedByteMessage send = pack_ranked_agents(outgoing);
+  const RankedByteMessage received = exchange_ranked_bytes(send);
+  append_received_agents(received, agents, my_rank);
+}
+#endif
+
 void validate_immigration(const SimulationConfig& cfg,
                           ImmigrationEngine& immigration) {
   immigration.validate(cfg.immigration,
@@ -2547,82 +2655,7 @@ void Simulation::mix_agent_positions() {
   }
 
 #ifdef GUTIBM_MPI
-  int mpi_initialized = 0;
-  int mpi_finalized = 0;
-  MPI_Initialized(&mpi_initialized);
-  MPI_Finalized(&mpi_finalized);
-  if (const Int nprocs = domain_.nprocs();
-      mpi_initialized != 0 && mpi_finalized == 0 && nprocs > 1) {
-    std::vector<std::vector<Agent>> outgoing(static_cast<size_t>(nprocs));
-    std::vector<Int> to_remove;
-    for (Int i = 0; i < agents_.size(); ++i) {
-      const Agent& a = agents_[i];
-      if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
-      const Int dest = std::clamp(domain_.owner_rank(a.x), Int{0}, nprocs - 1);
-      if (dest != my_rank) {
-        outgoing[static_cast<size_t>(dest)].push_back(a);
-        to_remove.push_back(i);
-      }
-    }
-    std::sort(to_remove.rbegin(), to_remove.rend());
-    for (Int idx : to_remove) {
-      agents_.remove(idx);
-    }
-
-    std::vector send_counts(static_cast<size_t>(nprocs), 0);
-    std::vector send_displs(static_cast<size_t>(nprocs), 0);
-    std::vector<std::vector<char>> per_rank_bufs(static_cast<size_t>(nprocs));
-    int total_send = 0;
-    for (Int r = 0; r < nprocs; ++r) {
-      const auto ri = static_cast<size_t>(r);
-      if (!outgoing[ri].empty()) {
-        agent_transfer_serialize(outgoing[ri], per_rank_bufs[ri]);
-        send_counts[ri] = static_cast<int>(per_rank_bufs[ri].size());
-      }
-      send_displs[ri] = total_send;
-      total_send += send_counts[ri];
-    }
-
-    std::vector<char> send_flat(static_cast<size_t>(total_send));
-    for (Int r = 0; r < nprocs; ++r) {
-      const auto ri = static_cast<size_t>(r);
-      if (send_counts[ri] > 0) {
-        std::memcpy(send_flat.data() + send_displs[ri],
-                    per_rank_bufs[ri].data(),
-                    static_cast<size_t>(send_counts[ri]));
-      }
-    }
-
-    std::vector recv_counts(static_cast<size_t>(nprocs), 0);
-    MPI_Alltoall(send_counts.data(), 1, MPI_INT,
-                 recv_counts.data(), 1, MPI_INT, MPI_COMM_WORLD);
-
-    std::vector recv_displs(static_cast<size_t>(nprocs), 0);
-    int total_recv = 0;
-    for (Int r = 0; r < nprocs; ++r) {
-      const auto ri = static_cast<size_t>(r);
-      recv_displs[ri] = total_recv;
-      total_recv += recv_counts[ri];
-    }
-    std::vector<char> recv_flat(static_cast<size_t>(total_recv));
-    MPI_Alltoallv(send_flat.data(), send_counts.data(), send_displs.data(),
-                  MPI_CHAR, recv_flat.data(), recv_counts.data(),
-                  recv_displs.data(), MPI_CHAR, MPI_COMM_WORLD);
-
-    for (Int r = 0; r < nprocs; ++r) {
-      const auto ri = static_cast<size_t>(r);
-      if (recv_counts[ri] <= 0) continue;
-      std::vector<char> chunk(
-          recv_flat.begin() + recv_displs[ri],
-          recv_flat.begin() + recv_displs[ri] + recv_counts[ri]);
-      auto incoming = agent_transfer_deserialize(chunk);
-      for (Agent& a : incoming) {
-        a.identity.owner_rank = my_rank;
-        a.flags.is_ghost = false;
-        agents_.push_back(std::move(a));
-      }
-    }
-  }
+  redistribute_agents_by_owner_rank(agents_, domain_, my_rank);
 #else
   (void)my_rank;
 #endif
