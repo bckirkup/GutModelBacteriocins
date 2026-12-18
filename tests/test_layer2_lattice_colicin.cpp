@@ -969,71 +969,71 @@ void test_devin4_fractional_stocks_not_extinct() {
 // ---------------------------------------------------------------------------
 // 11. Devin #5: Separate single vs fragment pool establishment probabilities
 // ---------------------------------------------------------------------------
+Real run_single_pool_establishment(Real establish_ratio) {
+  SimulationConfig cfg = make_base_option_b_config(4, true);
+  cfg.layer2.inner_penetration = 0.0;
+  cfg.layer2.outer_retention = 0.5;
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_founder_cells = 0;
+  cfg.layer2.initial_pool_cells = 100;
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.reattach_prob_per_transit = 0.2;
+  cfg.layer2.establish_prob_single = 0.05;
+  cfg.layer2.establish_ratio = establish_ratio;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  check(seg.pool_fragment_by_strain()[0] == 0.0,
+        "initial seeded singles must not enter fragment pool");
+  step_n(seg, 10, 60.0);
+  return seg.ecology_summary().outer_cells;
+}
+
+std::pair<Real, Real> run_fragment_pool_establishment(Real establish_ratio) {
+  SimulationConfig cfg = make_base_option_b_config(4, true);
+  cfg.layer2.inner_penetration = 0.0;
+  cfg.layer2.outer_retention = 0.5;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 40;
+  cfg.layer2.initial_pool_cells = 0;
+  cfg.layer2.contraction_rate_per_min = 4.0;
+  cfg.layer2.crypt.disruption_prob = 0.5;
+  cfg.layer2.exposed_proximal.disruption_prob = 0.5;
+  cfg.layer2.exposed_distal.disruption_prob = 0.5;
+  cfg.layer2.agent_loss_fraction = 0.3;
+  cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
+  cfg.layer2.reattach_prob_per_transit = 0.25;
+  cfg.layer2.establish_prob_single = 0.05;
+  cfg.layer2.establish_ratio = establish_ratio;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  step_n(seg, 30, 60.0);
+  const Real frag_pool = seg.pool_fragment_by_strain()[0] +
+                         seg.pool_fragment_by_strain()[1];
+  const Real sing_pool =
+      seg.pool_single_by_strain()[0] + seg.pool_single_by_strain()[1];
+  check(sing_pool == 0.0 && frag_pool > 0.0,
+        "contraction sloughing must populate fragment pool only");
+  return {seg.ecology_summary().outer_cells, frag_pool};
+}
+
 void test_devin5_single_vs_fragment_pool_establishment() {
   std::cout << "[test] Devin5_SingleVsFragmentPoolEstablishment\n";
 
-  auto run_singles = [](Real establish_ratio) -> Real {
-    SimulationConfig cfg = make_base_option_b_config(4, true);
-    cfg.layer2.inner_penetration = 0.0;
-    cfg.layer2.outer_retention = 0.5;
-    cfg.layer2.initial_patch_fraction = 0.0;
-    cfg.layer2.initial_founder_cells = 0;
-    cfg.layer2.initial_pool_cells = 100;
-    cfg.layer2.contraction_rate_per_min = 0.0;
-    cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
-    cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
-    cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
-    cfg.layer2.reattach_prob_per_transit = 0.2;
-    cfg.layer2.establish_prob_single = 0.05;
-    cfg.layer2.establish_ratio = establish_ratio;
-
-    MucusSegment seg;
-    seg.init(cfg);
-    check(seg.pool_fragment_by_strain()[0] == 0.0,
-          "initial seeded singles must not enter fragment pool");
-    step_n(seg, 10, 60.0);
-    return seg.ecology_summary().outer_cells;
-  };
-
-  const Real singles_r1 = run_singles(1.0);
-  const Real singles_r8 = run_singles(8.0);
+  const Real singles_r1 = run_single_pool_establishment(1.0);
+  const Real singles_r8 = run_single_pool_establishment(8.0);
   check(singles_r1 > 0.0, "seeded singles must reattach to outer mucus");
   check(std::abs(singles_r1 - singles_r8) < 1e-12,
         "single-cell pool establishment must NOT scale with establish_ratio");
 
-  auto run_fragments = [](Real establish_ratio) -> std::pair<Real, Real> {
-    SimulationConfig cfg = make_base_option_b_config(4, true);
-    cfg.layer2.inner_penetration = 0.0;
-    cfg.layer2.outer_retention = 0.5;
-    cfg.layer2.initial_patch_fraction = 1.0;
-    cfg.layer2.initial_founder_cells = 40;
-    cfg.layer2.initial_pool_cells = 0;
-    cfg.layer2.contraction_rate_per_min = 4.0;
-    cfg.layer2.crypt.disruption_prob = 0.5;
-    cfg.layer2.exposed_proximal.disruption_prob = 0.5;
-    cfg.layer2.exposed_distal.disruption_prob = 0.5;
-    cfg.layer2.agent_loss_fraction = 0.3;
-    cfg.layer2.crypt.single_cell_loss_per_s = 0.0;
-    cfg.layer2.exposed_proximal.single_cell_loss_per_s = 0.0;
-    cfg.layer2.exposed_distal.single_cell_loss_per_s = 0.0;
-    cfg.layer2.reattach_prob_per_transit = 0.25;
-    cfg.layer2.establish_prob_single = 0.05;
-    cfg.layer2.establish_ratio = establish_ratio;
-
-    MucusSegment seg;
-    seg.init(cfg);
-    step_n(seg, 30, 60.0);
-    const Real frag_pool = seg.pool_fragment_by_strain()[0] +
-                           seg.pool_fragment_by_strain()[1];
-    const Real sing_pool =
-        seg.pool_single_by_strain()[0] + seg.pool_single_by_strain()[1];
-    check(sing_pool == 0.0 && frag_pool > 0.0,
-          "contraction sloughing must populate fragment pool only");
-    return {seg.ecology_summary().outer_cells, frag_pool};
-  };
-
-  const auto [frag_outer_r1, frag_pool_r1] = run_fragments(1.0);
-  const auto [frag_outer_r8, frag_pool_r8] = run_fragments(8.0);
+  const auto [frag_outer_r1, frag_pool_r1] = run_fragment_pool_establishment(1.0);
+  const auto [frag_outer_r8, frag_pool_r8] = run_fragment_pool_establishment(8.0);
   check(frag_outer_r8 > frag_outer_r1 && frag_pool_r8 < frag_pool_r1,
         "fragment pool establishment must increase with establish_ratio");
 

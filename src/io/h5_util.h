@@ -186,8 +186,7 @@ std::vector<T> read_vec_1d_checked(hid_t fid, const char* name, hid_t type,
     H5Dclose(ds);
     throw HDF5Error(std::string("checkpoint cannot read dataspace: ") + name);
   }
-  const int ndims = H5Sget_simple_extent_ndims(space);
-  if (ndims != 1) {
+  if (const int ndims = H5Sget_simple_extent_ndims(space); ndims != 1) {
     H5Sclose(space);
     H5Dclose(ds);
     throw HDF5Error(std::string("checkpoint expected 1D dataset: ") + name);

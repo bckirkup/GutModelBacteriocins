@@ -240,8 +240,8 @@ size_t resolve_strain_index(const Agent& exemplar,
                             const SimulationConfig& cfg) {
   const size_t n_strains = cfg.initial_strains.size();
   if (n_strains == 0) return 0;
-  constexpr TagID kMarkerMask = static_cast<TagID>(0xFF) << 48;
-  if ((exemplar.identity.tag & kMarkerMask) == kSeedMarker) {
+  if (constexpr TagID kMarkerMask = static_cast<TagID>(0xFF) << 48;
+      (exemplar.identity.tag & kMarkerMask) == kSeedMarker) {
     if (const uint64_t raw =
             static_cast<uint64_t>(exemplar.identity.tag) & 0xFFFFFFFFULL;
         raw >= 1 && raw <= n_strains) {
@@ -912,7 +912,7 @@ void ColonicChain::step_luminal_phase(Real dt) {
   }
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto u_r = static_cast<size_t>(r);
-    RegionState& rs = regions_[u_r];
+    const RegionState& rs = regions_[u_r];
     const SegmentObservables obs = rs.segment->observables();
     const Real occ =
         static_cast<Real>(obs.n_occupied_total) /

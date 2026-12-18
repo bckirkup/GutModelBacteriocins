@@ -312,13 +312,14 @@ struct TestH5Handle {
   TestH5Handle(hid_t h, TestH5Kind k) noexcept : id(h), kind(k) {}
   ~TestH5Handle() {
     if (id < 0) return;
+    using enum TestH5Kind;
     switch (kind) {
-      case TestH5Kind::File: (void)H5Fclose(id); break;
-      case TestH5Kind::Group: (void)H5Gclose(id); break;
-      case TestH5Kind::Dataset: (void)H5Dclose(id); break;
-      case TestH5Kind::Dataspace: (void)H5Sclose(id); break;
-      case TestH5Kind::Datatype: (void)H5Tclose(id); break;
-      case TestH5Kind::Attribute: (void)H5Aclose(id); break;
+      case File: (void)H5Fclose(id); break;
+      case Group: (void)H5Gclose(id); break;
+      case Dataset: (void)H5Dclose(id); break;
+      case Dataspace: (void)H5Sclose(id); break;
+      case Datatype: (void)H5Tclose(id); break;
+      case Attribute: (void)H5Aclose(id); break;
     }
   }
   TestH5Handle(const TestH5Handle&) = delete;

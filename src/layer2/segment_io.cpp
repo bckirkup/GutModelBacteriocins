@@ -142,8 +142,8 @@ constexpr size_t kMaxCheckpointSimH5Bytes = 512ULL * 1024ULL * 1024ULL;
 constexpr uint64_t kLiveSlotMinFreeBytes = 16ULL << 20;
 
 [[nodiscard]] std::string parent_dir_for_staging(const std::string& file_path) {
-  const std::filesystem::path p(file_path);
-  if (p.has_parent_path() && !p.parent_path().empty()) {
+  if (const std::filesystem::path p(file_path);
+      p.has_parent_path() && !p.parent_path().empty()) {
     return p.parent_path().string();
   }
   return ".";
@@ -641,8 +641,8 @@ void read_genotype_tabulated_state(hid_t fid,
     throw HDF5Error("layer2 checkpoint genotype pool_by_strain length mismatch");
   }
   const std::string single_ds = gp_root + "/pool_single_by_strain";
-  const std::string frag_ds = gp_root + "/pool_fragment_by_strain";
-  if (H5Lexists(fid, single_ds.c_str(), H5P_DEFAULT) > 0 &&
+  if (const std::string frag_ds = gp_root + "/pool_fragment_by_strain";
+      H5Lexists(fid, single_ds.c_str(), H5P_DEFAULT) > 0 &&
       H5Lexists(fid, frag_ds.c_str(), H5P_DEFAULT) > 0) {
     dst.pool_single_by_strain = read_vec_1d_checked<double>(
         fid, single_ds.c_str(), H5T_NATIVE_DOUBLE, kMaxCheckpointStrains);
@@ -1277,9 +1277,8 @@ void MucusSegment::init_from_checkpoint_group(
 }
 
 #ifdef GUTIBM_HDF5
-void MucusSegment::read_state(hid_t fid,
-                              const std::string& prefix,
-                              const std::string& staging_dir) {
+void MucusSegment::read_checkpoint_header(hid_t fid,
+                                          const std::string& prefix) {
   const auto gp = [&prefix](const char* leaf) {
     return prefix + leaf;
   };
@@ -1346,9 +1345,15 @@ void MucusSegment::read_state(hid_t fid,
       read_scalar_i64_opt(fid, gp("/ledger/pulse_washout"), 0);
   ledger_.pulse_deaths =
       read_scalar_i64_opt(fid, gp("/ledger/pulse_deaths"), 0);
+}
 
-  const auto patch_ids = read_vec<int64_t>(fid, gp("/patches/id").c_str(),
-                                           H5T_NATIVE_INT64);
+void MucusSegment::read_checkpoint_patches(hid_t fid,
+                                           const std::string& prefix) {
+  const auto gp = [&prefix](const char* leaf) {
+    return prefix + leaf;
+  };
+  const auto patch_ids = read_vec<int64_t>(
+      fid, gp("/patches/id").c_str(), H5T_NATIVE_INT64);
   const auto patch_types = read_vec<int32_t>(
       fid, gp("/patches/type").c_str(), H5T_NATIVE_INT32);
   const auto patch_status = read_vec<int32_t>(
@@ -1367,7 +1372,6 @@ void MucusSegment::read_state(hid_t fid,
       fid, gp("/patches/colonists").c_str(), H5T_STD_I8LE);
   const auto patch_rng = read_str_vec(fid, gp("/patches/rng_state").c_str());
 
-  const auto live_indices = cfg_->layer2.audit.resolved_patch_indices();
   const bool has_patch_live =
       H5Lexists(fid, gp("/patches/live").c_str(), H5P_DEFAULT) > 0;
   const bool has_patch_coords =
@@ -1418,9 +1422,14 @@ void MucusSegment::read_state(hid_t fid,
   }
   order_.resize(patches_.size());
   std::iota(order_.begin(), order_.end(), 0);
+}
 
-  const auto packet_ids = read_vec<int64_t>(
-      fid, gp("/pool/packet_id").c_str(), H5T_NATIVE_INT64);
+void MucusSegment::read_checkpoint_pool(hid_t fid, const std::string& prefix) {
+  const auto gp = [&prefix](const char* leaf) {
+    return prefix + leaf;
+  };
+  const auto packet_ids = read_vec<int64_t>(fid, gp("/pool/packet_id").c_str(),
+                                            H5T_NATIVE_INT64);
   const auto packet_kinds = read_vec<int32_t>(
       fid, gp("/pool/kind").c_str(), H5T_NATIVE_INT32);
   const auto packet_times = read_vec<double>(
@@ -1453,15 +1462,21 @@ void MucusSegment::read_state(hid_t fid,
     }
     pool_.push_back(std::move(packet));
   }
+}
 
+void MucusSegment::read_checkpoint_history(hid_t fid,
+                                           const std::string& prefix) {
+  const auto gp = [&prefix](const char* leaf) {
+    return prefix + leaf;
+  };
   const auto streams = read_str_vec(fid, gp("/streams/state").c_str());
   if (streams.size() == 2) {
     rng_from_string(streams[0].c_str(), contraction_stream_);
     rng_from_string(streams[1].c_str(), init_stream_);
   }
 
-  const auto audit_time = read_vec<double>(
-      fid, gp("/audit/time").c_str(), H5T_NATIVE_DOUBLE);
+  const auto audit_time = read_vec<double>(fid, gp("/audit/time").c_str(),
+                                           H5T_NATIVE_DOUBLE);
   const auto audit_patch = read_vec<int64_t>(
       fid, gp("/audit/patch").c_str(), H5T_NATIVE_INT64);
   const auto audit_live = read_vec<int64_t>(
@@ -1487,49 +1502,71 @@ void MucusSegment::read_state(hid_t fid,
     mean_window_.emplace_back(static_cast<Real>(win_time[i]),
                               static_cast<Real>(win_value[i]));
   }
+}
 
+void MucusSegment::read_checkpoint_pulses(hid_t fid, const std::string& prefix) {
+  const auto gp = [&prefix](const char* leaf) {
+    return prefix + leaf;
+  };
   pulse_fired_.assign(cfg_->layer2.pulses.size(), false);
   pulse_events_.clear();
-  if (H5Lexists(fid, gp("/pulses").c_str(), H5P_DEFAULT) > 0) {
-    if (H5Lexists(fid, gp("/pulses/fired").c_str(), H5P_DEFAULT) > 0) {
-      const auto fired_i32 = read_vec<int32_t>(
-          fid, gp("/pulses/fired").c_str(), H5T_NATIVE_INT32);
-      const size_t n_copy = std::min(fired_i32.size(), pulse_fired_.size());
-      for (size_t i = 0; i < n_copy; ++i) {
-        pulse_fired_[i] = (fired_i32[i] != 0);
-      }
-    }
-    if (H5Lexists(fid, gp("/pulses/event_index").c_str(), H5P_DEFAULT) > 0) {
-      const auto ev_index = read_vec<int64_t>(
-          fid, gp("/pulses/event_index").c_str(), H5T_NATIVE_INT64);
-      const auto ev_step = read_vec<int64_t>(
-          fid, gp("/pulses/event_step").c_str(), H5T_NATIVE_INT64);
-      const auto ev_time = read_vec<double>(
-          fid, gp("/pulses/event_time_s").c_str(), H5T_NATIVE_DOUBLE);
-      const auto ev_washed = read_vec<int64_t>(
-          fid, gp("/pulses/event_washed_out").c_str(), H5T_NATIVE_INT64);
-      const auto ev_killed = read_vec<int64_t>(
-          fid, gp("/pulses/event_killed").c_str(), H5T_NATIVE_INT64);
-      const auto ev_patches = read_vec<int64_t>(
-          fid, gp("/pulses/event_patches_affected").c_str(), H5T_NATIVE_INT64);
-      const size_t n_ev = ev_index.size();
-      if (ev_step.size() != n_ev || ev_time.size() != n_ev ||
-          ev_washed.size() != n_ev || ev_killed.size() != n_ev ||
-          ev_patches.size() != n_ev) {
-        throw HDF5Error("layer2 checkpoint pulse event arrays inconsistent");
-      }
-      pulse_events_.reserve(n_ev);
-      for (size_t i = 0; i < n_ev; ++i) {
-        pulse_events_.push_back({static_cast<Int>(ev_index[i]),
-                                 static_cast<Int>(ev_step[i]),
-                                 static_cast<Real>(ev_time[i]),
-                                 static_cast<Int>(ev_washed[i]),
-                                 static_cast<Int>(ev_killed[i]),
-                                 static_cast<Int>(ev_patches[i])});
-      }
+  if (H5Lexists(fid, gp("/pulses").c_str(), H5P_DEFAULT) <= 0) return;
+  if (H5Lexists(fid, gp("/pulses/fired").c_str(), H5P_DEFAULT) > 0) {
+    const auto fired_i32 = read_vec<int32_t>(
+        fid, gp("/pulses/fired").c_str(), H5T_NATIVE_INT32);
+    const size_t n_copy = std::min(fired_i32.size(), pulse_fired_.size());
+    for (size_t i = 0; i < n_copy; ++i) {
+      pulse_fired_[i] = (fired_i32[i] != 0);
     }
   }
+  if (H5Lexists(fid, gp("/pulses/event_index").c_str(), H5P_DEFAULT) <= 0) {
+    return;
+  }
+  const auto ev_index = read_vec<int64_t>(
+      fid, gp("/pulses/event_index").c_str(), H5T_NATIVE_INT64);
+  const auto ev_step = read_vec<int64_t>(
+      fid, gp("/pulses/event_step").c_str(), H5T_NATIVE_INT64);
+  const auto ev_time = read_vec<double>(
+      fid, gp("/pulses/event_time_s").c_str(), H5T_NATIVE_DOUBLE);
+  const auto ev_washed = read_vec<int64_t>(
+      fid, gp("/pulses/event_washed_out").c_str(), H5T_NATIVE_INT64);
+  const auto ev_killed = read_vec<int64_t>(
+      fid, gp("/pulses/event_killed").c_str(), H5T_NATIVE_INT64);
+  const auto ev_patches = read_vec<int64_t>(
+      fid, gp("/pulses/event_patches_affected").c_str(), H5T_NATIVE_INT64);
+  const size_t n_ev = ev_index.size();
+  if (ev_step.size() != n_ev || ev_time.size() != n_ev ||
+      ev_washed.size() != n_ev || ev_killed.size() != n_ev ||
+      ev_patches.size() != n_ev) {
+    throw HDF5Error("layer2 checkpoint pulse event arrays inconsistent");
+  }
+  pulse_events_.reserve(n_ev);
+  for (size_t i = 0; i < n_ev; ++i) {
+    pulse_events_.push_back({static_cast<Int>(ev_index[i]),
+                             static_cast<Int>(ev_step[i]),
+                             static_cast<Real>(ev_time[i]),
+                             static_cast<Int>(ev_washed[i]),
+                             static_cast<Int>(ev_killed[i]),
+                             static_cast<Int>(ev_patches[i])});
+  }
+}
 
+void MucusSegment::read_state(hid_t fid,
+                              const std::string& prefix,
+                              const std::string& staging_dir) {
+  read_checkpoint_header(fid, prefix);
+  read_checkpoint_patches(fid, prefix);
+  const auto gp = [&prefix](const char* leaf) {
+    return prefix + leaf;
+  };
+
+  read_checkpoint_pool(fid, prefix);
+
+  read_checkpoint_history(fid, prefix);
+
+  read_checkpoint_pulses(fid, prefix);
+
+  const auto live_indices = cfg_->layer2.audit.resolved_patch_indices();
   if (const std::string live_root = gp("/live_slots");
       H5Lexists(fid, live_root.c_str(), H5P_DEFAULT) > 0) {
     const auto live_patch_ids = read_vec_1d_checked<int64_t>(

@@ -265,15 +265,16 @@ struct H5Handle {
   }
   void reset() noexcept {
     if (id < 0) return;
+    using enum H5HandleKind;
     switch (kind) {
-      case H5HandleKind::File: (void)H5Fclose(id); break;
-      case H5HandleKind::Group: (void)H5Gclose(id); break;
-      case H5HandleKind::Dataset: (void)H5Dclose(id); break;
-      case H5HandleKind::Dataspace: (void)H5Sclose(id); break;
-      case H5HandleKind::Datatype: (void)H5Tclose(id); break;
-      case H5HandleKind::Attribute: (void)H5Aclose(id); break;
-      case H5HandleKind::PropertyList: (void)H5Pclose(id); break;
-      case H5HandleKind::None: break;
+      case File: (void)H5Fclose(id); break;
+      case Group: (void)H5Gclose(id); break;
+      case Dataset: (void)H5Dclose(id); break;
+      case Dataspace: (void)H5Sclose(id); break;
+      case Datatype: (void)H5Tclose(id); break;
+      case Attribute: (void)H5Aclose(id); break;
+      case PropertyList: (void)H5Pclose(id); break;
+      case None: break;
     }
     id = -1;
     kind = H5HandleKind::None;

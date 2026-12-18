@@ -61,6 +61,12 @@ uint64_t combine_real(uint64_t h, Real v) noexcept {
   return v >= 0.0 && v <= 1.0;
 }
 
+void scale_stratum_pair(
+    std::pair<std::vector<Real>, std::vector<Real>>& counts, Real factor) {
+  for (Real& value : counts.first) value *= factor;
+  for (Real& value : counts.second) value *= factor;
+}
+
 [[nodiscard]] layer2::OxygenRegime resolve_oxygen_regime(
     std::string_view preset) noexcept {
   using enum layer2::OxygenRegime;
@@ -1033,10 +1039,7 @@ void MucusSegment::apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
     if (patch.live) {
       if (const auto it = live_genotype_shadows_.find(patch.id);
           it != live_genotype_shadows_.end()) {
-        for (size_t s = 0; s < strain_roles_.size(); ++s) {
-          it->second.first[s] *= f_keep;
-          it->second.second[s] *= f_keep;
-        }
+        scale_stratum_pair(it->second, f_keep);
       }
       continue;
     }
