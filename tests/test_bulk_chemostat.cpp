@@ -328,6 +328,38 @@ void test_closed_batch_stoichiometric_exhaustion() {
             << ", N_final=" << sim.agents().size() << ")\n";
 }
 
+void test_nonuniform_inventory_seed_uses_global_mean() {
+  SimulationConfig cfg =
+      make_chemostat_config(0.0, 1.0, 0.0, 0, false, "none");
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  const Int i_carbon = sim.chemical_field().find(species::CARBON);
+  assert(i_carbon >= 0);
+  auto& carbon = sim.chemical_field().mutable_species_concentration(i_carbon);
+  const Int ncells = sim.chemical_field().ncells();
+  for (Int cell = 0; cell < ncells; ++cell) {
+    carbon[static_cast<size_t>(cell)] = cell < ncells / 2 ? 5.0 : 1.0;
+  }
+
+  sim.step(60.0);
+
+  const auto& chem = sim.chemical_field();
+  for (Int cell = 0; cell < ncells; ++cell) {
+    assert(std::abs(chem.conc(i_carbon, cell) - 3.0) < 1e-14);
+  }
+  const auto& flux = chem.flux_accounting();
+  assert(flux.reaction_clip_for_step(i_carbon) == 0.0);
+  assert(std::abs(flux.boundary_for_step(i_carbon)) < 1e-30);
+  assert(std::abs(flux.vbf_sink_for_step(i_carbon)) < 1e-30);
+  assert(std::abs(flux.agent_uptake_for_step(i_carbon)) < 1e-30);
+
+  std::cout << "  test_nonuniform_inventory_seed_uses_global_mean: PASSED\n";
+}
+
 void test_async_cell_cycle_distribution() {
   const Real m0 = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
   const Real expected_mean = 2.0 * std::log(2.0) * m0;
@@ -400,6 +432,7 @@ int main() {
   verify_chemostat_mass_balance_for_dilution(0.0333, "D=0.0333/h");
   verify_chemostat_mass_balance_for_dilution(0.60, "D=0.60/h");
   test_closed_batch_stoichiometric_exhaustion();
+  test_nonuniform_inventory_seed_uses_global_mean();
   test_async_cell_cycle_distribution();
   std::cout << "All bulk chemostat & async founder tests passed.\n";
   return 0;

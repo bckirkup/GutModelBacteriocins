@@ -536,6 +536,42 @@ Real vbf_bulk_carbon_sink_rate(Real c, Real vmax, Real km) {
   return vmax * c / (km + c);
 }
 
+Real bulk_owned_mean_concentration(
+    const ChemicalField& chem, const Domain& domain, Int species_index) {
+  if (chem.global_ncells() <= 0) return 0.0;
+
+  Real local_sum = 0.0;
+  if (chem.slab_mode()) {
+    for (Int iz = 0; iz < chem.global_nz(); ++iz) {
+      for (Int iy = 0; iy < chem.global_ny(); ++iy) {
+        for (Int ix = chem.owned_storage_x_begin();
+             ix < chem.owned_storage_x_end(); ++ix) {
+          const Int cell = (iz * chem.global_ny() + iy) * chem.storage_nx() + ix;
+          local_sum += chem.conc(species_index, cell);
+        }
+      }
+    }
+#ifdef GUTIBM_MPI
+    int mpi_initialized = 0;
+    int mpi_finalized = 0;
+    MPI_Initialized(&mpi_initialized);
+    MPI_Finalized(&mpi_finalized);
+    if (mpi_initialized && !mpi_finalized && domain.nprocs() > 1) {
+      MPI_Allreduce(MPI_IN_PLACE, &local_sum, 1, MPI_DOUBLE, MPI_SUM,
+                    MPI_COMM_WORLD);
+    }
+#else
+    (void)domain;
+#endif
+  } else {
+    for (Int cell = 0; cell < chem.ncells(); ++cell) {
+      local_sum += chem.conc(species_index, cell);
+    }
+  }
+  return std::max(
+      0.0, local_sum / static_cast<Real>(chem.global_ncells()));
+}
+
 }  // namespace
 
 void FixMetabolism::compute_bulk_chemostat(Real dt) {
@@ -548,8 +584,7 @@ void FixMetabolism::compute_bulk_chemostat(Real dt) {
     return;
   }
 
-  Real c_bulk = chem.ncells() > 0
-      ? std::max(0.0, chem.conc(i_carbon, 0)) : 0.0;
+  Real c_bulk = bulk_owned_mean_concentration(chem, domain, i_carbon);
   auto& agents = sim_.agents();
   const size_t n_agents = static_cast<size_t>(agents.size());
   std::vector<Real> g_factors(n_agents, 0.0);
