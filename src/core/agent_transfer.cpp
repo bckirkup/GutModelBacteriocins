@@ -433,6 +433,19 @@ bool read_bi_transfer_data(const std::vector<char>& buf, size_t& offset,
   return true;
 }
 
+bool read_transfer_agent(const std::vector<char>& buf, size_t& offset,
+                         TransferFormat format, Agent& out) {
+  AgentTransferData data{};
+  if (!read_transfer_data(buf, offset, format, data)) return false;
+  std::vector<BIClusterTransferData> bi_data;
+  if (!read_bi_transfer_data(
+          buf, offset, data.genome.num_bi_loci, bi_data)) {
+    return false;
+  }
+  out = unpack_agent(data, bi_data.data());
+  return true;
+}
+
 }  // namespace
 
 void agent_transfer_serialize(const std::vector<Agent>& agents,
@@ -461,14 +474,9 @@ std::vector<Agent> agent_transfer_deserialize(const std::vector<char>& buf) {
 
   result.reserve(static_cast<size_t>(header.count));
   for (int32_t i = 0; i < header.count; ++i) {
-    AgentTransferData data{};
-    if (!read_transfer_data(buf, offset, header.format, data)) break;
-    std::vector<BIClusterTransferData> bi_data;
-    if (!read_bi_transfer_data(
-            buf, offset, data.genome.num_bi_loci, bi_data)) {
-      break;
-    }
-    result.push_back(unpack_agent(data, bi_data.data()));
+    Agent agent;
+    if (!read_transfer_agent(buf, offset, header.format, agent)) break;
+    result.push_back(std::move(agent));
   }
   return result;
 }
