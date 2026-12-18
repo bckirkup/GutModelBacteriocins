@@ -1,0 +1,119 @@
+"""Pure-metric regression tests for the WS2A v2 collector."""
+from __future__ import annotations
+
+import csv
+import gzip
+import importlib.util
+import pathlib
+
+import pytest
+
+
+def _collector():
+    script_path = pathlib.Path(__file__).resolve().parents[2] / "experiments" / "spec14_sec8" / "collect_workstream2a_v2.py"
+    spec = importlib.util.spec_from_file_location("ws2a_v2_collection", script_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _series_row(time_s: float, producer: float, sensitive: float, step: int) -> dict[str, float]:
+    fraction = time_s / 7200.0
+    return {
+        "time_s": time_s,
+        "step": step,
+        "producer_count": producer,
+        "sensitive_count": sensitive,
+        "total_agents": producer + sensitive,
+        "divisions": 100.0 * fraction,
+        "divisions_type1": 60.0 * fraction,
+        "divisions_type2": 40.0 * fraction,
+        "mortality_colicin": 10.0 * fraction,
+        "mortality_lysis": 5.0 * fraction,
+        "sos_inductions": 0.0,
+        "phage_inductions": 0.0,
+        "prophage_inductions": 0.0,
+        "prophage_lytic_kills": 0.0,
+        "virions_released": 0.0,
+        "outflow_dilution": 0.0,
+        "mean_carbon": 0.005,
+        "mean_iron": 0.0001,
+        "mean_receptor_btub": 1.0,
+        "mean_receptor_fepa": 2.0,
+        "mean_receptor_cira": 2.0,
+        "mean_mu_type1": 0.0001,
+        "mean_mu_type2": 0.0001,
+    }
+
+
+def test_summarize_series_integrates_and_estimates_late_ratio_slope() -> None:
+    collector = _collector()
+    series = [
+        _series_row(0.0, 100.0, 100.0, 0),
+        _series_row(3600.0, 200.0, 100.0, 60),
+        _series_row(7200.0, 400.0, 100.0, 120),
+    ]
+    meta = {
+        "arm": "arm",
+        "array_index": 0,
+        "confirmation_block": "corrinoid_bridge_legacy",
+        "effective_b12_label": "eff1pM",
+        "effective_b12_mol_m3": 1e-9,
+        "corrinoid_analog_kd_ratio": 4430.0,
+        "iron_mode": "normal",
+        "iron_conc_mol_m3": None,
+        "treatment": "producer",
+        "seed": 1,
+        "sos_mode": "legacy",
+        "matched_horizon_s": 7200.0,
+    }
+    provenance = {
+        "termination_cause": "horizon_reached",
+        "termination_time": 7200.0,
+        "termination_step": 120,
+        "termination_wall_seconds": 10.0,
+        "completed_total_time": 1.0,
+        "git_sha": "abc",
+        "halt_density_cells_per_mL": 0.0,
+    }
+
+    row = collector.summarize_series(meta, series, provenance)
+
+    assert row["status"] == "complete"
+    assert row["producer_hours"] == pytest.approx(450.0)
+    assert row["sensitive_hours"] == pytest.approx(200.0)
+    assert row["kills_per_sensitive_hour"] == pytest.approx(0.05)
+    assert row["lysis_per_producer_hour"] == pytest.approx(5.0 / 450.0)
+    assert row["tail_median_log10_ratio"] == pytest.approx(0.3010299956639812)
+    assert row["late_slope_dec_per_h"] == pytest.approx(0.3010299956639812)
+    assert row["late_window_kills"] == pytest.approx(10.0)
+    assert row["late_window_lyses"] == pytest.approx(5.0)
+
+
+def test_time_series_gzip_is_deterministic_and_compact(tmp_path) -> None:
+    collector = _collector()
+    row = {**_series_row(300.0, 100.0, 100.123456789, 5), "arm": "arm"}
+    first = tmp_path / "first.csv.gz"
+    second = tmp_path / "second.csv.gz"
+
+    collector.write_series_gzip(first, [row])
+    collector.write_series_gzip(second, [row])
+
+    assert first.read_bytes() == second.read_bytes()
+    text = gzip.decompress(first.read_bytes()).decode()
+    assert "100.12346" in text
+    assert "100.123456789" not in text
+
+
+def test_committed_snapshot_shape() -> None:
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    snapshot = repo_root / "experiments" / "spec14_sec8" / "workstream2a_v2_snapshot"
+    with (snapshot / "per_arm_summary.csv").open(newline="") as handle:
+        summary_rows = list(csv.DictReader(handle))
+    with gzip.open(snapshot / "time_series.csv.gz", "rt", newline="") as handle:
+        series_rows = sum(1 for _ in csv.DictReader(handle))
+
+    assert len(summary_rows) == 280
+    assert len({row["arm"] for row in summary_rows}) == 280
+    assert series_rows == 280 * 289
