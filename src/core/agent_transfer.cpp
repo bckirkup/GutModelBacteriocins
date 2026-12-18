@@ -366,6 +366,73 @@ void append_bytes(std::vector<char>& buf, const T& value) {
   }
 }
 
+enum class TransferFormat : uint8_t { LegacyV1, PreCarbon2V2, CurrentV3 };
+
+struct TransferHeader {
+  TransferFormat format = TransferFormat::LegacyV1;
+  int32_t count = 0;
+};
+
+TransferHeader read_transfer_header(const std::vector<char>& buf,
+                                    size_t& offset) {
+  TransferHeader header;
+  if (buf.size() < sizeof(int32_t)) return header;
+  int32_t first = 0;
+  std::memcpy(&first, buf.data() + offset, sizeof(first));
+  offset += sizeof(first);
+  header.count = first;
+  if (first != kAgentTransferV2Magic && first != kAgentTransferV3Magic) {
+    return header;
+  }
+  if (offset + sizeof(int32_t) > buf.size()) {
+    header.count = 0;
+    return header;
+  }
+  header.format = first == kAgentTransferV2Magic
+      ? TransferFormat::PreCarbon2V2 : TransferFormat::CurrentV3;
+  std::memcpy(&header.count, buf.data() + offset, sizeof(header.count));
+  offset += sizeof(header.count);
+  return header;
+}
+
+bool read_transfer_data(const std::vector<char>& buf, size_t& offset,
+                        TransferFormat format, AgentTransferData& out) {
+  if (format == TransferFormat::CurrentV3) {
+    if (offset + sizeof(AgentTransferData) > buf.size()) return false;
+    std::memcpy(&out, buf.data() + offset, sizeof(out));
+    offset += sizeof(out);
+    return true;
+  }
+  if (format == TransferFormat::PreCarbon2V2) {
+    if (offset + sizeof(AgentTransferDataV2) > buf.size()) return false;
+    AgentTransferDataV2 old{};
+    std::memcpy(&old, buf.data() + offset, sizeof(old));
+    offset += sizeof(old);
+    out = upgrade_v2_transfer(old);
+    return true;
+  }
+  if (offset + sizeof(LegacyAgentTransferData) > buf.size()) return false;
+  LegacyAgentTransferData legacy{};
+  std::memcpy(&legacy, buf.data() + offset, sizeof(legacy));
+  offset += sizeof(legacy);
+  out = upgrade_legacy_transfer(legacy);
+  return true;
+}
+
+bool read_bi_transfer_data(const std::vector<char>& buf, size_t& offset,
+                           int32_t count,
+                           std::vector<BIClusterTransferData>& out) {
+  if (count < 0) return false;
+  out.resize(static_cast<size_t>(count));
+  for (int32_t k = 0; k < count; ++k) {
+    if (offset + sizeof(BIClusterTransferData) > buf.size()) return false;
+    std::memcpy(&out[static_cast<size_t>(k)], buf.data() + offset,
+                sizeof(BIClusterTransferData));
+    offset += sizeof(BIClusterTransferData);
+  }
+  return true;
+}
+
 }  // namespace
 
 void agent_transfer_serialize(const std::vector<Agent>& agents,
@@ -388,60 +455,20 @@ void agent_transfer_serialize(const std::vector<Agent>& agents,
 
 std::vector<Agent> agent_transfer_deserialize(const std::vector<char>& buf) {
   std::vector<Agent> result;
-  if (buf.size() < sizeof(int32_t)) return result;
   size_t offset = 0;
-  int32_t header = 0;
-  std::memcpy(&header, buf.data() + offset, sizeof(header));
-  offset += sizeof(header);
+  const TransferHeader header = read_transfer_header(buf, offset);
+  if (header.count <= 0) return result;
 
-  enum class TransferFormat : uint8_t { LegacyV1, PreCarbon2V2, CurrentV3 };
-  TransferFormat format = TransferFormat::LegacyV1;
-  int32_t count = header;
-  if (header == kAgentTransferV2Magic || header == kAgentTransferV3Magic) {
-    if (offset + sizeof(int32_t) > buf.size()) return result;
-    format = header == kAgentTransferV2Magic
-        ? TransferFormat::PreCarbon2V2 : TransferFormat::CurrentV3;
-    std::memcpy(&count, buf.data() + offset, sizeof(count));
-    offset += sizeof(count);
-  }
-  if (count <= 0) return result;
-
-  result.reserve(static_cast<size_t>(count));
-  for (int32_t i = 0; i < count; ++i) {
-    AgentTransferData d{};
-    if (format == TransferFormat::CurrentV3) {
-      if (offset + sizeof(AgentTransferData) > buf.size()) break;
-      std::memcpy(&d, buf.data() + offset, sizeof(d));
-      offset += sizeof(d);
-    } else if (format == TransferFormat::PreCarbon2V2) {
-      if (offset + sizeof(AgentTransferDataV2) > buf.size()) break;
-      AgentTransferDataV2 old{};
-      std::memcpy(&old, buf.data() + offset, sizeof(old));
-      offset += sizeof(old);
-      d = upgrade_v2_transfer(old);
-    } else {
-      if (offset + sizeof(LegacyAgentTransferData) > buf.size()) break;
-      LegacyAgentTransferData leg{};
-      std::memcpy(&leg, buf.data() + offset, sizeof(leg));
-      offset += sizeof(leg);
-      d = upgrade_legacy_transfer(leg);
+  result.reserve(static_cast<size_t>(header.count));
+  for (int32_t i = 0; i < header.count; ++i) {
+    AgentTransferData data{};
+    if (!read_transfer_data(buf, offset, header.format, data)) break;
+    std::vector<BIClusterTransferData> bi_data;
+    if (!read_bi_transfer_data(
+            buf, offset, data.genome.num_bi_loci, bi_data)) {
+      break;
     }
-    if (d.genome.num_bi_loci < 0) break;
-
-    std::vector<BIClusterTransferData> bi_data(
-        static_cast<size_t>(d.genome.num_bi_loci));
-    bool truncated = false;
-    for (int32_t k = 0; k < d.genome.num_bi_loci; ++k) {
-      if (offset + sizeof(BIClusterTransferData) > buf.size()) {
-        truncated = true;
-        break;
-      }
-      std::memcpy(&bi_data[static_cast<size_t>(k)], buf.data() + offset,
-                  sizeof(BIClusterTransferData));
-      offset += sizeof(BIClusterTransferData);
-    }
-    if (truncated) break;
-    result.push_back(unpack_agent(d, bi_data.data()));
+    result.push_back(unpack_agent(data, bi_data.data()));
   }
   return result;
 }
