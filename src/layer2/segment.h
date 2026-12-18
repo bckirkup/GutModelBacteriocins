@@ -268,6 +268,10 @@ class MucusSegment {
   // trajectory must be identical for any permutation.
   void permute_patch_order_for_testing(const std::vector<Int>& order);
 
+  // Test-only readback of the effective Layer-2 receptor-ligand concentration
+  // after Layer-3 region inheritance/override resolution.
+  [[nodiscard]] Real colicin_ligand_conc_mol_m3_for_testing() const;
+
   // Layer-3 coupling hooks (all inert in standalone Layer-2 runs).
   // Override the contraction frequency for subsequent steps (rate < 0
   // restores the config value); the chain driver uses this to apply

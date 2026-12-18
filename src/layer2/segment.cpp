@@ -1802,6 +1802,10 @@ uint64_t MucusSegment::fingerprint() const {
   return h;
 }
 
+Real MucusSegment::colicin_ligand_conc_mol_m3_for_testing() const {
+  return cfg_->layer2.colicin_ligand_conc_mol_m3;
+}
+
 void MucusSegment::permute_patch_order_for_testing(
     const std::vector<Int>& order) {
   if (order.size() != order_.size()) {

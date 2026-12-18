@@ -547,10 +547,12 @@ void ColonicChain::resolve_common_config(const SimulationConfig& cfg) {
     if (!rc.has_ligand_b12 && rc.ligand_b12_mol_m3 == kDefaultB12MolM3 &&
         (c.has_ligand_b12 || c.ligand_b12_mol_m3 != kDefaultB12MolM3)) {
       rc.ligand_b12_mol_m3 = c.ligand_b12_mol_m3;
+      rc.has_ligand_b12 = c.has_ligand_b12;
     }
     if (!rc.has_ligand_iron && rc.ligand_iron_mol_m3 == kDefaultIronMolM3 &&
         (c.has_ligand_iron || c.ligand_iron_mol_m3 != kDefaultIronMolM3)) {
       rc.ligand_iron_mol_m3 = c.ligand_iron_mol_m3;
+      rc.has_ligand_iron = c.has_ligand_iron;
     }
   }
   validate_config();

@@ -768,6 +768,20 @@ void test_layer3_json_override_precedence() {
             "unset region must inherit global ligand_iron_mol_m3");
     }
   }
+  SimulationConfig explicit_global_default = make_option_b_chain_config(4, 3600.0);
+  explicit_global_default.layer2.colicin_ligand_conc_mol_m3 = 3.0e-9;
+  explicit_global_default.layer3.ligand_b12_mol_m3 = 1.0e-9;
+  explicit_global_default.layer3.has_ligand_b12 = true;
+  ColonicChain default_chain;
+  default_chain.init(explicit_global_default);
+  for (Int i = 0; i < 3; ++i) {
+    check(std::abs(default_chain.region(i).segment
+                       .colicin_ligand_conc_mol_m3_for_testing() - 1.0e-9)
+              <= 1.0e-18,
+          "explicit global ligand override back to the built-in default must "
+          "reach each region's Layer-2 ecology");
+  }
+
   std::cout << "  PASS (regional overrides preserved in both JSON key orders)\n";
 }
 
