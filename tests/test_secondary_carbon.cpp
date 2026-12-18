@@ -9,6 +9,7 @@
 #include "config_json.h"
 #include "config_test_helpers.h"
 #include "error.h"
+#include "fix_metabolism.h"
 #include "hdf5_writer.h"
 #include "input_parser.h"
 #include "mechanism_capability.h"
@@ -20,6 +21,7 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -266,6 +268,21 @@ void test_parser_defaults_and_validation() {
   assert_throws_config_error("bad_bc_neg", R"({"carbon2.boundary_conc": -0.1})");
   assert_throws_config_error("bad_init_neg", R"({"carbon2.initial_conc": -0.1})");
   assert_throws_config_error("bad_diff_neg", R"({"carbon2.diffusivity": -1.0e-10})");
+  assert_throws_config_error("bad_diff_zero_spatial", R"({
+    "carbon2.enabled": true,
+    "carbon2.diffusivity": 0.0
+  })");
+  {
+    ScopedConfigFile f("gutibm_test_secondary_carbon_zero_diff_bulk.json", R"({
+      "carbon_bulk_chemostat_mode": true,
+      "carbon_z_gradient": false,
+      "carbon2.enabled": true,
+      "carbon2.diffusivity": 0.0
+    })");
+    const SimulationConfig cfg = InputParser::parse(f.path());
+    assert(cfg.carbon2.enabled);
+    assert(cfg.carbon2.diffusivity == 0.0);
+  }
   assert_throws_config_error("bad_eb", R"({"carbon2.epithelial_boundary": "invalid"})");
   assert_throws_config_error("bad_robin_zero_k", R"({
     "carbon2.enabled": true,
@@ -554,6 +571,104 @@ void test_spatial_3d_pde_selectivity_and_stoichiometry(
             << ", rel_stoich_err=" << rel_stoich_err << ")\n";
 }
 
+
+void test_newborn_does_not_claim_neighbor_carbon2_delivery() {
+  constexpr Real dt = 30.0;
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = 5.0, .c1_init = 5.0, .c2_enabled = true,
+       .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = false,
+       .uptake_limit = "delivery"});
+  cfg.domain.hi = {20.0e-6, 20.0e-6, 20.0e-6};
+  cfg.domain.grid_dx = 5.0e-6;
+  cfg.initial_population.z_min = 5.0e-6;
+  cfg.initial_population.z_max = 15.0e-6;
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.initial_strains = {make_strain(2, 2, 5.5e-4, 1.0)};
+  cfg.time.bio_dt = dt;
+  cfg.time.total_time = dt;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.agents().size() == 2);
+  const Real initial_mass =
+      sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
+  Agent& parent = sim.agents()[0];
+  Agent& neighbor = sim.agents()[1];
+  parent.x = {7.5e-6, 7.5e-6, 7.5e-6};
+  neighbor.x = {12.5e-6, 7.5e-6, 7.5e-6};
+  parent.biomass = 2.1 * initial_mass;
+  neighbor.biomass = 0.9 * initial_mass;
+  const int64_t neighbor_tag = neighbor.identity.tag;
+  for (Agent& agent : sim.agents()) {
+    Int ix = 0;
+    Int iy = 0;
+    Int iz = 0;
+    sim.domain().pos_to_grid(agent.x, ix, iy, iz);
+    agent.grid_cell = sim.domain().cell_index(ix, iy, iz);
+  }
+
+  FixMetabolism fix(sim, sim.config().fixes.metabolism);
+  fix.compute(dt);
+  assert(sim.agents().size() == 3);
+
+  Agent* daughter = nullptr;
+  for (Agent& agent : sim.agents()) {
+    if (agent.genome.generation == 1) daughter = &agent;
+  }
+  assert(daughter != nullptr);
+  assert(daughter->pending_growth_carbon2 == 0.0);
+  assert(daughter->pending_carbon2_funding == 0.0);
+
+  Agent* neighbor_after = nullptr;
+  for (Agent& agent : sim.agents()) {
+    if (agent.identity.tag == neighbor_tag) neighbor_after = &agent;
+  }
+  assert(neighbor_after != nullptr);
+  const Real neighbor_requested = neighbor_after->pending_carbon2_funding;
+  assert(neighbor_requested > 0.0);
+  daughter->x = neighbor_after->x;
+  daughter->grid_cell = neighbor_after->grid_cell;
+
+  sim.chemical_field().apply_diffusion(sim.domain(), dt);
+  fix.post_chemistry(dt);
+
+  assert(daughter->pending_carbon2_funding == 0.0);
+  assert(neighbor_after->pending_carbon2_funding
+         > 0.95 * neighbor_requested);
+  std::cout << "  test_newborn_does_not_claim_neighbor_carbon2_delivery: PASSED"
+            << " (neighbor_fraction="
+            << neighbor_after->pending_carbon2_funding / neighbor_requested << ")\n";
+}
+
+void test_carbon2_delivery_zero_realization_trips_closure_guard() {
+  SimulationConfig cfg = make_carbon2_base(
+      {.c1_feed = 5.0, .c1_init = 5.0, .c2_enabled = true,
+       .c2_feed = 5.0, .c2_init = 5.0, .bulk_chemostat = false,
+       .uptake_limit = "delivery"});
+  cfg.fixes.metabolism.division_threshold = 1.0e9;
+  cfg.initial_strains = {make_strain(2, 8, 5.5e-4, 1.0)};
+  cfg.closure.enforce_delivery_realization = true;
+  cfg.closure.zero_realization_grace_steps = 1;
+  cfg.time.total_time = 300.0;
+  // Positive but denormal diffusivity underflows the delivery ceiling to
+  // exactly zero. Primary carbon remains funded, so only the independent
+  // carbon2 counter can trip the closure guard.
+  cfg.carbon2.diffusivity = std::numeric_limits<Real>::denorm_min();
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  const int status = sim.run();
+  assert(status == 1);
+  assert(sim.termination_cause() == TerminationCause::ClosureViolation);
+  assert(sim.step_count() == 2);
+  assert(sim.termination_detail().find("species=carbon2")
+         != std::string::npos);
+  std::cout << "  test_carbon2_delivery_zero_realization_trips_closure_guard: PASSED"
+            << " (detail=" << sim.termination_detail() << ")\n";
+}
+
 #ifdef GUTIBM_HDF5
 void test_hdf5_checkpoint_round_trip() {
   struct ScopedH5File {
@@ -635,6 +750,8 @@ int main() {
   test_private_niche_selectivity_chemostat();
   test_spatial_3d_pde_selectivity_and_stoichiometry("delivery");
   test_spatial_3d_pde_selectivity_and_stoichiometry("sherwood");
+  test_newborn_does_not_claim_neighbor_carbon2_delivery();
+  test_carbon2_delivery_zero_realization_trips_closure_guard();
 #ifdef GUTIBM_HDF5
   test_hdf5_checkpoint_round_trip();
 #endif

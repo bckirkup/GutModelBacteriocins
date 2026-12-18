@@ -1082,6 +1082,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     }
   }
   if (cfg.carbon2.enabled) {
+    if (!cfg.carbon_bulk_chemostat_mode && cfg.carbon2.diffusivity <= 0.0) {
+      throw ConfigError(
+          "carbon2.diffusivity must be positive when carbon2.enabled=true "
+          "outside carbon.bulk_chemostat_mode");
+    }
     if (const Int carbon2_idx =
             find_chemical_spec(cfg.chemicals, species::CARBON2);
         carbon2_idx >= 0) {

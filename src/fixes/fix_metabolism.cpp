@@ -756,8 +756,8 @@ bool line_search_two_carbon_step(
     const TwoCarbonPoint trial{
         std::clamp(pt.c1 + step * delta.c1, 0.0, bounds.c1_hi),
         std::clamp(pt.c2 + step * delta.c2, 0.0, bounds.c2_hi)};
-    const auto sys = eval_two_carbon_system(trial, bounds, p, groups);
-    if (std::abs(sys.f1) + std::abs(sys.f2) < norm0) {
+    if (const auto sys = eval_two_carbon_system(trial, bounds, p, groups);
+        std::abs(sys.f1) + std::abs(sys.f2) < norm0) {
       pt = trial;
       return true;
     }
@@ -1111,7 +1111,7 @@ const TwoSubIntegrals& get_or_compute_two_sub_integrals(
   if (const auto it = cache.find(key); it != cache.end()) {
     return it->second;
   }
-  const auto [km_c1, g, u2] = key;
+  const auto& [km_c1, g, u2] = key;
   TwoSubIntegrals out;
   for (const auto& pt : traj) {
     const CarbonSplit sp = compute_carbon_split(
@@ -1261,8 +1261,8 @@ void FixMetabolism::compute_bulk_chemostat(Real dt) {
   std::vector<BulkCarbonGroup> groups;
   groups.reserve(global_groups.size());
   for (const auto& [key, ym] : global_groups) {
-    groups.emplace_back(BulkCarbonGroup{
-        std::get<0>(key), std::get<1>(key), ym / total_volume});
+    groups.emplace_back(
+        std::get<0>(key), std::get<1>(key), ym / total_volume);
   }
 
   const BulkSubstepSchedule sched = make_bulk_substep_schedule(
@@ -1358,9 +1358,9 @@ void FixMetabolism::compute_bulk_chemostat_two_substrate(Real dt) {
   std::vector<BulkTwoCarbonGroup> groups;
   groups.reserve(global_groups.size());
   for (const auto& [key, ym] : global_groups) {
-    groups.emplace_back(BulkTwoCarbonGroup{
+    groups.emplace_back(
         std::get<0>(key), std::get<1>(key), std::get<2>(key),
-        ym / total_volume});
+        ym / total_volume);
   }
 
   const BulkSubstepSchedule sched = make_bulk_substep_schedule(
@@ -2085,6 +2085,12 @@ void FixMetabolism::perform_divisions() {
         daughter.pending_oxygen_ceiling = 0.0;
         daughter.pending_oxygen_funding = 0.0;
       }
+      // Carbon2 requests are likewise deposited once, at the parent's
+      // pre-division support. A daughter may move into another voxel before
+      // commit, so inheriting that request would dilute a neighbor's funding.
+      daughter.pending_growth_carbon2 = 0.0;
+      daughter.pending_carbon2_ceiling = 0.0;
+      daughter.pending_carbon2_funding = 0.0;
       daughter.identity.tag = agents.next_tag();
       daughter.genome.parent_id = a.identity.tag;
       daughter.genome.generation = a.genome.generation + 1;

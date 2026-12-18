@@ -436,6 +436,7 @@ class Simulation {
   uint64_t robin_table_evictions_baseline_ = 0;
   uint64_t robin_table_identity_baseline_ = 0;
   Int zero_realization_steps_ = 0;
+  Int zero_realization_steps_carbon2_ = 0;
 
   // Spec 13 Layer-2 coupling hooks (null = disabled).
   AgentHook departure_hook_;

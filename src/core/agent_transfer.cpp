@@ -88,6 +88,7 @@ struct AgentGenomeXfer {
 };
 
 constexpr int32_t kAgentTransferV2Magic = -2;
+constexpr int32_t kAgentTransferV3Magic = -3;
 
 struct LegacyAgentLifecycleXfer {
   int32_t state;
@@ -108,6 +109,15 @@ struct LegacyAgentTransferData {
   AgentGenomeXfer genome;
 };
 
+struct AgentTransferDataV2 {
+  AgentIdentityXfer identity;
+  AgentSpatialXfer spatial;
+  LegacyAgentMetabolismXfer metabolism;
+  AgentLifecycleXfer lifecycle;
+  AgentMotilityXfer motility;
+  AgentGenomeXfer genome;
+};
+
 struct AgentTransferData {
   AgentIdentityXfer identity;
   AgentSpatialXfer spatial;
@@ -117,11 +127,16 @@ struct AgentTransferData {
   AgentGenomeXfer genome;
 };
 
+void copy_legacy_metabolism(
+    AgentMetabolismXfer& out, const LegacyAgentMetabolismXfer& in) {
+  out.base = in;
+}
+
 AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   AgentTransferData d{};
   d.identity = leg.identity;
   d.spatial = leg.spatial;
-  d.metabolism.base = leg.metabolism;
+  copy_legacy_metabolism(d.metabolism, leg.metabolism);
   d.metabolism.can_utilize_carbon2 = 0.0;
   d.lifecycle.state = leg.lifecycle.state;
   d.lifecycle.age = leg.lifecycle.age;
@@ -136,6 +151,18 @@ AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   d.lifecycle.prophage_induced = 0;
   d.motility = leg.motility;
   d.genome = leg.genome;
+  return d;
+}
+
+AgentTransferData upgrade_v2_transfer(const AgentTransferDataV2& old) {
+  AgentTransferData d{};
+  d.identity = old.identity;
+  d.spatial = old.spatial;
+  copy_legacy_metabolism(d.metabolism, old.metabolism);
+  d.metabolism.can_utilize_carbon2 = 0.0;
+  d.lifecycle = old.lifecycle;
+  d.motility = old.motility;
+  d.genome = old.genome;
   return d;
 }
 
@@ -344,7 +371,7 @@ void append_bytes(std::vector<char>& buf, const T& value) {
 void agent_transfer_serialize(const std::vector<Agent>& agents,
                               std::vector<char>& buf) {
   buf.clear();
-  append_bytes(buf, kAgentTransferV2Magic);
+  append_bytes(buf, kAgentTransferV3Magic);
   auto count = static_cast<int32_t>(agents.size());
   append_bytes(buf, count);
   for (const auto& a : agents) {
@@ -367,23 +394,31 @@ std::vector<Agent> agent_transfer_deserialize(const std::vector<char>& buf) {
   std::memcpy(&header, buf.data() + offset, sizeof(header));
   offset += sizeof(header);
 
-  bool v2_format = false;
+  enum class TransferFormat : uint8_t { LegacyV1, PreCarbon2V2, CurrentV3 };
+  TransferFormat format = TransferFormat::LegacyV1;
   int32_t count = header;
-  if (header == kAgentTransferV2Magic) {
+  if (header == kAgentTransferV2Magic || header == kAgentTransferV3Magic) {
     if (offset + sizeof(int32_t) > buf.size()) return result;
+    format = header == kAgentTransferV2Magic
+        ? TransferFormat::PreCarbon2V2 : TransferFormat::CurrentV3;
     std::memcpy(&count, buf.data() + offset, sizeof(count));
     offset += sizeof(count);
-    v2_format = true;
   }
   if (count <= 0) return result;
 
   result.reserve(static_cast<size_t>(count));
   for (int32_t i = 0; i < count; ++i) {
     AgentTransferData d{};
-    if (v2_format) {
+    if (format == TransferFormat::CurrentV3) {
       if (offset + sizeof(AgentTransferData) > buf.size()) break;
       std::memcpy(&d, buf.data() + offset, sizeof(d));
       offset += sizeof(d);
+    } else if (format == TransferFormat::PreCarbon2V2) {
+      if (offset + sizeof(AgentTransferDataV2) > buf.size()) break;
+      AgentTransferDataV2 old{};
+      std::memcpy(&old, buf.data() + offset, sizeof(old));
+      offset += sizeof(old);
+      d = upgrade_v2_transfer(old);
     } else {
       if (offset + sizeof(LegacyAgentTransferData) > buf.size()) break;
       LegacyAgentTransferData leg{};
