@@ -499,6 +499,139 @@ void test_funded_respiration_and_anaerobic_maintenance_parity() {
   }
   std::cout << "  test_funded_respiration_and_anaerobic_maintenance_parity: PASSED\n";
 }
+
+SimulationConfig make_bulk_chemostat_ambient_oxygen_config() {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.seed = 20260418;
+  cfg.hdf5.enabled = false;
+  cfg.profile_steps = false;
+  cfg.time.total_time = 60.0;
+  cfg.time.bio_dt = 60.0;
+  cfg.time.output_interval = 60.0;
+  cfg.domain.lo = {0.0, 0.0, 0.0};
+  cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+  cfg.domain.grid_dx = 25.0e-6;
+  cfg.domain.hash_cell_size = 25.0e-6;
+  cfg.carbon_bulk_chemostat_mode = true;
+  cfg.carbon_boundary_conc = 5.0;
+  cfg.carbon_initial_conc = 5.0;
+  cfg.culture_dilution_rate = 0.0;
+  cfg.fixes.metabolism.uptake_limit = "none";
+  cfg.fixes.metabolism.uptake_limit_mode = UptakeLimitMode::None;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.chem_env.siderophore.enabled = false;
+  cfg.vbf.mucin_liberation = 0.0;
+  cfg.vbf.carbon_sink_vmax = 0.0;
+  cfg.vbf.agent_carbon_coupling = 0.0;
+  cfg.vbf.nutrient_sink = 0.0;
+  cfg.chem_env.oxygen.enabled = true;
+  cfg.chem_env.oxygen.delivery_uptake_enabled = false;
+  cfg.chem_env.oxygen.metabolic_switch_enabled = false;
+  cfg.chem_env.oxygen.boost_max = 0.0;
+  cfg.chem_env.oxygen.D_free = 0.0;
+  cfg.chem_env.oxygen.epithelial_conc = 1.0;
+  cfg.chem_env.oxygen.q_consumption = 2.0e-14;
+  cfg.chem_env.oxygen.q_maintenance = 0.0;
+  cfg.chem_env.oxygen.vbf_sink = 0.0;
+  cfg.oxygen_epithelial_boundary = "flux";
+  cfg.oxygen_epithelial_flux = 0.0;
+  cfg.oxygen_z_gradient_enabled = false;
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.crypts_enabled = false;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.enabled_fixes = {"metabolism"};
+  cfg.initial_population.placement = "z_slab";
+  cfg.initial_population.z_min = 5.0e-6;
+  cfg.initial_population.z_max = 95.0e-6;
+  cfg.initial_population.async_cell_cycle = false;
+  cfg.initial_strains.clear();
+  SimulationConfig::InitialStrain strain;
+  strain.type = 1;
+  strain.count = 4;
+  strain.mu_max = 2.0e-3;
+  strain.plasmids = {};
+  cfg.initial_strains.push_back(strain);
+  for (auto& chemical : cfg.chemicals) {
+    if (chemical.name == species::CARBON) {
+      chemical.z_gradient_enabled = false;
+      chemical.initial_conc = 5.0;
+      chemical.boundary_conc = 5.0;
+      chemical.bulk_chemostat_mode = true;
+    }
+  }
+  return cfg;
+}
+
+void prepare_bulk_oxygen_and_predivision(Simulation& simulation) {
+  for (Int i = 0; i < simulation.agents().size(); ++i) {
+    Agent& agent = simulation.agents()[i];
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    agent.biomass *= 1.95;
+    agent.mass = agent.biomass;
+    const Real volume = agent.biomass / CELL_DENSITY_DEFAULT;
+    agent.radius = std::cbrt(3.0 * volume / (4.0 * PI));
+    agent.outer_radius = agent.radius * 1.05;
+  }
+  const Int oxygen = simulation.chemical_field().find(species::OXYGEN);
+  assert(oxygen >= 0);
+  auto& conc = simulation.chemical_field().mutable_species_concentration(oxygen);
+  std::ranges::fill(conc, 1.0);
+}
+
+Simulation run_bulk_ambient_oxygen_step(SimulationConfig config, bool gpu) {
+  config.gpu.enabled = gpu;
+  Simulation simulation;
+  simulation.init(config);
+  if (gpu) assert(simulation.gpu_active());
+  prepare_bulk_oxygen_and_predivision(simulation);
+  simulation.step(60.0);
+  return simulation;
+}
+
+Real total_species_mass(const Simulation& simulation, const char* name) {
+  const auto& chem = simulation.chemical_field();
+  const Int index = chem.find(name);
+  assert(index >= 0);
+  Real total = 0.0;
+  for (Int cell = 0; cell < chem.global_ncells(); ++cell) {
+    if (!chem.owns_global_cell(cell)) continue;
+    total += chem.conc_global(index, cell);
+  }
+  return total * simulation.domain().cell_volume();
+}
+
+void test_bulk_chemostat_ambient_oxygen_host_fallback() {
+  const SimulationConfig config = make_bulk_chemostat_ambient_oxygen_config();
+  Simulation cpu = run_bulk_ambient_oxygen_step(config, false);
+  Simulation gpu = run_bulk_ambient_oxygen_step(config, true);
+
+  assert(cpu.agents().size() > 4);
+  assert(gpu.agents().size() == cpu.agents().size());
+  assert(total_mu(cpu) > 0.0);
+  const Real initial_mass = cpu.chemical_field().global_ncells()
+      * cpu.domain().cell_volume() * 1.0;
+  const Real cpu_mass = total_species_mass(cpu, species::OXYGEN);
+  const Real gpu_mass = total_species_mass(gpu, species::OXYGEN);
+  const Real cpu_consumed = initial_mass - cpu_mass;
+  const Real gpu_consumed = initial_mass - gpu_mass;
+  assert(cpu_consumed > 1.0e-6 * initial_mass);
+  assert(gpu_consumed > 1.0e-6 * initial_mass);
+  const Real scale = std::max({std::abs(cpu_mass), std::abs(gpu_mass), 1.0e-30});
+  const Real rel_diff = std::abs(cpu_mass - gpu_mass) / scale;
+  std::cerr << "[gpu_diag][gpu_uptake_limit][bulk_o2_host_fallback]"
+            << " cpu_mass=" << format_real(cpu_mass)
+            << " gpu_mass=" << format_real(gpu_mass)
+            << " cpu_consumed=" << format_real(cpu_consumed)
+            << " gpu_consumed=" << format_real(gpu_consumed)
+            << " rel_diff=" << format_real(rel_diff) << "\n";
+  assert(rel_diff <= 1.0e-8);
+  std::cout << "  test_bulk_chemostat_ambient_oxygen_host_fallback: PASSED\n";
+}
 #endif
 
 }  // namespace
@@ -517,6 +650,7 @@ int main() {
   test_none_mode_parity_and_absence_of_limitation();
   test_delivery_device_parity_and_provenance();
   test_funded_respiration_and_anaerobic_maintenance_parity();
+  test_bulk_chemostat_ambient_oxygen_host_fallback();
   std::cout << "GPU uptake limitation parity tests passed.\n";
   return 0;
 #endif

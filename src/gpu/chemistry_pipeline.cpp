@@ -64,7 +64,7 @@ ChemistryPipelineResult run_chemistry_pipeline(ChemistryPipelineInput& in, Real 
   }
 
   bool oxygen_on_gpu = false;
-  if (in.gpu_active) {
+  if (in.gpu_active && !in.bulk_chemostat_mode) {
     oxygen_on_gpu = gpu_solve_nutrient_depletion(
         in.agents_gpu, in.num_agents, in.chem_gpu, in.chem,
         in.oxygen, in.domain);
