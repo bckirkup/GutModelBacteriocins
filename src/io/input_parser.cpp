@@ -895,7 +895,8 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     if (const Int carbon =
             find_chemical_spec(cfg.chemicals, species::CARBON);
         carbon >= 0) {
-      cfg.chemicals[static_cast<size_t>(carbon)].delivery_enabled = true;
+      cfg.chemicals[static_cast<size_t>(carbon)].delivery_enabled =
+          !cfg.carbon_bulk_chemostat_mode;
     }
     if (cfg.chem_env.oxygen.delivery_uptake_enabled) {
       const Int oxygen = find_chemical_spec(cfg.chemicals, species::OXYGEN);
@@ -940,6 +941,28 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
           find_chemical_spec(cfg.chemicals, species::CARBON);
       carbon_idx >= 0) {
     auto& carbon = cfg.chemicals[static_cast<size_t>(carbon_idx)];
+    carbon.bulk_chemostat_mode = cfg.carbon_bulk_chemostat_mode;
+    if (cfg.carbon_initial_conc.has_value()) {
+      if (!std::isfinite(*cfg.carbon_initial_conc)
+          || *cfg.carbon_initial_conc < 0.0) {
+        throw ConfigError(
+            "config key 'carbon.initial_conc' must be finite and non-negative");
+      }
+      carbon.initial_conc = *cfg.carbon_initial_conc;
+    }
+    if (cfg.carbon_bulk_chemostat_mode) {
+      if (!std::isfinite(cfg.carbon_boundary_conc)
+          || cfg.carbon_boundary_conc < 0.0) {
+        throw ConfigError(
+            "carbon.boundary_conc must be finite and non-negative in "
+            "carbon.bulk_chemostat_mode");
+      }
+      if (carbon.z_gradient_enabled) {
+        throw ConfigError(
+            "carbon.bulk_chemostat_mode cannot be combined with "
+            "carbon_z_gradient=true");
+      }
+    }
     configure_epithelial_boundary(
         carbon, "carbon", "carbon.epithelial_boundary",
         cfg.carbon_epithelial_boundary,
@@ -1250,9 +1273,36 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
     for (auto& c : cfg.chemicals) {
       if (c.name == species::CARBON) {
         c.boundary_conc = cfg.carbon_boundary_conc;
-        if (cfg.carbon_z_amplitude <= 0.0) {
+        if (!cfg.carbon_initial_conc.has_value()
+            && cfg.carbon_z_amplitude <= 0.0) {
           c.initial_conc = cfg.carbon_boundary_conc;
         }
+        return true;
+      }
+    }
+    return true;
+  }
+  if (key == "carbon.initial_conc" || key == "carbon_initial_conc") {
+    const Real conc = parse_config_real(key, val);
+    if (!std::isfinite(conc) || conc < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be finite and non-negative");
+    }
+    cfg.carbon_initial_conc = conc;
+    for (auto& c : cfg.chemicals) {
+      if (c.name == species::CARBON) {
+        c.initial_conc = conc;
+        return true;
+      }
+    }
+    return true;
+  }
+  if (key == "carbon.bulk_chemostat_mode"
+      || key == "carbon_bulk_chemostat_mode") {
+    cfg.carbon_bulk_chemostat_mode = parse_bool_config(val);
+    for (auto& c : cfg.chemicals) {
+      if (c.name == species::CARBON) {
+        c.bulk_chemostat_mode = cfg.carbon_bulk_chemostat_mode;
         return true;
       }
     }
@@ -1773,6 +1823,11 @@ bool apply_initial_population_key(SimulationConfig& cfg,
       || key == "initial_population_anatomic_outer_extent") {
     cfg.initial_population.anatomic_outer_extent =
         parse_config_real(key, val);
+    return true;
+  }
+  if (key == "initial_population.async_cell_cycle"
+      || key == "initial_population_async_cell_cycle") {
+    cfg.initial_population.async_cell_cycle = parse_bool_config(val);
     return true;
   }
   return false;

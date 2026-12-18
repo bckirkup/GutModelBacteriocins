@@ -49,6 +49,8 @@ void apply_carbon_source(ChemicalField& chem, Int cell,
                          VbfFluxTotals* totals,
                          Real cell_volume,
                          Real dt) {
+  const bool bulk_carbon =
+      ctx.idx.carbon >= 0 && chem.spec(ctx.idx.carbon).bulk_chemostat_mode;
   if (ctx.cfg.use_dynamic_mucin && ctx.mucin.enabled && ctx.idx.mucin >= 0) {
     const Real liberation = vbf::implicit_mucin_liberation(
         chem.conc(ctx.idx.mucin, cell),
@@ -58,7 +60,7 @@ void apply_carbon_source(ChemicalField& chem, Int cell,
         ctx.mucin.Km_degradation,
         dt);
     chem.reac(ctx.idx.mucin, cell) -= liberation;
-    if (ctx.idx.carbon >= 0) {
+    if (ctx.idx.carbon >= 0 && !bulk_carbon) {
       chem.reac(ctx.idx.carbon, cell) += liberation;
       if (totals != nullptr) {
         totals->carbon_source += liberation * cell_volume * dt;
@@ -66,7 +68,7 @@ void apply_carbon_source(ChemicalField& chem, Int cell,
     }
     return;
   }
-  if (ctx.idx.carbon >= 0) {
+  if (ctx.idx.carbon >= 0 && !bulk_carbon) {
     chem.reac(ctx.idx.carbon, cell) += ctx.static_liberation;
     if (totals != nullptr) {
       totals->carbon_source += ctx.static_liberation * cell_volume * dt;
@@ -82,7 +84,9 @@ void apply_carbon_sink(ChemicalField& chem, Int cell,
                        Real cell_volume,
                        Real dt,
                        Int agent_count) {
-  if (ctx.idx.carbon < 0) return;
+  if (ctx.idx.carbon < 0 || chem.spec(ctx.idx.carbon).bulk_chemostat_mode) {
+    return;
+  }
   const Real c = chem.conc(ctx.idx.carbon, cell);
   const Real vmax = ctx.cfg.carbon_sink_vmax
       + ctx.cfg.agent_carbon_coupling * static_cast<Real>(agent_count)

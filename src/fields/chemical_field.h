@@ -535,6 +535,9 @@ struct ChemicalSpec {
   Real epithelial_transfer_coeff = 0.0;  // Robin k (m/s)
   Real epithelial_flux = 0.0;             // fixed flux J (mol/m^2/s)
   bool delivery_enabled = false;         // agent delivery sink participates
+  // Well-mixed bulk chemostat ODE handles this species uniformly instead of
+  // 3D diffusion, epithelial boundary overwrite, and spatial delivery.
+  bool bulk_chemostat_mode = false;
 
   // Optional luminal (z = L_z) Robin boundary (e.g., 150 um dual-zone top carbon).
   // Disabled by default (pure zero-flux Neumann at z = L_z).
@@ -543,7 +546,8 @@ struct ChemicalSpec {
   Real luminal_transfer_coeff = 0.0;     // Robin transfer coeff at z = L_z (m/s)
 
   bool diffuses() const {
-    return diffusion_enabled && diff_coeff > 0.0 && retardation > 0.0;
+    return diffusion_enabled && !bulk_chemostat_mode
+        && diff_coeff > 0.0 && retardation > 0.0;
   }
 };
 

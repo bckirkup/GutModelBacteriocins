@@ -1194,6 +1194,7 @@ bool ChemicalFieldGpu::apply_boundaries(const Domain& domain,
   d_boundary_injected_.upload(zero);
   for (Int s = 0; s < nspec_; ++s) {
     const ChemicalSpec& spec = field.spec(s);
+    if (spec.bulk_chemostat_mode) continue;
     double* d_conc = d_conc_[static_cast<size_t>(s)].data();
     bool touched = false;
     if (spec.epithelial_boundary_mode

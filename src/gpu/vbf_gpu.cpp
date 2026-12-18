@@ -48,6 +48,9 @@ bool gpu_apply_vbf_coupling(ChemicalFieldGpu& chem_gpu,
     return false;
   }
   const Int i_carbon = chem.find(species::CARBON);
+  if (i_carbon >= 0 && chem.spec(i_carbon).bulk_chemostat_mode) {
+    return false;
+  }
   const Int i_iron = chem.find(species::IRON);
   const Int i_oxygen = chem.find(species::OXYGEN);
   const Int i_acetate = chem.find(species::ACETATE);
