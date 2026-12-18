@@ -35,6 +35,11 @@ def analyzer():
     return load_module("adv013_analyzer_test", EXPERIMENT / "analyze_adv013_results.py")
 
 
+@pytest.fixture(scope="module")
+def submitter():
+    return load_module("adv013_submitter_test", EXPERIMENT / "submit_cpu_spot.py")
+
+
 def test_campaign_shape_and_pairing(generator) -> None:
     cells = generator.generate_cells()
     assert len(cells) == 540
@@ -171,6 +176,24 @@ def test_analyzer_deduplicates_frequency_slices_and_writes_summaries(analyzer, t
     summaries = json.loads((tmp_path / "adv013_block_summaries.json").read_text(encoding="utf-8"))
     assert summaries["private_carbon_rescue"] == "Out-of-Scope (Single-Carbon Engine Limit)"
     assert summaries["col04_ghazaryan_reference"]["relative_fitness_w"] == pytest.approx(1.94)
+
+
+def test_full_submission_cost_gate_is_fail_closed(submitter, generator, tmp_path: Path) -> None:
+    cells = generator.generate_cells()
+    record = tmp_path / "canary.json"
+    children = [
+        {"status": "SUCCEEDED", "wall_seconds": 2000.0},
+        *({"status": "SUCCEEDED", "wall_seconds": 2000.0} for _ in range(19)),
+    ]
+    record.write_text(json.dumps({"mode": "canary", "child_jobs": children}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="hard CPU Spot cap refusal"):
+        submitter.enforce_full_cost_gate(cells, record)
+    for child in children:
+        child["wall_seconds"] = 600.0
+    record.write_text(json.dumps({"mode": "canary", "child_jobs": children}), encoding="utf-8")
+    evidence = submitter.enforce_full_cost_gate(cells, record)
+    assert evidence["equivalent_24h_cells"] == pytest.approx(960.0)
+    assert evidence["projected_cost_usd_upper_bound"] < 15.0
 
 
 def test_no_raw_hdf5_is_committed_in_experiment() -> None:

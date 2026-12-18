@@ -125,6 +125,40 @@ def ensure_job_definition(batch: Any, image: str) -> str:
     return str(response["jobDefinitionArn"])
 
 
+
+def enforce_full_cost_gate(cells: list[dict[str, Any]], canary_record_path: Path) -> dict[str, Any]:
+    """Conservative hard-cap gate using measured canary child wall time.
+
+    The canary cell is a 24 h producer.  Scaling that worst-case measurement by
+    each cell's total simulated horizon is deliberately conservative: cheaper
+    kill-null/shared-null and early-guarded low-dilution cells are priced as if
+    they cost the producer rate.  A full campaign that cannot pass even this
+    bounding measurement is not submission-eligible under the hard cap.
+    """
+    if not canary_record_path.is_file():
+        raise RuntimeError(f"full submission requires a completed canary record: {canary_record_path}")
+    record = json.loads(validate_input_path(canary_record_path).read_text(encoding="utf-8"))
+    children = record.get("child_jobs", [])
+    succeeded = [row for row in children if row.get("status") == "SUCCEEDED" and float(row.get("wall_seconds", 0.0)) > 0.0]
+    if record.get("mode") != "canary" or len(succeeded) < 20:
+        raise RuntimeError("full submission requires at least 20 succeeded measured canary children")
+    mean_canary_hours = sum(float(row["wall_seconds"]) for row in succeeded) / len(succeeded) / 3600.0
+    equivalent_24h_cells = sum(float(cell["config"].get("total_time", 86400.0)) / 86400.0 for cell in cells)
+    projected_instance_hours = mean_canary_hours * equivalent_24h_cells
+    spot_record = record.get("spot_price", {}) if isinstance(record.get("spot_price"), dict) else {}
+    planning_price = float(spot_record.get("usd_per_instance_hour") or 0.034)
+    projected_cost = projected_instance_hours * planning_price
+    evidence = {
+        "canary_record": str(canary_record_path), "canary_succeeded_children": len(succeeded),
+        "mean_canary_child_hours": mean_canary_hours, "equivalent_24h_cells": equivalent_24h_cells,
+        "projected_instance_hours_upper_bound": projected_instance_hours,
+        "planning_price_usd_per_instance_hour": planning_price,
+        "projected_cost_usd_upper_bound": projected_cost,
+    }
+    if projected_cost > 15.0:
+        raise RuntimeError(f"hard CPU Spot cap refusal: conservative projected cost {projected_cost:.2f} USD exceeds 15.00 USD; redesign protocol after canary")
+    return evidence
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "out/generated/manifest.full.json")
@@ -132,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--record", type=Path, default=ROOT / "ADV013_CPU_SPOT_AWS_RECORD.json")
     parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--canary", action="store_true", help="submit 20 fresh seeds at one representative producer cell")
+    parser.add_argument("--canary-record", type=Path, default=ROOT / "ADV013_CPU_SPOT_CANARY_RECORD.json")
     args = parser.parse_args(argv)
     if not IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be immutable repo@sha256 digest")
@@ -172,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         "job_vcpus": JOB_VCPUS, "job_memory_mb": JOB_MEMORY_MB, "gpu_hours": 0.0,
         "spot_cost_cap_usd": 15.0, "instance_type": "c6i.large", "submitted": False,
         "mode": "canary" if args.canary else "full", "canary_base_index": canary_base_index,
+        "cost_gate": None if args.canary else enforce_full_cost_gate(cells, args.canary_record),
         "submitted_at_epoch": None, "array_size": len(cells),
     }
     if args.check_only:

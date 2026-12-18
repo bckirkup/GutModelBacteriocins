@@ -75,6 +75,8 @@ The immutable CPU image is recorded in `ADV013_CPU_IMAGE_RECORD.json`. A submit 
 - the deduplicated array size is 540;
 - no AWS Batch array job was submitted.
 
+The full-submission path is fail-closed: it refuses to submit without a completed 20-seed canary record and again refuses if scaling the measured canary producer runtime across all cell horizons projects more than 15 USD at the conservative 0.034 USD/h planning bound. This is a conservative upper-bound gate, not a cost invoice.
+
 The cost record cannot be final until an authorized canary/full array runs. The collector records measured child wall-hours and uses the current Spot quote when IAM permits it; otherwise it records the conservative repo-documented planning bound of 0.034 USD per c6i.large-hour and labels the result as an upper-bound estimate rather than an invoice.
 
 Inference, not a submission-ready price: scaling the prior WS2A mean 24 h child runtime (`1342.7 s`, measured at the much cheaper 60+60-founder operating point) linearly by the proposed horizons gives about 358 instance-hours for 540 cells, or 12.2 USD at the 0.034 USD/h planning bound before Spot/VM performance differences. That is already close to the 15 USD cap; the measured 500+500-founder producer smoke is far more expensive, so the frozen pre-audit design has no credible cost margin.
@@ -92,6 +94,18 @@ Inference, not a submission-ready price: scaling the prior WS2A mean 24 h child 
 Measured row-level observables include exact post-pulse `N_inv_0`, `N_res_0`, `N_eq`, `f0`, 24 h/end producer fractions, `log10(P/S)` changes, finite/censored relative fitness, establishment indicators, extinction indicators, cumulative toxin-kill deaths, cumulative SOS/lysis deaths, dilution outflow, and termination provenance. Paired tests are exact Wilcoxon signed-rank tests with seed-paired differences and bootstrap mean intervals; TR-12 additionally computes Spearman rank correlation only across dilution points with valid 24 h measurements.
 
 `Private-Carbon Rescue (+4% sorbitol): Out-of-Scope (Single-Carbon Engine Limit)`.
+
+
+## Verification at the boundary handoff
+
+| Gate | Result |
+|---|---|
+| Python lint | `ruff` passes for the ADV-013 harness and test |
+| Python tests | 464 passed, 4 deselected (`python/tests`, non-integration) |
+| C++/CMake diff | empty for `src/`, `include/`, `tests/`, and `CMakeLists.txt` |
+| Raw HDF5 added by this branch | none; the experiment ignores `*.h5`/`*.h5.gz` and outputs are not committed |
+| GPU-hours | 0.0 GPU-h; no GPU queue/image/job was used |
+| AWS Batch campaign | not submitted; no campaign job ID, instance-hour measurement, or invoice-style cost exists yet |
 
 ## Current verdict
 
