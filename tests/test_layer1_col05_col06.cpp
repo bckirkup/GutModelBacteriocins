@@ -22,6 +22,7 @@
 #include <cmath>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace gutibm;
@@ -44,7 +45,7 @@ SimulationConfig make_col05_config(const std::string& toxin_name,
                                    Real exogenous_decay_rate,
                                    Real dilution_rate,
                                    bool couple_dilution_washout,
-                                   const std::string& toxin_eval,
+                                   std::string_view toxin_eval,
                                    Int n_sensitive,
                                    uint64_t seed = 20260401ULL) {
   SimulationConfig cfg = InputParser::default_config();
@@ -372,29 +373,42 @@ void test_col05_lumped_grid_filtrate_without_grid_dumps() {
   std::cout << "[PASS] COL-05 lumped grid filtrate remains active without grid dumps\n";
 }
 
-void test_col06_global_position_mixing() {
-  auto make_cluster_sim = [](bool mix_positions, uint64_t seed) {
-    SimulationConfig cfg = InputParser::default_config();
-    cfg.seed = seed;
-    cfg.hdf5.enabled = false;
-    cfg.dysbiosis_threshold = 0.0;
-    cfg.domain.lo = {0.0, 0.0, 0.0};
-    cfg.domain.hi = {200.0e-6, 200.0e-6, 200.0e-6};
-    cfg.domain.grid_dx = 25.0e-6;
-    cfg.time.bio_dt = 60.0;
-    cfg.advection.mucus_thickness = 200.0e-6;
-    cfg.advection.radial_turnover = 1.0e20;
-    cfg.advection.distal_transit_time = 1.0e20;
-    cfg.advection.peristaltic_enabled = false;
-    cfg.advection.crypts_enabled = false;
-    cfg.cell_bio.motility.enabled = false;
-    cfg.culture_mix_positions_each_step = mix_positions;
-    cfg.enabled_fixes = {"receptor"};
-    cfg.initial_strains.clear();
-    InputParser::finalize_config(cfg);
-    return cfg;
-  };
+SimulationConfig make_mixing_config(bool mix_positions, uint64_t seed,
+                                    Real extent, Int strain_count) {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.seed = seed;
+  cfg.hdf5.enabled = false;
+  cfg.dysbiosis_threshold = 0.0;
+  cfg.domain.lo = {0.0, 0.0, 0.0};
+  cfg.domain.hi = {extent, extent, extent};
+  cfg.domain.grid_dx = 25.0e-6;
+  cfg.time.bio_dt = 60.0;
+  cfg.advection.mucus_thickness = extent;
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.advection.crypts_enabled = false;
+  cfg.cell_bio.motility.enabled = false;
+  cfg.culture_mix_positions_each_step = mix_positions;
+  cfg.enabled_fixes = {"receptor"};
+  cfg.initial_strains.clear();
+  if (strain_count > 0) {
+    SimulationConfig::InitialStrain strain;
+    strain.type = 0;
+    strain.count = strain_count;
+    strain.mu_max = 5.0e-4;
+    cfg.initial_strains = {strain};
+    cfg.initial_population.placement = "uniform";
+  }
+  InputParser::finalize_config(cfg);
+  return cfg;
+}
 
+SimulationConfig make_cluster_mix_config(bool mix_positions, uint64_t seed) {
+  return make_mixing_config(mix_positions, seed, 200.0e-6, 0);
+}
+
+void test_col06_global_position_mixing() {
   auto seed_corner_cluster = [](Simulation& sim, Int n) {
     for (Int i = 0; i < n; ++i) {
       const Real fx = static_cast<Real>(i % 5) * 1.5e-6;
@@ -426,7 +440,7 @@ void test_col06_global_position_mixing() {
   };
 
   constexpr Int kAgents = 120;
-  const SimulationConfig cfg_static = make_cluster_sim(false, 7777ULL);
+  const SimulationConfig cfg_static = make_cluster_mix_config(false, 7777ULL);
   Simulation sim_static;
   sim_static.init(cfg_static);
   seed_corner_cluster(sim_static, kAgents);
@@ -435,7 +449,7 @@ void test_col06_global_position_mixing() {
   assert(static_mean < 40.0e-6);
   assert(static_std < 25.0e-6);
 
-  const SimulationConfig cfg_mixed = make_cluster_sim(true, 7777ULL);
+  const SimulationConfig cfg_mixed = make_cluster_mix_config(true, 7777ULL);
   Simulation sim_mixed_a;
   Simulation sim_mixed_b;
   sim_mixed_a.init(cfg_mixed);
@@ -463,36 +477,13 @@ void test_col06_global_position_mixing() {
   std::cout << "[PASS] COL-06 global spatial position mixing and determinism\n";
 }
 
-void test_col06_mixing_preserves_luminal_washout() {
-  auto make_washout_sim = [](bool mix_positions) {
-    SimulationConfig cfg = InputParser::default_config();
-    cfg.seed = 4242ULL;
-    cfg.hdf5.enabled = false;
-    cfg.dysbiosis_threshold = 0.0;
-    cfg.domain.lo = {0.0, 0.0, 0.0};
-    cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
-    cfg.domain.grid_dx = 25.0e-6;
-    cfg.time.bio_dt = 60.0;
-    cfg.advection.mucus_thickness = 100.0e-6;
-    cfg.advection.radial_turnover = 1.0e20;
-    cfg.advection.distal_transit_time = 1.0e20;
-    cfg.advection.peristaltic_enabled = false;
-    cfg.advection.crypts_enabled = false;
-    cfg.cell_bio.motility.enabled = false;
-    cfg.culture_mix_positions_each_step = mix_positions;
-    cfg.enabled_fixes = {"receptor"};
-    SimulationConfig::InitialStrain strain;
-    strain.type = 0;
-    strain.count = 8;
-    strain.mu_max = 5.0e-4;
-    cfg.initial_strains = {strain};
-    cfg.initial_population.placement = "uniform";
-    InputParser::finalize_config(cfg);
-    return cfg;
-  };
+SimulationConfig make_washout_mix_config(bool mix_positions) {
+  return make_mixing_config(mix_positions, 4242ULL, 100.0e-6, 8);
+}
 
+void test_col06_mixing_preserves_luminal_washout() {
   auto run_outlet_departure = [&](bool mix_positions) {
-    const SimulationConfig cfg = make_washout_sim(mix_positions);
+    const SimulationConfig cfg = make_washout_mix_config(mix_positions);
     Simulation sim;
     sim.init(cfg);
     assert(sim.agents().size() > 0);
@@ -511,12 +502,12 @@ void test_col06_mixing_preserves_luminal_washout() {
     return std::pair<bool, Int>{outlet_alive, sim.step_events().outflow_boundary};
   };
 
-  const auto unmixed = run_outlet_departure(false);
-  const auto mixed = run_outlet_departure(true);
-  assert(!unmixed.first);
-  assert(unmixed.second >= 1);
-  assert(!mixed.first);
-  assert(mixed.second >= 1);
+  const auto [unmixed_alive, unmixed_outflow] = run_outlet_departure(false);
+  const auto [mixed_alive, mixed_outflow] = run_outlet_departure(true);
+  assert(!unmixed_alive);
+  assert(unmixed_outflow >= 1);
+  assert(!mixed_alive);
+  assert(mixed_outflow >= 1);
 
   std::cout << "[PASS] COL-06 mixing preserves luminal washout\n";
 }

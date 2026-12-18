@@ -107,7 +107,7 @@ struct ToxinBurstSource {
 // Uniform exogenous cell-free bacteriocin filtrate background (COL-05)
 // evaluated at current simulation time t, aggregated by receptor slot
 // (BtuB=0, FepA=1, CirA=2, FhuA=3) and lumped total.
-inline constexpr Int exogenous_receptor_slot(ReceptorType target) noexcept {
+constexpr Int exogenous_receptor_slot(ReceptorType target) noexcept {
   using enum ReceptorType;
   switch (target) {
     case BtuB: return 0;
