@@ -100,6 +100,21 @@ def test_ws2a_import_tolerates_foreign_prepare_module(monkeypatch) -> None:
     assert sys.modules["prepare"] is foreign_prepare
 
 
+def test_incomplete_cached_evidence_is_rejected_before_overwrite() -> None:
+    module = load_module()
+
+    errors = module.evidence_completeness_errors(
+        {"rows": []},
+        {"rows": []},
+        {"rows": [], "executed_conditions": []},
+    )
+
+    assert len(errors) == 3
+    assert any("probe1" in error for error in errors)
+    assert any("probe2" in error for error in errors)
+    assert any("probe3" in error for error in errors)
+
+
 def test_probe_csv_schemas_exact() -> None:
     module = load_module()
     fields1, _ = load_csv(PROBE1_CSV)

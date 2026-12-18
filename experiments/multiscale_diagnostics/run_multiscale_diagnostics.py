@@ -8,7 +8,8 @@ redesign.  It is not held-out scoring and it is not parameter retuning.
 time.  Raw HDF5 files are transient extraction inputs only: each is deleted
 immediately after metrics are extracted, and no raw HDF5 file is a deliverable.
 Without execution flags the script reduces cached per-run extraction records
-into the committed CSV, JSON, and Markdown artifacts.
+into the committed CSV, JSON, and Markdown artifacts.  Reduction is fail-closed:
+an incomplete or absent cache raises before touching the committed artifacts.
 """
 
 from __future__ import annotations
@@ -2064,6 +2065,48 @@ def reduce_cached() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     return load_cached_probe1(), load_cached_probe2(), load_cached_probe3()
 
 
+def evidence_completeness_errors(
+    probe1: dict[str, Any], probe2: dict[str, Any], probe3: dict[str, Any]
+) -> list[str]:
+    errors = []
+    probe1_csv_rows = [item.get("csv_row", {}) for item in probe1.get("rows", [])]
+    ladder_count = sum(
+        str(row.get("ladder_arm", "")).startswith("ladder_") for row in probe1_csv_rows
+    )
+    bonus_count = sum(
+        str(row.get("ladder_arm", "")).startswith("bonus60") for row in probe1_csv_rows
+    )
+    if ladder_count not in (10, 18) or bonus_count != 4:
+        errors.append(
+            f"probe1 has {ladder_count} ladder rows and {bonus_count} bonus rows"
+        )
+
+    probe2_csv_rows = [item.get("csv_row", {}) for item in probe2.get("rows", [])]
+    grid_count = sum(int(row.get("stability_confirmation", -1)) == 0 for row in probe2_csv_rows)
+    if grid_count != 16:
+        errors.append(f"probe2 has {grid_count} 24 h grid rows")
+
+    expected_probe3_rows = 3 * len(probe3.get("executed_conditions", []))
+    if expected_probe3_rows == 0 or len(probe3.get("rows", [])) != expected_probe3_rows:
+        errors.append(
+            f"probe3 has {len(probe3.get('rows', []))} aggregate rows for "
+            f"{len(probe3.get('executed_conditions', []))} executed conditions"
+        )
+    return errors
+
+
+def require_complete_evidence(
+    probe1: dict[str, Any], probe2: dict[str, Any], probe3: dict[str, Any]
+) -> None:
+    errors = evidence_completeness_errors(probe1, probe2, probe3)
+    if errors:
+        raise RuntimeError(
+            "refusing to overwrite committed diagnostic artifacts with incomplete evidence: "
+            + "; ".join(errors)
+            + ". Run with --execute-all or restore the complete transient extraction cache."
+        )
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-probe1", action="store_true")
@@ -2094,6 +2137,7 @@ def main(argv: list[str] | None = None) -> int:
         probe3 = execute_probe3()
     else:
         probe3 = load_cached_probe3()
+    require_complete_evidence(probe1, probe2, probe3)
     summary = write_deliverables(probe1, probe2, probe3)
     print(
         "multiscale diagnostics complete: "
