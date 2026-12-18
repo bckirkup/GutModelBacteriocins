@@ -24,7 +24,8 @@ H24_S = 86400.0
 H72_S = 259200.0
 EPS = 1e-12
 BOOTSTRAP_REPLICATES = 2000
-METRICS = ("producer_fraction", "delta_log10_ps")
+COL01_METRICS = ("producer_fraction_end", "delta_log10_ps_end")
+SHORT_METRICS = ("producer_fraction_24h", "delta_log10_ps_24h")
 
 
 def scalar(dataset: Any) -> float:
@@ -228,7 +229,8 @@ def contrasts_for(rows: list[dict[str, Any]], block: str) -> list[dict[str, Any]
     groups = sorted({tuple(row[key] for key in group_keys) for row in rows if row["block"] == block})
     for values in groups:
         filters = dict(zip(group_keys, values, strict=True))
-        for metric in METRICS:
+        metrics = COL01_METRICS if block == "col01" else SHORT_METRICS
+        for metric in metrics:
             for a, b in (("cole2_producer", "cole2_kill_null"), ("cole2_kill_null", "shared_null"), ("cole2_producer", "shared_null")):
                 stat = paired_stat(rows, filters, a, b, metric)
                 if stat["n_pairs"]:
