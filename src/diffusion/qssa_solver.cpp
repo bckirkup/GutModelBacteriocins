@@ -769,6 +769,19 @@ void add_uniform_species_background(ChemicalField& chem,
   }
 }
 
+void publish_solved_species_concentrations(ChemicalField& chem,
+                                           Int species_idx,
+                                           ChemicalFieldGpu* chem_gpu) {
+  if (chem_gpu == nullptr || !chem_gpu->active()) return;
+  // Slab non-FMM solves deposit on the host. The later host sync treats an
+  // unmarked device row as current, so upload host-produced toxin first.
+  if (chem.host_conc_dirty(species_idx)) {
+    chem_gpu->sync_species_concentrations_to_device(chem, species_idx);
+    return;
+  }
+  chem_gpu->sync_species_concentrations_to_host(chem, species_idx);
+}
+
 struct AssembledToxinSources {
   std::vector<Vec3> sources;
   std::vector<GreensFunctionParams> params;
@@ -871,7 +884,7 @@ void QSSASolver::solve_lumped_bacteriocin_fields(
 
   if (chem_gpu != nullptr && chem_gpu->active()) {
     GpuTransferSite site("qssa_toxin_host_sync");
-    chem_gpu->sync_species_concentrations_to_host(chem, lumped_idx);
+    publish_solved_species_concentrations(chem, lumped_idx, chem_gpu);
   }
 }
 
@@ -1098,7 +1111,7 @@ void QSSASolver::solve_all_bacteriocin_fields(
   if (chem_gpu != nullptr && chem_gpu->active()) {
     GpuTransferSite site("qssa_toxin_host_sync");
     for (Int spec : solved_indices) {
-      chem_gpu->sync_species_concentrations_to_host(chem, spec);
+      publish_solved_species_concentrations(chem, spec, chem_gpu);
     }
   }
 }
