@@ -28,12 +28,31 @@ never quoted.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import statistics
 from pathlib import Path
 
-from analyze import ARMS, MIN_DENOM, analyze, fmt, log_ratio  # noqa: F401
+
+def _load_sibling_module(filename: str, module_name: str):
+    script_path = Path(__file__).resolve().parent / filename
+    spec = importlib.util.spec_from_file_location(module_name, script_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load sibling module: {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_base_analyze = _load_sibling_module(
+    "analyze.py", "spec14_sec8_base_analyze"
+)
+ARMS = _base_analyze.ARMS
+MIN_DENOM = _base_analyze.MIN_DENOM
+analyze = _base_analyze.analyze
+fmt = _base_analyze.fmt
+log_ratio = _base_analyze.log_ratio
 
 ROOT = Path("/home/ubuntu/gutibm-campaign/spec14-sec8")
 LADDER = ROOT / "arms_corrinoid"
@@ -82,9 +101,8 @@ def wave_robust(series: list[dict]) -> tuple[float | None, float | None]:
 
 def load(arm_dir: Path) -> dict:
     """Reuse analyze.analyze() by pointing it at the ladder directory."""
-    import analyze as base
-    base.ARMS = LADDER
-    record = base.analyze(arm_dir.name)
+    _base_analyze.ARMS = LADDER
+    record = _base_analyze.analyze(arm_dir.name)
     cfg = json.loads((arm_dir / "input.json").read_text())
     record["b12"] = float(cfg["b12_initial_conc"])
     record["treatment"] = arm_dir.name.split("_", 1)[1].rsplit("_s", 1)[0]
