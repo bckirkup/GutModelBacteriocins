@@ -174,6 +174,14 @@ inline double read_scalar_f64(hid_t fid, const char* name) {
   return v;
 }
 
+inline double read_scalar_f64_opt(hid_t fid, const std::string& name,
+                                  double fallback) {
+  if (H5Lexists(fid, name.c_str(), H5P_DEFAULT) <= 0) {
+    return fallback;
+  }
+  return read_scalar_f64(fid, name.c_str());
+}
+
 template <typename T>
 std::vector<T> read_vec_1d_checked(hid_t fid, const char* name, hid_t type,
                                    size_t max_elems) {

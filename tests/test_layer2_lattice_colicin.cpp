@@ -1101,6 +1101,34 @@ void test_patch_table_v2_edge_shedding_reaches_single_pool() {
             << ", patch=" << edge.patches()[0].n_outer_by_strain[0] << ")\n";
 }
 
+void test_genotype_pulse_preserves_fractional_loss_accounting() {
+  std::cout << "[test] GenotypePulsePreservesFractionalLossAccounting\n";
+
+  SimulationConfig cfg = make_base_option_b_config(1, true);
+  cfg.layer2.initial_patch_fraction = 0.0;
+  cfg.layer2.initial_founder_cells = 0;
+  cfg.layer2.crypt = {1.0, 0.0, 0.0, 1.0};
+  cfg.layer2.exposed_proximal = {0.0, 0.0, 0.0, 1.0};
+  cfg.layer2.exposed_distal = {0.0, 0.0, 0.0, 1.0};
+  cfg.layer2.contraction_rate_per_min = 0.0;
+  cfg.layer2.sos_basal_lysis_rate_per_s = 0.0;
+  cfg.layer2.pulses.push_back({0.0, 0.5, 0.25, {}});
+
+  MucusSegment seg;
+  seg.init(cfg);
+  seg.set_patch_strain_counts(0, {0.0, 0.0}, {1.5, 0.0});
+  seg.step(1.0e-9);
+
+  check(std::abs(seg.ledger().pulse_washout - 0.75) < 1.0e-6,
+        "fractional pulse washout must not be rounded to whole cells");
+  check(std::abs(seg.ledger().pulse_deaths - 0.375) < 1.0e-6,
+        "fractional pulse mortality must not be rounded to whole cells");
+  check(std::abs(seg.pulse_events().front().washed_out - 0.75) < 1.0e-6,
+        "pulse event census must retain fractional washout");
+  std::cout << "  PASS (washed=" << seg.ledger().pulse_washout
+            << ", killed=" << seg.ledger().pulse_deaths << ")\n";
+}
+
 void test_devin5_single_vs_fragment_pool_establishment() {
   std::cout << "[test] Devin5_SingleVsFragmentPoolEstablishment\n";
 
@@ -1207,6 +1235,7 @@ int main() {
   test_devin4_fractional_stocks_not_extinct();
   test_blocked_neighbor_fallback_preserves_fragment_channel();
   test_patch_table_v2_edge_shedding_reaches_single_pool();
+  test_genotype_pulse_preserves_fractional_loss_accounting();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();
   test_checkpoint_rejects_changed_lattice_dimensions();

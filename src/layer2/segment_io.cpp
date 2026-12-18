@@ -1118,9 +1118,9 @@ void MucusSegment::write_state(hid_t fid,
                    ledger_.toxin_kill_deaths);
   write_scalar_i64(fid, p("/ledger/prophage_lytic_deaths").c_str(),
                    ledger_.prophage_lytic_deaths);
-  write_scalar_i64(fid, p("/ledger/pulse_washout").c_str(),
+  write_scalar_f64(fid, p("/ledger/pulse_washout").c_str(),
                    ledger_.pulse_washout);
-  write_scalar_i64(fid, p("/ledger/pulse_deaths").c_str(),
+  write_scalar_f64(fid, p("/ledger/pulse_deaths").c_str(),
                    ledger_.pulse_deaths);
 
   write_vec(fid, p("/patches/id").c_str(), H5T_NATIVE_INT64, patch_ids);
@@ -1208,8 +1208,8 @@ void MucusSegment::write_state(hid_t fid,
   std::vector<int64_t> ev_index;
   std::vector<int64_t> ev_step;
   std::vector<double> ev_time;
-  std::vector<int64_t> ev_washed;
-  std::vector<int64_t> ev_killed;
+  std::vector<double> ev_washed;
+  std::vector<double> ev_killed;
   std::vector<int64_t> ev_patches;
   ev_index.reserve(pulse_events_.size());
   ev_step.reserve(pulse_events_.size());
@@ -1228,9 +1228,9 @@ void MucusSegment::write_state(hid_t fid,
   write_vec(fid, p("/pulses/event_index").c_str(), H5T_NATIVE_INT64, ev_index);
   write_vec(fid, p("/pulses/event_step").c_str(), H5T_NATIVE_INT64, ev_step);
   write_vec(fid, p("/pulses/event_time_s").c_str(), H5T_NATIVE_DOUBLE, ev_time);
-  write_vec(fid, p("/pulses/event_washed_out").c_str(), H5T_NATIVE_INT64,
+  write_vec(fid, p("/pulses/event_washed_out").c_str(), H5T_NATIVE_DOUBLE,
             ev_washed);
-  write_vec(fid, p("/pulses/event_killed").c_str(), H5T_NATIVE_INT64,
+  write_vec(fid, p("/pulses/event_killed").c_str(), H5T_NATIVE_DOUBLE,
             ev_killed);
   write_vec(fid, p("/pulses/event_patches_affected").c_str(), H5T_NATIVE_INT64,
             ev_patches);
@@ -1346,9 +1346,9 @@ void MucusSegment::read_checkpoint_header(hid_t fid,
   ledger_.prophage_lytic_deaths =
       read_scalar_i64_opt(fid, gp("/ledger/prophage_lytic_deaths"), 0);
   ledger_.pulse_washout =
-      read_scalar_i64_opt(fid, gp("/ledger/pulse_washout"), 0);
+      read_scalar_f64_opt(fid, gp("/ledger/pulse_washout"), 0.0);
   ledger_.pulse_deaths =
-      read_scalar_i64_opt(fid, gp("/ledger/pulse_deaths"), 0);
+      read_scalar_f64_opt(fid, gp("/ledger/pulse_deaths"), 0.0);
 }
 
 void MucusSegment::read_checkpoint_patches(hid_t fid,
@@ -1536,10 +1536,10 @@ void MucusSegment::read_checkpoint_pulses(hid_t fid, const std::string& prefix) 
       fid, gp("/pulses/event_step").c_str(), H5T_NATIVE_INT64);
   const auto ev_time = read_vec<double>(
       fid, gp("/pulses/event_time_s").c_str(), H5T_NATIVE_DOUBLE);
-  const auto ev_washed = read_vec<int64_t>(
-      fid, gp("/pulses/event_washed_out").c_str(), H5T_NATIVE_INT64);
-  const auto ev_killed = read_vec<int64_t>(
-      fid, gp("/pulses/event_killed").c_str(), H5T_NATIVE_INT64);
+  const auto ev_washed = read_vec<double>(
+      fid, gp("/pulses/event_washed_out").c_str(), H5T_NATIVE_DOUBLE);
+  const auto ev_killed = read_vec<double>(
+      fid, gp("/pulses/event_killed").c_str(), H5T_NATIVE_DOUBLE);
   const auto ev_patches = read_vec<int64_t>(
       fid, gp("/pulses/event_patches_affected").c_str(), H5T_NATIVE_INT64);
   const size_t n_ev = ev_index.size();
@@ -1553,8 +1553,8 @@ void MucusSegment::read_checkpoint_pulses(hid_t fid, const std::string& prefix) 
     pulse_events_.push_back({static_cast<Int>(ev_index[i]),
                              static_cast<Int>(ev_step[i]),
                              static_cast<Real>(ev_time[i]),
-                             static_cast<Int>(ev_washed[i]),
-                             static_cast<Int>(ev_killed[i]),
+                             ev_washed[i],
+                             ev_killed[i],
                              static_cast<Int>(ev_patches[i])});
   }
 }

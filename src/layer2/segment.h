@@ -119,10 +119,10 @@ struct SegmentLedger {
   Int sos_lysis_deaths = 0;        // producer SOS/bacteriocin lysis deaths
   Int toxin_kill_deaths = 0;       // receptor colicin + CDI kill deaths
   Int prophage_lytic_deaths = 0;   // Spec 14 temperate prophage lytic deaths
-  Int pulse_washout = 0;           // cells flushed by scheduled layer2.pulses
-  Int pulse_deaths = 0;            // cells killed by scheduled layer2.pulses
+  Real pulse_washout = 0.0;        // cells flushed by scheduled layer2.pulses
+  Real pulse_deaths = 0.0;         // cells killed by scheduled layer2.pulses
 
-  [[nodiscard]] Int expected_stocks() const {
+  [[nodiscard]] Real expected_stocks() const {
     return initial_cells + births + external_arrivals - distal_losses -
            biological_deaths - pulse_washout - pulse_deaths;
   }
@@ -165,8 +165,8 @@ struct PulseEventRecord {
   Int pulse_index = -1;
   Int step = 0;
   Real time_s = 0.0;
-  Int washed_out = 0;
-  Int killed = 0;
+  Real washed_out = 0.0;
+  Real killed = 0.0;
   Int patches_affected = 0;
 };
 
@@ -459,8 +459,8 @@ class MucusSegment {
   void seed_continuous_pool_from_packets(size_t n_strains);
   void step_genotype_tabulated(Real dt);
   void apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
-                                      Int& washed,
-                                      Int& killed);
+                                      Real& washed,
+                                      Real& killed);
   [[nodiscard]] std::optional<size_t> strain_index_for_type(
       Int strain_type) const noexcept;
   [[nodiscard]] bool insert_agents_into_genotype_patch(

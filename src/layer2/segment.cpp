@@ -20,6 +20,7 @@
 #include "step_events.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <format>
 #include <limits>
@@ -1234,8 +1235,8 @@ bool pulse_targets_type(const Layer2Pulse& pulse, PatchType type) {
 void apply_pulse_to_colonists(std::vector<Agent>& cells,
                               const Layer2Pulse& pulse,
                               RNG& pulse_rng,
-                              Int& washed,
-                              Int& killed) {
+                              Real& washed,
+                              Real& killed) {
   const size_t n = cells.size();
   if (n == 0) return;
   std::vector<size_t> by_tag(n);
@@ -1270,8 +1271,8 @@ void apply_pulse_to_colonists(std::vector<Agent>& cells,
 void apply_pulse_to_live_agents(AgentPool& agents,
                                 const Layer2Pulse& pulse,
                                 RNG& pulse_rng,
-                                Int& washed,
-                                Int& killed) {
+                                Real& washed,
+                                Real& killed) {
   std::vector<Int> live_indices;
   live_indices.reserve(static_cast<size_t>(agents.size()));
   for (Int i = 0; i < agents.size(); ++i) {
@@ -1308,8 +1309,8 @@ void apply_pulse_to_live_agents(AgentPool& agents,
 void MucusSegment::apply_single_pulse(size_t pulse_idx,
                                       const Layer2Pulse& pulse,
                                       Real step_end) {
-  Int washed = 0;
-  Int killed = 0;
+  Real washed = 0.0;
+  Real killed = 0.0;
   Int patches_hit = 0;
   const uint64_t pulse_salt =
       mix_seed(static_cast<uint64_t>(pulse_idx), tag_hash("pulse"));
@@ -1337,8 +1338,8 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
       RNG shadow_rng;
       shadow_rng.seed(mix_seed(cfg_->seed, static_cast<uint64_t>(patch.id),
                                shadow_salt));
-      Int shadow_washed = 0;
-      Int shadow_killed = 0;
+      Real shadow_washed = 0.0;
+      Real shadow_killed = 0.0;
       apply_pulse_to_colonists(st.shadow.colonists, pulse, shadow_rng,
                                shadow_washed, shadow_killed);
     }
@@ -1794,8 +1795,8 @@ uint64_t MucusSegment::fingerprint() const {
   h = hash_combine(h, static_cast<uint64_t>(ledger_.reseeds));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.distal_losses));
   h = hash_combine(h, static_cast<uint64_t>(ledger_.external_arrivals));
-  h = hash_combine(h, static_cast<uint64_t>(ledger_.pulse_washout));
-  h = hash_combine(h, static_cast<uint64_t>(ledger_.pulse_deaths));
+  h = hash_combine(h, std::bit_cast<uint64_t>(ledger_.pulse_washout));
+  h = hash_combine(h, std::bit_cast<uint64_t>(ledger_.pulse_deaths));
   if (ledger_.prophage_lytic_deaths != 0) {
     h = hash_combine(h, static_cast<uint64_t>(ledger_.prophage_lytic_deaths));
   }

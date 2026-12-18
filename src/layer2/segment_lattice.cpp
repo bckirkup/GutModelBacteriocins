@@ -1034,8 +1034,8 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
 }
 
 void MucusSegment::apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
-                                                  Int& washed,
-                                                  Int& killed) {
+                                                  Real& washed,
+                                                  Real& killed) {
   const Real f_wash = pulse.washout_fraction;
   const Real f_kill = pulse.mortality_fraction;
   const Real f_keep = std::max<Real>(0.0, 1.0 - f_wash - f_kill);
@@ -1068,8 +1068,8 @@ void MucusSegment::apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
   }
   cont_ledger_.washout += cont_wash;
   cont_ledger_.colicin_kills += cont_kill;
-  washed += static_cast<Int>(std::llround(cont_wash));
-  killed += static_cast<Int>(std::llround(cont_kill));
+  washed += cont_wash;
+  killed += cont_kill;
 }
 
 // ── Read-Only Ecology, Snapshot, Parity & G3 Fingerprint Helpers ───────────
