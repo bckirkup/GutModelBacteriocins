@@ -1794,6 +1794,12 @@ void test_dualzone_requires_outer_mucus_layer() {
   intended_patch.layer2.patch_depth_m = 150.0e-6;
   intended_patch.mucus_dualzone.enabled = true;
   InputParser::finalize_config(intended_patch);
+
+  SimulationConfig intended_chain = InputParser::default_config();
+  intended_chain.layer3.enabled = true;
+  intended_chain.layer2.patch_depth_m = 150.0e-6;
+  intended_chain.mucus_dualzone.enabled = true;
+  InputParser::finalize_config(intended_chain);
   std::cout << "  test_dualzone_requires_outer_mucus_layer: PASSED\n";
 }
 
