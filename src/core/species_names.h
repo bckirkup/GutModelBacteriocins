@@ -18,6 +18,7 @@
 namespace gutibm::species {
 
 inline constexpr const char* CARBON            = "carbon";
+inline constexpr const char* CARBON2           = "carbon2";
 inline constexpr const char* IRON              = "iron";
 inline constexpr const char* B12               = "b12";
 inline constexpr const char* BACTERIOCIN_BTUB  = "bacteriocin_BtuB";

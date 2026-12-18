@@ -317,6 +317,7 @@ std::vector<std::string> unexecuted_mechanism_params(
             "prophage.adsorption_receptor", out);
   }
   flag_if(cfg.immigration.enabled, "immigration.enabled", out);
+  flag_if(cfg.carbon2.enabled != def.carbon2.enabled, "carbon2.enabled", out);
   flag_if(cfg.culture_mix_positions_each_step != def.culture_mix_positions_each_step,
           "culture.mix_positions_each_step", out);
 

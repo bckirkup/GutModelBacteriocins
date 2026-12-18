@@ -58,6 +58,7 @@ struct HDF5CheckpointAgents {
   std::vector<double>  mu;
   // Optional (empty when absent in older checkpoints).
   std::vector<double>  mu_max;
+  std::vector<double>  can_utilize_carbon2;
   std::vector<double>  realized_fermentation_fraction;
   std::vector<double>  respired_oxygen_rate;
   std::vector<int32_t> in_crypt;

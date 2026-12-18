@@ -65,6 +65,10 @@ struct Agent {
   Real   pending_maintenance_carbon = 0.0;
   Real   pending_carbon_ceiling = 0.0;
   Real   pending_carbon_funding = 0.0;
+  Real   can_utilize_carbon2 = 0.0;
+  Real   pending_growth_carbon2 = 0.0;
+  Real   pending_carbon2_ceiling = 0.0;
+  Real   pending_carbon2_funding = 0.0;
   Real   pending_biomass = 0.0;
   Real   pending_growth_chemistry_biomass = 0.0;
   Real   pending_oxygen_growth = 0.0;

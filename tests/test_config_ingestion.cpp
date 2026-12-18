@@ -503,6 +503,43 @@ std::vector<Probe> build_probes() {
               [](const SimulationConfig& c) {
                 return c.carbon_epithelial_flux;
               });
+  add_ns_bool(v, "carbon2.enabled", "carbon2_enabled",
+              [](const SimulationConfig& c) {
+                return c.carbon2.enabled;
+              });
+  add_ns_real(v, "carbon2.boundary_conc", "carbon2_boundary_conc",
+              [](const SimulationConfig& c) {
+                return c.carbon2.boundary_conc;
+              });
+  add_ns_real(v, "carbon2.initial_conc", "carbon2_initial_conc",
+              [](const SimulationConfig& c) {
+                return c.carbon2.initial_conc.value_or(0.0);
+              });
+  add_ns_real(v, "carbon2.Km", "carbon2_Km",
+              [](const SimulationConfig& c) {
+                return c.carbon2.Km;
+              });
+  add_ns_real(v, "carbon2.diffusivity", "carbon2_diffusivity",
+              [](const SimulationConfig& c) {
+                return c.carbon2.diffusivity;
+              });
+  v.push_back(S("carbon2.epithelial_boundary",
+                [](const SimulationConfig& c) {
+                  return c.carbon2.epithelial_boundary;
+                }, "robin"));
+  v.push_back(S("carbon2_epithelial_boundary",
+                [](const SimulationConfig& c) {
+                  return c.carbon2.epithelial_boundary;
+                }, "flux", false));
+  add_ns_real(v, "carbon2.epithelial_transfer_coeff",
+              "carbon2_epithelial_transfer_coeff",
+              [](const SimulationConfig& c) {
+                return c.carbon2.epithelial_transfer_coeff;
+              });
+  add_ns_real(v, "carbon2.epithelial_flux", "carbon2_epithelial_flux",
+              [](const SimulationConfig& c) {
+                return c.carbon2.epithelial_flux;
+              });
   v.push_back(R("sos_lysis_prob", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_prob; }, 0.25));
   v.push_back(R("bacteriocin.sos_lysis_prob", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_prob; }, 0.25, false));
   v.push_back(R("sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }));
@@ -1160,7 +1197,7 @@ std::vector<Probe> build_probes() {
 const std::set<std::string, std::less<>>& array_and_strain_keys() {
   static const std::set<std::string, std::less<>> keys = {
       "initial_strains", "fixes", "hdf5", "schedule", "grid_species", "restart",
-      "immigration", "initial_population", "carbon", "chemistry", "domain", "chemistry_stride",
+      "immigration", "initial_population", "carbon", "carbon2", "chemistry", "domain", "chemistry_stride",
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "exogenous_conc", "culture",
       "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
@@ -1169,7 +1206,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
       "type",         "count",
-      "mu_max",          "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
+      "mu_max",          "can_utilize_carbon2", "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
       "cdi_immunity", "receptor_expression", "receptor_genotype", "receptors",
       "lysogen_prevalence", "active_inducible_fraction",
       "plasmid_overrides", "hdf5.schedule.grid_species",

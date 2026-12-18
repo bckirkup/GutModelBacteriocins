@@ -27,7 +27,7 @@ struct AgentSpatialXfer {
   double outer_radius;
 };
 
-struct AgentMetabolismXfer {
+struct LegacyAgentMetabolismXfer {
   double mu_max;
   double mu_realized;
   double biomass;
@@ -40,6 +40,11 @@ struct AgentMetabolismXfer {
   double km_iron;
   double km_b12;
   double km_carbon;
+};
+
+struct AgentMetabolismXfer {
+  LegacyAgentMetabolismXfer base;
+  double can_utilize_carbon2;
 };
 
 struct AgentLifecycleXfer {
@@ -83,6 +88,7 @@ struct AgentGenomeXfer {
 };
 
 constexpr int32_t kAgentTransferV2Magic = -2;
+constexpr int32_t kAgentTransferV3Magic = -3;
 
 struct LegacyAgentLifecycleXfer {
   int32_t state;
@@ -97,8 +103,17 @@ struct LegacyAgentLifecycleXfer {
 struct LegacyAgentTransferData {
   AgentIdentityXfer identity;
   AgentSpatialXfer spatial;
-  AgentMetabolismXfer metabolism;
+  LegacyAgentMetabolismXfer metabolism;
   LegacyAgentLifecycleXfer lifecycle;
+  AgentMotilityXfer motility;
+  AgentGenomeXfer genome;
+};
+
+struct AgentTransferDataV2 {
+  AgentIdentityXfer identity;
+  AgentSpatialXfer spatial;
+  LegacyAgentMetabolismXfer metabolism;
+  AgentLifecycleXfer lifecycle;
   AgentMotilityXfer motility;
   AgentGenomeXfer genome;
 };
@@ -112,11 +127,17 @@ struct AgentTransferData {
   AgentGenomeXfer genome;
 };
 
+void copy_legacy_metabolism(
+    AgentMetabolismXfer& out, const LegacyAgentMetabolismXfer& in) {
+  out.base = in;
+}
+
 AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   AgentTransferData d{};
   d.identity = leg.identity;
   d.spatial = leg.spatial;
-  d.metabolism = leg.metabolism;
+  copy_legacy_metabolism(d.metabolism, leg.metabolism);
+  d.metabolism.can_utilize_carbon2 = 0.0;
   d.lifecycle.state = leg.lifecycle.state;
   d.lifecycle.age = leg.lifecycle.age;
   d.lifecycle.sos_timer = leg.lifecycle.sos_timer;
@@ -130,6 +151,18 @@ AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   d.lifecycle.prophage_induced = 0;
   d.motility = leg.motility;
   d.genome = leg.genome;
+  return d;
+}
+
+AgentTransferData upgrade_v2_transfer(const AgentTransferDataV2& old) {
+  AgentTransferData d{};
+  d.identity = old.identity;
+  d.spatial = old.spatial;
+  copy_legacy_metabolism(d.metabolism, old.metabolism);
+  d.metabolism.can_utilize_carbon2 = 0.0;
+  d.lifecycle = old.lifecycle;
+  d.motility = old.motility;
+  d.genome = old.genome;
   return d;
 }
 
@@ -163,22 +196,23 @@ void pack_agent(const Agent& a, AgentTransferData& d) {
   d.spatial.radius = a.radius;
   d.spatial.mass = a.mass;
   d.spatial.outer_radius = a.outer_radius;
-  d.metabolism.mu_max = a.mu_max;
-  d.metabolism.mu_realized = a.mu_realized;
-  d.metabolism.biomass = a.biomass;
-  d.metabolism.maintenance = a.maintenance;
-  d.metabolism.realized_fermentation_fraction =
+  d.metabolism.base.mu_max = a.mu_max;
+  d.metabolism.base.mu_realized = a.mu_realized;
+  d.metabolism.base.biomass = a.biomass;
+  d.metabolism.base.maintenance = a.maintenance;
+  d.metabolism.base.realized_fermentation_fraction =
       a.realized_fermentation_fraction;
-  d.metabolism.pending_growth_chemistry_biomass =
+  d.metabolism.base.pending_growth_chemistry_biomass =
       a.pending_growth_chemistry_biomass;
-  d.metabolism.respired_oxygen_rate = a.respired_oxygen_rate;
+  d.metabolism.base.respired_oxygen_rate = a.respired_oxygen_rate;
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    d.metabolism.receptor_expr[k] = a.receptor_expr[k];
+    d.metabolism.base.receptor_expr[k] = a.receptor_expr[k];
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    d.metabolism.receptor_expr_base[k] = a.receptor_expr_base[k];
-  d.metabolism.km_iron = a.km.km_iron;
-  d.metabolism.km_b12 = a.km.km_b12;
-  d.metabolism.km_carbon = a.km.km_carbon;
+    d.metabolism.base.receptor_expr_base[k] = a.receptor_expr_base[k];
+  d.metabolism.base.km_iron = a.km.km_iron;
+  d.metabolism.base.km_b12 = a.km.km_b12;
+  d.metabolism.base.km_carbon = a.km.km_carbon;
+  d.metabolism.can_utilize_carbon2 = a.can_utilize_carbon2;
   d.lifecycle.state = static_cast<int32_t>(to_underlying(a.state));
   d.lifecycle.age = a.timers.age;
   d.lifecycle.sos_timer = a.timers.sos_timer;
@@ -238,27 +272,28 @@ void pack_bi_cluster(const BICluster& c, BIClusterTransferData& d) {
 Agent unpack_agent(const AgentTransferData& d, const BIClusterTransferData* bi_data) {
   Agent a = Agent::create_default(d.identity.tag, d.identity.type,
                                   {d.spatial.x[0], d.spatial.x[1], d.spatial.x[2]},
-                                  d.metabolism.mu_max);
+                                  d.metabolism.base.mu_max);
   a.identity.owner_rank = d.identity.owner_rank;
   for (int k = 0; k < 3; ++k) a.v[k] = d.spatial.v[k];
   a.radius = d.spatial.radius;
   a.mass = d.spatial.mass;
   a.outer_radius = d.spatial.outer_radius;
-  a.mu_realized = d.metabolism.mu_realized;
-  a.biomass = d.metabolism.biomass;
-  a.maintenance = d.metabolism.maintenance;
+  a.mu_realized = d.metabolism.base.mu_realized;
+  a.biomass = d.metabolism.base.biomass;
+  a.maintenance = d.metabolism.base.maintenance;
   a.realized_fermentation_fraction =
-      d.metabolism.realized_fermentation_fraction;
+      d.metabolism.base.realized_fermentation_fraction;
   a.pending_growth_chemistry_biomass =
-      d.metabolism.pending_growth_chemistry_biomass;
-  a.respired_oxygen_rate = d.metabolism.respired_oxygen_rate;
+      d.metabolism.base.pending_growth_chemistry_biomass;
+  a.respired_oxygen_rate = d.metabolism.base.respired_oxygen_rate;
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    a.receptor_expr[k] = d.metabolism.receptor_expr[k];
+    a.receptor_expr[k] = d.metabolism.base.receptor_expr[k];
   for (int k = 0; k < NUM_RECEPTORS; ++k)
-    a.receptor_expr_base[k] = d.metabolism.receptor_expr_base[k];
-  a.km.km_iron = d.metabolism.km_iron;
-  a.km.km_b12 = d.metabolism.km_b12;
-  a.km.km_carbon = d.metabolism.km_carbon;
+    a.receptor_expr_base[k] = d.metabolism.base.receptor_expr_base[k];
+  a.km.km_iron = d.metabolism.base.km_iron;
+  a.km.km_b12 = d.metabolism.base.km_b12;
+  a.km.km_carbon = d.metabolism.base.km_carbon;
+  a.can_utilize_carbon2 = d.metabolism.can_utilize_carbon2;
   a.state = static_cast<PhenoState>(d.lifecycle.state);
   a.timers.age = d.lifecycle.age;
   a.timers.sos_timer = d.lifecycle.sos_timer;
@@ -331,12 +366,92 @@ void append_bytes(std::vector<char>& buf, const T& value) {
   }
 }
 
+enum class TransferFormat : uint8_t { LegacyV1, PreCarbon2V2, CurrentV3 };
+
+struct TransferHeader {
+  TransferFormat format = TransferFormat::LegacyV1;
+  int32_t count = 0;
+};
+
+TransferHeader read_transfer_header(const std::vector<char>& buf,
+                                    size_t& offset) {
+  TransferHeader header;
+  if (buf.size() < sizeof(int32_t)) return header;
+  int32_t first = 0;
+  std::memcpy(&first, buf.data() + offset, sizeof(first));
+  offset += sizeof(first);
+  header.count = first;
+  if (first != kAgentTransferV2Magic && first != kAgentTransferV3Magic) {
+    return header;
+  }
+  if (offset + sizeof(int32_t) > buf.size()) {
+    header.count = 0;
+    return header;
+  }
+  header.format = first == kAgentTransferV2Magic
+      ? TransferFormat::PreCarbon2V2 : TransferFormat::CurrentV3;
+  std::memcpy(&header.count, buf.data() + offset, sizeof(header.count));
+  offset += sizeof(header.count);
+  return header;
+}
+
+bool read_transfer_data(const std::vector<char>& buf, size_t& offset,
+                        TransferFormat format, AgentTransferData& out) {
+  if (format == TransferFormat::CurrentV3) {
+    if (offset + sizeof(AgentTransferData) > buf.size()) return false;
+    std::memcpy(&out, buf.data() + offset, sizeof(out));
+    offset += sizeof(out);
+    return true;
+  }
+  if (format == TransferFormat::PreCarbon2V2) {
+    if (offset + sizeof(AgentTransferDataV2) > buf.size()) return false;
+    AgentTransferDataV2 old{};
+    std::memcpy(&old, buf.data() + offset, sizeof(old));
+    offset += sizeof(old);
+    out = upgrade_v2_transfer(old);
+    return true;
+  }
+  if (offset + sizeof(LegacyAgentTransferData) > buf.size()) return false;
+  LegacyAgentTransferData legacy{};
+  std::memcpy(&legacy, buf.data() + offset, sizeof(legacy));
+  offset += sizeof(legacy);
+  out = upgrade_legacy_transfer(legacy);
+  return true;
+}
+
+bool read_bi_transfer_data(const std::vector<char>& buf, size_t& offset,
+                           int32_t count,
+                           std::vector<BIClusterTransferData>& out) {
+  if (count < 0) return false;
+  out.resize(static_cast<size_t>(count));
+  for (int32_t k = 0; k < count; ++k) {
+    if (offset + sizeof(BIClusterTransferData) > buf.size()) return false;
+    std::memcpy(&out[static_cast<size_t>(k)], buf.data() + offset,
+                sizeof(BIClusterTransferData));
+    offset += sizeof(BIClusterTransferData);
+  }
+  return true;
+}
+
+bool read_transfer_agent(const std::vector<char>& buf, size_t& offset,
+                         TransferFormat format, Agent& out) {
+  AgentTransferData data{};
+  if (!read_transfer_data(buf, offset, format, data)) return false;
+  std::vector<BIClusterTransferData> bi_data;
+  if (!read_bi_transfer_data(
+          buf, offset, data.genome.num_bi_loci, bi_data)) {
+    return false;
+  }
+  out = unpack_agent(data, bi_data.data());
+  return true;
+}
+
 }  // namespace
 
 void agent_transfer_serialize(const std::vector<Agent>& agents,
                               std::vector<char>& buf) {
   buf.clear();
-  append_bytes(buf, kAgentTransferV2Magic);
+  append_bytes(buf, kAgentTransferV3Magic);
   auto count = static_cast<int32_t>(agents.size());
   append_bytes(buf, count);
   for (const auto& a : agents) {
@@ -353,52 +468,15 @@ void agent_transfer_serialize(const std::vector<Agent>& agents,
 
 std::vector<Agent> agent_transfer_deserialize(const std::vector<char>& buf) {
   std::vector<Agent> result;
-  if (buf.size() < sizeof(int32_t)) return result;
   size_t offset = 0;
-  int32_t header = 0;
-  std::memcpy(&header, buf.data() + offset, sizeof(header));
-  offset += sizeof(header);
+  const TransferHeader header = read_transfer_header(buf, offset);
+  if (header.count <= 0) return result;
 
-  bool v2_format = false;
-  int32_t count = header;
-  if (header == kAgentTransferV2Magic) {
-    if (offset + sizeof(int32_t) > buf.size()) return result;
-    std::memcpy(&count, buf.data() + offset, sizeof(count));
-    offset += sizeof(count);
-    v2_format = true;
-  }
-  if (count <= 0) return result;
-
-  result.reserve(static_cast<size_t>(count));
-  for (int32_t i = 0; i < count; ++i) {
-    AgentTransferData d{};
-    if (v2_format) {
-      if (offset + sizeof(AgentTransferData) > buf.size()) break;
-      std::memcpy(&d, buf.data() + offset, sizeof(d));
-      offset += sizeof(d);
-    } else {
-      if (offset + sizeof(LegacyAgentTransferData) > buf.size()) break;
-      LegacyAgentTransferData leg{};
-      std::memcpy(&leg, buf.data() + offset, sizeof(leg));
-      offset += sizeof(leg);
-      d = upgrade_legacy_transfer(leg);
-    }
-    if (d.genome.num_bi_loci < 0) break;
-
-    std::vector<BIClusterTransferData> bi_data(
-        static_cast<size_t>(d.genome.num_bi_loci));
-    bool truncated = false;
-    for (int32_t k = 0; k < d.genome.num_bi_loci; ++k) {
-      if (offset + sizeof(BIClusterTransferData) > buf.size()) {
-        truncated = true;
-        break;
-      }
-      std::memcpy(&bi_data[static_cast<size_t>(k)], buf.data() + offset,
-                  sizeof(BIClusterTransferData));
-      offset += sizeof(BIClusterTransferData);
-    }
-    if (truncated) break;
-    result.push_back(unpack_agent(d, bi_data.data()));
+  result.reserve(static_cast<size_t>(header.count));
+  for (int32_t i = 0; i < header.count; ++i) {
+    Agent agent;
+    if (!read_transfer_agent(buf, offset, header.format, agent)) break;
+    result.push_back(std::move(agent));
   }
   return result;
 }

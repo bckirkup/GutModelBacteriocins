@@ -127,6 +127,20 @@ struct SimulationConfig {
   Real carbon_z_amplitude = 0.0;
   std::optional<Real> carbon_initial_conc;
   bool carbon_bulk_chemostat_mode = false;
+  // Multiscale Redesign Track D (PR-D3): opt-in secondary private carbon
+  // substrate (e.g. sorbitol for Bakkeren et al. 2025 COL-01 Part B)
+  // sharing locked metabolism.yield_carbon. Disabled by default.
+  struct Carbon2Config {
+    bool enabled = false;
+    Real boundary_conc = 0.0;                  // mol/m^3 (mM)
+    std::optional<Real> initial_conc;          // defaults to boundary_conc
+    Real Km = 5.0e-3;                          // mol/m^3 (mM)
+    Real diffusivity = 5.0e-10;                // m^2/s
+    std::string epithelial_boundary = "dirichlet";
+    Real epithelial_transfer_coeff = 0.0;      // Robin k (m/s)
+    Real epithelial_flux = 0.0;                // fixed flux J (mol/m^2/s)
+  };
+  Carbon2Config carbon2;
   Real iron_initial_conc = 1.0e-4;
   Real iron_boundary_conc = 1.0e-4;
   Real b12_initial_conc = 1.0e-3;
@@ -175,6 +189,7 @@ struct SimulationConfig {
     std::optional<Real> lysogen_prevalence;
     std::optional<Real> active_inducible_fraction;
     Real growth_rate_multiplier = 1.0;
+    Real can_utilize_carbon2 = 0.0;
   };
   struct PlasmidOverride {
     std::optional<Real> retardation;
