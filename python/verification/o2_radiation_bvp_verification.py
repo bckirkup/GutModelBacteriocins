@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from scipy.integrate import trapezoid
 
 # ---------------------------------------------------------------------------
 # Physical constants (matched verbatim to src/io/oxygen_presets.h &
@@ -302,6 +303,11 @@ def _effective_robin_coeffs(
     return preset.k_transfer, preset.k_out
 
 
+def _engine_nz(l_um: float, dz_um: float) -> int:
+    """Match src/core/domain.cpp:32-33 (std::max(1, std::round(sz / grid_dx)))."""
+    return max(1, math.floor(l_um / dz_um + 0.5))
+
+
 def fv_steady_state(
     preset: O2Preset,
     l_um: float,
@@ -313,13 +319,15 @@ def fv_steady_state(
       chemical_field.cpp:solve_stiff_oxygen_tridiagonal (cell-center Robin)
       OR optional 2nd-order face-extrapolated Robin (k_eff = k / (1 + k*dz/(2D))).
 
-    Uses nz = max(1, round(l_um / dz_target_um)), dz = l_um / nz matching
-    GutIBM Domain::init (e.g. L=150 um, grid_dx=4 um -> nz=38, dz=3.947 um).
+    Matches src/core/domain.cpp:24-44 verbatim: keeps dz = grid_dx unchanged
+    and rounds nz = max(1, std::round(L / grid_dx)) (e.g., L=150 um, grid_dx=4 um
+    gives nz=38, dz=4.0 um, effective discrete height 152.0 um; grid_dx=5 um gives
+    nz=30, dz=5.0 um, exact height 150.0 um).
 
     Returns: (z_centers_um, po2_cells_mmhg, po2_z0_face_mmhg, po2_zl_face_mmhg)
     """
-    nz = max(1, round(l_um / dz_target_um))
-    dz_um = l_um / nz
+    nz = _engine_nz(l_um, dz_target_um)
+    dz_um = dz_target_um
     dz = dz_um * 1.0e-6
     z_centers_um = (np.arange(nz) + 0.5) * dz_um
     vbf = build_vbf_sink_array(preset, nz, dz)
@@ -368,12 +376,13 @@ def fv_transient_verify(
 ) -> dict[str, float]:
     """
     Transient implicit backward-Euler verification matching
-    src/fields/chemical_field.cpp:solve_stiff_oxygen_tridiagonal.
+    src/fields/chemical_field.cpp:solve_stiff_oxygen_tridiagonal and
+    src/core/domain.cpp:24-44 fixed grid_dx spacing.
     Verifies strict M-matrix positivity (0 negative excursions) and
     convergence to the exact discrete FV steady state.
     """
-    nz = max(1, round(l_um / dz_target_um))
-    dz_um = l_um / nz
+    nz = _engine_nz(l_um, dz_target_um)
+    dz_um = dz_target_um
     dz = dz_um * 1.0e-6
     vbf = build_vbf_sink_array(preset, nz, dz)
     k_tr_eff, k_out_eff = _effective_robin_coeffs(preset, dz, face_extrapolated_robin)
@@ -425,7 +434,7 @@ def outer_mucus_mean_po2(
     preset: O2Preset, l_um: float = 150.0, z_lo_um: float = 100.0, z_hi_um: float = 150.0
 ) -> float:
     z_grid = np.linspace(z_lo_um, z_hi_um, 501)
-    return float(np.trapezoid(analytic_po2_profile(preset, z_grid, l_um), z_grid) / (z_hi_um - z_lo_um))
+    return float(trapezoid(analytic_po2_profile(preset, z_grid, l_um), z_grid) / (z_hi_um - z_lo_um))
 
 
 # ---------------------------------------------------------------------------
@@ -515,12 +524,13 @@ def _evaluate_sweep_row(
     po2_200_ana = float(analytic_po2_profile(preset, np.array([200.0]), l_um)[0]) if l_um >= 200.0 else math.nan
     po2_500_ana = float(analytic_po2_profile(preset, np.array([500.0]), l_um)[0]) if l_um >= 500.0 else math.nan
     z_dense = np.linspace(0.0, l_um, 1001)
-    po2_mean_ana = float(np.trapezoid(analytic_po2_profile(preset, z_dense, l_um), z_dense) / l_um)
+    po2_mean_ana = float(trapezoid(analytic_po2_profile(preset, z_dense, l_um), z_dense) / l_um)
 
     zc, po2_fv, po2_0_fv, po2_l_fv = fv_steady_state(
         preset, l_um, dz_um, face_extrapolated_robin=face_extrap
     )
-    po2_ana_at_cells = analytic_po2_profile(preset, zc, l_um)
+    l_eff_um = len(zc) * dz_um
+    po2_ana_at_cells = analytic_po2_profile(preset, zc, l_eff_um)
     fv_vs_ana_max_err_mmhg = float(np.max(np.abs(po2_fv - po2_ana_at_cells)))
     fv_vs_ana_rel_pct = (
         fv_vs_ana_max_err_mmhg / max(float(np.max(po2_ana_at_cells)), 1e-12) * 100.0

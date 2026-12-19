@@ -61,11 +61,13 @@ def _make_valid_patch_table_v2() -> dict:
             "ci95_rel_half_width_pct": ci_half_pct,
         }
 
-    def _stratum_obj(name: str, depth_um: float, k_base_mm2: float, mu_base: float) -> dict:
+    def _stratum_obj(
+        name: str, oxygen_regime: str, depth_um: float, k_base_mm2: float, mu_base: float
+    ) -> dict:
         area_mm2 = 0.09
         return {
             "stratum": name,
-            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "oxygen_regime": oxygen_regime,
             "domain_depth_um": depth_um,
             "patch_area_mm2": area_mm2,
             "knots": [
@@ -273,9 +275,12 @@ def _make_valid_patch_table_v2() -> dict:
             "patch_strata": ["Crypt", "ExposedProximal", "ExposedDistal"],
         },
         "strata": [
-            _stratum_obj("Crypt", 60.0, 4.8e4, 2.8e-4),
-            _stratum_obj("ExposedProximal", 150.0, 6.5e4, 4.2e-4),
-            _stratum_obj("ExposedDistal", 150.0, 5.9e4, 3.6e-4),
+            _stratum_obj("Crypt", "anoxic", 60.0, 4.0e4, 2.2e-4),
+            _stratum_obj("ExposedProximal", "anoxic", 150.0, 5.2e4, 3.1e-4),
+            _stratum_obj("ExposedDistal", "anoxic", 150.0, 4.9e4, 2.8e-4),
+            _stratum_obj("Crypt", "tissue_robin_healthy_dtn", 60.0, 4.8e4, 2.8e-4),
+            _stratum_obj("ExposedProximal", "tissue_robin_healthy_dtn", 150.0, 6.5e4, 4.2e-4),
+            _stratum_obj("ExposedDistal", "tissue_robin_healthy_dtn", 150.0, 5.9e4, 3.6e-4),
         ],
         "validation_knots": [
             {
@@ -304,41 +309,8 @@ def _make_valid_patch_table_v2() -> dict:
     }
 
 
-def test_patch_table_v2_schema_valid_and_fail_closed():
-    with SCHEMA_PATH.open("r", encoding="utf-8") as f:
-        schema = json.load(f)
-
-    # Always-on pure-Python checks (runs even in minimal CI without jsonschema)
-    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
-    prov = schema["properties"]["provenance"]["properties"]
-    assert prov["seeds_per_point"]["minimum"] == 10
-    assert prov["max_all_species_clip_to_flux_ratio"]["maximum"] == pytest.approx(1.0e-4)
-    assert "campaign-" in prov["ecr_archival_tag"]["pattern"]
-    mc = schema["properties"]["microcolony_coupling_law"]["properties"]
-    assert mc["mode"]["const"] == "sparse_microcolony_occupancy"
-    o2_presets = schema["properties"]["stage0_oxygen_contract"]["properties"]["presets"]["properties"]
-    assert o2_presets["tissue_robin_healthy_dtn"]["allOf"][1]["properties"]["po2_z150_mmhg"]["maximum"] == 1.0
-    assert o2_presets["tissue_robin_antibiotic_dtn"]["allOf"][1]["properties"]["outer_ratio_vs_healthy"]["minimum"] == 3.0
-    muc = schema["properties"]["mucus_barrier_contract"]["properties"]
-    assert muc["legacy_mucus_accessibility_deprecated"]["const"] is True
-    assert schema["properties"]["validation_knots"]["minItems"] == 4
-
-    valid = _make_valid_patch_table_v2()
-    assert valid["provenance"]["seeds_per_point"] >= 10
-    assert len(valid["validation_knots"]) == 4
-
-    if jsonschema is None:
-        return
-
-    # Full Draft 2020-12 JSON Schema validation when jsonschema is installed
-    jsonschema.Draft202012Validator.check_schema(schema)
-    validator = jsonschema.Draft202012Validator(schema)
-
-    errors = list(validator.iter_errors(valid))
-    assert not errors, f"Conformant PatchTableV2 failed validation: {errors[:3]}"
-
-    # 8 fail-closed negative cases
-    neg_cases = []
+def _build_negative_patch_table_cases(valid: dict) -> list[tuple[str, dict]]:
+    neg_cases: list[tuple[str, dict]] = []
 
     n1 = copy.deepcopy(valid)
     n1["provenance"]["seeds_per_point"] = 5
@@ -372,7 +344,63 @@ def test_patch_table_v2_schema_valid_and_fail_closed():
     n8["validation_knots"] = n8["validation_knots"][:2]
     neg_cases.append(("N8_lt_4_heldout_knots", n8))
 
-    for label, payload in neg_cases:
+    n9 = copy.deepcopy(valid)
+    n9["validation_knots"] = [copy.deepcopy(n9["validation_knots"][0]) for _ in range(4)]
+    neg_cases.append(("N9_repeated_heldout_midpoint", n9))
+
+    n10 = copy.deepcopy(valid)
+    n10["strata"] = [s for s in n10["strata"] if s["oxygen_regime"] != "anoxic"]
+    neg_cases.append(("N10_missing_declared_regime", n10))
+
+    n11 = copy.deepcopy(valid)
+    n11["strata"][0]["knots"][1] = copy.deepcopy(n11["strata"][0]["knots"][0])
+    neg_cases.append(("N11_repeated_supply_knot", n11))
+
+    n12 = copy.deepcopy(valid)
+    n12["strata"].append(copy.deepcopy(n12["strata"][0]))
+    neg_cases.append(("N12_duplicate_stratum_regime_key", n12))
+
+    return neg_cases
+
+
+def test_patch_table_v2_schema_valid_and_fail_closed():
+    with SCHEMA_PATH.open("r", encoding="utf-8") as f:
+        schema = json.load(f)
+
+    # Always-on pure-Python checks (runs even in minimal CI without jsonschema)
+    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    prov = schema["properties"]["provenance"]["properties"]
+    assert prov["seeds_per_point"]["minimum"] == 10
+    assert prov["max_all_species_clip_to_flux_ratio"]["maximum"] == pytest.approx(1.0e-4)
+    assert "campaign-" in prov["ecr_archival_tag"]["pattern"]
+    mc = schema["properties"]["microcolony_coupling_law"]["properties"]
+    assert mc["mode"]["const"] == "sparse_microcolony_occupancy"
+    o2_presets = schema["properties"]["stage0_oxygen_contract"]["properties"]["presets"]["properties"]
+    assert o2_presets["tissue_robin_healthy_dtn"]["allOf"][1]["properties"]["po2_z150_mmhg"]["maximum"] == 1.0
+    assert o2_presets["tissue_robin_antibiotic_dtn"]["allOf"][1]["properties"]["outer_ratio_vs_healthy"]["minimum"] == 3.0
+    muc = schema["properties"]["mucus_barrier_contract"]["properties"]
+    assert muc["legacy_mucus_accessibility_deprecated"]["const"] is True
+    assert schema["properties"]["validation_knots"]["minItems"] == 4
+    assert len(schema["properties"]["validation_knots"]["allOf"]) == 4
+    assert len(schema["properties"]["strata"]["items"]["properties"]["knots"]["allOf"]) == 5
+    assert len(schema["allOf"]) == 4
+
+    valid = _make_valid_patch_table_v2()
+    assert valid["provenance"]["seeds_per_point"] >= 10
+    assert len(valid["validation_knots"]) == 4
+    assert len(valid["strata"]) == 6
+
+    if jsonschema is None:
+        return
+
+    # Full Draft 2020-12 JSON Schema validation when jsonschema is installed
+    jsonschema.Draft202012Validator.check_schema(schema)
+    validator = jsonschema.Draft202012Validator(schema)
+
+    errors = list(validator.iter_errors(valid))
+    assert not errors, f"Conformant PatchTableV2 failed validation: {errors[:3]}"
+
+    for label, payload in _build_negative_patch_table_cases(valid):
         errs = list(validator.iter_errors(payload))
         assert errs, f"Fail-closed negative test {label} unexpectedly passed schema validation"
 
@@ -437,11 +465,18 @@ def test_parameter_provenance_table_hygiene_and_parity():
     with PROVENANCE_CSV_PATH.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 24
+    for idx, row in enumerate(rows, 2):
+        assert None not in row, f"CSV column overflow on line {idx}: {row.get(None)}"
+        assert all(val is not None for val in row.values()), f"CSV missing column on line {idx}"
+    assert rows[-1]["cpp_field"] == "Layer3Config::{bio_dt_s, ecological_macro_dt_s}"
+    assert rows[-1]["units"] == "s"
 
 
 def test_stage0_o2_bvp_matches_schema_1_to_1():
     with SCHEMA_PATH.open("r", encoding="utf-8") as f:
         schema = json.load(f)
+    o2_source = O2_SCRIPT_PATH.read_text(encoding="utf-8")
+    assert "np.trapezoid" not in o2_source, "Use scipy.integrate.trapezoid for NumPy 1.x compatibility"
     o2 = _load_o2_module()
 
     o2_schema = schema["properties"]["stage0_oxygen_contract"]["properties"]
@@ -468,6 +503,15 @@ def test_stage0_o2_bvp_matches_schema_1_to_1():
     assert po2_200 < 1.0
     assert h_props["bi_lambda"]["minimum"] <= healthy.bi_lambda <= h_props["bi_lambda"]["maximum"]
     assert abs(po2_60_0 - po2_0) < 1e-12  # 0.00% continuum reflection across 60 vs 150 um
+
+    # Verify Domain::init exact fixed grid_dx spacing (domain.cpp:24-44)
+    zc_4, _, _, _ = o2.fv_steady_state(healthy, 150.0, 4.0, face_extrapolated_robin=True)
+    assert len(zc_4) == 38
+    assert float(zc_4[1] - zc_4[0]) == pytest.approx(4.0, rel=1e-12)
+    zc_5, po2_fv_5, _, _ = o2.fv_steady_state(healthy, 150.0, 5.0, face_extrapolated_robin=True)
+    assert len(zc_5) == 30
+    assert float(zc_5[1] - zc_5[0]) == pytest.approx(5.0, rel=1e-12)
+    assert float(po2_fv_5[-1]) <= 1.0
 
     healthy_outer = o2.outer_mucus_mean_po2(healthy, 150.0, 100.0, 150.0)
     assert o2.outer_mucus_mean_po2(abx, 150.0, 100.0, 150.0) / healthy_outer >= 3.0
@@ -503,15 +547,21 @@ def test_stage0_docs_self_contained_and_hygiene():
             if line.lstrip().startswith("|"):
                 assert "$" not in line, f"LaTeX '$' delimiter in {name} table line {i}"
 
-    # Verify all 6 Devin audit resolutions are explicitly defined in repo docs
+    # Verify all Devin audit resolutions and second-pass clarifications are locked
     assert "oxygen.luminal_dtn_auto" in blueprint
-    assert "scale_s" in blueprint
+    assert "gradient_source_for_step" in blueprint
+    assert "vbf_source_for_step" in blueprint
+    assert "vbf_sink_for_step" in blueprint
+    assert "5.0e-4" in blueprint
     assert "MUTABLE_WITH_EXCLUSION" in blueprint
     assert "verification bridge" in blueprint.lower()
     assert "7.862e-18" in blueprint
+    assert "PR-S0-5" in wave_f0
+    assert "Mandatory Phase 0B Entry Gate" in wave_f0
+    assert "Explicit Owner Architectural Approval" in wave_f0
+    assert "checkpoint_interval = 3600.0" in wave_f0
     assert "Dockerfile.gputest" in wave_f0
     assert "100% of GPU-labelled tests" in wave_f0
     assert "couple_dilution_washout" in track_d
     assert "S1" in track_d
     assert "S4" in track_d
-

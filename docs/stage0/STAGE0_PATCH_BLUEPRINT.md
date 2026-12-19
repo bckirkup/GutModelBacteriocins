@@ -8,7 +8,7 @@
   - `docs/stage0/TRACK_D_SMOKE_AND_CONVERGENCE_SPEC.md`
   - `docs/stage0/WAVE_F0_VERIFICATION_PROTOCOL.md`
 - **Advisory Board Cycle 5 Gates Addressed:** `ADV-001`, `ADV-004`, `ADV-005`, `ADV-022`, `ADV-031`, `ADV-032`, `ADV-038`, `ADV-040`, `ADV-041`.
-- **Execution Topology:** Ship as **four bounded sequential PRs** (`PR-S0-1` -> `PR-S0-2` -> `PR-S0-3` -> `PR-S0-4`) during **Phase 0A (zero AWS spend, local CPU + CI validation)**, followed by **Phase 0B (paired same-SHA image build & `Wave F0` verification)**.
+- **Execution Topology:** Ship as **five bounded sequential PRs** (`PR-S0-1` -> `PR-S0-2` -> `PR-S0-3` -> `PR-S0-4` -> `PR-S0-5`) during **Phase 0A (zero AWS spend, local CPU + CI validation)**, followed by the mandatory **Phase 0B Entry Gate** (live ECR `MUTABLE_WITH_EXCLUSION` verification) and **Phase 0B (approved paired same-SHA image build & `Wave F0` execution)**.
 
 ---
 
@@ -16,14 +16,15 @@
 
 | PR ID | Scope | Cycle 5 Gates | Primary Files Touched |
 | :--- | :--- | :--- | :--- |
-| **`PR-S0-1`** | Fail-closed ECR archival-tag launch guard + pre-push tag-collision check + unit tests + repository mutability design | `ADV-022`, `ADV-032` | `python/gut_ibm_tools/ecr_guard.py` (new), `deploy/aws/01_push_image.sh`, `deploy/aws/09_ecr_retention.sh`, `experiments/prophage_biocontainment/{validate_core_v2_prelaunch.py,submit_canary.py,submit_core_factorial.py}`, `experiments/adv013_host_colicin_selection/submit_cpu_spot.py`, `experiments/layer2_48h_sweep/submit_cpu_spot.py`, `python/tests/test_prophage_submit.py` |
-| **`PR-S0-2`** | Matched uniform-sink DtN oxygen outflow presets, `oxygen.luminal_dtn_auto`, 2nd-order face-extrapolated Robin option, `PatchTableV2` hash update, O₂ parity & invariance tests, explicit GPU fallback verification-bridge disclosure | `ADV-031`, `ADV-040`, `ADV-005` | `src/io/oxygen_presets.h`, `src/io/input_parser.cpp`, `src/core/simulation.cpp`, `src/fields/chemical_field.{h,cpp}`, `src/layer2/layer2_config.h`, `data/patch_table_v2_schema.json`, `tests/test_layer1_o2_positivity.cpp` |
-| **`PR-S0-3`** | Shared `FixReceptor` competitive occupancy helper, dimensionally homogeneous `FixProphage` & `FixBacteriocin` nuclease hazards, post-gate `dt`-weighted SOS/prophage telemetry, CUDA `prophage_kernel.cu` parity, new unit + GPU tests + `.github/workflows/ci.yml` GPU target registration | `ADV-001`, `ADV-038`, `ADV-005` | `src/fixes/fix_receptor.{h,cpp}`, `src/fixes/fix_prophage.{h,cpp}`, `src/fixes/fix_bacteriocin.{h,cpp}`, `src/core/step_events.h`, `src/io/hdf5_writer.cpp`, `src/gpu/prophage_kernel.cu`, `experiments/prophage_biocontainment/analyze_core_v2_partial188.py`, `tests/test_fix_prophage_btub_shielding.cpp` (new), `tests/CMakeLists.txt`, `.github/workflows/ci.yml` |
-| **`PR-S0-4`** | Exact coupled implicit second-order siderophore chelation + implicit diagonal linear uptake & virion decay (exactness/conservation hygiene) + fail-closed all-species closure gate with exact `scale_s` definition | `ADV-004`, `ADV-041` | `src/fixes/fix_metabolism.cpp`, `src/fixes/fix_prophage.cpp`, `src/fields/chemical_field.{h,cpp}`, `src/core/simulation.cpp`, `experiments/campaign_numerics.py`, `experiments/prophage_biocontainment/{collect_canary.py,collect_core_factorial.py}`, `tests/test_siderophore_depletion.cpp` |
+| **`PR-S0-1`** | Fail-closed ECR archival-tag launch guard + pre-push tag-collision check + unit tests + `09_ecr_retention.sh` `MUTABLE_WITH_EXCLUSION` script | `ADV-022`, `ADV-032` | `python/gut_ibm_tools/ecr_guard.py` (new), `deploy/aws/01_push_image.sh`, `deploy/aws/09_ecr_retention.sh`, `experiments/prophage_biocontainment/{validate_core_v2_prelaunch.py,submit_canary.py,submit_core_factorial.py}`, `experiments/adv013_host_colicin_selection/submit_cpu_spot.py`, `experiments/layer2_48h_sweep/submit_cpu_spot.py`, `python/tests/test_prophage_submit.py` |
+| **`PR-S0-2`** | Matched uniform-sink DtN oxygen outflow presets, `oxygen.luminal_dtn_auto`, 2nd-order face-extrapolated Robin option, `PatchTableV2` hash update, `Domain::init`-exact O₂ parity & invariance tests, explicit GPU fallback verification-bridge disclosure | `ADV-031`, `ADV-040`, `ADV-005` | `src/io/oxygen_presets.h`, `src/io/input_parser.cpp`, `src/core/simulation.cpp`, `src/fields/chemical_field.{h,cpp}`, `src/layer2/layer2_config.h`, `data/patch_table_v2_schema.json`, `tests/test_layer1_o2_positivity.cpp` |
+| **`PR-S0-3`** | Shared `FixReceptor` competitive occupancy helper, dimensionally homogeneous `FixProphage` & `FixBacteriocin` (`sos_cross_induction_rate_per_occ = 5.0e-4 s^-1`), post-gate `dt`-weighted SOS/prophage telemetry, CUDA `prophage_kernel.cu` parity, new unit + GPU tests + `.github/workflows/ci.yml` GPU target registration | `ADV-001`, `ADV-038`, `ADV-005` | `src/fixes/fix_receptor.{h,cpp}`, `src/fixes/fix_prophage.{h,cpp}`, `src/fixes/fix_bacteriocin.{h,cpp}`, `src/core/step_events.h`, `src/io/hdf5_writer.cpp`, `src/gpu/prophage_kernel.cu`, `experiments/prophage_biocontainment/analyze_core_v2_partial188.py`, `tests/test_fix_prophage_btub_shielding.cpp` (new), `tests/CMakeLists.txt`, `.github/workflows/ci.yml` |
+| **`PR-S0-4`** | Exact coupled implicit second-order siderophore chelation + implicit diagonal linear uptake & virion decay (exactness/conservation hygiene) + fail-closed all-species closure gate using exact `chemical_field.h:394-420` `scale_s` accessors | `ADV-004`, `ADV-041` | `src/fixes/fix_metabolism.cpp`, `src/fixes/fix_prophage.cpp`, `src/fields/chemical_field.{h,cpp}`, `src/core/simulation.cpp`, `experiments/campaign_numerics.py`, `experiments/prophage_biocontainment/{collect_canary.py,collect_core_factorial.py}`, `tests/test_siderophore_depletion.cpp` |
+| **`PR-S0-5`** | Bounded `experiments/wave_f0/` orchestration harness, config generators (`F0-1`..`F0-6`), forced-`SIGTERM` Spot restart runner, parity comparators, checksum manifest generator, and local dry-run unit tests (`0 USD` AWS spend) | `ADV-001`, `ADV-004`, `ADV-005`, `ADV-022`, `ADV-031`, `ADV-032`, `ADV-038`, `ADV-040`, `ADV-041` | `experiments/wave_f0/` (new), `python/tests/test_wave_f0_harness.py` (new) |
 
 ---
 
-## 2. `PR-S0-1`: Fail-Closed ECR Archival-Tag Launch Guard & Tag Immutability Design (`ADV-022`, `ADV-032`)
+## 2. `PR-S0-1`: Fail-Closed ECR Archival-Tag Launch Guard & Mandatory Tag Immutability (`ADV-022`, `ADV-032`)
 
 ### 2.1 Background & Lifecycle Reality
 Both historical Core v2 launch and human-vivo canary digests recorded in committed handoffs are already absent from ECR because `deploy/aws/policies/ecr-lifecycle-gutibm.json` expires untagged images after `1 day` (Rule 10) and `gputest-*` images beyond count `3` (Rule 20). Pushing a fresh `:cuda` tag untags the previous digest, triggering deletion mid-campaign (`Issue #589`).
@@ -54,15 +55,15 @@ Naming a tag `campaign-*` or `release-*` makes it **lifecycle-exempt** under `ec
 4. **Unit tests (`python/tests/test_prophage_submit.py`):**
    - Mock `ecr.describe_images` and assert hard rejection of `:cuda`, `:latest`, `gputest-123`, `[]` (untagged), and `["cuda", "gputest-20261219"]`, and clean acceptance of `["campaign-wavef0-73657eec-20261219"]` and `["release-v2.0.0-73657eec"]`.
 
-### 2.3 Explicit Repository-Wide ECR Tag Mutability Design (`deploy/aws/09_ecr_retention.sh`, Admin CloudShell)
-Because AWS ECR exclusion filters operate as **inverse filters** relative to the base repository mutability mode, configure the `gutibm` repository with an explicit repository-wide policy in `deploy/aws/09_ecr_retention.sh` (admin CloudShell step, not required to pass `PR-S0-1` CI):
+### 2.3 Mandatory Phase 0B Entry Gate: Live ECR `MUTABLE_WITH_EXCLUSION` Enforcement (`deploy/aws/09_ecr_retention.sh`)
+Because AWS ECR exclusion filters operate as **inverse filters** relative to the base repository mutability mode, the live `gutibm` repository is currently `MUTABLE` with no exclusion filters. Applying and verifying `MUTABLE_WITH_EXCLUSION` is a **mandatory Phase 0B entry gate** (not required to merge `PR-S0-1` CI, but strictly required before building or pushing any Phase 0B `campaign-wavef0-*` image):
 
-- **Preferred Mode (`MUTABLE_WITH_EXCLUSION`):**
-  - Base mode: `MUTABLE_WITH_EXCLUSION` (all normal dev/test tags such as `:cuda`, `:cpu`, `:latest`, `gputest-*` remain mutable).
+- **Required Repository Policy (`MUTABLE_WITH_EXCLUSION`):**
+  - Base mode: `MUTABLE_WITH_EXCLUSION` (normal dev/test tags such as `:cuda`, `:cpu`, `:latest`, `gputest-*` remain mutable).
   - Exclusion filters (tags made **IMMUTABLE** at the ECR control plane):
     - `{"filterType": "WILDCARD", "filter": "campaign-*"}`
     - `{"filterType": "WILDCARD", "filter": "release-*"}`
-  - Equivalent AWS CLI command:
+  - One-time Admin CloudShell command implemented in `deploy/aws/09_ecr_retention.sh`:
     ```bash
     aws ecr put-image-tag-mutability \
       --repository-name "${REPO_NAME}" \
@@ -71,14 +72,14 @@ Because AWS ECR exclusion filters operate as **inverse filters** relative to the
         filterType=WILDCARD,filter='campaign-*' \
         filterType=WILDCARD,filter='release-*'
     ```
-- **Alternative Inverse Mode (only if flipping repository default to immutable):** `IMMUTABLE_WITH_EXCLUSION` with exclusions `cuda`, `cpu`, `latest`, `main`, `dev`, `gputest-*`. **Use `MUTABLE_WITH_EXCLUSION` above** so future ad-hoc developer tags do not break unexpectedly while every `campaign-*` and `release-*` tag is cryptographically protected against overwrite.
-- **Fallback if older AWS CLI / IAM role lacks exclusion-filter support:** Document clearly in `09_ecr_retention.sh` output and rely on the client-side pre-push existence check in `01_push_image.sh` + unique `<git_sha8>-<YYYYMMDD>` archival tags until an admin updates the repository setting.
+- **Mandatory Pre-Push Verification Check (Recorded in `wave_f0_sha256_manifest.txt`):**
+  Run `aws ecr describe-repositories --repository-names gutibm --query 'repositories[0].{mutability:imageTagMutability,filters:imageTagMutabilityExclusionFilters}'` and verify `mutability == "MUTABLE_WITH_EXCLUSION"` with both `campaign-*` and `release-*` wildcard exclusion filters active before pushing any `campaign-wavef0-*` image.
 
 ---
 
 ## 3. `PR-S0-2`: Matched DtN Radiation Outflow Oxygen Boundary (`ADV-031`, `ADV-040`, `ADV-005`)
 
-### 3.1 Locked Uniform-Sink DtN Presets
+### 3.1 Locked Uniform-Sink DtN Presets & `Domain::init` Grid Alignment
 Verified analytically and numerically via `python/verification/o2_radiation_bvp_verification.py` (`D = 2.1e-9 m^2/s`, `C_tissue = 0.055 mol/m^3 = 42.0 mmHg`, `Bi_lambda = k_transfer / sqrt(D * vbf_sink)`):
 
 | Preset Name | k_transfer (m/s) | vbf_sink (s^-1) | luminal_robin_enabled | luminal_dtn_auto | k_out = sqrt(D * vbf_sink) (m/s) | Continuum pO2(0) / pO2(150 um) (mmHg) | Bi_lambda |
@@ -87,6 +88,7 @@ Verified analytically and numerically via `python/verification/o2_radiation_bvp_
 | `tissue_robin_antibiotic_dtn` | `6.0e-6` | `0.04` | `true` | `true` | `9.165151389911680e-6` | `16.617 / 8.635` (`7.37x` outer) | `0.6547` |
 | `tissue_robin_inflamed_dtn` | `3.6e-6` | `2.0e-4` | `true` | `true` | `6.480740698407860e-7` | `35.593 / 33.983` (`26.16x` outer) | `5.5549` |
 
+- **Exact `Domain::init` Grid Discretization (`src/core/domain.cpp:24–44`):** The C++ engine keeps `dx_ = cfg.grid_dx * chemistry_stride` unchanged and sets `nz_ = max(1, std::round(sz / cfg.grid_dx))`. Consequently, `domain_z = 150 um` with `grid_dx = 4.0 um` builds `nz = 38` cells spanning `38 x 4.0 um = 152.0 um` (not `38 x 3.947 um`), whereas `grid_dx = 5.0 um` (`nz = 30`, `30 x 5.0 um = 150.0 um`) and `grid_dx = 2.0 um` (`nz = 75`, `75 x 2.0 um = 150.0 um`) divide both `60 um` and `150 um` exactly with zero height overshoot. `python/verification/o2_radiation_bvp_verification.py` matches `Domain::init` verbatim (`dz = grid_dx`, `L_eff = nz * dz`), and Stage 0 `150 um` `vivo` runs (`F0-2`, `F0-5`, `F0-6`) lock `grid_dx = 5.0 um` for exact `150.0 um` geometry.
 - Retain `tissue_robin_healthy_legacy_neumann` (`k = 1.2e-6 m/s`, `vbf = 0.10 s^-1`, `luminal_robin_enabled = false`) strictly for historical regression tests; reject it in `experiments/campaign_numerics.py` for new campaigns.
 
 ### 3.2 Exact Specification of `oxygen.luminal_dtn_auto` & New Parser Keys
@@ -98,7 +100,7 @@ Extend `RobinPresetParams` (`src/io/oxygen_presets.h`) and `SimulationConfig::ch
 | `oxygen.luminal_boundary_conc` | `Real` | `0.0` | External luminal O₂ concentration (`mol/m^3`, must be `>= 0.0`) on the top Robin face (`0.0` for anoxic lumen). |
 | `oxygen.luminal_transfer_coeff` | `Real` | `0.0` | Explicit top-face mass-transfer coefficient `k_out` (`m/s`, must be `>= 0.0`). Tracks whether explicitly set by JSON (`luminal_transfer_coeff_explicit`). |
 | `oxygen.luminal_dtn_auto` | `bool` | `false` | When `true` and `luminal_robin_enabled == true`: computes `k_out = std::sqrt(D_O2_eff * vbf_sink)` in `Simulation::init()`, where `D_O2_eff = spec.diff_coeff / spec.retardation` (`2.1e-9 m^2/s` at `retardation = 1.0`) and `vbf_sink = chem_env.oxygen.vbf_sink` (`s^-1`). **Fail closed (`ConfigError`):** (a) if `vbf_sink <= 0.0` when `luminal_dtn_auto == true`, OR (b) if the user explicitly supplied a positive `oxygen.luminal_transfer_coeff` whose relative difference from `sqrt(D_O2_eff * vbf_sink)` exceeds `1e-9` while `luminal_dtn_auto == true` (eliminating silent override ambiguity). |
-| `oxygen.robin_face_extrapolated` | `bool` | `true` (on DtN presets; `false` on legacy Neumann) | When `true`, applies 2nd-order face-extrapolated transfer coefficient `k_eff = k / (1.0 + 0.5 * k * dx_z / D_eff)` on both bottom (epithelial) and top (luminal) Robin faces inside `ChemicalField`, preserving strict M-matrix diagonal dominance and reducing `L = 150 um, dz = 4 um` FV-vs-continuum error from `0.425%` to `0.0065%` and FV reflection error from `1.384%` to `0.056%`. |
+| `oxygen.robin_face_extrapolated` | `bool` | `true` (on DtN presets; `false` on legacy Neumann) | When `true`, applies 2nd-order face-extrapolated transfer coefficient `k_eff = k / (1.0 + 0.5 * k * dx_z / D_eff)` on both bottom (epithelial) and top (luminal) Robin faces inside `ChemicalField`, preserving strict M-matrix diagonal dominance and reducing `Domain::init`-exact FV-vs-continuum error at `L = 150 um` from `0.433%` to `0.0067%` (`dz = 4 um`, `L_eff = 152 um`) and from `0.536%` to `0.0103%` (`dz = 5 um`, `L_eff = 150 um`), with FV reflection error `<= 0.03%`. |
 
 - Include all 6 Robin fields `(transfer_coeff, vbf_sink, luminal_robin_enabled, luminal_transfer_coeff, luminal_boundary_conc, robin_face_extrapolated)` in `provenance.oxygen_preset_hash` (`src/layer2/layer2_config.h`, `data/patch_table_v2_schema.json`) and set default `Layer2Config::live_oxygen_preset = "tissue_robin_healthy_dtn"`.
 
@@ -113,8 +115,10 @@ Auditing `src/fields/chemical_field.cpp:4143–4154` at `73657eec` shows two imp
 - **Mandatory Pre-`Wave-F1` Remediation Trigger:** If the whole-step fallback adds **`> 20%`** wall-clock time per step on T4, isolate the CPU Z-tridiagonal solve to `species::OXYGEN` **only** (leaving all non-O₂ species on GPU in `apply_diffusion_gpu()`), or port top-face Robin diagonal assembly into `ChemicalFieldGpu`, before launching `Wave F1` (`PatchTableV2`, `180` jobs).
 
 ### 3.4 Required Unit Tests (`tests/test_layer1_o2_positivity.cpp`)
-1. Update `ContinuumApicalPO2Parity_150um` to `tissue_robin_healthy_dtn` (`pO2(z=0)` within `±0.25 mmHg` of `7.010 mmHg` face-extrapolated / `7.040 mmHg` cell-center; `pO2(z=150 um)` within `±0.10 mmHg` of `0.934` / `0.926 mmHg` and `<= 1.0 mmHg`; `0` negative excursions).
-2. Add `DomainHeightInvariance_DtN_60_150_500um` (`L = 60, 150, 500 um`, `dz = 4 um`, `60` steps, `dt = 60 s`: max relative error on overlapping `z` planes `<= 2.0%` and `pO2(200 um) < 1.0 mmHg`).
+1. Update `ContinuumApicalPO2Parity_150um` to `tissue_robin_healthy_dtn` using exact `Domain::init` cell centers:
+   - At `grid_dx = 4.0 um` (`nz = 38`, `L_eff = 152.0 um`): `cell[0]` within `±0.25 mmHg` of `7.0070 mmHg` (face-extrapolated) / `7.0378 mmHg` (cell-center); `cell[nz-1]` within `±0.10 mmHg` of `0.9088` / `0.9009 mmHg` and `<= 1.0 mmHg`; `0` negative excursions.
+   - At `grid_dx = 5.0 um` (`nz = 30`, `L_eff = 150.0 um` exact): `cell[0]` within `±0.25 mmHg` of `6.9585 mmHg` (face-extrapolated) / `6.9966 mmHg` (cell-center); `cell[nz-1]` within `±0.10 mmHg` of `0.9407` / `0.9307 mmHg` and `<= 1.0 mmHg`; `0` negative excursions.
+2. Add `DomainHeightInvariance_DtN_60_150_500um` (`L = 60, 150, 500 um`, `grid_dx = 5.0 um` exact integer multiples `nz = 12, 30, 100`, `60` steps, `dt = 60 s`: max relative error on overlapping `z` planes `<= 2.0%` and `pO2(200 um) < 1.0 mmHg`).
 3. Add `DysbiosisOuterMucusElevation_DtN` (`mean(pO2[100..150 um])` ratio `>= 3.0x` for both antibiotic `~7.37x` and inflamed `~26.16x`).
 4. Add `LuminalDtnAuto_Validation`: verify `luminal_dtn_auto = true` computes `sqrt(D_O2_eff * vbf_sink)` exactly and throws `ConfigError` when `vbf_sink <= 0` or when a conflicting explicit `luminal_transfer_coeff` is supplied.
 
@@ -131,15 +135,19 @@ Auditing `src/fields/chemical_field.cpp:4143–4154` at `73657eec` shows two imp
      - `h_nuclease = cfg.k_max_damage * pow(theta_nuc, hill_n) / (pow(K_occ_nuclease, hill_n) + pow(theta_nuc, hill_n))`, with `K_occ_nuclease = 0.50` (dimensionless) and `theta_nuc = sum_r compute_competitive_receptor_occupancy(..., nuclease_only_immunity=true).shielded_occupancy`
      - `h_ros = cfg.ros_hazard_scale * max(sim.ros_induction_rate(agent), 0.0)`
      - `h_exogenous = cfg.k_max_damage * pow(d_exo, hill_n) / (pow(K_damage, hill_n) + pow(d_exo, hill_n))` (dimensionless exogenous stress tests only)
-3. **Close Parallel Bypass in `FixBacteriocin` (`src/fixes/fix_bacteriocin.{h,cpp}`):**
-   - Refactor `nuclease_cross_induction_rate()` to sum `cfg_.sos_cross_induction_rate_per_occ * compute_competitive_receptor_occupancy(..., nuclease_only_immunity=false).shielded_occupancy` (`s^-1`), respecting both `agent.receptor_expr[target]` and competitive B₁₂/siderophore inhibition.
+3. **Close Parallel Bypass in `FixBacteriocin` (`src/fixes/fix_bacteriocin.{h,cpp}`) with Locked Occupancy Default:**
+   - Replace linear `cfg_.sos_cross_induction_rate * conc * immunity_factor` (`1.0e3 s^-1 per mol/m^3` in `src/fixes/fix_bacteriocin.h:52`, `fix_bacteriocin.cpp:265`) with:
+     `rate += cfg_.sos_cross_induction_rate_per_occ * compute_competitive_receptor_occupancy(..., nuclease_only_immunity=false).shielded_occupancy` (`s^-1`), respecting both `agent.receptor_expr[target]` and competitive B₁₂/siderophore inhibition.
+   - **Locked Numeric Default & Biophysical Anchor (`sos_cross_induction_rate_per_occ = 5.0e-4 s^-1`):**
+     Derived by matching the legacy B₁₂-free small-signal ColE2 slope (`[T] << Kd_ColE`, where `theta_T ≈ [T] / Kd_ColE` with `Kd_ColE = 5.0e-7 mol/m^3` from `FixReceptor`):
+     `sos_cross_induction_rate_per_occ = 1.0e3 (s^-1 / (mol/m^3)) * 5.0e-7 (mol/m^3) = 5.0e-4 s^-1` (mean SOS induction time `~33.3 min` at saturating BtuB occupancy `theta_T = 1.0`). This preserves legacy sub-Kd ColE2 behavior in B₁₂-free media while saturating smoothly at physiological SOS timescales instead of growing unboundedly at high toxin concentration. Reject legacy JSON key `bacteriocin.sos_cross_induction_rate` (or require explicit migration) cleanly with a clear `ConfigError` unless explicitly mapped in compatibility tests.
 4. **Update CUDA Kernel (`src/gpu/prophage_kernel.cu`):**
    - Accept separate `(theta_nuc[i], h_ros[i], h_exo[i])` arrays and evaluate the exact `ProphageHazardBreakdown` formula so CPU and Tesla T4 GPU match to `<= 1e-12`.
 5. **Repair SOS & Prophage Telemetry (`src/core/step_events.h`, `src/fixes/fix_bacteriocin.cpp`, `src/io/hdf5_writer.cpp`, `experiments/prophage_biocontainment/analyze_core_v2_partial188.py`):**
    - Add post-gate, `dt`-weighted expected-event accumulators (`sos_{basal,post_division,nuclease_cross,ros}_expected_events`, `prophage_{spontaneous,nuclease,ros,exogenous}_expected_events`) and explicit exposure denominators (`sos_eligible_bacterium_seconds`, `prophage_inducible_bacterium_seconds`).
    - Update SOS accumulators **after** `growth_gate = pow(growth_fraction, sos_growth_gate_exponent)` and multiply by `growth_gate * dt`. Compute mean hazard directly as `cumulative_expected_events / eligible_bacterium_seconds`.
 6. **Add Unit + GPU Tests (`tests/test_fix_prophage_btub_shielding.cpp`, `tests/CMakeLists.txt`, `.github/workflows/ci.yml`):**
-   - Implement `BtuB_B12_ShieldingAttenuation_Ge99Pct` (`99.9975%` at `1 nM ColE2`, `99.9491%` at `5 nM ColE2` for `1 uM` vs `1 pM` B₁₂; monotonic across `{0, 1 pM, 3 nM, 44.3 nM, 1 uM}`), `GroupB_FepA_SiderophoreCompetition` (`>= 99%`, `99.9963%`), `FixBacteriocin_CrossInduction_BtuBShielded` (`>= 99%`, `0.0` when `receptor_expr[BtuB] == 0`), `DimensionalSeparation_RosVsNuclease` (`abs_err <= 1e-15`), and `SosAndProphage_TelemetryReconciliation_Le5Pct` (`N = 2,000`, `T = 6 h`, `dt = 60 s`, `10` seeds, `<= 5%` pooled error, `0` silent `0.0` hazards).
+   - Implement `BtuB_B12_ShieldingAttenuation_Ge99Pct` (`99.9975%` at `1 nM ColE2`, `99.9491%` at `5 nM ColE2` for `1 uM` vs `1 pM` B₁₂; monotonic across `{0, 1 pM, 3 nM, 44.3 nM, 1 uM}`), `GroupB_FepA_SiderophoreCompetition` (`>= 99%`, `99.9963%`), `FixBacteriocin_CrossInduction_BtuBShielded` (`>= 99%`, `0.0` when `receptor_expr[BtuB] == 0`, verifying `5.0e-4 s^-1` saturating bound and sub-Kd ColE2 slope parity), `DimensionalSeparation_RosVsNuclease` (`abs_err <= 1e-15`), and `SosAndProphage_TelemetryReconciliation_Le5Pct` (`N = 2,000`, `T = 6 h`, `dt = 60 s`, `10` seeds, `<= 5%` pooled error, `0` silent `0.0` hazards).
    - Register CPU test in `tests/CMakeLists.txt`; if adding a `LABELS "gpu"` target (e.g., `test_fix_prophage_btub_shielding_gpu` or extending `test_gpu_prophage_parity`), also add that target to `.github/workflows/ci.yml`'s `cuda-compile --target` list so `tests/test_gpu_target_manifest.sh` passes cleanly.
 
 ---
@@ -159,7 +167,7 @@ Auditing `experiments/prophage_biocontainment/PROPHAGE_CORE_V2_PARTIAL_188_READO
    - Fold linear first-order local sink rates `k_local >= 0` (virion decay/washout/adsorption and linear cellular uptake sinks) directly into `ChemicalField`'s implicit diagonal (`1 + ... + k_local * dt`, giving `C_new = C / (1 + k_local * dt)` in 0D), eliminating operator-split negative overshoots.
 
 ### 5.3 Exact All-Species Closure Denominator `scale_s` & Fail-Closed Rules
-Define the all-species closure gate identically in C++ (`src/core/simulation.cpp:1903–1944`) and Python (`experiments/campaign_numerics.py`) with zero undefined symbols:
+Define the all-species closure gate identically in C++ (`src/core/simulation.cpp:1903–1944`) and Python (`experiments/campaign_numerics.py`) using the **exact** per-step channels exposed by `NutrientFluxAccounting` in `src/fields/chemical_field.h:394–420` (taking `std::abs(...)` on every term so the scale is strictly non-negative and sign-convention-invariant):
 
 1. **Strict Zero-Clip Core Species (`STRICT_ZERO_CLIP_SPECIES`):**
    - Species set: `{OXYGEN, CARBON, CARBON2, SIDEROPHORE, IRON, FERRIC_ENTEROBACTIN}`.
@@ -168,23 +176,24 @@ Define the all-species closure gate identically in C++ (`src/core/simulation.cpp
    - Rule after `PR-S0-4`: `reaction_clip == 0.0` (eliminated by implicit diagonal linear decay/adsorption).
    - Denominator when computing dimensionless relative diagnostic (or auditing legacy pre-`PR-S0-4` HDF5s): `scale_virion = max(virion_released_cumulative, 1.0)` from the Spec-14 virion event ledger (never nutrient boundary flux, which is identically `0` for virions).
 3. **All Remaining Chemical Species `s` (e.g., `B12`, `ACETATE`, `ETHANOLAMINE`, `FERRICHROME`, colicins if grid-tracked):**
-   - **C++ runtime (`Simulation::closure_violation()`):** Using existing `NutrientFluxAccounting` per-step channels:
+   - **C++ runtime (`Simulation::closure_violation()`):** Using exact `src/fields/chemical_field.h:394–420` accessors and `maintenance_last_step` (add `maintenance_for_step(Int species)` if only `maintenance_step` / `maintenance_interval` is currently exposed):
      ```cpp
      const Real scale_s = std::max({
          std::abs(flux.boundary_for_step(s)),
-         std::abs(flux.gradient_for_step(s)),
-         flux.vbf_for_step(s),
-         flux.uptake_demand_for_step(s),
-         flux.maintenance_for_step(s),
+         std::abs(flux.gradient_source_for_step(s)),
+         std::abs(flux.vbf_source_for_step(s)),
+         std::abs(flux.vbf_sink_for_step(s)),
+         std::abs(flux.agent_uptake_for_step(s)),
+         std::abs(flux.uptake_demand_for_step(s)),
+         std::abs(flux.maintenance_for_step(s)),
          1.0e-18
      });
      ```
-     (Omit any channel not present in `NutrientFluxAccounting` on `73657eec` and document the exact field list in the PR.)
-     - Enforce: if `scale_s == 1.0e-18`, require `flux.reaction_clip_for_step(s) == 0.0`; otherwise require `flux.reaction_clip_for_step(s) <= cfg_.closure.all_species_clip_to_flux_max * scale_s` (default `1.0e-4`).
+     - Enforce: if `scale_s == 1.0e-18`, require `std::abs(flux.reaction_clip_for_step(s)) == 0.0`; otherwise require `std::abs(flux.reaction_clip_for_step(s)) <= cfg_.closure.all_species_clip_to_flux_max * scale_s` (default `1.0e-4`).
    - **Python HDF5 verifier (`validate_hdf5_species_conservation(h5_path, max_clip_ratio=1e-4)` in `experiments/campaign_numerics.py`):**
-     - Inspect `nutrient_flux/reaction_clip_cumulative[s]` across all `s in 0..nspec-1`.
-     - For `STRICT_ZERO_CLIP_SPECIES` and `VIRION`: assert `clip_cum[s] == 0.0`.
-     - For all other species `s`: compute `scale_s = max(abs(boundary_cum[s]), abs(gradient_cum[s]), vbf_cum[s], uptake_cum[s], maintenance_cum[s], 1.0e-18)` from the cumulative `nutrient_flux/*_cumulative` datasets present in the HDF5; assert `clip_cum[s] == 0.0` if `scale_s == 1.0e-18`, else `clip_cum[s] / scale_s <= max_clip_ratio`.
+     - Inspect `abs(nutrient_flux/reaction_clip_cumulative[s])` across all `s in 0..nspec-1`.
+     - For `STRICT_ZERO_CLIP_SPECIES` and `VIRION`: assert `abs(clip_cum[s]) == 0.0`.
+     - For all other species `s`: compute `scale_s = max(abs(boundary_cum[s]), abs(gradient_source_cum[s]), abs(vbf_source_cum[s]), abs(vbf_sink_cum[s]), abs(agent_uptake_cum[s]), abs(uptake_demand_cum[s]), abs(maintenance_cum[s]), 1.0e-18)` over every channel dataset present in `nutrient_flux/` (requiring at least `boundary_cumulative`, `gradient_source_cumulative`, and `agent_uptake_cumulative` or `uptake_demand_cumulative` to exist); assert `abs(clip_cum[s]) == 0.0` if `scale_s == 1.0e-18`, else `abs(clip_cum[s]) / scale_s <= max_clip_ratio`.
      - Also assert `negative_o2_excursions == 0` when present, and wire into `collect_canary.py`, `collect_core_factorial.py`, and `analyze_core_v2_partial188.py`.
 4. **Unit Tests (`tests/test_siderophore_depletion.cpp`):**
    - Assert `0.0` clip across `(S0, Fe0)` regimes `S0 > Fe0` (`1e-3, 1e-5`), `Fe0 > S0` (`1e-5, 1e-3`), and `S0 == Fe0` (`1e-4, 1e-4`) at `dt = 60 s` plus `0.0` virion clip under stiff decay/adsorption.

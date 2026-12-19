@@ -543,7 +543,7 @@
     },
     "strata": {
       "type": "array",
-      "minItems": 3,
+      "minItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -568,7 +568,14 @@
             "type": "array",
             "minItems": 5,
             "maxItems": 5,
-            "items": { "$ref": "#/$defs/calibrationKnot" }
+            "items": { "$ref": "#/$defs/calibrationKnot" },
+            "allOf": [
+              { "contains": { "properties": { "supply_mult": { "const": 0.25 } } }, "maxContains": 1 },
+              { "contains": { "properties": { "supply_mult": { "const": 0.5 } } }, "maxContains": 1 },
+              { "contains": { "properties": { "supply_mult": { "const": 1.0 } } }, "maxContains": 1 },
+              { "contains": { "properties": { "supply_mult": { "const": 2.0 } } }, "maxContains": 1 },
+              { "contains": { "properties": { "supply_mult": { "const": 4.0 } } }, "maxContains": 1 }
+            ]
           }
         }
       }
@@ -577,7 +584,13 @@
       "type": "array",
       "minItems": 4,
       "description": "Held-out midpoint supply_mult validation knots (0.35, 0.71, 1.41, 2.83) verifying log-linear interpolation error <= 15%.",
-      "items": { "$ref": "#/$defs/validationKnot" }
+      "items": { "$ref": "#/$defs/validationKnot" },
+      "allOf": [
+        { "contains": { "properties": { "supply_mult": { "const": 0.35 } } } },
+        { "contains": { "properties": { "supply_mult": { "const": 0.71 } } } },
+        { "contains": { "properties": { "supply_mult": { "const": 1.41 } } } },
+        { "contains": { "properties": { "supply_mult": { "const": 2.83 } } } }
+      ]
     },
     "validation_summary": {
       "type": "object",
@@ -603,6 +616,116 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "calibration_grid": {
+            "properties": { "oxygen_regimes": { "contains": { "const": "anoxic" } } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "strata": {
+            "allOf": [
+              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "strata": {
+            "not": { "contains": { "properties": { "oxygen_regime": { "const": "anoxic" } } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "calibration_grid": {
+            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_healthy_dtn" } } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "strata": {
+            "allOf": [
+              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "strata": {
+            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "calibration_grid": {
+            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_antibiotic_dtn" } } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "strata": {
+            "allOf": [
+              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "strata": {
+            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "calibration_grid": {
+            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_inflamed_dtn" } } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "strata": {
+            "allOf": [
+              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 },
+              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "strata": {
+            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } } }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "knotStat": {
       "type": "object",
