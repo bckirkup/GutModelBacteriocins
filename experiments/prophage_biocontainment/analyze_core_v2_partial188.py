@@ -1117,6 +1117,9 @@ def main() -> int:
                 raise ValueError(f"stale extraction cache {cache_file}")
             if int(cached.get("array_index", -1)) != cache_index:
                 raise ValueError(f"extraction cache index mismatch in {cache_file}")
+            expected_uri = f"{vivo_record['output_s3_prefix'].rstrip('/')}/{cache_index}/output.h5.gz"
+            if cached.get("output_s3_uri") != expected_uri:
+                raise ValueError(f"extraction cache output URI mismatch in {cache_file}")
             extracted.append(cached)
     else:
         import boto3
