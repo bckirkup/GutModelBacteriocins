@@ -36,9 +36,9 @@ void apply_founder_prophage_state(Agent& agent,
                                   const SimulationConfig::InitialStrain& strain,
                                   const SimulationConfig& cfg,
                                   uint64_t founder_stream_id) {
-  const bool explicit_override = strain.lysogen_prevalence.has_value()
-      || strain.active_inducible_fraction.has_value();
-  if (!cfg.prophage.enabled && !explicit_override) {
+  if (const bool explicit_override = strain.lysogen_prevalence.has_value()
+          || strain.active_inducible_fraction.has_value();
+      !cfg.prophage.enabled && !explicit_override) {
     return;
   }
 

@@ -866,6 +866,10 @@ class ChemicalField {
       const std::vector<Real>& realized_snapshot,
       const std::vector<Real>& prescribed_snapshot,
       const std::function<void()>& solve);
+  void solve_gpu_delivery_species(ChemicalFieldGpu& gpu, const Domain& domain,
+                                  Int spec, Real dt,
+                                  const ChemicalSpec& chemical,
+                                  bool& prescribed_uploaded);
   void record_delivery_rationing(
       Int species, const ChemicalSpec& chemical,
       const DeliveryRetryResult& result);

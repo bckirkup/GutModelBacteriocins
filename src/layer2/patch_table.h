@@ -14,6 +14,8 @@
 
 #include "types.h"
 
+#include <array>
+
 namespace gutibm {
 
 class PatchTable {
@@ -36,12 +38,12 @@ class PatchTable {
   static constexpr Real kLadderVolumeMl = 4.0e-6;
   static constexpr Real kMuMax = 5.0e-4;  // strain mu_max used by the ladder
   static constexpr int kRows = 5;
-  // Measured ladder: {supply_mult, peak_agents, mu/mu_max}
-  static constexpr Real kSupply[kRows] = {0.25, 0.5, 1.0, 2.0, 4.0};
-  static constexpr Real kPeak[kRows] = {100, 100, 122, 1063, 9046};
-  static constexpr Real kMuFrac[kRows] = {0.029, 0.083, 0.082, 0.197, 0.189};
+  // Measured ladder columns: supply_mult, peak_agents, mu/mu_max
+  static constexpr std::array<Real, kRows> kSupply = {0.25, 0.5, 1.0, 2.0, 4.0};
+  static constexpr std::array<Real, kRows> kPeak = {100, 100, 122, 1063, 9046};
+  static constexpr std::array<Real, kRows> kMuFrac = {0.029, 0.083, 0.082, 0.197, 0.189};
 
-  static Real interp_log(Real x, const Real (&ys)[kRows]);
+  static Real interp_log(Real x, const std::array<Real, kRows>& ys);
 };
 
 }  // namespace gutibm

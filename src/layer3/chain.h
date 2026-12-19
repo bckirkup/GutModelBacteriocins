@@ -29,6 +29,7 @@
 #include "termination.h"
 #include "types.h"
 
+#include <array>
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -197,7 +198,7 @@ class ColonicChain {
   HapcEvent last_hapc_;
 
   ChainLedger ledger_;
-  Real last_mean_mu_[kRegionCount] = {0.0, 0.0, 0.0};
+  std::array<Real, kRegionCount> last_mean_mu_{};
   bool purged_ = false;
 
   Real time_ = 0.0;

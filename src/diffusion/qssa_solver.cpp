@@ -1133,7 +1133,7 @@ Int toxin_sample_index(ReceptorType target) {
 
 bool QSSASolver::try_sample_field_gpu(SampledToxinField& field,
                                       const AgentPool& agents,
-                                      ChemicalFieldGpu* chem_gpu) {
+                                      ChemicalFieldGpu* chem_gpu) const {
   // With use_fmm=false the legacy host path treats toxin_cutoff as a physical
   // truncation. Keep that opt-in truncation on the host; the GPU direct path
   // evaluates the complete far field and is used only where FMM was already
@@ -1142,8 +1142,8 @@ bool QSSASolver::try_sample_field_gpu(SampledToxinField& field,
   if (chem_gpu == nullptr || !chem_gpu->active()) return false;
   std::vector<Vec3> positions;
   positions.reserve(static_cast<size_t>(agents.size()));
-  for (Int i = 0; i < agents.size(); ++i) {
-    positions.push_back(agents[i].x);
+  for (const Agent& agent : agents) {
+    positions.push_back(agent.x);
   }
   uint64_t gpu_kernel_evaluations = 0;
   uint64_t* kernel_evaluations = gf_.kernel_evaluation_counting_enabled()
@@ -1337,7 +1337,7 @@ Real QSSASolver::sampled_nuclease_conc(
 void QSSASolver::restore_sampled_nuclease_conc(
     const AgentPool& agents, const std::vector<Real>& flat_values) {
   sampled_agents_ = &agents;
-  const size_t n_agents = static_cast<size_t>(agents.size());
+  const auto n_agents = static_cast<size_t>(agents.size());
   const size_t n_targets = species::BACTERIOCIN_RECEPTOR_TARGETS.size();
   if (flat_values.size() != n_agents * n_targets) {
     sampled_nuclease_sources_ = false;

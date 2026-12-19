@@ -336,9 +336,9 @@ void ChemicalFieldGpu::init(ChemicalField& field) {
   }
   d_reaction_clip_.allocate(static_cast<size_t>(nspec_));
   d_agent_counts_.allocate(static_cast<size_t>(ncells_));
-  const bool delivery_any = std::ranges::any_of(
-      field.specs(), [](const ChemicalSpec& s) { return s.delivery_enabled; });
-  if (delivery_any) {
+  if (const bool delivery_any = std::ranges::any_of(
+          field.specs(), [](const ChemicalSpec& s) { return s.delivery_enabled; });
+      delivery_any) {
     ensure_delivery_buffers();
   }
   zero_reactions_on_device();
@@ -865,8 +865,8 @@ void ChemicalFieldGpu::prepare_delivery_species(
   stage_h2d(d_delivery_sink_, sink.data(), sink.size());
 #endif
 #ifdef GUTIBM_CUDA
-  const auto spec_index = static_cast<size_t>(spec);
-  if (spec_index < prescribed_pre_diffusion_device_valid_.size()
+  if (const auto spec_index = static_cast<size_t>(spec);
+      spec_index < prescribed_pre_diffusion_device_valid_.size()
       && prescribed_pre_diffusion_device_valid_[spec_index] != 0
       && d_prescribed_sink_[spec_index].size()
              == static_cast<size_t>(ncells_)) {

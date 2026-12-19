@@ -24,7 +24,9 @@
 #include <cmath>
 #include <format>
 #include <limits>
+#include <numbers>
 #include <numeric>
+#include <ranges>
 
 namespace gutibm {
 
@@ -51,7 +53,7 @@ uint64_t hash_combine(uint64_t h, uint64_t v) {
   return splitmix64(h ^ v);
 }
 
-constexpr Real kLn2 = 0.6931471805599453;
+constexpr Real kLn2 = std::numbers::ln2;
 
 // Cumulative biological kills inside a live patch: the only ledger
 // channel that removes a cell without a packet (colicin/CDI/lysis
@@ -87,19 +89,21 @@ Int live_divisions(const Simulation& sim) {
 }  // namespace
 
 const char* patch_type_name(PatchType t) {
+  using enum PatchType;
   switch (t) {
-    case PatchType::Crypt: return "crypt";
-    case PatchType::ExposedProximal: return "exposed_proximal";
-    case PatchType::ExposedDistal: return "exposed_distal";
+    case Crypt: return "crypt";
+    case ExposedProximal: return "exposed_proximal";
+    case ExposedDistal: return "exposed_distal";
   }
   return "unknown";
 }
 
 const char* patch_status_name(PatchStatus s) {
+  using enum PatchStatus;
   switch (s) {
-    case PatchStatus::Active: return "active";
-    case PatchStatus::BloomHalted: return "bloom_halted";
-    case PatchStatus::SpatialHalted: return "spatial_halted";
+    case Active: return "active";
+    case BloomHalted: return "bloom_halted";
+    case SpatialHalted: return "spatial_halted";
   }
   return "unknown";
 }
@@ -132,10 +136,11 @@ MucusSegment::MucusSegment() = default;
 MucusSegment::~MucusSegment() = default;
 
 const Layer2TypeConfig& MucusSegment::type_config(PatchType t) const {
+  using enum PatchType;
   switch (t) {
-    case PatchType::Crypt: return cfg_->layer2.crypt;
-    case PatchType::ExposedProximal: return cfg_->layer2.exposed_proximal;
-    case PatchType::ExposedDistal: return cfg_->layer2.exposed_distal;
+    case Crypt: return cfg_->layer2.crypt;
+    case ExposedProximal: return cfg_->layer2.exposed_proximal;
+    case ExposedDistal: return cfg_->layer2.exposed_distal;
   }
   return cfg_->layer2.exposed_proximal;
 }
@@ -415,9 +420,9 @@ void MucusSegment::validate_config() const {
   if (c.n_patches <= 0) {
     throw ConfigError("layer2.n_patches must be > 0");
   }
-  const Real fsum = c.crypt.fraction + c.exposed_proximal.fraction +
-                    c.exposed_distal.fraction;
-  if (fsum <= 0.0) {
+  if (const Real fsum = c.crypt.fraction + c.exposed_proximal.fraction +
+                        c.exposed_distal.fraction;
+      fsum <= 0.0) {
     throw ConfigError("layer2 patch-type fractions sum to zero");
   }
   if (c.occupancy_min_agents < 1) {
@@ -488,14 +493,15 @@ void MucusSegment::assign_patch_types() {
                     c.exposed_distal.fraction;
   const Real p_crypt = c.crypt.fraction / fsum;
   const Real p_prox = p_crypt + c.exposed_proximal.fraction / fsum;
+  using enum PatchType;
   for (auto& patch : patches_) {
     const Real u = patch.rng.uniform();
     if (u < p_crypt) {
-      patch.type = PatchType::Crypt;
+      patch.type = Crypt;
     } else if (u < p_prox) {
-      patch.type = PatchType::ExposedProximal;
+      patch.type = ExposedProximal;
     } else {
-      patch.type = PatchType::ExposedDistal;
+      patch.type = ExposedDistal;
     }
   }
 }
@@ -547,8 +553,7 @@ void MucusSegment::seed_initial_colonists() {
     throw ConfigError("layer2 initial_strains have zero total count");
   }
   for (auto& patch : patches_) {
-    const bool seeded = patch.rng.bernoulli(c.initial_patch_fraction);
-    if (!seeded) continue;
+    if (!patch.rng.bernoulli(c.initial_patch_fraction)) continue;
     // At low axial accessibility the initial mucosal residents are
     // weighted by the same inner-mucus access law as later reattachment.
     // The neutral/high-accessibility path consumes no extra random draw,
@@ -561,7 +566,7 @@ void MucusSegment::seed_initial_colonists() {
     Int remaining = c.initial_founder_cells;
     for (size_t si = 0; si < cfg_->initial_strains.size(); ++si) {
       const auto& strain = cfg_->initial_strains[si];
-      Int n = static_cast<Int>(
+      auto n = static_cast<Int>(
           std::llround(static_cast<Real>(c.initial_founder_cells) *
                        static_cast<Real>(strain.count) /
                        static_cast<Real>(total_strain_count)));
@@ -745,7 +750,7 @@ void MucusSegment::push_packet(PacketKind kind, std::vector<Agent> cells,
 // ── Tabulated patch mechanics ────────────────────────────────────────────
 
 void MucusSegment::grow_tabulated(Patch& patch, Real dt, bool ledger) {
-  const Int n = static_cast<Int>(patch.colonists.size());
+  const auto n = static_cast<Int>(patch.colonists.size());
   if (n == 0) return;
   const auto& tc = type_config(patch.type);
   const Real k = table_->capacity_cells(tc.supply_mult, patch_volume_mL());
@@ -920,8 +925,8 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
 
   // "inherit": pass through outer SimulationConfig oxygen settings.
   if (!live.chem_env.oxygen.enabled) return;
-  const bool has_o2 = std::any_of(
-      live.chemicals.begin(), live.chemicals.end(),
+  const bool has_o2 = std::ranges::any_of(
+      live.chemicals,
       [](const ChemicalSpec& c) { return c.name == species::OXYGEN; });
   if (!has_o2) {
     constexpr Real kDefaultZLambda = 30.0e-6;
@@ -1006,7 +1011,7 @@ void MucusSegment::init_live_slots() {
   const auto& c = cfg_->layer2;
   std::vector<Int> indices = c.audit.resolved_patch_indices();
   if (indices.empty()) return;
-  std::sort(indices.begin(), indices.end());
+  std::ranges::sort(indices);
 
   for (const Int patch_index : indices) {
     Patch& patch = patches_[static_cast<size_t>(patch_index)];
@@ -1061,54 +1066,7 @@ void MucusSegment::init_live_slots() {
           live_[id].harvested_singles.push_back(a);
         });
     state.sim->set_late_step_hook([this, id = patch.id]() {
-      LivePatchState& st = live_[id];
-      if (st.pending_fragment_fraction <= 0.0) return;
-      AgentPool& agents = st.sim->agents();
-      // Harvest selects among live cells only: an agent already killed by
-      // biology this step is booked once via StepEvents mortality
-      // (ledger_.biological_deaths) and must not also depart as a fragment.
-      // Crypt shelter: when Layer-1 crypt flow is inherited on this
-      // patch, cells inside the crypt are physically out of the
-      // contraction-swept lumen-facing mucus and are not harvested.
-      // Without this, `inherit` removes the Layer-2 shelter
-      // (live_crypt_contraction_shelter_scale = 0) on the assumption
-      // that Layer-1 provides it, and no layer does.
-      const bool crypt_shelter = cfg_->layer2.resolved_live_crypt_flow();
-      std::vector<Int> order;
-      order.reserve(agents.size());
-      for (Int i = 0; i < static_cast<Int>(agents.size()); ++i) {
-        if (agents[i].state == PhenoState::DEAD) continue;
-        if (crypt_shelter && agents[i].flags.in_crypt) continue;
-        order.push_back(i);
-      }
-      const Int n = static_cast<Int>(order.size());
-      const Int take = std::min<Int>(
-          n, static_cast<Int>(std::ceil(st.pending_fragment_fraction *
-                                        static_cast<Real>(n))));
-      // The legacy contraction envelope is a contiguous downstream chunk in
-      // x. Accessibility shelter acts as a per-cell harvest probability
-      // inside that envelope; without this stochastic rescue, a singleton
-      // rounded up to one could never benefit from reduced entrainment.
-      std::sort(order.begin(), order.end(),
-                [&agents](Int a, Int b) {
-                  return agents[a].x[0] > agents[b].x[0];
-                });
-      bool start_new_run = true;
-      for (Int i = 0; i < take; ++i) {
-        if (st.pending_fragment_harvest_scale < 1.0 &&
-            !st.fragment_rng.bernoulli(st.pending_fragment_harvest_scale)) {
-          start_new_run = true;
-          continue;
-        }
-        if (start_new_run) {
-          st.harvested_fragment_runs.emplace_back();
-          start_new_run = false;
-        }
-        Agent& a = agents[order[static_cast<size_t>(i)]];
-        st.harvested_fragment_runs.back().push_back(a);
-        a.state = PhenoState::DEAD;
-      }
-      st.pending_fragment_fraction = 0.0;
+      harvest_live_fragments(live_[id]);
     });
     // Shadow: tabulated twin starting from the same population.
     state.shadow.id = patch.id;
@@ -1137,8 +1095,57 @@ void MucusSegment::init_live_slots() {
 
     patch.live = true;
     patch.colonists.clear();  // population lives inside the live sim now
-    live_.emplace(patch.id, std::move(state));
+    live_.try_emplace(patch.id, std::move(state));
   }
+}
+
+void MucusSegment::harvest_live_fragments(LivePatchState& st) {
+  if (st.pending_fragment_fraction <= 0.0) return;
+  AgentPool& agents = st.sim->agents();
+  // Harvest selects among live cells only: an agent already killed by
+  // biology this step is booked once via StepEvents mortality
+  // (ledger_.biological_deaths) and must not also depart as a fragment.
+  // Crypt shelter: when Layer-1 crypt flow is inherited on this
+  // patch, cells inside the crypt are physically out of the
+  // contraction-swept lumen-facing mucus and are not harvested.
+  // Without this, `inherit` removes the Layer-2 shelter
+  // (live_crypt_contraction_shelter_scale = 0) on the assumption
+  // that Layer-1 provides it, and no layer does.
+  const bool crypt_shelter = cfg_->layer2.resolved_live_crypt_flow();
+  std::vector<Int> order;
+  order.reserve(agents.size());
+  for (Int i = 0; i < agents.size(); ++i) {
+    if (agents[i].state == PhenoState::DEAD) continue;
+    if (crypt_shelter && agents[i].flags.in_crypt) continue;
+    order.push_back(i);
+  }
+  const auto n = static_cast<Int>(order.size());
+  const Int take = std::min<Int>(
+      n, static_cast<Int>(std::ceil(st.pending_fragment_fraction *
+                                    static_cast<Real>(n))));
+  // The legacy contraction envelope is a contiguous downstream chunk in
+  // x. Accessibility shelter acts as a per-cell harvest probability
+  // inside that envelope; without this stochastic rescue, a singleton
+  // rounded up to one could never benefit from reduced entrainment.
+  std::ranges::sort(order, [&agents](Int a, Int b) {
+    return agents[a].x[0] > agents[b].x[0];
+  });
+  bool start_new_run = true;
+  for (Int i = 0; i < take; ++i) {
+    if (st.pending_fragment_harvest_scale < 1.0 &&
+        !st.fragment_rng.bernoulli(st.pending_fragment_harvest_scale)) {
+      start_new_run = true;
+      continue;
+    }
+    if (start_new_run) {
+      st.harvested_fragment_runs.emplace_back();
+      start_new_run = false;
+    }
+    Agent& a = agents[order[static_cast<size_t>(i)]];
+    st.harvested_fragment_runs.back().push_back(a);
+    a.state = PhenoState::DEAD;
+  }
+  st.pending_fragment_fraction = 0.0;
 }
 
 void MucusSegment::step_live(Patch& patch, Real dt) {
@@ -1228,8 +1235,7 @@ namespace {
 
 bool pulse_targets_type(const Layer2Pulse& pulse, PatchType type) {
   if (pulse.patch_types.empty()) return true;
-  return std::find(pulse.patch_types.begin(), pulse.patch_types.end(), type) !=
-         pulse.patch_types.end();
+  return std::ranges::find(pulse.patch_types, type) != pulse.patch_types.end();
 }
 
 void apply_pulse_to_colonists(std::vector<Agent>& cells,
@@ -1241,7 +1247,7 @@ void apply_pulse_to_colonists(std::vector<Agent>& cells,
   if (n == 0) return;
   std::vector<size_t> by_tag(n);
   std::iota(by_tag.begin(), by_tag.end(), 0);
-  std::sort(by_tag.begin(), by_tag.end(), [&cells](size_t a, size_t b) {
+  std::ranges::sort(by_tag, [&cells](size_t a, size_t b) {
     return cells[a].identity.tag < cells[b].identity.tag;
   });
   std::vector<uint8_t> keep(n, 1);
@@ -1281,10 +1287,9 @@ void apply_pulse_to_live_agents(AgentPool& agents,
     }
   }
   if (live_indices.empty()) return;
-  std::sort(live_indices.begin(), live_indices.end(),
-            [&agents](Int a, Int b) {
-              return agents[a].identity.tag < agents[b].identity.tag;
-            });
+  std::ranges::sort(live_indices, [&agents](Int a, Int b) {
+    return agents[a].identity.tag < agents[b].identity.tag;
+  });
   std::vector<Int> to_remove;
   const Real wash_cut = pulse.washout_fraction;
   const Real total_cut = wash_cut + pulse.mortality_fraction;
@@ -1298,7 +1303,7 @@ void apply_pulse_to_live_agents(AgentPool& agents,
       ++killed;
     }
   }
-  std::sort(to_remove.begin(), to_remove.end(), std::greater<Int>{});
+  std::ranges::sort(to_remove, std::greater<Int>{});
   for (const Int idx : to_remove) {
     agents.remove(idx);
   }
@@ -1349,8 +1354,8 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
   }
   ledger_.pulse_washout += washed;
   ledger_.pulse_deaths += killed;
-  pulse_events_.push_back({static_cast<Int>(pulse_idx), step_count_ + 1,
-                           step_end, washed, killed, patches_hit});
+  pulse_events_.emplace_back(static_cast<Int>(pulse_idx), step_count_ + 1,
+                             step_end, washed, killed, patches_hit);
 }
 
 void MucusSegment::apply_pulses(Real dt) {
@@ -1536,12 +1541,12 @@ bool MucusSegment::try_deposit(Agent&& a, uint64_t stream_key) {
 
 void MucusSegment::guard_update(Patch& patch, Real dt) {
   if (patch.status != PatchStatus::Active) return;
-  const Int n = patch_count(patch);
+  const auto n = patch_count(patch);
 
   if (n > spatial_capacity_cells()) {
     patch.status = PatchStatus::SpatialHalted;
-    halted_patches_.push_back(
-        {patch.id, patch.status, step_count_ + 1, time_ + dt});
+    halted_patches_.emplace_back(patch.id, patch.status, step_count_ + 1,
+                                 time_ + dt);
     return;
   }
   // Compared in Real: bloom_factor x baseline can exceed the Int range,
@@ -1557,8 +1562,8 @@ void MucusSegment::guard_update(Patch& patch, Real dt) {
       }
       if (time_ - patch.bloom_excess_since >= cfg_->layer2.bloom_sustain_s) {
         patch.status = PatchStatus::BloomHalted;
-        halted_patches_.push_back(
-            {patch.id, patch.status, step_count_ + 1, time_ + dt});
+        halted_patches_.emplace_back(patch.id, patch.status, step_count_ + 1,
+                                     time_ + dt);
       }
     } else {
       patch.bloom_excess_since = -1.0;
@@ -1575,9 +1580,9 @@ void MucusSegment::run_level_guards() {
   for (const auto& patch : patches_) {
     if (patch.status != PatchStatus::Active) ++halted;
   }
-  const Real invalid_frac =
-      static_cast<Real>(halted) / static_cast<Real>(patches_.size());
-  if (invalid_frac > cfg_->layer2.invalid_patch_fraction_stop) {
+  if (const Real invalid_frac =
+          static_cast<Real>(halted) / static_cast<Real>(patches_.size());
+      invalid_frac > cfg_->layer2.invalid_patch_fraction_stop) {
     terminate(TerminationCause::PatchInvalidLimit,
               std::format("invalid patch fraction {:.3f} exceeds limit {:.3f}",
                           invalid_frac,
@@ -1591,8 +1596,7 @@ void MucusSegment::run_level_guards() {
     return;
   }
 
-  const auto& c = cfg_->layer2;
-  if (c.segment_dysbiosis_threshold > 0.0) {
+  if (const auto& c = cfg_->layer2; c.segment_dysbiosis_threshold > 0.0) {
     const SegmentObservables obs = observables();
     mean_window_.emplace_back(time_, obs.segment_mean_cfu_ml);
     while (!mean_window_.empty() &&
@@ -1640,10 +1644,10 @@ void MucusSegment::audit_check() {
     for (const auto& a : st.sim->agents()) {
       if (a.state != PhenoState::DEAD) ++n_live;
     }
-    const Int n_shadow = static_cast<Int>(st.shadow.colonists.size());
+    const auto n_shadow = static_cast<Int>(st.shadow.colonists.size());
     const Real denom = std::max<Real>(static_cast<Real>(n_shadow), 1.0);
     const Real rel = std::abs(n_live - n_shadow) / denom;
-    audit_records_.push_back({time_, id, n_live, n_shadow, rel});
+    audit_records_.emplace_back(time_, id, n_live, n_shadow, rel);
     if (rel > c.audit.tolerance && c.audit.halt_on_exceed) {
       terminate(TerminationCause::AuditDivergence,
                 std::format("audit patch {} diverged: live={} shadow={} "
@@ -1685,7 +1689,7 @@ SegmentObservables MucusSegment::observables() const {
     if (patch.status != PatchStatus::Active) {
       ++to.n_halted;
     }
-    const Int n = patch_count(patch);
+    const auto n = patch_count(patch);
     if (n >= cfg_->layer2.occupancy_min_agents) {
       ++to.n_occupied;
       to.mean_density_occupied += static_cast<Real>(n) / vol;
@@ -1777,14 +1781,14 @@ uint64_t MucusSegment::fingerprint() const {
     for (const auto& a : packet.cells) {
       tags.push_back(static_cast<uint64_t>(a.identity.tag));
     }
-    std::sort(tags.begin(), tags.end());
-    uint64_t pk = static_cast<uint64_t>(to_underlying(packet.kind));
+    std::ranges::sort(tags);
+    auto pk = static_cast<uint64_t>(to_underlying(packet.kind));
     for (const uint64_t tag : tags) {
       pk = hash_combine(pk, tag);
     }
     packet_keys.push_back(pk);
   }
-  std::sort(packet_keys.begin(), packet_keys.end());
+  std::ranges::sort(packet_keys);
   for (const uint64_t pk : packet_keys) {
     h = hash_combine(h, pk);
   }
@@ -1821,29 +1825,6 @@ void MucusSegment::permute_patch_order_for_testing(
     throw ConfigError("patch iteration order has wrong size");
   }
   order_ = order;
-}
-
-void MucusSegment::for_each_colonist(
-    const std::function<void(const Agent&)>& f) const {
-  for_each_patch_colonist([&f](const Patch&, const Agent& a) { f(a); });
-}
-
-void MucusSegment::for_each_patch_colonist(
-    const std::function<void(const Patch&, const Agent&)>& f) const {
-  for (const Patch& patch : patches_) {
-    if (patch.live) {
-      const auto it = live_.find(patch.id);
-      if (it == live_.end()) continue;
-      for (const Agent& a : it->second.sim->agents()) {
-        if (a.state == PhenoState::DEAD) continue;
-        f(patch, a);
-      }
-    } else {
-      for (const Agent& a : patch.colonists) {
-        f(patch, a);
-      }
-    }
-  }
 }
 
 }  // namespace gutibm
