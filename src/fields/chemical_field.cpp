@@ -3509,8 +3509,10 @@ TopRobinParameters make_top_robin_parameters(
       || chemical.luminal_transfer_coeff <= 0.0) {
     return {};
   }
+  const Real k_eff = chemical.effective_robin_transfer_coeff(
+      chemical.luminal_transfer_coeff, domain.dx_z());
   return {true, chemical.luminal_boundary_conc,
-          chemical.luminal_transfer_coeff * dt / domain.dx_z()};
+          k_eff * dt / domain.dx_z()};
 }
 
 Real transport_replicated_z(
@@ -3536,8 +3538,10 @@ Real transport_replicated_z(
   }
   const Real beta = context.chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Robin
-      ? context.chemical.epithelial_transfer_coeff * context.dt
-          / context.domain.dx_z() : 0.0;
+      ? context.chemical.effective_robin_transfer_coeff(
+            context.chemical.epithelial_transfer_coeff, context.domain.dx_z())
+          * context.dt / context.domain.dx_z()
+      : 0.0;
   const Real flux_source = context.chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Flux
       ? context.chemical.epithelial_flux * context.dt
@@ -3774,8 +3778,10 @@ Real transport_slab_z(const SlabDiffusionContext& context) {
   }
   const Real beta = context.chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Robin
-      ? context.chemical.epithelial_transfer_coeff * context.dt
-          / context.domain.dx_z() : 0.0;
+      ? context.chemical.effective_robin_transfer_coeff(
+            context.chemical.epithelial_transfer_coeff, context.domain.dx_z())
+          * context.dt / context.domain.dx_z()
+      : 0.0;
   const Real flux_source = context.chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Flux
       ? context.chemical.epithelial_flux * context.dt
@@ -3814,7 +3820,10 @@ DeliveryBoundaryParameters make_delivery_boundary_parameters(
       make_top_robin_parameters(chemical, domain, dt);
   const Real beta = chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Robin
-      ? chemical.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
+      ? chemical.effective_robin_transfer_coeff(
+            chemical.epithelial_transfer_coeff, domain.dx_z())
+          * dt / domain.dx_z()
+      : 0.0;
   const Real flux_source = chemical.epithelial_boundary_mode
       == EpithelialBoundaryMode::Flux
       ? chemical.epithelial_flux * dt / domain.dx_z() : 0.0;
@@ -4140,6 +4149,12 @@ bool ChemicalField::apply_diffusion_gpu(
   if (!gpu.active() || !delivery_route_b_eligible(domain, *this)) {
     return false;
   }
+  // Stage 0 verification bridge (PR-S0-2): luminal-Robin species (including
+  // matched DtN oxygen presets) fall back to the CPU Z-tridiagonal solver for
+  // exact 0.0 CPU-vs-GPU O2 parity. Wave F0-1 measures the T4 wall-clock ratio
+  // vs o2_off; if overhead exceeds 20%/step, isolate this fallback to
+  // species::OXYGEN or port top-face Robin assembly to ChemicalFieldGpu before
+  // Wave F1.
   for (Int s = 0; s < nspec_; ++s) {
     const ChemicalSpec& chemical = specs_[static_cast<size_t>(s)];
     if (!chemical.diffuses()) continue;

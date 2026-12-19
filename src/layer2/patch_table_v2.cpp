@@ -984,8 +984,12 @@ std::optional<OxygenRegime> oxygen_regime_from_string(
     std::string_view name) noexcept {
   using enum OxygenRegime;
   if (name == "anoxic") return Anoxic;
-  if (name == "tissue_robin_healthy") return TissueRobinHealthy;
-  if (name == "tissue_robin_inflamed") return TissueRobinInflamed;
+  if (name == "tissue_robin_healthy" || name == "tissue_robin_healthy_dtn") {
+    return TissueRobinHealthy;
+  }
+  if (name == "tissue_robin_inflamed" || name == "tissue_robin_inflamed_dtn") {
+    return TissueRobinInflamed;
+  }
   return std::nullopt;
 }
 

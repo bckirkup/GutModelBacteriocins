@@ -44,6 +44,16 @@ def test_campaign_numerics_pin_and_fail_closed_validation() -> None:
     with pytest.raises(ValueError, match="fmm_near_cutoff"):
         cn.pin_and_validate_campaign_numerics(bad_cutoff, "unit_test_bad_cutoff")
 
+    # Legacy Neumann O2 preset must fail closed for new campaigns.
+    for bad_legacy in (
+        {"oxygen.preset": "tissue_robin_healthy_legacy_neumann"},
+        {"oxygen": {"preset": "tissue_robin_healthy_legacy_neumann"}},
+        {"layer2.live_oxygen_preset": "tissue_robin_healthy_legacy_neumann"},
+        {"layer2": {"live_oxygen_preset": "tissue_robin_healthy_legacy_neumann"}},
+    ):
+        with pytest.raises(ValueError, match="tissue_robin_healthy_legacy_neumann"):
+            cn.pin_and_validate_campaign_numerics(bad_legacy, "unit_test_legacy_o2")
+
 
 def test_layer23_drivers_emit_valid_campaign_numerics() -> None:
     cn = _load_module("campaign_numerics_check", "experiments/campaign_numerics.py")

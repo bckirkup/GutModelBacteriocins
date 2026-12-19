@@ -140,12 +140,12 @@ void set_species_initial_conc(SimulationConfig& cfg, std::string_view name,
   }
 }
 
-SimulationConfig make_base_stiff_o2_config(Real lx, Real ly, Real lz, Real dx,
-                                           uint64_t seed) {
+SimulationConfig make_preset_stiff_o2_config(const char* preset_name, Real lx,
+                                             Real ly, Real lz, Real dx,
+                                             uint64_t seed) {
   SimulationConfig cfg = make_common_config(lx, ly, lz, dx, seed);
-  require(InputParser::apply_flat_key(cfg, "oxygen.preset",
-                                      "tissue_robin_healthy_150um"),
-          "failed to apply tissue_robin_healthy_150um preset");
+  require(InputParser::apply_flat_key(cfg, "oxygen.preset", preset_name),
+          "failed to apply oxygen preset");
   require(InputParser::apply_flat_key(cfg, "carbon_epithelial_boundary", "flux"),
           "failed to set carbon_epithelial_boundary");
   require(InputParser::apply_flat_key(cfg, "carbon_epithelial_flux", "2.0e-6"),
@@ -154,6 +154,12 @@ SimulationConfig make_base_stiff_o2_config(Real lx, Real ly, Real lz, Real dx,
   set_species_initial_conc(cfg, species::CARBON, 1.0e-2);
   set_species_initial_conc(cfg, species::OXYGEN, 0.0);
   return cfg;
+}
+
+SimulationConfig make_base_stiff_o2_config(Real lx, Real ly, Real lz, Real dx,
+                                           uint64_t seed) {
+  return make_preset_stiff_o2_config("tissue_robin_healthy_150um", lx, ly, lz,
+                                     dx, seed);
 }
 
 Agent make_test_agent(AgentPool& agents, Vec3 pos, uint64_t lineage) {
@@ -210,12 +216,30 @@ void test_zero_negative_o2_excursions_2um_and_4um() {
   std::cout << "PASS: ZeroNegativeO2Excursions_2um_and_4um\n";
 }
 
-void test_continuum_apical_po2_parity_150um() {
-  std::cout << "Running ContinuumApicalPO2Parity_150um...\n";
-  SimulationConfig cfg =
-      make_base_stiff_o2_config(12.0e-6, 12.0e-6, 150.0e-6, 4.0e-6, 20260102ULL);
+struct DtnParityCase {
+  const char* label;
+  Real dx;
+  Int expected_nz;
+  bool face_extrapolated;
+  Real target_apical_mmhg;
+  Real target_top_mmhg;
+};
+
+void run_dtn_parity_case(const DtnParityCase& tc) {
+  SimulationConfig cfg = make_preset_stiff_o2_config(
+      "tissue_robin_healthy_dtn", 3.0 * tc.dx, 3.0 * tc.dx, 150.0e-6, tc.dx,
+      20260102ULL);
+  require(InputParser::apply_flat_key(
+              cfg, "oxygen.robin_face_extrapolated",
+              tc.face_extrapolated ? "true" : "false"),
+          "failed to set oxygen.robin_face_extrapolated");
+  InputParser::finalize_config(cfg);
+  set_species_initial_conc(cfg, species::OXYGEN, 0.0);
+
   Simulation sim;
   sim.init(cfg);
+  require(sim.domain().nz() == tc.expected_nz,
+          "Domain::init nz did not match expected discretization");
 
   const Int i_o2 = sim.chemical_field().find(species::OXYGEN);
   require(i_o2 >= 0, "oxygen species missing");
@@ -231,18 +255,230 @@ void test_continuum_apical_po2_parity_150um() {
                         sim.domain().nz() - 1)
       * kMmHgPerMolM3;
 
-  std::cout << "  150um parity: pO2(z=0)=" << po2_apical
-            << " mmHg (target 14.61), pO2(z=150um)=" << po2_top
-            << " mmHg (target 9.22), neg_o2_excursions="
-            << sim.negative_o2_excursions() << "\n";
+  std::cout << "  [" << tc.label << "] nz=" << sim.domain().nz()
+            << " pO2(cell[0])=" << po2_apical
+            << " mmHg (target " << tc.target_apical_mmhg
+            << "), pO2(cell[nz-1])=" << po2_top
+            << " mmHg (target " << tc.target_top_mmhg
+            << "), neg_o2=" << sim.negative_o2_excursions() << "\n";
 
   require(sim.negative_o2_excursions() == 0,
           "continuum parity must have 0 negative O2 excursions");
-  require(std::abs(po2_apical - 14.61) < 0.35,
-          "apical pO2 at z=0 deviated from continuum 14.61 mmHg by >= 0.35");
-  require(std::abs(po2_top - 9.22) < 0.35,
-          "top pO2 at z=150um deviated from continuum 9.22 mmHg by >= 0.35");
+  require(std::abs(po2_apical - tc.target_apical_mmhg) <= 0.25,
+          "apical pO2 cell[0] deviated from DtN reference by > 0.25 mmHg");
+  require(std::abs(po2_top - tc.target_top_mmhg) <= 0.10,
+          "top pO2 cell[nz-1] deviated from DtN reference by > 0.10 mmHg");
+  require(po2_top <= 1.0,
+          "top pO2 cell[nz-1] must be <= 1.0 mmHg under healthy DtN preset");
+}
+
+void test_continuum_apical_po2_parity_150um() {
+  std::cout << "Running ContinuumApicalPO2Parity_150um...\n";
+  run_dtn_parity_case({"dx4um_face_extrap", 4.0e-6, 38, true, 7.0070, 0.9088});
+  run_dtn_parity_case({"dx4um_cell_center", 4.0e-6, 38, false, 7.0378, 0.9009});
+  run_dtn_parity_case({"dx5um_face_extrap", 5.0e-6, 30, true, 6.9585, 0.9407});
+  run_dtn_parity_case({"dx5um_cell_center", 5.0e-6, 30, false, 6.9966, 0.9307});
   std::cout << "PASS: ContinuumApicalPO2Parity_150um\n";
+}
+
+std::vector<Real> run_dtn_z_profile_mmhg(const char* preset_name, Real lz,
+                                         Real dx, int steps) {
+  SimulationConfig cfg = make_preset_stiff_o2_config(
+      preset_name, 3.0 * dx, 3.0 * dx, lz, dx, 20260103ULL);
+  Simulation sim;
+  sim.init(cfg);
+  const Int i_o2 = sim.chemical_field().find(species::OXYGEN);
+  require(i_o2 >= 0, "oxygen species missing");
+  for (int step = 0; step < steps; ++step) {
+    sim.step(cfg.time.bio_dt);
+  }
+  require(sim.negative_o2_excursions() == 0,
+          "DtN profile run must have 0 negative O2 excursions");
+  std::vector<Real> profile(static_cast<size_t>(sim.domain().nz()), 0.0);
+  for (Int iz = 0; iz < sim.domain().nz(); ++iz) {
+    profile[static_cast<size_t>(iz)] =
+        mean_z_plane_conc(sim.chemical_field(), sim.domain(), i_o2, iz)
+        * kMmHgPerMolM3;
+  }
+  return profile;
+}
+
+void test_domain_height_invariance_dtn_60_150_500um() {
+  std::cout << "Running DomainHeightInvariance_DtN_60_150_500um...\n";
+  constexpr Real dx = 5.0e-6;
+  const std::vector<Real> p60 =
+      run_dtn_z_profile_mmhg("tissue_robin_healthy_dtn", 60.0e-6, dx, 60);
+  const std::vector<Real> p150 =
+      run_dtn_z_profile_mmhg("tissue_robin_healthy_dtn", 150.0e-6, dx, 60);
+  const std::vector<Real> p500 =
+      run_dtn_z_profile_mmhg("tissue_robin_healthy_dtn", 500.0e-6, dx, 60);
+  require(p60.size() == 12 && p150.size() == 30 && p500.size() == 100,
+          "expected exact integer nz = 12, 30, 100 at dx = 5 um");
+
+  auto max_rel_err = [](const std::vector<Real>& a,
+                        const std::vector<Real>& b) {
+    const size_t n = std::min(a.size(), b.size());
+    Real worst = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+      const Real denom = std::max(std::abs(b[i]), 1.0e-12);
+      worst = std::max(worst, std::abs(a[i] - b[i]) / denom);
+    }
+    return worst;
+  };
+  const Real err_60_150 = max_rel_err(p60, p150);
+  const Real err_60_500 = max_rel_err(p60, p500);
+  const Real err_150_500 = max_rel_err(p150, p500);
+  // Cell centers around z = 200 um: iz=39 (197.5 um) and iz=40 (202.5 um).
+  const Real po2_200um = 0.5 * (p500[39] + p500[40]);
+
+  std::cout << "  max_rel_err(60 vs 150)=" << (err_60_150 * 100.0)
+            << "%, (60 vs 500)=" << (err_60_500 * 100.0)
+            << "%, (150 vs 500)=" << (err_150_500 * 100.0)
+            << "%, pO2(200um)=" << po2_200um << " mmHg\n";
+
+  require(err_60_150 <= 0.02,
+          "DtN 60um vs 150um overlapping z-plane relative error > 2.0%");
+  require(err_60_500 <= 0.02,
+          "DtN 60um vs 500um overlapping z-plane relative error > 2.0%");
+  require(err_150_500 <= 0.02,
+          "DtN 150um vs 500um overlapping z-plane relative error > 2.0%");
+  require(po2_200um < 1.0,
+          "pO2(200 um) on 500 um healthy DtN domain must be < 1.0 mmHg");
+  std::cout << "PASS: DomainHeightInvariance_DtN_60_150_500um\n";
+}
+
+void test_dysbiosis_outer_mucus_elevation_dtn() {
+  std::cout << "Running DysbiosisOuterMucusElevation_DtN...\n";
+  constexpr Real dx = 5.0e-6;
+  const std::vector<Real> healthy =
+      run_dtn_z_profile_mmhg("tissue_robin_healthy_dtn", 150.0e-6, dx, 60);
+  const std::vector<Real> antibiotic =
+      run_dtn_z_profile_mmhg("tissue_robin_antibiotic_dtn", 150.0e-6, dx, 60);
+  const std::vector<Real> inflamed =
+      run_dtn_z_profile_mmhg("tissue_robin_inflamed_dtn", 150.0e-6, dx, 60);
+
+  auto mean_outer = [](const std::vector<Real>& prof) {
+    // 100..150 um at dx = 5 um corresponds to iz = 20..29 (10 cells).
+    Real sum = 0.0;
+    for (size_t iz = 20; iz < 30; ++iz) {
+      sum += prof[iz];
+    }
+    return sum / 10.0;
+  };
+  const Real mean_h = mean_outer(healthy);
+  const Real mean_abx = mean_outer(antibiotic);
+  const Real mean_inf = mean_outer(inflamed);
+  const Real ratio_abx = mean_abx / mean_h;
+  const Real ratio_inf = mean_inf / mean_h;
+
+  std::cout << "  outer[100..150um] healthy=" << mean_h
+            << " mmHg, antibiotic=" << mean_abx << " (" << ratio_abx
+            << "x), inflamed=" << mean_inf << " (" << ratio_inf << "x)\n";
+
+  require(mean_h > 0.0, "healthy outer-mucus pO2 must be positive");
+  require(ratio_abx >= 3.0,
+          "antibiotic DtN outer-mucus pO2 elevation must be >= 3.0x");
+  require(ratio_inf >= 3.0,
+          "inflamed DtN outer-mucus pO2 elevation must be >= 3.0x");
+  std::cout << "PASS: DysbiosisOuterMucusElevation_DtN\n";
+}
+
+void test_luminal_dtn_auto_validation() {
+  std::cout << "Running LuminalDtnAuto_Validation...\n";
+  // 1. Exact sqrt(D_O2_eff * vbf_sink) computation for custom vbf_sink.
+  {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260104ULL);
+    require(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                        "tissue_robin_healthy_dtn"),
+            "failed to apply healthy_dtn preset");
+    require(InputParser::apply_flat_key(cfg, "oxygen.vbf_sink", "0.09"),
+            "failed to override vbf_sink");
+    InputParser::finalize_config(cfg);
+
+    Simulation sim;
+    sim.init(cfg);
+    const Int i_o2 = sim.chemical_field().find(species::OXYGEN);
+    require(i_o2 >= 0, "oxygen species missing");
+    const ChemicalSpec& spec = sim.chemical_field().spec(i_o2);
+    const Real expected_k =
+        std::sqrt((spec.diff_coeff / spec.retardation) * 0.09);
+    require(spec.luminal_robin_enabled, "luminal_robin_enabled must be true");
+    require(spec.robin_face_extrapolated,
+            "robin_face_extrapolated must be true on DtN preset");
+    require(std::abs(spec.luminal_transfer_coeff - expected_k) <= 1.0e-15,
+            "luminal_dtn_auto did not compute exact sqrt(D_O2_eff * vbf_sink)");
+  }
+
+  // 2. Fail closed when vbf_sink <= 0 with luminal_dtn_auto = true.
+  for (const char* bad_vbf : {"0.0", "-0.05"}) {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260105ULL);
+    require(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                        "tissue_robin_healthy_dtn"),
+            "failed to apply healthy_dtn preset");
+    require(InputParser::apply_flat_key(cfg, "oxygen.vbf_sink", bad_vbf),
+            "failed to set bad vbf_sink");
+    bool threw = false;
+    try {
+      InputParser::finalize_config(cfg);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    require(threw,
+            "luminal_dtn_auto=true with vbf_sink <= 0 must throw ConfigError");
+  }
+
+  // 3. Fail closed when explicit luminal_transfer_coeff conflicts (> 1e-9 rel).
+  {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260106ULL);
+    require(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                        "tissue_robin_healthy_dtn"),
+            "failed to apply healthy_dtn preset");
+    require(InputParser::apply_flat_key(cfg, "oxygen.luminal_transfer_coeff",
+                                        "1.0e-5"),
+            "failed to set conflicting luminal_transfer_coeff");
+    bool threw = false;
+    try {
+      InputParser::finalize_config(cfg);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    require(threw,
+            "luminal_dtn_auto=true with conflicting explicit "
+            "luminal_transfer_coeff must throw ConfigError");
+  }
+
+  // 4. Matching explicit luminal_transfer_coeff (within 1e-9) is accepted.
+  {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260107ULL);
+    require(InputParser::apply_flat_key(cfg, "oxygen.preset",
+                                        "tissue_robin_healthy_dtn"),
+            "failed to apply healthy_dtn preset");
+    require(InputParser::apply_flat_key(cfg, "oxygen.luminal_transfer_coeff",
+                                        "2.898275349237888e-5"),
+            "failed to set matching luminal_transfer_coeff");
+    InputParser::finalize_config(cfg);
+  }
+
+  // 5. Negative luminal_boundary_conc or luminal_transfer_coeff fails closed.
+  for (const char* neg_key :
+       {"oxygen.luminal_boundary_conc", "oxygen.luminal_transfer_coeff"}) {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260108ULL);
+    require(InputParser::apply_flat_key(cfg, neg_key, "-1.0e-6"),
+            "failed to set negative luminal key");
+    bool threw = false;
+    try {
+      InputParser::finalize_config(cfg);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    require(threw, "negative oxygen luminal parameter must throw ConfigError");
+  }
+  std::cout << "PASS: LuminalDtnAuto_Validation\n";
 }
 
 struct DualZoneMetrics {
@@ -458,8 +694,11 @@ void test_track_d_anoxic_carbon_zero_regression() {
 int main() {
   test_zero_negative_o2_excursions_2um_and_4um();
   test_continuum_apical_po2_parity_150um();
+  test_domain_height_invariance_dtn_60_150_500um();
+  test_dysbiosis_outer_mucus_elevation_dtn();
+  test_luminal_dtn_auto_validation();
   test_dualzone_150um_steric_survival();
   test_track_d_anoxic_carbon_zero_regression();
-  std::cout << "ALL PR-A1 LAYER-1 O2 POSITIVITY & DUAL-ZONE TESTS PASSED\n";
+  std::cout << "ALL PR-A1 / PR-S0-2 LAYER-1 O2 POSITIVITY & DTN TESTS PASSED\n";
   return 0;
 }

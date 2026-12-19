@@ -2378,9 +2378,38 @@ void test_phase3_bloom_factor_and_oxygen_presets() {
   // P3-2: Default bloom_factor = 100.0; bloom_factor = 0 disables relative halt.
   const SimulationConfig def = InputParser::default_config();
   assert(std::abs(def.layer2.bloom_factor - 100.0) < 1e-12);
-  assert(def.layer2.live_oxygen_preset == "tissue_robin_healthy");
+  assert(def.layer2.live_oxygen_preset == "tissue_robin_healthy_dtn");
 
   assert(bloom_halted_patches(0.0) == 0);
+
+  // PR-S0-2: Default matched DtN preset wires luminal Robin + face extrapolation.
+  {
+    SimulationConfig cfg = live_cfg_for_test();
+    cfg.layer2.live_physics_mode = "inherit";
+    assert(cfg.layer2.live_oxygen_preset == "tissue_robin_healthy_dtn");
+    MucusSegment seg;
+    seg.init(cfg);
+    const SimulationConfig live = seg.live_config_for(seg.patches()[0]);
+    assert(live.chem_env.oxygen.enabled);
+    assert(live.oxygen_epithelial_boundary == "robin");
+    assert(std::abs(live.oxygen_epithelial_transfer_coeff - 6.0e-6) < 1e-15);
+    assert(std::abs(live.chem_env.oxygen.vbf_sink - 0.40) < 1e-15);
+    assert(live.chem_env.oxygen.luminal_robin_enabled);
+    assert(live.chem_env.oxygen.luminal_dtn_auto);
+    assert(live.chem_env.oxygen.robin_face_extrapolated);
+    assert(std::abs(live.chem_env.oxygen.luminal_transfer_coeff -
+                    2.898275349237888e-5) < 1e-15);
+    bool found_dtn_o2 = false;
+    for (const auto& c : live.chemicals) {
+      if (c.name == "oxygen") {
+        assert(c.luminal_robin_enabled);
+        assert(c.robin_face_extrapolated);
+        assert(std::abs(c.luminal_transfer_coeff - 2.898275349237888e-5) < 1e-15);
+        found_dtn_o2 = true;
+      }
+    }
+    assert(found_dtn_o2);
+  }
 
   // P3-6: Named Layer-2 oxygen presets (tissue_robin_healthy,
   // tissue_robin_inflamed, anoxic/o2_off) and parser oxygen.preset.

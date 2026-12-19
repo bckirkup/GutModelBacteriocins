@@ -377,14 +377,14 @@ void validate_layer2_live_physics_and_pulses(const Layer2Config& c) {
         "layer2.live_physics_mode must be 'ladder_compat', 'ladder_delivery', "
         "or 'inherit'");
   }
-  if (c.live_oxygen_preset != "tissue_robin_healthy" &&
-      c.live_oxygen_preset != "tissue_robin_healthy_150um" &&
-      c.live_oxygen_preset != "tissue_robin_inflamed" &&
+  if (!oxygen_presets::lookup_robin_preset(c.live_oxygen_preset).has_value() &&
       c.live_oxygen_preset != "anoxic" &&
       c.live_oxygen_preset != "o2_off" &&
       c.live_oxygen_preset != "inherit") {
     throw ConfigError(
-        "layer2.live_oxygen_preset must be 'tissue_robin_healthy', "
+        "layer2.live_oxygen_preset must be 'tissue_robin_healthy_dtn', "
+        "'tissue_robin_antibiotic_dtn', 'tissue_robin_inflamed_dtn', "
+        "'tissue_robin_healthy_legacy_neumann', 'tissue_robin_healthy', "
         "'tissue_robin_healthy_150um', 'tissue_robin_inflamed', 'anoxic', "
         "'o2_off', or 'inherit'");
   }
@@ -887,6 +887,14 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
     live.oxygen_epithelial_transfer_coeff = preset->transfer_coeff;
     live.oxygen_epithelial_flux = 0.0;
     live.chem_env.oxygen.vbf_sink = preset->vbf_sink;
+    live.chem_env.oxygen.luminal_robin_enabled = preset->luminal_robin_enabled;
+    live.chem_env.oxygen.luminal_boundary_conc = preset->luminal_boundary_conc;
+    live.chem_env.oxygen.luminal_transfer_coeff =
+        preset->luminal_transfer_coeff;
+    live.chem_env.oxygen.luminal_transfer_coeff_explicit = false;
+    live.chem_env.oxygen.luminal_dtn_auto = preset->luminal_dtn_auto;
+    live.chem_env.oxygen.robin_face_extrapolated =
+        preset->robin_face_extrapolated;
     live.oxygen_z_gradient_enabled = false;
     live.chem_env.oxygen.delivery_uptake_enabled = true;
     live.chem_env.oxygen.respiration_driver = "funded";
@@ -919,6 +927,12 @@ void configure_live_oxygen(SimulationConfig& live, bool inherit_oxygen,
     o2_spec->epithelial_boundary_mode = EpithelialBoundaryMode::Robin;
     o2_spec->epithelial_transfer_coeff = preset->transfer_coeff;
     o2_spec->epithelial_flux = 0.0;
+    o2_spec->luminal_robin_enabled = preset->luminal_robin_enabled;
+    o2_spec->luminal_boundary_conc = preset->luminal_robin_enabled
+        ? preset->luminal_boundary_conc : 0.0;
+    o2_spec->luminal_transfer_coeff = preset->luminal_robin_enabled
+        ? preset->luminal_transfer_coeff : 0.0;
+    o2_spec->robin_face_extrapolated = preset->robin_face_extrapolated;
     o2_spec->delivery_enabled = true;
     return;
   }

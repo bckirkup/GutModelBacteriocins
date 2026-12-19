@@ -90,7 +90,10 @@ bool apply_species_diffusion_on_device(const Domain& domain,
   const auto boundary_mode = spec.epithelial_boundary_mode;
   const int boundary_mode_value = to_underlying(boundary_mode);
   const Real beta = boundary_mode == EpithelialBoundaryMode::Robin
-      ? spec.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
+      ? spec.effective_robin_transfer_coeff(
+            spec.epithelial_transfer_coeff, domain.dx_z())
+          * dt / domain.dx_z()
+      : 0.0;
   const Real flux_source = boundary_mode == EpithelialBoundaryMode::Flux
       ? spec.epithelial_flux * dt / domain.dx_z() : 0.0;
 
@@ -292,7 +295,10 @@ bool gpu_apply_species_delivery_device(
   const int mode = to_underlying(spec.epithelial_boundary_mode);
   const Real beta = spec.epithelial_boundary_mode
       == EpithelialBoundaryMode::Robin
-      ? spec.epithelial_transfer_coeff * dt / domain.dx_z() : 0.0;
+      ? spec.effective_robin_transfer_coeff(
+            spec.epithelial_transfer_coeff, domain.dx_z())
+          * dt / domain.dx_z()
+      : 0.0;
   const Real flux_source = spec.epithelial_boundary_mode
       == EpithelialBoundaryMode::Flux
       ? spec.epithelial_flux * dt / domain.dx_z() : 0.0;

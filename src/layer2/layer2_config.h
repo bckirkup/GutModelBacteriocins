@@ -207,15 +207,20 @@ struct Layer2Config {
   std::string live_physics_mode = "ladder_compat";
   // Canonical Layer-2 crypt pO2 baseline preset when live oxygen is active
   // (resolved_live_inherit_oxygen() == true):
-  //   "tissue_robin_healthy" (default): 55 uM tissue reservoir, k = 1.2e-6 m/s,
-  //     vbf_sink = 1.0e-1 /s, funded delivery respiration.
-  //   "tissue_robin_healthy_150um": 55 uM tissue reservoir, k = 6.0e-6 m/s,
-  //     vbf_sink = 1.0e-1 /s, calibrated for Z-coupled 150 um dual-zone mucus.
-  //   "tissue_robin_inflamed": 55 uM tissue reservoir, k = 3.6e-6 m/s,
-  //     vbf_sink = 2.0e-4 /s, funded delivery respiration.
+  //   "tissue_robin_healthy_dtn" (default): 55 uM tissue reservoir,
+  //     k = 6.0e-6 m/s, vbf_sink = 0.40 /s, matched DtN luminal outflow
+  //     k_out = sqrt(D * vbf_sink) = 2.898275349237888e-5 m/s, face-extrapolated.
+  //   "tissue_robin_antibiotic_dtn": 55 uM tissue reservoir, k = 6.0e-6 m/s,
+  //     vbf_sink = 0.04 /s, matched DtN luminal outflow k_out = 9.165151389911680e-6 m/s.
+  //   "tissue_robin_inflamed_dtn": 55 uM tissue reservoir, k = 3.6e-6 m/s,
+  //     vbf_sink = 2.0e-4 /s, matched DtN luminal outflow k_out = 6.480740698407860e-7 m/s.
+  //   "tissue_robin_healthy_legacy_neumann" / "tissue_robin_healthy": legacy
+  //     regression-only Neumann top boundary (k = 1.2e-6 m/s, vbf_sink = 0.10 /s).
+  //   "tissue_robin_healthy_150um": legacy 150 um Neumann preset.
+  //   "tissue_robin_inflamed": legacy inflamed Neumann preset.
   //   "anoxic" / "o2_off": anoxic null (oxygen disabled).
   //   "inherit": pass through outer SimulationConfig oxygen settings unchanged.
-  std::string live_oxygen_preset = "tissue_robin_healthy";
+  std::string live_oxygen_preset = "tissue_robin_healthy_dtn";
   bool live_crypt_flow_for_crypt_patches = false;
   bool live_inherit_oxygen = false;
   // Anti-double-counting control for Layer-2 PatchType::Crypt contraction
