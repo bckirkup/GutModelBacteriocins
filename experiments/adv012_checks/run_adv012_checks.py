@@ -31,6 +31,11 @@ SEEDS = [20261201, 20261202]
 PATCH_HORIZON_S = 7200.0
 CHAIN_ENDPOINT_S = 259200.0
 CHAIN_TOTAL_S = 259260.0
+KEY_YIELD_CARBON = "metabolism.yield_carbon"
+KEY_CARBON_MAINTENANCE_RATE = "metabolism.carbon_maintenance_rate"
+KEY_EPITHELIAL_BOUNDARY = "oxygen.epithelial_boundary"
+KEY_EPITHELIAL_CONC = "oxygen.epithelial_conc"
+KEY_ACID_INHIBITION_KI = "metabolism.acid_inhibition_Ki"
 
 # Controlled 60 um mucosal-patch arms. VBF coupling and washout are disabled so
 # the parameter being varied is the measured constraint; these are sensitivity
@@ -61,8 +66,8 @@ def patch_base(seed, out_h5):
         "carbon.epithelial_boundary": "dirichlet",
         "metabolism.iron_uptake_enabled": False,
         "metabolism.b12_growth_essential": False,
-        "metabolism.yield_carbon": 0.5,
-        "metabolism.carbon_maintenance_rate": 0.0,
+        KEY_YIELD_CARBON: 0.5,
+        KEY_CARBON_MAINTENANCE_RATE: 0.0,
         "oxygen.enabled": False,
         "oxygen.metabolic_switch_enabled": False,
         "oxygen.vbf_sink": 0.0,
@@ -95,8 +100,8 @@ def anaerobic_patch(seed, out_h5):
     cfg = patch_base(seed, out_h5)
     cfg["oxygen.enabled"] = True
     cfg["oxygen.metabolic_switch_enabled"] = True
-    cfg["oxygen.epithelial_boundary"] = "dirichlet"
-    cfg["oxygen.epithelial_conc"] = 0.0
+    cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
+    cfg[KEY_EPITHELIAL_CONC] = 0.0
     cfg["oxygen.z_gradient"] = False
     cfg["acetate.enabled"] = True
     cfg["oxygen.ferm_acid_yield"] = 1.0
@@ -105,7 +110,7 @@ def anaerobic_patch(seed, out_h5):
 
 def maintenance_patch(seed, out_h5, amf):
     cfg = anaerobic_patch(seed, out_h5)
-    cfg["metabolism.carbon_maintenance_rate"] = 2.1e-5
+    cfg[KEY_CARBON_MAINTENANCE_RATE] = 2.1e-5
     cfg["oxygen.anaerobic_maintenance_factor"] = amf
     return cfg
 
@@ -113,7 +118,7 @@ def maintenance_patch(seed, out_h5, amf):
 def scfa_patch(seed, out_h5, ki):
     cfg = anaerobic_patch(seed, out_h5)
     cfg["metabolism.acid_inhibition_enabled"] = True
-    cfg["metabolism.acid_inhibition_Ki"] = ki
+    cfg[KEY_ACID_INHIBITION_KI] = ki
     cfg["metabolism.acid_inhibition_max"] = 0.8
     # Fixed high-acetate/low-pH stress condition. This is a sensitivity arm,
     # not a physiological concentration claim.
@@ -126,14 +131,14 @@ def scfa_patch(seed, out_h5, ki):
 def po2_patch(seed, out_h5, mode):
     cfg = maintenance_patch(seed, out_h5, 5.5)
     if mode == "apical_anoxic_dirichlet":
-        cfg["oxygen.epithelial_conc"] = 5.5e-5
-        cfg["oxygen.epithelial_boundary"] = "dirichlet"
+        cfg[KEY_EPITHELIAL_CONC] = 5.5e-5
+        cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
     elif mode == "apical_murine_surface_dirichlet":
-        cfg["oxygen.epithelial_conc"] = 3.93e-3
-        cfg["oxygen.epithelial_boundary"] = "dirichlet"
+        cfg[KEY_EPITHELIAL_CONC] = 3.93e-3
+        cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
     elif mode == "tissue_robin_healthy":
-        cfg["oxygen.epithelial_conc"] = 5.5e-2
-        cfg["oxygen.epithelial_boundary"] = "robin"
+        cfg[KEY_EPITHELIAL_CONC] = 5.5e-2
+        cfg[KEY_EPITHELIAL_BOUNDARY] = "robin"
         cfg["oxygen.epithelial_transfer_coeff"] = 1.2e-6
     else:
         raise ValueError(mode)
@@ -143,10 +148,10 @@ def po2_patch(seed, out_h5, mode):
 PATCH_BUILDERS = {
     "yield_shipped_0p5": lambda seed, h5: patch_base(seed, h5),
     "yield_glucose_3p33": lambda seed, h5: {
-        **patch_base(seed, h5), "metabolism.yield_carbon": 3.33
+        **patch_base(seed, h5), KEY_YIELD_CARBON: 3.33
     },
     "yield_carbonatom_20": lambda seed, h5: {
-        **patch_base(seed, h5), "metabolism.yield_carbon": 20.0
+        **patch_base(seed, h5), KEY_YIELD_CARBON: 20.0
     },
     "maintenance_off": lambda seed, h5: anaerobic_patch(seed, h5),
     "maintenance_amf1p0": lambda seed, h5: maintenance_patch(seed, h5, 1.0),
@@ -178,40 +183,51 @@ def chain_base(seed, name):
         l3[f"{region}_transit_h"] = val
     l3["timeseries_file"] = str(OUT / f"chain_{name}_seed{seed}_timeseries.csv")
     l3["provenance_file"] = str(OUT / f"chain_{name}_seed{seed}_prov.json")
-    base["metabolism.yield_carbon"] = 0.5
+    base[KEY_YIELD_CARBON] = 0.5
     base["_comment"] = [
         f"ADV-012 chain sensitivity scenario={name}, seed={seed}; generated pre-fix measurement arm"
     ]
     return pin_and_validate_campaign_numerics(base, f"adv012_checks:chain:{name}")
 
 
-def chain_cfg(name, seed):
-    cfg = chain_base(seed, name)
+def _apply_chain_scenario(cfg, name):
     l3 = cfg["layer3"]
-    if name == "lumen_reference":
-        pass
-    elif name == "lumen_yield_glucose_3p33":
-        cfg["metabolism.yield_carbon"] = 3.33
-    elif name == "lumen_yield_carbonatom_20":
-        cfg["metabolism.yield_carbon"] = 20.0
-    elif name == "lumen_scfa_ki10":
-        cfg["metabolism.acid_inhibition_Ki"] = 10.0
-    elif name == "lumen_scfa_ki900_control":
-        cfg["metabolism.acid_inhibition_Ki"] = 900.0
-    elif name == "transit_fast15h":
+    if name == "lumen_yield_glucose_3p33":
+        cfg[KEY_YIELD_CARBON] = 3.33
+        return
+    if name == "lumen_yield_carbonatom_20":
+        cfg[KEY_YIELD_CARBON] = 20.0
+        return
+    if name == "lumen_scfa_ki10":
+        cfg[KEY_ACID_INHIBITION_KI] = 10.0
+        return
+    if name == "lumen_scfa_ki900_control":
+        cfg[KEY_ACID_INHIBITION_KI] = 900.0
+        return
+    if name == "transit_fast15h":
         for region, val in zip(("cecum", "transverse", "descending"), (6, 4, 5)):
             l3[f"{region}_transit_h"] = val
-    elif name == "transit_murine_provisional4h":
+        return
+    if name == "transit_murine_provisional4h":
         for region, val in zip(("cecum", "transverse", "descending"), (1, 1.5, 1.5)):
             l3[f"{region}_transit_h"] = val
         l3["stool_g_per_day"] = 1.5
-    elif name == "stool_denominator_murine_only":
+        return
+    if name == "stool_denominator_murine_only":
         l3["stool_g_per_day"] = 1.5
-    elif name == "maintenance_irrelevance_counterfactual":
-        cfg["metabolism.carbon_maintenance_rate"] = 2.1e-5
+        return
+    if name == "maintenance_irrelevance_counterfactual":
+        cfg[KEY_CARBON_MAINTENANCE_RATE] = 2.1e-5
         cfg["oxygen.anaerobic_maintenance_factor"] = 15.0
-    else:
-        raise ValueError(name)
+        return
+    raise ValueError(name)
+
+
+def chain_cfg(name, seed):
+    cfg = chain_base(seed, name)
+    if name == "lumen_reference":
+        return cfg
+    _apply_chain_scenario(cfg, name)
     return cfg
 
 
@@ -263,6 +279,38 @@ def scalar(group, path, default=0.0):
         return default
 
 
+def _species_index(names, species):
+    return names.index(species) if species in names else None
+
+
+def _flux_cumulative(nf, field, i):
+    if i is None or field not in nf:
+        return 0.0
+    return float(nf[field][()][i])
+
+
+def _final_grid_means(h5_file, io, ia):
+    final_grid_oxygen = None
+    final_grid_acetate = None
+    if "grid" not in h5_file:
+        return final_grid_oxygen, final_grid_acetate
+    grids = sorted(h5_file["grid"].keys(), key=lambda x: int(x.split("_")[-1]))
+    if not grids:
+        return final_grid_oxygen, final_grid_acetate
+    gg = h5_file["grid"][grids[-1]]
+    if io is not None and "oxygen" in gg:
+        final_grid_oxygen = float(gg["oxygen"][()].mean())
+    if ia is not None and "acetate" in gg:
+        final_grid_acetate = float(gg["acetate"][()].mean())
+    return final_grid_oxygen, final_grid_acetate
+
+
+def _patch_termination(h5_file):
+    if "run_provenance" in h5_file and "termination_cause" in h5_file["run_provenance"]:
+        return fixed_text(h5_file["run_provenance"]["termination_cause"][()])
+    return None
+
+
 def extract_patch(name, seed, rc, runtime):
     h5p = OUT / f"patch_{name}_seed{seed}.h5"
     if not h5p.exists():
@@ -271,26 +319,11 @@ def extract_patch(name, seed, rc, runtime):
         step_name, g = final_summary(f)
         nf = g["nutrient_flux"]
         names = [fixed_text(x) for x in nf["species_names"][()]]
-        def idx(species):
-            return names.index(species) if species in names else None
-        ic, io, ia = idx("carbon"), idx("oxygen"), idx("acetate")
-        def cumulative(field, i):
-            if i is None or field not in nf:
-                return 0.0
-            return float(nf[field][()][i])
-        final_grid_oxygen = None
-        final_grid_acetate = None
-        if "grid" in f:
-            grids = sorted(f["grid"].keys(), key=lambda x: int(x.split("_")[-1]))
-            if grids:
-                gg = f["grid"][grids[-1]]
-                if io is not None and "oxygen" in gg:
-                    final_grid_oxygen = float(gg["oxygen"][()].mean())
-                if ia is not None and "acetate" in gg:
-                    final_grid_acetate = float(gg["acetate"][()].mean())
-        term = None
-        if "run_provenance" in f and "termination_cause" in f["run_provenance"]:
-            term = fixed_text(f["run_provenance"]["termination_cause"][()])
+        ic = _species_index(names, "carbon")
+        io = _species_index(names, "oxygen")
+        ia = _species_index(names, "acetate")
+        final_grid_oxygen, final_grid_acetate = _final_grid_means(f, io, ia)
+        term = _patch_termination(f)
         if term != "horizon_reached":
             raise RuntimeError(f"patch {name} seed {seed} ended early: {term}")
         return {
@@ -302,12 +335,12 @@ def extract_patch(name, seed, rc, runtime):
             "mean_acetate": final_grid_acetate,
             "mean_oxygen_grid": final_grid_oxygen,
             "divisions": scalar(g, "events/cumulative_divisions"),
-            "carbon_uptake": cumulative("agent_uptake_cumulative", ic),
-            "oxygen_uptake": cumulative("agent_uptake_cumulative", io),
-            "carbon_maintenance": cumulative("maintenance_cumulative", ic),
-            "oxygen_maintenance": cumulative("maintenance_cumulative", io),
-            "carbon_maintenance_shortfall": cumulative("maintenance_shortfall_cumulative", ic),
-            "oxygen_reaction_clip": cumulative("reaction_clip_cumulative", io),
+            "carbon_uptake": _flux_cumulative(nf, "agent_uptake_cumulative", ic),
+            "oxygen_uptake": _flux_cumulative(nf, "agent_uptake_cumulative", io),
+            "carbon_maintenance": _flux_cumulative(nf, "maintenance_cumulative", ic),
+            "oxygen_maintenance": _flux_cumulative(nf, "maintenance_cumulative", io),
+            "carbon_maintenance_shortfall": _flux_cumulative(nf, "maintenance_shortfall_cumulative", ic),
+            "oxygen_reaction_clip": _flux_cumulative(nf, "reaction_clip_cumulative", io),
             "termination": term,
         }
 
@@ -418,6 +451,20 @@ def render(results, elapsed, ledger_path=LEDGER):
     ledger_path.write_text("\n".join(lines))
 
 
+def _adv012_jobs(args):
+    patch_jobs = [(n, s) for n in PATCH_BUILDERS for s in args.seeds]
+    chain_jobs = [(n, s) for n in CHAIN_SCENARIOS for s in args.seeds]
+    if args.scenario:
+        patch_jobs = [j for j in patch_jobs if j[0] == args.scenario]
+        chain_jobs = [j for j in chain_jobs if j[0] == args.scenario]
+    jobs = []
+    if args.group in ("patch", "all"):
+        jobs += [("patch", j) for j in patch_jobs]
+    if args.group in ("chain", "all"):
+        jobs += [("chain", j) for j in chain_jobs]
+    return jobs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=3)
@@ -432,16 +479,14 @@ def main():
         print(f"missing {BIN}; build the gut_ibm target", file=sys.stderr)
         return 2
     t0 = time.time()
-    patch_jobs = [(n, s) for n in PATCH_BUILDERS for s in args.seeds]
-    chain_jobs = [(n, s) for n in CHAIN_SCENARIOS for s in args.seeds]
-    if args.scenario:
-        patch_jobs = [j for j in patch_jobs if j[0] == args.scenario]
-        chain_jobs = [j for j in chain_jobs if j[0] == args.scenario]
-    jobs = []
-    if args.group in ("patch", "all"):
-        jobs += [("patch", j) for j in patch_jobs]
-    if args.group in ("chain", "all"):
-        jobs += [("chain", j) for j in chain_jobs]
+    jobs = _adv012_jobs(args)
+    results = _collect_adv012_results(jobs, args)
+    (OUT / "adv012_results.json").write_text(json.dumps(results, indent=2))
+    _emit_adv012_results(results, args, t0)
+    return 0
+
+
+def _collect_adv012_results(jobs, args):
     if args.skip_run:
         results = []
         for group, (name, seed) in jobs:
@@ -449,22 +494,22 @@ def main():
                 results.append(extract_patch(name, seed, 0, 0.0))
             else:
                 results.append(extract_chain(name, seed, 0, 0.0))
-    else:
-        def one(item):
-            group, job = item
-            return run_patch(job) if group == "patch" else run_chain(job)
-        with ThreadPoolExecutor(max_workers=args.jobs) as ex:
-            results = list(ex.map(one, jobs))
-    (OUT / "adv012_results.json").write_text(json.dumps(results, indent=2))
-    if not args.scenario:
-        if args.group == "all" and args.seeds == SEEDS:
-            render(results, time.time() - t0, args.ledger)
-            print(f"wrote {args.ledger}")
-        else:
-            print(json.dumps(results, indent=2))
-    else:
+        return results
+
+    def one(item):
+        group, job = item
+        return run_patch(job) if group == "patch" else run_chain(job)
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as ex:
+        return list(ex.map(one, jobs))
+
+
+def _emit_adv012_results(results, args, t0):
+    if args.scenario or args.group != "all" or args.seeds != SEEDS:
         print(json.dumps(results, indent=2))
-    return 0
+        return
+    render(results, time.time() - t0, args.ledger)
+    print(f"wrote {args.ledger}")
 
 
 if __name__ == "__main__":

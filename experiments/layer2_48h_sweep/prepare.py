@@ -56,7 +56,7 @@ def _splitmix64(value: int) -> int:
     return (value ^ (value >> 31)) & _MASK64
 
 
-class _Mt19937_64:
+class _Mt1993764:
     """libstdc++ mt19937_64 stream used to mirror Layer-2 patch typing."""
 
     def __init__(self, seed: int) -> None:
@@ -99,7 +99,7 @@ def predicted_layer2_patch_types(seed: int, n_patches: int) -> list[str]:
     """
     types: list[str] = []
     for patch_id in range(n_patches):
-        rng = _Mt19937_64(_splitmix64(int(seed) ^ _splitmix64(patch_id)))
+        rng = _Mt1993764(_splitmix64(int(seed) ^ _splitmix64(patch_id)))
         u = rng.uniform()
         if u < 0.30:
             types.append("crypt")

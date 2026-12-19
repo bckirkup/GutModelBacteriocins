@@ -16,7 +16,8 @@ def _load_spec14_module(filename: str, module_name: str):
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     script_path = repo_root / "experiments" / "spec14_sec8" / filename
     spec = importlib.util.spec_from_file_location(module_name, script_path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

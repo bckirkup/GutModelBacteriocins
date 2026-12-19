@@ -184,28 +184,11 @@ def _run_one(binary: Path, cfg_path: Path, log_path: Path) -> tuple[int, float]:
     return cp.returncode, time.time() - t0
 
 
-def run_conditional_lhs(
-    binary: Path,
-    *,
-    n_draws: int = 12,
-    seeds: list[int] | None = None,
-    workers: int = 4,
-    tmp_dir: Path = DEFAULT_TMP,
-) -> dict[str, Any]:
-    seed_list = list(seeds or SEEDS_5)
-    if len(seed_list) < 5:
-        raise ValueError("conditional LHS requires n >= 5 seeds")
-    safe_tmp = tmp_dir.resolve()
-    if ".." in tmp_dir.parts or not (
-        safe_tmp == OUT_DIR.resolve()
-        or OUT_DIR.resolve() in safe_tmp.parents
-        or REPO.resolve() in safe_tmp.parents
-    ):
-        raise ValueError(f"tmp_dir must resolve inside repository root: {tmp_dir}")
-    safe_tmp.mkdir(parents=True, exist_ok=True)
-    tmp_dir = safe_tmp
-    u = latin_hypercube(n_draws, 5, seed=20261212)
-
+def _lhs_draws_and_jobs(
+    u: Any,
+    seed_list: list[int],
+    tmp_dir: Path,
+) -> tuple[list[dict[str, float]], list[tuple[int, int, str, Path, Path]]]:
     draws: list[dict[str, float]] = []
     jobs: list[tuple[int, int, str, Path, Path]] = []
     for idx, row in enumerate(u):
@@ -225,7 +208,16 @@ def run_conditional_lhs(
             log_p = tmp_dir / f"{tag}.log"
             cfg_p.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
             jobs.append((idx, s_idx, tag, cfg_p, log_p))
+    return draws, jobs
 
+
+def _run_lhs_jobs(
+    binary: Path,
+    jobs: list[tuple[int, int, str, Path, Path]],
+    seed_list: list[int],
+    tmp_dir: Path,
+    workers: int,
+) -> tuple[dict[tuple[int, int], dict[str, Any]], float]:
     results: dict[tuple[int, int], dict[str, Any]] = {}
     t_start = time.time()
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -240,8 +232,14 @@ def run_conditional_lhs(
             rec = extract_metrics(tag, seed_list[s_idx], tmp_dir)
             rec["wall_s"] = round(wall_s, 3)
             results[(idx, s_idx)] = rec
-    total_wall_s = round(time.time() - t_start, 2)
+    return results, round(time.time() - t_start, 2)
 
+
+def _lhs_cross_seed_rhos(
+    results: dict[tuple[int, int], dict[str, Any]],
+    seed_list: list[int],
+    n_draws: int,
+) -> tuple[list[float], list[float]]:
     # Cross-seed Spearman rho across all C(n_seeds, 2) seed pairs
     occ_rhos: list[float] = []
     stool_rhos: list[float] = []
@@ -252,7 +250,14 @@ def run_conditional_lhs(
         stool_b = [results[(i, b)]["stool_cfu_g"] for i in range(n_draws)]
         occ_rhos.append(spearman_rho(occ_a, occ_b))
         stool_rhos.append(spearman_rho(stool_a, stool_b))
+    return occ_rhos, stool_rhos
 
+
+def _lhs_draw_summaries(
+    draws: list[dict[str, float]],
+    results: dict[tuple[int, int], dict[str, Any]],
+    seed_list: list[int],
+) -> tuple[list[dict[str, Any]], list[float], list[float], bool]:
     draw_summaries: list[dict[str, Any]] = []
     occ_cvs: list[float] = []
     stool_cvs: list[float] = []
@@ -281,6 +286,34 @@ def run_conditional_lhs(
                 "all_ledgers_closed": closed,
             }
         )
+    return draw_summaries, occ_cvs, stool_cvs, all_closed
+
+
+def run_conditional_lhs(
+    binary: Path,
+    *,
+    n_draws: int = 12,
+    seeds: list[int] | None = None,
+    workers: int = 4,
+    tmp_dir: Path = DEFAULT_TMP,
+) -> dict[str, Any]:
+    seed_list = list(seeds or SEEDS_5)
+    if len(seed_list) < 5:
+        raise ValueError("conditional LHS requires n >= 5 seeds")
+    safe_tmp = tmp_dir.resolve()
+    if ".." in tmp_dir.parts or not (
+        safe_tmp == OUT_DIR.resolve()
+        or OUT_DIR.resolve() in safe_tmp.parents
+        or REPO.resolve() in safe_tmp.parents
+    ):
+        raise ValueError(f"tmp_dir must resolve inside repository root: {tmp_dir}")
+    safe_tmp.mkdir(parents=True, exist_ok=True)
+    tmp_dir = safe_tmp
+    u = latin_hypercube(n_draws, 5, seed=20261212)
+    draws, jobs = _lhs_draws_and_jobs(u, seed_list, tmp_dir)
+    results, total_wall_s = _run_lhs_jobs(binary, jobs, seed_list, tmp_dir, workers)
+    occ_rhos, stool_rhos = _lhs_cross_seed_rhos(results, seed_list, n_draws)
+    draw_summaries, occ_cvs, stool_cvs, all_closed = _lhs_draw_summaries(draws, results, seed_list)
 
     occ_rho_mean = statistics.mean(occ_rhos)
     stool_rho_mean = statistics.mean(stool_rhos)

@@ -148,6 +148,35 @@ def export_hierarchical_samples(
     return samples
 
 
+def _require_layer3_lineage_spec(spec: HierarchySpec, region: int) -> None:
+    if (
+        spec.matrix != SampleMatrix.LUMEN
+        or spec.unit != AssayUnit.LINEAGE_FRACTION
+        or spec.target_scope != TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE
+    ):
+        raise ValueError("Layer-3 lineage samples require lumen lineage-fraction metadata")
+    if region not in (0, 1, 2):
+        raise ValueError("Layer-3 region must be 0 (cecum), 1 (transverse), or 2 (descending)")
+
+
+def _read_layer3_lineage_leaf(path: Path, region: int) -> dict[int, float]:
+    import h5py
+
+    with h5py.File(path, "r") as checkpoint:
+        if checkpoint["format_version"][()] != 3:
+            raise ValueError(f"{path} is not a version-3 Layer-3 checkpoint")
+        lumen = checkpoint[f"regions/{region}/lumen"]
+        ids = lumen["lineage_ids"][...]
+        counts = lumen["counts"][...]
+        n = int(lumen["n_lineages"][()])
+    if ids.shape != (n,) or counts.shape != (n,) or ids.dtype.kind != "i":
+        raise ValueError(f"{path} has invalid Layer-3 lineage arrays")
+    leaves = dict(zip(map(int, ids), map(float, counts), strict=True))
+    if len(leaves) != n:
+        raise ValueError(f"{path} has duplicate Layer-3 lineage IDs")
+    return leaves
+
+
 def export_layer3_luminal_lineages(
     checkpoint_paths: np.ndarray,
     spec: HierarchySpec,
@@ -162,16 +191,7 @@ def export_layer3_luminal_lineages(
     independent chains do not establish a shared biological identity.
     These are stocks, not exported stool or counts of taxonomic strains.
     """
-    import h5py
-
-    if (
-        spec.matrix != SampleMatrix.LUMEN
-        or spec.unit != AssayUnit.LINEAGE_FRACTION
-        or spec.target_scope != TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE
-    ):
-        raise ValueError("Layer-3 lineage samples require lumen lineage-fraction metadata")
-    if region not in (0, 1, 2):
-        raise ValueError("Layer-3 region must be 0 (cecum), 1 (transverse), or 2 (descending)")
+    _require_layer3_lineage_spec(spec, region)
     paths = np.asarray(checkpoint_paths, dtype=object)
     expected = (spec.n_cages, spec.mice_per_cage, spec.replicates_per_mouse)
     if paths.shape != expected:
@@ -181,18 +201,7 @@ def export_layer3_luminal_lineages(
     all_ids: set[int] = set()
     for index in np.ndindex(expected):
         path = validate_input_path(Path(paths[index]))
-        with h5py.File(path, "r") as checkpoint:
-            if checkpoint["format_version"][()] != 3:
-                raise ValueError(f"{path} is not a version-3 Layer-3 checkpoint")
-            lumen = checkpoint[f"regions/{region}/lumen"]
-            ids = lumen["lineage_ids"][...]
-            counts = lumen["counts"][...]
-            n = int(lumen["n_lineages"][()])
-        if ids.shape != (n,) or counts.shape != (n,) or ids.dtype.kind != "i":
-            raise ValueError(f"{path} has invalid Layer-3 lineage arrays")
-        leaves = dict(zip(map(int, ids), map(float, counts), strict=True))
-        if len(leaves) != n:
-            raise ValueError(f"{path} has duplicate Layer-3 lineage IDs")
+        leaves = _read_layer3_lineage_leaf(path, region)
         counts_by_leaf[index] = leaves
         all_ids.update(leaves)
 

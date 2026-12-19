@@ -91,8 +91,14 @@ def composition_series(h,cfg,aa):
   n1=int((typ==1).sum());n2=int((typ==2).sum()); series.append((t,n1,n2,math.log10((n1+0.5)/(n2+0.5))))
  if not series: raise ValueError('no agent snapshots')
  return series
+def _agent_mu_array(ag):
+ if 'mu_realized' in ag:
+  return np.asarray(ag['mu_realized'][()])
+ if 'mu' in ag:
+  return np.asarray(ag['mu'][()])
+ return np.array([])
 def final_agent_metrics(h,aa,base):
- ag=h['agents'][aa[-1]]; typ=np.asarray(ag['type'][()]); mu=np.asarray(ag['mu_realized'][()] if 'mu_realized' in ag else ag['mu'][()]) if ('mu_realized'in ag or'mu'in ag) else np.array([])
+ ag=h['agents'][aa[-1]]; typ=np.asarray(ag['type'][()]); mu=_agent_mu_array(ag)
  for t in (1,2): base[f'n_type{t}']=int((typ==t).sum()); base[f'mean_mu_type{t}']=float(np.mean(mu[typ==t])) if mu.size and np.any(typ==t) else None
  btu=[]
  if 'lineage' in h and aa[-1] in h['lineage'] and 'btuB_expression' in h['lineage'][aa[-1]]: btu=np.asarray(h['lineage'][aa[-1]]['btuB_expression'][()])
@@ -174,20 +180,28 @@ def paired_rows(complete,cm):
    pair.update({'execution_source_sha_expected':r.get('execution_source_sha_expected'),'container_image_digest':cm.get('container_image_digest'),'container_image_digest_expected':cm.get('container_image_digest'),'container_image_digest_treatment':r.get('container_image_digest_observed'),'container_image_digest_control':ctrl.get('container_image_digest_observed'),'container_image_digest_match_both':img_both,'same_stage_control':ctrl['stage']==r['stage'],'execution_source_sha_match_both':bool(r.get('execution_source_sha_match') and ctrl.get('execution_source_sha_match'))})
    pairs.append(pair)
  return pairs
+def _q_provenance_failed(q, exp_img):
+ if not all(r['output_status'] in READABLE for r in q):
+  return False
+ return any(not r.get('execution_source_sha_match') or r.get('chemistry_placement')!='device_delivery' or (exp_img is not None and not r.get('container_image_digest_match')) for r in q)
+def _c_transport_blocked(cgood):
+ return len(cgood)==12 and any(not r.get('btuB_grid_present') or r.get('source_centered_profile_status','').startswith('BLOCKED') for r in cgood)
+def _apply_image_digest_gates(stages, gates):
+ for s in 'ABCD':
+  sgood=[r for r in stages[s] if r['output_status'] in READABLE]
+  if sgood and len(sgood)==len(stages[s]) and any(not r.get('container_image_digest_match') for r in sgood) and not gates[s]['status'].startswith('FAIL_'):
+   gates[s]['status']='FAIL_CONTAINER_IMAGE_PROVENANCE'
 def provenance_gate_overrides(stages,gates,expected_image_digest=None):
  exp_img=canonical_image_digest(expected_image_digest)
  q=stages['Q']
- if all(r['output_status'] in READABLE for r in q) and any(not r.get('execution_source_sha_match') or r.get('chemistry_placement')!='device_delivery' or (exp_img is not None and not r.get('container_image_digest_match')) for r in q): gates['Q']['status']='FAIL_PROVENANCE_OR_PLACEMENT'
+ if _q_provenance_failed(q, exp_img): gates['Q']['status']='FAIL_PROVENANCE_OR_PLACEMENT'
  cgood=[r for r in stages['C'] if r['output_status'] in READABLE]
- if len(cgood)==12 and any(not r.get('btuB_grid_present') or r.get('source_centered_profile_status','').startswith('BLOCKED') for r in cgood): gates['C']['status']='BLOCKED_TRANSPORT_PROVENANCE'
+ if _c_transport_blocked(cgood): gates['C']['status']='BLOCKED_TRANSPORT_PROVENANCE'
  dgood=[r for r in stages['D'] if r['output_status'] in READABLE]
  if len(dgood)==15 and any(not r.get('execution_source_sha_match') for r in dgood): gates['D']['status']='FAIL_EXECUTION_SOURCE_PROVENANCE'
  if len(dgood)==15 and sum(r['arm']=='plasmid_free_null' for r in dgood)!=3: gates['D']['status']='BLOCKED_MISSING_SAME_IMAGE_NULLS'
  if exp_img is not None:
-  for s in 'ABCD':
-   sgood=[r for r in stages[s] if r['output_status'] in READABLE]
-   if sgood and len(sgood)==len(stages[s]) and any(not r.get('container_image_digest_match') for r in sgood) and not gates[s]['status'].startswith('FAIL_'):
-    gates[s]['status']='FAIL_CONTAINER_IMAGE_PROVENANCE'
+  _apply_image_digest_gates(stages, gates)
 def gate_statuses(rows,expected_image_digest=None):
  stages={s:[r for r in rows if r['stage']==s] for s in 'QABCD'}; gates={}
  for s in 'QABCD':

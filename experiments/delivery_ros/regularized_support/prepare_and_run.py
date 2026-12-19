@@ -14,9 +14,18 @@ import os
 import subprocess
 import time
 
-BASE = "/home/ubuntu/gutibm-campaign/far-field-invariance/C_ff10_res2/input.json"
-ROOT = "/home/ubuntu/gutibm-campaign/regularized-support"
-BINARY = "/home/ubuntu/campaign-src-335/build-serial/gut_ibm"
+BASE = os.environ.get(
+    "GUTIBM_REGULARIZED_SUPPORT_BASE",
+    "/home/ubuntu/gutibm-campaign/far-field-invariance/C_ff10_res2/input.json",
+)
+ROOT = os.environ.get(
+    "GUTIBM_REGULARIZED_SUPPORT_ROOT",
+    "/home/ubuntu/gutibm-campaign/regularized-support",
+)
+BINARY = os.environ.get(
+    "GUTIBM_BINARY",
+    "/home/ubuntu/campaign-src-335/build-serial/gut_ibm",
+)
 
 ARMS = {
     "P_ff10_res2": (2.0e-6, 1.0e-5),

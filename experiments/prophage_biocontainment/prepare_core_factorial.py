@@ -196,25 +196,29 @@ def planned_shards(args: argparse.Namespace) -> dict[str, list[tuple[str, dict[s
     return shards
 
 
+def _validate_arm_scope(shard_name: str, arm: dict[str, Any]) -> None:
+    if arm.get("prophage_scope_conjugation") != 0:
+        raise ValueError(f"{arm['arm']} lost prophage_scope_conjugation=0")
+    if arm.get("prophage_scope_transduction") != "unmodeled":
+        raise ValueError(f"{arm['arm']} lost prophage_scope_transduction=unmodeled")
+    if shard_name == "vitro_core" and arm["toxin_arm"] == "cole2_sublethal_dnase":
+        raise ValueError("optional sublethal probe leaked into vitro core")
+    if shard_name == "vivo_core" and (
+        arm["producer_state"] == "cryptic_only" or arm["toxin_arm"] not in VIVO_TOXIN_ARMS
+    ):
+        raise ValueError(f"unauthorized vivo core arm: {arm['arm']}")
+    if shard_name == "vivo_targeted_sublethal" and not (
+        arm["toxin_arm"] == "cole2_sublethal_dnase"
+        and arm["b12_label"] == "1pM"
+        and arm["producer_state"] == "inducible_lysogen"
+    ):
+        raise ValueError(f"targeted vivo probe scope drift: {arm['arm']}")
+
+
 def validate_no_scope_drift(shards: dict[str, dict[str, Any]]) -> None:
     for shard in shards.values():
         for arm in shard["arms"]:
-            if arm.get("prophage_scope_conjugation") != 0:
-                raise ValueError(f"{arm['arm']} lost prophage_scope_conjugation=0")
-            if arm.get("prophage_scope_transduction") != "unmodeled":
-                raise ValueError(f"{arm['arm']} lost prophage_scope_transduction=unmodeled")
-            if shard["name"] == "vitro_core" and arm["toxin_arm"] == "cole2_sublethal_dnase":
-                raise ValueError("optional sublethal probe leaked into vitro core")
-            if shard["name"] == "vivo_core" and (
-                arm["producer_state"] == "cryptic_only" or arm["toxin_arm"] not in VIVO_TOXIN_ARMS
-            ):
-                raise ValueError(f"unauthorized vivo core arm: {arm['arm']}")
-            if shard["name"] == "vivo_targeted_sublethal" and not (
-                arm["toxin_arm"] == "cole2_sublethal_dnase"
-                and arm["b12_label"] == "1pM"
-                and arm["producer_state"] == "inducible_lysogen"
-            ):
-                raise ValueError(f"targeted vivo probe scope drift: {arm['arm']}")
+            _validate_arm_scope(shard["name"], arm)
 
 
 def write_package(args: argparse.Namespace) -> dict[str, Any]:

@@ -29,8 +29,11 @@ import shutil
 import subprocess
 import time
 
-BASE = "/home/ubuntu/gutibm-campaign/far-field-invariance/C_ff10_res2/input.json"
-ROOT = "/home/ubuntu/gutibm-campaign/q-o2-per-gen"
+BASE = os.environ.get(
+    "GUTIBM_QO2_BASE",
+    "/home/ubuntu/gutibm-campaign/far-field-invariance/C_ff10_res2/input.json",
+)
+ROOT = os.environ.get("GUTIBM_QO2_ROOT", "/home/ubuntu/gutibm-campaign/q-o2-per-gen")
 BINARY = os.environ.get(
     "GUTIBM_BINARY", "/home/ubuntu/repos/GutModelBacteriocins/build/gut_ibm")
 

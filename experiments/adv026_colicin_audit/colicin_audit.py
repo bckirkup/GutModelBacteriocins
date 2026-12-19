@@ -38,6 +38,7 @@ REPLETE_IRON = 1.0e-4
 YIELD_CARBON = 3.18
 CARBON = 1.0e-2
 SOS_PROBE_RATE = 1.0e-5
+INPUT_JSON = "input.json"
 TOXINS = ("ColIa", "ColB")
 NATIVE_KD = {"ColIa": 3.0e-6, "ColB": 2.0e-6}
 KD_KEY = {"ColIa": "kd_colicinIa_cirA", "ColB": "kd_colicinB_fepA"}
@@ -178,6 +179,148 @@ def base_config(
     return cfg
 
 
+def _core_burst_kd_blocks(toxin: str, burst: float, kd: float, half_life: float) -> set[str]:
+    blocks = {"core_burst_kd"}
+    native_case = (
+        math.isclose(burst, 1.0e4, rel_tol=1.0e-12)
+        and math.isclose(kd, NATIVE_KD[toxin], rel_tol=1.0e-12)
+        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
+    )
+    best_case = (
+        math.isclose(burst, 1.0e5, rel_tol=1.0e-12)
+        and math.isclose(kd, 0.5e-6, rel_tol=1.0e-12)
+        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
+    )
+    if native_case:
+        blocks.add("native_parameters")
+    if best_case:
+        blocks.add("best_case_parameters")
+    return blocks
+
+
+def _plan_core_burst_kd_jobs(add: Any) -> None:
+    # Core fractional factorial: burst x affinity at the low-iron standard assay;
+    # ColB additionally crosses protease half-life.  These arms use the SOS
+    # probe solely to exercise release often enough for a local CPU decomposition.
+    for toxin in TOXINS:
+        half_lives = (NATIVE_HALF_LIFE[toxin],)
+        for burst in (1.0e4, 5.0e4, 1.0e5):
+            for kd in (NATIVE_KD[toxin], 0.5e-6):
+                for half_life in half_lives:
+                    add(
+                        blocks=_core_burst_kd_blocks(toxin, burst, kd, half_life),
+                        campaign="sos_probe_sensitivity",
+                        toxin=toxin,
+                        treatment=PRODUCER_TREATMENT[toxin],
+                        assay="standard",
+                        iron=LOW_IRON,
+                        release_mode="sos_lysis",
+                        burst_size=burst,
+                        kd=kd,
+                        half_life=half_life,
+                    )
+
+
+def _plan_cira_fix_job(add: Any) -> None:
+    # CirA fix isolation: same native ColIa arm with the fixed colicin rate or
+    # an explicit legacy emulation (kill_rate_colicin pinned to the microcin rate).
+    add(
+        blocks={"cira_fix_isolation"},
+        campaign="sos_probe_sensitivity",
+        toxin="ColIa",
+        treatment="colIa_producer",
+        assay="standard",
+        iron=LOW_IRON,
+        release_mode="sos_lysis",
+        burst_size=1.0e4,
+        kd=NATIVE_KD["ColIa"],
+        half_life=NATIVE_HALF_LIFE["ColIa"],
+        killrate_mode="legacy_cira_microcin",
+    )
+
+
+def _plan_assay_iron_jobs(add: Any) -> None:
+    # Orthogonal assay-scale x iron verification for native and best-case parameterizations.
+    parameter_cases = {
+        "native": (1.0e4, None),
+        "best_case": (1.0e5, 0.5e-6),
+    }
+    for toxin in TOXINS:
+        for case_name, (burst, kd) in parameter_cases.items():
+            for assay in ("standard", "mucosal_density"):
+                for iron_label, iron in (("low", LOW_IRON), ("replete", REPLETE_IRON)):
+                    half = NATIVE_HALF_LIFE[toxin]
+                    kd_value = NATIVE_KD[toxin] if case_name == "native" else kd
+                    add(
+                        blocks={f"assay_iron_{case_name}", f"iron_{iron_label}", f"assay_{assay}"},
+                        campaign="sos_probe_sensitivity",
+                        toxin=toxin,
+                        treatment=PRODUCER_TREATMENT[toxin],
+                        assay=assay,
+                        iron=iron,
+                        release_mode="sos_lysis",
+                        burst_size=burst,
+                        kd=kd_value,
+                        half_life=half,
+                    )
+
+
+def _plan_sensitivity_control_jobs(add: Any) -> None:
+    # Shared carriage-matched kill-null controls for each toxin/assay/iron corner.
+    # In these non-nuclease pore-forming arms killing and cross-induction are zero,
+    # so transport/potency parameters do not couple back into control trajectories.
+    for toxin in TOXINS:
+        for assay in ("standard", "mucosal_density"):
+            for iron in (LOW_IRON, REPLETE_IRON):
+                add(
+                    blocks={"sensitivity_control"},
+                    campaign="sos_probe_sensitivity",
+                    toxin=toxin,
+                    treatment=KILL_NULL_TREATMENT[toxin],
+                    assay=assay,
+                    iron=iron,
+                    release_mode="sos_lysis",
+                    burst_size=1.0e4,
+                    kd=NATIVE_KD[toxin],
+                    half_life=NATIVE_HALF_LIFE[toxin],
+                )
+
+
+def _plan_native_phage_jobs(add: Any) -> None:
+    # Native Group B release verification: explicit PHAGE_LYSIS in an inducible
+    # lysogen, paired against carriage-matched kill-null and plasmid-free null.
+    # The audit separately reports that real prophage lysis is not structurally
+    # coupled to bacteriocin burst release in the current engine.
+    for toxin in TOXINS:
+        for treatment in (PRODUCER_TREATMENT[toxin], KILL_NULL_TREATMENT[toxin], "null"):
+            for iron in (LOW_IRON, REPLETE_IRON):
+                add(
+                    blocks={"native_phage_verification"},
+                    campaign="native_phage_verification",
+                    toxin=toxin if treatment != "null" else None,
+                    treatment=treatment,
+                    assay="standard",
+                    iron=iron,
+                    release_mode="phage_lysis",
+                    burst_size=None,
+                    kd=NATIVE_KD[toxin],
+                    half_life=NATIVE_HALF_LIFE[toxin],
+                    native_prophage=True,
+                )
+
+
+def _expand_planned_jobs(jobs: dict[tuple[Any, ...], dict[str, Any]]) -> list[dict[str, Any]]:
+    expanded: list[dict[str, Any]] = []
+    for spec in jobs.values():
+        for seed in SEEDS:
+            item = dict(spec)
+            item.pop("key_tuple")
+            item["seed"] = seed
+            item["job_key"] = stable_key({k: item[k] for k in sorted(item) if k != "blocks"} | {"blocks": item["blocks"]})
+            expanded.append(item)
+    return expanded
+
+
 def plan_jobs(horizon_s: float) -> list[dict[str, Any]]:
     jobs: dict[tuple[Any, ...], dict[str, Any]] = {}
 
@@ -220,131 +363,12 @@ def plan_jobs(horizon_s: float) -> list[dict[str, Any]]:
             "horizon_s": horizon_s,
         }
 
-    # Core fractional factorial: burst x affinity at the low-iron standard assay;
-    # ColB additionally crosses protease half-life.  These arms use the SOS
-    # probe solely to exercise release often enough for a local CPU decomposition.
-    for toxin in TOXINS:
-        half_lives = (NATIVE_HALF_LIFE[toxin],)
-        for burst in (1.0e4, 5.0e4, 1.0e5):
-            for kd in (NATIVE_KD[toxin], 0.5e-6):
-                for half_life in half_lives:
-                    blocks = {"core_burst_kd"}
-                    native_case = (
-                        math.isclose(burst, 1.0e4, rel_tol=1.0e-12)
-                        and math.isclose(kd, NATIVE_KD[toxin], rel_tol=1.0e-12)
-                        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
-                    )
-                    best_case = (
-                        math.isclose(burst, 1.0e5, rel_tol=1.0e-12)
-                        and math.isclose(kd, 0.5e-6, rel_tol=1.0e-12)
-                        and math.isclose(half_life, NATIVE_HALF_LIFE[toxin], rel_tol=1.0e-12)
-                    )
-                    if native_case:
-                        blocks.add("native_parameters")
-                    if best_case:
-                        blocks.add("best_case_parameters")
-                    add(
-                        blocks=blocks,
-                        campaign="sos_probe_sensitivity",
-                        toxin=toxin,
-                        treatment=PRODUCER_TREATMENT[toxin],
-                        assay="standard",
-                        iron=LOW_IRON,
-                        release_mode="sos_lysis",
-                        burst_size=burst,
-                        kd=kd,
-                        half_life=half_life,
-                    )
-
-    # CirA fix isolation: same native ColIa arm with the fixed colicin rate or
-    # an explicit legacy emulation (kill_rate_colicin pinned to the microcin rate).
-    add(
-        blocks={"cira_fix_isolation"},
-        campaign="sos_probe_sensitivity",
-        toxin="ColIa",
-        treatment="colIa_producer",
-        assay="standard",
-        iron=LOW_IRON,
-        release_mode="sos_lysis",
-        burst_size=1.0e4,
-        kd=NATIVE_KD["ColIa"],
-        half_life=NATIVE_HALF_LIFE["ColIa"],
-        killrate_mode="legacy_cira_microcin",
-    )
-
-    # Orthogonal assay-scale x iron verification for native and best-case parameterizations.
-    parameter_cases = {
-        "native": (1.0e4, None),
-        "best_case": (1.0e5, 0.5e-6),
-    }
-    for toxin in TOXINS:
-        for case_name, (burst, kd) in parameter_cases.items():
-            for assay in ("standard", "mucosal_density"):
-                for iron_label, iron in (("low", LOW_IRON), ("replete", REPLETE_IRON)):
-                    half = NATIVE_HALF_LIFE[toxin]
-                    kd_value = NATIVE_KD[toxin] if case_name == "native" else kd
-                    add(
-                        blocks={f"assay_iron_{case_name}", f"iron_{iron_label}", f"assay_{assay}"},
-                        campaign="sos_probe_sensitivity",
-                        toxin=toxin,
-                        treatment=PRODUCER_TREATMENT[toxin],
-                        assay=assay,
-                        iron=iron,
-                        release_mode="sos_lysis",
-                        burst_size=burst,
-                        kd=kd_value,
-                        half_life=half,
-                    )
-
-    # Shared carriage-matched kill-null controls for each toxin/assay/iron corner.
-    # In these non-nuclease pore-forming arms killing and cross-induction are zero,
-    # so transport/potency parameters do not couple back into control trajectories.
-    for toxin in TOXINS:
-        for assay in ("standard", "mucosal_density"):
-            for iron in (LOW_IRON, REPLETE_IRON):
-                add(
-                    blocks={"sensitivity_control"},
-                    campaign="sos_probe_sensitivity",
-                    toxin=toxin,
-                    treatment=KILL_NULL_TREATMENT[toxin],
-                    assay=assay,
-                    iron=iron,
-                    release_mode="sos_lysis",
-                    burst_size=1.0e4,
-                    kd=NATIVE_KD[toxin],
-                    half_life=NATIVE_HALF_LIFE[toxin],
-                )
-
-    # Native Group B release verification: explicit PHAGE_LYSIS in an inducible
-    # lysogen, paired against carriage-matched kill-null and plasmid-free null.
-    # The audit separately reports that real prophage lysis is not structurally
-    # coupled to bacteriocin burst release in the current engine.
-    for toxin in TOXINS:
-        for treatment in (PRODUCER_TREATMENT[toxin], KILL_NULL_TREATMENT[toxin], "null"):
-            for iron in (LOW_IRON, REPLETE_IRON):
-                add(
-                    blocks={"native_phage_verification"},
-                    campaign="native_phage_verification",
-                    toxin=toxin if treatment != "null" else None,
-                    treatment=treatment,
-                    assay="standard",
-                    iron=iron,
-                    release_mode="phage_lysis",
-                    burst_size=None,
-                    kd=NATIVE_KD[toxin],
-                    half_life=NATIVE_HALF_LIFE[toxin],
-                    native_prophage=True,
-                )
-
-    expanded: list[dict[str, Any]] = []
-    for spec in jobs.values():
-        for seed in SEEDS:
-            item = dict(spec)
-            item.pop("key_tuple")
-            item["seed"] = seed
-            item["job_key"] = stable_key({k: item[k] for k in sorted(item) if k != "blocks"} | {"blocks": item["blocks"]})
-            expanded.append(item)
-    return expanded
+    _plan_core_burst_kd_jobs(add)
+    _plan_cira_fix_job(add)
+    _plan_assay_iron_jobs(add)
+    _plan_sensitivity_control_jobs(add)
+    _plan_native_phage_jobs(add)
+    return _expand_planned_jobs(jobs)
 
 
 def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
@@ -389,7 +413,7 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
             )},
         }
         cfg["_workstream2"] = dict(metadata)
-        write_json(job_dir / "input.json", cfg)
+        write_json(job_dir / INPUT_JSON, cfg)
         write_json(job_dir / "arm_metadata.json", metadata)
         item["job_dir"] = str(job_dir)
         manifest_jobs.append({k: v for k, v in item.items() if k != "job_dir"})
@@ -409,7 +433,7 @@ def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = 
     started = time.monotonic()
     with log_path.open("w") as log:
         proc = subprocess.run(
-            [str(gut_ibm), str(job_dir / "input.json")],
+            [str(gut_ibm), str(job_dir / INPUT_JSON)],
             cwd=REPO,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -447,7 +471,7 @@ def run_jobs(work: Path, workers: int, overwrite: bool = False) -> list[dict[str
     # contaminated arm: native verification must not carry the exogenous
     # sensitivity-sweep SOS probe, and every sensitivity arm must carry it.
     for job_dir, item in entries:
-        cfg = read_json(job_dir / "input.json")
+        cfg = read_json(job_dir / INPUT_JSON)
         expected_sos = 0.0 if item.get("native_prophage") else SOS_PROBE_RATE
         actual_sos = number(cfg.get("sos_basal_rate"))
         if not math.isclose(actual_sos, expected_sos, rel_tol=1.0e-12, abs_tol=0.0):
@@ -535,42 +559,63 @@ def row_lookup(rows: list[dict[str, Any]]) -> dict[tuple[Any, ...], dict[str, An
     return {(r.get("campaign"), r.get("toxin"), r.get("treatment"), r.get("assay"), row_iron(r), r.get("seed")): r for r in rows}
 
 
+def _native_pairs(
+    lookup: dict[tuple[Any, ...], dict[str, Any]],
+    toxin: str,
+    treatment: str,
+    control: str,
+    iron: float,
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    pairs = []
+    for seed in SEEDS:
+        trt = lookup.get(("native_phage_verification", toxin if treatment != "null" else "none", treatment, "standard", iron, seed))
+        ctl_toxin = toxin if control != "null" else "none"
+        ctl = lookup.get(("native_phage_verification", ctl_toxin, control, "standard", iron, seed))
+        if trt and ctl:
+            pairs.append((trt, ctl))
+    return pairs
+
+
+def _native_contrast_metrics(
+    toxin: str,
+    iron: float,
+    treatment: str,
+    control: str,
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]],
+) -> dict[str, Any]:
+    receptor_key = RECEPTOR_KEY[toxin]
+    metrics: dict[str, Any] = {
+        "toxin": toxin,
+        "iron_mode": "low" if iron == LOW_IRON else "replete",
+        "treatment": treatment,
+        "control": control,
+        "paired_n": len(pairs),
+    }
+    for metric in ("mortality_lysis", "mortality_colicin", "kills_per_lysis", "tail_median_log10_ratio", "bounded_kill_growth_score", "phage_inductions", "sos_inductions", receptor_key):
+        treatment_values = [number(t.get(metric)) for t, _ in pairs]
+        control_values = [number(c.get(metric)) for _, c in pairs]
+        p, delta = paired_wilcoxon(treatment_values, control_values)
+        p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
+        metrics[f"{metric}_treatment_median"] = median(treatment_values)
+        metrics[f"{metric}_control_median"] = median(control_values)
+        metrics[f"{metric}_paired_delta_median"] = delta
+        metrics[f"{metric}_wilcoxon_greater_p"] = p
+        metrics[f"{metric}_wilcoxon_two_sided_p"] = p_two
+    return metrics
+
+
 def summarize_native(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     lookup = row_lookup(rows)
     for toxin in TOXINS:
-        receptor_key = RECEPTOR_KEY[toxin]
         for iron in (LOW_IRON, REPLETE_IRON):
             for treatment, control in (
                 (PRODUCER_TREATMENT[toxin], KILL_NULL_TREATMENT[toxin]),
                 (PRODUCER_TREATMENT[toxin], "null"),
                 (KILL_NULL_TREATMENT[toxin], "null"),
             ):
-                pairs = []
-                for seed in SEEDS:
-                    trt = lookup.get(("native_phage_verification", toxin if treatment != "null" else "none", treatment, "standard", iron, seed))
-                    ctl_toxin = toxin if control != "null" else "none"
-                    ctl = lookup.get(("native_phage_verification", ctl_toxin, control, "standard", iron, seed))
-                    if trt and ctl:
-                        pairs.append((trt, ctl))
-                metrics: dict[str, Any] = {
-                    "toxin": toxin,
-                    "iron_mode": "low" if iron == LOW_IRON else "replete",
-                    "treatment": treatment,
-                    "control": control,
-                    "paired_n": len(pairs),
-                }
-                for metric in ("mortality_lysis", "mortality_colicin", "kills_per_lysis", "tail_median_log10_ratio", "bounded_kill_growth_score", "phage_inductions", "sos_inductions", receptor_key):
-                    treatment_values = [number(t.get(metric)) for t, _ in pairs]
-                    control_values = [number(c.get(metric)) for _, c in pairs]
-                    p, delta = paired_wilcoxon(treatment_values, control_values)
-                    p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
-                    metrics[f"{metric}_treatment_median"] = median(treatment_values)
-                    metrics[f"{metric}_control_median"] = median(control_values)
-                    metrics[f"{metric}_paired_delta_median"] = delta
-                    metrics[f"{metric}_wilcoxon_greater_p"] = p
-                    metrics[f"{metric}_wilcoxon_two_sided_p"] = p_two
-                out.append(metrics)
+                pairs = _native_pairs(lookup, toxin, treatment, control, iron)
+                out.append(_native_contrast_metrics(toxin, iron, treatment, control, pairs))
     return out
 
 
@@ -715,6 +760,154 @@ def iron_decomposition_text(
     )
 
 
+def _sensitivity_gate_label(audit_complete: bool, row: dict[str, Any]) -> str:
+    if audit_complete and row.get("passes_full_positive_control_gate"):
+        return "PASS"
+    if not audit_complete:
+        return "incomplete"
+    return "no"
+
+
+def _iron_kpl_deltas(contrast_rows: list[dict[str, Any]]) -> list[float]:
+    kpl_deltas = []
+    grouped_contrast: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+    for row in contrast_rows:
+        key = (row["toxin"], row["assay"], row["burst_size"], row["kd"], row["half_life"], row["killrate_mode"])
+        grouped_contrast.setdefault(key, {})[row["iron_mode"]] = row
+    for pair in grouped_contrast.values():
+        if "low" in pair and "replete" in pair:
+            kpl_deltas.append(number(pair["low"].get("median_kills_per_lysis")) - number(pair["replete"].get("median_kills_per_lysis")))
+    return kpl_deltas
+
+
+def _sensitivity_table_rows(sensitivity: list[dict[str, Any]], audit_complete: bool) -> list[str]:
+    lines = []
+    for r in sorted(sensitivity, key=lambda x: (str(x["toxin"]), str(x["assay"]), str(x["iron_mode"]), number(x["kd"]), number(x["burst_size"]), number(x["half_life"]))):
+        lines.append(
+            f"| {r['toxin']} | {r['assay']} | {r['iron_mode']} | {number(r['burst_size']):.0e} | {number(r['kd'])*1e6:.1f} | {number(r['half_life']):.0f} | {r['killrate_mode']} | "
+            f"{number(r['median_mortality_lysis']):.1f} | {number(r['median_mortality_colicin']):.1f} | {number(r['median_kills_per_lysis']):.3g} | "
+            f"{number(r['median_bounded_kill_growth_score']):.3g} | {number(r['median_tail_separation_dec']):.3g} | {number(r['tail_wilcoxon_greater_p']):.3g}/{number(r['tail_wilcoxon_two_sided_p']):.3g} | "
+            f"{number(r['median_receptor_expression']):.2f} | {_sensitivity_gate_label(audit_complete, r)} |"
+        )
+    return lines
+
+
+def _gate_result_lines(
+    audit_complete: bool,
+    passing: list[dict[str, Any]],
+    gate_candidates: list[dict[str, Any]],
+    best: list[dict[str, Any]],
+) -> list[str]:
+    lines = [
+        "",
+        "### Gate result",
+        "",
+        f"- Gate verdict status: `{'final' if audit_complete else 'suppressed because the planned audit is incomplete'}`.",
+        f"- Full low-iron positive-control passes: `{len(passing)}` regimes.",
+        f"- Regimes passing receptor+killing-p+zero-halt before the required low-iron>replete contrast: `{len(gate_candidates)}`.",
+        "- The full gate additionally requires low-iron tail separation and target-receptor expression both to exceed the paired iron-replete regime.",
+    ]
+    if passing:
+        for r in passing:
+            lines.append(f"  - `{r['toxin']}` `{r['assay']}` burst `{number(r['burst_size']):.0e}`, Kd `{number(r['kd'])*1e6:.1f} nM`, half-life `{number(r['half_life']):.0f} s`.")
+        return lines
+    lines.append("- No tested regime satisfies the full gate. The least-bad regimes by killing p-value are:")
+    for r in best[:5]:
+        lines.append(f"  - `{r['toxin']}` `{r['assay']}` `{r['iron_mode']}` burst `{number(r['burst_size']):.0e}`, Kd `{number(r['kd'])*1e6:.1f} nM`: p `{number(r['tail_wilcoxon_greater_p']):.3g}`, bounded score `{number(r['median_bounded_kill_growth_score']):.3g}`.")
+    return lines
+
+
+def _sens_row(
+    sensitivity: list[dict[str, Any]],
+    toxin: str,
+    burst: float,
+    kd: float,
+    killrate_mode: str = "fixed",
+) -> dict[str, Any] | None:
+    for row in sensitivity:
+        if (
+            row.get("toxin") == toxin
+            and row.get("assay") == "standard"
+            and row.get("iron_mode") == "low"
+            and math.isclose(number(row.get("burst_size")), burst)
+            and math.isclose(number(row.get("kd")), kd)
+            and row.get("killrate_mode") == killrate_mode
+        ):
+            return row
+    return None
+
+
+def _metric_text(row: dict[str, Any] | None) -> str:
+    if row is None:
+        return "missing"
+    return (
+        f"median lyses {number(row.get('median_mortality_lysis')):.1f}, "
+        f"colicin deaths {number(row.get('median_mortality_colicin')):.1f}, "
+        f"tail separation {number(row.get('median_tail_separation_dec')):.3g} dec, "
+        f"tail p {number(row.get('tail_wilcoxon_greater_p')):.3g} one-sided/{number(row.get('tail_wilcoxon_two_sided_p')):.3g} two-sided, "
+        f"bounded score {number(row.get('median_bounded_kill_growth_score')):.3g}"
+    )
+
+
+def _cira_fix_pair_text(rows: list[dict[str, Any]]) -> tuple[list[Any], str]:
+    fixed_lookup = {
+        row.get("seed"): row for row in rows
+        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
+        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
+        and row.get("killrate_mode") == "fixed" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
+        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
+    }
+    legacy_lookup = {
+        row.get("seed"): row for row in rows
+        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
+        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
+        and row.get("killrate_mode") == "legacy_cira_microcin" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
+        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
+    }
+    paired_fix_seeds = sorted(set(fixed_lookup) & set(legacy_lookup))
+    fix_pairs = []
+    for metric in ("mortality_colicin", "kills_per_lysis", "bounded_kill_growth_score", "tail_median_log10_ratio"):
+        treatment_values = [number(fixed_lookup[seed].get(metric)) for seed in paired_fix_seeds]
+        control_values = [number(legacy_lookup[seed].get(metric)) for seed in paired_fix_seeds]
+        p_one, delta = paired_wilcoxon(treatment_values, control_values)
+        p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
+        fix_pairs.append((metric, delta, p_one, p_two))
+    fix_pair_text = "; ".join(
+        f"{metric}: median delta {delta:.3g}, p {p_one:.3g}/{p_two:.3g}"
+        for metric, delta, p_one, p_two in fix_pairs
+    )
+    return paired_fix_seeds, fix_pair_text
+
+
+def _native_table_rows(native: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    for r in native:
+        receptor_key = RECEPTOR_KEY[str(r["toxin"])]
+        lines.append(
+            f"| {r['toxin']} | {r['iron_mode']} | {r['treatment']} - {r['control']} | {r['paired_n']} | "
+            f"{number(r.get('mortality_lysis_treatment_median')):.1f} | {number(r.get('mortality_lysis_control_median')):.1f} | "
+            f"{number(r.get('mortality_colicin_treatment_median')):.1f} | {number(r.get('mortality_colicin_control_median')):.1f} | "
+            f"{number(r.get('kills_per_lysis_paired_delta_median')):.3g} | {number(r.get('tail_median_log10_ratio_wilcoxon_greater_p')):.3g}/{number(r.get('tail_median_log10_ratio_wilcoxon_two_sided_p')):.3g} | "
+            f"{number(r.get('bounded_kill_growth_score_wilcoxon_greater_p')):.3g}/{number(r.get('bounded_kill_growth_score_wilcoxon_two_sided_p')):.3g} | {number(r.get(receptor_key + '_treatment_median')):.2f} |"
+        )
+    return lines
+
+
+def _native_release_stats(rows: list[dict[str, Any]]) -> tuple[Any, ...]:
+    native_rows = [r for r in rows if r.get("campaign") == "native_phage_verification"]
+    native_event_rows = [r for r in native_rows if number(r.get("phage_inductions")) > 0.0]
+    native_events = sum(number(r.get("phage_inductions")) for r in native_rows)
+    native_sos = sum(number(r.get("sos_inductions")) for r in native_rows)
+    native_kills = sum(number(r.get("mortality_colicin")) for r in native_rows)
+    native_kill_rows = [r for r in native_rows if number(r.get("mortality_colicin")) > 0.0]
+    firing_seeds = sorted({str(r.get("seed")) for r in native_event_rows})
+    kill_detail = "; ".join(
+        f"{r.get('treatment')} seed {r.get('seed')} {r.get('iron_mode')}-iron: {number(r.get('mortality_colicin')):.0f} death(s)"
+        for r in native_kill_rows
+    ) or "none"
+    return native_rows, native_event_rows, native_events, native_sos, native_kills, firing_seeds, kill_detail
+
+
 def write_report(
     sensitivity: list[dict[str, Any]],
     native: list[dict[str, Any]],
@@ -727,14 +920,7 @@ def write_report(
     contrast_rows = [r for r in sensitivity if math.isfinite(number(r.get("lowiron_tail_delta_dec")))]
     receptor_deltas = [number(r.get("lowiron_receptor_delta")) for r in contrast_rows]
     tail_deltas = [number(r.get("lowiron_tail_delta_dec")) for r in contrast_rows]
-    kpl_deltas = []
-    grouped_contrast: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
-    for row in contrast_rows:
-        key = (row["toxin"], row["assay"], row["burst_size"], row["kd"], row["half_life"], row["killrate_mode"])
-        grouped_contrast.setdefault(key, {})[row["iron_mode"]] = row
-    for pair in grouped_contrast.values():
-        if "low" in pair and "replete" in pair:
-            kpl_deltas.append(number(pair["low"].get("median_kills_per_lysis")) - number(pair["replete"].get("median_kills_per_lysis")))
+    kpl_deltas = _iron_kpl_deltas(contrast_rows)
     passing = [r for r in sensitivity if audit_complete and r.get("passes_full_positive_control_gate")]
     gate_candidates = [r for r in sensitivity if audit_complete and r.get("passes_lowiron_positive_control_gate")]
     best = sorted(sensitivity, key=lambda r: (number(r.get("tail_wilcoxon_greater_p")) if math.isfinite(number(r.get("tail_wilcoxon_greater_p"))) else 99.0, -number(r.get("median_bounded_kill_growth_score"))))[:10]
@@ -769,92 +955,22 @@ def write_report(
         "| toxin | assay | iron | burst | Kd nM | half-life s | kill rate | lyses | kills | kills/lysis | bounded score | tail sep dec | p 1-sided/2-sided | receptor | gate |",
         "|---|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
-    for r in sorted(sensitivity, key=lambda x: (str(x["toxin"]), str(x["assay"]), str(x["iron_mode"]), number(x["kd"]), number(x["burst_size"]), number(x["half_life"]))):
-        lines.append(
-            f"| {r['toxin']} | {r['assay']} | {r['iron_mode']} | {number(r['burst_size']):.0e} | {number(r['kd'])*1e6:.1f} | {number(r['half_life']):.0f} | {r['killrate_mode']} | "
-            f"{number(r['median_mortality_lysis']):.1f} | {number(r['median_mortality_colicin']):.1f} | {number(r['median_kills_per_lysis']):.3g} | "
-            f"{number(r['median_bounded_kill_growth_score']):.3g} | {number(r['median_tail_separation_dec']):.3g} | {number(r['tail_wilcoxon_greater_p']):.3g}/{number(r['tail_wilcoxon_two_sided_p']):.3g} | "
-            f"{number(r['median_receptor_expression']):.2f} | {'PASS' if audit_complete and r.get('passes_full_positive_control_gate') else ('incomplete' if not audit_complete else 'no')} |"
-        )
-    lines.extend([
-        "",
-        "### Gate result",
-        "",
-        f"- Gate verdict status: `{'final' if audit_complete else 'suppressed because the planned audit is incomplete'}`.",
-        f"- Full low-iron positive-control passes: `{len(passing)}` regimes.",
-        f"- Regimes passing receptor+killing-p+zero-halt before the required low-iron>replete contrast: `{len(gate_candidates)}`.",
-        "- The full gate additionally requires low-iron tail separation and target-receptor expression both to exceed the paired iron-replete regime.",
-    ])
-    if passing:
-        for r in passing:
-            lines.append(f"  - `{r['toxin']}` `{r['assay']}` burst `{number(r['burst_size']):.0e}`, Kd `{number(r['kd'])*1e6:.1f} nM`, half-life `{number(r['half_life']):.0f} s`.")
-    else:
-        lines.append("- No tested regime satisfies the full gate. The least-bad regimes by killing p-value are:")
-        for r in best[:5]:
-            lines.append(f"  - `{r['toxin']}` `{r['assay']}` `{r['iron_mode']}` burst `{number(r['burst_size']):.0e}`, Kd `{number(r['kd'])*1e6:.1f} nM`: p `{number(r['tail_wilcoxon_greater_p']):.3g}`, bounded score `{number(r['median_bounded_kill_growth_score']):.3g}`.")
-    def sens_row(toxin: str, burst: float, kd: float, killrate_mode: str = "fixed") -> dict[str, Any] | None:
-        for row in sensitivity:
-            if (
-                row.get("toxin") == toxin
-                and row.get("assay") == "standard"
-                and row.get("iron_mode") == "low"
-                and math.isclose(number(row.get("burst_size")), burst)
-                and math.isclose(number(row.get("kd")), kd)
-                and row.get("killrate_mode") == killrate_mode
-            ):
-                return row
-        return None
-
-    def metric_text(row: dict[str, Any] | None) -> str:
-        if row is None:
-            return "missing"
-        return (
-            f"median lyses {number(row.get('median_mortality_lysis')):.1f}, "
-            f"colicin deaths {number(row.get('median_mortality_colicin')):.1f}, "
-            f"tail separation {number(row.get('median_tail_separation_dec')):.3g} dec, "
-            f"tail p {number(row.get('tail_wilcoxon_greater_p')):.3g} one-sided/{number(row.get('tail_wilcoxon_two_sided_p')):.3g} two-sided, "
-            f"bounded score {number(row.get('median_bounded_kill_growth_score')):.3g}"
-        )
-
-    colia_fixed = sens_row("ColIa", 1.0e4, NATIVE_KD["ColIa"])
-    colia_legacy = sens_row("ColIa", 1.0e4, NATIVE_KD["ColIa"], "legacy_cira_microcin")
-    colia_best = sens_row("ColIa", 1.0e5, 0.5e-6)
-    colb_native = sens_row("ColB", 1.0e4, NATIVE_KD["ColB"])
-    colb_best = sens_row("ColB", 1.0e5, 0.5e-6)
-    fix_pairs = []
-    fixed_lookup = {
-        row.get("seed"): row for row in rows
-        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
-        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
-        and row.get("killrate_mode") == "fixed" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
-        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
-    }
-    legacy_lookup = {
-        row.get("seed"): row for row in rows
-        if row.get("toxin") == "ColIa" and row.get("treatment") == "colIa_producer"
-        and row.get("assay") == "standard" and row.get("iron_mode") == "low"
-        and row.get("killrate_mode") == "legacy_cira_microcin" and math.isclose(number(row.get("burst_size")), 1.0e4, rel_tol=1.0e-12)
-        and math.isclose(number(row.get("kd")), NATIVE_KD["ColIa"], rel_tol=1.0e-12)
-    }
-    paired_fix_seeds = sorted(set(fixed_lookup) & set(legacy_lookup))
-    for metric in ("mortality_colicin", "kills_per_lysis", "bounded_kill_growth_score", "tail_median_log10_ratio"):
-        treatment_values = [number(fixed_lookup[seed].get(metric)) for seed in paired_fix_seeds]
-        control_values = [number(legacy_lookup[seed].get(metric)) for seed in paired_fix_seeds]
-        p_one, delta = paired_wilcoxon(treatment_values, control_values)
-        p_two, _ = paired_wilcoxon(treatment_values, control_values, alternative="two-sided")
-        fix_pairs.append((metric, delta, p_one, p_two))
-    fix_pair_text = "; ".join(
-        f"{metric}: median delta {delta:.3g}, p {p_one:.3g}/{p_two:.3g}"
-        for metric, delta, p_one, p_two in fix_pairs
-    )
+    lines.extend(_sensitivity_table_rows(sensitivity, audit_complete))
+    lines.extend(_gate_result_lines(audit_complete, passing, gate_candidates, best))
+    colia_fixed = _sens_row(sensitivity, "ColIa", 1.0e4, NATIVE_KD["ColIa"])
+    colia_legacy = _sens_row(sensitivity, "ColIa", 1.0e4, NATIVE_KD["ColIa"], "legacy_cira_microcin")
+    colia_best = _sens_row(sensitivity, "ColIa", 1.0e5, 0.5e-6)
+    colb_native = _sens_row(sensitivity, "ColB", 1.0e4, NATIVE_KD["ColB"])
+    colb_best = _sens_row(sensitivity, "ColB", 1.0e5, 0.5e-6)
+    paired_fix_seeds, fix_pair_text = _cira_fix_pair_text(rows)
     lines.extend([
         "",
         "## Mechanistic decomposition",
         "",
-        f"- CirA fix alone, native ColIa burst/Kd: fixed `{metric_text(colia_fixed)}`; legacy-emulated microcin rate `{metric_text(colia_legacy)}`.",
+        f"- CirA fix alone, native ColIa burst/Kd: fixed `{_metric_text(colia_fixed)}`; legacy-emulated microcin rate `{_metric_text(colia_legacy)}`.",
         f"- Direct paired fixed-vs-legacy contrast ({len(paired_fix_seeds)} seeds; one-sided/two-sided Wilcoxon): {fix_pair_text}. Thus the fix significantly increases exposure-normalized killing, but tail-mediated producer advantage remains ecologically noise-dominated at native burst/Kd.",
-        f"- ColIa surface endpoints: native `{metric_text(colia_fixed)}`; strongest tested burst/affinity corner `{metric_text(colia_best)}`.",
-        f"- ColB surface endpoints: native `{metric_text(colb_native)}`; strongest tested burst/affinity corner `{metric_text(colb_best)}`.",
+        f"- ColIa surface endpoints: native `{_metric_text(colia_fixed)}`; strongest tested burst/affinity corner `{_metric_text(colia_best)}`.",
+        f"- ColB surface endpoints: native `{_metric_text(colb_native)}`; strongest tested burst/affinity corner `{_metric_text(colb_best)}`.",
         "- Interpretation: at matched strongest burst `1e5` and Kd `0.5 nM`, any remaining ColB/ColIa separation is *not* explained by burst size, affinity, or the CirA kill-rate fix. It is consistent with the untested ColB protease half-life/transport/receptor-target axis, but those mechanisms are not decomposable in this strict-scope run because the half-life override is unavailable.",
         "- Iron contrast interpretation: raw `mortality_colicin` is not a Fur-specific readout because iron-replete arms grow to larger producer/sensitive populations and therefore generate more exogenous SOS lyses and denser exposure. The gate below uses tail separation against the paired kill-null plus the low/replete receptor contrast; `kills_per_lysis` is reported as the intermediate exposure-normalized diagnostic.",
         iron_decomposition_text(receptor_deltas, tail_deltas, kpl_deltas),
@@ -866,26 +982,8 @@ def write_report(
         "| toxin | iron | contrast | paired n | treatment lysis | control lysis | treatment colicin kills | control colicin kills | kills/lysis delta | tail p 1-sided/2-sided | bounded p 1-sided/2-sided | receptor median |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
-    for r in native:
-        receptor_key = RECEPTOR_KEY[str(r["toxin"])]
-        lines.append(
-            f"| {r['toxin']} | {r['iron_mode']} | {r['treatment']} - {r['control']} | {r['paired_n']} | "
-            f"{number(r.get('mortality_lysis_treatment_median')):.1f} | {number(r.get('mortality_lysis_control_median')):.1f} | "
-            f"{number(r.get('mortality_colicin_treatment_median')):.1f} | {number(r.get('mortality_colicin_control_median')):.1f} | "
-            f"{number(r.get('kills_per_lysis_paired_delta_median')):.3g} | {number(r.get('tail_median_log10_ratio_wilcoxon_greater_p')):.3g}/{number(r.get('tail_median_log10_ratio_wilcoxon_two_sided_p')):.3g} | "
-            f"{number(r.get('bounded_kill_growth_score_wilcoxon_greater_p')):.3g}/{number(r.get('bounded_kill_growth_score_wilcoxon_two_sided_p')):.3g} | {number(r.get(receptor_key + '_treatment_median')):.2f} |"
-        )
-    native_rows = [r for r in rows if r.get("campaign") == "native_phage_verification"]
-    native_event_rows = [r for r in native_rows if number(r.get("phage_inductions")) > 0.0]
-    native_events = sum(number(r.get("phage_inductions")) for r in native_rows)
-    native_sos = sum(number(r.get("sos_inductions")) for r in native_rows)
-    native_kills = sum(number(r.get("mortality_colicin")) for r in native_rows)
-    native_kill_rows = [r for r in native_rows if number(r.get("mortality_colicin")) > 0.0]
-    firing_seeds = sorted({str(r.get("seed")) for r in native_event_rows})
-    kill_detail = "; ".join(
-        f"{r.get('treatment')} seed {r.get('seed')} {r.get('iron_mode')}-iron: {number(r.get('mortality_colicin')):.0f} death(s)"
-        for r in native_kill_rows
-    ) or "none"
+    lines.extend(_native_table_rows(native))
+    native_rows, native_event_rows, native_events, native_sos, native_kills, firing_seeds, kill_detail = _native_release_stats(rows)
     lines.extend([
         "",
         f"- Probe `sos_inductions` total `{native_sos:.0f}` across the {len(native_rows)} native rows, confirming the exogenous sensitivity probe was fully disabled in this verification.",

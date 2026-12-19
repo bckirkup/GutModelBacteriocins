@@ -266,6 +266,80 @@ def observe_qpcr_copies(
     )
 
 
+def _score_strain_within_ecoli(
+    outcome: DetectionOutcome,
+    observed: np.ndarray,
+    detected: np.ndarray,
+    censored: np.ndarray,
+    target_scope: TargetScope,
+) -> dict[str, Any]:
+    total = float(np.sum(observed))
+    shares = observed / total if total > 0.0 else np.zeros_like(observed)
+    n_detected = int(np.sum(detected))
+    dominant_idx = int(np.argmax(observed)) if total > 0.0 else -1
+    dominant_share = float(shares[dominant_idx]) if dominant_idx >= 0 else 0.0
+    return {
+        "target_scope": target_scope.value,
+        "detection_kind": outcome.kind.value,
+        "n_detected_strains": n_detected,
+        "n_censored_strains": int(np.sum(censored)),
+        "single_strain_dominant": n_detected == 1,
+        "dominant_strain_index": dominant_idx,
+        "dominant_strain_share": dominant_share,
+        "within_ecoli_shares": shares,
+        "target_ids": ["COL-07", "LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
+    }
+
+
+def _community_total(outcome: DetectionOutcome, detected_total: float) -> float:
+    if outcome.kind != DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE:
+        return detected_total
+    # Sequencing observed_values are already relative abundances of the whole
+    # community (censored taxa are set to 0 rather than removed from the pool).
+    if detected_total > 0.0:
+        return max(1.0, detected_total)
+    return 0.0
+
+
+def _censored_community_fraction(outcome: DetectionOutcome, detected_total: float) -> float:
+    if outcome.kind == DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE and detected_total > 0.0:
+        return max(0.0, 1.0 - detected_total)
+    return 0.0
+
+
+def _score_multi_species_gut(
+    outcome: DetectionOutcome,
+    observed: np.ndarray,
+    detected: np.ndarray,
+    censored: np.ndarray,
+    target_scope: TargetScope,
+    focal_indices: tuple[int, ...],
+) -> dict[str, Any]:
+    n_items = len(observed)
+    focal_mask = np.zeros(n_items, dtype=bool)
+    focal_mask[list(focal_indices)] = True
+    detected_total = float(np.sum(observed))
+    focal_total = float(np.sum(observed[focal_mask]))
+    total_comm = _community_total(outcome, detected_total)
+    focal_community_fraction = focal_total / total_comm if total_comm > 0.0 else 0.0
+    background_detected = float(np.sum(observed[~focal_mask]))
+    background_community_fraction = (
+        background_detected / total_comm if total_comm > 0.0 else 0.0
+    )
+    return {
+        "target_scope": target_scope.value,
+        "detection_kind": outcome.kind.value,
+        "focal_indices": list(focal_indices),
+        "focal_detected_any": bool(np.any(detected[focal_mask])),
+        "focal_censored_all": bool(np.all(censored[focal_mask])),
+        "focal_community_fraction": focal_community_fraction,
+        "background_community_fraction": background_community_fraction,
+        "censored_community_fraction": _censored_community_fraction(outcome, detected_total),
+        "n_detected_taxa": int(np.sum(detected)),
+        "target_ids": ["LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
+    }
+
+
 def score_detection_by_scope(
     outcome: DetectionOutcome,
     *,
@@ -294,53 +368,7 @@ def score_detection_by_scope(
         raise ValueError("focal_indices out of bounds for observed_values")
 
     if target_scope == TargetScope.STRAIN_WITHIN_E_COLI:
-        total = float(np.sum(observed))
-        shares = observed / total if total > 0.0 else np.zeros_like(observed)
-        n_detected = int(np.sum(detected))
-        dominant_idx = int(np.argmax(observed)) if total > 0.0 else -1
-        dominant_share = float(shares[dominant_idx]) if dominant_idx >= 0 else 0.0
-        return {
-            "target_scope": target_scope.value,
-            "detection_kind": outcome.kind.value,
-            "n_detected_strains": n_detected,
-            "n_censored_strains": int(np.sum(censored)),
-            "single_strain_dominant": n_detected == 1,
-            "dominant_strain_index": dominant_idx,
-            "dominant_strain_share": dominant_share,
-            "within_ecoli_shares": shares,
-            "target_ids": ["COL-07", "LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
-        }
-
-    # TargetScope.MULTI_SPECIES_GUT: focal taxa embedded in whole-gut community.
-    focal_mask = np.zeros(n_items, dtype=bool)
-    focal_mask[list(focal_indices)] = True
-    detected_total = float(np.sum(observed))
-    focal_total = float(np.sum(observed[focal_mask]))
-    if outcome.kind == DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE:
-        # Sequencing observed_values are already relative abundances of the whole
-        # community (censored taxa are set to 0 rather than removed from the pool).
-        total_comm = max(1.0, detected_total) if detected_total > 0.0 else 0.0
-    else:
-        total_comm = detected_total
-    focal_community_fraction = focal_total / total_comm if total_comm > 0.0 else 0.0
-    censored_community_fraction = (
-        max(0.0, 1.0 - detected_total)
-        if outcome.kind == DetectionKind.SEQUENCING_RELATIVE_ABUNDANCE and detected_total > 0.0
-        else 0.0
+        return _score_strain_within_ecoli(outcome, observed, detected, censored, target_scope)
+    return _score_multi_species_gut(
+        outcome, observed, detected, censored, target_scope, focal_indices
     )
-    background_detected = float(np.sum(observed[~focal_mask]))
-    background_community_fraction = (
-        background_detected / total_comm if total_comm > 0.0 else 0.0
-    )
-    return {
-        "target_scope": target_scope.value,
-        "detection_kind": outcome.kind.value,
-        "focal_indices": list(focal_indices),
-        "focal_detected_any": bool(np.any(detected[focal_mask])),
-        "focal_censored_all": bool(np.all(censored[focal_mask])),
-        "focal_community_fraction": focal_community_fraction,
-        "background_community_fraction": background_community_fraction,
-        "censored_community_fraction": censored_community_fraction,
-        "n_detected_taxa": int(np.sum(detected)),
-        "target_ids": ["LONG-01", "LONG-02", "LONG-03", "LONG-04", "LONG-05", "LONG-06", "LONG-07", "LONG-08"],
-    }

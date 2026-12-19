@@ -63,6 +63,16 @@ def check_execution_identity(a,head):
  if head is None: fail('deployment preflight requires a normal git checkout; retrieval-manifest-only/tarball provenance is planning-only')
  elif a.execution_source_sha!=head: fail(f'execution source SHA does not match git HEAD: {a.execution_source_sha} != {head}')
  else: check_committed_package()
+def _require_release_artifacts(ap_rel, ss_ev, er_ev):
+ for label,relp in (('Stage D approval',ap_rel),('intrinsic assay gate',ss_ev),('ecological refinement gate',er_ev)):
+  if not relp or not (REPO/relp).is_file(): fail(f'missing {label} artifact: {relp}')
+def _require_release_evidence(ss_ev, er_ev):
+ if ss_ev and (REPO/ss_ev).is_file():
+  ag=json.loads((REPO/ss_ev).read_text())
+  if ag.get('status')!='PASS' or ag.get('single_source_transport_gate') is not True: fail('intrinsic assay gate evidence is not PASS')
+ if er_ev and (REPO/er_ev).is_file():
+  rg=json.loads((REPO/er_ev).read_text())
+  if rg.get('status')!='PASS' or rg.get('C_transport_gate') is not True: fail('ecological refinement gate evidence is not PASS')
 def _verify_released_stage_d(by_gate):
  ss=by_gate.get('single_source_transport_assay_v1',{}); er=by_gate.get('issue420_ecological_refinement',{}); dr=by_gate.get('D_release',{})
  if ss.get('status')!='PASS': fail('Stage D RELEASED requires single_source_transport_assay_v1 status PASS')
@@ -73,27 +83,25 @@ def _verify_released_stage_d(by_gate):
  digs={canonical_digest(ss.get('container_image_digest')),canonical_digest(er.get('container_image_digest')),canonical_digest(dr.get('container_image_digest'))}
  if None in digs or len(digs)!=1: fail('Stage C/D release container_image_digest mismatch')
  ap_rel=dr.get('approval_file'); ss_ev=ss.get('evidence'); er_ev=er.get('evidence')
- for label,relp in (('Stage D approval',ap_rel),('intrinsic assay gate',ss_ev),('ecological refinement gate',er_ev)):
-  if not relp or not (REPO/relp).is_file(): fail(f'missing {label} artifact: {relp}')
- if ss_ev and (REPO/ss_ev).is_file():
-  ag=json.loads((REPO/ss_ev).read_text())
-  if ag.get('status')!='PASS' or ag.get('single_source_transport_gate') is not True: fail('intrinsic assay gate evidence is not PASS')
- if er_ev and (REPO/er_ev).is_file():
-  rg=json.loads((REPO/er_ev).read_text())
-  if rg.get('status')!='PASS' or rg.get('C_transport_gate') is not True: fail('ecological refinement gate evidence is not PASS')
+ _require_release_artifacts(ap_rel, ss_ev, er_ev)
+ _require_release_evidence(ss_ev, er_ev)
+def _check_blocked_stage_d(by_gate):
+ if by_gate['single_source_transport_assay_v1'].get('status') not in ('PENDING','PENDING_RESUBMIT','PENDING_ADAPTIVE_RUNS'):
+  fail('revised transport assay must remain pending while Stage D is BLOCKED')
+ if by_gate['D_release'].get('conditional_selected_mucin_charge_amplitude') is None or not approx(by_gate['D_release'].get('conditional_selected_mucin_charge_amplitude'),15.0):
+  fail('Stage D conditional_selected_mucin_charge_amplitude must be 15')
+def _check_locked_stage_decisions(by_gate):
+ if by_gate['A_pass'].get('execution_source_sha')!='b884cc54b1c0684c079a90195c031e388fe70534' or not approx(by_gate['A_pass'].get('selected_kd_corrinoid_btuB_mol_m3'),1e-4): fail('authoritative Stage A decision drift')
+ if by_gate['B_pass'].get('execution_source_sha')!='b884cc54b1c0684c079a90195c031e388fe70534' or not approx(by_gate['B_pass'].get('selected_b12_initial_conc_mol_m3'),1e-3): fail('authoritative Stage B decision drift')
+ if by_gate['C_population_gate'].get('execution_source_sha')!='3f176b26c0d18a22a61db218e56106b1355b781e' or by_gate['C_population_gate'].get('amplitudes_tested')!=[0,15,60]: fail('authoritative ecological Stage C decision drift')
+ if by_gate['PR416_intrinsic_transport_gate'].get('status')!='INVALID_FAILED_SUPERSEDED': fail('PR416 gate must remain superseded')
 def check_decision_record():
  try:
   decision=json.loads((ROOT/C['authoritative_decision_record']).read_text()); by_gate={x['gate']:x for x in decision['decisions']}
-  if by_gate['A_pass'].get('execution_source_sha')!='b884cc54b1c0684c079a90195c031e388fe70534' or not approx(by_gate['A_pass'].get('selected_kd_corrinoid_btuB_mol_m3'),1e-4): fail('authoritative Stage A decision drift')
-  if by_gate['B_pass'].get('execution_source_sha')!='b884cc54b1c0684c079a90195c031e388fe70534' or not approx(by_gate['B_pass'].get('selected_b12_initial_conc_mol_m3'),1e-3): fail('authoritative Stage B decision drift')
-  if by_gate['C_population_gate'].get('execution_source_sha')!='3f176b26c0d18a22a61db218e56106b1355b781e' or by_gate['C_population_gate'].get('amplitudes_tested')!=[0,15,60]: fail('authoritative ecological Stage C decision drift')
-  if by_gate['PR416_intrinsic_transport_gate'].get('status')!='INVALID_FAILED_SUPERSEDED': fail('PR416 gate must remain superseded')
+  _check_locked_stage_decisions(by_gate)
   d_status=by_gate['D_release'].get('status')
   if d_status=='BLOCKED':
-   if by_gate['single_source_transport_assay_v1'].get('status') not in ('PENDING','PENDING_RESUBMIT','PENDING_ADAPTIVE_RUNS'):
-    fail('revised transport assay must remain pending while Stage D is BLOCKED')
-   if by_gate['D_release'].get('conditional_selected_mucin_charge_amplitude') is None or not approx(by_gate['D_release'].get('conditional_selected_mucin_charge_amplitude'),15.0):
-    fail('Stage D conditional_selected_mucin_charge_amplitude must be 15')
+   _check_blocked_stage_d(by_gate)
   elif d_status=='RELEASED':
    _verify_released_stage_d(by_gate)
   else:

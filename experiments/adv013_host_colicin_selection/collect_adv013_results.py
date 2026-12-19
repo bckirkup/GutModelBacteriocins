@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -20,7 +21,7 @@ from gut_ibm_tools.path_utils import (
     write_text_file,
 )
 
-REGION = "us-east-1"
+REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
 INSTANCE_TYPE = "c6i.large"
 FINAL_STATES = {"SUCCEEDED", "FAILED"}
 
