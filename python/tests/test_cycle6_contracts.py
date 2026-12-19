@@ -517,6 +517,16 @@ def test_stage0_o2_bvp_matches_schema_1_to_1():
     assert o2.outer_mucus_mean_po2(abx, 150.0, 100.0, 150.0) / healthy_outer >= 3.0
     assert o2.outer_mucus_mean_po2(infl, 150.0, 100.0, 150.0) / healthy_outer >= 3.0
 
+    # Verify sweep row pairs analytic and FV outlet pO2 at the same realized height L_eff_um
+    healthy_ref = o2._compute_preset_ref_metrics(healthy, healthy_outer, po2_150)
+    row_150_4 = o2._evaluate_sweep_row(
+        healthy, healthy_ref, 150.0, 4.0, o2.STENCIL_FACE_EXTRAP, True
+    )
+    assert row_150_4["L_um"] == "150.0"
+    assert row_150_4["L_eff_um"] == "152.0"
+    assert abs(float(row_150_4["po2_zL_fv_mmHg"]) - float(row_150_4["po2_zL_ana_mmHg"])) < 0.005
+    assert float(row_150_4["po2_150_ana_mmHg"]) == pytest.approx(po2_150, abs=1e-3)
+
 
 def test_interfaces_v2_markdown_hygiene():
     text = CONTRACT_MD_PATH.read_text(encoding="utf-8")

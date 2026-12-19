@@ -516,20 +516,33 @@ def _evaluate_sweep_row(
     stencil_mode: str,
     face_extrap: bool,
 ) -> dict[str, object]:
-    z_pts = np.array([0.0, min(l_um, 60.0), min(l_um, 100.0), min(l_um, 150.0), l_um])
-    c_ana = analytic_po2_profile(preset, z_pts, l_um)
-    po2_0_ana = float(c_ana[0])
-    po2_l_ana = float(c_ana[4])
-    po2_150_ana = float(analytic_po2_profile(preset, np.array([150.0]), l_um)[0]) if l_um >= 150.0 else math.nan
-    po2_200_ana = float(analytic_po2_profile(preset, np.array([200.0]), l_um)[0]) if l_um >= 200.0 else math.nan
-    po2_500_ana = float(analytic_po2_profile(preset, np.array([500.0]), l_um)[0]) if l_um >= 500.0 else math.nan
-    z_dense = np.linspace(0.0, l_um, 1001)
-    po2_mean_ana = float(trapezoid(analytic_po2_profile(preset, z_dense, l_um), z_dense) / l_um)
-
     zc, po2_fv, po2_0_fv, po2_l_fv = fv_steady_state(
         preset, l_um, dz_um, face_extrapolated_robin=face_extrap
     )
     l_eff_um = len(zc) * dz_um
+    c_ana_eff = analytic_po2_profile(preset, np.array([0.0, l_eff_um]), l_eff_um)
+    po2_0_ana = float(c_ana_eff[0])
+    po2_l_ana = float(c_ana_eff[1])
+    po2_150_ana = (
+        float(analytic_po2_profile(preset, np.array([150.0]), l_eff_um)[0])
+        if l_eff_um >= 150.0
+        else math.nan
+    )
+    po2_200_ana = (
+        float(analytic_po2_profile(preset, np.array([200.0]), l_eff_um)[0])
+        if l_eff_um >= 200.0
+        else math.nan
+    )
+    po2_500_ana = (
+        float(analytic_po2_profile(preset, np.array([500.0]), l_eff_um)[0])
+        if l_eff_um >= 500.0
+        else math.nan
+    )
+    z_dense = np.linspace(0.0, l_eff_um, 1001)
+    po2_mean_ana = float(
+        trapezoid(analytic_po2_profile(preset, z_dense, l_eff_um), z_dense) / l_eff_um
+    )
+
     po2_ana_at_cells = analytic_po2_profile(preset, zc, l_eff_um)
     fv_vs_ana_max_err_mmhg = float(np.max(np.abs(po2_fv - po2_ana_at_cells)))
     fv_vs_ana_rel_pct = (
@@ -566,8 +579,9 @@ def _evaluate_sweep_row(
         "k_out_m_s": f"{preset.k_out:.6e}",
         "lambda_outer_um": f"{preset.lambda_outer_um:.4f}",
         "Bi_lambda": f"{preset.bi_lambda:.6f}",
-        "Bi_L": f"{preset.k_transfer * (l_um * 1e-6) / D_O2:.6f}",
+        "Bi_L": f"{preset.k_transfer * (l_eff_um * 1e-6) / D_O2:.6f}",
         "L_um": f"{l_um:.1f}",
+        "L_eff_um": f"{l_eff_um:.1f}",
         "dz_um": f"{dz_um:.1f}",
         "stencil_mode": stencil_mode,
         "po2_z0_ana_mmHg": f"{po2_0_ana:.4f}",
