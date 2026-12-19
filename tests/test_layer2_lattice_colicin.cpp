@@ -1157,6 +1157,13 @@ void test_live_census_uses_reference_inner_boundary() {
         "live cells outside the 30 um reference inner stratum must census as outer");
   check(std::abs(sum.outer_cells - seg.total_exact_mucosal_cells()) < 1.0e-9,
         "all configured cells must remain in the outer census for this probe");
+  const auto snapshots = seg.lattice_patch_snapshots();
+  check(snapshots[0].n_inner_c + snapshots[0].n_inner_s +
+            snapshots[0].n_inner_r == 0,
+        "live lattice snapshot must use the same reference inner boundary");
+  check(snapshots[0].n_outer_c + snapshots[0].n_outer_s +
+            snapshots[0].n_outer_r == 5,
+        "live lattice snapshot must retain all live founders in outer mucus");
   std::cout << "  PASS (inner=" << sum.inner_cells
             << ", outer=" << sum.outer_cells << ")\n";
 }

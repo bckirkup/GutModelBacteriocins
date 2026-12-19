@@ -85,6 +85,17 @@ void scale_stratum_pair(
   return c.use_dualzone_150um_stratum ? DistalDualZone150um : CecalCrypt60um;
 }
 
+[[nodiscard]] Real reference_inner_depth_m(
+    const Layer2Config& c, const layer2::PatchTableV2* table) {
+  if (table == nullptr) {
+    return c.patch_depth_m;
+  }
+  return table->lookup(1.0, resolve_oxygen_regime(c.live_oxygen_preset),
+                       resolve_geometry_stratum(c))
+             .inner_thickness_um *
+         1.0e-6;
+}
+
 [[nodiscard]] Real role_growth_multiplier(
     StrainColicinRole role,
     const layer2::ColicinKernelDefaultsV2& defaults) noexcept {
@@ -626,8 +637,7 @@ void MucusSegment::reset_live_genotype_shadow_from_live(Int patch_id) {
   const auto it = live_.find(patch_id);
   if (it == live_.end()) return;
   const Layer2Config& c = cfg_->layer2;
-  const Real inner_depth_m =
-      c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
+  const Real inner_depth_m = reference_inner_depth_m(c, table_v2_.get());
   const size_t n_strains = strain_roles_.size();
   std::vector in_v(n_strains, Real{0.0});
   std::vector out_v(n_strains, Real{0.0});
@@ -1184,8 +1194,7 @@ std::vector<LatticePatchSnapshot> MucusSegment::lattice_patch_snapshots()
   std::vector<LatticePatchSnapshot> out;
   out.reserve(patches_.size());
   const Layer2Config& c = cfg_->layer2;
-  const Real inner_depth_m =
-      c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
+  const Real inner_depth_m = reference_inner_depth_m(c, table_v2_.get());
   const auto active_receptor = receptor_type_from_name(c.colicin_receptor);
 
   for (const auto& patch : patches_) {
@@ -1256,7 +1265,7 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
       genotype_tabulated_active_ ? strain_roles_.size()
                                  : cfg_->initial_strains.size();
   summary.cells_by_strain.assign(n_strains, 0.0);
-  const Real inner_depth_m = summary.inner_thickness_um * 1.0e-6;
+  const Real inner_depth_m = reference_inner_depth_m(c, table_v2_.get());
 
   Int inner_occ = 0;
   Int outer_occ = 0;
