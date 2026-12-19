@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 CI Contract Verification Suite for GutIBM Cycle 6 Foundation Contracts.
 
@@ -20,12 +19,13 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+import pytest
+
 try:
     import jsonschema
 except ImportError:
     jsonschema = None
-import numpy as np
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = REPO_ROOT / "data" / "patch_table_v2_schema_v2.json"
@@ -37,7 +37,8 @@ O2_SCRIPT_PATH = REPO_ROOT / "python" / "verification" / "o2_radiation_bvp_verif
 
 def _load_o2_module():
     spec = importlib.util.spec_from_file_location("o2_radiation_bvp_verification", O2_SCRIPT_PATH)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
@@ -511,5 +512,6 @@ def test_stage0_docs_self_contained_and_hygiene():
     assert "Dockerfile.gputest" in wave_f0
     assert "100% of GPU-labelled tests" in wave_f0
     assert "couple_dilution_washout" in track_d
-    assert "S1" in track_d and "S4" in track_d
+    assert "S1" in track_d
+    assert "S4" in track_d
 
