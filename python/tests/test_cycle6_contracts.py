@@ -563,6 +563,12 @@ def test_stage0_docs_self_contained_and_hygiene():
     assert "vbf_source_for_step" in blueprint
     assert "vbf_sink_for_step" in blueprint
     assert "5.0e-4" in blueprint
+    assert "ros_hazard_scale = 1.0" in blueprint
+    assert "prophage.ros_damage_weight" in blueprint
+    assert "conc_old * std::exp(-lambda * dt)" in blueprint
+    assert "virions_decayed" in blueprint
+    assert "virions_adsorbed" in blueprint
+    assert "infect_probs" in blueprint
     assert "MUTABLE_WITH_EXCLUSION" in blueprint
     assert "verification bridge" in blueprint.lower()
     assert "7.862e-18" in blueprint
