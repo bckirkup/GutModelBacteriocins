@@ -1,20 +1,77 @@
 #!/usr/bin/env bash
-# Install and preview the gutibm ECR retention policy.
+# Install and preview the gutibm ECR retention and tag-immutability policy.
 #
 # Run this with administrator credentials in CloudShell. The Devin role cannot
-# put an ECR lifecycle policy until 06_setup_devin_role.sh is rerun with the
-# widened permissions.
+# put an ECR lifecycle policy or tag mutability policy until widened.
+# Pass --verify-only to verify MUTABLE_WITH_EXCLUSION without modifying ECR.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 POLICIES="${HERE}/policies"
 REPO_NAME="${REPO_NAME:-gutibm}"
 POLICY_FILE="${POLICIES}/ecr-lifecycle-gutibm.json"
+VERIFY_ONLY=0
+
+for arg in "$@"; do
+  case "${arg}" in
+    --verify-only)
+      VERIFY_ONLY=1
+      ;;
+    *)
+      echo "ERROR: unknown argument: ${arg}" >&2
+      exit 2
+      ;;
+  esac
+done
+
+verify_tag_mutability() {
+  local mutability_json
+  mutability_json="$(
+    aws ecr describe-repositories \
+      --repository-names "${REPO_NAME}" \
+      --query 'repositories[0].{mutability:imageTagMutability,filters:imageTagMutabilityExclusionFilters}' \
+      --output json
+  )"
+  echo "ECR tag mutability for ${REPO_NAME}: ${mutability_json}"
+  python3 -c '
+import json, sys
+
+data = json.loads(sys.argv[1])
+mutability = data.get("mutability")
+if mutability != "MUTABLE_WITH_EXCLUSION":
+    sys.exit(f"ERROR: expected MUTABLE_WITH_EXCLUSION, got {mutability!r}")
+filters = data.get("filters") or []
+expected = {("WILDCARD", "campaign-*"), ("WILDCARD", "release-*")}
+actual = {
+    (item.get("filterType"), item.get("filter"))
+    for item in filters
+    if isinstance(item, dict)
+}
+missing = sorted(expected - actual)
+if missing:
+    sys.exit(f"ERROR: missing required ECR mutability exclusion filters: {missing}")
+' "${mutability_json}"
+}
+
+if [[ "${VERIFY_ONLY}" -eq 1 ]]; then
+  verify_tag_mutability
+  exit 0
+fi
 
 aws ecr put-lifecycle-policy \
   --repository-name "${REPO_NAME}" \
   --lifecycle-policy-text "file://${POLICY_FILE}" \
   >/dev/null
+
+aws ecr put-image-tag-mutability \
+  --repository-name "${REPO_NAME}" \
+  --image-tag-mutability MUTABLE_WITH_EXCLUSION \
+  --image-tag-mutability-exclusion-filters \
+    filterType=WILDCARD,filter='campaign-*' \
+    filterType=WILDCARD,filter='release-*' \
+  >/dev/null
+
+verify_tag_mutability
 
 PREVIEW_STATUS="$(
   aws ecr get-lifecycle-policy-preview \

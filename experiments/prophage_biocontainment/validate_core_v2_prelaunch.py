@@ -25,6 +25,7 @@ from design import (
     VITRO_CALIBRATED_OPERATING_POINT,
     VIVO_REANCHORED_OPERATING_POINT,
 )
+from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare_core_factorial import EXPECTED_SHARD_SIZES, PACKAGE, SHARD_ORDER
 from validate_core_manifest import validate as validate_core_geometry
@@ -62,6 +63,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--compact-manifest", type=Path, default=ROOT / COMPACT_MANIFEST)
     parser.add_argument("--output-json", type=Path, default=ROOT / VALIDATION_JSON)
     parser.add_argument("--output-md", type=Path, default=ROOT / VALIDATION_MD)
+    parser.add_argument("--image", default=None, help="canonical ECR @sha256 image digest with permanent archival tag")
     parser.add_argument("--skip-aws", action="store_true")
     return parser.parse_args(argv)
 
@@ -274,6 +276,27 @@ def active_batch_jobs(skip_aws: bool, aws_region: str, errors: list[str]) -> dic
     return {"checked": True, "valid": not jobs, "active_count": len(jobs), "jobs": jobs[:20]}
 
 
+def validate_ecr_image(image: str | None, skip_aws: bool, aws_region: str, errors: list[str]) -> dict[str, Any]:
+    if skip_aws:
+        return {"checked": False, "valid": False, "reason": "skip_aws", "image": image, "archival_tags": []}
+    if not image:
+        errors.append("--image is required unless --skip-aws is set")
+        return {"checked": True, "valid": False, "error": "missing --image", "image": None, "archival_tags": []}
+    try:
+        import boto3
+        from botocore.exceptions import BotoCoreError, ClientError
+    except ModuleNotFoundError as exc:
+        errors.append("boto3 unavailable for ECR archival image validation")
+        return {"checked": False, "valid": False, "error": str(exc), "image": image, "archival_tags": []}
+    try:
+        ecr = boto3.client("ecr", region_name=aws_region)
+        verified = verify_archival_ecr_image(ecr, image)
+    except (BotoCoreError, ClientError, ValueError, TypeError) as exc:
+        errors.append(f"ECR archival image validation failed: {exc}")
+        return {"checked": True, "valid": False, "error": str(exc), "image": image, "archival_tags": []}
+    return {"checked": True, "valid": True, **verified}
+
+
 def validate(args: argparse.Namespace) -> dict[str, Any]:
     errors: list[str] = []
     manifest = read_json(args.package_dir / "manifest.json")
@@ -327,6 +350,7 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
     expect(not hdf5_paths, f"raw HDF5 artifacts are committed in scoped experiment paths: {hdf5_paths[:3]}", errors)
     aws_batch = prelaunch_aws.validate_gpu_campaign_queue(args.skip_aws, errors, str(manifest.get("aws_region") or ""))
     active_jobs = active_batch_jobs(args.skip_aws, str(manifest.get("aws_region") or ""), errors)
+    ecr_image = validate_ecr_image(args.image, args.skip_aws, str(manifest.get("aws_region") or ""), errors)
     valid = not errors
     return {
         "valid": valid,
@@ -347,6 +371,8 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         **scan,
         "aws_batch_dry_run": aws_batch,
         "active_batch_conflicts": active_jobs,
+        "ecr_archival_image": ecr_image,
+        "archival_tags": ecr_image.get("archival_tags", []),
         "runtime_estimate": estimate,
     }
 
@@ -376,6 +402,7 @@ Status: **{status}** dry-run validation; investigator-authorized on `2026-12-17`
 | raw HDF5 committed in scoped paths | {report['raw_hdf5_committed_in_scoped_paths']} |
 | AWS Batch queue/CE dry-run | {'PASS' if report['aws_batch_dry_run'].get('valid') else 'FAIL/unchecked'} |
 | conflicting active Batch jobs | {report['active_batch_conflicts'].get('active_count')} |
+| ECR archival image | {'PASS' if report.get('ecr_archival_image', {}).get('valid') else 'FAIL/unchecked'} |
 
 Investigator authorization: bckirkup authorized the full 4,200-arm Prophage Core v2 launch on 2026-12-17 after reviewing the completed 12/12 human-vivo runtime canary (PR #547) and completed 280/280 WS2A Confirmation v2 readout (PR #548).  The PR #547 measured substitution planning case is {substitution['total_gpu_hours']:.3f} GPU-h, ${substitution['spot_table_cost_usd']:.2f} at the declared Spot table price, and {substitution['wall_days_at_two_concurrent_gpus']:.2f} d at two concurrent `g5.2xlarge` jobs.
 

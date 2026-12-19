@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 import time
 import uuid
@@ -19,6 +18,7 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
+from gut_ibm_tools.ecr_guard import CANONICAL_ECR_IMAGE_RE, verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 QUEUE = "gutibm-cpu-spot"
@@ -38,7 +38,7 @@ JOB_DEFINITION_NAME = "gutibm-adv013-cpu-chemostat"
 JOB_VCPUS = 2
 JOB_MEMORY_MB = 3500
 ATTEMPT_TIMEOUT_SECONDS = 7200
-IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+IMAGE_RE = CANONICAL_ECR_IMAGE_RE
 RUNTIME_EQUIVALENCE_PATHS = [
     "CMakeLists.txt",
     "cmake",
@@ -88,14 +88,19 @@ def validate_queue(batch: Any) -> dict[str, Any]:
 
 
 def verify_image(ecr: Any, image: str, sha: str) -> dict[str, Any]:
-    if not IMAGE_RE.fullmatch(image):
-        raise ValueError("image must be an immutable repo@sha256 digest reference")
+    archival = verify_archival_ecr_image(ecr, image)
     revision = submit_canary.image_revision(ecr, image)
     exact = revision == sha
     equivalent = exact or submit_canary.runtime_binary_equivalent(revision, sha, RUNTIME_EQUIVALENCE_PATHS)
     if not equivalent:
         raise ValueError(f"image revision {revision or 'missing'} is neither {sha} nor runtime-equivalent")
-    return {"image": image, "image_revision": revision, "exact_execution_sha": exact, "runtime_equivalent": True}
+    return {
+        "image": image,
+        "image_revision": revision,
+        "exact_execution_sha": exact,
+        "runtime_equivalent": True,
+        "archival_tags": archival["archival_tags"],
+    }
 
 
 def upload_inputs(s3: Any, cells: list[dict[str, Any]], prefix: str) -> dict[str, str]:

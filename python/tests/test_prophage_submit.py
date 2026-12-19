@@ -1,11 +1,37 @@
 """Identity-contract tests for the two-cell prophage Batch submitter."""
 from __future__ import annotations
 
+import importlib.util
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+import pytest
 from test_prophage_design import _load_module
+
+from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+VALID_DIGEST_HEX = "a" * 64
+VALID_ECR_IMAGE = f"994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:{VALID_DIGEST_HEX}"
+CAMPAIGN_ARCHIVAL_TAG = "campaign-wavef0-73657eec-20261219"
+RELEASE_ARCHIVAL_TAG = "release-v2.0.0-73657eec"
 
 
 def _load_submit_module():
     return _load_module("submit_canary.py", "prophage_submit_canary_test")
+
+
+def _load_repo_script(relative_path: str, alias: str):
+    script_path = REPO_ROOT / relative_path
+    spec = importlib.util.spec_from_file_location(alias, script_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_default_prefixes_are_isolated_by_execution_sha() -> None:
@@ -162,3 +188,244 @@ def test_g52_packing_queue_validation_rejects_quota_overflow() -> None:
         assert "16-vCPU packing bound" in str(exc)
     else:
         raise AssertionError("over-quota campaign maxvCpus passed validation")
+
+
+class FakeECR:
+    def __init__(self, image_details: list[dict] | None = None, error: Exception | None = None) -> None:
+        self.image_details = image_details if image_details is not None else []
+        self.error = error
+        self.calls: list[dict] = []
+
+    def describe_images(self, **kwargs):
+        self.calls.append(kwargs)
+        if self.error is not None:
+            raise self.error
+        return {"imageDetails": self.image_details}
+
+
+@pytest.mark.parametrize(
+    "bad_image",
+    [
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cuda",
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cpu",
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:latest",
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:main",
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:dev",
+        f"994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cuda@sha256:{VALID_DIGEST_HEX}",
+        f"docker.io/library/gutibm@sha256:{VALID_DIGEST_HEX}",
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:abc123",
+    ],
+)
+def test_ecr_guard_rejects_mutable_or_noncanonical_references(bad_image: str) -> None:
+    ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}])
+    with pytest.raises(ValueError, match="canonical digest-only URI"):
+        verify_archival_ecr_image(ecr, bad_image)
+    assert ecr.calls == []
+
+
+def test_ecr_guard_rejects_absent_or_ambiguous_images() -> None:
+    with pytest.raises(ValueError, match="exactly one image detail"):
+        verify_archival_ecr_image(FakeECR(image_details=[]), VALID_ECR_IMAGE)
+    with pytest.raises(ValueError, match="exactly one image detail"):
+        verify_archival_ecr_image(
+            FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}, {"imageTags": [RELEASE_ARCHIVAL_TAG]}]),
+            VALID_ECR_IMAGE,
+        )
+
+
+def test_ecr_guard_rejects_untagged_images() -> None:
+    with pytest.raises(ValueError, match="untagged"):
+        verify_archival_ecr_image(FakeECR(image_details=[{"imageTags": []}]), VALID_ECR_IMAGE)
+    with pytest.raises(ValueError, match="untagged"):
+        verify_archival_ecr_image(FakeECR(image_details=[{}]), VALID_ECR_IMAGE)
+
+
+@pytest.mark.parametrize(
+    "tags",
+    [
+        ["cuda"],
+        ["latest"],
+        ["gputest-123"],
+        ["cuda", "gputest-20261219"],
+        ["campaign-short"],
+        ["release-v2.0-73657eec"],
+    ],
+)
+def test_ecr_guard_rejects_non_archival_tags(tags: list[str]) -> None:
+    with pytest.raises(ValueError, match="permanent archival tag"):
+        verify_archival_ecr_image(FakeECR(image_details=[{"imageTags": tags}]), VALID_ECR_IMAGE)
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected_archival"),
+    [
+        ([CAMPAIGN_ARCHIVAL_TAG], [CAMPAIGN_ARCHIVAL_TAG]),
+        ([RELEASE_ARCHIVAL_TAG], [RELEASE_ARCHIVAL_TAG]),
+        (["cuda", CAMPAIGN_ARCHIVAL_TAG], [CAMPAIGN_ARCHIVAL_TAG]),
+        ([CAMPAIGN_ARCHIVAL_TAG, RELEASE_ARCHIVAL_TAG], [CAMPAIGN_ARCHIVAL_TAG, RELEASE_ARCHIVAL_TAG]),
+    ],
+)
+def test_ecr_guard_accepts_valid_archival_tags(tags: list[str], expected_archival: list[str]) -> None:
+    ecr = FakeECR(image_details=[{"imageTags": tags}])
+    result = verify_archival_ecr_image(ecr, VALID_ECR_IMAGE)
+
+    assert result == {
+        "image": VALID_ECR_IMAGE,
+        "repository": "gutibm",
+        "digest": f"sha256:{VALID_DIGEST_HEX}",
+        "all_tags": tags,
+        "archival_tags": expected_archival,
+    }
+    assert ecr.calls == [{"repositoryName": "gutibm", "imageIds": [{"imageDigest": f"sha256:{VALID_DIGEST_HEX}"}]}]
+
+
+def test_submit_canary_verify_image_revision_enforces_archival_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    submit = _load_submit_module()
+    sha = "7" * 40
+    monkeypatch.setattr(submit, "image_revision", lambda ecr, image: sha)
+
+    with pytest.raises(ValueError, match="permanent archival tag"):
+        submit.verify_image_revision(FakeECR(image_details=[{"imageTags": ["cuda", "gputest-20261219"]}]), VALID_ECR_IMAGE, sha)
+
+    verified = submit.verify_image_revision(FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}]), VALID_ECR_IMAGE, sha)
+    assert verified["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
+
+
+def test_submit_core_factorial_revalidates_archival_tag_on_resume() -> None:
+    submit_core = _load_module("submit_core_factorial.py", "prophage_submit_core_archival_test")
+    existing = {"image": VALID_ECR_IMAGE, "job_queue": "gutibm-gpu-campaign", "job_definition": "def:1"}
+
+    with pytest.raises(ValueError, match="untagged"):
+        submit_core.validate_existing_execution_settings(
+            existing,
+            VALID_ECR_IMAGE,
+            "gutibm-gpu-campaign",
+            "def:1",
+            ecr=FakeECR(image_details=[{"imageTags": []}]),
+        )
+
+    verified = submit_core.validate_existing_execution_settings(
+        existing,
+        VALID_ECR_IMAGE,
+        "gutibm-gpu-campaign",
+        "def:1",
+        ecr=FakeECR(image_details=[{"imageTags": [RELEASE_ARCHIVAL_TAG]}]),
+    )
+    assert verified is not None
+    assert verified["archival_tags"] == [RELEASE_ARCHIVAL_TAG]
+
+
+def test_validate_core_v2_prelaunch_requires_and_verifies_archival_image(monkeypatch: pytest.MonkeyPatch) -> None:
+    prelaunch = _load_module("validate_core_v2_prelaunch.py", "prophage_validate_prelaunch_archival_test")
+    parsed = prelaunch.parse_args(["--image", VALID_ECR_IMAGE])
+    assert parsed.image == VALID_ECR_IMAGE
+
+    missing_errors: list[str] = []
+    missing_report = prelaunch.validate_ecr_image(None, False, "us-east-1", missing_errors)
+    assert missing_report["valid"] is False
+    assert any("--image is required" in err for err in missing_errors)
+
+    fake_ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}])
+
+    class FakeBoto3:
+        @staticmethod
+        def client(service: str, region_name: str = ""):
+            assert service == "ecr"
+            return fake_ecr
+
+    monkeypatch.setitem(sys.modules, "boto3", FakeBoto3)
+
+    ok_errors: list[str] = []
+    ok_report = prelaunch.validate_ecr_image(VALID_ECR_IMAGE, False, "us-east-1", ok_errors)
+    assert ok_errors == []
+    assert ok_report["valid"] is True
+    assert ok_report["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
+
+    fake_ecr.image_details = [{"imageTags": ["cuda"]}]
+    bad_errors: list[str] = []
+    bad_report = prelaunch.validate_ecr_image(VALID_ECR_IMAGE, False, "us-east-1", bad_errors)
+    assert bad_report["valid"] is False
+    assert bad_errors
+
+
+def test_cpu_spot_submitters_enforce_archival_ecr_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    sha = "9" * 40
+    adv013 = _load_repo_script("experiments/adv013_host_colicin_selection/submit_cpu_spot.py", "adv013_submit_archival_test")
+    layer2 = _load_repo_script("experiments/layer2_48h_sweep/submit_cpu_spot.py", "layer2_submit_archival_test")
+    monkeypatch.setattr(adv013.submit_canary, "image_revision", lambda ecr, image: sha)
+    monkeypatch.setattr(layer2.submit_canary, "image_revision", lambda ecr, image: sha)
+
+    bad_ecr = FakeECR(image_details=[{"imageTags": ["cuda", "gputest-20261219"]}])
+    good_ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}])
+
+    with pytest.raises(ValueError, match="permanent archival tag"):
+        adv013.verify_image(bad_ecr, VALID_ECR_IMAGE, sha)
+    adv013_ok = adv013.verify_image(good_ecr, VALID_ECR_IMAGE, sha)
+    assert adv013_ok["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
+
+    with pytest.raises(ValueError, match="permanent archival tag"):
+        layer2.verify_image_revision_or_equivalent(bad_ecr, VALID_ECR_IMAGE, sha)
+    layer2_ok = layer2.verify_image_revision_or_equivalent(good_ecr, VALID_ECR_IMAGE, sha)
+    assert layer2_ok["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
+
+
+def _write_stub_executable(directory: pathlib.Path, name: str, script: str) -> pathlib.Path:
+    path = directory / name
+    path.write_text(script, encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
+def test_ecr_retention_verify_only_accepts_mutable_with_exclusion_and_rejects_plain_mutable(tmp_path: pathlib.Path) -> None:
+    script = REPO_ROOT / "deploy" / "aws" / "09_ecr_retention.sh"
+    good_payload = json.dumps({
+        "mutability": "MUTABLE_WITH_EXCLUSION",
+        "filters": [
+            {"filterType": "WILDCARD", "filter": "campaign-*"},
+            {"filterType": "WILDCARD", "filter": "release-*"},
+        ],
+    })
+    _write_stub_executable(
+        tmp_path,
+        "aws",
+        f"#!/usr/bin/env bash\nprintf '%s\\n' '{good_payload}'\n",
+    )
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    ok = subprocess.run(["bash", str(script), "--verify-only"], env=env, capture_output=True, text=True, check=False)
+    assert ok.returncode == 0, ok.stderr
+
+    bad_payload = json.dumps({"mutability": "MUTABLE", "filters": []})
+    _write_stub_executable(
+        tmp_path,
+        "aws",
+        f"#!/usr/bin/env bash\nprintf '%s\\n' '{bad_payload}'\n",
+    )
+    bad = subprocess.run(["bash", str(script), "--verify-only"], env=env, capture_output=True, text=True, check=False)
+    assert bad.returncode != 0
+    assert "MUTABLE_WITH_EXCLUSION" in bad.stderr
+
+
+def test_push_image_script_aborts_on_existing_archival_tag(tmp_path: pathlib.Path) -> None:
+    script = REPO_ROOT / "deploy" / "aws" / "01_push_image.sh"
+    _write_stub_executable(
+        tmp_path,
+        "aws",
+        (
+            "#!/usr/bin/env bash\n"
+            "if [[ \"$1 $2\" == 'sts get-caller-identity' ]]; then echo 994254241749; exit 0; fi\n"
+            "if [[ \"$1 $2\" == 'ecr describe-repositories' ]]; then exit 0; fi\n"
+            "if [[ \"$1 $2\" == 'ecr describe-images' ]]; then exit 0; fi\n"
+            "exit 0\n"
+        ),
+    )
+    _write_stub_executable(tmp_path, "docker", "#!/usr/bin/env bash\necho 'docker should not run' >&2\nexit 99\n")
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "ARCHIVAL_TAG": CAMPAIGN_ARCHIVAL_TAG,
+    }
+    res = subprocess.run(["bash", str(script)], env=env, capture_output=True, text=True, check=False)
+    assert res.returncode != 0
+    assert "already exists" in res.stderr
+    assert "docker should not run" not in res.stderr
+
