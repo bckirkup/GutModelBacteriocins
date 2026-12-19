@@ -59,7 +59,7 @@ PROPHAGE_CONFIG = {
     "hill_n": 2.0,
     "damage_stimulus": 0.0,
     "nuclease_damage_weight": 0.0,
-    "ros_damage_weight": 1.0,
+    "ros_hazard_scale": 1.0,
     "lysis_delay_s": 0.0,
     "virion_burst_size": 12.1,
     "D_virion": 4.0e-12,

@@ -63,7 +63,7 @@ SimulationConfig make_closed_prophage_base(uint64_t seed) {
   cfg.advection.crypts_enabled = false;
   cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
   cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
-  cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+  cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
   cfg.fixes.mutation.bi_duplication_rate = 0.0;
   cfg.fixes.mutation.bi_recombination_rate = 0.0;
   cfg.fixes.mutation.receptor_mutation_rate = 0.0;
@@ -717,7 +717,7 @@ HenrotRunOutcome run_henrot_arm(bool mucosal_regime, bool with_colE2,
   cfg.fixes.receptor.kill_rate_colicin = 1.0e-5;  // sub-lethal ColE2 SOS probe
   cfg.fixes.bacteriocin.sos_basal_rate = 5.0e-3;
   cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
-  cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+  cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
   cfg.enabled_fixes = {"bacteriocin", "receptor", "prophage"};
 
   cfg.prophage.enabled = true;
@@ -1001,12 +1001,12 @@ Int run_cognate_nuclease_case(
     cfg.prophage.K_damage = 1.0e-12;
     cfg.prophage.hill_n = 1.0;
     cfg.prophage.nuclease_damage_weight = 1.0;
-    cfg.prophage.ros_damage_weight = 0.0;
+    cfg.prophage.ros_hazard_scale = 0.0;
     cfg.prophage.damage_stimulus = 0.0;
     cfg.prophage.k_adsorb = 0.0;
     cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
     cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
-    cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+    cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
     cfg.fixes.receptor.btuB_competitor_conc = 0.0;
     cfg.fixes.receptor.kill_rate_colicin = 0.0;
     cfg.fixes.receptor.immunity_factor = 0.0;

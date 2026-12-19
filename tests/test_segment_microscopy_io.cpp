@@ -582,7 +582,7 @@ void test_live_checkpoint_preserves_continuing_trajectory_bit_exact() {
   SimulationConfig cfg = make_dualzone_live_option_b_config();
   cfg.qssa.toxin_evaluation = "agents";
   cfg.fixes.bacteriocin.sos_basal_rate = 5.0e-3;
-  cfg.fixes.bacteriocin.sos_cross_induction_rate = 1.0e-2;
+  cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 1.0e-2;
 
   MucusSegment seg_ref;
   seg_ref.init(cfg);

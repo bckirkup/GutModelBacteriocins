@@ -34,8 +34,8 @@ std::vector<std::string> unexecuted_mechanism_params(
             "fixes.bacteriocin.sos_lysis_prob", out);
     flag_if(v.sos_basal_rate != d.sos_basal_rate,
             "fixes.bacteriocin.sos_basal_rate", out);
-    flag_if(v.sos_cross_induction_rate != d.sos_cross_induction_rate,
-            "fixes.bacteriocin.sos_cross_induction_rate", out);
+    flag_if(v.sos_cross_induction_rate_per_occ != d.sos_cross_induction_rate_per_occ,
+            "fixes.bacteriocin.sos_cross_induction_rate_per_occ", out);
     flag_if(v.burst_release_tau != d.burst_release_tau,
             "fixes.bacteriocin.burst_release_tau", out);
     flag_if(v.microcin_mu_penalty != d.microcin_mu_penalty,
@@ -292,13 +292,15 @@ std::vector<std::string> unexecuted_mechanism_params(
     flag_if(real_differs(v.k_max_damage, d.k_max_damage),
             "prophage.k_max_damage", out);
     flag_if(real_differs(v.K_damage, d.K_damage), "prophage.K_damage", out);
+    flag_if(real_differs(v.K_occ_nuclease, d.K_occ_nuclease),
+            "prophage.K_occ_nuclease", out);
     flag_if(real_differs(v.hill_n, d.hill_n), "prophage.hill_n", out);
     flag_if(real_differs(v.damage_stimulus, d.damage_stimulus),
             "prophage.damage_stimulus", out);
     flag_if(real_differs(v.nuclease_damage_weight, d.nuclease_damage_weight),
             "prophage.nuclease_damage_weight", out);
-    flag_if(real_differs(v.ros_damage_weight, d.ros_damage_weight),
-            "prophage.ros_damage_weight", out);
+    flag_if(real_differs(v.ros_hazard_scale, d.ros_hazard_scale),
+            "prophage.ros_hazard_scale", out);
     flag_if(real_differs(v.lysis_delay_s, d.lysis_delay_s),
             "prophage.lysis_delay_s", out);
     flag_if(real_differs(v.virion_burst_size, d.virion_burst_size),

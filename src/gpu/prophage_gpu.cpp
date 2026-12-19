@@ -20,13 +20,17 @@ namespace gutibm {
 
 bool gpu_compute_prophage_induction_probs(
     const AgentPoolGpu& agents,
-    const std::vector<double>& damage_signals,
+    const std::vector<double>& theta_nuc,
+    const std::vector<double>& h_ros,
+    const std::vector<double>& h_exo,
     const ProphageConfig& cfg,
     double dt,
     std::vector<double>& induction_probs_out) {
 #ifndef GUTIBM_CUDA
   (void)agents;
-  (void)damage_signals;
+  (void)theta_nuc;
+  (void)h_ros;
+  (void)h_exo;
   (void)cfg;
   (void)dt;
   (void)induction_probs_out;
@@ -34,21 +38,28 @@ bool gpu_compute_prophage_induction_probs(
 #else
   const Int n = agents.size();
   if (!gpu_runtime_enabled() || n <= 0 || dt <= 0.0
-      || static_cast<Int>(damage_signals.size()) != n) {
+      || static_cast<Int>(theta_nuc.size()) != n
+      || static_cast<Int>(h_ros.size()) != n
+      || static_cast<Int>(h_exo.size()) != n) {
     return false;
   }
 
   GpuTransferSite site("prophage_induction");
-  DeviceBuffer<double> d_damage;
+  DeviceBuffer<double> d_theta_nuc;
+  DeviceBuffer<double> d_h_ros;
+  DeviceBuffer<double> d_h_exo;
   DeviceBuffer<double> d_probs;
-  d_damage.upload(damage_signals);
+  d_theta_nuc.upload(theta_nuc);
+  d_h_ros.upload(h_ros);
+  d_h_exo.upload(h_exo);
   d_probs.allocate(static_cast<size_t>(n));
 
   gpu::launch_prophage_induction_prob_kernel(
       agents.state(), agents.is_ghost(), agents.has_inducible_prophage(),
-      agents.prophage_induced(), d_damage.data(), d_probs.data(),
-      static_cast<int>(n), cfg.k_spont, cfg.k_max_damage, cfg.K_damage,
-      cfg.hill_n, dt, gpu_compute_stream());
+      agents.prophage_induced(), d_theta_nuc.data(), d_h_ros.data(),
+      d_h_exo.data(), d_probs.data(), static_cast<int>(n), cfg.k_spont,
+      cfg.k_max_damage, cfg.K_occ_nuclease, cfg.hill_n, dt,
+      gpu_compute_stream());
   gpu_sync_compute();
   gpu_check_error("prophage_induction_prob_kernel");
 

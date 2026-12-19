@@ -42,12 +42,14 @@ __global__ void prophage_induction_prob_kernel(
     const int* is_ghost,
     const int* has_inducible_prophage,
     const int* prophage_induced,
-    const double* damage_signal,
+    const double* theta_nuc,
+    const double* h_ros,
+    const double* h_exo,
     double* induction_probs,
     int num_agents,
     double k_spont,
     double k_max_damage,
-    double K_damage,
+    double K_occ_nuclease,
     double hill_n,
     double dt) {
   const int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -60,17 +62,25 @@ __global__ void prophage_induction_prob_kernel(
   }
 
   double hazard = k_spont > 0.0 ? k_spont : 0.0;
-  const double d = damage_signal[i];
-  if (d > 0.0 && k_max_damage > 0.0 && hill_n > 0.0) {
-    if (K_damage <= 0.0) {
+  const double theta = theta_nuc[i];
+  if (theta > 0.0 && k_max_damage > 0.0 && hill_n > 0.0) {
+    if (K_occ_nuclease <= 0.0) {
       hazard += k_max_damage;
     } else {
-      const double ratio = K_damage / d;
+      const double ratio = K_occ_nuclease / theta;
       const double denom = 1.0 + pow(ratio, hill_n);
       if (isfinite(denom) && denom > 0.0) {
         hazard += k_max_damage / denom;
       }
     }
+  }
+  const double ros = h_ros[i];
+  if (ros > 0.0) {
+    hazard += ros;
+  }
+  const double exo = h_exo[i];
+  if (exo > 0.0) {
+    hazard += exo;
   }
   const double p = hazard > 0.0 ? -expm1(-hazard * dt) : 0.0;
   induction_probs[i] = p > 1.0 ? 1.0 : (p < 0.0 ? 0.0 : p);
@@ -220,12 +230,14 @@ void launch_prophage_induction_prob_kernel(
     const int* is_ghost,
     const int* has_inducible_prophage,
     const int* prophage_induced,
-    const double* damage_signal,
+    const double* theta_nuc,
+    const double* h_ros,
+    const double* h_exo,
     double* induction_probs,
     int num_agents,
     double k_spont,
     double k_max_damage,
-    double K_damage,
+    double K_occ_nuclease,
     double hill_n,
     double dt,
     cudaStream_t stream) {
@@ -234,8 +246,8 @@ void launch_prophage_induction_prob_kernel(
   const int grid = (num_agents + block - 1) / block;
   prophage_induction_prob_kernel<<<grid, block, 0, stream>>>(
       state, is_ghost, has_inducible_prophage, prophage_induced,
-      damage_signal, induction_probs, num_agents, k_spont, k_max_damage,
-      K_damage, hill_n, dt);
+      theta_nuc, h_ros, h_exo, induction_probs, num_agents, k_spont,
+      k_max_damage, K_occ_nuclease, hill_n, dt);
 }
 
 void launch_prophage_adsorption_accum_kernel(

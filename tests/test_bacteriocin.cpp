@@ -477,7 +477,7 @@ void test_cross_induction() {
   BacteriocinConfig cfg;
   cfg.sos_basal_rate = 0.0;
   cfg.sos_lysis_prob = 0.0;
-  cfg.sos_cross_induction_rate = 1.0e3;
+  cfg.sos_cross_induction_rate_per_occ = 1.0e3;
 
   auto sim = make_empty_sim(8008);
   Agent a = make_agent_at_center(sim, 1);
@@ -727,7 +727,7 @@ void test_sos_division_pair_probability_binomial() {
     cfg.chem_env.oxygen.enabled = false;
     cfg.chem_env.oxygen.k_ROS = 0.0;
     cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
-    cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+    cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
     cfg.fixes.bacteriocin.sos_lysis_prob = p;
     InputParser::finalize_config(cfg);
 
@@ -789,7 +789,7 @@ void test_sos_division_probability_boundaries() {
     cfg.seed = 9401;
     cfg.chem_env.oxygen.enabled = false;
     cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
-    cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+    cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
     cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
     InputParser::finalize_config(cfg);
 
@@ -818,7 +818,7 @@ void test_sos_division_probability_boundaries() {
     cfg.seed = 9402;
     cfg.chem_env.oxygen.enabled = false;
     cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
-    cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+    cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
     cfg.fixes.bacteriocin.sos_lysis_prob = 1.0;
     InputParser::finalize_config(cfg);
 

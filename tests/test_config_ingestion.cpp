@@ -544,7 +544,7 @@ std::vector<Probe> build_probes() {
   v.push_back(R("sos_lysis_prob", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_prob; }, 0.25));
   v.push_back(R("bacteriocin.sos_lysis_prob", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_prob; }, 0.25, false));
   v.push_back(R("sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }));
-  v.push_back(R("sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }));
+  v.push_back(R("sos_cross_induction_rate_per_occ", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate_per_occ; }));
   v.push_back(R("bacteriocin.sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0));
   v.push_back(R("bacteriocin.sos_lysis_delay_cv", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_cv; }, 0.37));
   v.push_back(R("bacteriocin.sos_growth_gate_exponent", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_growth_gate_exponent; }, 1.4));
@@ -556,7 +556,7 @@ std::vector<Probe> build_probes() {
                   return it == c.fixes.bacteriocin.exogenous_conc.end() ? 0.0 : it->second;
                 }, 1.5e-6));
   v.push_back(R("bacteriocin.sos_basal_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_basal_rate; }, 2.5e-6, false));
-  v.push_back(R("bacteriocin.sos_cross_induction_rate", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate; }, 9.0e2, false));
+  v.push_back(R("bacteriocin.sos_cross_induction_rate_per_occ", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_cross_induction_rate_per_occ; }, 9.0e-4, false));
   v.push_back(R("bacteriocin.burst_release_tau", [](const SimulationConfig& c) { return c.fixes.bacteriocin.burst_release_tau; }, 420.0, false));
   v.push_back(R("bacteriocin.microcin_mu_penalty", [](const SimulationConfig& c) { return c.fixes.bacteriocin.microcin_mu_penalty; }, 0.017, false));
   v.push_back(R("sos_lysis_delay_mean_s", [](const SimulationConfig& c) { return c.fixes.bacteriocin.sos_lysis_delay_mean_s; }, 617.0, false));
@@ -1095,9 +1095,14 @@ std::vector<Probe> build_probes() {
                 [](const SimulationConfig& c) {
                   return c.prophage.nuclease_damage_weight;
                 }));
-  v.push_back(R("prophage.ros_damage_weight",
+  v.push_back(R("prophage.K_occ_nuclease",
                 [](const SimulationConfig& c) {
-                  return c.prophage.ros_damage_weight;
+                  return c.prophage.K_occ_nuclease;
+                },
+                0.35));
+  v.push_back(R("prophage.ros_hazard_scale",
+                [](const SimulationConfig& c) {
+                  return c.prophage.ros_hazard_scale;
                 }));
   v.push_back(R("prophage.lysis_delay_s",
                 [](const SimulationConfig& c) {
@@ -1719,6 +1724,29 @@ void test_disabled_robin_infinity_round_trip() {
   std::cout << "  test_disabled_robin_infinity_round_trip: PASSED\n";
 }
 
+const std::set<std::string, std::less<>>& rejected_legacy_keys() {
+  static const std::set<std::string, std::less<>> keys = {
+      "prophage.ros_damage_weight",
+      "sos_cross_induction_rate",
+      "bacteriocin.sos_cross_induction_rate"};
+  return keys;
+}
+
+void test_rejected_legacy_keys() {
+  for (const std::string& key : rejected_legacy_keys()) {
+    SimulationConfig cfg = InputParser::default_config();
+    bool threw = false;
+    try {
+      (void)InputParser::apply_flat_key(cfg, key, "1.0");
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    expect(threw, "legacy key '" + key + "' must throw ConfigError");
+  }
+  std::cout << "  test_rejected_legacy_keys: PASSED ("
+            << rejected_legacy_keys().size() << " keys)\n";
+}
+
 // Completeness guard: the set of keys parsed by the sources must equal the set
 // of keys tracked here. Adding a parser key without a probe (or removing a
 // probe for a still-parsed key) fails CI.
@@ -1731,6 +1759,7 @@ void test_all_parser_keys_are_tracked() {
   std::set<std::string, std::less<>> covered;
   for (const Probe& p : build_probes()) covered.insert(p.key);
   for (const std::string& k : array_and_strain_keys()) covered.insert(k);
+  for (const std::string& k : rejected_legacy_keys()) covered.insert(k);
 
   std::vector<std::string> untracked;   // parsed but no probe
   std::vector<std::string> stale;       // probe but no longer parsed
@@ -1764,6 +1793,7 @@ int main() {
   test_every_flat_key_ingests_via_json_document();
   test_strain_and_array_keys();
   test_disabled_robin_infinity_round_trip();
+  test_rejected_legacy_keys();
   test_all_parser_keys_are_tracked();
   if (failure_counter().value != 0) {
     std::cerr << failure_counter().value << " config ingestion check(s) FAILED.\n";

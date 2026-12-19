@@ -20,6 +20,103 @@
 
 namespace gutibm {
 
+namespace {
+
+Real competitive_toxin_occupancy(Real tox_conc, Real ligand_conc,
+                                 Real kd_tox, Real kd_ligand,
+                                 Real receptor_expr,
+                                 Real toxin_aff,
+                                 Real ligand_aff) {
+  if (tox_conc <= 0.0 || receptor_expr <= 0.0) return 0.0;
+  const Real eff_kd_tox = kd_tox / std::max(toxin_aff, 1.0e-6);
+  const Real eff_kd_ligand = kd_ligand / std::max(ligand_aff, 1.0e-6);
+  const Real competitive_factor = 1.0 + std::max(ligand_conc, 0.0) / eff_kd_ligand;
+  const Real apparent_kd = eff_kd_tox * competitive_factor;
+  const Real denom = apparent_kd + tox_conc;
+  return denom > 0.0 ? receptor_expr * tox_conc / denom : 0.0;
+}
+
+}  // namespace
+
+ReceptorOccupancyResult compute_competitive_receptor_occupancy(
+    const Simulation& sim,
+    const ReceptorConfig& rcfg,
+    const Agent& agent,
+    ReceptorType target,
+    Real toxin_conc,
+    bool nuclease_only_immunity) {
+  ReceptorOccupancyResult result;
+  if (toxin_conc <= 0.0) return result;
+
+  const char* ligand_species = nullptr;
+  Real kd_toxin = 0.0;
+  Real kd_ligand = 0.0;
+  Real ligand_scale = 1.0;
+
+  switch (target) {
+    case ReceptorType::BtuB:
+      ligand_species = species::B12;
+      kd_toxin = rcfg.kd_colicinE_btuB;
+      kd_ligand = rcfg.kd_b12_btuB;
+      ligand_scale = rcfg.b12_free_fraction / rcfg.corrinoid_analog_kd_ratio;
+      break;
+    case ReceptorType::FepA:
+      ligand_species = species::FERRIC_ENTEROBACTIN;
+      kd_toxin = rcfg.kd_colicinB_fepA;
+      kd_ligand = rcfg.kd_enterobactin;
+      ligand_scale = 1.0;
+      break;
+    case ReceptorType::CirA:
+      ligand_species = species::FERRIC_ENTEROBACTIN;
+      kd_toxin = rcfg.kd_colicinIa_cirA;
+      kd_ligand = rcfg.kd_lin_enterobactin;
+      ligand_scale = rcfg.cirA_linearized_fraction;
+      break;
+    case ReceptorType::FhuA:
+      ligand_species = species::FERRICHROME;
+      kd_toxin = rcfg.kd_colicinM_fhuA;
+      kd_ligand = rcfg.kd_ferrichrome;
+      ligand_scale = 1.0;
+      break;
+    default:
+      return result;
+  }
+
+  Real ligand_concentration = 0.0;
+  if (target == ReceptorType::BtuB && rcfg.btuB_competitor_conc >= 0.0) {
+    ligand_concentration = rcfg.btuB_competitor_conc;
+  } else if (agent.grid_cell >= 0) {
+    if (const Int ligand_index = sim.chemical_field().find(ligand_species);
+        ligand_index >= 0) {
+      ligand_concentration =
+          sim.chemical_field().conc_global(ligand_index, agent.grid_cell)
+          * ligand_scale;
+    }
+  }
+
+  const Int receptor_index = to_underlying(target);
+  const Real expr = std::max(
+      agent.receptor_expr[static_cast<size_t>(receptor_index)], 0.0);
+  const Real occupancy = competitive_toxin_occupancy(
+      toxin_conc, ligand_concentration, kd_toxin, kd_ligand, expr,
+      agent.genome.toxin_affinity[static_cast<size_t>(receptor_index)],
+      agent.genome.ligand_affinity[static_cast<size_t>(receptor_index)]);
+
+  Real immunity_factor = 1.0;
+  for (const auto& bi : agent.genome.bi_loci) {
+    if (bi.target != target) continue;
+    if (nuclease_only_immunity && !bi.is_nuclease) continue;
+    const Real candidate = rcfg.immunity_factor * bi.immunity_binding_affinity;
+    immunity_factor = std::min(immunity_factor, candidate);
+  }
+
+  result.ligand_conc = ligand_concentration;
+  result.occupancy = occupancy;
+  result.immunity_factor = immunity_factor;
+  result.shielded_occupancy = occupancy * immunity_factor;
+  return result;
+}
+
 FixReceptor::FixReceptor(Simulation& sim, const ReceptorConfig& cfg)
     : Fix("receptor", sim), cfg_(cfg),
       active_cira_kill_rate_(cfg.kill_rate_microcin) {}
@@ -239,37 +336,14 @@ Real FixReceptor::compute_kill_prob(const Agent& agent, Int agent_index, Real dt
 Real FixReceptor::compute_receptor_hazard(
     const Agent& agent, Real dt, const ReceptorDescriptor& descriptor,
     Real toxin_concentration, KillAssessment* diagnostics) const {
-  const Int receptor_index = to_underlying(descriptor.receptor);
-  Real ligand_concentration = 0.0;
-  if (descriptor.receptor == ReceptorType::BtuB
-      && cfg_.btuB_competitor_conc >= 0.0) {
-    ligand_concentration = cfg_.btuB_competitor_conc;
-  } else if (const Int ligand_index =
-                 sim_.chemical_field().find(descriptor.ligand_species);
-             ligand_index >= 0) {
-    ligand_concentration =
-        sim_.chemical_field().conc_global(ligand_index, agent.grid_cell)
-        * descriptor.ligand_scale;
-  }
-  const Real occupancy = toxin_occupancy(
-      toxin_concentration, ligand_concentration, cfg_.*descriptor.kd_toxin,
-      cfg_.*descriptor.kd_ligand, agent.receptor_expr[receptor_index],
-      agent.genome.toxin_affinity[receptor_index],
-      agent.genome.ligand_affinity[receptor_index]);
-  Real immunity_factor = 1.0;
-  for (const auto& bi : agent.genome.bi_loci) {
-    if (bi.target == descriptor.receptor) {
-      const Real candidate =
-          cfg_.immunity_factor * bi.immunity_binding_affinity;
-      immunity_factor = std::min(immunity_factor, candidate);
-    }
-  }
+  const ReceptorOccupancyResult occ = compute_competitive_receptor_occupancy(
+      sim_, cfg_, agent, descriptor.receptor, toxin_concentration, false);
   const Real kill_rate = descriptor.receptor == ReceptorType::CirA
       ? active_cira_kill_rate_
       : cfg_.*descriptor.kill_rate;
-  const Real hazard = kill_rate * occupancy * immunity_factor * dt;
+  const Real hazard = kill_rate * occ.shielded_occupancy * dt;
   if (diagnostics != nullptr) {
-    diagnostics->occupancy[descriptor.diagnostic_index] = occupancy;
+    diagnostics->occupancy[descriptor.diagnostic_index] = occ.occupancy;
     diagnostics->hazard[descriptor.diagnostic_index] = hazard;
   }
   return hazard;
@@ -280,18 +354,8 @@ Real FixReceptor::toxin_occupancy(Real tox_conc, Real ligand_conc,
                                    Real receptor_expr,
                                    Real toxin_aff,
                                    Real ligand_aff) const {
-  // Partial resistance scales the effective Kd values:
-  //   - Low toxin_aff  → higher effective Kd_tox (toxin binds worse)
-  //   - Low ligand_aff → higher effective Kd_ligand (ligand binds worse)
-  Real eff_kd_tox    = kd_tox    / std::max(toxin_aff,  1.0e-6);
-  Real eff_kd_ligand = kd_ligand / std::max(ligand_aff, 1.0e-6);
-
-  // Competitive binding: Michaelis-Menten with competitive inhibition
-  Real competitive_factor = 1.0 + ligand_conc / eff_kd_ligand;
-  Real apparent_kd = eff_kd_tox * competitive_factor;
-
-  // Occupancy = receptor_expr * [Tox] / (Kd_app + [Tox])
-  return receptor_expr * tox_conc / (apparent_kd + tox_conc);
+  return competitive_toxin_occupancy(tox_conc, ligand_conc, kd_tox, kd_ligand,
+                                     receptor_expr, toxin_aff, ligand_aff);
 }
 
 }  // namespace gutibm

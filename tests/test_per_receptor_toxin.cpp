@@ -165,7 +165,7 @@ void test_nuclease_cross_induction_is_specific_and_immune() {
   BacteriocinConfig cfg;
   cfg.sos_basal_rate = 0.0;
   cfg.sos_lysis_prob = 0.0;
-  cfg.sos_cross_induction_rate = 1.0e3;
+  cfg.sos_cross_induction_rate_per_occ = 5.0e-4;
 
   auto sim = make_tiny_sim();
   Vec3 pos = {50e-6, 50e-6, 25e-6};

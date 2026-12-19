@@ -184,7 +184,7 @@ SENSITIVE = {"type": 2, "count": 60, "mu_max": 5.5e-4,
 KILL_NULL_OVERRIDES = {
     "kill_rate_colicin": 0.0,
     "kill_rate_microcin": 0.0,
-    "sos_cross_induction_rate": 0.0,
+    "sos_cross_induction_rate_per_occ": 0.0,
 }
 
 # Non-BtuB receptor comparators must NEVER use ColE1 (which also binds BtuB).

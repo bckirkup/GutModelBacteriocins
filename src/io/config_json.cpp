@@ -1263,11 +1263,12 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("prophage.k_spont", cfg.prophage.k_spont);
   real_key("prophage.k_max_damage", cfg.prophage.k_max_damage);
   real_key("prophage.K_damage", cfg.prophage.K_damage);
+  real_key("prophage.K_occ_nuclease", cfg.prophage.K_occ_nuclease);
   real_key("prophage.hill_n", cfg.prophage.hill_n);
   real_key("prophage.damage_stimulus", cfg.prophage.damage_stimulus);
   real_key("prophage.nuclease_damage_weight",
            cfg.prophage.nuclease_damage_weight);
-  real_key("prophage.ros_damage_weight", cfg.prophage.ros_damage_weight);
+  real_key("prophage.ros_hazard_scale", cfg.prophage.ros_hazard_scale);
   real_key("prophage.lysis_delay_s", cfg.prophage.lysis_delay_s);
   real_key("prophage.virion_burst_size", cfg.prophage.virion_burst_size);
   real_key("prophage.D_virion", cfg.prophage.D_virion);
@@ -1348,7 +1349,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("D_free_colicin", cfg.fixes.bacteriocin.D_free_colicin);
   real_key("burst_release_tau", cfg.fixes.bacteriocin.burst_release_tau);
   real_key("microcin_mu_penalty", cfg.fixes.bacteriocin.microcin_mu_penalty);
-  real_key("sos_cross_induction_rate", cfg.fixes.bacteriocin.sos_cross_induction_rate);
+  real_key("sos_cross_induction_rate_per_occ",
+           cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ);
   real_key("bacteriocin.sos_lysis_delay_mean_s",
            cfg.fixes.bacteriocin.sos_lysis_delay_mean_s);
   real_key("bacteriocin.sos_lysis_delay_cv",

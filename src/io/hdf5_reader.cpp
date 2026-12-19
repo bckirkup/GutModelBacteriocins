@@ -490,6 +490,42 @@ HDF5CheckpointMetadata read_metadata(hid_t file, const std::string& step) {
             meta.cumulative_events.sos_nuclease_cross_induction_rate);
   read_rate("cumulative_sos_ros_rate",
             meta.cumulative_events.sos_ros_rate);
+  read_rate("sos_eligible_bacterium_seconds",
+            meta.interval_events.sos_eligible_bacterium_seconds);
+  read_rate("sos_basal_expected_events",
+            meta.interval_events.sos_basal_expected_events);
+  read_rate("sos_post_division_expected_events",
+            meta.interval_events.sos_post_division_expected_events);
+  read_rate("sos_nuclease_cross_expected_events",
+            meta.interval_events.sos_nuclease_cross_expected_events);
+  read_rate("sos_ros_expected_events",
+            meta.interval_events.sos_ros_expected_events);
+  read_rate("prophage_spontaneous_expected_events",
+            meta.interval_events.prophage_spontaneous_expected_events);
+  read_rate("prophage_nuclease_expected_events",
+            meta.interval_events.prophage_nuclease_expected_events);
+  read_rate("prophage_ros_expected_events",
+            meta.interval_events.prophage_ros_expected_events);
+  read_rate("prophage_exogenous_expected_events",
+            meta.interval_events.prophage_exogenous_expected_events);
+  read_rate("cumulative_sos_eligible_bacterium_seconds",
+            meta.cumulative_events.sos_eligible_bacterium_seconds);
+  read_rate("cumulative_sos_basal_expected_events",
+            meta.cumulative_events.sos_basal_expected_events);
+  read_rate("cumulative_sos_post_division_expected_events",
+            meta.cumulative_events.sos_post_division_expected_events);
+  read_rate("cumulative_sos_nuclease_cross_expected_events",
+            meta.cumulative_events.sos_nuclease_cross_expected_events);
+  read_rate("cumulative_sos_ros_expected_events",
+            meta.cumulative_events.sos_ros_expected_events);
+  read_rate("cumulative_prophage_spontaneous_expected_events",
+            meta.cumulative_events.prophage_spontaneous_expected_events);
+  read_rate("cumulative_prophage_nuclease_expected_events",
+            meta.cumulative_events.prophage_nuclease_expected_events);
+  read_rate("cumulative_prophage_ros_expected_events",
+            meta.cumulative_events.prophage_ros_expected_events);
+  read_rate("cumulative_prophage_exogenous_expected_events",
+            meta.cumulative_events.prophage_exogenous_expected_events);
   if (link_exists(file, events + "interval_start_step")) {
     meta.event_window_start_step =
         read_scalar<int32_t>(file, events + "interval_start_step", H5T_NATIVE_INT32);

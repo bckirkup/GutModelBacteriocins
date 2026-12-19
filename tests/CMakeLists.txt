@@ -257,6 +257,8 @@ gutibm_add_test(quorum_sensing test_quorum_sensing.cpp LABELS "unit")
 gutibm_add_test(prophage test_prophage.cpp
   LABELS "unit;integration"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+gutibm_add_test(fix_prophage_btub_shielding test_fix_prophage_btub_shielding.cpp
+  LABELS "unit")
 gutibm_add_test(immigration test_immigration.cpp LABELS "unit")
 
 # Scaling benchmark smoke (issue #55) — modest agent counts for CI.

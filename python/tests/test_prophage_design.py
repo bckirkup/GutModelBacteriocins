@@ -84,7 +84,7 @@ def test_cole2_kill_null_is_damage_negative_carriage_matched_control() -> None:
     assert cfg["initial_strains"][0]["plasmids"] == ["ColE2"]
     assert cfg["kill_rate_colicin"] == pytest.approx(0.0)
     assert cfg["kill_rate_microcin"] == pytest.approx(0.0)
-    assert cfg["sos_cross_induction_rate"] == pytest.approx(0.0)
+    assert cfg["sos_cross_induction_rate_per_occ"] == pytest.approx(0.0)
     assert cfg["prophage"]["nuclease_damage_weight"] == pytest.approx(0.0)
     assert meta["carriage_matched_kill_null"] is True
     assert meta["sublethal_dnase_probe"] is False
@@ -97,7 +97,7 @@ def test_sublethal_dnase_probe_is_distinct_from_true_kill_null() -> None:
     cfg, meta = _config(design, "cole2_sublethal_dnase")
 
     assert cfg["kill_rate_colicin"] == pytest.approx(0.0)
-    assert cfg["sos_cross_induction_rate"] == pytest.approx(0.0)
+    assert cfg["sos_cross_induction_rate_per_occ"] == pytest.approx(0.0)
     assert cfg["prophage"]["nuclease_damage_weight"] == pytest.approx(1.0)
     assert meta["carriage_matched_kill_null"] is False
     assert meta["sublethal_dnase_probe"] is True

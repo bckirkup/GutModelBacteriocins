@@ -35,20 +35,22 @@ struct ProphageConfig {
   Real lysogen_prevalence_init = 0.8;
   Real active_inducible_fraction = 0.375;
 
-  // Spontaneous + SOS/DNA-damage Hill induction hazard per active lysogen:
-  //   h_ind(D) = k_spont + k_max_damage * (D^hill_n / (K_damage^hill_n + D^hill_n))
-  Real k_spont = 1.2e-7;       // spontaneous induction hazard (1/s)
-  Real k_max_damage = 1.0e-3;  // max DNA-damage induction hazard (1/s)
-  Real K_damage = 1.0e-6;      // Hill half-saturation damage signal
-  Real hill_n = 2.0;           // Hill cooperativity exponent
+  // Spontaneous + DNA-damage / SOS induction hazard per active lysogen (all 4
+  // channels strictly in 1/s):
+  //   h_spontaneous = k_spont
+  //   h_nuclease    = k_max_damage * Hill(theta_nuc; K_occ_nuclease, hill_n)
+  //   h_ros         = ros_hazard_scale * max(ros_induction_rate, 0)
+  //   h_exogenous   = k_max_damage * Hill(damage_stimulus; K_damage, hill_n)
+  Real k_spont = 1.2e-7;         // spontaneous induction hazard (1/s)
+  Real k_max_damage = 1.0e-3;    // max Hill DNA-damage induction hazard (1/s)
+  Real K_damage = 1.0e-6;        // dimensionless Hill half-saturation for exogenous damage_stimulus
+  Real K_occ_nuclease = 0.50;    // dimensionless Hill half-saturation for nuclease occupancy theta_nuc
+  Real hill_n = 2.0;             // Hill cooperativity exponent
 
-  // DNA-damage signal weights:
-  //   D = damage_stimulus
-  //       + nuclease_damage_weight * local_nuclease_exposure
-  //       + ros_damage_weight * ros_induction_rate
-  Real damage_stimulus = 0.0;
-  Real nuclease_damage_weight = 1.0;
-  Real ros_damage_weight = 1.0;
+  // Channel weights / scales:
+  Real damage_stimulus = 0.0;         // dimensionless exogenous stress test driver
+  Real nuclease_damage_weight = 1.0;  // dimensionless multiplier on summed shielded nuclease occupancy
+  Real ros_hazard_scale = 1.0;        // dimensionless multiplier on ROS linear hazard (1/s)
 
   // Latent lysis delay after induction (s); 0.0 = immediate lysis in step
   Real lysis_delay_s = 0.0;
@@ -64,7 +66,25 @@ struct ProphageConfig {
   std::string adsorption_receptor = "none";  // "none" (constitutive) or ReceptorType name
 };
 
-// Pure Hill induction hazard evaluation (1/s) for unit tests and CPU/GPU parity.
+// Dimensionally homogeneous four-channel prophage induction hazard breakdown (1/s).
+struct ProphageHazardBreakdown {
+  Real theta_nuc = 0.0;      // dimensionless weighted shielded nuclease occupancy
+  Real h_spontaneous = 0.0;  // 1/s
+  Real h_nuclease = 0.0;     // 1/s
+  Real h_ros = 0.0;          // 1/s
+  Real h_exogenous = 0.0;    // 1/s
+
+  [[nodiscard]] Real total() const {
+    return h_spontaneous + h_nuclease + h_ros + h_exogenous;
+  }
+};
+
+// Pure four-channel induction hazard evaluation (1/s) for unit tests and CPU/GPU parity.
+[[nodiscard]] ProphageHazardBreakdown evaluate_prophage_hazard_breakdown(
+    Real theta_nuc, Real ros_rate_per_s, Real d_exo,
+    const ProphageConfig& cfg);
+
+// Pure exogenous Hill induction hazard evaluation (1/s) for unit tests.
 [[nodiscard]] Real prophage_hill_induction_hazard(Real damage_signal,
                                                   const ProphageConfig& cfg);
 
@@ -79,9 +99,9 @@ class FixProphage : public Fix {
   void init() override;
   void compute(Real dt) override;
 
-  // Compute local DNA-damage / SOS driver signal D for one agent.
-  [[nodiscard]] Real compute_damage_signal(const Agent& agent,
-                                           Int agent_index) const;
+  // Compute dimensionally homogeneous four-channel induction hazard breakdown (1/s).
+  [[nodiscard]] ProphageHazardBreakdown compute_hazard_breakdown(
+      const Agent& agent, Int agent_index) const;
 
   // Total free virions currently stored across owned voxels of species::VIRION.
   [[nodiscard]] static Real total_virions_in_field(const Simulation& sim);
