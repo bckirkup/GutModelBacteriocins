@@ -16,6 +16,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from prepare_core_factorial import PACKAGE, SHARD_ORDER
 from submit_canary import (
     REPO as CANARY_REPO,
@@ -32,8 +34,6 @@ from submit_canary import (
     submit_array,
     verify_image_revision,
 )
-
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
 
@@ -137,9 +137,16 @@ def choose_prefix_root(override: str | None, existing: dict[str, Any], key: str,
     return checked_override or default
 
 
-def validate_existing_execution_settings(existing: dict[str, Any], image: str, job_queue: str, job_definition: str) -> None:
+def validate_existing_execution_settings(
+    existing: dict[str, Any],
+    image: str,
+    job_queue: str,
+    job_definition: str,
+    *,
+    ecr: Any | None = None,
+) -> dict[str, Any] | None:
     if not existing:
-        return
+        return None
     expected = {
         "image": image,
         "job_queue": job_queue,
@@ -152,6 +159,9 @@ def validate_existing_execution_settings(existing: dict[str, Any], image: str, j
             + ",".join(mismatched)
             + "; use a distinct --aws-record for a separate campaign"
         )
+    if ecr is not None:
+        return verify_archival_ecr_image(ecr, str(existing["image"]))
+    return None
 
 
 def default_prefixes(short_sha: str, run_id: str) -> tuple[str, str, str]:
@@ -360,9 +370,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     _reject_live_shard_overlap(shards, existing)
     prior_shards = dict(existing.get("shards", {}))
     initial_shard_names = set(prior_shards) | set(shards)
+    if args.dry_run:
+        archival = verify_archival_ecr_image(ecr, args.image)
+    else:
+        archival = verify_image_revision(ecr, args.image, sha)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
-    validate_existing_execution_settings(existing, args.image, args.job_queue, job_definition)
+    validate_existing_execution_settings(existing, args.image, args.job_queue, job_definition, ecr=ecr)
     record = {
+        "archival_tags": archival["archival_tags"],
         "array_job_id": None,
         "array_size": sum(int(manifest["shards"][name]["array_size"]) for name in initial_shard_names),
         "authorization": manifest.get("authorization"),
@@ -382,8 +397,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "shards": prior_shards,
         "submitted_at_epoch": existing.get("submitted_at_epoch"),
     }
-    if not args.dry_run:
-        verify_image_revision(ecr, args.image, sha)
     for shard_name in shards:
         record["shards"][shard_name] = _submit_core_shard(
             args=args,

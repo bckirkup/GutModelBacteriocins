@@ -19,6 +19,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from gut_ibm_tools.ecr_guard import CANONICAL_ECR_IMAGE_RE, verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
@@ -37,7 +38,7 @@ ACCEPTED_PACKAGES = {
 }
 ATTEMPT_TIMEOUT_SECONDS = 21600
 MAX_CANARY_ARRAY_SIZE = 1000
-SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+SHA256_IMAGE_RE = CANONICAL_ECR_IMAGE_RE
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -159,10 +160,12 @@ def image_revision(ecr: Any, image: str) -> str:
     return str(labels.get("org.opencontainers.image.revision") or "")
 
 
-def verify_image_revision(ecr: Any, image: str, execution_sha: str) -> None:
+def verify_image_revision(ecr: Any, image: str, execution_sha: str) -> dict[str, Any]:
+    archival = verify_archival_ecr_image(ecr, image)
     revision = image_revision(ecr, image)
     if revision != execution_sha:
         raise ValueError(f"image revision {revision or 'missing'} does not match execution SHA {execution_sha}")
+    return archival
 
 
 def active_job_definitions(batch: Any, name: str) -> list[dict[str, Any]]:
@@ -460,10 +463,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     checkpoint_prefix = checked_prefix(args.checkpoint_s3_prefix or default_checkpoint, "checkpoint prefix")
     batch, s3, ecr = aws_clients()
     array_size = validated_array_size(manifest)
+    if args.dry_run:
+        archival = verify_archival_ecr_image(ecr, args.image)
+    else:
+        archival = verify_image_revision(ecr, args.image, sha)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
     job_kind = canary_job_kind(str(manifest.get("package")))
     job_name = f"spec14-prophage-{job_kind}-{short_sha}"
     record = {
+        "archival_tags": archival["archival_tags"],
         "array_job_id": None,
         "array_size": array_size,
         "attempt_timeout_seconds": ATTEMPT_TIMEOUT_SECONDS,
@@ -483,7 +491,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "submitted_at_epoch": None,
     }
     if not args.dry_run:
-        verify_image_revision(ecr, args.image, sha)
         uploaded = upload_inputs(s3, args.package_dir, input_prefix, manifest)
         verified = count_inputs(s3, input_prefix)
         if uploaded != array_size or verified != array_size:

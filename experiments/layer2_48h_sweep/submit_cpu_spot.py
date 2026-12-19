@@ -28,6 +28,7 @@ sys.path.insert(0, str(REPO / "python"))
 sys.path.insert(0, str(REPO / "experiments/prophage_biocontainment"))
 
 import submit_canary
+from gut_ibm_tools.ecr_guard import CANONICAL_ECR_IMAGE_RE, verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 _LAYER2_PREPARE_SPEC = importlib.util.spec_from_file_location("layer2_48h_prepare", ROOT / "prepare.py")
@@ -51,7 +52,7 @@ HORIZON_S = 172800.0
 ATTEMPT_TIMEOUT_SECONDS = 43200
 JOB_VCPUS = 2
 JOB_MEMORY_MB = 3500
-SHA256_IMAGE_RE = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+SHA256_IMAGE_RE = CANONICAL_ECR_IMAGE_RE
 FULL_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}")
 SAFE_TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 RUNTIME_EQUIVALENCE_PATHS = [
@@ -176,6 +177,7 @@ def execution_sha() -> str:
 
 
 def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str) -> dict[str, Any]:
+    archival = verify_archival_ecr_image(ecr, image)
     revision = submit_canary.image_revision(ecr, image)
     exact = revision == execution_sha
     equivalent = exact or submit_canary.runtime_binary_equivalent(revision, execution_sha, RUNTIME_EQUIVALENCE_PATHS)
@@ -189,6 +191,7 @@ def verify_image_revision_or_equivalent(ecr: Any, image: str, execution_sha: str
         "image_revision_exact_execution_sha": exact,
         "image_revision_binary_equivalent_to_execution_sha": True,
         "runtime_equivalence_paths": RUNTIME_EQUIVALENCE_PATHS,
+        "archival_tags": archival["archival_tags"],
     }
 
 
@@ -476,8 +479,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         return {"queue_validation": queue_validation, "ready": True}
     if not args.image or not SHA256_IMAGE_RE.fullmatch(args.image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
-    image_identity = {"image_revision": "dry-run"}
-    if not args.dry_run:
+    if args.dry_run:
+        archival = verify_archival_ecr_image(ecr, args.image)
+        image_identity: dict[str, Any] = {
+            "image_revision": "dry-run",
+            "archival_tags": archival["archival_tags"],
+        }
+    else:
         image_identity = verify_image_revision_or_equivalent(ecr, args.image, sha)
     image_revision = str(image_identity["image_revision"])
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
@@ -498,6 +506,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "gpu_allowed": False,
         "horizon_s": HORIZON_S,
         "image": args.image,
+        "archival_tags": image_identity.get("archival_tags", []),
         "image_revision": image_revision,
         "image_revision_exact_execution_sha": image_identity.get("image_revision_exact_execution_sha"),
         "image_revision_binary_equivalent_to_execution_sha": image_identity.get("image_revision_binary_equivalent_to_execution_sha"),
