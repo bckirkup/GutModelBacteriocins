@@ -62,10 +62,11 @@ struct ScopedStagedCheckpoint {
   bool committed = false;
 
   explicit ScopedStagedCheckpoint(const std::filesystem::path& checkpoint_path) {
+    const std::filesystem::path configured_parent =
+        checkpoint_path.parent_path();
     const std::filesystem::path parent =
-        checkpoint_path.parent_path().empty()
-            ? std::filesystem::path(".")
-            : checkpoint_path.parent_path();
+        configured_parent.empty() ? std::filesystem::path(".")
+                                  : configured_parent;
     path = secure_temp_file_in(parent.string(), ".gutibm_l3_ckpt_");
   }
   ~ScopedStagedCheckpoint() {

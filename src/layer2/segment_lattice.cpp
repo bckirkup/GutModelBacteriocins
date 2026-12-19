@@ -491,6 +491,48 @@ void accumulate_live_census(const AgentPool& agents,
   if (outer >= occupancy_threshold) ++outer_occupied;
 }
 
+struct GenotypeCensusState {
+  SegmentEcologySummary& summary;
+  Int& inner_occupied;
+  Int& outer_occupied;
+  Real occupancy_threshold;
+};
+
+void accumulate_continuous_patch_census(const Patch& patch,
+                                        GenotypeCensusState& census) {
+  const Real pin = sum_vector(patch.n_inner_by_strain);
+  const Real pout = sum_vector(patch.n_outer_by_strain);
+  census.summary.inner_cells += pin;
+  census.summary.outer_cells += pout;
+  if (pin >= census.occupancy_threshold) ++census.inner_occupied;
+  if (pout >= census.occupancy_threshold) ++census.outer_occupied;
+  add_vector_scaled(census.summary.cells_by_strain, patch.n_inner_by_strain,
+                    1.0);
+  add_vector_scaled(census.summary.cells_by_strain, patch.n_outer_by_strain,
+                    1.0);
+}
+
+template <typename Lookup>
+void accumulate_genotype_census(
+    const std::vector<Patch>& patches,
+    const std::map<Int, LivePatchState>& live,
+    Real inner_depth_m,
+    const Lookup& strain_index,
+    GenotypeCensusState& census) {
+  for (const auto& patch : patches) {
+    if (!patch.live) {
+      accumulate_continuous_patch_census(patch, census);
+      continue;
+    }
+    const auto it = live.find(patch.id);
+    if (it == live.end()) continue;
+    accumulate_live_census(it->second.sim->agents(), inner_depth_m,
+                           strain_index, census.occupancy_threshold,
+                           census.summary, census.inner_occupied,
+                           census.outer_occupied);
+  }
+}
+
 [[nodiscard]] PatchStepContext build_patch_step_context(
     const Layer2Config& c,
     Real dt,
@@ -1277,24 +1319,9 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
     const auto strain_index = [this](Int strain_type) {
       return strain_index_for_type(strain_type);
     };
-    for (const auto& patch : patches_) {
-      if (!patch.live) {
-        const Real pin = sum_vector(patch.n_inner_by_strain);
-        const Real pout = sum_vector(patch.n_outer_by_strain);
-        summary.inner_cells += pin;
-        summary.outer_cells += pout;
-        if (pin >= occ_thresh) ++inner_occ;
-        if (pout >= occ_thresh) ++outer_occ;
-        add_vector_scaled(summary.cells_by_strain, patch.n_inner_by_strain, 1.0);
-        add_vector_scaled(summary.cells_by_strain, patch.n_outer_by_strain, 1.0);
-        continue;
-      }
-      if (const auto it = live_.find(patch.id); it != live_.end()) {
-        accumulate_live_census(it->second.sim->agents(), inner_depth_m,
-                               strain_index, occ_thresh, summary, inner_occ,
-                               outer_occ);
-      }
-    }
+    GenotypeCensusState census{summary, inner_occ, outer_occ, occ_thresh};
+    accumulate_genotype_census(patches_, live_, inner_depth_m, strain_index,
+                               census);
   } else {
     const SegmentObservables obs = observables();
     summary.outer_cells = static_cast<Real>(obs.patch_cells);
