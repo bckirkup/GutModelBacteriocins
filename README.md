@@ -42,6 +42,10 @@ The simulation targets **10⁶–10⁷** discrete cells by:
 
 See [docs/SCALING.md](docs/SCALING.md) for benchmark scripts, memory budgets, and recommended `use_fmm` / MPI settings.
 
+### Multiscale and assay surfaces
+
+Layer 2/3 multiscale components now include opt-in PatchTableV2 surrogate loading, 2D patch lattices, genotype-aware tabulated ecology, dual-zone 150 µm mucus, lean microscopy snapshots, and Layer-3 region/stratum interface exports. Track D adds controlled in-vitro surfaces: well-mixed bulk carbon/carbon2, asynchronous founder cell cycles, bacteriocin dilution washout, exogenous filtrate, global mixing, and per-strain growth costs. These are opt-in model variants, not default physiology. Canonical implementation state and validation boundaries: [docs/MULTISCALE_REDESIGN_TRACKS.md](docs/MULTISCALE_REDESIGN_TRACKS.md).
+
 ### The Advective Double-Bind (EARI) / Combinatorial Washout Trap (VADI)
 
 Immigrant strains entering a resident's bacteriocin "comet-tail" face an
@@ -89,6 +93,8 @@ Optional continuum fields coupled to metabolism and QSSA:
 | Mucin | `mucin.enabled` | Glycoprotein field, goblet secretion, liberation kinetics |
 | Protease | `protease.enabled` | First-order colicin decay (per-plasmid half-lives) |
 | z-gradients | `carbon_z_gradient`, … | Epithelium-to-lumen nutrient profiles |
+| Bulk/private carbon | `carbon.bulk_chemostat_mode`, `carbon2.enabled` | Opt-in well-mixed chemostat and secondary private substrate assay modes |
+| Bacteriocin washout/filtrate | `bacteriocin.couple_dilution_washout`, `bacteriocin.exogenous_conc.*` | Opt-in chemostat soluble-toxin washout and uniform cell-free filtrate backgrounds |
 
 ### Toxin Biophysics
 
@@ -225,6 +231,8 @@ with GutIBMData("output.h5") as data:
     print(f"Resident retention:  {genomic['resident_retention']:.1%}")
 ```
 
+The typed assay forward operators in `python/gut_ibm_tools/forward_ops/` are the canonical boundary for microscopy, detection/censoring, hierarchy, and unit-safe assay comparisons. See [docs/ADVISORY_FORWARD_OPERATORS.md](docs/ADVISORY_FORWARD_OPERATORS.md).
+
 **CLI tools:**
 
 ```bash
@@ -263,6 +271,8 @@ Parallel HDF5 when built with MPI. Checkpoint groups support restart (including 
 | Comet-tail asymmetry | > 1.5 | EARI/VADI advection models |
 | Hopkins statistic | > 0.7 | Spatial clustering (VADI §75) |
 
+These are target estimands, not current validated performance. The locked-physics held-out scorecard in `experiments/adv015_held_out_scoring/HELD_OUT_LOCKED_READOUT.md` currently reports several mucosal-abundance and spatial-enrichment failures and explicit scope mismatches; use it before claiming validation.
+
 Short CI runs use finite-value, bounds, liveness, and FISH relationship checks
 instead of stored expected values:
 `bash scripts/validate_eari_vadi.sh`
@@ -276,16 +286,17 @@ src/
   diffusion/      Green's function kernels, QSSA solver, Barnes–Hut FMM
   fixes/          Biological rule modules (10 Fix plugins)
   genome/         Lineage tracker, plasmid library, founder genotypes
-  layer2/         Spec 13 Layer-2 MucusSegment, patch table, live patches, pulses
-  layer3/         Spec 13 Layer-3 ColonicChain and LumenCompartment multi-segment dynamics
+  layer2/         Spec 13 Layer-2 MucusSegment, PatchTable/V2, lattice, live patches, microscopy snapshots
+  layer3/         Spec 13 Layer-3 ColonicChain, LumenCompartment, interface contract, checkpoints
   io/             HDF5 reader/writer, JSON input parser
   gpu/            Optional CUDA kernels
 python/
-  gut_ibm_tools/  HDF5 reader, analysis, validation, batch runner, FISH/pellet models, AWS helpers
+  gut_ibm_tools/  HDF5 reader, analysis, validation, batch runner, FISH/pellet models, forward operators, AWS helpers
 examples/         Scenario JSON + batch manifests
 scripts/          CI helpers (validate, smoke, parity, scaling benchmark)
 tests/            CTest unit/integration/MPI/GPU targets
-docs/             Mechanisms, parameters, API, batch runner, scaling, multiscale
+docs/             Mechanisms, parameters, API, batch runner, scaling, multiscale/readout boundaries
+data/             Versioned JSON schemas (currently PatchTableV2 schema; no calibrated production table artifact)
 ```
 
 ## Documentation
@@ -300,6 +311,8 @@ docs/             Mechanisms, parameters, API, batch runner, scaling, multiscale
 | [docs/API.md](docs/API.md) | C++ and Python class/function reference |
 | [docs/SCALING.md](docs/SCALING.md) | Agent-count benchmarks and profiling |
 | [docs/SPEC13_MULTISCALE.md](docs/SPEC13_MULTISCALE.md) | Layer-2/Layer-3 multiscale colon simulation architecture |
+| [docs/MULTISCALE_REDESIGN_TRACKS.md](docs/MULTISCALE_REDESIGN_TRACKS.md) | Canonical Track A/D implementation state, measured readouts, and open validation boundaries |
+| [docs/ADVISORY_FORWARD_OPERATORS.md](docs/ADVISORY_FORWARD_OPERATORS.md) | Typed assay forward-operator architecture and unit/denominator rules |
 | [docs/SPEC14_PROPHAGE_MODULE.md](docs/SPEC14_PROPHAGE_MODULE.md) | Spec 14 temperate prophage module, virion ledger, and empirical hazard presets |
 | [docs/AWS_BATCH.md](docs/AWS_BATCH.md) | AWS Batch Spot + CUDA campaign deployment |
 | [EARI.md](EARI.md) | Eco-Advective Receptor Interference blueprint |

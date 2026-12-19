@@ -12,7 +12,7 @@ CUDA GPU acceleration for GutIBM (issue #33). OpenMP remains the CPU shared-memo
 | `chemistry_kernel.cu` | Agent O₂ respiration + VBF nutrient coupling (implicit carbon Monod, O₂, and iron sinks) |
 | `spatial_hash_kernel.cu` | Parallel cell-key assignment + CSR neighbor lists |
 | `diffusion_kernel.cu` | PCR tridiagonal solver for backward-Euler directional diffusion (x/y periodic, z bounded) + Route-B device delivery |
-| `fmm_far_kernel.cu` | FMM local-expansion far-field grid deposit (when M2L locals ready) |
+| `fmm_far_kernel.cu` | Device-resident FMM far-field grid deposit: dense local expansion plus residual U-list, or direct stack-based octree multipole traversal when locals are not ready |
 | `receptor_kernel.cu` | Receptor competitive-binding kill probability on device |
 | `prophage_kernel.cu` | Spec 14 temperate prophage DNA-damage Hill induction hazard and per-voxel competing-rate virion adsorption |
 | `mechanics_kernel.cu` | Overdamped Stokes Hertzian repulsion + EPS adhesion via CSR neighbor lists (including shared host/device CDI corpse participation predicate) |
@@ -29,7 +29,7 @@ Host-side facades: `device.cpp`, `dispatch.cpp`, `chemistry_pipeline.cpp`, `gree
 4. Reaction integration, implicit diffusion (including Route-B device delivery for replicated single-rank lines ≤ 512), and boundaries on device
 5. Device-resident stepping keeps `d_conc_` and `d_reac_` on device across consecutive GPU steps between output dumps and stages unavoidable transfers through RAII `PinnedHostBuffer<T>` (`h2d_bytes`, `d2h_bytes`, and `pinned_staging_active` in `GpuProfile` and `/run_provenance/`; PR #493)
 
-A dedicated `cudaStream_t` from `gpu_compute_stream()` serializes chemistry kernels without per-kernel device-wide syncs. QSSA near-field superposition runs on GPU via `gpu_superpose_to_device`; FMM far-field uses `fmm_far_kernel.cu` when dense M2L locals are ready (trees with >256 nodes fall back to CPU `traverse_far`).
+A dedicated `cudaStream_t` from `gpu_compute_stream()` serializes chemistry kernels without per-kernel device-wide syncs. QSSA near-field superposition runs on GPU via `gpu_superpose_to_device`; FMM far-field uses device-resident `fmm_far_kernel.cu` both when dense M2L locals are ready and when direct octree multipole traversal is required, across replicated and slab layouts.
 
 Chemical-field device mirrors use global y/z extents with a local x storage
 stride. In slab mode, only owned x cells are updated or included in scalar
@@ -54,7 +54,7 @@ When `GUTIBM_CUDA_AWARE_MPI=1` **and** the linked MPI library reports CUDA buffe
 
 Validation: `mpirun -np 2 ./test_cuda_aware_mpi_reaction` (device parity runs only when CUDA-aware MPI is detected). Broader MPI smoke: `bash scripts/run_mpi_scaling_smoke.sh`.
 
-Parity and production smoke: 24 `gpu`-labelled CTest targets (`ctest -L gpu`), including `gpu_smoke`, `qssa_gpu_parity`, `gpu_scaling_benchmark`, `spatial_hash_gpu_csr`, `mechanics_gpu_parity`, `gpu_feature_combinations`, `gpu_production_path`, `gpu_uptake_limit`, `gpu_prophage_parity`, `gpu_residency_audit`, `gpu_reaction_residency`, `mpi_gpu_multi_rank`, `cuda_aware_mpi_reaction`, plus `scripts/compare_gpu_parity.sh`.
+Parity and production smoke: 26 `gpu`-labelled CTest targets (`ctest -L gpu`), including `gpu_smoke`, `qssa_gpu_parity`, `gpu_scaling_benchmark`, `spatial_hash_gpu_csr`, `mechanics_gpu_parity`, `gpu_feature_combinations`, `gpu_production_path`, `gpu_uptake_limit`, `gpu_prophage_parity`, `gpu_residency_audit`, `gpu_reaction_residency`, `mpi_gpu_multi_rank`, `cuda_aware_mpi_reaction`, plus `scripts/compare_gpu_parity.sh`.
 
 ## Build
 
@@ -130,12 +130,12 @@ All GPU entry points return `false` or no-op when:
 2. `gpu_enabled` is false in config
 3. No CUDA device is available
 4. Grid line length exceeds the PCR shared-memory limit (nx/ny/nz > 1024 for standard diffusion, or > 512 for Route-B device delivery) — diffusion falls back to CPU
+5. A species uses solver features without device coverage, including luminal Robin boundaries or the stiff-sink coupled oxygen z solver — the diffusion solve falls back atomically to host rather than splitting species incorrectly
 
 The existing OpenMP/serial CPU implementations are used unchanged.
 
 ## Not Yet on GPU
 
-- Barnes-Hut FMM octree traversal (`use_fmm=true` far-field M2L is CPU tree-walk; L-eval on GPU when locals ready; #159)
 - Siderophore secretion, chelation, and ferric-enterobactin reimport remain deliberately host-side because they aggregate per-cell field chemistry (per-agent Fur receptor modulation and acetate overflow/scavenging run in the metabolism kernel)
 - Conjugation, mutation, receptor kill RNG
 - HDF5 checkpoint I/O

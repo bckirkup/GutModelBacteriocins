@@ -469,10 +469,20 @@ bash deploy/aws/09_ecr_retention.sh
 ```
 
 The policy expires untagged images after one day and retains the newest three
-`gputest-*` images. It deliberately leaves the digest-pinned runtime images
-used by campaign and practice provenance untouched. Rerun
+`gputest-*` images. **A Batch job definition pinning an immutable digest is not
+sufficient retention protection by itself**: if the only tag pointing at that
+digest is mutable/shared (for example `cuda`) and the tag is overwritten or
+removed, the digest becomes untagged and expiration-eligible even though Batch
+continues to reference it. Every campaign image must therefore carry a
+campaign-specific permanent tag attached to the exact digest, and preflight
+must validate both the digest and that permanent tag before submission. Rerun
 `deploy/aws/06_setup_devin_role.sh` afterward so the Devin role can prune
 future leftovers.
+
+Runtime-image dependency checks must run inside the executing image, not just
+on the operator host. Campaign images can omit shell utilities such as `jq`;
+checkpoint retention or manifest parsing that depends on them should use Python
+stdlib code or explicitly install/test the utility in the image before launch.
 
 ### Phase 1 — CUDA smoke on Batch (done Jul 2026)
 

@@ -2,7 +2,7 @@
 
 Living kanban for open work on [GutModelBacteriocins](https://github.com/bckirkup/GutModelBacteriocins).
 
-**Last updated:** 2026-11-22
+**Last updated:** 2026-12-19
 
 ## One-click setup (local)
 
@@ -30,33 +30,61 @@ This creates GitHub labels, milestones, a Projects v2 board, and links open issu
 
 ---
 
-## Current board state (Nov 2026 — Post–Cycle 2 Hardening)
+## Current board state (Dec 2026 — multiscale/in-vitro redesign wave)
 
-The Sep–Nov 2026 campaigns, Layer 2/3 multiscale architecture waves (#307–#473), and all Cycle 2 implementation PRs (**#484–#495**) are **merged**, closing the entire `#464–#483` Cycle 2 issue queue. Two issues remain open on GitHub:
+**Last board refresh:** 2026-12-19. The Dec 2026 implementation wave is merged
+through PR #590. The current canonical implementation/validation boundary is
+[`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md); older readouts
+may describe pre-fix or pre-interface engine states and must not be copied as
+current capability claims without checking the tree.
 
-### Open Issues (2 open as of 2026-11-22)
+### Open Issues (3 open as of 2026-12-19)
 
 | Issue | Track | Priority | Scope |
 | :--- | :--- | :--- | :--- |
-| #446 | Campaign Ops | `maintenance` | Campaign storage index (automated S3 collector) |
-| #159 | GPU FMM Far-Field | `backlog` | Sub-quadratic CPU M2L delivered in #164; full device-side octree traversal remains open |
+| #446 | Campaign Ops | maintenance | Campaign storage index (automated S3 collector) |
+| #579 | Sonar / Maintainability | important | Triage complexity findings introduced in PRs #559, #561, and #562 |
+| #580 | Process / Quality Gate | important | Harden the Sonar quality gate against new-code smell accumulation |
 
-### Done (Nov 2026 Cycle 2 wave — PRs #484–#495)
+### Done (Dec 2026 waves)
 
-| Issue(s) | Track | PR | Scope |
-| :--- | :--- | :--- | :--- |
-| #483 | Docs / Tracker Hygiene | #486 | Reconciled Spec 12/13 prose, project board, and legacy P6 issues (#155–#161) |
-| #482 | Campaign Governance | #485 | Stage D decision-record axis enforcement in `preflight.py` and HDF5 `container_image_digest` auth in `analyze.py` |
-| #471, #474, #481 | Observation & Analysis | #484 | Optical-slice `depth_window_m`, abundance-weighted retention, pellet/cage LOD censoring, and canonical division-wave slope/tail-median estimators |
-| #465, #476 | Spec 13 (`GAP-02` + I/O) | #487 | Multi-slot live patches, active `try_deposit`, split `sos_lysis`/`toxin_kill` ledger, and `segment_io.cpp` fixes |
-| #464, #468, #477 | Spec 14 & Bacteriocin | #488 | Per-division pair SOS normalization, `D_free_colicin` wiring, BtuB/B12 decoupling (`metabolism.b12_growth_essential`), and carriage-matched controls |
-| #467, #470 | Spec 13 & Oxygen BCs | #489 | Post-48h occupancy readout, 2×3 `reattach_p0` sensitivity, and Dirichlet/Robin O₂ BC presets |
-| #466, #469, #474 | Spec 13 Layer 2 | #491 | Configurable `live_physics_mode`, delivery alignment & wet-mass docs (`1,100 kg/m³`), and perturbation pulse schedules |
-| #470, #472, #479 | Metabolism, GPU & HDF5 | #490 | Implicit iron VBF sink, CUDA delivery/funded metabolism, bitwise checkpoint RNG replay (`hdf5_rng_replay`), and QSSA transient bounds |
-| Wave 2 hardening | Checkpoint & Layer 2/3 | #492 | Seed-fork RNG/tag hardening, live O₂/stride inheritance, and Layer-3 pulse/death checkpoint restore |
-| #478 | Numerics / QSSA | #495 | Hybrid Sturm-Liouville / Hankel wall-normal Peclet sealed kernel on CPU + CUDA GPU and `qssa.drift_envelope_policy=auto` |
-| #480 | HPC / GPU & MPI Memory | #493 | Pre-allocation `ChemicalField` multi-rank OOM guard (`auto_slab`/`error`/`warn`), lazy delivery vectors, device-resident GPU stepping, and `PinnedHostBuffer<T>` staging |
-| #475 | Spec 14 (`GAP-10`) | #494 | Default-off `FixProphage` temperate prophage carriage, DNA-damage Hill induction, virion PDE/adsorption ledger, CUDA parity, and human/murine presets |
+| PR range | Track | Scope |
+| :--- | :--- | :--- |
+| #527–#539 | Cycle 3 / prophage-core and Layer-3 remediation | Hygiene gates, prophage factorial/restart-output integrity, matched reruns/partial readouts, Layer-3 advisory/physiology corrections, ADV-023/ADV-026 interception, CirA audit, and validation-closure work |
+| #540–#555 | Assay/campaign validation and redesign groundwork | ADV-023 canary evidence, in-vitro/prophage coupling, forward operators, human-vivo/WS2A collection, Prophage Core v2 launch preparation, ADV-014/ADV-015 readouts, ADV-013 protocol packaging, and PatchTableV2 schema/calibration machinery |
+| #556–#567 | Track A Option B + Track D | Dual-zone mucus/stiff O2 positivity, PatchTableV2 loader, lattice and genotype-aware Layer 2, microscopy lean snapshots, live-slot checkpointing, Layer-3 interface contract, bulk chemostat/carbon2, exogenous filtrate, global mixing, growth multipliers, and immediate review fixes |
+| #581–#588 | Corrective hardening | CUDA/slab boundary hardening, dual-zone configuration validation, stiff-oxygen wall VBF realization, exogenous toxin residency coverage, and Sonar reliability/maintainability debt |
+| #590 | Campaign readout | Prophage Core v2 partial 188-arm readout with exact provenance/coverage accounting |
+
+### Done (Nov 2026 Cycle 2 wave — reference)
+
+| PRs | Scope |
+|-----|-------|
+| #484–#495 | Closed the `#464–#483` Cycle 2 queue: observation/LOD estimators, multi-slot live patches, BtuB/B12 and SOS corrections, perturbation pulses, checkpoint/RNG hardening, wall-normal Peclet kernels, replicated-memory/device-resident GPU hardening, and the default-off temperate-prophage module |
+
+### In Review
+
+_None_
+
+### Ready (recommended next bundles)
+
+| Item | Track | Priority | Gate |
+|-------|-------|----------|------|
+| #579/#580 Sonar complexity and quality-gate hardening | maintenance | high | Focused remediation PR; no behavior change except where complexity fixes expose a bug |
+| PatchTableV2 calibration/validation artifact | multiscale | high | Generate/reduce the 180-job table, validate schema and provenance, and document paired-seed capacity accuracy before any production `use_patch_table_v2` campaign |
+| ADV-013 operating-envelope/protocol re-audit | host-colicin selection | high | Re-read current post-PR-A4b/A5 tree; local smoke/canary evidence only, no Batch submission without explicit authorization |
+| TR-12 chemostat benchmark using Track D controls | in-vitro assay | high | Paired-seed local benchmark of bulk carbon/carbon2/washout/mixing before any campaign use |
+| Layer-3 longitudinal observability follow-up | multiscale | medium | Address depth-blind, per-strain-census, immigration/mutation, and acid-inhibition control limitations rather than treating ADV-014 structural proxies as empirical validation |
+
+### Backlog
+
+| Item | Track | Priority |
+|-------|-------|----------|
+| #446 campaign storage index collector | campaign ops | medium |
+| Prophage Core v2 continuation/completion decision | prophage campaign | high scientifically, blocked on explicit operations decision |
+| AWS Batch Spot/CUDA expansion and full-matrix T4 wall-clock remeasurement | infra/GPU | medium |
+| MPI/HPC validation `mpirun -np 8+` | mpi | low/manual HPC |
+| Tissue-realistic microscopy optics and assay conversion operators | forward ops | medium |
 
 ### Historical Jul/Aug 2026 summary
 
@@ -67,17 +95,17 @@ reason output, finite-rate epithelial delivery, carbon accounting, the RPS
 configuration surface, pI-driven transport, and the Pirt/metabolic-mode
 maintenance mechanisms.
 
-### In Review
+### Historical In Review (Jul/Aug 2026; closed)
 
 _None_
 
-### Ready (recommended next bundles)
+### Historical Ready (Jul/Aug 2026; superseded)
 
 | Issue | Title | Track | Priority |
 |-------|-------|-------|----------|
 | — | Delivery re-bracket after the maintenance-budget fix; see [density-limitation README §6](../experiments/density_limitation/README.md#6-next-experiment) | `track:campaign` | high |
 
-### Backlog
+### Historical Backlog (Jul/Aug 2026; superseded)
 
 | Issue | Title | Track | Priority |
 |-------|-------|-------|----------|
@@ -147,7 +175,6 @@ _No open P6 merge queue._
 
 | Don't combine | Reason |
 |---------------|--------|
-| #160 + #161 | Different subsystems (biology regression vs OpenMP RNG) | Resolved (#160 washout_trap, #161 openmp parity) |
 | Functional PRs + doc-only sweeps | Keep review scope narrow |
 
 ---

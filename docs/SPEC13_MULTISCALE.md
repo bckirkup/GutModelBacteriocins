@@ -30,10 +30,29 @@ twice in the body's reference list; reproduced as received.
 
 ## Status
 
-**Core Layer 2 and Layer 3 multiscale components and Cycle 2 extensions are implemented on `main` (as of 2026-11-22).**
-Specifically, `src/layer2/` (`MucusSegment`, `PatchTable`, `PatchType` Crypt/Proximal/Distal mechanics, contraction-driven fragment loss vs single-cell washout, luminal transport pool, multi-slot (`0..N`) live Layer-1 patch audit slots with active `try_deposit` and split `sos_lysis`/`toxin_kill` death ledgers via PR #487, configurable `live_physics_mode` crypt flow refugia / oxygen-ROS inheritance / delivery alignment and perturbation pulse schedules via PR #491/#492) and `src/layer3/` (`ColonicChain` and `LumenCompartment` across cecum, transverse, and descending colon with replicating anaerobic luminal populations, daily washout purges, `flora_density_cfu_ml = 1.0e8 CFU/mL` observation denominators, post-48h occupancy readouts & `reattach_p0` sensitivity via PR #489, and pulse/death checkpoint restore via PR #492) plus fecal-pellet/cage LOD censoring (`gut_ibm_tools.pellet_observation`, PR #484) are shipped and validated across `analysis/spec13_occupancy/`, `analysis/spec13_gradient/`, and `analysis/spec13_placement/`. See [`open_gaps_and_validation_matrix.csv`](open_gaps_and_validation_matrix.csv) and [`SPEC13_14_MODEL_AUDIT.md`](SPEC13_14_MODEL_AUDIT.md).
+**Core Layer 2/Layer 3 multiscale components are implemented on `main` as of
+2026-12-19, including the Track A Option B interface surfaces merged in
+PRs #555-#567.** The original Spec-13 baseline remains present: `MucusSegment`,
+`PatchTable`/`PatchType` mechanics, contraction fragments versus single-cell
+washout, multi-slot live Layer-1 audit patches, and `ColonicChain` with regional
+luminal populations and checkpoint restart. Option B adds opt-in smooth
+inner/outer mucus barriers, a 2D patch lattice, PatchTableV2 genotype-aware
+tabulated ecology, lean microscopy snapshots, live-slot checkpoint persistence,
+and the Layer-2 -> Layer-3 stratum/interface contract.
 
-*(Note: the historical gap-mapping table immediately below reflects the pre-implementation baseline at the time `SPEC13_IMPLEMENTATION_REVIEW.md` was drafted; consult `docs/SPEC13_14_MODEL_AUDIT.md` for current line-pinned file coverage.)*
+The authoritative current implementation and validation boundary is
+[`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md), not this
+historical spec body. In particular, PatchTableV2 schema and calibration
+machinery are shipped but no calibrated production table artifact is committed;
+explicit Layer-1 mechanism keys remain dead knobs in a purely tabulated
+segment/chain; and depth-resolved microscopy scoring requires lean snapshots or
+live-patch output rather than aggregate chain CSV rows. For older
+pre-implementation line mappings, consult [`SPEC13_14_MODEL_AUDIT.md`](SPEC13_14_MODEL_AUDIT.md).
+
+*(Note: the historical gap-mapping table immediately below reflects the
+pre-implementation baseline at the time `SPEC13_IMPLEMENTATION_REVIEW.md` was
+drafted; consult `docs/SPEC13_14_MODEL_AUDIT.md` for that audit and
+`docs/MULTISCALE_REDESIGN_TRACKS.md` for current shipped behavior.)*
 
 ## What already exists that the spec's layers map onto
 

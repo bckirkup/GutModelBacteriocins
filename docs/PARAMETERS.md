@@ -173,6 +173,7 @@ With `wavelength = 0`, the spatial phase offset is omitted (uniform oscillation 
 | `carbon_z_gradient` | true | — | Config file key for carbon gradient |
 | `carbon_z_lambda` | 25e-6 | m | Config file key for carbon decay length |
 | `carbon.boundary_conc` / `carbon_boundary_conc` | 5e-3 | mol/m³ | Epithelial carbon concentration; also sets the z-gradient reference amplitude by default |
+| `carbon.initial_conc` / `carbon_initial_conc` | follows `carbon.boundary_conc` | mol/m³ | Optional explicit initial carbon concentration; also the initial bulk value in chemostat mode |
 | `carbon.z_amplitude` / `carbon_z_amplitude` | unset (follows `carbon.boundary_conc`) | mol/m³ | Optional explicit z-gradient reference amplitude override; leaves the epithelial boundary concentration unchanged |
 | `carbon.epithelial_boundary` / `carbon_epithelial_boundary` | `dirichlet` | — | Epithelial z=0 mode: fixed concentration, Robin delivery, or fixed flux |
 | `carbon.epithelial_transfer_coeff` / `carbon_epithelial_transfer_coeff` | 0 | m/s | Robin mass-transfer coefficient `k` |
@@ -234,7 +235,9 @@ Nutrients and small molecules use backward-Euler directional splitting in `Chemi
 | Mucin | immobile polymer field | no |
 | Bacteriocins | analytical QSSA Green's functions | no grid diffusion |
 
-`ChemicalSpec.diffusion_enabled` is currently a programmatic species property rather than an input-file key. Reactions from rank-local agents are summed with `MPI_Allreduce` before the shared VBF coupling and diffusion solve. CUDA runs apply diffusion on the host and synchronize the resulting concentrations back to the device.
+`ChemicalSpec.diffusion_enabled` is currently a programmatic species property rather than an input-file key. Reactions from rank-local agents are summed with `MPI_Allreduce` before the shared VBF coupling and diffusion solve. CUDA builds can execute the standard directional diffusion path on device; the host path is still used automatically for solver features without device coverage, including luminal Robin boundaries and the stiff-sink coupled oxygen solver. Concentration residency and host/device parity are covered by the `gpu_diffusion`, `gpu_chemical_field`, and residency-audit CTest targets.
+
+When oxygen delivery and a stiff VBF sink are active, the oxygen z solve couples diffusion, epithelial boundary exchange, VBF sink, and implicit first-order agent demand in one nonnegative column solve instead of splitting those sinks across directional passes. This is an automatic solver path, not a user-facing mode; it preserves the legacy solver outside its activation envelope. See [`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md).
 
 ---
 
@@ -614,6 +617,38 @@ The acid-inhibition `Ki` above is expressed in undissociated acetate units
 See `experiments/advisory_cycle1_phase3/PHASE3_LEDGER.md` for the quantified acetate vs
 propionate-class sensitivity sweep.
 
+### In-vitro culture and secondary-substrate controls (Track D)
+
+These controls emulate chemostat/plate assay conditions. They are opt-in assay
+surfaces and are not physiological defaults; see
+[`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md) for the full
+implementation/validation boundary.
+
+| Parameter | Default | Units | Description |
+|-----------|---------|-------|-------------|
+| `carbon.bulk_chemostat_mode` / `carbon_bulk_chemostat_mode` | `false` | bool | Replace the spatial carbon PDE with an implicit well-mixed bulk carbon ODE using `carbon.boundary_conc` as feed and optional `carbon.initial_conc` as initial bulk. Incompatible with carbon z-gradients and spatial `metabolism.uptake_limit` modes `voxel`/`sherwood` |
+| `carbon.initial_conc` / `carbon_initial_conc` | follows `carbon.boundary_conc` | mol/m³ | Optional explicit initial carbon concentration in both spatial and bulk modes |
+| `culture.dilution_rate` / `culture_dilution_rate` / `chemostat.dilution_rate` / `chemostat_dilution_rate` | `0.0` | 1/s | Well-mixed culture dilution/removal hazard; zero preserves closed-batch behavior |
+| `culture.mix_positions_each_step` / `culture_mix_positions_each_step` | `false` | bool | Randomize live owned-agent positions once per biological step using a deterministic stream derived from simulation seed, rank, and step; MPI runs redistribute agents across ranks |
+| `initial_population.async_cell_cycle` | `false` | bool | Initialize founder biomass from the steady-state exponential age/mass distribution instead of a synchronized founder mass |
+| `initial_strains[].growth_rate_multiplier` | `1.0` | multiplier | Positive per-strain multiplier applied to founder `mu_max` |
+| `carbon2.enabled` | `false` | bool | Register a secondary private carbon substrate (for example sorbitol in a COL-01 Part B assay) |
+| `carbon2.boundary_conc` | `0.0` | mol/m³ | Secondary-substrate feed/boundary concentration |
+| `carbon2.initial_conc` | follows `carbon2.boundary_conc` | mol/m³ | Optional independent initial bulk concentration |
+| `carbon2.Km` | `5.0e-3` | mol/m³ | Secondary-substrate Monod half-saturation |
+| `carbon2.diffusivity` | `5.0e-10` | m²/s | Secondary-substrate diffusivity in spatial mode; must be positive outside bulk chemostat mode |
+| `carbon2.epithelial_boundary` | `dirichlet` | — | Secondary-substrate z=0 boundary mode (`dirichlet`/`robin`/`flux`) |
+| `carbon2.epithelial_transfer_coeff` | `0.0` | m/s | Secondary-substrate Robin transfer coefficient |
+| `carbon2.epithelial_flux` | `0.0` | mol/m²/s | Secondary-substrate fixed epithelial flux |
+| `initial_strains[].can_utilize_carbon2` | `0.0` | fraction/capability in `[0,1]` | Per-strain secondary-substrate utilization capability |
+
+Combined carbon limitation is capped additive Monod,
+`min(1, f_C1 + u2 * f_C2)`, and uptake is split between substrates in proportion
+to their Monod contributions while sharing the locked `yield_carbon` carbon
+basis. Bulk two-substrate mode uses a coupled implicit solver; spatial mode uses
+the standard delivery/sherwood uptake accounting; registering CARBON2 disables
+the GPU chemistry pipeline and uses the host chemistry implementation.
+
 ### Phase 3 Locked Multiscale Defaults & Presets (2026-12-10)
 
 | ID | Parameter / Preset | Shipped Default | Notes |
@@ -808,7 +843,6 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `receptor.btub_competitor_conc` | `receptor.btub_competitor_conc`, `btub_competitor_conc`, `receptor.btuB_competitor_conc`, `btuB_competitor_conc`, `receptor.btuB_free_corrinoid_conc`, `btuB_free_corrinoid_conc` | -1.0 | mol/m³ | Explicit free competing corrinoid/analogue concentration at BtuB when `>= 0.0`, decoupling BtuB shielding from the growth-substrate `[B12]` field; `-1.0` uses `b12_free_fraction * [B12]` |
 | `receptor.b12_free_fraction` | `receptor.b12_free_fraction`, `b12_free_fraction` | 1.0 | — | Fraction (`[0, 1]`) of the local `[B12]` field that competes at BtuB when `btub_competitor_conc < 0.0` |
 | `receptor.corrinoid_analog_kd_ratio` | `receptor.corrinoid_analog_kd_ratio`, `corrinoid_analog_kd_ratio` | 1.0 | — | Kd(analog corrinoid)/Kd(Cbl); the BtuB competitor term is `b12_free_fraction * [B12] / ratio`, so `total*f_free/ratio` is the Cbl-equivalent effective concentration |
-| `culture.dilution_rate` | `culture.dilution_rate`, `culture_dilution_rate`, `chemostat.dilution_rate`, `chemostat_dilution_rate` | 0.0 | 1/s | Opt-in well-mixed culture dilution/removal hazard for in-vitro chemostat assays; shipped zero preserves closed-batch behavior |
 | `chemical.iron_initial_conc` | `iron.initial_conc`, `iron_initial_conc` | 1e-4 | mol/m³ | Initial iron concentration; independently configurable from boundary for low-iron Fur-derepression controls |
 | `chemical.iron_boundary_conc` | `iron.boundary_conc`, `iron_boundary_conc` | 1e-4 | mol/m³ | Boundary iron concentration; `iron.conc`/`iron_conc` sets initial and boundary together |
 | `chemical.b12_initial_conc` | `b12.initial_conc`, `b12_initial_conc`, `corrinoid.initial_conc`, `corrinoid_initial_conc` | 1e-3 | mol/m³ | Uniform initial and boundary concentration of the corrinoid/B12 pool |
@@ -828,6 +862,9 @@ Weber–Fechner chemotaxis (via `fix_motility`).
 | `bacteriocin.sos_lysis_delay_mean_s` | 300 | s | Mean SOS-to-lysis delay; shipped default preserves the legacy synchronous timer |
 | `bacteriocin.sos_lysis_delay_cv` | 0.0 | — | Lognormal coefficient of variation for per-cell cea/cel timing heterogeneity; zero preserves legacy synchronous timing |
 | `bacteriocin.sos_growth_gate_exponent` | 0.0 | — | Opt-in nutrient/growth-conditional SOS hazard exponent multiplying basal, post-division, cross-induction, and ROS hazards by `(mu_realized/mu_max)^exponent`; zero disables gating |
+| `bacteriocin.couple_dilution_washout` | `false` | bool | Opt-in coupling of positive `culture.dilution_rate` into soluble bacteriocin clearance; bursts add it to proteolytic decay, while continuous secretion uses it as the culture-scale washout floor without changing burst inventory conservation |
+| `bacteriocin.exogenous_conc.<toxin>` | `0.0` | mol/m³ | Initial uniform cell-free bacteriocin filtrate background for a compiled plasmid name (`ColE1`, `ColE2`, `ColB`, `ColIa`, `ColM`, `MccV`); active even with zero producers |
+| `bacteriocin.exogenous_decay_rate` | `0.0` | 1/s | First-order decay of the exogenous filtrate background; positive `culture.dilution_rate` is added when dilution-washout coupling is enabled |
 | `bacteriocin.mucin_charge.r_min` | 1.2 | — | Minimum bacteriocin retardation in the legacy Layer-1 charge law |
 | `bacteriocin.mucin_charge.amplitude` | 60.0 | — | Maximum charge-driven retardation excess in the legacy Layer-1 charge law |
 | `bacteriocin.mucin_charge.dz_half` | 1.35 | pI − pH | Half-transition net-charge offset |
@@ -1308,6 +1345,36 @@ Key Layer-2 live-patch and audit controls (full Layer-2/Layer-3 schema in [`SPEC
 | `layer2.live_align_patch_table_delivery` | `false` | bool | Align live-slot `uptake_limit="delivery"` with `PatchTable` (auto-enabled by `"ladder_delivery"`) |
 | `layer3.<region>_mucosal_area_m2` | `0.10` before host-preset application | m² | Gross mucosal surface of a Layer-3 region (`cecum`, `transverse`, `descending`); scales luminal reattachment attempts by simulated patch area / region area. Applying `human_mri` replaces the generic flat-key construction default with `0.087 / 0.098 / 0.115` m² C/T/D (29.1%/32.7%/38.3% of 0.30 m²). Helander & Fändriks 2014 (DOI 10.3109/00365521.2014.898326): ~2 m² large-intestine mucosa at ~6.5× microvillar amplification → ~0.3 m² gross, Grade B for the colonic total. MRI/electromagnetic-capsule studies validate segment-resolved length measurement (Mark 2017, DOI 10.1111/codi.13810; Alqarni 2025, DOI 10.1111/nmo.70215), but the exact split is the locked ADV-018 specification (Grade C), not a directly retrieved table value |
 | `layer3.<region>_scalar_mix_h` | `0.0` | h | Optional scalar-transport mixing e-folding time for luminal carbon/acetate replenishment (`cecum`, `transverse`, `descending`); `0.0` (default) couples scalar mixing identically to cell washout (`mix = washout`, `tau_mix = transit_h`). Positive values decouple solute replenishment from cellular washout |
+| `mucus_dualzone.enabled` | `false` | bool | Opt-in 150 µm inner/outer mucus steric barrier (Track A PR-A1) |
+| `mucus_dualzone.inner_thickness_m` | `100e-6` | m | Inner dense-mucus/barrier thickness; effective total mucus depth must exceed it |
+| `mucus_dualzone.inner_penetration` | `0.05` | fraction | Steric penetration into the inner layer in `[0,1]` |
+| `mucus_dualzone.outer_radial_turnover_per_s` | `0.0` | 1/s | Outer-layer washout rate |
+| `mucus_dualzone.lumen_top_carbon_robin` | `false` | bool | Luminal z=Lz Robin carbon reservoir; rejected when carbon z-gradient is enabled |
+| `mucus_dualzone.lumen_top_carbon_conc_mol_m3` | `1e-2` | mol/m³ | Luminal carbon reservoir concentration |
+| `mucus_dualzone.lumen_top_carbon_transfer_m_per_s` | `2e-6` | m/s | Luminal carbon Robin transfer coefficient |
+| `layer2.inner_penetration` | `-1.0` sentinel | fraction | Smooth steric inner-mucus penetration in `[0,1]`; omission preserves the internal `-1.0` sentinel and legacy `mucus_accessibility` behavior; if supplied, values must be in `[0,1]` |
+| `layer2.outer_retention` | `-1.0` sentinel | fraction | Smooth outer-mucus gel retention in `[0,1]`; omission preserves the internal `-1.0` sentinel and legacy `mucus_accessibility` behavior; if supplied, values must be in `[0,1]` |
+| `layer2.lattice_enabled` | `false` | bool | Opt-in 2D Layer-2 patch lattice with Moore-neighborhood dispersal |
+| `layer2.lattice_nx` / `layer2.lattice_ny` | `10` / `10` | count | Lattice dimensions; product must equal `layer2.n_patches` |
+| `layer2.patch_spacing_um` | `75.0` | µm | Inter-patch lattice pitch |
+| `layer2.lattice_p_local` | `0.90` | fraction | Fraction of lattice migration routed to the local 8-neighbor ring |
+| `layer2.lattice_periodic_bc` | `true` | bool | Periodic lattice boundary; `false` clamps neighbor indices at the bounded lattice edge |
+| `layer2.use_patch_table_v2` | `false` | bool | Use external PatchTableV2 surrogate; requires `layer2.patch_table_v2_path` unless the explicit reference/test escape is enabled |
+| `layer2.patch_table_v2_path` | empty | path | External validated PatchTableV2 JSON artifact |
+| `layer2.allow_reference_patch_table_v2` | `false` | bool | Explicit escape allowing the embedded reference table for tests/probes; not a production calibration claim |
+| `layer2.genotype_aware_tabulated` | `false` | bool | Enable genotype/role-resolved dual-stratum tabulated ecology |
+| `Layer2Config::strain_colicin_roles` | `[]` | programmatic vector | Optional per-strain roles (`neutral`, `producer`, `sensitive`, `resistant`); currently no input-parser key. When empty, genotype-aware mode infers roles from strain plasmids/receptor state |
+| `layer2.colicin_receptor` | `BtuB` | receptor | Reduced-kernel colicin receptor (`BtuB`, `FepA`, `CirA`, or `FhuA`) |
+| `layer2.colicin_ligand_conc_mol_m3` | `1e-9` | mol/m³ | Competitive ligand concentration for the reduced colicin kernel |
+| `layer2.sos_basal_lysis_rate_per_s` | `1e-5` | 1/s | Basal producer lysis hazard in the reduced genotype-aware kernel |
+| `layer2.use_dualzone_150um_stratum` | `false` | bool | Use 100/50 µm inner/outer stratum accounting in Option-B patches |
+| `layer3.use_patch_table_v2` / `layer3.patch_table_v2_path` | `false` / empty | bool/path | Propagate PatchTableV2 selection to every regional Layer-2 segment; same fail-closed external-artifact rule as Layer 2 |
+| `layer3.use_dualzone_150um_stratum` | `false` | bool | Propagate the 150 µm dual-zone stratum contract to regional segments |
+| `layer3.deposit_stratum` / `layer3.<region>_deposit_stratum` | `outer` | enum | Luminal deposit target; `inner_direct` is parsed as a reserved invasive test mode but currently fails closed as unsupported in `ColonicChain` |
+| `layer3.inner_penetration` / `layer3.<region>_inner_penetration` | `-1.0` sentinel | fraction | Global or regional smooth inner-barrier override; omit to preserve Layer-2 inheritance, and supply only `[0,1]` values |
+| `layer3.outer_retention` / `layer3.<region>_outer_retention` | `-1.0` sentinel | fraction | Global or regional smooth outer-retention override; omit to preserve Layer-2 inheritance, and supply only `[0,1]` values |
+| `layer3.ligand_b12_mol_m3` / `layer3.<region>_ligand_b12_mol_m3` | `1e-9` | mol/m³ | BtuB ligand concentration propagated into the reduced receptor-competitive colicin kernel |
+| `layer3.ligand_iron_mol_m3` / `layer3.<region>_ligand_iron_mol_m3` | `5e-5` | mol/m³ | Iron-receptor ligand concentration propagated into the reduced receptor-competitive kernel |
 | `layer2.pulses` | `[]` | object[] | Scheduled Layer-2 perturbation pulses (JSON array; see [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md)) |
 
 ---

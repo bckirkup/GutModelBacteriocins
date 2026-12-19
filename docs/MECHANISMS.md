@@ -94,17 +94,37 @@ Each biological rule is encapsulated as a **Fix** — a modular computation unit
 2. `fix_quorum_sensing` — AI-2 production / Lsr import (Spec 11)
 3. `fix_bacteriocin` — SOS/phage/microcin release (Spec 2)
 4. `fix_receptor` — Competitive binding at TBDTs, toxin-mediated killing
-5. `fix_motility` — Run-and-reverse swimming, chemotaxis (Spec 3 / 10v2 / 11)
-6. `fix_conjugation` — Horizontal gene transfer via F-pili
-7. `fix_cdi` — Contact-dependent inhibition (Spec 3)
-8. `fix_mutation` — BI locus evolution, receptor downregulation, super-killers
-9. `fix_mechanics` — Hertzian repulsion, optional EPS adhesion
+5. `fix_prophage` — temperate prophage induction, virions, and lysogeny (Spec 14, default off)
+6. `fix_motility` — Run-and-reverse swimming, chemotaxis (Spec 3 / 10v2 / 11)
+7. `fix_conjugation` — Horizontal gene transfer via F-pili
+8. `fix_cdi` — Contact-dependent inhibition (Spec 3)
+9. `fix_mutation` — BI locus evolution, receptor downregulation, super-killers
+10. `fix_mechanics` — Hertzian repulsion, optional EPS adhesion
 
 The QSSA solver deposits bacteriocin fields immediately before `fix_receptor` (so killing sees the current step's toxin sources), then runs the full chemistry pass (nutrients, VBF, reactions) after biology. Advection operates in the physics module. Motility displacement is applied in `module_physics()` after advection.
+
+For the post-2026 multiscale and in-vitro assay layers, see
+[`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md). That document
+is the boundary between full Layer-1 mechanisms, reduced tabulated Layer-2/3
+ecology, Python assay forward operators, and controlled in-vitro approximations.
 
 ---
 
 ## 1. fix_metabolism — Triple Monod Growth
+
+### Track D in-vitro substrate controls
+
+`carbon.bulk_chemostat_mode` replaces the spatial carbon PDE with an implicit
+well-mixed carbon balance driven by feed concentration, culture dilution,
+funded uptake, maintenance, and VBF terms. `carbon2.enabled` registers a second
+substrate whose per-strain utilization is controlled by
+`initial_strains[].can_utilize_carbon2`; carbon limitation is capped additive
+Monod and uptake is split in proportion to the substrate contributions while
+sharing the locked carbon yield. `initial_population.async_cell_cycle` removes
+synchronized founder division waves by drawing founder biomass from the
+steady-state exponential age/mass distribution. These are assay controls, not
+physiological defaults; exact key tables and validation boundaries are in
+[`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md).
 
 ### Delivery-limited carbon uptake
 
@@ -380,6 +400,19 @@ amount is recorded in mol as `maintenance_shortfall_*`; the separately reported
 ---
 
 ## 2. fix_bacteriocin — Toxin Release (Spec 2)
+
+### Dilution washout and exogenous filtrate
+
+When `bacteriocin.couple_dilution_washout=true` and `culture.dilution_rate>0`,
+hydraulic dilution is coupled into soluble bacteriocin decay without changing the
+released burst inventory: lysis bursts add `D` to first-order proteolytic decay,
+while continuous secretion uses `D` as the culture-scale washout floor in
+`max(local advective washout, D)` rather than double-counting the legacy fallback.
+`bacteriocin.exogenous_conc.<toxin>` supplies a
+uniform cell-free filtrate background even with zero producers;
+`bacteriocin.exogenous_decay_rate` sets its intrinsic first-order decay, with
+positive culture dilution added when coupling is enabled. These controls are
+for in-vitro filtrate/chemostat assays and are default-off.
 
 **Three release modes** (`ReleaseMode` on each `BICluster`):
 
@@ -937,8 +970,14 @@ Both the non-delivery oxygen VBF sink and the non-delivery iron VBF sink (PR #49
 are first-order in local concentration and are integrated implicitly over each
 biological timestep via the shared closed-form exponential helper
 `C * (1 - exp(-k * dt)) / dt` on host and device, guaranteeing positivity at
-arbitrarily large `k * dt`. Delivery-enabled oxygen applies the same
-first-order sink through the implicit delivery diagonal.
+arbitrarily large `k * dt`. Delivery-enabled oxygen normally applies the same
+first-order sink through the implicit delivery diagonal. When that sink is
+stiff (`max(vbf_sink) * dt / 3 >= 0.5`) and no oxygen z-gradient is imposed,
+oxygen instead uses the coupled z-column solver introduced in Track A PR-A1:
+lateral diffusion remains split, while z diffusion, epithelial boundary
+exchange, VBF demand, and implicit first-order agent demand are solved together
+and reconciled from the nonnegative post-solve concentration. GPU diffusion
+falls back to host for this solver path.
 
 ---
 

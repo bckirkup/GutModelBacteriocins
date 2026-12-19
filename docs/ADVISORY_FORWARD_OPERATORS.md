@@ -2,6 +2,8 @@
 
 Date: 2026-12-05. Scope: ADV-009, ADV-010, and ADV-014 observation operators only. This is a Python post-processing architecture, not a C++ physics-loop change and not an empirical calibration campaign.
 
+**Update 2026-12-19:** Track A PR-A4a extended this layer with dual-zone/crypt-lattice microscopy presets (`DUNCAN_2021_150UM_CONFIG`, `MONDRAGON_2022_75UM_CONFIG`), finite outer/inner intensity ratios, 2D Moran's I, and `forward_ops.lean_snapshot`, whose packed record schema matches the C++ Layer-2 microscopy HDF5 writer. Those additions are operator/schema infrastructure, not calibrated microscope or probe noise models; current validation boundaries are in [`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md).
+
 ## 1. Audit of existing utilities
 
 | Existing utility | What it already does | Remaining measurement-reality gap |
@@ -34,6 +36,7 @@ No stage belongs in the C++ physics loop. The C++ engine should continue to writ
 |---|---|---|
 | `forward_ops.units` | `AssayQuantity(value, unit, matrix, target_scope)` | Fails closed when pooling unlike units, sample matrices, or target scopes. Separates focal E. coli abundance, whole-microbiome quantities, and strain fractions within E. coli. It deliberately does not implicitly convert CFU/g, CFU/biopsy, qPCR copies/mg, cells/mL, or 16S percent abundance. |
 | `forward_ops.microscopy` | exact `(x,y,z)` emitters -> fixed-FOV z-stack -> threshold/watershed objects | Uses continuous Gaussian axial attenuation, lateral Gaussian PSF blur, optional shot/read noise, independent z-slices, and marker-watershed segmentation. `fish_observation.render_fish_result_optical_stack` composes probe/SNR detection with this acquisition stage. |
+| `forward_ops.lean_snapshot` | C++/Python packed lean live-patch snapshot <-> typed arrays/scoring inputs | Reads and writes the exact uint8/float32 packed `/snapshots/step_*/agents`, `z_profiles`, `z_bins_um`, and `lattice_summary` schema emitted by `segment_microscopy_io`; bridges Layer-2 snapshots to SPAT-style microscopy scores without inventing missing physical provenance. |
 | `forward_ops.detection` | true abundance/composition -> `DetectionOutcome` | Separates sequencing relative-abundance censoring, Poisson selective-CFU plate counting, and qPCR copy-number censoring. Detection/censoring masks remain explicit; a censored low-abundance taxon is not extinction. |
 | `forward_ops.hierarchy` | `(cage, mouse, replicate, strain)` counts -> typed observations | Exports cage/mouse/replicate identifiers and assay metadata per row, then rolls detection up separately at replicate, mouse, and cage levels. It does not flatten replicates into independent samples or pool animals implicitly. |
 

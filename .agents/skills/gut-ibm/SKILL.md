@@ -80,8 +80,7 @@ entry per named sub-test (see the `SHARDS` argument in `tests/CMakeLists.txt`;
 the binaries accept sub-test names as arguments, or run all with none). A
 single shard is run as `ctest -R robin_lumen_bc_sealed_limit`.
 
-CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script, and MPI targets; inventory from
-`tests/CMakeLists.txt`):
+CTest targets (189 total with MPI+HDF5 enabled, including shards, custom script, and MPI targets; measured `ctest -N` inventory on 2026-12-19):
 
 | Test | Labels | Focus |
 |------|--------|-------|
@@ -112,6 +111,7 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `acetate_mete` | unit | Acetate inhibition of MetE |
 | `protease_decay` | unit | Protease half-life decay |
 | `oxygen_gradient` | unit | Oxygen registration and z-gradient |
+| `layer1_o2_positivity` | unit | Stiff-sink coupled oxygen z solver, realized VBF demand, positivity, and luminal Robin fallback behavior |
 | `O2_growth_boost` | unit | Aerobic metabolism boost |
 | `mucin_liberation` | unit | Mucin-to-carbon liberation |
 | `vbf_velocity_channel` | unit | VBF velocity coupling channel |
@@ -132,6 +132,10 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `layer2_segment` | unit | Spec 13 Layer-2 mucus segment dynamics, live physics, and pulses |
 | `layer2_reentry_<shard>` | unit | Layer-2 live-patch re-entry (3 shards) |
 | `layer3_chain` | unit | Spec 13 Layer-3 multi-segment colon chain and pulse/death restore |
+| `layer3_interface_contract` | unit | Option-B Layer-2 -> Layer-3 stratum/interface-contract propagation and validation |
+| `patch_table_v2` | unit | PatchTableV2 schema loading, basal-area scaling, interpolation, and fail-closed validation |
+| `layer2_lattice_colicin` | unit | 2D patch lattice, genotype-aware dual-stratum ecology, reduced colicin kernel, and ledger closure |
+| `segment_microscopy_io` | unit | Lean microscopy packed-record extraction and HDF5 snapshot round trips |
 | `counter_resume` | unit | Counter persistence and resume |
 | `divisions_by_type` | unit, hdf5 | Per-type mother divisions + restart continuity |
 | `vbf_accounting` | unit | VBF source/sink accounting |
@@ -150,6 +154,10 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `delivery_support_cache_race` | unit, openmp | Delivery support stencil concurrency safety |
 | `uptake_limit_population_resolution` | integration, slow | Population-scale delivery resolution |
 | `maintenance_carbon` | unit, integration | Maintenance carbon funding |
+| `bulk_chemostat` | unit, metabolism | Well-mixed bulk carbon chemostat solver, feed/dilution, and mass closure |
+| `secondary_carbon` | unit, metabolism | `carbon2` two-substrate growth/uptake in bulk and spatial modes, MPI/HDF5/agent-transfer state |
+| `bacteriocin_dilution_washout` | unit | Bacteriocin soluble washout coupling and dilution/decay accounting |
+| `layer1_col05_col06` | unit | Exogenous bacteriocin filtrate, global position mixing, and per-strain growth multiplier assay controls |
 | `cdi` | unit | Contact-dependent inhibition |
 | `motility` | unit | Motility and taxis |
 | `quorum_sensing` | unit | AI-2 quorum sensing |
@@ -162,6 +170,7 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `toxin_sentinel` | integration, science | Toxin sentinel invariants |
 | `washout_trap` | integration, slow, science | Long-horizon metabolic washout |
 | `feature_combinations` | integration | Feature-combination scenarios |
+| `multiscale_diagnostics_smoke` | diagnostic, slow | Short multiscale diagnostics smoke/probe harness |
 | `config_diversity` | integration | Distinct config fingerprints |
 | `hdf5_fail_closed` | unit | Fail-closed HDF5 error handling |
 | `openmp_parity` | openmp | Serial/OpenMP fingerprints |
@@ -169,6 +178,9 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `hdf5_checkpoint` | integration, hdf5 | HDF5 checkpoint writing |
 | `hdf5_restart` | integration, hdf5 | C++ checkpoint restart |
 | `hdf5_rng_replay` | integration, hdf5 | Bitwise RNG replay on same-seed checkpoint continuation |
+| `hdf5_rng_fork_checkpoint` | integration, hdf5, mpi | HDF5 RNG fork checkpoint fixture generation |
+| `hdf5_rng_fork_1_rank` | integration, hdf5, mpi | One-rank RNG fork/restart behavior |
+| `hdf5_rng_fork_2_rank` | integration, hdf5, mpi | Two-rank RNG fork/restart behavior |
 | `hdf5_schedule` | integration, hdf5 | HDF5 schedule handling |
 | `hdf5_compression` | integration, hdf5 | HDF5 compression |
 | `hdf5_live_agents` | integration, hdf5 | Live-agent HDF5 output |
@@ -199,6 +211,7 @@ CTest targets (171 total with MPI+HDF5 enabled, including shards, custom script,
 | `neumann_image_series_gpu` | gpu | GPU Neumann image-series parity |
 | `robin_lumen_gpu` | gpu | GPU Robin lumen-boundary parity |
 | `gpu_toxin_burst_parity` | gpu, integration | GPU toxin burst parity |
+| `gpu_toxin_burst_parity_no_conc_residency` | gpu, integration | Exogenous CUDA slab toxin residency with concentration residency disabled |
 | `gpu_toxin_source_clearing` | gpu | GPU toxin source clearing between steps |
 | `gpu_nutrient_feedback` | gpu, integration | GPU nutrient feedback |
 | `gpu_metabolism_fur` | gpu, integration | GPU metabolism/Fur |
@@ -315,7 +328,7 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 ### Two ways to configure
 
 1. **C++ tests / programmatic** — build `SimulationConfig` directly or start from `InputParser::default_config()` and override fields.
-2. **Input file** — line-oriented pseudo-JSON parsed by `InputParser::parse()`. Supports flat keys plus JSON arrays for `initial_strains` and `fixes`.
+2. **Input file** — canonical strict JSON parsed by `InputParser::parse()`. Supports nested objects, flat dot keys, and JSON arrays for `initial_strains` and `fixes`; a non-JSON leading character falls back to the legacy line-oriented parser only for compatibility. Use strict JSON for all new configs.
 
 ### Input file keys (parsed today)
 
@@ -343,6 +356,8 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 | `qssa.use_fmm`, `qssa.fmm_theta`, `qssa.fmm_expansion_order`, `qssa.fmm_near_cutoff` (legacy un-namespaced spellings accepted) | Barnes-Hut FMM (`fmm_near_cutoff` unset keeps legacy `toxin_cutoff` partitioning) |
 | `qssa.drift_envelope_policy`, `qssa.peclet_z_threshold`, `qssa.drift_correction` | Sealed wall-normal Peclet QSSA policy (`warn`/`error`/`allow`/`auto`, default threshold `0.05`) |
 | `memory.max_host_chemical_gb`, `memory.replicated_oom_policy` | Multi-rank replicated `ChemicalField` host RAM guard (`error`/`auto_slab`/`warn`) |
+| `layer2.inner_penetration`, `layer2.outer_retention`, `layer2.lattice_*`, `layer2.use_patch_table_v2`, `layer2.patch_table_v2_path`, `layer2.genotype_aware_tabulated`, `layer2.use_dualzone_150um_stratum` | Option-B Layer-2 smooth barrier, lattice, PatchTableV2, genotype-aware ecology, and stratum controls |
+| `layer3.use_patch_table_v2`, `layer3.patch_table_v2_path`, `layer3.deposit_stratum`, `layer3.inner_penetration`, `layer3.outer_retention`, `layer3.ligand_*` | Option-B Layer-3 interface-contract propagation and ligand/deposit controls |
 | `peristaltic_enabled`, `peristaltic_period`, … | Peristaltic advection |
 | `oxygen.enabled`, `oxygen.epithelial_conc`, … | O₂ field and aerobic boost (Spec 1) |
 | `oxygen.delivery_uptake_enabled` | Oxygen delivery uptake; default `false`, requires delivery uptake mode |
@@ -353,6 +368,14 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 | `carbon.epithelial_boundary` | Carbon z=0 boundary; default `dirichlet`, with `robin`/`flux` supported |
 | `carbon.epithelial_transfer_coeff` | Carbon Robin transfer coefficient; default `0.0`, positive when Robin is selected |
 | `carbon.epithelial_flux` | Carbon epithelial flux; default `0.0` |
+| `carbon.bulk_chemostat_mode` | Opt-in well-mixed bulk carbon ODE for chemostat/batch assays; incompatible with carbon z-gradient forcing |
+| `carbon2.enabled`, `carbon2.boundary_conc`, `carbon2.initial_conc`, `carbon2.Km`, `carbon2.diffusivity`, `carbon2.epithelial_*` | Opt-in secondary private carbon substrate and boundary/diffusion controls |
+| `culture.dilution_rate` | Well-mixed culture dilution hazard in `1/s` |
+| `culture.mix_positions_each_step` | Once-per-step deterministic global position mixing (seed/rank/step stream) for well-mixed assay analogs |
+| `initial_population.async_cell_cycle` | Asynchronous founder biomass/cell-cycle initialization |
+| `bacteriocin.couple_dilution_washout` | Couple positive culture dilution into soluble bacteriocin clearance; burst decay adds it directly and continuous secretion uses it as the culture-scale washout floor |
+| `bacteriocin.exogenous_conc.<toxin>`, `bacteriocin.exogenous_decay_rate` | Uniform exogenous bacteriocin filtrate background and intrinsic first-order decay |
+| `mucus_dualzone.enabled`, `mucus_dualzone.inner_thickness_m`, `mucus_dualzone.inner_penetration`, `mucus_dualzone.outer_radial_turnover_per_s`, `mucus_dualzone.lumen_top_carbon_*` | Opt-in 150 µm inner/outer mucus barrier and luminal carbon Robin controls; invalid gradient/geometry combinations fail closed |
 | `oxygen.epithelial_boundary` | Oxygen z=0 boundary; default `dirichlet`, with `robin`/`flux` supported |
 | `oxygen.epithelial_transfer_coeff` | Oxygen Robin transfer coefficient; default `0.0`, positive when Robin is selected |
 | `oxygen.epithelial_flux` | Oxygen epithelial flux; default `0.0` |
@@ -366,6 +389,14 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 
 Unset or `GUTIBM_STRICT_CONFIG=1` aborts on invalid numerics and unknown keys; `GUTIBM_STRICT_CONFIG=0` is the explicit lenient escape hatch.
 
+Multiscale/assay cautions:
+
+- `use_patch_table_v2=true` fails closed without an external `patch_table_v2_path`; no calibrated production PatchTableV2 artifact is committed under `data/`.
+- Strict JSON does not accept a nested top-level `oxygen` object; emit dotted keys such as `oxygen.preset` and explicit `oxygen.*` overrides instead. The preset/override surface is order-sensitive, so put `oxygen.preset` before explicit overrides.
+- Track-D culture/carbon2/filtrate/mixing keys are assay controls. Do not use them as hidden physiological defaults.
+- Purely tabulated Layer-2/3 runs reject explicit mechanism-dynamics keys as dead knobs. Use live audit patches for full Layer-1 mechanism execution, or the genotype-aware reduced kernel only when that approximation is the stated model.
+- Read `docs/MULTISCALE_REDESIGN_TRACKS.md` before using these surfaces.
+
 ### Initial strains (JSON array or code)
 
 ```cpp
@@ -373,6 +404,8 @@ SimulationConfig::InitialStrain s;
 s.type = 1;
 s.count = 500;
 s.mu_max = 5.5e-4;
+s.growth_rate_multiplier = 1.0;
+s.can_utilize_carbon2 = 0.0;
 s.plasmids = {"ColE1", "ColB"};  // exact match required — see below
 s.conjugative = true;
 cfg.initial_strains.push_back(s);
@@ -514,6 +547,8 @@ Overrides support dot paths for nested fields (e.g. `"initial_strains.0.count": 
 - `docs/PARAMETERS.md` — full parameter reference (some keys not yet in parser)
 - `docs/SCALING.md` — 10⁶–10⁷ agent benchmarks, memory, FMM tuning
 - `docs/API.md` — class/function reference
+- `docs/MULTISCALE_REDESIGN_TRACKS.md` — canonical Track A/D implementation state and validation boundaries
+- `docs/ADVISORY_FORWARD_OPERATORS.md` — typed assay forward operators and unit/denominator rules
 
 Immigration keys: `immigration.enabled`, `immigration.count`,
 `immigration.strain_index`, `immigration.placement`, `immigration.distance`,
