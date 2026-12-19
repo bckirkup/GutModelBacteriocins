@@ -224,20 +224,23 @@ def test_ecr_guard_rejects_mutable_or_noncanonical_references(bad_image: str) ->
 
 
 def test_ecr_guard_rejects_absent_or_ambiguous_images() -> None:
+    empty_ecr = FakeECR(image_details=[])
     with pytest.raises(ValueError, match="exactly one image detail"):
-        verify_archival_ecr_image(FakeECR(image_details=[]), VALID_ECR_IMAGE)
+        verify_archival_ecr_image(empty_ecr, VALID_ECR_IMAGE)
+    ambiguous_ecr = FakeECR(
+        image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}, {"imageTags": [RELEASE_ARCHIVAL_TAG]}]
+    )
     with pytest.raises(ValueError, match="exactly one image detail"):
-        verify_archival_ecr_image(
-            FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}, {"imageTags": [RELEASE_ARCHIVAL_TAG]}]),
-            VALID_ECR_IMAGE,
-        )
+        verify_archival_ecr_image(ambiguous_ecr, VALID_ECR_IMAGE)
 
 
 def test_ecr_guard_rejects_untagged_images() -> None:
+    empty_tags_ecr = FakeECR(image_details=[{"imageTags": []}])
     with pytest.raises(ValueError, match="untagged"):
-        verify_archival_ecr_image(FakeECR(image_details=[{"imageTags": []}]), VALID_ECR_IMAGE)
+        verify_archival_ecr_image(empty_tags_ecr, VALID_ECR_IMAGE)
+    missing_tags_ecr = FakeECR(image_details=[{}])
     with pytest.raises(ValueError, match="untagged"):
-        verify_archival_ecr_image(FakeECR(image_details=[{}]), VALID_ECR_IMAGE)
+        verify_archival_ecr_image(missing_tags_ecr, VALID_ECR_IMAGE)
 
 
 @pytest.mark.parametrize(
@@ -252,8 +255,9 @@ def test_ecr_guard_rejects_untagged_images() -> None:
     ],
 )
 def test_ecr_guard_rejects_non_archival_tags(tags: list[str]) -> None:
+    ecr = FakeECR(image_details=[{"imageTags": tags}])
     with pytest.raises(ValueError, match="permanent archival tag"):
-        verify_archival_ecr_image(FakeECR(image_details=[{"imageTags": tags}]), VALID_ECR_IMAGE)
+        verify_archival_ecr_image(ecr, VALID_ECR_IMAGE)
 
 
 @pytest.mark.parametrize(
@@ -284,10 +288,12 @@ def test_submit_canary_verify_image_revision_enforces_archival_guard(monkeypatch
     sha = "7" * 40
     monkeypatch.setattr(submit, "image_revision", lambda ecr, image: sha)
 
+    bad_ecr = FakeECR(image_details=[{"imageTags": ["cuda", "gputest-20261219"]}])
     with pytest.raises(ValueError, match="permanent archival tag"):
-        submit.verify_image_revision(FakeECR(image_details=[{"imageTags": ["cuda", "gputest-20261219"]}]), VALID_ECR_IMAGE, sha)
+        submit.verify_image_revision(bad_ecr, VALID_ECR_IMAGE, sha)
 
-    verified = submit.verify_image_revision(FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}]), VALID_ECR_IMAGE, sha)
+    good_ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}])
+    verified = submit.verify_image_revision(good_ecr, VALID_ECR_IMAGE, sha)
     assert verified["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
 
 
@@ -295,21 +301,23 @@ def test_submit_core_factorial_revalidates_archival_tag_on_resume() -> None:
     submit_core = _load_module("submit_core_factorial.py", "prophage_submit_core_archival_test")
     existing = {"image": VALID_ECR_IMAGE, "job_queue": "gutibm-gpu-campaign", "job_definition": "def:1"}
 
+    untagged_ecr = FakeECR(image_details=[{"imageTags": []}])
     with pytest.raises(ValueError, match="untagged"):
         submit_core.validate_existing_execution_settings(
             existing,
             VALID_ECR_IMAGE,
             "gutibm-gpu-campaign",
             "def:1",
-            ecr=FakeECR(image_details=[{"imageTags": []}]),
+            ecr=untagged_ecr,
         )
 
+    good_ecr = FakeECR(image_details=[{"imageTags": [RELEASE_ARCHIVAL_TAG]}])
     verified = submit_core.validate_existing_execution_settings(
         existing,
         VALID_ECR_IMAGE,
         "gutibm-gpu-campaign",
         "def:1",
-        ecr=FakeECR(image_details=[{"imageTags": [RELEASE_ARCHIVAL_TAG]}]),
+        ecr=good_ecr,
     )
     assert verified is not None
     assert verified["archival_tags"] == [RELEASE_ARCHIVAL_TAG]
