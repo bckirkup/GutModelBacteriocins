@@ -250,7 +250,7 @@ void test_epithelial_oxygen_default_unchanged() {
 }
 
 void test_anaerobic_maintenance_factor_scaling() {
-  const std::vector<Real> factors = {1.0, 3.4, 8.0, 15.0};
+  const std::vector factors = {1.0, 3.4, 8.0, 15.0};
   std::vector<Real> draws;
   draws.reserve(factors.size());
   for (const Real factor : factors) {

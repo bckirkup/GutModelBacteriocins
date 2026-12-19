@@ -84,8 +84,9 @@ void test_fail_closed_provenance_rejection() {
 
   // 1. yield_carbon_mol_per_kg mismatch (3.18 -> 3.17) MUST throw.
   expect_throws_config_error(
-      [&valid_json, acid_en, o2_hash]() {
-        (void)PatchTableV2::load_from_json_string(valid_json, 3.17, acid_en, o2_hash);
+      [&valid_json, o2_hash]() {
+        (void)PatchTableV2::load_from_json_string(
+            valid_json, 3.17, PatchTableV2::kReferenceAcidInhibition, o2_hash);
       },
       "yield_carbon_mol_per_kg mismatch");
 
@@ -98,9 +99,10 @@ void test_fail_closed_provenance_rejection() {
 
   // 3. oxygen_preset_hash mismatch MUST throw.
   expect_throws_config_error(
-      [&valid_json, yield_c, acid_en]() {
+      [&valid_json, yield_c]() {
         (void)PatchTableV2::load_from_json_string(
-            valid_json, yield_c, acid_en, "deadbeef00000000");
+            valid_json, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            "deadbeef00000000");
       },
       "oxygen_preset_hash mismatch");
 
@@ -110,15 +112,17 @@ void test_fail_closed_provenance_rejection() {
       R"("max_negative_o2_excursions": 0)",
       R"("max_negative_o2_excursions": 1)");
   expect_throws_config_error(
-      [&neg_o2_json, yield_c, acid_en, o2_hash]() {
+      [&neg_o2_json, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
-            neg_o2_json, yield_c, acid_en, o2_hash, false);
+            neg_o2_json, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            o2_hash, false);
       },
       "max_negative_o2_excursions == 1");
   expect_throws_config_error(
-      [&neg_o2_json, yield_c, acid_en, o2_hash]() {
+      [&neg_o2_json, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
-            neg_o2_json, yield_c, acid_en, o2_hash, true);
+            neg_o2_json, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            o2_hash, true);
       },
       "max_negative_o2_excursions == 1 (legacy override)");
 
@@ -128,9 +132,10 @@ void test_fail_closed_provenance_rejection() {
       R"("schema_version": "2.0.0")",
       R"("schema_version": "1.0.0")");
   expect_throws_config_error(
-      [&bad_ver_json, yield_c, acid_en, o2_hash]() {
+      [&bad_ver_json, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
-            bad_ver_json, yield_c, acid_en, o2_hash);
+            bad_ver_json, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            o2_hash);
       },
       "schema_version mismatch");
 
@@ -140,9 +145,10 @@ void test_fail_closed_provenance_rejection() {
   const std::string truncated_grid =
       valid_json.substr(0, last_obj) + "\n  ]\n}\n";
   expect_throws_config_error(
-      [&truncated_grid, yield_c, acid_en, o2_hash]() {
+      [&truncated_grid, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
-            truncated_grid, yield_c, acid_en, o2_hash);
+            truncated_grid, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            o2_hash);
       },
       "missing grid point (29 entries)");
 
@@ -152,9 +158,10 @@ void test_fail_closed_provenance_rejection() {
       R"("K_inner_per_mm2": )",
       R"("K_inner_per_mm2": -1.0, "_bad": )");
   expect_throws_config_error(
-      [&neg_k_json, yield_c, acid_en, o2_hash]() {
+      [&neg_k_json, yield_c, o2_hash]() {
         (void)PatchTableV2::load_from_json_string(
-            neg_k_json, yield_c, acid_en, o2_hash);
+            neg_k_json, yield_c, PatchTableV2::kReferenceAcidInhibition,
+            o2_hash);
       },
       "negative/invalid entry field");
 

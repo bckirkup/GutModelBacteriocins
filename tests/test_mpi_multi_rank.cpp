@@ -1664,14 +1664,87 @@ void test_multirank_mixing_refreshes_nuclease_samples() {
   }
 }
 
-void test_multirank_prophage_founder_parity_and_migration() {
-  require_mpi_ranks(2);
+struct ProphageFlagCounts {
+  Int total = 0;
+  Int immune = 0;
+  Int inducible = 0;
+};
 
-  int rank = 0;
-  int nprocs = 1;
-  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-  MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
+struct ProphageOutcomeCounts {
+  Int inductions = 0;
+  Int lysis = 0;
+  Int outflow = 0;
+  Int live_after = 0;
+};
 
+Int mpi_sum_int(Int local) {
+  Int global = 0;
+  MPI_Allreduce(&local, &global, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+  return global;
+}
+
+ProphageFlagCounts count_live_prophage_flags(const Simulation& sim) {
+  ProphageFlagCounts local;
+  for (const Agent& a : sim.agents()) {
+    if (a.flags.is_ghost || a.state == PhenoState::DEAD) continue;
+    ++local.total;
+    if (a.flags.has_prophage_immunity) ++local.immune;
+    if (a.flags.has_inducible_prophage) ++local.inducible;
+  }
+  return {mpi_sum_int(local.total), mpi_sum_int(local.immune),
+          mpi_sum_int(local.inducible)};
+}
+
+ProphageFlagCounts expected_founder_prophage_counts(
+    const SimulationConfig::InitialStrain& strain, const SimulationConfig& cfg) {
+  ProphageFlagCounts ref;
+  for (uint64_t serial = 1; serial <= 40; ++serial) {
+    Agent agent = Agent::create_default(static_cast<TagID>(serial), 1,
+                                        {0.0, 0.0, 0.0}, 0.0);
+    apply_founder_genotype(agent, strain, cfg, serial);
+    if (agent.flags.has_prophage_immunity) ++ref.immune;
+    if (agent.flags.has_inducible_prophage) ++ref.inducible;
+  }
+  return ref;
+}
+
+void displace_prophage_agents_across_slab(Simulation& sim, int rank) {
+  if (rank != 0) return;
+  bool moved_induced = false;
+  bool moved_cryptic = false;
+  for (Agent& a : sim.agents()) {
+    if (a.flags.is_ghost || a.state == PhenoState::DEAD) continue;
+    if (!moved_induced && a.flags.prophage_induced) {
+      a.x[0] = sim.domain().local_hi_x() + 5.0e-6;
+      a.x[2] = 12.0e-6;
+      moved_induced = true;
+    } else if (!moved_cryptic && a.flags.has_prophage_immunity
+               && !a.flags.has_inducible_prophage) {
+      a.x[0] = sim.domain().local_hi_x() + 5.0e-6;
+      a.x[2] = 14.0e-6;
+      moved_cryptic = true;
+    }
+  }
+}
+
+ProphageOutcomeCounts reduce_prophage_outcomes(const Simulation& sim) {
+  ProphageOutcomeCounts local;
+  local.inductions = sim.cumulative_events().prophage_inductions
+      + sim.step_events().prophage_inductions;
+  local.lysis = sim.cumulative_events().mortality_lysis
+      + sim.step_events().mortality_lysis;
+  local.outflow = sim.cumulative_events().outflow_washout
+      + sim.step_events().outflow_washout
+      + sim.cumulative_events().outflow_boundary
+      + sim.step_events().outflow_boundary;
+  for (const Agent& a : sim.agents()) {
+    if (a.state != PhenoState::DEAD && !a.flags.is_ghost) ++local.live_after;
+  }
+  return {mpi_sum_int(local.inductions), mpi_sum_int(local.lysis),
+          mpi_sum_int(local.outflow), mpi_sum_int(local.live_after)};
+}
+
+SimulationConfig make_prophage_mpi_cfg() {
   SimulationConfig cfg = make_mpi_config(9417, 40);
   cfg.domain.periodic = {true, true, false};
   cfg.initial_population.placement = "z_slab";
@@ -1695,45 +1768,32 @@ void test_multirank_prophage_founder_parity_and_migration() {
   cfg.prophage.k_adsorb = 0.0;
   cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
   cfg.initial_strains[0].mu_max = 0.0;
-  const SimulationConfig::InitialStrain s = cfg.initial_strains[0];
   InputParser::finalize_config(cfg);
+  return cfg;
+}
+
+void test_multirank_prophage_founder_parity_and_migration() {
+  require_mpi_ranks(2);
+
+  int rank = 0;
+  int nprocs = 1;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
+
+  const SimulationConfig cfg = make_prophage_mpi_cfg();
+  const SimulationConfig::InitialStrain s = cfg.initial_strains[0];
 
   Simulation sim;
   sim.init(cfg);
 
-  Int local_total = 0;
-  Int local_immune = 0;
-  Int local_inducible = 0;
-  for (const Agent& a : sim.agents()) {
-    if (a.flags.is_ghost || a.state == PhenoState::DEAD) continue;
-    ++local_total;
-    if (a.flags.has_prophage_immunity) ++local_immune;
-    if (a.flags.has_inducible_prophage) ++local_inducible;
-  }
-  Int global_total = 0;
-  Int global_immune = 0;
-  Int global_inducible = 0;
-  MPI_Allreduce(&local_total, &global_total, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  MPI_Allreduce(&local_immune, &global_immune, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  MPI_Allreduce(&local_inducible, &global_inducible, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  assert(global_total == 40);
+  const ProphageFlagCounts global = count_live_prophage_flags(sim);
+  assert(global.total == 40);
 
-  Int ref_immune = 0;
-  Int ref_inducible = 0;
-  for (uint64_t serial = 1; serial <= 40; ++serial) {
-    Agent ref = Agent::create_default(static_cast<TagID>(serial), 1,
-                                      {0.0, 0.0, 0.0}, 0.0);
-    apply_founder_genotype(ref, s, cfg, serial);
-    if (ref.flags.has_prophage_immunity) ++ref_immune;
-    if (ref.flags.has_inducible_prophage) ++ref_inducible;
-  }
-  assert(global_immune == ref_immune);
-  assert(global_inducible == ref_inducible);
-  assert(global_immune > 0 && global_immune < 40);
-  assert(global_inducible > 0 && global_inducible <= global_immune);
+  const ProphageFlagCounts ref = expected_founder_prophage_counts(s, cfg);
+  assert(global.immune == ref.immune);
+  assert(global.inducible == ref.inducible);
+  assert(global.immune > 0 && global.immune < 40);
+  assert(global.inducible > 0 && global.inducible <= global.immune);
 
   // Step 1 induces all inducible lysogens (prophage_lysis_timer = 120 s).
   sim.step(cfg.time.bio_dt);
@@ -1742,23 +1802,7 @@ void test_multirank_prophage_founder_parity_and_migration() {
   // Deterministically push one induced lysogen and one cryptic carrier across
   // the rank-0/rank-1 slab boundary before step 2 so agent_transfer packs and
   // unpacks both prophage_induced + prophage_lysis_timer and cryptic immunity.
-  if (rank == 0) {
-    bool moved_induced = false;
-    bool moved_cryptic = false;
-    for (Agent& a : sim.agents()) {
-      if (a.flags.is_ghost || a.state == PhenoState::DEAD) continue;
-      if (!moved_induced && a.flags.prophage_induced) {
-        a.x[0] = sim.domain().local_hi_x() + 5.0e-6;
-        a.x[2] = 12.0e-6;
-        moved_induced = true;
-      } else if (!moved_cryptic && a.flags.has_prophage_immunity
-                 && !a.flags.has_inducible_prophage) {
-        a.x[0] = sim.domain().local_hi_x() + 5.0e-6;
-        a.x[2] = 14.0e-6;
-        moved_cryptic = true;
-      }
-    }
-  }
+  displace_prophage_agents_across_slab(sim, rank);
 
   // Step 2 decrements prophage_lysis_timer to 60 s and migrates the displaced
   // cells from rank 0 to rank 1; Step 3 completes the 120 s latent window on
@@ -1769,40 +1813,17 @@ void test_multirank_prophage_founder_parity_and_migration() {
   sim.step(cfg.time.bio_dt);
   assert_unique_tags(gather_live_tags_flat(sim));
 
-  const Int local_ind = sim.cumulative_events().prophage_inductions
-      + sim.step_events().prophage_inductions;
-  const Int local_lysis = sim.cumulative_events().mortality_lysis
-      + sim.step_events().mortality_lysis;
-  const Int local_outflow = sim.cumulative_events().outflow_washout
-      + sim.step_events().outflow_washout
-      + sim.cumulative_events().outflow_boundary
-      + sim.step_events().outflow_boundary;
-  Int global_ind = 0;
-  Int global_lysis = 0;
-  Int global_outflow = 0;
-  Int local_live_after = 0;
-  for (const Agent& a : sim.agents()) {
-    if (a.state != PhenoState::DEAD && !a.flags.is_ghost) ++local_live_after;
-  }
-  Int global_live_after = 0;
-  MPI_Allreduce(&local_ind, &global_ind, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  MPI_Allreduce(&local_lysis, &global_lysis, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  MPI_Allreduce(&local_outflow, &global_outflow, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  MPI_Allreduce(&local_live_after, &global_live_after, 1, MPI_INT, MPI_SUM,
-                MPI_COMM_WORLD);
-  assert(global_outflow == 0);
-  assert(global_ind == global_inducible);
-  assert(global_lysis == global_inducible);
-  assert(global_live_after == 40 - global_inducible);
+  const ProphageOutcomeCounts outcome = reduce_prophage_outcomes(sim);
+  assert(outcome.outflow == 0);
+  assert(outcome.inductions == global.inducible);
+  assert(outcome.lysis == global.inducible);
+  assert(outcome.live_after == 40 - global.inducible);
 
   if (rank == 0) {
     std::cout << "  test_multirank_prophage_founder_parity_and_migration: PASSED"
-              << " (np=" << nprocs << ", immune=" << global_immune
-              << ", inducible=" << global_inducible
-              << ", lysed=" << global_lysis << ")\n";
+              << " (np=" << nprocs << ", immune=" << global.immune
+              << ", inducible=" << global.inducible
+              << ", lysed=" << outcome.lysis << ")\n";
   }
 }
 

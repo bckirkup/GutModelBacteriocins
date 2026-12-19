@@ -40,16 +40,20 @@ bool expect_config_error(const std::string& filename, const std::string& json) {
   return false;
 }
 
-SimulationConfig make_col05_config(const std::string& toxin_name,
-                                   Real exogenous_conc_mol_m3,
-                                   Real exogenous_decay_rate,
-                                   Real dilution_rate,
-                                   bool couple_dilution_washout,
-                                   std::string_view toxin_eval,
-                                   Int n_sensitive,
-                                   uint64_t seed = 20260401ULL) {
+struct Col05ConfigParams {
+  std::string toxin_name;
+  Real exogenous_conc_mol_m3 = 0.0;
+  Real exogenous_decay_rate = 0.0;
+  Real dilution_rate = 0.0;
+  bool couple_dilution_washout = false;
+  std::string_view toxin_eval;
+  Int n_sensitive = 0;
+  uint64_t seed = 20260401ULL;
+};
+
+SimulationConfig make_col05_config(const Col05ConfigParams& p) {
   SimulationConfig cfg = InputParser::default_config();
-  cfg.seed = seed;
+  cfg.seed = p.seed;
   cfg.hdf5.enabled = false;
   cfg.dysbiosis_threshold = 0.0;
   cfg.domain.lo = {0.0, 0.0, 0.0};
@@ -63,15 +67,15 @@ SimulationConfig make_col05_config(const std::string& toxin_name,
   cfg.advection.peristaltic_enabled = false;
   cfg.advection.crypts_enabled = false;
   cfg.cell_bio.motility.enabled = false;
-  cfg.qssa.toxin_evaluation = toxin_eval;
+  cfg.qssa.toxin_evaluation = p.toxin_eval;
   cfg.qssa.use_fmm = false;
   cfg.qssa.toxin_cutoff = 200.0e-6;
-  cfg.culture_dilution_rate = dilution_rate;
-  cfg.fixes.bacteriocin.couple_dilution_washout = couple_dilution_washout;
-  cfg.fixes.bacteriocin.exogenous_decay_rate = exogenous_decay_rate;
+  cfg.culture_dilution_rate = p.dilution_rate;
+  cfg.fixes.bacteriocin.couple_dilution_washout = p.couple_dilution_washout;
+  cfg.fixes.bacteriocin.exogenous_decay_rate = p.exogenous_decay_rate;
   cfg.fixes.bacteriocin.exogenous_conc.clear();
-  if (exogenous_conc_mol_m3 > 0.0) {
-    cfg.fixes.bacteriocin.exogenous_conc[toxin_name] = exogenous_conc_mol_m3;
+  if (p.exogenous_conc_mol_m3 > 0.0) {
+    cfg.fixes.bacteriocin.exogenous_conc[p.toxin_name] = p.exogenous_conc_mol_m3;
   }
   // Low B12 so BtuB occupancy reflects ColE2 directly in the filtrate assay.
   assert(InputParser::apply_flat_key(cfg, "b12.initial_conc", "0.0"));
@@ -84,7 +88,7 @@ SimulationConfig make_col05_config(const std::string& toxin_name,
 
   SimulationConfig::InitialStrain sensitive;
   sensitive.type = 0;
-  sensitive.count = n_sensitive;
+  sensitive.count = p.n_sensitive;
   sensitive.mu_max = 5.0e-4;
   cfg.initial_strains = {sensitive};
   cfg.initial_population.placement = "uniform";
@@ -307,16 +311,16 @@ void test_col05_exogenous_filtrate_killing_and_decay() {
   constexpr Int kSteps = 30;  // 1800 s = 30 min
   for (const char* eval_mode : {"agents", "grid"}) {
     const auto zero_out = run_col05(
-        make_col05_config("ColE2", 0.0, 0.0, 0.0, false, eval_mode, kN),
+        make_col05_config({"ColE2", 0.0, 0.0, 0.0, false, eval_mode, kN}),
         kSteps);
     assert(zero_out.colicin_kills == 0);
     assert(zero_out.live_end == kN);
 
     const auto low_out = run_col05(
-        make_col05_config("ColE2", 2.5e-7, 0.0, 0.0, false, eval_mode, kN),
+        make_col05_config({"ColE2", 2.5e-7, 0.0, 0.0, false, eval_mode, kN}),
         kSteps);
     const auto high_out = run_col05(
-        make_col05_config("ColE2", 2.0e-6, 0.0, 0.0, false, eval_mode, kN),
+        make_col05_config({"ColE2", 2.0e-6, 0.0, 0.0, false, eval_mode, kN}),
         kSteps);
     assert(low_out.colicin_kills > 20);
     assert(high_out.colicin_kills > low_out.colicin_kills);
@@ -324,7 +328,7 @@ void test_col05_exogenous_filtrate_killing_and_decay() {
 
     // Exogenous decay reduces killing monotonically.
     const auto decayed_out = run_col05(
-        make_col05_config("ColE2", 2.0e-6, 2.0e-3, 0.0, false, eval_mode, kN),
+        make_col05_config({"ColE2", 2.0e-6, 2.0e-3, 0.0, false, eval_mode, kN}),
         kSteps);
     assert(decayed_out.colicin_kills < high_out.colicin_kills);
     assert(decayed_out.live_end > high_out.live_end);
@@ -332,17 +336,17 @@ void test_col05_exogenous_filtrate_killing_and_decay() {
     // Dilution-coupled exogenous washout reduces colicin killing relative to
     // uncoupled dilution at identical culture.dilution_rate.
     const auto dil_uncoupled = run_col05(
-        make_col05_config("ColE2", 2.0e-6, 0.0, 1.5e-3, false, eval_mode, kN),
+        make_col05_config({"ColE2", 2.0e-6, 0.0, 1.5e-3, false, eval_mode, kN}),
         kSteps);
     const auto dil_coupled = run_col05(
-        make_col05_config("ColE2", 2.0e-6, 0.0, 1.5e-3, true, eval_mode, kN),
+        make_col05_config({"ColE2", 2.0e-6, 0.0, 1.5e-3, true, eval_mode, kN}),
         kSteps);
     assert(dil_coupled.colicin_kills < dil_uncoupled.colicin_kills);
   }
 
   // 3. Non-BtuB receptor slot check: exogenous ColIa (CirA colicin, slot 2).
   const auto colia_out = run_col05(
-      make_col05_config("ColIa", 3.0e-6, 0.0, 0.0, false, "agents", kN),
+      make_col05_config({"ColIa", 3.0e-6, 0.0, 0.0, false, "agents", kN}),
       kSteps);
   assert(colia_out.colicin_kills > 50);
 
@@ -355,7 +359,7 @@ void test_col05_lumped_grid_filtrate_without_grid_dumps() {
   constexpr Int kN = 250;
   constexpr Int kSteps = 30;
   SimulationConfig cfg =
-      make_col05_config("ColE2", 2.0e-6, 0.0, 0.0, false, "grid", kN);
+      make_col05_config({"ColE2", 2.0e-6, 0.0, 0.0, false, "grid", kN});
   cfg.qssa.toxin_lumping = "lumped";
   InputParser::finalize_config(cfg);
   const auto lumped_out = run_col05(cfg, kSteps);
@@ -363,7 +367,7 @@ void test_col05_lumped_grid_filtrate_without_grid_dumps() {
   assert(lumped_out.live_end < kN);
 
   SimulationConfig zero_cfg =
-      make_col05_config("ColE2", 0.0, 0.0, 0.0, false, "grid", kN);
+      make_col05_config({"ColE2", 0.0, 0.0, 0.0, false, "grid", kN});
   zero_cfg.qssa.toxin_lumping = "lumped";
   InputParser::finalize_config(zero_cfg);
   const auto zero_out = run_col05(zero_cfg, kSteps);
@@ -512,166 +516,188 @@ void test_col06_mixing_preserves_luminal_washout() {
   std::cout << "[PASS] COL-06 mixing preserves luminal washout\n";
 }
 
+void disable_carbon_z_gradient(SimulationConfig& cfg) {
+  for (auto& spec : cfg.chemicals) {
+    if (spec.name == species::CARBON) {
+      spec.z_gradient_enabled = false;
+    }
+  }
+}
+
+SimulationConfig make_col06_inheritance_cfg() {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.seed = 9001ULL;
+  cfg.hdf5.enabled = false;
+  cfg.dysbiosis_threshold = 0.0;
+  cfg.domain.lo = {0.0, 0.0, 0.0};
+  cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+  cfg.domain.grid_dx = 25.0e-6;
+  cfg.time.bio_dt = 60.0;
+  cfg.species_subset = "carbon_only";
+  assert(InputParser::apply_flat_key(cfg, "carbon.initial_conc", "50.0"));
+  assert(InputParser::apply_flat_key(cfg, "carbon.boundary_conc", "50.0"));
+  disable_carbon_z_gradient(cfg);
+  assert(InputParser::apply_flat_key(cfg, "carbon.bulk_chemostat_mode", "true"));
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.advection.crypts_enabled = false;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.vbf.mucin_liberation = 0.0;
+  cfg.vbf.carbon_sink_vmax = 0.0;
+  cfg.vbf.agent_carbon_coupling = 0.0;
+  cfg.vbf.nutrient_sink = 0.0;
+  cfg.enabled_fixes = {"metabolism"};
+
+  SimulationConfig::InitialStrain div_strain;
+  div_strain.type = 0;
+  div_strain.count = 10;
+  div_strain.mu_max = 5.0e-4;
+  div_strain.growth_rate_multiplier = 0.85;
+
+  SimulationConfig::InitialStrain imm_strain;
+  imm_strain.type = 1;
+  imm_strain.count = 0;
+  imm_strain.mu_max = 5.0e-4;
+  imm_strain.growth_rate_multiplier = 0.80;
+
+  cfg.initial_strains = {div_strain, imm_strain};
+  cfg.immigration.enabled = true;
+  cfg.immigration.schedule = "pulse";
+  cfg.immigration.step = 2;
+  cfg.immigration.count = 10;
+  cfg.immigration.strain_index = 1;
+  cfg.immigration.placement = "uniform";
+  InputParser::finalize_config(cfg);
+  return cfg;
+}
+
+void assert_multiplier_inheritance(const Simulation& sim) {
+  Int count_0 = 0;
+  Int count_1 = 0;
+  for (const Agent& a : sim.agents()) {
+    if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+    if (a.identity.type == 0) {
+      ++count_0;
+      assert(std::abs(a.mu_max - 5.0e-4 * 0.85) < 1.0e-15);
+    } else if (a.identity.type == 1) {
+      ++count_1;
+      assert(std::abs(a.mu_max - 5.0e-4 * 0.80) < 1.0e-15);
+    }
+  }
+  assert(count_0 > 15);   // divided beyond initial 10
+  assert(count_1 >= 10);  // injected via immigration pulse
+}
+
+SimulationConfig make_col06_growth_mode_cfg(bool bulk_mode) {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.seed = bulk_mode ? 5552ULL : 5551ULL;
+  cfg.hdf5.enabled = false;
+  cfg.dysbiosis_threshold = 0.0;
+  cfg.domain.lo = {0.0, 0.0, 0.0};
+  cfg.domain.hi = {120.0e-6, 120.0e-6, 120.0e-6};
+  cfg.domain.grid_dx = 30.0e-6;
+  cfg.time.bio_dt = 60.0;
+  cfg.species_subset = "carbon_only";
+  assert(InputParser::apply_flat_key(cfg, "carbon.initial_conc", "20.0"));
+  assert(InputParser::apply_flat_key(cfg, "carbon.boundary_conc", "20.0"));
+  disable_carbon_z_gradient(cfg);
+  assert(InputParser::apply_flat_key(
+      cfg, "carbon.bulk_chemostat_mode", bulk_mode ? "true" : "false"));
+  cfg.advection.radial_turnover = 1.0e20;
+  cfg.advection.distal_transit_time = 1.0e20;
+  cfg.advection.peristaltic_enabled = false;
+  cfg.advection.crypts_enabled = false;
+  cfg.cell_bio.motility.enabled = false;
+  cfg.vbf.mucin_liberation = 0.0;
+  cfg.vbf.carbon_sink_vmax = 0.0;
+  cfg.vbf.agent_carbon_coupling = 0.0;
+  cfg.vbf.nutrient_sink = 0.0;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_growth_essential = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.enabled_fixes = {"metabolism"};
+
+  SimulationConfig::InitialStrain s_strain;
+  s_strain.type = 0;
+  s_strain.count = 20;
+  s_strain.mu_max = 4.0e-4;
+  s_strain.growth_rate_multiplier = 1.0;
+
+  SimulationConfig::InitialStrain r_strain;
+  r_strain.type = 1;
+  r_strain.count = 20;
+  r_strain.mu_max = 4.0e-4;
+  r_strain.growth_rate_multiplier = 0.85;
+
+  cfg.initial_strains = {s_strain, r_strain};
+  InputParser::finalize_config(cfg);
+  return cfg;
+}
+
+struct GrowthTally {
+  Real mass_s = 0.0;
+  Real mass_r = 0.0;
+  Real mu_s_sum = 0.0;
+  Real mu_r_sum = 0.0;
+  Int n_s = 0;
+  Int n_r = 0;
+};
+
+GrowthTally tally_growth_by_type(const Simulation& sim) {
+  GrowthTally tally;
+  for (const Agent& a : sim.agents()) {
+    if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+    if (a.identity.type == 0) {
+      tally.mass_s += a.biomass;
+      tally.mu_s_sum += a.mu_realized;
+      ++tally.n_s;
+    } else if (a.identity.type == 1) {
+      tally.mass_r += a.biomass;
+      tally.mu_r_sum += a.mu_realized;
+      ++tally.n_r;
+    }
+  }
+  return tally;
+}
+
+void assert_growth_mode_outcome(const GrowthTally& tally, bool bulk_mode) {
+  assert(tally.n_s > 20 && tally.n_r > 20);
+  assert(tally.mass_r < tally.mass_s);
+  const Real mean_mu_s = tally.mu_s_sum / static_cast<Real>(tally.n_s);
+  const Real mean_mu_r = tally.mu_r_sum / static_cast<Real>(tally.n_r);
+  assert(mean_mu_r < mean_mu_s);
+  // In well-fed/uniform carbon, realized growth ratio matches 0.85 closely.
+  if (!bulk_mode) return;
+  const Real ratio = mean_mu_r / mean_mu_s;
+  assert(std::abs(ratio - 0.85) < 0.02);
+}
+
 void test_col06_growth_rate_multiplier_inheritance_and_modes() {
   // 1. Inheritance across cell division and immigration pulses.
   {
-    SimulationConfig cfg = InputParser::default_config();
-    cfg.seed = 9001ULL;
-    cfg.hdf5.enabled = false;
-    cfg.dysbiosis_threshold = 0.0;
-    cfg.domain.lo = {0.0, 0.0, 0.0};
-    cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
-    cfg.domain.grid_dx = 25.0e-6;
-    cfg.time.bio_dt = 60.0;
-    cfg.species_subset = "carbon_only";
-    assert(InputParser::apply_flat_key(cfg, "carbon.initial_conc", "50.0"));
-    assert(InputParser::apply_flat_key(cfg, "carbon.boundary_conc", "50.0"));
-    for (auto& spec : cfg.chemicals) {
-      if (spec.name == species::CARBON) {
-        spec.z_gradient_enabled = false;
-      }
-    }
-    assert(InputParser::apply_flat_key(cfg, "carbon.bulk_chemostat_mode", "true"));
-    cfg.advection.radial_turnover = 1.0e20;
-    cfg.advection.distal_transit_time = 1.0e20;
-    cfg.advection.peristaltic_enabled = false;
-    cfg.advection.crypts_enabled = false;
-    cfg.fixes.metabolism.iron_uptake_enabled = false;
-    cfg.fixes.metabolism.b12_uptake_enabled = false;
-    cfg.fixes.metabolism.eut_enabled = false;
-    cfg.vbf.mucin_liberation = 0.0;
-    cfg.vbf.carbon_sink_vmax = 0.0;
-    cfg.vbf.agent_carbon_coupling = 0.0;
-    cfg.vbf.nutrient_sink = 0.0;
-    cfg.enabled_fixes = {"metabolism"};
-
-    SimulationConfig::InitialStrain div_strain;
-    div_strain.type = 0;
-    div_strain.count = 10;
-    div_strain.mu_max = 5.0e-4;
-    div_strain.growth_rate_multiplier = 0.85;
-
-    SimulationConfig::InitialStrain imm_strain;
-    imm_strain.type = 1;
-    imm_strain.count = 0;
-    imm_strain.mu_max = 5.0e-4;
-    imm_strain.growth_rate_multiplier = 0.80;
-
-    cfg.initial_strains = {div_strain, imm_strain};
-    cfg.immigration.enabled = true;
-    cfg.immigration.schedule = "pulse";
-    cfg.immigration.step = 2;
-    cfg.immigration.count = 10;
-    cfg.immigration.strain_index = 1;
-    cfg.immigration.placement = "uniform";
-    InputParser::finalize_config(cfg);
-
+    const SimulationConfig cfg = make_col06_inheritance_cfg();
     Simulation sim;
     sim.init(cfg);
     for (Int s = 0; s < 40; ++s) {
       sim.step(cfg.time.bio_dt);
     }
-    Int count_0 = 0;
-    Int count_1 = 0;
-    for (const Agent& a : sim.agents()) {
-      if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
-      if (a.identity.type == 0) {
-        ++count_0;
-        assert(std::abs(a.mu_max - 5.0e-4 * 0.85) < 1.0e-15);
-      } else if (a.identity.type == 1) {
-        ++count_1;
-        assert(std::abs(a.mu_max - 5.0e-4 * 0.80) < 1.0e-15);
-      }
-    }
-    assert(count_0 > 15);   // divided beyond initial 10
-    assert(count_1 >= 10);  // injected via immigration pulse
+    assert_multiplier_inheritance(sim);
   }
 
   // 2. Growth comparison in BOTH standard spatial metabolism and bulk
   //    chemostat mode (S multiplier=1.0 vs R multiplier=0.85).
   for (bool bulk_mode : {false, true}) {
-    SimulationConfig cfg = InputParser::default_config();
-    cfg.seed = bulk_mode ? 5552ULL : 5551ULL;
-    cfg.hdf5.enabled = false;
-    cfg.dysbiosis_threshold = 0.0;
-    cfg.domain.lo = {0.0, 0.0, 0.0};
-    cfg.domain.hi = {120.0e-6, 120.0e-6, 120.0e-6};
-    cfg.domain.grid_dx = 30.0e-6;
-    cfg.time.bio_dt = 60.0;
-    cfg.species_subset = "carbon_only";
-    assert(InputParser::apply_flat_key(cfg, "carbon.initial_conc", "20.0"));
-    assert(InputParser::apply_flat_key(cfg, "carbon.boundary_conc", "20.0"));
-    for (auto& spec : cfg.chemicals) {
-      if (spec.name == species::CARBON) {
-        spec.z_gradient_enabled = false;
-      }
-    }
-    assert(InputParser::apply_flat_key(
-        cfg, "carbon.bulk_chemostat_mode", bulk_mode ? "true" : "false"));
-    cfg.advection.radial_turnover = 1.0e20;
-    cfg.advection.distal_transit_time = 1.0e20;
-    cfg.advection.peristaltic_enabled = false;
-    cfg.advection.crypts_enabled = false;
-    cfg.cell_bio.motility.enabled = false;
-    cfg.vbf.mucin_liberation = 0.0;
-    cfg.vbf.carbon_sink_vmax = 0.0;
-    cfg.vbf.agent_carbon_coupling = 0.0;
-    cfg.vbf.nutrient_sink = 0.0;
-    cfg.fixes.metabolism.iron_uptake_enabled = false;
-    cfg.fixes.metabolism.b12_uptake_enabled = false;
-    cfg.fixes.metabolism.b12_growth_essential = false;
-    cfg.fixes.metabolism.eut_enabled = false;
-    cfg.enabled_fixes = {"metabolism"};
-
-    SimulationConfig::InitialStrain s_strain;
-    s_strain.type = 0;
-    s_strain.count = 20;
-    s_strain.mu_max = 4.0e-4;
-    s_strain.growth_rate_multiplier = 1.0;
-
-    SimulationConfig::InitialStrain r_strain;
-    r_strain.type = 1;
-    r_strain.count = 20;
-    r_strain.mu_max = 4.0e-4;
-    r_strain.growth_rate_multiplier = 0.85;
-
-    cfg.initial_strains = {s_strain, r_strain};
-    InputParser::finalize_config(cfg);
-
+    const SimulationConfig cfg = make_col06_growth_mode_cfg(bulk_mode);
     Simulation sim;
     sim.init(cfg);
     for (Int s = 0; s < 50; ++s) {
       sim.step(cfg.time.bio_dt);
     }
-
-    Real mass_s = 0.0;
-    Real mass_r = 0.0;
-    Real mu_s_sum = 0.0;
-    Real mu_r_sum = 0.0;
-    Int n_s = 0;
-    Int n_r = 0;
-    for (const Agent& a : sim.agents()) {
-      if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
-      if (a.identity.type == 0) {
-        mass_s += a.biomass;
-        mu_s_sum += a.mu_realized;
-        ++n_s;
-      } else if (a.identity.type == 1) {
-        mass_r += a.biomass;
-        mu_r_sum += a.mu_realized;
-        ++n_r;
-      }
-    }
-    assert(n_s > 20 && n_r > 20);
-    assert(mass_r < mass_s);
-    const Real mean_mu_s = mu_s_sum / static_cast<Real>(n_s);
-    const Real mean_mu_r = mu_r_sum / static_cast<Real>(n_r);
-    assert(mean_mu_r < mean_mu_s);
-    // In well-fed/uniform carbon, realized growth ratio matches 0.85 closely.
-    if (bulk_mode) {
-      const Real ratio = mean_mu_r / mean_mu_s;
-      assert(std::abs(ratio - 0.85) < 0.02);
-    }
+    assert_growth_mode_outcome(tally_growth_by_type(sim), bulk_mode);
   }
 
   std::cout << "[PASS] COL-06 growth_rate_multiplier inheritance and spatial/bulk modes\n";

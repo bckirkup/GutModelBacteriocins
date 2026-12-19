@@ -138,7 +138,7 @@ void test_parser_defaults_and_validation() {
     }
     assert(saw_carbon);
 
-    // Round-trip through ConfigJson::serialize_document
+    // Serialize the parsed config and parse it again.
     const std::string roundtrip_path =
         write_temp_json("roundtrip", ConfigJson::serialize_document(cfg));
     const SimulationConfig rt = InputParser::parse(roundtrip_path);

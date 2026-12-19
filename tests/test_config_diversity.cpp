@@ -492,17 +492,17 @@ void test_adv012_parser_keys_change_outcome() {
     return cfg;
   };
   const SimulationConfig control = parse_adv012(
-      "{\"metabolism.yield_carbon\":0.5,"
-      "\"metabolism.iron_uptake_enabled\":false,"
-      "\"acetate.enabled\":true,"
-      "\"acetate.initial_conc\":0.0,"
-      "\"acetate.boundary_conc\":0.0}");
+      R"({"metabolism.yield_carbon":0.5,)"
+      R"("metabolism.iron_uptake_enabled":false,)"
+      R"("acetate.enabled":true,)"
+      R"("acetate.initial_conc":0.0,)"
+      R"("acetate.boundary_conc":0.0})");
   const SimulationConfig varied = parse_adv012(
-      "{\"metabolism.yield_carbon\":20.0,"
-      "\"metabolism.iron_uptake_enabled\":false,"
-      "\"acetate.enabled\":true,"
-      "\"acetate.initial_conc\":80.0,"
-      "\"acetate.boundary_conc\":80.0}");
+      R"({"metabolism.yield_carbon":20.0,)"
+      R"("metabolism.iron_uptake_enabled":false,)"
+      R"("acetate.enabled":true,)"
+      R"("acetate.initial_conc":80.0,)"
+      R"("acetate.boundary_conc":80.0})");
 
   assert(std::abs(control.fixes.metabolism.yield_carbon - 0.5) < 1e-12);
   assert(std::abs(varied.fixes.metabolism.yield_carbon - 20.0) < 1e-12);

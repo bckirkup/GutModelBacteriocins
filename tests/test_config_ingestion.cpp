@@ -479,10 +479,11 @@ std::vector<Probe> build_probes() {
                   const auto it = c.plasmid_overrides.find("ColE1");
                   if (it == c.plasmid_overrides.end()
                       || !it->second.release_mode.has_value()) return std::string();
+                  using enum ReleaseMode;
                   switch (*it->second.release_mode) {
-                    case ReleaseMode::SOS_LYSIS: return std::string("sos_lysis");
-                    case ReleaseMode::PHAGE_LYSIS: return std::string("phage_lysis");
-                    case ReleaseMode::CONTINUOUS: return std::string("continuous");
+                    case SOS_LYSIS: return std::string("sos_lysis");
+                    case PHAGE_LYSIS: return std::string("phage_lysis");
+                    case CONTINUOUS: return std::string("continuous");
                   }
                   return std::string();
                 }, "phage_lysis"));
