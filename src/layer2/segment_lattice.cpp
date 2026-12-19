@@ -73,7 +73,8 @@ void scale_stratum_pair(
   if (preset == "anoxic" || preset == "o2_off") {
     return Anoxic;
   }
-  if (preset == "tissue_robin_inflamed") {
+  if (preset == "tissue_robin_inflamed" ||
+      preset == "tissue_robin_inflamed_dtn") {
     return TissueRobinInflamed;
   }
   return TissueRobinHealthy;

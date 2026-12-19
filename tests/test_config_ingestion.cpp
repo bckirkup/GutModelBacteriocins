@@ -899,6 +899,39 @@ std::vector<Probe> build_probes() {
               [](const SimulationConfig& c) {
                 return c.chem_env.oxygen.k_ROS_funded;
               });
+  add_ns_bool(v, "oxygen.luminal_robin_enabled",
+              "oxygen_luminal_robin_enabled",
+              [](const SimulationConfig& c) {
+                return c.chem_env.oxygen.luminal_robin_enabled;
+              });
+  add_ns_real(v, "oxygen.luminal_boundary_conc",
+              "oxygen_luminal_boundary_conc",
+              [](const SimulationConfig& c) {
+                return c.chem_env.oxygen.luminal_boundary_conc;
+              });
+  add_ns_real(v, "oxygen.luminal_transfer_coeff",
+              "oxygen_luminal_transfer_coeff",
+              [](const SimulationConfig& c) {
+                return c.chem_env.oxygen.luminal_transfer_coeff;
+              });
+  // luminal_dtn_auto is mutually exclusive with an arbitrary explicit
+  // luminal_transfer_coeff in the combined JSON probe; tested individually
+  // via apply_flat_key here and via JSON in test_strain_and_array_keys().
+  v.push_back(B("oxygen.luminal_dtn_auto",
+                [](const SimulationConfig& c) {
+                  return c.chem_env.oxygen.luminal_dtn_auto;
+                },
+                false));
+  v.push_back(B("oxygen_luminal_dtn_auto",
+                [](const SimulationConfig& c) {
+                  return c.chem_env.oxygen.luminal_dtn_auto;
+                },
+                false));
+  add_ns_bool(v, "oxygen.robin_face_extrapolated",
+              "oxygen_robin_face_extrapolated",
+              [](const SimulationConfig& c) {
+                return c.chem_env.oxygen.robin_face_extrapolated;
+              });
   add_ns_bool(v, "oxygen.metabolic_switch_enabled",
               "oxygen_metabolic_switch_enabled",
               [](const SimulationConfig& c) {
@@ -1618,6 +1651,7 @@ void test_strain_and_array_keys() {
            R"({"layer2": {"n_patches": 5, "audit_patch_indices": [-1]}})",
            R"({"layer2": {"live_physics_mode": "invalid_mode"}})",
            R"({"layer2": {"live_crypt_contraction_shelter_scale": 1.5}})",
+           R"({"oxygen": {"preset": "tissue_robin_healthy_dtn", "luminal_transfer_coeff": 1.0e-5}})",
            R"({"layer2": {"live_crypt_contraction_shelter_scale": -0.1}})",
            R"({"layer2": {"pulses": [{"washout_fraction": 0.5}]}})",
            R"({"layer2": {"pulses": [{"time_s": -10.0, "washout_fraction": 0.5}]}})",

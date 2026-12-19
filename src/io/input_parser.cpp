@@ -1109,6 +1109,64 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
           cfg.carbon2.epithelial_flux);
     }
   }
+  auto validate_and_resolve_oxygen_luminal_robin = [](SimulationConfig& c,
+                                                      ChemicalSpec* oxygen) {
+    auto& o2 = c.chem_env.oxygen;
+    if (!std::isfinite(o2.luminal_boundary_conc)
+        || o2.luminal_boundary_conc < 0.0) {
+      throw ConfigError(
+          "oxygen.luminal_boundary_conc must be finite and >= 0");
+    }
+    if (!std::isfinite(o2.luminal_transfer_coeff)
+        || o2.luminal_transfer_coeff < 0.0) {
+      throw ConfigError(
+          "oxygen.luminal_transfer_coeff must be finite and >= 0");
+    }
+    Real resolved_luminal_k = o2.luminal_transfer_coeff;
+    if (o2.luminal_dtn_auto) {
+      if (!std::isfinite(o2.vbf_sink) || o2.vbf_sink <= 0.0) {
+        throw ConfigError(
+            "oxygen.luminal_dtn_auto=true requires finite oxygen.vbf_sink > 0");
+      }
+      const Real d_o2_eff = oxygen != nullptr
+          ? (oxygen->diff_coeff / oxygen->retardation) : o2.D_free;
+      if (!std::isfinite(d_o2_eff) || d_o2_eff <= 0.0) {
+        throw ConfigError(
+            "oxygen.luminal_dtn_auto=true requires positive effective O2 diffusivity");
+      }
+      const Real k_auto = std::sqrt(d_o2_eff * o2.vbf_sink);
+      if (o2.luminal_transfer_coeff_explicit
+          && o2.luminal_transfer_coeff > 0.0) {
+        const Real rel_diff =
+            std::abs(o2.luminal_transfer_coeff - k_auto) / k_auto;
+        if (rel_diff > 1.0e-9) {
+          throw ConfigError(
+              "oxygen.luminal_dtn_auto=true conflicts with explicit "
+              "oxygen.luminal_transfer_coeff (relative difference exceeds 1e-9)");
+        }
+      }
+      if (o2.luminal_robin_enabled) {
+        resolved_luminal_k = k_auto;
+        o2.luminal_transfer_coeff = k_auto;
+      }
+    }
+    if (o2.luminal_robin_enabled) {
+      // Top-face Robin outflow is incompatible with the z-gradient preservation
+      // pass, which enforces a zero-flux Neumann copy at z = L_z after diffusion.
+      c.oxygen_z_gradient_enabled = false;
+    }
+    if (oxygen != nullptr) {
+      oxygen->luminal_robin_enabled = o2.luminal_robin_enabled;
+      oxygen->luminal_boundary_conc =
+          o2.luminal_robin_enabled ? o2.luminal_boundary_conc : 0.0;
+      oxygen->luminal_transfer_coeff =
+          o2.luminal_robin_enabled ? resolved_luminal_k : 0.0;
+      oxygen->robin_face_extrapolated = o2.robin_face_extrapolated;
+      if (o2.luminal_robin_enabled) {
+        oxygen->z_gradient_enabled = false;
+      }
+    }
+  };
   if (const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
       oxygen_idx >= 0) {
     auto& oxygen = cfg.chemicals[static_cast<size_t>(oxygen_idx)];
@@ -1122,6 +1180,9 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         oxygen, "oxygen", "oxygen.epithelial_boundary",
         cfg.oxygen_epithelial_boundary,
         cfg.oxygen_epithelial_transfer_coeff, cfg.oxygen_epithelial_flux);
+    validate_and_resolve_oxygen_luminal_robin(cfg, &oxygen);
+  } else {
+    validate_and_resolve_oxygen_luminal_robin(cfg, nullptr);
   }
   const auto& audit = cfg.layer2.audit;
   const Int max_patches = cfg.layer3.enabled
@@ -2209,6 +2270,14 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
       cfg.oxygen_epithelial_transfer_coeff = preset->transfer_coeff;
       cfg.oxygen_epithelial_flux = 0.0;
       cfg.chem_env.oxygen.vbf_sink = preset->vbf_sink;
+      cfg.chem_env.oxygen.luminal_robin_enabled = preset->luminal_robin_enabled;
+      cfg.chem_env.oxygen.luminal_boundary_conc = preset->luminal_boundary_conc;
+      cfg.chem_env.oxygen.luminal_transfer_coeff =
+          preset->luminal_transfer_coeff;
+      cfg.chem_env.oxygen.luminal_transfer_coeff_explicit = false;
+      cfg.chem_env.oxygen.luminal_dtn_auto = preset->luminal_dtn_auto;
+      cfg.chem_env.oxygen.robin_face_extrapolated =
+          preset->robin_face_extrapolated;
       cfg.oxygen_z_gradient_enabled = false;
       cfg.chem_env.oxygen.delivery_uptake_enabled = true;
       cfg.chem_env.oxygen.respiration_driver = "funded";
@@ -2226,6 +2295,12 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
       cfg.oxygen_epithelial_transfer_coeff = 0.0;
       cfg.oxygen_epithelial_flux = 0.0;
       cfg.chem_env.oxygen.vbf_sink = 1.0e-3;
+      cfg.chem_env.oxygen.luminal_robin_enabled = false;
+      cfg.chem_env.oxygen.luminal_boundary_conc = 0.0;
+      cfg.chem_env.oxygen.luminal_transfer_coeff = 0.0;
+      cfg.chem_env.oxygen.luminal_transfer_coeff_explicit = false;
+      cfg.chem_env.oxygen.luminal_dtn_auto = false;
+      cfg.chem_env.oxygen.robin_face_extrapolated = false;
       cfg.oxygen_z_gradient_enabled = false;
       cfg.chem_env.oxygen.delivery_uptake_enabled = false;
       cfg.chem_env.oxygen.respiration_driver = "ambient";
@@ -2233,7 +2308,9 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
       return true;
     }
     throw ConfigError(
-        "invalid oxygen.preset: expected 'tissue_robin_healthy', "
+        "invalid oxygen.preset: expected 'tissue_robin_healthy_dtn', "
+        "'tissue_robin_antibiotic_dtn', 'tissue_robin_inflamed_dtn', "
+        "'tissue_robin_healthy_legacy_neumann', 'tissue_robin_healthy', "
         "'tissue_robin_healthy_150um', 'tissue_robin_inflamed', 'anoxic', or "
         "'o2_off', got '" + val + "'");
   }
@@ -2344,6 +2421,32 @@ bool apply_oxygen_key(SimulationConfig& cfg, std::string_view key, const std::st
   if (key == "oxygen.k_ROS_funded"
       || key == "oxygen_k_ROS_funded") {
     cfg.chem_env.oxygen.k_ROS_funded = parse_config_real(key, val);
+    return true;
+  }
+  if (key == "oxygen.luminal_robin_enabled"
+      || key == "oxygen_luminal_robin_enabled") {
+    cfg.chem_env.oxygen.luminal_robin_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (key == "oxygen.luminal_boundary_conc"
+      || key == "oxygen_luminal_boundary_conc") {
+    cfg.chem_env.oxygen.luminal_boundary_conc = parse_config_real(key, val);
+    return true;
+  }
+  if (key == "oxygen.luminal_transfer_coeff"
+      || key == "oxygen_luminal_transfer_coeff") {
+    cfg.chem_env.oxygen.luminal_transfer_coeff = parse_config_real(key, val);
+    cfg.chem_env.oxygen.luminal_transfer_coeff_explicit = true;
+    return true;
+  }
+  if (key == "oxygen.luminal_dtn_auto"
+      || key == "oxygen_luminal_dtn_auto") {
+    cfg.chem_env.oxygen.luminal_dtn_auto = parse_bool_config(val);
+    return true;
+  }
+  if (key == "oxygen.robin_face_extrapolated"
+      || key == "oxygen_robin_face_extrapolated") {
+    cfg.chem_env.oxygen.robin_face_extrapolated = parse_bool_config(val);
     return true;
   }
   return false;

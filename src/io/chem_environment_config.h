@@ -55,6 +55,12 @@ struct OxygenConfig {
   Real k_ROS = 0.0;                 // opt-in ambient ROS-driven SOS coefficient
   Real k_ROS_respiratory = 0.0;     // kg/mol funded specific-flux coefficient
   Real k_ROS_funded = 0.0;          // mol^-1 funded absolute-flux coefficient
+  bool luminal_robin_enabled = false;
+  Real luminal_boundary_conc = 0.0;         // mol/m^3 at z = L_z
+  Real luminal_transfer_coeff = 0.0;        // m/s at z = L_z
+  bool luminal_transfer_coeff_explicit = false;
+  bool luminal_dtn_auto = false;
+  bool robin_face_extrapolated = false;
   std::string preset;               // optional named preset
 };
 

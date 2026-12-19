@@ -753,8 +753,10 @@ bool ChemicalFieldGpu::apply_diffusion(const Domain& domain,
     return false;
   }
 
-  // Luminal Robin boundaries are host-only. Fall back before launching any
-  // species so diffusion cannot split partially between device and host.
+  // Stage 0 verification bridge (PR-S0-2): luminal Robin boundaries (including
+  // matched DtN O2 presets) fall back to the CPU Z-tridiagonal solver before
+  // launching any species so diffusion cannot split partially between device
+  // and host; see ChemicalField::apply_diffusion_gpu for the F0-1 >20% trigger.
   for (Int s = 0; s < nspec_; ++s) {
     const ChemicalSpec& spec = field.spec(s);
     if (spec.diffuses() && spec.luminal_robin_enabled) {

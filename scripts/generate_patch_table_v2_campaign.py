@@ -70,20 +70,34 @@ OXYGEN_REGIMES = {
         "tissue_conc_mol_m3": 0.0,
         "transfer_coeff_m_per_s": 0.0,
         "vbf_sink_per_s": 0.0,
+        "luminal_robin_enabled": False,
+        "luminal_transfer_coeff_m_per_s": 0.0,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "robin_face_extrapolated": False,
     },
-    # Recalibrated for fixed unsplit Robin+VBF solver on 150 um dual-zone
-    # (14.61 mmHg apical, 9.22 mmHg at z=150 um; 0 negative O2 excursions).
+    # Matched uniform-sink DtN radiation outflow (PR-S0-2, ADV-031/ADV-040):
+    # k_out = sqrt(2.1e-9 * 0.40) = 2.898275349237888e-5 m/s, face-extrapolated.
     O2_HEALTHY: {
         "enabled": True,
         "tissue_conc_mol_m3": 5.5e-2,
         "transfer_coeff_m_per_s": 6.0e-6,
-        "vbf_sink_per_s": 1.0e-1,
+        "vbf_sink_per_s": 0.40,
+        "luminal_robin_enabled": True,
+        "luminal_transfer_coeff_m_per_s": 2.898275349237888e-5,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "robin_face_extrapolated": True,
     },
+    # Matched uniform-sink DtN radiation outflow (PR-S0-2, ADV-031/ADV-040):
+    # k_out = sqrt(2.1e-9 * 2.0e-4) = 6.480740698407860e-7 m/s, face-extrapolated.
     O2_INFLAMED: {
         "enabled": True,
         "tissue_conc_mol_m3": 5.5e-2,
         "transfer_coeff_m_per_s": 3.6e-6,
         "vbf_sink_per_s": 2.0e-4,
+        "luminal_robin_enabled": True,
+        "luminal_transfer_coeff_m_per_s": 6.480740698407860e-7,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "robin_face_extrapolated": True,
     },
 }
 
@@ -198,11 +212,24 @@ def _build_demographic_job(
                 ),
             },
             "oxygen": {
-                "preset": o2_name,
+                "preset": (
+                    "tissue_robin_healthy_dtn"
+                    if o2_name == O2_HEALTHY
+                    else (
+                        "tissue_robin_inflamed_dtn"
+                        if o2_name == O2_INFLAMED
+                        else o2_name
+                    )
+                ),
                 "enabled": o2["enabled"],
                 "epithelial_conc": o2["tissue_conc_mol_m3"],
                 "epithelial_transfer_coeff": o2["transfer_coeff_m_per_s"],
                 "vbf_sink": o2["vbf_sink_per_s"],
+                "luminal_robin_enabled": o2["luminal_robin_enabled"],
+                "luminal_boundary_conc": o2["luminal_boundary_conc_mol_m3"],
+                "luminal_transfer_coeff": o2["luminal_transfer_coeff_m_per_s"],
+                "luminal_dtn_auto": o2["luminal_robin_enabled"],
+                "robin_face_extrapolated": o2["robin_face_extrapolated"],
                 "implicit_agent_sink": True,
                 "z_coupled_vbf_splitting": True,
             },

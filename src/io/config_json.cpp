@@ -1210,6 +1210,15 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
   real_key("oxygen.k_ROS_respiratory",
            cfg.chem_env.oxygen.k_ROS_respiratory);
   real_key("oxygen.k_ROS_funded", cfg.chem_env.oxygen.k_ROS_funded);
+  bool_key("oxygen.luminal_robin_enabled",
+           cfg.chem_env.oxygen.luminal_robin_enabled);
+  real_key("oxygen.luminal_boundary_conc",
+           cfg.chem_env.oxygen.luminal_boundary_conc);
+  real_key("oxygen.luminal_transfer_coeff",
+           cfg.chem_env.oxygen.luminal_transfer_coeff);
+  bool_key("oxygen.luminal_dtn_auto", cfg.chem_env.oxygen.luminal_dtn_auto);
+  bool_key("oxygen.robin_face_extrapolated",
+           cfg.chem_env.oxygen.robin_face_extrapolated);
   bool_key("acetate.enabled", cfg.chem_env.acetate.enabled);
   real_key("acetate.D_free", cfg.chem_env.acetate.D_free);
   real_key("acetate.initial_conc", cfg.chem_env.acetate.initial_conc);

@@ -539,11 +539,27 @@ struct ChemicalSpec {
   // 3D diffusion, epithelial boundary overwrite, and spatial delivery.
   bool bulk_chemostat_mode = false;
 
-  // Optional luminal (z = L_z) Robin boundary (e.g., 150 um dual-zone top carbon).
+  // Optional luminal (z = L_z) Robin boundary (e.g., 150 um dual-zone top carbon
+  // or matched DtN radiation outflow for oxygen).
   // Disabled by default (pure zero-flux Neumann at z = L_z).
   bool luminal_robin_enabled = false;
   Real luminal_boundary_conc = 0.0;      // Robin reservoir conc at z = L_z (mol/m^3)
   Real luminal_transfer_coeff = 0.0;     // Robin transfer coeff at z = L_z (m/s)
+  // Second-order face-extrapolated Robin transfer coefficient:
+  //   k_eff = k / (1 + 0.5 * k * dx_z / D_eff)
+  // applied to both epithelial (z = 0) and luminal (z = L_z) Robin faces.
+  bool robin_face_extrapolated = false;
+
+  [[nodiscard]] Real effective_robin_transfer_coeff(Real k, Real dx_z) const {
+    if (k <= 0.0 || !robin_face_extrapolated || dx_z <= 0.0) {
+      return k;
+    }
+    const Real d_eff = diff_coeff / retardation;
+    if (d_eff <= 0.0) {
+      return k;
+    }
+    return k / (1.0 + 0.5 * k * dx_z / d_eff);
+  }
 
   bool diffuses() const {
     return diffusion_enabled && !bulk_chemostat_mode

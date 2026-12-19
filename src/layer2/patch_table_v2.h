@@ -122,8 +122,11 @@ class PatchTableV2 {
   static constexpr std::size_t kMinGridEntries = 30;
   static constexpr double kReferenceYieldCarbon = 3.18;
   static constexpr bool kReferenceAcidInhibition = false;
+  // SHA-256[:16] over all 6 Robin fields (transfer_coeff, vbf_sink,
+  // luminal_robin_enabled, luminal_transfer_coeff, luminal_boundary_conc,
+  // robin_face_extrapolated) across PatchTableV2 OXYGEN_REGIMES.
   static constexpr std::string_view kReferenceOxygenPresetHash =
-      "971f80269375a480";
+      "167a92545d662258";
 
   PatchTableV2() = default;
 
