@@ -1,0 +1,185 @@
+{
+  "manifest_version": "2.0.0",
+  "track": "Track C — Layer-3 Longitudinal Ecology (Cycle 6 Subagent 6C Remediation)",
+  "repo_anchor": "bckirkup/GutModelBacteriocins (origin/main @ 0438578)",
+  "gates_addressed": ["ADV-014", "ADV-015", "ADV-025", "ADV-036", "ADV-043", "ADV-044"],
+  "anti_circularity_policy": {
+    "train_test_disjoint": true,
+    "per_benchmark_overrides_on_heldout": 0,
+    "reconciled_microbial_costs": {
+      "plasmid_carriage_cost": 0.006,
+      "resistance_cost": 0.003
+    },
+    "frozen_mechanistic_vector": {
+      "env_tau_days": 2.5,
+      "env_sigma_shared": 0.14,
+      "env_sigma_guild": 0.40,
+      "guild_partition_alpha_multiguild": 0.80,
+      "guild_partition_alpha_isogenic_csr": 0.0,
+      "host_load_log_sigma": 0.90,
+      "immigration_rate_per_day": 0.026,
+      "immigration_bolus_cells_human": 100000.0,
+      "immigrant_fitness_mean": -0.105,
+      "immigrant_fitness_sd": 0.060,
+      "mutation_rate_per_day": 0.011,
+      "mutant_fitness_mean": -0.045,
+      "mutant_fitness_sd": 0.042,
+      "plasmid_carriage_cost": 0.006,
+      "resistance_cost": 0.003,
+      "sos_basal_vivo_scale": 0.15,
+      "spatial_hetero_overlap": 0.33,
+      "toxin_unit_patch_mol_m3": 3.1392719922885345e-08,
+      "prophage_inducible_hazard_per_s": 0.0,
+      "ecoli_mucosa_frac": 0.003,
+      "arbitrary_cap_prohibited": true,
+      "exit_scaling_law": "INTERFACES_V2 cap-free focal-area conservation (S_exit = f_ecoli/area_frac if A_sim<=A_focal else 1.0 with n_active=round(A_focal/A_patch))",
+      "mucus_stratum_contract": "INTERFACES_V2_LOCKED (w_disrupt=0.80, w_entrainment=0.85, w_wash=0.75, w_pool_exit=0.85, c_reattach_amp=8.0, c_establish_amp=2.0)",
+      "acid_inhibition_contract": "symmetric Layers 1-3 (125/100/80 mM human, 80/70/60 mM murine_conv_spf; juxtamucosal_hco3_buffered pH 7.05 default)",
+      "bio_dt_s": 60.0,
+      "ecological_macro_dt_s": 3600.0
+    },
+    "demographic_null_vector": {
+      "n_free_params": 3,
+      "fitted_on": ["LONG-07", "LONG-04", "LONG-06"],
+      "env_tau_days": 2.5,
+      "env_sigma_shared": 0.14,
+      "immigration_rate_per_day": 0.026,
+      "disabled_mechanisms": [
+        "guild_partition_alpha = 0.0 (no resource niche partitioning)",
+        "env_sigma_guild = 0.0 (no guild-level environmental fluctuations)",
+        "regional_mu_bias = 0 & regional_attach_bias = 1 (no regional specialization)",
+        "immigrant_fitness_mean/sd = 0 (no colonization resistance priority bias)",
+        "mutation_enabled = false (no within-host divergence axis)",
+        "colicin_enabled = false & c_C = c_R = 0 (no bacteriocin killing or SOS lysis)"
+      ]
+    },
+    "upstream_quarantined_hooks": {
+      "T_unit_patch": {
+        "status": "PENDING_POST_WAVE_F1_AND_F0",
+        "interfaces_v2_schema_enum": "PENDING_POST_TRACK_D_RECALIBRATION",
+        "point_estimate_mol_m3": 3.1392719922885345e-08,
+        "ci95_low_mol_m3": 2.114e-08,
+        "ci95_high_mol_m3": 4.663e-08,
+        "log_se": 0.0919,
+        "df": 2,
+        "source_pr": "PR #548 (WS2A v2 pre-Track-D Dirichlet/no-washout; quarantined)"
+      },
+      "prophage_inducible_hazard": {
+        "status": "PENDING_POST_WAVE_F1_AND_F0",
+        "interfaces_v2_schema_enum": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+        "point_estimate_per_s": 0.0,
+        "diagnostic_upper_bound_per_s": 1.9e-07,
+        "source_pr": "PR #590 (pre-FixProphage BtuB-shielding fix; quarantined)",
+        "scope_boundary": "Primary lysogen induction mortality only; excludes 10-15x secondary lytic amplification, lysogenic conversion, and HGT"
+      }
+    }
+  },
+  "train_calibration_fits": [
+    {
+      "benchmark_id": "LONG-07",
+      "reference": "Wolff, Shoemaker & Garud 2023 mBio (DOI:10.1128/mbio.02502-22); Grilli 2020 Nat Commun (DOI:10.1038/s41467-020-18529-y); George & O'Dwyer 2023 PNAS (DOI:10.1073/pnas.2215832120); Maskawa et al. 2025 Phys Rev Res (DOI:10.1103/physrevresearch.7.013269)",
+      "source_depth": "Full-Text",
+      "role": "Calibration Fit (Train) — EXCLUDED from Held-Out Falsification pass counts",
+      "parameters_fitted": ["env_tau_days", "env_sigma_shared", "env_sigma_guild"],
+      "reporting_requirement": "Report BOTH absolute CFU/g Taylor scaling and simplex-relative Taylor scaling transparently (ADV-014/ADV-043)."
+    },
+    {
+      "benchmark_id": "LONG-04",
+      "reference": "Garud, Good, Hallatschek & Pollard 2019 PLoS Biol (DOI:10.1371/journal.pbio.3000102, PMID:30673701)",
+      "source_depth": "Full-Text",
+      "role": "Calibration Fit (Train) — EXCLUDED from Held-Out Falsification pass counts",
+      "parameters_fitted": ["immigration_rate_per_day", "immigrant_fitness_mean", "immigrant_fitness_sd"],
+      "reporting_requirement": "Bounded logit-bootstrap 95% CI strictly within [0, 1]."
+    },
+    {
+      "benchmark_id": "LONG-06",
+      "reference": "Hildebrand et al. 2021 Cell Host Microbe (DOI:10.1016/j.chom.2021.05.008)",
+      "source_depth": "Full-Text",
+      "role": "Calibration Fit (Train) — EXCLUDED from Held-Out Falsification pass counts",
+      "parameters_fitted": ["mutation_rate_per_day", "mutant_fitness_mean", "mutant_fitness_sd"],
+      "reporting_requirement": "Bounded logit-bootstrap 95% CI strictly within [0, 1]."
+    },
+    {
+      "benchmark_id": "WS2A-v2-BtuB-Titration",
+      "reference": "GutIBM Layer-1 WS2A v2 (PR #548; pre-Track-D Dirichlet/no-washout)",
+      "source_depth": "Upstream Simulation Output (Quarantined)",
+      "role": "Upstream Layer-1 Calibration Fit (PENDING_POST_WAVE_F1_AND_F0) — EXCLUDED from Held-Out Falsification",
+      "parameters_fitted": ["toxin_unit_patch_mol_m3", "spatial_hetero_overlap"],
+      "reporting_requirement": "Propagate df=2 log_se=0.0919 CI envelope; recalibrate post-Wave F1 Robin+washout before C++ freeze."
+    }
+  ],
+  "held_out_frozen_validation": [
+    {
+      "benchmark_id": "LONG-01",
+      "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
+      "source_depth": "Abstract-Only (secondary/directional bound)",
+      "host_preset": "human_mri_v2",
+      "n_independent_units": 20,
+      "per_benchmark_overrides": 0,
+      "primary_target": ">50% regionally structured hosts (chi2 p<0.05 & max diff >0.05); biopsy richness ~3.5 (disclose biopsy vs stool comparison)."
+    },
+    {
+      "benchmark_id": "LONG-02",
+      "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
+      "source_depth": "Abstract-Only (secondary/directional bound)",
+      "host_preset": "human_mri_v2",
+      "n_independent_units": 20,
+      "per_benchmark_overrides": 0,
+      "primary_target": "83% immigration / 17% within-host evolution among newly established genotypes (band [65%, 95%] with >=1 mutant)."
+    },
+    {
+      "benchmark_id": "LONG-08",
+      "reference": "Chen & Garud 2022 Genome Research (DOI:10.1101/gr.276306.121, PMID:35545448)",
+      "source_depth": "Full-Text",
+      "host_preset": "human_mri_v2",
+      "n_independent_units": 20,
+      "per_benchmark_overrides": 0,
+      "primary_target": "~2.5% 6-month adult strain replacement (band [0.5%, 8.0%])."
+    },
+    {
+      "benchmark_id": "HOST-ECO-01",
+      "reference": "Abraham, Gordon et al. 2012 Appl Environ Microbiol (DOI:10.1128/aem.01688-12)",
+      "source_depth": "Full-Text",
+      "host_preset": "porcine_consistent",
+      "n_independent_units": 10,
+      "per_benchmark_overrides": 0,
+      "primary_target": "25.3% regional AMOVA variance (band [15%, 40%]) and monotonic proximal->distal ColE2 gradient (0% -> 11.1% -> 34.1%)."
+    },
+    {
+      "benchmark_id": "KIN-COL-10",
+      "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
+      "source_depth": "Abstract-Only (secondary/directional bound)",
+      "host_preset": "murine_conventional_spf",
+      "n_independent_units": 10,
+      "per_benchmark_overrides": 0,
+      "primary_target": "7-month mouse C decline (71% -> ~46%, band [15%, 65%]) with R/(R+S) rising from 48.3% to >=65% (~81%). Evaluated strictly under frozen c_C=0.006, c_R=0.003, sos_scale=0.15."
+    },
+    {
+      "benchmark_id": "COL-07",
+      "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
+      "source_depth": "Abstract-Only (secondary/directional bound)",
+      "host_preset": "murine_strep_spf",
+      "n_independent_units": 6,
+      "per_benchmark_overrides": 0,
+      "primary_target": "84-day 3-mouse co-housed C-S-R persistence (C >= 1% LOD in >=3/6 cages, multi-strain >=3/6 cages, cyclic > reverse transitions). Evaluated strictly under frozen c_C=0.006, c_R=0.003, sos_scale=0.15, hetero=0.33; day-84 C < 0.5% reported transparently."
+    },
+    {
+      "benchmark_id": "TR-12",
+      "reference": "Barnes et al. 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
+      "source_depth": "Abstract-Only (secondary/directional bound)",
+      "host_preset": "5-host comparative suite (human_mri_v2, porcine_consistent, rat_consistent, murine_consistent, carnivore_fast)",
+      "n_independent_units": 5,
+      "per_benchmark_overrides": 0,
+      "status_tag": "HELD_OUT_FROZEN_PENDING_WAVE_F1_T_UNIT_RECAL",
+      "primary_target": "Strictly negative monotonicity of colicin selection vs host gut turnover rate (Spearman rho <= -0.80, pooled p < 0.01)."
+    }
+  ],
+  "excluded_or_quarantined_controls": [
+    {
+      "benchmark_id": "WS2A-ColB-FepA",
+      "reference": "GutIBM PR #548 (WS2A v2) & Payne et al. 1997 J Biol Chem (DOI:10.1074/jbc.272.35.21950, PMID:9268330)",
+      "status": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL",
+      "reason": "Removed as an out-of-sample validation pass per ADV-011/ADV-033/ADV-044: PR #548 ColB was ecologically null (+0.0057 dec, p=0.927), virion-confounded (9.2:1 bystander virion:colicin kill ratio), yielded 0 kills at primary Payne 1997 ColB-FepA Kd (20-185 nM), and ran under pre-Track-D 1,350x Dirichlet carbon inflation without bacteriocin washout."
+    }
+  ]
+}
