@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -25,6 +26,8 @@ from gut_ibm_tools.path_utils import (
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
+INPUT_JSON = "input.json"
+OUTPUT_H5 = "output.h5"
 sys.path.insert(0, str(REPO / "experiments" / "spec14_sec8"))
 sys.path.insert(0, str(REPO / "experiments" / "prophage_biocontainment"))
 
@@ -76,8 +79,8 @@ def output_index(key: str) -> int:
 
 
 def copy_job_metadata(package_dir: Path, index: int, arm_dir: Path, metadata_name: str) -> None:
-    source = validate_input_path(package_dir / "jobs" / str(index) / "input.json")
-    shutil.copyfile(source, arm_dir / "input.json")
+    source = validate_input_path(package_dir / "jobs" / str(index) / INPUT_JSON)
+    shutil.copyfile(source, arm_dir / INPUT_JSON)
     metadata = package_dir / "jobs" / str(index) / "arm_metadata.json"
     if metadata.exists():
         shutil.copyfile(metadata, arm_dir / metadata_name)
@@ -88,7 +91,7 @@ def collect_one(s3: Any, bucket: str, key: str, arm_dir: Path) -> None:
         compressed_path = Path(compressed.name)
     try:
         s3.download_file(bucket, key, str(compressed_path))
-        with gzip.open(compressed_path, "rb") as source, (arm_dir / "output.h5").open("wb") as target:
+        with gzip.open(compressed_path, "rb") as source, (arm_dir / OUTPUT_H5).open("wb") as target:
             shutil.copyfileobj(source, target)
     finally:
         compressed_path.unlink(missing_ok=True)
@@ -116,7 +119,7 @@ def analyze_output_dir(arm_dir: Path, kind: str) -> dict[str, Any] | None:
     else:
         row, _series = prophage_analyze.analyze_arm(arm_dir)
     if row is not None:
-        input_json = arm_dir / "input.json"
+        input_json = arm_dir / INPUT_JSON
         if input_json.exists():
             cfg = json.loads(input_json.read_text())
             if row.get("seed") in (None, "") and cfg.get("seed") is not None:
@@ -129,7 +132,7 @@ def collect_local(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
     if not jobs_root.is_dir():
         raise ValueError(f"local jobs root is not a directory: {jobs_root}")
     for arm_dir in sorted((p for p in jobs_root.iterdir() if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name)):
-        if not (arm_dir / "output.h5").exists():
+        if not (arm_dir / OUTPUT_H5).exists():
             continue
         row = analyze_output_dir(arm_dir, args.kind)
         if row is not None:
@@ -146,7 +149,8 @@ def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
     work_root = prepare_output_directory(args.work_root)
     import boto3
 
-    aws = boto3.session.Session(profile_name=args.aws_profile, region_name="us-east-1")
+    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+    aws = boto3.session.Session(profile_name=args.aws_profile, region_name=region)
     s3 = aws.client("s3")
     bucket, _ = parse_s3_uri(str(record["output_s3_root"]))
     mode = str(record.get("mode", ""))
@@ -163,7 +167,7 @@ def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
         if row is not None:
             rows.append(row)
         if not args.keep_hdf5:
-            (arm_dir / "output.h5").unlink(missing_ok=True)
+            (arm_dir / OUTPUT_H5).unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:

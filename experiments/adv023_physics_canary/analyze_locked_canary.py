@@ -111,32 +111,52 @@ def matched_horizon_complete(row: dict[str, Any]) -> bool:
     return math.isfinite(termination) and termination + MATCHED_HORIZON_TOLERANCE_S >= horizon
 
 
-def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    metric_keys = [
-        "n_total", "final_producers", "final_sensitives", "divisions", "mortality_lysis",
-        "prophage_inductions", "prophage_bacterium_seconds", "inducible_rate_per_bacterium_day",
-        "community_rate_per_bacterium_day", "final_log10_producer_sensitive",
-        "tail_median_log10_ratio", "termination_wall_seconds", "termination_time_s",
-    ]
-    cells = []
-    for key, members in sorted(group_rows(rows).items()):
-        family, treatment, point = key.split("|")
-        matched = [member for member in members if matched_horizon_complete(member)]
-        row = {
-            "family": family,
-            "treatment": treatment,
-            "operating_point": point,
-            "n": len(members),
-            "ok": sum(1 for member in members if member.get("analysis_status") == "ok"),
-            "matched_horizon_n": len(matched),
-            "censored_before_matched_horizon_n": len(members) - len(matched),
-        }
-        for metric in metric_keys:
-            value = finite_median(matched, metric)
-            if value is not None:
-                row[f"median_{metric}"] = value
-        cells.append(row)
+CANARY_METRIC_KEYS = [
+    "n_total", "final_producers", "final_sensitives", "divisions", "mortality_lysis",
+    "prophage_inductions", "prophage_bacterium_seconds", "inducible_rate_per_bacterium_day",
+    "community_rate_per_bacterium_day", "final_log10_producer_sensitive",
+    "tail_median_log10_ratio", "termination_wall_seconds", "termination_time_s",
+]
 
+
+def _aggregate_cell(key: str, members: list[dict[str, Any]]) -> dict[str, Any]:
+    family, treatment, point = key.split("|")
+    matched = [member for member in members if matched_horizon_complete(member)]
+    row = {
+        "family": family,
+        "treatment": treatment,
+        "operating_point": point,
+        "n": len(members),
+        "ok": sum(1 for member in members if member.get("analysis_status") == "ok"),
+        "matched_horizon_n": len(matched),
+        "censored_before_matched_horizon_n": len(members) - len(matched),
+    }
+    for metric in CANARY_METRIC_KEYS:
+        value = finite_median(matched, metric)
+        if value is not None:
+            row[f"median_{metric}"] = value
+    return row
+
+
+def _reanchored_comparison(
+    family: str,
+    treatment: str,
+    unadjusted: dict[str, Any],
+    reanchored: dict[str, Any],
+) -> dict[str, Any]:
+    comparison = {"family": family, "treatment": treatment}
+    for metric in CANARY_METRIC_KEYS:
+        before = unadjusted.get(f"median_{metric}")
+        after = reanchored.get(f"median_{metric}")
+        if before is None or after is None:
+            continue
+        comparison[f"{metric}_reanchored_over_unadjusted"] = after / before if before else None
+        comparison[f"{metric}_delta"] = after - before
+    return comparison
+
+
+def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    cells = [_aggregate_cell(key, members) for key, members in sorted(group_rows(rows).items())]
     comparisons = []
     by_cell = {(cell["family"], cell["treatment"], cell["operating_point"]): cell for cell in cells}
     for (family, treatment, point), unadjusted in by_cell.items():
@@ -145,15 +165,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         reanchored = by_cell.get((family, treatment, "reanchored_y6p36x"))
         if not reanchored:
             continue
-        comparison = {"family": family, "treatment": treatment}
-        for metric in metric_keys:
-            before = unadjusted.get(f"median_{metric}")
-            after = reanchored.get(f"median_{metric}")
-            if before is None or after is None:
-                continue
-            comparison[f"{metric}_reanchored_over_unadjusted"] = after / before if before else None
-            comparison[f"{metric}_delta"] = after - before
-        comparisons.append(comparison)
+        comparisons.append(_reanchored_comparison(family, treatment, unadjusted, reanchored))
 
     status_counts: dict[str, int] = {}
     for row in rows:

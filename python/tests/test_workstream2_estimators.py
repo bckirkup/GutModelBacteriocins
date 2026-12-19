@@ -7,7 +7,8 @@ from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[2] / "experiments" / "spec14_sec8" / "analyze_workstream2_diagnostic.py"
 SPEC = importlib.util.spec_from_file_location("analyze_workstream2_diagnostic", MODULE_PATH)
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 

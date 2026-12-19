@@ -36,28 +36,36 @@ SEEDS = [20261211, 20261212, 20261213, 20261214, 20261215]
 MIX_SCALES = [0.0, 0.25, 1.0, 2.0, 4.0]
 
 
-def build_jobs() -> list[dict[str, Any]]:
+def _apply_scalar_mix(cfg: dict[str, Any], host: str, scale: float) -> None:
+    # Host presets are applied before explicit regional overrides
+    # regardless of JSON key order, so set the sweep values after
+    # building the host-consistent baseline.
+    if math.isclose(scale, 0.0, rel_tol=1e-9, abs_tol=1e-9):
+        for region in ("cecum", "transverse", "descending"):
+            cfg["layer3"][f"{region}_scalar_mix_h"] = 0.0
+        return
+    transit = {
+        "human_mri": {"cecum": 12.0, "transverse": 8.0, "descending": 10.0},
+        "murine_consistent": {"cecum": 1.5, "transverse": 2.0, "descending": 2.0},
+    }[host]
+    for region in ("cecum", "transverse", "descending"):
+        cfg["layer3"][f"{region}_scalar_mix_h"] = scale * transit[region]
+
+
+def _scalar_mix_jobs() -> list[dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     for host in ("human_mri", "murine_consistent"):
         for scale in MIX_SCALES:
             for seed in SEEDS:
                 tag = f"adv024_mix_{host}_{str(scale).replace('.', 'p')}"
                 cfg = build_host_cfg(host, seed, tag)
-                # Host presets are applied before explicit regional overrides
-                # regardless of JSON key order, so set the sweep values after
-                # building the host-consistent baseline.
-                if math.isclose(scale, 0.0, rel_tol=1e-9, abs_tol=1e-9):
-                    for region in ("cecum", "transverse", "descending"):
-                        cfg["layer3"][f"{region}_scalar_mix_h"] = 0.0
-                else:
-                    transit = {
-                        "human_mri": {"cecum": 12.0, "transverse": 8.0, "descending": 10.0},
-                        "murine_consistent": {"cecum": 1.5, "transverse": 2.0, "descending": 2.0},
-                    }[host]
-                    for region in ("cecum", "transverse", "descending"):
-                        cfg["layer3"][f"{region}_scalar_mix_h"] = scale * transit[region]
+                _apply_scalar_mix(cfg, host, scale)
                 jobs.append({"kind": "scalar_mix", "host": host, "mix_scale": scale, "seed": seed, "tag": tag, "cfg": cfg})
+    return jobs
 
+
+def _rat_scale_jobs() -> list[dict[str, Any]]:
+    jobs: list[dict[str, Any]] = []
     for scale_exit in (True, False):
         for seed in SEEDS:
             tag = f"adv013_rat_scale_{str(scale_exit).lower()}"
@@ -65,6 +73,10 @@ def build_jobs() -> list[dict[str, Any]]:
             cfg["layer3"]["scale_pool_exit_by_area_fraction"] = scale_exit
             jobs.append({"kind": "rat_scale", "host": "rat_consistent", "scale_exit": scale_exit, "seed": seed, "tag": tag, "cfg": cfg})
     return jobs
+
+
+def build_jobs() -> list[dict[str, Any]]:
+    return _scalar_mix_jobs() + _rat_scale_jobs()
 
 
 def run_jobs(jobs: list[dict[str, Any]], workers: int) -> list[dict[str, Any]]:
@@ -103,41 +115,43 @@ def adjacent_twofold_sensitivity(arms: list[dict[str, Any]], key: str) -> float 
     return round(max(folds), 4) if folds else None
 
 
-def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {"scalar_mix": {}, "rat_scale": {}}
-    for host in ("human_mri", "murine_consistent"):
-        arms = []
-        for scale in MIX_SCALES:
-            sub = [r for r in records if r["kind"] == "scalar_mix" and r["host"] == host and r["mix_scale"] == scale]
-            arms.append({
-                "mix_scale": scale,
-                "n_seeds": len(sub),
-                "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
-                "occ_cecum_pct_median": pct(statistics.median(r["occ_cecum"] for r in sub)),
-                "occ_transverse_pct_median": pct(statistics.median(r["occ_transverse"] for r in sub)),
-                "occ_descending_pct_median": pct(statistics.median(r["occ_descending"] for r in sub)),
-                "occ_mean_pct_median": pct(statistics.median(r["occ_mean"] for r in sub)),
-                "stool_cfu_g_median": statistics.median(r["stool_cfu_g"] for r in sub),
-                "any_host_scale_warning": any(r["host_scale_warning"] for r in sub),
-            })
-        positive = [a for a in arms if a["mix_scale"] > 0.0]
-        occ_vals = [a["occ_mean_pct_median"] for a in positive if a["occ_mean_pct_median"] > 0.0]
-        stool_vals = [a["stool_cfu_g_median"] for a in positive if a["stool_cfu_g_median"] > 0.0]
-        occ_adjacent = adjacent_twofold_sensitivity(arms, "occ_mean_pct_median")
-        stool_adjacent = adjacent_twofold_sensitivity(arms, "stool_cfu_g_median")
-        out["scalar_mix"][host] = {
-            "arms": arms,
-            "all_ledgers_closed": all(a["all_ledgers_closed"] for a in arms),
-            "occ_mean_fold_max_over_min": round(max(occ_vals) / min(occ_vals), 4) if occ_vals else None,
-            "stool_cfu_g_fold_max_over_min": round(max(stool_vals) / min(stool_vals), 4) if stool_vals else None,
-            "occ_mean_adjacent_2x_sensitivity": occ_adjacent,
-            "stool_cfu_g_adjacent_2x_sensitivity": stool_adjacent,
-            "occ_mean_adjacent_2x_le_2": occ_adjacent is not None and occ_adjacent <= 2.0,
-            "stool_cfu_g_adjacent_2x_le_2": stool_adjacent is not None and stool_adjacent <= 2.0,
-        }
+def _scalar_mix_arm(records: list[dict[str, Any]], host: str, scale: float) -> dict[str, Any]:
+    sub = [r for r in records if r["kind"] == "scalar_mix" and r["host"] == host and r["mix_scale"] == scale]
+    return {
+        "mix_scale": scale,
+        "n_seeds": len(sub),
+        "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
+        "occ_cecum_pct_median": pct(statistics.median(r["occ_cecum"] for r in sub)),
+        "occ_transverse_pct_median": pct(statistics.median(r["occ_transverse"] for r in sub)),
+        "occ_descending_pct_median": pct(statistics.median(r["occ_descending"] for r in sub)),
+        "occ_mean_pct_median": pct(statistics.median(r["occ_mean"] for r in sub)),
+        "stool_cfu_g_median": statistics.median(r["stool_cfu_g"] for r in sub),
+        "any_host_scale_warning": any(r["host_scale_warning"] for r in sub),
+    }
 
+
+def _summarize_scalar_mix_host(records: list[dict[str, Any]], host: str) -> dict[str, Any]:
+    arms = [_scalar_mix_arm(records, host, scale) for scale in MIX_SCALES]
+    positive = [a for a in arms if a["mix_scale"] > 0.0]
+    occ_vals = [a["occ_mean_pct_median"] for a in positive if a["occ_mean_pct_median"] > 0.0]
+    stool_vals = [a["stool_cfu_g_median"] for a in positive if a["stool_cfu_g_median"] > 0.0]
+    occ_adjacent = adjacent_twofold_sensitivity(arms, "occ_mean_pct_median")
+    stool_adjacent = adjacent_twofold_sensitivity(arms, "stool_cfu_g_median")
+    return {
+        "arms": arms,
+        "all_ledgers_closed": all(a["all_ledgers_closed"] for a in arms),
+        "occ_mean_fold_max_over_min": round(max(occ_vals) / min(occ_vals), 4) if occ_vals else None,
+        "stool_cfu_g_fold_max_over_min": round(max(stool_vals) / min(stool_vals), 4) if stool_vals else None,
+        "occ_mean_adjacent_2x_sensitivity": occ_adjacent,
+        "stool_cfu_g_adjacent_2x_sensitivity": stool_adjacent,
+        "occ_mean_adjacent_2x_le_2": occ_adjacent is not None and occ_adjacent <= 2.0,
+        "stool_cfu_g_adjacent_2x_le_2": stool_adjacent is not None and stool_adjacent <= 2.0,
+    }
+
+
+def _murine_acceptance(records: list[dict[str, Any]]) -> dict[str, Any]:
     murine_1x = [r for r in records if r["kind"] == "scalar_mix" and r["host"] == "murine_consistent" and math.isclose(r["mix_scale"], 1.0, rel_tol=1e-9, abs_tol=1e-9)]
-    out["murine_acceptance"] = {
+    return {
         "n_seeds": len(murine_1x),
         "all_ledgers_closed": all(r["ledger_closed"] for r in murine_1x),
         "all_occ_cecum_gt_0p1_pct": all(100.0 * r["occ_cecum"] > 0.1 for r in murine_1x),
@@ -147,23 +161,33 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "occ_descending_pct_by_seed": {str(r["seed"]): pct(r["occ_descending"]) for r in murine_1x},
     }
 
+
+def _summarize_rat_scale(records: list[dict[str, Any]], scale_exit: bool) -> dict[str, Any]:
+    sub = [r for r in records if r["kind"] == "rat_scale" and r["scale_exit"] == scale_exit]
+    occ_mean_pct = [100.0 * r["occ_mean"] for r in sub]
+    occ_all = [100.0 * x for r in sub for x in (r["occ_cecum"], r["occ_transverse"], r["occ_descending"])]
+    return {
+        "n_seeds": len(sub),
+        "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
+        "all_mean_occupancy_in_0p1_to_15_pct": all(0.1 <= x <= 15.0 for x in occ_mean_pct),
+        "all_regional_occupancy_in_0p1_to_15_pct": all(0.1 <= x <= 15.0 for x in occ_all),
+        "any_host_scale_warning": any(r["host_scale_warning"] for r in sub),
+        "hydraulic_to_stool_ratio": round(sub[0]["hydraulic_to_stool_ratio"], 4) if sub else None,
+        "occ_cecum_pct_median": pct(statistics.median(r["occ_cecum"] for r in sub)) if sub else None,
+        "occ_transverse_pct_median": pct(statistics.median(r["occ_transverse"] for r in sub)) if sub else None,
+        "occ_descending_pct_median": pct(statistics.median(r["occ_descending"] for r in sub)) if sub else None,
+        "occ_mean_pct_median": pct(statistics.median(r["occ_mean"] for r in sub)) if sub else None,
+        "stool_cfu_g_median": statistics.median(r["stool_cfu_g"] for r in sub) if sub else None,
+    }
+
+
+def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {"scalar_mix": {}, "rat_scale": {}}
+    for host in ("human_mri", "murine_consistent"):
+        out["scalar_mix"][host] = _summarize_scalar_mix_host(records, host)
+    out["murine_acceptance"] = _murine_acceptance(records)
     for scale_exit in (True, False):
-        sub = [r for r in records if r["kind"] == "rat_scale" and r["scale_exit"] == scale_exit]
-        occ_mean_pct = [100.0 * r["occ_mean"] for r in sub]
-        occ_all = [100.0 * x for r in sub for x in (r["occ_cecum"], r["occ_transverse"], r["occ_descending"])]
-        out["rat_scale"][str(scale_exit).lower()] = {
-            "n_seeds": len(sub),
-            "all_ledgers_closed": all(r["ledger_closed"] for r in sub),
-            "all_mean_occupancy_in_0p1_to_15_pct": all(0.1 <= x <= 15.0 for x in occ_mean_pct),
-            "all_regional_occupancy_in_0p1_to_15_pct": all(0.1 <= x <= 15.0 for x in occ_all),
-            "any_host_scale_warning": any(r["host_scale_warning"] for r in sub),
-            "hydraulic_to_stool_ratio": round(sub[0]["hydraulic_to_stool_ratio"], 4) if sub else None,
-            "occ_cecum_pct_median": pct(statistics.median(r["occ_cecum"] for r in sub)) if sub else None,
-            "occ_transverse_pct_median": pct(statistics.median(r["occ_transverse"] for r in sub)) if sub else None,
-            "occ_descending_pct_median": pct(statistics.median(r["occ_descending"] for r in sub)) if sub else None,
-            "occ_mean_pct_median": pct(statistics.median(r["occ_mean"] for r in sub)) if sub else None,
-            "stool_cfu_g_median": statistics.median(r["stool_cfu_g"] for r in sub) if sub else None,
-        }
+        out["rat_scale"][str(scale_exit).lower()] = _summarize_rat_scale(records, scale_exit)
     return out
 
 

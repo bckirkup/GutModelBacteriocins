@@ -62,9 +62,14 @@ CORE_FACTORIAL_SEEDS = 10
 PRIORITIZED_FACTORIAL_SEEDS = 20
 MAX_CANARY_ARRAY_SIZE = 1000
 SNAPSHOT_MAX_ROWS_PER_ARM = 500
+SUMMARY_BY_ARM_CSV = "summary_by_arm.csv"
+SUMMARY_CSV = "summary.csv"
+DOWNLOAD_ROWS_JSON = "download_rows.json"
+BATCH_RUNTIME_ROWS_JSON = "batch_runtime_rows.json"
+CHECKPOINT_STORAGE_ROWS_JSON = "checkpoint_storage_rows.json"
 SNAPSHOT_ARM_TEXT_FILES = ("arm_metadata.json", "provenance.json")
-SNAPSHOT_ANALYSIS_FILES = ("summary_by_arm.csv", "bounded_diagnostic_summary.json")
-SNAPSHOT_TOP_LEVEL_FILES = ("download_rows.json", "batch_runtime_rows.json", "checkpoint_storage_rows.json")
+SNAPSHOT_ANALYSIS_FILES = (SUMMARY_BY_ARM_CSV, "bounded_diagnostic_summary.json")
+SNAPSHOT_TOP_LEVEL_FILES = (DOWNLOAD_ROWS_JSON, BATCH_RUNTIME_ROWS_JSON, CHECKPOINT_STORAGE_ROWS_JSON)
 CONTRAST_SPECS = [
     ("cole2", "null", "cole2_minus_null"),
     ("cole2", "cole2_kill_null", "cole2_minus_kill_null"),
@@ -207,7 +212,7 @@ def download_analyze_outputs(
         analysis_rows.append(analysis_row)
         cleanup_raw_output(arm_dir)
         print(f"downloaded/analyzed {len(analysis_rows)}/{array_size}: {arm['arm']}")
-    write_rendered_json(run_root / "download_rows.json", render_json({"rows": download_rows}))
+    write_rendered_json(run_root / DOWNLOAD_ROWS_JSON, render_json({"rows": download_rows}))
     return download_rows, analysis_rows
 
 
@@ -217,7 +222,7 @@ def metadata_row(arm: dict[str, Any]) -> dict[str, Any]:
 
 
 def read_analysis_rows(run_root: Path) -> list[dict[str, str]]:
-    path = run_root / "analysis" / "summary_by_arm.csv"
+    path = run_root / "analysis" / SUMMARY_BY_ARM_CSV
     if not path.exists():
         return []
     with path.open(newline="") as handle:
@@ -225,7 +230,7 @@ def read_analysis_rows(run_root: Path) -> list[dict[str, str]]:
 
 
 def write_analysis_rows(run_root: Path, rows: list[dict[str, Any]]) -> None:
-    path = run_root / "analysis" / "summary_by_arm.csv"
+    path = run_root / "analysis" / SUMMARY_BY_ARM_CSV
     keys = sorted({key for row in rows for key in row})
     with path.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=keys, lineterminator="\n")
@@ -274,9 +279,9 @@ def export_arm_snapshot(arm_dir: Path, snapshot_root: Path) -> dict[str, int]:
     copied_files = 0
     for filename in SNAPSHOT_ARM_TEXT_FILES:
         copied_files += int(copy_snapshot_text(arm_dir / filename, target_dir / filename))
-    source_rows = read_csv_rows(arm_dir / "summary.csv")
+    source_rows = read_csv_rows(arm_dir / SUMMARY_CSV)
     bounded_rows = bounded_series_rows(source_rows)
-    write_csv(target_dir / "summary.csv", bounded_rows)
+    write_csv(target_dir / SUMMARY_CSV, bounded_rows)
     return {
         "files": copied_files + int(bool(bounded_rows)),
         "source_rows": len(source_rows),
@@ -527,7 +532,7 @@ def collect_batch_runtimes(manifest: dict[str, Any], aws_record: dict[str, Any],
         rows.append(runtime_row(job, index, str(arm["arm"])))
     if missing:
         raise ValueError(f"missing Batch child runtime records: {missing[:3]} ({len(missing)} missing)")
-    write_rendered_json(run_root / "batch_runtime_rows.json", render_json({"rows": rows}))
+    write_rendered_json(run_root / BATCH_RUNTIME_ROWS_JSON, render_json({"rows": rows}))
     return rows
 
 
@@ -574,7 +579,7 @@ def collect_checkpoint_inventory(manifest: dict[str, Any], aws_record: dict[str,
         checkpoint_inventory_one(client, download_errors, bucket, base_key, arm, array_size)
         for arm in manifest["arms"]
     ]
-    write_rendered_json(run_root / "checkpoint_storage_rows.json", render_json({"rows": rows}))
+    write_rendered_json(run_root / CHECKPOINT_STORAGE_ROWS_JSON, render_json({"rows": rows}))
     return rows
 
 
@@ -744,7 +749,7 @@ def paired_contrasts(rows: list[dict[str, str]]) -> dict[str, Any]:
 def read_arm_timeseries(run_root: Path, arm_name: str) -> list[dict[str, str]]:
     if not ARM_NAME_RE.fullmatch(arm_name):
         raise ValueError(f"unsafe arm name for timeseries read: {arm_name!r}")
-    path = validate_input_path(run_root / arm_name / "summary.csv")
+    path = validate_input_path(run_root / arm_name / SUMMARY_CSV)
     with path.open(newline="") as handle:
         return list(csv.DictReader(handle))
 
@@ -1283,11 +1288,11 @@ def main(argv: list[str] | None = None) -> int:
         reference_runtime_hours,
     )
     summary["checkpoint_storage"] = checkpoint_storage_summary(checkpoint_rows)
-    snapshot_top_level_files = ("download_rows.json",)
+    snapshot_top_level_files = (DOWNLOAD_ROWS_JSON,)
     if not args.skip_runtime_query:
-        snapshot_top_level_files += ("batch_runtime_rows.json",)
+        snapshot_top_level_files += (BATCH_RUNTIME_ROWS_JSON,)
     if not args.skip_storage_query:
-        snapshot_top_level_files += ("checkpoint_storage_rows.json",)
+        snapshot_top_level_files += (CHECKPOINT_STORAGE_ROWS_JSON,)
     summary["lightweight_snapshot"] = export_lightweight_snapshot(
         run_root,
         args.snapshot_dir,

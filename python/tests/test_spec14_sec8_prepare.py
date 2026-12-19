@@ -44,7 +44,8 @@ def _load_prepare_module():
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     script_path = repo_root / "experiments" / "spec14_sec8" / "prepare.py"
     spec = importlib.util.spec_from_file_location("spec14_sec8_prepare", script_path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -57,7 +58,8 @@ def _load_workstream2_module():
     try:
         script_path = script_dir / "prepare_workstream2.py"
         spec = importlib.util.spec_from_file_location("spec14_sec8_prepare_workstream2", script_path)
-        assert spec is not None and spec.loader is not None
+        assert spec is not None
+        assert spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

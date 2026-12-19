@@ -19,11 +19,13 @@
 
 #include <algorithm>
 #include <array>
+#include <ranges>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <ostream>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -144,7 +146,8 @@ std::vector<Int> choose_live(SimulationConfig cfg, Int n_live) {
   cfg.enabled_fixes.clear();  // probe has no live slot to execute them
   MucusSegment probe;
   probe.init(cfg);
-  std::vector<Int> crypt, exposed;
+  std::vector<Int> crypt;
+  std::vector<Int> exposed;
   for (const Patch& p : probe.patches()) {
     if (p.colonists.empty()) continue;
     (p.type == PatchType::Crypt ? crypt : exposed).push_back(p.id);
@@ -156,12 +159,11 @@ std::vector<Int> choose_live(SimulationConfig cfg, Int n_live) {
   for (const Int id : exposed) {
     if (static_cast<Int>(chosen.size()) < n_live) chosen.push_back(id);
   }
-  std::sort(chosen.begin(), chosen.end());
+  std::ranges::sort(chosen);
   return chosen;
 }
 
-int run_live(const Options& o) {
-  SimulationConfig cfg = base_config(o.seed, true);
+void configure_live_layer2(SimulationConfig& cfg, const Options& o) {
   auto& l = cfg.layer2;
   admissible_layer2(l, o.n_patches);
   // Small 60 um live domains (multiscale live probe geometry) keep the
@@ -186,103 +188,78 @@ int run_live(const Options& o) {
   l.audit.tolerance = 0.25;
   l.audit.halt_on_exceed = false;
   cfg.enabled_fixes = {"metabolism"};
-  const std::vector<Int> live_ids = choose_live(cfg, o.n_live);
-  l.audit.patch_indices = live_ids;
+}
 
-  MucusSegment seg;
-  seg.init(cfg);
-  const std::unordered_set<Int> live_set(live_ids.begin(), live_ids.end());
+std::map<Int, Int> status_map(const MucusSegment& seg) {
+  std::map<Int, Int> s;
+  for (const Patch& p : seg.patches()) s[p.id] = to_underlying(p.status);
+  return s;
+}
 
-  std::map<Int, Int> reseeds_into_live;  // patch -> cells from pool
-  const Int steps = static_cast<Int>(std::llround(o.horizon_h * 3600.0 / kDt));
-  const Int every = static_cast<Int>(std::llround(kSample / kDt));
-  std::vector<std::pair<Real, std::map<Int, PatchCensus>>> samples;
-  std::vector<std::pair<Real, std::map<Int, Int>>> status_samples;
-  auto status_map = [&seg]() {
-    std::map<Int, Int> s;
-    for (const Patch& p : seg.patches()) s[p.id] = to_underlying(p.status);
-    return s;
-  };
-  samples.emplace_back(0.0, census(seg));
-  status_samples.emplace_back(0.0, status_map());
-  Int closure_failures = 0;
-  for (Int step = 0; step < steps; ++step) {
-    std::unordered_set<TagID> pool_tags;
-    for (const LuminalPacket& pk : seg.pool()) {
-      for (const Agent& a : pk.cells) pool_tags.insert(a.identity.tag);
-    }
-    std::unordered_map<TagID, Int> before_live;
-    seg.for_each_patch_colonist([&](const Patch& p, const Agent& a) {
-      if (p.live) before_live[a.identity.tag] = p.id;
-    });
-    seg.step(kDt);
-    seg.for_each_patch_colonist([&](const Patch& p, const Agent& a) {
-      if (!p.live) return;
-      if (pool_tags.contains(a.identity.tag) &&
-          !before_live.contains(a.identity.tag)) {
-        ++reseeds_into_live[p.id];
-      }
-    });
-    if (!seg.ledger_closed()) ++closure_failures;
-    if (seg.step_count() % every == 0) {
-      samples.emplace_back(seg.time(), census(seg));
-      status_samples.emplace_back(seg.time(), status_map());
-    }
-    if (seg.termination_cause() != TerminationCause::IncompleteUnknown) break;
+std::unordered_set<TagID> pool_tags(const MucusSegment& seg) {
+  std::unordered_set<TagID> tags;
+  for (const LuminalPacket& pk : seg.pool()) {
+    for (const Agent& a : pk.cells) tags.insert(a.identity.tag);
   }
+  return tags;
+}
 
-  std::ofstream out(o.out, std::ios::trunc);
-  if (!out) throw IOError("cannot open " + o.out);
-  out << std::setprecision(10) << "{\"schema\":\"advisory_phase1_live_v1\""
-      << ",\"git_sha\":\"" << GUTIBM_GIT_SHA << "\",\"seed\":" << o.seed
-      << ",\"live_mode\":\"" << o.live_mode << "\""
-      << ",\"bloom_factor\":" << o.bloom_factor
-      << ",\"shelter_scale\":" << o.shelter_scale
-      << ",\"horizon_s\":" << o.horizon_h * 3600.0
-      << ",\"time_s\":" << seg.time()
-      << ",\"termination\":\"" << termination_cause_name(seg.termination_cause())
-      << "\",\"closure_failures\":" << closure_failures
-      << ",\"lateral_um\":" << o.lateral_um << ",\"depth_um\":" << o.depth_um
-      << ",\"contraction_rate_per_min\":" << l.contraction_rate_per_min
-      << ",\"ledger\":{\"births\":" << seg.ledger().births
-      << ",\"washout\":" << seg.ledger().washout_departures
-      << ",\"contraction\":" << seg.ledger().contraction_departures
-      << ",\"edge\":" << seg.ledger().edge_departures
-      << ",\"bio_deaths\":" << seg.ledger().biological_deaths
-      << ",\"distal\":" << seg.ledger().distal_losses << '}'
-      << ",\"ledger_reseeds\":" << seg.ledger().reseeds
-      << ",\"patches\":[";
+void record_live_reseeds(MucusSegment& seg, const std::unordered_set<TagID>& tags,
+                         const std::unordered_map<TagID, Int>& before_live,
+                         std::map<Int, Int>& reseeds_into_live) {
+  seg.for_each_patch_colonist(
+      [&tags, &before_live, &reseeds_into_live](const Patch& p, const Agent& a) {
+        if (!p.live) return;
+        if (tags.contains(a.identity.tag) &&
+            !before_live.contains(a.identity.tag)) {
+          ++reseeds_into_live[p.id];
+        }
+      });
+}
+
+Real halt_time_s(const MucusSegment& seg, Int patch_id) {
+  for (const auto& h : seg.halted_patches()) {
+    if (h.patch_id == patch_id) return h.halt_time_s;
+  }
+  return -1.0;
+}
+
+void write_live_patches(std::ostream& out, const MucusSegment& seg,
+                        const std::unordered_set<Int>& live_set,
+                        const std::map<Int, Int>& reseeds_into_live) {
   bool first = true;
   for (const Patch& p : seg.patches()) {
     if (!first) out << ',';
     first = false;
-    Real halt = -1.0;
-    for (const auto& h : seg.halted_patches()) {
-      if (h.patch_id == p.id) halt = h.halt_time_s;
-    }
-    out << "{\"id\":" << p.id << ",\"type\":\"" << patch_type_name(p.type)
-        << "\",\"live\":" << (live_set.contains(p.id) ? "true" : "false")
-        << ",\"baseline\":" << p.baseline_count
-        << ",\"halt_time_s\":" << halt << ",\"pool_to_live_cells\":"
+    const Real halt = halt_time_s(seg, p.id);
+    out << R"({"id":)" << p.id << R"(,"type":")" << patch_type_name(p.type)
+        << R"(","live":)" << (live_set.contains(p.id) ? "true" : "false")
+        << R"(,"baseline":)" << p.baseline_count
+        << R"(,"halt_time_s":)" << halt << R"(,"pool_to_live_cells":)"
         << (reseeds_into_live.contains(p.id) ? reseeds_into_live.at(p.id) : 0)
         << '}';
   }
-  out << "],\"samples\":[";
+}
+
+void write_live_samples(
+    std::ostream& out,
+    const std::vector<std::pair<Real, std::map<Int, PatchCensus>>>& samples,
+    const std::vector<std::pair<Real, std::map<Int, Int>>>& status_samples) {
   for (size_t i = 0; i < samples.size(); ++i) {
     if (i > 0) out << ',';
-    out << "{\"t\":" << samples[i].first << ",\"n1\":[";
+    out << R"({"t":)" << samples[i].first << R"(,"n1":[)";
     bool f = true;
     for (const auto& [id, c] : samples[i].second) {
       out << (f ? "" : ",") << c.by_type[1];
       f = false;
     }
-    out << "],\"n2\":[";
+    out << R"(],"n2":[)";
     f = true;
     for (const auto& [id, c] : samples[i].second) {
       out << (f ? "" : ",") << c.by_type[2];
       f = false;
     }
-    out << "],\"status\":[";
+    out << R"(],"status":[)";
     f = true;
     for (const auto& [id, s] : status_samples[i].second) {
       out << (f ? "" : ",") << s;
@@ -290,10 +267,128 @@ int run_live(const Options& o) {
     }
     out << "]}";
   }
-  out << "]}\n";
+}
+
+struct LiveRunRecord {
+  std::unordered_set<Int> live_set;
+  std::map<Int, Int> reseeds_into_live;
+  Int closure_failures = 0;
+  std::vector<std::pair<Real, std::map<Int, PatchCensus>>> samples;
+  std::vector<std::pair<Real, std::map<Int, Int>>> status_samples;
+};
+
+void write_live_json(const Options& o, const SimulationConfig& cfg,
+                     const MucusSegment& seg, const LiveRunRecord& rec) {
+  std::ofstream out(o.out, std::ios::trunc);
+  if (!out) throw IOError("cannot open " + o.out);
+  const auto& l = cfg.layer2;
+  out << std::setprecision(10) << R"({"schema":"advisory_phase1_live_v1")"
+      << R"(,"git_sha":")" << GUTIBM_GIT_SHA << R"(","seed":)" << o.seed
+      << R"(,"live_mode":")" << o.live_mode << R"(")"
+      << R"(,"bloom_factor":)" << o.bloom_factor
+      << R"(,"shelter_scale":)" << o.shelter_scale
+      << R"(,"horizon_s":)" << o.horizon_h * 3600.0
+      << R"(,"time_s":)" << seg.time()
+      << R"(,"termination":")" << termination_cause_name(seg.termination_cause())
+      << R"(","closure_failures":)" << rec.closure_failures
+      << R"(,"lateral_um":)" << o.lateral_um << R"(,"depth_um":)" << o.depth_um
+      << R"(,"contraction_rate_per_min":)" << l.contraction_rate_per_min
+      << R"(,"ledger":{"births":)" << seg.ledger().births
+      << R"(,"washout":)" << seg.ledger().washout_departures
+      << R"(,"contraction":)" << seg.ledger().contraction_departures
+      << R"(,"edge":)" << seg.ledger().edge_departures
+      << R"(,"bio_deaths":)" << seg.ledger().biological_deaths
+      << R"(,"distal":)" << seg.ledger().distal_losses << '}'
+      << R"(,"ledger_reseeds":)" << seg.ledger().reseeds
+      << R"(,"patches":[)";
+  write_live_patches(out, seg, rec.live_set, rec.reseeds_into_live);
+  out << R"(],"samples":[)";
+  write_live_samples(out, rec.samples, rec.status_samples);
+  out << R"(]})" << '\n';
+}
+
+int run_live(const Options& o) {
+  SimulationConfig cfg = base_config(o.seed, true);
+  configure_live_layer2(cfg, o);
+  const std::vector<Int> live_ids = choose_live(cfg, o.n_live);
+  cfg.layer2.audit.patch_indices = live_ids;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  LiveRunRecord rec;
+  rec.live_set = std::unordered_set<Int>(live_ids.begin(), live_ids.end());
+
+  const auto steps = static_cast<Int>(std::llround(o.horizon_h * 3600.0 / kDt));
+  const auto every = static_cast<Int>(std::llround(kSample / kDt));
+  rec.samples.emplace_back(0.0, census(seg));
+  rec.status_samples.emplace_back(0.0, status_map(seg));
+  for (Int step = 0; step < steps; ++step) {
+    const auto tags = pool_tags(seg);
+    std::unordered_map<TagID, Int> before_live;
+    seg.for_each_patch_colonist([&before_live](const Patch& p, const Agent& a) {
+      if (p.live) before_live[a.identity.tag] = p.id;
+    });
+    seg.step(kDt);
+    record_live_reseeds(seg, tags, before_live, rec.reseeds_into_live);
+    if (!seg.ledger_closed()) ++rec.closure_failures;
+    if (seg.step_count() % every == 0) {
+      rec.samples.emplace_back(seg.time(), census(seg));
+      rec.status_samples.emplace_back(seg.time(), status_map(seg));
+    }
+    if (seg.termination_cause() != TerminationCause::IncompleteUnknown) break;
+  }
+
+  write_live_json(o, cfg, seg, rec);
   std::cout << "live seed=" << o.seed << " mode=" << o.live_mode
             << " bf=" << o.bloom_factor << " t=" << seg.time() << '\n';
   return 0;
+}
+
+void scan_region_occupancy(const MucusSegment& seg,
+                           std::array<std::array<Int, 3>, 3>& occ,
+                           std::array<Int, 3>& tot, Int& cells) {
+  for (const Patch& p : seg.patches()) {
+    const auto t = static_cast<size_t>(to_underlying(p.type));
+    const Int n = seg.patch_count(p);
+    cells += n;
+    ++tot[t];
+    if (n >= 1) ++occ[t][0];
+    if (n >= 10) ++occ[t][1];
+    if (n >= 50) ++occ[t][2];
+  }
+}
+
+void emit_chain_region(std::ostream& out, const ColonicChain& chain, Int r) {
+  const MucusSegment& seg = chain.region(r).segment;
+  // [type][threshold 1,10,50] occupied counts and type patch totals.
+  std::array<std::array<Int, 3>, 3> occ{};
+  std::array<Int, 3> tot{};
+  Int cells = 0;
+  scan_region_occupancy(seg, occ, tot, cells);
+  const LumenObservables lo = chain.lumen_observables(r);
+  out << (r ? "," : "") << R"({"tot":[)" << tot[0] << ',' << tot[1] << ','
+      << tot[2] << R"(],"occ":[)";
+  for (size_t t = 0; t < 3; ++t) {
+    out << (t ? "," : "") << '[' << occ[t][0] << ',' << occ[t][1] << ','
+        << occ[t][2] << ']';
+  }
+  out << R"(],"patch_cells":)" << cells
+      << R"(,"reseeds":)" << seg.ledger().reseeds
+      << R"(,"external":)" << seg.ledger().external_arrivals
+      << R"(,"lumen_cells":)" << lo.total_cells << '}';
+}
+
+void emit_chain_sample(std::ostream& out, const ColonicChain& chain,
+                       bool& first_sample) {
+  out << (first_sample ? "" : ",") << R"({"t":)" << chain.time()
+      << R"(,"stool_cfu_g":)" << chain.stool_cfu_per_g()
+      << R"(,"ledger_closed":)" << (chain.ledger_closed() ? 1 : 0)
+      << R"(,"regions":[)";
+  first_sample = false;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    emit_chain_region(out, chain, r);
+  }
+  out << "]}";
 }
 
 // --------------------------------------------------------------- chain
@@ -310,60 +405,25 @@ int run_chain(const Options& o) {
   c.purge_at_s = -1.0;
   ColonicChain chain;
   chain.init(cfg);
-  const Int steps = static_cast<Int>(std::llround(o.horizon_h * 3600.0 / kDt));
-  const Int every = static_cast<Int>(std::llround(kSample / kDt));
+  const auto steps = static_cast<Int>(std::llround(o.horizon_h * 3600.0 / kDt));
+  const auto every = static_cast<Int>(std::llround(kSample / kDt));
   std::ofstream out(o.out, std::ios::trunc);
   if (!out) throw IOError("cannot open " + o.out);
-  out << std::setprecision(10) << "{\"schema\":\"advisory_phase1_chain_v1\""
-      << ",\"git_sha\":\"" << GUTIBM_GIT_SHA << "\",\"seed\":" << o.seed
-      << ",\"reattach_p0\":" << o.reattach_p0
-      << ",\"layer2_reattach\":" << o.layer2_reattach
-      << ",\"patches_per_region\":" << o.patches_per_region
-      << ",\"samples\":[";
+  out << std::setprecision(10) << R"({"schema":"advisory_phase1_chain_v1")"
+      << R"(,"git_sha":")" << GUTIBM_GIT_SHA << R"(","seed":)" << o.seed
+      << R"(,"reattach_p0":)" << o.reattach_p0
+      << R"(,"layer2_reattach":)" << o.layer2_reattach
+      << R"(,"patches_per_region":)" << o.patches_per_region
+      << R"(,"samples":[)";
   bool first_sample = true;
-  auto emit = [&]() {
-    out << (first_sample ? "" : ",") << "{\"t\":" << chain.time()
-        << ",\"stool_cfu_g\":" << chain.stool_cfu_per_g()
-        << ",\"ledger_closed\":" << (chain.ledger_closed() ? 1 : 0)
-        << ",\"regions\":[";
-    first_sample = false;
-    for (Int r = 0; r < kRegionCount; ++r) {
-      const MucusSegment& seg = chain.region(r).segment;
-      // [type][threshold 1,10,50] occupied counts and type patch totals.
-      std::array<std::array<Int, 3>, 3> occ{};
-      std::array<Int, 3> tot{};
-      Int cells = 0;
-      for (const Patch& p : seg.patches()) {
-        const auto t = static_cast<size_t>(to_underlying(p.type));
-        const Int n = seg.patch_count(p);
-        cells += n;
-        ++tot[t];
-        if (n >= 1) ++occ[t][0];
-        if (n >= 10) ++occ[t][1];
-        if (n >= 50) ++occ[t][2];
-      }
-      const LumenObservables lo = chain.lumen_observables(r);
-      out << (r ? "," : "") << "{\"tot\":[" << tot[0] << ',' << tot[1] << ','
-          << tot[2] << "],\"occ\":[";
-      for (size_t t = 0; t < 3; ++t) {
-        out << (t ? "," : "") << '[' << occ[t][0] << ',' << occ[t][1] << ','
-            << occ[t][2] << ']';
-      }
-      out << "],\"patch_cells\":" << cells
-          << ",\"reseeds\":" << seg.ledger().reseeds
-          << ",\"external\":" << seg.ledger().external_arrivals
-          << ",\"lumen_cells\":" << lo.total_cells << '}';
-    }
-    out << "]}";
-  };
-  emit();
+  emit_chain_sample(out, chain, first_sample);
   for (Int step = 0; step < steps; ++step) {
     chain.step(kDt);
-    if (chain.step_count() % every == 0) emit();
+    if (chain.step_count() % every == 0) emit_chain_sample(out, chain, first_sample);
     if (chain.termination_cause() != TerminationCause::IncompleteUnknown) break;
   }
-  out << "],\"termination\":\""
-      << termination_cause_name(chain.termination_cause()) << "\"}\n";
+  out << R"(],"termination":")"
+      << termination_cause_name(chain.termination_cause()) << R"("})" << '\n';
   std::cout << "chain seed=" << o.seed << " p0=" << o.reattach_p0
             << " t=" << chain.time() << '\n';
   return 0;

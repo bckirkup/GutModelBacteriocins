@@ -476,6 +476,50 @@ def point_at_lysis(row: dict[str, Any], target_lysis: float, receptor_name: str)
     }
 
 
+def _paired_iron_cells(
+    by_cell: dict[tuple[float, int], dict[str, Any]],
+    toxin: Any,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[tuple[Any, Any, int]]]:
+    low_rows = []
+    replete_rows = []
+    points = []
+    for seed in SEEDS:
+        low = by_cell.get((LOW_IRON, seed))
+        high = by_cell.get((REPLETE_IRON, seed))
+        if low is None or high is None:
+            continue
+        low_rows.append(low)
+        replete_rows.append(high)
+        target = math.floor(min(number(low.get("mortality_lysis")), number(high.get("mortality_lysis"))))
+        if target >= 1:
+            receptor_name = "receptor_cira" if toxin == "ColIa" else "receptor_fepa"
+            points.append((point_at_lysis(low, target, receptor_name), point_at_lysis(high, target, receptor_name), target))
+    return low_rows, replete_rows, points
+
+
+def _matched_lysis_metrics(points: list[tuple[Any, Any, int]]) -> dict[str, Any]:
+    metrics = {
+        "matched_lysis_target_median": median([p[2] for p in points]),
+        "matched_observed_lysis_low_median": median([p[0]["observed_lysis"] for p in points]),
+        "matched_observed_lysis_replete_median": median([p[1]["observed_lysis"] for p in points]),
+        "matched_evaluation_lag_low_median_s": median([p[0]["evaluation_lag_s"] for p in points]),
+        "matched_evaluation_lag_replete_median_s": median([p[1]["evaluation_lag_s"] for p in points]),
+        "matched_kills_per_lysis_low_median": median([p[0]["kills_per_lysis"] for p in points]),
+        "matched_kills_per_lysis_replete_median": median([p[1]["kills_per_lysis"] for p in points]),
+        "matched_killrate_low_median": median([p[0]["kills_per_sensitive_hour"] for p in points]),
+        "matched_killrate_replete_median": median([p[1]["kills_per_sensitive_hour"] for p in points]),
+        "matched_receptor_low_median": median([p[0]["receptor"] for p in points]),
+        "matched_receptor_replete_median": median([p[1]["receptor"] for p in points]),
+    }
+    for metric in ("kills_per_lysis", "kills_per_sensitive_hour", "receptor", "log10_ratio"):
+        p_one, delta = paired_wilcoxon([p[0][metric] for p in points], [p[1][metric] for p in points])
+        p_two, _ = paired_wilcoxon([p[0][metric] for p in points], [p[1][metric] for p in points], "two-sided")
+        metrics[f"matched_{metric}_low_minus_replete_median"] = delta
+        metrics[f"matched_{metric}_low_greater_wilcoxon_p"] = p_one
+        metrics[f"matched_{metric}_two_sided_wilcoxon_p"] = p_two
+    return metrics
+
+
 def summarize_iron_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     producers = [r for r in rows if r.get("kind") == "producer" and r.get("status") == "complete"]
     grouped: dict[tuple[Any, ...], dict[tuple[float, int], dict[str, Any]]] = {}
@@ -484,73 +528,61 @@ def summarize_iron_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]
 
     out = []
     for (toxin, kd, burst, label, native_locked), by_cell in sorted(grouped.items(), key=str):
-        low_rows = []
-        replete_rows = []
-        points = []
-        for seed in SEEDS:
-            low = by_cell.get((LOW_IRON, seed))
-            high = by_cell.get((REPLETE_IRON, seed))
-            if low is None or high is None:
-                continue
-            low_rows.append(low)
-            replete_rows.append(high)
-            target = math.floor(min(number(low.get("mortality_lysis")), number(high.get("mortality_lysis"))))
-            if target >= 1:
-                receptor_name = "receptor_cira" if toxin == "ColIa" else "receptor_fepa"
-                points.append((point_at_lysis(low, target, receptor_name), point_at_lysis(high, target, receptor_name), target))
+        low_rows, replete_rows, points = _paired_iron_cells(by_cell, toxin)
         receptor_key = RECEPTOR_KEY[str(toxin)]
         receptor_p, receptor_delta = paired_wilcoxon(
             [number(r.get(receptor_key)) for r in low_rows],
             [number(r.get(receptor_key)) for r in replete_rows],
         )
-        row: dict[str, Any] = {
-            "toxin": toxin,
-            "label": label,
-            "kd": kd,
-            "kd_nM": kd * 1e6,
-            "burst_size": burst,
-            "native_locked": native_locked,
-            "paired_n": len(low_rows),
-            "final_receptor_low_median": median([number(r.get(receptor_key)) for r in low_rows]),
-            "final_receptor_replete_median": median([number(r.get(receptor_key)) for r in replete_rows]),
-            "final_receptor_low_minus_replete_median": receptor_delta,
-            "final_receptor_low_greater_wilcoxon_p": receptor_p,
-            "final_lysis_low_median": median([number(r.get("mortality_lysis")) for r in low_rows]),
-            "final_lysis_replete_median": median([number(r.get("mortality_lysis")) for r in replete_rows]),
-            "final_producer_hours_low_median": median([number(r.get("producer_hours")) for r in low_rows]),
-            "final_producer_hours_replete_median": median([number(r.get("producer_hours")) for r in replete_rows]),
-            "final_sensitive_hours_low_median": median([number(r.get("sensitive_hours")) for r in low_rows]),
-            "final_sensitive_hours_replete_median": median([number(r.get("sensitive_hours")) for r in replete_rows]),
-            "matched_lysis_pairs": len(points),
-        }
-        if points:
-            row.update({
-                "matched_lysis_target_median": median([p[2] for p in points]),
-                "matched_observed_lysis_low_median": median([p[0]["observed_lysis"] for p in points]),
-                "matched_observed_lysis_replete_median": median([p[1]["observed_lysis"] for p in points]),
-                "matched_evaluation_lag_low_median_s": median([p[0]["evaluation_lag_s"] for p in points]),
-                "matched_evaluation_lag_replete_median_s": median([p[1]["evaluation_lag_s"] for p in points]),
-                "matched_kills_per_lysis_low_median": median([p[0]["kills_per_lysis"] for p in points]),
-                "matched_kills_per_lysis_replete_median": median([p[1]["kills_per_lysis"] for p in points]),
-                "matched_killrate_low_median": median([p[0]["kills_per_sensitive_hour"] for p in points]),
-                "matched_killrate_replete_median": median([p[1]["kills_per_sensitive_hour"] for p in points]),
-                "matched_receptor_low_median": median([p[0]["receptor"] for p in points]),
-                "matched_receptor_replete_median": median([p[1]["receptor"] for p in points]),
-            })
-            for metric in ("kills_per_lysis", "kills_per_sensitive_hour", "receptor", "log10_ratio"):
-                p_one, delta = paired_wilcoxon([p[0][metric] for p in points], [p[1][metric] for p in points])
-                p_two, _ = paired_wilcoxon([p[0][metric] for p in points], [p[1][metric] for p in points], "two-sided")
-                row[f"matched_{metric}_low_minus_replete_median"] = delta
-                row[f"matched_{metric}_low_greater_wilcoxon_p"] = p_one
-                row[f"matched_{metric}_two_sided_wilcoxon_p"] = p_two
-        row["passes_fur_unlocking_gate"] = bool(
-            len(low_rows) == len(SEEDS)
-            and finite(receptor_p)
-            and receptor_p < 0.05
-            and receptor_delta > 0.0
+        row = _iron_contrast_row(
+            toxin, kd, burst, label, native_locked, low_rows, replete_rows, points, receptor_key, receptor_p, receptor_delta
         )
         out.append(row)
     return out
+
+
+def _iron_contrast_row(
+    toxin: Any,
+    kd: Any,
+    burst: Any,
+    label: Any,
+    native_locked: Any,
+    low_rows: list[dict[str, Any]],
+    replete_rows: list[dict[str, Any]],
+    points: list[tuple[Any, Any, int]],
+    receptor_key: str,
+    receptor_p: float,
+    receptor_delta: float,
+) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "toxin": toxin,
+        "label": label,
+        "kd": kd,
+        "kd_nM": kd * 1e6,
+        "burst_size": burst,
+        "native_locked": native_locked,
+        "paired_n": len(low_rows),
+        "final_receptor_low_median": median([number(r.get(receptor_key)) for r in low_rows]),
+        "final_receptor_replete_median": median([number(r.get(receptor_key)) for r in replete_rows]),
+        "final_receptor_low_minus_replete_median": receptor_delta,
+        "final_receptor_low_greater_wilcoxon_p": receptor_p,
+        "final_lysis_low_median": median([number(r.get("mortality_lysis")) for r in low_rows]),
+        "final_lysis_replete_median": median([number(r.get("mortality_lysis")) for r in replete_rows]),
+        "final_producer_hours_low_median": median([number(r.get("producer_hours")) for r in low_rows]),
+        "final_producer_hours_replete_median": median([number(r.get("producer_hours")) for r in replete_rows]),
+        "final_sensitive_hours_low_median": median([number(r.get("sensitive_hours")) for r in low_rows]),
+        "final_sensitive_hours_replete_median": median([number(r.get("sensitive_hours")) for r in replete_rows]),
+        "matched_lysis_pairs": len(points),
+    }
+    if points:
+        row.update(_matched_lysis_metrics(points))
+    row["passes_fur_unlocking_gate"] = bool(
+        len(low_rows) == len(SEEDS)
+        and finite(receptor_p)
+        and receptor_p < 0.05
+        and receptor_delta > 0.0
+    )
+    return row
 
 
 def merge_gates(contrasts: list[dict[str, Any]], irons: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -598,9 +630,25 @@ def fmt(value: Any, digits: int = 3) -> str:
     return f"{x:.{digits}g}"
 
 
-def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: Path, horizon_s: float, complete: dict[str, Any]) -> None:
-    low_gates = [r for r in gates if r.get("iron_mode") == "low"]
-    passing = [r for r in low_gates if r.get("passes_full_positive_control_gate")]
+def _low_iron_gate_label(complete: dict[str, Any], row: dict[str, Any]) -> str:
+    if not complete["complete"]:
+        return "incomplete"
+    if row.get("passes_full_positive_control_gate"):
+        return "PASS"
+    return "no"
+
+
+def _colb_gate_label(complete: dict[str, Any], row: dict[str, Any]) -> str:
+    if not complete["complete"]:
+        return "incomplete"
+    if row.get("iron_mode") != "low":
+        return "n/a"
+    if row.get("passes_full_positive_control_gate"):
+        return "PASS"
+    return "no"
+
+
+def _groupb_closure_flags(complete: dict[str, Any], low_gates: list[dict[str, Any]], passing: list[dict[str, Any]]) -> tuple[bool, bool]:
     colia_native = next((r for r in low_gates if r.get("toxin") == "ColIa" and r.get("native_locked")), None)
     colb_native = next((r for r in low_gates if r.get("toxin") == "ColB" and r.get("native_locked")), None)
     closure = bool(
@@ -613,13 +661,72 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
         and colia_native.get("passes_full_positive_control_gate") and bool(passing)
         and any(r.get("toxin") == "ColB" for r in passing)
     )
-    canary_note = None
+    return closure, any_regime_closure
+
+
+def _groupb_canary_note() -> str | None:
     canary_path = ROOT / "GROUPB_LOCK_FINAL_BINARY_CANARY.json"
-    if canary_path.exists():
-        canary = json.loads(canary_path.read_text())
-        if canary.get("all_metrics_equal"):
-            labels = "; ".join(str(j.get("label")) for j in canary.get("jobs", []))
-            canary_note = f"- Final-binary canary: exact equality for lysis, receptor kills, plasmid-hazard counter, final population compartments, and tail ratio in representative killing jobs ({labels}); details in `GROUPB_LOCK_FINAL_BINARY_CANARY.json`."
+    if not canary_path.exists():
+        return None
+    canary = json.loads(canary_path.read_text())
+    if not canary.get("all_metrics_equal"):
+        return None
+    labels = "; ".join(str(j.get("label")) for j in canary.get("jobs", []))
+    return f"- Final-binary canary: exact equality for lysis, receptor kills, plasmid-hazard counter, final population compartments, and tail ratio in representative killing jobs ({labels}); details in `GROUPB_LOCK_FINAL_BINARY_CANARY.json`."
+
+
+def _low_iron_gate_table_rows(low_gates: list[dict[str, Any]], complete: dict[str, Any]) -> list[str]:
+    lines = []
+    for row in sorted(low_gates, key=lambda r: (str(r["toxin"]), number(r["kd"]), number(r["burst_size"]))):
+        lines.append(
+            f"| {row['toxin']} | {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | "
+            f"{fmt(row.get('median_mortality_lysis'), 2)} | {fmt(row.get('median_mortality_colicin'), 2)} | "
+            f"{fmt(row.get('mortality_colicin_wilcoxon_greater_p_vs_kill_null'))} | "
+            f"{fmt(row.get('tail_median_log10_ratio_wilcoxon_greater_p_vs_kill_null'))} | "
+            f"{fmt(row.get('median_receptor_expression'), 2)} | {fmt(row.get('final_receptor_low_greater_wilcoxon_p'))} | "
+            f"{row.get('matched_lysis_pairs', 0)} | "
+            f"{_low_iron_gate_label(complete, row)} |"
+        )
+    return lines
+
+
+def _colb_surface_table_rows(gates: list[dict[str, Any]], complete: dict[str, Any]) -> list[str]:
+    lines = []
+    for row in sorted((r for r in gates if r.get("toxin") == "ColB"), key=lambda r: (str(r["iron_mode"]), number(r["kd"]), number(r["burst_size"]))):
+        lines.append(
+            f"| {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | {row['iron_mode']} | "
+            f"{fmt(row.get('median_mortality_colicin'), 2)} | {fmt(row.get('mortality_colicin_wilcoxon_greater_p_vs_kill_null'))} | "
+            f"{fmt(row.get('tail_median_log10_ratio_paired_delta_median_vs_kill_null'))} | {fmt(row.get('median_kills_per_lysis'))} | "
+            f"{fmt(row.get('final_receptor_low_minus_replete_median'))} | "
+            f"{fmt(row.get('matched_kills_per_lysis_low_median'))}/{fmt(row.get('matched_kills_per_lysis_replete_median'))} | "
+            f"{_colb_gate_label(complete, row)} |"
+        )
+    return lines
+
+
+def _matched_lysis_table_rows(gates: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    seen: set[tuple[Any, ...]] = set()
+    for row in sorted(gates, key=lambda r: (str(r["toxin"]), number(r["kd"]), number(r["burst_size"]))):
+        key = (row.get("toxin"), number(row.get("kd")), number(row.get("burst_size")))
+        if key in seen or row.get("iron_mode") != "low":
+            continue
+        seen.add(key)
+        lines.append(
+            f"| {row['toxin']} | {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | "
+            f"{fmt(row.get('matched_lysis_target_median'), 2)} | {fmt(row.get('matched_receptor_low_median'), 2)}/{fmt(row.get('matched_receptor_replete_median'), 2)} | "
+            f"{fmt(row.get('matched_receptor_low_greater_wilcoxon_p'))} | {fmt(row.get('matched_kills_per_lysis_low_median'))}/{fmt(row.get('matched_kills_per_lysis_replete_median'))} | "
+            f"{fmt(row.get('matched_killrate_low_median'))}/{fmt(row.get('matched_killrate_replete_median'))} | "
+            f"{fmt(row.get('final_producer_hours_low_median'), 2)}/{fmt(row.get('final_producer_hours_replete_median'), 2)} |"
+        )
+    return lines
+
+
+def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: Path, horizon_s: float, complete: dict[str, Any]) -> None:
+    low_gates = [r for r in gates if r.get("iron_mode") == "low"]
+    passing = [r for r in low_gates if r.get("passes_full_positive_control_gate")]
+    closure, any_regime_closure = _groupb_closure_flags(complete, low_gates, passing)
+    canary_note = _groupb_canary_note()
     lines = [
         "# ADV-026 Group B prophage-release lock",
         "",
@@ -647,16 +754,7 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
     if canary_note is not None:
         table_header = lines.index("| toxin | Kd nM | burst | lyses | kills | kill p vs kill-null | tail p | receptor | Fur p | matched-lysis pairs | gate |")
         lines.insert(table_header - 2, canary_note)
-    for row in sorted(low_gates, key=lambda r: (str(r["toxin"]), number(r["kd"]), number(r["burst_size"]))):
-        lines.append(
-            f"| {row['toxin']} | {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | "
-            f"{fmt(row.get('median_mortality_lysis'), 2)} | {fmt(row.get('median_mortality_colicin'), 2)} | "
-            f"{fmt(row.get('mortality_colicin_wilcoxon_greater_p_vs_kill_null'))} | "
-            f"{fmt(row.get('tail_median_log10_ratio_wilcoxon_greater_p_vs_kill_null'))} | "
-            f"{fmt(row.get('median_receptor_expression'), 2)} | {fmt(row.get('final_receptor_low_greater_wilcoxon_p'))} | "
-            f"{row.get('matched_lysis_pairs', 0)} | "
-            f"{'incomplete' if not complete['complete'] else ('PASS' if row.get('passes_full_positive_control_gate') else 'no')} |"
-        )
+    lines.extend(_low_iron_gate_table_rows(low_gates, complete))
     lines.extend([
         "",
         "Gate requirements: n=10 paired seeds, receptor-mediated mortality significantly greater than kill-null at one-sided p<0.05, explicit prophage inductions exercised, zero plasmid-local induction events, low-iron receptor expression significantly greater than iron-replete at p<0.05, and zero non-horizon/dysbiosis terminations.",
@@ -666,15 +764,7 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
         "| Kd nM | burst | iron | kills | kill p | tail sep dec | kills/lysis | Fur receptor low-replete | matched kills/lysis low vs replete | gate |",
         "|---:|---:|---|---:|---:|---:|---:|---:|---:|---|",
     ])
-    for row in sorted((r for r in gates if r.get("toxin") == "ColB"), key=lambda r: (str(r["iron_mode"]), number(r["kd"]), number(r["burst_size"]))):
-        lines.append(
-            f"| {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | {row['iron_mode']} | "
-            f"{fmt(row.get('median_mortality_colicin'), 2)} | {fmt(row.get('mortality_colicin_wilcoxon_greater_p_vs_kill_null'))} | "
-            f"{fmt(row.get('tail_median_log10_ratio_paired_delta_median_vs_kill_null'))} | {fmt(row.get('median_kills_per_lysis'))} | "
-            f"{fmt(row.get('final_receptor_low_minus_replete_median'))} | "
-            f"{fmt(row.get('matched_kills_per_lysis_low_median'))}/{fmt(row.get('matched_kills_per_lysis_replete_median'))} | "
-            f"{'incomplete' if not complete['complete'] else ('n/a' if row.get('iron_mode') != 'low' else ('PASS' if row.get('passes_full_positive_control_gate') else 'no'))} |"
-        )
+    lines.extend(_colb_surface_table_rows(gates, complete))
     lines.extend([
         "",
         "## Matched-lysis iron decomposition",
@@ -682,19 +772,7 @@ def write_report(gates: list[dict[str, Any]], rows: list[dict[str, Any]], path: 
         "| toxin | Kd nM | burst | target lyses | receptor low/replete | receptor p | kills/lysis low/replete | killrate low/replete | producer-hours low/replete |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
-    seen: set[tuple[Any, ...]] = set()
-    for row in sorted(gates, key=lambda r: (str(r["toxin"]), number(r["kd"]), number(r["burst_size"]))):
-        key = (row.get("toxin"), number(row.get("kd")), number(row.get("burst_size")))
-        if key in seen or row.get("iron_mode") != "low":
-            continue
-        seen.add(key)
-        lines.append(
-            f"| {row['toxin']} | {number(row['kd_nM']):.0f} | {number(row['burst_size']):.0e} | "
-            f"{fmt(row.get('matched_lysis_target_median'), 2)} | {fmt(row.get('matched_receptor_low_median'), 2)}/{fmt(row.get('matched_receptor_replete_median'), 2)} | "
-            f"{fmt(row.get('matched_receptor_low_greater_wilcoxon_p'))} | {fmt(row.get('matched_kills_per_lysis_low_median'))}/{fmt(row.get('matched_kills_per_lysis_replete_median'))} | "
-            f"{fmt(row.get('matched_killrate_low_median'))}/{fmt(row.get('matched_killrate_replete_median'))} | "
-            f"{fmt(row.get('final_producer_hours_low_median'), 2)}/{fmt(row.get('final_producer_hours_replete_median'), 2)} |"
-        )
+    lines.extend(_matched_lysis_table_rows(gates))
     native_rows = [r for r in rows if r.get("kind") == "producer"]
     lines.extend([
         "",

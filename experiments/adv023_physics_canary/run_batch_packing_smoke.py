@@ -238,6 +238,44 @@ def existing_smoke_record(path: Path) -> dict[str, Any]:
     return record if isinstance(record, dict) else {}
 
 
+def _resolve_smoke_run_id(args: argparse.Namespace, existing_record: dict[str, Any], collecting_record: bool) -> str:
+    if collecting_record and args.run_id is not None and args.run_id != existing_record.get("run_id"):
+        raise ValueError("--run-id conflicts with the matching existing smoke record")
+    if args.array_job_id and args.run_id is None:
+        if not collecting_record or not existing_record.get("run_id"):
+            raise ValueError("--run-id is required when collecting an array without a matching existing smoke record")
+        return str(existing_record["run_id"])
+    if collecting_record:
+        return str(existing_record["run_id"])
+    return args.run_id or uuid.uuid4().hex[:12]
+
+
+def _smoke_prefixes(run_id: str, existing_record: dict[str, Any], collecting_existing: bool) -> tuple[str, str, str]:
+    base = f"adv023_batch_packing_smoke/{run_id}"
+    input_prefix = f"s3://{INPUT_BUCKET}/{base}/inputs"
+    output_prefix = f"s3://{OUTPUT_BUCKET}/{base}/outputs"
+    checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{base}/checkpoints"
+    if collecting_existing:
+        input_prefix = str(existing_record.get("input_s3_prefix") or input_prefix)
+        output_prefix = str(existing_record.get("output_s3_prefix") or output_prefix)
+        checkpoint_prefix = str(existing_record.get("checkpoint_s3_prefix") or checkpoint_prefix)
+    return input_prefix, output_prefix, checkpoint_prefix
+
+
+def _submitted_at_epoch(existing_record: dict[str, Any], array_job_id: str | None) -> int:
+    if existing_record.get("array_job_id") == array_job_id and existing_record.get("submitted_at_epoch"):
+        return int(existing_record["submitted_at_epoch"])
+    return int(time.time())
+
+
+def _wait_for_smoke_collection(batch: Any, ecs: Any, ec2: Any, array_job_id: str) -> dict[str, Any]:
+    while True:
+        collection = collect(batch, ecs, ec2, array_job_id)
+        if len(collection["child_jobs"]) == 2 and all(row["status"] in TERMINAL for row in collection["child_jobs"]):
+            return collection
+        time.sleep(20)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not submit_canary.SHA256_IMAGE_RE.fullmatch(args.image):
@@ -246,27 +284,10 @@ def main(argv: list[str] | None = None) -> int:
     queue_shape = submit_canary.validate_g52x_packing_queue(batch, args.job_queue)
     existing_record = existing_smoke_record(args.output_json) if args.array_job_id else {}
     collecting_record = args.array_job_id is not None and existing_record.get("array_job_id") == args.array_job_id
-    if collecting_record and args.run_id is not None and args.run_id != existing_record.get("run_id"):
-        raise ValueError("--run-id conflicts with the matching existing smoke record")
-    if args.array_job_id and args.run_id is None:
-        if not collecting_record or not existing_record.get("run_id"):
-            raise ValueError("--run-id is required when collecting an array without a matching existing smoke record")
-        run_id = str(existing_record["run_id"])
-    elif collecting_record:
-        run_id = str(existing_record["run_id"])
-    else:
-        run_id = args.run_id or uuid.uuid4().hex[:12]
-    base = f"adv023_batch_packing_smoke/{run_id}"
-    input_prefix = f"s3://{INPUT_BUCKET}/{base}/inputs"
-    output_prefix = f"s3://{OUTPUT_BUCKET}/{base}/outputs"
-    checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{base}/checkpoints"
-    collecting_existing = collecting_record
-    if collecting_existing:
-        input_prefix = str(existing_record.get("input_s3_prefix") or input_prefix)
-        output_prefix = str(existing_record.get("output_s3_prefix") or output_prefix)
-        checkpoint_prefix = str(existing_record.get("checkpoint_s3_prefix") or checkpoint_prefix)
+    run_id = _resolve_smoke_run_id(args, existing_record, collecting_record)
+    input_prefix, output_prefix, checkpoint_prefix = _smoke_prefixes(run_id, existing_record, collecting_record)
     array_job_id = args.array_job_id
-    job_definition = existing_record.get("job_definition") if collecting_existing else None
+    job_definition = existing_record.get("job_definition") if collecting_record else None
     if array_job_id is None:
         array_job_id, job_definition = submit_smoke(
             batch, s3, args, run_id, input_prefix, output_prefix, checkpoint_prefix,
@@ -282,22 +303,13 @@ def main(argv: list[str] | None = None) -> int:
         "output_s3_prefix": output_prefix,
         "checkpoint_s3_prefix": checkpoint_prefix,
         "run_id": run_id,
-        "submitted_at_epoch": (
-            int(existing_record["submitted_at_epoch"])
-            if existing_record.get("array_job_id") == args.array_job_id and existing_record.get("submitted_at_epoch")
-            else int(time.time())
-        ),
+        "submitted_at_epoch": _submitted_at_epoch(existing_record, args.array_job_id),
         "smoke_total_time_s": SMOKE_TIME_S,
     }
     if args.dry_run or args.submit_only:
         record["collection"] = "not_requested"
     else:
-        while True:
-            collection = collect(batch, ecs, ec2, array_job_id)
-            if len(collection["child_jobs"]) == 2 and all(row["status"] in TERMINAL for row in collection["child_jobs"]):
-                break
-            time.sleep(20)
-        record.update(collection)
+        record.update(_wait_for_smoke_collection(batch, ecs, ec2, array_job_id))
     write_text_file(args.output_json, json.dumps(record, indent=1, sort_keys=True) + "\n", allow_external=True)
     print(json.dumps({"array_job_id": array_job_id, "output_json": str(args.output_json)}, sort_keys=True))
     return 0

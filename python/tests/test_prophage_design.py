@@ -129,8 +129,9 @@ def test_generators_reject_invalid_numerics(monkeypatch, key, value) -> None:
     monkeypatch.setitem(design.COMMON, key, value)
     with pytest.raises(ValueError, match=key):
         _config(design, "null")
+    stress_name = next(iter(design.STRESS_BOUNDS))
     with pytest.raises(ValueError, match=key):
-        design.build_stress_probe_config(stress_name=next(iter(design.STRESS_BOUNDS)), seed=1)
+        design.build_stress_probe_config(stress_name=stress_name, seed=1)
 
 
 def test_two_cell_canary_plan_has_paired_20_seed_cells() -> None:

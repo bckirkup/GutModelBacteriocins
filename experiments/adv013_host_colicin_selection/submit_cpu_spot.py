@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -21,7 +22,7 @@ import submit_canary
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 QUEUE = "gutibm-cpu-spot"
-REGION = "us-east-1"
+REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PACKAGE = "adv013_host_colicin_selection"

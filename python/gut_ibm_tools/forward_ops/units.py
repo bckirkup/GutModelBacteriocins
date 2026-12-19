@@ -375,6 +375,21 @@ def convert_whole_microbiome_relative_abundance(
     )
 
 
+def _aggregate_mucus_strata(
+    vals: np.ndarray,
+    deep_mask: np.ndarray,
+    sup_mask: np.ndarray,
+    unit: AssayUnit,
+) -> tuple[float, float, str]:
+    if unit == AssayUnit.CFU_PER_BIOPSY:
+        deep_val = float(np.sum(vals[deep_mask])) if np.any(deep_mask) else 0.0
+        sup_val = float(np.sum(vals[sup_mask])) if np.any(sup_mask) else 0.0
+        return deep_val, sup_val, "sum"
+    deep_val = float(np.mean(vals[deep_mask])) if np.any(deep_mask) else 0.0
+    sup_val = float(np.mean(vals[sup_mask])) if np.any(sup_mask) else 0.0
+    return deep_val, sup_val, "mean"
+
+
 def convert_mucus_strata(
     z_positions_m: np.ndarray | list[float],
     values: np.ndarray | list[float],
@@ -403,15 +418,7 @@ def convert_mucus_strata(
 
     deep_mask = (z >= 0.0) & (z < boundary)
     sup_mask = (z >= boundary) & (z <= thickness)
-    is_extensive_count = unit == AssayUnit.CFU_PER_BIOPSY
-    if is_extensive_count:
-        deep_val = float(np.sum(vals[deep_mask])) if np.any(deep_mask) else 0.0
-        sup_val = float(np.sum(vals[sup_mask])) if np.any(sup_mask) else 0.0
-        agg_mode = "sum"
-    else:
-        deep_val = float(np.mean(vals[deep_mask])) if np.any(deep_mask) else 0.0
-        sup_val = float(np.mean(vals[sup_mask])) if np.any(sup_mask) else 0.0
-        agg_mode = "mean"
+    deep_val, sup_val, agg_mode = _aggregate_mucus_strata(vals, deep_mask, sup_mask, unit)
     ratio_val = float(sup_val / deep_val) if deep_val > 0.0 else 0.0
 
     params: dict[str, float | str] = {

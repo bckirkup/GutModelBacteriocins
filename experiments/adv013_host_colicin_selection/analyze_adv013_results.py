@@ -96,6 +96,65 @@ def ratio_log10(p_count: int, s_count: int) -> float:
     return math.log10(p_count / s_count)
 
 
+def _census_counts(h5, step):
+    if step is None:
+        return False, -1, -1
+    p_count, s_count = type_counts(h5, step)
+    return True, p_count, s_count
+
+
+def _relative_fitness_24h(p0, s0, p24, s24):
+    ln_p = math.log(p24 / p0) if p0 > 0 and p24 > 0 else math.nan
+    ln_s = math.log(s24 / s0) if s0 > 0 and s24 > 0 else math.nan
+    if math.isfinite(ln_p) and math.isfinite(ln_s) and abs(ln_s) > EPS:
+        return ln_p / ln_s
+    return math.nan
+
+
+def _delta_log10(later, baseline):
+    if math.isfinite(later) and math.isfinite(baseline):
+        return later - baseline
+    return math.nan
+
+
+def _producer_fraction(p_count, s_count, present):
+    if not present:
+        return math.nan
+    return p_count / max(1, p_count + s_count)
+
+
+def _census_row(cell, p0, s0, has_24h, p24, s24, has_end, pend, send):
+    initial_total = p0 + s0
+    pulsed = int(cell["invader_pulse_count"]) > 0
+    n_inv0 = p0
+    n_res0 = s0
+    n_eq = s0 if pulsed else initial_total
+    f0 = n_inv0 / max(1, n_inv0 + n_res0)
+    logratio0 = ratio_log10(p0, s0)
+    logratio24 = ratio_log10(p24, s24)
+    logratio_end = ratio_log10(pend, send)
+    relfit = _relative_fitness_24h(p0, s0, p24, s24)
+    return {
+        "index": int(cell["index"]), "tag": cell["tag"], "block": cell["block"],
+        "frequency_label": cell["frequency_label"], "corrinoid": cell["corrinoid"],
+        "seed": int(cell["seed"]), "arm": cell["arm"],
+        "dilution_per_h": float(cell["dilution_per_h"]),
+        "n_inv_0": n_inv0, "n_res_0": n_res0, "n_eq": n_eq, "f0": f0,
+        "p0": p0, "s0": s0, "p24": p24 if has_24h else "", "s24": s24 if has_24h else "",
+        "p_end": pend if has_end else "", "s_end": send if has_end else "",
+        "has_24h_census": int(has_24h), "has_end_census": int(has_end),
+        "producer_fraction_24h": _producer_fraction(p24, s24, has_24h),
+        "producer_fraction_end": _producer_fraction(pend, send, has_end),
+        "delta_log10_ps_24h": _delta_log10(logratio24, logratio0),
+        "delta_log10_ps_end": _delta_log10(logratio_end, logratio0),
+        "relative_fitness_24h": relfit,
+        "extinct_24h": int(p24 == 0) if has_24h else "", "extinct_end": int(pend == 0) if has_end else "",
+        "established_gt_f0_end": int((pend / max(1, pend + send)) > f0) if has_end else "",
+        "established_gt_half_end": int((pend / max(1, pend + send)) > 0.5) if has_end else "",
+        "relative_fitness_censored": int(not math.isfinite(relfit)),
+    }
+
+
 def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
     invasion_s = float(cell["invasion_time_s"])
     horizon_s = float(cell["post_invasion_horizon_s"])
@@ -110,46 +169,16 @@ def read_cell(h5_path: Path, cell: dict[str, Any]) -> dict[str, Any]:
         if initial_agent_step is None:
             raise ValueError(f"{h5_path}: missing initial agent census")
         p0, s0 = type_counts(h5, initial_agent_step)
-        has_24h = t24_agent_step is not None
-        has_end = end_agent_step is not None
-        p24, s24 = type_counts(h5, t24_agent_step) if has_24h else (-1, -1)
-        pend, send = type_counts(h5, end_agent_step) if has_end else (-1, -1)
-        initial_total = p0 + s0
-        pulsed = int(cell["invader_pulse_count"]) > 0
-        n_inv0 = p0
-        n_res0 = s0
-        n_eq = s0 if pulsed else initial_total
-        f0 = n_inv0 / max(1, n_inv0 + n_res0)
-        logratio0 = ratio_log10(p0, s0)
-        logratio24 = ratio_log10(p24, s24)
-        logratio_end = ratio_log10(pend, send)
-        ln_p = math.log(p24 / p0) if p0 > 0 and p24 > 0 else math.nan
-        ln_s = math.log(s24 / s0) if s0 > 0 and s24 > 0 else math.nan
-        relfit = ln_p / ln_s if math.isfinite(ln_p) and math.isfinite(ln_s) and abs(ln_s) > EPS else math.nan
-        row = {
-            "index": int(cell["index"]), "tag": cell["tag"], "block": cell["block"],
-            "frequency_label": cell["frequency_label"], "corrinoid": cell["corrinoid"],
-            "seed": int(cell["seed"]), "arm": cell["arm"],
-            "dilution_per_h": float(cell["dilution_per_h"]),
-            "n_inv_0": n_inv0, "n_res_0": n_res0, "n_eq": n_eq, "f0": f0,
-            "p0": p0, "s0": s0, "p24": p24 if has_24h else "", "s24": s24 if has_24h else "",
-            "p_end": pend if has_end else "", "s_end": send if has_end else "",
-            "has_24h_census": int(has_24h), "has_end_census": int(has_end),
-            "producer_fraction_24h": p24 / max(1, p24 + s24) if has_24h else math.nan,
-            "producer_fraction_end": pend / max(1, pend + send) if has_end else math.nan,
-            "delta_log10_ps_24h": logratio24 - logratio0 if math.isfinite(logratio24) and math.isfinite(logratio0) else math.nan,
-            "delta_log10_ps_end": logratio_end - logratio0 if math.isfinite(logratio_end) and math.isfinite(logratio0) else math.nan,
-            "relative_fitness_24h": relfit,
-            "extinct_24h": int(p24 == 0) if has_24h else "", "extinct_end": int(pend == 0) if has_end else "",
-            "established_gt_f0_end": int((pend / max(1, pend + send)) > f0) if has_end else "",
-            "established_gt_half_end": int((pend / max(1, pend + send)) > 0.5) if has_end else "",
+        has_24h, p24, s24 = _census_counts(h5, t24_agent_step)
+        has_end, pend, send = _census_counts(h5, end_agent_step)
+        row = _census_row(cell, p0, s0, has_24h, p24, s24, has_end, pend, send)
+        row.update({
             "toxin_kill_deaths": cumulative(h5, final_summary_step, "cumulative_mortality_colicin"),
             "sos_lysis_deaths": cumulative(h5, final_summary_step, "cumulative_mortality_lysis"),
             "cumulative_divisions": cumulative(h5, final_summary_step, "cumulative_divisions"),
             "cumulative_outflow_dilution": cumulative(h5, final_summary_step, "cumulative_outflow_dilution"),
-            "relative_fitness_censored": int(not math.isfinite(relfit)),
             **termination(h5),
-        }
+        })
     return row
 
 

@@ -31,6 +31,9 @@ ARM_METADATA_JSON = "arm_metadata.json"
 CORE_TOXINS = ["cole2", "cole1", "colia", "colb"]
 SUMMARY_CSV = "summary_by_arm.csv"
 PAIRED_CSV = "paired_common_window_contrasts.csv"
+DOWNLOAD_ROWS_JSON = "download_rows.json"
+BATCH_RUNTIME_ROWS_JSON = "batch_runtime_rows.json"
+CHECKPOINT_STORAGE_ROWS_JSON = "checkpoint_storage_rows.json"
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -135,14 +138,14 @@ def download_analyze_core(
             completed += 1
             if completed % 25 == 0 or completed == total:
                 print(f"downloaded/analyzed {completed}/{total}")
-    write_rendered_json(run_root / "download_rows.json", render_json({"rows": download_rows}))
+    write_rendered_json(run_root / DOWNLOAD_ROWS_JSON, render_json({"rows": download_rows}))
     return download_rows, analysis_rows
 
 
 def analyze_existing(run_root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     rows = canary.analyze_run_root(run_root)
     download_rows = []
-    path = run_root / "download_rows.json"
+    path = run_root / DOWNLOAD_ROWS_JSON
     if path.exists():
         download_rows = json.loads(path.read_text()).get("rows", [])
     return download_rows, rows
@@ -211,7 +214,7 @@ def collect_batch_runtimes_core(
             rows.append(row)
         if missing:
             raise ValueError(f"{shard_name}: missing Batch child runtime records: {missing[:3]} ({len(missing)} missing)")
-    write_rendered_json(run_root / "batch_runtime_rows.json", render_json({"rows": rows}))
+    write_rendered_json(run_root / BATCH_RUNTIME_ROWS_JSON, render_json({"rows": rows}))
     return rows
 
 
@@ -229,6 +232,31 @@ def empty_checkpoint_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
                 "inventory_rc": 0,
             })
     return rows
+
+
+def _tally_checkpoint_object(
+    obj: dict[str, Any],
+    list_prefix: str,
+    shard_name: str,
+    by_shard_index: dict[tuple[str, int], dict[str, Any]],
+) -> None:
+    key = str(obj.get("Key", ""))
+    remainder = key.removeprefix(list_prefix)
+    first = remainder.split("/", 1)[0]
+    if not first.isdigit():
+        return
+    row = by_shard_index.get((shard_name, int(first)))
+    if row is None:
+        return
+    row["object_count"] += 1
+    row["bytes"] += int(obj.get("Size") or 0)
+
+
+def _mark_checkpoint_inventory_error(rows: list[dict[str, Any]], shard_name: str, exc: BaseException) -> None:
+    for row in rows:
+        if row["shard"] == shard_name:
+            row["inventory_rc"] = 1
+            row["inventory_error"] = f"{type(exc).__name__}: {exc}"[-500:]
 
 
 def collect_checkpoint_inventory_core(
@@ -252,22 +280,10 @@ def collect_checkpoint_inventory_core(
             paginator = client.get_paginator("list_objects_v2")
             for page in paginator.paginate(Bucket=bucket, Prefix=list_prefix):
                 for obj in page.get("Contents", []):
-                    key = str(obj.get("Key", ""))
-                    remainder = key.removeprefix(list_prefix)
-                    first = remainder.split("/", 1)[0]
-                    if not first.isdigit():
-                        continue
-                    row = by_shard_index.get((shard_name, int(first)))
-                    if row is None:
-                        continue
-                    row["object_count"] += 1
-                    row["bytes"] += int(obj.get("Size") or 0)
+                    _tally_checkpoint_object(obj, list_prefix, shard_name, by_shard_index)
         except download_errors as exc:
-            for row in rows:
-                if row["shard"] == shard_name:
-                    row["inventory_rc"] = 1
-                    row["inventory_error"] = f"{type(exc).__name__}: {exc}"[-500:]
-    write_rendered_json(run_root / "checkpoint_storage_rows.json", render_json({"rows": rows}))
+            _mark_checkpoint_inventory_error(rows, shard_name, exc)
+    write_rendered_json(run_root / CHECKPOINT_STORAGE_ROWS_JSON, render_json({"rows": rows}))
     return rows
 
 
@@ -283,9 +299,7 @@ def core_cell_key(row: dict[str, Any]) -> tuple[str, str, str, str] | None:
     return values if all(values) else None
 
 
-def core_contrast_specs(rows: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
-    toxins = {str(row.get("toxin_arm") or "") for row in rows}
-    specs: list[tuple[str, str, str]] = []
+def _append_core_toxin_specs(toxins: set[str], specs: list[tuple[str, str, str]]) -> None:
     for toxin in CORE_TOXINS:
         kill_null = f"{toxin}_kill_null"
         if toxin in toxins and "null" in toxins:
@@ -294,14 +308,25 @@ def core_contrast_specs(rows: list[dict[str, Any]]) -> list[tuple[str, str, str]
             specs.append((toxin, kill_null, f"{toxin}_minus_kill_null"))
         if kill_null in toxins and "null" in toxins:
             specs.append((kill_null, "null", f"{kill_null}_minus_null"))
-    if "cole2_sublethal_dnase" in toxins:
-        for right, label in (
-            ("cole2", "sublethal_dnase_minus_cole2"),
-            ("cole2_kill_null", "sublethal_dnase_minus_kill_null"),
-            ("null", "sublethal_dnase_minus_null"),
-        ):
-            if right in toxins:
-                specs.append(("cole2_sublethal_dnase", right, label))
+
+
+def _append_sublethal_specs(toxins: set[str], specs: list[tuple[str, str, str]]) -> None:
+    if "cole2_sublethal_dnase" not in toxins:
+        return
+    for right, label in (
+        ("cole2", "sublethal_dnase_minus_cole2"),
+        ("cole2_kill_null", "sublethal_dnase_minus_kill_null"),
+        ("null", "sublethal_dnase_minus_null"),
+    ):
+        if right in toxins:
+            specs.append(("cole2_sublethal_dnase", right, label))
+
+
+def core_contrast_specs(rows: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    toxins = {str(row.get("toxin_arm") or "") for row in rows}
+    specs: list[tuple[str, str, str]] = []
+    _append_core_toxin_specs(toxins, specs)
+    _append_sublethal_specs(toxins, specs)
     return specs
 
 
@@ -309,7 +334,7 @@ def distribution_or_empty(values: list[float]) -> dict[str, Any]:
     return canary.distribution([value for value in values if math.isfinite(value)])
 
 
-def compute_paired_common_window_rows(rows: list[dict[str, Any]], run_root: Path) -> list[dict[str, Any]]:
+def _index_core_cells(rows: list[dict[str, Any]]) -> dict[tuple[str, str, str, str], dict[tuple[str, int], dict[str, Any]]]:
     cells: dict[tuple[str, str, str, str], dict[tuple[str, int], dict[str, Any]]] = defaultdict(dict)
     for row in rows:
         key = core_cell_key(row)
@@ -318,6 +343,42 @@ def compute_paired_common_window_rows(rows: list[dict[str, Any]], run_root: Path
         toxin = str(row.get("toxin_arm") or "")
         seed = int(float(row.get("seed", 0) or 0))
         cells[key][(toxin, seed)] = row
+    return cells
+
+
+def _paired_window_row(
+    key: tuple[str, str, str, str],
+    label: str,
+    left_name: str,
+    right_name: str,
+    seed: int,
+    metrics: dict[str, Any],
+) -> dict[str, Any]:
+    physical, community, b12_label, producer_state = key
+    return {
+        "physical_regime": physical,
+        "community_context": community,
+        "b12_label": b12_label,
+        "producer_state": producer_state,
+        "contrast": label,
+        "left_toxin_arm": left_name,
+        "right_toxin_arm": right_name,
+        "seed": seed,
+        "common_window_time_s": metrics["time_s"],
+        "left_inductions": metrics["left_inductions"],
+        "right_inductions": metrics["right_inductions"],
+        "induction_delta": metrics["left_inductions"] - metrics["right_inductions"],
+        "left_community_rate_per_bacterium_day": metrics["left_community_rate"],
+        "right_community_rate_per_bacterium_day": metrics["right_community_rate"],
+        "community_rate_delta_per_bacterium_day": metrics["left_community_rate"] - metrics["right_community_rate"],
+        "left_inducible_rate_per_bacterium_day": metrics["left_inducible_rate"],
+        "right_inducible_rate_per_bacterium_day": metrics["right_inducible_rate"],
+        "inducible_rate_delta_per_bacterium_day": metrics["left_inducible_rate"] - metrics["right_inducible_rate"],
+    }
+
+
+def compute_paired_common_window_rows(rows: list[dict[str, Any]], run_root: Path) -> list[dict[str, Any]]:
+    cells = _index_core_cells(rows)
     series_cache: dict[str, list[dict[str, str]]] = {}
 
     def series_for(row: dict[str, Any]) -> list[dict[str, str]]:
@@ -328,43 +389,33 @@ def compute_paired_common_window_rows(rows: list[dict[str, Any]], run_root: Path
 
     paired_rows: list[dict[str, Any]] = []
     for key in sorted(cells):
-        indexed = cells[key]
-        toxins = {toxin for toxin, _seed in indexed}
-        present_rows = [row for row in rows if core_cell_key(row) == key]
-        for left_name, right_name, label in core_contrast_specs(present_rows):
-            if left_name not in toxins or right_name not in toxins:
+        paired_rows.extend(_paired_rows_for_cell(key, cells[key], rows, series_for))
+    return paired_rows
+
+
+def _paired_rows_for_cell(
+    key: tuple[str, str, str, str],
+    indexed: dict[tuple[str, int], dict[str, Any]],
+    rows: list[dict[str, Any]],
+    series_for: Any,
+) -> list[dict[str, Any]]:
+    toxins = {toxin for toxin, _seed in indexed}
+    present_rows = [row for row in rows if core_cell_key(row) == key]
+    paired_rows: list[dict[str, Any]] = []
+    for left_name, right_name, label in core_contrast_specs(present_rows):
+        if left_name not in toxins or right_name not in toxins:
+            continue
+        seeds = sorted(
+            seed for toxin, seed in indexed
+            if toxin == left_name and (right_name, seed) in indexed
+        )
+        for seed in seeds:
+            left = indexed[(left_name, seed)]
+            right = indexed[(right_name, seed)]
+            metrics = canary.common_window_metrics(series_for(left), series_for(right))
+            if metrics is None:
                 continue
-            seeds = sorted(
-                seed for toxin, seed in indexed
-                if toxin == left_name and (right_name, seed) in indexed
-            )
-            for seed in seeds:
-                left = indexed[(left_name, seed)]
-                right = indexed[(right_name, seed)]
-                metrics = canary.common_window_metrics(series_for(left), series_for(right))
-                if metrics is None:
-                    continue
-                physical, community, b12_label, producer_state = key
-                paired_rows.append({
-                    "physical_regime": physical,
-                    "community_context": community,
-                    "b12_label": b12_label,
-                    "producer_state": producer_state,
-                    "contrast": label,
-                    "left_toxin_arm": left_name,
-                    "right_toxin_arm": right_name,
-                    "seed": seed,
-                    "common_window_time_s": metrics["time_s"],
-                    "left_inductions": metrics["left_inductions"],
-                    "right_inductions": metrics["right_inductions"],
-                    "induction_delta": metrics["left_inductions"] - metrics["right_inductions"],
-                    "left_community_rate_per_bacterium_day": metrics["left_community_rate"],
-                    "right_community_rate_per_bacterium_day": metrics["right_community_rate"],
-                    "community_rate_delta_per_bacterium_day": metrics["left_community_rate"] - metrics["right_community_rate"],
-                    "left_inducible_rate_per_bacterium_day": metrics["left_inducible_rate"],
-                    "right_inducible_rate_per_bacterium_day": metrics["right_inducible_rate"],
-                    "inducible_rate_delta_per_bacterium_day": metrics["left_inducible_rate"] - metrics["right_inducible_rate"],
-                })
+            paired_rows.append(_paired_window_row(key, label, left_name, right_name, seed, metrics))
     return paired_rows
 
 
@@ -558,9 +609,9 @@ def export_core_snapshot(run_root: Path, snapshot_root: Path, paired_rows: list[
         (run_root / "analysis" / SUMMARY_CSV, analysis_dir / SUMMARY_CSV),
         (run_root / "analysis" / "bounded_diagnostic_summary.json", analysis_dir / "bounded_diagnostic_summary.json"),
         (run_root / "analysis" / PAIRED_CSV, analysis_dir / PAIRED_CSV),
-        (run_root / "download_rows.json", snapshot_root / "download_rows.json"),
-        (run_root / "batch_runtime_rows.json", snapshot_root / "batch_runtime_rows.json"),
-        (run_root / "checkpoint_storage_rows.json", snapshot_root / "checkpoint_storage_rows.json"),
+        (run_root / DOWNLOAD_ROWS_JSON, snapshot_root / DOWNLOAD_ROWS_JSON),
+        (run_root / BATCH_RUNTIME_ROWS_JSON, snapshot_root / BATCH_RUNTIME_ROWS_JSON),
+        (run_root / CHECKPOINT_STORAGE_ROWS_JSON, snapshot_root / CHECKPOINT_STORAGE_ROWS_JSON),
     ):
         if source.exists():
             write_text_file(target, source.read_text())

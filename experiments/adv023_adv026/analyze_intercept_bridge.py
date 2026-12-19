@@ -91,6 +91,31 @@ def pct_shift(new: float, old: float) -> float:
     return 100.0 * (new - old) / abs(old)
 
 
+def _ws2_shift_rows(new: dict[str, Any], base_map: dict[tuple[Any, ...], dict[str, Any]]) -> list[dict[str, Any]]:
+    if not new["valid_paired_horizon"]:
+        return []
+    key = (new["cell"], new["control"], int(new["seed"]))
+    old = base_map.get(key)
+    if old is None:
+        return []
+    rows = []
+    for metric in ("tail_separation_dec", "slope_delta_dec_per_h", "late_bounded_score_delta", "late_rate_contrast_delta_per_h", "lysis_count_delta"):
+        shift = pct_shift(float(new[metric]), float(old[metric]))
+        rows.append({
+            "family": "workstream2a",
+            "cell": new["cell"],
+            "contrast": f"{new['treatment']}_minus_{new['control']}",
+            "seed": new["seed"],
+            "metric": metric,
+            "pre_pr529": old[metric],
+            "locked_pr529": new[metric],
+            "percent_shift": shift,
+            "abs_percent_shift": abs(shift),
+            "valid_percent": math.isfinite(shift),
+        })
+    return rows
+
+
 def compare_ws2(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     pairs = [
         ("eff1pM", "producer", "kill_null"),
@@ -104,29 +129,17 @@ def compare_ws2(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]
     base_map = {(r["cell"], r["control"], int(r["seed"])): r for r in baseline if r["valid_paired_horizon"]}
     rows = []
     for new in locked:
-        if not new["valid_paired_horizon"]:
-            continue
-        key = (new["cell"], new["control"], int(new["seed"]))
-        old = base_map.get(key)
-        if old is None:
-            continue
-        for metric in ("tail_separation_dec", "slope_delta_dec_per_h", "late_bounded_score_delta", "late_rate_contrast_delta_per_h", "lysis_count_delta"):
-            rows.append({
-                "family": "workstream2a",
-                "cell": new["cell"],
-                "contrast": f"{new['treatment']}_minus_{new['control']}",
-                "seed": new["seed"],
-                "metric": metric,
-                "pre_pr529": old[metric],
-                "locked_pr529": new[metric],
-                "percent_shift": pct_shift(float(new[metric]), float(old[metric])),
-                "abs_percent_shift": abs(pct_shift(float(new[metric]), float(old[metric]))),
-                "valid_percent": math.isfinite(pct_shift(float(new[metric]), float(old[metric]))),
-            })
+        rows.extend(_ws2_shift_rows(new, base_map))
+    aggregate = _ws2_shift_aggregate(rows)
+    ridge = nutrient_ridge(locked)
+    return rows, {"aggregate": aggregate, "nutrient_equifinality_ridge": ridge}
+
+
+def _shift_aggregate(rows: list[dict[str, Any]], keys: tuple[str, ...]) -> dict[str, Any]:
     aggregate = {}
-    for (cell, contrast, metric), group in group_rows(rows, ("cell", "contrast", "metric")).items():
+    for group_key, group in group_rows(rows, keys).items():
         finite = [float(r["percent_shift"]) for r in group if r["valid_percent"]]
-        aggregate[f"{cell}|{contrast}|{metric}"] = {
+        aggregate["|".join(str(part) for part in group_key)] = {
             "n": len(group),
             "finite_percent_n": len(finite),
             "median_percent_shift": float(np.median(finite)) if finite else math.nan,
@@ -134,8 +147,11 @@ def compare_ws2(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]
             "median_pre_pr529": float(np.median([float(r["pre_pr529"]) for r in group])) if group else math.nan,
             "median_locked_pr529": float(np.median([float(r["locked_pr529"]) for r in group])) if group else math.nan,
         }
-    ridge = nutrient_ridge(locked)
-    return rows, {"aggregate": aggregate, "nutrient_equifinality_ridge": ridge}
+    return aggregate
+
+
+def _ws2_shift_aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    return _shift_aggregate(rows, ("cell", "contrast", "metric"))
 
 
 def group_rows(rows: list[dict[str, Any]], keys: tuple[str, ...]) -> dict[tuple[Any, ...], list[dict[str, Any]]]:
@@ -173,27 +189,38 @@ def nutrient_ridge(locked_contrasts: list[dict[str, Any]]) -> dict[str, Any]:
     return output
 
 
-def archived_prophage_rows() -> dict[tuple[str, str, int], dict[str, Any]]:
-    rows = {}
-    for root, physical in ((CANARY_SNAPSHOT, "vitro"), (VIVO_SNAPSHOT, "vivo")):
-        if not root.exists():
+def _archived_seed(row: dict[str, Any], arm_dir: Path) -> int | None:
+    try:
+        return int(float(row.get("seed", math.nan)))
+    except (TypeError, ValueError):
+        match = re.search(r"_s(\d+)$", arm_dir.name)
+        if match is None:
+            return None
+        seed = int(match.group(1))
+        row["seed"] = seed
+        return seed
+
+
+def _collect_archived_root(root: Path, physical: str, rows: dict[tuple[str, str, int], dict[str, Any]]) -> None:
+    if not root.exists():
+        return
+    for arm_dir in sorted(root.iterdir()):
+        if not arm_dir.is_dir() or arm_dir.name == "analysis":
             continue
-        for arm_dir in sorted(root.iterdir()):
-            if not arm_dir.is_dir() or arm_dir.name == "analysis":
-                continue
-            row, _ = prophage_analyze.analyze_arm(arm_dir, allow_extracted=True)
-            toxin = str(row.get("toxin_arm", ""))
-            try:
-                seed = int(float(row.get("seed", math.nan)))
-            except (TypeError, ValueError):
-                match = re.search(r"_s(\d+)$", arm_dir.name)
-                if match is None:
-                    continue
-                seed = int(match.group(1))
-                row["seed"] = seed
-            row_physical = str(row.get("physical_regime") or physical)
-            if toxin in {"null", "cole2", "cole2_kill_null"}:
-                rows[(row_physical, toxin, seed)] = row
+        row, _ = prophage_analyze.analyze_arm(arm_dir, allow_extracted=True)
+        toxin = str(row.get("toxin_arm", ""))
+        seed = _archived_seed(row, arm_dir)
+        if seed is None:
+            continue
+        row_physical = str(row.get("physical_regime") or physical)
+        if toxin in {"null", "cole2", "cole2_kill_null"}:
+            rows[(row_physical, toxin, seed)] = row
+
+
+def archived_prophage_rows() -> dict[tuple[str, str, int], dict[str, Any]]:
+    rows: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for root, physical in ((CANARY_SNAPSHOT, "vitro"), (VIVO_SNAPSHOT, "vivo")):
+        _collect_archived_root(root, physical, rows)
     return rows
 
 
@@ -230,9 +257,7 @@ def prophage_effects(rows: dict[tuple[str, str, int], dict[str, Any]]) -> dict[t
     return effects
 
 
-def compare_prophage(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    old_effects = prophage_effects(archived_prophage_rows())
-    new_effects = prophage_effects(locked_prophage_rows(locked_csv))
+def _prophage_shift_rows(old_effects: dict[Any, Any], new_effects: dict[Any, Any]) -> list[dict[str, Any]]:
     rows = []
     for key, new in sorted(new_effects.items()):
         old = old_effects.get(key)
@@ -256,18 +281,53 @@ def compare_prophage(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, 
                 "old_treatment_hazard_per_s": old["treatment_hazard_per_s"],
                 "old_treatment_inductions": old["treatment_inductions"],
             })
-    aggregate = {}
-    for (cell, metric), group in group_rows(rows, ("cell", "metric")).items():
-        finite = [float(r["percent_shift"]) for r in group if r["valid_percent"]]
-        aggregate[f"{cell}|{metric}"] = {
-            "n": len(group),
-            "finite_percent_n": len(finite),
-            "median_percent_shift": float(np.median(finite)) if finite else math.nan,
-            "median_abs_percent_shift": float(np.median(np.abs(finite))) if finite else math.nan,
-            "median_pre_pr529": float(np.median([float(r["pre_pr529"]) for r in group])) if group else math.nan,
-            "median_locked_pr529": float(np.median([float(r["locked_pr529"]) for r in group])) if group else math.nan,
-        }
+    return rows
+
+
+def compare_prophage(locked_csv: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    old_effects = prophage_effects(archived_prophage_rows())
+    new_effects = prophage_effects(locked_prophage_rows(locked_csv))
+    rows = _prophage_shift_rows(old_effects, new_effects)
+    aggregate = _shift_aggregate(rows, ("cell", "metric"))
     return rows, {"aggregate": aggregate, "archived_baseline_note": "pre-PR529 snapshots; verified zero src/ diff from PR526 SHA 13041bba through PR528 execution SHA 00463426"}
+
+
+def _killing_p(finite_diffs: list[float]) -> float:
+    if len(finite_diffs) < 3:
+        return math.nan
+    try:
+        return float(wilcoxon(finite_diffs, alternative="greater").pvalue)
+    except ValueError:
+        return math.nan
+
+
+def _adv026_producer_summary(
+    treatment: str,
+    treatment_rows: list[Any],
+    control_rows: list[Any],
+) -> dict[str, Any]:
+    valid_pairs = [(t, c) for t, c in zip(treatment_rows, control_rows, strict=True) if t and c and finite_pair(t) and finite_pair(c)]
+    diffs = [number(t.get("tail_median_log10_ratio")) - number(c.get("tail_median_log10_ratio")) for t, c in valid_pairs]
+    finite_diffs = [d for d in diffs if math.isfinite(d)]
+    killing_p = _killing_p(finite_diffs)
+    receptor_key = "final_mean_receptor_cira" if treatment == "colIa_producer" else "final_mean_receptor_fepa"
+    receptors = [number(t.get(receptor_key)) for t, _ in valid_pairs]
+    lyses = [number(t.get("mortality_lysis")) for t, _ in valid_pairs]
+    sos = [number(t.get("sos_inductions")) for t, _ in valid_pairs]
+    bounded_finite = sum(1 for t, _ in valid_pairs if math.isfinite(number(t.get("late_bounded_kill_growth_score"))))
+    return {
+        "valid_pairs": len(valid_pairs),
+        "median_tail_separation_dec": float(np.median(finite_diffs)) if finite_diffs else math.nan,
+        "wilcoxon_greater_p": killing_p,
+        "median_receptor_expression": float(np.median(receptors)) if receptors else math.nan,
+        "min_receptor_expression": float(np.min(receptors)) if receptors else math.nan,
+        "median_mortality_lysis": float(np.median(lyses)) if lyses else math.nan,
+        "median_sos_inductions": float(np.median(sos)) if sos else math.nan,
+        "bounded_estimator_finite_fraction": bounded_finite / len(valid_pairs) if valid_pairs else math.nan,
+        "passes_receptor_min_2p7": bool(receptors and min(receptors) >= 2.7),
+        "passes_lysis_10_to_30": bool(lyses and 10.0 <= float(np.median(lyses)) <= 30.0),
+        "passes_killing_p_lt_0p05": bool(math.isfinite(killing_p) and killing_p < 0.05),
+    }
 
 
 def analyze_adv026(csv_path: Path) -> dict[str, Any]:
@@ -283,31 +343,7 @@ def analyze_adv026(csv_path: Path) -> dict[str, Any]:
         cell_out["dysbiosis_guard_halts"] = sum(1 for r in all_rows if str(r.get("termination_cause")) != "horizon_reached")
         for treatment in ("colIa_producer", "colB_producer"):
             treatment_rows = [by_key.get((cell, treatment, seed)) for seed in seeds]
-            valid_pairs = [(t, c) for t, c in zip(treatment_rows, control_rows, strict=True) if t and c and finite_pair(t) and finite_pair(c)]
-            diffs = [number(t.get("tail_median_log10_ratio")) - number(c.get("tail_median_log10_ratio")) for t, c in valid_pairs]
-            finite_diffs = [d for d in diffs if math.isfinite(d)]
-            try:
-                killing_p = float(wilcoxon(finite_diffs, alternative="greater").pvalue) if len(finite_diffs) >= 3 else math.nan
-            except ValueError:
-                killing_p = math.nan
-            receptor_key = "final_mean_receptor_cira" if treatment == "colIa_producer" else "final_mean_receptor_fepa"
-            receptors = [number(t.get(receptor_key)) for t, _ in valid_pairs]
-            lyses = [number(t.get("mortality_lysis")) for t, _ in valid_pairs]
-            sos = [number(t.get("sos_inductions")) for t, _ in valid_pairs]
-            bounded_finite = sum(1 for t, _ in valid_pairs if math.isfinite(number(t.get("late_bounded_kill_growth_score"))))
-            cell_out["producers"][treatment] = {
-                "valid_pairs": len(valid_pairs),
-                "median_tail_separation_dec": float(np.median(finite_diffs)) if finite_diffs else math.nan,
-                "wilcoxon_greater_p": killing_p,
-                "median_receptor_expression": float(np.median(receptors)) if receptors else math.nan,
-                "min_receptor_expression": float(np.min(receptors)) if receptors else math.nan,
-                "median_mortality_lysis": float(np.median(lyses)) if lyses else math.nan,
-                "median_sos_inductions": float(np.median(sos)) if sos else math.nan,
-                "bounded_estimator_finite_fraction": bounded_finite / len(valid_pairs) if valid_pairs else math.nan,
-                "passes_receptor_min_2p7": bool(receptors and min(receptors) >= 2.7),
-                "passes_lysis_10_to_30": bool(lyses and 10.0 <= float(np.median(lyses)) <= 30.0),
-                "passes_killing_p_lt_0p05": bool(math.isfinite(killing_p) and killing_p < 0.05),
-            }
+            cell_out["producers"][treatment] = _adv026_producer_summary(treatment, treatment_rows, control_rows)
         output[cell] = cell_out
     return output
 

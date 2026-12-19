@@ -34,7 +34,7 @@ def binary_path() -> Path:
 
 def run_seed(seed: int) -> Path:
     seed_text = str(seed)
-    if re.fullmatch(r"[0-9]{1,20}", seed_text) is None or not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
+    if re.fullmatch(r"\d{1,20}", seed_text) is None or not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
         raise ValueError(f"seed outside uint64 harness range: {seed}")
     binary = binary_path().resolve(strict=True)
     expected_binary = (REPO / "build-serial" / "tests" / "multiscale_diagnostics").resolve()
@@ -176,19 +176,18 @@ def chain_region_scan_getter(region_index: int):
     return get
 
 
-def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
-    lines = [
-        "# Multiscale post-merge empirical diagnostic ledger",
-        "",
-        "Date: 2026-12-04.",
-        "",
-        "This ledger is the validation handoff for the committed lightweight Layer-2/Layer-3 diagnostic harness. The harness executes the shipped dynamics at `bio_dt=60 s`; only observability is compressed into hourly samples. Horizon labels are simulated physical seconds, not rescaled time.",
-        "",
-        "## Measured",
-        "",
-        "### Run provenance",
-        "",
-    ]
+LAYER2_GATE_ARMS = (
+    "layer2_bloom_factor_2_reference", "layer2_bloom_factor_10_reference",
+    "layer2_bloom_factor_2_forced", "layer2_bloom_factor_10_forced",
+    "layer2_live_crypt_probe",
+)
+LAYER2_BLOOM_ARMS = (
+    "layer2_bloom_factor_2_reference", "layer2_bloom_factor_10_reference",
+    "layer2_bloom_factor_2_forced", "layer2_bloom_factor_10_forced",
+)
+
+
+def _provenance_rows(results: list[dict[str, Any]], paths: list[Path]) -> list[list[str]]:
     prov_rows = []
     for result, path in zip(results, paths):
         prov_rows.append(
@@ -200,106 +199,92 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                 str(path.relative_to(REPO)),
             ]
         )
-    lines.append(
-        table(
-            ["seed", "commit SHA recorded by binary", "dt s", "physical horizons s", "raw JSON"],
-            prov_rows,
+    return prov_rows
+
+
+def _layer2_gate_flags(
+    seed: str,
+    arm_name: str,
+    arm: dict[str, Any],
+    result: dict[str, Any],
+    ledger_delta: int,
+    invalidating: list[str],
+    zero_exposure: list[str],
+) -> None:
+    if ledger_delta <= 0 and "reference" not in arm_name:
+        invalidating.append(f"seed {seed} {arm_name}: zero ledger reseeds")
+    if arm["closure_failures"] != 0 or not arm["ledger"]["closed"]:
+        invalidating.append(f"seed {seed} {arm_name}: population/death ledger nonclosure")
+    if arm_name == "layer2_bloom_factor_2_forced" and arm["bloom_measurement"]["bloom_halt_events"] <= 0:
+        invalidating.append(f"seed {seed} {arm_name}: bloom halt mechanism had zero events")
+    if arm_name == "layer2_live_crypt_probe" and arm["ledger"]["biological_deaths"] <= 0:
+        invalidating.append(f"seed {seed} {arm_name}: live biological death mechanism had zero events")
+    if arm_name == "layer2_live_crypt_probe" and arm["audit_measurement"]["records"] <= 0:
+        invalidating.append(f"seed {seed} {arm_name}: live audit mechanism had zero records")
+    if "reference" in arm_name and (
+        ledger_delta <= 0
+        or arm["bloom_measurement"]["bloom_halt_events"] <= 0
+        or arm["termination_cause"] != "horizon_reached"
+    ):
+        zero_exposure.append(
+            f"seed {seed} {arm_name}: reseeds={ledger_delta}, "
+            f"BloomHalted events={arm['bloom_measurement']['bloom_halt_events']}, "
+            f"termination={arm['termination_cause']} after "
+            f"{arm['steps_completed'] * result['dt_s'] / 3600.0:.2f} h"
         )
-    )
-    lines += [
-        "",
-        "Raw JSON files are reproducible local artifacts under `experiments/multiscale_diagnostics/out/`; this markdown is the committed measured readout.",
-        "",
-        "### Mechanism exercise and closure gates",
-        "",
+
+
+def _layer2_gate_row(seed: str, arm_name: str, arm: dict[str, Any], ledger_delta: int) -> list[str]:
+    return [
+        seed,
+        arm_name,
+        str(ledger_delta),
+        str(arm["reseed_measurement"]["observed_cells"]),
+        str(arm["bloom_measurement"]["bloom_halt_events"]),
+        str(arm["ledger"]["biological_deaths"]),
+        str(arm["audit_measurement"]["records"]),
+        str(arm["closure_failures"]),
+        str(arm["ledger"]["closed"]).lower(),
     ]
+
+
+def _chain_gate_row(seed: str, chain: dict[str, Any], chain_reseeds: int) -> list[str]:
+    return [
+        seed,
+        "layer3_chain",
+        str(chain_reseeds),
+        str(chain["reseed_measurement"]["observed_cells"]),
+        "n/a",
+        str(sum(x["biological_deaths"] for x in chain["segment_ledgers"])),
+        "n/a",
+        str(chain["closure_failures"]),
+        str(chain["ledger"]["closed"]).lower(),
+    ]
+
+
+def _collect_gate_rows(results: list[dict[str, Any]]) -> tuple[list[list[str]], list[str], list[str]]:
     gate_rows = []
     invalidating = []
     zero_exposure = []
     for result in results:
         seed = str(result["seed"])
         arms = result["arms"]
-        for arm_name in ("layer2_bloom_factor_2_reference", "layer2_bloom_factor_10_reference",
-                     "layer2_bloom_factor_2_forced", "layer2_bloom_factor_10_forced",
-                     "layer2_live_crypt_probe"):
+        for arm_name in LAYER2_GATE_ARMS:
             arm = arms[arm_name]
             ledger_delta = arm["reseed_measurement"]["ledger_cells_at_end"] - arm["reseed_measurement"]["ledger_cells_at_start"]
-            if ledger_delta <= 0 and "reference" not in arm_name:
-                invalidating.append(f"seed {seed} {arm_name}: zero ledger reseeds")
-            if arm["closure_failures"] != 0 or not arm["ledger"]["closed"]:
-                invalidating.append(f"seed {seed} {arm_name}: population/death ledger nonclosure")
-            if arm_name == "layer2_bloom_factor_2_forced" and arm["bloom_measurement"]["bloom_halt_events"] <= 0:
-                invalidating.append(f"seed {seed} {arm_name}: bloom halt mechanism had zero events")
-            if arm_name == "layer2_live_crypt_probe" and arm["ledger"]["biological_deaths"] <= 0:
-                invalidating.append(f"seed {seed} {arm_name}: live biological death mechanism had zero events")
-            if arm_name == "layer2_live_crypt_probe" and arm["audit_measurement"]["records"] <= 0:
-                invalidating.append(f"seed {seed} {arm_name}: live audit mechanism had zero records")
-            if "reference" in arm_name and (
-                ledger_delta <= 0
-                or arm["bloom_measurement"]["bloom_halt_events"] <= 0
-                or arm["termination_cause"] != "horizon_reached"
-            ):
-                zero_exposure.append(
-                    f"seed {seed} {arm_name}: reseeds={ledger_delta}, "
-                    f"BloomHalted events={arm['bloom_measurement']['bloom_halt_events']}, "
-                    f"termination={arm['termination_cause']} after "
-                    f"{arm['steps_completed'] * result['dt_s'] / 3600.0:.2f} h"
-                )
-            gate_rows.append(
-                [
-                    seed,
-                    arm_name,
-                    str(ledger_delta),
-                    str(arm["reseed_measurement"]["observed_cells"]),
-                    str(arm["bloom_measurement"]["bloom_halt_events"]),
-                    str(arm["ledger"]["biological_deaths"]),
-                    str(arm["audit_measurement"]["records"]),
-                    str(arm["closure_failures"]),
-                    str(arm["ledger"]["closed"]).lower(),
-                ]
-            )
+            _layer2_gate_flags(seed, arm_name, arm, result, ledger_delta, invalidating, zero_exposure)
+            gate_rows.append(_layer2_gate_row(seed, arm_name, arm, ledger_delta))
         chain = arms["layer3_chain"]
         chain_reseeds = chain["reseed_measurement"]["ledger_cells_at_end"] - chain["reseed_measurement"]["ledger_cells_at_start"]
         if chain_reseeds <= 0:
             invalidating.append(f"seed {seed} layer3_chain: zero ledger reseeds")
         if chain["closure_failures"] != 0 or not chain["ledger"]["closed"]:
             invalidating.append(f"seed {seed} layer3_chain: chain ledger nonclosure")
-        gate_rows.append(
-            [
-                seed,
-                "layer3_chain",
-                str(chain_reseeds),
-                str(chain["reseed_measurement"]["observed_cells"]),
-                "n/a",
-                str(sum(x["biological_deaths"] for x in chain["segment_ledgers"])),
-                "n/a",
-                str(chain["closure_failures"]),
-                str(chain["ledger"]["closed"]).lower(),
-            ]
-        )
-    lines.append(
-        table(
-            [
-                "seed",
-                "arm",
-                "ledger reseeds in tracked window",
-                "tag-observed reseeded cells",
-                "BloomHalted events",
-                "biological deaths",
-                "audit records",
-                "closure failures",
-                "final ledger closed",
-            ],
-            gate_rows,
-        )
-    )
-    lines += [
-        "",
-        "`tag-observed` is a direct pool-to-patch tag intersection. It can undercount cells that depart and reseed within the same 60 s step; the ledger count is the authoritative event count. The `reference` standalone arms intentionally retain the sparse initial-occupancy/weak-reattachment diagnostic parameterization; zero events there mean the mechanism was not exposed in that arm, not that the implementation is broken. The `forced` standalone arms increase initial occupancy, reattachment, and retention specifically to exercise BloomHalted and reseeding.",
-        "",
-        "### Reseeding destinations",
-        "",
-    ]
+        gate_rows.append(_chain_gate_row(seed, chain, chain_reseeds))
+    return gate_rows, invalidating, zero_exposure
+
+
+def _destination_rows(results: list[dict[str, Any]]) -> list[list[str]]:
     dest_rows = []
     for result in results:
         seed = str(result["seed"])
@@ -307,63 +292,38 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
             grouped = destination_summary(result["arms"][arm_name]["reseed_measurement"])
             rendered = "; ".join(f"{k}: {v}" for k, v in grouped.items()) or "none"
             dest_rows.append([seed, arm_name, rendered])
-    lines.append(table(["seed", "arm", "type/destination class/status after step -> cells"], dest_rows))
+    return dest_rows
 
-    lines += [
-        "",
-        "### BloomHalted versus Active guard behavior",
-        "",
+
+def _bloom_row(seed: str, arm_name: str, arm: dict[str, Any], dt_s: float) -> list[str]:
+    bloom = arm["bloom_measurement"]
+    final_scan = arm["compressed_hourly_samples"][-1]["scan"]
+    statuses = final_scan["status_patches_active_bloom_spatial"]
+    return [
+        seed,
+        arm_name.removeprefix("layer2_bloom_factor_"),
+        str(bloom["factor"]),
+        str(bloom["bloom_halt_events"]),
+        "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(float(bloom["first_bloom_time_s"]) / 3600.0),
+        "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(bloom["first_bloom_count_over_baseline"]),
+        "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(bloom["first_bloom_required_ratio"]),
+        fmt_float(bloom["max_active_count_over_baseline"]),
+        f"{statuses[0]}/{statuses[1]}/{statuses[2]}",
+        fmt_float(arm["steps_completed"] * dt_s / 3600.0),
+        arm["termination_cause"],
     ]
+
+
+def _bloom_rows(results: list[dict[str, Any]]) -> list[list[str]]:
     bloom_rows = []
     for result in results:
         seed = str(result["seed"])
-        for arm_name in ("layer2_bloom_factor_2_reference", "layer2_bloom_factor_10_reference",
-                     "layer2_bloom_factor_2_forced", "layer2_bloom_factor_10_forced"):
-            arm = result["arms"][arm_name]
-            bloom = arm["bloom_measurement"]
-            final_scan = arm["compressed_hourly_samples"][-1]["scan"]
-            statuses = final_scan["status_patches_active_bloom_spatial"]
-            bloom_rows.append(
-                [
-                    seed,
-                    arm_name.removeprefix("layer2_bloom_factor_"),
-                    str(bloom["factor"]),
-                    str(bloom["bloom_halt_events"]),
-                    "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(float(bloom["first_bloom_time_s"]) / 3600.0),
-                    "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(bloom["first_bloom_count_over_baseline"]),
-                    "n/a" if bloom["first_bloom_time_s"] < 0 else fmt_float(bloom["first_bloom_required_ratio"]),
-                    fmt_float(bloom["max_active_count_over_baseline"]),
-                    f"{statuses[0]}/{statuses[1]}/{statuses[2]}",
-                    fmt_float(arm["steps_completed"] * result["dt_s"] / 3600.0),
-                    arm["termination_cause"],
-                ]
-            )
-    lines.append(
-        table(
-            [
-                "seed",
-                "arm",
-                "bloom_factor",
-                "BloomHalted events",
-                "first halt h",
-                "first measured count/baseline",
-                "rounded required ratio",
-                "max Active count/baseline",
-                "final Active/Bloom/Spatial patches",
-                "completed h",
-                "termination",
-            ],
-            bloom_rows,
-        )
-    )
+        for arm_name in LAYER2_BLOOM_ARMS:
+            bloom_rows.append(_bloom_row(seed, arm_name, result["arms"][arm_name], result["dt_s"]))
+    return bloom_rows
 
-    lines += [
-        "",
-        "### Count-thresholded and patch-type occupancy at physical horizons",
-        "",
-        "Columns `occ>=N` are exact direct patch-count fractions, not Poisson reconstructions. Type occupancy uses the `N>=1` occupied definition.",
-        "",
-    ]
+
+def _occupancy_section_lines(results: list[dict[str, Any]]) -> list[str]:
     headers = [
         "h",
         "occ>=1",
@@ -376,6 +336,7 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "BloomHalted",
         "SpatialHalted",
     ]
+    lines: list[str] = []
     for result in results:
         seed = result["seed"]
         lines.append(f"#### Seed {seed}: standalone Layer 2 forced-exposure arm, bloom_factor=10")
@@ -393,30 +354,82 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
             )
             lines.append(table(headers, rows))
             lines.append("")
+    return lines
 
-    lines += [
-        "### Crypt/live-patch drift and 24–72 h occupancy saturation",
-        "",
-        "The saturation metric compares mean exact occupancy in the physically labelled 24–48 h window against the 48–72 h window. The Layer-3 arm disables the one-time luminal purge so this is an unperturbed baseline saturation measurement. `within 5%` is a diagnostic stability criterion, not a biological correctness criterion.",
-        "",
-    ]
-    drift_rows = []
+
+def _type_occupancy_at(samples: list[dict[str, Any]], type_index: int, horizon_s: float) -> float:
+    return type_occupancy(samples_at(samples, horizon_s)["scan"], type_index)
+
+
+def _append_layer2_type_drift_rows(
+    seed: str,
+    samples: list[dict[str, Any]],
+    drift_rows: list[list[str]],
+) -> None:
+    for type_index, patch_type in enumerate(TYPES):
+        v24 = _type_occupancy_at(samples, type_index, 86400.0)
+        v48 = _type_occupancy_at(samples, type_index, 172800.0)
+        v72 = _type_occupancy_at(samples, type_index, 259200.0)
+        drift_rows.append(
+            [seed, "layer2", patch_type, f"{v24:.4f}", f"{v48:.4f}", f"{v72:.4f}", f"{v72 - v48:+.4f}"]
+        )
+
+
+def _append_layer2_saturation_rows(
+    seed: str,
+    samples: list[dict[str, Any]],
+    drift_rows: list[list[str]],
+    layer2_rel_changes: list[float],
+) -> None:
+    for threshold_index, threshold in enumerate(THRESHOLDS):
+        metric = saturation_metric(samples, layer2_scan_getter, threshold_index)
+        layer2_rel_changes.append(float(metric["relative_window_change"]))
+        drift_rows.append(
+            [
+                seed,
+                "layer2 saturation",
+                f"occ>={threshold}",
+                fmt_float(metric["occ24"]),
+                fmt_float(metric["occ48"]),
+                fmt_float(metric["occ72"]),
+                f"rel48-72vs24-48 {metric['relative_window_change']:+.3f}",
+            ]
+        )
+
+
+def _append_chain_saturation_rows(
+    seed: str,
+    chain_samples: list[dict[str, Any]],
+    drift_rows: list[list[str]],
+    chain_rel_changes: dict[int, list[float]],
+) -> None:
+    for region_index, region in enumerate(REGIONS):
+        for threshold_index, threshold in enumerate(THRESHOLDS):
+            metric = saturation_metric(
+                chain_samples, chain_region_scan_getter(region_index), threshold_index
+            )
+            chain_rel_changes[threshold].append(float(metric["relative_window_change"]))
+            drift_rows.append(
+                [
+                    seed,
+                    f"layer3 {region} saturation",
+                    f"occ>={threshold}",
+                    fmt_float(metric["occ24"]),
+                    fmt_float(metric["occ48"]),
+                    fmt_float(metric["occ72"]),
+                    f"rel48-72vs24-48 {metric['relative_window_change']:+.3f}",
+                ]
+            )
+
+
+def _drift_rows(results: list[dict[str, Any]]) -> tuple[list[list[str]], list[float], dict[int, list[float]]]:
+    drift_rows: list[list[str]] = []
     layer2_rel_changes: list[float] = []
     chain_rel_changes = {threshold: [] for threshold in THRESHOLDS}
     for result in results:
         seed = str(result["seed"])
-        arm = result["arms"]["layer2_bloom_factor_10_forced"]
-        samples = arm["compressed_hourly_samples"]
-        for type_index, patch_type in enumerate(TYPES):
-            def value(sample, ti=type_index):
-                return type_occupancy(sample["scan"], ti)
-
-            v24 = value(samples_at(samples, 86400.0))
-            v48 = value(samples_at(samples, 172800.0))
-            v72 = value(samples_at(samples, 259200.0))
-            drift_rows.append(
-                [seed, "layer2", patch_type, f"{v24:.4f}", f"{v48:.4f}", f"{v72:.4f}", f"{v72 - v48:+.4f}"]
-            )
+        samples = result["arms"]["layer2_bloom_factor_10_forced"]["compressed_hourly_samples"]
+        _append_layer2_type_drift_rows(seed, samples, drift_rows)
         audit = result["arms"]["layer2_live_crypt_probe"]["audit_measurement"]
         drift_rows.append(
             [
@@ -429,70 +442,28 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                 f"final {fmt_float(audit['final_rel_diff'])}; max {fmt_float(audit['max_rel_diff'])} over 2 h",
             ]
         )
-        for threshold_index, threshold in enumerate(THRESHOLDS):
-            metric = saturation_metric(samples, layer2_scan_getter, threshold_index)
-            layer2_rel_changes.append(float(metric["relative_window_change"]))
-            drift_rows.append(
-                [
-                    seed,
-                    "layer2 saturation",
-                    f"occ>={threshold}",
-                    fmt_float(metric["occ24"]),
-                    fmt_float(metric["occ48"]),
-                    fmt_float(metric["occ72"]),
-                    f"rel48-72vs24-48 {metric['relative_window_change']:+.3f}",
-                ]
-            )
+        _append_layer2_saturation_rows(seed, samples, drift_rows, layer2_rel_changes)
         chain_samples = result["arms"]["layer3_chain"]["compressed_hourly_samples"]
-        for region_index, region in enumerate(REGIONS):
-            for threshold_index, threshold in enumerate(THRESHOLDS):
-                metric = saturation_metric(
-                    chain_samples, chain_region_scan_getter(region_index), threshold_index
-                )
-                chain_rel_changes[threshold].append(float(metric["relative_window_change"]))
-                drift_rows.append(
-                    [
-                        seed,
-                        f"layer3 {region} saturation",
-                        f"occ>={threshold}",
-                        fmt_float(metric["occ24"]),
-                        fmt_float(metric["occ48"]),
-                        fmt_float(metric["occ72"]),
-                        f"rel48-72vs24-48 {metric['relative_window_change']:+.3f}",
-                    ]
-                )
-    lines.append(table(["seed", "scope", "measure", "24 h", "48 h", "72 h", "drift/saturation"], drift_rows))
+        _append_chain_saturation_rows(seed, chain_samples, drift_rows, chain_rel_changes)
+    return drift_rows, layer2_rel_changes, chain_rel_changes
 
-    def rel_phrase(values: list[float]) -> str:
-        if not values:
-            return "has no measurement"
-        lo = min(values)
-        hi = max(values)
-        extent = f"relative window changes {lo:+.3f} to {hi:+.3f}"
-        if lo > 0.05:
-            return f"is still rising rather than saturated ({extent})"
-        if hi < -0.05:
-            return f"is still declining rather than saturated ({extent})"
-        if abs(lo) <= 0.05 and abs(hi) <= 0.05:
-            return f"is approximately stable ({extent})"
-        return f"is mixed or unsettled ({extent})"
 
-    saturation_readout = (
-        "Measured saturation readout: forced standalone Layer-2 occupancy "
-        f"{rel_phrase(layer2_rel_changes)}. In Layer 3, "
-        f"occ>=1 {rel_phrase(chain_rel_changes[1])}; "
-        f"occ>=10 {rel_phrase(chain_rel_changes[10])}; "
-        f"occ>=50 {rel_phrase(chain_rel_changes[50])}."
-    )
-    lines += [
-        "",
-        saturation_readout,
-        "",
-        "### Layer-3 luminal chemistry, growth, and stock partitioning",
-        "",
-        "`stool cells/g` is the continuous viable-export rate divided by configured stool mass; it is not yet a CFU-plating observation operator. Carbon and acetate are the luminal scalars in the shipped chain implementation, with their existing units and molar-basis caveats.",
-        "",
-    ]
+def _rel_phrase(values: list[float]) -> str:
+    if not values:
+        return "has no measurement"
+    lo = min(values)
+    hi = max(values)
+    extent = f"relative window changes {lo:+.3f} to {hi:+.3f}"
+    if lo > 0.05:
+        return f"is still rising rather than saturated ({extent})"
+    if hi < -0.05:
+        return f"is still declining rather than saturated ({extent})"
+    if abs(lo) <= 0.05 and abs(hi) <= 0.05:
+        return f"is approximately stable ({extent})"
+    return f"is mixed or unsettled ({extent})"
+
+
+def _lumen_and_partition_rows(results: list[dict[str, Any]]) -> tuple[list[list[str]], list[list[str]]]:
     lumen_rows = []
     partition_rows = []
     for result in results:
@@ -530,30 +501,14 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
             )
         else:
             partition_rows.append([seed, "n/a", "n/a", "n/a", "n/a", "n/a"])
-    lines.append(
-        table(
-            ["seed", "h", "region", "luminal cells", "lineages", "mean mu /s", "carbon mol/m3", "acetate mol/m3"],
-            lumen_rows,
-        )
-    )
-    lines += [
-        "",
-        "Final stock partition and continuous stool export:",
-        "",
-        table(
-            ["seed", "mucosal patch cells", "mucosal pool cells", "luminal cells", "total stocks", "stool cells/g"],
-            partition_rows,
-        ),
-        "",
-        "### Ledger closure and death accounting",
-        "",
-    ]
+    return lumen_rows, partition_rows
+
+
+def _ledger_rows(results: list[dict[str, Any]]) -> list[list[str]]:
     ledger_rows = []
     for result in results:
         seed = str(result["seed"])
-        for arm_name in ("layer2_bloom_factor_2_reference", "layer2_bloom_factor_10_reference",
-                     "layer2_bloom_factor_2_forced", "layer2_bloom_factor_10_forced",
-                     "layer2_live_crypt_probe"):
+        for arm_name in LAYER2_GATE_ARMS:
             ledger = result["arms"][arm_name]["ledger"]
             ledger_rows.append(
                 [
@@ -580,10 +535,155 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
                 "n/a",
             ]
         )
+    return ledger_rows
+
+
+def _append_exposure_notes(lines: list[str], zero_exposure: list[str], invalidating: list[str]) -> None:
+    if zero_exposure:
+        lines.extend(f"- {item}" for item in zero_exposure)
+    else:
+        lines.append("- None.")
+    lines += ["", "Invalidating measurements:", ""]
+    if invalidating:
+        lines.extend(f"- {item}" for item in invalidating)
+    else:
+        lines.append("- None in these runs: every forced/live/chain mechanism gate had nonzero events where exercised, and every final population/death ledger closed.")
+    lines.append("")
+
+
+def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
+    lines = [
+        "# Multiscale post-merge empirical diagnostic ledger",
+        "",
+        "Date: 2026-12-04.",
+        "",
+        "This ledger is the validation handoff for the committed lightweight Layer-2/Layer-3 diagnostic harness. The harness executes the shipped dynamics at `bio_dt=60 s`; only observability is compressed into hourly samples. Horizon labels are simulated physical seconds, not rescaled time.",
+        "",
+        "## Measured",
+        "",
+        "### Run provenance",
+        "",
+    ]
+    lines.append(
+        table(
+            ["seed", "commit SHA recorded by binary", "dt s", "physical horizons s", "raw JSON"],
+            _provenance_rows(results, paths),
+        )
+    )
+    lines += [
+        "",
+        "Raw JSON files are reproducible local artifacts under `experiments/multiscale_diagnostics/out/`; this markdown is the committed measured readout.",
+        "",
+        "### Mechanism exercise and closure gates",
+        "",
+    ]
+    gate_rows, invalidating, zero_exposure = _collect_gate_rows(results)
+    lines.append(
+        table(
+            [
+                "seed",
+                "arm",
+                "ledger reseeds in tracked window",
+                "tag-observed reseeded cells",
+                "BloomHalted events",
+                "biological deaths",
+                "audit records",
+                "closure failures",
+                "final ledger closed",
+            ],
+            gate_rows,
+        )
+    )
+    lines += [
+        "",
+        "`tag-observed` is a direct pool-to-patch tag intersection. It can undercount cells that depart and reseed within the same 60 s step; the ledger count is the authoritative event count. The `reference` standalone arms intentionally retain the sparse initial-occupancy/weak-reattachment diagnostic parameterization; zero events there mean the mechanism was not exposed in that arm, not that the implementation is broken. The `forced` standalone arms increase initial occupancy, reattachment, and retention specifically to exercise BloomHalted and reseeding.",
+        "",
+        "### Reseeding destinations",
+        "",
+    ]
+    lines.append(table(["seed", "arm", "type/destination class/status after step -> cells"], _destination_rows(results)))
+
+    lines += [
+        "",
+        "### BloomHalted versus Active guard behavior",
+        "",
+    ]
+    lines.append(
+        table(
+            [
+                "seed",
+                "arm",
+                "bloom_factor",
+                "BloomHalted events",
+                "first halt h",
+                "first measured count/baseline",
+                "rounded required ratio",
+                "max Active count/baseline",
+                "final Active/Bloom/Spatial patches",
+                "completed h",
+                "termination",
+            ],
+            _bloom_rows(results),
+        )
+    )
+
+    lines += [
+        "",
+        "### Count-thresholded and patch-type occupancy at physical horizons",
+        "",
+        "Columns `occ>=N` are exact direct patch-count fractions, not Poisson reconstructions. Type occupancy uses the `N>=1` occupied definition.",
+        "",
+    ]
+    lines.extend(_occupancy_section_lines(results))
+
+    lines += [
+        "### Crypt/live-patch drift and 24–72 h occupancy saturation",
+        "",
+        "The saturation metric compares mean exact occupancy in the physically labelled 24–48 h window against the 48–72 h window. The Layer-3 arm disables the one-time luminal purge so this is an unperturbed baseline saturation measurement. `within 5%` is a diagnostic stability criterion, not a biological correctness criterion.",
+        "",
+    ]
+    drift_rows, layer2_rel_changes, chain_rel_changes = _drift_rows(results)
+    lines.append(table(["seed", "scope", "measure", "24 h", "48 h", "72 h", "drift/saturation"], drift_rows))
+
+    saturation_readout = (
+        "Measured saturation readout: forced standalone Layer-2 occupancy "
+        f"{_rel_phrase(layer2_rel_changes)}. In Layer 3, "
+        f"occ>=1 {_rel_phrase(chain_rel_changes[1])}; "
+        f"occ>=10 {_rel_phrase(chain_rel_changes[10])}; "
+        f"occ>=50 {_rel_phrase(chain_rel_changes[50])}."
+    )
+    lines += [
+        "",
+        saturation_readout,
+        "",
+        "### Layer-3 luminal chemistry, growth, and stock partitioning",
+        "",
+        "`stool cells/g` is the continuous viable-export rate divided by configured stool mass; it is not yet a CFU-plating observation operator. Carbon and acetate are the luminal scalars in the shipped chain implementation, with their existing units and molar-basis caveats.",
+        "",
+    ]
+    lumen_rows, partition_rows = _lumen_and_partition_rows(results)
+    lines.append(
+        table(
+            ["seed", "h", "region", "luminal cells", "lineages", "mean mu /s", "carbon mol/m3", "acetate mol/m3"],
+            lumen_rows,
+        )
+    )
+    lines += [
+        "",
+        "Final stock partition and continuous stool export:",
+        "",
+        table(
+            ["seed", "mucosal patch cells", "mucosal pool cells", "luminal cells", "total stocks", "stool cells/g"],
+            partition_rows,
+        ),
+        "",
+        "### Ledger closure and death accounting",
+        "",
+    ]
     lines.append(
         table(
             ["seed", "arm", "stock residual", "death split residual", "biological/mucosal deaths", "SOS lysis", "toxin kills", "prophage lytic"],
-            ledger_rows,
+            _ledger_rows(results),
         )
     )
 
@@ -606,18 +706,8 @@ def summarize(results: list[dict[str, Any]], paths: list[Path]) -> str:
         "Zero-exposure measurements are diagnostic exposure limitations, not proof that the implementation is broken:",
         "",
     ]
-    if zero_exposure:
-        lines.extend(f"- {item}" for item in zero_exposure)
-    else:
-        lines.append("- None.")
-    lines += ["", "Invalidating measurements:", ""]
-    if invalidating:
-        lines.extend(f"- {item}" for item in invalidating)
-    else:
-        lines.append("- None in these runs: every forced/live/chain mechanism gate had nonzero events where exercised, and every final population/death ledger closed.")
-    lines.append("")
+    _append_exposure_notes(lines, zero_exposure, invalidating)
     return "\n".join(lines)
-
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()

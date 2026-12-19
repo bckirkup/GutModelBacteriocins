@@ -84,6 +84,38 @@ def doubling_hours(mu_per_s: float | None) -> float | None:
     return math.log(2.0) / mu_per_s / 3600.0
 
 
+WS2A_METRIC_KEYS = (
+    "final_total_agents", "divisions", "final_mean_carbon",
+    "mean_mu_type1_timeavg", "mortality_lysis", "sos_inductions",
+)
+
+
+def _ws2a_selected_metrics(rows: list[dict[str, Any]], cell: str, treatment: str) -> dict[str, Any] | None:
+    selected = [
+        row for row in rows
+        if row["cell"] == cell and row["treatment"] == treatment and row.get("status") == "complete"
+    ]
+    if not selected:
+        return None
+    metrics = {}
+    for key in WS2A_METRIC_KEYS:
+        metrics[key] = median([
+            float(row[key]) for row in selected
+            if row.get(key) not in (None, "", "nan")
+        ])
+    metrics["type1_doubling_time_h"] = doubling_hours(metrics["mean_mu_type1_timeavg"])
+    return {"n": len(selected), "median": metrics}
+
+
+def _ws2a_ratios(grouped: dict[str, Any]) -> dict[str, Any]:
+    ratios = {}
+    for key in WS2A_METRIC_KEYS:
+        old = grouped["pre_pr529"]["median"][key]
+        new = grouped["locked_pr529"]["median"][key]
+        ratios[f"pre_over_locked_{key}"] = old / new if new not in (None, 0.0) else None
+    return ratios
+
+
 def ws2a_bridge() -> dict[str, Any]:
     pre_rows = read_csv(REPO / "experiments/spec14_sec8/WORKSTREAM2A_CONFIRMATION_PER_ARM.csv")
     locked_rows = read_csv(REPO / "experiments/adv023_adv026/WS2A24_LOCKED_BRIDGE.csv")
@@ -93,29 +125,12 @@ def ws2a_bridge() -> dict[str, Any]:
         for treatment in ("producer", "kill_null", "null"):
             grouped = {}
             for label, rows in (("pre_pr529", pre_rows), ("locked_pr529", locked_rows)):
-                selected = [
-                    row for row in rows
-                    if row["cell"] == cell and row["treatment"] == treatment and row.get("status") == "complete"
-                ]
-                if not selected:
+                selected = _ws2a_selected_metrics(rows, cell, treatment)
+                if selected is None:
                     continue
-                metrics = {}
-                for key in ("final_total_agents", "divisions", "final_mean_carbon",
-                            "mean_mu_type1_timeavg", "mortality_lysis", "sos_inductions"):
-                    metrics[key] = median([
-                        float(row[key]) for row in selected
-                        if row.get(key) not in (None, "", "nan")
-                    ])
-                metrics["type1_doubling_time_h"] = doubling_hours(metrics["mean_mu_type1_timeavg"])
-                grouped[label] = {"n": len(selected), "median": metrics}
+                grouped[label] = selected
             if set(grouped) == {"pre_pr529", "locked_pr529"}:
-                ratios = {}
-                for key in ("final_total_agents", "divisions", "final_mean_carbon",
-                            "mean_mu_type1_timeavg", "mortality_lysis", "sos_inductions"):
-                    old = grouped["pre_pr529"]["median"][key]
-                    new = grouped["locked_pr529"]["median"][key]
-                    ratios[f"pre_over_locked_{key}"] = old / new if new not in (None, 0.0) else None
-                grouped["ratios"] = ratios
+                grouped["ratios"] = _ws2a_ratios(grouped)
             treatment_rows[treatment] = grouped
         out[cell] = treatment_rows
     return {
