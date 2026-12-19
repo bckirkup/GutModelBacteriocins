@@ -411,6 +411,22 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
     prophage_nuc_expected = float(final.get("cumulative_prophage_nuclease_expected_events", 0.0) or 0.0)
     prophage_ros_expected = float(final.get("cumulative_prophage_ros_expected_events", 0.0) or 0.0)
     prophage_exo_expected = float(final.get("cumulative_prophage_exogenous_expected_events", 0.0) or 0.0)
+    if has_prophage_expected_telemetry:
+        prophage_total_expected = (
+            prophage_spont_expected + prophage_nuc_expected
+            + prophage_ros_expected + prophage_exo_expected
+        )
+        prophage_spont_mean_hazard = prophage_spont_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_nuc_mean_hazard = prophage_nuc_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_ros_mean_hazard = prophage_ros_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_exo_mean_hazard = prophage_exo_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_total_mean_hazard = prophage_total_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+    else:
+        prophage_spont_mean_hazard = None
+        prophage_nuc_mean_hazard = None
+        prophage_ros_mean_hazard = None
+        prophage_exo_mean_hazard = None
+        prophage_total_mean_hazard = None
     row = {
         "summary_row_count": len(series),
         "first_summary_step": first["step"],
@@ -510,30 +526,11 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
         "prophage_hazard_community_per_day": inductions / exposure_denominator * 86400.0,
         "prophage_hazard_inducible_per_s": inductions / inducible_denominator,
         "prophage_hazard_inducible_per_day": inductions / inducible_denominator * 86400.0,
-        "prophage_spontaneous_mean_hazard_per_s": (
-            (prophage_spont_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0)
-            if has_prophage_expected_telemetry else None
-        ),
-        "prophage_nuclease_mean_hazard_per_s": (
-            (prophage_nuc_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0)
-            if has_prophage_expected_telemetry else None
-        ),
-        "prophage_ros_mean_hazard_per_s": (
-            (prophage_ros_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0)
-            if has_prophage_expected_telemetry else None
-        ),
-        "prophage_exogenous_mean_hazard_per_s": (
-            (prophage_exo_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0)
-            if has_prophage_expected_telemetry else None
-        ),
-        "prophage_total_mean_hazard_per_s": (
-            (
-                (prophage_spont_expected + prophage_nuc_expected + prophage_ros_expected + prophage_exo_expected)
-                / inducible_denominator
-                if inducible_seconds > 0.0 else 0.0
-            )
-            if has_prophage_expected_telemetry else None
-        ),
+        "prophage_spontaneous_mean_hazard_per_s": prophage_spont_mean_hazard,
+        "prophage_nuclease_mean_hazard_per_s": prophage_nuc_mean_hazard,
+        "prophage_ros_mean_hazard_per_s": prophage_ros_mean_hazard,
+        "prophage_exogenous_mean_hazard_per_s": prophage_exo_mean_hazard,
+        "prophage_total_mean_hazard_per_s": prophage_total_mean_hazard,
         "sos_eligible_exposure_bacterium_seconds": sos_exposure_seconds,
         "sos_realized_hazard_per_s": sos_inductions / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
         "sos_realized_hazard_per_day": sos_inductions / sos_exposure_denominator * 86400.0 if sos_exposure_seconds > 0.0 else 0.0,

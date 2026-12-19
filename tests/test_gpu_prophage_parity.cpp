@@ -179,6 +179,7 @@ int main() {
       h_exo[idx] = bd.h_exogenous;
     }
     std::vector<double> gpu_probs;
+    gpu_sim.agents_gpu().sync_from_host(gpu_sim.agents());
     const bool ran_gpu = gpu_compute_prophage_induction_probs(
         gpu_sim.agents_gpu(), theta_nuc, h_ros, h_exo, pcfg, kDt, gpu_probs);
     assert(ran_gpu);
