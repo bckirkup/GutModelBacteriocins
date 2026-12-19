@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import random
 import shutil
 import tempfile
@@ -35,6 +36,22 @@ PER_ARM_CSV = ROOT / "PROPHAGE_CORE_V2_PARTIAL_188_PER_ARM.csv"
 READOUT_MD = ROOT / "PROPHAGE_CORE_V2_PARTIAL_188_READOUT.md"
 EXTRACTION_VERSION = 8
 SEED_BASE = 20261211
+EXPECTED_BUCKET_OWNER = "994254241749"
+MAX_BATCH_ARRAY_SIZE = 10_000
+
+
+def confined_user_path(path: Path, label: str) -> Path:
+    """Resolve CLI paths inside the experiment tree or the user's tmp tree."""
+    resolved = Path(os.path.realpath(os.path.expanduser(str(path))))
+    allowed_roots = [
+        Path(os.path.realpath(ROOT)),
+        Path(os.path.realpath(Path.home() / "tmp")),
+    ]
+    if any(resolved == root or root in resolved.parents for root in allowed_roots):
+        return resolved
+    raise ValueError(f"{label} must resolve under {ROOT} or {Path.home() / 'tmp'}: {path}")
+
+
 CORE_METRICS = [
     "prophage_inductions",
     "virions_released",
@@ -474,13 +491,34 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
     return row
 
 
-def batch_runtime_rows(session: Any, array_job_id: str, array_size: int, cache_path: Path, refresh: bool) -> list[dict[str, Any]]:
+def validated_array_size(array_size: int) -> int:
+    try:
+        size = int(array_size)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid Batch array size {array_size!r}") from exc
+    bounded_size = min(MAX_BATCH_ARRAY_SIZE, max(0, size))
+    if bounded_size != size:
+        raise ValueError(f"Batch array size {array_size!r} outside 0..{MAX_BATCH_ARRAY_SIZE}")
+    return size
+
+
+def batch_runtime_rows(
+    session: Any,
+    array_job_id: str,
+    array_size: int,
+    cache_path: Path,
+    refresh: bool,
+    offline: bool = False,
+) -> list[dict[str, Any]]:
     if cache_path.exists() and not refresh:
         return json.loads(cache_path.read_text())["rows"]
+    if offline:
+        raise ValueError(f"--skip-aws requires existing runtime cache {cache_path}")
     batch = session.client("batch")
     rows = []
-    for start in range(0, array_size, 100):
-        ids = [f"{array_job_id}:{i}" for i in range(start, min(start + 100, array_size))]
+    validated_size = validated_array_size(array_size)
+    for start in range(0, validated_size, 100):
+        ids = [f"{array_job_id}:{i}" for i in range(start, min(start + 100, validated_size))]
         response = batch.describe_jobs(jobs=ids)
         for job in response["jobs"]:
             runtime_ms = 0.0
@@ -507,12 +545,12 @@ def batch_runtime_rows(session: Any, array_job_id: str, array_size: int, cache_p
     return rows
 
 
-def inventory_outputs(session: Any, output_prefix: str) -> dict[int, dict[str, Any]]:
+def inventory_outputs(session: Any, output_prefix: str, expected_bucket_owner: str) -> dict[int, dict[str, Any]]:
     bucket, prefix = parse_s3_uri(output_prefix)
     s3 = session.client("s3")
     paginator = s3.get_paginator("list_objects_v2")
     objects: dict[int, dict[str, Any]] = {}
-    for page in paginator.paginate(Bucket=bucket, Prefix=prefix.rstrip("/") + "/"):
+    for page in paginator.paginate(Bucket=bucket, Prefix=prefix.rstrip("/") + "/", ExpectedBucketOwner=expected_bucket_owner):
         for obj in page.get("Contents", []):
             parts = obj["Key"].split("/")
             if len(parts) < 3 or parts[-1] != "output.h5.gz":
@@ -529,6 +567,7 @@ def inventory_outputs(session: Any, output_prefix: str) -> dict[int, dict[str, A
                 "bytes": int(obj.get("Size") or 0),
                 "etag": str(obj.get("ETag") or "").strip('"'),
                 "last_modified": obj.get("LastModified").isoformat() if obj.get("LastModified") else None,
+                "expected_bucket_owner": expected_bucket_owner,
             }
     return objects
 
@@ -544,7 +583,10 @@ def download_and_extract_one(args: tuple[dict[str, Any], Path, Any, bool]) -> di
     extracted_path.parent.mkdir(parents=True, exist_ok=True)
     if not gz_path.exists() or refresh:
         session = boto3.Session(**session_kwargs)
-        session.client("s3").download_file(obj["bucket"], obj["key"], str(gz_path))
+        session.client("s3").download_file(
+            obj["bucket"], obj["key"], str(gz_path),
+            ExtraArgs={"ExpectedBucketOwner": obj["expected_bucket_owner"]},
+        )
     compressed_sha256 = sha256_file(gz_path)
     if extracted_path.exists() and not refresh:
         cached = json.loads(extracted_path.read_text())
@@ -603,7 +645,7 @@ def paired_test(rows: list[dict[str, Any]], scope: dict[str, str], left: str, ri
         if math.isfinite(lf) and math.isfinite(rf):
             pairs.append({"seed": seed, "left": lf, "right": rf, "delta": lf - rf})
     diffs = [p["delta"] for p in pairs]
-    nonzero = [x for x in diffs if x != 0.0]
+    nonzero = [x for x in diffs if x]
     pvalue = None
     try:
         if len(nonzero) >= 1:
@@ -655,7 +697,7 @@ def interaction_test(rows: list[dict[str, Any]], metric: str) -> dict[str, Any]:
     diffs = [p["interaction_delta"] for p in pairs]
     pvalue = None
     try:
-        if any(x != 0.0 for x in diffs):
+        if any(diffs):
             pvalue = float(wilcoxon(diffs, zero_method="wilcox", alternative="two-sided").pvalue)
     except ValueError:
         pass
@@ -1038,6 +1080,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--aws-record", type=Path, default=DEFAULT_RECORD)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--aws-profile", default=None)
+    parser.add_argument("--expected-bucket-owner", default=EXPECTED_BUCKET_OWNER)
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--skip-aws", action="store_true", help="use existing extraction/runtime caches only")
     return parser.parse_args()
@@ -1045,44 +1088,72 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    manifest = json.loads((args.package_dir / "manifest.json").read_text())
-    record = json.loads(args.aws_record.read_text())
+    package_dir = confined_user_path(args.package_dir, "--package-dir")
+    aws_record = confined_user_path(args.aws_record, "--aws-record")
+    cache_dir = confined_user_path(args.cache_dir, "--cache-dir")
+    manifest = json.loads((package_dir / "manifest.json").read_text())
+    record = json.loads(aws_record.read_text())
     vivo_manifest = manifest["shards"]["vivo_core"]["arms"]
     vivo_record = record["shards"]["vivo_core"]
+    expected_indices = {int(arm["array_index"]) for arm in vivo_manifest}
+
+    session = None
     session_kwargs = {"region_name": "us-east-1"}
     if args.aws_profile:
         session_kwargs["profile_name"] = args.aws_profile
-    import boto3
 
-    session = boto3.Session(**session_kwargs)
-    objects = inventory_outputs(session, vivo_record["output_s3_prefix"])
-    expected_indices = {int(arm["array_index"]) for arm in vivo_manifest}
-    completed_indices = set(objects)
-    if not completed_indices.issubset(expected_indices):
-        raise ValueError("S3 output indices outside vivo_core manifest")
-    if len(completed_indices) != 188:
-        raise ValueError(f"expected the measured partial inventory of 188 outputs, found {len(completed_indices)}")
-
-    args.cache_dir.mkdir(parents=True, exist_ok=True)
-    extraction_inputs = [(objects[index], args.cache_dir, session_kwargs, args.refresh) for index in sorted(completed_indices)]
     extracted: list[dict[str, Any]] = []
     if args.skip_aws:
-        for index in sorted(completed_indices):
-            extracted.append(json.loads((args.cache_dir / "extracted" / f"{index}.json").read_text()))
+        if args.refresh:
+            raise ValueError("--refresh requires AWS access and cannot be combined with --skip-aws")
+        extraction_dir = cache_dir / "extracted"
+        for cache_file in sorted(extraction_dir.glob("*.json")):
+            try:
+                cache_index = int(cache_file.stem)
+            except ValueError:
+                continue
+            cached = json.loads(cache_file.read_text())
+            if cached.get("extraction_version") != EXTRACTION_VERSION:
+                raise ValueError(f"stale extraction cache {cache_file}")
+            if int(cached.get("array_index", -1)) != cache_index:
+                raise ValueError(f"extraction cache index mismatch in {cache_file}")
+            extracted.append(cached)
     else:
+        import boto3
+
+        session = boto3.Session(**session_kwargs)
+        objects = inventory_outputs(session, vivo_record["output_s3_prefix"], args.expected_bucket_owner)
+        completed_from_s3 = set(objects)
+        if not completed_from_s3.issubset(expected_indices):
+            raise ValueError("S3 output indices outside vivo_core manifest")
+        if len(completed_from_s3) != 188:
+            raise ValueError(f"expected the measured partial inventory of 188 outputs, found {len(completed_from_s3)}")
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        extraction_inputs = [
+            (objects[index], cache_dir, session_kwargs, args.refresh)
+            for index in sorted(completed_from_s3)
+        ]
         with ProcessPoolExecutor(max_workers=8) as pool:
             futures = [pool.submit(download_and_extract_one, item) for item in extraction_inputs]
             for future in as_completed(futures):
                 extracted.append(future.result())
-    extracted.sort(key=lambda row: int(row["array_index"]))
 
-    runtime_cache = args.cache_dir / "batch_runtime_vivo_core.json"
-    runtimes = batch_runtime_rows(session, vivo_record["array_job_id"], int(vivo_record["array_size"]), runtime_cache, args.refresh)
+    extracted.sort(key=lambda row: int(row["array_index"]))
+    completed_indices = {int(row["array_index"]) for row in extracted}
+    if len(completed_indices) != len(extracted):
+        raise ValueError("duplicate extraction-cache array indices")
+    if not completed_indices.issubset(expected_indices):
+        raise ValueError("extraction output indices outside vivo_core manifest")
+    if len(completed_indices) != 188:
+        raise ValueError(f"expected the measured partial inventory of 188 outputs, found {len(completed_indices)}")
+
+    runtime_cache = cache_dir / "batch_runtime_vivo_core.json"
+    runtimes = batch_runtime_rows(session, vivo_record["array_job_id"], int(vivo_record["array_size"]), runtime_cache, args.refresh, offline=args.skip_aws)
     shard_runtime_audit = {}
     for shard_name, shard_record in record["shards"].items():
-        shard_cache = args.cache_dir / f"batch_runtime_{shard_name}.json"
+        shard_cache = cache_dir / f"batch_runtime_{shard_name}.json"
         shard_rows = runtimes if shard_name == "vivo_core" else batch_runtime_rows(
-            session, shard_record["array_job_id"], int(shard_record["array_size"]), shard_cache, args.refresh,
+            session, shard_record["array_job_id"], int(shard_record["array_size"]), shard_cache, args.refresh, offline=args.skip_aws,
         )
         shard_runtime_audit[shard_name] = {
             "gpu_hours_all_batch_attempts": float(sum(float(row.get("gpu_wall_clock_hours") or 0.0) for row in shard_rows)),
@@ -1200,7 +1271,7 @@ def main() -> int:
             diffs = [p["delta"] for p in pairs]
             pvalue = None
             try:
-                if any(x != 0.0 for x in diffs):
+                if any(diffs):
                     pvalue = float(wilcoxon(diffs, zero_method="wilcox", alternative="two-sided").pvalue)
             except ValueError:
                 pass
