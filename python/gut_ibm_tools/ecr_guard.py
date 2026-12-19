@@ -21,6 +21,8 @@ ARCHIVAL_TAG_RE = re.compile(
     r"|release-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{8})$"
 )
 
+EXPIRING_TAG_PREFIXES: tuple[str, ...] = ("gputest",)
+
 
 def _parse_canonical_ecr_parts(image: str) -> tuple[str, str, str, str]:
     if not isinstance(image, str):
@@ -94,6 +96,12 @@ def verify_archival_ecr_image(ecr: Any, image: str) -> dict[str, Any]:
         raise ValueError(
             f"ECR image {image} lacks a permanent archival tag (campaign-* or release-*); "
             f"found tags: {tags}"
+        )
+    expiring_tags = [tag for tag in tags if tag.startswith(EXPIRING_TAG_PREFIXES)]
+    if expiring_tags:
+        raise ValueError(
+            f"ECR image {image} carries lifecycle-expiring tag(s) {expiring_tags} "
+            f"alongside archival tag(s) {archival_tags}; ECR lifecycle rules would still expire this digest"
         )
     return {
         "image": image,

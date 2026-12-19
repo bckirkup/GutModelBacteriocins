@@ -287,6 +287,19 @@ def test_ecr_guard_rejects_non_archival_tags(tags: list[str]) -> None:
 
 
 @pytest.mark.parametrize(
+    "tags",
+    [
+        [CAMPAIGN_ARCHIVAL_TAG, "gputest-20261219"],
+        [RELEASE_ARCHIVAL_TAG, "gputest"],
+    ],
+)
+def test_ecr_guard_rejects_archival_image_with_expiring_gputest_tag(tags: list[str]) -> None:
+    ecr = FakeECR(image_details=[{"imageTags": tags}])
+    with pytest.raises(ValueError, match="lifecycle-expiring tag"):
+        verify_archival_ecr_image(ecr, VALID_ECR_IMAGE)
+
+
+@pytest.mark.parametrize(
     ("tags", "expected_archival"),
     [
         ([CAMPAIGN_ARCHIVAL_TAG], [CAMPAIGN_ARCHIVAL_TAG]),
