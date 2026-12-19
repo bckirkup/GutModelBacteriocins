@@ -149,7 +149,9 @@ def collect_s3(args: argparse.Namespace, rows: list[dict[str, Any]]) -> None:
     work_root = prepare_output_directory(args.work_root)
     import boto3
 
-    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+    # Campaign buckets live in us-east-1. Honor AWS_REGION, which the runbooks
+    # set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    region = os.environ.get("AWS_REGION") or "us-east-1"
     aws = boto3.session.Session(profile_name=args.aws_profile, region_name=region)
     s3 = aws.client("s3")
     bucket, _ = parse_s3_uri(str(record["output_s3_root"]))

@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """Acceptance analysis for PR #335: population-scale resolution invariance."""
 import json
+import os
 from pathlib import Path
 
 import h5py
 import numpy as np
 
-ROOT = Path("/home/ubuntu/gutibm-campaign/regularized-support")
+def campaign_root() -> Path:
+    return Path(os.environ.get(
+        "GUTIBM_REGULARIZED_SUPPORT_ROOT",
+        "/home/ubuntu/gutibm-campaign/regularized-support",
+    ))
+
+
+ROOT = campaign_root()
 ARMS = ["P_ff10_res2", "P_ff10_res4", "P_ff10_res6",
         "P_ff0_res2", "P_ff0_res4", "P_ff0_res6"]
 
@@ -91,23 +99,30 @@ def spread(rows, key):
     return hi / lo if lo > 0 else float("inf")
 
 
-rows = [analyze(a) for a in ARMS]
-(ROOT / "metrics.json").write_text(json.dumps(rows, indent=1))
+def main() -> None:
+    global ROOT
+    ROOT = campaign_root()
+    rows = [analyze(a) for a in ARMS]
+    (ROOT / "metrics.json").write_text(json.dumps(rows, indent=1))
 
-hdr = ["arm", "grid_dx", "radius", "final_N", "peak_N", "divisions",
-       "funded_fraction_oxygen", "funded_fraction_carbon",
-       "reduction_oxygen", "reduction_carbon",
-       "retries_oxygen", "retries_carbon",
-       "clips_oxygen", "clips_carbon", "termination_cause"]
-print("\t".join(hdr))
-for r in rows:
-    print("\t".join(
-        f"{r[k]:.4g}" if isinstance(r[k], float) else str(r[k]) for k in hdr))
+    hdr = ["arm", "grid_dx", "radius", "final_N", "peak_N", "divisions",
+           "funded_fraction_oxygen", "funded_fraction_carbon",
+           "reduction_oxygen", "reduction_carbon",
+           "retries_oxygen", "retries_carbon",
+           "clips_oxygen", "clips_carbon", "termination_cause"]
+    print("\t".join(hdr))
+    for r in rows:
+        print("\t".join(
+            f"{r[k]:.4g}" if isinstance(r[k], float) else str(r[k]) for k in hdr))
 
-on = [r for r in rows if r["radius"] > 0]
-off = [r for r in rows if r["radius"] == 0]
-print()
-for label, group in (("radius 10um", on), ("radius 0", off)):
-    print(f"{label}: final_N ratio max/min = {spread(group, 'final_N'):.3f}"
-          f", funded_fraction_oxygen ratio = {spread(group, 'funded_fraction_oxygen'):.3f}"
-          f", funded_fraction_carbon ratio = {spread(group, 'funded_fraction_carbon'):.3f}")
+    on = [r for r in rows if r["radius"] > 0]
+    off = [r for r in rows if r["radius"] == 0]
+    print()
+    for label, group in (("radius 10um", on), ("radius 0", off)):
+        print(f"{label}: final_N ratio max/min = {spread(group, 'final_N'):.3f}"
+              f", funded_fraction_oxygen ratio = {spread(group, 'funded_fraction_oxygen'):.3f}"
+              f", funded_fraction_carbon ratio = {spread(group, 'funded_fraction_carbon'):.3f}")
+
+
+if __name__ == "__main__":
+    main()

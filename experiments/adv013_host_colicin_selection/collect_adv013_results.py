@@ -21,15 +21,46 @@ from gut_ibm_tools.path_utils import (
     write_text_file,
 )
 
-REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
 INSTANCE_TYPE = "c6i.large"
 FINAL_STATES = {"SUCCEEDED", "FAILED"}
 
 
-def clients() -> tuple[Any, Any, Any]:
+def campaign_region() -> str:
+    # Campaign queues and images live in us-east-1. Honor AWS_REGION, which the
+    # runbooks set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    return os.environ.get("AWS_REGION") or "us-east-1"
+
+
+REGION = campaign_region()
+
+
+def region_from_queue_arn(arn: str) -> str | None:
+    parts = arn.split(":")
+    if len(parts) >= 6 and parts[0] == "arn" and parts[2] == "batch" and parts[3]:
+        return parts[3]
+    return None
+
+
+def collection_region(record: dict[str, Any]) -> str:
+    evidence = record.get("queue_evidence") or {}
+    queue = evidence.get("queue") if isinstance(evidence, dict) else None
+    arn = ""
+    if isinstance(queue, dict):
+        arn = str(queue.get("jobQueueArn") or "")
+    if not arn and isinstance(evidence, dict):
+        arn = str(evidence.get("jobQueueArn") or "")
+    return region_from_queue_arn(arn) or campaign_region()
+
+
+def clients(region: str | None = None) -> tuple[Any, Any, Any]:
     import boto3
 
-    return boto3.client("batch", region_name=REGION), boto3.client("s3"), boto3.client("ec2", region_name=REGION)
+    resolved = region or REGION
+    return (
+        boto3.client("batch", region_name=resolved),
+        boto3.client("s3"),
+        boto3.client("ec2", region_name=resolved),
+    )
 
 
 def parse_s3(uri: str) -> tuple[str, str]:
@@ -127,12 +158,18 @@ def current_spot_price(ec2: Any) -> dict[str, Any]:
 
 def collect(record_path: Path, results_dir: Path, *, wait: bool) -> dict[str, Any]:
     record = json.loads(validate_input_path(record_path).read_text(encoding="utf-8"))
-    batch, s3, ec2 = clients()
+    region = collection_region(record)
+    batch, s3, ec2 = clients(region)
     parent = record.get("parent_job_id")
     if not parent:
         raise ValueError("record has no parent_job_id")
     while True:
         jobs = list_array_children(batch, parent)
+        if not jobs:
+            raise RuntimeError(
+                f"no child jobs found for parent {parent} in {region}; "
+                "refusing to overwrite existing collection evidence"
+            )
         counts = Counter(job.get("status", "UNKNOWN") for job in jobs)
         if not wait or not (set(counts) - FINAL_STATES):
             break

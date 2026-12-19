@@ -22,7 +22,15 @@ import submit_canary
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 QUEUE = "gutibm-cpu-spot"
-REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+
+
+def campaign_region() -> str:
+    # Campaign queues and images live in us-east-1. Honor AWS_REGION, which the
+    # runbooks set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    return os.environ.get("AWS_REGION") or "us-east-1"
+
+
+REGION = campaign_region()
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
 PACKAGE = "adv013_host_colicin_selection"

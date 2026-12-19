@@ -205,6 +205,15 @@ def test_core_cached_download_rows_must_match_current_submission_prefix() -> Non
         collect.validate_cached_download_rows([], manifest, record)
 
 
+def test_core_campaign_region_ignores_unrelated_default_region(monkeypatch) -> None:
+    submit = _load_module("submit_core_factorial.py", "prophage_submit_core_region_test")
+    monkeypatch.delenv("AWS_REGION", raising=False)
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-west-2")
+    assert submit.campaign_region() == "us-east-1"
+    monkeypatch.setenv("AWS_REGION", "eu-west-1")
+    assert submit.campaign_region() == "eu-west-1"
+
+
 def test_core_dry_run_record_path_cannot_replace_live_record() -> None:
     submit = _load_module("submit_core_factorial.py", "prophage_submit_core_test")
 

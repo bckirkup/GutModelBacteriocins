@@ -36,7 +36,15 @@ from submit_canary import (
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
-AWS_REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+
+
+def campaign_region() -> str:
+    # Campaign queues and images live in us-east-1. Honor AWS_REGION, which the
+    # runbooks set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    return os.environ.get("AWS_REGION") or "us-east-1"
+
+
+AWS_REGION = campaign_region()
 JOB_DEFINITION_NAME = "gutibm-prophage-core"
 JOB_QUEUE = "gutibm-gpu-campaign"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
