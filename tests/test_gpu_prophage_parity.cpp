@@ -10,6 +10,7 @@
 #include "species_names.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -158,14 +159,14 @@ int main() {
   // CPU vs Tesla T4 probability agreement <= 1e-12 across all regimes.
   {
     const Int n = gpu_sim.agents().size();
-    std::vector<double> theta_nuc(static_cast<size_t>(n), 0.0);
-    std::vector<double> h_ros(static_cast<size_t>(n), 0.0);
-    std::vector<double> h_exo(static_cast<size_t>(n), 0.0);
+    std::vector theta_nuc(static_cast<size_t>(n), 0.0);
+    std::vector h_ros(static_cast<size_t>(n), 0.0);
+    std::vector h_exo(static_cast<size_t>(n), 0.0);
     const ProphageConfig& pcfg = gpu_sim.config().prophage;
     constexpr double kDt = 60.0;
-    const double theta_samples[] = {0.0, 0.005, 0.1, 0.5, 0.99, 1.8};
-    const double ros_samples[] = {0.0, 1.0e-6, 5.0e-5, 2.0e-3};
-    const double exo_samples[] = {0.0, 5.0e-7, 1.0e-6, 5.0e-6};
+    constexpr std::array<double, 6> theta_samples = {0.0, 0.005, 0.1, 0.5, 0.99, 1.8};
+    constexpr std::array<double, 4> ros_samples = {0.0, 1.0e-6, 5.0e-5, 2.0e-3};
+    constexpr std::array<double, 4> exo_samples = {0.0, 5.0e-7, 1.0e-6, 5.0e-6};
     for (Int i = 0; i < n; ++i) {
       const auto idx = static_cast<size_t>(i);
       const double th = theta_samples[idx % 6];

@@ -9,6 +9,7 @@
 #include "fix_prophage.h"
 #include "fix_receptor.h"
 #include "input_parser.h"
+#include "path_utils.h"
 #include "plasmid.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -16,10 +17,10 @@
 #ifdef GUTIBM_HDF5
 #include "hdf5_reader.h"
 #include "hdf5_test_helpers.h"
-#include "path_utils.h"
 #endif
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <filesystem>
@@ -97,44 +98,46 @@ void set_uniform_species(Simulation& sim, const char* name, Real value) {
   }
 }
 
+ProphageHazardBreakdown run_btub_shielding_case(
+    Real b12_conc, Real btuB_expr,
+    Real free_fraction = 1.0,
+    Real analog_kd_ratio = 1.0,
+    Real explicit_override = -1.0) {
+  SimulationConfig cfg = make_unit_base_config(9311);
+  cfg.prophage.enabled = true;
+  cfg.prophage.k_spont = 0.0;
+  cfg.prophage.k_max_damage = 1.0e-3;
+  cfg.prophage.K_occ_nuclease = 0.50;
+  cfg.prophage.hill_n = 2.0;
+  cfg.prophage.nuclease_damage_weight = 1.0;
+  cfg.prophage.ros_hazard_scale = 0.0;
+  cfg.prophage.damage_stimulus = 0.0;
+  cfg.fixes.receptor.b12_free_fraction = free_fraction;
+  cfg.fixes.receptor.corrinoid_analog_kd_ratio = analog_kd_ratio;
+  cfg.fixes.receptor.btuB_competitor_conc = explicit_override;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  set_uniform_species(sim, species::B12, b12_conc);
+
+  Agent a = make_center_agent(sim, 1, true);
+  a.receptor_expr[static_cast<size_t>(to_underlying(ReceptorType::BtuB))] = btuB_expr;
+  sim.agents().push_back(std::move(a));
+
+  // Add a ColE2 nuclease burst at a slight offset so local C ~ 1e-6 mol/m^3 (1 nM).
+  const Vec3 burst_pos = {34.0e-6, 30.0e-6, 20.0e-6};
+  sim.add_toxin_burst(
+      make_nuclease_burst(ReceptorType::BtuB, burst_pos, 1.0e-21));
+  sim.qssa().solve_all_bacteriocin_fields(
+      sim.agents(), sim.toxin_bursts(), 0.0, sim.config().chem_env.protease,
+      sim.advection(), sim.chemical_field(), nullptr, false);
+
+  FixProphage fix(sim, cfg.prophage);
+  return fix.compute_hazard_breakdown(sim.agents()[0], 0);
+}
+
 void BtuB_B12_ShieldingAttenuation_Ge99Pct() {
-  const auto run_case = [](Real b12_conc, Real btuB_expr,
-                           Real free_fraction = 1.0,
-                           Real analog_kd_ratio = 1.0,
-                           Real explicit_override = -1.0) {
-    SimulationConfig cfg = make_unit_base_config(9311);
-    cfg.prophage.enabled = true;
-    cfg.prophage.k_spont = 0.0;
-    cfg.prophage.k_max_damage = 1.0e-3;
-    cfg.prophage.K_occ_nuclease = 0.50;
-    cfg.prophage.hill_n = 2.0;
-    cfg.prophage.nuclease_damage_weight = 1.0;
-    cfg.prophage.ros_hazard_scale = 0.0;
-    cfg.prophage.damage_stimulus = 0.0;
-    cfg.fixes.receptor.b12_free_fraction = free_fraction;
-    cfg.fixes.receptor.corrinoid_analog_kd_ratio = analog_kd_ratio;
-    cfg.fixes.receptor.btuB_competitor_conc = explicit_override;
-    InputParser::finalize_config(cfg);
-
-    Simulation sim;
-    sim.init(cfg);
-    set_uniform_species(sim, species::B12, b12_conc);
-
-    Agent a = make_center_agent(sim, 1, true);
-    a.receptor_expr[static_cast<size_t>(ReceptorType::BtuB)] = btuB_expr;
-    sim.agents().push_back(std::move(a));
-
-    // Add a ColE2 nuclease burst at a slight offset so local C ~ 1e-6 mol/m^3 (1 nM).
-    const Vec3 burst_pos = {34.0e-6, 30.0e-6, 20.0e-6};
-    sim.add_toxin_burst(
-        make_nuclease_burst(ReceptorType::BtuB, burst_pos, 1.0e-21));
-    sim.qssa().solve_all_bacteriocin_fields(
-        sim.agents(), sim.toxin_bursts(), 0.0, sim.config().chem_env.protease,
-        sim.advection(), sim.chemical_field(), nullptr, false);
-
-    FixProphage fix(sim, cfg.prophage);
-    return fix.compute_hazard_breakdown(sim.agents()[0], 0);
-  };
 
   // Exact competitive occupancy checks at 1 nM (1e-6 mol/m^3) and 5 nM (5e-6 mol/m^3)
   // ColE2 for 1 uM (1e-3 mol/m^3) vs 1 pM (1e-9 mol/m^3) B12, plus monotonic
@@ -175,7 +178,8 @@ void BtuB_B12_ShieldingAttenuation_Ge99Pct() {
     const Real atten_5nM = 1.0 - (h_5nM_1uM / h_5nM_1pM);
     assert(atten_5nM >= 0.999);
 
-    const Real b12_ladder[] = {0.0, 1.0e-9, 3.0e-6, 4.43e-5, 1.0e-3};
+    constexpr std::array<Real, 5> b12_ladder = {
+        0.0, 1.0e-9, 3.0e-6, 4.43e-5, 1.0e-3};
     Real prev_h = std::numeric_limits<Real>::infinity();
     for (const Real b12 : b12_ladder) {
       const Real h = eval_h(b12, 1.0e-6);
@@ -184,10 +188,10 @@ void BtuB_B12_ShieldingAttenuation_Ge99Pct() {
     }
   }
 
-  const ProphageHazardBreakdown bd_zero_b12 = run_case(0.0, 1.0);
-  const ProphageHazardBreakdown bd_mid_b12 = run_case(3.0e-7, 1.0);
-  const ProphageHazardBreakdown bd_high_b12 = run_case(1.0e-3, 1.0);
-  const ProphageHazardBreakdown bd_no_btub = run_case(0.0, 0.0);
+  const ProphageHazardBreakdown bd_zero_b12 = run_btub_shielding_case(0.0, 1.0);
+  const ProphageHazardBreakdown bd_mid_b12 = run_btub_shielding_case(3.0e-7, 1.0);
+  const ProphageHazardBreakdown bd_high_b12 = run_btub_shielding_case(1.0e-3, 1.0);
+  const ProphageHazardBreakdown bd_no_btub = run_btub_shielding_case(0.0, 0.0);
 
   assert(bd_zero_b12.theta_nuc > 0.0);
   assert(bd_zero_b12.h_nuclease > 0.0);
@@ -206,9 +210,9 @@ void BtuB_B12_ShieldingAttenuation_Ge99Pct() {
   assert(bd_no_btub.h_nuclease == 0.0);
 
   // Verify b12_free_fraction / corrinoid_analog_kd_ratio scaling vs explicit override
-  const ProphageHazardBreakdown bd_scaled = run_case(1.0e-3, 1.0, 0.1, 2.0, -1.0);
+  const ProphageHazardBreakdown bd_scaled = run_btub_shielding_case(1.0e-3, 1.0, 0.1, 2.0, -1.0);
   const ProphageHazardBreakdown bd_equiv_override =
-      run_case(0.0, 1.0, 1.0, 1.0, 1.0e-3 * 0.1 / 2.0);
+      run_btub_shielding_case(0.0, 1.0, 1.0, 1.0, 1.0e-3 * 0.1 / 2.0);
   assert(std::abs(bd_scaled.theta_nuc - bd_equiv_override.theta_nuc) <= 1.0e-15);
   assert(std::abs(bd_scaled.h_nuclease - bd_equiv_override.h_nuclease) <= 1.0e-15);
 
@@ -299,44 +303,46 @@ void GroupB_FepA_SiderophoreCompetition() {
   std::cout << "  GroupB_FepA_SiderophoreCompetition: PASSED\n";
 }
 
+std::pair<Real, Real> eval_cross_induction_rate(
+    Real b12_conc, Real source_rate, Real btuB_expr, bool with_immunity) {
+  SimulationConfig cfg = make_unit_base_config(9313);
+  cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
+  cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  set_uniform_species(sim, species::B12, b12_conc);
+
+  Agent a = make_center_agent(sim, 1, false);
+  a.receptor_expr[static_cast<size_t>(to_underlying(ReceptorType::BtuB))] = btuB_expr;
+  if (with_immunity) {
+    BICluster imm = PlasmidLibrary::colicin_E2();
+    imm.immunity_binding_affinity = 0.25;
+    a.genome.bi_loci.push_back(imm);
+  }
+  sim.agents().push_back(std::move(a));
+
+  const Vec3 burst_pos = {34.0e-6, 30.0e-6, 20.0e-6};
+  sim.add_toxin_burst(
+      make_nuclease_burst(ReceptorType::BtuB, burst_pos, source_rate));
+  sim.qssa().solve_all_bacteriocin_fields(
+      sim.agents(), sim.toxin_bursts(), 0.0, sim.config().chem_env.protease,
+      sim.advection(), sim.chemical_field(), nullptr, false);
+
+  const Real conc =
+      sim.qssa().sampled_nuclease_conc(0, ReceptorType::BtuB);
+  FixBacteriocin fix(sim, cfg.fixes.bacteriocin);
+  const Real rate = fix.nuclease_cross_induction_rate(sim.agents()[0], 0);
+  return std::pair<Real, Real>{conc, rate};
+}
+
 void FixBacteriocin_CrossInduction_BtuBShielded() {
   // Verify locked default sos_cross_induction_rate_per_occ = 5.0e-4 s^-1
   BacteriocinConfig default_bcfg;
   assert(std::abs(default_bcfg.sos_cross_induction_rate_per_occ - 5.0e-4) <= 1.0e-18);
 
-  const auto eval_cross_rate = [](Real b12_conc, Real source_rate,
-                                  Real btuB_expr, bool with_immunity) {
-    SimulationConfig cfg = make_unit_base_config(9313);
-    cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
-    cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
-    InputParser::finalize_config(cfg);
-
-    Simulation sim;
-    sim.init(cfg);
-    set_uniform_species(sim, species::B12, b12_conc);
-
-    Agent a = make_center_agent(sim, 1, false);
-    a.receptor_expr[static_cast<size_t>(ReceptorType::BtuB)] = btuB_expr;
-    if (with_immunity) {
-      BICluster imm = PlasmidLibrary::colicin_E2();
-      imm.immunity_binding_affinity = 0.25;
-      a.genome.bi_loci.push_back(imm);
-    }
-    sim.agents().push_back(std::move(a));
-
-    const Vec3 burst_pos = {34.0e-6, 30.0e-6, 20.0e-6};
-    sim.add_toxin_burst(
-        make_nuclease_burst(ReceptorType::BtuB, burst_pos, source_rate));
-    sim.qssa().solve_all_bacteriocin_fields(
-        sim.agents(), sim.toxin_bursts(), 0.0, sim.config().chem_env.protease,
-        sim.advection(), sim.chemical_field(), nullptr, false);
-
-    const Real conc =
-        sim.qssa().sampled_nuclease_conc(0, ReceptorType::BtuB);
-    FixBacteriocin fix(sim, cfg.fixes.bacteriocin);
-    const Real rate = fix.nuclease_cross_induction_rate(sim.agents()[0], 0);
-    return std::pair<Real, Real>{conc, rate};
-  };
+  const auto& eval_cross_rate = eval_cross_induction_rate;
 
   // Sub-Kd regime: slope ~ 5.0e-4 / 5.0e-7 = 1.0e3 s^-1/(mol/m^3) when B12 = 0
   const auto [c_low, r_low] = eval_cross_rate(0.0, 1.0e-25, 1.0, false);
@@ -371,6 +377,30 @@ void FixBacteriocin_CrossInduction_BtuBShielded() {
 
   std::cout << "  FixBacteriocin_CrossInduction_BtuBShielded: PASSED (attenuation="
             << attenuation * 100.0 << "%)\n";
+}
+
+void expect_config_error(std::string_view content,
+                         std::string_view required_substr,
+                         bool is_json) {
+  const std::string base = gutibm::resolve_test_h5_path(
+      "GUTIBM_TEST_S03_LEGACY_CFG",
+      is_json ? "s03_legacy_test_json" : "s03_legacy_test_cfg");
+  const std::filesystem::path tmp_path =
+      base + (is_json ? ".json" : ".cfg");
+  {
+    std::ofstream out(tmp_path);
+    out << content;
+  }
+  bool threw = false;
+  try {
+    (void)InputParser::parse(tmp_path.string());
+  } catch (const ConfigError& e) {
+    const std::string msg = e.what();
+    threw = msg.find(required_substr) != std::string::npos;
+  }
+  std::error_code ec;
+  std::filesystem::remove(tmp_path, ec);
+  assert(threw);
 }
 
 void DimensionalSeparation_RosVsNuclease() {
@@ -426,28 +456,6 @@ void DimensionalSeparation_RosVsNuclease() {
                                   + bd_a.h_ros + bd_a.h_exogenous)) <= 1.0e-18);
 
   // 3. Fail-closed legacy key rejection in BOTH flat-key and JSON parsers
-  const auto expect_config_error = [](const std::string& content,
-                                      const std::string& required_substr,
-                                      bool is_json) {
-    const std::filesystem::path tmp_path =
-        std::filesystem::temp_directory_path()
-        / (is_json ? "gutibm_s03_legacy_test.json"
-                   : "gutibm_s03_legacy_test.cfg");
-    {
-      std::ofstream out(tmp_path);
-      out << content;
-    }
-    bool threw = false;
-    try {
-      (void)InputParser::parse(tmp_path.string());
-    } catch (const ConfigError& e) {
-      const std::string msg = e.what();
-      threw = msg.find(required_substr) != std::string::npos;
-    }
-    std::error_code ec;
-    std::filesystem::remove(tmp_path, ec);
-    assert(threw);
-  };
 
   expect_config_error("prophage.ros_damage_weight: 1.0\n",
                       "prophage.ros_hazard_scale", false);
@@ -513,11 +521,17 @@ void SosAndProphage_TelemetryReconciliation_Le5Pct() {
       "GUTIBM_TEST_S03_TELEMETRY_H5", "s03_telemetry");
   struct FileGuard {
     std::string path;
+    explicit FileGuard(std::string p) : path(std::move(p)) {}
+    FileGuard(const FileGuard&) = delete;
+    FileGuard& operator=(const FileGuard&) = delete;
+    FileGuard(FileGuard&&) = delete;
+    FileGuard& operator=(FileGuard&&) = delete;
     ~FileGuard() {
       std::error_code ec;
       std::filesystem::remove(path, ec);
     }
-  } cleaner{h5_path};
+  };
+  const FileGuard cleaner{h5_path};
   cfg.hdf5.enabled = true;
   cfg.hdf5.filename = h5_path;
   cfg.hdf5.schedule.summary = 1;
