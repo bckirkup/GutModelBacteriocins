@@ -51,6 +51,16 @@ Always create a separate build dir per configuration; reconfiguring an existing
 CMake cache with a different `CMAKE_CXX_COMPILER` or `HDF5_ROOT` silently keeps
 stale objects.
 
+## Current test inventory snapshot (2026-12-19)
+
+Measured from `ctest -N` with MPI+HDF5 enabled: 189 registered tests total;
+133 `unit`-labelled, 131 fast unit (`-L unit -LE slow`), 38
+`integration`-labelled (28 excluding GPU-labelled overlap), 7 `slow`, 12 `mpi`,
+26 `gpu`, 3 `benchmark`, 2 `openmp`, 15 `hdf5`, 3 `science`, and 1 `diagnostic`. Counts overlap
+by design because tests carry multiple labels. Python collection is 537 tests:
+533 non-integration and 4 integration. Compare target-name sets when the tree
+changes; raw totals drift as shards are added.
+
 ## Preexisting Test Failures
 
 The Devin VM's OpenMPI cannot initialize: `libhwloc` hits an integer
@@ -69,12 +79,14 @@ branches — do not attribute these to code changes:
 | `mpi_multi_rank` | Numerical exception | MPI init failure cascade |
 | `mpi_four_rank` | Numerical exception | MPI init failure cascade |
 
-As of the merge of PR #308 the observed OpenMPI-build baseline is **86/94 CTest
+As of the merge of PR #308 the observed OpenMPI-build baseline was **86/94 CTest
 passed, 8 failed, 18 `gpu`-labelled Skipped**, with exactly the eight targets
-above failing. `config_diversity` and `openmp_parity` now PASS — treat any
-movement in those two (or any other fingerprint-style target) as a candidate
-regression and confirm against `M^1` before judging. The test count grows over
-time; compare the *set of failing target names*, not the raw pass count.
+above failing. That is a historical environment-specific baseline, not the
+current inventory (189 registered CTest targets / 26 GPU-labelled as of
+2026-12-19). `config_diversity` and `openmp_parity` passed in that baseline —
+treat movement in those two (or any other fingerprint-style target) as a
+candidate regression and confirm against `M^1` before judging. Compare the *set
+of failing target names*, not raw pass counts.
 
 The OpenMPI breakage also means the OpenMPI-linked `gut_ibm` binary cannot run
 **even on a single rank** (`orte_ess_init` / "Unable to start a daemon on the
@@ -213,9 +225,10 @@ cd python && PYTHONPATH=$PWD $VENV -m pytest tests/ -m "not integration" -q
 PYTHONPATH=$PWD $VENV -c "import gut_ibm_tools; print(gut_ibm_tools.__file__)"
 ```
 
-Python tests: 280 test functions across `python/tests/` (most non-integration;
-integration-marked tests live in `test_batch_runner.py`, `test_gpu_cost_benefit.py`,
-`test_gpu_precision.py`, and `test_hdf5_writer_roundtrip.py`).
+Python tests: measured collection on 2026-12-19 is 537 total, with 533
+non-integration and 4 integration-marked. Integration marks are concentrated in
+batch-runner/GPU/HDF5 round-trip coverage; use pytest collection output rather
+than source grep counts because fixtures and parametrization expand test cases.
 
 ## Language standard: C++20, not C++23
 
@@ -318,6 +331,12 @@ When modifying exception types or enum conversions, verify at runtime, not just 
 - **`to_underlying()` polyfill:** Run `test_receptor`, `test_iron_fallback` — these use enum-to-int in biological computations where wrong values produce wrong outcomes
 - **Python RNG:** Verify determinism with same seed and divergence with different seeds
 
+## Exact time-series extraction
+
+Console progress formatting rounds displayed `t=` enough to collapse late
+per-minute rows. For exact step/time extraction use integer step index times the
+fixed configured `bio_dt`, or HDF5 metadata, not printed console time strings.
+
 ## Devin Secrets Needed
 
 None — all testing is local. No external services or credentials required.
@@ -370,11 +389,12 @@ backward-Euler solves, so it cannot by itself drive a cell negative. Consequence
   *every* radius (contrast inert); only around 1000 agents with `mu_max≈5.5e-3`
   does it fall below 1 enough to compare. Sweep agent count and `mu_max` to find
   a non-degenerate regime **before** asserting a contrast.
-- Do **not** create scarcity by lowering `carbon_boundary_conc` far below the
-  hard-coded 5.0e-3 initial concentration (`input_parser.cpp:163`, there is no
-  carbon initial-conc key). That imposes a huge artificial boundary/initial
-  gradient, fills the field with negatives and can invert the result you are
-  testing. Raise demand instead.
+- Do **not** create scarcity by lowering `carbon_boundary_conc` while leaving a
+  much higher initial bulk concentration. That imposes a huge artificial
+  boundary/initial gradient and can invert the result you are testing.
+  `carbon.initial_conc` now exists (Track D PR-D2), so set boundary/feed and
+  initial concentrations explicitly; prefer raising demand over creating an
+  unintended boundary artefact.
 - Compare radii against the **voxel vs support-sphere mass scale**: a 2 µm voxel
   holds ~4e-20 mol carbon at 5e-3, while a 10 µm sphere holds ~2.1e-17 mol
   (~520 voxels). Per-agent per-step demand must sit between those to be
@@ -390,16 +410,24 @@ divergence. More robust comparisons: the minimum concentration field, and
 physical domain and compare how much each moves). A physical-radius support
 should move less across resolutions than voxel-local deposition.
 
-### Known pre-existing negative-concentration behaviour (do not blame a PR)
+### Historical negative-concentration observations (pre-PR-A1; re-measure before reuse)
 
-- With `oxygen.delivery_uptake_enabled=true`, oxygen goes substantially negative
-  (order −1e-5 against a 5.5e-5 epithelial scale, over half the cells) at
-  **both** radius 10 µm and radius 0.0, and not at all when the flag is off.
-- Under high carbon stress, carbon also goes negative at both radii.
-- Retries fire and `delivery_reduction_*` is nonzero yet negatives persist, so
-  the retry/reduction machinery does not guarantee positivity.
-Always run the radius-0.0 (or feature-off) control before reporting negativity
-as a regression.
+The observations below predate the Track A PR-A1 stiff-sink coupled oxygen
+solver and must not be reported as current behavior without rerunning:
+
+- With `oxygen.delivery_uptake_enabled=true`, oxygen went substantially negative
+  (order −1e-5 against a 5.5e-5 epithelial scale, over half the cells) at both
+  radius 10 µm and radius 0.0, and not at all when the flag was off.
+- Under high carbon stress, carbon also went negative at both radii.
+- Retries fired and `delivery_reduction_*` was nonzero yet negatives persisted.
+
+PR-A1 added an automatically activated coupled z-column oxygen solver for stiff
+VBF delivery regimes, with negative-O2 excursion counting and host fallback for
+unsupported GPU paths. The intended stiff-path excursion count is zero, but that
+is a solver-contract claim requiring the relevant current CTest/evidence, not a
+retroactive rewriting of older measurements. Always run the radius-0.0 or
+feature-off control and state the execution SHA before calling negativity a
+regression.
 
 ### Config rejection ergonomics
 

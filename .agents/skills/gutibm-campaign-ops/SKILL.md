@@ -267,7 +267,7 @@ independently:
   URIs, sizes, and hashes only.
 - Do not place secrets in status artifacts or fork records.
 
-## Current campaign state
+## Current campaign state (2026-12-19)
 
 Do not duplicate the measured calibration inventory or fork choices here:
 
@@ -276,9 +276,36 @@ Do not duplicate the measured calibration inventory or fork choices here:
 - [`docs/CARBON_BUDGET.md`](../../../docs/CARBON_BUDGET.md) contains the nutrient
   and epithelial-boundary audit.
 - [`docs/PRE_SUBMISSION_CHECKLIST.md`](../../../docs/PRE_SUBMISSION_CHECKLIST.md)
-  from PR #243 lists the real MPI, GPU, AWS, Spot, and campaign-duration checks
-  that CI cannot establish.
+  lists the real MPI, GPU, AWS, Spot, and campaign-duration checks that CI
+  cannot establish.
+- [`docs/MULTISCALE_REDESIGN_TRACKS.md`](../../../docs/MULTISCALE_REDESIGN_TRACKS.md)
+  is the current implementation/validation boundary for Track A/D and links the
+  December readouts.
+
+December campaign facts to preserve:
+
+- ADV-013 is a frozen pre-audit design and its Batch execution was intentionally
+  not launched. Do not treat it as approved campaign state; re-audit the
+  operating envelope and protocol against the current post-PR-A4b/A5 tree first.
+- Prophage Core v2 has exactly 188 completed `vivo_core` outputs in the partial
+  readout, with sparse/non-contiguous array completion. Join S3 outputs back to
+  manifest indices/cells; never infer coverage from contiguous index ranges or
+  treat missing arms as biological zeros.
+- A digest-pinned image is not durable if only a mutable tag protects it from
+  retention. Require a campaign-specific permanent tag attached to the exact
+  digest and validate that tag before submission.
+- Runtime images can omit shell utilities such as `jq`; validate retention and
+  parsing logic in the executing image, preferring Python stdlib parsing where
+  possible.
+- `GUTIBM_GIT_SHA` is baked in at build time and becomes `<sha>-dirty` when the
+  build worktree is dirty. Committing the same files afterward does not repair
+  provenance; build evidence images from a clean checkout of the intended SHA.
+- `submit_core_factorial.py` uploads inputs serially; large campaigns may need
+  a reviewed parallelization change rather than ad-hoc operator monkeypatching.
+- Open issue #446 tracks the still-missing automated campaign storage index.
 
 Before authorizing a campaign action, combine the durable-artifact evidence
-above with the fork record and the external checks in the pre-submission
-checklist.
+above with the fork record, the pre-submission checklist, and the current
+experimental boundary document. Submission, cancellation, queue repointing,
+capacity widening, or On-Demand fallback still requires explicit user
+authorization immediately before execution.

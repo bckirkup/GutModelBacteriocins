@@ -13,8 +13,9 @@ framework philosophy with MPI domain decomposition and HDF5 I/O.
 
 1. Read `.agents/skills/gut-ibm/SKILL.md` for build commands, test inventory, config keys, and Fix registration workflow.
 2. Skim `docs/MECHANISMS.md` before editing any Fix module.
-3. Before editing I/O, tests, or randomness, read `.agents/skills/sonarqube-gutibm/SKILL.md` (and the C++/Python sub-skills as needed).
-4. Check **Known Bugs & Landmines** below before debugging unexpected behavior.
+3. Read `docs/MULTISCALE_REDESIGN_TRACKS.md` before using or editing Layer-2/3 Option-B, PatchTableV2, microscopy-forward-operator, or Track-D in-vitro surfaces.
+4. Before editing I/O, tests, or randomness, read `.agents/skills/sonarqube-gutibm/SKILL.md` (and the C++/Python sub-skills as needed).
+5. Check **Known Bugs & Landmines** below before debugging unexpected behavior.
 
 ## Setup
 
@@ -69,10 +70,10 @@ cd python && pytest tests/ -v -m "not integration"
 ### Timestep modules (do not reorder casually)
 
 ```
-pre_step → biology (all Fixes compute) → chemistry (QSSA toxins + implicit nutrient diffusion) → physics (advection + mechanics) → post_step → MPI migrate → washout → cleanup
+pre_step → biology (all Fixes compute) → chemistry (QSSA toxins + implicit nutrient diffusion + post_chemistry hooks) → physics (advection/motility + dual-zone mucus barrier + mechanics) → post_step → optional Track-D global mixing → MPI migrate → late Layer-2 hook → culture dilution → mucus turnover/washout → cleanup/reconcile
 ```
 
-Chemical transport is applied once per biological step. Toxins use instantaneous QSSA; nutrient reactions are followed by L-stable backward-Euler directional diffusion at `bio_dt` (60 s default).
+Chemical transport is applied once per biological step. Toxins use instantaneous QSSA; nutrient reactions are followed by L-stable backward-Euler directional diffusion at `bio_dt` (60 s default). Track-D mixing uses the deterministic stream derived from simulation seed, rank, and step before toxin-exposure reconciliation.
 
 ## Key Files
 
@@ -85,8 +86,8 @@ Chemical transport is applied once per biological step. Toxins use instantaneous
 | `src/diffusion/` | Green's function, QSSA solver, Barnes-Hut octree |
 | `src/fixes/fix_registry.cpp` | Fix plugin registration and factory |
 | `src/genome/plasmid.cpp` | Plasmid library (`ColE1`, `ColB`, …) |
-| `src/layer2/` | Spec 13 Layer-2 `MucusSegment`, patch table, live-patch re-entry, perturbation pulses |
-| `src/layer3/` | Spec 13 Layer-3 `ColonicChain` and `LumenCompartment` multi-segment colon dynamics |
+| `src/layer2/` | Spec 13/Option-B Layer-2 `MucusSegment`, legacy `PatchTable`, `PatchTableV2`, 2D lattice/genotype-aware ecology, live-patch re-entry, perturbation pulses, lean microscopy snapshots |
+| `src/layer3/` | Spec 13/Option-B Layer-3 `ColonicChain`, `LumenCompartment`, regional interface contract, exact chain checkpoint restart |
 | `src/io/input_parser.cpp` | JSON + legacy flat-key config parser |
 | `src/io/hdf5_writer.cpp` | Parallel HDF5 output + genome/RNG checkpoint groups |
 | `src/io/hdf5_reader.cpp` | Checkpoint restart snapshots + RNG replay |
@@ -94,7 +95,9 @@ Chemical transport is applied once per biological step. Toxins use instantaneous
 | `docs/EXTERNAL_AUDIT_2026-08.md` | External audit claims, per-claim verdicts, and the decisions taken |
 | `docs/GPU_COST_BENEFIT_2026-08.md` | Measured T4 cost/benefit per uptake mode and scale, with raw records under `bench_results/` |
 | `docs/GPU_PRECISION_CAMPAIGN_2026-09.md` | Host/device outcome interchangeability (p1 precision + 1440-step agent-dense science arm) and speedup vs agent load, records under `bench_results/gpu_precision_2026-09/` |
-| `docs/SPEC13_MULTISCALE.md` | Layer-2/Layer-3 multiscale architecture, live physics, and occupancy readouts |
+| `docs/MULTISCALE_REDESIGN_TRACKS.md` | Canonical Track A/D implementation state, validation boundaries, and December 2026 measured readouts |
+| `docs/SPEC13_MULTISCALE.md` | Historical/adjudicated Spec 13 text plus current implementation status pointers |
+| `docs/ADVISORY_FORWARD_OPERATORS.md` | Typed assay forward operators, unit/denominator separation, microscopy/detection/hierarchy rules |
 | `docs/SPEC14_PROPHAGE_MODULE.md` | Spec 14 temperate prophage carriage, Hill induction, virion PDE, and presets |
 | `docs/QSSA_TRANSIENT_BOUNDS.md` | QSSA vs transient PDE error bounds (`qssa_transient_bounds` CTest) |
 | `python/gut_ibm_tools/` | HDF5 reader, analysis, validation, visualization, pellet/FISH observation, typed assay forward operators (`forward_ops/`), checkpoint analyze CLI |
@@ -119,6 +122,9 @@ Chemical transport is applied once per biological step. Toxins use instantaneous
 - **BI Locus**: Bacteriocin-Immunity genetic region subject to recombination
 - **Method of Images**: Boundary condition technique for diffusion kernels
 - **MPS (Mating-Pair Stabilization)**: Shear-dependent HGT probability
+- **Layered mechanism execution**: full Layer-1 Fixes, reduced tabulated Layer-2/3 ecology, live-patch audit slots, and Python forward operators are separate layers; identify which layer executes the mechanism before designing a campaign
+- **PatchTableV2**: basal-area-normalized locked-physics surrogate format; shipped schema/loader are not proof of a calibrated production table
+- **Track D assay controls**: opt-in chemostat/filtrate/mixing/secondary-carbon knobs for in-vitro emulation, not physiological defaults
 
 ## Known Bugs & Landmines
 
@@ -126,6 +132,11 @@ Resolved landmines live in `docs/LANDMINES_ARCHIVE.md` (same table format plus a
 
 | Issue | Status | Notes |
 |-------|--------|-------|
+| **PatchTableV2 production artifact is absent** | Open | The schema, loader/interpolator, lattice/genotype-aware integration, and 180-job calibration generator/reducer are shipped, but `data/` contains only `patch_table_v2_schema.json`, not a calibrated table. `use_patch_table_v2=true` must fail closed without `patch_table_v2_path`; `allow_reference_patch_table_v2=true` is a test/reference escape, never validation evidence. |
+| **Reduced tabulated ecology is not the Layer-1 bacteriocin mechanism** | Open modelling boundary | Genotype-aware PatchTableV2 executes a receptor-competitive reduced colicin/SOS kernel over inner/outer/pool populations. Explicit `fix_bacteriocin`/QSSA/`fix_receptor` mechanism keys remain dead knobs in a purely tabulated segment/chain and fail closed; use live audit patches when the question depends on the full mechanism chain. |
+| **Layer-3 output and longitudinal scope remain narrower than the physics interface** | Open | Chain checkpoints and inner/outer stratum exports now exist, but CSV timeseries are regional aggregates rather than a per-strain census, stool is cumulative boundary flux rather than a lineage-resolved compartment, non-live luminal acid inhibition is unconditional, and no executable host immigration/de novo mutation path was present in the ADV-014 configuration. See `experiments/adv014_longitudinal_layer3/LONGITUDINAL_LAYER3_READOUT.md`. |
+| **December readouts are execution-SHA-bound** | Open documentation practice | ADV-013, multiscale diagnostics, ADV-014, and ADV-015 were measured at different SHAs. Several ADV-013 capability statements predate PR-A4b/A5 and are obsolete (notably live-slot checkpointing). Do not copy parser, checkpoint, or observability limitations into a new design without checking current source. Canonical current boundary: `docs/MULTISCALE_REDESIGN_TRACKS.md`. |
+| **Track D knobs are assay controls, not physiological defaults** | Guardrail | Bulk carbon/carbon2 chemostat, global position mixing, exogenous filtrate, growth multipliers, and bacteriocin dilution washout are strictly opt-in in-vitro surfaces. Do not enable them in mucosal/host-scale runs as hidden parameter changes; describe them as assay approximations in provenance. |
 | **Shipped ROS/uptake defaults after the delivery/ROS campaign** | Partially decided | `oxygen.k_ROS` now ships as `0.0`, so the ambient ROS mortality path is retired by default while remaining available through an explicit positive coefficient. `oxygen.ros_driver=ambient` and `metabolism.uptake_limit=none` remain shipped; explicit GPU delivery is permitted via device delivery (`device_delivery`) or host-forced delivery (`host_forced_delivery`) recorded in `/run_provenance/chemistry_placement`, and agent-side delivery prepare/commit + funded respiration now run on CUDA (PR #490, `docs/CUDA_DELIVERY_PARITY.md`). The remaining open decision is whether and how to enable funded uptake/ROS defaults after benchmark evidence. |
 | GPU portability | Open, cost/benefit measured | Production chemistry + mechanics + delivery metabolism + prophage hazard/adsorption + device-resident FMM far-field (both local-expansion and direct GPU octree multipole traversal across replicated and slab layouts, #159) on GPU; CDI corpse participation is parity-preserving through a shared host/device predicate; multi-GPU NCCL not wired. Device coverage is evidenced only by the T4 CI job. Post-fix T4 at 500x500x50 with OpenMP: device chemistry is 1.91x faster than host for `uptake_limit=none` and 2.86x end-to-end at 1e5 agents — the earlier 1.29x 'regression' was host-device marshalling, since removed. Device-resident stepping (#408/#409/#480, PR #493) keeps `d_conc_` and `d_reac_` on device across consecutive GPU steps (eliminating full-grid `step_conc_upload`, `chem_diffusion_result`, `qssa_toxin_host_sync`, and `chem_reactions` transfers between output dumps) and routes unavoidable staging through RAII `PinnedHostBuffer<T>` (`cudaMallocHost` with pageable fallback), reporting `h2d_bytes`, `d2h_bytes`, and `pinned_staging_active` in `GpuProfile` and `/run_provenance/`. Full-matrix T4 wall-clock remeasurement awaits the next `g4dn.xlarge` Batch pass. See `docs/GPU_COST_BENEFIT_2026-08.md`. |
 | Large-scale MPI scaling | Partial | `mpi_four_rank` CTest (`mpirun -np 4`, includes periodic-x ring); manual `mpirun -np 8+` on HPC |
@@ -146,22 +157,23 @@ When writing tests that involve plasmids, use **`ColE1`/`ColB`** (legacy `colici
 
 ### C++ (CTest)
 
-**Fast unit (`ctest -L unit -LE slow`):** 118 targets covering spatial hash, Green's functions, Neumann image series & wall-normal drift (13 shards + `wall_normal_peclet`), Robin lumen BC (18 shards), agent/plasmid, iron fallback, octree, FMM (11 fast shards + `benchmark_100k_sources`), qssa stoichiometry, QSSA transient bounds (`qssa_transient_bounds`), metabolism, chemical field memory guard (`chemical_field_memory_guard`), conjugation, z-gradient, nutrient diffusion, domain decomp, acetate/MetE, protease decay, oxygen gradient, O₂ growth boost, mucin liberation, units & stoichiometry (`vbf_mucin_stoichiometry`), peristaltic advection, ethanolamine, adaptive dt, agent transfer pack/unpack, fix registry, input parser, config ingestion (every parser key is tracked into `SimulationConfig`), bacteriocin, receptor, temperate prophage (`prophage`), mutation, fur, cdi, motility, quorum sensing, immigration, uptake limitation, delivery support cache concurrency, mechanics participation, HDF5 fail-closed, Spec 13 Layer-2 (`layer2_segment`, `layer2_reentry` 3 shards) and Layer-3 (`layer3_chain`), and AWS/ops helper scripts.
+**Fast unit (`ctest -L unit -LE slow`):** 131 targets (measured `ctest -N` inventory, 2026-12-19; 133 `unit`-labelled total before excluding slow). Coverage includes spatial hash, Green's functions, wall-normal Peclet kernels, Robin/lumen boundaries, agent/plasmid, octree/FMM, QSSA stoichiometry/transient bounds, metabolism and maintenance, memory guards, conjugation, nutrient diffusion, oxygen gradients and stiff-sink positivity (`layer1_o2_positivity`), acetate/MetE, protease decay, mucin/VBF stoichiometry, peristaltic advection, ethanolamine, adaptive dt, agent transfer, fix registry, input parser/config ingestion, bacteriocin/receptor/prophage, mutation/Fur/CDI/motility/quorum sensing, immigration, uptake limitation, delivery concurrency, mechanics participation, HDF5 fail-closed, Track-D assay controls (`bulk_chemostat`, `secondary_carbon`, `bacteriocin_dilution_washout`, `layer1_col05_col06`), Spec-13 Layer-2/3 legacy surfaces, Track-A Option-B surfaces (`patch_table_v2`, `layer2_lattice_colicin`, `segment_microscopy_io`, `layer3_interface_contract`), and AWS/ops helper scripts.
 
-**Slow unit:** mechanics, immunity escape.
+**Slow unit:** 7 `slow`-labelled targets, including mechanics and immunity-escape variants.
 
-**Integration (`ctest -L integration`):** 34 targets covering smoke (end-to-end biology), config diversity (fixture/example fingerprints must differ), feature combinations, mechanism wiring (cross-spec mass-balance + directional coupling; see `docs/WIRING_AUDIT.md`), toxin sentinel, temperate prophage (`prophage`), population-scale delivery resolution (`uptake_limit_population_resolution`), maintenance carbon funding, HDF5 round-trip/checkpoint/restart/RNG-replay (`hdf5_rng_replay`)/schedule/compression/live-agents/graceful-shutdown/summary-events, MPI, GPU integration, and washout trap long-horizon regression (`washout_trap`, issue #160).
+**Integration (`ctest -L integration`):** 38 labelled targets total, 28 when GPU-labelled tests are excluded. Coverage includes smoke (end-to-end biology), config diversity, feature combinations, mechanism wiring, toxin sentinel, temperate prophage, uptake/delivery resolution, maintenance carbon funding, HDF5 round-trip/checkpoint/restart/RNG replay/fork fixtures/schedule/compression/live agents/graceful shutdown/summary events, MPI integration, and washout-trap long-horizon regression.
 
-**MPI:** `mpi_multi_rank` (`mpirun -np 2`), `vbf_mucin_stoichiometry_mpi` (`mpirun -np 2`), `mpi_four_rank` (`mpirun -np 4`), `mpi_gpu_multi_rank` (2-rank + `gpu_enabled`), `cuda_aware_mpi_reaction` (CUDA-aware device Allreduce when available), `hdf5_roundtrip_parallel`, `hdf5_checkpoint_parallel`, `vbf_density_replicated_mpi`, `vbf_density_replicated_serial`.
+**MPI:** 12 `mpi`-labelled targets, including `mpi_multi_rank` (`mpirun -np 2`), `vbf_mucin_stoichiometry_mpi`, `mpi_four_rank` (`mpirun -np 4`), GPU/MPI combinations, CUDA-aware reaction reduction, parallel HDF5 round-trip/checkpoint, RNG-fork fixtures, and replicated/serial VBF density controls.
 
-**OpenMP:** `openmp_parity` + `delivery_support_cache_race` + `scripts/compare_openmp_parity.sh` (serial vs OpenMP deterministic + stochastic toxin-kill fingerprints)
+**OpenMP:** 2 labelled targets (`openmp_parity` and `delivery_support_cache_race`) plus `scripts/compare_openmp_parity.sh` for deterministic and stochastic toxin-kill fingerprints.
 
-**GPU (CUDA job — 25 `gpu`-labelled targets):** `greens_function_gpu`, `gpu_diffusion`,
+**GPU (CUDA job — 26 `gpu`-labelled targets):** `greens_function_gpu`, `gpu_diffusion`,
 `gpu_chemical_field`, `gpu_residency_audit`, `gpu_reaction_residency`,
 `gpu_feature_combinations`, `gpu_production_path`,
 `gpu_smoke`, `gpu_reproducibility`, `gpu_scaling_benchmark`,
 `qssa_gpu_parity`, `gpu_fmm_parity`, `neumann_image_series_gpu`, `robin_lumen_gpu`,
-`gpu_toxin_burst_parity`, `gpu_toxin_source_clearing`, `gpu_nutrient_feedback`,
+`gpu_toxin_burst_parity`, `gpu_toxin_burst_parity_no_conc_residency`,
+`gpu_toxin_source_clearing`, `gpu_nutrient_feedback`,
 `gpu_metabolism_fur`, `gpu_uptake_limit`, `gpu_prophage_parity`,
 `spatial_hash_gpu_csr`, `mechanics_gpu_parity`, `gpu_kernel_units`,
 `mpi_gpu_multi_rank`, and `cuda_aware_mpi_reaction`, plus
@@ -193,7 +205,7 @@ or `"warn"`) and emitting a rank-0 diagnostic recommending
 
 ### Python (pytest in CI)
 
-`python-lint` job runs `ruff check`, import smoke, and `pytest tests/ -m "not integration"`. Coverage (280 test functions across `python/tests/`) includes HDF5 reader, analysis & division-wave estimators, validation regression helpers, FISH and fecal-pellet observation models (#25, #474), colony/spatial stats, transport metrics, batch runner, and AWS Batch helpers.
+`python-lint` job runs `ruff check`, import smoke, and `pytest tests/ -m "not integration"`. Measured collection on 2026-12-19 is 537 tests total: 533 non-integration and 4 integration. Coverage includes HDF5 reader, analysis & division-wave estimators, validation regression helpers, FISH/pellet observation models, typed forward operators and PatchTableV2 schema/reducer helpers, colony/spatial stats, transport metrics, batch runner, campaign/readout scripts, and AWS Batch helpers.
 
 ### CI jobs (`.github/workflows/ci.yml` + `gpu-device-tests.yml`)
 
@@ -274,7 +286,8 @@ or `"warn"`) and emitting a rank-0 diagnostic recommending
 | BtuB/B12 decoupling | `metabolism.b12_growth_essential` (default `true`; set `false` to decouple B12 growth limitation from BtuB receptor competition) |
 | Wall-normal Peclet QSSA | `qssa.drift_envelope_policy` (`warn`/`error`/`allow`/`auto`), `qssa.peclet_z_threshold` (`0.05`), `qssa.drift_correction` — see `docs/NEUMANN_WALL_NORMAL_DRIFT.md` |
 | Chemical memory guard | `memory.max_host_chemical_gb` (`0.0` = 90% available RAM) and `memory.replicated_oom_policy` (`error`/`auto_slab`/`warn`) |
-| Multiscale Layer 2 / Layer 3 (Spec 13) | `layer2.*` (including `live_physics_mode`, `live_inherit_oxygen`, `live_align_patch_table_delivery`, `audit.patch_indices`, perturbation pulses) and `layer3.*` — see `docs/SPEC13_MULTISCALE.md` |
+| In-vitro Track D controls | `carbon.bulk_chemostat_mode`, `carbon2.*`, `initial_population.async_cell_cycle`, `culture.dilution_rate`, `culture.mix_positions_each_step`, `initial_strains[].growth_rate_multiplier`, `initial_strains[].can_utilize_carbon2`, `bacteriocin.couple_dilution_washout`, `bacteriocin.exogenous_conc.*` — see `docs/MULTISCALE_REDESIGN_TRACKS.md` |
+| Multiscale Layer 2 / Layer 3 (Spec 13 + Option B) | `layer2.*` (`live_physics_mode`, `audit.patch_indices`, pulses, `inner_penetration`/`outer_retention`, lattice, PatchTableV2, genotype-aware tabulated ecology, dual-zone stratum), `layer3.*` interface-contract keys, and top-level `mucus_dualzone.*` — see `docs/MULTISCALE_REDESIGN_TRACKS.md` and `docs/SPEC13_MULTISCALE.md` |
 | Temperate prophage (Spec 14) | `prophage.enabled` + carriage/Hill induction/virion keys in `docs/SPEC14_PROPHAGE_MODULE.md` and `docs/PARAMETERS.md` (presets in `examples/prophage_presets/`) |
 | GPU | `gpu_enabled` in input JSON (CUDA build required) |
 | Immigration | `immigration.enabled` plus `immigration.count`, `strain_index`, placement and schedule keys; pulse `step` is relative to run start |
@@ -297,6 +310,8 @@ Full parameter docs: `docs/PARAMETERS.md`.
 - `docs/AWS_BATCH.md` — AWS Batch Spot + CUDA deployment + Phase Observability
 - `docs/MULTI_SCALE_EXPERIMENTATION.md` — nested short/small vs host-scale experiment ladder
 - `docs/SPEC13_MULTISCALE.md` — Layer-2/Layer-3 multiscale colon simulation reference
+- `docs/MULTISCALE_REDESIGN_TRACKS.md` — canonical Track A/D implementation state and validation boundaries
+- `docs/ADVISORY_FORWARD_OPERATORS.md` — typed assay forward operators and measurement-denominator rules
 - `docs/SPEC14_PROPHAGE_MODULE.md` — Spec 14 temperate prophage module and dual-regime presets
 - `docs/BRANCHING_FROM_CHECKPOINTS.md` — measured calibration checkpoint fork runbook
 - `docs/PRE_SUBMISSION_CHECKLIST.md` — operator checks before campaign submission
@@ -319,16 +334,17 @@ Full parameter docs: `docs/PARAMETERS.md`.
 - Update `examples/` if adding user-facing config
 - Update this file and `SKILL.md` if changing architecture, config keys, or known bugs
 
-## Open Issue Tracker (Nov 2026)
+## Open Issue Tracker (Dec 2026)
 
-Jun–Aug 2026 queues (#40–#81, #154–#161 except #159, #256–#306) and the entire Nov 2026 Cycle 2 queue (#464–#483 via PRs #484–#495) are **closed**. Open GitHub issues as of 2026-11-22:
+Older Jun–Nov 2026 queues are closed. Open GitHub issues as of 2026-12-19:
 
 | Issue | Topic | Status |
 |-------|-------|--------|
 | #446 | Campaign storage index (automated S3 collector) | Open |
-| #159 | FMM: sub-quadratic CPU M2L landed (#164); full GPU far-field octree traversal remains open | Open |
+| #579 | Sonar complexity findings introduced in PRs #559/#561/#562 | Open |
+| #580 | Harden the Sonar quality gate against new-code smell accumulation | Open |
 
-Remaining long-horizon: `mpirun -np 8+` on HPC, multi-GPU NCCL, GPU FMM octree traversal (#159).
+Remaining long-horizon: `mpirun -np 8+` on HPC, multi-GPU NCCL, calibrated PatchTableV2 production artifact, tissue-realistic microscopy optics, and longitudinal Layer-3 scope gaps documented in ADV-014/ADV-015.
 
 **Project board:** [docs/PROJECT_BOARD.md](docs/PROJECT_BOARD.md) — kanban layout, completed Cycle 2 wave, and open queue. Run `./scripts/setup_project_board.sh` to create GitHub labels, milestones, and a Projects v2 board.
 
@@ -344,7 +360,7 @@ for building/running/testing in this environment.
   `CC=gcc CXX=g++` (gcc-13, which has full dev libs and matches CI):
   `CC=gcc CXX=g++ cmake .. -DGUTIBM_USE_MPI=ON -DGUTIBM_USE_HDF5=ON`. Standard
   build/test/run commands are in `.agents/skills/gut-ibm/SKILL.md`.
-- **Non-GPU CTest targets pass here (171 total with MPI+HDF5 enabled; 25 `gpu`-labelled targets skip without CUDA/GPU).** The `libhwloc`/MPI "preexisting failures"
+- **Non-GPU CTest targets pass here (189 registered total with MPI+HDF5 enabled as of 2026-12-19; 26 `gpu`-labelled targets skip without CUDA/GPU).** The `libhwloc`/MPI "preexisting failures"
   table in `.agents/skills/testing-gutibm/SKILL.md` describes a *different* (Devin)
   VM; on Cursor Cloud MPI/HDF5 init works and the full non-GPU suite (incl. `mpi_multi_rank`,
   `hdf5_*`, `scaling_benchmark`) passes.

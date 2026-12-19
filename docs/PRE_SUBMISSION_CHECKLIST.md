@@ -24,13 +24,29 @@ behavior.
 - [ ] Confirm a resumed run starts with fresh interval counters and preserved
       cumulative counters.
 
-## Campaign scale
+## Campaign identity and scale
 
+- [ ] Build the evidence binary/image from a clean checkout of the intended
+      commit. `GUTIBM_GIT_SHA` is baked at build time and `<sha>-dirty` is not
+      repaired by committing the same edits afterward.
+- [ ] Bind the campaign to the exact immutable ECR digest **and** a
+      campaign-specific permanent tag attached to that digest. A mutable shared
+      tag or a digest-only job definition is not durable against untagged-image
+      retention.
+- [ ] Validate runtime utilities and retention/parsing logic inside the
+      executing image; do not assume host tools such as `jq` exist there.
 - [ ] Run a campaign-duration or representative multi-hour throughput test.
 - [ ] Check checkpoint cadence, upload duration, storage growth, and retained
       object sizes at the expected agent/grid scale.
 - [ ] Record the binary, image, input, seed, rank count, GPU model, and AWS
       capacity details with the campaign submission.
+- [ ] Validate the geometry/seed gate, pass local smoke, upload the exact input
+      count, then run a canary of at least 20 seeds at one cell. Stop and report
+      after the canary; do not continue to the full array without an explicit
+      user decision.
+- [ ] Plan coverage analysis around sparse/non-contiguous array completion:
+      join S3 outputs back to manifest indices/cells and treat absent outputs
+      as missing evidence, never biological zeros.
 
 This checklist does not replace short deterministic CI tests. CI cannot
 structurally prove physical GPU execution without a visible device, arbitrary

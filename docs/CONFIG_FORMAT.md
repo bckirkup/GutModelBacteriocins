@@ -33,7 +33,10 @@ Keys starting with `_` are ignored by the parser (except as documentation).
 | `fixes` | string[] | Fix plugin names in execution order (empty = all registered) |
 | `oxygen.enabled`, `acetate.enabled`, … | bool | Nested toggles via dot keys |
 | `plasmid_overrides` | object | Per-plasmid overrides (`retardation`, `diff_coeff`, `burst_size`, …) |
-| `layer2` / `layer3` | object / dot keys | Spec 13 multiscale segment and colon-chain configuration |
+| `carbon` / `carbon2` | object / dot keys | Primary carbon delivery/boundary controls and opt-in secondary private substrate |
+| `culture` | object / dot keys | In-vitro dilution and spatial-mixing assay controls |
+| `mucus_dualzone` | object / dot keys | Opt-in 150 µm inner/outer mucus steric-barrier controls |
+| `layer2` / `layer3` | object / dot keys | Spec 13 multiscale segment and colon-chain configuration, including PatchTableV2/lattice/interface-contract keys |
 | `prophage` | object / dot keys | Spec 14 temperate prophage carriage, Hill induction, and virion parameters |
 | `qssa` | object / dot keys | QSSA toxin evaluation and FMM near/far partitioning |
 | `memory` | object / dot keys | Host chemical-field RAM budget and replicated multi-rank OOM policy |
@@ -83,6 +86,10 @@ Many subsystems use **dot-key toggles** in flat JSON:
 
 Full parameter lists: [PARAMETERS.md](PARAMETERS.md).
 
+Strict JSON does **not** accept a nested top-level `"oxygen": { ... }` object.
+Emit scalar dotted keys instead (for example `"oxygen.preset"` followed by
+explicit `"oxygen.*"` overrides); preset/override application is order-sensitive.
+
 `chemistry.species_subset` is a modelling position, not a performance switch.
 `full` preserves the historical species set. `nutrient_only` removes
 bacteriocin fields and disables bacteriocin production/QSSA and receptor
@@ -105,6 +112,8 @@ key; absence is never interpreted as an intentional disable.
   "type": 1,
   "count": 120,
   "mu_max": 5.5e-4,
+  "growth_rate_multiplier": 1.0,
+  "can_utilize_carbon2": 0.0,
   "plasmids": ["ColE1", "ColB"],
   "conjugative": true,
   "receptor_expression": {"BtuB": 1.0, "FepA": 1.0},
@@ -112,6 +121,79 @@ key; absence is never interpreted as an intentional disable.
   "cdi_immunity": 1
 }
 ```
+
+## Assay and multiscale surfaces
+
+Track D assay controls are opt-in and default off/neutral:
+
+```json
+{
+  "culture": {
+    "dilution_rate": 1.111e-4,
+    "mix_positions_each_step": false
+  },
+  "initial_population": {"async_cell_cycle": true},
+  "carbon": {
+    "bulk_chemostat_mode": true,
+    "boundary_conc": 5.0e-3,
+    "initial_conc": 5.0e-6
+  },
+  "carbon2": {
+    "enabled": true,
+    "boundary_conc": 5.0e-3,
+    "Km": 5.0e-3,
+    "diffusivity": 5.0e-10
+  },
+  "bacteriocin.exogenous_conc.ColE1": 1.0e-6,
+  "bacteriocin.exogenous_decay_rate": 0.0,
+  "bacteriocin.couple_dilution_washout": true
+}
+```
+
+`carbon2` is meaningful only when at least one strain has positive
+`can_utilize_carbon2`. `growth_rate_multiplier` must be finite and positive.
+Bulk-chemostat carbon mode is incompatible with carbon z-gradient forcing and
+spatial `metabolism.uptake_limit` modes `voxel`/`sherwood`;
+invalid combinations are `ConfigError`s.
+
+Track A multiscale keys are likewise opt-in:
+
+```json
+{
+  "mucus_dualzone": {
+    "enabled": true,
+    "inner_thickness_m": 100e-6,
+    "inner_penetration": 0.05,
+    "lumen_top_carbon_robin": true
+  },
+  "layer2": {
+    "enabled": true,
+    "n_patches": 100,
+    "lattice_enabled": true,
+    "lattice_nx": 10,
+    "lattice_ny": 10,
+    "inner_penetration": 0.05,
+    "outer_retention": 0.8,
+    "use_patch_table_v2": true,
+    "patch_table_v2_path": "calibrated_patch_table_v2.json",
+    "genotype_aware_tabulated": true,
+    "use_dualzone_150um_stratum": true
+  },
+  "layer3": {
+    "enabled": true,
+    "use_patch_table_v2": true,
+    "patch_table_v2_path": "calibrated_patch_table_v2.json",
+    "deposit_stratum": "outer",
+    "ligand_b12_mol_m3": 1.0e-9,
+    "ligand_iron_mol_m3": 5.0e-5
+  }
+}
+```
+
+`use_patch_table_v2` is fail-closed without a validated external table path.
+`allow_reference_patch_table_v2=true` exists for tests/reference probes only.
+See [`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md) before
+using these keys in a campaign.
 
 ## Example (minimal)
 
@@ -192,3 +274,4 @@ line-oriented `key: value` parser. New configs should use strict JSON.
 | [PARAMETERS.md](PARAMETERS.md) | All keys, defaults, units |
 | [MECHANISMS.md](MECHANISMS.md) | Biological basis per Fix |
 | [BATCH_RUNNER.md](BATCH_RUNNER.md) | Multi-run sweep manifests |
+| [MULTISCALE_REDESIGN_TRACKS.md](MULTISCALE_REDESIGN_TRACKS.md) | Track A/D implementation state, validation boundaries, and measured readouts |

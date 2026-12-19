@@ -84,7 +84,7 @@ nx = 500, ny = 500, nz = 50  →  12.5 × 10⁶ cells
 ```
 
 The finalized default configuration has 11 chemical species (including
-siderophore and ferric-enterobactin; 12 when `prophage.enabled = true`). Eleven species × (`conc` + `reac`) ×
+siderophore and ferric-enterobactin; 12 when `prophage.enabled = true` or `carbon2.enabled = true`, and 13 when both are enabled). Eleven species × (`conc` + `reac`) ×
 8 bytes ≈ **2.2 GB** host memory at `500x500x50` (`~8.20 GiB / rank` at `1000x1000x50` with lazy delivery-vector allocation), independent of agent count. In `replicated` mode each MPI rank holds the full grid, so `Simulation::init()` checks `ChemicalField::evaluate_memory_guard()` (`memory.max_host_chemical_gb`, `memory.replicated_oom_policy`) before allocating and recommends `"chemistry_decomposition": "slab"` for multi-rank campaigns (PR #493). The older
 six-species estimate was ≈1.2 GB and is no longer the shipped default.
 Doubling domain linearly increases grid memory.
@@ -255,16 +255,21 @@ If auto-detection fails but buffers are known CUDA-aware, set `GUTIBM_CUDA_AWARE
   `run_gpu_scaling_benchmark.sh` remain available for manual or HPC runs. The
   nightly workflow was removed because the `1000x1000x50` benchmark grid was
   OOM-killing its runner during the two-rank case. Chemical-field storage is
-  confirmed by code and a local OOM measurement to use the global grid on each
-  rank; with the current 11 species and concentration/reaction arrays, two
-  ranks require approximately 16 GiB before other allocations (tracked in #480).
+  confirmed by code and a local OOM measurement that the default `replicated`
+  chemistry layout uses the global grid on each rank; with the current 11
+  default species and concentration/reaction arrays, two ranks require
+  approximately 16 GiB before other allocations (PR #480/#493). Use
+  `"chemistry_decomposition": "slab"` or the memory guard's `auto_slab` policy
+  for memory-bound multi-rank configurations.
 
 ## Known limits (v0.1.0)
 
 - All CTest MPI targets cover `nprocs=2` and `nprocs=4`; larger scaling uses
   `run_scaling_benchmark.sh`, `run_mpi_scaling_smoke.sh`, or manual `mpirun`.
-- FMM octree M2L traversal stays on CPU (#159); far-field local-expansion
-  evaluation runs on GPU (`fmm_far_kernel.cu`) when dense locals are ready (≤ 256 nodes).
+- Issue #159 is closed: GPU FMM far-field accumulation is device-resident in
+  both modes — dense-local expansion plus residual U-list when locals are ready,
+  and direct stack-based octree multipole traversal when they are not — across
+  replicated and slab chemical layouts (`fmm_far_kernel.cu`).
 - Agent memory includes per-agent heap allocations; pool allocators (#future) could
   reduce `bytes_per_agent` by ~30%.
 - Grid memory is the floor cost; shrinking `domain_x/y` reduces grid cells linearly.

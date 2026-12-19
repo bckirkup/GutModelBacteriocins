@@ -39,12 +39,15 @@ step(dt):
                               immediately before fix_receptor (same-step toxin field)
   5. Clear ghost agents
   6. module_chemistry()   — rank-summed nutrient reactions, VBF coupling,
-                              backward-Euler directional diffusion, boundaries
-  7. module_physics(dt)   — crypt migration, mucus advection (mechanics runs in FixMechanics)
-  8. Post-step: fix post-processing (delivery commit, division, lysis completion)
-  9. Migrate agents that crossed slab boundaries (non-blocking MPI Isend/Irecv)
- 10. Cleanup: check washout (crypt agents exempt), remove dead agents
- 11. MPI_Allreduce for global statistics
+                              backward-Euler directional diffusion, boundaries,
+                              then Fix::post_chemistry hooks
+  7. module_physics(dt)   — crypt migration, advection/motility, optional dual-zone
+                              mucus barrier, FixMechanics
+  8. Fix::post_step hooks — delivery commit, division, lysis completion
+  9. Optional Track-D global position mixing
+ 10. Migrate agents that crossed slab boundaries (non-blocking MPI Isend/Irecv)
+ 11. Late Layer-2 hook, culture dilution, outer mucus turnover, washout, dead cleanup
+ 12. Refresh toxin exposure after mixing when needed; MPI_Allreduce global statistics
 ```
 
 ---
@@ -324,15 +327,15 @@ Pre-characterized colicin/microcin entries (canonical values in `src/genome/plas
 
 ## Multiscale Layers (Spec 13)
 
-### Layer 2: `MucusSegment` & `PatchTable`
-**Headers:** `src/layer2/segment.h`, `src/layer2/patch_table.h`, `src/layer2/layer2_config.h`
+### Layer 2: `MucusSegment`, `PatchTable`, and `PatchTableV2`
+**Headers:** `src/layer2/segment.h`, `src/layer2/patch_table.h`, `src/layer2/patch_table_v2.h`, `src/layer2/layer2_config.h`, `src/layer2/segment_microscopy_io.h`
 
-Coarse-grained mucus-segment simulator coupling a ring of `Patch` slots (`Crypt`, `ExposedProximal`, `ExposedDistal`) with a well-mixed luminal pool, `PatchTable` tabulated dynamics, optional multi-slot live Layer-1 `Simulation` patches (`live_physics_mode`, `live_inherit_oxygen`, `live_align_patch_table_delivery`), and scheduled perturbation pulses (`Layer2Pulse`). See [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md).
+Coarse-grained mucus-segment simulator coupling patch slots (`Crypt`, `ExposedProximal`, `ExposedDistal`) with a well-mixed luminal pool, legacy `PatchTable` or external basal-area-normalized `PatchTableV2` dynamics, optional multi-slot live Layer-1 `Simulation` patches (`live_physics_mode`, `live_inherit_oxygen`, `live_align_patch_table_delivery`), scheduled perturbation pulses (`Layer2Pulse`), smooth inner/outer mucus barriers, optional 2D lattice dispersal, genotype-aware dual-stratum reduced colicin ecology, live-slot checkpoint groups, and lean microscopy HDF5 snapshots (`/snapshots/step_*/agents`, `z_profiles`, `lattice_summary`). Current validation boundaries: [`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md).
 
 ### Layer 3: `ColonicChain` & `LumenCompartment`
 **Headers:** `src/layer3/chain.h`, `src/layer3/lumen.h`, `src/layer3/layer3_config.h`
 
-Multi-region proximal-to-distal colon chain coupling per-region `MucusSegment` instances with advecting `LumenCompartment` pools, HAPC motility events, checkpoint/restore (including pulse and death ledgers), and mucosal occupancy readouts. See [`SPEC13_MULTISCALE.md`](SPEC13_MULTISCALE.md).
+Multi-region proximal-to-distal colon chain coupling per-region `MucusSegment` instances with advecting `LumenCompartment` pools, HAPC motility events, atomic checkpoint/restore (including segment/live-slot state, pulse and death ledgers), regional inner/outer stratum observables, PatchTableV2/dual-zone/ligand propagation, and mucosal occupancy readouts. Aggregate CSV output is not a full per-strain or z-resolved census; use the interface exports and lean snapshots where those dimensions matter.
 
 ---
 
@@ -414,7 +417,7 @@ CUDA GPU acceleration is optional (`-DGUTIBM_USE_CUDA=ON`). When disabled at com
 
 | Module | File | Notes |
 |--------|------|-------|
-| Green's function superposition | `src/gpu/greens_kernel.cu` | Brute-force QSSA near-field + hybrid Sturm-Liouville / Hankel wall-normal Peclet kernel; FMM L-eval via `fmm_far_kernel.cu` |
+| Green's function superposition | `src/gpu/greens_kernel.cu` | Brute-force QSSA near-field + hybrid Sturm-Liouville / Hankel wall-normal Peclet kernel; device-resident FMM local expansion and direct octree multipole traversal via `fmm_far_kernel.cu` |
 | Implicit nutrient diffusion & Route-B delivery | `src/gpu/diffusion_kernel.cu` | PCR tridiagonal solver (lines ≤ 1024; Route-B delivery lines ≤ 512) |
 | VBF coupling & O₂ respiration | `src/gpu/chemistry_kernel.cu` | Implicit carbon Monod, O₂, and iron VBF sinks |
 | Chemical field integration & grid coupling | `src/gpu/field_update_kernel.cu` | Reaction integration, boundaries, depletion, cell assignment |
@@ -423,7 +426,7 @@ CUDA GPU acceleration is optional (`-DGUTIBM_USE_CUDA=ON`). When disabled at com
 | Temperate prophage hazard & virion adsorption | `src/gpu/prophage_kernel.cu` | DNA-damage Hill induction probabilities and per-voxel competing-rate virion clearance on device; Bernoulli fate draws on host |
 | Spatial hash CSR & overdamped mechanics | `src/gpu/spatial_hash_kernel.cu`, `src/gpu/mechanics_kernel.cu` | CSR neighbor lists, Hertzian repulsion + EPS adhesion + CDI corpse participation |
 
-**Still CPU-only:** FMM octree M2L traversal (#159), siderophore field chemistry, conjugation, mutation, receptor kill RNG, HDF5 I/O, multi-GPU NCCL.
+**Still CPU/host-only:** siderophore field chemistry, conjugation, mutation, receptor kill Bernoulli RNG, HDF5 I/O, and multi-GPU NCCL. Issue #159 is closed: FMM far-field local expansion and direct octree multipole traversal now have device-resident CUDA paths across replicated and slab layouts.
 
 See `src/gpu/README.md` and [`CUDA_DELIVERY_PARITY.md`](CUDA_DELIVERY_PARITY.md) for build prerequisites, delivery scope, and memory requirements.
 
@@ -490,9 +493,13 @@ Invariant and threshold regression for CI (`python -m gut_ibm_tools.validation_r
 | `check_thresholds(metrics)` | EARI/VADI biological invariants |
 | `check_fish_targets(metrics)` | FISH detection invariants |
 
-### `fish_observation` & `pellet_observation`
+### `fish_observation`, `pellet_observation`, and `forward_ops`
 - `fish_observation`: Simulated HiPR-FISH / DNA-FISH observation models (including optical-slice `depth_window_m` FOVs) for plasmid and immunity transcripts.
 - `pellet_observation`: Fecal-pellet and host-cage limit-of-detection (LOD) censoring models (`analytical_detection_probability`, `censor_pellet_sample`, `pool_cage_samples`; PR #484).
+- `forward_ops.units`: typed assay quantities enforcing unit, matrix, and numerator-scope compatibility.
+- `forward_ops.microscopy`: fixed-FOV optical z-stacks, dual-zone 150 µm and crypt-lattice presets, outer/inner intensity metrics, watershed object segmentation, and 2D Moran's I.
+- `forward_ops.lean_snapshot`: packed lean live-patch snapshot reader/writer matching the C++ Layer-2 HDF5 schema and bridging snapshots to SPAT-style microscopy scores.
+- `forward_ops.detection` / `forward_ops.hierarchy`: explicit sequencing/CFU/qPCR censoring and cage/mouse/replicate hierarchy export. See [`ADVISORY_FORWARD_OPERATORS.md`](ADVISORY_FORWARD_OPERATORS.md).
 
 ### `checkpoint_analyze` & AWS Batch helpers
 - `checkpoint_analyze` (`gut-ibm-analyze`): Stream Spec-4 `step_*.h5` restarts to CSV/PNG ([`CHECKPOINT_ANALYSIS.md`](CHECKPOINT_ANALYSIS.md)).

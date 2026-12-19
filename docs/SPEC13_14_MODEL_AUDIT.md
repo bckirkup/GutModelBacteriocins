@@ -12,6 +12,8 @@
 
 > **Status (2026-11-22):** This audit records the `72cd284` baseline. Engineering remediations for `GAP-01` through `GAP-12` have since landed on `main` via PRs #484–#495—including default-off `FixProphage` (`GAP-10`, PR #494), the hybrid CPU/GPU wall-normal Peclet solver (#478, PR #495), and the `ChemicalField` multi-rank OOM guard + device-resident GPU stepping (#480, PR #493; see [`open_gaps_and_validation_matrix.csv`](open_gaps_and_validation_matrix.csv) for per-gap resolution status). Empirical §8 V1 and *in vivo* lysogen-displacement campaigns remain open scientific evaluations.
 
+> **December 2026 boundary:** Multi-slot live patches, live-slot checkpoint serialization, Option-B Layer-2/3 interfaces, PatchTableV2 machinery, and Track-D assay controls have also landed. Statements in this file about single-slot limits, live-slot checkpoint absence, GPU far-field gaps, or parser coverage describe the named audit baseline, not current `main`; use [`MULTISCALE_REDESIGN_TRACKS.md`](MULTISCALE_REDESIGN_TRACKS.md) before reusing them.
+
 ---
 
 ## 1. Executive Verdict
