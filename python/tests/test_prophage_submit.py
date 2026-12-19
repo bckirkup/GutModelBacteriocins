@@ -7,6 +7,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import types
 
 import pytest
 from test_prophage_design import _load_module
@@ -341,7 +342,22 @@ def test_validate_core_v2_prelaunch_requires_and_verifies_archival_image(monkeyp
             assert service == "ecr"
             return fake_ecr
 
+    fake_botocore = types.ModuleType("botocore")
+    fake_botocore_exc = types.ModuleType("botocore.exceptions")
+
+    class FakeBotoCoreError(Exception):
+        pass
+
+    class FakeClientError(Exception):
+        pass
+
+    fake_botocore_exc.BotoCoreError = FakeBotoCoreError  # type: ignore[attr-defined]
+    fake_botocore_exc.ClientError = FakeClientError  # type: ignore[attr-defined]
+    fake_botocore.exceptions = fake_botocore_exc  # type: ignore[attr-defined]
+
     monkeypatch.setitem(sys.modules, "boto3", FakeBoto3)
+    monkeypatch.setitem(sys.modules, "botocore", fake_botocore)
+    monkeypatch.setitem(sys.modules, "botocore.exceptions", fake_botocore_exc)
 
     ok_errors: list[str] = []
     ok_report = prelaunch.validate_ecr_image(VALID_ECR_IMAGE, False, "us-east-1", ok_errors)
