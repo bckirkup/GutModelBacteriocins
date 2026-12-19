@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import time
 import uuid
 from pathlib import Path
@@ -35,6 +36,7 @@ from submit_canary import (
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
+AWS_REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
 JOB_DEFINITION_NAME = "gutibm-prophage-core"
 JOB_QUEUE = "gutibm-gpu-campaign"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -208,14 +210,14 @@ def service_quota_value(session: Any, quota_code: str) -> float | None:
     except ModuleNotFoundError:
         return None
     try:
-        quotas = session.client("service-quotas", region_name="us-east-1")
+        quotas = session.client("service-quotas", region_name=AWS_REGION)
         return float(quotas.get_service_quota(ServiceCode="ec2", QuotaCode=quota_code)["Quota"]["Value"])
     except (BotoCoreError, ClientError, KeyError, TypeError, ValueError):
         return None
 
 
 def capacity_observation(session: Any, job_queue: str) -> dict[str, Any]:
-    batch = session.client("batch", region_name="us-east-1")
+    batch = session.client("batch", region_name=AWS_REGION)
     queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
     if len(queues) != 1:
         return {"job_queue": job_queue, "error": "queue_not_unique"}

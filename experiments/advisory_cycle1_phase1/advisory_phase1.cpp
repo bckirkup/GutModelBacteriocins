@@ -125,8 +125,6 @@ void admissible_layer2(Layer2Config& l, Int n_patches) {
   l.invalid_patch_fraction_stop = 1.0;
 }
 
-void write_indent(std::ostream& o, int n) { o << std::string(n, ' '); }
-
 // ---------------------------------------------------------------- live
 struct PatchCensus {
   std::array<Int, 3> by_type{};  // index = strain type (1, 2)

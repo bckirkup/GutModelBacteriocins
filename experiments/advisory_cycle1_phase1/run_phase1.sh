@@ -41,7 +41,7 @@ run_one() {
     local bloom_factor="$3"
     local shelter_scale="$4"
     local seed="$5"
-    tag="live_${live_mode}_bf${bloom_factor}_sh${shelter_scale}_s${seed}"
+    local tag="live_${live_mode}_bf${bloom_factor}_sh${shelter_scale}_s${seed}"
     "$BIN" --mode live --live-mode "$live_mode" --bloom-factor "$bloom_factor" \
       --shelter-scale "$shelter_scale" --seed "$seed" \
       --horizon-h 48 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
@@ -50,7 +50,7 @@ run_one() {
     local layer2_reattach="$2"
     local reattach_p0="$3"
     local seed="$4"
-    tag="chain_l2${layer2_reattach}_p0${reattach_p0}_s${seed}"
+    local tag="chain_l2${layer2_reattach}_p0${reattach_p0}_s${seed}"
     "$BIN" --mode chain --layer2-reattach "$layer2_reattach" --reattach-p0 "$reattach_p0" --seed "$seed" \
       --horizon-h 72 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
       { echo "FAIL $tag" >&2; return 1; }
@@ -58,4 +58,5 @@ run_one() {
   echo "done $tag"
 }
 export -f run_one; export BIN OUT
-jobs_for "$1" | xargs -P "$JOBS" -I{} bash -c 'run_one "{}"'
+stage="${1:-}"
+jobs_for "$stage" | xargs -P "$JOBS" -I{} bash -c 'run_one "{}"'

@@ -39,6 +39,7 @@ YIELD_CARBON = 3.18
 CARBON = 1.0e-2
 SOS_PROBE_RATE = 1.0e-5
 INPUT_JSON = "input.json"
+OUTPUT_H5 = "output.h5"
 TOXINS = ("ColIa", "ColB")
 NATIVE_KD = {"ColIa": 3.0e-6, "ColB": 2.0e-6}
 KD_KEY = {"ColIa": "kd_colicinIa_cirA", "ColB": "kd_colicinB_fepA"}
@@ -390,7 +391,7 @@ def emit_jobs(work: Path, horizon_s: float) -> list[dict[str, Any]]:
             native_prophage=bool(item["native_prophage"]),
             horizon_s=horizon_s,
         )
-        cfg["hdf5_file"] = str(job_dir / "output.h5")
+        cfg["hdf5_file"] = str(job_dir / OUTPUT_H5)
         metadata = {
             "cell": (
                 f"{item['campaign']}_{item['toxin']}_{item['assay']}_"
@@ -425,7 +426,7 @@ def run_one(job_dir: Path, gut_ibm: Path, binary_sha256: str, overwrite: bool = 
     row_path = job_dir / "row.json"
     if row_path.exists() and not overwrite:
         return read_json(row_path)
-    output = job_dir / "output.h5"
+    output = job_dir / OUTPUT_H5
     if overwrite:
         row_path.unlink(missing_ok=True)
         output.unlink(missing_ok=True)

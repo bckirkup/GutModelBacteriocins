@@ -23,7 +23,10 @@ struct GpuTransferState {
   bool pinned_staging_active = false;
 };
 
-thread_local const char* current_transfer_site = "unattributed";
+const char*& current_transfer_site() {
+  thread_local const char* site = "unattributed";
+  return site;
+}
 
 GpuTransferState& state() {
   static GpuTransferState s;
@@ -53,12 +56,12 @@ std::mutex& site_profiles_mutex() {
 }  // namespace
 
 GpuTransferSite::GpuTransferSite(const char* label)
-    : previous_(current_transfer_site) {
-  current_transfer_site = label;
+    : previous_(current_transfer_site()) {
+  current_transfer_site() = label;
 }
 
 GpuTransferSite::~GpuTransferSite() {
-  current_transfer_site = previous_;
+  current_transfer_site() = previous_;
 }
 
 bool gpu_transfer_profiling_enabled() { return state().enabled; }
@@ -88,8 +91,8 @@ void gpu_transfer_record_h2d(double seconds, unsigned long long bytes) {
     s.h2d_bytes += bytes;
     ++s.h2d_calls;
     std::scoped_lock lock(site_profiles_mutex());
-    auto& site = site_profiles()[current_transfer_site];
-    site.label = current_transfer_site;
+    auto& site = site_profiles()[current_transfer_site()];
+    site.label = current_transfer_site();
     site.h2d_s += seconds;
     site.h2d_bytes += bytes;
     ++site.h2d_calls;
@@ -103,8 +106,8 @@ void gpu_transfer_record_d2h(double seconds, unsigned long long bytes) {
     s.d2h_bytes += bytes;
     ++s.d2h_calls;
     std::scoped_lock lock(site_profiles_mutex());
-    auto& site = site_profiles()[current_transfer_site];
-    site.label = current_transfer_site;
+    auto& site = site_profiles()[current_transfer_site()];
+    site.label = current_transfer_site();
     site.d2h_s += seconds;
     site.d2h_bytes += bytes;
     ++site.d2h_calls;

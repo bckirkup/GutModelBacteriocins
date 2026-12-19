@@ -174,10 +174,10 @@ def _run_single_job(
     index: int,
     total: int,
 ) -> int:
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
     def utc_now() -> str:
-        return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        return datetime.now(UTC).replace(microsecond=0).isoformat()
 
     job.status = JOB_STATUS_RUNNING
     job.started_at = utc_now()
