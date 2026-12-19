@@ -14,7 +14,6 @@
 #include <map>
 #include <memory>
 #include <mutex>
-#include <numbers>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -301,14 +300,16 @@ double interpolate_physical_correction(const Table& table, double source_z,
 
 namespace drift_detail {
 
-constexpr double kDriftPi = std::numbers::pi;
+// Literal: nvcc compiles this shared host/device header as C++17.
+constexpr double kDriftPi = 3.14159265358979323846;
 
 // Double-precision exponentially scaled Bessel function exp(x) * K_0(x) for x > 0.
 // Shared host/device implementation so CPU and CUDA execute identical arithmetic.
 GUTIBM_ROBIN_HOST_DEVICE inline double bessel_k0e(double x) {
   if (!(x > 0.0)) return 0.0;
   if (x <= 2.0) {
-    constexpr double kEulerGamma = std::numbers::egamma;
+    // Euler-Mascheroni literal: nvcc compiles this shared header as C++17.
+    constexpr double kEulerGamma = 0.5772156649015328606065120900824;
     const double t = 0.25 * x * x;
     double i0 = 1.0;
     double hsum = 0.0;
