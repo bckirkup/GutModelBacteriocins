@@ -33,7 +33,7 @@ jobs_for() {
 }
 run_one() {
   set -- $1
-  if [ "$1" = live ]; then
+  if [[ "$1" = live ]]; then
     tag="live_${2}_bf${3}_sh${4}_s${5}"
     "$BIN" --mode live --live-mode "$2" --bloom-factor "$3" \
       --shelter-scale "$4" --seed "$5" \

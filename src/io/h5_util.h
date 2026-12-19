@@ -43,12 +43,40 @@ inline void rng_from_string(const char* buf, RNG& rng) {
 
 struct GroupGuard {
   hid_t g;
-  ~GroupGuard() { H5Gclose(g); }
+  explicit GroupGuard(hid_t handle) : g(handle) {}
+  GroupGuard(const GroupGuard&) = delete;
+  GroupGuard& operator=(const GroupGuard&) = delete;
+  GroupGuard(GroupGuard&& other) noexcept : g(other.g) { other.g = -1; }
+  GroupGuard& operator=(GroupGuard&& other) noexcept {
+    if (this != &other) {
+      if (g >= 0) H5Gclose(g);
+      g = other.g;
+      other.g = -1;
+    }
+    return *this;
+  }
+  ~GroupGuard() {
+    if (g >= 0) H5Gclose(g);
+  }
 };
 
 struct FileGuard {
   hid_t f;
-  ~FileGuard() { H5Fclose(f); }
+  explicit FileGuard(hid_t handle) : f(handle) {}
+  FileGuard(const FileGuard&) = delete;
+  FileGuard& operator=(const FileGuard&) = delete;
+  FileGuard(FileGuard&& other) noexcept : f(other.f) { other.f = -1; }
+  FileGuard& operator=(FileGuard&& other) noexcept {
+    if (this != &other) {
+      if (f >= 0) H5Fclose(f);
+      f = other.f;
+      other.f = -1;
+    }
+    return *this;
+  }
+  ~FileGuard() {
+    if (f >= 0) H5Fclose(f);
+  }
 };
 
 // Creates `name` plus any missing parent groups so a driver can nest

@@ -30,6 +30,7 @@
 #include "types.h"
 
 #include <deque>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -136,7 +137,7 @@ class ColonicChain {
       size_t region_idx) const;
 
   // Checkpoint I/O (requires GUTIBM_HDF5).
-  void write_checkpoint(const std::string& path) const;
+  void write_checkpoint(const std::filesystem::path& path) const;
 
  private:
   struct RegionState {

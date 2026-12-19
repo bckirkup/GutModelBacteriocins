@@ -408,7 +408,7 @@ uint64_t ColonicChain::mix_seed(uint64_t seed, const char* tag) {
 }
 
 const Layer3RegionConfig& ColonicChain::region_cfg(RegionKind r) const {
-  return regions_cfg_[static_cast<size_t>(r)];
+  return regions_cfg_[static_cast<size_t>(to_underlying(r))];
 }
 
 void ColonicChain::validate_config() const {

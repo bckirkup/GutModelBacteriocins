@@ -66,9 +66,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       curl \
       gzip \
       hdf5-tools \
+      libgomp1 \
       libhdf5-openmpi-103-1 \
       libstdc++6 \
-      libgomp1 \
       openmpi-bin \
       python3 \
  && apt-get purge -y software-properties-common \

@@ -555,12 +555,12 @@ class ChemicalField {
  public:
   enum class DecompositionMode { Replicated, Slab };
 
-  ChemicalField() = default;
+  ChemicalField();
   ChemicalField(const ChemicalField& other);
   ChemicalField& operator=(const ChemicalField& other);
-  ChemicalField(ChemicalField&& other) noexcept = default;
-  ChemicalField& operator=(ChemicalField&& other) noexcept = default;
-  ~ChemicalField() = default;
+  ChemicalField(ChemicalField&& other) noexcept;
+  ChemicalField& operator=(ChemicalField&& other) noexcept;
+  ~ChemicalField();
 
   // Pure pre-allocation host memory estimator across concentration, reaction,
   // scratch, VBF, and delivery vectors.
@@ -602,24 +602,24 @@ class ChemicalField {
   Real conc(Int spec, Int cell) const {
     assert(cell >= 0 && cell < ncells_);
     ensure_host_conc_current(spec);
-    return conc_[spec][cell];
+    return host_store_->conc[spec][cell];
   }
   Real& conc(Int spec, Int cell) {
     assert(cell >= 0 && cell < ncells_);
     ensure_host_conc_current(spec);
-    return conc_[spec][cell];
+    return host_store_->conc[spec][cell];
   }
   Real conc_global(Int spec, Int cell) const {
     const Int storage_cell = global_to_storage_cell(cell);
     assert(storage_cell >= 0);
     ensure_host_conc_current(spec);
-    return conc_[spec][storage_cell];
+    return host_store_->conc[spec][storage_cell];
   }
   Real& conc_global(Int spec, Int cell) {
     const Int storage_cell = global_to_storage_cell(cell);
     assert(storage_cell >= 0);
     ensure_host_conc_current(spec);
-    return conc_[spec][storage_cell];
+    return host_store_->conc[spec][storage_cell];
   }
 
   // Reaction rate [species][storage cell] (mol/m^3/s, negative = consumption)
@@ -747,12 +747,12 @@ class ChemicalField {
   // Raw data for HDF5 output
   const std::vector<std::vector<Real>>& conc_data() const {
     ensure_all_host_conc_current();
-    return conc_;
+    return host_store_->conc;
   }
   const std::vector<Real>& species_concentration(Int spec) const {
     assert(spec >= 0 && spec < nspec_);
     ensure_host_conc_current(spec);
-    const auto& row = conc_[static_cast<size_t>(spec)];
+    const auto& row = host_store_->conc[static_cast<size_t>(spec)];
     assert(static_cast<Int>(row.size()) == ncells_);
     return row;
   }
@@ -765,7 +765,7 @@ class ChemicalField {
   std::vector<Real>& mutable_species_concentration(Int spec) {
     assert(spec >= 0 && spec < nspec_);
     ensure_host_conc_current(spec);
-    auto& row = conc_[static_cast<size_t>(spec)];
+    auto& row = host_store_->conc[static_cast<size_t>(spec)];
     assert(static_cast<Int>(row.size()) == ncells_);
     mark_host_conc_dirty(spec);
     return row;
@@ -782,11 +782,11 @@ class ChemicalField {
   // re-entering lazy materialization.
   const std::vector<Real>& raw_species_concentration(Int spec) const {
     assert(spec >= 0 && spec < nspec_);
-    return conc_[static_cast<size_t>(spec)];
+    return host_store_->conc[static_cast<size_t>(spec)];
   }
   std::vector<Real>& raw_mutable_species_concentration(Int spec) const {
     assert(spec >= 0 && spec < nspec_);
-    return conc_[static_cast<size_t>(spec)];
+    return host_store_->conc[static_cast<size_t>(spec)];
   }
 
   // Cumulative count of negative-O2 cell occurrences observed across diffusion
@@ -798,14 +798,12 @@ class ChemicalField {
 
  private:
   void ensure_host_conc_current(Int spec) const {
-    if (gpu_link_ != nullptr
-        && gpu_link_->dirty_count.load(std::memory_order_acquire) != 0) {
+    if (gpu_link_ != nullptr && gpu_link_->dirty_count.load() != 0) {
       materialize_species_from_device(spec);
     }
   }
   void ensure_all_host_conc_current() const {
-    if (gpu_link_ != nullptr
-        && gpu_link_->dirty_count.load(std::memory_order_acquire) != 0) {
+    if (gpu_link_ != nullptr && gpu_link_->dirty_count.load() != 0) {
       materialize_all_from_device();
     }
   }
@@ -831,9 +829,14 @@ class ChemicalField {
   DecompositionMode mode_ = DecompositionMode::Replicated;
   const Domain* domain_ = nullptr;
   std::vector<ChemicalSpec> specs_;
-  mutable std::vector<std::vector<Real>> conc_;   // [nspec][ncells]
-  mutable std::vector<bool> host_conc_dirty_;
-  mutable std::vector<uint8_t> device_conc_dirty_;
+  // Host concentrations and dirty flags live in a heap store so const readers
+  // can lazily materialize device-resident values without mutable members.
+  struct HostConcentrationStore {
+    std::vector<std::vector<Real>> conc;  // [nspec][ncells]
+    std::vector<bool> host_dirty;
+    std::vector<uint8_t> device_dirty;
+  };
+  std::unique_ptr<HostConcentrationStore> host_store_;
   std::shared_ptr<ChemicalFieldGpuLink> gpu_link_;
   std::vector<std::vector<Real>> reac_;   // [nspec][ncells]
   std::vector<bool> host_reac_dirty_;

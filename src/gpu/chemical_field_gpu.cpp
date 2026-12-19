@@ -104,6 +104,9 @@ bool ChemicalFieldGpu::device_conc_residency_enabled() {
   return enabled;
 }
 
+ChemicalFieldGpu::ChemicalFieldGpu()
+    : pinned_staging_(std::make_unique<PinnedStagingStore>()) {}
+
 ChemicalFieldGpu::~ChemicalFieldGpu() {
   detach_link();
 }
@@ -125,7 +128,6 @@ ChemicalFieldGpu::ChemicalFieldGpu(ChemicalFieldGpu&& other) noexcept
       delivery_buffers_allocated_(other.delivery_buffers_allocated_),
       link_(std::move(other.link_)),
       pinned_staging_(std::move(other.pinned_staging_)),
-      pinned_staging_unavailable_(other.pinned_staging_unavailable_),
       d_conc_(std::move(other.d_conc_)),
       d_reac_(std::move(other.d_reac_)),
       d_reaction_scratch_(std::move(other.d_reaction_scratch_)),
@@ -157,6 +159,7 @@ ChemicalFieldGpu::ChemicalFieldGpu(ChemicalFieldGpu&& other) noexcept
       delivery_negative_count_spec_(other.delivery_negative_count_spec_),
       reactions_pending_(other.reactions_pending_) {
   other.active_ = false;
+  other.pinned_staging_ = std::make_unique<PinnedStagingStore>();
   if (link_ != nullptr) {
     std::scoped_lock lock(link_->mutex);
     link_->gpu = this;
@@ -183,7 +186,7 @@ ChemicalFieldGpu& ChemicalFieldGpu::operator=(
   delivery_buffers_allocated_ = other.delivery_buffers_allocated_;
   link_ = std::move(other.link_);
   pinned_staging_ = std::move(other.pinned_staging_);
-  pinned_staging_unavailable_ = other.pinned_staging_unavailable_;
+  other.pinned_staging_ = std::make_unique<PinnedStagingStore>();
   d_conc_ = std::move(other.d_conc_);
   d_reac_ = std::move(other.d_reac_);
   d_reaction_scratch_ = std::move(other.d_reaction_scratch_);
@@ -247,14 +250,14 @@ void ChemicalFieldGpu::ensure_delivery_buffers() {
 void ChemicalFieldGpu::stage_h2d(
     DeviceBuffer<double>& dst, const double* src, size_t count) const {
   if (count == 0) return;
-  if (!pinned_staging_unavailable_) {
-    pinned_staging_.ensure_capacity(count);
-    if (pinned_staging_.is_pinned()) {
-      std::memcpy(pinned_staging_.data(), src, count * sizeof(double));
-      dst.upload(pinned_staging_, count);
+  if (pinned_staging_ != nullptr && !pinned_staging_->unavailable) {
+    pinned_staging_->buffer.ensure_capacity(count);
+    if (pinned_staging_->buffer.is_pinned()) {
+      std::memcpy(pinned_staging_->buffer.data(), src, count * sizeof(double));
+      dst.upload(pinned_staging_->buffer, count);
       return;
     }
-    pinned_staging_unavailable_ = true;
+    pinned_staging_->unavailable = true;
   }
   dst.upload(src, count);
 }
@@ -262,14 +265,14 @@ void ChemicalFieldGpu::stage_h2d(
 void ChemicalFieldGpu::stage_d2h(
     double* dst, const DeviceBuffer<double>& src, size_t count) const {
   if (count == 0) return;
-  if (!pinned_staging_unavailable_) {
-    pinned_staging_.ensure_capacity(count);
-    if (pinned_staging_.is_pinned()) {
-      src.download(pinned_staging_, count);
-      std::memcpy(dst, pinned_staging_.data(), count * sizeof(double));
+  if (pinned_staging_ != nullptr && !pinned_staging_->unavailable) {
+    pinned_staging_->buffer.ensure_capacity(count);
+    if (pinned_staging_->buffer.is_pinned()) {
+      src.download(pinned_staging_->buffer, count);
+      std::memcpy(dst, pinned_staging_->buffer.data(), count * sizeof(double));
       return;
     }
-    pinned_staging_unavailable_ = true;
+    pinned_staging_->unavailable = true;
   }
   src.download(dst, count);
 }
@@ -289,7 +292,10 @@ void ChemicalFieldGpu::init(ChemicalField& field) {
   slab_mode_ = field.slab_mode();
   diffusion_fallback_warning_emitted_ = false;
   delivery_buffers_allocated_ = false;
-  pinned_staging_unavailable_ = false;
+  if (pinned_staging_ == nullptr) {
+    pinned_staging_ = std::make_unique<PinnedStagingStore>();
+  }
+  pinned_staging_->unavailable = false;
   if (!active_ || nspec_ <= 0 || ncells_ <= 0) {
     field.bind_gpu_mirror(nullptr);
     return;

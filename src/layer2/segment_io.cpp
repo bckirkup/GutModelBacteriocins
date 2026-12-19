@@ -1061,7 +1061,7 @@ void MucusSegment::write_state(hid_t fid,
       agent_transfer_serialize(packet.cells, packet_blobs[i]);
       packet_counts[i] = static_cast<int64_t>(packet.cells.size());
       packet_ids[i] = static_cast<int64_t>(packet.id);
-      packet_kinds[i] = static_cast<int32_t>(packet.kind);
+      packet_kinds[i] = static_cast<int32_t>(to_underlying(packet.kind));
       packet_times[i] = static_cast<double>(packet.entry_time);
       packet_rng[i] = rng_to_string(packet.rng);
       packet_offsets[i + 1] =
