@@ -99,9 +99,16 @@ std::vector<gpu::GfSourceParams> make_source_params(
   return result;
 }
 
-DeviceBuffer<double> robin_table_device_buffer;
-std::vector<std::shared_ptr<const robin::Table>> robin_table_device_set;
-std::mutex robin_table_device_mutex;
+struct RobinTableDeviceCache {
+  DeviceBuffer<double> buffer;
+  std::vector<std::shared_ptr<const robin::Table>> uploaded_set;
+  std::mutex mutex;
+};
+
+RobinTableDeviceCache& robin_table_device_cache() {
+  static RobinTableDeviceCache cache;
+  return cache;
+}
 
 bool launch_superpose(const Domain& domain,
                       const AdvectionField& adv,
@@ -126,7 +133,8 @@ bool launch_superpose(const Domain& domain,
   if (most_negative_field != nullptr) *most_negative_field = 0.0;
   if (drift_envelope_evaluations != nullptr) *drift_envelope_evaluations = 0;
   if (drift_modal_evaluations != nullptr) *drift_modal_evaluations = 0;
-  std::scoped_lock table_lock(robin_table_device_mutex);
+  auto& table_cache = robin_table_device_cache();
+  std::scoped_lock table_lock(table_cache.mutex);
 
   Int ncells = domain.ncells();
   cudaMemset(d_grid, 0, static_cast<size_t>(ncells) * sizeof(double));
@@ -171,10 +179,10 @@ bool launch_superpose(const Domain& domain,
     sp[i].robin_table_index = launch_indices[i];
   }
   if (const bool same_uploaded_set = robin_tables.size()
-          == robin_table_device_set.size()
+          == table_cache.uploaded_set.size()
           && std::equal(
               robin_tables.begin(), robin_tables.end(),
-              robin_table_device_set.begin(),
+              table_cache.uploaded_set.begin(),
               [](const auto& current, const auto& uploaded) {
                 return current.get() == uploaded.get();
               });
@@ -189,8 +197,8 @@ bool launch_superpose(const Domain& domain,
                                 values.begin(),
                                 values.end());
     }
-    robin_table_device_buffer.upload(robin_table_values);
-    robin_table_device_set = robin_tables;
+    table_cache.buffer.upload(robin_table_values);
+    table_cache.uploaded_set = robin_tables;
   }
 
   DeviceBuffer<double> d_sx;
@@ -272,7 +280,7 @@ bool launch_superpose(const Domain& domain,
 
   gpu::launch_superpose_kernel(
       d_sx.data(), d_sy.data(), d_sz.data(), d_params.data(), d_grid,
-      robin_table_device_buffer.data(),
+      table_cache.buffer.data(),
       dom, adv_p, static_cast<int>(sources.size()), span_x, span_y, span_z,
       static_cast<int>(robin_tables.size()), robin_index_error,
       gpu_compute_stream(), cap_hits_device, low_screening_evaluations_device,

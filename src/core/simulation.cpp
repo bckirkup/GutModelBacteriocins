@@ -103,7 +103,7 @@ void enforce_chemical_memory_guard(SimulationConfig& cfg, Domain& domain) {
     MPI_Allreduce(&has_avail, &all_have_avail, 1, MPI_INT,
                   MPI_MIN, MPI_COMM_WORLD);
     if (all_have_avail != 0) {
-      unsigned long long local_avail =
+      auto local_avail =
           static_cast<unsigned long long>(*available_bytes);
       unsigned long long min_avail = local_avail;
       MPI_Allreduce(&local_avail, &min_avail, 1, MPI_UNSIGNED_LONG_LONG,
@@ -1505,8 +1505,8 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
       static_cast<size_t>(domain_.nprocs());
   const bool exact_continuation = same_seed && same_rng_partition;
   if (snap.metadata.has_rng_state && exact_continuation) {
-    const auto rank_idx = static_cast<size_t>(domain_.rank());
-    if (!snap.metadata.simulation_rng_states[rank_idx].empty()) {
+    if (const auto rank_idx = static_cast<size_t>(domain_.rank());
+        !snap.metadata.simulation_rng_states[rank_idx].empty()) {
       std::istringstream iss(snap.metadata.simulation_rng_states[rank_idx]);
       if (!(iss >> rng_.engine())) {
         throw CheckpointError("corrupt simulation RNG state in HDF5 checkpoint");

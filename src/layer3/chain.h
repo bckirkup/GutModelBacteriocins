@@ -29,7 +29,9 @@
 #include "termination.h"
 #include "types.h"
 
+#include <array>
 #include <deque>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -136,7 +138,7 @@ class ColonicChain {
       size_t region_idx) const;
 
   // Checkpoint I/O (requires GUTIBM_HDF5).
-  void write_checkpoint(const std::string& path) const;
+  void write_checkpoint(const std::filesystem::path& path) const;
 
  private:
   struct RegionState {
@@ -196,7 +198,7 @@ class ColonicChain {
   HapcEvent last_hapc_;
 
   ChainLedger ledger_;
-  Real last_mean_mu_[kRegionCount] = {0.0, 0.0, 0.0};
+  std::array<Real, kRegionCount> last_mean_mu_{};
   bool purged_ = false;
 
   Real time_ = 0.0;

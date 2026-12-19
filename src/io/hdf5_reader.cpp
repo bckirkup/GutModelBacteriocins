@@ -563,8 +563,8 @@ HDF5CheckpointMetadata read_metadata(hid_t file, const std::string& step) {
   read_flux("reaction_clip_cumulative",
             meta.flux_accounting.reaction_clip_cumulative);
 
-  const std::string rng_prefix = prefix + "rng/";
-  if (link_exists(file, prefix + "rng")
+  if (const std::string rng_prefix = prefix + "rng/";
+      link_exists(file, prefix + "rng")
       && link_exists(file, rng_prefix + "simulation_state")) {
     meta.simulation_rng_states =
         h5::read_str_vec(file, (rng_prefix + "simulation_state").c_str());
@@ -597,8 +597,8 @@ HDF5CheckpointMetadata read_metadata(hid_t file, const std::string& step) {
     }
   }
 
-  const std::string burst_prefix = prefix + "toxin_bursts/";
-  if (link_exists(file, prefix + "toxin_bursts")
+  if (const std::string burst_prefix = prefix + "toxin_bursts/";
+      link_exists(file, prefix + "toxin_bursts")
       && link_exists(file, burst_prefix + "pos_x")) {
     meta.has_toxin_bursts = true;
     const auto pos_x = read_dataset_1d<double>(file, burst_prefix + "pos_x", H5T_NATIVE_DOUBLE);

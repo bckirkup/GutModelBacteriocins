@@ -18,7 +18,8 @@ EXPERIMENT = REPO / "experiments/adv013_host_colicin_selection"
 
 def load_module(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -208,6 +209,63 @@ def test_results_directory_validation_accepts_external_and_current_directory(col
     current = collector.prepare_results_directory(Path("."))
     assert current == Path(".")
     assert current.is_dir()
+
+
+def test_campaign_region_ignores_unrelated_default_region(
+    collector, submitter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("AWS_REGION", raising=False)
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-west-2")
+    assert collector.campaign_region() == "us-east-1"
+    assert submitter.campaign_region() == "us-east-1"
+    monkeypatch.setenv("AWS_REGION", "eu-west-1")
+    assert collector.campaign_region() == "eu-west-1"
+    assert submitter.campaign_region() == "eu-west-1"
+
+
+def test_collection_region_prefers_recorded_queue_arn(
+    collector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AWS_REGION", "us-west-2")
+    record = {
+        "queue_evidence": {
+            "queue": {
+                "jobQueueArn": "arn:aws:batch:us-east-1:994254241749:job-queue/gutibm-cpu-spot",
+            }
+        }
+    }
+    assert collector.collection_region(record) == "us-east-1"
+    assert collector.collection_region({}) == "us-west-2"
+
+
+def test_collect_refuses_empty_child_lookup(
+    collector, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    record_path = tmp_path / "record.json"
+    original = {
+        "parent_job_id": "parent-1",
+        "array_size": 2,
+        "child_jobs": [{"index": 0, "status": "SUCCEEDED"}],
+        "queue_evidence": {
+            "queue": {
+                "jobQueueArn": "arn:aws:batch:us-east-1:994254241749:job-queue/gutibm-cpu-spot",
+            }
+        },
+    }
+    record_path.write_text(json.dumps(original), encoding="utf-8")
+    seen_regions: list[str] = []
+
+    def fake_clients(region: str | None = None):
+        seen_regions.append(region or "")
+        return object(), object(), object()
+
+    monkeypatch.setattr(collector, "clients", fake_clients)
+    monkeypatch.setattr(collector, "list_array_children", lambda batch, parent: [])
+    with pytest.raises(RuntimeError, match="no child jobs found"):
+        collector.collect(record_path, tmp_path / "results", wait=False)
+    saved = json.loads(record_path.read_text(encoding="utf-8"))
+    assert saved["child_jobs"] == original["child_jobs"]
+    assert seen_regions == ["us-east-1"]
 
 
 def test_no_raw_hdf5_is_committed_in_experiment() -> None:

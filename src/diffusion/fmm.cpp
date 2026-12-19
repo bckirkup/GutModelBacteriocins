@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
 #include <numeric>
+#include <ranges>
 #ifdef GUTIBM_OPENMP
 #include <omp.h>
 #endif
@@ -17,7 +19,7 @@ namespace gutibm {
 
 namespace {
 
-constexpr Real kSqrt3 = 1.732050807568877293527446341505872367;
+constexpr Real kSqrt3 = std::numbers::sqrt3;
 
 Real vec3_norm(const Vec3& v) {
   return std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
@@ -39,10 +41,7 @@ int FMM::octant(const Vec3& pos, const Vec3& center) {
 
 bool FMM::has_empty_child(const FMMNode& node) {
   if (node.is_leaf) return false;
-  for (int child : node.children) {
-    if (child < 0) return true;
-  }
-  return false;
+  return std::ranges::any_of(node.children, [](int child) { return child < 0; });
 }
 
 Real FMM::stencil_margin(Real dist) const {
@@ -82,9 +81,9 @@ bool FMM::is_source_in_near_region(const Vec3& src,
   Int tz = 0;
   domain_->pos_to_grid(src, sx, sy, sz);
   domain_->pos_to_grid(tgt, tx, ty, tz);
-  const Int span_x = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_x()));
-  const Int span_y = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_y()));
-  const Int span_z = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_z()));
+  const auto span_x = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_x()));
+  const auto span_y = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_y()));
+  const auto span_z = static_cast<Int>(std::ceil(near_cutoff / domain_->dx_z()));
   const auto& periodic = domain_->config().periodic;
   auto axis_dist = [](Int a, Int b, Int n, bool per) {
     const Int d = std::abs(a - b);
@@ -107,7 +106,7 @@ bool FMM::pair_completely_inside_near(const Vec3& box_delta,
   const std::array<Int, 3> n = {domain_->nx(), domain_->ny(), domain_->nz()};
   const auto& periodic = domain_->config().periodic;
   for (size_t d = 0; d < 3; ++d) {
-    const Int span_d = static_cast<Int>(std::ceil(near_cutoff / dx[d]));
+    const auto span_d = static_cast<Int>(std::ceil(near_cutoff / dx[d]));
     if (periodic[d] && (2 * span_d + 1 >= n[d])) continue;
     if (std::abs(box_delta[d]) + combined_half + dx[d]
         > static_cast<Real>(span_d) * dx[d]) {
@@ -129,7 +128,7 @@ bool FMM::pair_completely_outside_near(const Vec3& box_delta,
   const std::array<Int, 3> n = {domain_->nx(), domain_->ny(), domain_->nz()};
   const auto& periodic = domain_->config().periodic;
   for (size_t d = 0; d < 3; ++d) {
-    const Int span_d = static_cast<Int>(std::ceil(near_cutoff / dx[d]));
+    const auto span_d = static_cast<Int>(std::ceil(near_cutoff / dx[d]));
     if (periodic[d] && (2 * span_d + 1 >= n[d])) continue;
     if (std::abs(box_delta[d]) - combined_half
         > static_cast<Real>(span_d + 1) * dx[d]) {
@@ -158,8 +157,8 @@ bool FMM::well_separated(const FMMNode& source,
   const Vec3 box_delta = domain_->min_image_delta(source.center, target.center);
   // Reject M2L pairs whose central-difference stencil around cos_delta spans a
   // periodic half-domain branch cut where min_image_delta switches sign.
-  const Real fd_pad = 2.0 * stencil_margin(dist);
-  if (crosses_periodic_branch_cut(cos_delta, fd_pad)) {
+  if (const Real fd_pad = 2.0 * stencil_margin(dist);
+      crosses_periodic_branch_cut(cos_delta, fd_pad)) {
     return false;
   }
 
@@ -384,7 +383,7 @@ void FMM::collect_dual_tree_interactions(
 }
 
 void FMM::l2l_downward(int node_idx) {
-  FMMNode& node = nodes_[node_idx];
+  const FMMNode& node = nodes_[node_idx];
 
   for (int child_idx : node.children) {
     if (child_idx < 0) continue;
@@ -547,15 +546,16 @@ Real FMM::evaluate_total_field(const Vec3& target,
                                const GreensFunctionParams& avg_params) const {
   if (nodes_.empty()) return 0.0;
 
-  if (locals_match_query(theta, 0.0, FmmNearCutoffShape::Sphere)) {
+  using enum FmmNearCutoffShape;
+  if (locals_match_query(theta, 0.0, Sphere)) {
     return std::max(
         evaluate_local_with_residual(
-            target, theta, 0.0, FmmNearCutoffShape::Sphere, gf, avg_params),
+            target, theta, 0.0, Sphere, gf, avg_params),
         0.0);
   }
 
   Real result = 0.0;
-  traverse_far(0, target, theta, 0.0, FmmNearCutoffShape::Sphere,
+  traverse_far(0, target, theta, 0.0, Sphere,
                gf, avg_params, result);
   return std::max(result, 0.0);
 }

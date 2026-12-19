@@ -1384,7 +1384,7 @@ std::string format_memory_guard_diagnostic(
   }
   if (!input.slab_mode && eff_nprocs > 1) {
     out << std::format(
-        ". Switching to \"chemistry_decomposition\": \"slab\" reduces node "
+        R"(. Switching to "chemistry_decomposition": "slab" reduces node )"
         "footprint to {:.2f} GiB/node ({:.2f} GiB/rank, {:.3f}x ~ 1/{} of "
         "replicated)",
         bytes_to_gib(fp.slab_bytes_per_node),
@@ -1393,10 +1393,10 @@ std::string format_memory_guard_diagnostic(
     if (decision.switch_to_slab) {
       out << " — auto_slab enabled; switching automatically to slab mode.";
     } else if (decision.should_throw) {
-      out << ". Set \"chemistry_decomposition\": \"slab\" (with "
-             "\"metabolism.delivery_far_field_radius\": 0.0 if needed), set "
-             "\"memory.replicated_oom_policy\": \"auto_slab\", or increase "
-             "\"memory.max_host_chemical_gb\" / node RAM.";
+      out << R"(. Set "chemistry_decomposition": "slab" (with )"
+             R"("metabolism.delivery_far_field_radius": 0.0 if needed), set )"
+             R"("memory.replicated_oom_policy": "auto_slab", or increase )"
+             R"("memory.max_host_chemical_gb" / node RAM.)";
     }
   } else if (decision.should_throw) {
     out << ". Reduce grid resolution/species_subset, increase node count, or "
@@ -1407,9 +1407,50 @@ std::string format_memory_guard_diagnostic(
 
 }  // namespace
 
-ChemicalField::ChemicalField(const ChemicalField& other)
-    : negative_o2_excursions_(other.negative_o2_excursions_) {
-  other.materialize_all_from_device();
+ChemicalField::ChemicalField()
+    : host_store_(std::make_unique<HostConcentrationStore>()) {}
+
+ChemicalField::~ChemicalField() { gpu_link_.reset(); }
+
+ChemicalField::ChemicalField(ChemicalField&& other) noexcept
+    : nspec_(other.nspec_),
+      ncells_(other.ncells_),
+      global_ncells_(other.global_ncells_),
+      global_nx_(other.global_nx_),
+      global_ny_(other.global_ny_),
+      global_nz_(other.global_nz_),
+      owned_x_begin_(other.owned_x_begin_),
+      owned_x_end_(other.owned_x_end_),
+      delivery_far_field_radius_(other.delivery_far_field_radius_),
+      delivery_support_stencil_(std::move(other.delivery_support_stencil_)),
+      delivery_storage_allocated_(other.delivery_storage_allocated_),
+      delivery_affected_mask_(std::move(other.delivery_affected_mask_)),
+      delivery_affected_cells_(std::move(other.delivery_affected_cells_)),
+      halo_width_(other.halo_width_),
+      storage_nx_(other.storage_nx_),
+      mode_(other.mode_),
+      domain_(other.domain_),
+      specs_(std::move(other.specs_)),
+      host_store_(std::move(other.host_store_)),
+      gpu_link_(std::move(other.gpu_link_)),
+      reac_(std::move(other.reac_)),
+      host_reac_dirty_(std::move(other.host_reac_dirty_)),
+      sink_rate_(std::move(other.sink_rate_)),
+      vbf_sink_rate_(std::move(other.vbf_sink_rate_)),
+      sink_realized_(std::move(other.sink_realized_)),
+      total_sink_realized_(std::move(other.total_sink_realized_)),
+      vbf_sink_realized_(std::move(other.vbf_sink_realized_)),
+      prescribed_sink_(std::move(other.prescribed_sink_)),
+      prescribed_active_(std::move(other.prescribed_active_)),
+      flux_accounting_(std::move(other.flux_accounting_)),
+      debug_initial_content_(std::move(other.debug_initial_content_)),
+      negative_o2_excursions_(other.negative_o2_excursions_) {
+  other.host_store_ = std::make_unique<HostConcentrationStore>();
+  other.gpu_link_.reset();
+}
+
+ChemicalField& ChemicalField::operator=(ChemicalField&& other) noexcept {
+  if (this == &other) return *this;
   nspec_ = other.nspec_;
   ncells_ = other.ncells_;
   global_ncells_ = other.global_ncells_;
@@ -1419,31 +1460,71 @@ ChemicalField::ChemicalField(const ChemicalField& other)
   owned_x_begin_ = other.owned_x_begin_;
   owned_x_end_ = other.owned_x_end_;
   delivery_far_field_radius_ = other.delivery_far_field_radius_;
-  delivery_support_stencil_ = other.delivery_support_stencil_;
+  delivery_support_stencil_ = std::move(other.delivery_support_stencil_);
   delivery_storage_allocated_ = other.delivery_storage_allocated_;
-  delivery_affected_mask_ = other.delivery_affected_mask_;
-  delivery_affected_cells_ = other.delivery_affected_cells_;
+  delivery_affected_mask_ = std::move(other.delivery_affected_mask_);
+  delivery_affected_cells_ = std::move(other.delivery_affected_cells_);
   halo_width_ = other.halo_width_;
   storage_nx_ = other.storage_nx_;
   mode_ = other.mode_;
   domain_ = other.domain_;
-  specs_ = other.specs_;
-  conc_ = other.conc_;
-  host_conc_dirty_ = other.host_conc_dirty_;
-  device_conc_dirty_.assign(static_cast<size_t>(std::max<Int>(0, nspec_)), 0);
-  gpu_link_.reset();
-  reac_ = other.reac_;
-  host_reac_dirty_ = other.host_reac_dirty_;
-  sink_rate_ = other.sink_rate_;
-  vbf_sink_rate_ = other.vbf_sink_rate_;
-  sink_realized_ = other.sink_realized_;
-  total_sink_realized_ = other.total_sink_realized_;
-  vbf_sink_realized_ = other.vbf_sink_realized_;
-  prescribed_sink_ = other.prescribed_sink_;
-  prescribed_active_ = other.prescribed_active_;
-  flux_accounting_ = other.flux_accounting_;
-  debug_initial_content_ = other.debug_initial_content_;
+  specs_ = std::move(other.specs_);
+  host_store_ = std::move(other.host_store_);
+  gpu_link_ = std::move(other.gpu_link_);
+  reac_ = std::move(other.reac_);
+  host_reac_dirty_ = std::move(other.host_reac_dirty_);
+  sink_rate_ = std::move(other.sink_rate_);
+  vbf_sink_rate_ = std::move(other.vbf_sink_rate_);
+  sink_realized_ = std::move(other.sink_realized_);
+  total_sink_realized_ = std::move(other.total_sink_realized_);
+  vbf_sink_realized_ = std::move(other.vbf_sink_realized_);
+  prescribed_sink_ = std::move(other.prescribed_sink_);
+  prescribed_active_ = std::move(other.prescribed_active_);
+  flux_accounting_ = std::move(other.flux_accounting_);
+  debug_initial_content_ = std::move(other.debug_initial_content_);
+  negative_o2_excursions_ = other.negative_o2_excursions_;
+  other.host_store_ = std::make_unique<HostConcentrationStore>();
+  other.gpu_link_.reset();
+  return *this;
 }
+
+ChemicalField::ChemicalField(const ChemicalField& other)
+    : nspec_((other.materialize_all_from_device(), other.nspec_)),
+      ncells_(other.ncells_),
+      global_ncells_(other.global_ncells_),
+      global_nx_(other.global_nx_),
+      global_ny_(other.global_ny_),
+      global_nz_(other.global_nz_),
+      owned_x_begin_(other.owned_x_begin_),
+      owned_x_end_(other.owned_x_end_),
+      delivery_far_field_radius_(other.delivery_far_field_radius_),
+      delivery_support_stencil_(other.delivery_support_stencil_),
+      delivery_storage_allocated_(other.delivery_storage_allocated_),
+      delivery_affected_mask_(other.delivery_affected_mask_),
+      delivery_affected_cells_(other.delivery_affected_cells_),
+      halo_width_(other.halo_width_),
+      storage_nx_(other.storage_nx_),
+      mode_(other.mode_),
+      domain_(other.domain_),
+      specs_(other.specs_),
+      host_store_(std::make_unique<HostConcentrationStore>(
+          HostConcentrationStore{other.host_store_->conc,
+                                 other.host_store_->host_dirty,
+                                 std::vector<uint8_t>(
+                                     static_cast<size_t>(std::max<Int>(0, other.nspec_)),
+                                     0)})),
+      reac_(other.reac_),
+      host_reac_dirty_(other.host_reac_dirty_),
+      sink_rate_(other.sink_rate_),
+      vbf_sink_rate_(other.vbf_sink_rate_),
+      sink_realized_(other.sink_realized_),
+      total_sink_realized_(other.total_sink_realized_),
+      vbf_sink_realized_(other.vbf_sink_realized_),
+      prescribed_sink_(other.prescribed_sink_),
+      prescribed_active_(other.prescribed_active_),
+      flux_accounting_(other.flux_accounting_),
+      debug_initial_content_(other.debug_initial_content_),
+      negative_o2_excursions_(other.negative_o2_excursions_) {}
 
 ChemicalField& ChemicalField::operator=(const ChemicalField& other) {
   if (this == &other) return *this;
@@ -1500,18 +1581,18 @@ std::optional<uint64_t> ChemicalField::parse_proc_meminfo_available_bytes(
   size_t pos = 0;
   while (pos < meminfo.size()) {
     const size_t newline = meminfo.find('\n', pos);
-    const std::string_view line = newline == std::string_view::npos
-        ? meminfo.substr(pos)
-        : meminfo.substr(pos, newline - pos);
-    if (line.starts_with("MemAvailable:")) {
+    if (const std::string_view line = newline == std::string_view::npos
+            ? meminfo.substr(pos)
+            : meminfo.substr(pos, newline - pos);
+        line.starts_with("MemAvailable:")) {
       std::string_view rest = line.substr(std::string_view("MemAvailable:").size());
       while (!rest.empty() && (rest.front() == ' ' || rest.front() == '\t')) {
         rest.remove_prefix(1);
       }
       uint64_t kib = 0;
-      const auto parsed = std::from_chars(
-          rest.data(), rest.data() + rest.size(), kib);
-      if (parsed.ec == std::errc{} && kib > 0) {
+      if (const auto parsed = std::from_chars(
+              rest.data(), rest.data() + rest.size(), kib);
+          parsed.ec == std::errc{} && kib > 0) {
         return kib * 1024ULL;
       }
       return std::nullopt;
@@ -1537,7 +1618,7 @@ Int ChemicalField::query_ranks_per_node(Int fallback_nprocs) {
   MPI_Initialized(&initialized);
   MPI_Finalized(&finalized);
   if (initialized && !finalized) {
-    MPI_Comm shared_comm = MPI_COMM_NULL;
+    auto shared_comm = MPI_COMM_NULL;
     if (MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, 0,
                             MPI_INFO_NULL, &shared_comm) == MPI_SUCCESS
         && shared_comm != MPI_COMM_NULL) {
@@ -1589,11 +1670,10 @@ ChemicalFieldMemoryGuardDecision ChemicalField::evaluate_memory_guard(
   const bool slab_reduces =
       decision.footprint.slab_bytes_per_node
       < decision.footprint.total_bytes_per_node;
-  const bool slab_fits = !decision.has_budget
-      || decision.footprint.slab_bytes_per_node
-             <= decision.effective_budget_bytes;
-
-  if (decision.exceeds_budget && !input.slab_mode
+  if (const bool slab_fits = !decision.has_budget
+          || decision.footprint.slab_bytes_per_node
+                 <= decision.effective_budget_bytes;
+      decision.exceeds_budget && !input.slab_mode
       && input.replicated_oom_policy == "auto_slab"
       && input.slab_feature_eligible && slab_geometry_ok
       && slab_reduces && slab_fits) {
@@ -1662,14 +1742,14 @@ void ChemicalField::init(const Domain& domain,
   delivery_support_stencil_ =
       make_delivery_support_stencil(domain, delivery_far_field_radius_);
 
-  conc_.resize(nspec_);
+  host_store_->conc.resize(nspec_);
   reac_.resize(nspec_);
   host_reac_dirty_.assign(static_cast<size_t>(nspec_), false);
   prescribed_active_.assign(static_cast<size_t>(nspec_), false);
-  host_conc_dirty_.assign(static_cast<size_t>(nspec_), true);
-  device_conc_dirty_.assign(static_cast<size_t>(nspec_), 0);
+  host_store_->host_dirty.assign(static_cast<size_t>(nspec_), true);
+  host_store_->device_dirty.assign(static_cast<size_t>(nspec_), 0);
   if (gpu_link_ != nullptr) {
-    gpu_link_->dirty_count.store(0, std::memory_order_release);
+    gpu_link_->dirty_count.store(0);
   }
 
   // Only allocate the 6 per-species delivery arrays (~6x conc/reac) when at
@@ -1684,14 +1764,14 @@ void ChemicalField::init(const Domain& domain,
   total_sink_realized_.clear();
   vbf_sink_realized_.clear();
   prescribed_sink_.clear();
-  const bool delivery_any = std::ranges::any_of(
-      specs_, [](const ChemicalSpec& s) { return s.delivery_enabled; });
-  if (delivery_any) {
+  if (const bool delivery_any = std::ranges::any_of(
+          specs_, [](const ChemicalSpec& s) { return s.delivery_enabled; });
+      delivery_any) {
     ensure_delivery_storage();
   }
 
   for (Int s = 0; s < nspec_; ++s) {
-    conc_[s].assign(ncells_, specs_[s].initial_conc);
+    host_store_->conc[s].assign(ncells_, specs_[s].initial_conc);
     reac_[s].assign(ncells_, 0.0);
 
     if (specs_[s].z_gradient_enabled) {
@@ -1700,7 +1780,7 @@ void ChemicalField::init(const Domain& domain,
         if (global_cell < 0) continue;
         const Int iz = global_cell / (global_nx_ * global_ny_);
         const Real z_rel = (iz + 0.5) * domain.dx_z();
-        conc_[s][static_cast<size_t>(storage_cell)] =
+        host_store_->conc[s][static_cast<size_t>(storage_cell)] =
             specs_[s].initial_conc
             * std::exp(-z_rel / specs_[s].z_gradient_lambda);
       }
@@ -1712,10 +1792,10 @@ void ChemicalField::bind_gpu_mirror(std::shared_ptr<ChemicalFieldGpuLink> link) 
   gpu_link_ = std::move(link);
   if (gpu_link_ != nullptr) {
     uint32_t count = 0;
-    for (const uint8_t dirty : device_conc_dirty_) {
+    for (const uint8_t dirty : host_store_->device_dirty) {
       if (dirty != 0) ++count;
     }
-    gpu_link_->dirty_count.store(count, std::memory_order_release);
+    gpu_link_->dirty_count.store(count);
   }
 }
 
@@ -1724,43 +1804,42 @@ void ChemicalField::mark_device_conc_dirty(Int spec) {
   const auto index = static_cast<size_t>(spec);
   if (gpu_link_ != nullptr) {
     std::scoped_lock lock(gpu_link_->mutex);
-    if (device_conc_dirty_[index] == 0) {
-      device_conc_dirty_[index] = 1;
-      gpu_link_->dirty_count.fetch_add(1, std::memory_order_release);
+    if (host_store_->device_dirty[index] == 0) {
+      host_store_->device_dirty[index] = 1;
+      gpu_link_->dirty_count.fetch_add(1);
     }
-    host_conc_dirty_[index] = false;
+    host_store_->host_dirty[index] = false;
     return;
   }
-  device_conc_dirty_[index] = 1;
-  host_conc_dirty_[index] = false;
+  host_store_->device_dirty[index] = 1;
+  host_store_->host_dirty[index] = false;
 }
 
 void ChemicalField::mark_all_device_conc_dirty() {
   if (gpu_link_ != nullptr) {
     std::scoped_lock lock(gpu_link_->mutex);
     for (Int s = 0; s < nspec_; ++s) {
-      device_conc_dirty_[static_cast<size_t>(s)] = 1;
-      host_conc_dirty_[static_cast<size_t>(s)] = false;
+      host_store_->device_dirty[static_cast<size_t>(s)] = 1;
+      host_store_->host_dirty[static_cast<size_t>(s)] = false;
     }
-    gpu_link_->dirty_count.store(static_cast<uint32_t>(nspec_),
-                                 std::memory_order_release);
+    gpu_link_->dirty_count.store(static_cast<uint32_t>(nspec_));
     return;
   }
-  std::ranges::fill(device_conc_dirty_, static_cast<uint8_t>(1));
-  host_conc_dirty_.assign(host_conc_dirty_.size(), false);
+  std::ranges::fill(host_store_->device_dirty, static_cast<uint8_t>(1));
+  host_store_->host_dirty.assign(host_store_->host_dirty.size(), false);
 }
 
 bool ChemicalField::device_conc_dirty(Int spec) const {
   if (spec < 0 || spec >= nspec_) return false;
-  return device_conc_dirty_[static_cast<size_t>(spec)] != 0;
+  return host_store_->device_dirty[static_cast<size_t>(spec)] != 0;
 }
 
 bool ChemicalField::any_device_conc_dirty() const {
   if (gpu_link_ != nullptr) {
-    return gpu_link_->dirty_count.load(std::memory_order_acquire) != 0;
+    return gpu_link_->dirty_count.load() != 0;
   }
   return std::ranges::any_of(
-      device_conc_dirty_, [](uint8_t flag) { return flag != 0; });
+      host_store_->device_dirty, [](uint8_t flag) { return flag != 0; });
 }
 
 void ChemicalField::clear_device_conc_dirty(Int spec) {
@@ -1768,65 +1847,66 @@ void ChemicalField::clear_device_conc_dirty(Int spec) {
   const auto index = static_cast<size_t>(spec);
   if (gpu_link_ != nullptr) {
     std::scoped_lock lock(gpu_link_->mutex);
-    if (device_conc_dirty_[index] != 0) {
-      device_conc_dirty_[index] = 0;
-      gpu_link_->dirty_count.fetch_sub(1, std::memory_order_release);
+    if (host_store_->device_dirty[index] != 0) {
+      host_store_->device_dirty[index] = 0;
+      gpu_link_->dirty_count.fetch_sub(1);
     }
     return;
   }
-  device_conc_dirty_[index] = 0;
+  host_store_->device_dirty[index] = 0;
 }
 
 void ChemicalField::materialize_species_from_device(Int spec) const {
   if (spec < 0 || spec >= nspec_ || gpu_link_ == nullptr) return;
   std::scoped_lock lock(gpu_link_->mutex);
   const auto index = static_cast<size_t>(spec);
-  if (device_conc_dirty_[index] == 0) return;
+  if (host_store_->device_dirty[index] == 0) return;
   if (gpu_link_->gpu != nullptr) {
     gpu_link_->gpu->download_species_for_host_read(*this, spec);
   }
-  device_conc_dirty_[index] = 0;
-  host_conc_dirty_[index] = false;
-  gpu_link_->dirty_count.fetch_sub(1, std::memory_order_release);
+  host_store_->device_dirty[index] = 0;
+  host_store_->host_dirty[index] = false;
+  gpu_link_->dirty_count.fetch_sub(1);
 }
 
 void ChemicalField::materialize_all_from_device() const {
   if (gpu_link_ == nullptr) return;
-  if (gpu_link_->dirty_count.load(std::memory_order_acquire) == 0) return;
+  if (gpu_link_->dirty_count.load() == 0) return;
   std::scoped_lock lock(gpu_link_->mutex);
   for (Int s = 0; s < nspec_; ++s) {
     const auto index = static_cast<size_t>(s);
-    if (device_conc_dirty_[index] == 0) continue;
+    if (host_store_->device_dirty[index] == 0) continue;
     if (gpu_link_->gpu != nullptr) {
       gpu_link_->gpu->download_species_for_host_read(*this, s);
     }
-    device_conc_dirty_[index] = 0;
-    host_conc_dirty_[index] = false;
-    gpu_link_->dirty_count.fetch_sub(1, std::memory_order_release);
+    host_store_->device_dirty[index] = 0;
+    host_store_->host_dirty[index] = false;
+    gpu_link_->dirty_count.fetch_sub(1);
   }
 }
 
 void ChemicalField::mark_host_conc_dirty(Int spec) {
   assert(spec >= 0 && spec < nspec_);
   clear_device_conc_dirty(spec);
-  host_conc_dirty_[static_cast<size_t>(spec)] = true;
+  host_store_->host_dirty[static_cast<size_t>(spec)] = true;
 }
 
 void ChemicalField::mark_all_host_conc_dirty() {
   for (Int s = 0; s < nspec_; ++s) {
     clear_device_conc_dirty(s);
   }
-  std::fill(host_conc_dirty_.begin(), host_conc_dirty_.end(), true);
+  std::fill(host_store_->host_dirty.begin(), host_store_->host_dirty.end(),
+            true);
 }
 
 bool ChemicalField::host_conc_dirty(Int spec) const {
   assert(spec >= 0 && spec < nspec_);
-  return host_conc_dirty_[static_cast<size_t>(spec)];
+  return host_store_->host_dirty[static_cast<size_t>(spec)];
 }
 
 void ChemicalField::clear_host_conc_dirty(Int spec) {
   assert(spec >= 0 && spec < nspec_);
-  host_conc_dirty_[static_cast<size_t>(spec)] = false;
+  host_store_->host_dirty[static_cast<size_t>(spec)] = false;
 }
 
 Int ChemicalField::global_to_storage_cell(Int global_cell) const {
@@ -1890,10 +1970,10 @@ void ChemicalField::exchange_concentration_halos() {
             const Int hi_source = iz * storage_nx_ * global_ny_
                 + iy * storage_nx_ + halo_width_ + h;
             if (!domain_->config().periodic[0]) continue;
-            conc_[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)] =
-                conc_[static_cast<size_t>(s)][static_cast<size_t>(lo_source)];
-            conc_[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)] =
-                conc_[static_cast<size_t>(s)][static_cast<size_t>(hi_source)];
+            host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)] =
+                host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(lo_source)];
+            host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)] =
+                host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(hi_source)];
           }
         }
       }
@@ -1921,9 +2001,9 @@ void ChemicalField::exchange_concentration_halos() {
               - halo_width_ + h;
           const Int offset = (iz * global_ny_ + iy) * halo_width_ + h;
           send_lo[static_cast<size_t>(offset)] =
-              conc_[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)];
+              host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)];
           send_hi[static_cast<size_t>(offset)] =
-              conc_[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)];
+              host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)];
         }
       }
     }
@@ -1944,9 +2024,9 @@ void ChemicalField::exchange_concentration_halos() {
           const Int hi_storage = iz * storage_nx_ * global_ny_
               + iy * storage_nx_ + halo_width_ + local_nx + h;
           const Int offset = (iz * global_ny_ + iy) * halo_width_ + h;
-          conc_[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)] =
+          host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(lo_storage)] =
               recv_lo[static_cast<size_t>(offset)];
-          conc_[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)] =
+          host_store_->conc[static_cast<size_t>(s)][static_cast<size_t>(hi_storage)] =
               recv_hi[static_cast<size_t>(offset)];
         }
       }
@@ -1982,10 +2062,10 @@ void ChemicalField::zero_reactions() {
     debug_initial_content_[static_cast<size_t>(s)] =
         mode_ == DecompositionMode::Slab
         ? owned_content_slab(
-              conc_[static_cast<size_t>(s)], *domain_, storage_nx_,
+              host_store_->conc[static_cast<size_t>(s)], *domain_, storage_nx_,
               halo_width_, domain_->cell_volume())
         : owned_content(
-              conc_[static_cast<size_t>(s)], *domain_, domain_->cell_volume());
+              host_store_->conc[static_cast<size_t>(s)], *domain_, domain_->cell_volume());
   }
 }
 
@@ -4094,7 +4174,7 @@ bool ChemicalField::apply_diffusion_gpu(
     const ChemicalSpec& chemical = specs_[static_cast<size_t>(s)];
     if (!chemical.diffuses() || !chemical.delivery_enabled) continue;
 
-    auto& concentration = conc_[static_cast<size_t>(s)];
+    auto& concentration = host_store_->conc[static_cast<size_t>(s)];
     auto& prescribed = prescribed_sink_[static_cast<size_t>(s)];
     const auto flux_snapshot = flux_accounting_;
     assert(std::ranges::all_of(
@@ -4120,27 +4200,9 @@ bool ChemicalField::apply_diffusion_gpu(
           prescribed = prescribed_snapshot;
           prescribed_uploaded = false;
         };
-    const auto solve = [
-        &gpu, this, &domain, s, dt, &chemical, &prescribed_uploaded] {
-      if (!prescribed_uploaded) {
-        gpu.upload_delivery_prescribed(prescribed_sink_[static_cast<size_t>(s)]);
-        prescribed_uploaded = true;
-      }
-      gpu.reset_delivery_boundary(s);
-      if (!gpu.apply_delivery_species(
-              domain, chemical, s, dt,
-              prescribed_active_[static_cast<size_t>(s)])) {
-        throw Error(
-            "CUDA delivery precondition failed for species '"
-            + chemical.name + "'");
-      }
-      mark_device_conc_dirty(s);
-      flux_accounting_.add_boundary(
-          s, gpu.download_delivery_boundary(s));
-      flux_accounting_.add_gradient_source(
-          s, gpu.download_delivery_gradient_source());
-      flux_accounting_.add_reaction_clip(
-          s, gpu.download_delivery_reaction_clip());
+    const auto solve = [&] {
+      solve_gpu_delivery_species(gpu, domain, s, dt, chemical,
+                                 prescribed_uploaded);
     };
     const auto owns_cell = [this](Int cell) {
       return owns_global_cell(cell);
@@ -4165,12 +4227,12 @@ bool ChemicalField::apply_diffusion_gpu(
           // second scientific implementation for a rare path.
           std::vector<Real> realized;
           gpu.download_delivery_species(
-              s, conc_[static_cast<size_t>(s)], realized);
+              s, host_store_->conc[static_cast<size_t>(s)], realized);
           clear_device_conc_dirty(s);
           clear_host_conc_dirty(s);
           auto& current = prescribed_sink_[static_cast<size_t>(s)];
           const Real reduced = reduce_prescribed_near_negative_cells(
-              conc_[static_cast<size_t>(s)], current, domain,
+              host_store_->conc[static_cast<size_t>(s)], current, domain,
               delivery_support_stencil_, delivery_affected_mask_,
               delivery_affected_cells_, global_ncells_,
               owns_cell, storage_cell);
@@ -4223,6 +4285,30 @@ bool ChemicalField::apply_diffusion_gpu(
   return has_delivery;
 }
 
+void ChemicalField::solve_gpu_delivery_species(
+    ChemicalFieldGpu& gpu, const Domain& domain, Int spec, Real dt,
+    const ChemicalSpec& chemical, bool& prescribed_uploaded) {
+  if (!prescribed_uploaded) {
+    gpu.upload_delivery_prescribed(prescribed_sink_[static_cast<size_t>(spec)]);
+    prescribed_uploaded = true;
+  }
+  gpu.reset_delivery_boundary(spec);
+  if (!gpu.apply_delivery_species(
+          domain, chemical, spec, dt,
+          prescribed_active_[static_cast<size_t>(spec)])) {
+    throw Error(
+        "CUDA delivery precondition failed for species '"
+        + chemical.name + "'");
+  }
+  mark_device_conc_dirty(spec);
+  flux_accounting_.add_boundary(
+      spec, gpu.download_delivery_boundary(spec));
+  flux_accounting_.add_gradient_source(
+      spec, gpu.download_delivery_gradient_source());
+  flux_accounting_.add_reaction_clip(
+      spec, gpu.download_delivery_reaction_clip());
+}
+
 DeliveryRetryResult ChemicalField::run_delivery_rationing_for_species(
     Int species, const Domain& domain,
     const std::vector<Real>& concentration_snapshot,
@@ -4233,7 +4319,7 @@ DeliveryRetryResult ChemicalField::run_delivery_rationing_for_species(
   const auto restore = [
       this, species, &concentration_snapshot, &flux_snapshot,
       &realized_snapshot] {
-    conc_[static_cast<size_t>(species)] = concentration_snapshot;
+    host_store_->conc[static_cast<size_t>(species)] = concentration_snapshot;
     mark_host_conc_dirty(species);
     flux_accounting_ = flux_snapshot;
     total_sink_realized_[static_cast<size_t>(species)] = realized_snapshot;
@@ -4255,18 +4341,18 @@ DeliveryRetryResult ChemicalField::run_delivery_rationing_for_species(
       solve,
       [this, species, &owns_cell, &storage_cell] {
         return collective_negative(has_negative_owned_cell(
-            conc_[static_cast<size_t>(species)], global_ncells_,
+            host_store_->conc[static_cast<size_t>(species)], global_ncells_,
             owns_cell, storage_cell));
       },
       [this, species, &owns_cell, &storage_cell] {
         return owned_negative_fraction(
-            conc_[static_cast<size_t>(species)], global_ncells_,
+            host_store_->conc[static_cast<size_t>(species)], global_ncells_,
             owns_cell, storage_cell);
       },
       [this, species, &domain, &owns_cell, &storage_cell] {
         auto& prescribed = prescribed_sink_[static_cast<size_t>(species)];
         return reduce_prescribed_near_negative_cells(
-            conc_[static_cast<size_t>(species)], prescribed, domain,
+            host_store_->conc[static_cast<size_t>(species)], prescribed, domain,
             delivery_support_stencil_, delivery_affected_mask_,
             delivery_affected_cells_, global_ncells_,
             owns_cell, storage_cell);
@@ -4294,7 +4380,7 @@ void ChemicalField::record_delivery_rationing(
     const DeliveryRetryResult& result) {
   if (result.negative_after_solve) {
     const auto [minimum, count] = negative_diagnostics(
-        conc_[static_cast<size_t>(species)], global_ncells_,
+        host_store_->conc[static_cast<size_t>(species)], global_ncells_,
         [this](Int cell) { return owns_global_cell(cell); },
         [this](Int cell) { return global_to_storage_cell(cell); },
         mode_ != DecompositionMode::Slab);
@@ -4394,10 +4480,10 @@ void ChemicalField::apply_stiff_oxygen_z_coupled(
     }
     const Real pinned = slab_mode
         ? set_epithelial_boundary_slab(
-              conc_[spec_idx], domain, storage_nx_, halo_width_,
+              host_store_->conc[spec_idx], domain, storage_nx_, halo_width_,
               chemical.boundary_conc, domain.cell_volume())
         : set_epithelial_boundary(
-              conc_[spec_idx], domain, chemical.boundary_conc,
+              host_store_->conc[spec_idx], domain, chemical.boundary_conc,
               domain.cell_volume());
     flux_accounting_.add_boundary(spec, pinned);
   };
@@ -4407,12 +4493,12 @@ void ChemicalField::apply_stiff_oxygen_z_coupled(
   // first-order agent O2 uptake are folded into the coupled Z solve.
   if (slab_mode) {
     diffuse_periodic_x_slab(
-        {conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_x});
+        {host_store_->conc[spec_idx], domain, storage_nx_, halo_width_, alpha_x});
     diffuse_periodic_y_slab(
-        conc_[spec_idx], domain, storage_nx_, halo_width_, alpha_y);
+        host_store_->conc[spec_idx], domain, storage_nx_, halo_width_, alpha_y);
   } else {
-    diffuse_periodic_x(conc_[spec_idx], domain, alpha_x);
-    diffuse_periodic_y(conc_[spec_idx], domain, alpha_y);
+    diffuse_periodic_x(host_store_->conc[spec_idx], domain, alpha_x);
+    diffuse_periodic_y(host_store_->conc[spec_idx], domain, alpha_y);
   }
 
   const DeliveryBoundaryParameters boundary_params =
@@ -4420,7 +4506,7 @@ void ChemicalField::apply_stiff_oxygen_z_coupled(
   const Int sweep_nx = slab_mode ? domain.local_grid_nx() : domain.nx();
   const StiffOxygenSweepContext sweep_ctx{
       sweep_nx, domain.ny(), domain.nz(), alpha_z, dt, boundary_params,
-      conc_[spec_idx], sink_rate_[spec_idx], total_sink_realized_[spec_idx],
+      host_store_->conc[spec_idx], sink_rate_[spec_idx], total_sink_realized_[spec_idx],
       &prescribed_sink_[spec_idx], p_active};
   const Real boundary = slab_mode
       ? diffuse_stiff_oxygen_z_impl(
@@ -4445,7 +4531,7 @@ void ChemicalField::apply_stiff_oxygen_z_coupled(
   DeliveryRetryResult result;
   result.negative_after_solve = collective_negative(
       has_negative_owned_cell(
-          conc_[spec_idx], global_ncells_, owns_cell, storage_cell));
+          host_store_->conc[spec_idx], global_ncells_, owns_cell, storage_cell));
   if (p_active) {
     const Real before_sum = owned_prescribed_sum(
         prescribed_snapshot, global_ncells_, owns_cell, storage_cell);
@@ -4486,7 +4572,7 @@ void ChemicalField::apply_diffusion_species(
   }
 
   ReplicatedDiffusionContext context{
-      conc_[s], domain, chemical, flux_accounting_,
+      host_store_->conc[s], domain, chemical, flux_accounting_,
       delivery_storage_allocated_ ? sink_rate_[static_cast<size_t>(s)]
                                   : empty_sink,
       delivery_storage_allocated_ ? total_sink_realized_[static_cast<size_t>(s)]
@@ -4507,7 +4593,7 @@ void ChemicalField::apply_diffusion_species(
     record_o2_negative_excursions(s, prior_neg_events);
     return;
   }
-  const auto concentration_snapshot = conc_[static_cast<size_t>(s)];
+  const auto concentration_snapshot = host_store_->conc[static_cast<size_t>(s)];
   const auto flux_snapshot = flux_accounting_;
   const auto realized_snapshot = total_sink_realized_[static_cast<size_t>(s)];
   const auto prescribed_snapshot = prescribed_sink_[static_cast<size_t>(s)];
@@ -4557,10 +4643,10 @@ void ChemicalField::apply_periodic_x_diffusion(const Domain& domain, Real dt,
       / (domain.dx_x() * domain.dx_x());
   if (mode_ == DecompositionMode::Slab) {
     diffuse_periodic_x_slab(
-        {conc_[static_cast<size_t>(spec)], domain, storage_nx_, halo_width_,
+        {host_store_->conc[static_cast<size_t>(spec)], domain, storage_nx_, halo_width_,
          alpha});
   } else {
-    diffuse_periodic_x(conc_[static_cast<size_t>(spec)], domain, alpha);
+    diffuse_periodic_x(host_store_->conc[static_cast<size_t>(spec)], domain, alpha);
   }
 }
 
@@ -4573,7 +4659,7 @@ void ChemicalField::apply_periodic_y_diffusion(const Domain& domain, Real dt,
   mark_host_conc_dirty(spec);
   const Real alpha = (chemical.diff_coeff / chemical.retardation) * dt
       / (domain.dx_y() * domain.dx_y());
-  diffuse_periodic_y(conc_[static_cast<size_t>(spec)], domain, alpha);
+  diffuse_periodic_y(host_store_->conc[static_cast<size_t>(spec)], domain, alpha);
 }
 
 void ChemicalField::apply_bounded_z_diffusion(const Domain& domain, Real dt,
@@ -4591,13 +4677,13 @@ void ChemicalField::apply_bounded_z_diffusion(const Domain& domain, Real dt,
       == EpithelialBoundaryMode::Dirichlet) {
     flux_accounting_.add_boundary(
         spec, diffuse_bounded_z(
-                  conc_[static_cast<size_t>(spec)], domain, alpha,
+                  host_store_->conc[static_cast<size_t>(spec)], domain, alpha,
                   chemical.boundary_conc, domain.cell_volume(),
                   make_top_robin_parameters(chemical, domain, dt)));
   } else {
     flux_accounting_.add_boundary(
         spec, diffuse_bounded_z_delivery(
-                  conc_[static_cast<size_t>(spec)], domain, alpha,
+                  host_store_->conc[static_cast<size_t>(spec)], domain, alpha,
                   make_delivery_boundary_parameters(chemical, domain, dt)));
   }
 }
@@ -4635,7 +4721,7 @@ void ChemicalField::apply_diffusion_slab_species(
   }
 
   SlabDiffusionContext context{
-      conc_[static_cast<size_t>(s)], domain, chemical, flux_accounting_,
+      host_store_->conc[static_cast<size_t>(s)], domain, chemical, flux_accounting_,
       delivery_storage_allocated_ ? sink_rate_[static_cast<size_t>(s)]
                                   : empty_sink,
       delivery_storage_allocated_ ? total_sink_realized_[static_cast<size_t>(s)]
@@ -4657,7 +4743,7 @@ void ChemicalField::apply_diffusion_slab_species(
     record_o2_negative_excursions(s, prior_neg_events);
     return;
   }
-  const auto concentration_snapshot = conc_[static_cast<size_t>(s)];
+  const auto concentration_snapshot = host_store_->conc[static_cast<size_t>(s)];
   const auto flux_snapshot = flux_accounting_;
   const auto realized_snapshot = total_sink_realized_[static_cast<size_t>(s)];
   const auto prescribed_snapshot = prescribed_sink_[static_cast<size_t>(s)];
@@ -4729,7 +4815,7 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
       apply_epithelial_boundary_layer(
-          conc_, domain, s, bc, flux_accounting_);
+          host_store_->conc, domain, s, bc, flux_accounting_);
     }
 
     // The implicit z solve enforces the luminal zero-flux condition directly.
@@ -4740,7 +4826,7 @@ void ChemicalField::apply_boundaries(const Domain& domain) {
         && specs_[s].name != species::MUCIN && nz >= 2) {
       materialize_species_from_device(s);
       mark_host_conc_dirty(s);
-      mirror_non_diffusing_top_layer(conc_, domain, s);
+      mirror_non_diffusing_top_layer(host_store_->conc, domain, s);
     }
   }
 }
@@ -4749,7 +4835,7 @@ void ChemicalField::apply_boundaries_slab(const Domain& domain) {
   const Real cell_volume = domain.cell_volume();
   for (Int s = 0; s < nspec_; ++s) {
     if (specs_[s].bulk_chemostat_mode) continue;
-    auto& concentration = conc_[static_cast<size_t>(s)];
+    auto& concentration = host_store_->conc[static_cast<size_t>(s)];
     const bool qssa_toxin = species::is_toxin_species(specs_[s].name);
     if (!qssa_toxin && specs_[s].epithelial_boundary_mode
         == EpithelialBoundaryMode::Dirichlet) {
@@ -4784,10 +4870,10 @@ void ChemicalField::debug_report_step(const Domain& domain) const {
     Real initial = debug_initial_content_[static_cast<size_t>(s)];
     Real after_content = mode_ == DecompositionMode::Slab
         ? owned_content_slab(
-              conc_[static_cast<size_t>(s)], domain, storage_nx_,
+              host_store_->conc[static_cast<size_t>(s)], domain, storage_nx_,
               halo_width_, domain.cell_volume())
         : owned_content(
-              conc_[static_cast<size_t>(s)], domain, domain.cell_volume());
+              host_store_->conc[static_cast<size_t>(s)], domain, domain.cell_volume());
 #ifdef GUTIBM_MPI
     int initialized = 0;
     int finalized = 0;

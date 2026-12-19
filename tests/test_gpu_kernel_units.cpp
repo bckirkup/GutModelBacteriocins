@@ -1342,7 +1342,7 @@ void test_delivery_prepare_and_commit_kernels() {
   receptor.upload(std::vector<double>(gutibm::NUM_RECEPTORS * agents, 1.0));
   receptor_base.upload(std::vector<double>(gutibm::NUM_RECEPTORS * agents, 1.0));
   ligand.upload(std::vector<double>(gutibm::NUM_RECEPTORS * agents, 1.0));
-  std::vector<int> iron_flags(gutibm::NUM_RECEPTORS, 0);
+  std::vector iron_flags(gutibm::NUM_RECEPTORS, 0);
   for (int r = 0; r < gutibm::NUM_RECEPTORS; ++r) {
     iron_flags[static_cast<size_t>(r)] = gutibm::is_iron_receptor(r) ? 1 : 0;
   }

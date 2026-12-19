@@ -108,10 +108,11 @@ std::vector<Layer3HostPreset> make_layer3_host_presets() {
 }  // namespace
 
 const char* region_name(RegionKind r) {
+  using enum RegionKind;
   switch (r) {
-    case RegionKind::CecumAscending: return "cecum";
-    case RegionKind::Transverse: return "transverse";
-    case RegionKind::DescendingSigmoid: return "descending";
+    case CecumAscending: return "cecum";
+    case Transverse: return "transverse";
+    case DescendingSigmoid: return "descending";
   }
   return "unknown";
 }
@@ -408,16 +409,16 @@ uint64_t ColonicChain::mix_seed(uint64_t seed, const char* tag) {
 }
 
 const Layer3RegionConfig& ColonicChain::region_cfg(RegionKind r) const {
-  return regions_cfg_[static_cast<size_t>(r)];
+  return regions_cfg_[static_cast<size_t>(to_underlying(r))];
 }
 
 void ColonicChain::validate_config() const {
   const Layer3Config& c = cfg_->layer3;
   const Layer2Config& l2 = cfg_->layer2;
-  const auto invalid_probability = [](Real p) {
-    return !std::isfinite(p) || p < 0.0 || p > 1.0;
-  };
-  if (invalid_probability(l2.reattach_prob_per_transit) ||
+  if (const auto invalid_probability = [](Real p) {
+        return !std::isfinite(p) || p < 0.0 || p > 1.0;
+      };
+      invalid_probability(l2.reattach_prob_per_transit) ||
       invalid_probability(l2.establish_prob_single) ||
       invalid_probability(l2.crypt.disruption_prob)) {
     throw ConfigError(
@@ -668,7 +669,7 @@ void ColonicChain::init(const SimulationConfig& cfg) {
     rs.next_deposit_tag = (static_cast<TagID>(r + 1) << 56) |
                           kDepositMarker;
 
-    SimulationConfig& rcfg = emplace_region_cfg(cfg, r);
+    const SimulationConfig& rcfg = emplace_region_cfg(cfg, r);
     rs.segment = std::make_unique<MucusSegment>();
     rs.segment->init(rcfg);
     wire_region(r);

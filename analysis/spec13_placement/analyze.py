@@ -17,6 +17,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
+PROV_JSON = "prov.json"
 
 
 def strain(lineage_id):
@@ -80,12 +81,12 @@ def summarize(label, lineage_csv, prov_json):
 def main():
     rows = []
     for pf in sorted(
-        glob.glob(os.path.join(OUT, "crypt_lit_ly*_s*", "prov.json"))
-        + glob.glob(os.path.join(OUT, "prox_lit_ly*_s*", "prov.json"))
+        glob.glob(os.path.join(OUT, "crypt_lit_ly*_s*", PROV_JSON))
+        + glob.glob(os.path.join(OUT, "prox_lit_ly*_s*", PROV_JSON))
     ):
         m = re.search(r"out/([\w.]+_s\d+)/prov\.json", pf)
         rows.append(
-            summarize(m.group(1), pf.replace("prov.json", "lineage.csv"), pf)
+            summarize(m.group(1), pf.replace(PROV_JSON, "lineage.csv"), pf)
         )
     for pf in sorted(glob.glob(os.path.join(OUT, "incub_*_prov.json"))):
         stem = pf[: -len("_prov.json")]

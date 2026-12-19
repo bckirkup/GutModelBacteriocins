@@ -99,7 +99,7 @@ bool gpu_compute_prophage_adsorption(
 
   GpuTransferSite site("prophage_adsorption");
   const Int nz = chem.global_nz();
-  std::vector<double> washout_by_z(static_cast<size_t>(nz), 0.0);
+  std::vector washout_by_z(static_cast<size_t>(nz), 0.0);
   if (cfg.virion_washout_scale > 0.0) {
     for (Int iz = 0; iz < nz; ++iz) {
       const double z_center = domain.lo()[2]
@@ -172,7 +172,7 @@ bool gpu_compute_prophage_adsorption(
   reac_delta_out.resize(cell_count);
   d_reac_delta.download(reac_delta_out);
 
-  std::vector<double> totals_host(2, 0.0);
+  std::vector totals_host(2, 0.0);
   d_totals.download(totals_host);
   total_decayed_out = totals_host[0];
   total_adsorbed_out = totals_host[1];

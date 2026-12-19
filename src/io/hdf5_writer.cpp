@@ -336,10 +336,8 @@ void write_step_profile(hid_t fid, const StepProfile& profile,
 
 void write_gpu_transfer_provenance(hid_t fid, const Simulation& sim) {
   const GpuTransferProfile live = gpu_transfer_profile_snapshot();
-  const auto h2d_bytes = static_cast<unsigned long long>(
-      sim.step_profile().gpu_h2d_bytes + live.h2d_bytes);
-  const auto d2h_bytes = static_cast<unsigned long long>(
-      sim.step_profile().gpu_d2h_bytes + live.d2h_bytes);
+  const auto h2d_bytes = sim.step_profile().gpu_h2d_bytes + live.h2d_bytes;
+  const auto d2h_bytes = sim.step_profile().gpu_d2h_bytes + live.d2h_bytes;
   const int32_t pinned_staging_active =
       (sim.step_profile().gpu_pinned_staging_active
        || live.pinned_staging_active
@@ -1421,7 +1419,7 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
 
   // Gather per-rank RNG states, next_tag values, and active toxin bursts to rank 0.
   const std::string local_rng_str = h5::rng_to_string(sim.rng());
-  std::vector<char> local_rng_buf(static_cast<size_t>(h5::kRngStrLen), '\0');
+  std::vector local_rng_buf(static_cast<size_t>(h5::kRngStrLen), '\0');
   std::copy_n(local_rng_str.data(),
               std::min(local_rng_str.size(),
                        static_cast<size_t>(h5::kRngStrLen - 1)),
@@ -1434,7 +1432,7 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   if (mpi_multi_rank()) {
     const int nprocs = mpi_nprocs_world();
     const int rank = mpi_rank_world();
-    std::vector<char> all_rng_bufs(
+    std::vector all_rng_bufs(
         rank == 0 ? static_cast<size_t>(nprocs) * static_cast<size_t>(h5::kRngStrLen) : 0,
         '\0');
     MPI_Gather(local_rng_buf.data(), static_cast<int>(h5::kRngStrLen), MPI_CHAR,
@@ -1457,10 +1455,10 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
     const auto& local_bursts = sim.toxin_bursts();
     const auto local_bytes =
         static_cast<int>(local_bursts.size() * sizeof(ToxinBurstSource));
-    std::vector<int> recv_counts(rank == 0 ? static_cast<size_t>(nprocs) : 0, 0);
+    std::vector recv_counts(rank == 0 ? static_cast<size_t>(nprocs) : 0, 0);
     MPI_Gather(&local_bytes, 1, MPI_INT, recv_counts.data(), 1, MPI_INT,
                0, MPI_COMM_WORLD);
-    std::vector<int> displs(rank == 0 ? static_cast<size_t>(nprocs) : 0, 0);
+    std::vector displs(rank == 0 ? static_cast<size_t>(nprocs) : 0, 0);
     int total_bytes = 0;
     if (rank == 0) {
       for (int r = 0; r < nprocs; ++r) {
@@ -1487,7 +1485,7 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
     ensure_group(fid, rng_group, cfg_);
     h5::write_str_vec(fid, (rng_group + "/simulation_state").c_str(),
                       gathered_rng_states);
-    const std::vector<std::string> imm_state = {
+    const std::vector imm_state = {
         h5::rng_to_string(sim.immigration().rng())};
     h5::write_str_vec(fid, (rng_group + "/immigration_state").c_str(),
                       imm_state);
@@ -1697,7 +1695,7 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
   std::vector<double> motility_prev_oxygen(static_cast<size_t>(n));
   std::vector<double> motility_prev_ai2(static_cast<size_t>(n));
   constexpr size_t kNucTargets = species::BACTERIOCIN_RECEPTOR_TARGETS.size();
-  std::vector<double> sampled_nuclease_conc(static_cast<size_t>(n) * kNucTargets, 0.0);
+  std::vector sampled_nuclease_conc(static_cast<size_t>(n) * kNucTargets, 0.0);
   const Agent* agents_base = sim.agents().size() > 0 ? &sim.agents()[0] : nullptr;
 
   for (Int i = 0; i < n; ++i) {

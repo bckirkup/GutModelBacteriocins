@@ -22,6 +22,7 @@ enum class UptakeLimitMode : int {
 
 namespace uptake {
 
+// Literal: nvcc compiles this shared host/device header as C++17.
 constexpr double kPi = 3.14159265358979323846;
 
 // Returns the per-step uptake ceiling in mol, or a negative value when the

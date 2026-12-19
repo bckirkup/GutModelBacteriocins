@@ -14,6 +14,7 @@
 #include <array>
 #include <cassert>
 #include <cmath>
+#include <format>
 #include <iomanip>
 #include <iostream>
 #include <numbers>
@@ -78,9 +79,28 @@ Real bounded_heat_kernel(const Vec3& src, const Vec3& dst, Real s,
 
 // Exact transient PDE concentration at time t for exponentially decaying burst
 // Q(t') = Q0 * exp(-t' / release_tau) (or constant Q0 when release_tau <= 0).
-Real transient_pde_concentration(const Vec3& src, const Vec3& dst, Real t,
-                                 Real q0, Real release_tau, Real d_eff,
-                                 Real ux, Real decay_rate, Real h) {
+struct TransientPdeQuery {
+  Vec3 src{};
+  Vec3 dst{};
+  Real t = 0.0;
+  Real q0 = 0.0;
+  Real release_tau = 0.0;
+  Real d_eff = 0.0;
+  Real ux = 0.0;
+  Real decay_rate = 0.0;
+  Real h = 0.0;
+};
+
+Real transient_pde_concentration(const TransientPdeQuery& q) {
+  const Vec3& src = q.src;
+  const Vec3& dst = q.dst;
+  const Real t = q.t;
+  const Real q0 = q.q0;
+  const Real release_tau = q.release_tau;
+  const Real d_eff = q.d_eff;
+  const Real ux = q.ux;
+  const Real decay_rate = q.decay_rate;
+  const Real h = q.h;
   if (t <= 0.0) return 0.0;
   // Change of variable s = u^2, ds = 2 u du removes small-s stiffness.
   // Geometric panels resolve both the early diffusive arrival peak and long
@@ -137,10 +157,28 @@ struct BurstErrorSummary {
   Real peak_c_pde = 0.0;
 };
 
-BurstErrorSummary evaluate_burst_error(
-    const GreensFunction& gf, const GreensFunctionParams& params,
-    const Vec3& src, const Vec3& dst, Real ux, Real h,
-    Real release_tau, Real kd_apparent, Real k_kill) {
+struct BurstErrorQuery {
+  const GreensFunction& gf;
+  const GreensFunctionParams& params;
+  Vec3 src{};
+  Vec3 dst{};
+  Real ux = 0.0;
+  Real h = 0.0;
+  Real release_tau = 0.0;
+  Real kd_apparent = 0.0;
+  Real k_kill = 0.0;
+};
+
+BurstErrorSummary evaluate_burst_error(const BurstErrorQuery& q) {
+  const GreensFunction& gf = q.gf;
+  const GreensFunctionParams& params = q.params;
+  const Vec3& src = q.src;
+  const Vec3& dst = q.dst;
+  const Real ux = q.ux;
+  const Real h = q.h;
+  const Real release_tau = q.release_tau;
+  const Real kd_apparent = q.kd_apparent;
+  const Real k_kill = q.k_kill;
   constexpr Real bio_dt = 60.0;
   constexpr int n_steps = 5;  // 300 s total burst window
   constexpr int substeps_per_bio_dt = 12;  // 5 s trapezoidal quadrature for PDE
@@ -171,11 +209,11 @@ BurstErrorSummary evaluate_burst_error(
       const Real t0 = t_step_start + static_cast<Real>(sub) * sub_dt;
       const Real t1 = t0 + sub_dt;
       const Real c0 = transient_pde_concentration(
-          src, dst, t0, params.source_rate, release_tau,
-          d_eff, ux, params.decay_rate, h);
+          {src, dst, t0, params.source_rate, release_tau,
+           d_eff, ux, params.decay_rate, h});
       const Real c1 = transient_pde_concentration(
-          src, dst, t1, params.source_rate, release_tau,
-          d_eff, ux, params.decay_rate, h);
+          {src, dst, t1, params.source_rate, release_tau,
+           d_eff, ux, params.decay_rate, h});
       out.peak_c_pde = std::max({out.peak_c_pde, c0, c1});
       const Real occ0 = receptor_occupancy(c0, kd_apparent);
       const Real occ1 = receptor_occupancy(c1, kd_apparent);
@@ -196,6 +234,17 @@ BurstErrorSummary evaluate_burst_error(
   out.pkill_qssa_300s = 1.0 - std::exp(-hazard_qssa_300);
   out.pkill_pde_300s = 1.0 - std::exp(-hazard_pde_300);
   return out;
+}
+
+void record_20um_pkill_error(const char* plasmid_name, Real dist_um,
+                             Real d_pkill_300, Real& colE1_err,
+                             Real& colE2_err) {
+  if (std::abs(dist_um - 20.0) >= 1.0e-6) return;
+  if (std::string(plasmid_name) == "ColE1") {
+    colE1_err = d_pkill_300;
+    return;
+  }
+  colE2_err = d_pkill_300;
 }
 
 void test_steady_state_convergence() {
@@ -235,8 +284,8 @@ void test_steady_state_convergence() {
   const Vec3 dst = {115e-6, 100e-6, 50e-6};
   const Real c_gf = gf.concentration_bounded(src, dst, params);
   const Real c_pde_ss = transient_pde_concentration(
-      src, dst, 2.0e4, params.source_rate, 0.0, d_eff,
-      adv.velocity(src)[0], params.decay_rate, 100e-6);
+      {src, dst, 2.0e4, params.source_rate, 0.0, d_eff,
+       adv.velocity(src)[0], params.decay_rate, 100e-6});
 
   const Real rel_diff = std::abs(c_pde_ss - c_gf) / std::max(c_gf, 1.0e-30);
   assert(std::isfinite(c_gf) && c_gf > 0.0);
@@ -320,9 +369,9 @@ void run_geometry_audit(const GeometrySpec& geom) {
       // Downstream target (comet-tail direction, highest QSSA concentration).
       const Vec3 dst = {src[0] + dist, src[1], src[2]};
       const BurstErrorSummary uncomp = evaluate_burst_error(
-          gf, params, src, dst, ux, geom.lz, release_tau, kd_uncompeted, k_kill);
+          {gf, params, src, dst, ux, geom.lz, release_tau, kd_uncompeted, k_kill});
       const BurstErrorSummary shipped = evaluate_burst_error(
-          gf, params, src, dst, ux, geom.lz, release_tau, kd_shipped, k_kill);
+          {gf, params, src, dst, ux, geom.lz, release_tau, kd_shipped, k_kill});
 
       const Real d_pkill_60 = std::abs(uncomp.pkill_qssa_60s - uncomp.pkill_pde_60s);
       const Real d_pkill_300 = std::abs(uncomp.pkill_qssa_300s - uncomp.pkill_pde_300s);
@@ -346,23 +395,17 @@ void run_geometry_audit(const GeometrySpec& geom) {
       worst_pkill_300 = std::max(worst_pkill_300, d_pkill_300);
       worst_pkill_300_shipped = std::max(worst_pkill_300_shipped, d_pkill_300_ship);
 
-      if (std::abs(dist_um - 20.0) < 1.0e-6) {
-        if (std::string(plasmid_name) == "ColE1") {
-          colE1_pkill_err_20um = d_pkill_300;
-        } else {
-          colE2_pkill_err_20um = d_pkill_300;
-        }
-      }
+      record_20um_pkill_error(plasmid_name, dist_um, d_pkill_300,
+                              colE1_pkill_err_20um, colE2_pkill_err_20um);
 
-      std::cout << "    " << plasmid_name
-                << " r=" << std::setw(4) << std::setprecision(1) << dist_um << " um"
-                << " | occ_err(60s)=" << std::setprecision(4) << uncomp.max_occ_err_60s
-                << " occ_err(300s)=" << uncomp.max_occ_err_300s
-                << " | Pkill_QSSA(60s)=" << uncomp.pkill_qssa_60s
-                << " Pkill_PDE(60s)=" << uncomp.pkill_pde_60s
-                << " | Pkill_QSSA(300s)=" << uncomp.pkill_qssa_300s
-                << " Pkill_PDE(300s)=" << uncomp.pkill_pde_300s
-                << " | dPkill_shipped(300s)=" << d_pkill_300_ship << "\n";
+      std::cout << std::format(
+          "    {} r={:4.1f} um | occ_err(60s)={:.4f} occ_err(300s)={:.4f}"
+          " | Pkill_QSSA(60s)={:.4f} Pkill_PDE(60s)={:.4f}"
+          " | Pkill_QSSA(300s)={:.4f} Pkill_PDE(300s)={:.4f}"
+          " | dPkill_shipped(300s)={:.4f}\n",
+          plasmid_name, dist_um, uncomp.max_occ_err_60s, uncomp.max_occ_err_300s,
+          uncomp.pkill_qssa_60s, uncomp.pkill_pde_60s, uncomp.pkill_qssa_300s,
+          uncomp.pkill_pde_300s, d_pkill_300_ship);
     }
 
     // Also audit transverse (+y) and upstream (-x) directions at 10 um & 20 um
@@ -375,17 +418,16 @@ void run_geometry_audit(const GeometrySpec& geom) {
       }};
       for (const auto& [dir_label, dst] : off_axis) {
         const BurstErrorSummary uncomp = evaluate_burst_error(
-            gf, params, src, dst, ux, geom.lz, release_tau, kd_uncompeted, k_kill);
+            {gf, params, src, dst, ux, geom.lz, release_tau, kd_uncompeted, k_kill});
         assert(std::isfinite(uncomp.max_occ_err_60s));
         assert(uncomp.pkill_qssa_60s + 1.0e-9 >= uncomp.pkill_pde_60s);
-        std::cout << "    " << plasmid_name << " " << dir_label
-                  << " r=" << std::setw(4) << std::setprecision(1) << dist_um << " um"
-                  << " | occ_err(60s)=" << std::setprecision(4) << uncomp.max_occ_err_60s
-                  << " occ_err(300s)=" << uncomp.max_occ_err_300s
-                  << " | Pkill_QSSA(60s)=" << uncomp.pkill_qssa_60s
-                  << " Pkill_PDE(60s)=" << uncomp.pkill_pde_60s
-                  << " | Pkill_QSSA(300s)=" << uncomp.pkill_qssa_300s
-                  << " Pkill_PDE(300s)=" << uncomp.pkill_pde_300s << "\n";
+        std::cout << std::format(
+            "    {} {} r={:4.1f} um | occ_err(60s)={:.4f} occ_err(300s)={:.4f}"
+            " | Pkill_QSSA(60s)={:.4f} Pkill_PDE(60s)={:.4f}"
+            " | Pkill_QSSA(300s)={:.4f} Pkill_PDE(300s)={:.4f}\n",
+            plasmid_name, dir_label, dist_um, uncomp.max_occ_err_60s,
+            uncomp.max_occ_err_300s, uncomp.pkill_qssa_60s, uncomp.pkill_pde_60s,
+            uncomp.pkill_qssa_300s, uncomp.pkill_pde_300s);
       }
     }
 

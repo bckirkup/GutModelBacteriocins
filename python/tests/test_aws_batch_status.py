@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -60,7 +60,7 @@ def test_evaluate_usefulness_population_and_spot() -> None:
         "spot_interruption": True,
         "updated_at": "2026-01-01T00:00:00Z",
     }
-    now = datetime(2026, 1, 1, 1, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, 1, 0, 0, tzinfo=UTC)
     codes = {w.code for w in evaluate_usefulness(status, now=now)}
     assert "population_collapse" in codes
     assert "low_mu" in codes

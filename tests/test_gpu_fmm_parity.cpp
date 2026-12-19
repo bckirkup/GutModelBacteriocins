@@ -74,8 +74,8 @@ CrossSeamFixture make_cross_seam_fixture() {
   auto add_cluster = [&](int count, Real x0, Real x1, Real y0, Real y1,
                          Real z0, Real z1) {
     for (int i = 0; i < count; ++i) {
-      fx.positions.push_back({rng.uniform(x0, x1), rng.uniform(y0, y1),
-                              rng.uniform(z0, z1)});
+      fx.positions.emplace_back(Vec3{rng.uniform(x0, x1), rng.uniform(y0, y1),
+                                     rng.uniform(z0, z1)});
       GreensFunctionParams p;
       p.diff_coeff = 4.0e-11;
       p.source_rate = 1.0e-18;
@@ -111,6 +111,18 @@ Real relative_l2(const std::vector<Real>& approx,
   return den > 0.0 ? std::sqrt(num / den) : std::sqrt(num);
 }
 
+void accumulate_source_sums(const CrossSeamFixture& fx, const Vec3& tgt,
+                            Real cutoff2, Real& exact_sum, Real& near_sum) {
+  for (size_t s = 0; s < fx.positions.size(); ++s) {
+    const Real c = fx.gf.concentration_bounded(
+        fx.positions[s], tgt, fx.params[s]);
+    exact_sum += c;
+    if (fx.domain.min_image_dist_sq(fx.positions[s], tgt) <= cutoff2) {
+      near_sum += c;
+    }
+  }
+}
+
 void compute_exact_and_near_grid(const CrossSeamFixture& fx,
                                  Real near_cutoff,
                                  const FmmDeviceLayout& layout,
@@ -134,14 +146,7 @@ void compute_exact_and_near_grid(const CrossSeamFixture& fx,
         const Vec3 tgt = fx.domain.cell_center(ix_global, iy, iz);
         Real exact_sum = 0.0;
         Real near_sum = 0.0;
-        for (size_t s = 0; s < fx.positions.size(); ++s) {
-          const Real c = fx.gf.concentration_bounded(
-              fx.positions[s], tgt, fx.params[s]);
-          exact_sum += c;
-          if (fx.domain.min_image_dist_sq(fx.positions[s], tgt) <= cutoff2) {
-            near_sum += c;
-          }
-        }
+        accumulate_source_sums(fx, tgt, cutoff2, exact_sum, near_sum);
         const Int storage_cell = iz * layout.storage_nx * ny
                                + iy * layout.storage_nx + ix_storage;
         near_storage[static_cast<size_t>(storage_cell)] = near_sum;
@@ -149,6 +154,70 @@ void compute_exact_and_near_grid(const CrossSeamFixture& fx,
       }
     }
   }
+}
+
+std::vector<Real> cpu_owned_near_plus_far(
+    const CrossSeamFixture& fx, const FmmDeviceLayout& layout, const FMM& fmm,
+    const std::vector<Real>& near_storage, Real theta, Real cutoff) {
+  const Int ny = fx.domain.ny();
+  const Int nz = fx.domain.nz();
+  const Int owned_nx = layout.owned_storage_x_end - layout.owned_storage_x_begin;
+  std::vector cpu_owned(static_cast<size_t>(owned_nx * ny * nz), 0.0);
+  size_t owned_idx = 0;
+  for (Int iz = 0; iz < nz; ++iz) {
+    for (Int iy = 0; iy < ny; ++iy) {
+      for (Int local = 0; local < owned_nx; ++local) {
+        const Int ix_storage = layout.owned_storage_x_begin + local;
+        const Int ix_global = layout.local_global_x_begin + local;
+        const Vec3 tgt = fx.domain.cell_center(ix_global, iy, iz);
+        const Int storage_cell = iz * layout.storage_nx * ny
+                               + iy * layout.storage_nx + ix_storage;
+        const Real far = fmm.evaluate_far_field(
+            tgt, theta, cutoff, fx.gf, fx.avg_params);
+        cpu_owned[owned_idx++] =
+            near_storage[static_cast<size_t>(storage_cell)] + far;
+      }
+    }
+  }
+  return cpu_owned;
+}
+
+void collect_gpu_owned_cell(const FmmDeviceLayout& layout, Int ix_s, double val,
+                            Real halo_sentinel, bool check_halo_sentinel,
+                            std::vector<Real>& gpu_owned, size_t& owned_idx) {
+  assert(std::isfinite(val));
+  if (ix_s < layout.owned_storage_x_begin
+      || ix_s >= layout.owned_storage_x_end) {
+    if (check_halo_sentinel) {
+      assert(std::abs(val - halo_sentinel) <= 1.0e-12);
+    }
+    return;
+  }
+  assert(val >= 0.0);
+  gpu_owned[owned_idx++] = val;
+}
+
+std::vector<Real> gpu_owned_from_storage(
+    const CrossSeamFixture& fx, const FmmDeviceLayout& layout,
+    const std::vector<double>& gpu_storage, Real halo_sentinel,
+    bool check_halo_sentinel) {
+  const Int ny = fx.domain.ny();
+  const Int nz = fx.domain.nz();
+  const Int owned_nx = layout.owned_storage_x_end - layout.owned_storage_x_begin;
+  std::vector gpu_owned(static_cast<size_t>(owned_nx * ny * nz), 0.0);
+  size_t owned_idx = 0;
+  for (Int iz = 0; iz < nz; ++iz) {
+    for (Int iy = 0; iy < ny; ++iy) {
+      for (Int ix_s = 0; ix_s < layout.storage_nx; ++ix_s) {
+        const Int storage_cell = iz * layout.storage_nx * ny
+                               + iy * layout.storage_nx + ix_s;
+        collect_gpu_owned_cell(
+            layout, ix_s, gpu_storage[static_cast<size_t>(storage_cell)],
+            halo_sentinel, check_halo_sentinel, gpu_owned, owned_idx);
+      }
+    }
+  }
+  return gpu_owned;
 }
 
 void verify_parity_for_layout(const CrossSeamFixture& fx,
@@ -164,10 +233,6 @@ void verify_parity_for_layout(const CrossSeamFixture& fx,
   compute_exact_and_near_grid(
       fx, kCutoff, layout, exact_owned, near_storage, kHaloSentinel);
 
-  const Int ny = fx.domain.ny();
-  const Int nz = fx.domain.nz();
-  const Int owned_nx = layout.owned_storage_x_end - layout.owned_storage_x_begin;
-
   for (int order : {1, 2, 3}) {
     for (bool use_locals : {false, true}) {
       FMM fmm;
@@ -179,24 +244,8 @@ void verify_parity_for_layout(const CrossSeamFixture& fx,
         assert(!fmm.locals_ready());
       }
 
-      // CPU reference: near + FMM far-field over owned cells.
-      std::vector<Real> cpu_owned(static_cast<size_t>(owned_nx * ny * nz), 0.0);
-      size_t owned_idx = 0;
-      for (Int iz = 0; iz < nz; ++iz) {
-        for (Int iy = 0; iy < ny; ++iy) {
-          for (Int local = 0; local < owned_nx; ++local) {
-            const Int ix_storage = layout.owned_storage_x_begin + local;
-            const Int ix_global = layout.local_global_x_begin + local;
-            const Vec3 tgt = fx.domain.cell_center(ix_global, iy, iz);
-            const Int storage_cell = iz * layout.storage_nx * ny
-                                   + iy * layout.storage_nx + ix_storage;
-            const Real far = fmm.evaluate_far_field(
-                tgt, kTheta, kCutoff, fx.gf, fx.avg_params);
-            cpu_owned[owned_idx++] =
-                near_storage[static_cast<size_t>(storage_cell)] + far;
-          }
-        }
-      }
+      const std::vector<Real> cpu_owned = cpu_owned_near_plus_far(
+          fx, layout, fmm, near_storage, kTheta, kCutoff);
 
       // GPU evaluation directly into device buffer holding near_storage.
       DeviceBuffer<double> d_conc;
@@ -210,27 +259,8 @@ void verify_parity_for_layout(const CrossSeamFixture& fx,
       d_conc.download(gpu_storage);
       assert(gpu_storage.size() == near_storage.size());
 
-      std::vector<Real> gpu_owned(static_cast<size_t>(owned_nx * ny * nz), 0.0);
-      owned_idx = 0;
-      for (Int iz = 0; iz < nz; ++iz) {
-        for (Int iy = 0; iy < ny; ++iy) {
-          for (Int ix_s = 0; ix_s < layout.storage_nx; ++ix_s) {
-            const Int storage_cell = iz * layout.storage_nx * ny
-                                   + iy * layout.storage_nx + ix_s;
-            const double val = gpu_storage[static_cast<size_t>(storage_cell)];
-            assert(std::isfinite(val));
-            if (ix_s < layout.owned_storage_x_begin
-                || ix_s >= layout.owned_storage_x_end) {
-              if (check_halo_sentinel) {
-                assert(std::abs(val - kHaloSentinel) <= 1.0e-12);
-              }
-            } else {
-              assert(val >= 0.0);
-              gpu_owned[owned_idx++] = val;
-            }
-          }
-        }
-      }
+      const std::vector<Real> gpu_owned = gpu_owned_from_storage(
+          fx, layout, gpu_storage, kHaloSentinel, check_halo_sentinel);
 
       const Real rel_vs_cpu = relative_l2(gpu_owned, cpu_owned);
       const Real rel_vs_exact = relative_l2(gpu_owned, exact_owned);
@@ -320,9 +350,12 @@ void test_gpu_fmm_zero_full_grid_transfers() {
   for (int i = 0; i < 48; ++i) {
     Agent a{};
     a.state = PhenoState::NORMAL;
-    const Real x = (i < 16) ? rng.uniform(2.0e-6, 9.0e-6)
-                 : (i < 32) ? rng.uniform(90.0e-6, 110.0e-6)
-                            : rng.uniform(191.0e-6, 198.0e-6);
+    Real x = rng.uniform(191.0e-6, 198.0e-6);
+    if (i < 16) {
+      x = rng.uniform(2.0e-6, 9.0e-6);
+    } else if (i < 32) {
+      x = rng.uniform(90.0e-6, 110.0e-6);
+    }
     a.x = {x, rng.uniform(10.0e-6, 190.0e-6), rng.uniform(20.0e-6, 80.0e-6)};
     a.genome.bi_loci.push_back(cole1->cluster);
     assert(!a.genome.bi_loci.empty());
@@ -396,8 +429,8 @@ void test_gpu_fmm_zero_full_grid_transfers() {
 
   // Now materialize GPU result lazily via host read and verify CPU/GPU parity.
   const Int ncells = domain.ncells();
-  std::vector<Real> cpu_field(static_cast<size_t>(ncells), 0.0);
-  std::vector<Real> gpu_field(static_cast<size_t>(ncells), 0.0);
+  std::vector cpu_field(static_cast<size_t>(ncells), 0.0);
+  std::vector gpu_field(static_cast<size_t>(ncells), 0.0);
   for (Int c = 0; c < ncells; ++c) {
     cpu_field[static_cast<size_t>(c)] = chem_cpu.conc(btub_idx, c);
     gpu_field[static_cast<size_t>(c)] = chem_gpu_host.conc(btub_idx, c);

@@ -28,6 +28,15 @@ from typing import Any
 
 import h5py
 
+KEY_YIELD_CARBON = "metabolism.yield_carbon"
+KEY_CARBON_MAINTENANCE_RATE = "metabolism.carbon_maintenance_rate"
+KEY_OXYGEN_ENABLED = "oxygen.enabled"
+KEY_OXYGEN_METABOLIC_SWITCH = "oxygen.metabolic_switch_enabled"
+KEY_OXYGEN_VBF_SINK = "oxygen.vbf_sink"
+KEY_EPITHELIAL_BOUNDARY = "oxygen.epithelial_boundary"
+KEY_EPITHELIAL_CONC = "oxygen.epithelial_conc"
+KEY_OXYGEN_Z_GRADIENT = "oxygen.z_gradient"
+
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO / "experiments") not in sys.path:
     sys.path.insert(0, str(REPO / "experiments"))
@@ -101,7 +110,7 @@ def chain_base(seed: int, tag: str) -> dict[str, Any]:
         l3[f"{region}_scalar_mix_h"] = 0.0
     l3["timeseries_file"] = str(OUT / f"{tag}_seed{seed}_ts.csv")
     l3["provenance_file"] = str(OUT / f"{tag}_seed{seed}_prov.json")
-    base["metabolism.yield_carbon"] = 0.5
+    base[KEY_YIELD_CARBON] = 0.5
     base["_comment"] = [f"Phase 3 chain sweep tag={tag} seed={seed}"]
     return pin_and_validate_campaign_numerics(base, f"phase3_sweeps:{tag}")
 
@@ -163,7 +172,7 @@ def run_chain_job(job: tuple[str, int, dict[str, Any], bool]) -> dict[str, Any]:
     if resume and _can_reuse([ts_path, prov_path], cfg_path, cfg_text):
         try:
             return extract_chain(tag, seed, stool_g, 0, 0.0)
-        except (RuntimeError, ValueError, KeyError, json.JSONDecodeError, IndexError):
+        except (RuntimeError, ValueError, KeyError, IndexError):
             pass
     ts_path.unlink(missing_ok=True)
     prov_path.unlink(missing_ok=True)
@@ -200,12 +209,12 @@ def patch_base(seed: int, h5_path: Path, horizon_s: float = PATCH_HORIZON_S) -> 
         "carbon.epithelial_boundary": "dirichlet",
         "metabolism.iron_uptake_enabled": False,
         "metabolism.b12_growth_essential": False,
-        "metabolism.yield_carbon": 0.5,
+        KEY_YIELD_CARBON: 0.5,
         "maintenance_rate": 1.0e-5,
-        "metabolism.carbon_maintenance_rate": 0.0,
-        "oxygen.enabled": False,
-        "oxygen.metabolic_switch_enabled": False,
-        "oxygen.vbf_sink": 0.0,
+        KEY_CARBON_MAINTENANCE_RATE: 0.0,
+        KEY_OXYGEN_ENABLED: False,
+        KEY_OXYGEN_METABOLIC_SWITCH: False,
+        KEY_OXYGEN_VBF_SINK: 0.0,
         "acetate.enabled": False,
         "acetate.vbf_production": 0.0,
         "acetate.vbf_consumption": 0.0,
@@ -405,7 +414,7 @@ def build_suite_c1(seeds: list[int]) -> tuple[list[tuple[str, int, dict[str, Any
             for seed in seeds:
                 cfg = chain_base(seed, tag)
                 cfg["layer3"]["reattach_p0"] = p0
-                cfg["metabolism.yield_carbon"] = yc
+                cfg[KEY_YIELD_CARBON] = yc
                 cfg["oxygen.ferm_acid_yield"] = f_scale
                 for region, base_c in (("cecum", 0.008), ("transverse", 0.005), ("descending", 0.0025)):
                     cfg["layer3"][f"{region}_lumen_carbon_mol_m3"] = base_c * c_scale
@@ -419,7 +428,7 @@ def build_suite_c1(seeds: list[int]) -> tuple[list[tuple[str, int, dict[str, Any
             cfg = patch_base(seed, h5p, horizon_s=PATCH_HORIZON_S)
             cfg["vbf_mucin_liberation"] = 5.0e-5
             cfg["vbf_carbon_sink_vmax"] = 5.5e-5
-            cfg["metabolism.yield_carbon"] = yc
+            cfg[KEY_YIELD_CARBON] = yc
             patch_jobs.append((tag, seed, cfg, h5p))
     return chain_jobs, patch_jobs
 
@@ -441,13 +450,13 @@ def build_suite_c2(seeds: list[int]) -> list[tuple[str, int, dict[str, Any], Pat
             cfg = patch_base(seed, h5p, horizon_s=PATCH_HORIZON_S)
             cfg["vbf_mucin_liberation"] = 5.0e-5
             cfg["vbf_carbon_sink_vmax"] = 5.5e-5
-            cfg["oxygen.enabled"] = True
-            cfg["oxygen.metabolic_switch_enabled"] = True
-            cfg["oxygen.epithelial_boundary"] = "dirichlet"
-            cfg["oxygen.epithelial_conc"] = 0.0
-            cfg["oxygen.z_gradient"] = False
+            cfg[KEY_OXYGEN_ENABLED] = True
+            cfg[KEY_OXYGEN_METABOLIC_SWITCH] = True
+            cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
+            cfg[KEY_EPITHELIAL_CONC] = 0.0
+            cfg[KEY_OXYGEN_Z_GRADIENT] = False
             cfg["maintenance_rate"] = mtax
-            cfg["metabolism.carbon_maintenance_rate"] = cm
+            cfg[KEY_CARBON_MAINTENANCE_RATE] = cm
             cfg["oxygen.anaerobic_maintenance_factor"] = amf
             jobs.append((tag, seed, cfg, h5p))
     return jobs
@@ -471,11 +480,11 @@ def build_suite_c3(seeds: list[int]) -> tuple[list[tuple[str, int, dict[str, Any
         for seed in seeds:
             h5p = OUT / f"{tag}_seed{seed}.h5"
             cfg = patch_base(seed, h5p, horizon_s=PATCH_HORIZON_S)
-            cfg["oxygen.enabled"] = True
-            cfg["oxygen.metabolic_switch_enabled"] = True
-            cfg["oxygen.epithelial_boundary"] = "dirichlet"
-            cfg["oxygen.epithelial_conc"] = 0.0
-            cfg["oxygen.z_gradient"] = False
+            cfg[KEY_OXYGEN_ENABLED] = True
+            cfg[KEY_OXYGEN_METABOLIC_SWITCH] = True
+            cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
+            cfg[KEY_EPITHELIAL_CONC] = 0.0
+            cfg[KEY_OXYGEN_Z_GRADIENT] = False
             cfg["acetate.enabled"] = True
             cfg["acetate.initial_conc"] = conc
             cfg["acetate.boundary_conc"] = conc
@@ -535,29 +544,132 @@ def build_suite_c4(seeds: list[int]) -> list[tuple[str, int, dict[str, Any], Pat
                 cfg["carbon.boundary_conc"] = gspec["c_conc"]
                 cfg["vbf_mucin_liberation"] = 5.0e-5
                 cfg["vbf_carbon_sink_vmax"] = 5.5e-5
-                cfg["metabolism.carbon_maintenance_rate"] = 2.1e-5
+                cfg[KEY_CARBON_MAINTENANCE_RATE] = 2.1e-5
                 cfg["oxygen.anaerobic_maintenance_factor"] = 5.5
                 if mspec["enabled"]:
-                    cfg["oxygen.enabled"] = True
-                    cfg["oxygen.metabolic_switch_enabled"] = True
+                    cfg[KEY_OXYGEN_ENABLED] = True
+                    cfg[KEY_OXYGEN_METABOLIC_SWITCH] = True
                     cfg["oxygen.delivery_uptake_enabled"] = True
                     cfg["oxygen.respiration_driver"] = "funded"
-                    cfg["oxygen.z_gradient"] = False
-                    cfg["oxygen.epithelial_boundary"] = mspec["mode"]
-                    cfg["oxygen.epithelial_conc"] = mspec["conc"]
+                    cfg[KEY_OXYGEN_Z_GRADIENT] = False
+                    cfg[KEY_EPITHELIAL_BOUNDARY] = mspec["mode"]
+                    cfg[KEY_EPITHELIAL_CONC] = mspec["conc"]
                     cfg["oxygen.epithelial_transfer_coeff"] = mspec["k"]
-                    cfg["oxygen.vbf_sink"] = mspec["vbf"]
+                    cfg[KEY_OXYGEN_VBF_SINK] = mspec["vbf"]
                 else:
-                    cfg["oxygen.enabled"] = True
-                    cfg["oxygen.metabolic_switch_enabled"] = True
+                    cfg[KEY_OXYGEN_ENABLED] = True
+                    cfg[KEY_OXYGEN_METABOLIC_SWITCH] = True
                     cfg["oxygen.delivery_uptake_enabled"] = False
                     cfg["oxygen.respiration_driver"] = "ambient"
-                    cfg["oxygen.z_gradient"] = False
-                    cfg["oxygen.epithelial_boundary"] = "dirichlet"
-                    cfg["oxygen.epithelial_conc"] = 0.0
-                    cfg["oxygen.vbf_sink"] = 1.0e-3
+                    cfg[KEY_OXYGEN_Z_GRADIENT] = False
+                    cfg[KEY_EPITHELIAL_BOUNDARY] = "dirichlet"
+                    cfg[KEY_EPITHELIAL_CONC] = 0.0
+                    cfg[KEY_OXYGEN_VBF_SINK] = 1.0e-3
                 jobs.append((tag, seed, cfg, h5p))
     return jobs
+
+
+def _lumen_region_step(
+    *,
+    n_i: float,
+    c_i: float,
+    a_i: float,
+    inflow_c: float,
+    inflow_a: float,
+    reg: dict[str, float],
+    dt: float,
+    km_c: float,
+    mu_max: float,
+    anaer_mu: float,
+    maint_tax: float,
+    m_cell: float,
+    yield_c: float,
+    cost_factor: float,
+    carbon_maint: float,
+    amf: float,
+    use_bg_scfa: bool,
+    pka: float,
+    ki: float,
+) -> tuple[float, float, float, float]:
+    w = 1.0 - math.exp(-dt / reg["tau"])
+    total_acid = a_i + (reg["bg_scfa"] if use_bg_scfa else 0.0)
+    undiss = total_acid / (1.0 + math.exp(math.log(10.0) * (reg["ph"] - pka)))
+    acid_block = min(1.0, 0.8 * undiss / (ki + undiss)) if (undiss > 0.0 and ki > 0.0) else 0.0
+    mu = mu_max * anaer_mu * (c_i / (km_c + c_i)) * (1.0 - acid_block) - maint_tax
+    grown = n_i * math.exp(mu * dt)
+    births = max(0.0, grown - n_i)
+    out = grown * w
+    res = grown - out
+    c_cons = births * m_cell * yield_c * cost_factor + n_i * m_cell * carbon_maint * amf * dt
+    c_mix = inflow_c + (c_i - inflow_c) * (1.0 - w)
+    c_actual_mol_m3 = min(c_mix, c_cons / reg["vol"])
+    a_mix = inflow_a + (a_i - inflow_a) * (1.0 - w)
+    return res, c_mix - c_actual_mol_m3, a_mix + c_actual_mol_m3, out
+
+
+def _simulate_lumen_odes(
+    *,
+    steps: int,
+    dt: float,
+    regions: list[dict[str, float]],
+    diet_c: float,
+    m_cell: float,
+    km_c: float,
+    mu_max: float,
+    anaer_mu: float,
+    cost_factor: float,
+    yield_c: float,
+    maint_tax: float,
+    carbon_maint: float,
+    amf: float,
+    use_bg_scfa: bool,
+    pka: float,
+    ki: float,
+) -> dict[str, float]:
+    n = [3000.0, 3000.0, 3000.0]
+    c = [0.008, 0.005, 0.0025]
+    a = [0.0, 0.0, 0.0]
+    stool_cum = 0.0
+    for _ in range(steps):
+        inflow_c = [diet_c, c[0], c[1]]
+        inflow_a = [0.0, a[0], a[1]]
+        next_n = [0.0, 0.0, 0.0]
+        next_c = [0.0, 0.0, 0.0]
+        next_a = [0.0, 0.0, 0.0]
+        out_n = [0.0, 0.0, 0.0]
+        for i, reg in enumerate(regions):
+            next_n[i], next_c[i], next_a[i], out_n[i] = _lumen_region_step(
+                n_i=n[i],
+                c_i=c[i],
+                a_i=a[i],
+                inflow_c=inflow_c[i],
+                inflow_a=inflow_a[i],
+                reg=reg,
+                dt=dt,
+                km_c=km_c,
+                mu_max=mu_max,
+                anaer_mu=anaer_mu,
+                maint_tax=maint_tax,
+                m_cell=m_cell,
+                yield_c=yield_c,
+                cost_factor=cost_factor,
+                carbon_maint=carbon_maint,
+                amf=amf,
+                use_bg_scfa=use_bg_scfa,
+                pka=pka,
+                ki=ki,
+            )
+        for i in range(1, 3):
+            next_n[i] += out_n[i - 1] * regions[i - 1]["surv"]
+        stool_cum += out_n[2] * regions[2]["surv"]
+        n, c, a = next_n, next_c, next_a
+    return {
+        "lumen_total": sum(n),
+        "stool_per_g": stool_cum / 3.0 / 128.0,
+        "c_cecum": c[0],
+        "c_desc": c[2],
+        "a_desc": a[2],
+    }
 
 
 def counterfactual_lumen_odes() -> dict[str, Any]:
@@ -592,46 +704,24 @@ def counterfactual_lumen_odes() -> dict[str, Any]:
         pka: float = 4.76,
         ki: float = 50.0,
     ) -> dict[str, float]:
-        n = [3000.0, 3000.0, 3000.0]
-        c = [0.008, 0.005, 0.0025]
-        a = [0.0, 0.0, 0.0]
-        stool_cum = 0.0
-        for _ in range(steps):
-            inflow_c = [diet_c, c[0], c[1]]
-            inflow_a = [0.0, a[0], a[1]]
-            next_n = [0.0, 0.0, 0.0]
-            next_c = [0.0, 0.0, 0.0]
-            next_a = [0.0, 0.0, 0.0]
-            out_n = [0.0, 0.0, 0.0]
-            for i, reg in enumerate(regions):
-                w = 1.0 - math.exp(-dt / reg["tau"])
-                total_acid = a[i] + (reg["bg_scfa"] if use_bg_scfa else 0.0)
-                undiss = total_acid / (1.0 + math.exp(math.log(10.0) * (reg["ph"] - pka)))
-                acid_block = min(1.0, 0.8 * undiss / (ki + undiss)) if (undiss > 0.0 and ki > 0.0) else 0.0
-                mu = mu_max * anaer_mu * (c[i] / (km_c + c[i])) * (1.0 - acid_block) - maint_tax
-                grown = n[i] * math.exp(mu * dt)
-                births = max(0.0, grown - n[i])
-                out = grown * w
-                res = grown - out
-                out_n[i] = out
-                next_n[i] = res
-                c_cons = births * m_cell * yield_c * cost_factor + n[i] * m_cell * carbon_maint * amf * dt
-                c_mix = inflow_c[i] + (c[i] - inflow_c[i]) * (1.0 - w)
-                c_actual_mol_m3 = min(c_mix, c_cons / reg["vol"])
-                next_c[i] = c_mix - c_actual_mol_m3
-                a_mix = inflow_a[i] + (a[i] - inflow_a[i]) * (1.0 - w)
-                next_a[i] = a_mix + c_actual_mol_m3
-            for i in range(1, 3):
-                next_n[i] += out_n[i - 1] * regions[i - 1]["surv"]
-            stool_cum += out_n[2] * regions[2]["surv"]
-            n, c, a = next_n, next_c, next_a
-        return {
-            "lumen_total": sum(n),
-            "stool_per_g": stool_cum / 3.0 / 128.0,
-            "c_cecum": c[0],
-            "c_desc": c[2],
-            "a_desc": a[2],
-        }
+        return _simulate_lumen_odes(
+            steps=steps,
+            dt=dt,
+            regions=regions,
+            diet_c=diet_c,
+            m_cell=m_cell,
+            km_c=km_c,
+            mu_max=mu_max,
+            anaer_mu=anaer_mu,
+            cost_factor=cost_factor,
+            yield_c=yield_c,
+            maint_tax=maint_tax,
+            carbon_maint=carbon_maint,
+            amf=amf,
+            use_bg_scfa=use_bg_scfa,
+            pka=pka,
+            ki=ki,
+        )
 
     return {
         "maint_y0p5_null": simulate(yield_c=0.5),
@@ -700,6 +790,49 @@ def summarize_group(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def _phase3_jobs_for_suite(
+    suite: str,
+    seeds: list[int],
+) -> tuple[list[tuple[str, int, dict[str, Any]]], list[tuple[str, int, dict[str, Any], Path]]]:
+    chain_jobs: list[tuple[str, int, dict[str, Any]]] = []
+    patch_jobs: list[tuple[str, int, dict[str, Any], Path]] = []
+    if suite in ("all", "A"):
+        chain_jobs += build_suite_a(seeds)
+    if suite in ("all", "B"):
+        chain_jobs += build_suite_b(seeds)
+    if suite in ("all", "C1"):
+        cj, pj = build_suite_c1(seeds)
+        chain_jobs += cj
+        patch_jobs += pj
+    if suite in ("all", "C2"):
+        patch_jobs += build_suite_c2(seeds)
+    if suite in ("all", "C3"):
+        cj, pj = build_suite_c3(seeds)
+        chain_jobs += cj
+        patch_jobs += pj
+    if suite in ("all", "C4"):
+        patch_jobs += build_suite_c4(seeds)
+    return chain_jobs, patch_jobs
+
+
+def _print_phase3_summary_row(row: dict[str, Any]) -> None:
+    if "occ_mean" in row:
+        print(
+            f"  {row['tag']:38s} occ={row['occ_mean']:.4f} "
+            f"({row['occ_cecum']:.3f}/{row['occ_transverse']:.3f}/{row['occ_descending']:.3f}) "
+            f"lumen={row['lumen_cells']:.3e} stool={row['stool_per_g']:.3e} "
+            f"C_d={row['carbon_desc']:.3e} A_d={row['acetate_desc']:.3e} closed={row['all_closed']}"
+        )
+        return
+    o2s = f"{row['mean_oxygen']:.3e}" if row["mean_oxygen"] is not None else "n/a"
+    ns = f"{row['n_total']:.1f}" if row["n_total"] is not None else "<=1(pop_stop)"
+    print(
+        f"  {row['tag']:38s} N={ns} div={row['divisions']:.1f} "
+        f"wash={row['washouts']:.1f} ferm={row['mean_fermentation']:.3f} "
+        f"C={row['mean_carbon']:.3e} O2={o2s} C_up={row['carbon_uptake']:.2e} C_m={row['carbon_maintenance']:.2e}"
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", choices=["all", "A", "B", "C1", "C2", "C3", "C4"], default="all")
@@ -714,25 +847,7 @@ def main() -> int:
         return 2
 
     t0 = time.time()
-    chain_jobs: list[tuple[str, int, dict[str, Any]]] = []
-    patch_jobs: list[tuple[str, int, dict[str, Any], Path]] = []
-
-    if args.suite in ("all", "A"):
-        chain_jobs += build_suite_a(args.seeds)
-    if args.suite in ("all", "B"):
-        chain_jobs += build_suite_b(args.seeds)
-    if args.suite in ("all", "C1"):
-        cj, pj = build_suite_c1(args.seeds)
-        chain_jobs += cj
-        patch_jobs += pj
-    if args.suite in ("all", "C2"):
-        patch_jobs += build_suite_c2(args.seeds)
-    if args.suite in ("all", "C3"):
-        cj, pj = build_suite_c3(args.seeds)
-        chain_jobs += cj
-        patch_jobs += pj
-    if args.suite in ("all", "C4"):
-        patch_jobs += build_suite_c4(args.seeds)
+    chain_jobs, patch_jobs = _phase3_jobs_for_suite(args.suite, args.seeds)
 
     print(
         f"Launching {len(chain_jobs)} chain + {len(patch_jobs)} patch jobs "
@@ -758,21 +873,7 @@ def main() -> int:
     out_json.write_text(json.dumps(payload, indent=2))
     print(f"Done in {elapsed:.1f}s -> {out_json}", flush=True)
     for row in payload["summary"]:
-        if "occ_mean" in row:
-            print(
-                f"  {row['tag']:38s} occ={row['occ_mean']:.4f} "
-                f"({row['occ_cecum']:.3f}/{row['occ_transverse']:.3f}/{row['occ_descending']:.3f}) "
-                f"lumen={row['lumen_cells']:.3e} stool={row['stool_per_g']:.3e} "
-                f"C_d={row['carbon_desc']:.3e} A_d={row['acetate_desc']:.3e} closed={row['all_closed']}"
-            )
-        else:
-            o2s = f"{row['mean_oxygen']:.3e}" if row["mean_oxygen"] is not None else "n/a"
-            ns = f"{row['n_total']:.1f}" if row["n_total"] is not None else "<=1(pop_stop)"
-            print(
-                f"  {row['tag']:38s} N={ns} div={row['divisions']:.1f} "
-                f"wash={row['washouts']:.1f} ferm={row['mean_fermentation']:.3f} "
-                f"C={row['mean_carbon']:.3e} O2={o2s} C_up={row['carbon_uptake']:.2e} C_m={row['carbon_maintenance']:.2e}"
-            )
+        _print_phase3_summary_row(row)
     return 0
 
 

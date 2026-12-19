@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import time
 import uuid
 from pathlib import Path
@@ -35,6 +36,15 @@ from submit_canary import (
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 ROOT = Path(__file__).resolve().parent
+
+
+def campaign_region() -> str:
+    # Campaign queues and images live in us-east-1. Honor AWS_REGION, which the
+    # runbooks set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    return os.environ.get("AWS_REGION") or "us-east-1"
+
+
+AWS_REGION = campaign_region()
 JOB_DEFINITION_NAME = "gutibm-prophage-core"
 JOB_QUEUE = "gutibm-gpu-campaign"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -208,14 +218,14 @@ def service_quota_value(session: Any, quota_code: str) -> float | None:
     except ModuleNotFoundError:
         return None
     try:
-        quotas = session.client("service-quotas", region_name="us-east-1")
+        quotas = session.client("service-quotas", region_name=AWS_REGION)
         return float(quotas.get_service_quota(ServiceCode="ec2", QuotaCode=quota_code)["Quota"]["Value"])
     except (BotoCoreError, ClientError, KeyError, TypeError, ValueError):
         return None
 
 
 def capacity_observation(session: Any, job_queue: str) -> dict[str, Any]:
-    batch = session.client("batch", region_name="us-east-1")
+    batch = session.client("batch", region_name=AWS_REGION)
     queues = batch.describe_job_queues(jobQueues=[job_queue]).get("jobQueues", [])
     if len(queues) != 1:
         return {"job_queue": job_queue, "error": "queue_not_unique"}
@@ -258,14 +268,78 @@ def boto_session() -> Any:
     return boto3.session.Session()
 
 
-def run(args: argparse.Namespace) -> dict[str, Any]:
-    manifest = load_manifest(args.package_dir)
+def _submit_core_shard(
+    *,
+    args: argparse.Namespace,
+    batch: Any,
+    s3: Any,
+    manifest: dict[str, Any],
+    shard_name: str,
+    short_sha: str,
+    job_definition: Any,
+    input_root: str,
+    output_root: str,
+    checkpoint_root: str,
+) -> dict[str, Any]:
+    shard_view = shard_manifest(manifest, shard_name)
+    array_size = validated_core_array_size(shard_view)
+    input_prefix = f"{input_root}/{shard_name}"
+    output_prefix = f"{output_root}/{shard_name}"
+    checkpoint_prefix = f"{checkpoint_root}/{shard_name}"
+    shard_record = {
+        "array_job_id": None,
+        "array_size": array_size,
+        "input_s3_prefix": input_prefix,
+        "output_s3_prefix": output_prefix,
+        "checkpoint_s3_prefix": checkpoint_prefix,
+        "job_name": f"spec14-prophage-core-{shard_name.replace('_', '-')}-{short_sha}",
+    }
+    if args.dry_run:
+        return shard_record
+    package_shard_dir = args.package_dir / shard_name
+    uploaded = upload_core_inputs(s3, package_shard_dir, input_prefix, shard_view)
+    verified = count_inputs(s3, input_prefix)
+    if uploaded != array_size or verified != array_size:
+        raise RuntimeError(
+            f"{shard_name} input upload incomplete or contaminated: "
+            f"uploaded={uploaded} visible={verified} expected={array_size}"
+        )
+    shard_record["array_job_id"] = submit_array(
+        batch,
+        job_name=shard_record["job_name"],
+        job_queue=args.job_queue,
+        job_definition=job_definition,
+        array_size=array_size,
+        environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
+    )
+    return shard_record
+
+
+def _validate_core_submit_manifest(manifest: dict[str, Any], image: str) -> None:
     if manifest.get("package") != PACKAGE:
         raise ValueError("submit_core_factorial only accepts the prioritized core package")
     if manifest.get("full_288x20_factorial_authorized") is not False:
         raise ValueError("core manifest does not explicitly refuse the full 288x20 factorial")
-    if not SHA256_IMAGE_RE.fullmatch(args.image):
+    if not SHA256_IMAGE_RE.fullmatch(image):
         raise ValueError("--image must be an immutable @sha256 digest reference")
+
+
+def _reject_live_shard_overlap(shards: list[str], existing: dict[str, Any]) -> None:
+    overlap = sorted(
+        name for name in shards
+        if existing.get("shards", {}).get(name, {}).get("array_job_id")
+    )
+    if overlap:
+        raise ValueError(
+            "AWS record already contains live array IDs for "
+            + ",".join(overlap)
+            + "; select only unsubmitted shards or use a distinct --aws-record"
+        )
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    manifest = load_manifest(args.package_dir)
+    _validate_core_submit_manifest(manifest, args.image)
     manifest_hash = manifest_sha256(args.package_dir)
     record_path = args.aws_record or default_record_path(args.dry_run)
     state_path = record_path if args.dry_run else working_record_path(record_path)
@@ -283,16 +357,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     session = boto_session()
     capacity = capacity_observation(session, args.job_queue)
     shards = selected_shards(manifest, args.shards)
-    overlap = sorted(
-        name for name in shards
-        if existing.get("shards", {}).get(name, {}).get("array_job_id")
-    )
-    if overlap:
-        raise ValueError(
-            "AWS record already contains live array IDs for "
-            + ",".join(overlap)
-            + "; select only unsubmitted shards or use a distinct --aws-record"
-        )
+    _reject_live_shard_overlap(shards, existing)
     prior_shards = dict(existing.get("shards", {}))
     initial_shard_names = set(prior_shards) | set(shards)
     job_definition = ensure_job_definition(batch, args.job_definition_name, args.image, args.dry_run)
@@ -320,37 +385,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not args.dry_run:
         verify_image_revision(ecr, args.image, sha)
     for shard_name in shards:
-        shard_view = shard_manifest(manifest, shard_name)
-        array_size = validated_core_array_size(shard_view)
-        input_prefix = f"{input_root}/{shard_name}"
-        output_prefix = f"{output_root}/{shard_name}"
-        checkpoint_prefix = f"{checkpoint_root}/{shard_name}"
-        shard_record = {
-            "array_job_id": None,
-            "array_size": array_size,
-            "input_s3_prefix": input_prefix,
-            "output_s3_prefix": output_prefix,
-            "checkpoint_s3_prefix": checkpoint_prefix,
-            "job_name": f"spec14-prophage-core-{shard_name.replace('_', '-')}-{short_sha}",
-        }
-        if not args.dry_run:
-            package_shard_dir = args.package_dir / shard_name
-            uploaded = upload_core_inputs(_s3, package_shard_dir, input_prefix, shard_view)
-            verified = count_inputs(_s3, input_prefix)
-            if uploaded != array_size or verified != array_size:
-                raise RuntimeError(
-                    f"{shard_name} input upload incomplete or contaminated: "
-                    f"uploaded={uploaded} visible={verified} expected={array_size}"
-                )
-            shard_record["array_job_id"] = submit_array(
-                batch,
-                job_name=shard_record["job_name"],
-                job_queue=args.job_queue,
-                job_definition=job_definition,
-                array_size=array_size,
-                environment=container_environment(input_prefix, output_prefix, checkpoint_prefix),
-            )
-        record["shards"][shard_name] = shard_record
+        record["shards"][shard_name] = _submit_core_shard(
+            args=args,
+            batch=batch,
+            s3=_s3,
+            manifest=manifest,
+            shard_name=shard_name,
+            short_sha=short_sha,
+            job_definition=job_definition,
+            input_root=input_root,
+            output_root=output_root,
+            checkpoint_root=checkpoint_root,
+        )
         record["array_size"] = sum(int(manifest["shards"][name]["array_size"]) for name in record["shards"])
         write_record(state_path, record)
     if not args.dry_run and record["submitted_at_epoch"] is None:

@@ -50,8 +50,8 @@ class PinnedHostBuffer {
     if (count_ == 0) return;
 #ifdef GUTIBM_CUDA
     void* raw = nullptr;
-    const cudaError_t status = cudaMallocHost(&raw, count_ * sizeof(T));
-    if (status == cudaSuccess && raw != nullptr) {
+    if (const cudaError_t status = cudaMallocHost(&raw, count_ * sizeof(T));
+        status == cudaSuccess && raw != nullptr) {
       pinned_ptr_ = static_cast<T*>(raw);
       pinned_ = true;
       gpu_transfer_set_pinned_staging_active(true);

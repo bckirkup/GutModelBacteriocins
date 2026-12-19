@@ -14,7 +14,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 AWS = "aws"
@@ -174,9 +174,9 @@ def evaluate_usefulness(
     if isinstance(updated, str) and updated:
         try:
             stamp = datetime.strptime(updated, "%Y-%m-%dT%H:%M:%SZ").replace(
-                tzinfo=timezone.utc
+                tzinfo=UTC
             )
-            ref = now or datetime.now(timezone.utc)
+            ref = now or datetime.now(UTC)
             age = (ref - stamp).total_seconds()
             if age > stale_heartbeat_s:
                 warnings.append(

@@ -38,6 +38,7 @@ extern "C" {
 #include <fstream>
 #include <iostream>
 #include <numeric>
+#include <ranges>
 #include <sstream>
 #include <unordered_map>
 #include <vector>
@@ -50,7 +51,7 @@ using namespace h5;
 
 namespace {
 
-const char* kTimeseriesHeader =
+const char* const kTimeseriesHeader =
     "step,time_s,"
     "occ_crypt,occ_exposed_proximal,occ_exposed_distal,"
     "n_patches_crypt,n_patches_exposed_proximal,n_patches_exposed_distal,"
@@ -63,7 +64,7 @@ const char* kTimeseriesHeader =
     "edge_cum,external_cum,deaths_cum,sos_lysis_deaths_cum,toxin_kill_deaths_cum,"
     "pulse_washout_cum,pulse_deaths_cum,prophage_lytic_deaths_cum";
 
-const char* kLiveLineageHeader =
+const char* const kLiveLineageHeader =
     "step,time_s,patch_id,lineage_id,alive_count,emigrants_cum";
 
 std::string json_escape(const std::string& s) {
@@ -71,10 +72,10 @@ std::string json_escape(const std::string& s) {
   out.reserve(s.size() + 8);
   for (const char ch : s) {
     switch (ch) {
-      case '"': out += "\\\""; break;
-      case '\\': out += "\\\\"; break;
-      case '\n': out += "\\n"; break;
-      case '\t': out += "\\t"; break;
+      case '"': out += R"(\")"; break;
+      case '\\': out += R"(\\)"; break;
+      case '\n': out += R"(\n)"; break;
+      case '\t': out += R"(\t)"; break;
       default: out += ch; break;
     }
   }
@@ -84,7 +85,7 @@ std::string json_escape(const std::string& s) {
 void write_live_physics_json(std::ofstream& out, const Layer2Config& c) {
   out << R"(  "live_physics": {"mode": ")" << json_escape(c.live_physics_mode)
       << R"(", "live_oxygen_preset": ")" << json_escape(c.live_oxygen_preset)
-      << "\", \"crypt_flow_for_crypt_patches\": "
+      << R"(", "crypt_flow_for_crypt_patches": )"
       << (c.resolved_live_crypt_flow() ? "true" : "false")
       << ", \"inherit_oxygen\": "
       << (c.resolved_live_inherit_oxygen() ? "true" : "false")
@@ -793,17 +794,17 @@ int MucusSegment::run() {
 void MucusSegment::emit_timeseries_row(std::ofstream& out) const {
   const SegmentObservables o = observables();
   out << step_count_ << ',' << time_ << ',';
-  for (Int t = 0; t < kPatchTypeCount; ++t) {
-    out << o.per_type[t].occupancy << ',';
+  for (const auto& to : o.per_type) {
+    out << to.occupancy << ',';
   }
-  for (Int t = 0; t < kPatchTypeCount; ++t) {
-    out << o.per_type[t].n_patches << ',';
+  for (const auto& to : o.per_type) {
+    out << to.n_patches << ',';
   }
-  for (Int t = 0; t < kPatchTypeCount; ++t) {
-    out << o.per_type[t].n_halted << ',';
+  for (const auto& to : o.per_type) {
+    out << to.n_halted << ',';
   }
-  for (Int t = 0; t < kPatchTypeCount; ++t) {
-    out << o.per_type[t].mean_density_occupied << ',';
+  for (const auto& to : o.per_type) {
+    out << to.mean_density_occupied << ',';
   }
   out << o.segment_mean_cfu_ml << ',' << o.segment_cfu_cm2 << ','
       << o.n_occupied_total << ',' << o.patch_cells << ',' << o.pool_cells
@@ -835,7 +836,7 @@ void MucusSegment::emit_lineage_rows(std::ofstream& out) const {
       (void)n;
       if (!alive.contains(lin)) keys.push_back(lin);
     }
-    std::sort(keys.begin(), keys.end());
+    std::ranges::sort(keys);
     for (const TagID lin : keys) {
       const Int n_alive = alive.contains(lin) ? alive.at(lin) : 0;
       const Int n_em = st.emigrants_by_lineage.contains(lin)
@@ -879,13 +880,13 @@ void MucusSegment::write_provenance(const std::string& path) const {
       << (genotype_tabulated_active_ ? "true" : "false") << ",\n";
   out << "  \"mucin_diffusivity_model\": \"layer23_mw_charge_v1\",\n";
   write_live_physics_json(out, c);
-  out << "  \"termination_cause\": \""
+  out << R"(  "termination_cause": ")"
       << termination_cause_name(termination_cause_) << "\",\n";
-  out << "  \"termination_detail\": \""
+  out << R"(  "termination_detail": ")"
       << json_escape(termination_detail_) << "\",\n";
   out << "  \"ledger_closed\": " << (ledger_closed() ? "true" : "false")
       << ",\n";
-  out << "  \"ledger\": {\"initial\": " << ledger_.initial_cells
+  out << R"(  "ledger": {"initial": )" << ledger_.initial_cells
       << ", \"births\": " << ledger_.births
       << ", \"washout\": " << ledger_.washout_departures
       << ", \"contraction\": " << ledger_.contraction_departures
@@ -903,16 +904,16 @@ void MucusSegment::write_provenance(const std::string& path) const {
   write_pulses_json(out, c.pulses, pulse_events_);
   if (live_.size() == 1) {
     const auto& [id, st] = *live_.begin();
-    out << "  \"audit_live\": {\"patch\": " << id
-        << ", \"live_seed\": " << st.live_seed << "},\n";
+    out << R"(  "audit_live": {"patch": )" << id
+        << R"(, "live_seed": )" << st.live_seed << "},\n";
   }
   out << "  \"audit_live_patches\": [";
   {
     size_t i = 0;
     for (const auto& [id, st] : live_) {
       if (i++ > 0) out << ", ";
-      out << "{\"patch\": " << id
-          << ", \"live_seed\": " << st.live_seed << '}';
+      out << R"({"patch": )" << id
+          << R"(, "live_seed": )" << st.live_seed << '}';
     }
   }
   out << "],\n";
@@ -920,10 +921,10 @@ void MucusSegment::write_provenance(const std::string& path) const {
   for (size_t i = 0; i < halted_patches_.size(); ++i) {
     const auto& h = halted_patches_[i];
     if (i > 0) out << ", ";
-    out << "{\"patch_id\": " << h.patch_id
-        << ", \"status\": \"" << patch_status_name(h.status) << "\""
-        << ", \"halt_step\": " << h.halt_step
-        << ", \"halt_time_s\": " << h.halt_time_s << '}';
+    out << R"({"patch_id": )" << h.patch_id
+        << R"(, "status": ")" << patch_status_name(h.status) << "\""
+        << R"(, "halt_step": )" << h.halt_step
+        << R"(, "halt_time_s": )" << h.halt_time_s << '}';
   }
   out << "],\n";
   out << "  \"occupancy\": {";
@@ -931,11 +932,11 @@ void MucusSegment::write_provenance(const std::string& path) const {
     const auto& to = o.per_type[t];
     if (t > 0) out << ", ";
     out << '\"' << patch_type_name(static_cast<PatchType>(t))
-        << "\": {\"patches\": " << to.n_patches
-        << ", \"occupied\": " << to.n_occupied
-        << ", \"halted\": " << to.n_halted
-        << ", \"occ\": " << to.occupancy
-        << ", \"density_occupied_cfu_ml\": " << to.mean_density_occupied
+        << R"(": {"patches": )" << to.n_patches
+        << R"(, "occupied": )" << to.n_occupied
+        << R"(, "halted": )" << to.n_halted
+        << R"(, "occ": )" << to.occupancy
+        << R"(, "density_occupied_cfu_ml": )" << to.mean_density_occupied
         << '}';
   }
   out << "},\n";
@@ -1025,19 +1026,19 @@ void MucusSegment::write_state(hid_t fid,
   std::vector<std::string> patch_rng(patches_.size());
   std::vector<int64_t> patch_offsets(patches_.size() + 1, 0);
   for (size_t i = 0; i < patches_.size(); ++i) {
-    const Patch& p = patches_[i];
-    agent_transfer_serialize(p.colonists, patch_blobs[i]);
-    patch_counts[i] = static_cast<int64_t>(p.colonists.size());
-    patch_ids[i] = p.id;
-    patch_types[i] = static_cast<int32_t>(to_underlying(p.type));
-    patch_status[i] = static_cast<int32_t>(to_underlying(p.status));
-    patch_live[i] = p.live ? 1 : 0;
-    patch_ix[i] = p.ix;
-    patch_iy[i] = p.iy;
-    patch_baseline[i] = p.baseline_count;
-    patch_next_tag[i] = static_cast<int64_t>(p.next_cell_tag);
-    patch_bloom_since[i] = static_cast<double>(p.bloom_excess_since);
-    patch_rng[i] = rng_to_string(p.rng);
+    const Patch& patch = patches_[i];
+    agent_transfer_serialize(patch.colonists, patch_blobs[i]);
+    patch_counts[i] = static_cast<int64_t>(patch.colonists.size());
+    patch_ids[i] = patch.id;
+    patch_types[i] = static_cast<int32_t>(to_underlying(patch.type));
+    patch_status[i] = static_cast<int32_t>(to_underlying(patch.status));
+    patch_live[i] = patch.live ? 1 : 0;
+    patch_ix[i] = patch.ix;
+    patch_iy[i] = patch.iy;
+    patch_baseline[i] = patch.baseline_count;
+    patch_next_tag[i] = static_cast<int64_t>(patch.next_cell_tag);
+    patch_bloom_since[i] = static_cast<double>(patch.bloom_excess_since);
+    patch_rng[i] = rng_to_string(patch.rng);
     patch_offsets[i + 1] =
         patch_offsets[i] + static_cast<int64_t>(patch_blobs[i].size());
   }
@@ -1061,7 +1062,7 @@ void MucusSegment::write_state(hid_t fid,
       agent_transfer_serialize(packet.cells, packet_blobs[i]);
       packet_counts[i] = static_cast<int64_t>(packet.cells.size());
       packet_ids[i] = static_cast<int64_t>(packet.id);
-      packet_kinds[i] = static_cast<int32_t>(packet.kind);
+      packet_kinds[i] = static_cast<int32_t>(to_underlying(packet.kind));
       packet_times[i] = static_cast<double>(packet.entry_time);
       packet_rng[i] = rng_to_string(packet.rng);
       packet_offsets[i + 1] =
@@ -1287,11 +1288,11 @@ void MucusSegment::read_checkpoint_header(hid_t fid,
     return prefix + leaf;
   };
 
-  const int64_t version =
-      read_scalar_i64(fid, gp("/format_version").c_str());
-  if (version != 1) {
-    throw HDF5Error("unsupported layer2 checkpoint format_version " +
-                    std::to_string(version));
+  if (const int64_t version =
+          read_scalar_i64(fid, gp("/format_version").c_str());
+      version != 1) {
+    throw HDF5Error(std::format(
+        "unsupported layer2 checkpoint format_version {}", version));
   }
   if (read_scalar_i64(fid, gp("/seed").c_str()) !=
       static_cast<int64_t>(cfg_->seed)) {
@@ -1458,8 +1459,7 @@ void MucusSegment::read_checkpoint_pool(hid_t fid, const std::string& prefix) {
     packet.entry_time = static_cast<Real>(packet_times[i]);
     rng_from_string(packet_rng[i].c_str(), packet.rng);
     const auto lo = static_cast<size_t>(packet_offsets[i]);
-    const auto hi = static_cast<size_t>(packet_offsets[i + 1]);
-    if (hi > lo) {
+    if (const auto hi = static_cast<size_t>(packet_offsets[i + 1]); hi > lo) {
       const std::vector<char> slice(packet_blob.begin() + lo,
                                     packet_blob.begin() + hi);
       packet.cells = agent_transfer_deserialize(slice);
@@ -1477,8 +1477,8 @@ void MucusSegment::read_checkpoint_history(hid_t fid,
   const auto gp = [&prefix](const char* leaf) {
     return prefix + leaf;
   };
-  const auto streams = read_str_vec(fid, gp("/streams/state").c_str());
-  if (streams.size() == 2) {
+  if (const auto streams = read_str_vec(fid, gp("/streams/state").c_str());
+      streams.size() == 2) {
     rng_from_string(streams[0].c_str(), contraction_stream_);
     rng_from_string(streams[1].c_str(), init_stream_);
   }
@@ -1494,12 +1494,11 @@ void MucusSegment::read_checkpoint_history(hid_t fid,
   const auto audit_rel = read_vec<double>(
       fid, gp("/audit/rel_diff").c_str(), H5T_NATIVE_DOUBLE);
   for (size_t i = 0; i < audit_time.size(); ++i) {
-    audit_records_.push_back(
-        {static_cast<Real>(audit_time[i]),
-         static_cast<Int>(audit_patch[i]),
-         static_cast<Int>(audit_live[i]),
-         static_cast<Int>(audit_shadow[i]),
-         static_cast<Real>(audit_rel[i])});
+    audit_records_.emplace_back(static_cast<Real>(audit_time[i]),
+                                static_cast<Int>(audit_patch[i]),
+                                static_cast<Int>(audit_live[i]),
+                                static_cast<Int>(audit_shadow[i]),
+                                static_cast<Real>(audit_rel[i]));
   }
 
   const auto win_time = read_vec<double>(
@@ -1550,12 +1549,12 @@ void MucusSegment::read_checkpoint_pulses(hid_t fid, const std::string& prefix) 
   }
   pulse_events_.reserve(n_ev);
   for (size_t i = 0; i < n_ev; ++i) {
-    pulse_events_.push_back({static_cast<Int>(ev_index[i]),
-                             static_cast<Int>(ev_step[i]),
-                             static_cast<Real>(ev_time[i]),
-                             ev_washed[i],
-                             ev_killed[i],
-                             static_cast<Int>(ev_patches[i])});
+    pulse_events_.emplace_back(static_cast<Int>(ev_index[i]),
+                               static_cast<Int>(ev_step[i]),
+                               static_cast<Real>(ev_time[i]),
+                               ev_washed[i],
+                               ev_killed[i],
+                               static_cast<Int>(ev_patches[i]));
   }
 }
 

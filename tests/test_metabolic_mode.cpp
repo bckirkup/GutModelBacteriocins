@@ -10,6 +10,7 @@
 #include <array>
 #include <cassert>
 #include <cmath>
+#include <format>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -187,10 +188,9 @@ void test_funded_respiration_graded_and_bounded() {
   assert(fractions[2] > fractions[3]);
   assert(fractions[0] - fractions[3] > 0.02);
   assert(fractions[3] < 0.98);
-  std::cout << std::setprecision(9)
-            << "  funded respiration fractions: [" << fractions[0] << ", "
-            << fractions[1] << ", " << fractions[2] << ", "
-            << fractions[3] << "]\n";
+  std::cout << std::format(
+      "  funded respiration fractions: [{:.9}, {:.9}, {:.9}, {:.9}]\n",
+      fractions[0], fractions[1], fractions[2], fractions[3]);
   const RespirationProbe fully_fermentative = run_respiration_probe(
       "funded", 0.0);
   assert(fully_fermentative.fraction > 0.99);

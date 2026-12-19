@@ -7,7 +7,8 @@ BIN="${BIN:-$REPO/build-serial/tests/advisory_phase1}"
 OUT="$HERE/out"; mkdir -p "$OUT/logs"
 JOBS="${JOBS:-$(nproc)}"
 jobs_for() {
-  case "$1" in
+  local stage="$1"
+  case "$stage" in
     # live <mode> <bloom_factor> <shelter_scale> <seed>
     canary)   for s in $(seq 1 20); do echo "live inherit 10 1 $s"; done ;;
     live_rest)
@@ -28,24 +29,34 @@ jobs_for() {
     chain_low)
       for p0 in 0.000005 0.00005 0.00015; do
         for s in 1 2 3 4 5; do echo "chain 0.05 $p0 $s"; done; done ;;
-    *) echo "unknown stage $1" >&2; exit 2 ;;
+    *) echo "unknown stage $stage" >&2; exit 2 ;;
   esac
 }
 run_one() {
-  set -- $1
-  if [ "$1" = live ]; then
-    tag="live_${2}_bf${3}_sh${4}_s${5}"
-    "$BIN" --mode live --live-mode "$2" --bloom-factor "$3" \
-      --shelter-scale "$4" --seed "$5" \
+  local spec="$1"
+  set -- $spec
+  local mode="$1"
+  if [[ "$mode" = live ]]; then
+    local live_mode="$2"
+    local bloom_factor="$3"
+    local shelter_scale="$4"
+    local seed="$5"
+    local tag="live_${live_mode}_bf${bloom_factor}_sh${shelter_scale}_s${seed}"
+    "$BIN" --mode live --live-mode "$live_mode" --bloom-factor "$bloom_factor" \
+      --shelter-scale "$shelter_scale" --seed "$seed" \
       --horizon-h 48 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
       { echo "FAIL $tag" >&2; return 1; }
   else
-    tag="chain_l2${2}_p0${3}_s${4}"
-    "$BIN" --mode chain --layer2-reattach "$2" --reattach-p0 "$3" --seed "$4" \
+    local layer2_reattach="$2"
+    local reattach_p0="$3"
+    local seed="$4"
+    local tag="chain_l2${layer2_reattach}_p0${reattach_p0}_s${seed}"
+    "$BIN" --mode chain --layer2-reattach "$layer2_reattach" --reattach-p0 "$reattach_p0" --seed "$seed" \
       --horizon-h 72 --out "$OUT/$tag.json" >"$OUT/logs/$tag.log" 2>&1 ||
       { echo "FAIL $tag" >&2; return 1; }
   fi
   echo "done $tag"
 }
 export -f run_one; export BIN OUT
-jobs_for "$1" | xargs -P "$JOBS" -I{} bash -c 'run_one "{}"'
+stage="${1:-}"
+jobs_for "$stage" | xargs -P "$JOBS" -I{} bash -c 'run_one "{}"'

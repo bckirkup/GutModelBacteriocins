@@ -38,6 +38,7 @@ if _LAYER2_ANALYZE_SPEC is None or _LAYER2_ANALYZE_SPEC.loader is None:
     raise ImportError(f"cannot load Layer-2 analyzer from {ROOT / 'analyze.py'}")
 layer2_analyze = importlib.util.module_from_spec(_LAYER2_ANALYZE_SPEC)
 _LAYER2_ANALYZE_SPEC.loader.exec_module(layer2_analyze)
+MD_TABLE_SEP_2 = "|---|---:|"
 _read_cell_metrics = layer2_analyze._read_cell_metrics
 analyze_sweep_directory = layer2_analyze.analyze_sweep_directory
 
@@ -360,7 +361,7 @@ def markdown_report(analysis: dict[str, Any]) -> str:
         f"| signal/null-SD ratio | {analysis['paired_summary']['signal_to_null_sd_ratio']} | — |",
         "",
         "| operational verification | value |",
-        "|---|---:|",
+        MD_TABLE_SEP_2,
         f"| `horizon_reached` cells | {analysis['termination_cause_counts'].get('horizon_reached', 0)}/{analysis['cell_count']} |",
         f"| `population_stop` cells | {analysis['termination_cause_counts'].get('population_stop', 0)}/{analysis['cell_count']} |",
         f"| cells with every detected live slot initially populated | {analysis['cells_with_all_live_slots_initially_populated']}/{analysis['cell_count']} |",
@@ -510,13 +511,13 @@ def failure_markdown(analysis: dict[str, Any]) -> str:
         failure_verdict(producer_effect_counters_zero),
         "",
         "| measurement | value |",
-        "|---|---:|",
+        MD_TABLE_SEP_2,
         *failure_measurement_rows(analysis, summary, pair_count, no_census_division_cells, lineage_cells),
         "",
         "Failure classes (per-cell detail is in the CSV/JSON artifacts):",
         "",
         "| failure class | count |",
-        "|---|---:|",
+        MD_TABLE_SEP_2,
     ]
     for failure_class, count in sorted(failure_class_counts(analysis["artifact_failures"]).items()):
         lines.append(f"| `{failure_class}` | {count} |")

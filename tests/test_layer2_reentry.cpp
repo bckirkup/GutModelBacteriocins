@@ -68,7 +68,7 @@ SimulationConfig single_slot(bool live, bool boundary) {
 const Agent& only_cell(const MucusSegment& seg, bool pooled) {
   assert(seg.ledger_closed() && seg.ledger().expected_stocks() == 1);
   const Agent* resident = nullptr;
-  seg.for_each_colonist([&](const Agent& a) {
+  seg.for_each_colonist([&resident](const Agent& a) {
     assert(resident == nullptr);
     resident = &a;
   });
@@ -140,8 +140,8 @@ void check_interior(bool live, PatchStatus status, uint64_t seed) {
 void eligibility() {
   for (const auto seed : {3u, 4u}) {
     for (const bool live : {false, true}) {
-      for (const auto status : {PatchStatus::Active, PatchStatus::BloomHalted,
-                                PatchStatus::SpatialHalted}) {
+      using enum PatchStatus;
+      for (const auto status : {Active, BloomHalted, SpatialHalted}) {
         check_interior(live, status, seed);
       }
     }
@@ -209,11 +209,12 @@ void check_rejected_boundary(PatchStatus status, Real p_est, Real depth = 30e-6)
 }
 
 void rejected_boundary() {
-  check_rejected_boundary(PatchStatus::BloomHalted, 1.0);
-  check_rejected_boundary(PatchStatus::SpatialHalted, 1.0);
-  check_rejected_boundary(PatchStatus::Active, 0.0);
+  using enum PatchStatus;
+  check_rejected_boundary(BloomHalted, 1.0);
+  check_rejected_boundary(SpatialHalted, 1.0);
+  check_rejected_boundary(Active, 0.0);
   // The single 2 µm grid cell's center is on the face, not inside.
-  check_rejected_boundary(PatchStatus::Active, 1.0, 1e-6);
+  check_rejected_boundary(Active, 1.0, 1e-6);
 }
 }  // namespace
 

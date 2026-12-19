@@ -1109,8 +1109,8 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
           cfg.carbon2.epithelial_flux);
     }
   }
-  const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
-  if (oxygen_idx >= 0) {
+  if (const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
+      oxygen_idx >= 0) {
     auto& oxygen = cfg.chemicals[static_cast<size_t>(oxygen_idx)];
     const auto oxygen_boundary_mode = parse_epithelial_boundary_mode(
         "oxygen.epithelial_boundary", cfg.oxygen_epithelial_boundary);

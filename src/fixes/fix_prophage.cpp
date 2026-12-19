@@ -31,8 +31,8 @@ Int map_agent_cell_to_storage(const ChemicalField& chem, const Domain& domain,
   }
   const Int global_plane = domain.nx() * domain.ny();
   const Int rem = global_cell % global_plane;
-  const Int ix = rem % domain.nx();
-  if (ix < domain.local_grid_x_begin() || ix >= domain.local_grid_x_end()) {
+  if (const Int ix = rem % domain.nx();
+      ix < domain.local_grid_x_begin() || ix >= domain.local_grid_x_end()) {
     return -1;
   }
   return global_cell < chem.ncells() ? global_cell : -1;
@@ -181,7 +181,7 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
   const Int n = agents.size();
   if (n <= 0) return;
 
-  std::vector<double> damage_signals(static_cast<size_t>(n), 0.0);
+  std::vector damage_signals(static_cast<size_t>(n), 0.0);
   #ifdef GUTIBM_OPENMP
   #pragma omp parallel for schedule(static)
   #endif
@@ -191,7 +191,7 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
     damage_signals[static_cast<size_t>(i)] = compute_damage_signal(a, i);
   }
 
-  std::vector<double> induction_probs(static_cast<size_t>(n), 0.0);
+  std::vector induction_probs(static_cast<size_t>(n), 0.0);
   bool gpu_ok = false;
   if (sim_.gpu_active()) {
     sim_.agents_gpu().sync_from_host(agents);
@@ -204,8 +204,7 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
     #pragma omp parallel for schedule(static)
     #endif
     for (Int i = 0; i < n; ++i) {
-      const Agent& a = agents[i];
-      if (!agent_eligible_for_induction(a)) continue;
+      if (const Agent& a = agents[i]; !agent_eligible_for_induction(a)) continue;
       const Real h = prophage_hill_induction_hazard(
           damage_signals[static_cast<size_t>(i)], cfg_);
       const Real p = h > 0.0 ? -std::expm1(-h * dt) : 0.0;
@@ -239,7 +238,7 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
   const Int n = agents.size();
   const Int ncells = chem.ncells();
 
-  std::vector<double> infect_probs(static_cast<size_t>(n), 0.0);
+  std::vector infect_probs(static_cast<size_t>(n), 0.0);
   double total_decayed = 0.0;
   double total_adsorbed = 0.0;
 
@@ -263,8 +262,8 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
 
   if (!gpu_ok) {
     const Int receptor_idx = prophage_adsorption_receptor_index(cfg_);
-    std::vector<Real> cell_adsorption_rate(static_cast<size_t>(ncells), 0.0);
-    std::vector<Real> cell_adsorb_factor(static_cast<size_t>(ncells), 0.0);
+    std::vector cell_adsorption_rate(static_cast<size_t>(ncells), Real{0.0});
+    std::vector cell_adsorb_factor(static_cast<size_t>(ncells), Real{0.0});
 
     if (cfg_.k_adsorb > 0.0) {
       for (Int i = 0; i < n; ++i) {

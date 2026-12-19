@@ -212,8 +212,8 @@ std::string json_escape(std::string_view s) {
   out.reserve(s.size() + 8);
   for (const char ch : s) {
     switch (ch) {
-      case '"': out += "\\\""; break;
-      case '\\': out += "\\\\"; break;
+      case '"': out += R"(\")"; break;
+      case '\\': out += R"(\\)"; break;
       case '\n': out += "\\n"; break;
       case '\t': out += "\\t"; break;
       default: out += ch; break;
@@ -441,8 +441,7 @@ DestinationTotal& destination_total(ReseedMeasurement& measurement,
       return total;
     }
   }
-  measurement.destinations.push_back(
-      {patch.id, type, patch.live, status, 0});
+  measurement.destinations.emplace_back(patch.id, type, patch.live, status, 0);
   return measurement.destinations.back();
 }
 
@@ -474,9 +473,9 @@ void record_reseeds(const CellSnapshot& before, const CellSnapshot& after,
     const Patch& patch = *by_id.at(dest);
     ++destination_total(measurement, patch).cells;
     if (measurement.examples.size() < 16) {
-      measurement.examples.push_back(
-          {step, time_s, tag, dest, patch_type_name(patch.type), patch.live,
-           patch_status_name(patch.status)});
+      measurement.examples.emplace_back(
+          step, time_s, tag, dest, patch_type_name(patch.type), patch.live,
+          patch_status_name(patch.status));
     }
   }
 }
@@ -522,7 +521,7 @@ void update_bloom_measurement(const MucusSegment& seg, Real bloom_factor,
                        static_cast<Real>(patch.baseline_count);
     bloom.max_active_count_over_baseline =
         std::max(bloom.max_active_count_over_baseline, ratio);
-    const Int bound = static_cast<Int>(
+    const auto bound = static_cast<Int>(
         std::llround(bloom_factor * static_cast<Real>(patch.baseline_count)));
     if (seg.patch_count(patch) > bound) ++bloom.active_over_bound_patch_steps;
   }
@@ -539,7 +538,7 @@ void update_bloom_measurement(const MucusSegment& seg, Real bloom_factor,
                 ? static_cast<Real>(seg.patch_count(patch)) /
                       static_cast<Real>(patch.baseline_count)
                 : 0.0;
-        const Int bound = static_cast<Int>(std::llround(
+        const auto bound = static_cast<Int>(std::llround(
             bloom_factor * static_cast<Real>(patch.baseline_count)));
         bloom.first_bloom_required_ratio =
             patch.baseline_count > 0
@@ -564,60 +563,46 @@ void finalize_audit_measurement(const MucusSegment& seg,
   }
 }
 
-Layer2Result run_layer2(const SimulationConfig& cfg, const std::string& name,
-                        Real horizon_s, Real bloom_factor,
-                        Real reseed_track_until_s, bool live_probe) {
-  MucusSegment seg;
-  seg.init(cfg);
-  Layer2Result result;
-  result.name = name;
-  result.seed = cfg.seed;
-  result.horizon_s = horizon_s;
-  result.live_probe = live_probe;
-  if (live_probe) {
-    result.live_patch_id = single_live_patch_id(seg);
-    for (const Patch& patch : seg.patches()) {
-      if (patch.id == result.live_patch_id) {
-        result.live_patch_type = patch_type_name(patch.type);
-      }
+void assign_live_probe_type(const MucusSegment& seg, Layer2Result& result) {
+  result.live_patch_id = single_live_patch_id(seg);
+  for (const Patch& patch : seg.patches()) {
+    if (patch.id == result.live_patch_id) {
+      result.live_patch_type = patch_type_name(patch.type);
     }
   }
-  result.samples.push_back({0.0, scan_segment(seg)});
-  result.reseeds.ledger_cells_at_start = seg.ledger().reseeds;
+}
 
-  const Int steps = static_cast<Int>(std::llround(horizon_s / kDt));
-  const Int sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
-  size_t halted_cursor = 0;
-  Int reseeds_at_tracking_end = -1;
-  for (Int step = 0; step < steps; ++step) {
-    const bool track_reseeds = seg.time() < reseed_track_until_s;
-    CellSnapshot before;
-    if (track_reseeds) before = snapshot_cells(seg);
-    seg.step(kDt);
-    result.steps_completed = seg.step_count();
-    if (!seg.ledger_closed()) {
-      ++result.closure_failures;
-      if (result.first_closure_failure_step < 0) {
-        result.first_closure_failure_step = seg.step_count();
-      }
-    }
-    if (track_reseeds) {
-      ++result.reseeds.tracked_steps;
-      record_reseeds(before, snapshot_cells(seg), seg, seg.step_count(),
-                     seg.time(), result.reseeds);
-    }
-    if (track_reseeds && seg.time() >= reseed_track_until_s) {
-      reseeds_at_tracking_end = seg.ledger().reseeds;
-    }
-    update_bloom_measurement(seg, bloom_factor, halted_cursor, result.bloom);
-    if (seg.step_count() % sample_every == 0) {
-      result.samples.push_back({seg.time(), scan_segment(seg)});
-    }
-    if (seg.termination_cause() != TerminationCause::IncompleteUnknown) break;
+void note_layer2_closure(const MucusSegment& seg, Layer2Result& result) {
+  if (seg.ledger_closed()) return;
+  ++result.closure_failures;
+  if (result.first_closure_failure_step < 0) {
+    result.first_closure_failure_step = seg.step_count();
   }
+}
+
+void track_layer2_reseeds(const CellSnapshot& before, const MucusSegment& seg,
+                          Layer2Result& result, Int& reseeds_at_tracking_end,
+                          Real reseed_track_until_s) {
+  ++result.reseeds.tracked_steps;
+  record_reseeds(before, snapshot_cells(seg), seg, seg.step_count(),
+                 seg.time(), result.reseeds);
+  if (seg.time() >= reseed_track_until_s) {
+    reseeds_at_tracking_end = seg.ledger().reseeds;
+  }
+}
+
+void maybe_sample_layer2(const MucusSegment& seg, Int sample_every,
+                         Layer2Result& result) {
+  if (seg.step_count() % sample_every == 0) {
+    result.samples.emplace_back(seg.time(), scan_segment(seg));
+  }
+}
+
+void finalize_layer2_result(const MucusSegment& seg, Int steps,
+                            Int reseeds_at_tracking_end, Layer2Result& result) {
   if (!result.samples.empty() &&
       result.samples.back().time_s != seg.time()) {
-    result.samples.push_back({seg.time(), scan_segment(seg)});
+    result.samples.emplace_back(seg.time(), scan_segment(seg));
   }
   const bool layer2_horizon_reached =
       result.steps_completed == steps &&
@@ -634,6 +619,42 @@ Layer2Result run_layer2(const SimulationConfig& cfg, const std::string& name,
                                    : seg.ledger().reseeds;
   result.ledger = segment_ledger_measurement(seg);
   finalize_audit_measurement(seg, result.audit);
+}
+
+Layer2Result run_layer2(const SimulationConfig& cfg, std::string_view name,
+                        Real horizon_s, Real bloom_factor,
+                        Real reseed_track_until_s, bool live_probe) {
+  MucusSegment seg;
+  seg.init(cfg);
+  Layer2Result result;
+  result.name = std::string(name);
+  result.seed = cfg.seed;
+  result.horizon_s = horizon_s;
+  result.live_probe = live_probe;
+  if (live_probe) assign_live_probe_type(seg, result);
+  result.samples.emplace_back(0.0, scan_segment(seg));
+  result.reseeds.ledger_cells_at_start = seg.ledger().reseeds;
+
+  const auto steps = static_cast<Int>(std::llround(horizon_s / kDt));
+  const auto sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
+  size_t halted_cursor = 0;
+  Int reseeds_at_tracking_end = -1;
+  for (Int step = 0; step < steps; ++step) {
+    const bool track_reseeds = seg.time() < reseed_track_until_s;
+    CellSnapshot before;
+    if (track_reseeds) before = snapshot_cells(seg);
+    seg.step(kDt);
+    result.steps_completed = seg.step_count();
+    note_layer2_closure(seg, result);
+    if (track_reseeds) {
+      track_layer2_reseeds(before, seg, result, reseeds_at_tracking_end,
+                           reseed_track_until_s);
+    }
+    update_bloom_measurement(seg, bloom_factor, halted_cursor, result.bloom);
+    maybe_sample_layer2(seg, sample_every, result);
+    if (seg.termination_cause() != TerminationCause::IncompleteUnknown) break;
+  }
+  finalize_layer2_result(seg, steps, reseeds_at_tracking_end, result);
   return result;
 }
 
@@ -672,62 +693,55 @@ ChainSample scan_chain_sample(const ColonicChain& chain) {
   return sample;
 }
 
-ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
-                      Real reseed_track_until_s) {
-  ColonicChain chain;
-  chain.init(cfg);
-  ChainResult result;
-  result.seed = cfg.seed;
-  result.horizon_s = horizon_s;
-  result.samples.push_back(scan_chain_sample(chain));
-  result.reseeds.ledger_cells_at_start = 0;
+Int chain_reseed_ledger_sum(const ColonicChain& chain) {
+  Int total = 0;
   for (Int r = 0; r < kRegionCount; ++r) {
-    result.reseeds.ledger_cells_at_start +=
-        chain.region(r).segment.ledger().reseeds;
+    total += chain.region(r).segment.ledger().reseeds;
   }
+  return total;
+}
 
-  const Int steps = static_cast<Int>(std::llround(horizon_s / kDt));
-  const Int sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
-  Int reseeds_at_tracking_end = -1;
-  for (Int step = 0; step < steps; ++step) {
-    const bool track_reseeds = chain.time() < reseed_track_until_s;
-    std::array<CellSnapshot, 3> before;
-    if (track_reseeds) {
-      for (Int r = 0; r < kRegionCount; ++r) {
-        before[static_cast<size_t>(r)] =
-            snapshot_cells(chain.region(r).segment);
-      }
-    }
-    chain.step(kDt);
-    result.steps_completed = chain.step_count();
-    if (!chain.ledger_closed()) {
-      ++result.closure_failures;
-      if (result.first_closure_failure_step < 0) {
-        result.first_closure_failure_step = chain.step_count();
-      }
-    }
-    if (track_reseeds) {
-      ++result.reseeds.tracked_steps;
-      for (Int r = 0; r < kRegionCount; ++r) {
-        record_reseeds(before[static_cast<size_t>(r)],
-                       snapshot_cells(chain.region(r).segment),
-                       chain.region(r).segment, chain.step_count(),
-                       chain.time(), result.reseeds);
-      }
-    }
-    if (track_reseeds && chain.time() >= reseed_track_until_s) {
-      reseeds_at_tracking_end = 0;
-      for (Int r = 0; r < kRegionCount; ++r) {
-        reseeds_at_tracking_end += chain.region(r).segment.ledger().reseeds;
-      }
-    }
-    if (chain.step_count() % sample_every == 0) {
-      result.samples.push_back(scan_chain_sample(chain));
-    }
-    if (chain.termination_cause() != TerminationCause::IncompleteUnknown) {
-      break;
-    }
+std::array<CellSnapshot, 3> snapshot_chain_regions(const ColonicChain& chain) {
+  std::array<CellSnapshot, 3> before;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    before[static_cast<size_t>(r)] = snapshot_cells(chain.region(r).segment);
   }
+  return before;
+}
+
+void note_chain_closure(const ColonicChain& chain, ChainResult& result) {
+  if (chain.ledger_closed()) return;
+  ++result.closure_failures;
+  if (result.first_closure_failure_step < 0) {
+    result.first_closure_failure_step = chain.step_count();
+  }
+}
+
+void track_chain_reseeds(const std::array<CellSnapshot, 3>& before,
+                         const ColonicChain& chain, ChainResult& result,
+                         Int& reseeds_at_tracking_end,
+                         Real reseed_track_until_s) {
+  ++result.reseeds.tracked_steps;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    record_reseeds(before[static_cast<size_t>(r)],
+                   snapshot_cells(chain.region(r).segment),
+                   chain.region(r).segment, chain.step_count(),
+                   chain.time(), result.reseeds);
+  }
+  if (chain.time() >= reseed_track_until_s) {
+    reseeds_at_tracking_end = chain_reseed_ledger_sum(chain);
+  }
+}
+
+void maybe_sample_chain(const ColonicChain& chain, Int sample_every,
+                        ChainResult& result) {
+  if (chain.step_count() % sample_every == 0) {
+    result.samples.push_back(scan_chain_sample(chain));
+  }
+}
+
+void finalize_chain_result(const ColonicChain& chain, Int steps,
+                           Int reseeds_at_tracking_end, ChainResult& result) {
   if (!result.samples.empty() &&
       result.samples.back().time_s != chain.time()) {
     result.samples.push_back(scan_chain_sample(chain));
@@ -751,6 +765,38 @@ ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
   }
   result.reseeds.ledger_cells_at_end =
       reseeds_at_tracking_end >= 0 ? reseeds_at_tracking_end : final_reseeds;
+}
+
+ChainResult run_chain(const SimulationConfig& cfg, Real horizon_s,
+                      Real reseed_track_until_s) {
+  ColonicChain chain;
+  chain.init(cfg);
+  ChainResult result;
+  result.seed = cfg.seed;
+  result.horizon_s = horizon_s;
+  result.samples.push_back(scan_chain_sample(chain));
+  result.reseeds.ledger_cells_at_start = chain_reseed_ledger_sum(chain);
+
+  const auto steps = static_cast<Int>(std::llround(horizon_s / kDt));
+  const auto sample_every = static_cast<Int>(std::llround(kSampleInterval / kDt));
+  Int reseeds_at_tracking_end = -1;
+  for (Int step = 0; step < steps; ++step) {
+    const bool track_reseeds = chain.time() < reseed_track_until_s;
+    std::array<CellSnapshot, 3> before;
+    if (track_reseeds) before = snapshot_chain_regions(chain);
+    chain.step(kDt);
+    result.steps_completed = chain.step_count();
+    note_chain_closure(chain, result);
+    if (track_reseeds) {
+      track_chain_reseeds(before, chain, result, reseeds_at_tracking_end,
+                          reseed_track_until_s);
+    }
+    maybe_sample_chain(chain, sample_every, result);
+    if (chain.termination_cause() != TerminationCause::IncompleteUnknown) {
+      break;
+    }
+  }
+  finalize_chain_result(chain, steps, reseeds_at_tracking_end, result);
   return result;
 }
 
@@ -874,7 +920,7 @@ void write_segment_ledger(std::ostream& out,
 void write_reseeds(std::ostream& out, const ReseedMeasurement& reseeds,
                    int indent) {
   write_indent(out, indent);
-  out << "\"reseed_measurement\":{\"tracked_steps\":"
+  out << R"("reseed_measurement":{"tracked_steps":)"
       << reseeds.tracked_steps
       << ",\"observed_cells\":" << reseeds.observed_cells
       << ",\"unknown_destination_cells\":"
@@ -885,24 +931,24 @@ void write_reseeds(std::ostream& out, const ReseedMeasurement& reseeds,
   write_json_array<DestinationTotal>(
       out, reseeds.destinations,
       [](std::ostream& os, const DestinationTotal& total) {
-        os << "{\"patch_id\":" << total.patch_id
-           << ",\"type\":\"" << total.type << "\""
-           << ",\"live\":" << (total.live ? "true" : "false")
-           << ",\"status_after\":\"" << total.status_after << "\""
-           << ",\"cells\":" << total.cells << '}';
+        os << R"({"patch_id":)" << total.patch_id
+           << R"(,"type":")" << total.type << R"(")"
+           << R"(,"live":)" << (total.live ? "true" : "false")
+           << R"(,"status_after":")" << total.status_after << R"(")"
+           << R"(,"cells":)" << total.cells << '}';
       },
       indent);
   out << ",\"examples\":";
   write_json_array<ReseedExample>(
       out, reseeds.examples,
       [](std::ostream& os, const ReseedExample& ex) {
-        os << "{\"step\":" << ex.step << ",\"time_s\":" << ex.time_s
-           << ",\"tag\":" << ex.tag
-           << ",\"destination_patch\":" << ex.destination_patch
-           << ",\"destination_type\":\"" << ex.destination_type << "\""
-           << ",\"destination_live\":"
+        os << R"({"step":)" << ex.step << R"(,"time_s":)" << ex.time_s
+           << R"(,"tag":)" << ex.tag
+           << R"(,"destination_patch":)" << ex.destination_patch
+           << R"(,"destination_type":")" << ex.destination_type << R"(")"
+           << R"(,"destination_live":)"
            << (ex.destination_live ? "true" : "false")
-           << ",\"status_after\":\"" << ex.status_after << "\"}";
+           << R"(,"status_after":")" << ex.status_after << R"("})";
       },
       indent);
   out << '}';
@@ -926,24 +972,24 @@ void write_bloom(std::ostream& out, const BloomMeasurement& bloom) {
 void write_layer2_result(std::ostream& out, const Layer2Result& result,
                          int indent) {
   write_indent(out, indent);
-  out << '\"' << result.name << "\":{\"seed\":" << result.seed
-      << ",\"horizon_s\":" << result.horizon_s
-      << ",\"steps_completed\":" << result.steps_completed
-      << ",\"termination_cause\":\""
-      << json_escape(result.termination_cause) << "\""
-      << ",\"termination_detail\":\""
-      << json_escape(result.termination_detail) << "\""
-      << ",\"live_probe\":" << (result.live_probe ? "true" : "false")
-      << ",\"live_patch_id\":" << result.live_patch_id
-      << ",\"live_patch_type\":\"" << result.live_patch_type << "\""
-      << ",\"bloom_measurement\":";
+  out << '"' << result.name << R"(":{"seed":)" << result.seed
+      << R"(,"horizon_s":)" << result.horizon_s
+      << R"(,"steps_completed":)" << result.steps_completed
+      << R"(,"termination_cause":")"
+      << json_escape(result.termination_cause) << R"(")"
+      << R"(,"termination_detail":")"
+      << json_escape(result.termination_detail) << R"(")"
+      << R"(,"live_probe":)" << (result.live_probe ? "true" : "false")
+      << R"(,"live_patch_id":)" << result.live_patch_id
+      << R"(,"live_patch_type":")" << result.live_patch_type << R"(")"
+      << R"(,"bloom_measurement":)";
   write_bloom(out, result.bloom);
-  out << ",\"audit_measurement\":{\"records\":" << result.audit.records
-      << ",\"max_rel_diff\":" << result.audit.max_rel_diff
-      << ",\"final_rel_diff\":" << result.audit.final_rel_diff
-      << ",\"final_live_count\":" << result.audit.final_live_count
-      << ",\"final_shadow_count\":" << result.audit.final_shadow_count
-      << "},\"ledger\":";
+  out << R"(,"audit_measurement":{"records":)" << result.audit.records
+      << R"(,"max_rel_diff":)" << result.audit.max_rel_diff
+      << R"(,"final_rel_diff":)" << result.audit.final_rel_diff
+      << R"(,"final_live_count":)" << result.audit.final_live_count
+      << R"(,"final_shadow_count":)" << result.audit.final_shadow_count
+      << R"(},"ledger":)";
   write_segment_ledger(out, result.ledger);
   out << ",\"closure_failures\":" << result.closure_failures
       << ",\"first_closure_failure_step\":"
@@ -974,14 +1020,14 @@ void write_chain_ledger(std::ostream& out, const ChainLedgerMeasurement& l) {
 void write_chain_result(std::ostream& out, const ChainResult& result,
                         int indent) {
   write_indent(out, indent);
-  out << "\"layer3_chain\":{\"seed\":" << result.seed
-      << ",\"horizon_s\":" << result.horizon_s
-      << ",\"steps_completed\":" << result.steps_completed
-      << ",\"termination_cause\":\""
-      << json_escape(result.termination_cause) << "\""
-      << ",\"termination_detail\":\""
-      << json_escape(result.termination_detail) << "\""
-      << ",\"ledger\":";
+  out << R"("layer3_chain":{"seed":)" << result.seed
+      << R"(,"horizon_s":)" << result.horizon_s
+      << R"(,"steps_completed":)" << result.steps_completed
+      << R"(,"termination_cause":")"
+      << json_escape(result.termination_cause) << R"(")"
+      << R"(,"termination_detail":")"
+      << json_escape(result.termination_detail) << R"(")"
+      << R"(,"ledger":)";
   write_chain_ledger(out, result.ledger);
   out << ",\"closure_failures\":" << result.closure_failures
       << ",\"first_closure_failure_step\":"
@@ -1052,14 +1098,15 @@ int main(int argc, char** argv) {
     if (!out) throw IOError("cannot open diagnostics output: " + opt.output);
     out << std::setprecision(12);
     out << "{\n";
-    out << "  \"schema_version\":2,\n";
-    out << "  \"git_sha\":\"" << GUTIBM_GIT_SHA << "\",\n";
-    out << "  \"seed\":" << opt.seed << ",\n";
-    out << "  \"dt_s\":" << kDt << ",\n";
-    out << "  \"physical_horizons_s\":[" << kHorizons[0] << ',' << kHorizons[1]
-        << ',' << kHorizons[2] << "],\n";
-    out << "  \"compression\":{\"sample_interval_s\":" << kSampleInterval
-        << ",\"meaning\":\"hourly compressed observability; dynamics step at the physical dt and all horizon labels are simulated physical seconds\"},\n";
+    out << R"(  "schema_version":2,)" << '\n';
+    out << R"(  "git_sha":")" << GUTIBM_GIT_SHA << R"(",)" << '\n';
+    out << R"(  "seed":)" << opt.seed << R"(,)" << '\n';
+    out << R"(  "dt_s":)" << kDt << R"(,)" << '\n';
+    out << R"(  "physical_horizons_s":[)" << kHorizons[0] << ',' << kHorizons[1]
+        << ',' << kHorizons[2] << R"(],)" << '\n';
+    out << R"(  "compression":{"sample_interval_s":)" << kSampleInterval
+        << R"(,"meaning":"hourly compressed observability; dynamics step at the physical dt and all horizon labels are simulated physical seconds"},)"
+        << '\n';
     out << "  \"count_thresholds_cells_per_patch\":[" << kThresholds[0] << ','
         << kThresholds[1] << ',' << kThresholds[2] << "],\n";
     out << "  \"reseed_tracking_window_s\":" << reseed_track_until << ",\n";

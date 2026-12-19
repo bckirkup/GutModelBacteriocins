@@ -76,7 +76,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def session(profile: str) -> Any:
     import boto3
 
-    return boto3.session.Session(profile_name=profile, region_name="us-east-1")
+    # Campaign queues and images live in us-east-1. Honor AWS_REGION, which the
+    # runbooks set explicitly, and ignore AWS_DEFAULT_REGION from unrelated work.
+    region = os.environ.get("AWS_REGION") or "us-east-1"
+    return boto3.session.Session(profile_name=profile, region_name=region)
 
 
 def parse_s3_uri(uri: str) -> tuple[str, str]:

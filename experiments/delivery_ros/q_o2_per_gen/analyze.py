@@ -11,12 +11,18 @@ the lysis coefficient if the arm is genuinely uncrowded and chemically valid:
 """
 import json
 import math
+import os
 from pathlib import Path
 
 import h5py
 import numpy as np
 
-ROOT = Path("/home/ubuntu/gutibm-campaign/q-o2-per-gen")
+def campaign_root() -> Path:
+    return Path(os.environ.get(
+        "GUTIBM_QO2_ROOT", "/home/ubuntu/gutibm-campaign/q-o2-per-gen"))
+
+
+ROOT = campaign_root()
 ARMS = ["Q_n2_res2", "Q_n2_res4", "Q_n2_res6",
         "Q_n8_res4", "Q_n20_res4", "Q_n80_res4"]
 
@@ -157,28 +163,34 @@ def analyze(arm):
         }
 
 
-rows = [analyze(a) for a in ARMS if (ROOT / a / "output.h5").exists()]
-(ROOT / "metrics.json").write_text(json.dumps(rows, indent=1))
-
-cols = ["arm", "grid_dx_um", "founders", "final_N", "divisions", "funded_fraction",
-        "o2_per_cell_s", "T_gen_div_h", "Q_div", "Q_mu", "rationing_factor",
-        "infeasible", "clips_oxygen", "min_oxygen", "termination"]
-print("\t".join(cols))
-for r in rows:
-    print("\t".join(f"{r[c]:.4g}" if isinstance(r[c], float) else str(r[c])
-                    for c in cols))
-
-
 def spread(subset, key):
     vals = [r[key] for r in subset if not math.isnan(r[key])]
     return max(vals) / min(vals) if vals and min(vals) > 0 else float("nan")
 
 
-grid_arm = [r for r in rows if r["founders"] == 2]
-print(f"\ngrid invariance at 2 founders: Q_div spread = {spread(grid_arm, 'Q_div'):.3f}"
-      f", Q_mu spread = {spread(grid_arm, 'Q_mu'):.3f}")
-ladder = sorted((r for r in rows if math.isclose(r["grid_dx_um"], 4.0)),
-                key=lambda r: r["founders"])
-print("density ladder at 4 um: "
-      + ", ".join(f"N0={r['founders']} Q_div={r['Q_div']:.3e} "
-                  f"factor={r['rationing_factor']:.4g}" for r in ladder))
+def main() -> None:
+    global ROOT
+    ROOT = campaign_root()
+    rows = [analyze(a) for a in ARMS if (ROOT / a / "output.h5").exists()]
+    (ROOT / "metrics.json").write_text(json.dumps(rows, indent=1))
+
+    cols = ["arm", "grid_dx_um", "founders", "final_N", "divisions", "funded_fraction",
+            "o2_per_cell_s", "T_gen_div_h", "Q_div", "Q_mu", "rationing_factor",
+            "infeasible", "clips_oxygen", "min_oxygen", "termination"]
+    print("\t".join(cols))
+    for r in rows:
+        print("\t".join(f"{r[c]:.4g}" if isinstance(r[c], float) else str(r[c])
+                        for c in cols))
+
+    grid_arm = [r for r in rows if r["founders"] == 2]
+    print(f"\ngrid invariance at 2 founders: Q_div spread = {spread(grid_arm, 'Q_div'):.3f}"
+          f", Q_mu spread = {spread(grid_arm, 'Q_mu'):.3f}")
+    ladder = sorted((r for r in rows if math.isclose(r["grid_dx_um"], 4.0)),
+                    key=lambda r: r["founders"])
+    print("density ladder at 4 um: "
+          + ", ".join(f"N0={r['founders']} Q_div={r['Q_div']:.3e} "
+                      f"factor={r['rationing_factor']:.4g}" for r in ladder))
+
+
+if __name__ == "__main__":
+    main()

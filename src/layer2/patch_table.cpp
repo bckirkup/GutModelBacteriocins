@@ -5,7 +5,7 @@
 
 namespace gutibm {
 
-Real PatchTable::interp_log(Real x, const Real (&ys)[kRows]) {
+Real PatchTable::interp_log(Real x, const std::array<Real, kRows>& ys) {
   const Real lx = std::log(x);
   const Real lo = std::log(kSupply[0]);
   const Real hi = std::log(kSupply[kRows - 1]);

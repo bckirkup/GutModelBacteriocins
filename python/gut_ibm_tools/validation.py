@@ -50,6 +50,77 @@ def _toxin_source_reference(
     return np.average(agent_positions[selected], axis=0, weights=weights)
 
 
+def _apply_depth_window(
+    positions: np.ndarray,
+    types: np.ndarray,
+    depth_window_m: tuple[float, float] | None,
+    depth_axis: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    if depth_window_m is None:
+        return positions, types, None
+    lo_m, hi_m = depth_window_m
+    if lo_m > hi_m:
+        raise ValueError("depth_window_m lower bound must be <= upper bound")
+    if depth_axis not in (0, 1, 2):
+        raise ValueError("depth_axis must be 0, 1, or 2")
+    slab_mask = (positions[:, depth_axis] >= lo_m) & (positions[:, depth_axis] <= hi_m)
+    return positions[slab_mask], types[slab_mask], slab_mask
+
+
+def _sum_bacteriocin_fields(grid: dict, expected_length: int) -> np.ndarray:
+    bacteriocin_keys = [
+        k for k in grid
+        if k.startswith("bacteriocin_") and k != "bacteriocin_lumped"
+    ]
+    if bacteriocin_keys:
+        toxin_fields = []
+        for key in bacteriocin_keys:
+            field = np.asarray(grid[key]).ravel()
+            if len(field) != expected_length:
+                raise ValueError(
+                    f"flattened toxin field length {len(field)} for {key} "
+                    f"does not match grid size {expected_length}"
+                )
+            toxin_fields.append(field)
+        bacteriocin = np.sum(toxin_fields, axis=0)
+    else:
+        bacteriocin = grid.get(
+            "bacteriocin_BtuB",
+            grid.get("bacteriocin_lumped", np.zeros(1)),
+        )
+        bacteriocin = np.asarray(bacteriocin).ravel()
+    if len(bacteriocin) != expected_length:
+        raise ValueError(
+            "flattened toxin field length "
+            f"{len(bacteriocin)} does not match grid size {expected_length}"
+        )
+    return bacteriocin
+
+
+def _restrict_grid_to_depth(
+    data: GutIBMData,
+    agents: dict,
+    bacteriocin: np.ndarray,
+    depth_window_m: tuple[float, float] | None,
+    depth_axis: int,
+    slab_mask: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    grid_pos = data.grid_cell_centers()
+    if depth_window_m is None or slab_mask is None:
+        return grid_pos, bacteriocin, _toxin_source_reference(agents, grid_pos)
+    lo_m, hi_m = depth_window_m
+    slab_agents = {
+        k: np.asarray(v)[slab_mask]
+        for k, v in agents.items()
+        if len(v) == len(slab_mask)
+    }
+    grid_slab = (grid_pos[:, depth_axis] >= lo_m) & (grid_pos[:, depth_axis] <= hi_m)
+    if np.any(grid_slab):
+        grid_pos = grid_pos[grid_slab]
+        bacteriocin = bacteriocin[grid_slab]
+    return grid_pos, bacteriocin, _toxin_source_reference(slab_agents, grid_pos)
+
+
 def validate_spatial_signatures(
     data: GutIBMData,
     step: str,
@@ -83,60 +154,17 @@ def validate_spatial_signatures(
 
     positions = np.column_stack([agents["x"], agents["y"], agents["z"]])
     types = agents["type"]
-    if depth_window_m is not None:
-        lo_m, hi_m = depth_window_m
-        if lo_m > hi_m:
-            raise ValueError("depth_window_m lower bound must be <= upper bound")
-        if depth_axis not in (0, 1, 2):
-            raise ValueError("depth_axis must be 0, 1, or 2")
-        slab_mask = (positions[:, depth_axis] >= lo_m) & (positions[:, depth_axis] <= hi_m)
-        positions = positions[slab_mask]
-        types = types[slab_mask]
+    positions, types, slab_mask = _apply_depth_window(
+        positions, types, depth_window_m, depth_axis
+    )
 
     # --- retained metrics ------------------------------------------------
     mono_score = monochromatic_patch_score(positions, types)
 
-    bacteriocin_keys = [
-        k for k in grid
-        if k.startswith("bacteriocin_") and k != "bacteriocin_lumped"
-    ]
-    if bacteriocin_keys:
-        toxin_fields = []
-        for key in bacteriocin_keys:
-            field = np.asarray(grid[key]).ravel()
-            if len(field) != expected_length:
-                raise ValueError(
-                    f"flattened toxin field length {len(field)} for {key} "
-                    f"does not match grid size {expected_length}"
-                )
-            toxin_fields.append(field)
-        bacteriocin = np.sum(toxin_fields, axis=0)
-    else:
-        bacteriocin = grid.get(
-            "bacteriocin_BtuB",
-            grid.get("bacteriocin_lumped", np.zeros(1)),
-        )
-        bacteriocin = np.asarray(bacteriocin).ravel()
-    if len(bacteriocin) != expected_length:
-        raise ValueError(
-            "flattened toxin field length "
-            f"{len(bacteriocin)} does not match grid size {expected_length}"
-        )
-    grid_pos = data.grid_cell_centers()
-    if depth_window_m is not None:
-        lo_m, hi_m = depth_window_m
-        slab_agents = {
-            k: np.asarray(v)[slab_mask]
-            for k, v in agents.items()
-            if len(v) == len(slab_mask)
-        }
-        grid_slab = (grid_pos[:, depth_axis] >= lo_m) & (grid_pos[:, depth_axis] <= hi_m)
-        if np.any(grid_slab):
-            grid_pos = grid_pos[grid_slab]
-            bacteriocin = bacteriocin[grid_slab]
-        reference = _toxin_source_reference(slab_agents, grid_pos)
-    else:
-        reference = _toxin_source_reference(agents, grid_pos)
+    bacteriocin = _sum_bacteriocin_fields(grid, expected_length)
+    grid_pos, bacteriocin, reference = _restrict_grid_to_depth(
+        data, agents, bacteriocin, depth_window_m, depth_axis, slab_mask
+    )
     period = data.grid_periods()[0]
     comet = comet_tail_index(
         grid_pos,

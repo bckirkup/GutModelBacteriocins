@@ -27,11 +27,13 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <format>
 #include <iostream>
 #include <limits>
 #include <numbers>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 using namespace gutibm;
@@ -115,9 +117,28 @@ GreensFunctionParams make_toxin_params(Real d_free, Real retardation,
 
 // Converged N-mode Sturm-Liouville eigenfunction expansion for the physical
 // sealed slab (-D dC/dz + U_z C = 0 at z = 0 and z = H).
-Real sturm_liouville_500_reference(Real dx, Real dy, Real z_s, Real z_t,
-                                   Real d_eff, Real decay, Real ux, Real uz,
-                                   int mode_count = 500) {
+struct SturmLiouvilleQuery {
+  Real dx = 0.0;
+  Real dy = 0.0;
+  Real z_s = 0.0;
+  Real z_t = 0.0;
+  Real d_eff = 0.0;
+  Real decay = 0.0;
+  Real ux = 0.0;
+  Real uz = 0.0;
+  int mode_count = 500;
+};
+
+Real sturm_liouville_500_reference(const SturmLiouvilleQuery& q) {
+  const Real dx = q.dx;
+  const Real dy = q.dy;
+  const Real z_s = q.z_s;
+  const Real z_t = q.z_t;
+  const Real d_eff = q.d_eff;
+  const Real decay = q.decay;
+  const Real ux = q.ux;
+  const Real uz = q.uz;
+  const int mode_count = q.mode_count;
   const Real rho = std::hypot(dx, dy);
   const Real a = uz / (2.0 * d_eff);
   const Real kappa0_sq = decay / d_eff + (ux * ux) / (4.0 * d_eff * d_eff);
@@ -178,164 +199,246 @@ struct CylindricalFvmSolution {
   Real max_residual = 0.0;
 };
 
+constexpr int kFvmNr = 96;
+constexpr int kFvmNz = 64;
+constexpr Real kFvmDr0 = 1.0e-6;
+constexpr Real kFvmRMax = 2500.0e-6;
+
+struct FvmMesh {
+  int nr = 0;
+  int nz = 0;
+  Real dz = 0.0;
+  std::vector<Real> r_face;
+  std::vector<Real> r_center;
+  std::vector<Real> z_center;
+};
+
+struct FvmGeometry {
+  std::vector<Real> area_z;
+  std::vector<Real> vol;
+  std::vector<Real> g_r_lo;
+  std::vector<Real> g_r_hi;
+};
+
+struct FvmSourceWeights {
+  int j_lo = 0;
+  int j_hi = 0;
+  Real w_lo = 0.0;
+  Real w_hi = 0.0;
+};
+
+struct BandedSystem {
+  int n_unknowns = 0;
+  int bw = 0;
+  int band_stride = 0;
+  std::vector<Real> band;
+  std::vector<Real> rhs;
+};
+
+Real& band_at(std::vector<Real>& band, int row, int col, int bw, int band_stride) {
+  return band[static_cast<size_t>(row) * band_stride
+              + static_cast<size_t>(col - row + bw)];
+}
+
+Real band_at(const std::vector<Real>& band, int row, int col, int bw,
+             int band_stride) {
+  return band[static_cast<size_t>(row) * band_stride
+              + static_cast<size_t>(col - row + bw)];
+}
+
+FvmMesh build_fvm_mesh() {
+  FvmMesh mesh;
+  mesh.nr = kFvmNr;
+  mesh.nz = kFvmNz;
+  mesh.dz = kHeight / static_cast<Real>(kFvmNz);
+  const Real growth =
+      std::pow(kFvmRMax / kFvmDr0, 1.0 / static_cast<Real>(kFvmNr - 1));
+  std::vector r_face(static_cast<size_t>(kFvmNr + 1), 0.0);
+  for (int i = 1; i <= kFvmNr; ++i) {
+    r_face[static_cast<size_t>(i)] =
+        kFvmDr0 * (std::pow(growth, static_cast<Real>(i)) - 1.0) / (growth - 1.0);
+  }
+  const Real scale_r = kFvmRMax / r_face.back();
+  for (Real& rf : r_face) rf *= scale_r;
+  mesh.r_face = std::move(r_face);
+  mesh.r_center.resize(static_cast<size_t>(kFvmNr));
+  mesh.z_center.resize(static_cast<size_t>(kFvmNz));
+  for (int i = 0; i < kFvmNr; ++i) {
+    mesh.r_center[static_cast<size_t>(i)] =
+        0.5 * (mesh.r_face[static_cast<size_t>(i)]
+               + mesh.r_face[static_cast<size_t>(i + 1)]);
+  }
+  for (int j = 0; j < kFvmNz; ++j) {
+    mesh.z_center[static_cast<size_t>(j)] =
+        (static_cast<Real>(j) + 0.5) * mesh.dz;
+  }
+  return mesh;
+}
+
+FvmGeometry compute_fvm_geometry(const FvmMesh& mesh, Real d_eff) {
+  FvmGeometry geom;
+  geom.area_z.assign(static_cast<size_t>(mesh.nr), 0.0);
+  geom.vol.assign(static_cast<size_t>(mesh.nr), 0.0);
+  std::vector g_r_lo(static_cast<size_t>(mesh.nr), 0.0);
+  std::vector g_r_hi(static_cast<size_t>(mesh.nr), 0.0);
+  for (int i = 0; i < mesh.nr; ++i) {
+    const Real r_lo = mesh.r_face[static_cast<size_t>(i)];
+    const Real r_hi = mesh.r_face[static_cast<size_t>(i + 1)];
+    geom.area_z[static_cast<size_t>(i)] =
+        std::numbers::pi * (r_hi * r_hi - r_lo * r_lo);
+    geom.vol[static_cast<size_t>(i)] =
+        geom.area_z[static_cast<size_t>(i)] * mesh.dz;
+    if (i > 0) {
+      const Real dr_lo = mesh.r_center[static_cast<size_t>(i)]
+          - mesh.r_center[static_cast<size_t>(i - 1)];
+      g_r_lo[static_cast<size_t>(i)] =
+          2.0 * std::numbers::pi * r_lo * mesh.dz * d_eff / dr_lo;
+    }
+    const Real dr_hi = (i + 1 < mesh.nr)
+        ? (mesh.r_center[static_cast<size_t>(i + 1)]
+           - mesh.r_center[static_cast<size_t>(i)])
+        : (r_hi - mesh.r_center[static_cast<size_t>(i)]);
+    g_r_hi[static_cast<size_t>(i)] =
+        2.0 * std::numbers::pi * r_hi * mesh.dz * d_eff / dr_hi;
+  }
+  geom.g_r_lo = std::move(g_r_lo);
+  geom.g_r_hi = std::move(g_r_hi);
+  return geom;
+}
+
+FvmSourceWeights fvm_source_weights(Real z_source, Real dz, int nz) {
+  const Real z_idx_f = z_source / dz - 0.5;
+  FvmSourceWeights w;
+  w.j_lo = std::clamp(static_cast<int>(std::floor(z_idx_f)), 0, nz - 1);
+  w.j_hi = std::min(w.j_lo + 1, nz - 1);
+  w.w_hi = std::clamp(z_idx_f - static_cast<Real>(w.j_lo), 0.0, 1.0);
+  w.w_lo = 1.0 - w.w_hi;
+  return w;
+}
+
+void inject_fvm_source(std::vector<Real>& rhs, int row, int i, int j,
+                       const FvmSourceWeights& w) {
+  if (i != 0) return;
+  if (j == w.j_lo) rhs[static_cast<size_t>(row)] += kSourceRate * w.w_lo;
+  if (j == w.j_hi && w.j_hi != w.j_lo) {
+    rhs[static_cast<size_t>(row)] += kSourceRate * w.w_hi;
+  }
+}
+
+BandedSystem assemble_fvm_band(const FvmMesh& mesh, const FvmGeometry& geom,
+                               Real decay, Real flow_z, Real d_eff,
+                               Real z_source) {
+  const Real cell_pe = flow_z * mesh.dz / d_eff;
+  const Real sg_up = (d_eff / mesh.dz) * bernoulli(-cell_pe);
+  const Real sg_dn = (d_eff / mesh.dz) * bernoulli(cell_pe);
+  const FvmSourceWeights src_w = fvm_source_weights(z_source, mesh.dz, mesh.nz);
+
+  BandedSystem sys;
+  sys.n_unknowns = mesh.nr * mesh.nz;
+  sys.bw = mesh.nz;
+  sys.band_stride = 2 * sys.bw + 1;
+  std::vector band(static_cast<size_t>(sys.n_unknowns) * sys.band_stride, 0.0);
+  std::vector rhs(static_cast<size_t>(sys.n_unknowns), 0.0);
+
+  for (int i = 0; i < mesh.nr; ++i) {
+    const Real az = geom.area_z[static_cast<size_t>(i)];
+    const Real v = geom.vol[static_cast<size_t>(i)];
+    const Real glo = geom.g_r_lo[static_cast<size_t>(i)];
+    const Real ghi = geom.g_r_hi[static_cast<size_t>(i)];
+    for (int j = 0; j < mesh.nz; ++j) {
+      const int row = i * mesh.nz + j;
+      Real diag = decay * v + glo + ghi;
+      if (i > 0) {
+        band_at(band, row, (i - 1) * mesh.nz + j, sys.bw, sys.band_stride) = -glo;
+      }
+      if (i + 1 < mesh.nr) {
+        band_at(band, row, (i + 1) * mesh.nz + j, sys.bw, sys.band_stride) = -ghi;
+      }
+      if (j > 0) {
+        diag += az * sg_dn;
+        band_at(band, row, i * mesh.nz + (j - 1), sys.bw, sys.band_stride) =
+            -az * sg_up;
+      }
+      if (j + 1 < mesh.nz) {
+        diag += az * sg_up;
+        band_at(band, row, i * mesh.nz + (j + 1), sys.bw, sys.band_stride) =
+            -az * sg_dn;
+      }
+      band_at(band, row, row, sys.bw, sys.band_stride) = diag;
+      inject_fvm_source(rhs, row, i, j, src_w);
+    }
+  }
+  sys.band = std::move(band);
+  sys.rhs = std::move(rhs);
+  return sys;
+}
+
+std::vector<Real> solve_banded_lu(BandedSystem sys) {
+  std::vector<Real> factor = sys.band;
+  for (int k = 0; k < sys.n_unknowns; ++k) {
+    const Real pivot = band_at(factor, k, k, sys.bw, sys.band_stride);
+    const int i_end = std::min(sys.n_unknowns, k + sys.bw + 1);
+    const int j_end = std::min(sys.n_unknowns, k + sys.bw + 1);
+    for (int r = k + 1; r < i_end; ++r) {
+      const Real mult = band_at(factor, r, k, sys.bw, sys.band_stride) / pivot;
+      if (mult == 0.0) continue;
+      band_at(factor, r, k, sys.bw, sys.band_stride) = 0.0;
+      for (int c = k + 1; c < j_end; ++c) {
+        band_at(factor, r, c, sys.bw, sys.band_stride) -=
+            mult * band_at(factor, k, c, sys.bw, sys.band_stride);
+      }
+      sys.rhs[static_cast<size_t>(r)] -=
+          mult * sys.rhs[static_cast<size_t>(k)];
+    }
+  }
+
+  std::vector conc(static_cast<size_t>(sys.n_unknowns), 0.0);
+  for (int r = sys.n_unknowns - 1; r >= 0; --r) {
+    Real sum = sys.rhs[static_cast<size_t>(r)];
+    const int c_end = std::min(sys.n_unknowns, r + sys.bw + 1);
+    for (int c = r + 1; c < c_end; ++c) {
+      sum -= band_at(factor, r, c, sys.bw, sys.band_stride)
+          * conc[static_cast<size_t>(c)];
+    }
+    conc[static_cast<size_t>(r)] =
+        sum / band_at(factor, r, r, sys.bw, sys.band_stride);
+  }
+  return conc;
+}
+
+Real fvm_max_residual(const BandedSystem& sys, const std::vector<Real>& conc) {
+  Real max_res = 0.0;
+  for (int r = 0; r < sys.n_unknowns; ++r) {
+    Real lhs = 0.0;
+    const int c_begin = std::max(0, r - sys.bw);
+    const int c_end = std::min(sys.n_unknowns, r + sys.bw + 1);
+    for (int c = c_begin; c < c_end; ++c) {
+      lhs += band_at(sys.band, r, c, sys.bw, sys.band_stride)
+          * conc[static_cast<size_t>(c)];
+    }
+    max_res = std::max(max_res, std::abs(lhs - sys.rhs[static_cast<size_t>(r)]));
+  }
+  return max_res / kSourceRate;
+}
+
 // Independent fine-grid steady-state axisymmetric cylindrical (r, z) FVM PDE
 // solver for:
 //   -D * (1/r) d/dr(r dC/dr) + d/dz(-D dC/dz + U_z C) + lambda C = Q delta
 // with exact Scharfetter-Gummel zero-total-flux walls J_z(0) = J_z(H) = 0.
 CylindricalFvmSolution solve_axisymmetric_fvm(Real z_source, Real d_eff,
                                               Real decay, Real flow_z) {
-  constexpr int kNr = 96;
-  constexpr int kNz = 64;
-  constexpr Real kDr0 = 1.0e-6;
-  constexpr Real kRMax = 2500.0e-6;
-  const Real dz = kHeight / static_cast<Real>(kNz);
-
-  // Geometrically stretched radial faces from 0 to kRMax.
-  const Real growth = std::pow(kRMax / kDr0, 1.0 / static_cast<Real>(kNr - 1));
-  std::vector<Real> r_face(static_cast<size_t>(kNr + 1), 0.0);
-  for (int i = 1; i <= kNr; ++i) {
-    r_face[static_cast<size_t>(i)] =
-        kDr0 * (std::pow(growth, static_cast<Real>(i)) - 1.0) / (growth - 1.0);
-  }
-  const Real scale_r = kRMax / r_face.back();
-  for (Real& rf : r_face) rf *= scale_r;
+  const FvmMesh mesh = build_fvm_mesh();
+  const FvmGeometry geom = compute_fvm_geometry(mesh, d_eff);
+  const BandedSystem sys =
+      assemble_fvm_band(mesh, geom, decay, flow_z, d_eff, z_source);
 
   CylindricalFvmSolution sol;
-  sol.nr = kNr;
-  sol.nz = kNz;
-  sol.r_center.resize(kNr);
-  sol.z_center.resize(kNz);
-  for (int i = 0; i < kNr; ++i) {
-    sol.r_center[static_cast<size_t>(i)] =
-        0.5 * (r_face[static_cast<size_t>(i)]
-               + r_face[static_cast<size_t>(i + 1)]);
-  }
-  for (int j = 0; j < kNz; ++j) {
-    sol.z_center[static_cast<size_t>(j)] = (static_cast<Real>(j) + 0.5) * dz;
-  }
-
-  // Exact cell volumes and face conductances.
-  std::vector<Real> area_z(kNr);
-  std::vector<Real> vol(kNr);
-  std::vector<Real> g_r_lo(kNr, 0.0);
-  std::vector<Real> g_r_hi(kNr, 0.0);
-  for (int i = 0; i < kNr; ++i) {
-    const Real r_lo = r_face[static_cast<size_t>(i)];
-    const Real r_hi = r_face[static_cast<size_t>(i + 1)];
-    area_z[static_cast<size_t>(i)] =
-        std::numbers::pi * (r_hi * r_hi - r_lo * r_lo);
-    vol[static_cast<size_t>(i)] = area_z[static_cast<size_t>(i)] * dz;
-    if (i > 0) {
-      const Real dr_lo = sol.r_center[static_cast<size_t>(i)]
-          - sol.r_center[static_cast<size_t>(i - 1)];
-      g_r_lo[static_cast<size_t>(i)] =
-          2.0 * std::numbers::pi * r_lo * dz * d_eff / dr_lo;
-    }
-    const Real dr_hi = (i + 1 < kNr)
-        ? (sol.r_center[static_cast<size_t>(i + 1)]
-           - sol.r_center[static_cast<size_t>(i)])
-        : (r_hi - sol.r_center[static_cast<size_t>(i)]);
-    g_r_hi[static_cast<size_t>(i)] =
-        2.0 * std::numbers::pi * r_hi * dz * d_eff / dr_hi;
-  }
-
-  // Scharfetter-Gummel vertical flux coefficients per unit area.
-  const Real cell_pe = flow_z * dz / d_eff;
-  const Real sg_up = (d_eff / dz) * bernoulli(-cell_pe);
-  const Real sg_dn = (d_eff / dz) * bernoulli(cell_pe);
-
-  // Place point source at cell (0, j_s) via linear z-interpolation if off-center.
-  const Real z_idx_f = z_source / dz - 0.5;
-  const int j_lo = std::clamp(static_cast<int>(std::floor(z_idx_f)), 0, kNz - 1);
-  const int j_hi = std::min(j_lo + 1, kNz - 1);
-  const Real w_hi = std::clamp(z_idx_f - static_cast<Real>(j_lo), 0.0, 1.0);
-  const Real w_lo = 1.0 - w_hi;
-
-  // Assemble strictly diagonally dominant Scharfetter-Gummel FVM matrix in
-  // banded storage (ordering idx = i * kNz + j, half-bandwidth bw = kNz)
-  // and solve directly to machine precision (~1e-15 residual).
-  const int n_unknowns = kNr * kNz;
-  const int bw = kNz;
-  const int band_stride = 2 * bw + 1;
-  std::vector<Real> band(static_cast<size_t>(n_unknowns) * band_stride, 0.0);
-  std::vector<Real> rhs(static_cast<size_t>(n_unknowns), 0.0);
-  auto mat = [&](int row, int col) -> Real& {
-    return band[static_cast<size_t>(row) * band_stride
-                + static_cast<size_t>(col - row + bw)];
-  };
-
-  for (int i = 0; i < kNr; ++i) {
-    const Real az = area_z[static_cast<size_t>(i)];
-    const Real v = vol[static_cast<size_t>(i)];
-    const Real glo = g_r_lo[static_cast<size_t>(i)];
-    const Real ghi = g_r_hi[static_cast<size_t>(i)];
-    for (int j = 0; j < kNz; ++j) {
-      const int row = i * kNz + j;
-      Real diag = decay * v + glo + ghi;
-      if (i > 0) mat(row, (i - 1) * kNz + j) = -glo;
-      if (i + 1 < kNr) mat(row, (i + 1) * kNz + j) = -ghi;
-      if (j > 0) {
-        diag += az * sg_dn;
-        mat(row, i * kNz + (j - 1)) = -az * sg_up;
-      }
-      if (j + 1 < kNz) {
-        diag += az * sg_up;
-        mat(row, i * kNz + (j + 1)) = -az * sg_dn;
-      }
-      mat(row, row) = diag;
-      if (i == 0) {
-        if (j == j_lo) rhs[static_cast<size_t>(row)] += kSourceRate * w_lo;
-        if (j == j_hi && j_hi != j_lo) {
-          rhs[static_cast<size_t>(row)] += kSourceRate * w_hi;
-        }
-      }
-    }
-  }
-
-  // Keep a copy of RHS for independent residual verification.
-  const std::vector<Real> rhs_orig = rhs;
-  std::vector<Real> factor = band;
-  auto lu = [&](int row, int col) -> Real& {
-    return factor[static_cast<size_t>(row) * band_stride
-                  + static_cast<size_t>(col - row + bw)];
-  };
-
-  for (int k = 0; k < n_unknowns; ++k) {
-    const Real pivot = lu(k, k);
-    const int i_end = std::min(n_unknowns, k + bw + 1);
-    const int j_end = std::min(n_unknowns, k + bw + 1);
-    for (int r = k + 1; r < i_end; ++r) {
-      const Real mult = lu(r, k) / pivot;
-      if (mult == 0.0) continue;
-      lu(r, k) = 0.0;
-      for (int c = k + 1; c < j_end; ++c) {
-        lu(r, c) -= mult * lu(k, c);
-      }
-      rhs[static_cast<size_t>(r)] -= mult * rhs[static_cast<size_t>(k)];
-    }
-  }
-
-  sol.conc.assign(static_cast<size_t>(n_unknowns), 0.0);
-  for (int r = n_unknowns - 1; r >= 0; --r) {
-    Real sum = rhs[static_cast<size_t>(r)];
-    const int c_end = std::min(n_unknowns, r + bw + 1);
-    for (int c = r + 1; c < c_end; ++c) {
-      sum -= lu(r, c) * sol.conc[static_cast<size_t>(c)];
-    }
-    sol.conc[static_cast<size_t>(r)] = sum / lu(r, r);
-  }
-
-  Real max_res = 0.0;
-  for (int r = 0; r < n_unknowns; ++r) {
-    Real lhs = 0.0;
-    const int c_begin = std::max(0, r - bw);
-    const int c_end = std::min(n_unknowns, r + bw + 1);
-    for (int c = c_begin; c < c_end; ++c) {
-      lhs += mat(r, c) * sol.conc[static_cast<size_t>(c)];
-    }
-    max_res = std::max(max_res, std::abs(lhs - rhs_orig[static_cast<size_t>(r)]));
-  }
-  sol.max_residual = max_res / kSourceRate;
+  sol.nr = mesh.nr;
+  sol.nz = mesh.nz;
+  sol.r_center = mesh.r_center;
+  sol.z_center = mesh.z_center;
+  sol.conc = solve_banded_lu(sys);
+  sol.max_residual = fvm_max_residual(sys, sol.conc);
   return sol;
 }
 
@@ -351,16 +454,198 @@ Real relative_l2_error(const std::vector<Real>& actual,
   return std::sqrt(num_sq / std::max(den_sq, 1.0e-300));
 }
 
+struct ToxinCase {
+  const char* name;
+  Real d_free;
+  Real retardation;
+  Real flow_z;
+};
+
+struct SlSamples {
+  std::vector<Real> gf_int;
+  std::vector<Real> sl_int;
+  std::vector<Real> gf_wall;
+  std::vector<Real> sl_wall;
+  std::vector<Real> leg_wall;
+};
+
+struct FvmSamples {
+  std::vector<Real> gf_int;
+  std::vector<Real> ref_int;
+  std::vector<Real> gf_wall;
+  std::vector<Real> ref_wall;
+};
+
+struct CaseL2Totals {
+  Real sl_int = 0.0;
+  Real sl_wall = 0.0;
+  Real leg_wall = 0.0;
+  Real fvm_int = 0.0;
+  Real fvm_wall = 0.0;
+  Real flux = 0.0;
+};
+
+struct SourceEvalContext {
+  const SlabSystem& sys;
+  const ToxinCase& tc;
+  Real d_eff = 0.0;
+  Real pe_z = 0.0;
+  const GreensFunctionParams& params;
+  const GreensFunctionParams& legacy_params;
+};
+
+void collect_sl_sample(const SourceEvalContext& ctx, const Vec3& src, Real rho,
+                       Real zf, Real z_s, SlSamples& samples) {
+  const Real z_t = zf * kHeight;
+  const Vec3 tgt = {src[0] + rho, src[1], z_t};
+  const Real actual = ctx.sys.gf.concentration_bounded(src, tgt, ctx.params);
+  const Real ref = sturm_liouville_500_reference(
+      {rho, 0.0, z_s, z_t, ctx.d_eff, kDecayRate, 0.0, ctx.tc.flow_z, 500});
+  require(std::isfinite(actual) && actual >= 0.0,
+          std::format("non-finite or negative drift concentration for {}",
+                      ctx.tc.name));
+  if (zf == 0.0 || zf == 1.0) {
+    samples.gf_wall.push_back(actual);
+    samples.sl_wall.push_back(ref);
+    samples.leg_wall.push_back(
+        ctx.sys.gf.concentration_bounded(src, tgt, ctx.legacy_params));
+    return;
+  }
+  samples.gf_int.push_back(actual);
+  samples.sl_int.push_back(ref);
+}
+
+SlSamples collect_sl_samples(const SourceEvalContext& ctx, const Vec3& src,
+                             Real z_s) {
+  const std::array<Real, 5> sl_radii = {5.0e-6, 12.0e-6, 25.0e-6, 60.0e-6, 120.0e-6};
+  const std::array<Real, 5> sl_z_fracs = {0.0, 0.25, 0.50, 0.75, 1.0};
+  SlSamples samples;
+  for (const Real rho : sl_radii) {
+    for (const Real zf : sl_z_fracs) {
+      collect_sl_sample(ctx, src, rho, zf, z_s, samples);
+    }
+  }
+  return samples;
+}
+
+void collect_fvm_row(const SlabSystem& sys, const Vec3& src,
+                     const CylindricalFvmSolution& fvm, int i,
+                     const GreensFunctionParams& params, FvmSamples& samples) {
+  const Real rho = fvm.r_center[static_cast<size_t>(i)];
+  // Exclude r < 12 um (point-source discretization zone) and far outer BC.
+  if (rho < 12.0e-6 || rho > 200.0e-6) return;
+  for (int j = 0; j < fvm.nz; ++j) {
+    const Real z_t = fvm.z_center[static_cast<size_t>(j)];
+    const Real ref = fvm.conc[static_cast<size_t>(i * fvm.nz + j)];
+    const Real actual = sys.gf.concentration_bounded(
+        src, {src[0] + rho, src[1], z_t}, params);
+    if (j == 0 || j == fvm.nz - 1) {
+      samples.gf_wall.push_back(actual);
+      samples.ref_wall.push_back(ref);
+    } else {
+      samples.gf_int.push_back(actual);
+      samples.ref_int.push_back(ref);
+    }
+  }
+}
+
+FvmSamples collect_fvm_samples(const SlabSystem& sys, const Vec3& src,
+                              const CylindricalFvmSolution& fvm,
+                              const GreensFunctionParams& params) {
+  FvmSamples samples;
+  for (int i = 0; i < fvm.nr; ++i) {
+    collect_fvm_row(sys, src, fvm, i, params, samples);
+  }
+  return samples;
+}
+
+Real wall_one_sided_dcdz(const std::array<Real, 5>& vals, int wall, Real h_fd) {
+  if (wall == 0) {
+    return (-25.0 * vals[0] + 48.0 * vals[1] - 36.0 * vals[2]
+            + 16.0 * vals[3] - 3.0 * vals[4]) / (12.0 * h_fd);
+  }
+  return (25.0 * vals[0] - 48.0 * vals[1] + 36.0 * vals[2]
+          - 16.0 * vals[3] + 3.0 * vals[4]) / (12.0 * h_fd);
+}
+
+Real check_wall_flux_at(const SourceEvalContext& ctx, const Vec3& src, Real rho,
+                        int wall, Real h_fd, Real z_s) {
+  const Real zw = wall == 0 ? 0.0 : kHeight;
+  std::array<Real, 5> vals{};
+  for (int k = 0; k < 5; ++k) {
+    const Real z = wall == 0 ? zw + k * h_fd : zw - k * h_fd;
+    vals[static_cast<size_t>(k)] = ctx.sys.gf.concentration_bounded(
+        src, {src[0] + rho, src[1], z}, ctx.params);
+  }
+  const Real dcdz = wall_one_sided_dcdz(vals, wall, h_fd);
+  const Real jz = -ctx.d_eff * dcdz + ctx.tc.flow_z * vals[0];
+  const Real flux_ref = kSourceRate / (kHeight * kHeight);
+  const Real norm_jz = std::abs(jz) / flux_ref;
+  if (!(norm_jz <= 1.0e-8)) {
+    std::cerr << "FAIL: wall flux conservation violated for "
+              << ctx.tc.name << " (z_s=" << z_s << ", rho=" << rho
+              << ", wall=" << wall << ", |J_z|/(Q/A)=" << norm_jz
+              << ")\n";
+    std::exit(1);
+  }
+  return norm_jz;
+}
+
+Real max_wall_flux_norm(const SourceEvalContext& ctx, const Vec3& src,
+                        Real z_s) {
+  const Real h_fd = 5.0e-9;
+  Real case_flux = 0.0;
+  for (const Real rho : {0.0, 10.0e-6, 40.0e-6}) {
+    for (const int wall : {0, 1}) {
+      case_flux = std::max(
+          case_flux, check_wall_flux_at(ctx, src, rho, wall, h_fd, z_s));
+    }
+  }
+  return case_flux;
+}
+
+void evaluate_source_height(const SourceEvalContext& ctx, Real z_s,
+                            CaseL2Totals& totals) {
+  const Vec3 src = {500.0e-6, 500.0e-6, z_s};
+  const SlSamples sl = collect_sl_samples(ctx, src, z_s);
+  const Real sl_int_l2 = relative_l2_error(sl.gf_int, sl.sl_int);
+  const Real sl_wall_l2 = relative_l2_error(sl.gf_wall, sl.sl_wall);
+  const Real leg_wall_l2 = relative_l2_error(sl.leg_wall, sl.sl_wall);
+  totals.sl_int = std::max(totals.sl_int, sl_int_l2);
+  totals.sl_wall = std::max(totals.sl_wall, sl_wall_l2);
+  totals.leg_wall = std::max(totals.leg_wall, leg_wall_l2);
+  require(sl_int_l2 <= 1.0e-2 && sl_wall_l2 <= 1.0e-2,
+          std::format("Sturm-Liouville L2 exceeded 1% for {} (int={}, wall={})",
+                      ctx.tc.name, sl_int_l2, sl_wall_l2));
+  if (ctx.pe_z > 0.5) {
+    require(leg_wall_l2 > 0.10,
+            std::format("legacy ColE1 wall L2 unexpectedly small: {}",
+                        leg_wall_l2));
+  }
+
+  const CylindricalFvmSolution fvm =
+      solve_axisymmetric_fvm(z_s, ctx.d_eff, kDecayRate, ctx.tc.flow_z);
+  require(fvm.max_residual < 1.0e-9,
+          std::format("FVM solver failed to converge for {} (res={})",
+                      ctx.tc.name, fvm.max_residual));
+  const FvmSamples fvm_samples =
+      collect_fvm_samples(ctx.sys, src, fvm, ctx.params);
+  const Real fvm_int_l2 =
+      relative_l2_error(fvm_samples.gf_int, fvm_samples.ref_int);
+  const Real fvm_wall_l2 =
+      relative_l2_error(fvm_samples.gf_wall, fvm_samples.ref_wall);
+  totals.fvm_int = std::max(totals.fvm_int, fvm_int_l2);
+  totals.fvm_wall = std::max(totals.fvm_wall, fvm_wall_l2);
+  require(fvm_int_l2 <= 1.0e-2 && fvm_wall_l2 <= 1.0e-2,
+          std::format("FVM L2 exceeded 1% for {} (int={}, wall={})",
+                      ctx.tc.name, fvm_int_l2, fvm_wall_l2));
+  totals.flux = std::max(totals.flux, max_wall_flux_norm(ctx, src, z_s));
+}
+
 // 1. Benchmark ColE1 (R=50.2) and ColE2 (R=1.2, 2.04) across near-epithelium,
 // mid-depth, and near-lumen point sources against BOTH a 500-mode Sturm-Liouville
 // expansion AND an independent fine-grid axisymmetric FVM PDE solver.
 void test_cole1_and_cole2_against_sl_and_fvm() {
-  struct ToxinCase {
-    const char* name;
-    Real d_free;
-    Real retardation;
-    Real flow_z;
-  };
   const Real uz_mid = (kHeight / kRadialTurnover) * std::pow(0.5, 1.5);
   const Real uz_lumen = kHeight / kRadialTurnover;
   const std::array<ToxinCase, 4> cases = {{
@@ -370,14 +655,6 @@ void test_cole1_and_cole2_against_sl_and_fvm() {
       {"ColE2_R1.2_lumen", 3.5e-11, 1.2, uz_lumen},
   }};
   const std::array<Real, 3> source_heights = {0.1 * kHeight, 0.5 * kHeight, 0.9 * kHeight};
-  const std::array<Real, 5> sl_radii = {5.0e-6, 12.0e-6, 25.0e-6, 60.0e-6, 120.0e-6};
-  const std::array<Real, 5> sl_z_fracs = {0.0, 0.25, 0.50, 0.75, 1.0};
-
-  Real worst_sl_interior_l2 = 0.0;
-  Real worst_sl_wall_l2 = 0.0;
-  Real worst_fvm_interior_l2 = 0.0;
-  Real worst_fvm_wall_l2 = 0.0;
-  Real worst_wall_flux_norm = 0.0;
 
   for (const auto& tc : cases) {
     const Real d_eff = tc.d_free / tc.retardation;
@@ -385,144 +662,18 @@ void test_cole1_and_cole2_against_sl_and_fvm() {
     auto sys = make_uniform_flow_system(tc.flow_z, 0.0);
     const auto params = make_toxin_params(tc.d_free, tc.retardation, true);
     const auto legacy_params = make_toxin_params(tc.d_free, tc.retardation, false);
-
-    Real case_sl_int = 0.0;
-    Real case_sl_wall = 0.0;
-    Real case_leg_wall = 0.0;
-    Real case_fvm_int = 0.0;
-    Real case_fvm_wall = 0.0;
-    Real case_flux = 0.0;
-
+    const SourceEvalContext ctx{sys, tc, d_eff, pe_z, params, legacy_params};
+    CaseL2Totals totals;
     for (const Real z_s : source_heights) {
-      const Vec3 src = {500.0e-6, 500.0e-6, z_s};
-
-      // (a) Compare against 500-mode Sturm-Liouville expansion (interior + walls).
-      std::vector<Real> gf_int;
-      std::vector<Real> sl_int;
-      std::vector<Real> gf_wall;
-      std::vector<Real> sl_wall;
-      std::vector<Real> leg_wall;
-      for (const Real rho : sl_radii) {
-        for (const Real zf : sl_z_fracs) {
-          const Real z_t = zf * kHeight;
-          const Vec3 tgt = {src[0] + rho, src[1], z_t};
-          const Real actual = sys.gf.concentration_bounded(src, tgt, params);
-          const Real ref = sturm_liouville_500_reference(
-              rho, 0.0, z_s, z_t, d_eff, kDecayRate, 0.0, tc.flow_z, 500);
-          require(std::isfinite(actual) && actual >= 0.0,
-                  std::string("non-finite or negative drift concentration for ")
-                      + tc.name);
-          if (zf == 0.0 || zf == 1.0) {
-            gf_wall.push_back(actual);
-            sl_wall.push_back(ref);
-            leg_wall.push_back(
-                sys.gf.concentration_bounded(src, tgt, legacy_params));
-          } else {
-            gf_int.push_back(actual);
-            sl_int.push_back(ref);
-          }
-        }
-      }
-      const Real sl_int_l2 = relative_l2_error(gf_int, sl_int);
-      const Real sl_wall_l2 = relative_l2_error(gf_wall, sl_wall);
-      const Real leg_wall_l2 = relative_l2_error(leg_wall, sl_wall);
-      case_sl_int = std::max(case_sl_int, sl_int_l2);
-      case_sl_wall = std::max(case_sl_wall, sl_wall_l2);
-      case_leg_wall = std::max(case_leg_wall, leg_wall_l2);
-      worst_sl_interior_l2 = std::max(worst_sl_interior_l2, sl_int_l2);
-      worst_sl_wall_l2 = std::max(worst_sl_wall_l2, sl_wall_l2);
-      require(sl_int_l2 <= 1.0e-2 && sl_wall_l2 <= 1.0e-2,
-              std::string("Sturm-Liouville L2 exceeded 1% for ") + tc.name
-                  + " (int=" + std::to_string(sl_int_l2)
-                  + ", wall=" + std::to_string(sl_wall_l2) + ")");
-
-      // Verify legacy image series actually degrades on high-Pe_z ColE1.
-      if (pe_z > 0.5) {
-        require(leg_wall_l2 > 0.10,
-                std::string("legacy ColE1 wall L2 unexpectedly small: ")
-                    + std::to_string(leg_wall_l2));
-      }
-
-      // (b) Compare against independent fine-grid axisymmetric FVM PDE solver.
-      const CylindricalFvmSolution fvm =
-          solve_axisymmetric_fvm(z_s, d_eff, kDecayRate, tc.flow_z);
-      require(fvm.max_residual < 1.0e-9,
-              std::string("FVM solver failed to converge for ") + tc.name
-                  + " (res=" + std::to_string(fvm.max_residual) + ")");
-
-      std::vector<Real> fvm_gf_int;
-      std::vector<Real> fvm_ref_int;
-      std::vector<Real> fvm_gf_wall;
-      std::vector<Real> fvm_ref_wall;
-      for (int i = 0; i < fvm.nr; ++i) {
-        const Real rho = fvm.r_center[static_cast<size_t>(i)];
-        // Exclude r < 12 um (point-source discretization zone) and far outer BC.
-        if (rho < 12.0e-6 || rho > 200.0e-6) continue;
-        for (int j = 0; j < fvm.nz; ++j) {
-          const Real z_t = fvm.z_center[static_cast<size_t>(j)];
-          const Real ref = fvm.conc[static_cast<size_t>(i * fvm.nz + j)];
-          const Real actual = sys.gf.concentration_bounded(
-              src, {src[0] + rho, src[1], z_t}, params);
-          if (j == 0 || j == fvm.nz - 1) {
-            fvm_gf_wall.push_back(actual);
-            fvm_ref_wall.push_back(ref);
-          } else {
-            fvm_gf_int.push_back(actual);
-            fvm_ref_int.push_back(ref);
-          }
-        }
-      }
-      const Real fvm_int_l2 = relative_l2_error(fvm_gf_int, fvm_ref_int);
-      const Real fvm_wall_l2 = relative_l2_error(fvm_gf_wall, fvm_ref_wall);
-      case_fvm_int = std::max(case_fvm_int, fvm_int_l2);
-      case_fvm_wall = std::max(case_fvm_wall, fvm_wall_l2);
-      worst_fvm_interior_l2 = std::max(worst_fvm_interior_l2, fvm_int_l2);
-      worst_fvm_wall_l2 = std::max(worst_fvm_wall_l2, fvm_wall_l2);
-      require(fvm_int_l2 <= 1.0e-2 && fvm_wall_l2 <= 1.0e-2,
-              std::string("FVM L2 exceeded 1% for ") + tc.name
-                  + " (int=" + std::to_string(fvm_int_l2)
-                  + ", wall=" + std::to_string(fvm_wall_l2) + ")");
-
-      // (c) Discrete zero-total-flux conservation at z = z_lo and z = z_hi:
-      // |J_z(wall)| <= 1e-8 * Q / A with A = H^2 (characteristic slab area).
-      // Use a 5-point 4th-order one-sided stencil so FD truncation is < 1e-11.
-      const Real flux_ref = kSourceRate / (kHeight * kHeight);
-      const Real h_fd = 5.0e-9;
-      for (const Real rho : {0.0, 10.0e-6, 40.0e-6}) {
-        for (const int wall : {0, 1}) {
-          const Real zw = wall == 0 ? 0.0 : kHeight;
-          std::array<Real, 5> vals{};
-          for (int k = 0; k < 5; ++k) {
-            const Real z = wall == 0 ? zw + k * h_fd : zw - k * h_fd;
-            vals[static_cast<size_t>(k)] = sys.gf.concentration_bounded(
-                src, {src[0] + rho, src[1], z}, params);
-          }
-          const Real dcdz = wall == 0
-              ? (-25.0 * vals[0] + 48.0 * vals[1] - 36.0 * vals[2]
-                 + 16.0 * vals[3] - 3.0 * vals[4]) / (12.0 * h_fd)
-              : (25.0 * vals[0] - 48.0 * vals[1] + 36.0 * vals[2]
-                 - 16.0 * vals[3] + 3.0 * vals[4]) / (12.0 * h_fd);
-          const Real jz = -d_eff * dcdz + tc.flow_z * vals[0];
-          const Real norm_jz = std::abs(jz) / flux_ref;
-          case_flux = std::max(case_flux, norm_jz);
-          worst_wall_flux_norm = std::max(worst_wall_flux_norm, norm_jz);
-          if (!(norm_jz <= 1.0e-8)) {
-            std::cerr << "FAIL: wall flux conservation violated for "
-                      << tc.name << " (z_s=" << z_s << ", rho=" << rho
-                      << ", wall=" << wall << ", |J_z|/(Q/A)=" << norm_jz
-                      << ")\n";
-            std::exit(1);
-          }
-        }
-      }
+      evaluate_source_height(ctx, z_s, totals);
     }
     require(sys.gf.negative_field_count() == 0,
-            std::string("negative drift concentration detected for ") + tc.name);
+            std::format("negative drift concentration detected for {}", tc.name));
     std::cout << "  " << tc.name << " (Pe_z=" << pe_z
-              << "): legacy_wall_L2=" << case_leg_wall
-              << ", SL int/wall L2=" << case_sl_int << "/" << case_sl_wall
-              << ", FVM int/wall L2=" << case_fvm_int << "/" << case_fvm_wall
-              << ", max |J_z|/(Q/A)=" << case_flux << "\n";
+              << "): legacy_wall_L2=" << totals.leg_wall
+              << ", SL int/wall L2=" << totals.sl_int << "/" << totals.sl_wall
+              << ", FVM int/wall L2=" << totals.fvm_int << "/" << totals.fvm_wall
+              << ", max |J_z|/(Q/A)=" << totals.flux << "\n";
   }
   std::cout << "  test_cole1_and_cole2_against_sl_and_fvm: PASSED\n";
 }
@@ -574,8 +725,8 @@ void test_3d_anisotropic_distal_and_wall_normal_flow() {
     }
   }
   require(worst_bc_res <= 1.0e-6,
-          "3D anisotropic wall-flux residual exceeded 1e-6: "
-              + std::to_string(worst_bc_res));
+          std::format("3D anisotropic wall-flux residual exceeded 1e-6: {}",
+                      worst_bc_res));
   std::cout << "  test_3d_anisotropic_distal_and_wall_normal_flow: PASSED "
                "(max relative wall residual=" << worst_bc_res << ")\n";
 }
@@ -644,7 +795,7 @@ void test_runtime_peclet_guard_and_auto_dispatch() {
   // with mixed sources: ColE1@0.5H (Pe=0.822), ColE2_R1.2@0.5H (Pe=0.022),
   // ColE2_R2.04@0.9H (Pe=0.092).
   const std::vector<Vec3> mixed_sources = {mid_pos, mid_pos, lumen_pos};
-  std::vector<GreensFunctionParams> mixed_params = {
+  std::vector mixed_params = {
       make_toxin_params(4.0e-11, 50.2, false),
       make_toxin_params(3.5e-11, 1.2, false),
       make_toxin_params(3.5e-11, 2.04, false),
@@ -664,10 +815,9 @@ void test_runtime_peclet_guard_and_auto_dispatch() {
     std::vector<Real> grid;
     sys.gf.superpose_to_grid(mixed_sources, mixed_params, grid, 30.0e-6);
     require(sys.gf.peclet_auto_dispatched_sources() == expected_dispatched,
-            "threshold=" + std::to_string(thresh) + " expected "
-                + std::to_string(expected_dispatched)
-                + " auto-dispatched sources, got "
-                + std::to_string(sys.gf.peclet_auto_dispatched_sources()));
+            std::format("threshold={} expected {} auto-dispatched sources, got {}",
+                        thresh, expected_dispatched,
+                        sys.gf.peclet_auto_dispatched_sources()));
     if (expected_dispatched > 0) {
       require(sys.gf.drift_modal_evaluations() > 0,
               "auto-dispatched sources did not record drift_modal_evaluations");
@@ -692,7 +842,7 @@ void test_runtime_peclet_guard_and_auto_dispatch() {
 
   // (d) Verify robin_host_fallback_sources returns empty for sealed drift-corrected
   // sources (native GPU eligibility, zero forced host fallback).
-  std::vector<GreensFunctionParams> sealed_drift_params = {
+  std::vector sealed_drift_params = {
       make_toxin_params(4.0e-11, 50.2, true),
       make_toxin_params(3.5e-11, 2.04, true),
   };

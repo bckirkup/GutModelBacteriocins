@@ -16,7 +16,7 @@ struct ChemicalFieldGpuLink;
 
 class ChemicalFieldGpu {
  public:
-  ChemicalFieldGpu() = default;
+  ChemicalFieldGpu();
   ~ChemicalFieldGpu();
   ChemicalFieldGpu(const ChemicalFieldGpu&) = delete;
   ChemicalFieldGpu& operator=(const ChemicalFieldGpu&) = delete;
@@ -146,8 +146,11 @@ class ChemicalFieldGpu {
   bool diffusion_fallback_warning_emitted_ = false;
   bool delivery_buffers_allocated_ = false;
   std::shared_ptr<ChemicalFieldGpuLink> link_;
-  mutable PinnedHostBuffer<double> pinned_staging_;
-  mutable bool pinned_staging_unavailable_ = false;
+  struct PinnedStagingStore {
+    PinnedHostBuffer<double> buffer;
+    bool unavailable = false;
+  };
+  std::unique_ptr<PinnedStagingStore> pinned_staging_;
   std::vector<DeviceBuffer<double>> d_conc_;
   std::vector<DeviceBuffer<double>> d_reac_;
   DeviceBuffer<double> d_reaction_scratch_;

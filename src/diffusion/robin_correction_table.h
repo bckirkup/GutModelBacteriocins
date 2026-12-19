@@ -300,6 +300,7 @@ double interpolate_physical_correction(const Table& table, double source_z,
 
 namespace drift_detail {
 
+// Literal: nvcc compiles this shared host/device header as C++17.
 constexpr double kDriftPi = 3.14159265358979323846;
 
 // Double-precision exponentially scaled Bessel function exp(x) * K_0(x) for x > 0.
@@ -307,6 +308,7 @@ constexpr double kDriftPi = 3.14159265358979323846;
 GUTIBM_ROBIN_HOST_DEVICE inline double bessel_k0e(double x) {
   if (!(x > 0.0)) return 0.0;
   if (x <= 2.0) {
+    // Euler-Mascheroni literal: nvcc compiles this shared header as C++17.
     constexpr double kEulerGamma = 0.5772156649015328606065120900824;
     const double t = 0.25 * x * x;
     double i0 = 1.0;
@@ -314,7 +316,7 @@ GUTIBM_ROBIN_HOST_DEVICE inline double bessel_k0e(double x) {
     double term = 1.0;
     double harmonic = 0.0;
     for (int k = 1; k <= 14; ++k) {
-      const double kd = static_cast<double>(k);
+      const auto kd = static_cast<double>(k);
       term *= t / (kd * kd);
       harmonic += 1.0 / kd;
       i0 += term;
@@ -327,7 +329,7 @@ GUTIBM_ROBIN_HOST_DEVICE inline double bessel_k0e(double x) {
   // Trapezoidal rule for int_{-inf}^{inf} exp(-s^2) / sqrt(s^2 + 2x) ds.
   // Branch point at |Im(s)| = sqrt(2x) >= 2; h = 0.30 gives < 5e-15 relative error.
   constexpr double kStep = 0.30;
-  const double weights[21] = {
+  const std::array<double, 21> weights = {
       9.1393118527122819e-01, 6.9767632607103101e-01, 4.4485806622294115e-01,
       2.3692775868212176e-01, 1.0539922456186433e-01, 3.9163895098987070e-02,
       1.2155178329915386e-02, 3.1511115984444419e-03, 6.8232805275637758e-04,
@@ -352,7 +354,7 @@ GUTIBM_ROBIN_HOST_DEVICE inline double bessel_j0(double x) {
     double sum = 1.0;
     double term = 1.0;
     for (int k = 1; k <= 34; ++k) {
-      const double kd = static_cast<double>(k);
+      const auto kd = static_cast<double>(k);
       term *= t / (kd * kd);
       sum += term;
       const double scale = fabs(sum) > 1.0 ? fabs(sum) : 1.0;
@@ -389,15 +391,17 @@ GUTIBM_ROBIN_HOST_DEVICE inline double drift_integral_pm_scaled(
   if (r0 < 1.0e-15 || !(alpha > 0.0)) return 0.0;
   const double e0 = expo - kappa * r0;
   if (e0 < -680.0) return 0.0;
-  const double upper = 2.0 * fabs(a) * exp(e0) / (r0 * alpha);
-  if (upper < 1.0e-14 * ref_scale) return 0.0;
+  if (const double upper = 2.0 * fabs(a) * exp(e0) / (r0 * alpha);
+      upper < 1.0e-14 * ref_scale) {
+    return 0.0;
+  }
 
-  const double gl_x[12] = {
+  const std::array<double, 12> gl_x = {
       0.064056892862605626, 0.191118867473616309, 0.315042679696163374,
       0.433793507626045138, 0.545421471388839536, 0.648093651936975569,
       0.740124191578554364, 0.820001985973902922, 0.886415527004401034,
       0.938274552002732759, 0.974728555971309498, 0.995187219997021360};
-  const double gl_w[12] = {
+  const std::array<double, 12> gl_w = {
       0.127938195346752157, 0.125837456346828296, 0.121670472927803391,
       0.115505668053725601, 0.107444270115965635, 0.097618652104113888,
       0.086190161531953276, 0.073346481411080306, 0.059298584915436781,
@@ -461,12 +465,12 @@ GUTIBM_ROBIN_HOST_DEVICE inline double drift_tail_integral_scaled(
   const double delta = kappa - abs_a;
   if (!(delta > 0.0) || abs_a < 1.0e-18) return 0.0;
 
-  const double gl_x[12] = {
+  const std::array<double, 12> gl_x = {
       0.064056892862605626, 0.191118867473616309, 0.315042679696163374,
       0.433793507626045138, 0.545421471388839536, 0.648093651936975569,
       0.740124191578554364, 0.820001985973902922, 0.886415527004401034,
       0.938274552002732759, 0.974728555971309498, 0.995187219997021360};
-  const double gl_w[12] = {
+  const std::array<double, 12> gl_w = {
       0.127938195346752157, 0.125837456346828296, 0.121670472927803391,
       0.115505668053725601, 0.107444270115965635, 0.097618652104113888,
       0.086190161531953276, 0.073346481411080306, 0.059298584915436781,
@@ -565,8 +569,10 @@ GUTIBM_ROBIN_HOST_DEVICE inline double evaluate_physical_sealed_concentration(
   const double height = z_hi - z_lo;
   if (!(d_eff > 0.0) || !(height > 0.0) || source_rate == 0.0) return 0.0;
   const double rho = sqrt(dx * dx + dy * dy);
-  const double dz = target_z - source_z;
-  if (sqrt(rho * rho + dz * dz) < 1.0e-9) return 0.0;
+  if (const double dz = target_z - source_z;
+      sqrt(rho * rho + dz * dz) < 1.0e-9) {
+    return 0.0;
+  }
 
   double zeta_s = source_z - z_lo;
   if (zeta_s < 0.0) zeta_s = 0.0;

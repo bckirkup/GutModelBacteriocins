@@ -57,6 +57,7 @@ GUTIBM_METABOLIC_MODE_HOST_DEVICE inline double relax(
 
 GUTIBM_METABOLIC_MODE_HOST_DEVICE inline double undissociated_fraction(
     double ph, double pka) {
+  // ln(10) literal: nvcc compiles this shared host/device header as C++17.
   return clamp01(1.0 / (1.0 + exp(2.302585092994046 * (ph - pka))));
 }
 

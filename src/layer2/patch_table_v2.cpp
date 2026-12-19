@@ -962,10 +962,11 @@ void append_reference_entries_for_stratum(std::ostringstream& out,
                                           GeometryStratum geom,
                                           const ColicinKernelDefaultsV2& defaults,
                                           bool& first_entry) {
+  using enum OxygenRegime;
   static constexpr std::array<OxygenRegime, 3> kO2 = {
-      OxygenRegime::Anoxic,
-      OxygenRegime::TissueRobinHealthy,
-      OxygenRegime::TissueRobinInflamed,
+      Anoxic,
+      TissueRobinHealthy,
+      TissueRobinInflamed,
   };
   static constexpr std::array<double, 5> kSupply = {0.25, 0.5, 1.0, 2.0, 4.0};
   for (const auto o2 : kO2) {

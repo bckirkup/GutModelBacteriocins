@@ -101,7 +101,7 @@ void test_zero_consumer_toxin_transport_is_skipped() {
     return cfg;
   };
 
-  auto kernel_evaluations = [](SimulationConfig& cfg) {
+  auto kernel_evaluations = [](const SimulationConfig& cfg) {
     Simulation sim;
     sim.init(cfg);
     for (int step = 0; step < 3; ++step) {
@@ -425,9 +425,9 @@ void test_hill_response_monotonicity() {
   pcfg.K_damage = 2.0e-6;
   pcfg.hill_n = 2.0;
 
-  const std::vector<Real> doses = {
+  const std::vector doses = {
       0.0, 0.5 * pcfg.K_damage, pcfg.K_damage, 5.0 * pcfg.K_damage};
-  const std::vector<Real> expected_hill = {
+  const std::vector expected_hill = {
       0.0, 0.2, 0.5, 25.0 / 26.0};
 
   std::vector<Real> analytic_hazards;
@@ -987,12 +987,8 @@ void test_mechanism_capability_refuses_prophage_on_tabulated_layers() {
   std::cout << "  test_mechanism_capability_refuses_prophage_on_tabulated_layers: PASSED\n";
 }
 
-void test_cognate_nuclease_immunity_specificity() {
-  // ColE2 (DNase targeting BtuB) triggers DNA-damage prophage induction.
-  // Carrying ColE1 (pore-former targeting BtuB, is_nuclease=false) must NOT
-  // cross-protect against ColE2 DNase induction, whereas carrying ColE2
-  // (cognate DNase immunity, is_nuclease=true) suppresses induction.
-  auto run_case = [](const std::vector<std::string>& lysogen_plasmids) -> Int {
+Int run_cognate_nuclease_case(
+    const std::vector<std::string>& lysogen_plasmids) {
     SimulationConfig cfg = make_closed_prophage_base(7811);
     cfg.domain.hi = {40.0e-6, 40.0e-6, 30.0e-6};
     cfg.domain.grid_dx = 5.0e-6;
@@ -1048,11 +1044,16 @@ void test_cognate_nuclease_immunity_specificity() {
       sim.step(cfg.time.bio_dt);
     }
     return cumulative_total(sim).prophage_inductions;
-  };
+}
 
-  const Int ind_unprotected = run_case({});
-  const Int ind_pore_btub = run_case({"ColE1"});
-  const Int ind_cognate_dnase = run_case({"ColE2"});
+void test_cognate_nuclease_immunity_specificity() {
+  // ColE2 (DNase targeting BtuB) triggers DNA-damage prophage induction.
+  // Carrying ColE1 (pore-former targeting BtuB, is_nuclease=false) must NOT
+  // cross-protect against ColE2 DNase induction, whereas carrying ColE2
+  // (cognate DNase immunity, is_nuclease=true) suppresses induction.
+  const Int ind_unprotected = run_cognate_nuclease_case({});
+  const Int ind_pore_btub = run_cognate_nuclease_case({"ColE1"});
+  const Int ind_cognate_dnase = run_cognate_nuclease_case({"ColE2"});
 
   assert(ind_unprotected >= 25);
   assert(ind_pore_btub == ind_unprotected);

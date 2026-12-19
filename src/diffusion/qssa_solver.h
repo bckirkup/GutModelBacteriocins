@@ -296,7 +296,7 @@ class QSSASolver {
   Int sampled_slot_for_species(Int species_idx) const;
   bool try_sample_field_gpu(SampledToxinField& field,
                             const AgentPool& agents,
-                            ChemicalFieldGpu* chem_gpu);
+                            ChemicalFieldGpu* chem_gpu) const;
   Real evaluate_sample(const SampledToxinField& field,
                        const Vec3& position) const;
 
