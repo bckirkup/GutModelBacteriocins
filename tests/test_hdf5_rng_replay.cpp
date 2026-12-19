@@ -9,6 +9,7 @@
 #include "hdf5_writer.h"
 #include "path_utils.h"
 
+#include <array>
 #include <cassert>
 #include <unordered_set>
 #include <cmath>
@@ -17,6 +18,7 @@
 #include <format>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #ifdef GUTIBM_HDF5
@@ -132,7 +134,7 @@ void assert_fields_bitwise_equal(const ChemicalField& lhs,
   }
 }
 
-SimulationConfig make_stochastic_config(const std::string& restart_dir) {
+SimulationConfig make_stochastic_config(std::string_view restart_dir) {
   SimulationConfig cfg = InputParser::default_config();
   cfg.domain.lo = {0.0, 0.0, 0.0};
   cfg.domain.hi = {50e-6, 50e-6, 25e-6};
@@ -415,7 +417,9 @@ void test_checkpoint_fork_reseed_and_tag_repartition() {
   // Distinct fork seeds must produce distinct stochastic trajectories instead
   // of replaying the burn-in RNG state identically.
   bool diverged = fork_a.agents().size() != fork_b.agents().size();
-  for (Int i = 0; !diverged && i < fork_a.agents().size(); ++i) {
+  const Int n_agents = static_cast<Int>(fork_a.agents().size());
+  for (Int i = 0; i < n_agents; ++i) {
+    if (diverged) break;
     if (!bitwise_equal_vec3(fork_a.agents()[i].x, fork_b.agents()[i].x) ||
         !bitwise_equal(fork_a.agents()[i].biomass,
                        fork_b.agents()[i].biomass)) {
@@ -441,14 +445,14 @@ void test_checkpoint_fork_reseed_and_tag_repartition() {
     h5::write_vec(fid, "/summary/step_000006/rng/next_tag", H5T_NATIVE_INT64,
                   two_rank_tags);
 
-    hsize_t dims[1] = {2};
-    hid_t sp = H5Screate_simple(1, dims, nullptr);
+    std::array<hsize_t, 1> dims = {2};
+    hid_t sp = H5Screate_simple(1, dims.data(), nullptr);
     hid_t tp = H5Tcopy(H5T_C_S1);
     H5Tset_size(tp, h5::kRngStrLen);
     hid_t ds = H5Dcreate2(fid, "/summary/step_000006/rng/non_nul_probe", tp, sp,
                           H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
     assert(ds >= 0);
-    std::vector<char> raw(2 * h5::kRngStrLen, 'X');
+    std::vector raw(2 * h5::kRngStrLen, 'X');
     assert(H5Dwrite(ds, tp, H5S_ALL, H5S_ALL, H5P_DEFAULT, raw.data()) >= 0);
     H5Dclose(ds);
     H5Tclose(tp);
@@ -475,8 +479,8 @@ void test_checkpoint_fork_reseed_and_tag_repartition() {
     repart_sim.step(dt);
   }
   std::unordered_set<TagID> seen_tags;
-  for (Int i = 0; i < repart_sim.agents().size(); ++i) {
-    const TagID tag = repart_sim.agents()[i].identity.tag;
+  for (const Agent& agent : repart_sim.agents()) {
+    const TagID tag = agent.identity.tag;
     assert(tag > 0);
     assert(seen_tags.insert(tag).second);
   }

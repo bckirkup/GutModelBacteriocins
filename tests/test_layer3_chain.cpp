@@ -207,17 +207,17 @@ void test_genotype_preserving_reattach() {
            TerminationCause::IncompleteUnknown);
   }
 
-  const Int btub = to_underlying(ReceptorType::BtuB);
   Int deposits = 0;
   Int genotype_ok = 0;
   for (Int r = 0; r < kRegionCount; ++r) {
     chain.region(r).segment.for_each_colonist(
-        [&deposits, &genotype_ok, btub](const Agent& a) {
+        [&deposits, &genotype_ok](const Agent& a) {
           if (!is_deposit_tag(a.identity.tag)) return;
           ++deposits;
           if (a.genome.lineage_id == kSeedLineageTag &&
               a.genome.parent_id == kSeedLineageTag &&
-              test::carries_declared_r_genotype(a, btub)) {
+              test::carries_declared_r_genotype(
+                  a, to_underlying(ReceptorType::BtuB))) {
             ++genotype_ok;
           }
         });
@@ -409,7 +409,7 @@ void test_layer3_live_patch_try_deposit_and_closure() {
     const auto rv = chain.region(r);
     assert(rv.segment.patches()[0].live && rv.segment.patches()[1].live);
     assert(rv.segment.ledger_closed());
-    rv.segment.for_each_colonist([&](const Agent& a) {
+    rv.segment.for_each_colonist([&step1_live_deposits](const Agent& a) {
       if (is_deposit_tag(a.identity.tag)) {
         ++step1_live_deposits;
         assert(std::abs(a.x[2] - 29.0e-6) < 1e-18);
@@ -574,16 +574,15 @@ void test_reattach_area_scaling() {
 // 4.0x transit_h), bit-identical coupled default (scalar_mix_h == 0.0)
 // vs explicit scalar_mix_h == transit_h, bounds/ledger closure, negative
 // control (stool_g_per_day), and ConfigError on negative scalar_mix_h.
-void test_scalar_mix_decoupling() {
-  struct MixOutcome {
-    Real lumen_cells = 0.0;
-    Real stool_exports = 0.0;
-    Real stool_cfu_per_g = 0.0;
-    Real desc_carbon = 0.0;
-    uint64_t fingerprint = 0;
-  };
+struct MixOutcome {
+  Real lumen_cells = 0.0;
+  Real stool_exports = 0.0;
+  Real stool_cfu_per_g = 0.0;
+  Real desc_carbon = 0.0;
+  uint64_t fingerprint = 0;
+};
 
-  const auto run_mix = [](Real mix_scale, Real stool_g_per_day) -> MixOutcome {
+MixOutcome run_mix(Real mix_scale, Real stool_g_per_day) {
     SimulationConfig cfg = base_cfg();
     cfg.layer3.purge_at_s = -1.0;
     cfg.layer3.hapc_rate_per_day = 0.0;
@@ -630,8 +629,9 @@ void test_scalar_mix_decoupling() {
     out.fingerprint = chain.fingerprint();
     assert(std::isfinite(out.stool_exports) && out.stool_exports > 0.0);
     return out;
-  };
+}
 
+void test_scalar_mix_decoupling() {
   const Real stool = SimulationConfig{}.layer3.stool_g_per_day;
   const MixOutcome fast = run_mix(0.25, stool);
   const MixOutcome coupled_default = run_mix(0.0, stool);
@@ -686,55 +686,63 @@ void test_scalar_mix_decoupling() {
 // Verifies that provenance records host_scale_consistency and flags
 // mixed-host configurations (e.g. murine transit with human lumen volume
 // and stool mass) while leaving consistent host parameterizations clean.
+struct HostScaleProvParams {
+  Real transit_cecum = 0.0;
+  Real transit_trans = 0.0;
+  Real transit_desc = 0.0;
+  Real vol_cecum = 0.0;
+  Real vol_trans = 0.0;
+  Real vol_desc = 0.0;
+  Real area_each = 0.0;
+  Real stool_g = 0.0;
+};
+
+std::string run_and_read_prov(const HostScaleProvParams& p) {
+  const std::string prov_path = secure_temp_file("gutibm_l3_prov");
+  SimulationConfig cfg = base_cfg();
+  cfg.time.total_time = 120.0;
+  cfg.layer3.purge_at_s = -1.0;
+  cfg.layer3.hapc_rate_per_day = 0.0;
+  cfg.layer3.stool_g_per_day = p.stool_g;
+  cfg.layer3.cecum.transit_h = p.transit_cecum;
+  cfg.layer3.transverse.transit_h = p.transit_trans;
+  cfg.layer3.descending.transit_h = p.transit_desc;
+  cfg.layer3.cecum.lumen_volume_L = p.vol_cecum;
+  cfg.layer3.transverse.lumen_volume_L = p.vol_trans;
+  cfg.layer3.descending.lumen_volume_L = p.vol_desc;
+  cfg.layer3.cecum.mucosal_area_m2 = p.area_each;
+  cfg.layer3.transverse.mucosal_area_m2 = p.area_each;
+  cfg.layer3.descending.mucosal_area_m2 = p.area_each;
+  cfg.layer3.provenance_file = prov_path;
+
+  ColonicChain chain;
+  chain.init(cfg);
+  assert(chain.run() == 0);
+  std::ifstream in(prov_path);
+  std::ostringstream ss;
+  ss << in.rdbuf();
+  std::remove(prov_path.c_str());
+  return ss.str();
+}
+
 void test_host_scale_consistency_provenance() {
-  const auto run_and_read_prov = [](Real transit_cecum, Real transit_trans,
-                                    Real transit_desc, Real vol_cecum,
-                                    Real vol_trans, Real vol_desc,
-                                    Real area_each, Real stool_g) {
-    const std::string prov_path = secure_temp_file("gutibm_l3_prov");
-    SimulationConfig cfg = base_cfg();
-    cfg.time.total_time = 120.0;
-    cfg.layer3.purge_at_s = -1.0;
-    cfg.layer3.hapc_rate_per_day = 0.0;
-    cfg.layer3.stool_g_per_day = stool_g;
-    cfg.layer3.cecum.transit_h = transit_cecum;
-    cfg.layer3.transverse.transit_h = transit_trans;
-    cfg.layer3.descending.transit_h = transit_desc;
-    cfg.layer3.cecum.lumen_volume_L = vol_cecum;
-    cfg.layer3.transverse.lumen_volume_L = vol_trans;
-    cfg.layer3.descending.lumen_volume_L = vol_desc;
-    cfg.layer3.cecum.mucosal_area_m2 = area_each;
-    cfg.layer3.transverse.mucosal_area_m2 = area_each;
-    cfg.layer3.descending.mucosal_area_m2 = area_each;
-    cfg.layer3.provenance_file = prov_path;
-
-    ColonicChain chain;
-    chain.init(cfg);
-    assert(chain.run() == 0);
-    std::ifstream in(prov_path);
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    std::remove(prov_path.c_str());
-    return ss.str();
-  };
-
   // Consistent human defaults: descending outflow 720 g/d vs 128 g/d -> ratio 5.625.
-  const std::string human_prov =
-      run_and_read_prov(12.0, 8.0, 10.0, 0.40, 0.35, 0.30, 0.10, 128.0);
+  const std::string human_prov = run_and_read_prov(
+      {12.0, 8.0, 10.0, 0.40, 0.35, 0.30, 0.10, 128.0});
   assert(human_prov.find("\"host_scale_consistency\"") != std::string::npos);
   assert(human_prov.find("\"scalar_mix_h\"") != std::string::npos);
   assert(human_prov.find("\"host_scale_warning\": false") != std::string::npos);
 
   // Mixed-host mismatch (murine transit 1/1.5/1.5 h + human 0.30 L & 128 g/d):
   // implied descending outflow 4800 g/d -> ratio 37.5 (> 20) triggers warning.
-  const std::string mixed_prov =
-      run_and_read_prov(1.0, 1.5, 1.5, 0.40, 0.35, 0.30, 0.10, 128.0);
+  const std::string mixed_prov = run_and_read_prov(
+      {1.0, 1.5, 1.5, 0.40, 0.35, 0.30, 0.10, 128.0});
   assert(mixed_prov.find("\"host_scale_warning\": true") != std::string::npos);
 
   // Consistent murine scale (0.0004/0.0003/0.0003 L, 1/1.5/1.5 h, 1.0 g/d):
   // implied descending outflow 4.8 g/d -> ratio 4.8 (clean).
   const std::string murine_prov = run_and_read_prov(
-      1.0, 1.5, 1.5, 0.0004, 0.0003, 0.0003, 4.2e-4, 1.0);
+      {1.0, 1.5, 1.5, 0.0004, 0.0003, 0.0003, 4.2e-4, 1.0});
   assert(murine_prov.find("\"host_scale_warning\": false") !=
          std::string::npos);
 
@@ -748,8 +756,7 @@ void test_host_scale_consistency_provenance() {
 // static_cast<Int>(resident) previously wrapped to INT32_MIN and silently
 // zeroed out reattachment. Verifies graded monotonic reattachment across
 // 1e9, 3e9, and 1e10 cells, a p0=0 negative control, and chain ledger closure.
-void test_reattach_above_int32_max() {
-  const auto total_attempts = [](Real seed_cells, Real p0) {
+Int total_reattach_attempts(Real seed_cells, Real p0) {
     SimulationConfig cfg = base_cfg();
     cfg.layer3.reattach_p0 = p0;
     cfg.layer3.cecum.transit_h = 12.0;
@@ -773,12 +780,13 @@ void test_reattach_above_int32_max() {
       }
     }
     return attempts;
-  };
+}
 
-  const Int a_1e9 = total_attempts(1.0e9, 0.05);
-  const Int a_3e9 = total_attempts(3.0e9, 0.05);
-  const Int a_1e10 = total_attempts(1.0e10, 0.05);
-  const Int a_zero = total_attempts(1.0e10, 0.0);
+void test_reattach_above_int32_max() {
+  const Int a_1e9 = total_reattach_attempts(1.0e9, 0.05);
+  const Int a_3e9 = total_reattach_attempts(3.0e9, 0.05);
+  const Int a_1e10 = total_reattach_attempts(1.0e10, 0.05);
+  const Int a_zero = total_reattach_attempts(1.0e10, 0.0);
 
   assert(a_1e9 > 0);
   assert(a_3e9 > a_1e9);

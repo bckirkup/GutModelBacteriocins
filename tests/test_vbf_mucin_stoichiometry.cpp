@@ -86,23 +86,28 @@ MucinConfig make_dynamic_mucin_config(bool enabled = true,
   return mcfg;
 }
 
-ChemicalField run_vbf_step(const Domain& domain,
-                           const VBFConfig& vcfg,
-                           const MucinConfig& mcfg,
-                           std::string_view decomposition,
-                           Real carbon_init,
-                           Real mucin_init,
-                           Real dt,
-                           VbfFluxTotals* totals = nullptr) {
+struct VbfStepRequest {
+  const Domain& domain;
+  const VBFConfig& vcfg;
+  const MucinConfig& mcfg;
+  std::string_view decomposition;
+  Real carbon_init = 0.0;
+  Real mucin_init = 0.0;
+  Real dt = 0.0;
+  VbfFluxTotals* totals = nullptr;
+};
+
+ChemicalField run_vbf_step(const VbfStepRequest& req) {
   ChemicalField chem;
-  chem.init(domain, make_carbon_mucin_specs(carbon_init, mucin_init),
-            decomposition);
+  chem.init(req.domain, make_carbon_mucin_specs(req.carbon_init, req.mucin_init),
+            req.decomposition);
   chem.zero_reactions();
   VBF vbf;
-  vbf.init(vcfg, domain);
+  vbf.init(req.vcfg, req.domain);
   OxygenConfig oxygen;
   AcetateConfig acetate;
-  vbf.apply_nutrient_coupling(chem, domain, dt, oxygen, acetate, mcfg, totals);
+  vbf.apply_nutrient_coupling(chem, req.domain, req.dt, oxygen, acetate,
+                              req.mcfg, req.totals);
   return chem;
 }
 
@@ -296,7 +301,7 @@ void test_near_saturating_steady_limit_and_bounds(int rank) {
   const MucinConfig mcfg = make_dynamic_mucin_config();
   constexpr Real small_dt = 0.01;
   const ChemicalField chem = run_vbf_step(
-      domain, vcfg, mcfg, "replicated", 0.0, mcfg.initial_conc, small_dt);
+      {domain, vcfg, mcfg, "replicated", 0.0, mcfg.initial_conc, small_dt});
 
   const Int i_carbon = chem.find(species::CARBON);
   const Int i_mucin = chem.find(species::MUCIN);
@@ -374,7 +379,7 @@ void verify_z_gradient_profile_for_mode(std::string_view decomposition) {
   // Small dt recovers the exact exponential z-gradient ratio.
   constexpr Real small_dt = 0.01;
   const ChemicalField chem_small = run_vbf_step(
-      domain, vcfg, mcfg, decomposition, 0.0, mcfg.initial_conc, small_dt);
+      {domain, vcfg, mcfg, decomposition, 0.0, mcfg.initial_conc, small_dt});
   const Int i_carbon = chem_small.find(species::CARBON);
   const Int i_mucin = chem_small.find(species::MUCIN);
   const Real r0_small =
@@ -396,7 +401,7 @@ void verify_z_gradient_profile_for_mode(std::string_view decomposition) {
   // Full bio_dt matches the exact implicit formula at every z layer.
   constexpr Real bio_dt = 60.0;
   const ChemicalField chem_bio = run_vbf_step(
-      domain, vcfg, mcfg, decomposition, 0.0, mcfg.initial_conc, bio_dt);
+      {domain, vcfg, mcfg, decomposition, 0.0, mcfg.initial_conc, bio_dt});
   Real prev_rate = 0.0;
   for (Int iz = 0; iz < domain.nz(); ++iz) {
     const Int gcell = domain.cell_index(owned_ix, 0, iz);
@@ -427,9 +432,9 @@ void test_mucin_z_gradient_profile_parity(int rank) {
   for (size_t i = 0; i < lambdas.size(); ++i) {
     const VBFConfig vcfg = make_dynamic_vbf_config(lambdas[i], true);
     const ChemicalField chem_rep = run_vbf_step(
-        domain, vcfg, mcfg, "replicated", 0.0, mcfg.initial_conc, 60.0);
+        {domain, vcfg, mcfg, "replicated", 0.0, mcfg.initial_conc, 60.0});
     const ChemicalField chem_slab = run_vbf_step(
-        domain, vcfg, mcfg, "slab", 0.0, mcfg.initial_conc, 60.0);
+        {domain, vcfg, mcfg, "slab", 0.0, mcfg.initial_conc, 60.0});
 
     const Int i_carbon = chem_rep.find(species::CARBON);
     const Int i_mucin = chem_rep.find(species::MUCIN);
@@ -474,22 +479,22 @@ void test_default_off_bitwise_guard(int rank) {
 
   VbfFluxTotals totals_baseline;
   const ChemicalField chem_baseline = run_vbf_step(
-      domain, vcfg_static, mcfg_off, "replicated", 1.0e-3, 1.0e-2, 60.0,
-      &totals_baseline);
+      {domain, vcfg_static, mcfg_off, "replicated", 1.0e-3, 1.0e-2, 60.0,
+       &totals_baseline});
 
   // Dynamic toggle disabled while mucin field is enabled.
   VbfFluxTotals totals_a;
   const ChemicalField chem_a = run_vbf_step(
-      domain, vcfg_static, mcfg_on, "replicated", 1.0e-3, 1.0e-2, 60.0,
-      &totals_a);
+      {domain, vcfg_static, mcfg_on, "replicated", 1.0e-3, 1.0e-2, 60.0,
+       &totals_a});
 
   // Dynamic toggle enabled while mucin field is disabled.
   VBFConfig vcfg_dyn_flag = vcfg_static;
   vcfg_dyn_flag.use_dynamic_mucin = true;
   VbfFluxTotals totals_b;
   const ChemicalField chem_b = run_vbf_step(
-      domain, vcfg_dyn_flag, mcfg_off, "replicated", 1.0e-3, 1.0e-2, 60.0,
-      &totals_b);
+      {domain, vcfg_dyn_flag, mcfg_off, "replicated", 1.0e-3, 1.0e-2, 60.0,
+       &totals_b});
 
   const Int i_carbon = chem_baseline.find(species::CARBON);
   const Int i_mucin = chem_baseline.find(species::MUCIN);

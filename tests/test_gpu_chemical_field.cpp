@@ -25,6 +25,7 @@
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace gutibm;
@@ -90,7 +91,7 @@ void perturb_interior(ChemicalField& field, Int spec, const Domain& domain) {
 }
 
 SimulationConfig make_ten_step_residency_config(
-    const std::string& uptake_mode, bool gpu_enabled) {
+    std::string_view uptake_mode, bool gpu_enabled) {
   SimulationConfig cfg = InputParser::default_config();
   cfg.seed = 480;
   cfg.time.bio_dt = 60.0;

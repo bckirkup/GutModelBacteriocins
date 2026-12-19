@@ -28,13 +28,17 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <format>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <numeric>
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace gutibm;
@@ -187,7 +191,7 @@ void test_single_debit_attribution() {
 
     // Patch-level single debit: departed cells = ledger increments.
     for (size_t i = 0; i < seg.patches().size(); ++i) {
-      const Int n_now =
+      const auto n_now =
           static_cast<Int>(seg.patches()[i].colonists.size());
       // Each patch's population can only drop by what left it.
       assert(n_now <= before[i] + births + arrivals);
@@ -224,7 +228,7 @@ void test_seed_invariance_under_permutation() {
   // stream, so the trajectory is identical under any iteration order.
   std::vector<Int> rev(static_cast<size_t>(cfg.layer2.n_patches));
   std::iota(rev.begin(), rev.end(), 0);
-  std::reverse(rev.begin(), rev.end());
+  std::ranges::reverse(rev);
   seg_b.permute_patch_order_for_testing(rev);
   const bool ok_b = run_steps(seg_b, cfg.time.bio_dt, 120);
   assert(ok_b);
@@ -289,8 +293,7 @@ void test_observables_bounds() {
   for (int i = 0; i < 60; ++i) {
     seg.step(dt);
     const auto o = seg.observables();
-    for (Int t = 0; t < kPatchTypeCount; ++t) {
-      const auto& to = o.per_type[t];
+    for (const auto& to : o.per_type) {
       assert(to.occupancy >= 0.0 && to.occupancy <= 1.0);
       assert(to.n_occupied <= to.n_patches);
       assert(std::isfinite(to.mean_density_occupied));
@@ -385,7 +388,8 @@ void test_bloom_halt_is_patch_local() {
   MucusSegment seg;
   seg.init(cfg);
   bool any_halted = false;
-  for (int i = 0; i < 60 && !any_halted; ++i) {
+  for (int i = 0; i < 60; ++i) {
+    if (any_halted) break;
     seg.step(cfg.time.bio_dt);
     for (const auto& p : seg.patches()) {
       if (p.status != PatchStatus::Active) any_halted = true;
@@ -437,8 +441,8 @@ void test_founder_genotype_propagation() {
 
   int r_colonists = 0;
   int s_colonists = 0;
-  seg.for_each_colonist([&r_colonists, &s_colonists, btub,
-                         expected_ret](const Agent& a) {
+  seg.for_each_colonist([&r_colonists, &s_colonists, expected_ret](const Agent& a) {
+    const Int btub = to_underlying(ReceptorType::BtuB);
     if (a.identity.type == 2) {
       ++r_colonists;
       test::expect_declared_r_phenotype(a, btub);
@@ -518,9 +522,9 @@ void test_genotype_survives_checkpoint() {
 
   const Int btub = to_underlying(ReceptorType::BtuB);
   int restored = 0;
-  seg_b.for_each_colonist([&restored, btub](const Agent& a) {
+  seg_b.for_each_colonist([&restored](const Agent& a) {
     ++restored;
-    test::expect_declared_r_phenotype(a, btub);
+    test::expect_declared_r_phenotype(a, to_underlying(ReceptorType::BtuB));
     assert(a.genome.bi_loci.size() == 1);
   });
   assert(restored > 0);
@@ -602,6 +606,85 @@ SimulationConfig live_cfg_for_test() {
   l.establish_prob_single = 0.0;
   l.audit.patch_index = 0;
   l.audit.halt_on_exceed = false;
+  return cfg;
+}
+
+SegmentLedger run_crypt_arm(bool l1_crypt, Real shelter_scale,
+                            std::string_view prov_path) {
+  SimulationConfig cfg = live_cfg_for_test();
+  cfg.seed = 20261122;
+  cfg.time.bio_dt = 60.0;
+  cfg.time.total_time = 20.0 * 60.0;
+  cfg.layer2.n_patches = 1;
+  cfg.layer2.patch_lateral_m = 40.0e-6;
+  cfg.layer2.patch_depth_m = 40.0e-6;
+  cfg.layer2.crypt = {1.0, 0.10, 5.6e-6, 2.0};
+  cfg.layer2.exposed_proximal = {0.0, 0.90, 2.8e-5, 1.0};
+  cfg.layer2.exposed_distal = {0.0, 0.90, 5.6e-5, 0.5};
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 30;
+  cfg.layer2.contraction_rate_per_min = 60.0;  // contraction fires every step
+  cfg.layer2.agent_loss_fraction = 0.2;
+  cfg.layer2.reattach_prob_per_transit = 0.0;
+  cfg.layer2.bloom_factor = 100.0;
+  cfg.layer2.invalid_patch_fraction_stop = 1.0;
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer2.live_crypt_flow_for_crypt_patches = l1_crypt;
+  cfg.layer2.live_crypt_contraction_shelter_scale = shelter_scale;
+  cfg.layer2.live_inherit_oxygen = true;
+  cfg.chem_env.oxygen.enabled = true;
+  cfg.advection.radial_turnover = 600.0;  // brisk flow to expose L1 shelter
+  cfg.advection.crypt_depth = 20.0e-6;
+  cfg.layer2.provenance_file = prov_path;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  const int rc = seg.run();
+  assert(rc == 0);
+  assert(seg.ledger_closed());
+  return seg.ledger();
+}
+
+SimulationConfig make_comparability_cfg(bool align_delivery) {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.hdf5.enabled = false;
+  cfg.profile_steps = false;
+  cfg.seed = 20261028;
+  cfg.time.bio_dt = 60.0;
+  cfg.time.total_time = 12.0 * 3600.0;
+  cfg.initial_strains.clear();
+  SimulationConfig::InitialStrain strain;
+  strain.type = 1;
+  strain.count = 30;
+  strain.mu_max = 5.0e-4;
+  cfg.initial_strains.push_back(strain);
+
+  // Match GAP-07 60x60x60 um crypt patch (2x supply => PatchTable K = 57.402)
+  // with default uniform founder placement and metabolism+mechanics.
+  cfg.enabled_fixes = {"metabolism", "mechanics"};
+
+  auto& l = cfg.layer2;
+  l.enabled = true;
+  l.n_patches = 1;
+  l.patch_lateral_m = 60.0e-6;
+  l.patch_depth_m = 60.0e-6;
+  l.crypt = {1.0, 0.0, 0.0, 2.0};
+  l.exposed_proximal = {0.0, 0.0, 0.0, 1.0};
+  l.exposed_distal = {0.0, 0.0, 0.0, 0.5};
+  l.initial_patch_fraction = 1.0;
+  l.initial_founder_cells = 30;
+  l.contraction_rate_per_min = 0.0;
+  l.reattach_prob_per_transit = 0.0;
+  l.bloom_factor = 10.0;
+  l.bloom_sustain_s = 3600.0;
+  l.invalid_patch_fraction_stop = 1.0;
+  l.audit.patch_index = 0;
+  l.audit.interval_s = 21600.0;
+  l.audit.halt_on_exceed = false;
+  if (align_delivery) {
+    l.live_physics_mode = "ladder_delivery";
+  }
   return cfg;
 }
 
@@ -782,7 +865,9 @@ void test_live_patch_pool_handoff() {
   MucusSegment seg;
   seg.init(cfg);
   seg.set_pool_exit_sink(
-      [&lumen](std::vector<Agent>&& cells) { lumen.add_cells(cells); });
+      [&lumen](std::vector<Agent>&& cells) {
+        lumen.add_cells(std::move(cells));
+      });
 
   for (int i = 0; i < 60 && seg.ledger().distal_losses == 0; ++i) {
     seg.step(cfg.time.bio_dt);
@@ -854,94 +939,109 @@ void test_audit_slot_admits_mechanism_config() {
 }
 
 // Minimal RFC-8259 unique-key checker for JSON documents emitted by prov.json.
-bool has_unique_json_keys(const std::string& text) {
-  size_t pos = 0;
-  const auto skip_ws = [&]() {
-    while (pos < text.size() &&
-           std::isspace(static_cast<unsigned char>(text[pos]))) {
-      ++pos;
+class JsonUniqueKeyParser {
+ public:
+  explicit JsonUniqueKeyParser(std::string_view text) : text_(text) {}
+
+  bool parse() { return parse_val(); }
+
+ private:
+  void skip_ws() {
+    while (pos_ < text_.size() &&
+           std::isspace(static_cast<unsigned char>(text_[pos_]))) {
+      ++pos_;
     }
-  };
-  const auto parse_str = [&]() -> std::string {
-    assert(pos < text.size() && text[pos] == '"');
-    ++pos;
+  }
+
+  std::string parse_str() {
+    assert(pos_ < text_.size() && text_[pos_] == '"');
+    ++pos_;
     std::string s;
-    while (pos < text.size()) {
-      const char ch = text[pos++];
+    while (pos_ < text_.size()) {
+      const char ch = text_[pos_++];
       if (ch == '"') return s;
-      if (ch == '\\' && pos < text.size()) {
-        s.push_back(text[pos++]);
+      if (ch == '\\' && pos_ < text_.size()) {
+        s.push_back(text_[pos_++]);
       } else {
         s.push_back(ch);
       }
     }
     assert(false && "unterminated JSON string");
     return s;
-  };
+  }
 
-  std::function<bool()> parse_val = [&]() -> bool {
+  bool parse_object() {
+    ++pos_;
     skip_ws();
-    assert(pos < text.size());
-    const char c = text[pos];
-    if (c == '{') {
-      ++pos;
+    if (pos_ < text_.size() && text_[pos_] == '}') {
+      ++pos_;
+      return true;
+    }
+    std::set<std::string> seen_keys;
+    while (true) {
       skip_ws();
-      if (pos < text.size() && text[pos] == '}') {
-        ++pos;
+      if (const std::string key = parse_str(); !seen_keys.insert(key).second) {
+        return false;  // duplicate key in same JSON object
+      }
+      skip_ws();
+      assert(pos_ < text_.size() && text_[pos_] == ':');
+      ++pos_;
+      if (!parse_val()) return false;
+      skip_ws();
+      assert(pos_ < text_.size());
+      if (text_[pos_] == '}') {
+        ++pos_;
         return true;
       }
-      std::set<std::string> seen_keys;
-      while (true) {
-        skip_ws();
-        const std::string key = parse_str();
-        if (!seen_keys.insert(key).second) {
-          return false;  // duplicate key in same JSON object
-        }
-        skip_ws();
-        assert(pos < text.size() && text[pos] == ':');
-        ++pos;
-        if (!parse_val()) return false;
-        skip_ws();
-        assert(pos < text.size());
-        if (text[pos] == '}') {
-          ++pos;
-          return true;
-        }
-        assert(text[pos] == ',');
-        ++pos;
-      }
+      assert(text_[pos_] == ',');
+      ++pos_;
     }
-    if (c == '[') {
-      ++pos;
+  }
+
+  bool parse_array() {
+    ++pos_;
+    skip_ws();
+    if (pos_ < text_.size() && text_[pos_] == ']') {
+      ++pos_;
+      return true;
+    }
+    while (true) {
+      if (!parse_val()) return false;
       skip_ws();
-      if (pos < text.size() && text[pos] == ']') {
-        ++pos;
+      assert(pos_ < text_.size());
+      if (text_[pos_] == ']') {
+        ++pos_;
         return true;
       }
-      while (true) {
-        if (!parse_val()) return false;
-        skip_ws();
-        assert(pos < text.size());
-        if (text[pos] == ']') {
-          ++pos;
-          return true;
-        }
-        assert(text[pos] == ',');
-        ++pos;
-      }
+      assert(text_[pos_] == ',');
+      ++pos_;
     }
+  }
+
+  bool parse_val() {
+    skip_ws();
+    assert(pos_ < text_.size());
+    const char c = text_[pos_];
+    if (c == '{') return parse_object();
+    if (c == '[') return parse_array();
     if (c == '"') {
       (void)parse_str();
       return true;
     }
-    while (pos < text.size() && text[pos] != ',' && text[pos] != '}' &&
-           text[pos] != ']' &&
-           !std::isspace(static_cast<unsigned char>(text[pos]))) {
-      ++pos;
+    while (pos_ < text_.size() && text_[pos_] != ',' && text_[pos_] != '}' &&
+           text_[pos_] != ']' &&
+           !std::isspace(static_cast<unsigned char>(text_[pos_]))) {
+      ++pos_;
     }
     return true;
-  };
-  return parse_val();
+  }
+
+  std::string_view text_;
+  size_t pos_ = 0;
+};
+
+bool has_unique_json_keys(const std::string& text) {
+  return JsonUniqueKeyParser(text).parse();
 }
 
 // ── Issue #476: terminal deduplication, horizon cause, multi-slot prov.json ─
@@ -1211,8 +1311,10 @@ void test_single_slot_patch_indices_bitwise_parity() {
 
     std::vector<Agent> cells_s;
     std::vector<Agent> cells_v;
-    seg_scalar.for_each_colonist([&](const Agent& a) { cells_s.push_back(a); });
-    seg_vec.for_each_colonist([&](const Agent& a) { cells_v.push_back(a); });
+    seg_scalar.for_each_colonist(
+        [&cells_s](const Agent& a) { cells_s.push_back(a); });
+    seg_vec.for_each_colonist(
+        [&cells_v](const Agent& a) { cells_v.push_back(a); });
     assert(cells_s.size() == cells_v.size());
     for (size_t i = 0; i < cells_s.size(); ++i) {
       assert(cells_s[i].identity.tag == cells_v[i].identity.tag);
@@ -1251,7 +1353,7 @@ void test_live_try_deposit_active_vs_halted() {
   assert(seg.ledger_closed());
 
   bool found_boundary = false;
-  seg.for_each_colonist([&](const Agent& a) {
+  seg.for_each_colonist([&found_boundary, deposit_tag](const Agent& a) {
     if (a.identity.tag == deposit_tag) {
       found_boundary = true;
       assert(std::abs(a.x[0] - 7.0e-6) < 1e-18);
@@ -1316,7 +1418,7 @@ void run_multi_slot_csr_case(Int n_patches,
   s_strain.type = 2;
   s_strain.count = 35;
   s_strain.mu_max = 8.0e-4;
-  // Strain 3: Resistant (R, BtuB = 0.0)
+  // Strain 3 is the resistant founder with BtuB expression set to zero.
   SimulationConfig::InitialStrain r_strain;
   r_strain.type = 3;
   r_strain.count = 30;
@@ -1364,7 +1466,8 @@ void run_multi_slot_csr_case(Int n_patches,
     assert(L.biological_deaths == L.sos_lysis_deaths + L.toxin_kill_deaths);
 
     Int alive_patch = 0;
-    seg.for_each_colonist([&](const Agent&) { ++alive_patch; });
+    seg.for_each_colonist(
+        [&alive_patch](const Agent&) { ++alive_patch; });
     Int alive_pool = 0;
     for (const auto& pkt : seg.pool()) {
       alive_pool += static_cast<Int>(pkt.cells.size());
@@ -1386,14 +1489,16 @@ void run_multi_slot_csr_case(Int n_patches,
     Int cur_patch = 0;
     Int idx_in_patch = 0;
     Int step_cross_patch = 0;
-    seg.for_each_colonist([&](const Agent& a) {
+    seg.for_each_colonist(
+        [&counts_per_patch, &cur_patch, &idx_in_patch, &step_cross_patch,
+         n_patches](const Agent& a) {
       while (cur_patch < static_cast<Int>(counts_per_patch.size()) &&
              idx_in_patch >= counts_per_patch[static_cast<size_t>(cur_patch)]) {
         ++cur_patch;
         idx_in_patch = 0;
       }
       assert(cur_patch < n_patches);
-      const Int origin_patch =
+      const auto origin_patch =
           static_cast<Int>((a.genome.lineage_id >> 32) - 1);
       assert(origin_patch >= 0 && origin_patch < n_patches);
       if (origin_patch != cur_patch) {
@@ -1512,7 +1617,7 @@ void test_live_physics_crypt_and_oxygen_modes() {
     l2.exposed_proximal.disruption_prob = 0.50;
     l2.live_crypt_flow_for_crypt_patches = true;
 
-    const std::vector<Real> scales = {0.0, 0.5, 1.0};
+    const std::vector scales = {0.0, 0.5, 1.0};
     std::vector<Real> eff_probs;
     for (const Real s : scales) {
       l2.live_crypt_contraction_shelter_scale = s;
@@ -1527,47 +1632,9 @@ void test_live_physics_crypt_and_oxygen_modes() {
     assert(l2.live_crypt_double_counting_risk());
   }
 
-  // Paired live Crypt washout/contraction comparison:
-  //   (a) crypts_enabled=false (legacy ladder_compat)
-  //   (b) crypts_enabled=true, shelter_scale=0.0 (anti-double-counting)
-  //   (c) crypts_enabled=true, shelter_scale=1.0 (double-counted L1+L2 shelter)
-  const auto run_crypt_arm = [](bool l1_crypt, Real shelter_scale,
-                                const std::string& prov_path) {
-    SimulationConfig cfg = live_cfg_for_test();
-    cfg.seed = 20261122;
-    cfg.time.bio_dt = 60.0;
-    cfg.time.total_time = 20.0 * 60.0;
-    cfg.layer2.n_patches = 1;
-    cfg.layer2.patch_lateral_m = 40.0e-6;
-    cfg.layer2.patch_depth_m = 40.0e-6;
-    cfg.layer2.crypt = {1.0, 0.10, 5.6e-6, 2.0};
-    cfg.layer2.exposed_proximal = {0.0, 0.90, 2.8e-5, 1.0};
-    cfg.layer2.exposed_distal = {0.0, 0.90, 5.6e-5, 0.5};
-    cfg.layer2.initial_patch_fraction = 1.0;
-    cfg.layer2.initial_founder_cells = 30;
-    cfg.layer2.contraction_rate_per_min = 60.0;  // contraction fires every step
-    cfg.layer2.agent_loss_fraction = 0.2;
-    cfg.layer2.reattach_prob_per_transit = 0.0;
-    cfg.layer2.bloom_factor = 100.0;
-    cfg.layer2.invalid_patch_fraction_stop = 1.0;
-    cfg.layer2.audit.patch_index = 0;
-    cfg.layer2.audit.halt_on_exceed = false;
-    cfg.layer2.live_crypt_flow_for_crypt_patches = l1_crypt;
-    cfg.layer2.live_crypt_contraction_shelter_scale = shelter_scale;
-    cfg.layer2.live_inherit_oxygen = true;
-    cfg.chem_env.oxygen.enabled = true;
-    cfg.advection.radial_turnover = 600.0;  // brisk flow to expose L1 shelter
-    cfg.advection.crypt_depth = 20.0e-6;
-    cfg.layer2.provenance_file = prov_path;
-
-    MucusSegment seg;
-    seg.init(cfg);
-    const int rc = seg.run();
-    assert(rc == 0);
-    assert(seg.ledger_closed());
-    return seg.ledger();
-  };
-
+  // Paired live Crypt washout and contraction comparison across the
+  // legacy ladder, the anti-double-counting shelter scale, and the
+  // double-counted Layer-1 plus Layer-2 shelter scale.
   const std::string prov_safe = secure_temp_file("gutibm_l2_phys_safe_");
   const std::string prov_risk = secure_temp_file("gutibm_l2_phys_risk_");
   const SegmentLedger led_legacy = run_crypt_arm(false, 0.0, "");
@@ -1623,48 +1690,6 @@ void test_live_physics_crypt_and_oxygen_modes() {
 // ── Issue #469 (GAP-07): live-slot delivery alignment & PatchTable
 //    trajectory comparability (K ~ 57 vs runaway BloomHalted) ──────────────
 void test_live_delivery_alignment_and_patch_table_comparability() {
-  auto make_comparability_cfg = [](bool align_delivery) {
-    SimulationConfig cfg = InputParser::default_config();
-    cfg.hdf5.enabled = false;
-    cfg.profile_steps = false;
-    cfg.seed = 20261028;
-    cfg.time.bio_dt = 60.0;
-    cfg.time.total_time = 12.0 * 3600.0;
-    cfg.initial_strains.clear();
-    SimulationConfig::InitialStrain strain;
-    strain.type = 1;
-    strain.count = 30;
-    strain.mu_max = 5.0e-4;
-    cfg.initial_strains.push_back(strain);
-
-    // Match GAP-07 60x60x60 um crypt patch (2x supply => PatchTable K = 57.402)
-    // with default uniform founder placement and metabolism+mechanics.
-    cfg.enabled_fixes = {"metabolism", "mechanics"};
-
-    auto& l = cfg.layer2;
-    l.enabled = true;
-    l.n_patches = 1;
-    l.patch_lateral_m = 60.0e-6;
-    l.patch_depth_m = 60.0e-6;
-    l.crypt = {1.0, 0.0, 0.0, 2.0};
-    l.exposed_proximal = {0.0, 0.0, 0.0, 1.0};
-    l.exposed_distal = {0.0, 0.0, 0.0, 0.5};
-    l.initial_patch_fraction = 1.0;
-    l.initial_founder_cells = 30;
-    l.contraction_rate_per_min = 0.0;
-    l.reattach_prob_per_transit = 0.0;
-    l.bloom_factor = 10.0;
-    l.bloom_sustain_s = 3600.0;
-    l.invalid_patch_fraction_stop = 1.0;
-    l.audit.patch_index = 0;
-    l.audit.interval_s = 21600.0;
-    l.audit.halt_on_exceed = false;
-    if (align_delivery) {
-      l.live_physics_mode = "ladder_delivery";
-    }
-    return cfg;
-  };
-
   // Config-level verification for ladder_compat vs ladder_delivery / explicit bool.
   {
     const SimulationConfig cfg_none = make_comparability_cfg(false);
@@ -1783,7 +1808,7 @@ void test_live_delivery_alignment_and_patch_table_comparability() {
 void test_scheduled_perturbation_pulses() {
   // 1. Graded sensitivity sweep over washout_fraction in {0.0, 0.5, 0.9}.
   {
-    const std::vector<Real> fracs = {0.0, 0.5, 0.9};
+    const std::vector fracs = {0.0, 0.5, 0.9};
     std::vector<Int> washed_counts;
     std::vector<Int> post_stocks;
     for (const Real f : fracs) {
@@ -1892,7 +1917,7 @@ void test_scheduled_perturbation_pulses() {
     seg_rev.init(cfg_rev);
     std::vector<Int> rev(static_cast<size_t>(cfg.layer2.n_patches));
     std::iota(rev.begin(), rev.end(), 0);
-    std::reverse(rev.begin(), rev.end());
+    std::ranges::reverse(rev);
     seg_rev.permute_patch_order_for_testing(rev);
     assert(seg_rev.run() == 0);
     assert(seg_ref.fingerprint() == seg_rev.fingerprint());
@@ -2016,10 +2041,10 @@ void test_live_oxygen_funded_reset_crypt_flag_and_stride() {
       if (c.name == "oxygen") saw_o2 = true;
     }
     if (!saw_o2) {
-      ChemicalSpec o2("oxygen", cfg.chem_env.oxygen.D_free, 1.0,
+      ChemicalSpec o2{"oxygen", cfg.chem_env.oxygen.D_free, 1.0,
                       cfg.chem_env.oxygen.epithelial_conc,
                       cfg.chem_env.oxygen.epithelial_conc, 0.0, true, 30.0e-6,
-                      true);
+                      true};
       o2.delivery_enabled = true;
       cfg.chemicals.push_back(o2);
     }
@@ -2072,7 +2097,7 @@ void test_live_oxygen_funded_reset_crypt_flag_and_stride() {
     assert(seg.try_deposit(std::move(emigrant), 42ULL));
 
     bool found_probe = false;
-    seg.for_each_colonist([&](const Agent& a) {
+    seg.for_each_colonist([&found_probe, probe_tag](const Agent& a) {
       if (a.identity.tag == probe_tag) {
         found_probe = true;
         assert(!a.flags.in_crypt);
@@ -2174,9 +2199,9 @@ void test_live_patch_prophage_lytic_mortality_closure() {
     std::ifstream prov_in(prov_path);
     const std::string prov_json((std::istreambuf_iterator<char>(prov_in)),
                                 std::istreambuf_iterator<char>());
-    const std::string expected_kv =
-        "\"prophage_lytic_deaths\": " +
-        std::to_string(seg.ledger().prophage_lytic_deaths);
+    const std::string expected_kv = std::format(
+        "\"prophage_lytic_deaths\": {}",
+        seg.ledger().prophage_lytic_deaths);
     assert(prov_json.find(expected_kv) != std::string::npos);
 
     std::ifstream ts_in(ts_path);
@@ -2226,7 +2251,8 @@ void test_live_patch_prophage_lytic_mortality_closure() {
     Int immune_count = 0;
     Int inducible_count = 0;
     Int cryptic_count = 0;
-    restored.for_each_colonist([&](const Agent& a) {
+    restored.for_each_colonist(
+        [&immune_count, &inducible_count, &cryptic_count](const Agent& a) {
       if (a.flags.has_prophage_immunity) ++immune_count;
       if (a.flags.has_inducible_prophage) {
         ++inducible_count;
@@ -2498,7 +2524,7 @@ AccessibilityDepositCounts accessibility_external_deposits(Real accessibility) {
   Int crypt = 0;
   Int total = 0;
   for (const auto& patch : seg.patches()) {
-    const Int n = static_cast<Int>(patch.colonists.size());
+        const auto n = static_cast<Int>(patch.colonists.size());
     total += n;
     if (patch.type == PatchType::Crypt) {
       crypt += n;

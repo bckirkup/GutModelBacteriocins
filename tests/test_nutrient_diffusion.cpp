@@ -1188,6 +1188,29 @@ PrescribedMassClosureResult run_prescribed_mass_closure(
   return {prescribed, before - after + boundary};
 }
 
+void check_prescribed_mass_closure(EpithelialBoundaryMode mode,
+                                  const char* decomposition,
+                                  const PrescribedMassClosureResult& result) {
+  const Real scale = std::max(
+      {std::abs(result.prescribed), std::abs(result.field_removed),
+       1.0e-300});
+  const Real relative_error =
+      std::abs(result.field_removed - result.prescribed) / scale;
+  const char* mode_name = "flux";
+  if (mode == EpithelialBoundaryMode::Dirichlet) {
+    mode_name = "dirichlet";
+  } else if (mode == EpithelialBoundaryMode::Robin) {
+    mode_name = "robin";
+  }
+  std::cout << "  prescribed_mass mode=" << mode_name
+            << " decomposition=" << decomposition
+            << " prescribed=" << result.prescribed
+            << " removed=" << result.field_removed
+            << " ratio=" << result.field_removed / result.prescribed
+            << " relative_error=" << relative_error << "\n";
+  assert(relative_error <= 1.0e-9);
+}
+
 void test_delivery_prescribed_mass_closure_all_boundaries() {
   const std::array modes = {
       EpithelialBoundaryMode::Dirichlet,
@@ -1200,30 +1223,8 @@ void test_delivery_prescribed_mass_closure_all_boundaries() {
         run_prescribed_mass_closure(mode, transfer_coeff, false);
     const PrescribedMassClosureResult slab =
         run_prescribed_mass_closure(mode, transfer_coeff, true);
-    const auto check_closure = [mode](
-                                   const char* decomposition,
-                                   const PrescribedMassClosureResult& result) {
-      const Real scale = std::max(
-          {std::abs(result.prescribed), std::abs(result.field_removed),
-           1.0e-300});
-      const Real relative_error =
-          std::abs(result.field_removed - result.prescribed) / scale;
-      const char* mode_name = "flux";
-      if (mode == EpithelialBoundaryMode::Dirichlet) {
-        mode_name = "dirichlet";
-      } else if (mode == EpithelialBoundaryMode::Robin) {
-        mode_name = "robin";
-      }
-      std::cout << "  prescribed_mass mode=" << mode_name
-                << " decomposition=" << decomposition
-                << " prescribed=" << result.prescribed
-                << " removed=" << result.field_removed
-                << " ratio=" << result.field_removed / result.prescribed
-                << " relative_error=" << relative_error << "\n";
-      assert(relative_error <= 1.0e-9);
-    };
-    check_closure("replicated", replicated);
-    check_closure("slab", slab);
+    check_prescribed_mass_closure(mode, "replicated", replicated);
+    check_prescribed_mass_closure(mode, "slab", slab);
     const Real parity_scale = std::max(
         {std::abs(replicated.field_removed),
          std::abs(slab.field_removed), 1.0e-300});

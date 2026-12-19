@@ -209,7 +209,7 @@ void test_delivery_carbon_molar_balance_and_zero_clip() {
 }
 
 void test_delivery_yield_carbon_graded_sensitivity() {
-  const std::vector<Real> yields = {0.25, 0.50, 1.00};
+  const std::vector yields = {0.25, 0.50, 1.00};
   std::vector<Real> uptakes;
   uptakes.reserve(yields.size());
 

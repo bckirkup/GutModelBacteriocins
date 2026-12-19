@@ -16,6 +16,7 @@
 #include <cmath>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -23,7 +24,7 @@ using namespace gutibm;
 
 static Simulation make_empty_sim(uint64_t seed = 42, bool siderophore = false,
                                  bool provenance = false,
-                                 const std::string& provenance_file = "") {
+                                 std::string_view provenance_file = "") {
   SimulationConfig cfg = InputParser::default_config();
   cfg.initial_strains.clear();
   cfg.hdf5.enabled = provenance;
@@ -617,9 +618,10 @@ static size_t count_cira_victim_deaths(const BICluster& producer_cluster,
     victim.receptor_expr.fill(0.0);
     victim.receptor_expr_base.fill(0.0);
     victim.genome.receptor_expression.fill(0.0);
-    victim.receptor_expr[to_underlying(ReceptorType::CirA)] = 1.0;
-    victim.receptor_expr_base[to_underlying(ReceptorType::CirA)] = 1.0;
-    victim.genome.receptor_expression[to_underlying(ReceptorType::CirA)] = 1.0;
+    using enum ReceptorType;
+    victim.receptor_expr[to_underlying(CirA)] = 1.0;
+    victim.receptor_expr_base[to_underlying(CirA)] = 1.0;
+    victim.genome.receptor_expression[to_underlying(CirA)] = 1.0;
     shared_cell = victim.grid_cell;
     sim.agents().push_back(std::move(victim));
   }

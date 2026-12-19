@@ -92,7 +92,7 @@ static bool point_sampling_matches_cpu() {
     params[i].decay_rate = 5.0e-5;
     params[i].drift_correction = true;
   }
-  const std::vector<Real> strengths = {1.0, 2.0, 0.5};
+  const std::vector strengths = {1.0, 2.0, 0.5};
   const std::vector<Vec3> targets = {
       {18.0e-6, 32.0e-6, 15.0e-6},
       {40.0e-6, 42.0e-6, 25.0e-6},
