@@ -86,11 +86,13 @@ ReceptorOccupancyResult compute_competitive_receptor_occupancy(
   if (target == ReceptorType::BtuB && rcfg.btuB_competitor_conc >= 0.0) {
     ligand_concentration = rcfg.btuB_competitor_conc;
   } else if (agent.grid_cell >= 0) {
-    if (const Int ligand_index = sim.chemical_field().find(ligand_species);
-        ligand_index >= 0) {
-      ligand_concentration =
-          sim.chemical_field().conc_global(ligand_index, agent.grid_cell)
-          * ligand_scale;
+    const auto& chem = sim.chemical_field();
+    if (const Int ligand_index = chem.find(ligand_species); ligand_index >= 0) {
+      const Int storage_cell = chem.global_to_storage_cell(agent.grid_cell);
+      if (storage_cell >= 0) {
+        ligand_concentration =
+            chem.conc(ligand_index, storage_cell) * ligand_scale;
+      }
     }
   }
 
