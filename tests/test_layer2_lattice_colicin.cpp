@@ -1127,6 +1127,40 @@ void test_live_patch_included_in_genotype_census() {
             << ", exact=" << seg.total_exact_mucosal_cells() << ")\n";
 }
 
+void test_live_census_uses_reference_inner_boundary() {
+  std::cout << "[test] LiveCensusUsesReferenceInnerBoundary\n";
+
+  SimulationConfig cfg = make_base_option_b_config(4, true);
+  cfg.layer2.use_dualzone_150um_stratum = false;
+  cfg.layer2.inner_penetration = 0.0;
+  cfg.layer2.audit.patch_index = 0;
+  cfg.layer2.audit.halt_on_exceed = false;
+  cfg.layer2.patch_lateral_m = 40.0e-6;
+  cfg.layer2.patch_depth_m = 80.0e-6;
+  cfg.domain.grid_dx = 10.0e-6;
+  cfg.initial_population.placement = "z_slab";
+  cfg.initial_population.z_min = 35.0e-6;
+  cfg.initial_population.z_max = 39.0e-6;
+  cfg.layer2.crypt.fraction = 0.0;
+  cfg.layer2.exposed_proximal.fraction = 1.0;
+  cfg.layer2.exposed_distal.fraction = 0.0;
+  cfg.layer2.initial_patch_fraction = 1.0;
+  cfg.layer2.initial_founder_cells = 5;
+  cfg.layer2.initial_pool_cells = 0;
+
+  MucusSegment seg;
+  seg.init(cfg);
+  const SegmentEcologySummary sum = seg.ecology_summary();
+  check(sum.inner_thickness_um == 30.0,
+        "cecal reference table must define a 30 um inner stratum");
+  check(sum.inner_cells == 0.0,
+        "live cells outside the 30 um reference inner stratum must census as outer");
+  check(std::abs(sum.outer_cells - seg.total_exact_mucosal_cells()) < 1.0e-9,
+        "all configured cells must remain in the outer census for this probe");
+  std::cout << "  PASS (inner=" << sum.inner_cells
+            << ", outer=" << sum.outer_cells << ")\n";
+}
+
 void test_genotype_pulse_preserves_fractional_loss_accounting() {
   std::cout << "[test] GenotypePulsePreservesFractionalLossAccounting\n";
 
@@ -1262,6 +1296,7 @@ int main() {
   test_blocked_neighbor_fallback_preserves_fragment_channel();
   test_patch_table_v2_edge_shedding_reaches_single_pool();
   test_live_patch_included_in_genotype_census();
+  test_live_census_uses_reference_inner_boundary();
   test_genotype_pulse_preserves_fractional_loss_accounting();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();

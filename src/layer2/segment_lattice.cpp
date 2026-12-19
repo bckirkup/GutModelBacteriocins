@@ -1256,8 +1256,7 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
       genotype_tabulated_active_ ? strain_roles_.size()
                                  : cfg_->initial_strains.size();
   summary.cells_by_strain.assign(n_strains, 0.0);
-  const Real inner_depth_m =
-      c.use_dualzone_150um_stratum ? 100.0e-6 : c.patch_depth_m;
+  const Real inner_depth_m = summary.inner_thickness_um * 1.0e-6;
 
   Int inner_occ = 0;
   Int outer_occ = 0;
