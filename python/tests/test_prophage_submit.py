@@ -192,16 +192,41 @@ def test_g52_packing_queue_validation_rejects_quota_overflow() -> None:
 
 
 class FakeECR:
-    def __init__(self, image_details: list[dict] | None = None, error: Exception | None = None) -> None:
+    def __init__(
+        self,
+        image_details: list[dict] | None = None,
+        error: Exception | None = None,
+        region_name: str | None = None,
+    ) -> None:
         self.image_details = image_details if image_details is not None else []
         self.error = error
         self.calls: list[dict] = []
+        if region_name is not None:
+            self.meta = types.SimpleNamespace(region_name=region_name)
 
     def describe_images(self, **kwargs):
         self.calls.append(kwargs)
         if self.error is not None:
             raise self.error
         return {"imageDetails": self.image_details}
+
+
+def test_ecr_guard_passes_registry_id_and_rejects_region_mismatch() -> None:
+    matching_ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}], region_name="us-east-1")
+    result = verify_archival_ecr_image(matching_ecr, VALID_ECR_IMAGE)
+    assert result["archival_tags"] == [CAMPAIGN_ARCHIVAL_TAG]
+    assert matching_ecr.calls == [
+        {
+            "registryId": "994254241749",
+            "repositoryName": "gutibm",
+            "imageIds": [{"imageDigest": f"sha256:{VALID_DIGEST_HEX}"}],
+        }
+    ]
+
+    wrong_region_ecr = FakeECR(image_details=[{"imageTags": [CAMPAIGN_ARCHIVAL_TAG]}], region_name="us-west-2")
+    with pytest.raises(ValueError, match="does not match image region"):
+        verify_archival_ecr_image(wrong_region_ecr, VALID_ECR_IMAGE)
+    assert wrong_region_ecr.calls == []
 
 
 @pytest.mark.parametrize(
@@ -281,7 +306,13 @@ def test_ecr_guard_accepts_valid_archival_tags(tags: list[str], expected_archiva
         "all_tags": tags,
         "archival_tags": expected_archival,
     }
-    assert ecr.calls == [{"repositoryName": "gutibm", "imageIds": [{"imageDigest": f"sha256:{VALID_DIGEST_HEX}"}]}]
+    assert ecr.calls == [
+        {
+            "registryId": "994254241749",
+            "repositoryName": "gutibm",
+            "imageIds": [{"imageDigest": f"sha256:{VALID_DIGEST_HEX}"}],
+        }
+    ]
 
 
 def test_submit_canary_verify_image_revision_enforces_archival_guard(monkeypatch: pytest.MonkeyPatch) -> None:

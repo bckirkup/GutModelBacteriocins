@@ -22,8 +22,7 @@ ARCHIVAL_TAG_RE = re.compile(
 )
 
 
-def parse_canonical_ecr_image(image: str) -> tuple[str, str]:
-    """Validate canonical digest-only ECR image URI and return (repository, digest)."""
+def _parse_canonical_ecr_parts(image: str) -> tuple[str, str, str, str]:
     if not isinstance(image, str):
         raise TypeError(f"ECR image reference must be a string, got {type(image).__name__}")
     match = CANONICAL_ECR_IMAGE_RE.fullmatch(image)
@@ -32,10 +31,33 @@ def parse_canonical_ecr_image(image: str) -> tuple[str, str]:
             f"ECR image reference must be a canonical digest-only URI "
             f"(<account>.dkr.ecr.<region>.amazonaws.com/<repo>@sha256:<64-hex>): {image!r}"
         )
-    return match.group("repository"), match.group("digest")
+    return (
+        match.group("account"),
+        match.group("region"),
+        match.group("repository"),
+        match.group("digest"),
+    )
 
 
-def _describe_ecr_image(ecr: Any, repository: str, digest: str, image: str) -> dict[str, Any]:
+def parse_canonical_ecr_image(image: str) -> tuple[str, str]:
+    """Validate canonical digest-only ECR image URI and return (repository, digest)."""
+    _, _, repository, digest = _parse_canonical_ecr_parts(image)
+    return repository, digest
+
+
+def _describe_ecr_image(
+    ecr: Any,
+    account: str,
+    region: str,
+    repository: str,
+    digest: str,
+    image: str,
+) -> dict[str, Any]:
+    client_region = getattr(getattr(ecr, "meta", None), "region_name", None)
+    if isinstance(client_region, str) and client_region and client_region != region:
+        raise ValueError(
+            f"ECR client region {client_region!r} does not match image region {region!r} for {image}"
+        )
     try:
         from botocore.exceptions import BotoCoreError, ClientError
 
@@ -44,6 +66,7 @@ def _describe_ecr_image(ecr: Any, repository: str, digest: str, image: str) -> d
         aws_errors = ()
     try:
         return ecr.describe_images(
+            registryId=account,
             repositoryName=repository,
             imageIds=[{"imageDigest": digest}],
         )
@@ -53,8 +76,8 @@ def _describe_ecr_image(ecr: Any, repository: str, digest: str, image: str) -> d
 
 def verify_archival_ecr_image(ecr: Any, image: str) -> dict[str, Any]:
     """Fail-closed validation that ``image`` is a live ECR digest with an archival tag."""
-    repository, digest = parse_canonical_ecr_image(image)
-    response = _describe_ecr_image(ecr, repository, digest, image)
+    account, region, repository, digest = _parse_canonical_ecr_parts(image)
+    response = _describe_ecr_image(ecr, account, region, repository, digest, image)
     details = response.get("imageDetails", [])
     if len(details) != 1:
         raise ValueError(
