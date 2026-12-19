@@ -34,7 +34,7 @@ DEFAULT_CACHE = Path("/home/ubuntu/tmp/core_v2_partial188_cache")
 SUMMARY_JSON = ROOT / "PROPHAGE_CORE_V2_PARTIAL_188_SUMMARY.json"
 PER_ARM_CSV = ROOT / "PROPHAGE_CORE_V2_PARTIAL_188_PER_ARM.csv"
 READOUT_MD = ROOT / "PROPHAGE_CORE_V2_PARTIAL_188_READOUT.md"
-EXTRACTION_VERSION = 8
+EXTRACTION_VERSION = 9
 SEED_BASE = 20261211
 EXPECTED_BUCKET_OWNER = "994254241749"
 MAX_BATCH_ARRAY_SIZE = 10_000
@@ -265,6 +265,17 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
                 "cumulative_sos_nuclease_cross_induction_rate",
                 "cumulative_sos_ros_rate",
                 "cumulative_sos_rate_total",
+                "cumulative_sos_eligible_bacterium_seconds",
+                "cumulative_sos_basal_expected_events",
+                "cumulative_sos_post_division_expected_events",
+                "cumulative_sos_nuclease_cross_expected_events",
+                "cumulative_sos_ros_expected_events",
+                "cumulative_sos_expected_events_total",
+                "cumulative_prophage_spontaneous_expected_events",
+                "cumulative_prophage_nuclease_expected_events",
+                "cumulative_prophage_ros_expected_events",
+                "cumulative_prophage_exogenous_expected_events",
+                "cumulative_prophage_expected_events_total",
                 "cumulative_mortality_colicin",
                 "cumulative_mortality_lysis",
                 "cumulative_mortality_cdi",
@@ -365,14 +376,57 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
     final_log_pt = safe_log10_ratio(float(final["n_type1"]), float(final["n_type2"]))
     final_log_ct = safe_log10_ratio(float(final["n_type3"]), float(final["n_type2"]))
     exposure_denominator = max(bacterium_seconds, 1e-300)
+    inducible_denominator = max(inducible_seconds, 1e-300)
     bio_dt = float(resolved_config.get("bio_dt", 60.0) or 60.0)
     configured_sos_basal_rate = float(resolved_config.get("sos_basal_rate", 1.0e-6) or 0.0)
     cumulative_sos_basal_rate = float(final.get("cumulative_sos_basal_rate", 0.0) or 0.0)
-    sos_exposure_seconds = (
-        cumulative_sos_basal_rate * bio_dt / configured_sos_basal_rate
-        if configured_sos_basal_rate > 0.0 else 0.0
-    )
+    explicit_sos_exposure = float(final.get("cumulative_sos_eligible_bacterium_seconds", 0.0) or 0.0)
+    has_expected_event_telemetry = explicit_sos_exposure > 0.0
+    if has_expected_event_telemetry:
+        sos_exposure_seconds = explicit_sos_exposure
+        sos_basal_expected = float(final.get("cumulative_sos_basal_expected_events", 0.0) or 0.0)
+        sos_post_div_expected = float(final.get("cumulative_sos_post_division_expected_events", 0.0) or 0.0)
+        sos_nuclease_expected = float(final.get("cumulative_sos_nuclease_cross_expected_events", 0.0) or 0.0)
+        sos_ros_expected = float(final.get("cumulative_sos_ros_expected_events", 0.0) or 0.0)
+    else:
+        sos_exposure_seconds = (
+            cumulative_sos_basal_rate * bio_dt / configured_sos_basal_rate
+            if configured_sos_basal_rate > 0.0 else 0.0
+        )
+        sos_basal_expected = cumulative_sos_basal_rate * bio_dt
+        sos_post_div_expected = float(final.get("cumulative_sos_post_division_rate", 0.0) or 0.0) * bio_dt
+        sos_nuclease_expected = float(final.get("cumulative_sos_nuclease_cross_induction_rate", 0.0) or 0.0) * bio_dt
+        sos_ros_expected = float(final.get("cumulative_sos_ros_rate", 0.0) or 0.0) * bio_dt
     sos_exposure_denominator = max(sos_exposure_seconds, 1e-300)
+    has_prophage_expected_telemetry = any(
+        final.get(key) is not None
+        for key in (
+            "cumulative_prophage_spontaneous_expected_events",
+            "cumulative_prophage_nuclease_expected_events",
+            "cumulative_prophage_ros_expected_events",
+            "cumulative_prophage_exogenous_expected_events",
+        )
+    )
+    prophage_spont_expected = float(final.get("cumulative_prophage_spontaneous_expected_events", 0.0) or 0.0)
+    prophage_nuc_expected = float(final.get("cumulative_prophage_nuclease_expected_events", 0.0) or 0.0)
+    prophage_ros_expected = float(final.get("cumulative_prophage_ros_expected_events", 0.0) or 0.0)
+    prophage_exo_expected = float(final.get("cumulative_prophage_exogenous_expected_events", 0.0) or 0.0)
+    if has_prophage_expected_telemetry:
+        prophage_total_expected = (
+            prophage_spont_expected + prophage_nuc_expected
+            + prophage_ros_expected + prophage_exo_expected
+        )
+        prophage_spont_mean_hazard = prophage_spont_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_nuc_mean_hazard = prophage_nuc_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_ros_mean_hazard = prophage_ros_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_exo_mean_hazard = prophage_exo_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+        prophage_total_mean_hazard = prophage_total_expected / inducible_denominator if inducible_seconds > 0.0 else 0.0
+    else:
+        prophage_spont_mean_hazard = None
+        prophage_nuc_mean_hazard = None
+        prophage_ros_mean_hazard = None
+        prophage_exo_mean_hazard = None
+        prophage_total_mean_hazard = None
     row = {
         "summary_row_count": len(series),
         "first_summary_step": first["step"],
@@ -470,15 +524,20 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
         "prophage_inducible_exposure_bacterium_seconds": inducible_seconds,
         "prophage_hazard_community_per_s": inductions / exposure_denominator,
         "prophage_hazard_community_per_day": inductions / exposure_denominator * 86400.0,
-        "prophage_hazard_inducible_per_s": inductions / max(inducible_seconds, 1e-300),
-        "prophage_hazard_inducible_per_day": inductions / max(inducible_seconds, 1e-300) * 86400.0,
+        "prophage_hazard_inducible_per_s": inductions / inducible_denominator,
+        "prophage_hazard_inducible_per_day": inductions / inducible_denominator * 86400.0,
+        "prophage_spontaneous_mean_hazard_per_s": prophage_spont_mean_hazard,
+        "prophage_nuclease_mean_hazard_per_s": prophage_nuc_mean_hazard,
+        "prophage_ros_mean_hazard_per_s": prophage_ros_mean_hazard,
+        "prophage_exogenous_mean_hazard_per_s": prophage_exo_mean_hazard,
+        "prophage_total_mean_hazard_per_s": prophage_total_mean_hazard,
         "sos_eligible_exposure_bacterium_seconds": sos_exposure_seconds,
         "sos_realized_hazard_per_s": sos_inductions / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
         "sos_realized_hazard_per_day": sos_inductions / sos_exposure_denominator * 86400.0 if sos_exposure_seconds > 0.0 else 0.0,
-        "sos_basal_mean_hazard_per_s": cumulative_sos_basal_rate * bio_dt / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
-        "sos_post_division_mean_hazard_per_s": float(final.get("cumulative_sos_post_division_rate", 0.0) or 0.0) * bio_dt / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
-        "sos_nuclease_cross_mean_hazard_per_s": float(final.get("cumulative_sos_nuclease_cross_induction_rate", 0.0) or 0.0) * bio_dt / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
-        "sos_ros_mean_hazard_per_s": float(final.get("cumulative_sos_ros_rate", 0.0) or 0.0) * bio_dt / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
+        "sos_basal_mean_hazard_per_s": sos_basal_expected / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
+        "sos_post_division_mean_hazard_per_s": sos_post_div_expected / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
+        "sos_nuclease_cross_mean_hazard_per_s": sos_nuclease_expected / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
+        "sos_ros_mean_hazard_per_s": sos_ros_expected / sos_exposure_denominator if sos_exposure_seconds > 0.0 else 0.0,
         "series": series,
     }
     row["sos_total_mean_hazard_per_s"] = sum(float(row[key]) for key in [

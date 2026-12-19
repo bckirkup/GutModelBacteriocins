@@ -1002,7 +1002,7 @@ void test_cross_rank_agent_toxin_sampling() {
     BacteriocinConfig bacteriocin_cfg;
     bacteriocin_cfg.sos_basal_rate = 0.0;
     bacteriocin_cfg.sos_lysis_prob = 0.0;
-    bacteriocin_cfg.sos_cross_induction_rate = 1.0e9;
+    bacteriocin_cfg.sos_cross_induction_rate_per_occ = 1.0e9;
     FixBacteriocin bacteriocin_fix(sim, bacteriocin_cfg);
     bacteriocin_fix.compute(60.0);
     assert(sim.agents()[0].state == PhenoState::NORMAL);

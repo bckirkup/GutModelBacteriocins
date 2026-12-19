@@ -63,6 +63,23 @@ struct ReceptorConfig {
   Real corrinoid_analog_kd_ratio = 1.0;
 };
 
+struct ReceptorOccupancyResult {
+  Real ligand_conc = 0.0;
+  Real occupancy = 0.0;
+  Real immunity_factor = 1.0;
+  Real shielded_occupancy = 0.0;
+};
+
+// Shared competitive TBDT receptor occupancy helper used by FixReceptor,
+// FixProphage, and FixBacteriocin.
+[[nodiscard]] ReceptorOccupancyResult compute_competitive_receptor_occupancy(
+    const Simulation& sim,
+    const ReceptorConfig& rcfg,
+    const Agent& agent,
+    ReceptorType target,
+    Real toxin_conc,
+    bool nuclease_only_immunity = false);
+
 class FixReceptor : public Fix {
  public:
   FixReceptor(Simulation& sim, const ReceptorConfig& cfg);

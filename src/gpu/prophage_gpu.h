@@ -18,11 +18,13 @@ class ChemicalFieldGpu;
 class Domain;
 struct ProphageConfig;
 
-// Compute per-agent Hill induction probabilities on GPU.
+// Compute per-agent four-channel induction probabilities on GPU.
 // Returns false when CUDA is unavailable or inactive (caller falls back to CPU).
 bool gpu_compute_prophage_induction_probs(
     const AgentPoolGpu& agents,
-    const std::vector<double>& damage_signals,
+    const std::vector<double>& theta_nuc,
+    const std::vector<double>& h_ros,
+    const std::vector<double>& h_exo,
     const ProphageConfig& cfg,
     double dt,
     std::vector<double>& induction_probs_out);

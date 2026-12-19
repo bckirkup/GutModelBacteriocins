@@ -48,8 +48,11 @@ struct BacteriocinConfig {
   // Microcin continuous secretion penalty on mu_max
   Real microcin_mu_penalty  = 0.03;    // 3%
 
-  // Nuclease colicin cross-induction (provoker mechanism)
-  Real sos_cross_induction_rate = 1.0e3;  // 1/s per mol/m³ nuclease toxin
+  // Nuclease colicin cross-induction (provoker mechanism, occupancy-coupled):
+  //   rate += sos_cross_induction_rate_per_occ * shielded_occupancy (1/s)
+  // Default 5.0e-4 s^-1 matches the legacy B12-free small-signal ColE2 slope
+  // (1.0e3 s^-1/(mol/m^3) * Kd_ColE 5.0e-7 mol/m^3) while saturating smoothly.
+  Real sos_cross_induction_rate_per_occ = 5.0e-4;  // 1/s per occupied receptor
 
   // Opt-in single-cell lysis-gating sensitivity controls. The shipped values
   // preserve the legacy synchronous five-minute SOS lysis timer exactly.

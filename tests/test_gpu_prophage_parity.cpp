@@ -5,13 +5,16 @@
 #include "fix_prophage.h"
 #include "gpu_test_support.h"
 #include "input_parser.h"
+#include "prophage_gpu.h"
 #include "simulation.h"
 #include "species_names.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 using namespace gutibm;
 
@@ -37,7 +40,7 @@ SimulationConfig make_parity_config(bool gpu_enabled) {
   cfg.advection.crypts_enabled = false;
   cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
   cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
-  cfg.fixes.bacteriocin.sos_cross_induction_rate = 0.0;
+  cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = 0.0;
   cfg.enabled_fixes = {"prophage"};
 
   cfg.prophage.enabled = true;
@@ -141,6 +144,67 @@ int main() {
     }
   }
   assert(gpu_cryptic == 40);
+
+  // Expected-event telemetry parity across all four hazard channels
+  assert(std::abs(cpu_ev.prophage_spontaneous_expected_events
+                  - gpu_ev.prophage_spontaneous_expected_events) <= 1.0e-12);
+  assert(std::abs(cpu_ev.prophage_nuclease_expected_events
+                  - gpu_ev.prophage_nuclease_expected_events) <= 1.0e-12);
+  assert(std::abs(cpu_ev.prophage_ros_expected_events
+                  - gpu_ev.prophage_ros_expected_events) <= 1.0e-12);
+  assert(std::abs(cpu_ev.prophage_exogenous_expected_events
+                  - gpu_ev.prophage_exogenous_expected_events) <= 1.0e-12);
+
+  // Direct CUDA kernel parity for separate (theta_nuc, h_ros, h_exo) channels:
+  // CPU vs Tesla T4 probability agreement <= 1e-12 across all regimes.
+  {
+    const Int n = gpu_sim.agents().size();
+    std::vector theta_nuc(static_cast<size_t>(n), 0.0);
+    std::vector h_ros(static_cast<size_t>(n), 0.0);
+    std::vector h_exo(static_cast<size_t>(n), 0.0);
+    const ProphageConfig& pcfg = gpu_sim.config().prophage;
+    constexpr double kDt = 60.0;
+    constexpr std::array<double, 6> theta_samples = {0.0, 0.005, 0.1, 0.5, 0.99, 1.8};
+    constexpr std::array<double, 4> ros_samples = {0.0, 1.0e-6, 5.0e-5, 2.0e-3};
+    constexpr std::array<double, 4> exo_samples = {0.0, 5.0e-7, 1.0e-6, 5.0e-6};
+    for (Int i = 0; i < n; ++i) {
+      const auto idx = static_cast<size_t>(i);
+      const double th = theta_samples[idx % 6];
+      const double ros_rate = ros_samples[idx % 4];
+      const double d_exo = exo_samples[idx % 4];
+      const ProphageHazardBreakdown bd =
+          evaluate_prophage_hazard_breakdown(th, ros_rate, d_exo, pcfg);
+      theta_nuc[idx] = bd.theta_nuc;
+      h_ros[idx] = bd.h_ros;
+      h_exo[idx] = bd.h_exogenous;
+    }
+    std::vector<double> gpu_probs;
+    gpu_sim.agents_gpu().sync_from_host(gpu_sim.agents());
+    const bool ran_gpu = gpu_compute_prophage_induction_probs(
+        gpu_sim.agents_gpu(), theta_nuc, h_ros, h_exo, pcfg, kDt, gpu_probs);
+    assert(ran_gpu);
+    assert(static_cast<Int>(gpu_probs.size()) == n);
+    double max_abs_diff = 0.0;
+    for (Int i = 0; i < n; ++i) {
+      const auto idx = static_cast<size_t>(i);
+      const Agent& a = gpu_sim.agents()[i];
+      double cpu_p = 0.0;
+      if (!a.flags.is_ghost && a.state != PhenoState::DEAD
+          && a.state != PhenoState::SOS_INDUCED
+          && a.flags.has_inducible_prophage && !a.flags.prophage_induced) {
+        const ProphageHazardBreakdown bd = evaluate_prophage_hazard_breakdown(
+            theta_nuc[idx], h_ros[idx], 0.0, pcfg);
+        const double h_total = bd.h_spontaneous + bd.h_nuclease
+            + h_ros[idx] + h_exo[idx];
+        cpu_p = std::clamp(
+            h_total > 0.0 ? -std::expm1(-h_total * kDt) : 0.0, 0.0, 1.0);
+      }
+      max_abs_diff = std::max(max_abs_diff, std::abs(gpu_probs[idx] - cpu_p));
+    }
+    assert(max_abs_diff <= 1.0e-12);
+    std::cout << "  Four-channel CUDA kernel parity: PASSED (max_abs_diff="
+              << max_abs_diff << ")\n";
+  }
 
   std::cout << "  CPU vs GPU prophage parity: PASSED (inductions="
             << gpu_ev.prophage_inductions << ", conversions="

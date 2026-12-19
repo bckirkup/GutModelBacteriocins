@@ -803,10 +803,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     check_nonneg("prophage.k_spont", pp.k_spont);
     check_nonneg("prophage.k_max_damage", pp.k_max_damage);
     check_pos("prophage.K_damage", pp.K_damage);
+    check_pos("prophage.K_occ_nuclease", pp.K_occ_nuclease);
     check_pos("prophage.hill_n", pp.hill_n);
     check_nonneg("prophage.damage_stimulus", pp.damage_stimulus);
     check_nonneg("prophage.nuclease_damage_weight", pp.nuclease_damage_weight);
-    check_nonneg("prophage.ros_damage_weight", pp.ros_damage_weight);
+    check_nonneg("prophage.ros_hazard_scale", pp.ros_hazard_scale);
     check_nonneg("prophage.lysis_delay_s", pp.lysis_delay_s);
     check_nonneg("prophage.virion_burst_size", pp.virion_burst_size);
     check_nonneg("prophage.D_virion", pp.D_virion);
@@ -1664,7 +1665,18 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
   }
   if (key == "sos_basal_rate")       { cfg.fixes.bacteriocin.sos_basal_rate = parse_config_real(key, val); return true; }
   if (key == "sos_cross_induction_rate") {
-    cfg.fixes.bacteriocin.sos_cross_induction_rate = parse_config_real(key, val);
+    throw ConfigError(
+        "legacy config key 'bacteriocin.sos_cross_induction_rate' (1/s per "
+        "mol/m^3) is no longer supported; migrate to occupancy-coupled "
+        "'bacteriocin.sos_cross_induction_rate_per_occ' (1/s, default 5.0e-4)");
+  }
+  if (key == "sos_cross_induction_rate_per_occ") {
+    const Real rate = parse_config_real(key, val);
+    if (!std::isfinite(rate) || rate < 0.0) {
+      throw ConfigError("config key '" + std::string(key)
+                        + "' must be a finite non-negative real");
+    }
+    cfg.fixes.bacteriocin.sos_cross_induction_rate_per_occ = rate;
     return true;
   }
   if (key == "D_free_colicin") {
@@ -1710,11 +1722,12 @@ bool apply_chemical_key(SimulationConfig& cfg, std::string_view key, const std::
 }
 
 constexpr std::string_view kBacteriocinPrefix = "bacteriocin.";
-constexpr std::array<std::string_view, 11> kBacteriocinChemicalKeys = {
+constexpr std::array<std::string_view, 12> kBacteriocinChemicalKeys = {
     "sos_lysis_prob",
     "D_free_colicin",
     "sos_basal_rate",
     "sos_cross_induction_rate",
+    "sos_cross_induction_rate_per_occ",
     "burst_release_tau",
     "microcin_mu_penalty",
     "sos_lysis_delay_mean_s",
@@ -2713,6 +2726,9 @@ bool apply_prophage_key(SimulationConfig& cfg, std::string_view key,
   if (key == "prophage.K_damage") {
     cfg.prophage.K_damage = parse_config_real(key, val); return true;
   }
+  if (key == "prophage.K_occ_nuclease") {
+    cfg.prophage.K_occ_nuclease = parse_config_real(key, val); return true;
+  }
   if (key == "prophage.hill_n") {
     cfg.prophage.hill_n = parse_config_real(key, val); return true;
   }
@@ -2723,7 +2739,14 @@ bool apply_prophage_key(SimulationConfig& cfg, std::string_view key,
     cfg.prophage.nuclease_damage_weight = parse_config_real(key, val); return true;
   }
   if (key == "prophage.ros_damage_weight") {
-    cfg.prophage.ros_damage_weight = parse_config_real(key, val); return true;
+    throw ConfigError(
+        "legacy config key 'prophage.ros_damage_weight' is no longer supported "
+        "because ROS induction is now a linear hazard channel (1/s) separated "
+        "from dimensionless Hill inputs; migrate to 'prophage.ros_hazard_scale' "
+        "(default 1.0)");
+  }
+  if (key == "prophage.ros_hazard_scale") {
+    cfg.prophage.ros_hazard_scale = parse_config_real(key, val); return true;
   }
   if (key == "prophage.lysis_delay_s") {
     cfg.prophage.lysis_delay_s = parse_config_real(key, val); return true;

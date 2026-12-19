@@ -113,7 +113,7 @@ def test_prepare_generates_carriage_matched_and_non_btub_controls(
             assert strains[1]["plasmids"] == []
             assert cfg["kill_rate_colicin"] == pytest.approx(0.0)
             assert cfg["kill_rate_microcin"] == pytest.approx(0.0)
-            assert cfg["sos_cross_induction_rate"] == pytest.approx(0.0)
+            assert cfg["sos_cross_induction_rate_per_occ"] == pytest.approx(0.0)
         elif treatment == "immunity_null":
             assert strains[0]["plasmids"] == ["ColE2"]
             assert strains[1]["plasmids"] == ["ColE2"]

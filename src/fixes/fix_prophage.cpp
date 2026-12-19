@@ -4,6 +4,7 @@
 
 #include "fix_prophage.h"
 #include "fix_bacteriocin.h"
+#include "fix_receptor.h"
 #include "prophage_gpu.h"
 #include "simulation.h"
 #include "species_names.h"
@@ -57,23 +58,36 @@ bool agent_eligible_for_induction(const Agent& agent) {
       && !agent.flags.prophage_induced;
 }
 
+Real hill_hazard_channel(Real x, Real k_half, Real k_max, Real hill_n) {
+  if (x <= 0.0 || k_max <= 0.0 || hill_n <= 0.0) return 0.0;
+  if (k_half <= 0.0) return k_max;
+  const Real ratio = k_half / x;
+  const Real denom = 1.0 + std::pow(ratio, hill_n);
+  return (std::isfinite(denom) && denom > 0.0) ? (k_max / denom) : 0.0;
+}
+
 }  // namespace
+
+ProphageHazardBreakdown evaluate_prophage_hazard_breakdown(
+    Real theta_nuc, Real ros_rate_per_s, Real d_exo,
+    const ProphageConfig& cfg) {
+  ProphageHazardBreakdown out;
+  const Real clamped_theta = std::max(theta_nuc, 0.0);
+  const Real clamped_ros = std::max(ros_rate_per_s, 0.0);
+  const Real clamped_exo = std::max(d_exo, 0.0);
+  out.theta_nuc = clamped_theta;
+  out.h_spontaneous = std::max(cfg.k_spont, 0.0);
+  out.h_nuclease = hill_hazard_channel(
+      clamped_theta, cfg.K_occ_nuclease, cfg.k_max_damage, cfg.hill_n);
+  out.h_ros = std::max(cfg.ros_hazard_scale, 0.0) * clamped_ros;
+  out.h_exogenous = hill_hazard_channel(
+      clamped_exo, cfg.K_damage, cfg.k_max_damage, cfg.hill_n);
+  return out;
+}
 
 Real prophage_hill_induction_hazard(Real damage_signal,
                                     const ProphageConfig& cfg) {
-  Real hazard = std::max(cfg.k_spont, 0.0);
-  if (damage_signal > 0.0 && cfg.k_max_damage > 0.0 && cfg.hill_n > 0.0) {
-    if (cfg.K_damage <= 0.0) {
-      hazard += cfg.k_max_damage;
-    } else {
-      const Real ratio = cfg.K_damage / damage_signal;
-      const Real denom = 1.0 + std::pow(ratio, cfg.hill_n);
-      if (std::isfinite(denom) && denom > 0.0) {
-        hazard += cfg.k_max_damage / denom;
-      }
-    }
-  }
-  return hazard;
+  return evaluate_prophage_hazard_breakdown(0.0, 0.0, damage_signal, cfg).total();
 }
 
 Int prophage_adsorption_receptor_index(const ProphageConfig& cfg) {
@@ -90,34 +104,24 @@ FixProphage::FixProphage(Simulation& sim, const ProphageConfig& cfg)
 
 void FixProphage::init() { /* no-op: configuration is read at construction */ }
 
-Real FixProphage::compute_damage_signal(const Agent& agent,
-                                        Int agent_index) const {
-  Real nuclease_signal = 0.0;
+ProphageHazardBreakdown FixProphage::compute_hazard_breakdown(
+    const Agent& agent, Int agent_index) const {
+  Real theta_nuc = 0.0;
   if (cfg_.nuclease_damage_weight > 0.0) {
+    const auto& rcfg = sim_.config().fixes.receptor;
     for (const ReceptorType target : species::BACTERIOCIN_RECEPTOR_TARGETS) {
       const Real conc = sim_.qssa().sampled_nuclease_conc(agent_index, target);
       if (conc <= 0.0) continue;
-      Real immunity_factor = 1.0;
-      for (const auto& bi : agent.genome.bi_loci) {
-        if (bi.target != target || !bi.is_nuclease) continue;
-        const Real candidate =
-            sim_.config().fixes.receptor.immunity_factor
-            * bi.immunity_binding_affinity;
-        immunity_factor = std::min(immunity_factor, candidate);
-      }
-      const Real expr =
-          std::max(agent.receptor_expr[to_underlying(target)], 0.0);
-      nuclease_signal += conc * expr * immunity_factor;
+      const ReceptorOccupancyResult occ = compute_competitive_receptor_occupancy(
+          sim_, rcfg, agent, target, conc, true);
+      theta_nuc += occ.shielded_occupancy;
     }
+    theta_nuc *= cfg_.nuclease_damage_weight;
   }
 
-  const Real ros_signal = cfg_.ros_damage_weight > 0.0
-      ? std::max(sim_.ros_induction_rate(agent), 0.0)
-      : 0.0;
-
-  return std::max(cfg_.damage_stimulus, 0.0)
-      + cfg_.nuclease_damage_weight * nuclease_signal
-      + cfg_.ros_damage_weight * ros_signal;
+  const Real ros_rate = std::max(sim_.ros_induction_rate(agent), 0.0);
+  const Real d_exo = std::max(cfg_.damage_stimulus, 0.0);
+  return evaluate_prophage_hazard_breakdown(theta_nuc, ros_rate, d_exo, cfg_);
 }
 
 void FixProphage::compute(Real dt) {
@@ -181,14 +185,22 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
   const Int n = agents.size();
   if (n <= 0) return;
 
-  std::vector damage_signals(static_cast<size_t>(n), 0.0);
+  std::vector<ProphageHazardBreakdown> breakdowns(static_cast<size_t>(n));
+  std::vector theta_nuc(static_cast<size_t>(n), 0.0);
+  std::vector h_ros(static_cast<size_t>(n), 0.0);
+  std::vector h_exo(static_cast<size_t>(n), 0.0);
   #ifdef GUTIBM_OPENMP
   #pragma omp parallel for schedule(static)
   #endif
   for (Int i = 0; i < n; ++i) {
     const Agent& a = agents[i];
     if (!agent_eligible_for_induction(a)) continue;
-    damage_signals[static_cast<size_t>(i)] = compute_damage_signal(a, i);
+    const ProphageHazardBreakdown bd = compute_hazard_breakdown(a, i);
+    const auto idx = static_cast<size_t>(i);
+    breakdowns[idx] = bd;
+    theta_nuc[idx] = bd.theta_nuc;
+    h_ros[idx] = bd.h_ros;
+    h_exo[idx] = bd.h_exogenous;
   }
 
   std::vector induction_probs(static_cast<size_t>(n), 0.0);
@@ -196,7 +208,7 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
   if (sim_.gpu_active()) {
     sim_.agents_gpu().sync_from_host(agents);
     gpu_ok = gpu_compute_prophage_induction_probs(
-        sim_.agents_gpu(), damage_signals, cfg_, dt, induction_probs);
+        sim_.agents_gpu(), theta_nuc, h_ros, h_exo, cfg_, dt, induction_probs);
   }
 
   if (!gpu_ok) {
@@ -205,20 +217,27 @@ void FixProphage::run_hill_induction(Int i_virion, Real cell_vol, Real dt) {
     #endif
     for (Int i = 0; i < n; ++i) {
       if (const Agent& a = agents[i]; !agent_eligible_for_induction(a)) continue;
-      const Real h = prophage_hill_induction_hazard(
-          damage_signals[static_cast<size_t>(i)], cfg_);
+      const Real h = breakdowns[static_cast<size_t>(i)].total();
       const Real p = h > 0.0 ? -std::expm1(-h * dt) : 0.0;
       induction_probs[static_cast<size_t>(i)] = std::clamp(p, 0.0, 1.0);
     }
   }
 
   auto& rng = sim_.rng();
+  auto& ev = sim_.step_events();
   for (Int i = 0; i < n; ++i) {
     Agent& a = agents[i];
     if (!agent_eligible_for_induction(a)) continue;
-    const Real p_ind = induction_probs[static_cast<size_t>(i)];
+    const auto idx = static_cast<size_t>(i);
+    const ProphageHazardBreakdown& bd = breakdowns[idx];
+    ev.prophage_spontaneous_expected_events += bd.h_spontaneous * dt;
+    ev.prophage_nuclease_expected_events += bd.h_nuclease * dt;
+    ev.prophage_ros_expected_events += bd.h_ros * dt;
+    ev.prophage_exogenous_expected_events += bd.h_exogenous * dt;
+
+    const Real p_ind = induction_probs[idx];
     if (p_ind > 0.0 && rng.bernoulli(p_ind)) {
-      sim_.step_events().prophage_inductions++;
+      ev.prophage_inductions++;
       if (cfg_.lysis_delay_s <= 0.0) {
         lyse_induced_agent(a, i_virion, cell_vol, dt);
       } else {

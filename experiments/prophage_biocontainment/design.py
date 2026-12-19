@@ -401,7 +401,7 @@ def build_factorial_config(
         "hill_n": 2.0,
         "damage_stimulus": 0.0,
         "nuclease_damage_weight": 1.0 if prophage_dnase_damage else 0.0,
-        "ros_damage_weight": 1.0,
+        "ros_hazard_scale": 1.0,
         "lysis_delay_s": 0.0,
         "virion_burst_size": 12.1,
         "D_virion": 4.0e-12,
@@ -415,7 +415,7 @@ def build_factorial_config(
     if toxin["kill_null"]:
         cfg["kill_rate_colicin"] = 0.0
         cfg["kill_rate_microcin"] = 0.0
-        cfg["sos_cross_induction_rate"] = 0.0
+        cfg["sos_cross_induction_rate_per_occ"] = 0.0
     cfg["initial_strains"] = strain_block(producer_state, toxin_arm, community)
     if local_diagnostic:
         for strain in cfg["initial_strains"]:
@@ -499,7 +499,7 @@ def build_stress_probe_config(*, stress_name: str, seed: int) -> tuple[dict[str,
             "hill_n": 2.0,
             "damage_stimulus": 1.0e-3,
             "nuclease_damage_weight": 0.0,
-            "ros_damage_weight": 0.0,
+            "ros_hazard_scale": 0.0,
             "lysis_delay_s": 0.0,
             "virion_burst_size": 12.1,
             "D_virion": 4.0e-12,

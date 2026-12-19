@@ -72,6 +72,16 @@ struct StepEvents {
   Real sos_post_division_rate = 0.0;
   Real sos_nuclease_cross_induction_rate = 0.0;
   Real sos_ros_rate = 0.0;
+  // Post-gate, dt-weighted expected-event accumulators and explicit exposure denominator
+  Real sos_eligible_bacterium_seconds = 0.0;
+  Real sos_basal_expected_events = 0.0;
+  Real sos_post_division_expected_events = 0.0;
+  Real sos_nuclease_cross_expected_events = 0.0;
+  Real sos_ros_expected_events = 0.0;
+  Real prophage_spontaneous_expected_events = 0.0;
+  Real prophage_nuclease_expected_events = 0.0;
+  Real prophage_ros_expected_events = 0.0;
+  Real prophage_exogenous_expected_events = 0.0;
 
   void record_division(Int agent_type) {
     ++divisions;
@@ -124,6 +134,15 @@ struct StepEvents {
     sos_post_division_rate += other.sos_post_division_rate;
     sos_nuclease_cross_induction_rate += other.sos_nuclease_cross_induction_rate;
     sos_ros_rate += other.sos_ros_rate;
+    sos_eligible_bacterium_seconds += other.sos_eligible_bacterium_seconds;
+    sos_basal_expected_events += other.sos_basal_expected_events;
+    sos_post_division_expected_events += other.sos_post_division_expected_events;
+    sos_nuclease_cross_expected_events += other.sos_nuclease_cross_expected_events;
+    sos_ros_expected_events += other.sos_ros_expected_events;
+    prophage_spontaneous_expected_events += other.prophage_spontaneous_expected_events;
+    prophage_nuclease_expected_events += other.prophage_nuclease_expected_events;
+    prophage_ros_expected_events += other.prophage_ros_expected_events;
+    prophage_exogenous_expected_events += other.prophage_exogenous_expected_events;
   }
 
   void reset() { *this = StepEvents{}; }

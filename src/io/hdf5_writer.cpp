@@ -1333,6 +1333,32 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_rate("sos_rate_total", events.sos_basal_rate
       + events.sos_post_division_rate
       + events.sos_nuclease_cross_induction_rate + events.sos_ros_rate);
+  write_rate("sos_eligible_bacterium_seconds",
+             events.sos_eligible_bacterium_seconds);
+  write_rate("sos_basal_expected_events", events.sos_basal_expected_events);
+  write_rate("sos_post_division_expected_events",
+             events.sos_post_division_expected_events);
+  write_rate("sos_nuclease_cross_expected_events",
+             events.sos_nuclease_cross_expected_events);
+  write_rate("sos_ros_expected_events", events.sos_ros_expected_events);
+  write_rate("sos_expected_events_total",
+             events.sos_basal_expected_events
+                 + events.sos_post_division_expected_events
+                 + events.sos_nuclease_cross_expected_events
+                 + events.sos_ros_expected_events);
+  write_rate("prophage_spontaneous_expected_events",
+             events.prophage_spontaneous_expected_events);
+  write_rate("prophage_nuclease_expected_events",
+             events.prophage_nuclease_expected_events);
+  write_rate("prophage_ros_expected_events",
+             events.prophage_ros_expected_events);
+  write_rate("prophage_exogenous_expected_events",
+             events.prophage_exogenous_expected_events);
+  write_rate("prophage_expected_events_total",
+             events.prophage_spontaneous_expected_events
+                 + events.prophage_nuclease_expected_events
+                 + events.prophage_ros_expected_events
+                 + events.prophage_exogenous_expected_events);
 
   StepEvents cumulative = sim.cumulative_events();
   cumulative.add(events);
@@ -1389,6 +1415,34 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
       + cumulative.sos_post_division_rate
       + cumulative.sos_nuclease_cross_induction_rate
       + cumulative.sos_ros_rate);
+  write_rate("cumulative_sos_eligible_bacterium_seconds",
+             cumulative.sos_eligible_bacterium_seconds);
+  write_rate("cumulative_sos_basal_expected_events",
+             cumulative.sos_basal_expected_events);
+  write_rate("cumulative_sos_post_division_expected_events",
+             cumulative.sos_post_division_expected_events);
+  write_rate("cumulative_sos_nuclease_cross_expected_events",
+             cumulative.sos_nuclease_cross_expected_events);
+  write_rate("cumulative_sos_ros_expected_events",
+             cumulative.sos_ros_expected_events);
+  write_rate("cumulative_sos_expected_events_total",
+             cumulative.sos_basal_expected_events
+                 + cumulative.sos_post_division_expected_events
+                 + cumulative.sos_nuclease_cross_expected_events
+                 + cumulative.sos_ros_expected_events);
+  write_rate("cumulative_prophage_spontaneous_expected_events",
+             cumulative.prophage_spontaneous_expected_events);
+  write_rate("cumulative_prophage_nuclease_expected_events",
+             cumulative.prophage_nuclease_expected_events);
+  write_rate("cumulative_prophage_ros_expected_events",
+             cumulative.prophage_ros_expected_events);
+  write_rate("cumulative_prophage_exogenous_expected_events",
+             cumulative.prophage_exogenous_expected_events);
+  write_rate("cumulative_prophage_expected_events_total",
+             cumulative.prophage_spontaneous_expected_events
+                 + cumulative.prophage_nuclease_expected_events
+                 + cumulative.prophage_ros_expected_events
+                 + cumulative.prophage_exogenous_expected_events);
 
   const int32_t interval_start_step = sim.event_window_start_step();
   const int32_t interval_end_step = step;

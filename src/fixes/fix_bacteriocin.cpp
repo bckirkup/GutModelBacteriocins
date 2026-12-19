@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_bacteriocin.h"
+#include "fix_receptor.h"
 #include "simulation.h"
 #include "species_names.h"
 #include "qssa_solver.h"
@@ -213,22 +214,32 @@ void FixBacteriocin::check_sos_induction(Agent& agent, Real dt,
   // Funded metabolism commits respiratory oxygen in post_chemistry, while
   // this fix runs during biology; funded ROS therefore intentionally uses the
   // previous step's committed rate.
-  const Real ros_rate = sim_.ros_induction_rate(agent);
-  sim_.step_events().sos_basal_rate += basal_rate;
-  sim_.step_events().sos_post_division_rate += post_division_rate;
-  sim_.step_events().sos_nuclease_cross_induction_rate += nuclease_rate;
-  sim_.step_events().sos_ros_rate += ros_rate;
-  Real rate_total = basal_rate;
+  const Real ros_rate = std::max(sim_.ros_induction_rate(agent), 0.0);
+  auto& ev = sim_.step_events();
+  ev.sos_basal_rate += basal_rate;
+  ev.sos_post_division_rate += post_division_rate;
+  ev.sos_nuclease_cross_induction_rate += nuclease_rate;
+  ev.sos_ros_rate += ros_rate;
 
-  rate_total += post_division_rate;
-  rate_total += nuclease_rate;
-  rate_total += ros_rate;
-
+  Real growth_gate = 1.0;
   if (cfg_.sos_growth_gate_exponent > 0.0) {
     const Real growth_fraction = std::clamp(
         agent.mu_realized / std::max(agent.mu_max, 1.0e-12), 0.0, 1.0);
-    rate_total *= std::pow(growth_fraction, cfg_.sos_growth_gate_exponent);
+    growth_gate = std::pow(growth_fraction, cfg_.sos_growth_gate_exponent);
   }
+
+  const Real gated_basal = basal_rate * growth_gate;
+  const Real gated_post_div = post_division_rate * growth_gate;
+  const Real gated_nuclease = nuclease_rate * growth_gate;
+  const Real gated_ros = ros_rate * growth_gate;
+  const Real rate_total =
+      gated_basal + gated_post_div + gated_nuclease + gated_ros;
+
+  ev.sos_eligible_bacterium_seconds += dt;
+  ev.sos_basal_expected_events += gated_basal * dt;
+  ev.sos_post_division_expected_events += gated_post_div * dt;
+  ev.sos_nuclease_cross_expected_events += gated_nuclease * dt;
+  ev.sos_ros_expected_events += gated_ros * dt;
 
   const Real p_sos = forced_division_induction
       ? 1.0
@@ -251,20 +262,16 @@ void FixBacteriocin::check_sos_induction(Agent& agent, Real dt,
 
 Real FixBacteriocin::nuclease_cross_induction_rate(
     const Agent& agent, Int agent_index) const {
+  if (cfg_.sos_cross_induction_rate_per_occ <= 0.0) return 0.0;
   Real rate = 0.0;
+  const auto& rcfg = sim_.config().fixes.receptor;
   for (const ReceptorType target :
        species::BACTERIOCIN_RECEPTOR_TARGETS) {
-    Real immunity_factor = 1.0;
-    for (const auto& bi : agent.genome.bi_loci) {
-      if (bi.target != target) continue;
-      const Real candidate =
-          sim_.config().fixes.receptor.immunity_factor
-          * bi.immunity_binding_affinity;
-      immunity_factor = std::min(immunity_factor, candidate);
-    }
-    rate += cfg_.sos_cross_induction_rate
-        * sim_.qssa().sampled_nuclease_conc(agent_index, target)
-        * immunity_factor;
+    const Real conc = sim_.qssa().sampled_nuclease_conc(agent_index, target);
+    if (conc <= 0.0) continue;
+    const ReceptorOccupancyResult occ = compute_competitive_receptor_occupancy(
+        sim_, rcfg, agent, target, conc, false);
+    rate += cfg_.sos_cross_induction_rate_per_occ * occ.shielded_occupancy;
   }
   return rate;
 }

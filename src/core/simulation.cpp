@@ -945,7 +945,7 @@ void Simulation::prepare_step_events_for_summary() {
       event_ledger_.summary_events.divisions_by_type[static_cast<size_t>(i)] =
           global[static_cast<size_t>(15 + i)];
     }
-    const std::array<Real, 9> local_rates = {
+    const std::array<Real, 18> local_rates = {
         event_ledger_.step_events.sos_basal_rate,
         event_ledger_.step_events.sos_post_division_rate,
         event_ledger_.step_events.sos_nuclease_cross_induction_rate,
@@ -954,8 +954,17 @@ void Simulation::prepare_step_events_for_summary() {
         event_ledger_.step_events.virions_adsorbed,
         event_ledger_.step_events.virions_decayed,
         event_ledger_.step_events.prophage_bacterium_seconds,
-        event_ledger_.step_events.prophage_inducible_bacterium_seconds};
-    std::array<Real, 9> global_rates{};
+        event_ledger_.step_events.prophage_inducible_bacterium_seconds,
+        event_ledger_.step_events.sos_eligible_bacterium_seconds,
+        event_ledger_.step_events.sos_basal_expected_events,
+        event_ledger_.step_events.sos_post_division_expected_events,
+        event_ledger_.step_events.sos_nuclease_cross_expected_events,
+        event_ledger_.step_events.sos_ros_expected_events,
+        event_ledger_.step_events.prophage_spontaneous_expected_events,
+        event_ledger_.step_events.prophage_nuclease_expected_events,
+        event_ledger_.step_events.prophage_ros_expected_events,
+        event_ledger_.step_events.prophage_exogenous_expected_events};
+    std::array<Real, 18> global_rates{};
     MPI_Allreduce(local_rates.data(), global_rates.data(),
                   static_cast<int>(local_rates.size()), MPI_DOUBLE, MPI_SUM,
                   MPI_COMM_WORLD);
@@ -970,6 +979,22 @@ void Simulation::prepare_step_events_for_summary() {
     event_ledger_.summary_events.prophage_bacterium_seconds = global_rates[7];
     event_ledger_.summary_events.prophage_inducible_bacterium_seconds =
         global_rates[8];
+    event_ledger_.summary_events.sos_eligible_bacterium_seconds =
+        global_rates[9];
+    event_ledger_.summary_events.sos_basal_expected_events = global_rates[10];
+    event_ledger_.summary_events.sos_post_division_expected_events =
+        global_rates[11];
+    event_ledger_.summary_events.sos_nuclease_cross_expected_events =
+        global_rates[12];
+    event_ledger_.summary_events.sos_ros_expected_events = global_rates[13];
+    event_ledger_.summary_events.prophage_spontaneous_expected_events =
+        global_rates[14];
+    event_ledger_.summary_events.prophage_nuclease_expected_events =
+        global_rates[15];
+    event_ledger_.summary_events.prophage_ros_expected_events =
+        global_rates[16];
+    event_ledger_.summary_events.prophage_exogenous_expected_events =
+        global_rates[17];
     event_ledger_.summary_events.refresh_prophage_daily_rate();
   }
 #endif
@@ -2414,7 +2439,7 @@ void Simulation::step(Real dt) {
 bool Simulation::bacteriocin_fields_have_consumers() const {
   return cfg_.fixes.receptor.kill_rate_colicin > 0.0
       || cfg_.fixes.receptor.kill_rate_microcin > 0.0
-      || cfg_.fixes.bacteriocin.sos_cross_induction_rate > 0.0
+      || cfg_.fixes.bacteriocin.sos_cross_induction_rate_per_occ > 0.0
       || (cfg_.prophage.enabled && cfg_.prophage.nuclease_damage_weight > 0.0)
       || cfg_.hdf5.schedule.grid > 0;
 }
