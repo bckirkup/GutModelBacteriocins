@@ -15,6 +15,7 @@
 #define GUTIBM_LAYER3_CONFIG_H
 
 #include "types.h"
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -30,6 +31,52 @@ enum class RegionKind : Int {
 };
 constexpr Int kRegionCount = 3;
 const char* region_name(RegionKind r);
+
+// Harmonized Option B / Track B / Track C Layer-2 -> Layer-3 interface types
+// (PR-A5).
+enum class DepositStratum : uint8_t {
+  Outer = 0,        // Default physical luminal deposition (barrier applied via alpha_in)
+  InnerDirect = 1,  // Barrier-bypassing / invasive test mode only
+};
+[[nodiscard]] const char* deposit_stratum_name(DepositStratum s);
+
+struct StratumObservables {
+  Real inner_cells = 0.0;
+  Real outer_cells = 0.0;
+  Real pool_cells = 0.0;
+  Real inner_density_per_mm2 = 0.0;
+  Real outer_density_per_mm2 = 0.0;
+  Real outer_to_inner_vol_ratio = 0.0;
+  Real inner_occupancy_frac = 0.0;
+  Real outer_occupancy_frac = 0.0;
+};
+
+struct RegionMicroEcologyExport {
+  std::string region_name;
+  Real segment_area_mm2 = 0.0;
+  Real inner_thickness_um = 100.0;
+  Real outer_thickness_um = 50.0;
+  StratumObservables strata;
+  std::vector<Real> cells_by_strain;
+  std::vector<Real> cells_by_lineage;
+  std::vector<uint8_t> guild_id_by_strain;
+  Real shed_to_lumen_rate_per_s = 0.0;
+  Real pool_reseed_rate_per_s = 0.0;
+  Real colicin_kill_rate_per_s = 0.0;
+  Real sos_lysis_rate_per_s = 0.0;
+  std::string patch_table_version;
+  uint64_t max_negative_o2_excursions = 0;
+};
+
+struct LumenBoundaryState {
+  Real carbon_conc_mol_m3 = 0.0;
+  Real ligand_b12_mol_m3 = 1.0e-9;
+  Real ligand_iron_mol_m3 = 5.0e-5;
+  Real transit_dilution_per_s = 0.0;
+  Real external_arrival_rate_per_s = 0.0;
+  std::vector<Real> arrival_strain_weights;
+  DepositStratum deposit_stratum = DepositStratum::Outer;
+};
 
 // One row of the Layer-3 axial profile. Each field is a value read
 // off the SPEC13_MULTISCALE table (piecewise-constant interpolation —
@@ -93,7 +140,24 @@ struct Layer3RegionConfig {
   // protected Crypt/inner-mucus refuge access, not the exposed outer-mucus
   // niche represented by SPEC13.
   Real mucus_accessibility = 0.5;
+  // Option B (PR-A5) decoupled smooth mucus barrier and luminal boundary
+  // defaults. Negative sentinels (-1.0) inherit legacy mucus_accessibility.
+  Real inner_penetration = -1.0;
+  Real outer_retention = -1.0;
+  DepositStratum deposit_stratum = DepositStratum::Outer;
+  Real ligand_b12_mol_m3 = 1.0e-9;
+  Real ligand_iron_mol_m3 = 5.0e-5;
+  // Explicit-override tracking so global defaults never erase regional
+  // overrides regardless of JSON key ordering (including overrides back to
+  // built-in default numeric values).
+  bool has_inner_penetration = false;
+  bool has_outer_retention = false;
+  bool has_deposit_stratum = false;
+  bool has_ligand_b12 = false;
+  bool has_ligand_iron = false;
 };
+
+using RegionConfig = Layer3RegionConfig;
 
 struct Layer3Config;
 
@@ -208,6 +272,23 @@ struct Layer3Config {
   std::string checkpoint_file;        // HDF5 checkpoint path; empty disables
   Int checkpoint_interval_steps = 0;  // 0 = no periodic checkpoint
   bool checkpoint_final = false;      // write checkpoint at run end
+
+  // Option B (PR-A5) harmonized Layer-2 -> Layer-3 contract knobs (opt-in).
+  bool use_patch_table_v2 = false;
+  std::string patch_table_v2_path;
+  bool allow_reference_patch_table_v2 = false;
+  bool use_dualzone_150um_stratum = false;
+  std::vector<uint8_t> guild_id_by_strain;
+  DepositStratum deposit_stratum = DepositStratum::Outer;
+  Real ligand_b12_mol_m3 = 1.0e-9;
+  Real ligand_iron_mol_m3 = 5.0e-5;
+  Real inner_penetration = -1.0;
+  Real outer_retention = -1.0;
+  bool has_inner_penetration = false;
+  bool has_outer_retention = false;
+  bool has_deposit_stratum = false;
+  bool has_ligand_b12 = false;
+  bool has_ligand_iron = false;
 };
 
 }  // namespace gutibm

@@ -20,6 +20,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <array>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -173,22 +174,59 @@ inline double read_scalar_f64(hid_t fid, const char* name) {
   return v;
 }
 
+inline double read_scalar_f64_opt(hid_t fid, const std::string& name,
+                                  double fallback) {
+  if (H5Lexists(fid, name.c_str(), H5P_DEFAULT) <= 0) {
+    return fallback;
+  }
+  return read_scalar_f64(fid, name.c_str());
+}
+
 template <typename T>
-std::vector<T> read_vec(hid_t fid, const char* name, hid_t type) {
+std::vector<T> read_vec_1d_checked(hid_t fid, const char* name, hid_t type,
+                                   size_t max_elems) {
   hid_t ds = H5Dopen2(fid, name, H5P_DEFAULT);
   if (ds < 0) {
     throw HDF5Error(std::string("checkpoint missing dataset: ") + name);
   }
   hid_t space = H5Dget_space(ds);
-  hsize_t dims[1] = {0};
-  H5Sget_simple_extent_dims(space, dims, nullptr);
-  std::vector<T> v(dims[0]);
-  if (dims[0] > 0) {
-    H5Dread(ds, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, v.data());
+  if (space < 0) {
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint cannot read dataspace: ") + name);
+  }
+  if (const int ndims = H5Sget_simple_extent_ndims(space); ndims != 1) {
+    H5Sclose(space);
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint expected 1D dataset: ") + name);
+  }
+  std::array<hsize_t, 1> dims{0};
+  if (H5Sget_simple_extent_dims(space, dims.data(), nullptr) != 1) {
+    H5Sclose(space);
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint cannot read 1D extent: ") + name);
+  }
+  if (dims[0] > static_cast<hsize_t>(max_elems)) {
+    H5Sclose(space);
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint dataset exceeds max elements: ") +
+                    name);
+  }
+  std::vector<T> v(static_cast<size_t>(dims[0]));
+  if (dims[0] > 0 &&
+      H5Dread(ds, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, v.data()) < 0) {
+    H5Sclose(space);
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint failed reading dataset: ") + name);
   }
   H5Sclose(space);
   H5Dclose(ds);
   return v;
+}
+
+template <typename T>
+std::vector<T> read_vec(hid_t fid, const char* name, hid_t type) {
+  return read_vec_1d_checked<T>(fid, name, type,
+                                static_cast<size_t>(1ULL << 29));
 }
 
 inline std::vector<std::string> read_str_vec(hid_t fid,

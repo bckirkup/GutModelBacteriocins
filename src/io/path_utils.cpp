@@ -103,6 +103,25 @@ std::string temp_directory() {
   return validate_temp_directory(dir);
 }
 
+struct TempTemplate {
+  std::string validated_dir;
+  std::vector<char> buf;
+};
+
+TempTemplate make_temp_template(const std::string& dir,
+                                const std::string& prefix) {
+  validate_path_syntax(prefix);
+  const std::string validated_dir = validate_temp_directory(fs::path(dir));
+  std::string pattern = validated_dir;
+  if (!pattern.empty() && pattern.back() != '/') pattern += '/';
+  pattern += prefix;
+  pattern += "XXXXXX";
+
+  std::vector buf(pattern.begin(), pattern.end());
+  buf.push_back('\0');
+  return {validated_dir, std::move(buf)};
+}
+
 }  // namespace
 
 void validate_path_syntax(const std::string& path) {
@@ -135,9 +154,12 @@ std::string validate_input_file_path(const std::string& path) {
 }
 
 void validate_output_file_path(const std::string& path) {
-  validate_path_syntax(path);
+  validate_output_file_path(fs::path(path));
+}
 
-  const fs::path p(path);
+void validate_output_file_path(const fs::path& p) {
+  validate_path_syntax(p.string());
+
   const fs::path parent = parent_directory_for(p);
 
   if (!fs::exists(parent)) {
@@ -152,35 +174,50 @@ void validate_output_file_path(const std::string& path) {
   if (fs::exists(p)) {
     const fs::file_status status = fs::symlink_status(p);
     if (fs::is_symlink(status)) {
-      throw PathError("refusing to overwrite symlink: " + path);
+      throw PathError("refusing to overwrite symlink: " + p.string());
     }
     if (!fs::is_regular_file(status) && !fs::is_regular_file(p)) {
-      throw PathError("output path exists and is not a regular file: " + path);
+      throw PathError("output path exists and is not a regular file: " +
+                      p.string());
     }
   }
 }
 
-std::string secure_temp_file(const std::string& prefix) {
-  validate_path_syntax(prefix);
-
-  const std::string dir = temp_directory();
-  std::string pattern = dir;
-  if (!pattern.empty() && pattern.back() != '/') pattern += '/';
-  pattern += prefix;
-  pattern += "XXXXXX";
-
-  std::vector<char> buf(pattern.begin(), pattern.end());
-  buf.push_back('\0');
+std::string secure_temp_file_in(const std::string& dir,
+                                const std::string& prefix) {
+  auto [validated_dir, buf] = make_temp_template(dir, prefix);
 
   const int fd = mkstemp(buf.data());
   if (fd < 0) {
     throw PathError(
-        std::string("failed to create secure temporary file in ") + dir +
-        ": " + std::strerror(errno));
+        std::string("failed to create secure temporary file in ") +
+        validated_dir + ": " + std::strerror(errno));
   }
+  (void)fchmod(fd, S_IRUSR | S_IWUSR);
   close(fd);
 
   return std::string(buf.data());
+}
+
+std::string secure_temp_dir_in(const std::string& dir,
+                               const std::string& prefix) {
+  auto [validated_dir, buf] = make_temp_template(dir, prefix);
+
+  if (mkdtemp(buf.data()) == nullptr) {
+    throw PathError(
+        std::string("failed to create secure temporary directory in ") +
+        validated_dir + ": " + std::strerror(errno));
+  }
+  (void)chmod(buf.data(), S_IRWXU);
+  return std::string(buf.data());
+}
+
+std::string secure_temp_file(const std::string& prefix) {
+  return secure_temp_file_in(temp_directory(), prefix);
+}
+
+std::string secure_temp_dir(const std::string& prefix) {
+  return secure_temp_dir_in(temp_directory(), prefix);
 }
 
 std::string resolve_test_h5_path(const char* env_var, const std::string& tag) {
@@ -188,7 +225,7 @@ std::string resolve_test_h5_path(const char* env_var, const std::string& tag) {
 
   if (env_var) {
     if (const char* env_path = std::getenv(env_var); env_path && env_path[0] != '\0') {
-      validate_output_file_path(env_path);
+      validate_output_file_path(std::string(env_path));
       return env_path;
     }
   }

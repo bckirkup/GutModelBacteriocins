@@ -221,11 +221,14 @@ gutibm_add_test(layer2_segment test_layer2_segment.cpp
   LABELS "unit"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 gutibm_add_test(patch_table_v2 test_patch_table_v2.cpp LABELS "unit")
+gutibm_add_test(layer2_lattice_colicin test_layer2_lattice_colicin.cpp LABELS "unit")
+gutibm_add_test(segment_microscopy_io test_segment_microscopy_io.cpp LABELS "unit")
 gutibm_add_test(layer2_reentry test_layer2_reentry.cpp LABELS "unit"
   SHARDS eligibility boundary_witness rejected_boundary)
 gutibm_add_test(layer3_chain test_layer3_chain.cpp
   LABELS "unit"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+gutibm_add_test(layer3_interface_contract test_layer3_interface_contract.cpp LABELS "unit")
 gutibm_add_test(counter_resume test_counter_resume.cpp LABELS "unit")
 gutibm_add_test(divisions_by_type test_divisions_by_type.cpp LABELS "unit;hdf5")
 gutibm_add_test(vbf_accounting test_vbf_accounting.cpp LABELS "unit")

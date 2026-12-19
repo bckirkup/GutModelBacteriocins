@@ -2208,7 +2208,8 @@ void HDF5Writer::finalize() {
 
 bool HDF5Writer::write_closed_restart(Simulation& sim, const std::string& path,
                                       Int step, Real time, Real dt,
-                                      bool preserve_event_counters) {
+                                      bool preserve_event_counters,
+                                      uint64_t min_free_bytes) {
 #ifndef GUTIBM_HDF5
   (void)sim;
   (void)path;
@@ -2216,6 +2217,7 @@ bool HDF5Writer::write_closed_restart(Simulation& sim, const std::string& path,
   (void)time;
   (void)dt;
   (void)preserve_event_counters;
+  (void)min_free_bytes;
   return false;
 #else
   namespace fs = std::filesystem;
@@ -2248,18 +2250,24 @@ bool HDF5Writer::write_closed_restart(Simulation& sim, const std::string& path,
   const auto nz = static_cast<std::uint64_t>(sim.domain().nz());
   const auto nspecies =
       static_cast<std::uint64_t>(std::max(sim.chemical_field().num_species(), 1));
-  const std::uint64_t uncompressed_est =
-      nx * ny * nz * nspecies * sizeof(double) + (64ULL << 20);
+  const std::uint64_t raw_grid_bytes =
+      nx * ny * nz * nspecies * sizeof(double);
+  const std::uint64_t fixed_pad =
+      std::min<std::uint64_t>(64ULL << 20, min_free_bytes);
+  const std::uint64_t uncompressed_est = raw_grid_bytes + fixed_pad;
   {
     std::error_code space_ec;
     const fs::path space_root =
         out.has_parent_path() ? out.parent_path() : fs::current_path();
     const fs::space_info si = fs::space(space_root, space_ec);
-    // Gzip shrinks sparse toxin fields a lot; still keep multi-GiB headroom for
-    // Stage-3 chemistry dumps on small container scratch volumes.
-    constexpr std::uint64_t kHeadroom = 1ULL << 30;
+    // Gzip shrinks sparse toxin fields a lot; keep proportional headroom while
+    // respecting caller-specified floors (2 GiB default for Stage-3 standalone
+    // dumps; smaller floor for embedded Layer-2 live-slot checkpoints).
+    const std::uint64_t headroom =
+        std::min<std::uint64_t>(1ULL << 30, min_free_bytes / 2);
     const std::uint64_t need =
-        std::max<std::uint64_t>((uncompressed_est / 4) + kHeadroom, 2ULL << 30);
+        std::max<std::uint64_t>((uncompressed_est / 4) + headroom,
+                                min_free_bytes);
     if (writer_rank && !space_ec && si.available < need) {
       std::cerr << "Warning: refusing restart write to '" << path
                 << "': only " << (si.available >> 20)
@@ -2304,9 +2312,18 @@ bool HDF5Writer::write_closed_restart(Simulation& sim, const std::string& path,
   const Real saved_window_start_time = sim.event_window_start_time();
   const auto saved_provenance = sim.kill_provenance();
   const auto saved_flux_accounting = sim.chemical_field().flux_accounting();
+  auto saved_bacteriocin = sim.snapshot_bacteriocin_output_state();
   sim.materialize_bacteriocin_fields_for_output();
+  if (preserve_event_counters) {
+    // Keep the materialized 3D toxin grid for write_grid_layer, while restoring
+    // pre-checkpoint bursts and cached agent-sampled nuclease/toxin fields so
+    // both the serialized checkpoint and the continuing live Simulation remain
+    // bit-identical to an uninterrupted run.
+    sim.restore_bacteriocin_sampled_state(saved_bacteriocin);
+  }
   writer.write_step(sim, step, time, dt);
   if (preserve_event_counters) {
+    sim.restore_bacteriocin_output_state(std::move(saved_bacteriocin));
     sim.step_events() = saved_step_events;
     sim.summary_events() = saved_summary_events;
     sim.cumulative_events() = saved_cumulative_events;

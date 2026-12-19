@@ -45,11 +45,16 @@ extern "C" {
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace gutibm {
+
+namespace layer2 {
+class PatchTableV2;
+}  // namespace layer2
 
 struct SimulationConfig;
 class Simulation;
@@ -71,6 +76,12 @@ struct Patch {
   bool disrupted = false;        // this step's contraction decision
   bool live = false;             // audit slot: stepped via Simulation
   RNG rng;
+  // Option B (PR-A3) 2D lattice coordinates and genotype-aware dual-stratum
+  // cell stocks (empty when genotype_aware_tabulated is inactive).
+  Int ix = 0;
+  Int iy = 0;
+  std::vector<Real> n_inner_by_strain;
+  std::vector<Real> n_outer_by_strain;
 };
 
 // A clonal or single-cell packet in luminal transit.
@@ -108,10 +119,10 @@ struct SegmentLedger {
   Int sos_lysis_deaths = 0;        // producer SOS/bacteriocin lysis deaths
   Int toxin_kill_deaths = 0;       // receptor colicin + CDI kill deaths
   Int prophage_lytic_deaths = 0;   // Spec 14 temperate prophage lytic deaths
-  Int pulse_washout = 0;           // cells flushed by scheduled layer2.pulses
-  Int pulse_deaths = 0;            // cells killed by scheduled layer2.pulses
+  Real pulse_washout = 0.0;        // cells flushed by scheduled layer2.pulses
+  Real pulse_deaths = 0.0;         // cells killed by scheduled layer2.pulses
 
-  [[nodiscard]] Int expected_stocks() const {
+  [[nodiscard]] Real expected_stocks() const {
     return initial_cells + births + external_arrivals - distal_losses -
            biological_deaths - pulse_washout - pulse_deaths;
   }
@@ -154,9 +165,56 @@ struct PulseEventRecord {
   Int pulse_index = -1;
   Int step = 0;
   Real time_s = 0.0;
-  Int washed_out = 0;
-  Int killed = 0;
+  Real washed_out = 0.0;
+  Real killed = 0.0;
   Int patches_affected = 0;
+};
+
+// Compact 2D patch-lattice snapshot record for PR-A4b binary snapshots.
+struct LatticePatchSnapshot {
+  uint16_t patch_id = 0;
+  uint8_t ix = 0;
+  uint8_t iy = 0;
+  uint8_t patch_type = 0;
+  uint16_t n_inner_c = 0;
+  uint16_t n_inner_s = 0;
+  uint16_t n_inner_r = 0;
+  uint16_t n_outer_c = 0;
+  uint16_t n_outer_s = 0;
+  uint16_t n_outer_r = 0;
+};
+
+// Area-normalized dual-stratum segment ecology summary for PR-A4b and PR-A5.
+struct SegmentEcologySummary {
+  Real inner_cells = 0.0;
+  Real outer_cells = 0.0;
+  Real pool_cells = 0.0;
+  Real segment_area_mm2 = 0.0;
+  Real inner_thickness_um = 0.0;
+  Real outer_thickness_um = 0.0;
+  Real inner_density_per_mm2 = 0.0;
+  Real outer_density_per_mm2 = 0.0;
+  Real outer_to_inner_vol_ratio = 0.0;
+  Real inner_occupancy_frac = 0.0;
+  Real outer_occupancy_frac = 0.0;
+  std::vector<Real> cells_by_strain;
+  Real cum_sos_lyses = 0.0;
+  Real cum_colicin_kills = 0.0;
+  Real delta_f_producer = 0.0;
+  Real max_ledger_rel_err = 0.0;
+  uint64_t max_negative_o2_excursions = 0;
+  std::string patch_table_version;
+};
+
+// Exact floating-point conservation ledger for genotype-aware dual-stratum mode.
+struct ContinuousSegmentLedger {
+  Real initial_cells = 0.0;
+  Real births = 0.0;
+  Real external_arrivals = 0.0;
+  Real washout = 0.0;
+  Real sos_lyses = 0.0;
+  Real colicin_kills = 0.0;
+  Real pool_exit = 0.0;
 };
 
 // Internal bookkeeping for a live audit slot.
@@ -209,6 +267,11 @@ class MucusSegment {
   // Test hook: permute the per-step patch iteration order. Under G3 the
   // trajectory must be identical for any permutation.
   void permute_patch_order_for_testing(const std::vector<Int>& order);
+  void set_patch_status_for_testing(Int patch_id, PatchStatus status);
+
+  // Test-only readback of the effective Layer-2 receptor-ligand concentration
+  // after Layer-3 region inheritance/override resolution.
+  [[nodiscard]] Real colicin_ligand_conc_mol_m3_for_testing() const;
 
   // Layer-3 coupling hooks (all inert in standalone Layer-2 runs).
   // Override the contraction frequency for subsequent steps (rate < 0
@@ -219,6 +282,10 @@ class MucusSegment {
   // cells still count as distal_losses at this ledger; the receiving
   // (luminal) ledger books the same cells as arrivals.
   void set_pool_exit_sink(std::function<void(std::vector<Agent>&&)> sink);
+  // Route continuous genotype-tabulated pool distal exits (cells by strain) to
+  // a caller (Layer-3 ColonicChain) instead of dropping them.
+  void set_continuous_pool_exit_sink(
+      std::function<void(const std::vector<Real>&)> sink);
   // Suppress standalone segment-level PopulationStop when an external luminal
   // compartment (Layer-3 ColonicChain) can re-colonize empty Active patches.
   void set_allow_empty_survival(bool allow) { allow_empty_survival_ = allow; }
@@ -264,6 +331,60 @@ class MucusSegment {
   }
   [[nodiscard]] SimulationConfig live_config_for(const Patch& patch) const;
   [[nodiscard]] bool ledger_closed() const;
+
+  // Decoupled smooth mucus barrier accessors (PR-A3).
+  [[nodiscard]] bool has_decoupled_mucus() const;
+  [[nodiscard]] Real effective_inner_penetration() const;
+  [[nodiscard]] Real effective_outer_retention() const;
+  [[nodiscard]] Real accessibility_penetration_scale() const;
+  [[nodiscard]] Real effective_disruption_prob(PatchType type) const;
+  [[nodiscard]] Real effective_single_cell_loss_per_s(PatchType type) const;
+  [[nodiscard]] Real effective_agent_loss_fraction(PatchType type) const;
+  [[nodiscard]] Real effective_reattach_prob_per_transit() const;
+  [[nodiscard]] Real effective_establish_prob_single() const;
+  [[nodiscard]] Real pool_exit_rate_scale() const;
+
+  // Genotype-aware dual-stratum tabulated patches, 2D lattice & PR-A4b/PR-A5
+  // read-only contracts (PR-A3).
+  [[nodiscard]] bool genotype_aware_tabulated_active() const {
+    return genotype_tabulated_active_;
+  }
+  [[nodiscard]] std::vector<LatticePatchSnapshot>
+  lattice_patch_snapshots() const;
+  [[nodiscard]] SegmentEcologySummary ecology_summary() const;
+  void deposit_to_outer_stratum(const std::vector<Real>& cells_by_strain);
+  void set_patch_strain_counts(Int patch_id,
+                               const std::vector<Real>& n_inner,
+                               const std::vector<Real>& n_outer);
+  void reset_ecology_baseline();
+  [[nodiscard]] Real f_producer() const;
+  [[nodiscard]] Real f_producer_initial() const { return f_producer_initial_; }
+  [[nodiscard]] Real delta_f_producer() const {
+    return f_producer() - f_producer_initial_;
+  }
+  [[nodiscard]] Real cum_sos_lyses() const { return cum_sos_lyses_; }
+  [[nodiscard]] Real cum_colicin_kills() const { return cum_colicin_kills_; }
+  [[nodiscard]] Real max_ledger_rel_err() const { return max_ledger_rel_err_; }
+  // Exact total mucosal cell stock (continuous inner/outer/pool + live slot
+  // living agents + discrete pool packets in genotype-aware mode; integer
+  // patch+pool cells in legacy mode).
+  [[nodiscard]] Real total_exact_mucosal_cells() const;
+  [[nodiscard]] const std::vector<Real>& pool_by_strain() const {
+    return pool_by_strain_;
+  }
+  [[nodiscard]] const std::vector<Real>& pool_single_by_strain() const {
+    return pool_single_by_strain_;
+  }
+  [[nodiscard]] const std::vector<Real>& pool_fragment_by_strain() const {
+    return pool_fragment_by_strain_;
+  }
+  [[nodiscard]] const std::vector<StrainColicinRole>& strain_roles() const {
+    return strain_roles_;
+  }
+  [[nodiscard]] Real live_shadow_parity_ratio() const;
+  [[nodiscard]] size_t live_slot_count() const;
+  [[nodiscard]] const Simulation* live_slot_simulation(size_t slot_idx) const;
+  [[nodiscard]] Int live_slot_patch_id(size_t slot_idx) const;
 
   // Checkpoint I/O (requires GUTIBM_HDF5; throws ConfigError otherwise).
   void write_checkpoint(const std::string& path) const;
@@ -312,8 +433,14 @@ class MucusSegment {
 #ifdef GUTIBM_HDF5
   // Prefixed group bodies used by write/init_from_checkpoint_group;
   // declared against hid_t so callers only pass the file and a path.
-  void write_state(hid_t fid, const std::string& prefix) const;
+  void write_state(hid_t fid, const std::string& prefix,
+                   const std::string& staging_dir) const;
   void read_state(hid_t fid, const std::string& prefix);
+  void read_checkpoint_header(hid_t fid, const std::string& prefix);
+  void read_checkpoint_patches(hid_t fid, const std::string& prefix);
+  void read_checkpoint_pool(hid_t fid, const std::string& prefix);
+  void read_checkpoint_history(hid_t fid, const std::string& prefix);
+  void read_checkpoint_pulses(hid_t fid, const std::string& prefix);
 #endif
 
   // helpers
@@ -323,14 +450,33 @@ class MucusSegment {
   // crypt-like retention; lower values restrict access to the protected
   // Crypt/inner-mucus refuge while exposed outer-mucus patches remain
   // anatomically accessible.
-  [[nodiscard]] Real accessibility_penetration_scale() const;
   [[nodiscard]] Real accessibility_shelter_weight() const;
-  [[nodiscard]] Real effective_disruption_prob(PatchType type) const;
-  [[nodiscard]] Real effective_single_cell_loss_per_s(PatchType type) const;
-  [[nodiscard]] Real effective_agent_loss_fraction(PatchType type) const;
-  [[nodiscard]] Real effective_reattach_prob_per_transit() const;
-  [[nodiscard]] Real effective_establish_prob_single() const;
-  [[nodiscard]] Real pool_exit_rate_scale() const;
+  [[nodiscard]] Real decoupled_exposed_shear_scale() const;
+
+  // Option B (PR-A3) genotype-aware dual-stratum & 2D lattice helpers
+  // implemented in segment_lattice.cpp.
+  void init_genotype_tabulated();
+  void seed_continuous_pool_from_packets(size_t n_strains);
+  void step_genotype_tabulated(Real dt);
+  void apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
+                                      Real& washed,
+                                      Real& killed);
+  [[nodiscard]] std::optional<size_t> strain_index_for_type(
+      Int strain_type) const noexcept;
+  [[nodiscard]] bool insert_agents_into_genotype_patch(
+      Patch& dest, const std::vector<Agent>& cells);
+  [[nodiscard]] bool is_population_extinct() const;
+  void reset_live_genotype_shadow_from_live(Int patch_id);
+  void audit_check_genotype();
+  void update_live_shadow_genotype(Int patch_id, Real dt);
+  [[nodiscard]] Real apply_genotype_pool_phase(
+      Real dt,
+      const std::vector<Real>& d_pool_single,
+      const std::vector<Real>& d_pool_fragment,
+      Int active_tabulated);
+  void step_live_slots_genotype(Real dt, Real contraction_rate_per_s);
+  [[nodiscard]] Real total_continuous_cells() const;
+  [[nodiscard]] uint64_t hash_genotype_state(uint64_t h) const;
   [[nodiscard]] Real reattachment_surface_scale() const;
   [[nodiscard]] Real patch_access_weight(PatchType type) const;
   [[nodiscard]] Int draw_target_patch(RNG& rng) const;
@@ -376,7 +522,24 @@ class MucusSegment {
   // Layer-3 coupling state (inert in standalone runs).
   Real contraction_rate_override_ = -1.0;  // <0 = use config value
   std::function<void(std::vector<Agent>&&)> pool_exit_sink_;
+  std::function<void(const std::vector<Real>&)> continuous_pool_exit_sink_;
   bool allow_empty_survival_ = false;
+
+  // Option B (PR-A3) genotype-aware dual-stratum & 2D lattice state.
+  bool genotype_tabulated_active_ = false;
+  std::unique_ptr<layer2::PatchTableV2> table_v2_;
+  std::string patch_table_version_;
+  std::vector<StrainColicinRole> strain_roles_;
+  std::vector<Real> pool_by_strain_;
+  std::vector<Real> pool_single_by_strain_;
+  std::vector<Real> pool_fragment_by_strain_;
+  ContinuousSegmentLedger cont_ledger_;
+  Real f_producer_initial_ = 0.0;
+  Real cum_sos_lyses_ = 0.0;
+  Real cum_colicin_kills_ = 0.0;
+  Real max_ledger_rel_err_ = 0.0;
+  std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>
+      live_genotype_shadows_;
 };
 
 }  // namespace gutibm
