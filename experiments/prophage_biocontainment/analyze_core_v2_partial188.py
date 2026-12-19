@@ -890,7 +890,7 @@ def render_readout(summary: dict[str, Any]) -> str:
     for species, audit in sorted(ir["species_reaction_clip_audit"].items()):
         if audit["positive_arm_count"]:
             boundary_ratio = audit.get("clip_over_abs_boundary_flux", {}).get("median")
-            ratio_text = f", median clip/|boundary flux| {fmt(boundary_ratio)}" if boundary_ratio is not None else ""
+            ratio_text = f", median clip-to-abs-boundary-flux ratio {fmt(boundary_ratio)}" if boundary_ratio is not None else ""
             unit = "count-equivalent" if species == "virion" else "mol"
             positive_species_clips.append(
                 f"{species}: {audit['positive_arm_count']}/188, max cumulative {fmt(audit['cumulative_final_max'])} {unit}{ratio_text}"

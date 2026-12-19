@@ -95,7 +95,7 @@ There are 60 vivo_core factor cells. 8 are complete at 20/20 seeds, 17 are parti
 | Final vivo_core Batch child statuses | {"FAILED": 1012, "SUCCEEDED": 188}; non-SUCCEEDED statuses reflect cancellation/image loss and are not biological failure evidence |
 | Carbon reaction-clipping closure | 0 arms with any cumulative carbon clip; max cumulative 0 mol |
 | Virion reaction-clipping closure | 159 arms with any cumulative virion-field clip; max cumulative 1.702e-13 count-equivalent, max relative to released virions 7.862e-18 |
-| Positive reaction-clipped species across the full nutrient ledger | siderophore: 188/188, max cumulative 3.514e-13 mol, median clip/|boundary flux| 0.8424; virion: 159/188, max cumulative 1.702e-13 count-equivalent |
+| Positive reaction-clipped species across the full nutrient ledger | siderophore: 188/188, max cumulative 3.514e-13 mol, median clip-to-abs-boundary-flux ratio 0.8424; virion: 159/188, max cumulative 1.702e-13 count-equivalent |
 | Population event-ledger residual | median 0 cells, IQR [0, 0], max absolute 0; positive means losses/removals missing from the available event counters after including prophage lytic kills |
 | Runtime per completed arm, summed Batch container-attempt wall clock (queue latency excluded) | median 0.3013 h, IQR [0.2814, 0.3196] h, min 0.2454 h, max 0.3296 h |
 | GPU-h in 188 completed outputs | 56.21 |
