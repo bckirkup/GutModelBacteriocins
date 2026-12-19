@@ -478,6 +478,30 @@ void test_luminal_dtn_auto_validation() {
     }
     require(threw, "negative oxygen luminal parameter must throw ConfigError");
   }
+
+  // 6. Enabling luminal_robin_enabled without a preset disables z_gradient_enabled
+  // so finish_replicated_diffusion does not overwrite the top Robin cell.
+  {
+    SimulationConfig cfg =
+        make_common_config(15.0e-6, 15.0e-6, 150.0e-6, 5.0e-6, 20260109ULL);
+    require(InputParser::apply_flat_key(cfg, "oxygen.enabled", "true"),
+            "failed to enable oxygen");
+    require(InputParser::apply_flat_key(cfg, "oxygen.luminal_robin_enabled",
+                                        "true"),
+            "failed to enable oxygen.luminal_robin_enabled");
+    require(InputParser::apply_flat_key(cfg, "oxygen.luminal_transfer_coeff",
+                                        "2.898275349237888e-5"),
+            "failed to set oxygen.luminal_transfer_coeff");
+    InputParser::finalize_config(cfg);
+    require(!cfg.oxygen_z_gradient_enabled,
+            "oxygen_z_gradient_enabled must be disabled when luminal_robin_enabled=true");
+    Simulation sim;
+    sim.init(cfg);
+    const Int i_o2 = sim.chemical_field().find(species::OXYGEN);
+    require(i_o2 >= 0, "oxygen species missing");
+    require(!sim.chemical_field().spec(i_o2).z_gradient_enabled,
+            "O2 ChemicalSpec::z_gradient_enabled must be false with luminal Robin");
+  }
   std::cout << "PASS: LuminalDtnAuto_Validation\n";
 }
 

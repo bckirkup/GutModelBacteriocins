@@ -1150,6 +1150,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         o2.luminal_transfer_coeff = k_auto;
       }
     }
+    if (o2.luminal_robin_enabled) {
+      // Top-face Robin outflow is incompatible with the z-gradient preservation
+      // pass, which enforces a zero-flux Neumann copy at z = L_z after diffusion.
+      c.oxygen_z_gradient_enabled = false;
+    }
     if (oxygen != nullptr) {
       oxygen->luminal_robin_enabled = o2.luminal_robin_enabled;
       oxygen->luminal_boundary_conc =
@@ -1157,6 +1162,9 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
       oxygen->luminal_transfer_coeff =
           o2.luminal_robin_enabled ? resolved_luminal_k : 0.0;
       oxygen->robin_face_extrapolated = o2.robin_face_extrapolated;
+      if (o2.luminal_robin_enabled) {
+        oxygen->z_gradient_enabled = false;
+      }
     }
   };
   if (const Int oxygen_idx = find_chemical_spec(cfg.chemicals, species::OXYGEN);
