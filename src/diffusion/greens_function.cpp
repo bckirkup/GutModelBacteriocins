@@ -413,10 +413,10 @@ Real GreensFunction::concentration_sealed(
     diag_->drift_envelope_evaluations.fetch_add(1);
   }
   const Real Q = params.source_rate;
-  const bool use_drift = params.drift_correction
-      || (params.drift_auto_dispatch && std::abs(flow[2]) > 0.0
-          && drift_exceeded);
-  if (use_drift) {
+  if (const bool use_drift = params.drift_correction
+          || (params.drift_auto_dispatch && std::abs(flow[2]) > 0.0
+              && drift_exceeded);
+      use_drift) {
     diag_->drift_modal_evaluations.fetch_add(1);
     if (kernel_evaluation_counting_enabled_) {
       int slot = 0;
@@ -521,9 +521,9 @@ Real GreensFunction::concentration_bounded(
   Real total = 0.0;
   if (use_drift && use_direct) {
     diag_->robin_direct_evaluations.fetch_add(1);
-    const Real threshold = effective_params.peclet_z_threshold >= 0.0
-        ? effective_params.peclet_z_threshold : neumann::kDriftEnvelopePeZ;
-    if (neumann::drift_envelope_exceeded(
+    if (const Real threshold = effective_params.peclet_z_threshold >= 0.0
+            ? effective_params.peclet_z_threshold : neumann::kDriftEnvelopePeZ;
+        neumann::drift_envelope_exceeded(
             flow[2], z_hi_ - z_lo_, d_eff, threshold)) {
       diag_->drift_envelope_evaluations.fetch_add(1);
     }

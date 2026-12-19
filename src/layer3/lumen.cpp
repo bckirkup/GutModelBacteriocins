@@ -129,7 +129,7 @@ LumenStepPlan LumenCompartment::compute(
                                           lin.exemplar.km.km_carbon) *
                     (1.0 - acid_block);
     const Real births = lin.count * (std::exp(mu * dt) - 1.0);
-    planned.push_back({id, &lin, mu, births});
+    planned.emplace_back(id, &lin, mu, births);
     growth_carbon_mol += births * lin.exemplar.biomass * carbon_cost;
     if (physio.carbon_maintenance_rate > 0.0 &&
         physio.anaerobic_maintenance_factor > 0.0) {
@@ -159,7 +159,7 @@ LumenStepPlan LumenCompartment::compute(
     const Real resident = grown - out;
     plan.resident[item.id] = resident;
     if (out > 0.0) {
-      plan.outflow.emplace(item.id, std::make_pair(out, lin.exemplar));
+      plan.outflow.try_emplace(item.id, out, lin.exemplar);
     }
     plan.births += births;
     plan.outflow_cells += out;
@@ -175,7 +175,7 @@ LumenStepPlan LumenCompartment::compute(
       const Real max_attempts_real = std::min<Real>(
           std::floor(resident),
           static_cast<Real>(std::numeric_limits<Int>::max()));
-      const Int max_attempts = static_cast<Int>(max_attempts_real);
+      const auto max_attempts = static_cast<Int>(max_attempts_real);
       const Real mean_attempts =
           std::min<Real>(p_attach_cell * resident, max_attempts_real);
       const Int attempts =

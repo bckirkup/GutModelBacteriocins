@@ -1,8 +1,11 @@
 #include "gpu_profile.h"
 
 #include <algorithm>
+#include <functional>
 #include <mutex>
 #include <ranges>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 
 namespace gutibm {
@@ -27,8 +30,19 @@ GpuTransferState& state() {
   return s;
 }
 
-std::unordered_map<std::string, GpuTransferSiteProfile>& site_profiles() {
-  static std::unordered_map<std::string, GpuTransferSiteProfile> profiles;
+struct TransparentStringHash {
+  using is_transparent = void;
+  std::size_t operator()(std::string_view value) const noexcept {
+    return std::hash<std::string_view>{}(value);
+  }
+};
+
+std::unordered_map<std::string, GpuTransferSiteProfile, TransparentStringHash,
+                   std::equal_to<>>&
+site_profiles() {
+  static std::unordered_map<std::string, GpuTransferSiteProfile,
+                            TransparentStringHash, std::equal_to<>>
+      profiles;
   return profiles;
 }
 

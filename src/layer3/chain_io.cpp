@@ -49,7 +49,7 @@ using namespace h5;
 
 namespace {
 
-const char* kTimeseriesHeader =
+const char* const kTimeseriesHeader =
     "step,time_s,region,occ_frac,patch_cells,pool_cells,"
     "births_cum,washout_cum,contraction_cum,edge_cum,reseeds_cum,"
     "distal_cum,external_cum,mean_cfu_ml,"
@@ -58,7 +58,7 @@ const char* kTimeseriesHeader =
     "stool_cum,deaths_cum,purged_cum,stocks,expected,ledger_ok,hapc";
 
 struct ScopedStagedCheckpoint {
-  std::string path;
+  std::filesystem::path path;
   bool committed = false;
 
   explicit ScopedStagedCheckpoint(const std::filesystem::path& checkpoint_path) {
@@ -85,10 +85,10 @@ std::string json_quote(const std::string& s) {
   out.push_back('"');
   for (const char ch : s) {
     switch (ch) {
-      case '"': out += "\\\""; break;
-      case '\\': out += "\\\\"; break;
-      case '\n': out += "\\n"; break;
-      case '\t': out += "\\t"; break;
+      case '"': out += R"(\")"; break;
+      case '\\': out += R"(\\)"; break;
+      case '\n': out += R"(\n)"; break;
+      case '\t': out += R"(\t)"; break;
       default: out += ch; break;
     }
   }
@@ -384,7 +384,7 @@ void LumenCompartment::read_state(hid_t fid, const std::string& prefix) {
   }
   lineages_.clear();
   for (int64_t i = 0; i < n; ++i) {
-    const size_t start = static_cast<size_t>(offsets[i]);
+    const auto start = static_cast<size_t>(offsets[i]);
     const size_t end = (i + 1 < n)
                            ? static_cast<size_t>(offsets[i + 1])
                            : blobs.size();
@@ -405,12 +405,13 @@ void ColonicChain::write_checkpoint(const std::filesystem::path& path) const {
   // partially written chain checkpoint, then publish it with one rename.
   for (Int r = 0; r < kRegionCount; ++r) {
     regions_[static_cast<size_t>(r)].segment->write_checkpoint_group(
-        staged.path, std::format("/regions/{}/segment", r), r == 0);
+        staged.path.string(), std::format("/regions/{}/segment", r), r == 0);
   }
   {
     FileGuard fg{H5Fopen(staged.path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT)};
     if (fg.f < 0) {
-      throw HDF5Error("cannot reopen layer3 checkpoint: " + staged.path);
+      throw HDF5Error(std::format("cannot reopen layer3 checkpoint: {}",
+                                  staged.path.string()));
     }
     write_scalar_i64(fg.f, "/format_version", 3);
     write_scalar_i64(fg.f, "/seed", static_cast<int64_t>(cfg_->seed));
@@ -457,7 +458,7 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
 
   FileGuard fg{H5Fopen(h5_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT)};
   if (fg.f < 0) {
-    throw HDF5Error("cannot open layer3 checkpoint: " + h5_file);
+    throw HDF5Error(std::format("cannot open layer3 checkpoint: {}", h5_file));
   }
   if (read_scalar_i64(fg.f, "/format_version") != 3) {
     throw HDF5Error(
@@ -473,7 +474,7 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
     RegionState& rs = regions_[i];
     const std::string base = "/regions/" + std::to_string(r);
 
-    SimulationConfig& rcfg = emplace_region_cfg(cfg, r);
+    const SimulationConfig& rcfg = emplace_region_cfg(cfg, r);
     rs.segment = std::make_unique<MucusSegment>();
     rs.segment->init_from_checkpoint_group(rcfg, h5_file,
                                            base + "/segment");

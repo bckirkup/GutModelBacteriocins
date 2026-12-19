@@ -30,6 +30,7 @@
 #include "agent.h"
 #include "layer2_config.h"
 #include "random.h"
+#include "simulation.h"
 #include "termination.h"
 #include "types.h"
 
@@ -39,6 +40,7 @@ extern "C" {
 }
 #endif
 
+#include <array>
 #include <cstdint>
 #include <deque>
 #include <fstream>
@@ -57,7 +59,6 @@ class PatchTableV2;
 }  // namespace layer2
 
 struct SimulationConfig;
-class Simulation;
 
 // One mucosal patch. `colonists` are real Agent objects so BI-locus
 // composition, lineage, and serialization are uniform between the pool
@@ -137,7 +138,7 @@ struct TypeObservables {
 };
 
 struct SegmentObservables {
-  TypeObservables per_type[kPatchTypeCount];
+  std::array<TypeObservables, kPatchTypeCount> per_type{};
   Real segment_mean_cfu_ml = 0.0;
   Real segment_cfu_cm2 = 0.0;
   Int pool_cells = 0;
@@ -307,11 +308,11 @@ class MucusSegment {
 
   // Read-only traversal of every live patch colonist (testing/audit
   // observability; no RNG draws).
-  void for_each_colonist(
-      const std::function<void(const Agent&)>& f) const;
+  template <typename Fn>
+  void for_each_colonist(Fn&& f) const;
   // Same traversal with the owning patch (per-patch strain censuses).
-  void for_each_patch_colonist(
-      const std::function<void(const Patch&, const Agent&)>& f) const;
+  template <typename Fn>
+  void for_each_patch_colonist(Fn&& f) const;
   [[nodiscard]] TerminationCause termination_cause() const {
     return termination_cause_;
   }
@@ -417,6 +418,7 @@ class MucusSegment {
   void contract_tabulated(Patch& patch, bool ledger);
   void washout_tabulated(Patch& patch, Real dt, bool ledger);
   void step_live(Patch& patch, Real dt);
+  void harvest_live_fragments(LivePatchState& st);
   void pool_phase(Real dt);
   void apply_pulses(Real dt);
   void apply_single_pulse(size_t pulse_idx, const Layer2Pulse& pulse,
@@ -541,6 +543,30 @@ class MucusSegment {
   std::map<Int, std::pair<std::vector<Real>, std::vector<Real>>>
       live_genotype_shadows_;
 };
+
+template <typename Fn>
+void MucusSegment::for_each_colonist(Fn&& f) const {
+  for_each_patch_colonist(
+      [&f](const Patch&, const Agent& a) { f(a); });
+}
+
+template <typename Fn>
+void MucusSegment::for_each_patch_colonist(Fn&& f) const {
+  for (const Patch& patch : patches_) {
+    if (patch.live) {
+      const auto it = live_.find(patch.id);
+      if (it == live_.end()) continue;
+      for (const Agent& a : it->second.sim->agents()) {
+        if (a.state == PhenoState::DEAD) continue;
+        f(patch, a);
+      }
+    } else {
+      for (const Agent& a : patch.colonists) {
+        f(patch, a);
+      }
+    }
+  }
+}
 
 }  // namespace gutibm
 

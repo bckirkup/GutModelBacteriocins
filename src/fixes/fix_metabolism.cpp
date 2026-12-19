@@ -245,8 +245,8 @@ GpuDeliverySupportCsr build_delivery_support_csr(
   if (radius <= 0.0 || agents.size() <= 0) return csr;
   csr.offsets.resize(static_cast<size_t>(agents.size()) + 1, 0);
   for (Int i = 0; i < agents.size(); ++i) {
-    const Agent& agent = agents[i];
-    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+    if (const Agent& agent = agents[i];
+        agent.state != PhenoState::DEAD && !agent.flags.is_ghost
         && agent.grid_cell >= 0) {
       const auto& support = support_lookup(agent);
       for (const Int global_cell : support) {
@@ -1614,8 +1614,8 @@ void FixMetabolism::commit_delivery_uptake(Real dt) {
     return;
   }
   const auto& chem = sim_.chemical_field();
-  const Int carbon = chem.find(species::CARBON);
-  if (!(carbon >= 0 && chem.spec(carbon).bulk_chemostat_mode)) {
+  if (const Int carbon = chem.find(species::CARBON);
+      !(carbon >= 0 && chem.spec(carbon).bulk_chemostat_mode)) {
     commit_delivery_carbon(dt, carbon);
   }
   const Int oxygen = chem.find(species::OXYGEN);

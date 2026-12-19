@@ -659,17 +659,18 @@ class JsonCursor {
   std::vector<PatchType> parse_pulse_patch_types() {
     const auto names = parse_string_array();
     std::vector<PatchType> out;
+    using enum PatchType;
     for (const auto& name : names) {
       if (name == "all") {
         out.clear();
         return out;
       }
       if (name == "crypt") {
-        out.push_back(PatchType::Crypt);
+        out.push_back(Crypt);
       } else if (name == "exposed_proximal" || name == "proximal") {
-        out.push_back(PatchType::ExposedProximal);
+        out.push_back(ExposedProximal);
       } else if (name == "exposed_distal" || name == "distal") {
-        out.push_back(PatchType::ExposedDistal);
+        out.push_back(ExposedDistal);
       } else {
         throw ConfigError("unknown patch_type in layer2.pulses: " + name);
       }

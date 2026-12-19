@@ -1384,7 +1384,7 @@ std::string format_memory_guard_diagnostic(
   }
   if (!input.slab_mode && eff_nprocs > 1) {
     out << std::format(
-        ". Switching to \"chemistry_decomposition\": \"slab\" reduces node "
+        R"(. Switching to "chemistry_decomposition": "slab" reduces node )"
         "footprint to {:.2f} GiB/node ({:.2f} GiB/rank, {:.3f}x ~ 1/{} of "
         "replicated)",
         bytes_to_gib(fp.slab_bytes_per_node),
@@ -1393,10 +1393,10 @@ std::string format_memory_guard_diagnostic(
     if (decision.switch_to_slab) {
       out << " — auto_slab enabled; switching automatically to slab mode.";
     } else if (decision.should_throw) {
-      out << ". Set \"chemistry_decomposition\": \"slab\" (with "
-             "\"metabolism.delivery_far_field_radius\": 0.0 if needed), set "
-             "\"memory.replicated_oom_policy\": \"auto_slab\", or increase "
-             "\"memory.max_host_chemical_gb\" / node RAM.";
+      out << R"(. Set "chemistry_decomposition": "slab" (with )"
+             R"("metabolism.delivery_far_field_radius": 0.0 if needed), set )"
+             R"("memory.replicated_oom_policy": "auto_slab", or increase )"
+             R"("memory.max_host_chemical_gb" / node RAM.)";
     }
   } else if (decision.should_throw) {
     out << ". Reduce grid resolution/species_subset, increase node count, or "
@@ -1581,10 +1581,10 @@ std::optional<uint64_t> ChemicalField::parse_proc_meminfo_available_bytes(
   size_t pos = 0;
   while (pos < meminfo.size()) {
     const size_t newline = meminfo.find('\n', pos);
-    const std::string_view line = newline == std::string_view::npos
-        ? meminfo.substr(pos)
-        : meminfo.substr(pos, newline - pos);
-    if (line.starts_with("MemAvailable:")) {
+    if (const std::string_view line = newline == std::string_view::npos
+            ? meminfo.substr(pos)
+            : meminfo.substr(pos, newline - pos);
+        line.starts_with("MemAvailable:")) {
       std::string_view rest = line.substr(std::string_view("MemAvailable:").size());
       while (!rest.empty() && (rest.front() == ' ' || rest.front() == '\t')) {
         rest.remove_prefix(1);
@@ -1895,7 +1895,8 @@ void ChemicalField::mark_all_host_conc_dirty() {
   for (Int s = 0; s < nspec_; ++s) {
     clear_device_conc_dirty(s);
   }
-  std::fill(host_store_->host_dirty.begin(), host_store_->host_dirty.end(), true);
+  std::fill(host_store_->host_dirty.begin(), host_store_->host_dirty.end(),
+            true);
 }
 
 bool ChemicalField::host_conc_dirty(Int spec) const {
@@ -4199,27 +4200,9 @@ bool ChemicalField::apply_diffusion_gpu(
           prescribed = prescribed_snapshot;
           prescribed_uploaded = false;
         };
-    const auto solve = [
-        &gpu, this, &domain, s, dt, &chemical, &prescribed_uploaded] {
-      if (!prescribed_uploaded) {
-        gpu.upload_delivery_prescribed(prescribed_sink_[static_cast<size_t>(s)]);
-        prescribed_uploaded = true;
-      }
-      gpu.reset_delivery_boundary(s);
-      if (!gpu.apply_delivery_species(
-              domain, chemical, s, dt,
-              prescribed_active_[static_cast<size_t>(s)])) {
-        throw Error(
-            "CUDA delivery precondition failed for species '"
-            + chemical.name + "'");
-      }
-      mark_device_conc_dirty(s);
-      flux_accounting_.add_boundary(
-          s, gpu.download_delivery_boundary(s));
-      flux_accounting_.add_gradient_source(
-          s, gpu.download_delivery_gradient_source());
-      flux_accounting_.add_reaction_clip(
-          s, gpu.download_delivery_reaction_clip());
+    const auto solve = [&] {
+      solve_gpu_delivery_species(gpu, domain, s, dt, chemical,
+                                 prescribed_uploaded);
     };
     const auto owns_cell = [this](Int cell) {
       return owns_global_cell(cell);
@@ -4300,6 +4283,30 @@ bool ChemicalField::apply_diffusion_gpu(
     record_delivery_rationing(s, chemical, result);
   }
   return has_delivery;
+}
+
+void ChemicalField::solve_gpu_delivery_species(
+    ChemicalFieldGpu& gpu, const Domain& domain, Int spec, Real dt,
+    const ChemicalSpec& chemical, bool& prescribed_uploaded) {
+  if (!prescribed_uploaded) {
+    gpu.upload_delivery_prescribed(prescribed_sink_[static_cast<size_t>(spec)]);
+    prescribed_uploaded = true;
+  }
+  gpu.reset_delivery_boundary(spec);
+  if (!gpu.apply_delivery_species(
+          domain, chemical, spec, dt,
+          prescribed_active_[static_cast<size_t>(spec)])) {
+    throw Error(
+        "CUDA delivery precondition failed for species '"
+        + chemical.name + "'");
+  }
+  mark_device_conc_dirty(spec);
+  flux_accounting_.add_boundary(
+      spec, gpu.download_delivery_boundary(spec));
+  flux_accounting_.add_gradient_source(
+      spec, gpu.download_delivery_gradient_source());
+  flux_accounting_.add_reaction_clip(
+      spec, gpu.download_delivery_reaction_clip());
 }
 
 DeliveryRetryResult ChemicalField::run_delivery_rationing_for_species(
