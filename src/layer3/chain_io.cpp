@@ -398,8 +398,9 @@ void LumenCompartment::read_state(hid_t fid, const std::string& prefix) {
 }
 
 void ColonicChain::write_checkpoint(const std::string& path) const {
-  validate_output_file_path(path);
-  ScopedStagedCheckpoint staged(path);
+  const std::filesystem::path checkpoint_path(path);
+  validate_output_file_path(checkpoint_path);
+  ScopedStagedCheckpoint staged(checkpoint_path);
 
   // Build the complete multi-region file beside the target without exposing a
   // partially written chain checkpoint, then publish it with one rename.

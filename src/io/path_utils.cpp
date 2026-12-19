@@ -154,9 +154,12 @@ std::string validate_input_file_path(const std::string& path) {
 }
 
 void validate_output_file_path(const std::string& path) {
-  validate_path_syntax(path);
+  validate_output_file_path(fs::path(path));
+}
 
-  const fs::path p(path);
+void validate_output_file_path(const fs::path& p) {
+  validate_path_syntax(p.string());
+
   const fs::path parent = parent_directory_for(p);
 
   if (!fs::exists(parent)) {
@@ -171,10 +174,11 @@ void validate_output_file_path(const std::string& path) {
   if (fs::exists(p)) {
     const fs::file_status status = fs::symlink_status(p);
     if (fs::is_symlink(status)) {
-      throw PathError("refusing to overwrite symlink: " + path);
+      throw PathError("refusing to overwrite symlink: " + p.string());
     }
     if (!fs::is_regular_file(status) && !fs::is_regular_file(p)) {
-      throw PathError("output path exists and is not a regular file: " + path);
+      throw PathError("output path exists and is not a regular file: " +
+                      p.string());
     }
   }
 }
@@ -221,7 +225,7 @@ std::string resolve_test_h5_path(const char* env_var, const std::string& tag) {
 
   if (env_var) {
     if (const char* env_path = std::getenv(env_var); env_path && env_path[0] != '\0') {
-      validate_output_file_path(env_path);
+      validate_output_file_path(std::string(env_path));
       return env_path;
     }
   }
