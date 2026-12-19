@@ -61,11 +61,11 @@ struct ScopedStagedCheckpoint {
   std::string path;
   bool committed = false;
 
-  explicit ScopedStagedCheckpoint(const std::string& checkpoint_path) {
+  explicit ScopedStagedCheckpoint(const std::filesystem::path& checkpoint_path) {
     const std::filesystem::path parent =
-        std::filesystem::path(checkpoint_path).parent_path().empty()
+        checkpoint_path.parent_path().empty()
             ? std::filesystem::path(".")
-            : std::filesystem::path(checkpoint_path).parent_path();
+            : checkpoint_path.parent_path();
     path = secure_temp_file_in(parent.string(), ".gutibm_l3_ckpt_");
   }
   ~ScopedStagedCheckpoint() {
@@ -404,7 +404,7 @@ void ColonicChain::write_checkpoint(const std::string& path) const {
   // partially written chain checkpoint, then publish it with one rename.
   for (Int r = 0; r < kRegionCount; ++r) {
     regions_[static_cast<size_t>(r)].segment->write_checkpoint_group(
-        staged.path, "/regions/" + std::to_string(r) + "/segment", r == 0);
+        staged.path, std::format("/regions/{}/segment", r), r == 0);
   }
   {
     FileGuard fg{H5Fopen(staged.path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT)};

@@ -396,8 +396,8 @@ void scatter_moore_neighbors(const Patch& source,
                              std::vector<Real>& d_pool_fragment) noexcept {
   for (const auto& [dx, dy] : kMooreOffsets) {
     const Int nb_idx = neighbor_patch_index(source.ix, source.iy, dx, dy, c);
-    Patch& nb = patches[static_cast<size_t>(nb_idx)];
-    if (!nb.live && nb.status == PatchStatus::Active) {
+    if (Patch& nb = patches[static_cast<size_t>(nb_idx)];
+        !nb.live && nb.status == PatchStatus::Active) {
       add_vector_scaled(nb.n_outer_by_strain, emig_each, 1.0);
       continue;
     }
@@ -1278,22 +1278,22 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
       return strain_index_for_type(strain_type);
     };
     for (const auto& patch : patches_) {
-      if (patch.live) {
-        if (const auto it = live_.find(patch.id); it != live_.end()) {
-          accumulate_live_census(it->second.sim->agents(), inner_depth_m,
-                                 strain_index, occ_thresh, summary, inner_occ,
-                                 outer_occ);
-        }
+      if (!patch.live) {
+        const Real pin = sum_vector(patch.n_inner_by_strain);
+        const Real pout = sum_vector(patch.n_outer_by_strain);
+        summary.inner_cells += pin;
+        summary.outer_cells += pout;
+        if (pin >= occ_thresh) ++inner_occ;
+        if (pout >= occ_thresh) ++outer_occ;
+        add_vector_scaled(summary.cells_by_strain, patch.n_inner_by_strain, 1.0);
+        add_vector_scaled(summary.cells_by_strain, patch.n_outer_by_strain, 1.0);
         continue;
       }
-      const Real pin = sum_vector(patch.n_inner_by_strain);
-      const Real pout = sum_vector(patch.n_outer_by_strain);
-      summary.inner_cells += pin;
-      summary.outer_cells += pout;
-      if (pin >= occ_thresh) ++inner_occ;
-      if (pout >= occ_thresh) ++outer_occ;
-      add_vector_scaled(summary.cells_by_strain, patch.n_inner_by_strain, 1.0);
-      add_vector_scaled(summary.cells_by_strain, patch.n_outer_by_strain, 1.0);
+      if (const auto it = live_.find(patch.id); it != live_.end()) {
+        accumulate_live_census(it->second.sim->agents(), inner_depth_m,
+                               strain_index, occ_thresh, summary, inner_occ,
+                               outer_occ);
+      }
     }
   } else {
     const SegmentObservables obs = observables();

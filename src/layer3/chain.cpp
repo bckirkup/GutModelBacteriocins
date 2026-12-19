@@ -822,10 +822,10 @@ void ColonicChain::update_region_step_metrics(
         std::max<Real>(0.0, post_eco.cum_sos_lyses - pre_eco.cum_sos_lyses);
     const Real d_kills = std::max<Real>(
         0.0, post_eco.cum_colicin_kills - pre_eco.cum_colicin_kills);
-    const auto d_live_deaths = static_cast<Real>(
+    const Real d_live_deaths =
         (post_ledger.biological_deaths - pre_ledger.biological_deaths) +
         (post_ledger.pulse_washout - pre_ledger.pulse_washout) +
-        (post_ledger.pulse_deaths - pre_ledger.pulse_deaths));
+        (post_ledger.pulse_deaths - pre_ledger.pulse_deaths);
     const Real d_deaths = d_sos + d_kills + std::max<Real>(0.0, d_live_deaths);
     const Real d_exits = rs.last_step_mucosal_exits;
     if (const Real net_births =
@@ -978,9 +978,9 @@ void ColonicChain::refresh_mucosal_ledger() {
       ledger_.mucosal_births +=
           static_cast<Real>(rs.segment->ledger().births);
       ledger_.mucosal_deaths +=
-          static_cast<Real>(rs.segment->ledger().biological_deaths +
-                            rs.segment->ledger().pulse_washout +
-                            rs.segment->ledger().pulse_deaths);
+          rs.segment->ledger().biological_deaths +
+          rs.segment->ledger().pulse_washout +
+          rs.segment->ledger().pulse_deaths;
     }
     ledger_.mucosal_exit_upscale += rs.exit_upscale;
   }

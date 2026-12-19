@@ -553,9 +553,9 @@ void test_live_slot_checkpoint_restores_from_read_only_directory() {
   seg.init(cfg);
   step_n(seg, 2, kBioDt);
 
-  const std::string parent = gutibm::secure_temp_dir("gutibm_ro_l2_ckpt_");
-  const std::string ckpt_path =
-      (std::filesystem::path(parent) / "checkpoint.h5").string();
+  const std::filesystem::path parent =
+      gutibm::secure_temp_dir("gutibm_ro_l2_ckpt_");
+  const std::string ckpt_path = (parent / "checkpoint.h5").string();
   seg.write_checkpoint(ckpt_path);
 
   std::error_code ec;
