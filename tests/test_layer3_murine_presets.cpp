@@ -228,7 +228,7 @@ void test_small_host_audit_guard_and_checkpoint_mask() {
       orig.region_coupling_observables(0);
   check(mid_obs.small_host_regime && mid_obs.n_active_patches == 50,
         "ConvSPF small-host cecum must have 50 active patches before checkpoint");
-  orig.save_checkpoint(ckpt_path.string());
+  orig.write_checkpoint(ckpt_path.string());
 
   ColonicChain resumed;
   resumed.init_from_checkpoint(orig_cfg, ckpt_path.string());
