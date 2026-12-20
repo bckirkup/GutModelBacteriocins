@@ -1,4 +1,4 @@
-"""Unit tests for PR-A2 PatchTableV2 schema, 180-job manifest, and fail-closed gates."""
+"""Unit tests for Stage 1 PR-B1 INTERFACES_V2 PatchTableV2 Schema v2 campaign."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "generate_patch_table_v2_campaign.py"
-SCHEMA_PATH = REPO_ROOT / "data" / "patch_table_v2_schema.json"
+SCHEMA_PATH = REPO_ROOT / "data" / "patch_table_v2_schema_v2.json"
 
 
 def _load_campaign_module():
@@ -37,13 +37,14 @@ def _load_campaign_module():
     return mod
 
 
-def test_schema_path_resolves_within_repo() -> None:
+def test_schema_path_resolves_to_live_schema_v2() -> None:
     mod = _load_campaign_module()
     assert mod.SCHEMA_PATH == SCHEMA_PATH
     assert SCHEMA_PATH.is_file()
+    assert mod.oxygen_preset_hash() == "7bfe901346d98657"
 
 
-def test_cli_self_test_passes() -> None:
+def test_cli_self_test_passes_schema_v2() -> None:
     proc = subprocess.run(
         [sys.executable, str(SCRIPT_PATH), "--self-test"],
         check=True,
@@ -51,18 +52,26 @@ def test_cli_self_test_passes() -> None:
         text=True,
     )
     report = json.loads(proc.stdout)
-    assert report["manifest_total_jobs"] == 180
-    assert report["demographic_jobs"] == 150
-    assert report["colicin_kernel_jobs"] == 30
-    assert report["estimated_total_cpu_hours_c6i_large"] < 4.0
+    assert report["schema_path"] == "data/patch_table_v2_schema_v2.json"
+    assert report["manifest_total_jobs"] == 730
+    assert report["demographic_jobs"] == 600
+    assert report["heldout_validation_jobs"] == 40
+    assert report["colicin_kernel_jobs"] == 90
+    assert report["base_seeds_per_knot"] == 10
+    assert report["adaptive_escalation_preview_jobs_at_cv25"] == 5
     val = report["schema_validation"]
     assert val["status"] == "PASS"
-    assert val["n_grid_points"] == 30
+    assert val["format_version"] == 4
+    assert val["contract_id"] == "INTERFACES_V2"
+    assert val["n_stratum_regime_blocks"] == 12
+    assert val["n_calibration_knots"] == 60
+    assert val["n_validation_knots"] == 4
+    assert val["oxygen_preset_hash"] == "7bfe901346d98657"
     assert val["area_scaling_ratio_l3_to_b4"] == pytest.approx(25.0, rel=1e-6)
 
 
-def test_cli_emit_manifest_produces_180_jobs(tmp_path: Path) -> None:
-    manifest_path = tmp_path / "ptv2_manifest.json"
+def test_cli_emit_manifest_produces_730_jobs(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "ptv2_v2_manifest.json"
     subprocess.run(
         [
             sys.executable,
@@ -75,13 +84,38 @@ def test_cli_emit_manifest_produces_180_jobs(tmp_path: Path) -> None:
         text=True,
     )
     jobs = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert len(jobs) == 180
-    n_demo = sum(1 for j in jobs if j["block"] == "demographic_tensor")
-    n_col = sum(1 for j in jobs if j["block"] == "colicin_kernel")
-    assert n_demo == 150
-    assert n_col == 30
-    arm_ids = {j["arm_id"] for j in jobs}
-    assert len(arm_ids) == 180
+    assert len(jobs) == 730
+    assert sum(1 for j in jobs if j["block"] == "demographic_tensor") == 600
+    assert sum(1 for j in jobs if j["block"] == "heldout_validation") == 40
+    assert sum(1 for j in jobs if j["block"] == "colicin_kernel") == 90
+    assert len({j["arm_id"] for j in jobs}) == 730
+    o2_regimes = {
+        j["oxygen_regime"] for j in jobs if j["block"] == "demographic_tensor"
+    }
+    assert o2_regimes == {
+        "anoxic",
+        "tissue_robin_healthy_dtn",
+        "tissue_robin_antibiotic_dtn",
+        "tissue_robin_inflamed_dtn",
+    }
+    strata = {j["stratum"] for j in jobs if j["block"] == "demographic_tensor"}
+    assert strata == {"Crypt", "ExposedProximal", "ExposedDistal"}
+
+
+def test_adaptive_escalation_triggers_at_cv_above_021() -> None:
+    mod = _load_campaign_module()
+    low_cv = mod.build_adaptive_escalation_jobs(
+        {("Crypt", "tissue_robin_healthy_dtn", 1.0): 0.18}
+    )
+    assert low_cv == []
+    mid_cv = mod.build_adaptive_escalation_jobs(
+        {("ExposedProximal", "tissue_robin_antibiotic_dtn", 1.0): 0.22}
+    )
+    assert len(mid_cv) == 4  # 10 -> 14 seeds
+    high_cv = mod.build_adaptive_escalation_jobs(
+        {("ExposedDistal", "tissue_robin_inflamed_dtn", 2.0): 0.25}
+    )
+    assert len(high_cv) == 5  # 10 -> 15 seeds
 
 
 def test_cli_rejects_parent_traversal_output(tmp_path: Path) -> None:
@@ -100,85 +134,330 @@ def test_cli_rejects_parent_traversal_output(tmp_path: Path) -> None:
     assert proc.returncode != 0
 
 
-def test_schema_rejects_nonzero_negative_o2_excursions() -> None:
+def test_cli_reduce_requires_t_unit_patch_json(tmp_path: Path) -> None:
+    results_dir = tmp_path / "empty_results"
+    results_dir.mkdir()
+    out_json = tmp_path / "out.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--reduce",
+            str(results_dir),
+            "--out",
+            str(out_json),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0
+    assert "--t-unit-patch-json" in proc.stderr
+
+
+def test_schema_v2_fail_closed_rejections() -> None:
     mod = _load_campaign_module()
-    bad_table = copy.deepcopy(mod.build_synthetic_reference_table())
-    bad_table["provenance"]["max_negative_o2_excursions"] = 1
+    base = mod.build_synthetic_reference_table()
 
+    # Non-zero negative O2 excursions
+    bad_o2 = copy.deepcopy(base)
+    bad_o2["provenance"]["max_negative_o2_excursions"] = 1
     with pytest.raises(_VALIDATION_ERRORS):
-        mod.validate_against_schema(bad_table, schema_path=SCHEMA_PATH)
+        mod.validate_against_schema(bad_o2, schema_path=SCHEMA_PATH)
 
-
-def test_schema_rejects_wrong_version_and_incomplete_grid() -> None:
-    mod = _load_campaign_module()
-    bad_ver = copy.deepcopy(mod.build_synthetic_reference_table())
-    bad_ver["schema_version"] = "1.0.0"
+    # bio_dt_s > 60 s
+    bad_dt = copy.deepcopy(base)
+    bad_dt["provenance"]["bio_dt_s"] = 300.0
     with pytest.raises(_VALIDATION_ERRORS):
-        mod.validate_against_schema(bad_ver, schema_path=SCHEMA_PATH)
+        mod.validate_against_schema(bad_dt, schema_path=SCHEMA_PATH)
 
-    incomplete = copy.deepcopy(mod.build_synthetic_reference_table())
-    incomplete["entries"] = incomplete["entries"][:-1]
+    # Mutable ECR tag (:latest)
+    bad_tag = copy.deepcopy(base)
+    bad_tag["provenance"]["ecr_archival_tag"] = "gutibm:latest"
     with pytest.raises(_VALIDATION_ERRORS):
-        mod.validate_against_schema(incomplete, schema_path=SCHEMA_PATH)
+        mod.validate_against_schema(bad_tag, schema_path=SCHEMA_PATH)
+
+    # Clip-to-flux ratio > 1e-4
+    bad_clip = copy.deepcopy(base)
+    bad_clip["provenance"]["max_all_species_clip_to_flux_ratio"] = 2.0e-4
+    with pytest.raises(_VALIDATION_ERRORS):
+        mod.validate_against_schema(bad_clip, schema_path=SCHEMA_PATH)
+
+    # n < 10 seeds
+    bad_n = copy.deepcopy(base)
+    bad_n["strata"][0]["knots"][0]["n_seeds"] = 5
+    bad_n["strata"][0]["knots"][0]["k_micro_per_mm2"]["n"] = 5
+    with pytest.raises(_VALIDATION_ERRORS):
+        mod.validate_against_schema(bad_n, schema_path=SCHEMA_PATH)
+
+    # uniform_dilution mode forbidden
+    bad_mode = copy.deepcopy(base)
+    bad_mode["microcolony_coupling_law"]["mode"] = "uniform_dilution"
+    with pytest.raises(_VALIDATION_ERRORS):
+        mod.validate_against_schema(bad_mode, schema_path=SCHEMA_PATH)
 
 
-def test_reducer_fail_closed_on_negative_o2_and_succeeds_when_clean(
-    tmp_path: Path,
-) -> None:
+def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> None:
     mod = _load_campaign_module()
     synth = mod.build_synthetic_reference_table()
     clean_dir = tmp_path / "clean_results"
     clean_dir.mkdir()
 
-    # Emit 3 verified seeds per grid point (90 files) with 0 O2 excursions.
-    for idx, entry in enumerate(synth["entries"]):
-        for seed_idx in range(3):
+    # Emit 10 verified seeds per primary calibration knot (600 files)
+    idx = 0
+    for block in synth["strata"]:
+        for knot in block["knots"]:
+            k_mean = knot["k_micro_per_mm2"]["mean"]
+            mu_mean = knot["mu_gross_per_s"]["mean"]
+            shed_mean = knot["shed_rate_per_s"]["mean"]
+            for s_idx in range(10):
+                jitter = 1.0 + 0.01 * ((s_idx % 5) - 2)
+                rec = {
+                    "block": "demographic_tensor",
+                    "stratum": block["stratum"],
+                    "oxygen_regime": block["oxygen_regime"],
+                    "supply_mult": knot["supply_mult"],
+                    "seed": 20262001 + s_idx,
+                    "bio_dt_s": 60.0,
+                    "negative_o2_excursions": 0,
+                    "max_reaction_clip_ratio": 1.0e-5,
+                    "k_micro_per_mm2": k_mean * jitter,
+                    "mu_gross_per_s": mu_mean * jitter,
+                    "shed_rate_per_s": shed_mean * jitter,
+                }
+                (clean_dir / f"demo_{idx:03d}_s{s_idx:02d}.json").write_text(
+                    json.dumps(rec), encoding="utf-8"
+                )
+            idx += 1
+
+    # Emit 10 verified seeds per held-out midpoint (40 files)
+    for v_idx, vknot in enumerate(synth["validation_knots"]):
+        k_mean = vknot["observed_k_micro_per_mm2"]["mean"]
+        mu_mean = vknot["observed_mu_gross_per_s"]["mean"]
+        for s_idx in range(10):
+            jitter = 1.0 + 0.01 * ((s_idx % 5) - 2)
             rec = {
-                "block": "demographic_tensor",
-                "geometry_stratum": entry["geometry_stratum"],
-                "oxygen_regime": entry["oxygen_regime"],
-                "supply_mult": entry["supply_mult"],
-                "seed": 20262001 + seed_idx,
+                "block": "heldout_validation",
+                "stratum": vknot["stratum"],
+                "oxygen_regime": vknot["oxygen_regime"],
+                "supply_mult": vknot["supply_mult"],
+                "seed": 20262001 + s_idx,
+                "bio_dt_s": 60.0,
                 "negative_o2_excursions": 0,
-                "K_inner_per_mm2": entry["K_inner_per_mm2"],
-                "K_outer_per_mm2": entry["K_outer_per_mm2"],
-                "mu_eff_inner_per_s": entry["mu_eff_inner_per_s"],
-                "mu_eff_outer_per_s": entry["mu_eff_outer_per_s"],
-                "f_ferment_mean": entry["f_ferment_mean"],
-                "o2_apical_mmHg_mean": entry["o2_apical_mmHg_mean"],
-                "o2_top_mmHg_mean": entry["o2_top_mmHg_mean"],
+                "max_reaction_clip_ratio": 1.0e-5,
+                "k_micro_per_mm2": k_mean * jitter,
+                "mu_gross_per_s": mu_mean * jitter,
             }
-            (clean_dir / f"run_{idx:02d}_s{seed_idx}.json").write_text(
+            (clean_dir / f"val_{v_idx:02d}_s{s_idx:02d}.json").write_text(
                 json.dumps(rec), encoding="utf-8"
             )
 
-    out_json = tmp_path / "reduced_ptv2.json"
+    t_unit_json = tmp_path / "t_unit_fixture.json"
+    t_unit_json.write_text(
+        json.dumps(
+            {
+                "t_unit_patch_mol_m3": 3.0e-8,
+                "t_unit_recalibration_status": "PENDING_POST_TRACK_D_RECALIBRATION",
+            }
+        ),
+        encoding="utf-8",
+    )
+    signoff_json = tmp_path / "wave_f0_signoff.json"
+    signoff_json.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": True,
+                "signed_by": "wave-f0-reviewer",
+                "git_sha": "2abbf8d3",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    out_json = tmp_path / "reduced_ptv2_v2.json"
     subprocess.run(
         [
             sys.executable,
             str(SCRIPT_PATH),
             "--reduce",
             str(clean_dir),
+            "--t-unit-patch-json",
+            str(t_unit_json),
+            "--wave-f0-signoff",
+            str(signoff_json),
             "--out",
             str(out_json),
             "--git-sha",
-            "4540795",
+            "2abbf8d3",
         ],
         check=True,
         capture_output=True,
         text=True,
     )
     reduced = json.loads(out_json.read_text(encoding="utf-8"))
-    assert len(reduced["entries"]) == 30
+    assert reduced["format_version"] == 4
+    assert reduced["contract_id"] == "INTERFACES_V2"
+    assert len(reduced["strata"]) == 12
+    assert len(reduced["validation_knots"]) == 4
     assert reduced["provenance"]["max_negative_o2_excursions"] == 0
+    assert reduced["colicin_and_prophage_binding"]["t_unit_patch_mol_m3"] == pytest.approx(
+        3.0e-8
+    )
 
     # Inject a single negative O2 excursion -> reducer must reject fail-closed.
-    poison_path = clean_dir / "run_00_s0.json"
+    poison_path = clean_dir / "demo_000_s00.json"
     poison = json.loads(poison_path.read_text(encoding="utf-8"))
     poison["negative_o2_excursions"] = 1
     poison_path.write_text(json.dumps(poison), encoding="utf-8")
 
     with pytest.raises(ValueError, match="negative_o2_excursions"):
         mod.reduce_calibration_results(
-            clean_dir, git_sha="4540795", schema_path=SCHEMA_PATH
+            clean_dir,
+            git_sha="2abbf8d3",
+            t_unit_patch_json=t_unit_json,
+            wave_f0_signoff=signoff_json,
+            schema_path=SCHEMA_PATH,
         )
+
+
+def _write_seed_summary(path: Path, **overrides: object) -> None:
+    rec = {
+        "block": "demographic_tensor",
+        "stratum": "Crypt",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262001,
+        "bio_dt_s": 60.0,
+        "negative_o2_excursions": 0,
+        "max_reaction_clip_ratio": 1.0e-5,
+        "k_micro_per_mm2": 4.8e4,
+        "mu_gross_per_s": 1.55e-4,
+        "shed_rate_per_s": 1.8e-5,
+    }
+    rec.update(overrides)
+    path.write_text(json.dumps(rec), encoding="utf-8")
+
+
+def test_cli_reduce_requires_wave_f0_signoff(tmp_path: Path) -> None:
+    results_dir = tmp_path / "empty_results"
+    results_dir.mkdir()
+    t_unit_json = tmp_path / "t_unit.json"
+    t_unit_json.write_text(
+        json.dumps(
+            {
+                "t_unit_patch_mol_m3": 3.0e-8,
+                "t_unit_recalibration_status": "PENDING_POST_TRACK_D_RECALIBRATION",
+            }
+        ),
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--reduce",
+            str(results_dir),
+            "--t-unit-patch-json",
+            str(t_unit_json),
+            "--out",
+            str(tmp_path / "out.json"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0
+    assert "--wave-f0-signoff" in proc.stderr
+
+
+def test_wave_f0_signoff_rejects_unsigned_evidence(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    unsigned = tmp_path / "unsigned.json"
+    unsigned.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": False,
+                "signed_by": "wave-f0-reviewer",
+                "git_sha": "2abbf8d3",
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="wave_f0_signed_pass"):
+        mod.load_wave_f0_signoff(unsigned)
+
+
+def test_heldout_zero_mean_error_rule() -> None:
+    mod = _load_campaign_module()
+    assert mod._heldout_rel_err_pct(0.0, 0.0) == pytest.approx(0.0)
+    mismatch = mod._heldout_rel_err_pct(0.0, 43342.0)
+    assert mismatch > 15.0
+    graded = [
+        mod._heldout_rel_err_pct(100.0, predicted)
+        for predicted in (100.0, 110.0, 130.0)
+    ]
+    assert graded == sorted(graded)
+    assert graded[0] == pytest.approx(0.0)
+    assert graded[2] > graded[1] > graded[0]
+
+
+def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    missing_dir = tmp_path / "missing_clip"
+    missing_dir.mkdir()
+    rec_path = missing_dir / "seed.json"
+    _write_seed_summary(rec_path)
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    del rec["max_reaction_clip_ratio"]
+    rec_path.write_text(json.dumps(rec), encoding="utf-8")
+    with pytest.raises(ValueError, match="max_reaction_clip_ratio"):
+        mod._load_calibration_records(missing_dir)
+
+    nan_dir = tmp_path / "nan_dt"
+    nan_dir.mkdir()
+    _write_seed_summary(nan_dir / "seed.json", bio_dt_s=float("nan"))
+    with pytest.raises(ValueError, match="bio_dt_s"):
+        mod._load_calibration_records(nan_dir)
+
+
+def test_duplicate_seed_ids_cannot_satisfy_minimum(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    results_dir = tmp_path / "dup_seeds"
+    results_dir.mkdir()
+    _write_seed_summary(results_dir / "seed_a.json", seed=20262001)
+    _write_seed_summary(results_dir / "seed_a_retry.json", seed=20262001)
+    with pytest.raises(ValueError, match="Duplicate seed"):
+        mod._load_calibration_records(results_dir)
+
+
+def test_cli_emit_escalation_uses_measured_cvs(tmp_path: Path) -> None:
+    results_dir = tmp_path / "cv_results"
+    results_dir.mkdir()
+    for s_idx in range(10):
+        high = s_idx < 5
+        _write_seed_summary(
+            results_dir / f"seed_{s_idx:02d}.json",
+            seed=20262001 + s_idx,
+            k_micro_per_mm2=2.0e4 if high else 8.0e4,
+            mu_gross_per_s=1.0e-4 if high else 2.2e-4,
+        )
+    out_json = tmp_path / "escalation.json"
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--emit-escalation",
+            str(results_dir),
+            "--out",
+            str(out_json),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    jobs = json.loads(out_json.read_text(encoding="utf-8"))
+    assert len(jobs) >= 4
+    seeds = {int(job["seed"]) for job in jobs}
+    assert seeds <= {20262011, 20262012, 20262013, 20262014, 20262015}
+    assert all(job["stratum"] == "Crypt" for job in jobs)
+    assert all(job["supply_mult"] == pytest.approx(1.0) for job in jobs)

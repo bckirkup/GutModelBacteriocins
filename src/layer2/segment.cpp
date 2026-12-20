@@ -8,6 +8,7 @@
 #include "agent_transfer.h"
 #include "error.h"
 #include "input_parser.h"
+#include "interfaces_v2.h"
 #include "patch_table.h"
 #include "patch_table_v2.h"
 #include "founder_genotype.h"
@@ -157,11 +158,6 @@ Real MucusSegment::effective_outer_retention() const {
   return cfg_ != nullptr ? cfg_->layer2.effective_outer_retention() : 0.5;
 }
 
-Real MucusSegment::decoupled_exposed_shear_scale() const {
-  constexpr Real kExposedShearSlope = 0.70;
-  return 1.0 - kExposedShearSlope * effective_outer_retention();
-}
-
 Real MucusSegment::accessibility_penetration_scale() const {
   if (has_decoupled_mucus()) {
     return effective_inner_penetration();
@@ -188,7 +184,9 @@ Real MucusSegment::effective_disruption_prob(PatchType type) const {
     return base;
   }
   if (has_decoupled_mucus()) {
-    return std::clamp(base * decoupled_exposed_shear_scale(), 0.0, 1.0);
+    const Real scale = interfaces_v2::kLockedC1MucusWeights.disrupt_scale(
+        effective_outer_retention());
+    return std::clamp<Real>(base * scale, 0.0, 1.0);
   }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
@@ -204,7 +202,9 @@ Real MucusSegment::effective_single_cell_loss_per_s(PatchType type) const {
     return base;
   }
   if (has_decoupled_mucus()) {
-    return std::max<Real>(0.0, base * decoupled_exposed_shear_scale());
+    const Real scale = interfaces_v2::kLockedC1MucusWeights.wash_scale(
+        effective_outer_retention());
+    return std::max<Real>(0.0, base * scale);
   }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
@@ -220,7 +220,9 @@ Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
     return base;
   }
   if (has_decoupled_mucus()) {
-    return std::clamp(base * decoupled_exposed_shear_scale(), 0.0, 1.0);
+    const Real scale = interfaces_v2::kLockedC1MucusWeights.entrainment_scale(
+        effective_outer_retention());
+    return std::clamp<Real>(base * scale, 0.0, 1.0);
   }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {
@@ -239,9 +241,8 @@ Real MucusSegment::effective_agent_loss_fraction(PatchType type) const {
 Real MucusSegment::effective_reattach_prob_per_transit() const {
   const Real base = cfg_->layer2.reattach_prob_per_transit;
   if (has_decoupled_mucus()) {
-    constexpr Real kDecoupledReattachSlope = 2.0;
-    const Real scale =
-        1.0 + kDecoupledReattachSlope * effective_outer_retention();
+    const Real scale = interfaces_v2::kLockedC1MucusWeights.reattach_amp_scale(
+        effective_outer_retention());
     return std::min<Real>(1.0, base * scale);
   }
   const Real shelter = accessibility_shelter_weight();
@@ -266,7 +267,8 @@ Real MucusSegment::effective_reattach_prob_per_transit() const {
 Real MucusSegment::effective_establish_prob_single() const {
   const Real base = cfg_->layer2.establish_prob_single;
   if (has_decoupled_mucus()) {
-    const Real scale = 1.0 + effective_outer_retention();
+    const Real scale = interfaces_v2::kLockedC1MucusWeights.establish_amp_scale(
+        effective_outer_retention());
     return std::min<Real>(1.0, base * scale);
   }
   const Real shelter = accessibility_shelter_weight();
@@ -286,8 +288,8 @@ Real MucusSegment::effective_establish_prob_single() const {
 
 Real MucusSegment::pool_exit_rate_scale() const {
   if (has_decoupled_mucus()) {
-    constexpr Real kPoolExitSlope = 0.85;
-    return 1.0 - kPoolExitSlope * effective_outer_retention();
+    return interfaces_v2::kLockedC1MucusWeights.pool_exit_scale(
+        effective_outer_retention());
   }
   const Real shelter = accessibility_shelter_weight();
   if (shelter <= 0.0) {

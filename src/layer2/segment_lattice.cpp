@@ -9,6 +9,7 @@
 
 #include "error.h"
 #include "input_parser.h"
+#include "interfaces_v2.h"
 #include "patch_table_v2.h"
 #include "simulation.h"
 
@@ -73,6 +74,10 @@ void scale_stratum_pair(
   if (preset == "anoxic" || preset == "o2_off") {
     return Anoxic;
   }
+  if (preset == "tissue_robin_antibiotic_dtn" ||
+      preset == "tissue_robin_antibiotic") {
+    return TissueRobinAntibiotic;
+  }
   if (preset == "tissue_robin_inflamed" ||
       preset == "tissue_robin_inflamed_dtn") {
     return TissueRobinInflamed;
@@ -80,10 +85,28 @@ void scale_stratum_pair(
   return TissueRobinHealthy;
 }
 
-[[nodiscard]] layer2::GeometryStratum resolve_geometry_stratum(
+[[nodiscard]] layer2::GeometryStratum resolve_representative_stratum(
     const Layer2Config& c) noexcept {
   using enum layer2::GeometryStratum;
-  return c.use_dualzone_150um_stratum ? DistalDualZone150um : CecalCrypt60um;
+  return c.use_dualzone_150um_stratum ? ExposedDistal : Crypt;
+}
+
+[[nodiscard]] layer2::GeometryStratum resolve_patch_geometry_stratum(
+    const Layer2Config& c,
+    PatchType patch_type,
+    const layer2::PatchTableV2* table) noexcept {
+  using enum layer2::GeometryStratum;
+  if (table != nullptr && table->is_schema_v2()) {
+    switch (patch_type) {
+      case PatchType::Crypt:
+        return Crypt;
+      case PatchType::ExposedProximal:
+        return ExposedProximal;
+      case PatchType::ExposedDistal:
+        return ExposedDistal;
+    }
+  }
+  return resolve_representative_stratum(c);
 }
 
 [[nodiscard]] Real reference_inner_depth_m(
@@ -92,7 +115,7 @@ void scale_stratum_pair(
     return c.patch_depth_m;
   }
   return table->lookup(1.0, resolve_oxygen_regime(c.live_oxygen_preset),
-                       resolve_geometry_stratum(c))
+                       resolve_representative_stratum(c))
              .inner_thickness_um *
          1.0e-6;
 }
@@ -191,6 +214,7 @@ struct PatchStepContext {
   Real sos_rate_per_s = 0.0;
   Real p_local = 0.0;
   bool lattice_enabled = false;
+  bool colicin_enabled = false;
   layer2::ReceptorType receptor = layer2::ReceptorType::BtuB;
   layer2::OxygenRegime o2_regime = layer2::OxygenRegime::TissueRobinHealthy;
   layer2::GeometryStratum geom_stratum =
@@ -304,9 +328,12 @@ struct SheddingRates {
   const Real f_producer = producer_total_in_patch(patch, roles) / n_tot;
   const Real rho_total =
       (ctx.patch_area_mm2 > 0.0) ? (n_tot / ctx.patch_area_mm2) : 0.0;
-  const Real k_kill = table.compute_colicin_kill_rate_per_s(
-      entry, ctx.receptor, f_producer, rho_total, ctx.ligand_conc_mol_m3,
-      ctx.r_out);
+  const Real k_kill =
+      ctx.colicin_enabled
+          ? table.compute_colicin_kill_rate_per_s(
+                entry, ctx.receptor, f_producer, rho_total,
+                ctx.ligand_conc_mol_m3, ctx.r_out)
+          : 0.0;
 
   const Real k_in = std::max<Real>(
       kMinCapacityCells,
@@ -553,9 +580,10 @@ void accumulate_genotype_census(
   ctx.sos_rate_per_s = c.sos_basal_lysis_rate_per_s;
   ctx.p_local = c.lattice_p_local;
   ctx.lattice_enabled = lattice_enabled;
+  ctx.colicin_enabled = c.colicin_enabled;
   ctx.receptor = layer2::receptor_type_from_string(c.colicin_receptor).value();
   ctx.o2_regime = resolve_oxygen_regime(c.live_oxygen_preset);
-  ctx.geom_stratum = resolve_geometry_stratum(c);
+  ctx.geom_stratum = resolve_representative_stratum(c);
   return ctx;
 }
 
@@ -618,6 +646,35 @@ void validate_layer2_option_b_config(const Layer2Config& c) {
       c.sos_basal_lysis_rate_per_s < 0.0) {
     throw ConfigError(
         "layer2.sos_basal_lysis_rate_per_s must be finite and >= 0");
+  }
+  const bool has_explicit_t_unit = !std::isnan(c.t_unit_patch_mol_m3);
+  if (has_explicit_t_unit &&
+      (!std::isfinite(c.t_unit_patch_mol_m3) || c.t_unit_patch_mol_m3 <= 0.0)) {
+    throw ConfigError(
+        "layer2.t_unit_patch_mol_m3 must be finite and > 0 when specified");
+  }
+  if (!c.t_unit_recalibration_status.empty() &&
+      !interfaces_v2::t_unit_recalibration_status_from_string(
+           c.t_unit_recalibration_status)
+           .has_value()) {
+    throw ConfigError(std::format(
+        "unknown layer2.t_unit_recalibration_status '{}': expected "
+        "PENDING_POST_TRACK_D_RECALIBRATION or CALIBRATED_POST_TRACK_D",
+        c.t_unit_recalibration_status));
+  }
+  if (has_explicit_t_unit && c.t_unit_recalibration_status.empty()) {
+    throw ConfigError(
+        "layer2.t_unit_patch_mol_m3 requires explicit "
+        "layer2.t_unit_recalibration_status");
+  }
+  if (c.colicin_enabled) {
+    const bool has_table_file =
+        c.use_patch_table_v2 && !c.patch_table_v2_path.empty();
+    if (!has_explicit_t_unit && !has_table_file) {
+      throw ConfigError(
+          "T_unit_patch_mol_m3 and t_unit_recalibration_status must be "
+          "explicitly JSON-injected when layer2.colicin_enabled=true");
+    }
   }
 }
 
@@ -756,10 +813,26 @@ void MucusSegment::init_genotype_tabulated() {
         layer2::PatchTableV2::load_and_verify(
             c.patch_table_v2_path, cfg_->fixes.metabolism.yield_carbon,
             cfg_->fixes.metabolism.acid_inhibition_enabled,
-            layer2::PatchTableV2::kReferenceOxygenPresetHash, false));
+            layer2::PatchTableV2::kReferenceOxygenPresetHash, false,
+            c.allow_legacy_v1_schema));
   } else {
     table_v2_ = std::make_unique<layer2::PatchTableV2>(
         layer2::PatchTableV2::make_reference_default_for_tests());
+  }
+  if (!std::isnan(c.t_unit_patch_mol_m3)) {
+    const auto status = interfaces_v2::t_unit_recalibration_status_from_string(
+        c.t_unit_recalibration_status);
+    if (!status.has_value()) {
+      throw ConfigError(
+          "layer2.t_unit_patch_mol_m3 requires valid "
+          "layer2.t_unit_recalibration_status");
+    }
+    table_v2_->override_t_unit_patch(c.t_unit_patch_mol_m3, *status);
+  }
+  if (c.colicin_enabled && !table_v2_->colicin_defaults().has_t_unit_patch()) {
+    throw ConfigError(
+        "T_unit_patch_mol_m3 and t_unit_recalibration_status must be "
+        "explicitly JSON-injected when layer2.colicin_enabled=true");
   }
   patch_table_version_ = table_v2_->provenance().schema_version;
 
@@ -910,7 +983,7 @@ void MucusSegment::update_live_shadow_genotype(Int patch_id, Real dt) {
       false);
   const auto entry = table_v2_->lookup(
       type_config(real_patch.type).supply_mult, ctx.o2_regime,
-      ctx.geom_stratum);
+      resolve_patch_geometry_stratum(c, real_patch.type, table_v2_.get()));
   const SheddingRates shed{effective_single_cell_loss_per_s(real_patch.type),
                            0.0};
   const PatchStepResult res = evaluate_patch_step(
@@ -1030,7 +1103,8 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
     if (patch.status != PatchStatus::Active || patch.live) continue;
 
     const auto entry = table_v2_->lookup(
-        type_config(patch.type).supply_mult, ctx.o2_regime, ctx.geom_stratum);
+        type_config(patch.type).supply_mult, ctx.o2_regime,
+        resolve_patch_geometry_stratum(c, patch.type, table_v2_.get()));
     const SheddingRates shed{
         effective_single_cell_loss_per_s(patch.type),
         ctx.contraction_rate_per_s * effective_disruption_prob(patch.type) *
@@ -1287,7 +1361,7 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
   if (table_v2_ != nullptr) {
     const auto rep_entry = table_v2_->lookup(
         1.0, resolve_oxygen_regime(c.live_oxygen_preset),
-        resolve_geometry_stratum(c));
+        resolve_representative_stratum(c));
     summary.inner_thickness_um = rep_entry.inner_thickness_um;
     summary.outer_thickness_um = rep_entry.outer_thickness_um;
     summary.max_negative_o2_excursions = static_cast<uint64_t>(

@@ -26,6 +26,7 @@ extern "C" {
 #include "agent_transfer.h"
 #include "hdf5_writer.h"
 #include "mucin_diffusivity.h"
+#include "interfaces_v2.h"
 #include "patch_table_v2.h"
 #include <cmath>
 #include <filesystem>
@@ -608,16 +609,32 @@ void read_genotype_tabulated_state(hid_t fid,
                                    const std::string& gp_root,
                                    const SimulationConfig& cfg,
                                    GenotypeStateTarget& dst) {
-  if (const Layer2Config& c = cfg.layer2;
-      c.use_patch_table_v2 && !c.patch_table_v2_path.empty()) {
+  const Layer2Config& c = cfg.layer2;
+  if (c.use_patch_table_v2 && !c.patch_table_v2_path.empty()) {
     dst.table_v2 = std::make_unique<layer2::PatchTableV2>(
         layer2::PatchTableV2::load_and_verify(
             c.patch_table_v2_path, cfg.fixes.metabolism.yield_carbon,
             cfg.fixes.metabolism.acid_inhibition_enabled,
-            layer2::PatchTableV2::kReferenceOxygenPresetHash, false));
+            layer2::PatchTableV2::kReferenceOxygenPresetHash, false,
+            c.allow_legacy_v1_schema));
   } else {
     dst.table_v2 = std::make_unique<layer2::PatchTableV2>(
         layer2::PatchTableV2::make_reference_default_for_tests());
+  }
+  if (!std::isnan(c.t_unit_patch_mol_m3)) {
+    const auto status = interfaces_v2::t_unit_recalibration_status_from_string(
+        c.t_unit_recalibration_status);
+    if (!status.has_value()) {
+      throw ConfigError(
+          "layer2.t_unit_patch_mol_m3 requires valid "
+          "layer2.t_unit_recalibration_status");
+    }
+    dst.table_v2->override_t_unit_patch(c.t_unit_patch_mol_m3, *status);
+  }
+  if (c.colicin_enabled && !dst.table_v2->colicin_defaults().has_t_unit_patch()) {
+    throw ConfigError(
+        "T_unit_patch_mol_m3 and t_unit_recalibration_status must be "
+        "explicitly JSON-injected when layer2.colicin_enabled=true");
   }
   dst.patch_table_version = dst.table_v2->provenance().schema_version;
 

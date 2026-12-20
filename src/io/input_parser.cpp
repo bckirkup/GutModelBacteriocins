@@ -2843,7 +2843,11 @@ bool apply_layer2_option_b_key(Layer2Config& c,
   if (sub == "use_patch_table_v2") { c.use_patch_table_v2 = parse_bool_config(val); return true; }
   if (sub == "patch_table_v2_path") { c.patch_table_v2_path = val; return true; }
   if (sub == "allow_reference_patch_table_v2") { c.allow_reference_patch_table_v2 = parse_bool_config(val); return true; }
+  if (sub == "allow_legacy_v1_schema") { c.allow_legacy_v1_schema = parse_bool_config(val); return true; }
   if (sub == "genotype_aware_tabulated") { c.genotype_aware_tabulated = parse_bool_config(val); return true; }
+  if (sub == "colicin_enabled") { c.colicin_enabled = parse_bool_config(val); return true; }
+  if (sub == "t_unit_patch_mol_m3") { c.t_unit_patch_mol_m3 = parse_positive_config_real(key, val); return true; }
+  if (sub == "t_unit_recalibration_status") { c.t_unit_recalibration_status = val; return true; }
   if (sub == "colicin_receptor") { c.colicin_receptor = val; return true; }
   if (sub == "colicin_ligand_conc_mol_m3") { c.colicin_ligand_conc_mol_m3 = parse_config_real(key, val); return true; }
   if (sub == "sos_basal_lysis_rate_per_s") { c.sos_basal_lysis_rate_per_s = parse_config_real(key, val); return true; }

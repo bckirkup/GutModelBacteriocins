@@ -453,7 +453,6 @@ class MucusSegment {
   // Crypt/inner-mucus refuge while exposed outer-mucus patches remain
   // anatomically accessible.
   [[nodiscard]] Real accessibility_shelter_weight() const;
-  [[nodiscard]] Real decoupled_exposed_shear_scale() const;
 
   // Option B (PR-A3) genotype-aware dual-stratum & 2D lattice helpers
   // implemented in segment_lattice.cpp.
