@@ -30,10 +30,11 @@ from campaign_numerics import (
     pin_and_validate_campaign_numerics,
     validate_campaign_numerics,
 )
-from gut_ibm_tools.path_utils import prepare_output_file
+from gut_ibm_tools.path_utils import write_text_file
 from prophage_biocontainment.design import build_factorial_config
 
 CAMPAIGN_TAG = "Wave F0"
+OXYGEN_PRESET_KEY = "oxygen.preset"
 OXYGEN_PRESET_DTN = "tissue_robin_healthy_dtn"
 OXYGEN_PRESET_OFF = "o2_off"
 B12_1PM_MOL_M3 = 1.0e-9
@@ -62,7 +63,7 @@ COMMON_VIVO_STAGE0_DELTA: dict[str, Any] = {
     "grid_dx": VIVO_STAGE0_GRID_DX_M,
     "bio_dt": 60.0,
     "output_interval": 3600.0,
-    "oxygen.preset": OXYGEN_PRESET_DTN,
+    OXYGEN_PRESET_KEY: OXYGEN_PRESET_DTN,
     "oxygen.luminal_robin_enabled": True,
     "oxygen.luminal_dtn_auto": True,
     "oxygen.robin_face_extrapolated": True,
@@ -127,7 +128,7 @@ def build_f0_1_timing_configs(seed: int = F0_1_DEFAULT_SEED) -> list[WaveF0ArmSp
     validate_campaign_numerics(dtn_cfg, "F0-1 dtn")
 
     o2_off_cfg = deepcopy(dtn_cfg)
-    o2_off_cfg["oxygen.preset"] = OXYGEN_PRESET_OFF
+    o2_off_cfg[OXYGEN_PRESET_KEY] = OXYGEN_PRESET_OFF
     o2_off_cfg["oxygen.enabled"] = False
     o2_off_cfg["oxygen.luminal_robin_enabled"] = False
     o2_off_cfg["oxygen.luminal_dtn_auto"] = False
@@ -263,7 +264,7 @@ def _build_track_d_base(
         "metabolism.uptake_limit": "delivery",
         "metabolism.b12_growth_essential": False,
         "b12.initial_conc": B12_1PM_MOL_M3,
-        "oxygen.preset": OXYGEN_PRESET_OFF,
+        OXYGEN_PRESET_KEY: OXYGEN_PRESET_OFF,
         "closure.enforce_reaction_clip": True,
         "closure.reaction_clip_tolerance_fraction": 0.0,
         "closure.all_species_clip_to_flux_max": 1.0e-4,
@@ -534,9 +535,8 @@ def write_wave_f0_configs(
         gate_dir = gate.lower().replace("-", "_")
         for spec in all_specs[gate]:
             rel_path = Path(gate_dir) / f"{spec.arm_id}.json"
-            out_path = prepare_output_file(base / rel_path)
             payload = json.dumps(spec.config, indent=2, sort_keys=True) + "\n"
-            out_path.write_text(payload, encoding="utf-8")
+            write_text_file(base / rel_path, payload, allow_external=True)
             sha256 = hashlib.sha256(payload.encode("utf-8")).hexdigest()
             entries.append(
                 {
@@ -555,6 +555,9 @@ def write_wave_f0_configs(
         "total_arms": len(entries),
         "arms": entries,
     }
-    manifest_path = prepare_output_file(base / "config_manifest.json")
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_text_file(
+        base / "config_manifest.json",
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+        allow_external=True,
+    )
     return manifest

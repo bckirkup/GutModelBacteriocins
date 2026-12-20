@@ -27,7 +27,7 @@ if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
 from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
-from gut_ibm_tools.path_utils import prepare_output_file
+from gut_ibm_tools.path_utils import write_text_file
 
 from wave_f0 import WAVE_F0_GATES
 
@@ -171,6 +171,49 @@ def _gate_key_metric(gate: str, result: dict[str, Any] | None) -> str:
     return "unknown"
 
 
+def _write_item_rows(
+    writer: csv.DictWriter[str],
+    gate: str,
+    res: dict[str, Any],
+    item_key: str,
+) -> None:
+    for item in res.get(item_key, []):
+        label = str(item.get("seed", item.get("path", "item")))
+        item_fails = item.get("failures", [])
+        item_passed = item.get("passed", len(item_fails) == 0)
+        writer.writerow(
+            {
+                "gate": gate,
+                "record_type": item_key.rstrip("s"),
+                "arm_or_pair": label,
+                "status": "PASS" if item_passed else "FAIL",
+                "metric_summary": json.dumps(
+                    {k: v for k, v in item.items() if k not in ("failures", "path")},
+                    sort_keys=True,
+                ),
+                "failures": "; ".join(item_fails),
+            }
+        )
+
+
+def _write_smoke_rows(
+    writer: csv.DictWriter[str],
+    gate: str,
+    res: dict[str, Any],
+) -> None:
+    for smoke_id, smoke in res.get("smokes", {}).items():
+        writer.writerow(
+            {
+                "gate": gate,
+                "record_type": "smoke",
+                "arm_or_pair": smoke_id,
+                "status": "PASS" if smoke.get("passed") else "FAIL",
+                "metric_summary": json.dumps(smoke.get("metrics", {}), sort_keys=True),
+                "failures": "; ".join(smoke.get("failures", [])),
+            }
+        )
+
+
 def _build_summary_csv_text(gate_results: dict[str, dict[str, Any]]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(
@@ -193,35 +236,9 @@ def _build_summary_csv_text(gate_results: dict[str, dict[str, Any]]) -> str:
         )
         if res is None:
             continue
-        for item_key in ("pairs", "arms"):
-            for item in res.get(item_key, []):
-                label = str(item.get("seed", item.get("path", "item")))
-                item_fails = item.get("failures", [])
-                item_passed = item.get("passed", len(item_fails) == 0)
-                writer.writerow(
-                    {
-                        "gate": gate,
-                        "record_type": item_key.rstrip("s"),
-                        "arm_or_pair": label,
-                        "status": "PASS" if item_passed else "FAIL",
-                        "metric_summary": json.dumps(
-                            {k: v for k, v in item.items() if k not in ("failures", "path")},
-                            sort_keys=True,
-                        ),
-                        "failures": "; ".join(item_fails),
-                    }
-                )
-        for smoke_id, smoke in res.get("smokes", {}).items():
-            writer.writerow(
-                {
-                    "gate": gate,
-                    "record_type": "smoke",
-                    "arm_or_pair": smoke_id,
-                    "status": "PASS" if smoke.get("passed") else "FAIL",
-                    "metric_summary": json.dumps(smoke.get("metrics", {}), sort_keys=True),
-                    "failures": "; ".join(smoke.get("failures", [])),
-                }
-            )
+        _write_item_rows(writer, gate, res, "pairs")
+        _write_item_rows(writer, gate, res, "arms")
+        _write_smoke_rows(writer, gate, res)
     return buf.getvalue()
 
 
@@ -324,10 +341,10 @@ def build_wave_f0_return_bundle(
     csv_text = _build_summary_csv_text(gate_results)
     md_text = _build_report_markdown(gate_results, normalized_prov)
 
-    csv_path = prepare_output_file(out_root / "wave_f0_summary.csv")
-    md_path = prepare_output_file(out_root / "WAVE_F0_VERIFICATION_REPORT.md")
-    csv_path.write_text(csv_text, encoding="utf-8")
-    md_path.write_text(md_text, encoding="utf-8")
+    csv_path = out_root / "wave_f0_summary.csv"
+    md_path = out_root / "WAVE_F0_VERIFICATION_REPORT.md"
+    write_text_file(csv_path, csv_text, allow_external=True)
+    write_text_file(md_path, md_text, allow_external=True)
 
     checksums: dict[str, str] = {
         "WAVE_F0_VERIFICATION_REPORT.md": _sha256_bytes(md_text.encode("utf-8")),
@@ -338,8 +355,8 @@ def build_wave_f0_return_bundle(
         checksums[extra.name] = _sha256_bytes(data)
 
     manifest_text = _build_sha256_manifest_text(checksums, normalized_prov)
-    manifest_path = prepare_output_file(out_root / "wave_f0_sha256_manifest.txt")
-    manifest_path.write_text(manifest_text, encoding="utf-8")
+    manifest_path = out_root / "wave_f0_sha256_manifest.txt"
+    write_text_file(manifest_path, manifest_text, allow_external=True)
 
     all_passed = all(
         gate in gate_results and bool(gate_results[gate].get("passed"))

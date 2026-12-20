@@ -49,8 +49,8 @@ F0_6_MIN_ATTENUATION = 0.95
 F0_6_UNIT_MIN_ATTENUATION = 0.99
 F0_6_MAX_RECONCILIATION_ERR = 0.05
 
-_GPU_ADD_TEST_RE = re.compile(r'gutibm_add_test\(([A-Za-z0-9_]+).*LABELS\s+"[^"]*gpu')
-_SET_PROPS_RE = re.compile(r"set_tests_properties\(([A-Za-z0-9_]+)")
+_GPU_ADD_TEST_RE = re.compile(r'gutibm_add_test\((\w+)[^)]*LABELS\s+"[^"]*gpu')
+_SET_PROPS_RE = re.compile(r"set_tests_properties\((\w+)")
 
 
 def discover_gpu_labelled_tests(cmake_path: str | Path | None = None) -> list[str]:
@@ -73,6 +73,25 @@ def discover_gpu_labelled_tests(cmake_path: str | Path | None = None) -> list[st
             elif line.strip() == ")":
                 prop_target = None
     return sorted(found)
+
+
+def _compute_f0_1_timing(
+    wall_dtn_s: float,
+    wall_o2_off_s: float,
+    steps: int,
+) -> tuple[float, float, float, list[str]]:
+    errors: list[str] = []
+    dtn_ok = steps > 0 and math.isfinite(wall_dtn_s) and wall_dtn_s > 0.0
+    off_ok = steps > 0 and math.isfinite(wall_o2_off_s) and wall_o2_off_s > 0.0
+    if not dtn_ok:
+        errors.append(f"invalid wall_dtn_s={wall_dtn_s!r} or steps={steps!r}")
+    if not off_ok:
+        errors.append(f"invalid wall_o2_off_s={wall_o2_off_s!r} or steps={steps!r}")
+    if not (dtn_ok and off_ok):
+        return math.nan, math.nan, math.nan, errors
+    t_step_dtn = wall_dtn_s / float(steps)
+    t_step_o2_off = wall_o2_off_s / float(steps)
+    return t_step_dtn, t_step_o2_off, t_step_dtn / t_step_o2_off, errors
 
 
 def evaluate_f0_1(
@@ -118,19 +137,10 @@ def evaluate_f0_1(
     if nan_or_negative_excursions != 0:
         failures.append(f"nan_or_negative_excursions={nan_or_negative_excursions} != 0")
 
-    if steps <= 0 or not math.isfinite(wall_dtn_s) or wall_dtn_s <= 0.0:
-        failures.append(f"invalid wall_dtn_s={wall_dtn_s!r} or steps={steps!r}")
-    if steps <= 0 or not math.isfinite(wall_o2_off_s) or wall_o2_off_s <= 0.0:
-        failures.append(f"invalid wall_o2_off_s={wall_o2_off_s!r} or steps={steps!r}")
-
-    if steps > 0 and math.isfinite(wall_dtn_s) and wall_dtn_s > 0.0 and math.isfinite(wall_o2_off_s) and wall_o2_off_s > 0.0:
-        t_step_dtn = wall_dtn_s / float(steps)
-        t_step_o2_off = wall_o2_off_s / float(steps)
-        ratio = t_step_dtn / t_step_o2_off
-    else:
-        t_step_dtn = math.nan
-        t_step_o2_off = math.nan
-        ratio = math.nan
+    t_step_dtn, t_step_o2_off, ratio, timing_errors = _compute_f0_1_timing(
+        wall_dtn_s, wall_o2_off_s, steps
+    )
+    failures.extend(timing_errors)
 
     flag_isolation = bool(math.isfinite(ratio) and ratio > F0_1_DTN_RATIO_FLAG_THRESHOLD)
     return {
@@ -201,59 +211,55 @@ def _read_termination_code(handle: h5py.File) -> int:
     return int(np.array(handle["run_provenance"]["termination_reason_code"]).item())
 
 
+def _extract_step_funding_min(grp: h5py.Group) -> float:
+    funding_min = 1.0
+    flux = grp.get("nutrient_flux")
+    if flux is not None:
+        for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
+            if key not in flux:
+                continue
+            vals = np.asarray(flux[key][()], dtype=np.float64)
+            finite = vals[np.isfinite(vals)]
+            if finite.size > 0:
+                funding_min = min(funding_min, float(np.min(finite)))
+    delivery = grp.get("delivery")
+    if delivery is not None and "funding_scale" in delivery:
+        f_val = float(np.array(delivery["funding_scale"]).item())
+        if math.isfinite(f_val):
+            funding_min = min(funding_min, f_val)
+    return funding_min
+
+
+def _extract_summary_row(name: str, grp: h5py.Group) -> dict[str, Any]:
+    n_total = int(
+        np.array(grp["n_total"]).item()
+        if "n_total" in grp
+        else np.array(grp["num_agents"]).item()
+    )
+    n_by_type = [int(x) for x in grp["n_by_type"][()]] if "n_by_type" in grp else [n_total]
+    events = grp.get("events")
+    chem = grp.get("chem")
+    return {
+        "step": int(name.removeprefix("step_")),
+        "time_s": _read_scalar(grp, "time", default=math.nan),
+        "n_total": n_total,
+        "n_by_type": n_by_type,
+        "mean_carbon": _read_scalar(chem, "mean_carbon", math.nan) if chem is not None else math.nan,
+        "cumulative_mortality_colicin": (
+            _read_scalar(events, "cumulative_mortality_colicin", 0.0) if events is not None else 0.0
+        ),
+        "cumulative_mortality_lysis": (
+            _read_scalar(events, "cumulative_mortality_lysis", 0.0) if events is not None else 0.0
+        ),
+        "min_funding_scale": _extract_step_funding_min(grp),
+    }
+
+
 def _extract_summary_series(handle: h5py.File) -> list[dict[str, Any]]:
     if "summary" not in handle:
         raise ValueError("HDF5 missing /summary group")
     summary = handle["summary"]
-    rows: list[dict[str, Any]] = []
-    for name in _sorted_steps(summary):
-        grp = summary[name]
-        step = int(name.removeprefix("step_"))
-        time_s = _read_scalar(grp, "time", default=math.nan)
-        n_total = int(
-            np.array(grp["n_total"]).item()
-            if "n_total" in grp
-            else np.array(grp["num_agents"]).item()
-        )
-        n_by_type = (
-            [int(x) for x in grp["n_by_type"][()]]
-            if "n_by_type" in grp
-            else [n_total]
-        )
-        events = grp.get("events")
-        chem = grp.get("chem")
-        flux = grp.get("nutrient_flux")
-
-        funding_min = 1.0
-        if flux is not None:
-            for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
-                if key in flux:
-                    vals = np.asarray(flux[key][()], dtype=np.float64)
-                    finite = vals[np.isfinite(vals)]
-                    if finite.size > 0:
-                        funding_min = min(funding_min, float(np.min(finite)))
-        if "delivery" in grp and "funding_scale" in grp["delivery"]:
-            f_val = float(np.array(grp["delivery"]["funding_scale"]).item())
-            if math.isfinite(f_val):
-                funding_min = min(funding_min, f_val)
-
-        rows.append(
-            {
-                "step": step,
-                "time_s": time_s,
-                "n_total": n_total,
-                "n_by_type": n_by_type,
-                "mean_carbon": _read_scalar(chem, "mean_carbon", math.nan) if chem is not None else math.nan,
-                "cumulative_mortality_colicin": (
-                    _read_scalar(events, "cumulative_mortality_colicin", 0.0) if events is not None else 0.0
-                ),
-                "cumulative_mortality_lysis": (
-                    _read_scalar(events, "cumulative_mortality_lysis", 0.0) if events is not None else 0.0
-                ),
-                "min_funding_scale": funding_min,
-            }
-        )
-    return rows
+    return [_extract_summary_row(name, summary[name]) for name in _sorted_steps(summary)]
 
 
 def _compute_window_kill_rate(
@@ -327,6 +333,57 @@ def _relative_drift(val: float, ref: float, floor: float) -> float:
     return abs(val - ref) / max(abs(ref), floor)
 
 
+def _aggregate_f0_3_cells(arm_rows: list[dict[str, Any]]) -> dict[tuple[float, float], dict[str, Any]]:
+    cells: dict[tuple[float, float], list[dict[str, Any]]] = {}
+    for row in arm_rows:
+        cells.setdefault((row["dilution_per_h"], row["bio_dt_s"]), []).append(row)
+
+    cell_stats: dict[tuple[float, float], dict[str, Any]] = {}
+    for key, grp in cells.items():
+        r_kills = [r["r_kill_per_h"] for r in grp if r["r_kill_per_h"] is not None]
+        r_fallback = [r["r_kill_0_24_per_h"] for r in grp if r["r_kill_0_24_per_h"] is not None]
+        cell_stats[key] = {
+            "n_star_mean": float(np.mean([r["n_star"] for r in grp])),
+            "r_kill_mean": float(np.mean(r_kills)) if r_kills else None,
+            "r_kill_0_24_mean": float(np.mean(r_fallback)) if r_fallback else None,
+            "min_funding_scale": float(min(r["min_funding_scale"] for r in grp)),
+        }
+    return cell_stats
+
+
+def _evaluate_f0_3_dilution_triad(
+    d_val: float,
+    cell_stats: dict[tuple[float, float], dict[str, Any]],
+) -> tuple[dict[str, float | None] | None, float | None, float | None, list[str]]:
+    failures: list[str] = []
+    ref = cell_stats.get((d_val, 5.0))
+    c15 = cell_stats.get((d_val, 15.0))
+    c60 = cell_stats.get((d_val, 60.0))
+    if ref is None or c15 is None or c60 is None:
+        return None, None, None, [f"D={d_val}: incomplete bio_dt triad (require 60, 15, 5 s)"]
+
+    n_drift_60 = _relative_drift(c60["n_star_mean"], ref["n_star_mean"], 1.0)
+    n_drift_15 = _relative_drift(c15["n_star_mean"], ref["n_star_mean"], 1.0)
+    if n_drift_60 > F0_3_DRIFT_MAX:
+        failures.append(f"D={d_val}: N* drift(60s vs 5s)={n_drift_60:.4f} > {F0_3_DRIFT_MAX}")
+    if n_drift_15 > F0_3_DRIFT_MAX:
+        failures.append(f"D={d_val}: N* drift(15s vs 5s)={n_drift_15:.4f} > {F0_3_DRIFT_MAX}")
+
+    ref_k = ref["r_kill_mean"] if ref["r_kill_mean"] is not None else ref["r_kill_0_24_mean"]
+    k15 = c15["r_kill_mean"] if c15["r_kill_mean"] is not None else c15["r_kill_0_24_mean"]
+    k60 = c60["r_kill_mean"] if c60["r_kill_mean"] is not None else c60["r_kill_0_24_mean"]
+    k_drift_60 = _relative_drift(k60, ref_k, 1.0e-12) if (ref_k is not None and k60 is not None) else None
+    k_drift_15 = _relative_drift(k15, ref_k, 1.0e-12) if (ref_k is not None and k15 is not None) else None
+
+    summary = {
+        "n_star_drift_60_vs_5": n_drift_60,
+        "n_star_drift_15_vs_5": n_drift_15,
+        "r_kill_drift_60_vs_5": k_drift_60,
+        "r_kill_drift_15_vs_5": k_drift_15,
+    }
+    return summary, k_drift_60, k_drift_15, failures
+
+
 def evaluate_f0_3(
     arms: list[tuple[float, float, int, str | Path]],
     *,
@@ -345,56 +402,22 @@ def evaluate_f0_3(
                 + "; ".join(row["failures"])
             )
 
-    cells: dict[tuple[float, float], list[dict[str, Any]]] = {}
-    for row in arm_rows:
-        cells.setdefault((row["dilution_per_h"], row["bio_dt_s"]), []).append(row)
-
-    cell_stats: dict[tuple[float, float], dict[str, Any]] = {}
-    for key, grp in cells.items():
-        r_kills = [r["r_kill_per_h"] for r in grp if r["r_kill_per_h"] is not None]
-        r_fallback = [r["r_kill_0_24_per_h"] for r in grp if r["r_kill_0_24_per_h"] is not None]
-        cell_stats[key] = {
-            "n_star_mean": float(np.mean([r["n_star"] for r in grp])),
-            "r_kill_mean": float(np.mean(r_kills)) if r_kills else None,
-            "r_kill_0_24_mean": float(np.mean(r_fallback)) if r_fallback else None,
-            "min_funding_scale": float(min(r["min_funding_scale"] for r in grp)),
-        }
-
-    dilutions = sorted({d for d, _ in cell_stats})
+    cell_stats = _aggregate_f0_3_cells(arm_rows)
+    dilutions = sorted({key[0] for key in cell_stats})
     drift_summary: dict[str, dict[str, float | None]] = {}
     max_kill_drift_60 = 0.0
     max_kill_drift_15 = 0.0
 
     for d_val in dilutions:
-        ref = cell_stats.get((d_val, 5.0))
-        c15 = cell_stats.get((d_val, 15.0))
-        c60 = cell_stats.get((d_val, 60.0))
-        if ref is None or c15 is None or c60 is None:
-            failures.append(f"D={d_val}: incomplete bio_dt triad (require 60, 15, 5 s)")
+        summary, k60, k15, triad_fails = _evaluate_f0_3_dilution_triad(d_val, cell_stats)
+        failures.extend(triad_fails)
+        if summary is None:
             continue
-        n_drift_60 = _relative_drift(c60["n_star_mean"], ref["n_star_mean"], 1.0)
-        n_drift_15 = _relative_drift(c15["n_star_mean"], ref["n_star_mean"], 1.0)
-        if n_drift_60 > F0_3_DRIFT_MAX:
-            failures.append(f"D={d_val}: N* drift(60s vs 5s)={n_drift_60:.4f} > {F0_3_DRIFT_MAX}")
-        if n_drift_15 > F0_3_DRIFT_MAX:
-            failures.append(f"D={d_val}: N* drift(15s vs 5s)={n_drift_15:.4f} > {F0_3_DRIFT_MAX}")
-
-        ref_k = ref["r_kill_mean"] if ref["r_kill_mean"] is not None else ref["r_kill_0_24_mean"]
-        k15 = c15["r_kill_mean"] if c15["r_kill_mean"] is not None else c15["r_kill_0_24_mean"]
-        k60 = c60["r_kill_mean"] if c60["r_kill_mean"] is not None else c60["r_kill_0_24_mean"]
-        k_drift_60 = _relative_drift(k60, ref_k, 1.0e-12) if (ref_k is not None and k60 is not None) else None
-        k_drift_15 = _relative_drift(k15, ref_k, 1.0e-12) if (ref_k is not None and k15 is not None) else None
-        if k_drift_60 is not None:
-            max_kill_drift_60 = max(max_kill_drift_60, k_drift_60)
-        if k_drift_15 is not None:
-            max_kill_drift_15 = max(max_kill_drift_15, k_drift_15)
-
-        drift_summary[f"{d_val}"] = {
-            "n_star_drift_60_vs_5": n_drift_60,
-            "n_star_drift_15_vs_5": n_drift_15,
-            "r_kill_drift_60_vs_5": k_drift_60,
-            "r_kill_drift_15_vs_5": k_drift_15,
-        }
+        drift_summary[f"{d_val}"] = summary
+        if k60 is not None:
+            max_kill_drift_60 = max(max_kill_drift_60, k60)
+        if k15 is not None:
+            max_kill_drift_15 = max(max_kill_drift_15, k15)
 
     if max_kill_drift_60 <= F0_3_DRIFT_MAX:
         locked_bio_dt = 60.0
@@ -439,6 +462,39 @@ def _tail_log_drift_per_h(rows: list[dict[str, Any]], t_start: float, t_end: flo
     return float(np.dot(t_centered, y - np.mean(y)) / denom)
 
 
+def _evaluate_smoke_s3(
+    rows: list[dict[str, Any]],
+    metrics: dict[str, Any],
+) -> list[str]:
+    failures: list[str] = []
+    pre = [r for r in rows if r["time_s"] < F0_4_S3_PULSE_TIME_S]
+    post = [r for r in rows if r["time_s"] >= F0_4_S3_PULSE_TIME_S]
+    if not pre or not post:
+        return ["S3 missing pre-pulse or post-pulse summary rows around t=8h"]
+    at_pulse = post[0]
+    res_8h = at_pulse["n_by_type"][0]
+    pre_inv_max = max(r["n_by_type"][1] if len(r["n_by_type"]) > 1 else 0 for r in pre)
+    post_inv = at_pulse["n_by_type"][1] if len(at_pulse["n_by_type"]) > 1 else 0
+    drift = _tail_log_drift_per_h(rows, F0_4_S3_TAIL_START_S, F0_4_S3_TAIL_END_S)
+    metrics.update(
+        {
+            "resident_at_8h": res_8h,
+            "pre_pulse_invader_max": pre_inv_max,
+            "post_pulse_invader": post_inv,
+            "tail_drift_60_72h_per_h": drift,
+        }
+    )
+    if not (1200 <= res_8h <= 2600):
+        failures.append(f"S3 resident at 8h={res_8h} outside [1200, 2600]")
+    if pre_inv_max != 0:
+        failures.append(f"S3 invader count nonzero before 8h (max={pre_inv_max})")
+    if not (5 <= post_inv <= 15):
+        failures.append(f"S3 post-pulse invader count={post_inv} not near 10")
+    if not math.isfinite(drift) or abs(drift) > 0.01:
+        failures.append(f"S3 abs(tail_drift(60..72h))={abs(drift):.5f} > 0.01 h^-1")
+    return failures
+
+
 def _evaluate_smoke_specific(
     smoke_id: str,
     rows: list[dict[str, Any]],
@@ -459,32 +515,7 @@ def _evaluate_smoke_specific(
         if not (1000 <= final["n_total"] <= 2600):
             failures.append(f"S2 final_total_agents={final['n_total']} outside [1000, 2600]")
     elif smoke_id == "S3":
-        pre = [r for r in rows if r["time_s"] < F0_4_S3_PULSE_TIME_S]
-        post = [r for r in rows if r["time_s"] >= F0_4_S3_PULSE_TIME_S]
-        if not pre or not post:
-            failures.append("S3 missing pre-pulse or post-pulse summary rows around t=8h")
-            return metrics, failures
-        at_pulse = post[0]
-        res_8h = at_pulse["n_by_type"][0]
-        pre_inv_max = max(r["n_by_type"][1] if len(r["n_by_type"]) > 1 else 0 for r in pre)
-        post_inv = at_pulse["n_by_type"][1] if len(at_pulse["n_by_type"]) > 1 else 0
-        drift = _tail_log_drift_per_h(rows, F0_4_S3_TAIL_START_S, F0_4_S3_TAIL_END_S)
-        metrics.update(
-            {
-                "resident_at_8h": res_8h,
-                "pre_pulse_invader_max": pre_inv_max,
-                "post_pulse_invader": post_inv,
-                "tail_drift_60_72h_per_h": drift,
-            }
-        )
-        if not (1200 <= res_8h <= 2600):
-            failures.append(f"S3 resident at 8h={res_8h} outside [1200, 2600]")
-        if pre_inv_max != 0:
-            failures.append(f"S3 invader count nonzero before 8h (max={pre_inv_max})")
-        if not (5 <= post_inv <= 15):
-            failures.append(f"S3 post-pulse invader count={post_inv} not near 10")
-        if not math.isfinite(drift) or abs(drift) > 0.01:
-            failures.append(f"S3 abs(tail_drift(60..72h))={abs(drift):.5f} > 0.01 h^-1")
+        failures.extend(_evaluate_smoke_s3(rows, metrics))
     elif smoke_id == "S4":
         lyses = final["cumulative_mortality_lysis"]
         kills = final["cumulative_mortality_colicin"]
@@ -546,6 +577,49 @@ def evaluate_f0_4(smokes: dict[str, str | Path]) -> dict[str, Any]:
     }
 
 
+def _resolve_grid_step_time(
+    summary: h5py.Group | None,
+    g_step: h5py.Group,
+    step_name: str,
+) -> float:
+    if summary is not None and step_name in summary and "time" in summary[step_name]:
+        return float(np.array(summary[step_name]["time"]).item())
+    if "time" in g_step.attrs:
+        return float(g_step.attrs["time"])
+    return float(int(step_name.removeprefix("step_"))) * 60.0
+
+
+def _scan_f0_5_oxygen_grids(
+    handle: h5py.File,
+) -> tuple[list[float], list[float], int, list[str]]:
+    apical_means: list[float] = []
+    luminal_means: list[float] = []
+    negative_voxels = 0
+    failures: list[str] = []
+    summary = handle.get("summary")
+    grid = handle["grid"]
+
+    for step_name in _sorted_steps(grid):
+        g_step = grid[step_name]
+        if "oxygen" not in g_step:
+            continue
+        arr = np.asarray(g_step["oxygen"][()], dtype=np.float64)
+        if not np.all(np.isfinite(arr)):
+            failures.append(f"non-finite oxygen grid at {step_name}")
+            continue
+        negative_voxels += int(np.count_nonzero(arr < 0.0))
+        step_time = _resolve_grid_step_time(summary, g_step, step_name)
+        if F0_5_STEADY_START_S <= step_time <= F0_5_STEADY_END_S:
+            if arr.ndim != 3 or arr.shape[0] < 2:
+                failures.append(f"unexpected oxygen grid shape {arr.shape} at {step_name}")
+                continue
+            # HDF5Writer::write_grid_layer writes (nz, ny, nx): axis 0 is iz.
+            apical_means.append(float(np.mean(arr[0, :, :])) * PO2_MMHG_PER_MOL_M3)
+            luminal_means.append(float(np.mean(arr[-1, :, :])) * PO2_MMHG_PER_MOL_M3)
+
+    return apical_means, luminal_means, negative_voxels, failures
+
+
 def _evaluate_f0_5_single_seed(seed: int, h5_path: str | Path) -> dict[str, Any]:
     path = validate_input_path(h5_path)
     failures: list[str] = []
@@ -555,10 +629,6 @@ def _evaluate_f0_5_single_seed(seed: int, h5_path: str | Path) -> dict[str, Any]
     except ValueError as exc:
         conservation_ok = False
         failures.append(str(exc))
-
-    apical_means: list[float] = []
-    luminal_means: list[float] = []
-    negative_voxels = 0
 
     with h5py.File(path, "r") as handle:
         term = _read_termination_code(handle)
@@ -577,35 +647,8 @@ def _evaluate_f0_5_single_seed(seed: int, h5_path: str | Path) -> dict[str, Any]
                 "negative_o2_voxels": 0,
                 "failures": failures,
             }
-
-        summary = handle.get("summary")
-        grid = handle["grid"]
-        for step_name in _sorted_steps(grid):
-            g_step = grid[step_name]
-            if "oxygen" not in g_step:
-                continue
-            arr = np.asarray(g_step["oxygen"][()], dtype=np.float64)
-            if not np.all(np.isfinite(arr)):
-                failures.append(f"non-finite oxygen grid at {step_name}")
-                continue
-            neg = int(np.count_nonzero(arr < 0.0))
-            negative_voxels += neg
-
-            step_time = math.nan
-            if summary is not None and step_name in summary and "time" in summary[step_name]:
-                step_time = float(np.array(summary[step_name]["time"]).item())
-            elif "time" in g_step.attrs:
-                step_time = float(g_step.attrs["time"])
-            else:
-                step_time = float(int(step_name.removeprefix("step_"))) * 60.0
-
-            if F0_5_STEADY_START_S <= step_time <= F0_5_STEADY_END_S:
-                if arr.ndim != 3 or arr.shape[0] < 2:
-                    failures.append(f"unexpected oxygen grid shape {arr.shape} at {step_name}")
-                    continue
-                # HDF5Writer::write_grid_layer writes (nz, ny, nx): axis 0 is iz.
-                apical_means.append(float(np.mean(arr[0, :, :])) * PO2_MMHG_PER_MOL_M3)
-                luminal_means.append(float(np.mean(arr[-1, :, :])) * PO2_MMHG_PER_MOL_M3)
+        apical_means, luminal_means, negative_voxels, scan_fails = _scan_f0_5_oxygen_grids(handle)
+        failures.extend(scan_fails)
 
     if negative_voxels > 0:
         failures.append(f"detected {negative_voxels} negative O2 voxel(s)")
@@ -714,6 +757,46 @@ def _extract_f0_6_arm_telemetry(h5_path: str | Path) -> dict[str, float]:
     }
 
 
+def _evaluate_f0_6_pair(
+    seed: int,
+    low: dict[str, float],
+    high: dict[str, float],
+) -> tuple[dict[str, Any], int, list[str]]:
+    failures: list[str] = []
+    silent = 0
+    if int(low["termination_reason_code"]) != 0:
+        failures.append(f"seed {seed} 1pM: termination_reason_code={int(low['termination_reason_code'])} != 0")
+    if int(high["termination_reason_code"]) != 0:
+        failures.append(f"seed {seed} 1uM: termination_reason_code={int(high['termination_reason_code'])} != 0")
+
+    if low["prophage_inducible_seconds"] <= 0.0 or high["prophage_inducible_seconds"] <= 0.0:
+        failures.append(f"seed {seed}: non-positive prophage_inducible_bacterium_seconds")
+        h_low, h_high, atten = math.nan, math.nan, math.nan
+    else:
+        h_low = low["prophage_nuclease_expected"] / low["prophage_inducible_seconds"]
+        h_high = high["prophage_nuclease_expected"] / high["prophage_inducible_seconds"]
+        if h_low <= 0.0:
+            silent += 1
+            failures.append(f"seed {seed} 1pM: silent 0.0 h_nuclease with positive exposure")
+            atten = math.nan
+        else:
+            atten = 1.0 - (h_high / h_low)
+            if atten < F0_6_MIN_ATTENUATION:
+                failures.append(f"seed {seed}: attenuation={atten:.4f} < {F0_6_MIN_ATTENUATION}")
+
+    if low["sos_eligible_seconds"] > 0.0 and low["sos_expected_total"] <= 0.0:
+        silent += 1
+        failures.append(f"seed {seed} 1pM: silent 0.0 SOS expected events with positive exposure")
+
+    row = {
+        "seed": seed,
+        "h_nuclease_1pM": h_low,
+        "h_nuclease_1uM": h_high,
+        "attenuation": atten,
+    }
+    return row, silent, failures
+
+
 def evaluate_f0_6(
     pairs: list[tuple[int, str | Path, str | Path]],
     *,
@@ -746,34 +829,10 @@ def evaluate_f0_6(
         seen_seeds.add(seed)
         low = _extract_f0_6_arm_telemetry(path_1pm)
         high = _extract_f0_6_arm_telemetry(path_1um)
-
-        if int(low["termination_reason_code"]) != 0:
-            failures.append(f"seed {seed} 1pM: termination_reason_code={int(low['termination_reason_code'])} != 0")
-        if int(high["termination_reason_code"]) != 0:
-            failures.append(f"seed {seed} 1uM: termination_reason_code={int(high['termination_reason_code'])} != 0")
-
-        if low["prophage_inducible_seconds"] <= 0.0 or high["prophage_inducible_seconds"] <= 0.0:
-            failures.append(f"seed {seed}: non-positive prophage_inducible_bacterium_seconds")
-            h_low = math.nan
-            h_high = math.nan
-            atten = math.nan
-        else:
-            h_low = low["prophage_nuclease_expected"] / low["prophage_inducible_seconds"]
-            h_high = high["prophage_nuclease_expected"] / high["prophage_inducible_seconds"]
-            if h_low <= 0.0:
-                silent_zero_hazard_arms += 1
-                failures.append(f"seed {seed} 1pM: silent 0.0 h_nuclease with positive exposure")
-                atten = math.nan
-            else:
-                atten = 1.0 - (h_high / h_low)
-                if atten < F0_6_MIN_ATTENUATION:
-                    failures.append(
-                        f"seed {seed}: attenuation={atten:.4f} < {F0_6_MIN_ATTENUATION}"
-                    )
-
-        if low["sos_eligible_seconds"] > 0.0 and low["sos_expected_total"] <= 0.0:
-            silent_zero_hazard_arms += 1
-            failures.append(f"seed {seed} 1pM: silent 0.0 SOS expected events with positive exposure")
+        row, silent, pair_fails = _evaluate_f0_6_pair(seed, low, high)
+        pair_rows.append(row)
+        silent_zero_hazard_arms += silent
+        failures.extend(pair_fails)
 
         sum_nuc_1pm += low["prophage_nuclease_expected"]
         sum_sec_1pm += low["prophage_inducible_seconds"]
@@ -783,15 +842,6 @@ def evaluate_f0_6(
         sum_pro_exp_1pm += low["prophage_expected_total"]
         sum_sos_obs_1pm += low["sos_observed"]
         sum_sos_exp_1pm += low["sos_expected_total"]
-
-        pair_rows.append(
-            {
-                "seed": seed,
-                "h_nuclease_1pM": h_low,
-                "h_nuclease_1uM": h_high,
-                "attenuation": atten,
-            }
-        )
 
     missing = sorted(set(expected_seeds) - seen_seeds)
     if missing:
