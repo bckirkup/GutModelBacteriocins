@@ -312,6 +312,40 @@ def _compute_ledger_residual(summary_grp: h5py.Group, events_grp: h5py.Group) ->
     return n_final - (divs + imms - removals)
 
 
+def _compare_scalar_event_counters(
+    ctrl_events: h5py.Group,
+    test_events: h5py.Group,
+) -> list[str]:
+    diffs: list[str] = []
+    for key in INTEGER_EVENT_KEYS:
+        if key not in ctrl_events or key not in test_events:
+            diffs.append(f"missing events/{key} in control or resumed final summary")
+            continue
+        c_val = _read_int_scalar(ctrl_events, key)
+        t_val = _read_int_scalar(test_events, key)
+        if c_val != t_val:
+            diffs.append(f"events/{key}: control={c_val} != resumed={t_val}")
+    return diffs
+
+
+def _compare_array_event_counters(
+    ctrl_events: h5py.Group,
+    test_events: h5py.Group,
+) -> list[str]:
+    diffs: list[str] = []
+    for key in INTEGER_ARRAY_EVENT_KEYS:
+        if key not in ctrl_events or key not in test_events:
+            diffs.append(f"missing events/{key} in control or resumed final summary")
+            continue
+        c_vec = np.asarray(ctrl_events[key][()], dtype=np.int64)
+        t_vec = np.asarray(test_events[key][()], dtype=np.int64)
+        if c_vec.shape != t_vec.shape or not np.array_equal(c_vec, t_vec):
+            diffs.append(
+                f"events/{key} mismatch: control={c_vec.tolist()} != resumed={t_vec.tolist()}"
+            )
+    return diffs
+
+
 def _compare_integer_state(
     ctrl_summary: h5py.Group,
     test_summary: h5py.Group,
@@ -325,25 +359,8 @@ def _compare_integer_state(
         diffs.append("missing /summary/<final>/events group")
         return diffs, ledger_residuals
 
-    for key in INTEGER_EVENT_KEYS:
-        if key not in ctrl_events or key not in test_events:
-            diffs.append(f"missing events/{key} in control or resumed final summary")
-            continue
-        c_val = _read_int_scalar(ctrl_events, key)
-        t_val = _read_int_scalar(test_events, key)
-        if c_val != t_val:
-            diffs.append(f"events/{key}: control={c_val} != resumed={t_val}")
-
-    for key in INTEGER_ARRAY_EVENT_KEYS:
-        if key not in ctrl_events or key not in test_events:
-            diffs.append(f"missing events/{key} in control or resumed final summary")
-            continue
-        c_vec = np.asarray(ctrl_events[key][()], dtype=np.int64)
-        t_vec = np.asarray(test_events[key][()], dtype=np.int64)
-        if c_vec.shape != t_vec.shape or not np.array_equal(c_vec, t_vec):
-            diffs.append(
-                f"events/{key} mismatch: control={c_vec.tolist()} != resumed={t_vec.tolist()}"
-            )
+    diffs.extend(_compare_scalar_event_counters(ctrl_events, test_events))
+    diffs.extend(_compare_array_event_counters(ctrl_events, test_events))
 
     ledger_residuals["control"] = _compute_ledger_residual(ctrl_summary, ctrl_events)
     ledger_residuals["resumed"] = _compute_ledger_residual(test_summary, test_events)
