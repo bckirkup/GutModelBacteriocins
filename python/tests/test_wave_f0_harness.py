@@ -681,6 +681,7 @@ def _make_f0_3_matrix(
     rationing_60s: float = 0.95,
     include_funding: bool = True,
     zero_sensitive: bool = False,
+    extinct_after_24h: bool = False,
 ) -> list[tuple[float, float, int, Path]]:
     arms: list[tuple[float, float, int, Path]] = []
     times = [0.0, 86400.0, 172800.0, 216000.0, 259200.0]
@@ -689,13 +690,14 @@ def _make_f0_3_matrix(
             for seed in (20261201, 20261202, 20261203):
                 n_base = 1800 + (n_offset_60s if dt_val > 30.0 else 0)
                 k_delta = round(120 * (kill_60s_multiplier if dt_val > 30.0 else 1.0))
-                sensitive = 0 if zero_sensitive else 900
+                sensitive = 0 if (zero_sensitive or extinct_after_24h) else 900
+                initial_sensitive = 0 if zero_sensitive else 60
                 p = _write_track_d_h5(
                     tmp_path / f"f0_3_{d_val}_{int(dt_val)}_{seed}.h5",
                     times_s=times,
                     n_totals=[120, n_base, n_base, n_base, n_base],
                     n_by_type_series=[
-                        [0, 60, 60],
+                        [0, 60, initial_sensitive],
                         [0, 900, sensitive],
                         [0, 900, sensitive],
                         [0, 900, sensitive],
@@ -744,7 +746,13 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     assert missing_f["passed"] is False
     assert any("missing funding telemetry" in failure for failure in missing_f["failures"])
 
-    # Missing kill rates across a dilution triad cannot silently lock bio_dt=60s
+    # Documented extinction fallback uses the integrated 0..24h kill rate
+    fallback_dir = tmp_path / "fallback_k"
+    fallback_dir.mkdir()
+    fallback = evaluate_f0_3(_make_f0_3_matrix(fallback_dir, extinct_after_24h=True))
+    assert fallback["passed"] is True
+
+    # Sensitive extinction from t=0 leaves no fallback, so missing kill rates fail closed
     missing_k_dir = tmp_path / "missing_k"
     missing_k_dir.mkdir()
     missing_k = evaluate_f0_3(_make_f0_3_matrix(missing_k_dir, zero_sensitive=True))

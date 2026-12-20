@@ -412,12 +412,10 @@ def _evaluate_f0_3_dilution_triad(
     k60 = c60["r_kill_mean"] if c60["r_kill_mean"] is not None else c60["r_kill_0_24_mean"]
     k_drift_60 = _relative_drift(k60, ref_k, 1.0e-12) if (ref_k is not None and k60 is not None) else None
     k_drift_15 = _relative_drift(k15, ref_k, 1.0e-12) if (ref_k is not None and k15 is not None) else None
-    if ref["r_kill_mean"] is None:
-        failures.append(f"D={d_val}: missing reference kill rate at bio_dt=5s")
-    if c60["r_kill_mean"] is None:
-        failures.append(f"D={d_val}: missing kill rate at bio_dt=60s")
-    if c15["r_kill_mean"] is None:
-        failures.append(f"D={d_val}: missing kill rate at bio_dt=15s")
+    if k_drift_60 is None:
+        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=60s")
+    if k_drift_15 is None:
+        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=15s")
 
     summary = {
         "n_star_drift_60_vs_5": n_drift_60,
