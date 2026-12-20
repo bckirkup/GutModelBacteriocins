@@ -1419,6 +1419,8 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.closure.enforce_reaction_clip);
   real_key("closure.reaction_clip_tolerance_fraction",
            cfg.closure.reaction_clip_tolerance_fraction);
+  real_key("closure.all_species_clip_to_flux_max",
+           cfg.closure.all_species_clip_to_flux_max);
   bool_key("restart.enabled", cfg.restart.enabled);
   string_key("restart.directory", cfg.restart.directory);
   int_key("restart.interval_steps", cfg.restart.interval_steps);

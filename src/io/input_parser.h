@@ -98,6 +98,7 @@ struct ClosureConfig {
   Int zero_realization_grace_steps = 5;
   bool enforce_reaction_clip = false;
   Real reaction_clip_tolerance_fraction = 0.0;
+  Real all_species_clip_to_flux_max = 1.0e-4;
 };
 
 struct MemoryConfig {

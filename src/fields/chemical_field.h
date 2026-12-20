@@ -415,6 +415,10 @@ struct NutrientFluxAccounting {
     return uptake_demand_last_step[static_cast<size_t>(species)];
   }
 
+  Real maintenance_for_step(Int species) const {
+    return maintenance_last_step[static_cast<size_t>(species)];
+  }
+
   Real reaction_clip_for_step(Int species) const {
     return reaction_clip_last_step[static_cast<size_t>(species)];
   }

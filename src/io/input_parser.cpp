@@ -454,6 +454,11 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     throw ConfigError(
         "closure.reaction_clip_tolerance_fraction must be nonnegative");
   }
+  if (!std::isfinite(cfg.closure.all_species_clip_to_flux_max)
+      || cfg.closure.all_species_clip_to_flux_max < 0.0) {
+    throw ConfigError(
+        "closure.all_species_clip_to_flux_max must be finite and nonnegative");
+  }
 
   if (cfg.initial_population.anatomic_exclusion_floor < 0.0) {
     throw ConfigError(
@@ -2154,6 +2159,12 @@ bool apply_closure_key(SimulationConfig& cfg, std::string_view key,
   if (key == "closure.reaction_clip_tolerance_fraction"
       || key == "closure_reaction_clip_tolerance_fraction") {
     cfg.closure.reaction_clip_tolerance_fraction =
+        parse_config_real(key, val);
+    return true;
+  }
+  if (key == "closure.all_species_clip_to_flux_max"
+      || key == "closure_all_species_clip_to_flux_max") {
+    cfg.closure.all_species_clip_to_flux_max =
         parse_config_real(key, val);
     return true;
   }

@@ -604,15 +604,41 @@ DualZoneMetrics run_dualzone_arm(Real inner_penetration, uint64_t seed) {
 
 void test_dualzone_150um_steric_survival() {
   std::cout << "Running DualZone150umStericSurvival...\n";
-  const DualZoneMetrics wt = run_dualzone_arm(0.05, 20260201ULL);
-  const DualZoneMetrics def = run_dualzone_arm(0.80, 20260201ULL);
+  constexpr std::array<uint64_t, 3> kSeeds = {
+      20260201ULL, 20260202ULL, 20260203ULL};
+  DualZoneMetrics wt;
+  DualZoneMetrics def;
+  for (const uint64_t seed : kSeeds) {
+    const DualZoneMetrics wt_i = run_dualzone_arm(0.05, seed);
+    const DualZoneMetrics def_i = run_dualzone_arm(0.80, seed);
+    require(wt_i.negative_o2_excursions == 0,
+            "WT dual-zone must have 0 negative O2 excursions");
+    require(def_i.negative_o2_excursions == 0,
+            "barrier-defective dual-zone must have 0 negative O2 excursions");
+    wt.n_inner += wt_i.n_inner;
+    wt.n_outer += wt_i.n_outer;
+    wt.negative_o2_excursions += wt_i.negative_o2_excursions;
+    def.n_inner += def_i.n_inner;
+    def.n_outer += def_i.n_outer;
+    def.negative_o2_excursions += def_i.negative_o2_excursions;
+  }
+  constexpr Real kInnerUm = 100.0;
+  constexpr Real kOuterUm = 50.0;
+  wt.outer_to_inner_density_ratio = wt.n_inner > 0
+      ? (static_cast<Real>(wt.n_outer) / kOuterUm)
+          / (static_cast<Real>(wt.n_inner) / kInnerUm)
+      : 0.0;
+  def.outer_to_inner_density_ratio = def.n_inner > 0
+      ? (static_cast<Real>(def.n_outer) / kOuterUm)
+          / (static_cast<Real>(def.n_inner) / kInnerUm)
+      : 0.0;
 
-  std::cout << "  WT (alpha_in=0.05): n_outer=" << wt.n_outer
+  std::cout << "  WT (alpha_in=0.05, 3-seed sum): n_outer=" << wt.n_outer
             << " n_inner=" << wt.n_inner
             << " outer/inner_vol_ratio=" << wt.outer_to_inner_density_ratio
             << " neg_o2=" << wt.negative_o2_excursions << "\n";
-  std::cout << "  Defective (alpha_in=0.80): n_outer=" << def.n_outer
-            << " n_inner=" << def.n_inner
+  std::cout << "  Defective (alpha_in=0.80, 3-seed sum): n_outer="
+            << def.n_outer << " n_inner=" << def.n_inner
             << " outer/inner_vol_ratio=" << def.outer_to_inner_density_ratio
             << " neg_o2=" << def.negative_o2_excursions << "\n";
 

@@ -29,21 +29,21 @@ bool gpu_compute_prophage_induction_probs(
     double dt,
     std::vector<double>& induction_probs_out);
 
-// Compute per-cell virion decay/washout/adsorption split and per-agent
+// Compute per-cell virion decay/washout/adsorption split (updating device
+// virion concentration directly via exact exponential decay) and per-agent
 // susceptible infection probabilities on GPU.
 // Returns false when CUDA is unavailable or inactive (caller falls back to CPU).
 bool gpu_compute_prophage_adsorption(
     const AgentPoolGpu& agents,
     const AgentPool& pool,
-    const ChemicalFieldGpu& chem_gpu,
-    const ChemicalField& chem,
+    ChemicalFieldGpu& chem_gpu,
+    ChemicalField& chem,
     const Domain& domain,
     const AdvectionField& advection,
     const ProphageConfig& cfg,
     Int virion_species_idx,
     double dt,
     std::vector<double>& infect_probs_out,
-    std::vector<double>& reac_delta_out,
     double& total_decayed_out,
     double& total_adsorbed_out);
 

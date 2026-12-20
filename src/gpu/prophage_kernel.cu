@@ -119,10 +119,9 @@ __global__ void prophage_adsorption_accum_kernel(
 }
 
 __global__ void prophage_cell_removal_kernel(
-    const double* conc_virion,
+    double* conc_virion,
     const double* cell_adsorption_rate,
     const double* washout_by_z,
-    double* reac_delta,
     double* cell_adsorb_factor,
     double* totals_out,
     int storage_nx, int global_ny, int global_nz,
@@ -142,9 +141,9 @@ __global__ void prophage_cell_removal_kernel(
   const int ix = owned_storage_x_begin + (rem % owned_nx);
   const int cell = iz * (storage_nx * global_ny) + iy * storage_nx + ix;
 
-  const double conc = conc_virion[cell];
-  if (conc <= 0.0) {
-    reac_delta[cell] = 0.0;
+  const double conc_old = conc_virion[cell] > 0.0 ? conc_virion[cell] : 0.0;
+  if (conc_old <= 0.0) {
+    conc_virion[cell] = 0.0;
     cell_adsorb_factor[cell] = 0.0;
     return;
   }
@@ -154,18 +153,17 @@ __global__ void prophage_cell_removal_kernel(
   const double a_total = cell_adsorption_rate[cell];
   const double lambda = k_decay + a_total;
   if (lambda <= 0.0) {
-    reac_delta[cell] = 0.0;
     cell_adsorb_factor[cell] = 0.0;
     return;
   }
 
-  const double frac_removed = -expm1(-lambda * dt);
-  const double removed_conc = conc * frac_removed;
+  const double conc_new = conc_old * exp(-lambda * dt);
+  const double removed_conc = conc_old > conc_new ? (conc_old - conc_new) : 0.0;
   const double removed_virions = removed_conc * cell_volume;
   const double decayed = removed_virions * (k_decay / lambda);
   const double adsorbed = removed_virions * (a_total / lambda);
 
-  reac_delta[cell] = -removed_conc / dt;
+  conc_virion[cell] = conc_new;
   cell_adsorb_factor[cell] = removed_virions / lambda;
 
   if (decayed > 0.0) {
@@ -275,10 +273,9 @@ void launch_prophage_adsorption_accum_kernel(
 }
 
 void launch_prophage_cell_removal_kernel(
-    const double* conc_virion,
+    double* conc_virion,
     const double* cell_adsorption_rate,
     const double* washout_by_z,
-    double* reac_delta,
     double* cell_adsorb_factor,
     double* totals_out,
     int storage_nx, int global_ny, int global_nz,
@@ -293,7 +290,7 @@ void launch_prophage_cell_removal_kernel(
   const int block = 256;
   const int grid = (total_owned + block - 1) / block;
   prophage_cell_removal_kernel<<<grid, block, 0, stream>>>(
-      conc_virion, cell_adsorption_rate, washout_by_z, reac_delta,
+      conc_virion, cell_adsorption_rate, washout_by_z,
       cell_adsorb_factor, totals_out, storage_nx, global_ny, global_nz,
       owned_storage_x_begin, owned_storage_x_end, k_virion_decay,
       cell_volume, dt);

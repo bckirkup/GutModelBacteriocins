@@ -29,6 +29,9 @@ from gut_ibm_tools.path_utils import (
 )
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(ROOT.parent))
+from campaign_numerics import validate_hdf5_species_conservation
 
 
 def load_sibling_module(filename: str, alias: str) -> Any:
@@ -208,6 +211,9 @@ def download_analyze_outputs(
         write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
         download_row = download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size)
         download_rows.append(download_row)
+        h5_path = arm_dir / OUTPUT_H5
+        if h5_path.exists():
+            validate_hdf5_species_conservation(h5_path)
         analysis_row, _ = analyze_arm(arm_dir)
         analysis_rows.append(analysis_row)
         cleanup_raw_output(arm_dir)
@@ -1257,6 +1263,15 @@ def render_ledger(summary: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def validate_run_root_species_conservation(run_root: Path) -> None:
+    if not run_root.exists():
+        return
+    for arm_dir in sorted(path for path in run_root.iterdir() if path.is_dir() and path.name != "analysis"):
+        h5_path = arm_dir / OUTPUT_H5
+        if h5_path.exists():
+            validate_hdf5_species_conservation(h5_path)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     manifest = load_manifest(args.package_dir)
@@ -1265,6 +1280,7 @@ def main(argv: list[str] | None = None) -> int:
     reject_unexpected_arm_dirs(run_root, expected_arm_names(manifest))
     if args.skip_download:
         download_rows = []
+        validate_run_root_species_conservation(run_root)
         analysis_rows = analyze_run_root(run_root)
     else:
         download_rows, analysis_rows = download_analyze_outputs(manifest, prefix, run_root)
