@@ -615,9 +615,10 @@ def test_f0_4_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
     )
     s3 = _write_track_d_h5(
         tmp_path / "s3.h5",
-        times_s=[0.0, 28500.0, 28800.0, 216000.0, 237600.0, 259200.0],
-        n_totals=[1950, 1950, 1960, 1955, 1958, 1960],
+        times_s=[0.0, 28500.0, 28800.0, 29100.0, 216000.0, 237600.0, 259200.0],
+        n_totals=[1950, 1950, 1950, 1960, 1955, 1958, 1960],
         n_by_type_series=[
+            [0, 1950, 0],
             [0, 1950, 0],
             [0, 1950, 0],
             [0, 1950, 10],
@@ -625,7 +626,7 @@ def test_f0_4_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
             [0, 1948, 10],
             [0, 1950, 10],
         ],
-        colicin_kills=[0, 0, 0, 0, 0, 0],
+        colicin_kills=[0, 0, 0, 0, 0, 0, 0],
     )
     s4 = _write_track_d_h5(
         tmp_path / "s4.h5",

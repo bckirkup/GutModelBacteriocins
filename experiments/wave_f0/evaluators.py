@@ -480,14 +480,16 @@ def _evaluate_smoke_s3(
     metrics: dict[str, Any],
 ) -> list[str]:
     failures: list[str] = []
-    pre = [r for r in rows if r["time_s"] < F0_4_S3_PULSE_TIME_S]
-    post = [r for r in rows if r["time_s"] >= F0_4_S3_PULSE_TIME_S]
+    # Simulation::step injects pulse at step_count == 480 (after step_480 summary at t == 8 h).
+    pre = [r for r in rows if r["time_s"] <= F0_4_S3_PULSE_TIME_S]
+    post = [r for r in rows if r["time_s"] > F0_4_S3_PULSE_TIME_S]
     if not pre or not post:
-        return ["S3 missing pre-pulse or post-pulse summary rows around t=8h"]
-    at_pulse = post[0]
+        return ["S3 missing pre-pulse (<= 8h) or post-pulse (> 8h) summary rows around t=8h"]
+    at_8h = pre[-1]
+    first_post = post[0]
     res_8h = (
-        at_pulse["n_by_type"][TRACK_D_STRAIN1_TYPE_ID]
-        if len(at_pulse["n_by_type"]) > TRACK_D_STRAIN1_TYPE_ID
+        at_8h["n_by_type"][TRACK_D_STRAIN1_TYPE_ID]
+        if len(at_8h["n_by_type"]) > TRACK_D_STRAIN1_TYPE_ID
         else 0
     )
     pre_inv_max = max(
@@ -497,8 +499,8 @@ def _evaluate_smoke_s3(
         for r in pre
     )
     post_inv = (
-        at_pulse["n_by_type"][TRACK_D_STRAIN2_TYPE_ID]
-        if len(at_pulse["n_by_type"]) > TRACK_D_STRAIN2_TYPE_ID
+        first_post["n_by_type"][TRACK_D_STRAIN2_TYPE_ID]
+        if len(first_post["n_by_type"]) > TRACK_D_STRAIN2_TYPE_ID
         else 0
     )
     drift = _tail_log_drift_per_h(rows, F0_4_S3_TAIL_START_S, F0_4_S3_TAIL_END_S)
