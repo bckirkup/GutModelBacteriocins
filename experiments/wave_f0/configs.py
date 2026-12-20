@@ -174,7 +174,7 @@ def build_f0_2_sigterm_configs(
         ctrl_cfg, base_meta = _build_vivo_stage0_base(seed=seed)
         ctrl_cfg["total_time"] = 21600.0
         ctrl_cfg["output_interval"] = 3600.0
-        ctrl_cfg["hdf5"]["filename"] = f"f0_2_control_s{seed}.h5"
+        ctrl_cfg["hdf5"]["file"] = f"f0_2_control_s{seed}.h5"
         ctrl_cfg["hdf5_file"] = f"f0_2_control_s{seed}.h5"
         ctrl_cfg["hdf5"]["schedule"]["summary"] = 60
         ctrl_cfg["hdf5"]["schedule"]["grid"] = 60
@@ -187,7 +187,7 @@ def build_f0_2_sigterm_configs(
         validate_campaign_numerics(ctrl_cfg, f"F0-2 control s{seed}")
 
         test_cfg = deepcopy(ctrl_cfg)
-        test_cfg["hdf5"]["filename"] = f"f0_2_sigterm_phase1_s{seed}.h5"
+        test_cfg["hdf5"]["file"] = f"f0_2_sigterm_phase1_s{seed}.h5"
         test_cfg["hdf5_file"] = f"f0_2_sigterm_phase1_s{seed}.h5"
         test_cfg["restart"] = {
             "enabled": True,

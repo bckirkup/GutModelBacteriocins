@@ -281,7 +281,7 @@ def test_f0_2_to_f0_6_config_counts_deltas_and_seed_pairing(tmp_path: Path) -> N
     f0_2 = build_f0_2_sigterm_configs()
     assert len(f0_2) == 4
     assert {a.seed for a in f0_2} == {20261201, 20261202}
-    assert len({a.config["hdf5"]["filename"] for a in f0_2}) == 4
+    assert len({a.config["hdf5"]["file"] for a in f0_2}) == 4
     assert len({a.config["restart"]["directory"] for a in f0_2 if a.metadata["role"] == "sigterm_test"}) == 2
     for arm in f0_2:
         assert arm.config["total_time"] == pytest.approx(21600.0)
@@ -576,13 +576,13 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
 
     # Phase-1 config isolation binds --checkpoint-dir and dedicated output HDF5 path
     p1_cfg = build_phase1_config(
-        {"hdf5": {"filename": "ctrl.h5"}, "restart": {"enabled": False, "directory": "old"}},
+        {"hdf5": {"file": "ctrl.h5"}, "restart": {"enabled": False, "directory": "old"}},
         tmp_path / "ckpt_custom",
         tmp_path / "out" / "phase1_output.h5",
     )
     assert p1_cfg["restart"]["enabled"] is True
     assert p1_cfg["restart"]["directory"] == str((tmp_path / "ckpt_custom").resolve())
-    assert p1_cfg["hdf5"]["filename"] == str(tmp_path / "out" / "phase1_output.h5")
+    assert p1_cfg["hdf5"]["file"] == str(tmp_path / "out" / "phase1_output.h5")
     assert p1_cfg["hdf5_file"] == str(tmp_path / "out" / "phase1_output.h5")
 
 

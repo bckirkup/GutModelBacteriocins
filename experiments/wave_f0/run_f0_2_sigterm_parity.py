@@ -222,7 +222,7 @@ def build_phase1_config(
     phase1["restart"] = restart_cfg
     phase1["hdf5_file"] = str(output_hdf5_path)
     if isinstance(phase1.get("hdf5"), dict):
-        phase1["hdf5"]["filename"] = str(output_hdf5_path)
+        phase1["hdf5"]["file"] = str(output_hdf5_path)
     return phase1
 
 
@@ -237,7 +237,7 @@ def build_resume_config(
     resumed["checkpoint_step"] = ""
     resumed["hdf5_file"] = str(output_hdf5_path)
     if isinstance(resumed.get("hdf5"), dict):
-        resumed["hdf5"]["filename"] = str(output_hdf5_path)
+        resumed["hdf5"]["file"] = str(output_hdf5_path)
     return resumed
 
 
