@@ -550,50 +550,59 @@ void MucusSegment::assign_patch_types() {
     }
     patch.focal_active = true;
   }
-  if (c.active_patch_limit > 0 &&
-      c.active_patch_limit < static_cast<Int>(patches_.size())) {
-    const Int n_target = std::max<Int>(0, c.active_patch_limit);
-    std::array<Int, kPatchTypeCount> avail{};
-    for (const auto& patch : patches_) {
-      ++avail[static_cast<size_t>(to_underlying(patch.type))];
-    }
-    std::array<Int, kPatchTypeCount> quota{};
-    const Real n_tot = static_cast<Real>(patches_.size());
-    Int assigned = 0;
+  apply_focal_active_mask();
+}
+
+void MucusSegment::apply_focal_active_mask() {
+  const Layer2Config& c = cfg_->layer2;
+  for (auto& patch : patches_) {
+    patch.focal_active = true;
+  }
+  if (c.active_patch_limit <= 0 ||
+      c.active_patch_limit >= static_cast<Int>(patches_.size())) {
+    return;
+  }
+  const Int n_target = std::max<Int>(0, c.active_patch_limit);
+  std::array<Int, kPatchTypeCount> avail{};
+  for (const auto& patch : patches_) {
+    ++avail[static_cast<size_t>(to_underlying(patch.type))];
+  }
+  std::array<Int, kPatchTypeCount> quota{};
+  const Real n_tot = static_cast<Real>(patches_.size());
+  Int assigned = 0;
+  for (Int t = 0; t < kPatchTypeCount; ++t) {
+    const auto ti = static_cast<size_t>(t);
+    const Real share =
+        static_cast<Real>(n_target) * static_cast<Real>(avail[ti]) / n_tot;
+    quota[ti] = std::min<Int>(avail[ti], static_cast<Int>(std::floor(share)));
+    assigned += quota[ti];
+  }
+  while (assigned < n_target) {
+    size_t best_t = 0;
+    Real best_rem = -1.0;
     for (Int t = 0; t < kPatchTypeCount; ++t) {
       const auto ti = static_cast<size_t>(t);
-      const Real share =
+      if (quota[ti] >= avail[ti]) continue;
+      const Real ideal =
           static_cast<Real>(n_target) * static_cast<Real>(avail[ti]) / n_tot;
-      quota[ti] = std::min<Int>(avail[ti], static_cast<Int>(std::floor(share)));
-      assigned += quota[ti];
-    }
-    while (assigned < n_target) {
-      size_t best_t = 0;
-      Real best_rem = -1.0;
-      for (Int t = 0; t < kPatchTypeCount; ++t) {
-        const auto ti = static_cast<size_t>(t);
-        if (quota[ti] >= avail[ti]) continue;
-        const Real ideal =
-            static_cast<Real>(n_target) * static_cast<Real>(avail[ti]) / n_tot;
-        const Real rem = ideal - static_cast<Real>(quota[ti]);
-        if (rem > best_rem) {
-          best_rem = rem;
-          best_t = ti;
-        }
+      const Real rem = ideal - static_cast<Real>(quota[ti]);
+      if (rem > best_rem) {
+        best_rem = rem;
+        best_t = ti;
       }
-      if (best_rem < 0.0) break;
-      ++quota[best_t];
-      ++assigned;
     }
-    std::array<Int, kPatchTypeCount> kept{};
-    for (auto& patch : patches_) {
-      const auto ti = static_cast<size_t>(to_underlying(patch.type));
-      if (kept[ti] < quota[ti]) {
-        patch.focal_active = true;
-        ++kept[ti];
-      } else {
-        patch.focal_active = false;
-      }
+    if (best_rem < 0.0) break;
+    ++quota[best_t];
+    ++assigned;
+  }
+  std::array<Int, kPatchTypeCount> kept{};
+  for (auto& patch : patches_) {
+    const auto ti = static_cast<size_t>(to_underlying(patch.type));
+    if (kept[ti] < quota[ti]) {
+      patch.focal_active = true;
+      ++kept[ti];
+    } else {
+      patch.focal_active = false;
     }
   }
 }
@@ -1146,6 +1155,11 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
   if (l2.resolved_live_align_delivery()) {
     configure_live_delivery(live);
   }
+  if (l2.mucosal_acid_inhibition_active || l2.use_microcolony_kinetics) {
+    live.fixes.metabolism.acid_inhibition_enabled =
+        l2.mucosal_acid_inhibition_active;
+    live.fixes.bacteriocin.mucin_charge.ph = l2.mucosal_ph_effective;
+  }
   live.dysbiosis_threshold = 0.0;         // guards live at segment level
   live.immigration.enabled = false;
   live.gpu.enabled = false;               // audit slots are CPU-only
@@ -1165,6 +1179,12 @@ void MucusSegment::init_live_slots() {
 
   for (const Int patch_index : indices) {
     Patch& patch = patches_[static_cast<size_t>(patch_index)];
+    if (!patch.focal_active) {
+      throw ConfigError(std::format(
+          "layer2: live audit patch index {} is excluded by small-host "
+          "active_patch_limit ({})",
+          patch_index, c.active_patch_limit));
+    }
 
     LivePatchState state;
     state.sim = std::make_unique<Simulation>();

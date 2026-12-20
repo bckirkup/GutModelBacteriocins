@@ -408,6 +408,7 @@ class MucusSegment {
   // init helpers
   void validate_config() const;
   void assign_patch_types();
+  void apply_focal_active_mask();
   void seed_initial_colonists();
   void seed_initial_pool();
   void admissibility_check() const;

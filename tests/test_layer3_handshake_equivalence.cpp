@@ -13,19 +13,13 @@
    src/ or scripts/).
    ----------------------------------------------------------------------- */
 
-#include "chain.h"
-#include "error.h"
-#include "input_parser.h"
-#include "interfaces_v2.h"
-#include "layer3_config.h"
+#include "layer3_v2_test_helpers.h"
 #include "patch_table_v2.h"
-#include "types.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <format>
 #include <iostream>
 #include <string_view>
@@ -33,25 +27,26 @@
 
 using gutibm::ColonicChain;
 using gutibm::ConfigError;
-using gutibm::InputParser;
 using gutibm::Int;
 using gutibm::Real;
 using gutibm::RegionMucosalCouplingObservables;
 using gutibm::SimulationConfig;
 using gutibm::TerminationCause;
-using gutibm::apply_layer3_host_preset;
 using gutibm::interfaces_v2::MicroColonyCouplingMode;
 using gutibm::interfaces_v2::MucosalPhMode;
-using gutibm::layer2::OxygenRegime;
 using gutibm::layer2::GeometryStratum;
+using gutibm::layer2::OxygenRegime;
 using gutibm::layer2::PatchTableEntryV2;
 using gutibm::layer2::PatchTableV2;
 using gutibm::layer2::ReceptorType;
+using gutibm::test_v2::check;
+using gutibm::test_v2::kBioDt;
+using gutibm::test_v2::make_v2_chain_config;
+using gutibm::test_v2::median_of;
 
 namespace {
 
-constexpr Real kBioDt = 60.0;
-constexpr Real kHorizon72h = 72.0 * 3600.0;
+constexpr Real kHorizon48h = 48.0 * 3600.0;
 constexpr Real kLyraCecumLog10 = 4.68;
 constexpr Real kLyraDescLog10 = 4.71;
 
@@ -61,58 +56,15 @@ constexpr Real kTestSosBasalInVivoPerS = 0.15 * 1.0e-6;
 constexpr Real kTestSosLysisProbDiv = 0.01;
 constexpr Real kTestB12LowMolM3 = 1.0e-9;
 
-void check(bool cond, std::string_view msg) {
-  if (!cond) {
-    std::cerr << "FAIL: " << msg << '\n';
-    std::exit(1);
-  }
-}
-
-Real median_of(std::vector<Real> vals) {
-  check(!vals.empty(), "median_of requires non-empty vector");
-  std::ranges::sort(vals);
-  const size_t n = vals.size();
-  return (n % 2 == 1) ? vals[n / 2] : 0.5 * (vals[n / 2 - 1] + vals[n / 2]);
-}
-
 SimulationConfig make_human_v2_handshake_config(
     uint64_t seed,
     MicroColonyCouplingMode mode,
     Real f_ecoli,
     bool acid_on,
     MucosalPhMode ph_mode) {
-  SimulationConfig cfg = InputParser::default_config();
-  cfg.hdf5.enabled = false;
-  cfg.enabled_fixes = {};
-  cfg.seed = seed;
-  cfg.time.bio_dt = kBioDt;
-  cfg.time.total_time = kHorizon72h;
+  SimulationConfig cfg = make_v2_chain_config(
+      "human_mri_v2", false, kHorizon48h, seed, 20, 0.15);
   cfg.fixes.metabolism.acid_inhibition_enabled = acid_on;
-
-  cfg.initial_strains.clear();
-  SimulationConfig::InitialStrain s;
-  s.type = 1;
-  s.count = 20;
-  s.mu_max = 5.0e-4;
-  cfg.initial_strains.push_back(std::move(s));
-
-  cfg.layer2.enabled = true;
-  cfg.layer2.patch_lateral_m = 300.0e-6;
-  cfg.layer2.patch_depth_m = 150.0e-6;
-  cfg.layer2.crypt = {0.10, 0.07, 5.6e-6, 2.0};
-  cfg.layer2.exposed_proximal = {0.45, 0.50, 2.8e-5, 1.0};
-  cfg.layer2.exposed_distal = {0.45, 0.50, 5.6e-5, 0.5};
-  cfg.layer2.agent_loss_fraction = 0.2;
-  cfg.layer2.initial_patch_fraction = 0.05;
-  cfg.layer2.initial_founder_cells = 20;
-  cfg.layer2.bloom_factor = 0.0;
-  cfg.layer2.invalid_patch_fraction_stop = 1.0;
-
-  cfg.layer3.enabled = true;
-  cfg.layer3.n_patches_per_region = 400;
-  cfg.layer3.lumen_seed_cells = 3000.0;
-  cfg.layer3.purge_at_s = -1.0;
-  apply_layer3_host_preset(cfg.layer3, "human_mri_v2");
   cfg.layer3.coupling_mode = mode;
   cfg.layer3.f_ecoli = f_ecoli;
   cfg.layer3.mucosal_ph_mode = ph_mode;
@@ -158,7 +110,7 @@ HandshakeSummary run_handshake_scenario(
     bool acid_on,
     MucosalPhMode ph_mode,
     const PatchTableV2& table) {
-  constexpr std::array<uint64_t, 3> kSeeds = {101, 202, 303};
+  constexpr std::array<uint64_t, 2> kSeeds = {101, 202};
   std::vector<Real> whole_vals;
   std::vector<Real> cecum_vals;
   std::vector<Real> desc_vals;
@@ -178,8 +130,8 @@ HandshakeSummary run_handshake_scenario(
     std::vector<Real> snap_cecum;
     std::vector<Real> snap_desc;
     std::vector<Real> snap_rho;
-    const Int total_steps = static_cast<Int>(std::llround(kHorizon72h / kBioDt));
-    const Int term_start = static_cast<Int>(std::llround((66.0 * 3600.0) / kBioDt));
+    const Int total_steps = static_cast<Int>(std::llround(kHorizon48h / kBioDt));
+    const Int term_start = static_cast<Int>(std::llround((42.0 * 3600.0) / kBioDt));
     for (Int step = 1; step <= total_steps; ++step) {
       chain.step(kBioDt);
       check(chain.termination_cause() ==

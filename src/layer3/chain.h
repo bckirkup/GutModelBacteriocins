@@ -170,6 +170,8 @@ class ColonicChain {
   void validate_config() const;
   [[nodiscard]] Real region_area_fraction(Int r) const;
   [[nodiscard]] Real effective_region_f_ecoli(Int r) const;
+  [[nodiscard]] bool is_sparse_v2_active() const;
+  [[nodiscard]] Real applied_exit_scale(Int r) const;
   // Shared init prelude for init() and init_from_checkpoint(): resolves
   // the uniform-aware region rows, the shared luminal physiology, and the
   // empty regions/order containers.

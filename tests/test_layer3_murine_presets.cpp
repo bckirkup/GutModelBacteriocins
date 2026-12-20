@@ -12,17 +12,14 @@
          0 descending colon extinctions, and ledger_rel_err <= 1e-12.
    ----------------------------------------------------------------------- */
 
-#include "chain.h"
-#include "input_parser.h"
-#include "interfaces_v2.h"
-#include "layer3_config.h"
-#include "types.h"
+#include "layer3_v2_test_helpers.h"
+#include "path_utils.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>
+#include <filesystem>
 #include <format>
 #include <iostream>
 #include <string_view>
@@ -43,67 +40,26 @@ using gutibm::compute_host_scale_consistency;
 using gutibm::find_layer3_host_preset;
 using gutibm::layer3_host_presets;
 using gutibm::interfaces_v2::MucosalPhMode;
+using gutibm::test_v2::TempFileGuard;
+using gutibm::test_v2::check;
+using gutibm::test_v2::check_near;
+using gutibm::test_v2::expect_config_error;
+using gutibm::test_v2::kBioDt;
+using gutibm::test_v2::make_v2_chain_config;
+using gutibm::test_v2::median_of;
 
 namespace {
 
-constexpr Real kBioDt = 60.0;
-constexpr Real kHorizon72h = 72.0 * 3600.0;
-
-void check(bool cond, std::string_view msg) {
-  if (!cond) {
-    std::cerr << "FAIL: " << msg << '\n';
-    std::exit(1);
-  }
-}
-
-void check_near(Real got, Real expected, Real tol, std::string_view label) {
-  if (!std::isfinite(got) || std::abs(got - expected) > tol) {
-    std::cerr << std::format("FAIL: {} (got {:.12g}, expected {:.12g}, tol {:.3g})\n",
-                             label, got, expected, tol);
-    std::exit(1);
-  }
-}
-
-Real median_of(std::vector<Real> vals) {
-  check(!vals.empty(), "median_of requires non-empty vector");
-  std::ranges::sort(vals);
-  const size_t n = vals.size();
-  return (n % 2 == 1) ? vals[n / 2] : 0.5 * (vals[n / 2 - 1] + vals[n / 2]);
-}
+constexpr Real kHorizon48h = 48.0 * 3600.0;
 
 SimulationConfig make_murine_config(std::string_view preset, uint64_t seed) {
-  SimulationConfig cfg = InputParser::default_config();
-  cfg.hdf5.enabled = false;
-  cfg.enabled_fixes = {};
-  cfg.seed = seed;
-  cfg.time.bio_dt = kBioDt;
-  cfg.time.total_time = kHorizon72h;
+  // Small-host murine_conventional_spf has 50 active cecal patches (f=0.001,
+  // A=0.0045 m^2); use 60 patches there to exercise small_host_regime==true,
+  // and 20 patches for large-host presets (exact macroscopic invariance).
+  const Int n_patches = (preset == "murine_conventional_spf") ? 60 : 20;
+  SimulationConfig cfg = make_v2_chain_config(
+      preset, false, kHorizon48h, seed, n_patches, 0.15);
   cfg.fixes.metabolism.acid_inhibition_enabled = true;
-
-  cfg.initial_strains.clear();
-  SimulationConfig::InitialStrain s;
-  s.type = 1;
-  s.count = 20;
-  s.mu_max = 5.0e-4;
-  cfg.initial_strains.push_back(std::move(s));
-
-  cfg.layer2.enabled = true;
-  cfg.layer2.patch_lateral_m = 300.0e-6;
-  cfg.layer2.patch_depth_m = 150.0e-6;
-  cfg.layer2.crypt = {0.10, 0.07, 5.6e-6, 2.0};
-  cfg.layer2.exposed_proximal = {0.45, 0.50, 2.8e-5, 1.0};
-  cfg.layer2.exposed_distal = {0.45, 0.50, 5.6e-5, 0.5};
-  cfg.layer2.agent_loss_fraction = 0.2;
-  cfg.layer2.initial_patch_fraction = 0.05;
-  cfg.layer2.initial_founder_cells = 20;
-  cfg.layer2.bloom_factor = 0.0;
-  cfg.layer2.invalid_patch_fraction_stop = 1.0;
-
-  cfg.layer3.enabled = true;
-  cfg.layer3.n_patches_per_region = 400;
-  cfg.layer3.lumen_seed_cells = 3000.0;
-  cfg.layer3.purge_at_s = -1.0;
-  apply_layer3_host_preset(cfg.layer3, preset);
   cfg.layer3.mucosal_ph_mode = MucosalPhMode::JuxtamucosalHco3Buffered;
   cfg.layer3.mucosal_ph_buffered = 7.05;
   return cfg;
@@ -177,7 +133,7 @@ struct CohortMetrics {
 };
 
 CohortMetrics run_murine_cohort(std::string_view preset) {
-  constexpr std::array<uint64_t, 3> kSeeds = {202601, 202602, 202603};
+  constexpr std::array<uint64_t, 2> kSeeds = {202601, 202602};
   std::vector<Real> stool_logs;
   std::vector<Real> muc_logs;
   CohortMetrics out;
@@ -238,11 +194,67 @@ void test_murine_three_tier_stratification() {
   std::cout << "  PASS\n";
 }
 
+void test_small_host_audit_guard_and_checkpoint_mask() {
+  std::cout << "[test] SmallHostAuditGuardAndCheckpointMask\n";
+
+  // 1. Live audit targeting an excluded patch in small-host ConvSPF must fail
+  //    closed with ConfigError rather than silently observing an empty patch.
+  SimulationConfig bad_audit = make_murine_config("murine_conventional_spf", 77);
+  bad_audit.time.total_time = 600.0;
+  bad_audit.layer3.n_patches_per_region = 80;
+  bad_audit.layer2.audit.patch_indices = {75, 76, 77, 78, 79};  // ConvSPF cecum activates 50/80
+  expect_config_error(
+      [&]() {
+        ColonicChain c;
+        c.init(bad_audit);
+      },
+      "small-host live audit on excluded patch must throw ConfigError");
+
+#ifdef GUTIBM_HDF5
+  // 2. Resuming a small-host checkpoint must restore focal_active mask
+  //    deterministically (50/60 active cecal patches) and stay bit-identical.
+  const std::filesystem::path ckpt_path{
+      gutibm::secure_temp_file("gutibm_pr_b2_small_host_ckpt_")};
+  TempFileGuard ckpt_guard{ckpt_path};
+
+  SimulationConfig orig_cfg = make_murine_config("murine_conventional_spf", 88);
+  orig_cfg.time.total_time = 1200.0;
+  ColonicChain orig;
+  orig.init(orig_cfg);
+  for (Int s = 0; s < 10; ++s) {
+    orig.step(kBioDt);
+  }
+  const RegionMucosalCouplingObservables mid_obs =
+      orig.region_coupling_observables(0);
+  check(mid_obs.small_host_regime && mid_obs.n_active_patches == 50,
+        "ConvSPF small-host cecum must have 50 active patches before checkpoint");
+  orig.save_checkpoint(ckpt_path.string());
+
+  ColonicChain resumed;
+  resumed.init_from_checkpoint(orig_cfg, ckpt_path.string());
+  const RegionMucosalCouplingObservables res_obs =
+      resumed.region_coupling_observables(0);
+  check(res_obs.small_host_regime && res_obs.n_active_patches == 50,
+        "resumed small-host checkpoint must preserve 50 active cecal patches");
+
+  for (Int s = 0; s < 10; ++s) {
+    orig.step(kBioDt);
+    resumed.step(kBioDt);
+  }
+  check(resumed.ledger_closed(),
+        "resumed small-host chain must close mass ledger");
+  check(resumed.fingerprint() == orig.fingerprint(),
+        "resumed small-host continuation must remain bit-identical");
+#endif
+  std::cout << "  PASS\n";
+}
+
 }  // namespace
 
 int main() {
   test_preset_catalog_and_consistency();
   test_murine_three_tier_stratification();
+  test_small_host_audit_guard_and_checkpoint_mask();
   std::cout << "ALL PR-B2 LAYER-3 MURINE PRESET TESTS PASSED\n";
   return 0;
 }

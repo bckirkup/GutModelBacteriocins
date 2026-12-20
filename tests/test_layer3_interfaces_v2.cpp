@@ -6,26 +6,17 @@
    step_macro() substepping parity, and JSON key-order invariance.
    ----------------------------------------------------------------------- */
 
-#include "chain.h"
-#include "error.h"
-#include "input_parser.h"
-#include "interfaces_v2.h"
-#include "layer3_config.h"
+#include "layer3_v2_test_helpers.h"
 #include "path_utils.h"
-#include "types.h"
 
-#include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
-#include <iterator>
 #include <string>
 #include <string_view>
-#include <vector>
 
 using gutibm::ColonicChain;
 using gutibm::ConfigError;
@@ -41,93 +32,15 @@ using gutibm::interfaces_v2::FocalExitScaling;
 using gutibm::interfaces_v2::MicroColonyCouplingMode;
 using gutibm::interfaces_v2::MucosalPhMode;
 using gutibm::interfaces_v2::compute_focal_exit_scaling;
+using gutibm::test_v2::TempFileGuard;
+using gutibm::test_v2::check;
+using gutibm::test_v2::check_near;
+using gutibm::test_v2::contains_substring;
+using gutibm::test_v2::expect_config_error;
+using gutibm::test_v2::kBioDt;
+using gutibm::test_v2::make_v2_chain_config;
 
 namespace {
-
-constexpr Real kBioDt = 60.0;
-
-void check(bool cond, std::string_view msg) {
-  if (!cond) {
-    std::cerr << "FAIL: " << msg << '\n';
-    std::exit(1);
-  }
-}
-
-void check_near(Real got, Real expected, Real tol, std::string_view label) {
-  if (!std::isfinite(got) || std::abs(got - expected) > tol) {
-    std::cerr << std::format("FAIL: {} (got {:.12g}, expected {:.12g}, tol {:.3g})\n",
-                             label, got, expected, tol);
-    std::exit(1);
-  }
-}
-
-template <typename Fn>
-void expect_config_error(Fn&& fn, std::string_view label) {
-  bool caught = false;
-  try {
-    fn();
-  } catch (const ConfigError&) {
-    caught = true;
-  }
-  check(caught, label);
-}
-
-struct TempFileGuard {
-  std::filesystem::path path;
-  explicit TempFileGuard(std::filesystem::path p) : path(std::move(p)) {}
-  ~TempFileGuard() {
-    std::error_code ec;
-    std::filesystem::remove(path, ec);
-  }
-  TempFileGuard(const TempFileGuard&) = delete;
-  TempFileGuard& operator=(const TempFileGuard&) = delete;
-  TempFileGuard(TempFileGuard&&) = delete;
-  TempFileGuard& operator=(TempFileGuard&&) = delete;
-};
-
-bool contains_substring(std::string_view haystack, std::string_view needle) {
-  return !std::ranges::search(haystack, needle).empty();
-}
-
-SimulationConfig make_v2_chain_config(std::string_view preset_name,
-                                      bool with_plasmid,
-                                      Real total_time_s) {
-  SimulationConfig cfg = InputParser::default_config();
-  cfg.hdf5.enabled = false;
-  cfg.enabled_fixes = {};
-  cfg.seed = 20261220;
-  cfg.time.bio_dt = kBioDt;
-  cfg.time.total_time = total_time_s;
-
-  cfg.initial_strains.clear();
-  SimulationConfig::InitialStrain s;
-  s.type = 1;
-  s.count = 20;
-  s.mu_max = 5.0e-4;
-  if (with_plasmid) {
-    s.plasmids.emplace_back("ColE2");
-  }
-  cfg.initial_strains.push_back(std::move(s));
-
-  cfg.layer2.enabled = true;
-  cfg.layer2.patch_lateral_m = 300.0e-6;
-  cfg.layer2.patch_depth_m = 150.0e-6;
-  cfg.layer2.crypt = {0.10, 0.07, 5.6e-6, 2.0};
-  cfg.layer2.exposed_proximal = {0.45, 0.50, 2.8e-5, 1.0};
-  cfg.layer2.exposed_distal = {0.45, 0.50, 5.6e-5, 0.5};
-  cfg.layer2.agent_loss_fraction = 0.2;
-  cfg.layer2.initial_patch_fraction = 0.05;
-  cfg.layer2.initial_founder_cells = 20;
-  cfg.layer2.bloom_factor = 0.0;
-  cfg.layer2.invalid_patch_fraction_stop = 1.0;
-
-  cfg.layer3.enabled = true;
-  cfg.layer3.n_patches_per_region = 400;
-  cfg.layer3.lumen_seed_cells = 3000.0;
-  cfg.layer3.purge_at_s = -1.0;
-  apply_layer3_host_preset(cfg.layer3, preset_name);
-  return cfg;
-}
 
 void test_cap_free_focal_exit_scaling_table() {
   std::cout << "[test] CapFreeFocalExitScalingTable\n";
@@ -193,7 +106,7 @@ void test_cap_free_focal_exit_scaling_table() {
 
   // End-to-end ColonicChain small-host patch activation check.
   SimulationConfig conv_cfg =
-      make_v2_chain_config("murine_conventional_spf", false, 3600.0);
+      make_v2_chain_config("murine_conventional_spf", false, 3600.0, 20261220, 60);
   ColonicChain chain;
   chain.init(conv_cfg);
   check(chain.region(0).segment.active_focal_patch_count() == 50,
@@ -464,6 +377,60 @@ void test_bio_dt_floor_step_macro_and_json_parsing() {
   std::cout << "  PASS\n";
 }
 
+void test_legacy_preset_sparse_exit_and_flat_key_order() {
+  std::cout << "[test] LegacyPresetSparseExitAndFlatKeyOrder\n";
+
+  // 1. Legacy preset (scale_pool_exit_by_area_fraction=false) + explicit sparse
+  //    coupling must still apply focal exit scaling symmetrically with attach.
+  SimulationConfig sparse_legacy =
+      make_v2_chain_config("human_mri", false, 3600.0, 20261220, 400);
+  sparse_legacy.layer3.scale_pool_exit_by_area_fraction = false;
+  sparse_legacy.layer3.interfaces_v2_mode = true;
+  sparse_legacy.layer3.coupling_mode =
+      MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  sparse_legacy.layer3.f_ecoli = 0.003;
+  sparse_legacy.fixes.metabolism.acid_inhibition_enabled = false;
+  ColonicChain legacy_chain;
+  legacy_chain.init(sparse_legacy);
+  const RegionMucosalCouplingObservables c0 =
+      legacy_chain.region_coupling_observables(0);
+  check_near(c0.exit_scale, 7.25, 1.0e-9,
+             "sparse mode on legacy preset must apply focal exit scale");
+
+  // 2. Flat config file with override BEFORE layer3.host_preset must match
+  //    override AFTER layer3.host_preset (key-order invariance).
+  const std::filesystem::path f_before{
+      gutibm::secure_temp_file("gutibm_pr_b2_flat_before_")};
+  const std::filesystem::path f_after{
+      gutibm::secure_temp_file("gutibm_pr_b2_flat_after_")};
+  TempFileGuard g1{f_before};
+  TempFileGuard g2{f_after};
+  {
+    std::ofstream out(f_before);
+    out << "layer3.mucosal_ph_mode = bulk_luminal_unbuffered\n"
+        << "layer3.f_ecoli = 0.007\n"
+        << "layer3.host_preset = human_mri_v2\n";
+  }
+  {
+    std::ofstream out(f_after);
+    out << "layer3.host_preset = human_mri_v2\n"
+        << "layer3.mucosal_ph_mode = bulk_luminal_unbuffered\n"
+        << "layer3.f_ecoli = 0.007\n";
+  }
+  const SimulationConfig c_before = InputParser::parse(f_before.string());
+  const SimulationConfig c_after = InputParser::parse(f_after.string());
+  check(c_before.layer3.mucosal_ph_mode ==
+            MucosalPhMode::BulkLuminalUnbuffered &&
+            c_after.layer3.mucosal_ph_mode ==
+                MucosalPhMode::BulkLuminalUnbuffered,
+        "flat host_preset must not overwrite earlier mucosal_ph_mode override");
+  check_near(c_before.layer3.f_ecoli, 0.007, 1.0e-12,
+             "flat host_preset must preserve earlier f_ecoli override");
+  check_near(c_after.layer3.f_ecoli, 0.007, 1.0e-12,
+             "flat host_preset must preserve later f_ecoli override");
+  std::cout << "  PASS\n";
+}
+
 }  // namespace
 
 int main() {
@@ -471,6 +438,7 @@ int main() {
   test_uniform_dilution_fail_closed_and_validation();
   test_symmetric_acid_inhibition_and_pro04();
   test_bio_dt_floor_step_macro_and_json_parsing();
+  test_legacy_preset_sparse_exit_and_flat_key_order();
   std::cout << "ALL PR-B2 LAYER-3 INTERFACES_V2 UNIT TESTS PASSED\n";
   return 0;
 }

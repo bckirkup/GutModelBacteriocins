@@ -214,6 +214,10 @@ struct PatchStepContext {
   Real sos_rate_per_s = 0.0;
   Real p_local = 0.0;
   Real mucosal_acid_growth_scale = 1.0;
+  bool use_microcolony_kinetics = false;
+  std::array<Real, kPatchTypeCount> microcolony_k_per_mm2 = {4.8e4, 6.5e4,
+                                                             5.9e4};
+  Real microcolony_k_scale = 1.0;
   bool lattice_enabled = false;
   bool colicin_enabled = false;
   layer2::ReceptorType receptor = layer2::ReceptorType::BtuB;
@@ -336,12 +340,25 @@ struct SheddingRates {
                 ctx.ligand_conc_mol_m3, ctx.r_out)
           : 0.0;
 
-  const Real k_in = std::max<Real>(
+  Real k_in = std::max<Real>(
       kMinCapacityCells,
       layer2::PatchTableV2::capacity_inner_cells(entry, ctx.patch_area_mm2));
-  const Real k_out = std::max<Real>(
+  Real k_out = std::max<Real>(
       kMinCapacityCells,
       layer2::PatchTableV2::capacity_outer_cells(entry, ctx.patch_area_mm2));
+  if (ctx.use_microcolony_kinetics) {
+    const Real k_table_tot = k_in + k_out;
+    const Real inner_share =
+        (k_table_tot > 0.0) ? (k_in / k_table_tot) : 0.25;
+    const auto t_idx = static_cast<size_t>(to_underlying(patch.type));
+    const Real k_target_tot = std::max<Real>(
+        2.0 * kMinCapacityCells,
+        ctx.microcolony_k_per_mm2[t_idx] * ctx.patch_area_mm2 *
+            ctx.microcolony_k_scale);
+    k_in = std::max<Real>(kMinCapacityCells, k_target_tot * inner_share);
+    k_out = std::max<Real>(kMinCapacityCells,
+                           k_target_tot * (1.0 - inner_share));
+  }
   const Real g_in = std::max<Real>(0.0, 1.0 - n_in_tot / k_in);
   const Real g_out = std::max<Real>(0.0, 1.0 - n_out_tot / k_out);
   const Real r_out_to_in = ctx.alpha_in * kStratumExchangeRatePerS;
@@ -576,6 +593,9 @@ void accumulate_genotype_census(
   ctx.dt = dt;
   ctx.mucosal_acid_growth_scale =
       std::clamp<Real>(mucosal_acid_growth_scale, 0.0, 1.0);
+  ctx.use_microcolony_kinetics = c.use_microcolony_kinetics;
+  ctx.microcolony_k_per_mm2 = c.microcolony_k_per_mm2;
+  ctx.microcolony_k_scale = c.microcolony_k_scale;
   ctx.patch_area_mm2 = layer2::PatchTableV2::patch_area_mm2_from_meters(
       c.patch_lateral_m, c.patch_lateral_m);
   ctx.alpha_in = alpha_in;

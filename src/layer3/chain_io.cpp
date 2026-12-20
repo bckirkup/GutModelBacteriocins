@@ -273,7 +273,7 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"lumen_k_scale\": " << rc.lumen_k_scale
         << ", \"mucosal_ph_buffered\": " << rc.mucosal_ph_buffered
         << ", \"exit_scale\": "
-        << (c.scale_pool_exit_by_area_fraction ? sc.exit_scale : 1.0)
+        << applied_exit_scale(r)
         << ", \"n_active_patches\": " << sc.n_active_patches
         << ", \"small_host_regime\": "
         << (sc.small_host_regime ? "true" : "false")

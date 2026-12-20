@@ -1249,6 +1249,9 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",
       "layer2.pulses",
+      "layer3.k_micro_per_mm2", "layer3.cecum_k_micro_per_mm2",
+      "layer3.transverse_k_micro_per_mm2", "layer3.descending_k_micro_per_mm2",
+      "layer3.guild_id_by_strain",
       "type",         "count",
       "mu_max",          "can_utilize_carbon2", "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
       "cdi_immunity", "receptor_expression", "receptor_genotype", "receptors",
@@ -1682,6 +1685,52 @@ void test_strain_and_array_keys() {
     expect(rejected,
            std::string("invalid layer2 config should throw ConfigError: ")
                + bad_json);
+  }
+
+  // Layer-3 INTERFACES_V2 array keys (JSON + flat)
+  {
+    const std::string l3_json = R"({
+      "layer3": {
+        "k_micro_per_mm2": [41000.0, 56000.0, 51000.0],
+        "cecum_k_micro_per_mm2": [42000.0, 57000.0, 52000.0],
+        "transverse_k_micro_per_mm2": [43000.0, 58000.0, 53000.0],
+        "descending_k_micro_per_mm2": [44000.0, 59000.0, 54000.0],
+        "guild_id_by_strain": [0, 1, 2]
+      }
+    })";
+    {
+      std::ofstream out(path);
+      out << l3_json;
+    }
+    const SimulationConfig l3cfg = InputParser::parse(path);
+    std::remove(path.c_str());
+    expect(l3cfg.layer3.k_micro_per_mm2[0] == 41000.0 &&
+               l3cfg.layer3.cecum.k_micro_per_mm2[1] == 57000.0 &&
+               l3cfg.layer3.transverse.k_micro_per_mm2[2] == 53000.0 &&
+               l3cfg.layer3.descending.k_micro_per_mm2[0] == 44000.0 &&
+               l3cfg.layer3.guild_id_by_strain.size() == 3 &&
+               l3cfg.layer3.guild_id_by_strain[2] == 2,
+           "JSON layer3 array keys not ingested");
+
+    SimulationConfig flat_l3 = InputParser::default_config();
+    expect(InputParser::apply_flat_key(flat_l3, "layer3.k_micro_per_mm2",
+                                       "45000,60000,55000") &&
+               InputParser::apply_flat_key(flat_l3, "layer3.cecum_k_micro_per_mm2",
+                                           "46000,61000,56000") &&
+               InputParser::apply_flat_key(flat_l3, "layer3.transverse_k_micro_per_mm2",
+                                           "47000,62000,57000") &&
+               InputParser::apply_flat_key(flat_l3, "layer3.descending_k_micro_per_mm2",
+                                           "48000,63000,58000") &&
+               InputParser::apply_flat_key(flat_l3, "layer3.guild_id_by_strain",
+                                           "2,1,0"),
+           "flat layer3 array keys not accepted");
+    expect(flat_l3.layer3.k_micro_per_mm2[0] == 45000.0 &&
+               flat_l3.layer3.cecum.k_micro_per_mm2[1] == 61000.0 &&
+               flat_l3.layer3.transverse.k_micro_per_mm2[2] == 57000.0 &&
+               flat_l3.layer3.descending.k_micro_per_mm2[0] == 48000.0 &&
+               flat_l3.layer3.guild_id_by_strain.size() == 3 &&
+               flat_l3.layer3.guild_id_by_strain[0] == 2,
+           "flat layer3 array keys not ingested");
   }
 
   std::cout << "  test_strain_and_array_keys: checked strain + array keys\n";

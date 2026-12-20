@@ -925,13 +925,27 @@ Real ColonicChain::effective_region_f_ecoli(Int r) const {
   return (rc.f_ecoli > 0.0) ? rc.f_ecoli : cfg_->layer3.f_ecoli;
 }
 
+bool ColonicChain::is_sparse_v2_active() const {
+  return cfg_->layer3.is_interfaces_v2_active() &&
+         cfg_->layer3.coupling_mode ==
+             interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+}
+
+Real ColonicChain::applied_exit_scale(Int r) const {
+  const auto i = static_cast<size_t>(r);
+  if (is_sparse_v2_active()) {
+    return region_scaling_[i].exit_scale;
+  }
+  return cfg_->layer3.scale_pool_exit_by_area_fraction
+             ? region_scaling_[i].exit_scale
+             : 1.0;
+}
+
 void ColonicChain::wire_region(Int r) {
   const auto i = static_cast<size_t>(r);
   RegionState& rs = regions_[i];
   rs.segment->set_allow_empty_survival(true);
-  const Real exit_scale = cfg_->layer3.scale_pool_exit_by_area_fraction
-                              ? region_scaling_[i].exit_scale
-                              : 1.0;
+  const Real exit_scale = applied_exit_scale(r);
   rs.segment->set_pool_exit_sink(
       [this, i, exit_scale](std::vector<Agent>&& cells) {
         const auto moved = std::move(cells);
@@ -1425,9 +1439,7 @@ RegionMucosalCouplingObservables ColonicChain::region_coupling_observables(
   RegionMucosalCouplingObservables out;
   out.region_name = region_name(static_cast<RegionKind>(i));
   out.f_ecoli = effective_region_f_ecoli(i);
-  out.exit_scale = cfg_->layer3.scale_pool_exit_by_area_fraction
-                       ? sc.exit_scale
-                       : 1.0;
+  out.exit_scale = applied_exit_scale(i);
   out.attach_area_fraction = sc.attach_area_fraction;
   out.macro_density_scale = sc.macro_density_scale;
   out.n_active_patches = active_patches;

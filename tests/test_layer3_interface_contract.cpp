@@ -860,6 +860,30 @@ void test_interfaces_v2_preset_and_provenance_contract() {
         "provenance must record acid_inhibition_enabled=false");
   check(contains_substring(prov, R"("whole_mucosa_cfu_ml":)"),
         "provenance must record whole_mucosa_cfu_ml");
+
+  // PatchTableV2 must honor explicit regional k_micro_per_mm2 overrides.
+  SimulationConfig cfg_low = make_option_b_chain_config(20, 4.0 * 3600.0);
+  apply_layer3_host_preset(cfg_low.layer3, "human_mri_v2");
+  cfg_low.fixes.metabolism.acid_inhibition_enabled = false;
+  cfg_low.layer3.use_patch_table_v2 = true;
+  cfg_low.layer3.allow_reference_patch_table_v2 = true;
+  cfg_low.layer3.cecum.k_micro_per_mm2 = {4.8e3, 6.5e3, 5.9e3};
+  cfg_low.layer3.cecum.has_k_micro_per_mm2 = true;
+
+  SimulationConfig cfg_high = cfg_low;
+  cfg_high.layer3.cecum.k_micro_per_mm2 = {4.8e4, 6.5e4, 5.9e4};
+
+  ColonicChain chain_low;
+  ColonicChain chain_high;
+  chain_low.init(cfg_low);
+  chain_high.init(cfg_high);
+  check(chain_low.run() == gutibm::to_underlying(TerminationCause::HorizonReached) &&
+            chain_high.run() == gutibm::to_underlying(TerminationCause::HorizonReached),
+        "PatchTableV2 capacity-override runs must reach horizon");
+  const Real c_low = chain_low.region_coupling_observables(0).macro_mucosal_cfu_ml;
+  const Real c_high = chain_high.region_coupling_observables(0).macro_mucosal_cfu_ml;
+  check(c_high > c_low * 2.0,
+        "PatchTableV2 cecum growth must honor explicit cecum_k_micro_per_mm2 override");
   std::cout << "  PASS\n";
 }
 

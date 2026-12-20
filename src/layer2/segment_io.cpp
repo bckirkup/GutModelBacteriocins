@@ -1446,6 +1446,7 @@ void MucusSegment::read_checkpoint_patches(hid_t fid,
       }
     }
   }
+  apply_focal_active_mask();
   order_.resize(patches_.size());
   std::iota(order_.begin(), order_.end(), 0);
 }

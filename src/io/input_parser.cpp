@@ -3506,10 +3506,24 @@ bool parse_legacy_key_value(const std::string& line,
 void parse_legacy_flat_keys(const std::string& content, SimulationConfig& cfg) {
   std::istringstream lines(content);
   std::string line;
+  std::vector<std::pair<std::string, std::string>> entries;
   while (std::getline(lines, line)) {
     std::string key;
     std::string val;
     if (!parse_legacy_key_value(line, key, val)) continue;
+    entries.emplace_back(std::move(key), std::move(val));
+  }
+  // Apply layer3.host_preset before explicit layer3.* overrides so flat files
+  // match JSON key-order invariance (config_json.cpp).
+  for (const auto& [key, val] : entries) {
+    if (key == "layer3.host_preset") {
+      if (!InputParser::apply_flat_key(cfg, key, val)) {
+        warn_unknown_config_key(key);
+      }
+    }
+  }
+  for (const auto& [key, val] : entries) {
+    if (key == "layer3.host_preset") continue;
     if (!InputParser::apply_flat_key(cfg, key, val)) {
       warn_unknown_config_key(key);
     }
