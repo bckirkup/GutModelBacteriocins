@@ -348,8 +348,19 @@ def test_orchestrate_cli_generate_configs_and_list_gpu_tests(tmp_path: Path, cap
 
 
 def test_f0_1_evaluator_pass_flag_and_fail_closed() -> None:
-    expected_count = len(discover_gpu_labelled_tests())
-    assert expected_count > 0
+    discovered = discover_gpu_labelled_tests()
+    expected_count = len(discovered)
+    assert expected_count >= 26
+    for required in (
+        "gpu_reaction_residency",
+        "neumann_image_series_gpu",
+        "gpu_toxin_source_clearing",
+        "gpu_fmm_parity",
+        "gpu_prophage_parity",
+    ):
+        assert required in discovered
+    assert "gpu_target_manifest" not in discovered
+    assert not any(name.startswith("${") for name in discovered)
 
     ok = evaluate_f0_1(
         gpu_tests_passed=expected_count,

@@ -49,29 +49,35 @@ F0_6_MIN_ATTENUATION = 0.95
 F0_6_UNIT_MIN_ATTENUATION = 0.99
 F0_6_MAX_RECONCILIATION_ERR = 0.05
 
-_GPU_ADD_TEST_RE = re.compile(r'gutibm_add_test\((\w+)[^)]*LABELS\s+"[^"]*gpu')
-_SET_PROPS_RE = re.compile(r"set_tests_properties\((\w+)")
+_CMAKE_ADD_TEST_CALL_RE = re.compile(r"\bgutibm_add_test\s*\(([^)]*)\)", re.DOTALL)
+_CMAKE_SET_PROPS_CALL_RE = re.compile(r"\bset_tests_properties\s*\(([^)]*)\)", re.DOTALL)
+_CMAKE_LABELS_RE = re.compile(r'\bLABELS\s+"([^"]*)"')
+
+
+def _strip_cmake_comments(text: str) -> str:
+    return "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+
+
+def _has_gpu_label(call_body: str) -> bool:
+    match = _CMAKE_LABELS_RE.search(call_body)
+    if match is None:
+        return False
+    return "gpu" in [tok.strip() for tok in match.group(1).split(";")]
 
 
 def discover_gpu_labelled_tests(cmake_path: str | Path | None = None) -> list[str]:
     """Discover all GPU-labelled CTest names dynamically from tests/CMakeLists.txt."""
     path = Path(cmake_path) if cmake_path is not None else (REPO_ROOT / "tests" / "CMakeLists.txt")
-    text = validate_input_path(path).read_text(encoding="utf-8")
+    cleaned = _strip_cmake_comments(validate_input_path(path).read_text(encoding="utf-8"))
     found: set[str] = set()
-    prop_target: str | None = None
-    for line in text.splitlines():
-        m_add = _GPU_ADD_TEST_RE.search(line)
-        if m_add is not None:
-            found.add(m_add.group(1))
-        m_prop = _SET_PROPS_RE.search(line)
-        if m_prop is not None:
-            prop_target = m_prop.group(1)
-        if prop_target is not None:
-            if 'LABELS "' in line and "gpu" in line:
-                found.add(prop_target)
-                prop_target = None
-            elif line.strip() == ")":
-                prop_target = None
+    for pattern in (_CMAKE_ADD_TEST_CALL_RE, _CMAKE_SET_PROPS_CALL_RE):
+        for match in pattern.finditer(cleaned):
+            body = match.group(1).strip()
+            if not body or not _has_gpu_label(body):
+                continue
+            target = body.split()[0].strip('"')
+            if target and not target.startswith("${"):
+                found.add(target)
     return sorted(found)
 
 
