@@ -2084,6 +2084,13 @@ void FixMetabolism::apply_siderophore_local_chemistry(Real dt) {
       }
     }
   }
+
+  if (sim_.gpu_active()) {
+    auto& chem_gpu = sim_.chem_gpu();
+    chem_gpu.sync_species_concentrations_to_device(chem, i_sid);
+    chem_gpu.sync_species_concentrations_to_device(chem, i_iron);
+    chem_gpu.sync_species_concentrations_to_device(chem, i_ferric_enterobactin);
+  }
 }
 
 void FixMetabolism::perform_divisions() {

@@ -339,6 +339,10 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
       }
     }
 
+    if (sim_.gpu_active()) {
+      sim_.chem_gpu().sync_species_concentrations_to_device(chem, i_virion);
+    }
+
     if (cfg_.k_adsorb > 0.0) {
       #ifdef GUTIBM_OPENMP
       #pragma omp parallel for schedule(static)
