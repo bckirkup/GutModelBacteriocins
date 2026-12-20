@@ -209,6 +209,23 @@ def wait_for_checkpoint_and_sigterm(
     )
 
 
+def build_phase1_config(
+    base_cfg: dict[str, Any],
+    checkpoint_dir: str | Path,
+    output_hdf5_path: str | Path,
+) -> dict[str, Any]:
+    """Return a phase-1 config isolated to ``checkpoint_dir`` and ``output_hdf5_path``."""
+    phase1 = deepcopy(base_cfg)
+    restart_cfg = dict(phase1.get("restart", {}))
+    restart_cfg["enabled"] = True
+    restart_cfg["directory"] = str(Path(checkpoint_dir).resolve())
+    phase1["restart"] = restart_cfg
+    phase1["hdf5_file"] = str(output_hdf5_path)
+    if isinstance(phase1.get("hdf5"), dict):
+        phase1["hdf5"]["filename"] = str(output_hdf5_path)
+    return phase1
+
+
 def build_resume_config(
     base_cfg: dict[str, Any],
     checkpoint_path: str | Path,
@@ -219,6 +236,8 @@ def build_resume_config(
     resumed["checkpoint_file"] = str(checkpoint_path)
     resumed["checkpoint_step"] = ""
     resumed["hdf5_file"] = str(output_hdf5_path)
+    if isinstance(resumed.get("hdf5"), dict):
+        resumed["hdf5"]["filename"] = str(output_hdf5_path)
     return resumed
 
 
@@ -382,10 +401,54 @@ def _check_terminations(ctrl: h5py.File, test: h5py.File) -> list[str]:
     return failures
 
 
+def _check_step_continuity(
+    ctrl_steps: list[str],
+    test_steps: list[str],
+    phase1_h5: str | Path | None,
+) -> tuple[int, list[str]]:
+    ctrl_first = _step_number(ctrl_steps[0])
+    if phase1_h5 is None:
+        test_first = _step_number(test_steps[0])
+        truncation_rows = int(ctrl_first != 0) + int(test_first != 0)
+        if truncation_rows > 0:
+            msg = (
+                f"restart-truncation detected: control first_step={ctrl_first}, "
+                f"resumed first_step={test_first} (expected 0)"
+            )
+            return truncation_rows, [msg]
+        return 0, []
+
+    phase1_path = validate_input_path(phase1_h5)
+    with h5py.File(phase1_path, "r") as p1:
+        if "summary" not in p1:
+            return 1, ["phase1 HDF5 missing /summary group"]
+        p1_steps = _sorted_step_names(p1["summary"])
+    if not p1_steps:
+        return 1, ["phase1 /summary group contains no step_* groups"]
+
+    p1_first = _step_number(p1_steps[0])
+    combined = set(p1_steps) | set(test_steps)
+    missing_steps = [s for s in ctrl_steps if s not in combined]
+    truncation_rows = int(ctrl_first != 0) + int(p1_first != 0) + len(missing_steps)
+    failures: list[str] = []
+    if ctrl_first != 0 or p1_first != 0:
+        failures.append(
+            f"restart-truncation detected: control first_step={ctrl_first}, "
+            f"phase1 first_step={p1_first} (expected 0)"
+        )
+    if missing_steps:
+        failures.append(
+            f"restart-truncation detected: {len(missing_steps)} control summary step(s) "
+            f"missing across phase1+resumed trajectory (e.g. {missing_steps[0]})"
+        )
+    return truncation_rows, failures
+
+
 def compare_f0_2_parity(
     control_h5: str | Path,
     resumed_h5: str | Path,
     *,
+    phase1_h5: str | Path | None = None,
     rel_l2_tol: float = DEFAULT_REL_L2_TOL,
 ) -> dict[str, Any]:
     """Fail-closed parity comparison between uninterrupted control and SIGTERM-resumed HDF5."""
@@ -402,14 +465,8 @@ def compare_f0_2_parity(
         if not ctrl_steps or not test_steps:
             raise ValueError("Summary groups must contain at least one step_* group")
 
-        ctrl_first = _step_number(ctrl_steps[0])
-        test_first = _step_number(test_steps[0])
-        truncation_rows = int(ctrl_first != 0) + int(test_first != 0)
-        if truncation_rows > 0:
-            failures.append(
-                f"restart-truncation detected: control first_step={ctrl_first}, "
-                f"resumed first_step={test_first} (expected 0)"
-            )
+        truncation_rows, cont_failures = _check_step_continuity(ctrl_steps, test_steps, phase1_h5)
+        failures.extend(cont_failures)
 
         ctrl_final_step = ctrl_steps[-1]
         test_final_step = test_steps[-1]
@@ -481,21 +538,33 @@ def main(argv: list[str] | None = None) -> int:
     base_cfg = json.loads(Path(cfg_arg).read_text(encoding="utf-8"))
     out_dir = Path(args.output_dir)
 
+    phase1_h5 = out_dir / "phase1_output.h5"
+    phase1_cfg_path = out_dir / "phase1_input.json"
+    phase1_cfg = build_phase1_config(base_cfg, args.checkpoint_dir, phase1_h5)
+
     plan = {
         "dry_run": bool(args.dry_run),
         "binary": binary_cmd,
         "config": cfg_arg,
-        "checkpoint_dir": str(args.checkpoint_dir),
+        "phase1_config": str(phase1_cfg_path),
+        "phase1_h5": str(phase1_h5),
+        "checkpoint_dir": str(Path(args.checkpoint_dir).resolve()),
         "trigger_step": args.trigger_step,
         "poll_interval_s": args.poll_interval,
         "mid_step_delay_s": args.mid_step_delay,
-        "phase1_cmd": [binary_cmd, cfg_arg],
+        "phase1_cmd": [binary_cmd, str(phase1_cfg_path)],
     }
     if args.dry_run:
         print(json.dumps(plan, indent=2))
         return 0
 
-    phase1_proc = subprocess.Popen([binary_cmd, cfg_arg])
+    write_text_file(
+        phase1_cfg_path,
+        json.dumps(phase1_cfg, indent=2, sort_keys=True) + "\n",
+        allow_external=True,
+    )
+    phase1_cfg_arg = _safe_cli_config_arg(phase1_cfg_path)
+    phase1_proc = subprocess.Popen([binary_cmd, phase1_cfg_arg])
     capture = wait_for_checkpoint_and_sigterm(
         phase1_proc,
         args.checkpoint_dir,
@@ -505,7 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     resumed_h5 = out_dir / "resumed_output.h5"
-    resume_cfg = build_resume_config(base_cfg, capture.latest_checkpoint_path, resumed_h5)
+    resume_cfg = build_resume_config(phase1_cfg, capture.latest_checkpoint_path, resumed_h5)
     resume_cfg_path = out_dir / "resume_input.json"
     write_text_file(
         resume_cfg_path,
@@ -523,10 +592,15 @@ def main(argv: list[str] | None = None) -> int:
             "latest_checkpoint_path": capture.latest_checkpoint_path,
             "exit_code": capture.exit_code,
         },
+        "phase1_h5": str(phase1_h5),
         "resumed_h5": str(resumed_h5),
     }
     if args.control_h5:
-        result["parity"] = compare_f0_2_parity(args.control_h5, resumed_h5)
+        result["parity"] = compare_f0_2_parity(
+            args.control_h5,
+            resumed_h5,
+            phase1_h5=phase1_h5,
+        )
     write_text_file(
         out_dir / "f0_2_parity_result.json",
         json.dumps(result, indent=2, sort_keys=True) + "\n",

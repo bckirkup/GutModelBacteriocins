@@ -59,6 +59,7 @@ from wave_f0.return_bundle import (
     verify_paired_image_provenance,
 )
 from wave_f0.run_f0_2_sigterm_parity import (
+    build_phase1_config,
     build_resume_config,
     compare_f0_2_parity,
     discover_latest_checkpoint,
@@ -99,6 +100,7 @@ def _write_f0_2_h5(
     path: Path,
     *,
     first_step: int = 0,
+    final_step: int = 360,
     n_total: int = 185,
     n_by_type: list[int] | None = None,
     divisions: int = 20,
@@ -110,7 +112,7 @@ def _write_f0_2_h5(
         prov = f.create_group("run_provenance")
         prov.create_dataset("termination_reason_code", data=np.int32(termination_code))
         summary = f.create_group("summary")
-        for step in (first_step, 360):
+        for step in (first_step, final_step):
             sg = summary.create_group(f"step_{step}")
             sg.create_dataset("time", data=np.float64(step * 60.0))
             sg.create_dataset("step", data=np.int32(step))
@@ -279,6 +281,8 @@ def test_f0_2_to_f0_6_config_counts_deltas_and_seed_pairing(tmp_path: Path) -> N
     f0_2 = build_f0_2_sigterm_configs()
     assert len(f0_2) == 4
     assert {a.seed for a in f0_2} == {20261201, 20261202}
+    assert len({a.config["hdf5"]["filename"] for a in f0_2}) == 4
+    assert len({a.config["restart"]["directory"] for a in f0_2 if a.metadata["role"] == "sigterm_test"}) == 2
     for arm in f0_2:
         assert arm.config["total_time"] == pytest.approx(21600.0)
         assert arm.config["hdf5"]["schedule"]["grid"] == 60
@@ -558,11 +562,28 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
     r_grid_bad = _write_f0_2_h5(tmp_path / "res_grid_bad.h5", grid_offset=1.0e-9)
     assert compare_f0_2_parity(c1, r_grid_bad)["passed"] is False
 
-    # Restart truncation (first_step != 0) fails closed
+    # Restart truncation (first_step != 0) fails closed without phase1_h5
     r_trunc = _write_f0_2_h5(tmp_path / "res_trunc.h5", first_step=180)
     res_trunc = compare_f0_2_parity(c1, r_trunc)
     assert res_trunc["passed"] is False
     assert res_trunc["restart_truncation_rows"] == 1
+
+    # Realistic two-phase restart (phase1 has step_0..180, resumed continues from step_180..360) passes
+    p1 = _write_f0_2_h5(tmp_path / "phase1.h5", first_step=0, final_step=180)
+    res_two_phase = compare_f0_2_parity(c1, r_trunc, phase1_h5=p1)
+    assert res_two_phase["passed"] is True
+    assert res_two_phase["restart_truncation_rows"] == 0
+
+    # Phase-1 config isolation binds --checkpoint-dir and dedicated output HDF5 path
+    p1_cfg = build_phase1_config(
+        {"hdf5": {"filename": "ctrl.h5"}, "restart": {"enabled": False, "directory": "old"}},
+        tmp_path / "ckpt_custom",
+        tmp_path / "out" / "phase1_output.h5",
+    )
+    assert p1_cfg["restart"]["enabled"] is True
+    assert p1_cfg["restart"]["directory"] == str((tmp_path / "ckpt_custom").resolve())
+    assert p1_cfg["hdf5"]["filename"] == str(tmp_path / "out" / "phase1_output.h5")
+    assert p1_cfg["hdf5_file"] == str(tmp_path / "out" / "phase1_output.h5")
 
 
 # ---------------------------------------------------------------------------
