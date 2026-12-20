@@ -153,10 +153,15 @@ void test_segment_six_channels_exact_and_c1_smooth() {
 
   // Verify C^1 derivative continuity across the former a = 0.50 kink.
   const Real h = 1.0e-3;
-  MucusSegment seg_lo, seg_mid, seg_hi;
-  seg_lo.init(make_mucus_test_config(0.50 - h));
-  seg_mid.init(make_mucus_test_config(0.50));
-  seg_hi.init(make_mucus_test_config(0.50 + h));
+  const SimulationConfig cfg_lo = make_mucus_test_config(0.50 - h);
+  const SimulationConfig cfg_mid = make_mucus_test_config(0.50);
+  const SimulationConfig cfg_hi = make_mucus_test_config(0.50 + h);
+  MucusSegment seg_lo;
+  MucusSegment seg_mid;
+  MucusSegment seg_hi;
+  seg_lo.init(cfg_lo);
+  seg_mid.init(cfg_mid);
+  seg_hi.init(cfg_hi);
 
   auto check_c1 = [&](auto eval_fn, const char* name) {
     const Real d_left = (eval_fn(seg_mid) - eval_fn(seg_lo)) / h;
