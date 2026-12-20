@@ -84,3 +84,135 @@ def test_layer23_drivers_emit_valid_campaign_numerics() -> None:
     ]
     for label, cfg in configs:
         cn.validate_campaign_numerics(cfg, label)
+
+
+def _write_conservation_h5(
+    path: Path,
+    species_names: list[str],
+    clips: list[float],
+    *,
+    boundary: list[float] | None = None,
+    gradient: list[float] | None = None,
+    agent_uptake: list[float] | None = None,
+    maintenance: list[float] | None = None,
+    negative_o2_excursions: int | None = None,
+    include_required_channels: bool = True,
+) -> Path:
+    import h5py
+
+    n = len(species_names)
+    with h5py.File(path, "w") as handle:
+        step = handle.create_group("summary/step_000010")
+        flux = step.create_group("nutrient_flux")
+        flux.create_dataset("species_names", data=[s.encode("utf-8") for s in species_names])
+        flux.create_dataset("reaction_clip_cumulative", data=clips)
+        if include_required_channels:
+            flux.create_dataset(
+                "boundary_cumulative",
+                data=boundary if boundary is not None else [0.0] * n,
+            )
+            flux.create_dataset(
+                "gradient_source_cumulative",
+                data=gradient if gradient is not None else [0.0] * n,
+            )
+            flux.create_dataset(
+                "agent_uptake_cumulative",
+                data=agent_uptake if agent_uptake is not None else [0.0] * n,
+            )
+            if maintenance is not None:
+                flux.create_dataset("maintenance_cumulative", data=maintenance)
+        if negative_o2_excursions is not None:
+            chem = step.create_group("chem")
+            chem.create_dataset("negative_o2_excursions", data=negative_o2_excursions)
+    return path
+
+
+def test_validate_hdf5_species_conservation_passes_and_fails_closed(tmp_path: Path) -> None:
+    cn = _load_module("campaign_numerics_h5", "experiments/campaign_numerics.py")
+    species = [
+        "oxygen",
+        "carbon",
+        "carbon2",
+        "siderophore",
+        "iron",
+        "ferric_enterobactin",
+        "virion",
+        "acetate",
+        "b12",
+    ]
+    n = len(species)
+
+    # Clean pass: all strict-zero + virion are 0.0, acetate has clip/scale = 5e-5 <= 1e-4, b12 has 0 clip.
+    clean = _write_conservation_h5(
+        tmp_path / "clean.h5",
+        species,
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0e-7, 0.0],
+        boundary=[1.0] * 7 + [0.0, 0.0],
+        maintenance=[0.0] * 7 + [1.0e-2, 0.0],
+        negative_o2_excursions=0,
+    )
+    report = cn.validate_hdf5_species_conservation(clean, max_clip_ratio=1.0e-4)
+    assert report["species_count"] == n
+    assert report["species"]["acetate"]["ratio"] == pytest.approx(5.0e-5)
+
+    # Any nonzero clip on strict-zero species or virion must fail closed.
+    for idx, strict_name in enumerate(species[:7]):
+        clips = [0.0] * n
+        clips[idx] = 1.0e-20
+        bad = _write_conservation_h5(
+            tmp_path / f"bad_{strict_name}.h5",
+            species,
+            clips,
+            boundary=[1.0] * n,
+        )
+        with pytest.raises(ValueError, match=strict_name):
+            cn.validate_hdf5_species_conservation(bad)
+
+    # Non-strict species above max_clip_ratio must fail closed.
+    bad_rel = _write_conservation_h5(
+        tmp_path / "bad_rel.h5",
+        species,
+        [0.0] * 7 + [2.0e-6, 0.0],
+        boundary=[1.0] * 7 + [1.0e-2, 0.0],
+    )
+    with pytest.raises(ValueError, match="acetate"):
+        cn.validate_hdf5_species_conservation(bad_rel, max_clip_ratio=1.0e-4)
+
+    # Non-strict zero-flux species (scale_s == 1e-18) must require exact zero clip.
+    bad_zero_flux = _write_conservation_h5(
+        tmp_path / "bad_zero_flux.h5",
+        species,
+        [0.0] * 8 + [1.0e-24],
+    )
+    with pytest.raises(ValueError, match="b12"):
+        cn.validate_hdf5_species_conservation(bad_zero_flux)
+
+    # Missing required scale datasets must fail closed.
+    missing = _write_conservation_h5(
+        tmp_path / "missing_channels.h5",
+        species,
+        [0.0] * n,
+        include_required_channels=False,
+    )
+    with pytest.raises(ValueError, match="missing required nutrient_flux datasets"):
+        cn.validate_hdf5_species_conservation(missing)
+
+    # Nonzero negative_o2_excursions must fail closed.
+    bad_o2 = _write_conservation_h5(
+        tmp_path / "bad_o2.h5",
+        species,
+        [0.0] * n,
+        negative_o2_excursions=1,
+    )
+    with pytest.raises(ValueError, match="negative_o2_excursions"):
+        cn.validate_hdf5_species_conservation(bad_o2)
+
+
+def test_prophage_collectors_and_analyzer_wire_species_conservation() -> None:
+    for rel in (
+        "experiments/prophage_biocontainment/collect_canary.py",
+        "experiments/prophage_biocontainment/collect_core_factorial.py",
+        "experiments/prophage_biocontainment/analyze_core_v2_partial188.py",
+    ):
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        assert "validate_hdf5_species_conservation" in text, rel

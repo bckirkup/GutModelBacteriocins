@@ -16,6 +16,7 @@ import math
 import os
 import random
 import shutil
+import sys
 import tempfile
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -28,6 +29,10 @@ import numpy as np
 from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(ROOT.parent))
+from campaign_numerics import validate_hdf5_species_conservation
+
 DEFAULT_PACKAGE = ROOT / "core_factorial_v2_package"
 DEFAULT_RECORD = ROOT / "PROPHAGE_CORE_V2_AWS_RECORD.json"
 DEFAULT_CACHE = Path("/home/ubuntu/tmp/core_v2_partial188_cache")
@@ -224,6 +229,13 @@ def prophage_agent_counts(group: Any) -> dict[str, Any]:
 
 
 def extract_hdf5(path: Path) -> dict[str, Any]:
+    try:
+        validate_hdf5_species_conservation(path)
+        conservation_passed = True
+        conservation_error = None
+    except ValueError as exc:
+        conservation_passed = False
+        conservation_error = str(exc)
     series: list[dict[str, Any]] = []
     with h5py.File(path, "r") as handle:
         summary_names = sorted(handle["summary"].keys(), key=summary_sort_key)
@@ -502,6 +514,8 @@ def extract_hdf5(path: Path) -> dict[str, Any]:
         "oxygen_clip_cumulative_final_mol": oxygen_clip["cumulative_final_amount"],
         "oxygen_clip_first_positive_time_s": oxygen_clip["first_positive_time_s"],
         "oxygen_clip_last_positive_time_s": oxygen_clip["last_positive_time_s"],
+        "species_conservation_passed": conservation_passed,
+        "species_conservation_error": conservation_error,
         "species_flux_cumulative_final_amounts": species_flux_cumulative_final,
         "species_clip_cumulative_final_amounts": {
             species_names[i]: float(final["reaction_clip_cumulative"][i])

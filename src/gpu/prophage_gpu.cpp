@@ -72,15 +72,14 @@ bool gpu_compute_prophage_induction_probs(
 bool gpu_compute_prophage_adsorption(
     const AgentPoolGpu& agents,
     const AgentPool& pool,
-    const ChemicalFieldGpu& chem_gpu,
-    const ChemicalField& chem,
+    ChemicalFieldGpu& chem_gpu,
+    ChemicalField& chem,
     const Domain& domain,
     const AdvectionField& advection,
     const ProphageConfig& cfg,
     Int virion_species_idx,
     double dt,
     std::vector<double>& infect_probs_out,
-    std::vector<double>& reac_delta_out,
     double& total_decayed_out,
     double& total_adsorbed_out) {
 #ifndef GUTIBM_CUDA
@@ -94,7 +93,6 @@ bool gpu_compute_prophage_adsorption(
   (void)virion_species_idx;
   (void)dt;
   (void)infect_probs_out;
-  (void)reac_delta_out;
   (void)total_decayed_out;
   (void)total_adsorbed_out;
   return false;
@@ -103,12 +101,16 @@ bool gpu_compute_prophage_adsorption(
   const Int ncells = chem.ncells();
   const double cell_vol = domain.cell_volume();
   if (!gpu_runtime_enabled() || !chem_gpu.active()
+      || (!chem.slab_mode() && domain.nprocs() > 1)
       || virion_species_idx < 0 || ncells <= 0 || cell_vol <= 0.0
       || dt <= 0.0 || agents.size() != n) {
     return false;
   }
 
   GpuTransferSite site("prophage_adsorption");
+  if (chem.host_conc_dirty(virion_species_idx)) {
+    chem_gpu.sync_species_concentrations_to_device(chem, virion_species_idx);
+  }
   const Int nz = chem.global_nz();
   std::vector washout_by_z(static_cast<size_t>(nz), 0.0);
   if (cfg.virion_washout_scale > 0.0) {
@@ -122,13 +124,11 @@ bool gpu_compute_prophage_adsorption(
 
   const auto cell_count = static_cast<size_t>(ncells);
   DeviceBuffer<double> d_cell_adsorption_rate(cell_count);
-  DeviceBuffer<double> d_reac_delta(cell_count);
   DeviceBuffer<double> d_cell_adsorb_factor(cell_count);
   DeviceBuffer<double> d_washout_by_z;
   DeviceBuffer<double> d_totals(2);
 
   d_cell_adsorption_rate.upload(std::vector(cell_count, 0.0));
-  d_reac_delta.upload(std::vector(cell_count, 0.0));
   d_cell_adsorb_factor.upload(std::vector(cell_count, 0.0));
   d_washout_by_z.upload(washout_by_z);
   d_totals.upload(std::vector(2, 0.0));
@@ -156,7 +156,7 @@ bool gpu_compute_prophage_adsorption(
 
   gpu::launch_prophage_cell_removal_kernel(
       chem_gpu.conc_device(virion_species_idx), d_cell_adsorption_rate.data(),
-      d_washout_by_z.data(), d_reac_delta.data(), d_cell_adsorb_factor.data(),
+      d_washout_by_z.data(), d_cell_adsorb_factor.data(),
       d_totals.data(), storage_nx, chem.global_ny(), nz,
       owned_storage_x_begin, owned_storage_x_end, cfg.k_virion_decay,
       cell_vol, dt, gpu_compute_stream());
@@ -180,8 +180,7 @@ bool gpu_compute_prophage_adsorption(
     gpu_check_error("prophage_cell_removal_kernel");
   }
 
-  reac_delta_out.resize(cell_count);
-  d_reac_delta.download(reac_delta_out);
+  chem_gpu.sync_species_concentrations_to_host(chem, virion_species_idx);
 
   std::vector totals_host(2, 0.0);
   d_totals.download(totals_host);

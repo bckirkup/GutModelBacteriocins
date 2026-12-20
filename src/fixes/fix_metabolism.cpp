@@ -1459,7 +1459,7 @@ void FixMetabolism::compute(Real dt) {
   if (sim_.config().carbon_bulk_chemostat_mode) {
     prepare_delivery_support_cache();
     compute_bulk_chemostat(dt);
-    apply_siderophore_chemistry(dt);
+    apply_siderophore_secretion();
     perform_divisions();
     return;
   }
@@ -1470,7 +1470,7 @@ void FixMetabolism::compute(Real dt) {
       })) {
     // Division stays in compute (same as CPU path) so fix_bacteriocin in this
     // biology pass can observe just_divided during the division timestep.
-    apply_siderophore_chemistry(dt);
+    apply_siderophore_secretion();
     perform_divisions();
     return;
   }
@@ -1481,7 +1481,7 @@ void FixMetabolism::compute(Real dt) {
   #pragma omp parallel for schedule(static)
   #endif
   for (Agent& agent : agents) compute_agent(agent, dt);
-  apply_siderophore_chemistry(dt);
+  apply_siderophore_secretion();
 
   // Division must run in compute (not post_step) so fix_bacteriocin in the same
   // biology pass can observe just_divided during the division timestep.
@@ -1818,44 +1818,46 @@ void FixMetabolism::commit_delivery_oxygen(Real dt, Int oxygen) {
 }
 
 void FixMetabolism::post_chemistry(Real dt) {
-  if (cfg_.uptake_limit_mode != UptakeLimitMode::Delivery) return;
-  auto& chem = sim_.chemical_field();
-  bool committed_on_gpu = false;
-  if (sim_.gpu_active() && !sim_.config().carbon_bulk_chemostat_mode
-      && !sim_.config().carbon2.enabled
-      && dt > 0.0 && sim_.agents().size() > 0) {
-    auto& ag = sim_.agents_gpu();
-    const auto& cg = sim_.chem_gpu();
-    ag.sync_from_host(sim_.agents());
-    const GpuDeliverySupportCsr support = build_delivery_support_csr(
-        sim_.agents(), chem, cfg_.delivery_far_field_radius,
-        [this](const Agent& agent) -> const std::vector<Int>& {
-          return delivery_support_cells(agent);
-        });
-    const GpuDeliveryCommitContext ctx{
-        .domain = sim_.domain(),
-        .chem = chem,
-        .chem_gpu = &cg,
-        .oxygen = sim_.config().chem_env.oxygen,
-        .support = support,
-        .dt = dt,
-        .storage_nx = cg.storage_nx(),
-        .owned_global_x_begin = cg.slab_mode() ? cg.owned_x_begin() : 0,
-        .owned_global_x_end =
-            cg.slab_mode() ? cg.owned_x_end() : sim_.domain().nx(),
-        .owned_storage_x_begin = cg.owned_storage_x_begin(),
-    };
-    if (ag.run_delivery_commit(ctx)) {
-      ag.sync_to_host(sim_.agents());
-      ag.sync_delivery_to_host(sim_.agents());
-      committed_on_gpu = true;
+  if (cfg_.uptake_limit_mode == UptakeLimitMode::Delivery) {
+    auto& chem = sim_.chemical_field();
+    bool committed_on_gpu = false;
+    if (sim_.gpu_active() && !sim_.config().carbon_bulk_chemostat_mode
+        && !sim_.config().carbon2.enabled
+        && dt > 0.0 && sim_.agents().size() > 0) {
+      auto& ag = sim_.agents_gpu();
+      const auto& cg = sim_.chem_gpu();
+      ag.sync_from_host(sim_.agents());
+      const GpuDeliverySupportCsr support = build_delivery_support_csr(
+          sim_.agents(), chem, cfg_.delivery_far_field_radius,
+          [this](const Agent& agent) -> const std::vector<Int>& {
+            return delivery_support_cells(agent);
+          });
+      const GpuDeliveryCommitContext ctx{
+          .domain = sim_.domain(),
+          .chem = chem,
+          .chem_gpu = &cg,
+          .oxygen = sim_.config().chem_env.oxygen,
+          .support = support,
+          .dt = dt,
+          .storage_nx = cg.storage_nx(),
+          .owned_global_x_begin = cg.slab_mode() ? cg.owned_x_begin() : 0,
+          .owned_global_x_end =
+              cg.slab_mode() ? cg.owned_x_end() : sim_.domain().nx(),
+          .owned_storage_x_begin = cg.owned_storage_x_begin(),
+      };
+      if (ag.run_delivery_commit(ctx)) {
+        ag.sync_to_host(sim_.agents());
+        ag.sync_delivery_to_host(sim_.agents());
+        committed_on_gpu = true;
+      }
     }
+    if (!committed_on_gpu) {
+      commit_delivery_uptake(dt);
+    }
+    chem.sum_agent_uptake_across_ranks();
+    chem.flux_accounting().commit_agent_uptake_step();
   }
-  if (!committed_on_gpu) {
-    commit_delivery_uptake(dt);
-  }
-  chem.sum_agent_uptake_across_ranks();
-  chem.flux_accounting().commit_agent_uptake_step();
+  apply_siderophore_local_chemistry(dt);
 }
 
 void FixMetabolism::charge_carbon_maintenance(Agent& agent, Real dt) {
@@ -1930,11 +1932,26 @@ void FixMetabolism::prepare_carbon_maintenance() {
   }
 }
 
-void FixMetabolism::apply_siderophore_chemistry(Real dt) {
-  if (const auto& sid_cfg = sim_.config().chem_env.siderophore;
-      !sid_cfg.enabled) return;
+Real coupled_siderophore_chelation_delta(
+    Real s0, Real fe0, Real chelation_rate, Real dt) {
+  if (s0 <= 0.0 || fe0 <= 0.0 || chelation_rate <= 0.0 || dt <= 0.0) {
+    return 0.0;
+  }
+  const Real k_dt = chelation_rate * dt;
+  const Real d = s0 - fe0;
+  const Real b = 1.0 - k_dt * d;
+  const Real root = std::sqrt(b * b + 4.0 * k_dt * s0);
+  const Real s_new = b >= 0.0
+      ? (2.0 * s0) / (b + root)
+      : 0.5 * (-b + root) / k_dt;
+  return std::clamp(s0 - s_new, Real{0.0}, std::min(s0, fe0));
+}
 
-  const auto& chem = sim_.chemical_field();
+void FixMetabolism::apply_siderophore_secretion() {
+  const auto& sid_cfg = sim_.config().chem_env.siderophore;
+  if (!sid_cfg.enabled) return;
+
+  auto& chem = sim_.chemical_field();
   const Int i_sid = chem.find(species::SIDEROPHORE);
   const Int i_iron = chem.find(species::IRON);
   const Int i_ferric_enterobactin =
@@ -1947,15 +1964,12 @@ void FixMetabolism::apply_siderophore_chemistry(Real dt) {
   const Int num_cells = chem.ncells();
   if (biomass_by_cell_.size() != static_cast<size_t>(num_cells)) {
     biomass_by_cell_.assign(static_cast<size_t>(num_cells), 0.0);
-    fepA_biomass_by_cell_.assign(static_cast<size_t>(num_cells), 0.0);
     occupancy_by_cell_.assign(static_cast<size_t>(num_cells), 0);
-    chelation_by_cell_.assign(static_cast<size_t>(num_cells), 0.0);
     touched_cells_.clear();
   } else {
     for (const Int cell : touched_cells_) {
       const auto index = static_cast<size_t>(cell);
       biomass_by_cell_[index] = 0.0;
-      fepA_biomass_by_cell_[index] = 0.0;
       occupancy_by_cell_[index] = 0;
     }
     touched_cells_.clear();
@@ -1969,98 +1983,107 @@ void FixMetabolism::apply_siderophore_chemistry(Real dt) {
     const auto index = static_cast<size_t>(cell);
     if (occupancy_by_cell_[index] == 0) touched_cells_.push_back(cell);
     biomass_by_cell_[index] += agent.biomass;
-    fepA_biomass_by_cell_[index] +=
-        agent.receptor_expr[to_underlying(ReceptorType::FepA)]
-        * agent.biomass;
     occupancy_by_cell_[index] += 1;
   }
 
-  if (i_iron >= 0) {
-    apply_siderophore_chelation(
-        i_sid, i_iron, i_ferric_enterobactin, num_cells);
-  }
-
-  apply_siderophore_reimport(i_sid, i_iron, i_ferric_enterobactin, num_cells,
-                             cell_volume, dt);
-}
-
-void FixMetabolism::apply_siderophore_chelation(
-    Int i_sid, Int i_iron, Int i_ferric_enterobactin, Int num_cells) {
-  const auto& sid_cfg = sim_.config().chem_env.siderophore;
-  auto& chem = sim_.chemical_field();
+  const Real fur_Km = sim_.config().cell_bio.fur.enabled
+      ? sim_.config().cell_bio.fur.Km : 1.0e-6;
   const Int x_begin = chem.slab_mode()
       ? chem.owned_storage_x_begin() : sim_.domain().local_grid_x_begin();
   const Int x_end = chem.slab_mode()
       ? chem.owned_storage_x_end() : sim_.domain().local_grid_x_end();
   const Int storage_nx = chem.slab_mode()
       ? chem.storage_nx() : sim_.domain().nx();
-  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
-    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
-      for (Int ix = x_begin; ix < x_end; ++ix) {
-        const Int cell = (iz * chem.global_ny() + iy) * storage_nx + ix;
-        if (cell < 0 || cell >= num_cells) continue;
-        const Real s_sid = chem.conc(i_sid, cell);
-        const Real s_iron = chem.conc(i_iron, cell);
-        const Real chelation = sid_cfg.chelation_rate * s_sid * s_iron;
-        chelation_by_cell_[static_cast<size_t>(cell)] = chelation;
-        chem.reac(i_iron, cell) -= chelation;
-        chem.reac(i_sid, cell) -= chelation;
-        chem.reac(i_ferric_enterobactin, cell) += chelation;
-      }
-    }
+  for (const Int cell : touched_cells_) {
+    const Int ix = cell % storage_nx;
+    if (ix < x_begin || ix >= x_end) continue;
+    const auto index = static_cast<size_t>(cell);
+    const Real s_iron = (i_iron >= 0) ? chem.conc(i_iron, cell) : 0.0;
+    const Real fur_activity = 1.0 - s_iron / (fur_Km + s_iron);
+    const Real biomass_density = biomass_by_cell_[index] / cell_volume;
+    const Real sid_rate = sid_cfg.secretion_rate
+        * std::max(0.0, fur_activity) * biomass_density;
+    chem.reac(i_sid, cell) += sid_rate;
   }
-  chem.mark_host_reac_dirty(i_iron);
   chem.mark_host_reac_dirty(i_sid);
-  chem.mark_host_reac_dirty(i_ferric_enterobactin);
 }
 
-void FixMetabolism::apply_siderophore_reimport(
-    Int i_sid, Int i_iron, Int i_ferric_enterobactin, Int num_cells,
-    Real cell_volume, Real dt) {
+void FixMetabolism::apply_siderophore_local_chemistry(Real dt) {
   const auto& sid_cfg = sim_.config().chem_env.siderophore;
+  if (!sid_cfg.enabled || dt <= 0.0) return;
+
   auto& chem = sim_.chemical_field();
-  const Int x_begin = chem.slab_mode()
-      ? chem.owned_storage_x_begin() : sim_.domain().local_grid_x_begin();
+  const Int i_sid = chem.find(species::SIDEROPHORE);
+  const Int i_iron = chem.find(species::IRON);
+  const Int i_ferric_enterobactin =
+      chem.find(species::FERRIC_ENTEROBACTIN);
+  if (i_sid < 0 || i_iron < 0 || i_ferric_enterobactin < 0) return;
+
+  const Real cell_volume = sim_.domain().cell_volume();
+  if (cell_volume <= 0.0) return;
+
+  const Int num_cells = chem.ncells();
+  fepA_biomass_by_cell_.assign(static_cast<size_t>(num_cells), 0.0);
+  for (const Agent& agent : sim_.agents()) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    const Int global_cell = agent.grid_cell;
+    if (global_cell < 0) continue;
+    const Int cell = chem.global_to_storage_cell(global_cell);
+    if (cell < 0 || cell >= num_cells) continue;
+    fepA_biomass_by_cell_[static_cast<size_t>(cell)] +=
+        agent.receptor_expr[to_underlying(ReceptorType::FepA)]
+        * agent.biomass;
+  }
+  if (!chem.slab_mode()) {
+    chem.sum_values_across_ranks(fepA_biomass_by_cell_);
+  }
+
+  auto& sid_conc = chem.mutable_species_concentration(i_sid);
+  auto& iron_conc = chem.mutable_species_concentration(i_iron);
+  auto& feent_conc = chem.mutable_species_concentration(
+      i_ferric_enterobactin);
+
+  const Int x_begin = chem.slab_mode() ? chem.owned_storage_x_begin() : 0;
   const Int x_end = chem.slab_mode()
-      ? chem.owned_storage_x_end() : sim_.domain().local_grid_x_end();
+      ? chem.owned_storage_x_end() : sim_.domain().nx();
   const Int storage_nx = chem.slab_mode()
       ? chem.storage_nx() : sim_.domain().nx();
-  for (Int iz = 0; iz < chem.global_nz(); ++iz) {
-    for (Int iy = 0; iy < chem.global_ny(); ++iy) {
-      for (Int ix = x_begin; ix < x_end; ++ix) {
-        const Int cell = (iz * chem.global_ny() + iy) * storage_nx + ix;
-        if (cell < 0 || cell >= num_cells) continue;
-        const auto index = static_cast<size_t>(cell);
-        if (occupancy_by_cell_[index] == 0) continue;
+  const Int ny = chem.global_ny();
+  const Int nz = chem.global_nz();
 
-        const Real s_iron = (i_iron >= 0) ? chem.conc(i_iron, cell) : 0.0;
-        Real fur_Km = 1.0e-6;
-        if (sim_.config().cell_bio.fur.enabled) {
-          fur_Km = sim_.config().cell_bio.fur.Km;
+  for (Int iz = 0; iz < nz; ++iz) {
+    for (Int iy = 0; iy < ny; ++iy) {
+      const Int row_base = (iz * ny + iy) * storage_nx;
+      for (Int ix = x_begin; ix < x_end; ++ix) {
+        const Int cell = row_base + ix;
+        if (cell < 0 || cell >= num_cells) continue;
+        const auto idx = static_cast<size_t>(cell);
+        const Real s0 = std::max(sid_conc[idx], Real{0.0});
+        const Real fe0 = std::max(iron_conc[idx], Real{0.0});
+        const Real feent0 = std::max(feent_conc[idx], Real{0.0});
+
+        const Real delta = coupled_siderophore_chelation_delta(
+            s0, fe0, sid_cfg.chelation_rate, dt);
+        const Real s_after_chel = s0 - delta;
+        const Real fe_after_chel = fe0 - delta;
+        const Real feent_after_chel = feent0 + delta;
+
+        const Real fepA_bio = fepA_biomass_by_cell_[idx];
+        Real reimport_conc = 0.0;
+        if (fepA_bio > 0.0 && feent_after_chel > 0.0) {
+          const Real vmax = sid_cfg.Vmax_reimport * fepA_bio / cell_volume;
+          const Real reimport_rate = implicit_ferric_enterobactin_reimport(
+              feent_after_chel, vmax, sid_cfg.Km_reimport, dt);
+          reimport_conc = std::clamp(
+              reimport_rate * dt, Real{0.0}, feent_after_chel);
         }
-        const Real fur_activity = 1.0 - s_iron / (fur_Km + s_iron);
-        const Real biomass_density = biomass_by_cell_[index] / cell_volume;
-        const Real sid_rate = sid_cfg.secretion_rate
-            * std::max(0.0, fur_activity) * biomass_density;
-        chem.reac(i_sid, cell) += sid_rate;
 
-        if (i_iron < 0) continue;
-        const Real s_ferric_enterobactin =
-            chem.conc(i_ferric_enterobactin, cell);
-        const Real vmax = sid_cfg.Vmax_reimport
-            * fepA_biomass_by_cell_[index] / cell_volume;
-        const Real ferric_after_production = s_ferric_enterobactin
-            + chelation_by_cell_[index] * dt;
-        const Real reimport = implicit_ferric_enterobactin_reimport(
-            ferric_after_production, vmax, sid_cfg.Km_reimport, dt);
-        chem.reac(i_ferric_enterobactin, cell) -= reimport;
-        chem.reac(i_iron, cell) += reimport;
+        sid_conc[idx] = s_after_chel;
+        iron_conc[idx] = fe_after_chel + reimport_conc;
+        feent_conc[idx] = feent_after_chel - reimport_conc;
       }
     }
   }
-  chem.mark_host_reac_dirty(i_sid);
-  chem.mark_host_reac_dirty(i_iron);
-  chem.mark_host_reac_dirty(i_ferric_enterobactin);
 }
 
 void FixMetabolism::perform_divisions() {

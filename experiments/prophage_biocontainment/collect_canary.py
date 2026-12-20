@@ -29,6 +29,9 @@ from gut_ibm_tools.path_utils import (
 )
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(ROOT.parent))
+from campaign_numerics import validate_hdf5_species_conservation
 
 
 def load_sibling_module(filename: str, alias: str) -> Any:
@@ -208,6 +211,7 @@ def download_analyze_outputs(
         write_rendered_json(arm_dir / ARM_METADATA_JSON, render_json(metadata_row(arm)))
         download_row = download_one(client, download_errors, bucket, base_key, arm, arm_dir, array_size)
         download_rows.append(download_row)
+        validate_hdf5_species_conservation(arm_dir / OUTPUT_H5)
         analysis_row, _ = analyze_arm(arm_dir)
         analysis_rows.append(analysis_row)
         cleanup_raw_output(arm_dir)

@@ -134,6 +134,17 @@ int main() {
   const Real gpu_rhs = gpu_ev.virions_released;
   assert(std::abs(gpu_lhs - gpu_rhs) / std::max(1.0, gpu_rhs) < 1.0e-9);
 
+  // Direct multiplicative virion removal must produce exact zero reaction clip on CPU and GPU
+  const Int i_virion_cpu = cpu_sim.chemical_field().find(species::VIRION);
+  const Int i_virion_gpu = gpu_sim.chemical_field().find(species::VIRION);
+  assert(i_virion_cpu >= 0 && i_virion_gpu >= 0);
+  const auto& cpu_flux = cpu_sim.chemical_field().flux_accounting();
+  const auto& gpu_flux = gpu_sim.chemical_field().flux_accounting();
+  assert(cpu_flux.reaction_clip_cumulative[static_cast<size_t>(i_virion_cpu)]
+         + cpu_flux.reaction_clip_interval[static_cast<size_t>(i_virion_cpu)] == 0.0);
+  assert(gpu_flux.reaction_clip_cumulative[static_cast<size_t>(i_virion_gpu)]
+         + gpu_flux.reaction_clip_interval[static_cast<size_t>(i_virion_gpu)] == 0.0);
+
   // Cryptic carriers must remain 100% immune and unlysed on GPU
   Int gpu_cryptic = 0;
   for (const Agent& a : gpu_sim.agents()) {

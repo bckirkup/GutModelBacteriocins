@@ -12,19 +12,23 @@ import csv
 import hashlib
 import json
 import math
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+_EXPERIMENTS_DIR = str(Path(__file__).resolve().parents[1])
+if _EXPERIMENTS_DIR not in sys.path:
+    sys.path.insert(0, _EXPERIMENTS_DIR)
 import collect_canary as canary
-from prepare import render_json, write_rendered_json
-from prepare_core_factorial import PACKAGE
-
+from campaign_numerics import validate_hdf5_species_conservation
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
     write_text_file,
 )
+from prepare import render_json, write_rendered_json
+from prepare_core_factorial import PACKAGE
 
 ROOT = Path(__file__).resolve().parent
 ARM_METADATA_JSON = "arm_metadata.json"
@@ -131,6 +135,7 @@ def download_analyze_core(
             )
             row["shard"] = shard_name
             download_rows.append(row)
+            validate_hdf5_species_conservation(arm_dir / canary.OUTPUT_H5)
             analysis_row, _ = canary.analyze_arm(arm_dir)
             analysis_row["shard"] = shard_name
             analysis_rows.append(analysis_row)

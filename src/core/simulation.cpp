@@ -1925,19 +1925,14 @@ bool Simulation::closure_violation(std::string& detail) {
     }
   };
 
-  const auto reaction_clip_failure = [&](Int species, Real demand,
-                                         std::string_view species_name) {
-    if (!reaction_gate || species < 0 || local_violation) return;
-    const Real clip = flux.reaction_clip_for_step(species);
-    const Real tolerance =
-        cfg_.closure.reaction_clip_tolerance_fraction *
-        std::max(demand, std::numeric_limits<Real>::epsilon());
-    if (clip > tolerance) {
-      local_violation = true;
-      detail = std::format(
-          "species={} step={} reaction_clip={} tolerance={}",
-          species_name, clock_.step_count, clip, tolerance);
-    }
+  const auto is_strict_zero_clip_species = [](std::string_view name) {
+    return name == species::OXYGEN
+        || name == species::CARBON
+        || name == species::CARBON2
+        || name == species::SIDEROPHORE
+        || name == species::IRON
+        || name == species::FERRIC_ENTEROBACTIN
+        || name == species::VIRION;
   };
 
   const Int carbon = chem_.find(species::CARBON);
@@ -1946,14 +1941,13 @@ bool Simulation::closure_violation(std::string& detail) {
   }
   if (carbon >= 0) {
     const Real demand = flux.uptake_demand_for_step(carbon)
-        + flux.maintenance_last_step[static_cast<size_t>(carbon)]
+        + flux.maintenance_for_step(carbon)
         + flux.maintenance_shortfall_last_step[
             static_cast<size_t>(carbon)];
     const Real realized = flux.agent_uptake_for_step(carbon)
-        + flux.maintenance_last_step[static_cast<size_t>(carbon)];
+        + flux.maintenance_for_step(carbon);
     delivery_failure(carbon, zero_realization_steps_, demand, realized,
                      species::CARBON);
-    reaction_clip_failure(carbon, demand, species::CARBON);
   }
 
   const Int carbon2 = chem_.find(species::CARBON2);
@@ -1965,7 +1959,44 @@ bool Simulation::closure_violation(std::string& detail) {
     const Real realized2 = flux.agent_uptake_for_step(carbon2);
     delivery_failure(carbon2, zero_realization_steps_carbon2_, demand2,
                      realized2, species::CARBON2);
-    reaction_clip_failure(carbon2, demand2, species::CARBON2);
+  }
+
+  if (reaction_gate && !local_violation) {
+    constexpr Real kScaleFloor = 1.0e-18;
+    for (Int s = 0; s < chem_.num_species(); ++s) {
+      const std::string_view species_name = chem_.spec(s).name;
+      const Real clip = std::abs(flux.reaction_clip_for_step(s));
+      if (is_strict_zero_clip_species(species_name)) {
+        if (clip > 0.0) {
+          local_violation = true;
+          detail = std::format(
+              "species={} step={} reaction_clip={} tolerance=0 (strict-zero)",
+              species_name, clock_.step_count, clip);
+          break;
+        }
+        continue;
+      }
+      const Real scale_s = std::max({
+          std::abs(flux.boundary_for_step(s)),
+          std::abs(flux.gradient_source_for_step(s)),
+          std::abs(flux.vbf_source_for_step(s)),
+          std::abs(flux.vbf_sink_for_step(s)),
+          std::abs(flux.agent_uptake_for_step(s)),
+          std::abs(flux.uptake_demand_for_step(s)),
+          std::abs(flux.maintenance_for_step(s)),
+          kScaleFloor
+      });
+      const Real tolerance = scale_s <= kScaleFloor
+          ? 0.0
+          : cfg_.closure.all_species_clip_to_flux_max * scale_s;
+      if (clip > tolerance) {
+        local_violation = true;
+        detail = std::format(
+            "species={} step={} reaction_clip={} scale_s={} tolerance={}",
+            species_name, clock_.step_count, clip, scale_s, tolerance);
+        break;
+      }
+    }
   }
 #ifdef GUTIBM_MPI
   int initialized = 0;

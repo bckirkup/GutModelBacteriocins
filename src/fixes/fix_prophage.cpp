@@ -264,19 +264,9 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
   bool gpu_ok = false;
   if (sim_.gpu_active()) {
     sim_.agents_gpu().sync_from_host(agents);
-    std::vector<double> reac_delta;
     gpu_ok = gpu_compute_prophage_adsorption(
         sim_.agents_gpu(), agents, sim_.chem_gpu(), chem, domain, advection,
-        cfg_, i_virion, dt, infect_probs, reac_delta,
-        total_decayed, total_adsorbed);
-    if (gpu_ok) {
-      for (Int c = 0; c < ncells; ++c) {
-        const Real delta = reac_delta[static_cast<size_t>(c)];
-        if (delta < 0.0 || delta > 0.0) {
-          chem.reac(i_virion, c) += delta;
-        }
-      }
-    }
+        cfg_, i_virion, dt, infect_probs, total_decayed, total_adsorbed);
   }
 
   if (!gpu_ok) {
@@ -294,15 +284,21 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
         cell_adsorption_rate[static_cast<size_t>(cell)] +=
             cfg_.k_adsorb * expr / cell_vol;
       }
+      if (!chem.slab_mode() && domain.nprocs() > 1) {
+        chem.sum_values_across_ranks(cell_adsorption_rate);
+      }
     }
 
-    const Int x_begin = chem.slab_mode()
+    const Int owned_x_begin = chem.slab_mode()
         ? chem.owned_storage_x_begin() : domain.local_grid_x_begin();
-    const Int x_end = chem.slab_mode()
+    const Int owned_x_end = chem.slab_mode()
         ? chem.owned_storage_x_end() : domain.local_grid_x_end();
+    const Int loop_x_begin = chem.slab_mode() ? owned_x_begin : 0;
+    const Int loop_x_end = chem.slab_mode() ? owned_x_end : domain.nx();
     const Int storage_nx = chem.slab_mode() ? chem.storage_nx() : domain.nx();
     const Int ny = chem.global_ny();
     const Int nz = chem.global_nz();
+    auto& virion_conc = chem.mutable_species_concentration(i_virion);
 
     for (Int iz = 0; iz < nz; ++iz) {
       const Real z_center =
@@ -313,26 +309,32 @@ void FixProphage::run_virion_adsorption_and_decay(Int i_virion, Real cell_vol,
       const Real k_decay = std::max(cfg_.k_virion_decay, 0.0) + washout;
 
       for (Int iy = 0; iy < ny; ++iy) {
-        for (Int ix = x_begin; ix < x_end; ++ix) {
-          const Int cell = iz * (storage_nx * ny) + iy * storage_nx + ix;
-          const Real conc = chem.conc(i_virion, cell);
-          if (conc <= 0.0) continue;
+        const Int row_base = iz * (storage_nx * ny) + iy * storage_nx;
+        for (Int ix = loop_x_begin; ix < loop_x_end; ++ix) {
+          const Int cell = row_base + ix;
+          const auto idx = static_cast<size_t>(cell);
+          const Real conc_old = std::max(virion_conc[idx], Real{0.0});
+          if (conc_old <= 0.0) {
+            virion_conc[idx] = 0.0;
+            continue;
+          }
 
-          const Real a_total = cell_adsorption_rate[static_cast<size_t>(cell)];
+          const Real a_total = cell_adsorption_rate[idx];
           const Real lambda = k_decay + a_total;
           if (lambda <= 0.0) continue;
 
-          const Real frac_removed = -std::expm1(-lambda * dt);
-          const Real removed_conc = conc * frac_removed;
+          const Real conc_new = conc_old * std::exp(-lambda * dt);
+          const Real removed_conc = std::max(conc_old - conc_new, Real{0.0});
           const Real removed_virions = removed_conc * cell_vol;
           const Real decayed = removed_virions * (k_decay / lambda);
           const Real adsorbed = removed_virions * (a_total / lambda);
 
-          chem.reac(i_virion, cell) -= removed_conc / dt;
-          cell_adsorb_factor[static_cast<size_t>(cell)] =
-              removed_virions / lambda;
-          total_decayed += decayed;
-          total_adsorbed += adsorbed;
+          virion_conc[idx] = conc_new;
+          cell_adsorb_factor[idx] = removed_virions / lambda;
+          if (ix >= owned_x_begin && ix < owned_x_end) {
+            total_decayed += decayed;
+            total_adsorbed += adsorbed;
+          }
         }
       }
     }

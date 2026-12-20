@@ -502,10 +502,9 @@ void launch_prophage_adsorption_accum_kernel(
     cudaStream_t stream);
 
 void launch_prophage_cell_removal_kernel(
-    const double* conc_virion,
+    double* conc_virion,
     const double* cell_adsorption_rate,
     const double* washout_by_z,
-    double* reac_delta,
     double* cell_adsorb_factor,
     double* totals_out,
     int storage_nx, int global_ny, int global_nz,

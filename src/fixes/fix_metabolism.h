@@ -148,12 +148,8 @@ class FixMetabolism : public Fix {
                                       Real dt, Real cell_vol, Int i_acetate);
   void apply_growth_chemistry(const Agent& agent, Real d_biomass, Real dt);
   Real realized_carbon_cost(const Agent& agent) const;
-  void apply_siderophore_chemistry(Real dt);
-  void apply_siderophore_chelation(Int i_sid, Int i_iron,
-                                   Int i_ferric_enterobactin, Int num_cells);
-  void apply_siderophore_reimport(Int i_sid, Int i_iron,
-                                  Int i_ferric_enterobactin, Int num_cells,
-                                  Real cell_volume, Real dt);
+  void apply_siderophore_secretion();
+  void apply_siderophore_local_chemistry(Real dt);
   void perform_divisions();
 
   MetabolismConfig cfg_;
@@ -161,13 +157,15 @@ class FixMetabolism : public Fix {
   std::vector<Real> carbon_maintenance_available_;
   std::vector<Real> fepA_biomass_by_cell_;
   std::vector<Int> occupancy_by_cell_;
-  std::vector<Real> chelation_by_cell_;
   std::vector<Int> touched_cells_;
   // Both are rebuilt serially (init / prepare_delivery_support_cache) and
   // only read from the parallel biology pass.
   std::unordered_map<TagID, std::vector<Int>> delivery_support_cache_;
   DeliverySupportStencil delivery_support_stencil_;
 };
+
+[[nodiscard]] Real coupled_siderophore_chelation_delta(
+    Real s0, Real fe0, Real chelation_rate, Real dt);
 
 }  // namespace gutibm
 

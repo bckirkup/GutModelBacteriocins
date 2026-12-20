@@ -824,6 +824,11 @@ std::vector<Probe> build_probes() {
               [](const SimulationConfig& c) {
                 return c.closure.reaction_clip_tolerance_fraction;
               });
+  add_ns_real(v, "closure.all_species_clip_to_flux_max",
+              "closure_all_species_clip_to_flux_max",
+              [](const SimulationConfig& c) {
+                return c.closure.all_species_clip_to_flux_max;
+              });
 
   // ── Oxygen (Spec 1) ───────────────────────────────────────────────────────
   add_ns_bool(v, "oxygen.enabled", "oxygen_enabled", [](const SimulationConfig& c) { return c.chem_env.oxygen.enabled; });
