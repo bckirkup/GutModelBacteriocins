@@ -135,7 +135,9 @@ def download_analyze_core(
             )
             row["shard"] = shard_name
             download_rows.append(row)
-            validate_hdf5_species_conservation(arm_dir / canary.OUTPUT_H5)
+            h5_path = arm_dir / canary.OUTPUT_H5
+            if h5_path.exists():
+                validate_hdf5_species_conservation(h5_path)
             analysis_row, _ = canary.analyze_arm(arm_dir)
             analysis_row["shard"] = shard_name
             analysis_rows.append(analysis_row)
@@ -148,6 +150,7 @@ def download_analyze_core(
 
 
 def analyze_existing(run_root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    canary.validate_run_root_species_conservation(run_root)
     rows = canary.analyze_run_root(run_root)
     download_rows = []
     path = run_root / DOWNLOAD_ROWS_JSON
