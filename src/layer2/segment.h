@@ -76,6 +76,7 @@ struct Patch {
   Real bloom_excess_since = -1;  // sim time the population first exceeded bound
   bool disrupted = false;        // this step's contraction decision
   bool live = false;             // audit slot: stepped via Simulation
+  bool focal_active = true;      // INTERFACES_V2 small-host focal habitat mask
   RNG rng;
   // Option B (PR-A3) 2D lattice coordinates and genotype-aware dual-stratum
   // cell stocks (empty when genotype_aware_tabulated is inactive).
@@ -344,6 +345,8 @@ class MucusSegment {
   [[nodiscard]] Real effective_reattach_prob_per_transit() const;
   [[nodiscard]] Real effective_establish_prob_single() const;
   [[nodiscard]] Real pool_exit_rate_scale() const;
+  [[nodiscard]] Real effective_mucosal_acid_inhibition() const;
+  [[nodiscard]] Int active_focal_patch_count() const;
 
   // Genotype-aware dual-stratum tabulated patches, 2D lattice & PR-A4b/PR-A5
   // read-only contracts (PR-A3).

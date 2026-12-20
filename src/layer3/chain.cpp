@@ -102,6 +102,93 @@ std::vector<Layer3HostPreset> make_layer3_host_presets() {
   set_accessibility_profile(presets, "human_mri", 0.90, 0.70, 0.05);
   set_accessibility_profile(presets, "murine_consistent", 0.90, 0.70, 0.05);
   set_accessibility_profile(presets, "rat_consistent", 0.90, 0.70, 0.05);
+
+  // INTERFACES_V2 (PR-B2, ADV-036) stratified host presets.
+  const auto make_v2_preset = [](
+      std::string name, std::array<Real, 3> transit_h,
+      std::array<Real, 3> vol_l, std::array<Real, 3> area_m2,
+      Real stool_g_per_day, std::array<Real, 3> ph,
+      std::array<Real, 3> scfa_mM, std::array<Real, 3> carbon,
+      std::array<Real, 3> surv, std::array<Real, 3> k0,
+      std::array<Real, 3> inner_pen, std::array<Real, 3> outer_ret,
+      Real f_ecoli, Real lumen_k_scale) {
+    Layer3HostPreset p;
+    p.name = std::move(name);
+    p.cecum_transit_h = transit_h[0];
+    p.transverse_transit_h = transit_h[1];
+    p.descending_transit_h = transit_h[2];
+    p.cecum_lumen_volume_L = vol_l[0];
+    p.transverse_lumen_volume_L = vol_l[1];
+    p.descending_lumen_volume_L = vol_l[2];
+    p.cecum_mucosal_area_m2 = area_m2[0];
+    p.transverse_mucosal_area_m2 = area_m2[1];
+    p.descending_mucosal_area_m2 = area_m2[2];
+    p.stool_g_per_day = stool_g_per_day;
+    p.scale_pool_exit_by_area_fraction = true;
+    p.cecum_mucus_accessibility = inner_pen[0];
+    p.transverse_mucus_accessibility = inner_pen[1];
+    p.descending_mucus_accessibility = inner_pen[2];
+    p.is_v2_preset = true;
+    p.cecum_ph = ph[0];
+    p.transverse_ph = ph[1];
+    p.descending_ph = ph[2];
+    p.cecum_scfa_mol_m3 = scfa_mM[0];
+    p.transverse_scfa_mol_m3 = scfa_mM[1];
+    p.descending_scfa_mol_m3 = scfa_mM[2];
+    p.cecum_lumen_carbon_mol_m3 = carbon[0];
+    p.transverse_lumen_carbon_mol_m3 = carbon[1];
+    p.descending_lumen_carbon_mol_m3 = carbon[2];
+    p.cecum_outflow_survival = surv[0];
+    p.transverse_outflow_survival = surv[1];
+    p.descending_outflow_survival = surv[2];
+    p.cecum_contraction_k0_per_min = k0[0];
+    p.transverse_contraction_k0_per_min = k0[1];
+    p.descending_contraction_k0_per_min = k0[2];
+    p.cecum_inner_penetration = inner_pen[0];
+    p.transverse_inner_penetration = inner_pen[1];
+    p.descending_inner_penetration = inner_pen[2];
+    p.cecum_outer_retention = outer_ret[0];
+    p.transverse_outer_retention = outer_ret[1];
+    p.descending_outer_retention = outer_ret[2];
+    p.f_ecoli = f_ecoli;
+    p.lumen_k_scale = lumen_k_scale;
+    p.default_coupling_mode =
+        interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+    p.default_mucosal_ph_mode =
+        interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered;
+    p.mucosal_ph_buffered = 7.05;
+    return p;
+  };
+
+  presets.push_back(make_v2_preset(
+      "human_mri_v2", {12.0, 8.0, 10.0}, {0.203, 0.198, 0.160},
+      {0.087, 0.098, 0.115}, 128.0, {6.25, 6.60, 6.80},
+      {125.0, 100.0, 80.0}, {8.0e-3, 5.0e-3, 2.5e-3}, {0.92, 0.90, 0.88},
+      {0.50, 0.40, 0.30}, {0.90, 0.40, 0.05}, {0.50, 0.50, 0.50}, 0.003,
+      1.0));
+  presets.push_back(make_v2_preset(
+      "murine_gf_dixenic", {2.5, 1.5, 1.5}, {1.0e-3, 0.5e-3, 0.5e-3},
+      {9.0e-4, 6.0e-4, 5.0e-4}, 0.8, {6.90, 6.95, 7.00}, {0.0, 0.0, 0.0},
+      {2.4e-2, 1.6e-2, 1.2e-2}, {0.94, 0.92, 0.90}, {0.35, 0.30, 0.25},
+      {0.90, 0.70, 0.50}, {0.60, 0.60, 0.60}, 1.0, 1.0));
+  presets.push_back(make_v2_preset(
+      "murine_strep_spf", {2.5, 1.5, 1.5}, {1.0e-3, 0.5e-3, 0.5e-3},
+      {9.0e-4, 6.0e-4, 5.0e-4}, 0.8, {6.65, 6.75, 6.85},
+      {15.8, 12.0, 10.0}, {1.2e-2, 8.0e-3, 6.0e-3}, {0.92, 0.90, 0.88},
+      {0.40, 0.35, 0.30}, {0.85, 0.50, 0.20}, {0.55, 0.55, 0.55}, 0.10,
+      1.0));
+  presets.push_back(make_v2_preset(
+      "murine_conventional_spf", {2.5, 1.5, 1.5}, {1.0e-3, 0.5e-3, 0.5e-3},
+      {9.0e-4, 6.0e-4, 5.0e-4}, 0.8, {6.20, 6.45, 6.65},
+      {80.0, 70.0, 60.0}, {5.0e-3, 3.5e-3, 2.0e-3}, {0.88, 0.86, 0.84},
+      {0.45, 0.40, 0.35}, {0.85, 0.35, 0.05}, {0.58, 0.58, 0.58}, 0.005,
+      0.15));
+  presets.push_back(make_v2_preset(
+      "carnivore_fast", {1.0, 1.0, 1.0}, {0.040, 0.030, 0.030},
+      {0.025, 0.025, 0.025}, 90.0, {6.50, 6.70, 6.90},
+      {35.0, 25.0, 20.0}, {8.0e-3, 5.0e-3, 3.0e-3}, {0.92, 0.90, 0.88},
+      {0.50, 0.40, 0.30}, {0.40, 0.30, 0.05}, {0.40, 0.35, 0.30}, 0.003,
+      1.0));
   return presets;
 }
 
@@ -160,6 +247,114 @@ void validate_option_b_region_config(const Layer3RegionConfig& rc) {
     throw ConfigError(
         "layer3 deposit_stratum='inner_direct' is not yet supported in "
         "Layer-3 ColonicChain; use 'outer'");
+  }
+}
+
+bool has_active_colicin(const SimulationConfig& cfg) {
+  if (cfg.layer3.colicin_enabled || cfg.layer2.colicin_enabled) {
+    return true;
+  }
+  return std::ranges::any_of(
+      cfg.initial_strains,
+      [](const SimulationConfig::InitialStrain& s) {
+        return !s.plasmids.empty();
+      });
+}
+
+void validate_k_micro_array(const std::array<Real, 3>& k,
+                            std::string_view label) {
+  for (const Real v : k) {
+    if (!std::isfinite(v) || v <= 0.0) {
+      throw ConfigError(std::string(label) +
+                        " entries must be finite and > 0");
+    }
+  }
+  if (k[1] < k[0] || k[2] < k[0]) {
+    throw ConfigError(
+        std::string(label) +
+        " violates INV-A2 (outer exposed capacities must be >= inner crypt capacity)");
+  }
+}
+
+void validate_interfaces_v2_config(
+    const SimulationConfig& cfg,
+    const std::vector<Layer3RegionConfig>& regions_cfg) {
+  const Layer3Config& c = cfg.layer3;
+  if (!std::isfinite(c.f_ecoli) || c.f_ecoli <= 0.0 || c.f_ecoli > 1.0) {
+    throw ConfigError("layer3.f_ecoli must be finite and in (0, 1]");
+  }
+  if (!std::isfinite(c.lumen_k_scale) || c.lumen_k_scale <= 0.0) {
+    throw ConfigError("layer3.lumen_k_scale must be finite and > 0");
+  }
+  if (!std::isfinite(c.mucosal_ph_buffered) || c.mucosal_ph_buffered <= 0.0) {
+    throw ConfigError("layer3.mucosal_ph_buffered must be finite and > 0");
+  }
+  validate_k_micro_array(c.k_micro_per_mm2, "layer3.k_micro_per_mm2");
+  if (!std::isfinite(c.ecological_macro_dt_s) ||
+      c.ecological_macro_dt_s <= 0.0) {
+    throw ConfigError(
+        "layer3.ecological_macro_dt_s must be finite and > 0");
+  }
+  if (cfg.time.bio_dt <= 0.0 || !std::isfinite(cfg.time.bio_dt)) {
+    throw ConfigError("time.bio_dt must be finite and > 0");
+  }
+  if (c.ecological_macro_dt_s > cfg.time.bio_dt) {
+    const auto n_sub = static_cast<Int>(
+        std::llround(c.ecological_macro_dt_s / cfg.time.bio_dt));
+    if (n_sub < 1 ||
+        std::abs(c.ecological_macro_dt_s -
+                 static_cast<Real>(n_sub) * cfg.time.bio_dt) > 1.0e-9) {
+      throw ConfigError(
+          "layer3.ecological_macro_dt_s must be an exact integer multiple "
+          "of time.bio_dt");
+    }
+  }
+  const bool v2_active = c.is_interfaces_v2_active() || c.use_patch_table_v2;
+  if (v2_active && cfg.time.bio_dt > 60.0) {
+    throw ConfigError(
+        "INTERFACES_V2 violation (G-C1): time.bio_dt must be <= 60.0 s "
+        "when INTERFACES_V2 or PatchTableV2 mode is active");
+  }
+  const Layer3HostPreset* preset =
+      c.host_preset.empty() ? nullptr : find_layer3_host_preset(c.host_preset);
+  const bool reject_deprecated_access =
+      (c.interfaces_v2_mode || (preset != nullptr && preset->is_v2_preset)) &&
+      !c.allow_deprecated_mucus_accessibility;
+  for (const Layer3RegionConfig& rc : regions_cfg) {
+    if (rc.f_ecoli != -1.0 &&
+        (!std::isfinite(rc.f_ecoli) || rc.f_ecoli <= 0.0 ||
+         rc.f_ecoli > 1.0)) {
+      throw ConfigError(
+          "layer3 region f_ecoli must be -1 (inherit) or in (0, 1]");
+    }
+    if (rc.lumen_k_scale != -1.0 &&
+        (!std::isfinite(rc.lumen_k_scale) || rc.lumen_k_scale <= 0.0)) {
+      throw ConfigError(
+          "layer3 region lumen_k_scale must be -1 (inherit) or > 0");
+    }
+    if (rc.mucosal_ph_buffered != -1.0 &&
+        (!std::isfinite(rc.mucosal_ph_buffered) ||
+         rc.mucosal_ph_buffered <= 0.0)) {
+      throw ConfigError(
+          "layer3 region mucosal_ph_buffered must be -1 (inherit) or > 0");
+    }
+    if (rc.has_k_micro_per_mm2 || rc.k_micro_per_mm2[0] >= 0.0) {
+      validate_k_micro_array(rc.k_micro_per_mm2,
+                             "layer3 region k_micro_per_mm2");
+    }
+    if (reject_deprecated_access && rc.has_mucus_accessibility) {
+      throw ConfigError(
+          "INTERFACES_V2: legacy layer3.<region>_mucus_accessibility is "
+          "deprecated on v2 presets (set decoupled inner_penetration / "
+          "outer_retention or layer3.allow_deprecated_mucus_accessibility=true)");
+    }
+  }
+  if (c.coupling_mode ==
+          interfaces_v2::MicroColonyCouplingMode::UniformDilutionDiagnostic &&
+      has_active_colicin(cfg)) {
+    throw ConfigError(
+        "INTERFACES_V2 violation (ADV-034): layer3.coupling_mode='uniform_dilution' "
+        "is prohibited when colicin_enabled==true; use 'sparse_microcolony_occupancy'.");
   }
 }
 
@@ -338,9 +533,11 @@ const Layer3ScfaCohort* find_layer3_scfa_cohort(std::string_view name) {
 void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   const Layer3HostPreset* preset = find_layer3_host_preset(name);
   if (preset == nullptr) {
-    throw ConfigError("unknown layer3.host_preset: '" + std::string(name) +
-                      "' (expected human_mri, murine_consistent, "
-                      "rat_consistent, or porcine_consistent)");
+    throw ConfigError(
+        "unknown layer3.host_preset: '" + std::string(name) +
+        "' (expected human_mri, murine_consistent, rat_consistent, "
+        "porcine_consistent, human_mri_v2, murine_gf_dixenic, "
+        "murine_strep_spf, murine_conventional_spf, or carnivore_fast)");
   }
   cfg.host_preset = preset->name;
   cfg.cecum.transit_h = preset->cecum_transit_h;
@@ -358,6 +555,44 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name) {
   cfg.cecum.mucus_accessibility = preset->cecum_mucus_accessibility;
   cfg.transverse.mucus_accessibility = preset->transverse_mucus_accessibility;
   cfg.descending.mucus_accessibility = preset->descending_mucus_accessibility;
+  cfg.cecum.has_mucus_accessibility = false;
+  cfg.transverse.has_mucus_accessibility = false;
+  cfg.descending.has_mucus_accessibility = false;
+  cfg.interfaces_v2_mode = preset->is_v2_preset;
+  if (preset->is_v2_preset) {
+    cfg.cecum.ph = preset->cecum_ph;
+    cfg.transverse.ph = preset->transverse_ph;
+    cfg.descending.ph = preset->descending_ph;
+    cfg.cecum.lumen_carbon_mol_m3 = preset->cecum_lumen_carbon_mol_m3;
+    cfg.transverse.lumen_carbon_mol_m3 = preset->transverse_lumen_carbon_mol_m3;
+    cfg.descending.lumen_carbon_mol_m3 = preset->descending_lumen_carbon_mol_m3;
+    cfg.cecum.outflow_survival = preset->cecum_outflow_survival;
+    cfg.transverse.outflow_survival = preset->transverse_outflow_survival;
+    cfg.descending.outflow_survival = preset->descending_outflow_survival;
+    cfg.cecum.contraction_k0_per_min = preset->cecum_contraction_k0_per_min;
+    cfg.transverse.contraction_k0_per_min =
+        preset->transverse_contraction_k0_per_min;
+    cfg.descending.contraction_k0_per_min =
+        preset->descending_contraction_k0_per_min;
+    cfg.cecum.background_scfa_mol_m3 = preset->cecum_scfa_mol_m3;
+    cfg.transverse.background_scfa_mol_m3 = preset->transverse_scfa_mol_m3;
+    cfg.descending.background_scfa_mol_m3 = preset->descending_scfa_mol_m3;
+    cfg.cecum.inner_penetration = preset->cecum_inner_penetration;
+    cfg.transverse.inner_penetration = preset->transverse_inner_penetration;
+    cfg.descending.inner_penetration = preset->descending_inner_penetration;
+    cfg.cecum.outer_retention = preset->cecum_outer_retention;
+    cfg.transverse.outer_retention = preset->transverse_outer_retention;
+    cfg.descending.outer_retention = preset->descending_outer_retention;
+    cfg.coupling_mode = preset->default_coupling_mode;
+    cfg.mucosal_ph_mode = preset->default_mucosal_ph_mode;
+    cfg.mucosal_ph_buffered = preset->mucosal_ph_buffered;
+    cfg.f_ecoli = preset->f_ecoli;
+    cfg.lumen_k_scale = preset->lumen_k_scale;
+    cfg.allow_deprecated_mucus_accessibility = false;
+    return;
+  }
+  cfg.f_ecoli = 1.0;
+  cfg.lumen_k_scale = 1.0;
   // Cummings 1987 human fallback before applying a named cohort override.
   cfg.cecum.background_scfa_mol_m3 = 125.0;
   cfg.transverse.background_scfa_mol_m3 = 100.0;
@@ -480,6 +715,7 @@ void ColonicChain::validate_config() const {
     throw ConfigError("layer3 requires at least one initial_strains entry");
   }
   validate_option_b_layer3_config(*cfg_, regions_cfg_);
+  validate_interfaces_v2_config(*cfg_, regions_cfg_);
   // Capability limit: with no live patch the tabulated chain executes
   // no mechanism-dynamics parameters — a config sweeping mechanism
   // parameters would produce identical outputs, so report it instead
@@ -555,14 +791,52 @@ void ColonicChain::resolve_common_config(const SimulationConfig& cfg) {
       rc.ligand_iron_mol_m3 = c.ligand_iron_mol_m3;
       rc.has_ligand_iron = c.has_ligand_iron;
     }
+    if (!rc.has_f_ecoli && rc.f_ecoli == -1.0) {
+      rc.f_ecoli = c.f_ecoli;
+    }
+    if (!rc.has_lumen_k_scale && rc.lumen_k_scale == -1.0) {
+      rc.lumen_k_scale = c.lumen_k_scale;
+    }
+    if (!rc.has_mucosal_ph_buffered && rc.mucosal_ph_buffered == -1.0) {
+      rc.mucosal_ph_buffered = c.mucosal_ph_buffered;
+    }
+    if (!rc.has_k_micro_per_mm2 && rc.k_micro_per_mm2[0] < 0.0) {
+      rc.k_micro_per_mm2 = c.k_micro_per_mm2;
+    }
   }
   validate_config();
+
+  const Real patch_area_m2 =
+      cfg.layer2.patch_lateral_m * cfg.layer2.patch_lateral_m;
+  const bool sparse_v2 =
+      c.is_interfaces_v2_active() &&
+      c.coupling_mode ==
+          interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    if (sparse_v2) {
+      region_scaling_[idx] = interfaces_v2::compute_focal_exit_scaling(
+          effective_region_f_ecoli(r), regions_cfg_[idx].mucosal_area_m2,
+          patch_area_m2, c.n_patches_per_region);
+    } else {
+      const Real area_frac = region_area_fraction(r);
+      interfaces_v2::FocalExitScaling legacy_s;
+      legacy_s.exit_scale = (area_frac > 0.0) ? (1.0 / area_frac) : 1.0;
+      legacy_s.n_active_patches = c.n_patches_per_region;
+      legacy_s.small_host_regime = false;
+      legacy_s.attach_area_fraction = area_frac;
+      legacy_s.macro_density_scale = 1.0;
+      region_scaling_[idx] = legacy_s;
+    }
+  }
 
   physio_.yield_carbon = cfg.fixes.metabolism.yield_carbon;
   physio_.carbon_cost_factor =
       cfg.chem_env.oxygen.anaerobic_carbon_cost_factor;
   physio_.anaerobic_mu_factor = cfg.chem_env.oxygen.anaerobic_mu_factor;
   physio_.ferm_acid_yield = cfg.chem_env.oxygen.ferm_acid_yield;
+  physio_.acid_inhibition_enabled =
+      cfg.fixes.metabolism.acid_inhibition_enabled;
   physio_.acid_inhibition_max = cfg.fixes.metabolism.acid_inhibition_max;
   physio_.acid_inhibition_ki = cfg.fixes.metabolism.acid_inhibition_Ki;
   physio_.acetate_pka = cfg.fixes.metabolism.acetate_pKa;
@@ -595,6 +869,35 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
   const Layer3RegionConfig& rc = regions_cfg_[i];
   rcfg.layer2.mucus_accessibility = rc.mucus_accessibility;
   apply_option_b_region_overrides(c, rc, rcfg.layer2);
+  if (c.colicin_enabled) {
+    rcfg.layer2.colicin_enabled = true;
+  }
+  // Symmetric Layer-2/Layer-3 acid inhibition & PRO-04 pH policy (ADV-006).
+  rcfg.layer2.mucosal_acid_inhibition_active =
+      cfg.fixes.metabolism.acid_inhibition_enabled;
+  rcfg.layer2.mucosal_background_scfa_mol_m3 = rc.background_scfa_mol_m3;
+  rcfg.layer2.mucosal_ph_effective =
+      (c.mucosal_ph_mode ==
+       interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered)
+          ? rc.mucosal_ph_buffered
+          : rc.ph;
+  if (c.is_interfaces_v2_active()) {
+    rcfg.layer2.use_microcolony_kinetics = true;
+    rcfg.layer2.microcolony_lumen_carbon_mol_m3 = rc.lumen_carbon_mol_m3;
+    rcfg.layer2.microcolony_k_per_mm2 = rc.k_micro_per_mm2;
+    rcfg.layer2.microcolony_k_scale =
+        (c.coupling_mode ==
+         interfaces_v2::MicroColonyCouplingMode::UniformDilutionDiagnostic)
+            ? effective_region_f_ecoli(r)
+            : 1.0;
+    rcfg.layer2.active_patch_limit =
+        (c.coupling_mode ==
+             interfaces_v2::MicroColonyCouplingMode::
+                 SparseMicroColonyOccupancy &&
+         region_scaling_[i].small_host_regime)
+            ? region_scaling_[i].n_active_patches
+            : -1;
+  }
   rcfg.layer2.crypt.supply_mult *= rc.patch_supply_scale;
   rcfg.layer2.exposed_proximal.supply_mult *=
       regions_cfg_[i].patch_supply_scale;
@@ -617,15 +920,18 @@ Real ColonicChain::region_area_fraction(Int r) const {
       0.0, 1.0);
 }
 
+Real ColonicChain::effective_region_f_ecoli(Int r) const {
+  const Layer3RegionConfig& rc = regions_cfg_[static_cast<size_t>(r)];
+  return (rc.f_ecoli > 0.0) ? rc.f_ecoli : cfg_->layer3.f_ecoli;
+}
+
 void ColonicChain::wire_region(Int r) {
   const auto i = static_cast<size_t>(r);
   RegionState& rs = regions_[i];
   rs.segment->set_allow_empty_survival(true);
-  const Real area_frac = region_area_fraction(r);
-  const Real exit_scale =
-      (cfg_->layer3.scale_pool_exit_by_area_fraction && area_frac > 0.0)
-          ? (1.0 / area_frac)
-          : 1.0;
+  const Real exit_scale = cfg_->layer3.scale_pool_exit_by_area_fraction
+                              ? region_scaling_[i].exit_scale
+                              : 1.0;
   rs.segment->set_pool_exit_sink(
       [this, i, exit_scale](std::vector<Agent>&& cells) {
         const auto moved = std::move(cells);
@@ -695,6 +1001,7 @@ void ColonicChain::init(const SimulationConfig& cfg) {
         normalize_lumen_strain_weights(rs.lumen, *cfg_);
   }
   purged_ = false;
+  restored_from_checkpoint_ = false;
   last_hapc_ = {};
   time_ = 0.0;
   step_count_ = 0;
@@ -917,15 +1224,16 @@ void ColonicChain::step_luminal_phase(Real dt) {
     const auto u_r = static_cast<size_t>(r);
     const RegionState& rs = regions_[u_r];
     const SegmentObservables obs = rs.segment->observables();
-    const Real occ =
-        static_cast<Real>(obs.n_occupied_total) /
-        std::max(1.0, static_cast<Real>(c.n_patches_per_region));
-    // Only the simulated sliver of the region's mucosa can receive
-    // reattachment attempts drawn from the whole regional lumen.
-    const Real area_fraction = region_area_fraction(r);
+    const Int active_patches =
+        std::max<Int>(1, rs.segment->active_focal_patch_count());
+    const Real occ = static_cast<Real>(obs.n_occupied_total) /
+                     static_cast<Real>(active_patches);
+    // Reattachment attempts scale by the focal simulated area fraction
+    // paired symmetrically with exit_scale (INTERFACES_V2 §2.3).
+    const Real attach_area_fraction = region_scaling_[u_r].attach_area_fraction;
     plans[u_r] = rs.lumen.compute(
-        dt, regions_cfg_[u_r], c, physio_, inflow[u_r], occ, area_fraction,
-        step_count_, static_cast<int>(r), cfg_->seed);
+        dt, regions_cfg_[u_r], c, physio_, inflow[u_r], occ,
+        attach_area_fraction, step_count_, static_cast<int>(r), cfg_->seed);
   }
 
   // Apply phase: reattach attempts instantiate genotype-exemplar cells
@@ -1015,6 +1323,21 @@ void ColonicChain::step(Real dt) {
   ++step_count_;
 }
 
+void ColonicChain::step_macro() {
+  const Real bio_dt = cfg_->time.bio_dt;
+  const Real macro_dt = cfg_->layer3.ecological_macro_dt_s;
+  const Int n_sub =
+      (macro_dt > bio_dt)
+          ? std::max<Int>(1, static_cast<Int>(std::llround(macro_dt / bio_dt)))
+          : 1;
+  for (Int s = 0; s < n_sub; ++s) {
+    step(bio_dt);
+    if (termination_cause_ != TerminationCause::IncompleteUnknown) {
+      break;
+    }
+  }
+}
+
 void ColonicChain::permute_region_order_for_testing(
     const std::vector<Int>& order) {
   if (order.size() != order_.size()) {
@@ -1033,7 +1356,22 @@ Real ColonicChain::stocks() const {
   return s;
 }
 
+Real ColonicChain::ledger_rel_err() const {
+  const Real expected = ledger_.expected_stocks();
+  return std::abs(stocks() - expected) / std::max<Real>(1.0, std::abs(expected));
+}
+
 bool ColonicChain::ledger_closed() const {
+  const bool strict_v2 =
+      cfg_ != nullptr &&
+      (cfg_->layer3.is_interfaces_v2_active() ||
+       cfg_->layer3.use_patch_table_v2 ||
+       (!regions_.empty() && regions_[0].segment != nullptr &&
+        regions_[0].segment->genotype_aware_tabulated_active()));
+  if (strict_v2) {
+    const Real max_rel = restored_from_checkpoint_ ? 1.0e-10 : 1.0e-12;
+    return ledger_rel_err() <= max_rel;
+  }
   const Real expected = ledger_.expected_stocks();
   const Real tol = std::max(0.5, std::abs(expected) * 1e-6);
   return std::abs(stocks() - expected) <= tol;
@@ -1055,6 +1393,68 @@ Real ColonicChain::stool_cfu_per_g() const {
   const Real days = time_ / 86400.0;
   const Real cells_per_day = ledger_.stool_exports / days;
   return cells_per_day / c.stool_g_per_day;
+}
+
+interfaces_v2::FocalExitScaling ColonicChain::region_focal_scaling(
+    Int i) const {
+  return region_scaling_.at(static_cast<size_t>(i));
+}
+
+RegionMucosalCouplingObservables ColonicChain::region_coupling_observables(
+    Int i) const {
+  const auto idx = static_cast<size_t>(i);
+  const RegionState& rs = regions_.at(idx);
+  const interfaces_v2::FocalExitScaling& sc = region_scaling_.at(idx);
+  const SegmentObservables obs = rs.segment->observables();
+  const Int active_patches =
+      std::max<Int>(1, rs.segment->active_focal_patch_count());
+  const Real patch_lat_m = cfg_->layer2.patch_lateral_m;
+  const Real patch_area_mm2 = (patch_lat_m * 1.0e3) * (patch_lat_m * 1.0e3);
+  const Real patch_vol_ml =
+      patch_lat_m * patch_lat_m * cfg_->layer2.patch_depth_m * 1.0e6;
+  const Real n_patches_real =
+      static_cast<Real>(std::max<Int>(1, cfg_->layer3.n_patches_per_region));
+  Real patch_cells = static_cast<Real>(obs.patch_cells);
+  if (rs.segment->genotype_aware_tabulated_active()) {
+    const SegmentEcologySummary eco = rs.segment->ecology_summary();
+    patch_cells = eco.inner_cells + eco.outer_cells;
+  }
+  const Real focal_cfu_ml =
+      (patch_vol_ml > 0.0) ? (patch_cells / (n_patches_real * patch_vol_ml)) : 0.0;
+
+  RegionMucosalCouplingObservables out;
+  out.region_name = region_name(static_cast<RegionKind>(i));
+  out.f_ecoli = effective_region_f_ecoli(i);
+  out.exit_scale = cfg_->layer3.scale_pool_exit_by_area_fraction
+                       ? sc.exit_scale
+                       : 1.0;
+  out.attach_area_fraction = sc.attach_area_fraction;
+  out.macro_density_scale = sc.macro_density_scale;
+  out.n_active_patches = active_patches;
+  out.small_host_regime = sc.small_host_regime;
+  out.n_occupied_active_patches = obs.n_occupied_total;
+  out.active_occupancy_frac = static_cast<Real>(obs.n_occupied_total) /
+                              static_cast<Real>(active_patches);
+  out.local_occupied_density_per_mm2 =
+      (obs.n_occupied_total > 0 && patch_area_mm2 > 0.0)
+          ? ((patch_cells / static_cast<Real>(obs.n_occupied_total)) /
+             patch_area_mm2)
+          : 0.0;
+  out.macro_mucosal_cfu_ml = focal_cfu_ml * sc.macro_density_scale;
+  out.mucosal_acid_inhibition = rs.segment->effective_mucosal_acid_inhibition();
+  return out;
+}
+
+Real ColonicChain::whole_mucosa_cfu_ml() const {
+  Real num = 0.0;
+  Real den = 0.0;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const Real area = regions_cfg_[static_cast<size_t>(r)].mucosal_area_m2;
+    const RegionMucosalCouplingObservables cobs = region_coupling_observables(r);
+    num += area * cobs.macro_mucosal_cfu_ml;
+    den += area;
+  }
+  return (den > 0.0) ? (num / den) : 0.0;
 }
 
 RegionMicroEcologyExport ColonicChain::region_micro_ecology(

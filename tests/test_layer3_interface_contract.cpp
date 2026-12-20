@@ -829,6 +829,40 @@ void test_patch_table_v2_checkpoint_roundtrip() {
 }
 #endif
 
+void test_interfaces_v2_preset_and_provenance_contract() {
+  std::cout << "[test] InterfacesV2PresetAndProvenanceContract\n";
+
+  SimulationConfig cfg = make_option_b_chain_config(40, 3600.0);
+  apply_layer3_host_preset(cfg.layer3, "human_mri_v2");
+  cfg.fixes.metabolism.acid_inhibition_enabled = false;
+  cfg.layer3.use_patch_table_v2 = true;
+  cfg.layer3.allow_reference_patch_table_v2 = true;
+
+  const std::filesystem::path prov_path{
+      gutibm::secure_temp_file("gutibm_pr_b2_contract_prov_")};
+  TempFileGuard prov_guard{prov_path};
+  cfg.layer3.provenance_file = prov_path.string();
+
+  ColonicChain chain;
+  chain.init(cfg);
+  const int rc = chain.run();
+  check(rc == gutibm::to_underlying(TerminationCause::HorizonReached),
+        "human_mri_v2 Option B contract run must reach HorizonReached");
+  check(chain.ledger_closed() && chain.ledger_rel_err() <= 1.0e-12,
+        "human_mri_v2 Option B contract run must close ledger <= 1e-12");
+
+  const std::string prov = read_text_file(prov_path);
+  check(contains_substring(prov, R"("interfaces_v2_mode": true)"),
+        "provenance must record interfaces_v2_mode=true");
+  check(contains_substring(prov, R"("coupling_mode": "sparse_microcolony_occupancy")"),
+        "provenance must record sparse_microcolony_occupancy");
+  check(contains_substring(prov, R"("acid_inhibition_enabled": false)"),
+        "provenance must record acid_inhibition_enabled=false");
+  check(contains_substring(prov, R"("whole_mucosa_cfu_ml":)"),
+        "provenance must record whole_mucosa_cfu_ml");
+  std::cout << "  PASS\n";
+}
+
 }  // namespace
 
 int main() {
@@ -839,6 +873,7 @@ int main() {
   test_continuous_pool_exits_reach_lumen_and_scale();
   test_patch_table_v2_with_live_audit_slot_closes_ledger();
   test_layer3_json_override_precedence();
+  test_interfaces_v2_preset_and_provenance_contract();
 #ifdef GUTIBM_HDF5
   test_patch_table_v2_checkpoint_roundtrip();
 #endif

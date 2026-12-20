@@ -213,6 +213,7 @@ struct PatchStepContext {
   Real ligand_conc_mol_m3 = 0.0;
   Real sos_rate_per_s = 0.0;
   Real p_local = 0.0;
+  Real mucosal_acid_growth_scale = 1.0;
   bool lattice_enabled = false;
   bool colicin_enabled = false;
   layer2::ReceptorType receptor = layer2::ReceptorType::BtuB;
@@ -358,9 +359,11 @@ struct SheddingRates {
     const Real mu_mult =
         role_growth_multiplier(role, table.colicin_defaults());
     const Real birth_in =
-        n_in * entry.mu_eff_inner_per_s * mu_mult * g_in * ctx.dt;
+        n_in * entry.mu_eff_inner_per_s * mu_mult *
+        ctx.mucosal_acid_growth_scale * g_in * ctx.dt;
     const Real birth_out =
-        n_out * entry.mu_eff_outer_per_s * mu_mult * g_out * ctx.dt;
+        n_out * entry.mu_eff_outer_per_s * mu_mult *
+        ctx.mucosal_acid_growth_scale * g_out * ctx.dt;
 
     const Real r_sos = (role == Producer) ? ctx.sos_rate_per_s : 0.0;
     const Real r_kill = (role == Sensitive) ? k_kill : 0.0;
@@ -425,7 +428,7 @@ void scatter_moore_neighbors(const Patch& source,
   for (const auto& [dx, dy] : kMooreOffsets) {
     const Int nb_idx = neighbor_patch_index(source.ix, source.iy, dx, dy, c);
     if (Patch& nb = patches[static_cast<size_t>(nb_idx)];
-        !nb.live && nb.status == PatchStatus::Active) {
+        !nb.live && nb.focal_active && nb.status == PatchStatus::Active) {
       add_vector_scaled(nb.n_outer_by_strain, emig_each, 1.0);
       continue;
     }
@@ -567,9 +570,12 @@ void accumulate_genotype_census(
     Real alpha_in,
     Real r_out,
     Real contraction_rate_per_s,
-    bool lattice_enabled) {
+    bool lattice_enabled,
+    Real mucosal_acid_growth_scale) {
   PatchStepContext ctx;
   ctx.dt = dt;
+  ctx.mucosal_acid_growth_scale =
+      std::clamp<Real>(mucosal_acid_growth_scale, 0.0, 1.0);
   ctx.patch_area_mm2 = layer2::PatchTableV2::patch_area_mm2_from_meters(
       c.patch_lateral_m, c.patch_lateral_m);
   ctx.alpha_in = alpha_in;
@@ -948,7 +954,8 @@ void MucusSegment::deposit_to_outer_stratum(
 
   Int active_tabulated = 0;
   for (const auto& patch : patches_) {
-    if (!patch.live && patch.status == PatchStatus::Active) {
+    if (!patch.live && patch.focal_active &&
+        patch.status == PatchStatus::Active) {
       ++active_tabulated;
     }
   }
@@ -958,7 +965,10 @@ void MucusSegment::deposit_to_outer_stratum(
   } else {
     const Real inv_n = 1.0 / static_cast<Real>(active_tabulated);
     for (auto& patch : patches_) {
-      if (patch.live || patch.status != PatchStatus::Active) continue;
+      if (patch.live || !patch.focal_active ||
+          patch.status != PatchStatus::Active) {
+        continue;
+      }
       add_vector_scaled(patch.n_outer_by_strain, cells_by_strain, inv_n);
     }
   }
@@ -978,9 +988,13 @@ void MucusSegment::update_live_shadow_genotype(Int patch_id, Real dt) {
   shadow_patch.n_inner_by_strain = it->second.first;
   shadow_patch.n_outer_by_strain = it->second.second;
 
+  const Real acid_scale =
+      (table_v2_ != nullptr && !table_v2_->provenance().acid_inhibition_enabled)
+          ? (1.0 - effective_mucosal_acid_inhibition())
+          : 1.0;
   const PatchStepContext ctx = build_patch_step_context(
       c, dt, effective_inner_penetration(), effective_outer_retention(), 0.0,
-      false);
+      false, acid_scale);
   const auto entry = table_v2_->lookup(
       type_config(real_patch.type).supply_mult, ctx.o2_regime,
       resolve_patch_geometry_stratum(c, real_patch.type, table_v2_.get()));
@@ -1053,7 +1067,10 @@ Real MucusSegment::apply_genotype_pool_phase(
   }
   const Real inv_n = 1.0 / static_cast<Real>(active_tabulated);
   for (auto& patch : patches_) {
-    if (patch.live || patch.status != PatchStatus::Active) continue;
+    if (patch.live || !patch.focal_active ||
+        patch.status != PatchStatus::Active) {
+      continue;
+    }
     add_vector_scaled(patch.n_outer_by_strain, reattach_by_strain, inv_n);
   }
   return step_pool_exit;
@@ -1090,9 +1107,13 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
                                 ? contraction_rate_override_
                                 : c.contraction_rate_per_min;
 
+  const Real acid_scale =
+      (table_v2_ != nullptr && !table_v2_->provenance().acid_inhibition_enabled)
+          ? (1.0 - effective_mucosal_acid_inhibition())
+          : 1.0;
   const PatchStepContext ctx = build_patch_step_context(
       c, dt, effective_inner_penetration(), effective_outer_retention(),
-      rate_per_min / 60.0, c.lattice_enabled);
+      rate_per_min / 60.0, c.lattice_enabled, acid_scale);
 
   // Pass 1: evaluate every patch strictly from its frozen beginning-of-step
   // snapshot in `order_` order (writing only to its own slot `results[idx]`).
@@ -1100,7 +1121,10 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
   for (const Int idx : order_) {
     const auto u_idx = static_cast<size_t>(idx);
     const Patch& patch = patches_[u_idx];
-    if (patch.status != PatchStatus::Active || patch.live) continue;
+    if (!patch.focal_active || patch.status != PatchStatus::Active ||
+        patch.live) {
+      continue;
+    }
 
     const auto entry = table_v2_->lookup(
         type_config(patch.type).supply_mult, ctx.o2_regime,
@@ -1126,7 +1150,10 @@ void MucusSegment::step_genotype_tabulated(Real dt) {
 
   for (size_t i = 0; i < n_patches; ++i) {
     Patch& patch = patches_[i];
-    if (patch.status != PatchStatus::Active || patch.live) continue;
+    if (!patch.focal_active || patch.status != PatchStatus::Active ||
+        patch.live) {
+      continue;
+    }
     ++active_tabulated;
     const PatchStepResult& r = results[i];
     for (size_t s = 0; s < n_strains; ++s) {
@@ -1196,7 +1223,7 @@ void MucusSegment::apply_pulse_genotype_tabulated(const Layer2Pulse& pulse,
   Real cont_wash = 0.0;
   Real cont_kill = 0.0;
   for (auto& patch : patches_) {
-    if (patch.status != PatchStatus::Active) continue;
+    if (!patch.focal_active || patch.status != PatchStatus::Active) continue;
     if (const bool targeted =
             pulse.patch_types.empty() ||
             std::ranges::find(pulse.patch_types, patch.type) !=
@@ -1407,7 +1434,8 @@ SegmentEcologySummary MucusSegment::ecology_summary() const {
     }
   }
 
-  const auto n_p = static_cast<Real>(std::max<size_t>(1, patches_.size()));
+  const auto n_p =
+      static_cast<Real>(std::max<Int>(1, active_focal_patch_count()));
   summary.inner_occupancy_frac = static_cast<Real>(inner_occ) / n_p;
   summary.outer_occupancy_frac = static_cast<Real>(outer_occ) / n_p;
   if (summary.segment_area_mm2 > 0.0) {

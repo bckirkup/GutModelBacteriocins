@@ -189,6 +189,8 @@ struct FocalExitScaling {
   double exit_scale = 1.0;
   int n_active_patches = 0;
   bool small_host_regime = false;
+  double attach_area_fraction = 1.0;
+  double macro_density_scale = 1.0;
 };
 
 [[nodiscard]] inline FocalExitScaling compute_focal_exit_scaling(
@@ -216,15 +218,23 @@ struct FocalExitScaling {
   const double a_focal = f_ecoli * region_mucosal_area_m2;
   FocalExitScaling out;
   if (a_sim <= a_focal) {
-    const double area_frac = a_sim / region_mucosal_area_m2;
-    out.exit_scale = f_ecoli / area_frac;
+    const double area_frac = std::clamp(a_sim / region_mucosal_area_m2, 0.0, 1.0);
+    out.exit_scale = a_focal / a_sim;
     out.n_active_patches = n_patches;
     out.small_host_regime = false;
+    out.attach_area_fraction = area_frac;
+    out.macro_density_scale = f_ecoli;
   } else {
     const auto active = static_cast<int>(std::llround(a_focal / patch_area_m2));
     out.exit_scale = 1.0;
     out.n_active_patches = std::max(1, std::min(n_patches, active));
     out.small_host_regime = true;
+    out.attach_area_fraction = std::clamp(
+        (static_cast<double>(out.n_active_patches) * patch_area_m2) /
+            region_mucosal_area_m2,
+        0.0, 1.0);
+    out.macro_density_scale =
+        std::clamp(a_sim / region_mucosal_area_m2, 0.0, 1.0);
   }
   return out;
 }
