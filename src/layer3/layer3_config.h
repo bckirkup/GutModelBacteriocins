@@ -14,7 +14,9 @@
 #ifndef GUTIBM_LAYER3_CONFIG_H
 #define GUTIBM_LAYER3_CONFIG_H
 
+#include "interfaces_v2.h"
 #include "types.h"
+#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -76,6 +78,24 @@ struct LumenBoundaryState {
   Real external_arrival_rate_per_s = 0.0;
   std::vector<Real> arrival_strain_weights;
   DepositStratum deposit_stratum = DepositStratum::Outer;
+};
+
+// INTERFACES_V2 (PR-B2): per-region micro-colony coupling and focal-habitat
+// scaling observables, distinguishing undiluted local occupied micro-colony
+// density (cells/mm^2) from macroscopic whole-mucosa density (CFU/mL).
+struct RegionMucosalCouplingObservables {
+  std::string region_name;
+  Real f_ecoli = 1.0;
+  Real exit_scale = 1.0;
+  Real attach_area_fraction = 1.0;
+  Real macro_density_scale = 1.0;
+  Int n_active_patches = 0;
+  bool small_host_regime = false;
+  Int n_occupied_active_patches = 0;
+  Real active_occupancy_frac = 0.0;
+  Real local_occupied_density_per_mm2 = 0.0;
+  Real macro_mucosal_cfu_ml = 0.0;
+  Real mucosal_acid_inhibition = 0.0;
 };
 
 // One row of the Layer-3 axial profile. Each field is a value read
@@ -147,14 +167,25 @@ struct Layer3RegionConfig {
   DepositStratum deposit_stratum = DepositStratum::Outer;
   Real ligand_b12_mol_m3 = 1.0e-9;
   Real ligand_iron_mol_m3 = 5.0e-5;
+  // INTERFACES_V2 (PR-B2) per-region overrides (negative sentinels inherit
+  // global Layer3Config values).
+  Real f_ecoli = -1.0;
+  Real lumen_k_scale = -1.0;
+  Real mucosal_ph_buffered = -1.0;
+  std::array<Real, 3> k_micro_per_mm2{-1.0, -1.0, -1.0};
   // Explicit-override tracking so global defaults never erase regional
   // overrides regardless of JSON key ordering (including overrides back to
   // built-in default numeric values).
+  bool has_mucus_accessibility = false;
   bool has_inner_penetration = false;
   bool has_outer_retention = false;
   bool has_deposit_stratum = false;
   bool has_ligand_b12 = false;
   bool has_ligand_iron = false;
+  bool has_f_ecoli = false;
+  bool has_lumen_k_scale = false;
+  bool has_mucosal_ph_buffered = false;
+  bool has_k_micro_per_mm2 = false;
 };
 
 using RegionConfig = Layer3RegionConfig;
@@ -183,6 +214,38 @@ struct Layer3HostPreset {
   Real cecum_mucus_accessibility = 0.5;
   Real transverse_mucus_accessibility = 0.5;
   Real descending_mucus_accessibility = 0.5;
+
+  // INTERFACES_V2 (PR-B2) stratified host preset extensions (inactive on the
+  // 4 legacy presets so legacy configs remain bit-exact).
+  bool is_v2_preset = false;
+  Real cecum_ph = 6.25;
+  Real transverse_ph = 6.60;
+  Real descending_ph = 6.80;
+  Real cecum_lumen_carbon_mol_m3 = 8.0e-3;
+  Real transverse_lumen_carbon_mol_m3 = 5.0e-3;
+  Real descending_lumen_carbon_mol_m3 = 2.5e-3;
+  Real cecum_outflow_survival = 0.92;
+  Real transverse_outflow_survival = 0.90;
+  Real descending_outflow_survival = 0.88;
+  Real cecum_contraction_k0_per_min = 0.50;
+  Real transverse_contraction_k0_per_min = 0.40;
+  Real descending_contraction_k0_per_min = 0.30;
+  Real cecum_scfa_mol_m3 = 125.0;
+  Real transverse_scfa_mol_m3 = 100.0;
+  Real descending_scfa_mol_m3 = 80.0;
+  Real cecum_inner_penetration = -1.0;
+  Real transverse_inner_penetration = -1.0;
+  Real descending_inner_penetration = -1.0;
+  Real cecum_outer_retention = -1.0;
+  Real transverse_outer_retention = -1.0;
+  Real descending_outer_retention = -1.0;
+  Real f_ecoli = 1.0;
+  Real lumen_k_scale = 1.0;
+  interfaces_v2::MicroColonyCouplingMode default_coupling_mode =
+      interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  interfaces_v2::MucosalPhMode default_mucosal_ph_mode =
+      interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered;
+  Real mucosal_ph_buffered = 7.05;
 };
 
 struct HostScaleConsistency {
@@ -289,6 +352,39 @@ struct Layer3Config {
   bool has_deposit_stratum = false;
   bool has_ligand_b12 = false;
   bool has_ligand_iron = false;
+
+  // INTERFACES_V2 (PR-B2): sparse micro-colony occupancy coupling, symmetric
+  // mucosal pH/acid-inhibition policy, stratified host presets, and macro step.
+  bool interfaces_v2_mode = false;
+  interfaces_v2::MicroColonyCouplingMode coupling_mode =
+      interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  bool has_coupling_mode = false;
+  Real f_ecoli = 1.0;
+  bool has_f_ecoli = false;
+  std::array<Real, 3> k_micro_per_mm2{4.8e4, 6.5e4, 5.9e4};
+  bool has_k_micro_per_mm2 = false;
+  Real lumen_k_scale = 1.0;
+  bool has_lumen_k_scale = false;
+  interfaces_v2::MucosalPhMode mucosal_ph_mode =
+      interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered;
+  bool has_mucosal_ph_mode = false;
+  Real mucosal_ph_buffered = 7.05;
+  bool has_mucosal_ph_buffered = false;
+  Real ecological_macro_dt_s = 60.0;
+  bool colicin_enabled = false;
+  bool allow_deprecated_mucus_accessibility = false;
+
+  [[nodiscard]] bool is_interfaces_v2_active() const noexcept {
+    return interfaces_v2_mode || has_coupling_mode || has_f_ecoli ||
+           has_k_micro_per_mm2 || has_lumen_k_scale || has_mucosal_ph_mode ||
+           has_mucosal_ph_buffered || cecum.has_f_ecoli ||
+           transverse.has_f_ecoli || descending.has_f_ecoli ||
+           cecum.has_lumen_k_scale || transverse.has_lumen_k_scale ||
+           descending.has_lumen_k_scale || cecum.has_mucosal_ph_buffered ||
+           transverse.has_mucosal_ph_buffered ||
+           descending.has_mucosal_ph_buffered || cecum.has_k_micro_per_mm2 ||
+           transverse.has_k_micro_per_mm2 || descending.has_k_micro_per_mm2;
+  }
 };
 
 }  // namespace gutibm

@@ -13,6 +13,7 @@
 
 #include "types.h"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -179,6 +180,21 @@ struct Layer2Config {
   // driver sets one prefix per region; standalone Layer-2 runs leave
   // this 0.
   TagID tag_prefix = 0;
+
+  // INTERFACES_V2 (PR-B2) Layer-3 coupling parameters (all inert by default
+  // so standalone Layer-2 runs remain bit-identical).
+  bool use_microcolony_kinetics = false;
+  Real microcolony_lumen_carbon_mol_m3 = 5.0e-3;
+  Real microcolony_c_mucin_baseline_mol_m3 = 2.0e-3;
+  Real microcolony_km_carbon_mol_m3 = 5.0e-3;
+  Real microcolony_mu_ref_scale = 1.0;
+  std::array<Real, 3> microcolony_k_per_mm2{4.8e4, 6.5e4, 5.9e4};
+  Real microcolony_k_scale = 1.0;
+  bool mucosal_acid_inhibition_active = false;
+  Real mucosal_background_scfa_mol_m3 = 0.0;
+  Real mucosal_ph_effective = 7.05;
+  // Small-host focal active patch limit (-1 or >= n_patches = all active).
+  Int active_patch_limit = -1;
 
   Int occupancy_min_agents = 1;      // a patch counts occupied at >= this many cells
 

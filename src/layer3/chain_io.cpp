@@ -107,7 +107,7 @@ void ColonicChain::emit_timeseries_row(std::ofstream& out) const {
     const SegmentObservables obs = rs.segment->observables();
     const Real occ =
         static_cast<Real>(obs.n_occupied_total) /
-        std::max(1.0, static_cast<Real>(cfg_->layer3.n_patches_per_region));
+        static_cast<Real>(std::max<Int>(1, rs.segment->active_focal_patch_count()));
     out << step_count_ << ',' << time_ << ',' << region_name(
                static_cast<RegionKind>(r))
         << ',' << occ << ',' << obs.patch_cells << ',' << obs.pool_cells
@@ -231,9 +231,28 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << (c.use_dualzone_150um_stratum ? "true" : "false") << ",\n";
   out << "    \"deposit_stratum\": "
       << json_quote(deposit_stratum_name(c.deposit_stratum)) << ",\n";
+  out << "    \"interfaces_v2_mode\": "
+      << (c.is_interfaces_v2_active() ? "true" : "false") << ",\n";
+  out << "    \"coupling_mode\": "
+      << json_quote(std::string(interfaces_v2::to_string(c.coupling_mode)))
+      << ",\n";
+  out << "    \"f_ecoli\": " << c.f_ecoli << ",\n";
+  out << "    \"lumen_k_scale\": " << c.lumen_k_scale << ",\n";
+  out << "    \"acid_inhibition_enabled\": "
+      << (cfg_->fixes.metabolism.acid_inhibition_enabled ? "true" : "false")
+      << ",\n";
+  out << "    \"mucosal_ph_mode\": "
+      << json_quote(std::string(interfaces_v2::to_string(c.mucosal_ph_mode)))
+      << ",\n";
+  out << "    \"mucosal_ph_buffered\": " << c.mucosal_ph_buffered << ",\n";
+  out << "    \"ecological_macro_dt_s\": " << c.ecological_macro_dt_s
+      << ",\n";
+  out << "    \"colicin_enabled\": " << (c.colicin_enabled ? "true" : "false")
+      << ",\n";
   out << "    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
     const Layer3RegionConfig& rc = regions_cfg_[static_cast<size_t>(r)];
+    const interfaces_v2::FocalExitScaling sc = region_focal_scaling(r);
     out << "      {\"name\": " << json_quote(
                region_name(static_cast<RegionKind>(r)))
         << ", \"transit_h\": " << rc.transit_h
@@ -250,6 +269,14 @@ void ColonicChain::write_provenance(const std::string& path) const {
         << ", \"mucus_accessibility\": " << rc.mucus_accessibility
         << ", \"inner_penetration\": " << rc.inner_penetration
         << ", \"outer_retention\": " << rc.outer_retention
+        << ", \"f_ecoli\": " << rc.f_ecoli
+        << ", \"lumen_k_scale\": " << rc.lumen_k_scale
+        << ", \"mucosal_ph_buffered\": " << rc.mucosal_ph_buffered
+        << ", \"exit_scale\": "
+        << applied_exit_scale(r)
+        << ", \"n_active_patches\": " << sc.n_active_patches
+        << ", \"small_host_regime\": "
+        << (sc.small_host_regime ? "true" : "false")
         << ", \"deposit_stratum\": "
         << json_quote(deposit_stratum_name(rc.deposit_stratum)) << "}"
         << (r + 1 < kRegionCount ? "," : "") << '\n';
@@ -292,21 +319,26 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << "    \"closed\": " << (ledger_closed() ? "true" : "false")
       << "\n  },\n";
   out << "  \"observables\": {\n    \"stool_cfu_per_g\": "
-      << stool_cfu_per_g() << ",\n    \"regions\": [\n";
+      << stool_cfu_per_g()
+      << ",\n    \"whole_mucosa_cfu_ml\": " << whole_mucosa_cfu_ml()
+      << ",\n    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto idx = static_cast<size_t>(r);
     const RegionState& rs = regions_[idx];
     const SegmentObservables obs = rs.segment->observables();
     const RegionMicroEcologyExport eco = region_micro_ecology(idx);
+    const RegionMucosalCouplingObservables cobs = region_coupling_observables(r);
     const Real fraction =
         obs.segment_mean_cfu_ml / regions_cfg_[idx].flora_density_cfu_ml;
     out << "      {\"name\": "
         << json_quote(region_name(static_cast<RegionKind>(r)))
-        << ", \"occupancy_frac\": "
-        << static_cast<Real>(obs.n_occupied_total) /
-               std::max(1.0, static_cast<Real>(c.n_patches_per_region))
+        << ", \"occupancy_frac\": " << cobs.active_occupancy_frac
         << ", \"patch_cells\": " << obs.patch_cells
         << ", \"mean_cfu_ml\": " << obs.segment_mean_cfu_ml
+        << ", \"macro_mucosal_cfu_ml\": " << cobs.macro_mucosal_cfu_ml
+        << ", \"local_occupied_density_per_mm2\": "
+        << cobs.local_occupied_density_per_mm2
+        << ", \"mucosal_acid_inhibition\": " << cobs.mucosal_acid_inhibition
         << ", \"enterobacteriaceae_fraction\": " << fraction
         << ", \"lumen_cells\": " << rs.lumen.total_cells()
         << ", \"lumen_lineages\": " << rs.lumen.lineages().size()
@@ -511,6 +543,7 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
       read_scalar_f64(fg.f, "/ledger/luminal_deaths");
   ledger_.purged = read_scalar_f64(fg.f, "/ledger/purged");
   purged_ = read_scalar_i64(fg.f, "/purged_flag") != 0;
+  restored_from_checkpoint_ = true;
   time_ = read_scalar_f64(fg.f, "/time");
   step_count_ = read_scalar_i64(fg.f, "/step_count");
   last_hapc_ = {};

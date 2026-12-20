@@ -47,6 +47,9 @@ struct LumenPhysio {
   Real carbon_cost_factor = 4.1;      // anaerobic multiplier on yield
   Real anaerobic_mu_factor = 0.55;
   Real ferm_acid_yield = 1.0;         // mol acetate per mol hexose (C6) consumed
+  // Defaults true for standalone LumenPhysio callers; ColonicChain populates
+  // from cfg.fixes.metabolism.acid_inhibition_enabled for lumen/mucosa parity.
+  bool acid_inhibition_enabled = true;
   Real acid_inhibition_max = 0.8;
   Real acid_inhibition_ki = 2.0;      // mol/m^3 (= mM) undissociated SCFA
   Real acetate_pka = 4.76;

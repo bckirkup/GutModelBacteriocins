@@ -3022,12 +3022,75 @@ std::vector<uint8_t> parse_guild_id_list(std::string_view key,
   return out;
 }
 
+std::array<Real, 3> parse_k_micro_triplet(std::string_view key,
+                                          const std::string& val) {
+  std::array<Real, 3> out{0.0, 0.0, 0.0};
+  std::string cleaned = val;
+  if (!cleaned.empty() && cleaned.front() == '[' && cleaned.back() == ']') {
+    cleaned = cleaned.substr(1, cleaned.size() - 2);
+  }
+  size_t count = 0;
+  size_t start = 0;
+  while (start <= cleaned.size()) {
+    const size_t comma = cleaned.find(',', start);
+    const std::string token = (comma == std::string::npos)
+                                  ? cleaned.substr(start)
+                                  : cleaned.substr(start, comma - start);
+    if (count >= 3) {
+      throw ConfigError(std::string(key) +
+                        " expects exactly 3 comma-separated positive numbers");
+    }
+    out[count++] = parse_positive_config_real(key, token);
+    if (comma == std::string::npos) break;
+    start = comma + 1;
+  }
+  if (count != 3) {
+    throw ConfigError(std::string(key) +
+                      " expects exactly 3 comma-separated positive numbers");
+  }
+  if (out[1] < out[0] || out[2] < out[0]) {
+    throw ConfigError(
+        std::string(key) +
+        " violates INV-A2 (outer exposed capacities must be >= inner crypt capacity)");
+  }
+  return out;
+}
+
+Real parse_open_unit_real(std::string_view key, const std::string& val) {
+  const Real parsed = parse_positive_config_real(key, val);
+  if (parsed > 1.0) {
+    throw ConfigError(std::string(key) + " must be in (0, 1]");
+  }
+  return parsed;
+}
+
 bool apply_layer3_region_option_b_field(Layer3RegionConfig& rc,
                                         std::string_view key,
                                         std::string_view field,
                                         const std::string& val) {
   if (field == "mucus_accessibility") {
     rc.mucus_accessibility = parse_unit_interval_real(key, val);
+    rc.has_mucus_accessibility = true;
+    return true;
+  }
+  if (field == "f_ecoli") {
+    rc.f_ecoli = parse_open_unit_real(key, val);
+    rc.has_f_ecoli = true;
+    return true;
+  }
+  if (field == "lumen_k_scale") {
+    rc.lumen_k_scale = parse_positive_config_real(key, val);
+    rc.has_lumen_k_scale = true;
+    return true;
+  }
+  if (field == "mucosal_ph_buffered") {
+    rc.mucosal_ph_buffered = parse_positive_config_real(key, val);
+    rc.has_mucosal_ph_buffered = true;
+    return true;
+  }
+  if (field == "k_micro_per_mm2") {
+    rc.k_micro_per_mm2 = parse_k_micro_triplet(key, val);
+    rc.has_k_micro_per_mm2 = true;
     return true;
   }
   if (field == "inner_penetration") {
@@ -3105,6 +3168,65 @@ bool apply_layer3_option_b_key(Layer3Config& c,
   if (sub == "ligand_iron_mol_m3") {
     c.ligand_iron_mol_m3 = parse_nonneg_config_real(key, val);
     c.has_ligand_iron = true;
+    return true;
+  }
+  if (sub == "interfaces_v2_mode") {
+    c.interfaces_v2_mode = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "coupling_mode") {
+    const auto parsed =
+        interfaces_v2::microcolony_coupling_mode_from_string(val);
+    if (!parsed.has_value()) {
+      throw ConfigError("invalid layer3.coupling_mode: '" + val +
+                        "' (expected sparse_microcolony_occupancy, "
+                        "monoculture_v2, or uniform_dilution)");
+    }
+    c.coupling_mode = *parsed;
+    c.has_coupling_mode = true;
+    return true;
+  }
+  if (sub == "f_ecoli") {
+    c.f_ecoli = parse_open_unit_real(key, val);
+    c.has_f_ecoli = true;
+    return true;
+  }
+  if (sub == "k_micro_per_mm2") {
+    c.k_micro_per_mm2 = parse_k_micro_triplet(key, val);
+    c.has_k_micro_per_mm2 = true;
+    return true;
+  }
+  if (sub == "lumen_k_scale") {
+    c.lumen_k_scale = parse_positive_config_real(key, val);
+    c.has_lumen_k_scale = true;
+    return true;
+  }
+  if (sub == "mucosal_ph_mode") {
+    const auto parsed = interfaces_v2::mucosal_ph_mode_from_string(val);
+    if (!parsed.has_value()) {
+      throw ConfigError("invalid layer3.mucosal_ph_mode: '" + val +
+                        "' (expected juxtamucosal_hco3_buffered or "
+                        "bulk_luminal_unbuffered)");
+    }
+    c.mucosal_ph_mode = *parsed;
+    c.has_mucosal_ph_mode = true;
+    return true;
+  }
+  if (sub == "mucosal_ph_buffered") {
+    c.mucosal_ph_buffered = parse_positive_config_real(key, val);
+    c.has_mucosal_ph_buffered = true;
+    return true;
+  }
+  if (sub == "ecological_macro_dt_s") {
+    c.ecological_macro_dt_s = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "colicin_enabled") {
+    c.colicin_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "allow_deprecated_mucus_accessibility") {
+    c.allow_deprecated_mucus_accessibility = parse_bool_config(val);
     return true;
   }
   return false;
@@ -3384,10 +3506,24 @@ bool parse_legacy_key_value(const std::string& line,
 void parse_legacy_flat_keys(const std::string& content, SimulationConfig& cfg) {
   std::istringstream lines(content);
   std::string line;
+  std::vector<std::pair<std::string, std::string>> entries;
   while (std::getline(lines, line)) {
     std::string key;
     std::string val;
     if (!parse_legacy_key_value(line, key, val)) continue;
+    entries.emplace_back(std::move(key), std::move(val));
+  }
+  // Apply layer3.host_preset before explicit layer3.* overrides so flat files
+  // match JSON key-order invariance (config_json.cpp).
+  for (const auto& [key, val] : entries) {
+    if (key == "layer3.host_preset") {
+      if (!InputParser::apply_flat_key(cfg, key, val)) {
+        warn_unknown_config_key(key);
+      }
+    }
+  }
+  for (const auto& [key, val] : entries) {
+    if (key == "layer3.host_preset") continue;
     if (!InputParser::apply_flat_key(cfg, key, val)) {
       warn_unknown_config_key(key);
     }

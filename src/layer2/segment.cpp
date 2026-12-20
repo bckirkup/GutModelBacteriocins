@@ -9,6 +9,7 @@
 #include "error.h"
 #include "input_parser.h"
 #include "interfaces_v2.h"
+#include "metabolic_mode.h"
 #include "patch_table.h"
 #include "patch_table_v2.h"
 #include "founder_genotype.h"
@@ -315,43 +316,85 @@ Real MucusSegment::patch_access_weight(PatchType type) const {
   return accessibility_penetration_scale();
 }
 
+Real MucusSegment::effective_mucosal_acid_inhibition() const {
+  const Layer2Config& c = cfg_->layer2;
+  if (!c.mucosal_acid_inhibition_active ||
+      c.mucosal_background_scfa_mol_m3 <= 0.0) {
+    return 0.0;
+  }
+  const auto& met = cfg_->fixes.metabolism;
+  return metabolic_mode::acid_inhibition(
+      c.mucosal_background_scfa_mol_m3, c.mucosal_ph_effective,
+      met.acetate_pKa, met.acid_inhibition_Ki, met.acid_inhibition_max);
+}
+
+Int MucusSegment::active_focal_patch_count() const {
+  Int count = 0;
+  for (const Patch& patch : patches_) {
+    if (patch.focal_active) {
+      ++count;
+    }
+  }
+  return count;
+}
+
 Real MucusSegment::reattachment_surface_scale() const {
   // Multiplying the attempt probability by this mean access weight and then
   // drawing a weighted target is not double-counting: the conditional target
   // draw divides by the same total weight, so the marginal attempt rate into
   // patch i is proportional to its own access weight.
-  if (accessibility_penetration_scale() >= 1.0 || patches_.empty()) {
+  if (patches_.empty()) {
+    return 1.0;
+  }
+  const bool all_focal =
+      active_focal_patch_count() == static_cast<Int>(patches_.size());
+  if (accessibility_penetration_scale() >= 1.0 && all_focal) {
     return 1.0;
   }
   Real weighted = 0.0;
+  Int active_count = 0;
   for (const Patch& patch : patches_) {
+    if (!patch.focal_active) continue;
+    ++active_count;
     weighted += patch_access_weight(patch.type);
   }
-  return std::clamp(weighted / static_cast<Real>(patches_.size()), 0.0, 1.0);
+  if (active_count <= 0) {
+    return 0.0;
+  }
+  return std::clamp(weighted / static_cast<Real>(active_count), 0.0, 1.0);
 }
 
 Int MucusSegment::draw_target_patch(RNG& rng) const {
-  const Int fallback =
-      rng.randint(0, static_cast<Int>(patches_.size()) - 1);
-  if (accessibility_penetration_scale() >= 1.0) {
-    return fallback;
+  const bool all_focal =
+      active_focal_patch_count() == static_cast<Int>(patches_.size());
+  if (all_focal && accessibility_penetration_scale() >= 1.0) {
+    return rng.randint(0, static_cast<Int>(patches_.size()) - 1);
+  }
+  if (all_focal) {
+    // Preserve exact legacy RNG draw count (randint + uniform) when all
+    // patches are focal-active and penetration < 1.0.
+    (void)rng.randint(0, static_cast<Int>(patches_.size()) - 1);
   }
   Real total_weight = 0.0;
+  Int last_active_id = -1;
   for (const Patch& patch : patches_) {
+    if (!patch.focal_active) continue;
     total_weight += patch_access_weight(patch.type);
+    last_active_id = patch.id;
   }
   if (total_weight <= 0.0) {
     return -1;
   }
   Real u = rng.uniform() * total_weight;
   for (const Patch& patch : patches_) {
+    if (!patch.focal_active) continue;
     const Real weight = patch_access_weight(patch.type);
     if (u < weight) {
       return patch.id;
     }
     u -= weight;
   }
-  return patches_.back().id;
+  return last_active_id;
 }
 
 Real MucusSegment::patch_volume_mL() const {
@@ -505,6 +548,62 @@ void MucusSegment::assign_patch_types() {
     } else {
       patch.type = ExposedDistal;
     }
+    patch.focal_active = true;
+  }
+  apply_focal_active_mask();
+}
+
+void MucusSegment::apply_focal_active_mask() {
+  const Layer2Config& c = cfg_->layer2;
+  for (auto& patch : patches_) {
+    patch.focal_active = true;
+  }
+  if (c.active_patch_limit <= 0 ||
+      c.active_patch_limit >= static_cast<Int>(patches_.size())) {
+    return;
+  }
+  const Int n_target = std::max<Int>(0, c.active_patch_limit);
+  std::array<Int, kPatchTypeCount> avail{};
+  for (const auto& patch : patches_) {
+    ++avail[static_cast<size_t>(to_underlying(patch.type))];
+  }
+  std::array<Int, kPatchTypeCount> quota{};
+  const Real n_tot = static_cast<Real>(patches_.size());
+  Int assigned = 0;
+  for (Int t = 0; t < kPatchTypeCount; ++t) {
+    const auto ti = static_cast<size_t>(t);
+    const Real share =
+        static_cast<Real>(n_target) * static_cast<Real>(avail[ti]) / n_tot;
+    quota[ti] = std::min<Int>(avail[ti], static_cast<Int>(std::floor(share)));
+    assigned += quota[ti];
+  }
+  while (assigned < n_target) {
+    size_t best_t = 0;
+    Real best_rem = -1.0;
+    for (Int t = 0; t < kPatchTypeCount; ++t) {
+      const auto ti = static_cast<size_t>(t);
+      if (quota[ti] >= avail[ti]) continue;
+      const Real ideal =
+          static_cast<Real>(n_target) * static_cast<Real>(avail[ti]) / n_tot;
+      const Real rem = ideal - static_cast<Real>(quota[ti]);
+      if (rem > best_rem) {
+        best_rem = rem;
+        best_t = ti;
+      }
+    }
+    if (best_rem < 0.0) break;
+    ++quota[best_t];
+    ++assigned;
+  }
+  std::array<Int, kPatchTypeCount> kept{};
+  for (auto& patch : patches_) {
+    const auto ti = static_cast<size_t>(to_underlying(patch.type));
+    if (kept[ti] < quota[ti]) {
+      patch.focal_active = true;
+      ++kept[ti];
+    } else {
+      patch.focal_active = false;
+    }
   }
 }
 
@@ -554,7 +653,19 @@ void MucusSegment::seed_initial_colonists() {
   if (total_strain_count <= 0) {
     throw ConfigError("layer2 initial_strains have zero total count");
   }
+  Int effective_founders = c.initial_founder_cells;
+  if (c.use_microcolony_kinetics && c.microcolony_k_scale < 1.0) {
+    const Real patch_area_mm2 =
+        c.patch_lateral_m * c.patch_lateral_m * 1.0e6;
+    const Real k_min = *std::ranges::min_element(c.microcolony_k_per_mm2) *
+                       patch_area_mm2 * c.microcolony_k_scale;
+    const auto half_k =
+        static_cast<Int>(std::llround(std::max<Real>(1.0, 0.5 * k_min)));
+    effective_founders =
+        std::max<Int>(1, std::min<Int>(effective_founders, half_k));
+  }
   for (auto& patch : patches_) {
+    if (!patch.focal_active) continue;
     if (!patch.rng.bernoulli(c.initial_patch_fraction)) continue;
     // At low axial accessibility the initial mucosal residents are
     // weighted by the same inner-mucus access law as later reattachment.
@@ -565,11 +676,11 @@ void MucusSegment::seed_initial_colonists() {
       continue;
     }
     // Proportional founder split over the configured strains.
-    Int remaining = c.initial_founder_cells;
+    Int remaining = effective_founders;
     for (size_t si = 0; si < cfg_->initial_strains.size(); ++si) {
       const auto& strain = cfg_->initial_strains[si];
       auto n = static_cast<Int>(
-          std::llround(static_cast<Real>(c.initial_founder_cells) *
+          std::llround(static_cast<Real>(effective_founders) *
                        static_cast<Real>(strain.count) /
                        static_cast<Real>(total_strain_count)));
       if (si + 1 == cfg_->initial_strains.size()) {
@@ -752,11 +863,43 @@ void MucusSegment::push_packet(PacketKind kind, std::vector<Agent> cells,
 // ── Tabulated patch mechanics ────────────────────────────────────────────
 
 void MucusSegment::grow_tabulated(Patch& patch, Real dt, bool ledger) {
+  if (!patch.focal_active) return;
   const auto n = static_cast<Int>(patch.colonists.size());
   if (n == 0) return;
-  const auto& tc = type_config(patch.type);
-  const Real k = table_->capacity_cells(tc.supply_mult, patch_volume_mL());
-  const Real g = table_->growth_rate(tc.supply_mult);
+  const Layer2Config& c = cfg_->layer2;
+  const Real a_muc = effective_mucosal_acid_inhibition();
+  Real k = 0.0;
+  Real g = 0.0;
+  if (c.use_microcolony_kinetics) {
+    const Real c_eff =
+        c.microcolony_c_mucin_baseline_mol_m3 +
+        c.microcolony_lumen_carbon_mol_m3;
+    const Real f_mon = c_eff / (c_eff + c.microcolony_km_carbon_mol_m3);
+    constexpr Real kRefC = 0.010;
+    const Real f_ref = kRefC / (kRefC + c.microcolony_km_carbon_mol_m3);
+    const Real supply_factor = std::min<Real>(1.15, f_mon / f_ref);
+    const Real patch_area_mm2 =
+        c.patch_lateral_m * c.patch_lateral_m * 1.0e6;
+    const auto t_idx = static_cast<size_t>(to_underlying(patch.type));
+    k = std::max<Real>(
+        1.0, c.microcolony_k_per_mm2[t_idx] * patch_area_mm2 *
+                 c.microcolony_k_scale);
+    Real mu_gross_h = 0.0;
+    using enum PatchType;
+    if (patch.type == Crypt) {
+      mu_gross_h = 1.05 * std::min<Real>(1.0, 0.70 + 0.30 * supply_factor);
+    } else if (patch.type == ExposedProximal) {
+      mu_gross_h = 1.80 * supply_factor;
+    } else {
+      mu_gross_h = 1.78 * supply_factor;
+    }
+    mu_gross_h *= c.microcolony_mu_ref_scale;
+    g = std::min<Real>(1.80 / 3600.0, (mu_gross_h / 3600.0) * (1.0 - a_muc));
+  } else {
+    const auto& tc = type_config(patch.type);
+    k = table_->capacity_cells(tc.supply_mult, patch_volume_mL());
+    g = table_->growth_rate(tc.supply_mult) * (1.0 - a_muc);
+  }
   const Real mean_births =
       g * static_cast<Real>(n) *
       std::max(0.0, 1.0 - static_cast<Real>(n) / k) * dt;
@@ -1012,6 +1155,11 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
   if (l2.resolved_live_align_delivery()) {
     configure_live_delivery(live);
   }
+  if (l2.mucosal_acid_inhibition_active || l2.use_microcolony_kinetics) {
+    live.fixes.metabolism.acid_inhibition_enabled =
+        l2.mucosal_acid_inhibition_active;
+    live.fixes.bacteriocin.mucin_charge.ph = l2.mucosal_ph_effective;
+  }
   live.dysbiosis_threshold = 0.0;         // guards live at segment level
   live.immigration.enabled = false;
   live.gpu.enabled = false;               // audit slots are CPU-only
@@ -1031,6 +1179,12 @@ void MucusSegment::init_live_slots() {
 
   for (const Int patch_index : indices) {
     Patch& patch = patches_[static_cast<size_t>(patch_index)];
+    if (!patch.focal_active) {
+      throw ConfigError(std::format(
+          "layer2: live audit patch index {} is excluded by small-host "
+          "active_patch_limit ({})",
+          patch_index, c.active_patch_limit));
+    }
 
     LivePatchState state;
     state.sim = std::make_unique<Simulation>();
@@ -1339,7 +1493,7 @@ void MucusSegment::apply_single_pulse(size_t pulse_idx,
       mix_seed(static_cast<uint64_t>(pulse_idx), tag_hash("pulse_shadow"));
   for (const Int idx : order_) {
     Patch& patch = patches_[static_cast<size_t>(idx)];
-    if (patch.status != PatchStatus::Active) continue;
+    if (!patch.focal_active || patch.status != PatchStatus::Active) continue;
     if (!pulse_targets_type(pulse, patch.type)) continue;
     ++patches_hit;
     RNG pulse_rng;
@@ -1419,7 +1573,7 @@ void MucusSegment::step(Real dt) {
 
   for (const Int idx : order_) {
     Patch& patch = patches_[static_cast<size_t>(idx)];
-    if (patch.status != PatchStatus::Active) continue;
+    if (!patch.focal_active || patch.status != PatchStatus::Active) continue;
     if (patch.live) {
       step_live(patch, dt);
       continue;
@@ -1511,7 +1665,8 @@ void MucusSegment::pool_phase(Real dt) {
         const Real p_est = packet.kind == PacketKind::Fragment
                                ? p_frag
                                : p_est_single;
-        if (dest.status == PatchStatus::Active && packet.rng.bernoulli(p_est) &&
+        if (dest.focal_active && dest.status == PatchStatus::Active &&
+            packet.rng.bernoulli(p_est) &&
             insert_pool_packet(dest, packet.cells)) {
           ledger_.reseeds += static_cast<Int>(packet.cells.size());
           continue;
@@ -1541,7 +1696,7 @@ bool MucusSegment::try_deposit(Agent&& a, uint64_t stream_key) {
     return false;
   }
   Patch& dest = patches_[static_cast<size_t>(target)];
-  if (dest.status != PatchStatus::Active) {
+  if (!dest.focal_active || dest.status != PatchStatus::Active) {
     return false;
   }
   std::vector<Agent> cells;
@@ -1699,6 +1854,7 @@ SegmentObservables MucusSegment::observables() const {
   }
 
   for (const auto& patch : patches_) {
+    if (!patch.focal_active) continue;
     TypeObservables& to =
         obs.per_type[to_underlying(patch.type)];
     ++to.n_patches;

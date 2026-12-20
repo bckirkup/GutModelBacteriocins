@@ -236,6 +236,20 @@ class JsonCursor {
     return out;
   }
 
+  std::vector<Real> parse_real_array() {
+    std::vector<Real> out;
+    if (!match('[')) throw ConfigError("expected JSON array");
+    skip_ws();
+    if (match(']')) return out;
+    while (true) {
+      out.push_back(parse_number());
+      skip_ws();
+      if (match(']')) break;
+      if (!match(',')) throw ConfigError("expected ',' in JSON array");
+    }
+    return out;
+  }
+
   std::vector<SimulationConfig::InitialStrain> parse_strain_array() {
     std::vector<SimulationConfig::InitialStrain> out;
     if (!match('[')) throw ConfigError("expected JSON array");
@@ -812,6 +826,35 @@ void apply_json_scalar(SimulationConfig& cfg, const std::string& key, JsonCursor
       cfg.layer2.audit.patch_indices = cursor.parse_int_array();
       return;
     }
+  }
+  if ((key == "layer3.k_micro_per_mm2" ||
+       key == "layer3.cecum_k_micro_per_mm2" ||
+       key == "layer3.transverse_k_micro_per_mm2" ||
+       key == "layer3.descending_k_micro_per_mm2") &&
+      cursor.peek() == '[') {
+    const std::vector<Real> vals = cursor.parse_real_array();
+    std::ostringstream oss;
+    oss << std::setprecision(17);
+    for (size_t i = 0; i < vals.size(); ++i) {
+      if (i > 0) oss << ',';
+      oss << vals[i];
+    }
+    if (!InputParser::apply_flat_key(cfg, key, oss.str())) {
+      InputParser::handle_unknown_config_key(key);
+    }
+    return;
+  }
+  if (key == "layer3.guild_id_by_strain" && cursor.peek() == '[') {
+    const std::vector<Int> vals = cursor.parse_int_array();
+    std::ostringstream oss;
+    for (size_t i = 0; i < vals.size(); ++i) {
+      if (i > 0) oss << ',';
+      oss << vals[i];
+    }
+    if (!InputParser::apply_flat_key(cfg, key, oss.str())) {
+      InputParser::handle_unknown_config_key(key);
+    }
+    return;
   }
   const char c = cursor.peek();
   bool handled = false;

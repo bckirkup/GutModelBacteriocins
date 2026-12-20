@@ -57,13 +57,23 @@ void LumenCompartment::init(const Layer3RegionConfig& rc,
 }
 
 void LumenCompartment::add_cells(const std::vector<Agent>& cells, Real scale) {
-  if (scale <= 0.0) return;
+  if (scale <= 0.0 || cells.empty()) return;
+  // Aggregate by lineage_id before multiplying by scale so high-exit-scale /
+  // large-lumen regimes avoid per-cell ULP accumulation against ledger_.
+  std::map<TagID, std::pair<Int, const Agent*>> batch;
   for (const Agent& a : cells) {
-    auto& lin = lineages_[a.genome.lineage_id];
-    if (lin.count <= 0.0) {
-      lin.exemplar = a;  // new lineage: carry the genotype forward
+    auto& slot = batch[a.genome.lineage_id];
+    if (slot.first == 0) {
+      slot.second = &a;
     }
-    lin.count += scale;
+    ++slot.first;
+  }
+  for (const auto& [id, entry] : batch) {
+    auto& lin = lineages_[id];
+    if (lin.count <= 0.0) {
+      lin.exemplar = *entry.second;  // new lineage: carry the genotype forward
+    }
+    lin.count += static_cast<Real>(entry.first) * scale;
   }
 }
 
@@ -85,14 +95,20 @@ LumenStepPlan LumenCompartment::compute(
   const Real tau = std::max(rc.transit_h, 1e-6) * 3600.0;
   const Real washout = 1.0 - std::exp(-dt / tau);
   const Real volume_m3 = std::max(rc.lumen_volume_L, 1e-9) * 1.0e-3;
+  const Real effective_k_scale =
+      (rc.lumen_k_scale > 0.0) ? rc.lumen_k_scale : global.lumen_k_scale;
+  const Real eff_volume_m3 =
+      std::max(volume_m3 * std::max<Real>(effective_k_scale, 1e-12), 1e-18);
   const Real carbon_cost = physio.yield_carbon * physio.carbon_cost_factor;
   const Real total_scfa =
       scalars_.acetate_mol_m3 + std::max<Real>(0.0, rc.background_scfa_mol_m3);
   const Real acid_block =
-      metabolic_mode::acid_inhibition(total_scfa, rc.ph,
-                                      physio.acetate_pka,
-                                      physio.acid_inhibition_ki,
-                                      physio.acid_inhibition_max);
+      physio.acid_inhibition_enabled
+          ? metabolic_mode::acid_inhibition(total_scfa, rc.ph,
+                                            physio.acetate_pka,
+                                            physio.acid_inhibition_ki,
+                                            physio.acid_inhibition_max)
+          : 0.0;
   // SPEC13's viable niche is outer mucus, so the distal inner-mucus
   // accessibility barrier does not suppress the first luminal attachment
   // attempt itself. It acts downstream on protected-target access and
@@ -141,7 +157,7 @@ LumenStepPlan LumenCompartment::compute(
 
   // Cap planned births to the carbon budget remaining after maintenance so
   // luminal growth never exceeds available carbon.
-  const Real avail_carbon_mol = std::max<Real>(0.0, c_mix * volume_m3);
+  const Real avail_carbon_mol = std::max<Real>(0.0, c_mix * eff_volume_m3);
   const Real maint_actual_mol = std::min(avail_carbon_mol, maint_carbon_mol);
   const Real avail_for_growth_mol =
       std::max<Real>(0.0, avail_carbon_mol - maint_actual_mol);
@@ -192,7 +208,7 @@ LumenStepPlan LumenCompartment::compute(
   plan.mean_mu_per_s = grown_total > 0.0 ? mu_weighted / grown_total : 0.0;
 
   const Real c_actual_mol_m3 = std::min(
-      c_mix, (maint_actual_mol + growth_carbon_mol * growth_scale) / volume_m3);
+      c_mix, (maint_actual_mol + growth_carbon_mol * growth_scale) / eff_volume_m3);
   plan.scalars.carbon_mol_m3 = c_mix - c_actual_mol_m3;
   const Real a_mix =
       upstream_scalars.acetate_mol_m3 +

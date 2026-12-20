@@ -96,6 +96,10 @@ class ColonicChain {
   // One chain timestep of length cfg.time.bio_dt (exposed for tests).
   void step(Real dt);
 
+  // INTERFACES_V2 (PR-B2): one ecological macro step of length
+  // layer3.ecological_macro_dt_s, executing exact internal bio_dt substeps.
+  void step_macro();
+
   // Deterministic full-state fingerprint over segment fingerprints,
   // luminal counts/exemplars, scalars, and ledger counters.
   [[nodiscard]] uint64_t fingerprint() const;
@@ -125,9 +129,15 @@ class ColonicChain {
   [[nodiscard]] Real time() const { return time_; }
   [[nodiscard]] Int step_count() const { return step_count_; }
   [[nodiscard]] Real stocks() const;
+  [[nodiscard]] Real ledger_rel_err() const;
   [[nodiscard]] bool ledger_closed() const;
   [[nodiscard]] LumenObservables lumen_observables(Int i) const;
   [[nodiscard]] Real stool_cfu_per_g() const;
+  [[nodiscard]] interfaces_v2::FocalExitScaling region_focal_scaling(
+      Int i) const;
+  [[nodiscard]] RegionMucosalCouplingObservables
+  region_coupling_observables(Int i) const;
+  [[nodiscard]] Real whole_mucosa_cfu_ml() const;
 
   // Harmonized Layer-2 -> Layer-3 Option B / Track B & C read-only exports.
   [[nodiscard]] RegionMicroEcologyExport region_micro_ecology(
@@ -159,6 +169,9 @@ class ColonicChain {
 
   void validate_config() const;
   [[nodiscard]] Real region_area_fraction(Int r) const;
+  [[nodiscard]] Real effective_region_f_ecoli(Int r) const;
+  [[nodiscard]] bool is_sparse_v2_active() const;
+  [[nodiscard]] Real applied_exit_scale(Int r) const;
   // Shared init prelude for init() and init_from_checkpoint(): resolves
   // the uniform-aware region rows, the shared luminal physiology, and the
   // empty regions/order containers.
@@ -199,7 +212,9 @@ class ColonicChain {
 
   ChainLedger ledger_;
   std::array<Real, kRegionCount> last_mean_mu_{};
+  std::array<interfaces_v2::FocalExitScaling, kRegionCount> region_scaling_{};
   bool purged_ = false;
+  bool restored_from_checkpoint_ = false;
 
   Real time_ = 0.0;
   Int step_count_ = 0;
