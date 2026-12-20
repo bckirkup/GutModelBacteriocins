@@ -28,6 +28,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 import statistics
 import sys
 from datetime import datetime, timezone
@@ -1113,8 +1114,88 @@ def validate_against_schema(
         raise ValueError("max_all_species_clip_to_flux_ratio exceeds 1e-4")
     if prov.get("wave_f0_signed_pass") is not True:
         raise ValueError("wave_f0_signed_pass must be true")
+    if int(prov.get("seeds_per_point", 0)) < MIN_SEEDS_PER_KNOT:
+        raise ValueError(
+            f"seeds_per_point must be >= {MIN_SEEDS_PER_KNOT}: "
+            f"{prov.get('seeds_per_point')!r}"
+        )
+    ecr_tag = str(prov.get("ecr_archival_tag", ""))
+    if not re.fullmatch(
+        r"(?:campaign-[a-z0-9][a-z0-9._-]{1,48}-[0-9a-f]{8}-[0-9]{8}"
+        r"|release-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{8})",
+        ecr_tag,
+    ):
+        raise ValueError(f"Mutable or malformed ecr_archival_tag: {ecr_tag!r}")
+
+    col = table.get("colicin_and_prophage_binding", {})
+    t_unit = col.get("t_unit_patch_mol_m3")
+    if (
+        not isinstance(t_unit, (int, float))
+        or isinstance(t_unit, bool)
+        or not math.isfinite(t_unit)
+        or t_unit <= 0.0
+    ):
+        raise ValueError(
+            f"Invalid colicin_and_prophage_binding.t_unit_patch_mol_m3: {t_unit!r}"
+        )
+    if col.get("t_unit_recalibration_status") not in {
+        "PENDING_POST_TRACK_D_RECALIBRATION",
+        "CALIBRATED_POST_TRACK_D",
+    }:
+        raise ValueError(
+            "Invalid t_unit_recalibration_status: "
+            f"{col.get('t_unit_recalibration_status')!r}"
+        )
+
+    coupling = table.get("microcolony_coupling_law", {})
+    if coupling.get("mode") not in {'sparse_microcolony_occupancy'}:
+        raise ValueError(
+            "Invalid microcolony_coupling_law.mode: "
+            f"{coupling.get('mode')!r} (expected one of ['sparse_microcolony_occupancy'])"
+        )
 
     strata = table.get("strata", [])
+    for block in strata:
+        for knot in block.get("knots", []):
+            if int(knot.get("n_seeds", 0)) < MIN_SEEDS_PER_KNOT:
+                raise ValueError(
+                    f"Knot n_seeds < {MIN_SEEDS_PER_KNOT}: {knot.get('n_seeds')!r}"
+                )
+            for stat_key in (
+                "mu_gross_per_s",
+                "k_micro_per_mm2",
+                "k_micro_cells",
+                "shed_rate_per_s",
+                "b_peak_cells",
+            ):
+                stat_obj = knot.get(stat_key, {})
+                if int(stat_obj.get("n", 0)) < MIN_SEEDS_PER_KNOT:
+                    raise ValueError(f"KnotStat {stat_key}.n < {MIN_SEEDS_PER_KNOT}")
+
+    val_knots = table.get("validation_knots", [])
+    seen_midpoints = {round(float(vk.get("supply_mult", -1.0)), 6) for vk in val_knots}
+    expected_midpoints = {round(float(x), 6) for x in VALIDATION_SUPPLY_MULTS}
+    if not expected_midpoints.issubset(seen_midpoints):
+        raise ValueError(
+            f"Missing held-out midpoint knots: expected {sorted(expected_midpoints)}, "
+            f"got {sorted(seen_midpoints)}"
+        )
+    for vk in val_knots:
+        if vk.get("pass_interpolation_gate") is not True:
+            raise ValueError("Held-out validation knot failed pass_interpolation_gate")
+        if (
+            float(vk.get("k_rel_err_pct", 999.0)) > 15.0
+            or float(vk.get("mu_rel_err_pct", 999.0)) > 15.0
+        ):
+            raise ValueError(
+                "Held-out validation knot exceeded 15.0% interpolation error ceiling"
+            )
+    val_summary = table.get("validation_summary", {})
+    if (
+        val_summary.get("validation_passed") is not True
+        or float(val_summary.get("max_interpolation_rel_err_pct", 999.0)) > 15.0
+    ):
+        raise ValueError("validation_summary did not pass interpolation gate")
     n_knots = sum(len(s.get("knots", [])) for s in strata)
     expected_pairs = {
         (s, o2) for s in GEOMETRY_STRATA for o2 in OXYGEN_REGIMES

@@ -8,6 +8,7 @@
 #include "patch_table_v2.h"
 
 #include "error.h"
+#include "random.h"
 #include "path_utils.h"
 #include "types.h"
 
@@ -2960,16 +2961,16 @@ PatchTableV2 PatchTableV2::sample_mc_replicate(uint64_t seed) const {
     throw ConfigError("PatchTableV2::sample_mc_replicate called on uninitialized table");
   }
   PatchTableV2 out = *this;
-  std::mt19937_64 rng(seed);
-  std::normal_distribution<double> normal(0.0, 1.0);
+  RNG rng(seed);
+  std::normal_distribution normal(0.0, 1.0);
   const bool use_lognormal =
       (uncertainty_.sampling_distribution == "lognormal_moment_matched");
 
-  auto sample_stat = [&](const KnotStat& stat) -> double {
+  auto sample_stat = [&](const KnotStat& stat) {
     if (stat.mean <= 0.0 || stat.sd <= 0.0) {
       return stat.mean;
     }
-    const double z = normal(rng);
+    const double z = normal(rng.engine());
     if (use_lognormal) {
       const double cv = stat.sd / stat.mean;
       const double sigma2 = std::log(1.0 + cv * cv);
