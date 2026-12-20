@@ -39,6 +39,8 @@ F0_3_STEADY_END_S = 259200.0  # 72 h
 F0_4_S3_PULSE_TIME_S = 28800.0  # 8 h
 F0_4_S3_TAIL_START_S = 216000.0  # 60 h
 F0_4_S3_TAIL_END_S = 259200.0  # 72 h
+TRACK_D_STRAIN1_TYPE_ID = 1
+TRACK_D_STRAIN2_TYPE_ID = 2
 F0_5_STEADY_START_S = 43200.0  # 12 h
 F0_5_STEADY_END_S = 86400.0  # 24 h
 F0_5_EXPECTED_SNAPSHOTS = 13
@@ -272,11 +274,16 @@ def _compute_window_kill_rate(
     rows: list[dict[str, Any]],
     t_start: float,
     t_end: float,
+    *,
+    sensitive_type_id: int = TRACK_D_STRAIN2_TYPE_ID,
 ) -> float | None:
     window = [r for r in rows if t_start <= r["time_s"] <= t_end]
     if len(window) < 2:
         return None
-    sens = [float(r["n_by_type"][1]) if len(r["n_by_type"]) > 1 else 0.0 for r in window]
+    sens = [
+        float(r["n_by_type"][sensitive_type_id]) if len(r["n_by_type"]) > sensitive_type_id else 0.0
+        for r in window
+    ]
     mean_sens = float(np.mean(sens))
     if mean_sens <= 0.0:
         return None
@@ -478,9 +485,22 @@ def _evaluate_smoke_s3(
     if not pre or not post:
         return ["S3 missing pre-pulse or post-pulse summary rows around t=8h"]
     at_pulse = post[0]
-    res_8h = at_pulse["n_by_type"][0]
-    pre_inv_max = max(r["n_by_type"][1] if len(r["n_by_type"]) > 1 else 0 for r in pre)
-    post_inv = at_pulse["n_by_type"][1] if len(at_pulse["n_by_type"]) > 1 else 0
+    res_8h = (
+        at_pulse["n_by_type"][TRACK_D_STRAIN1_TYPE_ID]
+        if len(at_pulse["n_by_type"]) > TRACK_D_STRAIN1_TYPE_ID
+        else 0
+    )
+    pre_inv_max = max(
+        r["n_by_type"][TRACK_D_STRAIN2_TYPE_ID]
+        if len(r["n_by_type"]) > TRACK_D_STRAIN2_TYPE_ID
+        else 0
+        for r in pre
+    )
+    post_inv = (
+        at_pulse["n_by_type"][TRACK_D_STRAIN2_TYPE_ID]
+        if len(at_pulse["n_by_type"]) > TRACK_D_STRAIN2_TYPE_ID
+        else 0
+    )
     drift = _tail_log_drift_per_h(rows, F0_4_S3_TAIL_START_S, F0_4_S3_TAIL_END_S)
     metrics.update(
         {

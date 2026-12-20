@@ -549,7 +549,13 @@ def _make_f0_3_matrix(
                     tmp_path / f"f0_3_{d_val}_{int(dt_val)}_{seed}.h5",
                     times_s=times,
                     n_totals=[120, n_base, n_base, n_base, n_base],
-                    n_by_type_series=[[60, 60], [900, 900], [900, 900], [900, 900], [900, 900]],
+                    n_by_type_series=[
+                        [0, 60, 60],
+                        [0, 900, 900],
+                        [0, 900, 900],
+                        [0, 900, 900],
+                        [0, 900, 900],
+                    ],
                     colicin_kills=[0, 50, 100, 100 + k_delta // 2, 100 + k_delta],
                     rationing=rationing_60s if dt_val > 30.0 else 0.97,
                 )
@@ -611,7 +617,14 @@ def test_f0_4_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
         tmp_path / "s3.h5",
         times_s=[0.0, 28500.0, 28800.0, 216000.0, 237600.0, 259200.0],
         n_totals=[1950, 1950, 1960, 1955, 1958, 1960],
-        n_by_type_series=[[1950, 0], [1950, 0], [1950, 10], [1945, 10], [1948, 10], [1950, 10]],
+        n_by_type_series=[
+            [0, 1950, 0],
+            [0, 1950, 0],
+            [0, 1950, 10],
+            [0, 1945, 10],
+            [0, 1948, 10],
+            [0, 1950, 10],
+        ],
         colicin_kills=[0, 0, 0, 0, 0, 0],
     )
     s4 = _write_track_d_h5(
