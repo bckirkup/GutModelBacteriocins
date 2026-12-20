@@ -256,6 +256,8 @@ def test_f0_1_timing_configs_and_vivo_stage0_deltas() -> None:
     dtn = by_role["dtn"]
     off = by_role["o2_off"]
 
+    assert dtn["gpu_enabled"] is True
+    assert off["gpu_enabled"] is True
     assert dtn["domain_z"] == pytest.approx(0.00015)
     assert dtn["grid_dx"] == pytest.approx(5.0e-6)
     assert dtn["total_time"] == pytest.approx(3000.0)

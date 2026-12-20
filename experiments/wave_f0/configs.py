@@ -120,6 +120,7 @@ def _build_vivo_stage0_base(
 def build_f0_1_timing_configs(seed: int = F0_1_DEFAULT_SEED) -> list[WaveF0ArmSpec]:
     """Build the 50-step F0-1 T4 wall-clock timing pair (dtn vs o2_off)."""
     dtn_cfg, base_meta = _build_vivo_stage0_base(seed=seed)
+    dtn_cfg["gpu_enabled"] = True
     dtn_cfg["total_time"] = 3000.0
     dtn_cfg["output_interval"] = 3000.0
     dtn_cfg["hdf5"]["schedule"]["summary"] = 50
