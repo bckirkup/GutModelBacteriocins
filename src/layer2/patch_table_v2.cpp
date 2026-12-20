@@ -2702,7 +2702,7 @@ std::string PatchTableV2::make_reference_json_for_tests(
       OxygenRegime::TissueRobinInflamed,
   };
   const double area_mm2 = 0.0036;
-  const double rho_half = ColicinKernelDefaultsV2{}.rho_half_colicin_per_mm2;
+  const double rho_half = round_to_decimals(250.0 / area_mm2, 1);
 
   std::ostringstream out;
   out << std::setprecision(12);

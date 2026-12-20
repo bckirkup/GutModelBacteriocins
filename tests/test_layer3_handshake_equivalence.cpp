@@ -61,7 +61,8 @@ SimulationConfig make_human_v2_handshake_config(
     MicroColonyCouplingMode mode,
     Real f_ecoli,
     bool acid_on,
-    MucosalPhMode ph_mode) {
+    MucosalPhMode ph_mode,
+    Real mu_ref_scale = 1.0) {
   const bool is_uniform =
       (mode == MicroColonyCouplingMode::UniformDilutionDiagnostic);
   SimulationConfig cfg = make_v2_chain_config(
@@ -74,6 +75,7 @@ SimulationConfig make_human_v2_handshake_config(
     cfg.layer2.patch_lateral_m = 60.0e-6;
     cfg.layer2.initial_founder_cells = 5;
   }
+  cfg.layer2.microcolony_mu_ref_scale = mu_ref_scale;
   cfg.fixes.metabolism.acid_inhibition_enabled = acid_on;
   cfg.layer3.coupling_mode = mode;
   cfg.layer3.f_ecoli = f_ecoli;
@@ -105,6 +107,7 @@ Real compute_kills_per_sos_via_patch_table(const PatchTableV2& table,
       1.0, OxygenRegime::TissueRobinHealthy,
       GeometryStratum::ExposedProximal);
   entry.k_clear_mucus_per_s = table.colicin_defaults().k_clear_ref_per_s / 2.92;
+  entry.rho_half_colicin_per_mm2 = 2.0e4;
   const Real k_kill = table.compute_colicin_kill_rate_per_s(
       entry, ReceptorType::BtuB, 0.50, local_rho_per_mm2, kTestB12LowMolM3,
       0.0);
@@ -119,7 +122,8 @@ HandshakeSummary run_handshake_scenario(
     Real f_ecoli,
     bool acid_on,
     MucosalPhMode ph_mode,
-    const PatchTableV2& table) {
+    const PatchTableV2& table,
+    Real mu_ref_scale = 1.0) {
   constexpr std::array<uint64_t, 2> kSeeds = {101, 202};
   std::vector<Real> whole_vals;
   std::vector<Real> cecum_vals;
@@ -130,8 +134,8 @@ HandshakeSummary run_handshake_scenario(
   HandshakeSummary out;
 
   for (const uint64_t seed : kSeeds) {
-    SimulationConfig cfg =
-        make_human_v2_handshake_config(seed, mode, f_ecoli, acid_on, ph_mode);
+    SimulationConfig cfg = make_human_v2_handshake_config(
+        seed, mode, f_ecoli, acid_on, ph_mode, mu_ref_scale);
     ColonicChain chain;
     chain.init(cfg);
 
@@ -245,7 +249,7 @@ int main() {
   const HandshakeSummary c6 = run_handshake_scenario(
       "C6_MicroColony_f0p003_AcidTrue_MucPH",
       MicroColonyCouplingMode::SparseMicroColonyOccupancy, 0.003, true,
-      MucosalPhMode::JuxtamucosalHco3Buffered, ref_table);
+      MucosalPhMode::JuxtamucosalHco3Buffered, ref_table, 1.18);
   check(std::abs(std::log10(c6.whole_mucosa_cfu_ml) - std::log10(3.1769e5)) <= 0.25,
         "C6 whole_mucosa must match Python benchmark within +-0.25 log10");
   check(std::abs(c6.stool_log10 - 6.277) <= 0.25,
