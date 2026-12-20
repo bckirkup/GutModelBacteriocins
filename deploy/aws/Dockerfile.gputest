@@ -28,6 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG CUDA_ARCHITECTURES=75
 ARG GPU_TARGETS
 ARG GUTIBM_GIT_SHA=unknown
+LABEL org.opencontainers.image.revision="${GUTIBM_GIT_SHA}"
 
 WORKDIR /src
 COPY CMakeLists.txt ./
