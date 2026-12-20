@@ -262,6 +262,17 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
         ),
         encoding="utf-8",
     )
+    signoff_json = tmp_path / "wave_f0_signoff.json"
+    signoff_json.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": True,
+                "signed_by": "wave-f0-reviewer",
+                "git_sha": "2abbf8d3",
+            }
+        ),
+        encoding="utf-8",
+    )
 
     out_json = tmp_path / "reduced_ptv2_v2.json"
     subprocess.run(
@@ -272,6 +283,8 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
             str(clean_dir),
             "--t-unit-patch-json",
             str(t_unit_json),
+            "--wave-f0-signoff",
+            str(signoff_json),
             "--out",
             str(out_json),
             "--git-sha",
@@ -302,5 +315,149 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
             clean_dir,
             git_sha="2abbf8d3",
             t_unit_patch_json=t_unit_json,
+            wave_f0_signoff=signoff_json,
             schema_path=SCHEMA_PATH,
         )
+
+
+def _write_seed_summary(path: Path, **overrides: object) -> None:
+    rec = {
+        "block": "demographic_tensor",
+        "stratum": "Crypt",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262001,
+        "bio_dt_s": 60.0,
+        "negative_o2_excursions": 0,
+        "max_reaction_clip_ratio": 1.0e-5,
+        "k_micro_per_mm2": 4.8e4,
+        "mu_gross_per_s": 1.55e-4,
+        "shed_rate_per_s": 1.8e-5,
+    }
+    rec.update(overrides)
+    path.write_text(json.dumps(rec), encoding="utf-8")
+
+
+def test_cli_reduce_requires_wave_f0_signoff(tmp_path: Path) -> None:
+    results_dir = tmp_path / "empty_results"
+    results_dir.mkdir()
+    t_unit_json = tmp_path / "t_unit.json"
+    t_unit_json.write_text(
+        json.dumps(
+            {
+                "t_unit_patch_mol_m3": 3.0e-8,
+                "t_unit_recalibration_status": "PENDING_POST_TRACK_D_RECALIBRATION",
+            }
+        ),
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--reduce",
+            str(results_dir),
+            "--t-unit-patch-json",
+            str(t_unit_json),
+            "--out",
+            str(tmp_path / "out.json"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0
+    assert "--wave-f0-signoff" in proc.stderr
+
+
+def test_wave_f0_signoff_rejects_unsigned_evidence(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    unsigned = tmp_path / "unsigned.json"
+    unsigned.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": False,
+                "signed_by": "wave-f0-reviewer",
+                "git_sha": "2abbf8d3",
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="wave_f0_signed_pass"):
+        mod.load_wave_f0_signoff(unsigned)
+
+
+def test_heldout_zero_mean_error_rule() -> None:
+    mod = _load_campaign_module()
+    assert mod._heldout_rel_err_pct(0.0, 0.0) == pytest.approx(0.0)
+    mismatch = mod._heldout_rel_err_pct(0.0, 43342.0)
+    assert mismatch > 15.0
+    graded = [
+        mod._heldout_rel_err_pct(100.0, predicted)
+        for predicted in (100.0, 110.0, 130.0)
+    ]
+    assert graded == sorted(graded)
+    assert graded[0] == pytest.approx(0.0)
+    assert graded[2] > graded[1] > graded[0]
+
+
+def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    missing_dir = tmp_path / "missing_clip"
+    missing_dir.mkdir()
+    rec_path = missing_dir / "seed.json"
+    _write_seed_summary(rec_path)
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    del rec["max_reaction_clip_ratio"]
+    rec_path.write_text(json.dumps(rec), encoding="utf-8")
+    with pytest.raises(ValueError, match="max_reaction_clip_ratio"):
+        mod._load_calibration_records(missing_dir)
+
+    nan_dir = tmp_path / "nan_dt"
+    nan_dir.mkdir()
+    _write_seed_summary(nan_dir / "seed.json", bio_dt_s=float("nan"))
+    with pytest.raises(ValueError, match="bio_dt_s"):
+        mod._load_calibration_records(nan_dir)
+
+
+def test_duplicate_seed_ids_cannot_satisfy_minimum(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    results_dir = tmp_path / "dup_seeds"
+    results_dir.mkdir()
+    _write_seed_summary(results_dir / "seed_a.json", seed=20262001)
+    _write_seed_summary(results_dir / "seed_a_retry.json", seed=20262001)
+    with pytest.raises(ValueError, match="Duplicate seed"):
+        mod._load_calibration_records(results_dir)
+
+
+def test_cli_emit_escalation_uses_measured_cvs(tmp_path: Path) -> None:
+    results_dir = tmp_path / "cv_results"
+    results_dir.mkdir()
+    for s_idx in range(10):
+        high = s_idx < 5
+        _write_seed_summary(
+            results_dir / f"seed_{s_idx:02d}.json",
+            seed=20262001 + s_idx,
+            k_micro_per_mm2=2.0e4 if high else 8.0e4,
+            mu_gross_per_s=1.0e-4 if high else 2.2e-4,
+        )
+    out_json = tmp_path / "escalation.json"
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_PATH),
+            "--emit-escalation",
+            str(results_dir),
+            "--out",
+            str(out_json),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    jobs = json.loads(out_json.read_text(encoding="utf-8"))
+    assert len(jobs) >= 4
+    seeds = {int(job["seed"]) for job in jobs}
+    assert seeds <= {20262011, 20262012, 20262013, 20262014, 20262015}
+    assert all(job["stratum"] == "Crypt" for job in jobs)
+    assert all(job["supply_mult"] == pytest.approx(1.0) for job in jobs)

@@ -17,8 +17,11 @@ contract_id="INTERFACES_V2"):
 Usage:
   python3 scripts/generate_patch_table_v2_campaign.py --self-test
   python3 scripts/generate_patch_table_v2_campaign.py --emit-manifest /tmp/ptv2_manifest.json
+  python3 scripts/generate_patch_table_v2_campaign.py --emit-escalation <results_dir> \
+      --out /tmp/ptv2_escalation.json
   python3 scripts/generate_patch_table_v2_campaign.py --reduce <results_dir> \
-      --t-unit-patch-json <t_unit.json> --out <out.json>
+      --t-unit-patch-json <t_unit.json> --wave-f0-signoff <signoff.json> \
+      --out <out.json>
 """
 
 from __future__ import annotations
@@ -99,6 +102,8 @@ MIN_SEEDS_PER_KNOT = 10
 CV_ESCALATION_THRESHOLD = 0.21
 ESCALATED_SEEDS_MIN = 14
 ESCALATED_SEEDS_CV25 = 15
+# Absolute agreement tolerance when a held-out observation is identically zero.
+HELDOUT_ZERO_ABS_TOL = 1.0e-12
 
 # Locked Stage 0 DtN oxygen regimes (PR-S0-2, ADV-031/ADV-040)
 OXYGEN_REGIMES: dict[str, dict[str, Any]] = {
@@ -616,22 +621,34 @@ def build_calibration_manifest(
 def build_adaptive_escalation_jobs(
     knot_cv_map: dict[tuple[str, str, float], float],
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
+    existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
 ) -> list[dict[str, Any]]:
     """Emit 4-5 adaptive escalation seed jobs for any knot with CV > 0.21."""
     jobs: list[dict[str, Any]] = []
     for (stratum, o2_name, sm), cv in sorted(knot_cv_map.items()):
         if cv <= CV_ESCALATION_THRESHOLD:
             continue
+        present_seeds = (
+            set(existing_seeds_by_knot.get((stratum, o2_name, sm), set()))
+            if existing_seeds_by_knot is not None
+            else set()
+        )
         current_n = (
-            existing_n_by_knot.get((stratum, o2_name, sm), MIN_SEEDS_PER_KNOT)
-            if existing_n_by_knot is not None
-            else MIN_SEEDS_PER_KNOT
+            len(present_seeds)
+            if existing_seeds_by_knot is not None
+            else (
+                existing_n_by_knot.get((stratum, o2_name, sm), MIN_SEEDS_PER_KNOT)
+                if existing_n_by_knot is not None
+                else MIN_SEEDS_PER_KNOT
+            )
         )
         target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
         needed = max(0, target_n - current_n)
         if needed == 0:
             continue
-        extra_seeds = ADAPTIVE_ESCALATION_SEEDS[:needed]
+        extra_seeds = [
+            seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
+        ][:needed]
         g = GEOMETRY_STRATA[stratum]
         o2 = OXYGEN_REGIMES[o2_name]
         block = BLOCK_VALIDATION if sm in VALIDATION_SUPPLY_MULTS else BLOCK_DEMOGRAPHIC
@@ -682,6 +699,72 @@ def _make_synthetic_knot_stat(mean: float, cv: float = 0.08, n: int = 10) -> dic
     }
 
 
+def _heldout_rel_err_pct(observed_mean: float, predicted_mean: float) -> float:
+    """Relative held-out error with a shared zero-observation rule.
+
+    Zero error is accepted only when observation and prediction both agree at
+    zero under HELDOUT_ZERO_ABS_TOL. A zero observation with a non-zero
+    prediction is a 100% (or larger) mismatch, never a silent pass.
+    """
+    if not math.isfinite(observed_mean) or not math.isfinite(predicted_mean):
+        raise ValueError(
+            "Held-out observation and prediction must be finite: "
+            f"observed={observed_mean!r}, predicted={predicted_mean!r}"
+        )
+    if observed_mean > 0.0:
+        return abs(predicted_mean - observed_mean) / observed_mean * 100.0
+    if (
+        abs(observed_mean) <= HELDOUT_ZERO_ABS_TOL
+        and abs(predicted_mean) <= HELDOUT_ZERO_ABS_TOL
+    ):
+        return 0.0
+    denom = max(abs(predicted_mean), HELDOUT_ZERO_ABS_TOL)
+    return abs(predicted_mean - observed_mean) / denom * 100.0
+
+
+def load_wave_f0_signoff(signoff_path: Path) -> dict[str, Any]:
+    """Load fail-closed Wave F0 sign-off evidence required by --reduce."""
+    trusted = validate_input_path(signoff_path)
+    payload = json.loads(trusted.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Wave F0 sign-off evidence must be a JSON object")
+    if payload.get("wave_f0_signed_pass") is not True:
+        raise ValueError(
+            "Wave F0 sign-off evidence must set wave_f0_signed_pass=true"
+        )
+    signed_by = str(payload.get("signed_by", "")).strip()
+    git_sha = str(payload.get("git_sha", "")).strip()
+    if not signed_by or not git_sha:
+        raise ValueError(
+            "Wave F0 sign-off evidence requires non-empty signed_by and git_sha"
+        )
+    return payload
+
+
+def _require_finite_number(rec: dict[str, Any], key: str, filename: str) -> float:
+    if key not in rec:
+        raise ValueError(f"Missing required diagnostic {key} in {filename}")
+    try:
+        value = float(rec[key])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Non-numeric diagnostic {key} in {filename}: {rec[key]!r}"
+        ) from exc
+    if not math.isfinite(value):
+        raise ValueError(f"Non-finite diagnostic {key} in {filename}: {value!r}")
+    return value
+
+
+def _require_seed_id(rec: dict[str, Any], filename: str) -> int:
+    if "seed" not in rec:
+        raise ValueError(f"Missing required seed ID in {filename}")
+    try:
+        seed = int(rec["seed"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid seed ID in {filename}: {rec['seed']!r}") from exc
+    return seed
+
+
 def _build_schema_v2_envelope(
     git_sha: str,
     ecr_archival_tag: str,
@@ -693,6 +776,7 @@ def _build_schema_v2_envelope(
     strata_entries: list[dict[str, Any]],
     validation_knots: list[dict[str, Any]],
     inv_a2_pass: bool,
+    wave_f0_signed_pass: bool,
 ) -> dict[str, Any]:
     max_interp_err = max(
         max(float(v["k_rel_err_pct"]), float(v["mu_rel_err_pct"]))
@@ -723,7 +807,7 @@ def _build_schema_v2_envelope(
             "seeds_per_point": seeds_per_point,
             "max_negative_o2_excursions": max_neg_o2,
             "max_all_species_clip_to_flux_ratio": max_clip_ratio,
-            "wave_f0_signed_pass": True,
+            "wave_f0_signed_pass": wave_f0_signed_pass,
             "acid_inhibition_enabled": LOCKED_PINS["acid_inhibition_enabled"],
         },
         "stage0_oxygen_contract": STAGE0_OXYGEN_CONTRACT,
@@ -837,6 +921,7 @@ def build_synthetic_reference_table(
         strata_entries=strata_entries,
         validation_knots=val_knots,
         inv_a2_pass=True,
+        wave_f0_signed_pass=True,
     )
 
 
@@ -855,30 +940,43 @@ def _load_calibration_records(
 
     demo_groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
     val_groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
+    seen_seeds: dict[tuple[str, str, str, float], set[int]] = {}
     max_neg_o2 = 0
     max_clip = 0.0
 
     for json_file in sorted(resolved_dir.glob("*.json")):
         trusted_file = validate_input_path_within(resolved_dir, json_file.name)
         rec = json.loads(trusted_file.read_text(encoding="utf-8"))
-        neg_o2 = int(rec.get("negative_o2_excursions", 0))
+        filename = trusted_file.name
+        seed = _require_seed_id(rec, filename)
+        rec["seed"] = seed
+        neg_o2_raw = _require_finite_number(rec, "negative_o2_excursions", filename)
+        if neg_o2_raw != int(neg_o2_raw) or neg_o2_raw < 0.0:
+            raise ValueError(
+                f"negative_o2_excursions must be a non-negative integer in {filename}"
+            )
+        neg_o2 = int(neg_o2_raw)
         max_neg_o2 = max(max_neg_o2, neg_o2)
         if neg_o2 > 0:
             raise ValueError(
-                f"Fail-closed numerics gate failed in {trusted_file.name}: "
+                f"Fail-closed numerics gate failed in {filename}: "
                 f"negative_o2_excursions={neg_o2}"
             )
-        clip = float(rec.get("max_reaction_clip_ratio", 0.0))
+        clip = _require_finite_number(rec, "max_reaction_clip_ratio", filename)
+        if clip < 0.0:
+            raise ValueError(
+                f"max_reaction_clip_ratio must be >= 0 in {filename}: {clip!r}"
+            )
         max_clip = max(max_clip, clip)
         if clip > LOCKED_PINS["max_clip_to_flux_ratio"]:
             raise ValueError(
-                f"Fail-closed clip-to-flux gate failed in {trusted_file.name}: "
+                f"Fail-closed clip-to-flux gate failed in {filename}: "
                 f"max_reaction_clip_ratio={clip:.3e} > 1e-4"
             )
-        bio_dt = float(rec.get("bio_dt_s", LOCKED_PINS["bio_dt_s"]))
+        bio_dt = _require_finite_number(rec, "bio_dt_s", filename)
         if bio_dt <= 0.0 or bio_dt > LOCKED_PINS["bio_dt_s"]:
             raise ValueError(
-                f"Fail-closed bio_dt_s floor failed in {trusted_file.name}: "
+                f"Fail-closed bio_dt_s floor failed in {filename}: "
                 f"bio_dt_s={bio_dt} > 60.0"
             )
 
@@ -887,6 +985,13 @@ def _load_calibration_records(
         o2_name = str(rec["oxygen_regime"])
         sm = float(rec["supply_mult"])
         key = (stratum, o2_name, sm)
+        seed_key = (block, stratum, o2_name, sm)
+        knot_seeds = seen_seeds.setdefault(seed_key, set())
+        if seed in knot_seeds:
+            raise ValueError(
+                f"Duplicate seed {seed} for ({block}, {stratum}, {o2_name}, {sm})"
+            )
+        knot_seeds.add(seed)
 
         if block == BLOCK_DEMOGRAPHIC:
             demo_groups.setdefault(key, []).append(rec)
@@ -940,7 +1045,7 @@ def _reduce_knot(
         "shed_rate_per_s": _compute_knot_stat(shed_vals),
         "b_peak_cells": _compute_knot_stat(b_peak_vals),
         "max_reaction_clip_ratio": max(
-            float(r.get("max_reaction_clip_ratio", 0.0)) for r in recs
+            float(r["max_reaction_clip_ratio"]) for r in recs
         ),
         "negative_o2_excursions": 0,
     }
@@ -950,10 +1055,12 @@ def reduce_calibration_results(
     results_dir: Path,
     git_sha: str,
     t_unit_patch_json: Path,
+    wave_f0_signoff: Path,
     ecr_archival_tag: str = "campaign-ptv2-reduced-2abbf8d3-20261220",
     schema_path: Path = SCHEMA_PATH,
 ) -> dict[str, Any]:
     """Fail-closed reducer aggregating per-seed JSON summaries into Schema v2."""
+    signoff = load_wave_f0_signoff(wave_f0_signoff)
     t_unit_val, t_unit_status = load_t_unit_patch_injection(t_unit_patch_json)
     demo_groups, val_groups, max_neg_o2, max_clip = _load_calibration_records(
         results_dir
@@ -1020,16 +1127,8 @@ def reduce_calibration_results(
             ref_knots = strata_by_key[(stratum_name, o2_name)]
             interp_k = _log_linear_interp(sm, ref_knots, "k_micro_per_mm2")
             interp_mu = _log_linear_interp(sm, ref_knots, "mu_gross_per_s")
-            k_err = (
-                abs(interp_k - obs_k_stat["mean"]) / obs_k_stat["mean"] * 100.0
-                if obs_k_stat["mean"] > 0.0
-                else 0.0
-            )
-            mu_err = (
-                abs(interp_mu - obs_mu_stat["mean"]) / obs_mu_stat["mean"] * 100.0
-                if obs_mu_stat["mean"] > 0.0
-                else 0.0
-            )
+            k_err = _heldout_rel_err_pct(obs_k_stat["mean"], interp_k)
+            mu_err = _heldout_rel_err_pct(obs_mu_stat["mean"], interp_mu)
             if (
                 k_err > LOCKED_PINS["max_heldout_rel_err_pct"]
                 or mu_err > LOCKED_PINS["max_heldout_rel_err_pct"]
@@ -1070,6 +1169,7 @@ def reduce_calibration_results(
         strata_entries=strata_entries,
         validation_knots=val_knots,
         inv_a2_pass=inv_a2_pass,
+        wave_f0_signed_pass=bool(signoff["wave_f0_signed_pass"]),
     )
     validate_against_schema(table, schema_path=schema_path)
     return table
@@ -1234,6 +1334,37 @@ def validate_against_schema(
     }
 
 
+def _knot_cv_and_seeds(
+    groups: dict[tuple[str, str, float], list[dict[str, Any]]],
+) -> tuple[
+    dict[tuple[str, str, float], float],
+    dict[tuple[str, str, float], set[int]],
+]:
+    cv_map: dict[tuple[str, str, float], float] = {}
+    seeds_map: dict[tuple[str, str, float], set[int]] = {}
+    for key, recs in groups.items():
+        seeds_map[key] = {int(r["seed"]) for r in recs}
+        if len(recs) < 2:
+            cv_map[key] = 0.0
+            continue
+        k_stat = _compute_knot_stat([float(r["k_micro_per_mm2"]) for r in recs])
+        mu_stat = _compute_knot_stat([float(r["mu_gross_per_s"]) for r in recs])
+        cv_map[key] = max(float(k_stat["cv"]), float(mu_stat["cv"]))
+    return cv_map, seeds_map
+
+
+def build_escalation_jobs_from_results(results_dir: Path) -> list[dict[str, Any]]:
+    """Emit missing adaptive-escalation jobs from completed per-seed summaries."""
+    demo_groups, val_groups, _, _ = _load_calibration_records(results_dir)
+    demo_cv, demo_seeds = _knot_cv_and_seeds(demo_groups)
+    val_cv, val_seeds = _knot_cv_and_seeds(val_groups)
+    cv_map = {**demo_cv, **val_cv}
+    seeds_map = {**demo_seeds, **val_seeds}
+    return build_adaptive_escalation_jobs(
+        cv_map, existing_seeds_by_knot=seeds_map
+    )
+
+
 def _run_self_test(manifest: list[dict[str, Any]]) -> dict[str, Any]:
     n_demo = sum(1 for j in manifest if j["block"] == BLOCK_DEMOGRAPHIC)
     n_val = sum(1 for j in manifest if j["block"] == BLOCK_VALIDATION)
@@ -1280,9 +1411,19 @@ def _parse_args() -> argparse.Namespace:
         help="Reduce directory of per-seed calibration JSON summaries",
     )
     parser.add_argument(
+        "--emit-escalation",
+        type=Path,
+        help="Read completed per-seed summaries and write missing escalation jobs",
+    )
+    parser.add_argument(
         "--t-unit-patch-json",
         type=Path,
         help="Required JSON file injecting quarantined t_unit_patch_mol_m3 and status for --reduce",
+    )
+    parser.add_argument(
+        "--wave-f0-signoff",
+        type=Path,
+        help="Required Wave F0 sign-off evidence JSON for --reduce",
     )
     parser.add_argument(
         "--out",
@@ -1308,6 +1449,13 @@ def _parse_args() -> argparse.Namespace:
                 "--reduce requires --t-unit-patch-json <path> "
                 "(T_unit_patch is strictly JSON-injected and never hardcoded)"
             )
+        if not args.wave_f0_signoff:
+            parser.error(
+                "--reduce requires --wave-f0-signoff <path> "
+                "(Wave F0 signed pass is never assumed)"
+            )
+    if args.emit_escalation and not args.out:
+        parser.error("--emit-escalation requires --out <path>")
     return args
 
 
@@ -1318,11 +1466,17 @@ def main() -> None:
         write_json_file(args.emit_manifest, manifest, indent=2, allow_external=True)
         print(f"Wrote {len(manifest)} calibration jobs to {args.emit_manifest}")
 
+    if args.emit_escalation:
+        jobs = build_escalation_jobs_from_results(args.emit_escalation)
+        write_json_file(args.out, jobs, indent=2, allow_external=True)
+        print(f"Wrote {len(jobs)} adaptive escalation jobs to {args.out}")
+
     if args.reduce:
         reduced = reduce_calibration_results(
             args.reduce,
             git_sha=args.git_sha,
             t_unit_patch_json=args.t_unit_patch_json,
+            wave_f0_signoff=args.wave_f0_signoff,
             ecr_archival_tag=args.ecr_archival_tag,
         )
         write_json_file(args.out, reduced, indent=2, allow_external=True)
@@ -1331,7 +1485,11 @@ def main() -> None:
             f"({len(reduced['strata'])} stratum-regime blocks) to {args.out}"
         )
 
-    if args.self_test or (not args.emit_manifest and not args.reduce):
+    if args.self_test or (
+        not args.emit_manifest
+        and not args.reduce
+        and not args.emit_escalation
+    ):
         report = _run_self_test(manifest)
         print(json.dumps(report, indent=2))
 

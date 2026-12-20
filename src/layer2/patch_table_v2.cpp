@@ -19,6 +19,7 @@
 #include <fstream>
 #include <functional>
 #include <iomanip>
+#include <limits>
 #include <map>
 #include <random>
 #include <set>
@@ -1830,7 +1831,7 @@ PatchTableEntryV2 parse_legacy_v1_entry(const JsonObject& obj) {
 
   entry.outer_thickness_um =
       require_field(obj, "outer_thickness_um", "entry").as_number("outer_thickness_um");
-  require_positive(entry.outer_thickness_um, "outer_thickness_um");
+  require_non_negative(entry.outer_thickness_um, "outer_thickness_um");
 
   entry.K_inner_per_mm2 =
       require_field(obj, "K_inner_per_mm2", "entry").as_number("K_inner_per_mm2");
@@ -1873,10 +1874,12 @@ PatchTableEntryV2 parse_legacy_v1_entry(const JsonObject& obj) {
           .as_number("rho_half_colicin_per_mm2");
   require_non_negative(entry.rho_half_colicin_per_mm2, "rho_half_colicin_per_mm2");
 
-  entry.K_inner_iqr_per_mm2 = parse_iqr_pair(
-      require_field(obj, "K_inner_iqr_per_mm2", "entry"), "K_inner_iqr_per_mm2");
-  entry.K_outer_iqr_per_mm2 = parse_iqr_pair(
-      require_field(obj, "K_outer_iqr_per_mm2", "entry"), "K_outer_iqr_per_mm2");
+  if (auto it = obj.find("K_inner_iqr_per_mm2"); it != obj.end()) {
+    entry.K_inner_iqr_per_mm2 = parse_iqr_pair(it->second, "K_inner_iqr_per_mm2");
+  }
+  if (auto it = obj.find("K_outer_iqr_per_mm2"); it != obj.end()) {
+    entry.K_outer_iqr_per_mm2 = parse_iqr_pair(it->second, "K_outer_iqr_per_mm2");
+  }
 
   entry.n_seeds_verified =
       require_field(obj, "n_seeds_verified", "entry").as_int("n_seeds_verified");
@@ -1994,6 +1997,23 @@ void append_legacy_v1_entry(std::ostringstream& out,
   out << "    }";
 }
 
+double heldout_rel_err_pct(double observed_mean, double predicted_mean) {
+  if (!std::isfinite(observed_mean) || !std::isfinite(predicted_mean)) {
+    throw ConfigError(
+        "PatchTableV2: held-out observation and prediction must be finite");
+  }
+  if (observed_mean > 0.0) {
+    return 100.0 * std::abs(predicted_mean - observed_mean) / observed_mean;
+  }
+  if (std::abs(observed_mean) <= PatchTableV2::kHeldoutZeroAbsTol &&
+      std::abs(predicted_mean) <= PatchTableV2::kHeldoutZeroAbsTol) {
+    return 0.0;
+  }
+  const double denom =
+      std::max(std::abs(predicted_mean), PatchTableV2::kHeldoutZeroAbsTol);
+  return 100.0 * std::abs(predicted_mean - observed_mean) / denom;
+}
+
 }  // namespace
 
 // ── Enum string conversions ───────────────────────────────────────────────
@@ -2109,6 +2129,31 @@ bool PatchTableV2::has_stratum_regime(GeometryStratum geometry_stratum,
   return populated_[flat_index(geometry_stratum, oxygen_regime, 0)];
 }
 
+void PatchTableV2::verify_loaded_inv_a2() const {
+  for (std::size_t o_idx = 0; o_idx < kNumOxygenRegimes; ++o_idx) {
+    const auto o2 = static_cast<OxygenRegime>(o_idx);
+    for (std::size_t s_idx = 0; s_idx < supply_axis_.size(); ++s_idx) {
+      const std::size_t crypt_slot =
+          flat_index(GeometryStratum::Crypt, o2, s_idx);
+      if (!populated_[crypt_slot]) {
+        continue;
+      }
+      const double crypt_k = entries_[crypt_slot].k_micro_per_mm2_stat.mean;
+      for (const auto exposed : {GeometryStratum::ExposedProximal,
+                                 GeometryStratum::ExposedDistal}) {
+        const std::size_t exposed_slot = flat_index(exposed, o2, s_idx);
+        if (!populated_[exposed_slot]) {
+          continue;
+        }
+        if (entries_[exposed_slot].k_micro_per_mm2_stat.mean < crypt_k) {
+          throw ConfigError(
+              "PatchTableV2: INV-A2 violation (exposed K_micro < Crypt K_micro)");
+        }
+      }
+    }
+  }
+}
+
 PatchTableV2 PatchTableV2::load_and_verify(
     const std::string& json_path,
     double runtime_yield_carbon,
@@ -2168,10 +2213,12 @@ PatchTableV2 PatchTableV2::load_from_json_string(
 
     PatchTableV2 table;
     table.provenance_ = parse_legacy_v1_provenance(root_obj);
+    // Legacy tables keep the historical 3-regime pin even when the caller
+    // supplies the Schema v2 four-regime runtime hash.
     verify_runtime_provenance(table.provenance_,
                               runtime_yield_carbon,
                               runtime_acid_inhibition_enabled,
-                              runtime_oxygen_preset_hash,
+                              PatchTableV2::kLegacyV1OxygenPresetHash,
                               allow_unverified_legacy);
     std::set<OxygenRegime> o2_set;
     std::set<GeometryStratum> geom_set;
@@ -2562,23 +2609,17 @@ PatchTableV2 PatchTableV2::load_from_json_string(
         table.lookup(vk.supply_mult, vk.oxygen_regime, vk.stratum);
     const double recomputed_k = interp_entry.k_micro_per_mm2_stat.mean;
     const double recomputed_mu = interp_entry.mu_gross_stat.mean;
-    if (vk.observed_k_micro_per_mm2.mean > 0.0) {
-      const double err_k =
-          100.0 * std::abs(recomputed_k - vk.observed_k_micro_per_mm2.mean) /
-          vk.observed_k_micro_per_mm2.mean;
-      if (err_k > PatchTableV2::kMaxHeldoutRelErrPct) {
-        throw ConfigError(
-            "PatchTableV2: recomputed held-out K_micro interpolation error exceeds 15.0%");
-      }
+    const double err_k =
+        heldout_rel_err_pct(vk.observed_k_micro_per_mm2.mean, recomputed_k);
+    if (err_k > PatchTableV2::kMaxHeldoutRelErrPct) {
+      throw ConfigError(
+          "PatchTableV2: recomputed held-out K_micro interpolation error exceeds 15.0%");
     }
-    if (vk.observed_mu_gross_per_s.mean > 0.0) {
-      const double err_mu =
-          100.0 * std::abs(recomputed_mu - vk.observed_mu_gross_per_s.mean) /
-          vk.observed_mu_gross_per_s.mean;
-      if (err_mu > PatchTableV2::kMaxHeldoutRelErrPct) {
-        throw ConfigError(
-            "PatchTableV2: recomputed held-out mu_gross interpolation error exceeds 15.0%");
-      }
+    const double err_mu =
+        heldout_rel_err_pct(vk.observed_mu_gross_per_s.mean, recomputed_mu);
+    if (err_mu > PatchTableV2::kMaxHeldoutRelErrPct) {
+      throw ConfigError(
+          "PatchTableV2: recomputed held-out mu_gross interpolation error exceeds 15.0%");
     }
     table.validation_knots_.push_back(vk);
   }
@@ -2636,6 +2677,7 @@ PatchTableV2 PatchTableV2::load_from_json_string(
           .as_bool("validation_passed"),
       "validation_summary.validation_passed");
 
+  table.verify_loaded_inv_a2();
   return table;
 }
 
@@ -2893,7 +2935,7 @@ std::string PatchTableV2::make_legacy_v1_json_for_tests(
   out << R"(    "bio_dt_s": 60.0,)" << "\n";
   out << R"(    "calibration_horizon_s": 86400.0,)" << "\n";
   out << R"(    "seeds_per_point": 5,)" << "\n";
-  out << R"(    "oxygen_preset_hash": ")" << kReferenceOxygenPresetHash << R"(",)" << "\n";
+  out << R"(    "oxygen_preset_hash": ")" << kLegacyV1OxygenPresetHash << R"(",)" << "\n";
   out << R"(    "max_negative_o2_excursions": 0,)" << "\n";
   out << R"(    "created_utc": "2026-12-18T00:00:00Z")" << "\n";
   out << "  },\n";

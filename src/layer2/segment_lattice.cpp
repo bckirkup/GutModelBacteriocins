@@ -214,6 +214,7 @@ struct PatchStepContext {
   Real sos_rate_per_s = 0.0;
   Real p_local = 0.0;
   bool lattice_enabled = false;
+  bool colicin_enabled = false;
   layer2::ReceptorType receptor = layer2::ReceptorType::BtuB;
   layer2::OxygenRegime o2_regime = layer2::OxygenRegime::TissueRobinHealthy;
   layer2::GeometryStratum geom_stratum =
@@ -327,9 +328,12 @@ struct SheddingRates {
   const Real f_producer = producer_total_in_patch(patch, roles) / n_tot;
   const Real rho_total =
       (ctx.patch_area_mm2 > 0.0) ? (n_tot / ctx.patch_area_mm2) : 0.0;
-  const Real k_kill = table.compute_colicin_kill_rate_per_s(
-      entry, ctx.receptor, f_producer, rho_total, ctx.ligand_conc_mol_m3,
-      ctx.r_out);
+  const Real k_kill =
+      ctx.colicin_enabled
+          ? table.compute_colicin_kill_rate_per_s(
+                entry, ctx.receptor, f_producer, rho_total,
+                ctx.ligand_conc_mol_m3, ctx.r_out)
+          : 0.0;
 
   const Real k_in = std::max<Real>(
       kMinCapacityCells,
@@ -576,6 +580,7 @@ void accumulate_genotype_census(
   ctx.sos_rate_per_s = c.sos_basal_lysis_rate_per_s;
   ctx.p_local = c.lattice_p_local;
   ctx.lattice_enabled = lattice_enabled;
+  ctx.colicin_enabled = c.colicin_enabled;
   ctx.receptor = layer2::receptor_type_from_string(c.colicin_receptor).value();
   ctx.o2_regime = resolve_oxygen_regime(c.live_oxygen_preset);
   ctx.geom_stratum = resolve_representative_stratum(c);

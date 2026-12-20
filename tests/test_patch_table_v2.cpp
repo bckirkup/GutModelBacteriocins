@@ -15,6 +15,7 @@
 
 #include <array>
 #include <cassert>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -51,6 +52,43 @@ std::string replace_once(std::string text,
     assert(false);
   }
   text.replace(pos, target.size(), replacement);
+  return text;
+}
+
+std::string replace_all(std::string text,
+                        std::string_view target,
+                        std::string_view replacement) {
+  std::size_t pos = 0;
+  bool found = false;
+  while ((pos = text.find(target, pos)) != std::string::npos) {
+    found = true;
+    text.replace(pos, target.size(), replacement);
+    pos += replacement.size();
+  }
+  if (!found) {
+    std::cerr << "FAIL: target not found in replace_all: " << target << "\n";
+    assert(false);
+  }
+  return text;
+}
+
+std::string replace_json_number_after(std::string text,
+                                      std::string_view marker,
+                                      std::string_view replacement) {
+  const std::size_t marker_pos = text.find(marker);
+  if (marker_pos == std::string::npos) {
+    std::cerr << "FAIL: marker not found: " << marker << "\n";
+    assert(false);
+  }
+  const std::size_t num_pos = marker_pos + marker.size();
+  std::size_t end = num_pos;
+  while (end < text.size() &&
+         (std::isdigit(static_cast<unsigned char>(text[end])) != 0 ||
+          text[end] == '.' || text[end] == '-' || text[end] == '+' ||
+          text[end] == 'e' || text[end] == 'E')) {
+    ++end;
+  }
+  text.replace(num_pos, end - num_pos, replacement);
   return text;
 }
 
@@ -367,6 +405,50 @@ void test_fail_closed_negative_gates_n1_to_n12() {
     assert(v1_loaded.provenance().is_legacy_v1);
     assert(!v1_loaded.is_schema_v2());
     assert(v1_loaded.entry_count() == 30);
+    assert(v1_loaded.provenance().oxygen_preset_hash ==
+           PatchTableV2::kLegacyV1OxygenPresetHash);
+
+    const std::string v1_new_hash = replace_once(
+        v1_json,
+        std::string(PatchTableV2::kLegacyV1OxygenPresetHash),
+        std::string(PatchTableV2::kReferenceOxygenPresetHash));
+    expect_throws_config_error(
+        [&]() {
+          (void)PatchTableV2::load_from_json_string(
+              v1_new_hash, yield_c, acid_en, o2_hash, false, true);
+        },
+        "N12b: authentic legacy tables must keep the historical oxygen hash");
+
+    auto strip_iqr_lines = [](std::string text) {
+      std::string out;
+      out.reserve(text.size());
+      std::size_t start = 0;
+      while (start < text.size()) {
+        const std::size_t nl = text.find('\n', start);
+        const std::string_view line(
+            text.data() + start,
+            (nl == std::string::npos ? text.size() : nl) - start);
+        if (line.find("K_inner_iqr_") == std::string_view::npos &&
+            line.find("K_outer_iqr_") == std::string_view::npos) {
+          out.append(line);
+          if (nl != std::string::npos) out.push_back('\n');
+        }
+        if (nl == std::string::npos) break;
+        start = nl + 1;
+      }
+      return out;
+    };
+    std::string v1_optional = strip_iqr_lines(v1_json);
+    v1_optional = replace_all(v1_optional, R"("outer_thickness_um": 30)",
+                              R"("outer_thickness_um": 0)");
+    v1_optional = replace_all(v1_optional, R"("outer_thickness_um": 50)",
+                              R"("outer_thickness_um": 0)");
+    const PatchTableV2 v1_compat = PatchTableV2::load_from_json_string(
+        v1_optional, yield_c, acid_en, o2_hash, false, true);
+    assert(v1_compat.entry_count() == 30);
+    const PatchTableEntryV2 compat_entry = v1_compat.lookup(
+        1.0, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+    assert(compat_entry.outer_thickness_um == 0.0);
 
     // Explicit allow_unverified_legacy=true permits runtime pin override only.
     const PatchTableV2 legacy_pin_ok = PatchTableV2::load_from_json_string(
@@ -588,6 +670,37 @@ void test_ws2a_v2_receptor_kernel_and_unified_w_wash() {
   std::cout << "[PASS] WS2Av2ReceptorKernelAndUnifiedWWash\n";
 }
 
+void test_heldout_zero_mean_and_inv_a2_recompute() {
+  const std::string valid_json = PatchTableV2::make_reference_json_for_tests();
+  const double yield_c = PatchTableV2::kReferenceYieldCarbon;
+  const bool acid_en = PatchTableV2::kReferenceAcidInhibition;
+  const std::string_view o2_hash = PatchTableV2::kReferenceOxygenPresetHash;
+
+  const std::string zero_obs = replace_json_number_after(
+      valid_json, R"("observed_k_micro_per_mm2": {"mean": )", "0.0");
+  expect_throws_config_error(
+      [&]() {
+        (void)PatchTableV2::load_from_json_string(zero_obs, yield_c, acid_en,
+                                                  o2_hash);
+      },
+      "held-out zero observation with a positive prediction must fail");
+
+  const std::size_t crypt_pos = valid_json.find(R"("stratum": "Crypt")");
+  assert(crypt_pos != std::string::npos);
+  std::string crypt_suffix = valid_json.substr(crypt_pos);
+  crypt_suffix = replace_json_number_after(
+      crypt_suffix, R"("k_micro_per_mm2": {"mean": )", "9.0e5");
+  const std::string inverted = valid_json.substr(0, crypt_pos) + crypt_suffix;
+  expect_throws_config_error(
+      [&]() {
+        (void)PatchTableV2::load_from_json_string(inverted, yield_c, acid_en,
+                                                  o2_hash);
+      },
+      "INV-A2 must reject exposed K_micro below Crypt even if the summary passes");
+
+  std::cout << "[PASS] HeldoutZeroMeanAndInvA2Recompute\n";
+}
+
 }  // namespace
 
 int main() {
@@ -597,6 +710,7 @@ int main() {
   test_area_normalization_invariance();
   test_log_linear_interpolation_and_bounds();
   test_ws2a_v2_receptor_kernel_and_unified_w_wash();
+  test_heldout_zero_mean_and_inv_a2_recompute();
   std::cout << "All PatchTableV2 tests passed.\n";
   return 0;
 }

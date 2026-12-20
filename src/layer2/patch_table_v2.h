@@ -211,6 +211,11 @@ class PatchTableV2 {
   // scripts/generate_patch_table_v2_campaign.py.
   static constexpr std::string_view kReferenceOxygenPresetHash =
       "7bfe901346d98657";
+  // Historical 3-regime oxygen provenance pin written by the pre-PR-B1
+  // campaign generator. Legacy v1 tables verify against this hash.
+  static constexpr std::string_view kLegacyV1OxygenPresetHash =
+      "167a92545d662258";
+  static constexpr double kHeldoutZeroAbsTol = 1.0e-12;
 
   PatchTableV2() = default;
 
@@ -341,6 +346,7 @@ class PatchTableV2 {
   [[nodiscard]] std::size_t flat_index(GeometryStratum geom,
                                        OxygenRegime o2,
                                        std::size_t supply_idx) const noexcept;
+  void verify_loaded_inv_a2() const;
 
   PatchTableProvenance provenance_;
   ColicinKernelDefaultsV2 colicin_defaults_;
