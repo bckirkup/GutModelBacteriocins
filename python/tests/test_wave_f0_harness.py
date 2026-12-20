@@ -84,6 +84,7 @@ def _write_clean_flux(
     *,
     clips: list[float] | None = None,
     rationing: float = 0.98,
+    include_funding: bool = True,
 ) -> None:
     nf = grp.create_group("nutrient_flux")
     n = len(SPECIES_LIST)
@@ -92,8 +93,9 @@ def _write_clean_flux(
     nf.create_dataset("boundary_cumulative", data=np.full(n, 1.0e-6, dtype=np.float64))
     nf.create_dataset("gradient_source_cumulative", data=np.zeros(n, dtype=np.float64))
     nf.create_dataset("agent_uptake_cumulative", data=np.full(n, 5.0e-7, dtype=np.float64))
-    nf.create_dataset("delivery_rationing_factor_interval", data=np.full(n, rationing, dtype=np.float64))
-    nf.create_dataset("delivery_rationing_factor_cumulative", data=np.full(n, rationing, dtype=np.float64))
+    if include_funding:
+        nf.create_dataset("delivery_rationing_factor_interval", data=np.full(n, rationing, dtype=np.float64))
+        nf.create_dataset("delivery_rationing_factor_cumulative", data=np.full(n, rationing, dtype=np.float64))
 
 
 def _write_f0_2_h5(
@@ -107,20 +109,24 @@ def _write_f0_2_h5(
     grid_offset: float = 0.0,
     telemetry_offset: float = 0.0,
     termination_code: int = 0,
+    intermediate_steps: tuple[int, ...] = (),
+    empty_grid: bool = False,
 ) -> Path:
     with h5py.File(path, "w") as f:
         prov = f.create_group("run_provenance")
         prov.create_dataset("termination_reason_code", data=np.int32(termination_code))
         summary = f.create_group("summary")
-        for step in (first_step, final_step):
-            sg = summary.create_group(f"step_{step}")
+        for step in sorted({first_step, final_step, *intermediate_steps}):
+            sg = summary.create_group(f"step_{step:06d}")
             sg.create_dataset("time", data=np.float64(step * 60.0))
             sg.create_dataset("step", data=np.int32(step))
             sg.create_dataset("n_total", data=np.int32(n_total))
             sg.create_dataset("n_by_type", data=np.array(n_by_type or [60, 65, 60], dtype=np.int32))
             ev = sg.create_group("events")
             ev.create_dataset("cumulative_divisions", data=np.int32(divisions))
+            ev.create_dataset("cumulative_divisions_by_type", data=np.array([7, 7, 6], dtype=np.int32))
             ev.create_dataset("cumulative_sos_inductions", data=np.int32(5))
+            ev.create_dataset("cumulative_phage_inductions", data=np.int32(2))
             ev.create_dataset("cumulative_prophage_inductions", data=np.int32(3))
             ev.create_dataset("cumulative_mortality_colicin", data=np.int32(7))
             ev.create_dataset("cumulative_mortality_cdi", data=np.int32(0))
@@ -131,6 +137,8 @@ def _write_f0_2_h5(
             ev.create_dataset("cumulative_outflow_boundary", data=np.int32(2))
             ev.create_dataset("cumulative_outflow_dilution", data=np.int32(0))
             ev.create_dataset("cumulative_immigrations", data=np.int32(0))
+            ev.create_dataset("cumulative_conjugation_transfers", data=np.int32(1))
+            ev.create_dataset("cumulative_mutations", data=np.int32(0))
             ev.create_dataset(
                 "cumulative_prophage_nuclease_expected_events",
                 data=np.float64(3.0 + telemetry_offset),
@@ -138,9 +146,10 @@ def _write_f0_2_h5(
             ch = sg.create_group("chem")
             ch.create_dataset("mean_oxygen", data=np.float64(0.01 + telemetry_offset))
             _write_clean_flux(sg)
-        grid = f.create_group("grid").create_group("step_360")
-        grid.create_dataset("oxygen", data=np.full((4, 3, 3), 0.01 + grid_offset, dtype=np.float64))
-        grid.create_dataset("carbon", data=np.full((4, 3, 3), 0.005, dtype=np.float64))
+        grid_step = f.create_group("grid").create_group("step_000360")
+        if not empty_grid:
+            grid_step.create_dataset("oxygen", data=np.full((4, 3, 3), 0.01 + grid_offset, dtype=np.float64))
+            grid_step.create_dataset("carbon", data=np.full((4, 3, 3), 0.005, dtype=np.float64))
     return path
 
 
@@ -156,6 +165,7 @@ def _write_track_d_h5(
     rationing: float = 0.96,
     termination_code: int = 0,
     clips: list[float] | None = None,
+    include_funding: bool = True,
 ) -> Path:
     with h5py.File(path, "w") as f:
         prov = f.create_group("run_provenance")
@@ -174,7 +184,7 @@ def _write_track_d_h5(
             ev.create_dataset("cumulative_mortality_lysis", data=np.int32(lyses))
             ch = sg.create_group("chem")
             ch.create_dataset("mean_carbon", data=np.float64(mean_carbon))
-            _write_clean_flux(sg, clips=clips, rationing=rationing)
+            _write_clean_flux(sg, clips=clips, rationing=rationing, include_funding=include_funding)
     return path
 
 
@@ -286,6 +296,8 @@ def test_f0_2_to_f0_6_config_counts_deltas_and_seed_pairing(tmp_path: Path) -> N
     for arm in f0_2:
         assert arm.config["total_time"] == pytest.approx(21600.0)
         assert arm.config["hdf5"]["schedule"]["grid"] == 60
+        assert arm.config["hdf5"]["schedule"]["grid_species"] == ["all"]
+        assert "hdf5_file" not in arm.config
         expected_restart = arm.metadata["role"] == "sigterm_test"
         assert arm.config["restart"]["enabled"] is expected_restart
 
@@ -316,6 +328,7 @@ def test_f0_2_to_f0_6_config_counts_deltas_and_seed_pairing(tmp_path: Path) -> N
     assert len(f0_5) == 10
     assert [a.seed for a in f0_5] == list(range(20261201, 20261211))
     assert all(a.config["hdf5"]["schedule"]["grid"] == 60 for a in f0_5)
+    assert all("oxygen" in a.config["hdf5"]["schedule"]["grid_species"] for a in f0_5)
 
     f0_6 = build_f0_6_btub_shielding_configs()
     assert len(f0_6) == 10
@@ -572,11 +585,55 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
     assert res_trunc["passed"] is False
     assert res_trunc["restart_truncation_rows"] == 1
 
-    # Realistic two-phase restart (phase1 has step_0..180, resumed continues from step_180..360) passes
-    p1 = _write_f0_2_h5(tmp_path / "phase1.h5", first_step=0, final_step=180)
-    res_two_phase = compare_f0_2_parity(c1, r_trunc, phase1_h5=p1)
+    # Realistic two-phase restart: phase1 covers step_000000..000180 and
+    # resumed starts at step_000240, so their union covers the control cadence.
+    c_two_phase = _write_f0_2_h5(
+        tmp_path / "ctrl_two_phase.h5",
+        intermediate_steps=(60, 120, 180, 240, 300),
+    )
+    p1 = _write_f0_2_h5(
+        tmp_path / "phase1.h5",
+        first_step=0,
+        final_step=180,
+        intermediate_steps=(60, 120),
+    )
+    r_two_phase = _write_f0_2_h5(
+        tmp_path / "res_two_phase.h5",
+        first_step=240,
+        intermediate_steps=(300,),
+    )
+    res_two_phase = compare_f0_2_parity(c_two_phase, r_two_phase, phase1_h5=p1)
     assert res_two_phase["passed"] is True
     assert res_two_phase["restart_truncation_rows"] == 0
+
+    # evaluate_f0_2 forwards a live two-phase 4-tuple through phase1_h5
+    eval_two_phase = evaluate_f0_2(
+        [(20261201, c_two_phase, r_two_phase, p1)],
+        expected_seeds=(20261201,),
+    )
+    assert eval_two_phase["passed"] is True
+
+    # A control summary step absent across phase1 | resumed fails closed
+    c_gap = _write_f0_2_h5(tmp_path / "ctrl_gap.h5", intermediate_steps=(120,))
+    p1_gap = _write_f0_2_h5(tmp_path / "phase1_gap.h5", first_step=0, final_step=60)
+    r_gap = _write_f0_2_h5(tmp_path / "res_gap.h5", first_step=240)
+    eval_gap = evaluate_f0_2(
+        [(20261201, c_gap, r_gap, p1_gap)],
+        expected_seeds=(20261201,),
+    )
+    assert eval_gap["passed"] is False
+    assert any("missing across phase1+resumed" in failure for failure in eval_gap["failures"])
+
+    # Non-3/4 tuple arity is invalid input, not a silent skip
+    with pytest.raises(ValueError, match="arity 3 or 4"):
+        evaluate_f0_2([(20261201, c1)], expected_seeds=(20261201,))
+
+    # Empty /grid/step_* groups on both sides cannot produce a vacuous pass
+    c_empty_grid = _write_f0_2_h5(tmp_path / "ctrl_empty_grid.h5", empty_grid=True)
+    r_empty_grid = _write_f0_2_h5(tmp_path / "res_empty_grid.h5", empty_grid=True)
+    empty_grid_result = compare_f0_2_parity(c_empty_grid, r_empty_grid)
+    assert empty_grid_result["passed"] is False
+    assert any("0 floating-point datasets" in failure for failure in empty_grid_result["failures"])
 
     # Phase-1 config isolation binds --checkpoint-dir and dedicated output HDF5 path
     p1_cfg = build_phase1_config(
@@ -590,6 +647,27 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
     assert p1_cfg["hdf5_file"] == str(tmp_path / "out" / "phase1_output.h5")
 
 
+@pytest.mark.parametrize(
+    "missing_h5_path",
+    [
+        "run_provenance/termination_reason_code",
+        "summary/step_000360/n_total",
+        "summary/step_000360/events/cumulative_phage_inductions",
+        "summary/step_000360/events/cumulative_divisions_by_type",
+        "summary/step_000360/nutrient_flux",
+    ],
+)
+def test_f0_2_parity_missing_required_data_fails_closed(tmp_path: Path, missing_h5_path: str) -> None:
+    ctrl = _write_f0_2_h5(tmp_path / "ctrl_missing.h5")
+    resumed = _write_f0_2_h5(tmp_path / f"res_missing_{missing_h5_path.replace('/', '_')}.h5")
+    with h5py.File(resumed, "r+") as handle:
+        del handle[missing_h5_path]
+
+    result = compare_f0_2_parity(ctrl, resumed)
+    assert result["passed"] is False
+    assert result["failures"]
+
+
 # ---------------------------------------------------------------------------
 # 4. Gate F0-3 Track D convergence evaluator
 # ---------------------------------------------------------------------------
@@ -601,6 +679,9 @@ def _make_f0_3_matrix(
     n_offset_60s: int = 0,
     kill_60s_multiplier: float = 1.0,
     rationing_60s: float = 0.95,
+    include_funding: bool = True,
+    zero_sensitive: bool = False,
+    extinct_after_24h: bool = False,
 ) -> list[tuple[float, float, int, Path]]:
     arms: list[tuple[float, float, int, Path]] = []
     times = [0.0, 86400.0, 172800.0, 216000.0, 259200.0]
@@ -609,19 +690,22 @@ def _make_f0_3_matrix(
             for seed in (20261201, 20261202, 20261203):
                 n_base = 1800 + (n_offset_60s if dt_val > 30.0 else 0)
                 k_delta = round(120 * (kill_60s_multiplier if dt_val > 30.0 else 1.0))
+                sensitive = 0 if (zero_sensitive or extinct_after_24h) else 900
+                initial_sensitive = 0 if zero_sensitive else 60
                 p = _write_track_d_h5(
                     tmp_path / f"f0_3_{d_val}_{int(dt_val)}_{seed}.h5",
                     times_s=times,
                     n_totals=[120, n_base, n_base, n_base, n_base],
                     n_by_type_series=[
-                        [0, 60, 60],
-                        [0, 900, 900],
-                        [0, 900, 900],
-                        [0, 900, 900],
-                        [0, 900, 900],
+                        [0, 60, initial_sensitive],
+                        [0, 900, sensitive],
+                        [0, 900, sensitive],
+                        [0, 900, sensitive],
+                        [0, 900, sensitive],
                     ],
                     colicin_kills=[0, 50, 100, 100 + k_delta // 2, 100 + k_delta],
                     rationing=rationing_60s if dt_val > 30.0 else 0.97,
+                    include_funding=include_funding,
                 )
                 arms.append((d_val, dt_val, seed, p))
     return arms
@@ -654,6 +738,26 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     bad_f_dir.mkdir()
     bad_f = evaluate_f0_3(_make_f0_3_matrix(bad_f_dir, rationing_60s=0.80))
     assert bad_f["passed"] is False
+
+    # Missing funding telemetry is a fail-closed data gap, not an implicit 1.0
+    missing_f_dir = tmp_path / "missing_f"
+    missing_f_dir.mkdir()
+    missing_f = evaluate_f0_3(_make_f0_3_matrix(missing_f_dir, include_funding=False))
+    assert missing_f["passed"] is False
+    assert any("missing funding telemetry" in failure for failure in missing_f["failures"])
+
+    # Documented extinction fallback uses the integrated 0..24h kill rate
+    fallback_dir = tmp_path / "fallback_k"
+    fallback_dir.mkdir()
+    fallback = evaluate_f0_3(_make_f0_3_matrix(fallback_dir, extinct_after_24h=True))
+    assert fallback["passed"] is True
+
+    # Sensitive extinction from t=0 leaves no fallback, so missing kill rates fail closed
+    missing_k_dir = tmp_path / "missing_k"
+    missing_k_dir.mkdir()
+    missing_k = evaluate_f0_3(_make_f0_3_matrix(missing_k_dir, zero_sensitive=True))
+    assert missing_k["passed"] is False
+    assert any("missing kill rate" in failure for failure in missing_k["failures"])
 
 
 # ---------------------------------------------------------------------------
@@ -836,6 +940,22 @@ def test_f0_6_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
         pairs[0][2],
     )
     assert evaluate_f0_6(bad_recon)["passed"] is False
+
+    # Conservation validation is mandatory for every F0-6 HDF5 arm
+    bad_cons = list(pairs)
+    cons_path = _write_f0_6_h5(
+        tmp_path / "bad_conservation.h5",
+        nuc_expected=100.0,
+        inducible_seconds=1.0e7,
+        prophage_expected_total=105.0,
+        prophage_observed=104.0,
+    )
+    with h5py.File(cons_path, "r+") as handle:
+        handle["summary/step_1440/nutrient_flux/reaction_clip_cumulative"][0] = 1.0e-12
+    bad_cons[0] = (seeds[0], cons_path, pairs[0][2])
+    cons_result = evaluate_f0_6(bad_cons)
+    assert cons_result["passed"] is False
+    assert any("reaction_clip_cumulative" in failure for failure in cons_result["failures"])
 
 
 # ---------------------------------------------------------------------------

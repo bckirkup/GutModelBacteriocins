@@ -252,7 +252,7 @@ def test_spec14_generated_json_pins_locked_physics_explicitly(tmp_path: pathlib.
     assert len(inputs) == 2 * len(prepare.SEEDS)
     for input_path in inputs:
         cfg = json.loads(input_path.read_text())
-        expected_oxygen = "tissue_robin_healthy" if input_path.parent.name.startswith("vivo_") else "o2_off"
+        expected_oxygen = "tissue_robin_healthy_dtn" if input_path.parent.name.startswith("vivo_") else "o2_off"
         assert_exact_locked_pins(cfg, expected_oxygen)
 
 

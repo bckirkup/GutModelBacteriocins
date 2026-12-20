@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import h5py
@@ -35,8 +36,22 @@ def test_pr529_crypt_first_audit_slots_match_fixed_seed_vectors() -> None:
         assert all(patch_types[int(slot)] == "crypt" for slot in slots)
 
 
-def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path) -> None:
+def test_prepare_archival_legacy_neumann_preset_fails_closed(tmp_path: Path) -> None:
+    prep = _load("l2_prepare_fail_closed", "experiments/layer2_48h_sweep/prepare.py")
+    with pytest.raises(ValueError, match="legacy Neumann"):
+        prep.generate_manifest(output_dir=tmp_path)
+
+
+def test_prepare_pins_locked_physics_in_all_40_cells(tmp_path: Path, monkeypatch) -> None:
     prep = _load("l2_prepare", "experiments/layer2_48h_sweep/prepare.py")
+    # The archival builder must retain the historical legacy pin for provenance,
+    # but new execution is now correctly fail-closed. Bypass only validation to
+    # regression-test the archived schema shape rather than the launch path.
+    monkeypatch.setattr(
+        sys.modules["campaign_numerics"],
+        "validate_campaign_numerics",
+        lambda cfg, campaign: None,
+    )
     manifest = prep.generate_manifest(output_dir=tmp_path)
     assert manifest["n_seeds"] == 20
     assert manifest["n_cells"] == 40

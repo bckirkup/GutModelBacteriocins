@@ -80,8 +80,8 @@ def test_locked_canary_package_shape_and_operating_points(tmp_path: Path, monkey
         assert cfg["metabolism.acid_inhibition_Ki"] == pytest.approx(2.0)
         assert cfg["layer3.reattach_p0"] == pytest.approx(5.0e-4)
         assert cfg["layer2.bloom_factor"] == pytest.approx(100.0)
-        assert cfg["oxygen.preset"] in {"tissue_robin_healthy", "o2_off"}
-        if cfg["oxygen.preset"] == "tissue_robin_healthy":
+        assert cfg["oxygen.preset"] in {"tissue_robin_healthy_dtn", "o2_off"}
+        if cfg["oxygen.preset"] == "tissue_robin_healthy_dtn":
             assert cfg.get("oxygen.vbf_sink") != 0.0
         assert cfg["total_time"] == pytest.approx(86400.0)
 

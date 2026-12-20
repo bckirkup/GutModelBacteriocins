@@ -12,7 +12,7 @@ LOCKED_PHYSICS_PINS: dict[str, Any] = {
     "layer2.bloom_factor": 100.0,
 }
 
-VIVO_OXYGEN_PRESET = "tissue_robin_healthy"
+VIVO_OXYGEN_PRESET = "tissue_robin_healthy_dtn"
 VITRO_OXYGEN_PRESET = "o2_off"
 OXYGEN_PRESET_KEY = "oxygen.preset"
 
@@ -22,7 +22,7 @@ def apply_locked_physics_pins(cfg: dict[str, Any], *, physical_regime: str) -> N
     if physical_regime == "vivo":
         cfg[OXYGEN_PRESET_KEY] = VIVO_OXYGEN_PRESET
         # The mechanistic monoxenic templates zero VBF continuum coefficients.
-        # The healthy Robin preset's oxygen sink is not only modeled-VBF uptake:
+        # The healthy DtN Robin preset's oxygen sink is not only modeled-VBF uptake:
         # it is the effective epithelial/mucosal scavenging aggregate required
         # for the canonical attenuation envelope, so a zero template override
         # must not silently defeat the named preset.

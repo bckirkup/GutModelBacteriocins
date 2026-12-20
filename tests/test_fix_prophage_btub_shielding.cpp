@@ -304,7 +304,8 @@ void GroupB_FepA_SiderophoreCompetition() {
 }
 
 std::pair<Real, Real> eval_cross_induction_rate(
-    Real b12_conc, Real source_rate, Real btuB_expr, bool with_immunity) {
+    Real b12_conc, Real source_rate, Real btuB_expr, bool with_immunity,
+    bool pore_forming_immunity = false) {
   SimulationConfig cfg = make_unit_base_config(9313);
   cfg.fixes.bacteriocin.sos_basal_rate = 0.0;
   cfg.fixes.bacteriocin.sos_lysis_prob = 0.0;
@@ -317,7 +318,9 @@ std::pair<Real, Real> eval_cross_induction_rate(
   Agent a = make_center_agent(sim, 1, false);
   a.receptor_expr[static_cast<size_t>(to_underlying(ReceptorType::BtuB))] = btuB_expr;
   if (with_immunity) {
-    BICluster imm = PlasmidLibrary::colicin_E2();
+    BICluster imm = pore_forming_immunity
+        ? PlasmidLibrary::colicin_E1()
+        : PlasmidLibrary::colicin_E2();
     imm.immunity_binding_affinity = 0.25;
     a.genome.bi_loci.push_back(imm);
   }
@@ -342,7 +345,11 @@ void FixBacteriocin_CrossInduction_BtuBShielded() {
   BacteriocinConfig default_bcfg;
   assert(std::abs(default_bcfg.sos_cross_induction_rate_per_occ - 5.0e-4) <= 1.0e-18);
 
-  const auto& eval_cross_rate = eval_cross_induction_rate;
+  const auto eval_cross_rate = [](Real b12, Real source_rate, Real btuB_expr,
+                                  bool with_immunity) {
+    return eval_cross_induction_rate(
+        b12, source_rate, btuB_expr, with_immunity, false);
+  };
 
   // Sub-Kd regime: slope ~ 5.0e-4 / 5.0e-7 = 1.0e3 s^-1/(mol/m^3) when B12 = 0
   const auto [c_low, r_low] = eval_cross_rate(0.0, 1.0e-25, 1.0, false);
@@ -374,6 +381,14 @@ void FixBacteriocin_CrossInduction_BtuBShielded() {
   const Real expected_imm_factor =
       InputParser::default_config().fixes.receptor.immunity_factor * 0.25;
   assert(std::abs(r_imm - r_zero_b12 * expected_imm_factor) <= 1.0e-15);
+
+  // Nuclease cross-induction must ignore pore-forming ColE1 immunity exactly as
+  // FixProphage does; only nuclease immunity shields a nuclease damage signal.
+  const auto [c_pore_imm, r_pore_imm] = eval_cross_induction_rate(
+      0.0, 1.0e-21, 1.0, true, true);
+  assert(c_pore_imm > 0.0);
+  assert(std::abs(c_pore_imm - c_mod) <= 1.0e-15 * std::max(1.0, c_mod));
+  assert(std::abs(r_pore_imm - r_zero_b12) <= 1.0e-15);
 
   std::cout << "  FixBacteriocin_CrossInduction_BtuBShielded: PASSED (attenuation="
             << attenuation * 100.0 << "%)\n";

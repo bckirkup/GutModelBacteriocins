@@ -1428,93 +1428,10 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
       == static_cast<size_t>(chem_.num_species())) {
     chem_.flux_accounting() = snap.metadata.flux_accounting;
     auto& flux = chem_.flux_accounting();
+    flux.resize_species_arrays(static_cast<size_t>(chem_.num_species()));
     // A closed restart closes the current reporting window at write time.
     // Restore cumulative totals, but never reopen that already-closed window.
-    std::ranges::fill(flux.boundary_interval, 0.0);
-    std::ranges::fill(flux.boundary_step, 0.0);
-    std::ranges::fill(flux.gradient_source_interval, 0.0);
-    std::ranges::fill(flux.gradient_source_step, 0.0);
-    std::ranges::fill(flux.vbf_source_interval, 0.0);
-    std::ranges::fill(flux.vbf_source_step, 0.0);
-    std::ranges::fill(flux.vbf_source_last_step, 0.0);
-    std::ranges::fill(flux.vbf_sink_interval, 0.0);
-    std::ranges::fill(flux.agent_uptake_interval, 0.0);
-    std::ranges::fill(flux.agent_uptake_step, 0.0);
-    std::ranges::fill(flux.maintenance_interval, 0.0);
-    std::ranges::fill(flux.maintenance_step, 0.0);
-    std::ranges::fill(flux.maintenance_shortfall_interval, 0.0);
-    std::ranges::fill(flux.maintenance_shortfall_step, 0.0);
-    std::ranges::fill(flux.maintenance_limited_agents_interval, 0.0);
-    std::ranges::fill(flux.maintenance_limited_agents_step, 0.0);
-    std::ranges::fill(flux.uptake_demand_interval, 0.0);
-    std::ranges::fill(flux.uptake_demand_step, 0.0);
-    std::ranges::fill(flux.uptake_shortfall_interval, 0.0);
-    std::ranges::fill(flux.uptake_shortfall_step, 0.0);
-    std::ranges::fill(flux.uptake_limited_interval, 0.0);
-    std::ranges::fill(flux.uptake_limited_step, 0.0);
-    std::ranges::fill(flux.reaction_clip_step, 0.0);
-    const auto species_count = static_cast<size_t>(chem_.num_species());
-    const auto ensure_sized = [species_count](std::vector<Real>& values) {
-      if (values.size() != species_count) values.assign(species_count, 0.0);
-    };
-    ensure_sized(flux.uptake_demand_interval);
-    ensure_sized(flux.gradient_source_interval);
-    ensure_sized(flux.gradient_source_step);
-    ensure_sized(flux.vbf_source_step);
-    ensure_sized(flux.vbf_source_last_step);
-    ensure_sized(flux.gradient_source_cumulative);
-    ensure_sized(flux.uptake_demand_step);
-    ensure_sized(flux.uptake_demand_cumulative);
-    ensure_sized(flux.uptake_shortfall_interval);
-    ensure_sized(flux.uptake_shortfall_step);
-    ensure_sized(flux.uptake_shortfall_cumulative);
-    ensure_sized(flux.uptake_limited_interval);
-    ensure_sized(flux.uptake_limited_step);
-    ensure_sized(flux.uptake_limited_cumulative);
-    ensure_sized(flux.delivery_reduction_interval);
-    ensure_sized(flux.delivery_reduction_step);
-    ensure_sized(flux.delivery_reduction_cumulative);
-    ensure_sized(flux.delivery_retry_events_interval);
-    ensure_sized(flux.delivery_retry_events_step);
-    ensure_sized(flux.delivery_retry_events_cumulative);
-    if (flux.delivery_rationing_factor_interval.size()
-        != species_count) {
-      flux.delivery_rationing_factor_interval.assign(species_count, 1.0);
-    }
-    if (flux.delivery_rationing_factor_step.size() != species_count) {
-      flux.delivery_rationing_factor_step.assign(species_count, 1.0);
-    }
-    if (flux.delivery_rationing_factor_cumulative.size()
-        != species_count) {
-      flux.delivery_rationing_factor_cumulative.assign(species_count, 1.0);
-    }
-    ensure_sized(flux.delivery_infeasible_interval);
-    ensure_sized(flux.delivery_infeasible_step);
-    ensure_sized(flux.delivery_infeasible_cumulative);
-    ensure_sized(flux.agent_uptake_last_step);
-    ensure_sized(flux.uptake_demand_last_step);
-    ensure_sized(flux.reaction_clip_last_step);
-    ensure_sized(flux.maintenance_interval);
-    ensure_sized(flux.maintenance_step);
-    ensure_sized(flux.maintenance_last_step);
-    ensure_sized(flux.maintenance_shortfall_last_step);
-    ensure_sized(flux.maintenance_cumulative);
-    ensure_sized(flux.maintenance_shortfall_interval);
-    ensure_sized(flux.maintenance_shortfall_step);
-    ensure_sized(flux.maintenance_shortfall_cumulative);
-    ensure_sized(flux.maintenance_limited_agents_interval);
-    ensure_sized(flux.maintenance_limited_agents_step);
-    ensure_sized(flux.maintenance_limited_agents_cumulative);
-    if (flux.reaction_clip_interval.size()
-        != static_cast<size_t>(chem_.num_species())) {
-      flux.reaction_clip_interval.assign(
-          static_cast<size_t>(chem_.num_species()), 0.0);
-    }
-    if (flux.reaction_clip_cumulative.size()
-        != static_cast<size_t>(chem_.num_species())) {
-      flux.reaction_clip_cumulative.assign(
-          static_cast<size_t>(chem_.num_species()), 0.0);
-    }
+    flux.reset_open_reporting_window();
   }
   event_ledger_.window_start_step = snap.metadata.event_window_end_step > 0
       ? snap.metadata.event_window_end_step + 1

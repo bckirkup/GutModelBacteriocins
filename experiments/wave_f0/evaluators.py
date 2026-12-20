@@ -171,7 +171,7 @@ def evaluate_f0_1(
 
 
 def evaluate_f0_2(
-    pairs: list[tuple[int, str | Path, str | Path]],
+    pairs: list[tuple[Any, ...]],
     *,
     expected_seeds: tuple[int, ...] = (20261201, 20261202),
     rel_l2_tol: float = 1.0e-12,
@@ -181,10 +181,22 @@ def evaluate_f0_2(
     pair_results: list[dict[str, Any]] = []
     seen_seeds: set[int] = set()
 
-    for seed, ctrl_h5, resumed_h5 in pairs:
-        seen_seeds.add(seed)
-        res = compare_f0_2_parity(ctrl_h5, resumed_h5, rel_l2_tol=rel_l2_tol)
-        res["seed"] = seed
+    for pair in pairs:
+        if len(pair) == 3:
+            seed, ctrl_h5, resumed_h5 = pair
+            phase1_h5 = None
+        elif len(pair) == 4:
+            seed, ctrl_h5, resumed_h5, phase1_h5 = pair
+        else:
+            raise ValueError(f"F0-2 pair tuples must have arity 3 or 4, got {len(pair)}")
+        seen_seeds.add(int(seed))
+        res = compare_f0_2_parity(
+            ctrl_h5,
+            resumed_h5,
+            phase1_h5=phase1_h5,
+            rel_l2_tol=rel_l2_tol,
+        )
+        res["seed"] = int(seed)
         pair_results.append(res)
         if not res["passed"]:
             failures.append(f"seed {seed}: {'; '.join(res['failures'])}")
@@ -219,8 +231,13 @@ def _read_termination_code(handle: h5py.File) -> int:
     return int(np.array(handle["run_provenance"]["termination_reason_code"]).item())
 
 
-def _extract_step_funding_min(grp: h5py.Group) -> float:
-    funding_min = 1.0
+def _extract_step_funding_min(grp: h5py.Group) -> float | None:
+    funding_min: float | None = None
+
+    def observe(value: float) -> None:
+        nonlocal funding_min
+        funding_min = value if funding_min is None else min(funding_min, value)
+
     flux = grp.get("nutrient_flux")
     if flux is not None:
         for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
@@ -229,12 +246,12 @@ def _extract_step_funding_min(grp: h5py.Group) -> float:
             vals = np.asarray(flux[key][()], dtype=np.float64)
             finite = vals[np.isfinite(vals)]
             if finite.size > 0:
-                funding_min = min(funding_min, float(np.min(finite)))
+                observe(float(np.min(finite)))
     delivery = grp.get("delivery")
     if delivery is not None and "funding_scale" in delivery:
         f_val = float(np.array(delivery["funding_scale"]).item())
         if math.isfinite(f_val):
-            funding_min = min(funding_min, f_val)
+            observe(f_val)
     return funding_min
 
 
@@ -324,8 +341,15 @@ def _evaluate_f0_3_single_arm(
     else:
         n_star = float(np.mean([r["n_total"] for r in steady]))
         r_kill = _compute_window_kill_rate(rows, F0_3_STEADY_START_S, F0_3_STEADY_END_S)
+        missing_funding_steps = [r["step"] for r in steady if r["min_funding_scale"] is None]
+        if missing_funding_steps:
+            failures.append(
+                "missing funding telemetry in steady-state window at step(s) "
+                + str(missing_funding_steps[:5])
+            )
     r_kill_0_24 = _compute_window_kill_rate(rows, 0.0, 86400.0)
-    min_funding = min((r["min_funding_scale"] for r in rows), default=math.nan)
+    funding_values = [r["min_funding_scale"] for r in rows if r["min_funding_scale"] is not None]
+    min_funding = min(funding_values, default=math.nan)
 
     return {
         "dilution_per_h": d_per_h,
@@ -355,11 +379,12 @@ def _aggregate_f0_3_cells(arm_rows: list[dict[str, Any]]) -> dict[tuple[float, f
     for key, grp in cells.items():
         r_kills = [r["r_kill_per_h"] for r in grp if r["r_kill_per_h"] is not None]
         r_fallback = [r["r_kill_0_24_per_h"] for r in grp if r["r_kill_0_24_per_h"] is not None]
+        funding_values = [r["min_funding_scale"] for r in grp if r["min_funding_scale"] is not None]
         cell_stats[key] = {
             "n_star_mean": float(np.mean([r["n_star"] for r in grp])),
             "r_kill_mean": float(np.mean(r_kills)) if r_kills else None,
             "r_kill_0_24_mean": float(np.mean(r_fallback)) if r_fallback else None,
-            "min_funding_scale": float(min(r["min_funding_scale"] for r in grp)),
+            "min_funding_scale": float(min(funding_values)) if funding_values else math.nan,
         }
     return cell_stats
 
@@ -387,6 +412,10 @@ def _evaluate_f0_3_dilution_triad(
     k60 = c60["r_kill_mean"] if c60["r_kill_mean"] is not None else c60["r_kill_0_24_mean"]
     k_drift_60 = _relative_drift(k60, ref_k, 1.0e-12) if (ref_k is not None and k60 is not None) else None
     k_drift_15 = _relative_drift(k15, ref_k, 1.0e-12) if (ref_k is not None and k15 is not None) else None
+    if k_drift_60 is None:
+        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=60s")
+    if k_drift_15 is None:
+        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=15s")
 
     summary = {
         "n_star_drift_60_vs_5": n_drift_60,
@@ -736,6 +765,7 @@ def evaluate_f0_5(
 
 def _extract_f0_6_arm_telemetry(h5_path: str | Path) -> dict[str, float]:
     path = validate_input_path(h5_path)
+    validate_hdf5_species_conservation(path)
     with h5py.File(path, "r") as handle:
         term = _read_termination_code(handle)
         if "summary" not in handle:
@@ -855,8 +885,12 @@ def evaluate_f0_6(
 
     for seed, path_1pm, path_1um in pairs:
         seen_seeds.add(seed)
-        low = _extract_f0_6_arm_telemetry(path_1pm)
-        high = _extract_f0_6_arm_telemetry(path_1um)
+        try:
+            low = _extract_f0_6_arm_telemetry(path_1pm)
+            high = _extract_f0_6_arm_telemetry(path_1um)
+        except ValueError as exc:
+            failures.append(f"seed {seed}: {exc}")
+            continue
         row, silent, pair_fails = _evaluate_f0_6_pair(seed, low, high)
         pair_rows.append(row)
         silent_zero_hazard_arms += silent

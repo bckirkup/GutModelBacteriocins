@@ -7,17 +7,33 @@ workflow_file="${repo_root}/.github/workflows/ci.yml"
 
 mapfile -t gpu_tests < <(
   awk '
-    /gutibm_add_test\(/ && /LABELS "[^"]*gpu/ {
+    function first_token(text, value) {
+      value = text
+      sub(/^[[:space:]]+/, "", value)
+      sub(/[^A-Za-z0-9_].*/, "", value)
+      return value
+    }
+    /gutibm_add_test\(/ {
+      in_add_test = 1
       line = $0
       sub(/.*gutibm_add_test\(/, "", line)
-      sub(/[^A-Za-z0-9_].*/, "", line)
-      print line
+      add_test_name = first_token(line)
+      add_test_body = line
+    }
+    in_add_test && !/gutibm_add_test\(/ {
+      add_test_body = add_test_body " " $0
+    }
+    in_add_test && add_test_body ~ /LABELS[[:space:]]+"[^"]*gpu/ {
+      print add_test_name
+      in_add_test = 0
+    }
+    in_add_test && $0 ~ /^[[:space:]]*\)/ {
+      in_add_test = 0
     }
     /set_tests_properties\(/ {
       line = $0
       sub(/.*set_tests_properties\(/, "", line)
-      sub(/[^A-Za-z0-9_].*/, "", line)
-      property_name = line
+      property_name = first_token(line)
       in_properties = 1
     }
     in_properties && /LABELS "[^"]*gpu/ {

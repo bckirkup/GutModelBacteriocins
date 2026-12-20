@@ -2,7 +2,10 @@
 #
 # This diagnostic image intentionally keeps the CUDA build tree and uses the
 # CUDA development base at runtime so ctest can execute every GPU-labelled
-# target. Pass GPU_TARGETS from the explicit cuda-compile target list in
+# target. F0-1 ctest execution uses this image; the paired 50-step vivo_core
+# timing benchmark runs the production archival image built from deploy/aws/Dockerfile
+# because this diagnostic image builds GPU test targets but not the gut_ibm binary.
+# Pass GPU_TARGETS from the explicit cuda-compile target list in
 # .github/workflows/ci.yml rather than maintaining a second list here.
 
 ARG CUDA_VERSION=12.4.1
@@ -39,6 +42,8 @@ COPY examples ./examples
 COPY experiments/multiscale_diagnostics/multiscale_diagnostics.cpp ./experiments/multiscale_diagnostics/multiscale_diagnostics.cpp
 COPY experiments/advisory_cycle1_phase1/advisory_phase1.cpp ./experiments/advisory_cycle1_phase1/advisory_phase1.cpp
 
+# Intentionally do not append gut_ibm here: F0-1 timing uses the paired archival
+# production image so device-test diagnostics and production timing remain separated.
 RUN test -n "${GPU_TARGETS}" \
  && CC=gcc-13 CXX=g++-13 cmake -B build \
       -DCMAKE_BUILD_TYPE=Release \

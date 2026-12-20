@@ -59,6 +59,7 @@ DEFAULT_MID_STEP_DELAY_S = 10.0
 INTEGER_EVENT_KEYS: tuple[str, ...] = (
     "cumulative_divisions",
     "cumulative_sos_inductions",
+    "cumulative_phage_inductions",
     "cumulative_prophage_inductions",
     "cumulative_mortality_colicin",
     "cumulative_mortality_cdi",
@@ -69,6 +70,12 @@ INTEGER_EVENT_KEYS: tuple[str, ...] = (
     "cumulative_outflow_boundary",
     "cumulative_outflow_dilution",
     "cumulative_immigrations",
+    "cumulative_conjugation_transfers",
+    "cumulative_mutations",
+)
+
+INTEGER_ARRAY_EVENT_KEYS: tuple[str, ...] = (
+    "cumulative_divisions_by_type",
 )
 
 REMOVAL_LEDGER_KEYS: tuple[str, ...] = (
@@ -279,13 +286,17 @@ def _compare_agent_counts(
     test_summary: h5py.Group,
 ) -> list[str]:
     diffs: list[str] = []
-    if "n_total" in ctrl_summary and "n_total" in test_summary:
+    if "n_total" not in ctrl_summary or "n_total" not in test_summary:
+        diffs.append("missing n_total in control or resumed final summary")
+    else:
         c_val = _read_int_scalar(ctrl_summary, "n_total")
         t_val = _read_int_scalar(test_summary, "n_total")
         if c_val != t_val:
             diffs.append(f"n_total: control={c_val} != resumed={t_val}")
 
-    if "n_by_type" in ctrl_summary and "n_by_type" in test_summary:
+    if "n_by_type" not in ctrl_summary or "n_by_type" not in test_summary:
+        diffs.append("missing n_by_type in control or resumed final summary")
+    else:
         c_vec = np.asarray(ctrl_summary["n_by_type"][()], dtype=np.int64)
         t_vec = np.asarray(test_summary["n_by_type"][()], dtype=np.int64)
         if c_vec.shape != t_vec.shape or not np.array_equal(c_vec, t_vec):
@@ -301,6 +312,40 @@ def _compute_ledger_residual(summary_grp: h5py.Group, events_grp: h5py.Group) ->
     return n_final - (divs + imms - removals)
 
 
+def _compare_scalar_event_counters(
+    ctrl_events: h5py.Group,
+    test_events: h5py.Group,
+) -> list[str]:
+    diffs: list[str] = []
+    for key in INTEGER_EVENT_KEYS:
+        if key not in ctrl_events or key not in test_events:
+            diffs.append(f"missing events/{key} in control or resumed final summary")
+            continue
+        c_val = _read_int_scalar(ctrl_events, key)
+        t_val = _read_int_scalar(test_events, key)
+        if c_val != t_val:
+            diffs.append(f"events/{key}: control={c_val} != resumed={t_val}")
+    return diffs
+
+
+def _compare_array_event_counters(
+    ctrl_events: h5py.Group,
+    test_events: h5py.Group,
+) -> list[str]:
+    diffs: list[str] = []
+    for key in INTEGER_ARRAY_EVENT_KEYS:
+        if key not in ctrl_events or key not in test_events:
+            diffs.append(f"missing events/{key} in control or resumed final summary")
+            continue
+        c_vec = np.asarray(ctrl_events[key][()], dtype=np.int64)
+        t_vec = np.asarray(test_events[key][()], dtype=np.int64)
+        if c_vec.shape != t_vec.shape or not np.array_equal(c_vec, t_vec):
+            diffs.append(
+                f"events/{key} mismatch: control={c_vec.tolist()} != resumed={t_vec.tolist()}"
+            )
+    return diffs
+
+
 def _compare_integer_state(
     ctrl_summary: h5py.Group,
     test_summary: h5py.Group,
@@ -314,12 +359,8 @@ def _compare_integer_state(
         diffs.append("missing /summary/<final>/events group")
         return diffs, ledger_residuals
 
-    for key in INTEGER_EVENT_KEYS:
-        if key in ctrl_events and key in test_events:
-            c_val = _read_int_scalar(ctrl_events, key)
-            t_val = _read_int_scalar(test_events, key)
-            if c_val != t_val:
-                diffs.append(f"events/{key}: control={c_val} != resumed={t_val}")
+    diffs.extend(_compare_scalar_event_counters(ctrl_events, test_events))
+    diffs.extend(_compare_array_event_counters(ctrl_events, test_events))
 
     ledger_residuals["control"] = _compute_ledger_residual(ctrl_summary, ctrl_events)
     ledger_residuals["resumed"] = _compute_ledger_residual(test_summary, test_events)
@@ -336,24 +377,33 @@ def _compare_continuous_group(
     test_grp: h5py.Group,
     prefix: str,
     rel_l2_tol: float,
-) -> tuple[float, list[str]]:
+) -> tuple[float, list[str], int]:
     max_err = 0.0
     violations: list[str] = []
-    for key in sorted(ctrl_grp.keys()):
-        if key not in test_grp:
-            violations.append(f"missing {prefix}/{key} in resumed output")
-            continue
+    compared_datasets = 0
+    ctrl_keys = set(ctrl_grp.keys())
+    test_keys = set(test_grp.keys())
+    for key in sorted(ctrl_keys - test_keys):
+        violations.append(f"missing {prefix}/{key} in resumed output")
+    for key in sorted(test_keys - ctrl_keys):
+        violations.append(f"unexpected extra {prefix}/{key} in resumed output")
+    for key in sorted(ctrl_keys & test_keys):
         c_item = ctrl_grp[key]
         t_item = test_grp[key]
         if not isinstance(c_item, h5py.Dataset) or not isinstance(t_item, h5py.Dataset):
             continue
         if not np.issubdtype(c_item.dtype, np.floating):
             continue
-        err = _relative_l2(c_item[()], t_item[()])
+        try:
+            err = _relative_l2(c_item[()], t_item[()])
+        except ValueError as exc:
+            violations.append(f"{prefix}/{key}: {exc}")
+            continue
+        compared_datasets += 1
         max_err = max(max_err, err)
         if err > rel_l2_tol:
             violations.append(f"{prefix}/{key}: rel_l2={err:.3e} > {rel_l2_tol:.3e}")
-    return max_err, violations
+    return max_err, violations, compared_datasets
 
 
 def _compare_telemetry_subgroups(
@@ -365,12 +415,14 @@ def _compare_telemetry_subgroups(
     max_err = 0.0
     violations: list[str] = []
     for sub in ("chem", "events", "nutrient_flux"):
-        if sub in ctrl_final and sub in test_final:
-            err, sub_viol = _compare_continuous_group(
-                ctrl_final[sub], test_final[sub], f"summary/{step_name}/{sub}", rel_l2_tol
-            )
-            max_err = max(max_err, err)
-            violations.extend(sub_viol)
+        if sub not in ctrl_final or sub not in test_final:
+            violations.append(f"missing required summary/{step_name}/{sub} group in control or resumed output")
+            continue
+        err, sub_viol, _ = _compare_continuous_group(
+            ctrl_final[sub], test_final[sub], f"summary/{step_name}/{sub}", rel_l2_tol
+        )
+        max_err = max(max_err, err)
+        violations.extend(sub_viol)
     return max_err, violations
 
 
@@ -385,19 +437,24 @@ def _compare_final_grids(
     test_grid_steps = _sorted_step_names(test["grid"])
     if not ctrl_grid_steps or not test_grid_steps:
         return 0.0, ["empty /grid group in control or resumed HDF5"]
-    return _compare_continuous_group(
+    max_err, violations, compared_datasets = _compare_continuous_group(
         ctrl["grid"][ctrl_grid_steps[-1]],
         test["grid"][test_grid_steps[-1]],
         f"grid/{ctrl_grid_steps[-1]}",
         rel_l2_tol,
     )
+    if compared_datasets == 0:
+        violations.append("final grid parity compared 0 floating-point datasets")
+    return max_err, violations
 
 
 def _check_terminations(ctrl: h5py.File, test: h5py.File) -> list[str]:
     failures: list[str] = []
     for label, handle in (("control", ctrl), ("resumed", test)):
         term = _read_provenance_termination(handle)
-        if term is not None and term != 0:
+        if term is None:
+            failures.append(f"missing {label} /run_provenance/termination_reason_code")
+        elif term != 0:
             failures.append(f"{label} termination_reason_code={term} (expected 0)")
     return failures
 

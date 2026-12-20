@@ -12,6 +12,8 @@ import types
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[2]
 DIAG_DIR = REPO / "experiments" / "multiscale_diagnostics"
 SCRIPT = DIAG_DIR / "run_multiscale_diagnostics.py"
@@ -323,8 +325,27 @@ def test_locked_physics_pins_and_local_cpu_provenance() -> None:
     assert set(execution["binary_git_shas_observed"]) == {module.BASELINE_SHA}
 
 
-def test_generated_config_builders_pin_locked_physics_and_numerics() -> None:
+def test_archival_legacy_neumann_presets_fail_closed() -> None:
     module = load_module()
+    with pytest.raises(ValueError, match="legacy Neumann"):
+        module.probe2_config(
+            carbon_boundary=5.0e-4,
+            dilution_per_h=0.10,
+            horizon_h=24.0,
+            run_id="schema_test",
+        )
+
+
+def test_generated_config_builders_pin_locked_physics_and_numerics(monkeypatch) -> None:
+    module = load_module()
+    # The archival builder must retain the historical legacy pin for provenance,
+    # but new execution is now correctly fail-closed. Bypass only validation to
+    # regression-test the archived schema shape rather than the launch path.
+    monkeypatch.setattr(
+        sys.modules["campaign_numerics"],
+        "validate_campaign_numerics",
+        lambda cfg, campaign: None,
+    )
     p1_job = module.probe1_ladder_jobs({s: [module.PRIMARY_SEED] for s in module.PATCH_TABLE_SUPPLY})[0]
     configs = {
         "probe1": module.probe1_job_config(p1_job),

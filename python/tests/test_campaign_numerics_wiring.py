@@ -54,6 +54,30 @@ def test_campaign_numerics_pin_and_fail_closed_validation() -> None:
         with pytest.raises(ValueError, match="tissue_robin_healthy_legacy_neumann"):
             cn.pin_and_validate_campaign_numerics(bad_legacy, "unit_test_legacy_o2")
 
+    # Every legacy Neumann alias exported by src/io/oxygen_presets.h is blocked.
+    for legacy_alias in (
+        "tissue_robin_healthy_legacy_neumann",
+        "tissue_robin_healthy",
+        "tissue_robin_healthy_150um",
+        "tissue_robin_inflamed",
+    ):
+        with pytest.raises(ValueError, match=legacy_alias):
+            cn.pin_and_validate_campaign_numerics(
+                {"oxygen.preset": legacy_alias},
+                f"unit_test_legacy_o2_{legacy_alias}",
+            )
+
+    # The three matched DtN successors remain admissible campaign presets.
+    for dtn_alias in (
+        "tissue_robin_healthy_dtn",
+        "tissue_robin_antibiotic_dtn",
+        "tissue_robin_inflamed_dtn",
+    ):
+        cn.pin_and_validate_campaign_numerics(
+            {"oxygen.preset": dtn_alias},
+            f"unit_test_dtn_o2_{dtn_alias}",
+        )
+
 
 def test_layer23_drivers_emit_valid_campaign_numerics() -> None:
     cn = _load_module("campaign_numerics_check", "experiments/campaign_numerics.py")
