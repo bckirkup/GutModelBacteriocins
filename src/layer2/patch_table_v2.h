@@ -1,7 +1,9 @@
 /* -----------------------------------------------------------------------
-   GutIBM – Multiscale Redesign Track A (Option B, PR-A2):
-   PatchTableV2 locked-physics 3D area-normalized surrogate & Track-C
-   receptor-competitive + Hill colicin kernel.
+   GutIBM – Multiscale Redesign Stage 1 (PR-B1):
+   PatchTableV2 INTERFACES_V2 Schema v2 (format_version=4) loader,
+   4 Stage 0 DtN oxygen regimes, 3 strata, KnotStat Monte Carlo uncertainty
+   propagation, unified C^1 mucus weights, and quarantined JSON-injected
+   T_unit_patch.
 
    Replaces legacy 1D volume-scaled PatchTable (#314) for Option B without
    modifying legacy src/layer2/patch_table.{h,cpp}.
@@ -10,9 +12,13 @@
 #ifndef GUTIBM_LAYER2_PATCH_TABLE_V2_H
 #define GUTIBM_LAYER2_PATCH_TABLE_V2_H
 
+#include "interfaces_v2.h"
+
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,14 +29,19 @@ namespace gutibm::layer2 {
 enum class OxygenRegime : uint8_t {
   Anoxic = 0,
   TissueRobinHealthy = 1,
-  TissueRobinInflamed = 2,
-  Count = 3
+  TissueRobinAntibiotic = 2,
+  TissueRobinInflamed = 3,
+  Count = 4
 };
 
 enum class GeometryStratum : uint8_t {
-  CecalCrypt60um = 0,
-  DistalDualZone150um = 1,
-  Count = 2
+  Crypt = 0,
+  ExposedProximal = 1,
+  ExposedDistal = 2,
+  Count = 3,
+  // Legacy v1 compatibility aliases (same underlying slots).
+  CecalCrypt60um = Crypt,
+  DistalDualZone150um = ExposedDistal,
 };
 
 enum class ReceptorType : uint8_t {
@@ -53,6 +64,40 @@ enum class ReceptorType : uint8_t {
     std::string_view name) noexcept;
 [[nodiscard]] std::string_view to_string(ReceptorType receptor) noexcept;
 
+struct KnotStat {
+  double mean = 0.0;
+  double sd = 0.0;
+  int n = 0;
+  double cv = 0.0;
+  double ci95_rel_half_width_pct = 0.0;
+};
+
+struct ValidationKnotV2 {
+  GeometryStratum stratum = GeometryStratum::ExposedProximal;
+  OxygenRegime oxygen_regime = OxygenRegime::TissueRobinHealthy;
+  double supply_mult = 0.0;
+  int n_seeds = 0;
+  KnotStat observed_k_micro_per_mm2;
+  double interpolated_k_micro_per_mm2 = 0.0;
+  double k_rel_err_pct = 0.0;
+  KnotStat observed_mu_gross_per_s;
+  double interpolated_mu_gross_per_s = 0.0;
+  double mu_rel_err_pct = 0.0;
+  bool pass_interpolation_gate = false;
+};
+
+struct UncertaintyPropagationV2 {
+  std::string mode = "layer3_monte_carlo_knot_sampling";
+  std::string sampling_distribution = "lognormal_moment_matched";
+  int base_seeds_per_knot = 10;
+  double cv_escalation_threshold = 0.21;
+  double target_ci95_rel_half_width_pct = 15.0;
+  int escalated_seeds_min = 14;
+  int escalated_seeds_cv25_recommended = 15;
+  int min_layer3_mc_replicates = 50;
+  bool require_per_knot_mean_sd_n = true;
+};
+
 struct ReceptorKernelParams {
   double kd_tox_mol_m3 = 0.0;
   double kd_lig_mol_m3 = 0.0;
@@ -62,23 +107,32 @@ struct ReceptorKernelParams {
 
 struct PatchTableProvenance {
   std::string schema_version;
+  int format_version = 4;
+  std::string contract_id;
   std::string git_sha;
-  double yield_carbon_mol_per_kg = 0.0;
+  std::string binary_platform;
+  std::string ecr_archival_tag;
+  std::string oxygen_preset_name;
+  double yield_carbon_mol_per_kg = 3.18;
   bool acid_inhibition_enabled = false;
-  double acid_inhibition_Ki_mM = 0.0;
+  bool has_acid_inhibition_enabled = false;
+  double acid_inhibition_Ki_mM = 2.0;
   double grid_dx_m = 4.0e-6;
   double bio_dt_s = 60.0;
   double calibration_horizon_s = 86400.0;
-  int seeds_per_point = 5;
+  int seeds_per_point = 10;
   std::string oxygen_preset_hash;
   int max_negative_o2_excursions = 0;
+  double max_all_species_clip_to_flux_ratio = 0.0;
+  bool wave_f0_signed_pass = false;
   std::string created_utc;
+  bool is_legacy_v1 = false;
 };
 
 struct PatchTableEntryV2 {
   double supply_mult = 1.0;
   OxygenRegime oxygen_regime = OxygenRegime::TissueRobinHealthy;
-  GeometryStratum geometry_stratum = GeometryStratum::DistalDualZone150um;
+  GeometryStratum geometry_stratum = GeometryStratum::ExposedDistal;
   double patch_area_mm2_ref = 0.0036;
   double inner_thickness_um = 100.0;
   double outer_thickness_um = 50.0;
@@ -90,55 +144,87 @@ struct PatchTableEntryV2 {
   double f_ferment_mean = 0.0;
   double o2_apical_mmHg_mean = 0.0;
   double o2_top_mmHg_mean = 0.0;
-  // Track-C-harmonized receptor-competitive + Hill colicin parameters.
-  double T_unit_patch_mol_m3 = 3.139272e-8;
+  // INTERFACES_V2 Schema v2 per-knot empirical distributions (mean/sd/n>=10).
+  KnotStat mu_gross_stat;
+  KnotStat k_micro_per_mm2_stat;
+  KnotStat k_micro_cells_stat;
+  KnotStat shed_rate_per_s_stat;
+  KnotStat b_peak_cells_stat;
+  std::optional<KnotStat> colicin_t_unit_stat;
+  std::optional<KnotStat> colicin_kills_per_sos_stat;
+  // Quarantined T_unit_patch: NaN by default; must be JSON-injected.
+  double T_unit_patch_mol_m3 = std::numeric_limits<double>::quiet_NaN();
   double k_clear_mucus_per_s = 3.583333e-3;
   double rho_half_colicin_per_mm2 = 2.0e4;
   std::array<double, 2> K_inner_iqr_per_mm2 = {0.0, 0.0};
   std::array<double, 2> K_outer_iqr_per_mm2 = {0.0, 0.0};
-  int n_seeds_verified = 5;
+  int n_seeds_verified = 10;
 };
 
 struct ColicinKernelDefaultsV2 {
-  double T_unit_patch_mol_m3 = 3.139272e-8;
+  // Quarantined T_unit_patch: NaN by default; must be JSON-injected.
+  double T_unit_patch_mol_m3 = std::numeric_limits<double>::quiet_NaN();
+  interfaces_v2::TUnitRecalibrationStatus t_unit_recalibration_status =
+      interfaces_v2::TUnitRecalibrationStatus::Unset;
+  interfaces_v2::ProphageRecalibrationStatus prophage_recalibration_status =
+      interfaces_v2::ProphageRecalibrationStatus::Unset;
   double k_clear_ref_per_s = 3.583333e-3;
   double spatial_hetero_overlap = 0.33;
   double plasmid_carriage_cost_mu_frac = 0.006;
   double resistance_cost_mu_frac = 0.003;
   double hill_exponent = 2.0;
+  double rho_half_colicin_per_mm2 = 2.0e4;
+  double mucus_retardation_cecum = 1.5;
+  double mucus_retardation_transverse = 3.5;
+  double mucus_retardation_descending = 3.5;
   std::array<ReceptorKernelParams, 4> receptors = {{
       {5.0e-7, 1.0e-6, 1.0e-3, 1.0},  // BtuB
       {2.0e-6, 1.0e-6, 1.0e-3, 1.0},  // FepA
       {3.0e-6, 7.3e-3, 1.0e-3, 0.3},  // CirA
       {2.5e-6, 1.0e-5, 1.0e-3, 1.0},  // FhuA
   }};
+
+  [[nodiscard]] bool has_t_unit_patch() const noexcept {
+    return std::isfinite(T_unit_patch_mol_m3) && T_unit_patch_mol_m3 > 0.0 &&
+           t_unit_recalibration_status !=
+               interfaces_v2::TUnitRecalibrationStatus::Unset;
+  }
 };
 
 class PatchTableV2 {
  public:
   static constexpr std::string_view kExpectedSchemaVersion = "2.0.0";
+  static constexpr int kExpectedFormatVersion = 4;
+  static constexpr std::string_view kExpectedContractId = "INTERFACES_V2";
   static constexpr double kYieldTolerance = 1.0e-9;
+  static constexpr double kMaxBioDtS = 60.0;
+  static constexpr double kMaxClipToFluxRatio = 1.0e-4;
+  static constexpr double kMaxHeldoutRelErrPct = 15.0;
+  static constexpr int kMinSeedsPerKnotV2 = 10;
   static constexpr std::size_t kMinSupplyPoints = 5;
   static constexpr std::size_t kMinGridEntries = 30;
   static constexpr double kReferenceYieldCarbon = 3.18;
   static constexpr bool kReferenceAcidInhibition = false;
-  // SHA-256[:16] over all 6 Robin fields (transfer_coeff, vbf_sink,
-  // luminal_robin_enabled, luminal_transfer_coeff, luminal_boundary_conc,
-  // robin_face_extrapolated) across PatchTableV2 OXYGEN_REGIMES.
+  // SHA-256[:16] over all 4 Stage 0 DtN oxygen regimes (anoxic,
+  // tissue_robin_healthy_dtn, tissue_robin_antibiotic_dtn,
+  // tissue_robin_inflamed_dtn) synchronized with
+  // scripts/generate_patch_table_v2_campaign.py.
   static constexpr std::string_view kReferenceOxygenPresetHash =
-      "167a92545d662258";
+      "7bfe901346d98657";
 
   PatchTableV2() = default;
 
-  // Loads a JSON table from disk and enforces fail-closed provenance checks
-  // against active runtime physics pins. Throws ConfigError (which inherits
-  // std::runtime_error) or PathError on any violation.
+  // Loads a JSON table from disk and enforces fail-closed Schema v2
+  // (format_version=4 / INTERFACES_V2) and provenance checks against active
+  // runtime physics pins. Legacy v1 schema is rejected unless
+  // allow_legacy_v1_schema == true.
   [[nodiscard]] static PatchTableV2 load_and_verify(
       const std::string& json_path,
       double runtime_yield_carbon,
       bool runtime_acid_inhibition_enabled,
       std::string_view runtime_oxygen_preset_hash,
-      bool allow_unverified_legacy = false);
+      bool allow_unverified_legacy = false,
+      bool allow_legacy_v1_schema = false);
 
   // Parses and verifies a JSON table from an in-memory string (working-dir
   // independent). Enforces identical fail-closed schema and provenance checks.
@@ -147,14 +233,35 @@ class PatchTableV2 {
       double runtime_yield_carbon,
       bool runtime_acid_inhibition_enabled,
       std::string_view runtime_oxygen_preset_hash,
-      bool allow_unverified_legacy = false);
+      bool allow_unverified_legacy = false,
+      bool allow_legacy_v1_schema = false);
 
-  // Builds a schema-valid synthetic 30-point reference table for unit tests
-  // (anchored to locked physics pins and Track C WS2A v2 defaults).
-  [[nodiscard]] static PatchTableV2 make_reference_default_for_tests();
+  // Builds a Schema v2 (format_version=4 / INTERFACES_V2) synthetic 60-knot
+  // (3 strata x 4 DtN regimes x 5 supply knots + 4 held-out midpoints)
+  // reference table for unit tests. Uses a synthetic non-quarantined test
+  // value unless caller injects an explicit JSON/test value.
+  [[nodiscard]] static PatchTableV2 make_reference_default_for_tests(
+      double t_unit_patch_mol_m3 = 3.0e-8);
 
-  // Serializes the synthetic 30-point reference table as strict JSON for tests.
-  [[nodiscard]] static std::string make_reference_json_for_tests();
+  // Serializes the synthetic Schema v2 reference table as strict JSON.
+  [[nodiscard]] static std::string make_reference_json_for_tests(
+      double t_unit_patch_mol_m3 = 3.0e-8);
+
+  // Serializes a guarded legacy v1 (30-entry) JSON table solely for testing
+  // legacy-rejection and opt-in legacy-adapter paths.
+  [[nodiscard]] static std::string make_legacy_v1_json_for_tests(
+      double t_unit_patch_mol_m3 = 3.0e-8);
+
+  // Deterministic Layer-3 Monte Carlo knot sampling from per-knot KnotStat
+  // (mean, sd, n >= 10) using uncertainty_propagation.sampling_distribution.
+  [[nodiscard]] PatchTableV2 sample_mc_replicate(uint64_t seed) const;
+
+  // Injects an explicit runtime JSON-supplied T_unit_patch and recalibration
+  // status across defaults and entries (used when layer2.t_unit_patch_mol_m3
+  // overrides the loaded table value).
+  void override_t_unit_patch(
+      double t_unit_patch_mol_m3,
+      interfaces_v2::TUnitRecalibrationStatus status);
 
   // Log-linear interpolation along supply_mult within fixed
   // (oxygen_regime, geometry_stratum), safely clamped at axis bounds.
@@ -162,6 +269,12 @@ class PatchTableV2 {
       double supply_mult,
       OxygenRegime oxygen_regime,
       GeometryStratum geometry_stratum) const;
+
+  // Returns true if (geometry_stratum, oxygen_regime) is populated in this
+  // loaded table.
+  [[nodiscard]] bool has_stratum_regime(
+      GeometryStratum geometry_stratum,
+      OxygenRegime oxygen_regime) const noexcept;
 
   // Strictly basal-area (L_x * L_y) carrying capacity helpers, invariant to L_z.
   [[nodiscard]] static double patch_area_mm2_from_meters(
@@ -175,14 +288,13 @@ class PatchTableV2 {
       double patch_area_mm2);
 
   // Track-C-harmonized WS2A v2 competitive occupancy + Layer-2 Hill
-  // sparse-crypt density gate:
-  //   k_clear_eff = k_clear_mucus_per_s * (1 - 0.70 * outer_retention)
+  // sparse-crypt density gate using locked INTERFACES_V2 C^1 mucus wash weight:
+  //   k_clear_eff = k_clear_mucus_per_s * (1 - 0.75 * outer_retention)
   //   T_eff       = T_unit_patch_mol_m3 * f_P * (k_clear_ref / k_clear_eff)
   //   L_eff       = ligand_conc_mol_m3 * ligand_scale
   //   theta_tox   = (T_eff / Kd_tox) / (1 + T_eff / Kd_tox + L_eff / Kd_lig)
   //   h_rho       = rho_total^h / (rho_total^h + rho_half^h)
   //   k_kill      = kill_rate_per_s * theta_tox * overlap * h_rho
-  // When spatial_overlap_override < 0, defaults to colicin_defaults_.spatial_hetero_overlap.
   [[nodiscard]] double compute_colicin_kill_rate_per_s(
       const PatchTableEntryV2& entry,
       ReceptorType receptor,
@@ -198,16 +310,33 @@ class PatchTableV2 {
   [[nodiscard]] const ColicinKernelDefaultsV2& colicin_defaults() const noexcept {
     return colicin_defaults_;
   }
+  [[nodiscard]] const UncertaintyPropagationV2&
+  uncertainty_propagation() const noexcept {
+    return uncertainty_;
+  }
+  [[nodiscard]] const interfaces_v2::MucusBarrierConfig&
+  mucus_barrier_weights() const noexcept {
+    return mucus_weights_;
+  }
+  [[nodiscard]] const std::vector<ValidationKnotV2>&
+  validation_knots() const noexcept {
+    return validation_knots_;
+  }
   [[nodiscard]] const std::vector<double>& supply_axis() const noexcept {
     return supply_axis_;
   }
   [[nodiscard]] std::size_t entry_count() const noexcept {
-    return entries_.size();
+    return populated_count_;
+  }
+  [[nodiscard]] bool is_schema_v2() const noexcept {
+    return !provenance_.is_legacy_v1 &&
+           provenance_.format_version == kExpectedFormatVersion &&
+           provenance_.contract_id == kExpectedContractId;
   }
 
  private:
-  static constexpr std::size_t kNumOxygenRegimes = 3;
-  static constexpr std::size_t kNumGeometryStrata = 2;
+  static constexpr std::size_t kNumOxygenRegimes = 4;
+  static constexpr std::size_t kNumGeometryStrata = 3;
 
   [[nodiscard]] std::size_t flat_index(GeometryStratum geom,
                                        OxygenRegime o2,
@@ -215,8 +344,13 @@ class PatchTableV2 {
 
   PatchTableProvenance provenance_;
   ColicinKernelDefaultsV2 colicin_defaults_;
+  UncertaintyPropagationV2 uncertainty_;
+  interfaces_v2::MucusBarrierConfig mucus_weights_;
+  std::vector<ValidationKnotV2> validation_knots_;
   std::vector<double> supply_axis_;
   std::vector<PatchTableEntryV2> entries_;  // indexed [geom][o2][supply]
+  std::vector<bool> populated_;             // parallel occupancy bitmap
+  std::size_t populated_count_ = 0;
 };
 
 // Convenience free-function wrappers matching the area-scaling contract.

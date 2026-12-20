@@ -167,23 +167,25 @@ void test_decoupled_mucus_no_kink_sweep() {
     seg.init(cfg);
     check(seg.has_decoupled_mucus(), "decoupled mucus must be active");
 
-    // Verify smooth analytic barrier scaling laws directly.
+    // Verify locked INTERFACES_V2 C^1 smooth barrier scaling laws directly.
     using enum PatchType;
-    const Real expected_exit = 1.0 - 0.85 * r_out;
-    const Real expected_shear = 1.0 - 0.70 * r_out;
+    const Real expected_exit = std::max<Real>(1.0 - 0.85 * r_out, 0.15);
+    const Real expected_wash = 1.0 - 0.75 * r_out;
+    const Real expected_disrupt = 1.0 - 0.80 * r_out;
+    const Real expected_entrain = 1.0 - 0.85 * r_out;
     check(std::abs(seg.pool_exit_rate_scale() - expected_exit) < 1e-12,
-          "pool_exit_rate_scale must equal 1 - 0.85 * r_out");
+          "pool_exit_rate_scale must equal max(1 - 0.85 * r_out, 0.15)");
     check(std::abs(seg.effective_single_cell_loss_per_s(ExposedProximal) -
                    cfg.layer2.exposed_proximal.single_cell_loss_per_s *
-                       expected_shear) < 1e-12,
-          "exposed single-cell loss must scale smoothly by 1 - 0.70 * r_out");
+                       expected_wash) < 1e-12,
+          "exposed single-cell loss must scale smoothly by 1 - 0.75 * r_out");
     check(std::abs(seg.effective_disruption_prob(ExposedProximal) -
                    cfg.layer2.exposed_proximal.disruption_prob *
-                       expected_shear) < 1e-12,
-          "exposed disruption_prob must scale smoothly by 1 - 0.70 * r_out");
+                       expected_disrupt) < 1e-12,
+          "exposed disruption_prob must scale smoothly by 1 - 0.80 * r_out");
     check(std::abs(seg.effective_agent_loss_fraction(ExposedProximal) -
-                   cfg.layer2.agent_loss_fraction * expected_shear) < 1e-12,
-          "exposed agent_loss_fraction must scale smoothly by 1 - 0.70 * r_out");
+                   cfg.layer2.agent_loss_fraction * expected_entrain) < 1e-12,
+          "exposed agent_loss_fraction must scale smoothly by 1 - 0.85 * r_out");
 
     step_n(seg, 360, kBioDt);  // 6 hours
     const SegmentEcologySummary sum = seg.ecology_summary();
@@ -1287,6 +1289,123 @@ void test_checkpoint_rejects_changed_lattice_dimensions() {
   std::cout << "  PASS\n";
 }
 
+
+void test_pr_b1_dtn_regimes_three_strata_and_colicin_quarantine() {
+  std::cout << "[test] PR_B1_DtNRegimesThreeStrataAndColicinQuarantine\n";
+
+  // 1. Verify P1-4 resolution: tissue_robin_antibiotic_dtn is distinct from
+  // tissue_robin_healthy_dtn, tissue_robin_inflamed_dtn, and anoxic.
+  auto run_preset = [](const std::string& preset) {
+    SimulationConfig cfg = make_base_option_b_config(4, true);
+    cfg.layer2.live_oxygen_preset = preset;
+    cfg.layer2.contraction_rate_per_min = 0.0;
+    cfg.layer2.sos_basal_lysis_rate_per_s = 0.0;
+    cfg.layer2.strain_colicin_roles = {StrainColicinRole::Neutral,
+                                       StrainColicinRole::Neutral};
+    MucusSegment seg;
+    seg.init(cfg);
+    step_n(seg, 360, kBioDt);
+    check(seg.ledger_closed(), "DtN preset segment ledger must remain closed");
+    return seg.ecology_summary().outer_cells;
+  };
+  const Real bio_anoxic = run_preset("anoxic");
+  const Real bio_healthy = run_preset("tissue_robin_healthy_dtn");
+  const Real bio_abx = run_preset("tissue_robin_antibiotic_dtn");
+  const Real bio_inflamed = run_preset("tissue_robin_inflamed_dtn");
+  check(bio_anoxic < bio_healthy && bio_healthy < bio_abx &&
+            bio_abx < bio_inflamed,
+        "4 Stage 0 DtN oxygen regimes must yield strictly ordered biomass");
+
+  // 2. Verify all 3 strata (Crypt, ExposedProximal, ExposedDistal) run cleanly
+  // in a mixed-stratum MucusSegment under Schema v2.
+  {
+    SimulationConfig cfg = make_base_option_b_config(6, true);
+    cfg.layer2.crypt = {0.34, 0.10, 5.6e-6, 1.0};
+    cfg.layer2.exposed_proximal = {0.33, 0.50, 2.8e-5, 1.0};
+    cfg.layer2.exposed_distal = {0.33, 0.50, 5.6e-5, 1.0};
+    cfg.layer2.live_oxygen_preset = "tissue_robin_antibiotic_dtn";
+    MucusSegment seg;
+    seg.init(cfg);
+    step_n(seg, 60, kBioDt);
+    check(seg.ledger_closed(), "3-stratum Schema v2 segment ledger must close");
+    check(seg.ecology_summary().outer_cells > 0.0,
+          "3-stratum Schema v2 segment must retain positive biomass");
+  }
+
+  // 3. Verify quarantined colicin_enabled fail-closed behavior and JSON parsing.
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_base_option_b_config(4, true);
+        bad.layer2.colicin_enabled = true;
+        // allow_reference_patch_table_v2 without explicit patch_table_v2_path or
+        // t_unit_patch_mol_m3 must fail closed when colicin_enabled == true.
+        bad.layer2.patch_table_v2_path.clear();
+        MucusSegment seg;
+        seg.init(bad);
+      },
+      "colicin_enabled=true without JSON-injected T_unit_patch must fail closed");
+
+  expect_config_error(
+      []() {
+        SimulationConfig bad = make_base_option_b_config(4, true);
+        bad.layer2.colicin_enabled = true;
+        bad.layer2.t_unit_patch_mol_m3 = 3.0e-8;
+        bad.layer2.t_unit_recalibration_status.clear();
+        MucusSegment seg;
+        seg.init(bad);
+      },
+      "t_unit_patch_mol_m3 without t_unit_recalibration_status must fail closed");
+
+  // Parse new PR-B1 layer2.* JSON keys via InputParser and run cleanly.
+  const std::string json_text =
+      "{\n"
+      "  \"seed\": 91,\n"
+      "  \"layer2\": {\n"
+      "    \"enabled\": true,\n"
+      "    \"n_patches\": 4,\n"
+      "    \"use_patch_table_v2\": true,\n"
+      "    \"allow_reference_patch_table_v2\": true,\n"
+      "    \"allow_legacy_v1_schema\": false,\n"
+      "    \"genotype_aware_tabulated\": true,\n"
+      "    \"colicin_enabled\": true,\n"
+      "    \"t_unit_patch_mol_m3\": 3.0e-8,\n"
+      "    \"t_unit_recalibration_status\": \"PENDING_POST_TRACK_D_RECALIBRATION\",\n"
+      "    \"live_oxygen_preset\": \"tissue_robin_antibiotic_dtn\"\n"
+      "  }\n"
+      "}\n";
+  const std::string tmp_cfg_path =
+      gutibm::secure_temp_file("gutibm_pr_b1_cfg_");
+  {
+    std::ofstream ofs(tmp_cfg_path, std::ios::trunc);
+    ofs << json_text;
+  }
+  const SimulationConfig parsed = InputParser::parse(tmp_cfg_path);
+  {
+    std::error_code rm_ec;
+    std::filesystem::remove(tmp_cfg_path, rm_ec);
+  }
+  check(!parsed.layer2.allow_legacy_v1_schema, "allow_legacy_v1_schema=false");
+  check(parsed.layer2.colicin_enabled, "colicin_enabled=true");
+  check(std::abs(parsed.layer2.t_unit_patch_mol_m3 - 3.0e-8) < 1e-18,
+        "t_unit_patch_mol_m3 parsed");
+  check(parsed.layer2.t_unit_recalibration_status ==
+            "PENDING_POST_TRACK_D_RECALIBRATION",
+        "t_unit_recalibration_status parsed");
+  {
+    SimulationConfig run_cfg = parsed;
+    run_cfg.initial_strains = {make_strain(0, 10, true, false),
+                               make_strain(1, 10, false, false)};
+    MucusSegment seg;
+    seg.init(run_cfg);
+    step_n(seg, 30, kBioDt);
+    check(seg.ledger_closed(), "colicin_enabled with JSON T_unit_patch must close");
+  }
+
+  std::cout << "  PASS (anoxic=" << bio_anoxic << ", healthy=" << bio_healthy
+            << ", antibiotic=" << bio_abx << ", inflamed=" << bio_inflamed
+            << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -1307,6 +1426,7 @@ int main() {
   test_genotype_pulse_preserves_fractional_loss_accounting();
   test_devin5_single_vs_fragment_pool_establishment();
   test_devin6_7_chain_closure_and_contract();
+  test_pr_b1_dtn_regimes_three_strata_and_colicin_quarantine();
   test_checkpoint_rejects_changed_lattice_dimensions();
   std::cout << "ALL layer2_lattice_colicin TESTS PASSED\n";
   return 0;

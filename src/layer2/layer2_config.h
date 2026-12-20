@@ -14,6 +14,7 @@
 #include "types.h"
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -130,14 +131,15 @@ struct Layer2Config {
   // is used only as an axial boundary on successful access/retention.
   Real mucus_accessibility = 0.5;
 
-  // Decoupled smooth mucus barrier parameters (Track B / Option B PR-A3).
+  // Decoupled C^1 smooth mucus barrier parameters (INTERFACES_V2 / PR-B1).
   // Sentinel -1.0 preserves legacy mucus_accessibility bit-identically.
   // When >= 0.0, each must be finite in [0.0, 1.0]:
   //   inner_penetration: linear steric entry probability alpha_in into inner
   //     mucus / crypts (zero piecewise kink).
-  //   outer_retention: physical outer-mucus gel retention r_out scaling pool
-  //     exit smoothly as (1 - 0.85 * r_out) and exposed luminal shear smoothly
-  //     as (1 - 0.70 * r_out).
+  //   outer_retention: physical outer-mucus gel retention r_out governed by
+  //     interfaces_v2::kLockedC1MucusWeights (w_disrupt=0.80, w_entrainment=0.85,
+  //     w_wash=0.75, w_pool_exit=0.85 [floor 0.15], c_reattach_amp=8.0,
+  //     c_establish_amp=2.0).
   Real inner_penetration = -1.0;
   Real outer_retention = -1.0;
 
@@ -153,7 +155,14 @@ struct Layer2Config {
   bool use_patch_table_v2 = false;
   std::string patch_table_v2_path;
   bool allow_reference_patch_table_v2 = false;
+  bool allow_legacy_v1_schema = false;
   bool genotype_aware_tabulated = false;
+  bool colicin_enabled = false;
+  // Quarantined T_unit_patch (INTERFACES_V2 / PR-B1): NaN by default; must be
+  // explicitly JSON-injected with t_unit_recalibration_status whenever
+  // colicin_enabled == true (unless supplied by a validated Schema v2 table).
+  Real t_unit_patch_mol_m3 = std::numeric_limits<Real>::quiet_NaN();
+  std::string t_unit_recalibration_status;
   std::string colicin_receptor = "BtuB";  // BtuB | FepA | CirA | FhuA
   Real colicin_ligand_conc_mol_m3 = 1.0e-9;  // 1 pM low-B12 baseline
   Real sos_basal_lysis_rate_per_s = 1.0e-5;
