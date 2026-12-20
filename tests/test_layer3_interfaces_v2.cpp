@@ -407,15 +407,15 @@ void test_legacy_preset_sparse_exit_and_flat_key_order() {
   TempFileGuard g2{f_after};
   {
     std::ofstream out(f_before);
-    out << "layer3.mucosal_ph_mode = bulk_luminal_unbuffered\n"
-        << "layer3.f_ecoli = 0.007\n"
-        << "layer3.host_preset = human_mri_v2\n";
+    out << "layer3.mucosal_ph_mode: bulk_luminal_unbuffered\n"
+        << "layer3.f_ecoli: 0.007\n"
+        << "layer3.host_preset: human_mri_v2\n";
   }
   {
     std::ofstream out(f_after);
-    out << "layer3.host_preset = human_mri_v2\n"
-        << "layer3.mucosal_ph_mode = bulk_luminal_unbuffered\n"
-        << "layer3.f_ecoli = 0.007\n";
+    out << "layer3.host_preset: human_mri_v2\n"
+        << "layer3.mucosal_ph_mode: bulk_luminal_unbuffered\n"
+        << "layer3.f_ecoli: 0.007\n";
   }
   const SimulationConfig c_before = InputParser::parse(f_before.string());
   const SimulationConfig c_after = InputParser::parse(f_after.string());

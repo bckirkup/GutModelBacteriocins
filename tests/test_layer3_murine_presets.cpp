@@ -52,13 +52,20 @@ namespace {
 
 constexpr Real kHorizon48h = 48.0 * 3600.0;
 
-SimulationConfig make_murine_config(std::string_view preset, uint64_t seed) {
-  // Small-host murine_conventional_spf has 50 active cecal patches (f=0.001,
-  // A=0.0045 m^2); use 60 patches there to exercise small_host_regime==true,
-  // and 20 patches for large-host presets (exact macroscopic invariance).
-  const Int n_patches = (preset == "murine_conventional_spf") ? 60 : 20;
+SimulationConfig make_murine_config(std::string_view preset,
+                                    uint64_t seed,
+                                    bool small_host_300um = false) {
+  // Use Layer-1/Layer-2 reference 60 um patch area (0.0036 mm^2, 30 patches)
+  // for 48 h cohort stratification (exact macroscopic & local density
+  // invariance under FocalExitScaling with sanitizer-safe runtime). Use 300 um
+  // + 60 patches when specifically testing small_host_regime (50/60 active).
+  const Int n_patches = small_host_300um ? 60 : 30;
   SimulationConfig cfg = make_v2_chain_config(
-      preset, false, kHorizon48h, seed, n_patches, 0.15);
+      preset, false, kHorizon48h, seed, n_patches, 0.20);
+  if (!small_host_300um) {
+    cfg.layer2.patch_lateral_m = 60.0e-6;
+    cfg.layer2.initial_founder_cells = 5;
+  }
   cfg.fixes.metabolism.acid_inhibition_enabled = true;
   cfg.layer3.mucosal_ph_mode = MucosalPhMode::JuxtamucosalHco3Buffered;
   cfg.layer3.mucosal_ph_buffered = 7.05;
@@ -143,7 +150,7 @@ CohortMetrics run_murine_cohort(std::string_view preset) {
     chain.init(cfg);
     const int rc = chain.run();
     check(rc == gutibm::to_underlying(TerminationCause::HorizonReached),
-          std::format("murine preset '{}' seed {} did not reach 72 h", preset,
+          std::format("murine preset '{}' seed {} did not reach 48 h", preset,
                       seed));
     const Real rel_err = chain.ledger_rel_err();
     out.max_ledger_rel_err = std::max(out.max_ledger_rel_err, rel_err);
@@ -199,7 +206,7 @@ void test_small_host_audit_guard_and_checkpoint_mask() {
 
   // 1. Live audit targeting an excluded patch in small-host ConvSPF must fail
   //    closed with ConfigError rather than silently observing an empty patch.
-  SimulationConfig bad_audit = make_murine_config("murine_conventional_spf", 77);
+  SimulationConfig bad_audit = make_murine_config("murine_conventional_spf", 77, true);
   bad_audit.time.total_time = 600.0;
   bad_audit.layer3.n_patches_per_region = 80;
   bad_audit.layer2.audit.patch_indices = {75, 76, 77, 78, 79};  // ConvSPF cecum activates 50/80
@@ -217,7 +224,7 @@ void test_small_host_audit_guard_and_checkpoint_mask() {
       gutibm::secure_temp_file("gutibm_pr_b2_small_host_ckpt_")};
   TempFileGuard ckpt_guard{ckpt_path};
 
-  SimulationConfig orig_cfg = make_murine_config("murine_conventional_spf", 88);
+  SimulationConfig orig_cfg = make_murine_config("murine_conventional_spf", 88, true);
   orig_cfg.time.total_time = 1200.0;
   ColonicChain orig;
   orig.init(orig_cfg);

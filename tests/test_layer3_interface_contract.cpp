@@ -862,7 +862,7 @@ void test_interfaces_v2_preset_and_provenance_contract() {
         "provenance must record whole_mucosa_cfu_ml");
 
   // PatchTableV2 must honor explicit regional k_micro_per_mm2 overrides.
-  SimulationConfig cfg_low = make_option_b_chain_config(20, 4.0 * 3600.0);
+  SimulationConfig cfg_low = make_option_b_chain_config(20, 24.0 * 3600.0);
   apply_layer3_host_preset(cfg_low.layer3, "human_mri_v2");
   cfg_low.fixes.metabolism.acid_inhibition_enabled = false;
   cfg_low.layer3.use_patch_table_v2 = true;

@@ -62,8 +62,18 @@ SimulationConfig make_human_v2_handshake_config(
     Real f_ecoli,
     bool acid_on,
     MucosalPhMode ph_mode) {
+  const bool is_uniform =
+      (mode == MicroColonyCouplingMode::UniformDilutionDiagnostic);
   SimulationConfig cfg = make_v2_chain_config(
-      "human_mri_v2", false, kHorizon48h, seed, 20, 0.15);
+      "human_mri_v2", false, kHorizon48h, seed, is_uniform ? 20 : 30,
+      is_uniform ? 0.15 : 0.20);
+  if (!is_uniform) {
+    // Reference 60 um Layer-1/Layer-2 patch area (0.0036 mm^2): invariant
+    // macroscopic density, stool export, and local micro-colony density/mm^2
+    // under FocalExitScaling with ~20x faster sanitizer-safe runtime.
+    cfg.layer2.patch_lateral_m = 60.0e-6;
+    cfg.layer2.initial_founder_cells = 5;
+  }
   cfg.fixes.metabolism.acid_inhibition_enabled = acid_on;
   cfg.layer3.coupling_mode = mode;
   cfg.layer3.f_ecoli = f_ecoli;

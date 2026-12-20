@@ -57,13 +57,23 @@ void LumenCompartment::init(const Layer3RegionConfig& rc,
 }
 
 void LumenCompartment::add_cells(const std::vector<Agent>& cells, Real scale) {
-  if (scale <= 0.0) return;
+  if (scale <= 0.0 || cells.empty()) return;
+  // Aggregate by lineage_id before multiplying by scale so high-exit-scale /
+  // large-lumen regimes avoid per-cell ULP accumulation against ledger_.
+  std::map<TagID, std::pair<Int, const Agent*>> batch;
   for (const Agent& a : cells) {
-    auto& lin = lineages_[a.genome.lineage_id];
-    if (lin.count <= 0.0) {
-      lin.exemplar = a;  // new lineage: carry the genotype forward
+    auto& slot = batch[a.genome.lineage_id];
+    if (slot.first == 0) {
+      slot.second = &a;
     }
-    lin.count += scale;
+    ++slot.first;
+  }
+  for (const auto& [id, entry] : batch) {
+    auto& lin = lineages_[id];
+    if (lin.count <= 0.0) {
+      lin.exemplar = *entry.second;  // new lineage: carry the genotype forward
+    }
+    lin.count += static_cast<Real>(entry.first) * scale;
   }
 }
 
