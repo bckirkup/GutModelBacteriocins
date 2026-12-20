@@ -47,6 +47,7 @@ ALLOWED_GUTIBM_BINARIES: dict[str, str] = {
     "/opt/gutibm/gut_ibm": "/opt/gutibm/gut_ibm",
     "/usr/local/bin/gut_ibm": "/usr/local/bin/gut_ibm",
     "./build/gut_ibm": "./build/gut_ibm",
+    "build/gut_ibm": "build/gut_ibm",
 }
 
 CHECKPOINT_STEP_RE = re.compile(r"^step_(\d+)\.h5$")

@@ -540,11 +540,15 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
             str(tmp_path / "ckpt"),
             "--output-dir",
             str(tmp_path / "out"),
+            "--binary",
+            "build/gut_ibm",
             "--dry-run",
         ]
     )
     assert rc == 0
-    assert json.loads(capsys.readouterr().out)["dry_run"] is True
+    dry_plan = json.loads(capsys.readouterr().out)
+    assert dry_plan["dry_run"] is True
+    assert dry_plan["binary"] == "build/gut_ibm"
 
     c1 = _write_f0_2_h5(tmp_path / "ctrl_1.h5")
     r1 = _write_f0_2_h5(tmp_path / "res_1.h5")
