@@ -131,10 +131,18 @@ def _summary_step_sort_key(name: str) -> tuple[int, str]:
 def _decode_species_names(raw: Any) -> list[str]:
     names: list[str] = []
     for item in raw:
-        if isinstance(item, bytes):
-            names.append(item.decode("utf-8"))
+        if isinstance(item, (bytes, bytearray)):
+            names.append(bytes(item).split(b"\x00", 1)[0].decode("utf-8"))
+        elif isinstance(item, str):
+            names.append(item.split("\x00", 1)[0])
+        elif hasattr(item, "ndim") and item.ndim >= 1:
+            names.append(
+                bytes(int(c) & 0xFF for c in item.ravel())
+                .split(b"\x00", 1)[0]
+                .decode("utf-8")
+            )
         else:
-            names.append(str(item))
+            names.append(str(item).split("\x00", 1)[0])
     return names
 
 

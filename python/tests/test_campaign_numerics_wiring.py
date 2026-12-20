@@ -207,6 +207,28 @@ def test_validate_hdf5_species_conservation_passes_and_fails_closed(tmp_path: Pa
     with pytest.raises(ValueError, match="negative_o2_excursions"):
         cn.validate_hdf5_species_conservation(bad_o2)
 
+    # 2D padded int8 char table (as written by HDF5Writer::write_summary) must decode
+    # strict-zero species names accurately and reject tiny nonzero clips.
+    import h5py
+    import numpy as np
+
+    char_h5 = tmp_path / "char_table_strict.h5"
+    max_len = 24
+    table = np.zeros((n, max_len), dtype=np.int8)
+    for idx, name in enumerate(species):
+        raw = name.encode("utf-8")
+        table[idx, : len(raw)] = np.frombuffer(raw, dtype=np.int8)
+    with h5py.File(char_h5, "w") as h5:
+        flux = h5.create_group("summary/step_000010/nutrient_flux")
+        flux.create_dataset("species_names", data=table)
+        clips = [1.0e-12] + [0.0] * (n - 1)  # oxygen nonzero clip, small vs boundary=1.0
+        flux.create_dataset("reaction_clip_cumulative", data=np.asarray(clips, dtype=np.float64))
+        flux.create_dataset("boundary_cumulative", data=np.ones(n, dtype=np.float64))
+        flux.create_dataset("gradient_source_cumulative", data=np.zeros(n, dtype=np.float64))
+        flux.create_dataset("agent_uptake_cumulative", data=np.zeros(n, dtype=np.float64))
+    with pytest.raises(ValueError, match="oxygen.*strict-zero"):
+        cn.validate_hdf5_species_conservation(char_h5)
+
 
 def test_prophage_collectors_and_analyzer_wire_species_conservation() -> None:
     for rel in (
