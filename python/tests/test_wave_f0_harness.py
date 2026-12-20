@@ -485,6 +485,45 @@ def test_f0_2_watcher_sigterm_and_resume_config(tmp_path: Path) -> None:
             monotonic_fn=lambda: clock["t"],
         )
 
+    # Exiting during mid-step delay before SIGTERM is delivered must fail closed
+    delay_exit_proc = _FakeProc(ckpt_dir, write_step=180)
+
+    def _sleep_and_finish(dt: float) -> None:
+        clock["t"] += dt
+        if dt >= 10.0:
+            delay_exit_proc.returncode = 0
+
+    with pytest.raises(RuntimeError, match="before SIGTERM could be delivered"):
+        wait_for_checkpoint_and_sigterm(
+            delay_exit_proc,
+            ckpt_dir,
+            trigger_step=180,
+            poll_interval_s=1.0,
+            mid_step_delay_s=10.0,
+            send_signal_fn=_fake_sig,
+            sleep_fn=_sleep_and_finish,
+            monotonic_fn=lambda: clock["t"],
+        )
+
+    # Non-graceful exit code (e.g. rc=1) after SIGTERM must fail closed
+    bad_rc_proc = _FakeProc(ckpt_dir, write_step=180)
+
+    def _fake_sig_bad_rc(p: _FakeProc) -> None:
+        p.signaled = True
+        p.returncode = 1
+
+    with pytest.raises(RuntimeError, match="non-graceful status 1"):
+        wait_for_checkpoint_and_sigterm(
+            bad_rc_proc,
+            ckpt_dir,
+            trigger_step=180,
+            poll_interval_s=1.0,
+            mid_step_delay_s=0.0,
+            send_signal_fn=_fake_sig_bad_rc,
+            sleep_fn=_sleep,
+            monotonic_fn=lambda: clock["t"],
+        )
+
 
 def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     cfg_path = tmp_path / "f0_2.json"

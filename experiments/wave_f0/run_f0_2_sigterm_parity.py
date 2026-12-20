@@ -178,11 +178,22 @@ def wait_for_checkpoint_and_sigterm(
     if mid_step_delay_s > 0.0 and proc.poll() is None:
         sleep_fn(mid_step_delay_s)
 
+    if proc.poll() is not None:
+        raise RuntimeError(
+            f"Process exited (rc={proc.returncode}) before SIGTERM could be delivered "
+            f"after trigger step {triggered_step}"
+        )
+
     signal_time = monotonic_fn()
-    if proc.poll() is None:
-        signal_sender(proc)
+    signal_sender(proc)
 
     exit_code = int(proc.wait(timeout=shutdown_timeout_s))
+    allowed_codes = (0, -int(signal.SIGTERM), 128 + int(signal.SIGTERM))
+    if exit_code not in allowed_codes:
+        raise RuntimeError(
+            f"Process exited with non-graceful status {exit_code} after SIGTERM "
+            f"(allowed: {allowed_codes})"
+        )
     post_exit_ckpt = discover_latest_checkpoint(checkpoint_dir)
     if post_exit_ckpt is None or post_exit_ckpt[0] < trigger_step:
         raise RuntimeError(
