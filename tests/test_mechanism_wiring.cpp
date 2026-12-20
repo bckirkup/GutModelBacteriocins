@@ -665,13 +665,13 @@ void test_siderophore_apo_ferric_iron_chain() {
   chem.conc(i_ferric, cell) = 0.0;
   chem.zero_reactions();
   FixMetabolism metabolism(sim, sim.config().fixes.metabolism);
-  metabolism.compute(1.0);
+  metabolism.post_chemistry(1.0);
 
-  const Real chelation = chem.reac(i_ferric, cell);
+  const Real chelation = chem.conc(i_ferric, cell);
   expect(chelation > 0.0, "chelation must produce ferric enterobactin");
-  expect(std::abs(chem.reac(i_sid, cell) + chelation) < 1.0e-12,
+  expect(std::abs((1.0 - chem.conc(i_sid, cell)) - chelation) < 1.0e-12,
          "chelation must consume apo-siderophore stoichiometrically");
-  expect(std::abs(chem.reac(i_fe, cell) + chelation) < 1.0e-12,
+  expect(std::abs((1.0 - chem.conc(i_fe, cell)) - chelation) < 1.0e-12,
          "chelation must consume iron stoichiometrically");
 
   agent.receptor_expr[to_underlying(ReceptorType::FepA)] = 1.0;
@@ -679,11 +679,11 @@ void test_siderophore_apo_ferric_iron_chain() {
   chem.conc(i_fe, cell) = 0.0;
   chem.conc(i_ferric, cell) = 1.0;
   chem.zero_reactions();
-  metabolism.compute(1.0);
+  metabolism.post_chemistry(1.0);
 
-  const Real reimport = -chem.reac(i_ferric, cell);
+  const Real reimport = 1.0 - chem.conc(i_ferric, cell);
   expect(reimport > 0.0, "FepA reimport must consume ferric enterobactin");
-  expect(std::abs(chem.reac(i_fe, cell) - reimport) < 1.0e-12,
+  expect(std::abs(chem.conc(i_fe, cell) - reimport) < 1.0e-12,
          "FepA reimport must return iron");
   std::cout << "  test_siderophore_apo_ferric_iron_chain: PASSED\n";
 }
@@ -736,14 +736,15 @@ void test_siderophore_specific_rate_scaling() {
   agent.receptor_expr[to_underlying(ReceptorType::FepA)] = 1.0;
   chem.conc(i_ferric, cell) = 1.0e-6;
   chem.zero_reactions();
-  metabolism.compute(1.0e-6);
-  const Real reimport_one = -chem.reac(i_ferric, cell);
+  metabolism.post_chemistry(1.0e-6);
+  const Real reimport_one = (1.0e-6 - chem.conc(i_ferric, cell)) / 1.0e-6;
 
   agent.biomass *= 2.0;
   agent.receptor_expr[to_underlying(ReceptorType::FepA)] = 1.0;
+  chem.conc(i_ferric, cell) = 1.0e-6;
   chem.zero_reactions();
-  metabolism.compute(1.0e-6);
-  const Real reimport_two = -chem.reac(i_ferric, cell);
+  metabolism.post_chemistry(1.0e-6);
+  const Real reimport_two = (1.0e-6 - chem.conc(i_ferric, cell)) / 1.0e-6;
   expect(reimport_one > 0.0 && std::abs(reimport_two / reimport_one - 2.0)
       < 1.0e-4,
       "FepA reimport must scale linearly with biomass density");
@@ -752,8 +753,8 @@ void test_siderophore_specific_rate_scaling() {
   agent.receptor_expr[to_underlying(ReceptorType::FepA)] = 1.0;
   chem.conc(i_ferric, cell) = 1.0e6;
   chem.zero_reactions();
-  metabolism.compute(1.0);
-  const Real saturated_reimport = -chem.reac(i_ferric, cell);
+  metabolism.post_chemistry(1.0);
+  const Real saturated_reimport = 1.0e6 - chem.conc(i_ferric, cell);
   const Real cell_volume = sim.domain().cell_volume();
   const Real expected_vmax = cfg.chem_env.siderophore.Vmax_reimport
       * agent.biomass / cell_volume;
@@ -764,8 +765,8 @@ void test_siderophore_specific_rate_scaling() {
   for (const Real dt : {1.0e-6, 1.0, 60.0, 600.0}) {
     chem.conc(i_ferric, cell) = 1.0e6;
     chem.zero_reactions();
-    metabolism.compute(dt);
-    const Real reimport = -chem.reac(i_ferric, cell);
+    metabolism.post_chemistry(dt);
+    const Real reimport = (1.0e6 - chem.conc(i_ferric, cell)) / dt;
     expect(reimport >= -1.0e-12
         && reimport <= expected_vmax * (1.0 + 1.0e-6),
            "implicit FeEnt reimport must remain nonnegative and bounded");
@@ -814,21 +815,21 @@ void test_siderophore_multi_agent_positivity() {
   chem.conc(i_ferric, cell) = initial_ferric;
   chem.zero_reactions();
   FixMetabolism metabolism(sim, sim.config().fixes.metabolism);
-  metabolism.compute(60.0);
-  const Real ferric_after_large_dt =
-      initial_ferric + chem.reac(i_ferric, cell) * 60.0;
+  metabolism.post_chemistry(60.0);
+  const Real ferric_after_large_dt = chem.conc(i_ferric, cell);
   const Real sink_large_dt = std::max(
-      0.0, -chem.reac(i_ferric, cell) * 60.0);
+      0.0, initial_ferric - ferric_after_large_dt);
   expect(ferric_after_large_dt >= -1.0e-15,
          "co-located FeEnt must remain nonnegative at bio_dt");
   expect(sink_large_dt <= expected_available * (1.0 + 1.0e-9),
          "co-located FeEnt sink must not exceed available plus production");
 
+  chem.conc(i_sid, cell) = initial_apo;
+  chem.conc(i_iron, cell) = iron;
   chem.conc(i_ferric, cell) = initial_ferric;
   chem.zero_reactions();
-  metabolism.compute(1.0e-6);
-  const Real ferric_after_small_dt =
-      initial_ferric + chem.reac(i_ferric, cell) * 1.0e-6;
+  metabolism.post_chemistry(1.0e-6);
+  const Real ferric_after_small_dt = chem.conc(i_ferric, cell);
   expect(ferric_after_small_dt >= -1.0e-15,
          "co-located FeEnt must remain nonnegative at small dt");
   expect(cell_volume > 0.0, "multi-agent test cell volume must be positive");
@@ -864,8 +865,8 @@ void test_siderophore_chelation_in_empty_cell() {
   chem.conc(i_ferric, empty_cell) = 0.0;
   chem.zero_reactions();
   FixMetabolism metabolism(sim, sim.config().fixes.metabolism);
-  metabolism.compute(60.0);
-  expect(chem.reac(i_ferric, empty_cell) > 0.0,
+  metabolism.post_chemistry(60.0);
+  expect(chem.conc(i_ferric, empty_cell) > 0.0,
          "solution-phase chelation must run in unoccupied cells");
   std::cout << "  test_siderophore_chelation_in_empty_cell: PASSED\n";
 }
@@ -903,8 +904,8 @@ void test_siderophore_occupancy_scaling() {
       chem.conc(i_iron, cell) = iron;
       chem.conc(i_ferric, cell) = 0.0;
       chem.zero_reactions();
-      metabolism.compute(60.0);
-      const Real local_ferric = chem.reac(i_ferric, cell) * 60.0;
+      metabolism.post_chemistry(60.0);
+      const Real local_ferric = chem.conc(i_ferric, cell);
       expect(local_ferric >= 0.0,
              "source-cell FeEnt must remain nonnegative in occupancy assay");
       std::cout << "      N=" << occupancy << " FeEnt=" << local_ferric
