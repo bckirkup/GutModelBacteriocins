@@ -8,6 +8,7 @@ import importlib.util
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 import h5py
@@ -37,7 +38,26 @@ def analyzer():
     return _load("adv014_analyzer", "experiments/adv014_longitudinal_layer3/analyze_longitudinal_layer3.py")
 
 
-def test_runner_pins_locked_physics_and_avoids_qssa_keys(runner, tmp_path: Path) -> None:
+def test_archival_legacy_neumann_preset_fails_closed(runner, tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="legacy Neumann"):
+        runner.build_layer3_config(
+            seed=123,
+            total_time_s=86400.0,
+            timeseries_file=tmp_path / "ts.h5",
+            provenance_file=tmp_path / "prov.json",
+            checkpoint_out=tmp_path / "state.h5",
+        )
+
+
+def test_runner_pins_locked_physics_and_avoids_qssa_keys(runner, tmp_path: Path, monkeypatch) -> None:
+    # The archival builder must retain the historical legacy pin for provenance,
+    # but new execution is now correctly fail-closed. Bypass only validation to
+    # regression-test the archived schema shape rather than the launch path.
+    monkeypatch.setattr(
+        sys.modules["campaign_numerics"],
+        "validate_campaign_numerics",
+        lambda cfg, campaign: None,
+    )
     cfg = runner.build_layer3_config(
         seed=123,
         total_time_s=86400.0,

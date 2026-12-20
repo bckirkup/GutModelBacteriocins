@@ -155,6 +155,68 @@ struct NutrientFluxAccounting {
   std::vector<Real> negative_delivery_mass_last_step;
   std::vector<Real> negative_delivery_mass_cumulative;
 
+  void resize_species_arrays(size_t species_count) {
+    const auto resize_zero = [species_count](auto&... values) {
+      (values.resize(species_count, 0.0), ...);
+    };
+    resize_zero(
+        boundary_interval, boundary_step, boundary_last_step, boundary_cumulative,
+        gradient_source_interval, gradient_source_step, gradient_source_last_step,
+        gradient_source_cumulative, vbf_source_interval, vbf_source_step,
+        vbf_source_last_step, vbf_source_cumulative, vbf_sink_interval,
+        vbf_sink_step, vbf_sink_last_step, vbf_sink_cumulative,
+        agent_uptake_interval, agent_uptake_step, agent_uptake_cumulative,
+        agent_uptake_last_step, nutrient_blocking_fraction, maintenance_interval,
+        maintenance_step, maintenance_last_step, maintenance_shortfall_last_step,
+        maintenance_cumulative, maintenance_shortfall_interval,
+        maintenance_shortfall_step, maintenance_shortfall_cumulative,
+        maintenance_limited_agents_interval, maintenance_limited_agents_step,
+        maintenance_limited_agents_cumulative, reaction_clip_interval,
+        reaction_clip_step, reaction_clip_last_step, reaction_clip_cumulative,
+        uptake_demand_interval, uptake_demand_step, uptake_demand_cumulative,
+        uptake_demand_last_step, uptake_shortfall_interval, uptake_shortfall_step,
+        uptake_shortfall_cumulative, uptake_limited_interval, uptake_limited_step,
+        uptake_limited_cumulative, delivery_reduction_interval,
+        delivery_reduction_step, delivery_reduction_cumulative,
+        delivery_retry_events_interval, delivery_retry_events_step,
+        delivery_retry_events_cumulative, delivery_infeasible_interval,
+        delivery_infeasible_step, delivery_infeasible_cumulative,
+        negative_delivery_events_interval, negative_delivery_events_step,
+        negative_delivery_events_last_step, negative_delivery_events_cumulative,
+        negative_delivery_mass_interval, negative_delivery_mass_step,
+        negative_delivery_mass_last_step, negative_delivery_mass_cumulative);
+    delivery_rationing_factor_interval.resize(species_count, 1.0);
+    delivery_rationing_factor_step.resize(species_count, 1.0);
+    delivery_rationing_factor_cumulative.resize(species_count, 1.0);
+  }
+
+  void reset_open_reporting_window() {
+    const auto zero = [](auto&... values) {
+      (std::ranges::fill(values, 0.0), ...);
+    };
+    zero(
+        boundary_interval, boundary_step, boundary_last_step,
+        gradient_source_interval, gradient_source_step, gradient_source_last_step,
+        vbf_source_interval, vbf_source_step, vbf_source_last_step,
+        vbf_sink_interval, vbf_sink_step, vbf_sink_last_step,
+        agent_uptake_interval, agent_uptake_step, agent_uptake_last_step,
+        nutrient_blocking_fraction, maintenance_interval, maintenance_step,
+        maintenance_last_step, maintenance_shortfall_interval,
+        maintenance_shortfall_step, maintenance_shortfall_last_step,
+        maintenance_limited_agents_interval, maintenance_limited_agents_step,
+        reaction_clip_interval, reaction_clip_step, reaction_clip_last_step,
+        uptake_demand_interval, uptake_demand_step, uptake_demand_last_step,
+        uptake_shortfall_interval, uptake_shortfall_step, uptake_limited_interval,
+        uptake_limited_step, delivery_reduction_interval, delivery_reduction_step,
+        delivery_retry_events_interval, delivery_retry_events_step,
+        delivery_infeasible_interval, delivery_infeasible_step,
+        negative_delivery_events_interval, negative_delivery_events_step,
+        negative_delivery_events_last_step, negative_delivery_mass_interval,
+        negative_delivery_mass_step, negative_delivery_mass_last_step);
+    std::ranges::fill(delivery_rationing_factor_interval, 1.0);
+    std::ranges::fill(delivery_rationing_factor_step, 1.0);
+  }
+
   void init(size_t species_count) {
     boundary_interval.assign(species_count, 0.0);
     boundary_step.assign(species_count, 0.0);

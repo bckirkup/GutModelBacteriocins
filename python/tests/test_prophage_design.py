@@ -206,7 +206,7 @@ def test_factorial_configs_pin_locked_physics_explicitly() -> None:
         stress_name=next(iter(design.STRESS_BOUNDS)), seed=20261211,
     )
 
-    assert_exact_locked_pins(vivo_cfg, "tissue_robin_healthy")
+    assert_exact_locked_pins(vivo_cfg, "tissue_robin_healthy_dtn")
     assert "oxygen.vbf_sink" not in vivo_cfg
     assert_exact_locked_pins(vitro_cfg, "o2_off")
     assert_exact_locked_pins(stress_cfg, "o2_off")
@@ -227,4 +227,4 @@ def test_generated_canary_input_json_has_100_percent_explicit_pins(tmp_path, mon
     import json
     for input_path in inputs:
         cfg = json.loads(input_path.read_text())
-        assert_exact_locked_pins(cfg, "tissue_robin_healthy")
+        assert_exact_locked_pins(cfg, "tissue_robin_healthy_dtn")

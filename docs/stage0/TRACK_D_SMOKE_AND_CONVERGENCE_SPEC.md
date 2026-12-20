@@ -12,7 +12,7 @@ Every JSON input generated for `F0-3` and `F0-4` must pass `validate_locked_phys
 
 - **Domain & Geometry:** `100 x 100 x 100 um` (`50^3` grid, `dx = 2.0e-6 m`), `motility.enabled = false`, `peristaltic_enabled = false`, `crypts_enabled = false`, `advection.radial_turnover = 1.0e9`, `advection.distal_transit_time = 1.0e9`.
 - **Locked Physics Pins:** `metabolism.yield_carbon = 3.18`, `metabolism.acid_inhibition_enabled = false`, `metabolism.acid_inhibition_Ki = 2.0`, `layer3.reattach_p0 = 5.0e-4`, `layer2.bloom_factor = 100.0`, `oxygen.preset = "o2_off"`, `metabolism.b12_growth_essential = false`, `b12.initial_conc = 1.0e-9` (`1 pM` low-B₁₂ *in vitro* floor).
-- **Locked Numerics Pins:** `metabolism.uptake_limit = "delivery"`, `closure.enforce_reaction_clip = true`, `closure.reaction_clip_tolerance_fraction = 0.0`, `closure.enforce_all_species_reaction_clip = true`, `closure.all_species_clip_to_flux_max = 1.0e-4`, `qssa.use_fmm = true`, `qssa.fmm_near_cutoff = 20.0e-6`, `qssa.drift_envelope_policy = "auto"`, `dysbiosis_threshold = 1.0e10`.
+- **Locked Numerics Pins:** `metabolism.uptake_limit = "delivery"`, `closure.enforce_reaction_clip = true`, `closure.reaction_clip_tolerance_fraction = 0.0`, `closure.all_species_clip_to_flux_max = 1.0e-4`, `qssa.use_fmm = true`, `qssa.fmm_near_cutoff = 20.0e-6`, `qssa.drift_envelope_policy = "auto"`, `dysbiosis_threshold = 1.0e10`.
 - **Mandatory Zero-VBF Continuum Terms (*In Vitro* Minimal Media):**
   `vbf_density = 0.0`, `vbf_nutrient_sink = 0.0`, `vbf_mucin_liberation = 0.0`, `vbf_carbon_sink_vmax = 0.0`, `vbf.agent_carbon_coupling = 0.0`.
 - **Mandatory Carbon Gradient Setting:** `"carbon_z_gradient": false` (required by `src/io/input_parser.cpp:196–202` on Robin and Zero-Flux carbon boundary modes).

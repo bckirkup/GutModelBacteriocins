@@ -180,6 +180,18 @@ int main() {
   Simulation resumed;
   resumed.init_from_checkpoint(resume_cfg, first.string(), "");
   assert(resumed.cumulative_events().mortality_colicin == 2);
+  auto& resumed_flux = resumed.chemical_field().flux_accounting();
+  const auto species_count = static_cast<size_t>(
+      resumed.chemical_field().num_species());
+  assert(resumed_flux.boundary_step.size() == species_count);
+  assert(resumed_flux.agent_uptake_step.size() == species_count);
+  resumed_flux.add_boundary(0, 11.0);
+  resumed_flux.commit_boundary_and_reaction_step();
+  assert(std::abs(resumed_flux.boundary_interval[0] - 11.0) < 1e-12);
+  resumed_flux.add_agent_uptake(0, 13.0);
+  resumed_flux.commit_agent_uptake_step();
+  assert(std::abs(resumed_flux.agent_uptake_interval[0] - 13.0) < 1e-12);
+  resumed_flux.reset_open_reporting_window();
   populate_window(resumed, 5, 7.0);
   assert(HDF5Writer::write_closed_restart(
       resumed, second.string(), 2, 120.0, 60.0));

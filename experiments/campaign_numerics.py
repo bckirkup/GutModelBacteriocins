@@ -10,6 +10,14 @@ DRIFT_ENVELOPE_KEY = "qssa.drift_envelope_policy"
 REACTION_CLIP_KEY = "closure.enforce_reaction_clip"
 FMM_CUTOFF_KEY = "qssa.fmm_near_cutoff"
 LEGACY_NEUMANN_OXYGEN_PRESET = "tissue_robin_healthy_legacy_neumann"
+LEGACY_NEUMANN_OXYGEN_PRESETS: frozenset[str] = frozenset(
+    {
+        LEGACY_NEUMANN_OXYGEN_PRESET,
+        "tissue_robin_healthy",
+        "tissue_robin_healthy_150um",
+        "tissue_robin_inflamed",
+    }
+)
 
 STRICT_ZERO_CLIP_SPECIES: frozenset[str] = frozenset(
     {
@@ -54,7 +62,7 @@ def _reject_legacy_oxygen_preset(cfg: dict, campaign: str) -> None:
     if isinstance(layer2, dict):
         presets.append(("layer2.live_oxygen_preset", layer2.get("live_oxygen_preset")))
     for key, val in presets:
-        if val == LEGACY_NEUMANN_OXYGEN_PRESET:
+        if isinstance(val, str) and val in LEGACY_NEUMANN_OXYGEN_PRESETS:
             raise ValueError(
                 f"{campaign} rejects legacy Neumann {key}={val!r} for new campaigns; "
                 "use a matched DtN preset such as 'tissue_robin_healthy_dtn'"

@@ -270,7 +270,7 @@ Real FixBacteriocin::nuclease_cross_induction_rate(
     const Real conc = sim_.qssa().sampled_nuclease_conc(agent_index, target);
     if (conc <= 0.0) continue;
     const ReceptorOccupancyResult occ = compute_competitive_receptor_occupancy(
-        sim_, rcfg, agent, target, conc, false);
+        sim_, rcfg, agent, target, conc, true);
     rate += cfg_.sos_cross_induction_rate_per_occ * occ.shielded_occupancy;
   }
   return rate;

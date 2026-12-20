@@ -175,9 +175,9 @@ def build_f0_2_sigterm_configs(
         ctrl_cfg["total_time"] = 21600.0
         ctrl_cfg["output_interval"] = 3600.0
         ctrl_cfg["hdf5"]["file"] = f"f0_2_control_s{seed}.h5"
-        ctrl_cfg["hdf5_file"] = f"f0_2_control_s{seed}.h5"
         ctrl_cfg["hdf5"]["schedule"]["summary"] = 60
         ctrl_cfg["hdf5"]["schedule"]["grid"] = 60
+        ctrl_cfg["hdf5"]["schedule"]["grid_species"] = ["all"]
         ctrl_cfg["hdf5"]["schedule"]["agents"] = 360
         ctrl_cfg["restart"] = {
             "enabled": False,
@@ -188,7 +188,6 @@ def build_f0_2_sigterm_configs(
 
         test_cfg = deepcopy(ctrl_cfg)
         test_cfg["hdf5"]["file"] = f"f0_2_sigterm_phase1_s{seed}.h5"
-        test_cfg["hdf5_file"] = f"f0_2_sigterm_phase1_s{seed}.h5"
         test_cfg["restart"] = {
             "enabled": True,
             "directory": seed_ckpt_dir,
@@ -457,6 +456,7 @@ def build_f0_5_conservation_configs(
         cfg["output_interval"] = 3600.0
         cfg["hdf5"]["schedule"]["summary"] = 60
         cfg["hdf5"]["schedule"]["grid"] = 60
+        cfg["hdf5"]["schedule"]["grid_species"] = ["oxygen"]
         cfg["hdf5"]["schedule"]["agents"] = 1440
         validate_campaign_numerics(cfg, f"F0-5 s{seed}")
         arms.append(

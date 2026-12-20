@@ -9,6 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 POLICIES="${HERE}/policies"
 REPO_NAME="${REPO_NAME:-gutibm}"
+AWS_REGION="${AWS_REGION:-us-east-1}"
 POLICY_FILE="${POLICIES}/ecr-lifecycle-gutibm.json"
 VERIFY_ONLY=0
 
@@ -28,6 +29,7 @@ verify_tag_mutability() {
   local mutability_json
   mutability_json="$(
     aws ecr describe-repositories \
+      --region "${AWS_REGION}" \
       --repository-names "${REPO_NAME}" \
       --query 'repositories[0].{mutability:imageTagMutability,filters:imageTagMutabilityExclusionFilters}' \
       --output json
@@ -59,11 +61,13 @@ if [[ "${VERIFY_ONLY}" -eq 1 ]]; then
 fi
 
 aws ecr put-lifecycle-policy \
+  --region "${AWS_REGION}" \
   --repository-name "${REPO_NAME}" \
   --lifecycle-policy-text "file://${POLICY_FILE}" \
   >/dev/null
 
 aws ecr put-image-tag-mutability \
+  --region "${AWS_REGION}" \
   --repository-name "${REPO_NAME}" \
   --image-tag-mutability MUTABLE_WITH_EXCLUSION \
   --image-tag-mutability-exclusion-filters \
@@ -75,12 +79,14 @@ verify_tag_mutability
 
 PREVIEW_STATUS="$(
   aws ecr get-lifecycle-policy-preview \
+    --region "${AWS_REGION}" \
     --repository-name "${REPO_NAME}" \
     --query 'status' \
     --output text 2>/dev/null || true
 )"
 if [[ "${PREVIEW_STATUS}" != "IN_PROGRESS" ]]; then
   aws ecr start-lifecycle-policy-preview \
+    --region "${AWS_REGION}" \
     --repository-name "${REPO_NAME}" \
     >/dev/null
 fi
@@ -88,6 +94,7 @@ fi
 for ((attempt = 0; attempt < 60; attempt++)); do
   PREVIEW_STATUS="$(
     aws ecr get-lifecycle-policy-preview \
+      --region "${AWS_REGION}" \
       --repository-name "${REPO_NAME}" \
       --query 'status' \
       --output text 2>/dev/null || true
@@ -117,6 +124,7 @@ fi
 
 EXPIRE_COUNT="$(
   aws ecr get-lifecycle-policy-preview \
+    --region "${AWS_REGION}" \
     --repository-name "${REPO_NAME}" \
     --query 'length(previewResults[?action==`EXPIRE`])' \
     --output text
@@ -124,6 +132,7 @@ EXPIRE_COUNT="$(
 echo "ECR lifecycle policy installed for ${REPO_NAME}."
 echo "Lifecycle preview: ${EXPIRE_COUNT} image(s) would expire."
 aws ecr get-lifecycle-policy-preview \
+  --region "${AWS_REGION}" \
   --repository-name "${REPO_NAME}" \
   --query 'previewResults[?action==`EXPIRE`].[imageDigest, imageTags, appliedRulePriority]' \
   --output table
