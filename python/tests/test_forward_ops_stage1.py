@@ -377,6 +377,10 @@ class TestC207Layer3EcologyOperatorsAndCapabilities:
 
         with pytest.raises(ValueError, match="positive first-order decay rate"):
             score_kin_col11_luminal_toxin_persistence(t_s, np.full_like(t_s, 1.0e-7))
+        with pytest.raises(ValueError, match="constant"):
+            score_kin_col11_luminal_toxin_persistence([0.0, 60.0, 120.0], [1.0e-7, 1.0e-7, 1.0e-7])
+        with pytest.raises(ValueError, match="positive first-order decay rate"):
+            score_kin_col11_luminal_toxin_persistence([0.0, 60.0, 120.0], [1.0e-7, 2.0e-7, 3.0e-7])
 
     def test_col04_paired_advantage(self) -> None:
         res = score_col04_paired_advantage(

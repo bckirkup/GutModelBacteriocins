@@ -4,8 +4,8 @@
        colicin + immigration + mutation + decoupled prophage):
          * bit-exact fingerprint parity vs continuous 3-day run
          * ledger_rel_err <= 1.0e-10 across every restart leg
-         * /format_version == 4, /metadata/*, expanded /ledger/*, /stool/*,
-           /ecology/* all written and verified
+         * /format_version == 4, /metadata/, expanded /ledger/, /stool/,
+           and /ecology/ groups all written and verified
          * |sum(stool.cum_lineage_counts) - ledger.stool_exports| <= 1e-12
      - Standard (non-Track-C) v4 checkpoint-restart parity & /stool/ conservation
      - Backward-compatible read of a format_version = 3 checkpoint fixture
@@ -17,6 +17,7 @@
 #include "error.h"
 #include "h5_util.h"
 #include "input_parser.h"
+#include "path_utils.h"
 #include "types.h"
 
 extern "C" {
@@ -152,8 +153,8 @@ void verify_v4_hdf5_layout(const std::filesystem::path& p, bool expect_eco) {
 
 void test_1_track_c_3day_daily_checkpoint_restart_parity() {
   std::cout << "[T1] Track C 3-day daily checkpoint-restart bit-exact parity\n";
-  const auto tmp = std::filesystem::temp_directory_path();
-  const auto ck1 = tmp / "test_pr_c2_day1.h5";
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_t1_"));
+  const auto ck1 = tmp / "day1.h5";
   const auto ck2 = tmp / "test_pr_c2_day2.h5";
   const auto ck3 = tmp / "test_pr_c2_day3.h5";
   std::filesystem::remove(ck1);
@@ -208,15 +209,13 @@ void test_1_track_c_3day_daily_checkpoint_restart_parity() {
             leg3.stool().window_end_s == 3.0 * 86400.0,
         "T1: Day 3 stool window bounds exact [172800, 259200]");
 
-  std::filesystem::remove(ck1);
-  std::filesystem::remove(ck2);
-  std::filesystem::remove(ck3);
+  std::filesystem::remove_all(tmp);
 }
 
 void test_2_standard_v4_restart_and_v3_backward_compat() {
   std::cout << "[T2] Standard chain v4 restart + backward-compatible v3 read\n";
-  const auto tmp = std::filesystem::temp_directory_path();
-  const auto v4_path = tmp / "test_pr_c2_std_v4.h5";
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_t2_"));
+  const auto v4_path = tmp / "std_v4.h5";
   const auto v3_path = tmp / "test_pr_c2_std_v3.h5";
   std::filesystem::remove(v4_path);
   std::filesystem::remove(v3_path);
@@ -271,9 +270,11 @@ void test_2_standard_v4_restart_and_v3_backward_compat() {
             from_v3.stool().window_lineage_counts.empty(),
         "T2: v3 checkpoint initializes empty /stool/ safely");
   for (int k = 0; k < 6; ++k) from_v3.step(300.0);
-  check(from_v3.ledger_closed() && from_v3.stool().window_total() > 0.0,
-        "T2: stepping after v3 load preserves ledger closure and accumulates "
-        "new stool exports");
+  check(from_v3.ledger_closed() && from_v3.stool().window_total() > 0.0 &&
+            from_v3.stool_ledger_consistent() &&
+            from_v3.stool().pre_v4_unallocated_exports > 0.0,
+        "T2: stepping after v3 load preserves ledger closure, tracks "
+        "pre_v4_unallocated_exports, and accumulates new stool exports");
 
   // Attempting to restore Track C from a v3 checkpoint must fail closed
   SimulationConfig tc_cfg = make_track_c_v4_config(77701);
@@ -287,8 +288,7 @@ void test_2_standard_v4_restart_and_v3_backward_compat() {
   check(threw_v3_tc,
         "T2: Track C restore from v3 checkpoint fails closed with HDF5Error");
 
-  std::filesystem::remove(v4_path);
-  std::filesystem::remove(v3_path);
+  std::filesystem::remove_all(tmp);
 }
 
 }  // namespace

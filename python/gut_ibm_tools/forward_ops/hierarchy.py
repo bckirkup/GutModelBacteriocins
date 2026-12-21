@@ -422,6 +422,11 @@ def read_layer3_stool_compartment(path: str | Path) -> dict[str, Any]:
             if "total_stool_exports" in stool
             else float(np.sum(cum_counts))
         )
+        pre_v4_unallocated = (
+            float(stool["pre_v4_unallocated_exports"][()])
+            if "pre_v4_unallocated_exports" in stool
+            else 0.0
+        )
 
     if n < 0:
         raise ValueError(f"{validated} has negative /stool/n_lineages={n}")
@@ -460,6 +465,7 @@ def read_layer3_stool_compartment(path: str | Path) -> dict[str, Any]:
         "window_end_s": window_end_s,
         "window_duration_s": window_end_s - window_start_s,
         "total_stool_exports": total_stool_exports,
+        "pre_v4_unallocated_exports": pre_v4_unallocated,
     }
 
 
@@ -469,6 +475,7 @@ def export_layer3_stool_lineages(
     *,
     mode: str = "window",
     aggregate_by: str = "lineage",
+    allow_partial_v3_history: bool = False,
 ) -> dict[str, Any]:
     """Export explicit Region-2 ``/stool/`` flux from format_version=4 checkpoints.
 
@@ -497,6 +504,16 @@ def export_layer3_stool_lineages(
 
     for index in np.ndindex(expected):
         rec = read_layer3_stool_compartment(paths[index])
+        if (
+            mode == "cumulative"
+            and rec["pre_v4_unallocated_exports"] > 0.0
+            and not allow_partial_v3_history
+        ):
+            raise ValueError(
+                f"{paths[index]} contains pre-v4 unallocated stool exports "
+                f"({rec['pre_v4_unallocated_exports']:.6g}); pass "
+                "allow_partial_v3_history=True or use mode='window'"
+            )
         window_starts.append(rec["window_start_s"])
         window_ends.append(rec["window_end_s"])
         total_exports.append(rec["total_stool_exports"])

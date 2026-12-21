@@ -16,6 +16,7 @@
 #include "chain.h"
 #include "config_json.h"
 #include "input_parser.h"
+#include "path_utils.h"
 #include "types.h"
 
 #include <cmath>
@@ -118,11 +119,9 @@ SimulationConfig make_track_c_csr_config(uint64_t seed) {
 void test_1_timeseries_and_strain_census_identities() {
   std::cout << "[T1] Timeseries 42-col header, strain census, depth split & "
                "death ledger identities\n";
-  const auto tmp = std::filesystem::temp_directory_path();
-  const auto ts_path = tmp / "test_pr_c2_timeseries.csv";
-  const auto st_path = tmp / "test_pr_c2_strain_timeseries.csv";
-  std::filesystem::remove(ts_path);
-  std::filesystem::remove(st_path);
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_c1_"));
+  const auto ts_path = tmp / "timeseries.csv";
+  const auto st_path = tmp / "strain_timeseries.csv";
 
   SimulationConfig cfg = make_track_c_csr_config(20261);
   cfg.layer3.timeseries_file = ts_path.string();
@@ -337,8 +336,7 @@ void test_1_timeseries_and_strain_census_identities() {
   check(st_swin_sum["descending"] < L.stool_exports,
         "T1: Day 2 stool window rolled over cleanly (< 2-day cumulative total)");
 
-  std::filesystem::remove(ts_path);
-  std::filesystem::remove(st_path);
+  std::filesystem::remove_all(tmp);
 }
 
 void test_2_stool_window_manual_reset_and_json_key_order() {
@@ -366,9 +364,9 @@ void test_2_stool_window_manual_reset_and_json_key_order() {
         "T2: post-reset accumulation tracks new window while cum matches ledger");
 
   // Key-order-invariant JSON parsing for strain_timeseries_file & stool_window_s
-  const auto tmp = std::filesystem::temp_directory_path();
-  const auto j1 = tmp / "test_pr_c2_order1.json";
-  const auto j2 = tmp / "test_pr_c2_order2.json";
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_c2_"));
+  const auto j1 = tmp / "order1.json";
+  const auto j2 = tmp / "order2.json";
   {
     std::ofstream f(j1);
     f << R"({
@@ -399,18 +397,15 @@ void test_2_stool_window_manual_reset_and_json_key_order() {
             c2.layer3.stool_window_s == 43200.0,
         "T2: JSON key-order invariance for strain_timeseries_file and "
         "stool_window_s");
-  std::filesystem::remove(j1);
-  std::filesystem::remove(j2);
+  std::filesystem::remove_all(tmp);
 }
 
 void test_3_legacy_chain_stool_and_census() {
   std::cout << "[T3] Standard (non-Track-C) chain StoolFluxCompartment & "
                "42-col timeseries\n";
-  const auto tmp = std::filesystem::temp_directory_path();
-  const auto ts_path = tmp / "test_pr_c2_legacy_ts.csv";
-  const auto st_path = tmp / "test_pr_c2_legacy_st.csv";
-  std::filesystem::remove(ts_path);
-  std::filesystem::remove(st_path);
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_c3_"));
+  const auto ts_path = tmp / "legacy_ts.csv";
+  const auto st_path = tmp / "legacy_st.csv";
 
   SimulationConfig cfg;
   cfg.seed = 20263;
@@ -442,8 +437,22 @@ void test_3_legacy_chain_stool_and_census() {
   check(split_csv_line(hdr).size() == 42,
         "T3: legacy chain timeseries emits all 42 columns");
 
-  std::filesystem::remove(ts_path);
-  std::filesystem::remove(st_path);
+  // Verify shared timeseries_file / strain_timeseries_file fails closed
+  SimulationConfig clash_cfg = cfg;
+  clash_cfg.layer3.timeseries_file = (tmp / "shared.csv").string();
+  clash_cfg.layer3.strain_timeseries_file = (tmp / "shared.csv").string();
+  ColonicChain clash_chain;
+  clash_chain.init(clash_cfg);
+  bool threw_clash = false;
+  try {
+    clash_chain.run();
+  } catch (const ConfigError&) {
+    threw_clash = true;
+  }
+  check(threw_clash,
+        "T3: shared timeseries_file and strain_timeseries_file fails closed");
+
+  std::filesystem::remove_all(tmp);
 }
 
 }  // namespace

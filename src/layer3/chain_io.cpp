@@ -453,6 +453,18 @@ int ColonicChain::run() {
   const auto& c = cfg_->layer3;
   const Real dt = cfg_->time.bio_dt;
 
+  if (!c.timeseries_file.empty() && !c.strain_timeseries_file.empty()) {
+    validate_output_file_path(c.timeseries_file);
+    validate_output_file_path(c.strain_timeseries_file);
+    if (std::filesystem::weakly_canonical(c.timeseries_file) ==
+        std::filesystem::weakly_canonical(c.strain_timeseries_file)) {
+      throw ConfigError(
+          "layer3 timeseries_file and strain_timeseries_file must not resolve "
+          "to the same output path: " +
+          c.timeseries_file);
+    }
+  }
+
   std::ofstream ts;
   if (!c.timeseries_file.empty()) {
     validate_output_file_path(c.timeseries_file);
@@ -775,6 +787,8 @@ void write_stool_group(hid_t fid, const StoolFluxCompartment& stool) {
   write_scalar_f64(fid, "/stool/window_end_s", stool.window_end_s);
   write_scalar_f64(fid, "/stool/total_stool_exports",
                    stool.total_stool_exports);
+  write_scalar_f64(fid, "/stool/pre_v4_unallocated_exports",
+                   stool.pre_v4_unallocated_exports);
 }
 
 void read_stool_group(hid_t fid, StoolFluxCompartment& stool) {
@@ -798,6 +812,8 @@ void read_stool_group(hid_t fid, StoolFluxCompartment& stool) {
   stool.window_end_s = read_scalar_f64(fid, "/stool/window_end_s");
   stool.total_stool_exports =
       read_scalar_f64(fid, "/stool/total_stool_exports");
+  stool.pre_v4_unallocated_exports =
+      read_scalar_f64_opt(fid, "/stool/pre_v4_unallocated_exports", 0.0);
   for (int64_t i = 0; i < n; ++i) {
     const auto idx = static_cast<size_t>(i);
     const auto lid = static_cast<TagID>(lineage_ids[idx]);
@@ -1039,7 +1055,9 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
   time_ = read_scalar_f64(fg.f, "/time");
   step_count_ = read_scalar_i64(fg.f, "/step_count");
 
-  if (fmt >= 4 && H5Lexists(fg.f, "/stool", H5P_DEFAULT) > 0) {
+  const bool has_v4_stool =
+      (fmt >= 4 && H5Lexists(fg.f, "/stool", H5P_DEFAULT) > 0);
+  if (has_v4_stool) {
     read_stool_group(fg.f, stool_);
   } else {
     stool_.clear();
@@ -1088,6 +1106,11 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
         read_scalar_f64_opt(fg.f, "/ledger/colicin_release_lyses_mucosal", 0.0);
     ledger_.colicin_release_lyses_luminal =
         read_scalar_f64_opt(fg.f, "/ledger/colicin_release_lyses_luminal", 0.0);
+  }
+
+  if (!has_v4_stool) {
+    stool_.pre_v4_unallocated_exports = ledger_.stool_exports;
+    stool_.total_stool_exports = ledger_.stool_exports;
   }
 
   restored_from_checkpoint_ = true;

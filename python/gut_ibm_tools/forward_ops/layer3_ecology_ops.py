@@ -326,16 +326,22 @@ def score_kin_col11_luminal_toxin_persistence(
         raise ValueError(
             f"KIN-COL-11 decay fit requires at least {min_positive_points} strictly positive points"
         )
+    c_pos = conc[pos]
+    if float(np.ptp(c_pos)) <= 1.0e-12 * float(np.max(c_pos)):
+        raise ValueError(
+            "expected positive first-order decay rate; lumen_toxin_mol_m3 series is constant"
+        )
     t_pos = t[pos] - t[pos][0]
-    log_c = np.log(conc[pos])
-    slope, intercept = np.polyfit(t_pos, log_c, 1)
+    log_c = np.log(c_pos)
+    log_c_mean = float(np.mean(log_c))
+    slope, intercept_centered = np.polyfit(t_pos, log_c - log_c_mean, 1)
     decay_rate_per_s = float(-slope)
-    if not np.isfinite(decay_rate_per_s) or decay_rate_per_s <= 0.0:
+    if not np.isfinite(decay_rate_per_s) or decay_rate_per_s <= 1.0e-12:
         raise ValueError(
             f"expected positive first-order decay rate, got k_decay={decay_rate_per_s:.3e} /s"
         )
 
-    pred = slope * t_pos + intercept
+    pred = slope * t_pos + (intercept_centered + log_c_mean)
     ss_res = float(np.sum((log_c - pred) ** 2))
     ss_tot = float(np.sum((log_c - float(np.mean(log_c))) ** 2))
     r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0.0 else 1.0

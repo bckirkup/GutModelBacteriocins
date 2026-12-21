@@ -87,6 +87,7 @@ struct StoolFluxCompartment {
   Real window_start_s = 0.0;
   Real window_end_s = 0.0;
   Real total_stool_exports = 0.0;
+  Real pre_v4_unallocated_exports = 0.0;
 
   void clear() {
     window_lineage_counts.clear();
@@ -97,6 +98,7 @@ struct StoolFluxCompartment {
     window_start_s = 0.0;
     window_end_s = 0.0;
     total_stool_exports = 0.0;
+    pre_v4_unallocated_exports = 0.0;
   }
 
   void reset_window(Real now_s) {

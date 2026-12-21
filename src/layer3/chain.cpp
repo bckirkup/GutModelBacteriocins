@@ -1855,7 +1855,8 @@ uint64_t hash_stool_compartment(uint64_t h, const StoolFluxCompartment& stool) {
 bool ColonicChain::stool_ledger_consistent() const {
   const Real ref = std::max<Real>(1.0, std::abs(ledger_.stool_exports));
   const Real tol = 1.0e-12 * ref;
-  return std::abs(stool_.cum_total() - ledger_.stool_exports) <= tol &&
+  const Real accounted = stool_.cum_total() + stool_.pre_v4_unallocated_exports;
+  return std::abs(accounted - ledger_.stool_exports) <= tol &&
          std::abs(stool_.total_stool_exports - ledger_.stool_exports) <= tol;
 }
 
