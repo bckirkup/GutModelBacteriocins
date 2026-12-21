@@ -344,12 +344,14 @@ struct Layer3Config {
   Real purge_at_s = -1.0;          // >=0: one-time luminal flush (recovery probe)
   Real purge_fraction = 0.9;
 
-  std::string timeseries_file;        // CSV path; empty disables
-  Int summary_interval_steps = 60;    // observables cadence
-  std::string provenance_file;        // JSON run record; empty disables
-  std::string checkpoint_file;        // HDF5 checkpoint path; empty disables
-  Int checkpoint_interval_steps = 0;  // 0 = no periodic checkpoint
-  bool checkpoint_final = false;      // write checkpoint at run end
+  std::string timeseries_file;         // CSV path; empty disables
+  std::string strain_timeseries_file;  // optional per-strain census CSV (PR-C2)
+  Real stool_window_s = 86400.0;       // stool flux window duration (s); 0=no rollover
+  Int summary_interval_steps = 60;     // observables cadence
+  std::string provenance_file;         // JSON run record; empty disables
+  std::string checkpoint_file;         // HDF5 checkpoint path; empty disables
+  Int checkpoint_interval_steps = 0;   // 0 = no periodic checkpoint
+  bool checkpoint_final = false;       // write checkpoint at run end
 
   // Option B (PR-A5) harmonized Layer-2 -> Layer-3 contract knobs (opt-in).
   bool use_patch_table_v2 = false;

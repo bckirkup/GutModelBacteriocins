@@ -3539,6 +3539,8 @@ bool apply_layer3_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "purge_at_h") { c.purge_at_s = parse_config_real(key, val) * 3600.0; return true; }
   if (sub == "purge_fraction") { c.purge_fraction = parse_config_real(key, val); return true; }
   if (sub == "timeseries_file") { c.timeseries_file = val; return true; }
+  if (sub == "strain_timeseries_file") { c.strain_timeseries_file = val; return true; }
+  if (sub == "stool_window_s") { c.stool_window_s = parse_nonneg_config_real(key, val); return true; }
   if (sub == "summary_interval_steps") { c.summary_interval_steps = parse_positive_config_int(key, val); return true; }
   if (sub == "provenance_file") { c.provenance_file = val; return true; }
   if (sub == "checkpoint_file") { c.checkpoint_file = val; return true; }

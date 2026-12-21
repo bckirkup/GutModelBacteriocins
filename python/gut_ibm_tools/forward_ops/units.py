@@ -482,3 +482,120 @@ def convert_mucus_strata(
             ),
         ),
     }
+
+
+def _coerce_nonnegative_array(value: float | np.ndarray, name: str) -> np.ndarray:
+    arr = np.asarray(value, dtype=np.float64)
+    if arr.size == 0 or not np.all(np.isfinite(arr)) or np.any(arr < 0.0):
+        raise ValueError(f"{name} must be non-empty, finite, and non-negative")
+    return arr
+
+
+def convert_depth_resolved_mucus_16s(
+    inner_cells: float | np.ndarray,
+    outer_cells: float | np.ndarray,
+    flora_inner: float | np.ndarray,
+    flora_outer: float | np.ndarray,
+    operon_copy_number: float = 7.0,
+    *,
+    flora_operon_copy_number: float = 4.2,
+    label: str = "",
+) -> dict[str, AssayQuantity]:
+    """Compute depth-resolved superficial/deep mucus 16S ratio for MUC-16S-05.
+
+    Consumes separate inner (deep) and outer (superficial) focal cell counts
+    (e.g., Layer-3 ``mucosa_inner_cells`` / ``mucosa_outer_cells`` or lean-snapshot
+    z-profiles) paired with stratum-specific background flora counts, weighted by
+    16S rRNA operon copy numbers (Yilmaz et al. 2026,
+    DOI:10.1080/19490976.2026.2635866). Fails closed on zero denominators.
+    """
+    focal_cp = _require_positive_param(operon_copy_number, "operon_copy_number")
+    flora_cp = _require_positive_param(flora_operon_copy_number, "flora_operon_copy_number")
+
+    inner_f = _coerce_nonnegative_array(inner_cells, "inner_cells")
+    outer_f = _coerce_nonnegative_array(outer_cells, "outer_cells")
+    inner_bg = _coerce_nonnegative_array(flora_inner, "flora_inner")
+    outer_bg = _coerce_nonnegative_array(flora_outer, "flora_outer")
+    inner_f, outer_f, inner_bg, outer_bg = np.broadcast_arrays(
+        inner_f, outer_f, inner_bg, outer_bg
+    )
+
+    inner_focal_reads = inner_f * focal_cp
+    outer_focal_reads = outer_f * focal_cp
+    inner_total_reads = inner_focal_reads + inner_bg * flora_cp
+    outer_total_reads = outer_focal_reads + outer_bg * flora_cp
+
+    if np.any(inner_total_reads <= 0.0):
+        raise ValueError("deep/inner mucus total 16S weighted reads must be strictly positive")
+    if np.any(outer_total_reads <= 0.0):
+        raise ValueError("superficial/outer mucus total 16S weighted reads must be strictly positive")
+
+    deep_rel_pct = 100.0 * (inner_focal_reads / inner_total_reads)
+    sup_rel_pct = 100.0 * (outer_focal_reads / outer_total_reads)
+    if np.any(deep_rel_pct <= 0.0):
+        raise ValueError(
+            "deep/inner mucus focal relative abundance must be strictly positive to compute "
+            "superficial_to_deep_ratio"
+        )
+    ratio = sup_rel_pct / deep_rel_pct
+
+    params: dict[str, float | str] = {
+        "operon_copy_number": focal_cp,
+        "flora_operon_copy_number": flora_cp,
+        "depth_partition": "inner_deep_vs_outer_superficial",
+    }
+    assumptions = (
+        "depth_resolved_inner_outer_mucus_compartments",
+        "compositional_16s_amplicon_closure_per_stratum",
+        "equal_primer_amplification_efficiency",
+    )
+    targets = ("MUC-16S-05",)
+    prefix = f"{label}_" if label else ""
+
+    return {
+        "deep_relative_abundance_percent": AssayQuantity(
+            deep_rel_pct,
+            unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+            matrix=SampleMatrix.DEEP_MUCUS,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+            label=f"{prefix}deep_mucus_16s_pct",
+            provenance=ConversionProvenance(
+                converter="convert_depth_resolved_mucus_16s",
+                source_unit="cells_per_stratum",
+                target_unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+        "superficial_relative_abundance_percent": AssayQuantity(
+            sup_rel_pct,
+            unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT,
+            matrix=SampleMatrix.SUPERFICIAL_MUCUS,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+            label=f"{prefix}superficial_mucus_16s_pct",
+            provenance=ConversionProvenance(
+                converter="convert_depth_resolved_mucus_16s",
+                source_unit="cells_per_stratum",
+                target_unit=AssayUnit.RELATIVE_ABUNDANCE_PERCENT.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+        "superficial_to_deep_ratio": AssayQuantity(
+            ratio,
+            unit=AssayUnit.SUPERFICIAL_TO_DEEP_RATIO,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+            label=f"{prefix}superficial_to_deep_16s_ratio",
+            provenance=ConversionProvenance(
+                converter="convert_depth_resolved_mucus_16s",
+                source_unit="cells_per_stratum",
+                target_unit=AssayUnit.SUPERFICIAL_TO_DEEP_RATIO.value,
+                parameters=params,
+                assumptions=assumptions,
+                target_ids=targets,
+            ),
+        ),
+    }

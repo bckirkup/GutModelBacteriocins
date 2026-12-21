@@ -163,8 +163,12 @@ def _read_layer3_lineage_leaf(path: Path, region: int) -> dict[int, float]:
     import h5py
 
     with h5py.File(path, "r") as checkpoint:
-        if checkpoint["format_version"][()] != 3:
-            raise ValueError(f"{path} is not a version-3 Layer-3 checkpoint")
+        fmt_version = int(checkpoint["format_version"][()])
+        if fmt_version not in (3, 4):
+            raise ValueError(
+                f"{path} is not a version-3 or version-4 Layer-3 checkpoint "
+                f"(got format_version={fmt_version})"
+            )
         lumen = checkpoint[f"regions/{region}/lumen"]
         ids = lumen["lineage_ids"][...]
         counts = lumen["counts"][...]
@@ -353,3 +357,275 @@ def split_hierarchical_scoring(
         results[scope.value] = summary
 
     return results
+
+
+def _require_layer3_stool_spec(spec: HierarchySpec) -> None:
+    if spec.matrix != SampleMatrix.FECES:
+        raise ValueError("Layer-3 stool-flux samples require SampleMatrix.FECES metadata")
+    if spec.unit not in {AssayUnit.LINEAGE_FRACTION, AssayUnit.STRAIN_FRACTION}:
+        raise ValueError(
+            "Layer-3 stool-flux samples require lineage_fraction or strain_fraction units"
+        )
+    if spec.target_scope not in {
+        TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE,
+        TargetScope.STRAIN_WITHIN_E_COLI,
+    }:
+        raise ValueError(
+            "Layer-3 stool-flux samples require lineage_within_enterobacteriaceae or "
+            "strain_within_e_coli target_scope"
+        )
+
+
+def read_layer3_stool_compartment(path: str | Path) -> dict[str, Any]:
+    """Read the explicit ``/stool/`` compartment from a format_version=4 checkpoint.
+
+    Fails closed if the checkpoint is not version 4, lacks ``/stool/``, or has
+    malformed arrays or non-finite/negative counts.
+    """
+    import h5py
+
+    validated = validate_input_path(Path(path))
+    with h5py.File(validated, "r") as checkpoint:
+        if "format_version" not in checkpoint:
+            raise ValueError(f"{validated} is missing /format_version")
+        fmt_version = int(checkpoint["format_version"][()])
+        if fmt_version != 4:
+            raise ValueError(
+                f"{validated} has format_version={fmt_version}; explicit /stool/ export "
+                "requires format_version=4"
+            )
+        if "stool" not in checkpoint:
+            raise ValueError(f"{validated} is missing the /stool/ group")
+        stool = checkpoint["stool"]
+        required = (
+            "n_lineages",
+            "lineage_ids",
+            "lineage_strain_ids",
+            "window_counts",
+            "cum_counts",
+            "window_start_s",
+            "window_end_s",
+        )
+        missing = [key for key in required if key not in stool]
+        if missing:
+            raise ValueError(f"{validated} /stool/ group is missing datasets: {missing}")
+
+        n = int(stool["n_lineages"][()])
+        lineage_ids = np.asarray(stool["lineage_ids"][...], dtype=np.int64)
+        strain_ids = np.asarray(stool["lineage_strain_ids"][...], dtype=np.int64)
+        window_counts = np.asarray(stool["window_counts"][...], dtype=np.float64)
+        cum_counts = np.asarray(stool["cum_counts"][...], dtype=np.float64)
+        window_start_s = float(stool["window_start_s"][()])
+        window_end_s = float(stool["window_end_s"][()])
+        total_stool_exports = (
+            float(stool["total_stool_exports"][()])
+            if "total_stool_exports" in stool
+            else float(np.sum(cum_counts))
+        )
+
+    if n < 0:
+        raise ValueError(f"{validated} has negative /stool/n_lineages={n}")
+    for arr_name, arr in (
+        ("lineage_ids", lineage_ids),
+        ("lineage_strain_ids", strain_ids),
+        ("window_counts", window_counts),
+        ("cum_counts", cum_counts),
+    ):
+        if arr.shape != (n,):
+            raise ValueError(
+                f"{validated} /stool/{arr_name} has shape {arr.shape}, expected ({n},)"
+            )
+    if len(set(map(int, lineage_ids))) != n:
+        raise ValueError(f"{validated} /stool/lineage_ids contains duplicates")
+    if (
+        not np.all(np.isfinite(window_counts))
+        or np.any(window_counts < 0.0)
+        or not np.all(np.isfinite(cum_counts))
+        or np.any(cum_counts < 0.0)
+    ):
+        raise ValueError(f"{validated} /stool/ counts must be finite and non-negative")
+    if not np.isfinite(window_start_s) or not np.isfinite(window_end_s) or window_end_s < window_start_s:
+        raise ValueError(
+            f"{validated} has invalid stool window bounds [{window_start_s}, {window_end_s}]"
+        )
+
+    return {
+        "format_version": fmt_version,
+        "n_lineages": n,
+        "lineage_ids": tuple(int(v) for v in lineage_ids),
+        "lineage_strain_ids": tuple(int(v) for v in strain_ids),
+        "window_counts": window_counts,
+        "cum_counts": cum_counts,
+        "window_start_s": window_start_s,
+        "window_end_s": window_end_s,
+        "window_duration_s": window_end_s - window_start_s,
+        "total_stool_exports": total_stool_exports,
+    }
+
+
+def export_layer3_stool_lineages(
+    checkpoint_paths: np.ndarray,
+    spec: HierarchySpec,
+    *,
+    mode: str = "window",
+    aggregate_by: str = "lineage",
+) -> dict[str, Any]:
+    """Export explicit Region-2 ``/stool/`` flux from format_version=4 checkpoints.
+
+    Replaces the legacy descending-lumen proxy by reading ``/stool/window_counts``
+    (or ``/stool/cum_counts``) directly from ``format_version = 4`` HDF5
+    checkpoints and aligning counts onto a shared sorted lineage or strain ID axis.
+    """
+    _require_layer3_stool_spec(spec)
+    if mode not in {"window", "cumulative"}:
+        raise ValueError(f"mode must be 'window' or 'cumulative', got {mode!r}")
+    if aggregate_by not in {"lineage", "strain"}:
+        raise ValueError(f"aggregate_by must be 'lineage' or 'strain', got {aggregate_by!r}")
+
+    paths = np.asarray(checkpoint_paths, dtype=object)
+    expected = (spec.n_cages, spec.mice_per_cage, spec.replicates_per_mouse)
+    if paths.shape != expected:
+        raise ValueError(f"checkpoint_paths must have cage/mouse/replicate shape {expected}")
+
+    count_key = "window_counts" if mode == "window" else "cum_counts"
+    counts_by_leaf: dict[tuple[int, ...], dict[int, float]] = {}
+    lineage_to_strain: dict[int, int] = {}
+    window_starts: list[float] = []
+    window_ends: list[float] = []
+    total_exports: list[float] = []
+    all_ids: set[int] = set()
+
+    for index in np.ndindex(expected):
+        rec = read_layer3_stool_compartment(paths[index])
+        window_starts.append(rec["window_start_s"])
+        window_ends.append(rec["window_end_s"])
+        total_exports.append(rec["total_stool_exports"])
+
+        leaf_map: dict[int, float] = {}
+        for lid, sid, cnt in zip(
+            rec["lineage_ids"],
+            rec["lineage_strain_ids"],
+            rec[count_key],
+            strict=True,
+        ):
+            prev_sid = lineage_to_strain.get(lid)
+            if prev_sid is not None and prev_sid != sid:
+                raise ValueError(
+                    f"inconsistent strain_id mapping for lineage_id={lid}: {prev_sid} vs {sid}"
+                )
+            lineage_to_strain[lid] = sid
+            entity_id = lid if aggregate_by == "lineage" else sid
+            leaf_map[entity_id] = leaf_map.get(entity_id, 0.0) + float(cnt)
+            all_ids.add(entity_id)
+        counts_by_leaf[index] = leaf_map
+
+    entity_ids = tuple(sorted(all_ids))
+    if not entity_ids:
+        raise ValueError("Layer-3 v4 checkpoints contain no stool lineages")
+
+    columns = {entity_id: col for col, entity_id in enumerate(entity_ids)}
+    tensor = np.zeros((*expected, len(entity_ids)), dtype=np.float64)
+    for index, leaf_map in counts_by_leaf.items():
+        for entity_id, cnt in leaf_map.items():
+            tensor[(*index, columns[entity_id])] = cnt
+
+    samples = export_hierarchical_samples(tensor, spec)
+    strain_axis = (
+        tuple(lineage_to_strain[lid] for lid in entity_ids)
+        if aggregate_by == "lineage"
+        else entity_ids
+    )
+    return {
+        "mode": mode,
+        "aggregate_by": aggregate_by,
+        "lineage_ids": entity_ids,
+        "lineage_strain_ids": strain_axis,
+        "samples": samples,
+        "window_start_s": window_starts,
+        "window_end_s": window_ends,
+        "window_duration_s": [end - start for start, end in zip(window_starts, window_ends, strict=True)],
+        "total_stool_exports": total_exports,
+    }
+
+
+def _fit_taylor_power_law(matrix: np.ndarray, *, min_positive_timepoints: int) -> dict[str, Any]:
+    means: list[float] = []
+    variances: list[float] = []
+    kept_indices: list[int] = []
+    for col in range(matrix.shape[1]):
+        series = matrix[:, col]
+        if int(np.sum(series > 0.0)) < min_positive_timepoints:
+            continue
+        mean_val = float(np.mean(series))
+        var_val = float(np.var(series, ddof=1))
+        if mean_val > 0.0 and var_val > 0.0 and np.isfinite(mean_val) and np.isfinite(var_val):
+            means.append(mean_val)
+            variances.append(var_val)
+            kept_indices.append(col)
+
+    if len(means) < 2:
+        raise ValueError(
+            "Taylor-law regression requires at least 2 taxa with positive temporal mean and variance"
+        )
+
+    log_m = np.log10(np.asarray(means, dtype=np.float64))
+    log_v = np.log10(np.asarray(variances, dtype=np.float64))
+    if float(np.ptp(log_m)) <= 1.0e-12:
+        raise ValueError("Taylor-law regression requires non-degenerate spread in log10(mean)")
+
+    slope, intercept = np.polyfit(log_m, log_v, 1)
+    pred = slope * log_m + intercept
+    ss_res = float(np.sum((log_v - pred) ** 2))
+    ss_tot = float(np.sum((log_v - float(np.mean(log_v))) ** 2))
+    r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0.0 else 1.0
+    return {
+        "slope_beta": float(slope),
+        "intercept_log10_a": float(intercept),
+        "r_squared": float(r_squared),
+        "n_taxa_fitted": len(means),
+        "fitted_indices": tuple(kept_indices),
+        "means": np.asarray(means, dtype=np.float64),
+        "variances": np.asarray(variances, dtype=np.float64),
+    }
+
+
+def score_long07_dual_taylor_law(
+    abundance_matrix: np.ndarray | list[list[float]],
+    *,
+    min_positive_timepoints: int = 5,
+) -> dict[str, Any]:
+    """Compute dual absolute-count and simplex relative-abundance Taylor's law (LONG-07).
+
+    Evaluates ``log10(var) = a + beta * log10(mean)`` across taxa/lineages in
+    both absolute abundance space and per-timepoint simplex relative-abundance
+    space (Wolff, Shoemaker & Garud 2023, DOI:10.1128/mbio.02502-22).
+    """
+    if min_positive_timepoints < 2:
+        raise ValueError("min_positive_timepoints must be >= 2")
+    mat = np.asarray(abundance_matrix, dtype=np.float64)
+    if mat.ndim != 2 or mat.shape[0] < min_positive_timepoints or mat.shape[1] < 2:
+        raise ValueError(
+            "abundance_matrix must be 2D (n_timepoints, n_taxa) with "
+            f"n_timepoints >= {min_positive_timepoints} and n_taxa >= 2"
+        )
+    if not np.all(np.isfinite(mat)) or np.any(mat < 0.0):
+        raise ValueError("abundance_matrix must contain finite non-negative values")
+
+    row_sums = np.sum(mat, axis=1, keepdims=True)
+    if np.any(row_sums <= 0.0):
+        raise ValueError("every timepoint row must have positive total abundance for simplex normalization")
+
+    simplex_mat = mat / row_sums
+    abs_fit = _fit_taylor_power_law(mat, min_positive_timepoints=min_positive_timepoints)
+    simplex_fit = _fit_taylor_power_law(simplex_mat, min_positive_timepoints=min_positive_timepoints)
+
+    return {
+        "absolute": abs_fit,
+        "simplex": simplex_fit,
+        "delta_slope_simplex_minus_absolute": float(
+            simplex_fit["slope_beta"] - abs_fit["slope_beta"]
+        ),
+        "n_timepoints": int(mat.shape[0]),
+        "n_taxa_total": int(mat.shape[1]),
+        "target_ids": ["LONG-07"],
+    }
