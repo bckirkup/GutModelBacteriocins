@@ -151,25 +151,18 @@ ColicinPhenotype infer_initial_phenotype(
   return ColicinPhenotype::Neutral;
 }
 
-size_t resolve_strain_idx_io(const Agent& exemplar,
-                             const SimulationConfig& cfg) {
-  const size_t n_strains = cfg.initial_strains.size();
-  if (n_strains == 0) return 0;
-  constexpr TagID kMarkerMask = static_cast<TagID>(0xFF) << 48;
-  constexpr TagID kSeedMarker = static_cast<TagID>(0xFD) << 48;
-  if ((exemplar.identity.tag & kMarkerMask) == kSeedMarker) {
-    const uint64_t raw =
-        static_cast<uint64_t>(exemplar.identity.tag) & 0xFFFFFFFFULL;
-    if (raw >= 1 && raw <= n_strains) {
-      return static_cast<size_t>(raw - 1);
+bool same_output_destination(const std::string& a, const std::string& b) {
+  const std::filesystem::path pa(a);
+  const std::filesystem::path pb(b);
+  std::error_code ec;
+  if (std::filesystem::exists(pa, ec) && !ec &&
+      std::filesystem::exists(pb, ec) && !ec) {
+    if (std::filesystem::equivalent(pa, pb, ec) && !ec) {
+      return true;
     }
   }
-  for (size_t s = 0; s < n_strains; ++s) {
-    if (cfg.initial_strains[s].type == exemplar.identity.type) {
-      return s;
-    }
-  }
-  return 0;
+  return std::filesystem::weakly_canonical(pa) ==
+         std::filesystem::weakly_canonical(pb);
 }
 
 }  // namespace
@@ -393,7 +386,7 @@ void ColonicChain::emit_strain_timeseries_rows(std::ofstream& out) const {
       const Real inner_f =
           std::clamp(inner_pen / (inner_pen + 1.0 + outer_ret), 0.0, 1.0);
       rs.segment->for_each_colonist([&](const Agent& a) {
-        const size_t s = resolve_strain_idx_io(a, *cfg_);
+        const size_t s = resolve_strain_index(a);
         if (s < n_init) {
           m_inner[s] += inner_f;
           m_outer[s] += (1.0 - inner_f);
@@ -403,7 +396,7 @@ void ColonicChain::emit_strain_timeseries_rows(std::ofstream& out) const {
 
     for (const auto& [lid, lin] : rs.lumen.lineages()) {
       (void)lid;
-      const size_t s = resolve_strain_idx_io(lin.exemplar, *cfg_);
+      const size_t s = resolve_strain_index(lin.exemplar);
       if (s < n_init) {
         l_cells[s] += lin.count;
       }
@@ -456,8 +449,7 @@ int ColonicChain::run() {
   if (!c.timeseries_file.empty() && !c.strain_timeseries_file.empty()) {
     validate_output_file_path(c.timeseries_file);
     validate_output_file_path(c.strain_timeseries_file);
-    if (std::filesystem::weakly_canonical(c.timeseries_file) ==
-        std::filesystem::weakly_canonical(c.strain_timeseries_file)) {
+    if (same_output_destination(c.timeseries_file, c.strain_timeseries_file)) {
       throw ConfigError(
           "layer3 timeseries_file and strain_timeseries_file must not resolve "
           "to the same output path: " +

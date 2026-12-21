@@ -294,8 +294,10 @@ def _authoritative_extended_targets() -> list[dict[str, Any]]:
             required_unit="sterile_inner_mucus_depth",
             required_matrix="mucus",
             notes=(
-                "Inner-mucus barrier exclusion fraction (z >= 50 um) and outer/inner ratio "
-                "from packed 30 B LeanAgentRecord (Sharba et al. 2019)."
+                "Measures sterile inner-mucus depth (spat09_sterile_inner_mucus_depth_um, "
+                "distance in um from epithelium z=0 to deepest observed agent) alongside "
+                "diagnostic z >= 50 um exclusion fraction from packed 30 B LeanAgentRecord "
+                "(Sharba et al. 2019)."
             ),
         ),
         _target_entry(

@@ -397,6 +397,52 @@ void test_2_stool_window_manual_reset_and_json_key_order() {
             c2.layer3.stool_window_s == 43200.0,
         "T2: JSON key-order invariance for strain_timeseries_file and "
         "stool_window_s");
+  // Devin #6: reject non-divisible stool_window_s and verify exact rollover
+  {
+    SimulationConfig bad_90m = make_track_c_csr_config(20264);
+    bad_90m.time.bio_dt = 3600.0;
+    bad_90m.layer3.stool_window_s = 5400.0;  // 90 min not divisible by 1 h
+    bool threw_90m = false;
+    try {
+      ColonicChain bad_ch;
+      bad_ch.init(bad_90m);
+    } catch (const ConfigError&) {
+      threw_90m = true;
+    }
+    check(threw_90m,
+          "T2: non-divisible stool_window_s (5400 s / 3600 s) throws ConfigError");
+
+    SimulationConfig bad_short = make_track_c_csr_config(20265);
+    bad_short.time.bio_dt = 3600.0;
+    bad_short.layer3.stool_window_s = 1800.0;  // shorter than bio_dt
+    bool threw_short = false;
+    try {
+      ColonicChain bad_ch;
+      bad_ch.init(bad_short);
+    } catch (const ConfigError&) {
+      threw_short = true;
+    }
+    check(threw_short,
+          "T2: stool_window_s < bio_dt throws ConfigError");
+
+    SimulationConfig exact_2h = make_track_c_csr_config(20266);
+    exact_2h.time.bio_dt = 3600.0;
+    exact_2h.layer3.stool_window_s = 7200.0;  // exact 2-step window
+    ColonicChain exact_ch;
+    exact_ch.init(exact_2h);
+    exact_ch.step(3600.0);
+    exact_ch.step(3600.0);
+    check(std::abs(exact_ch.stool().window_start_s - 0.0) <= 1e-9 &&
+              std::abs(exact_ch.stool().window_end_s - 7200.0) <= 1e-9,
+          "T2: first exact 2h stool window spans [0, 7200]");
+    exact_ch.step(3600.0);
+    exact_ch.step(3600.0);
+    check(std::abs(exact_ch.stool().window_start_s - 7200.0) <= 1e-9 &&
+              std::abs(exact_ch.stool().window_end_s - 14400.0) <= 1e-9 &&
+              exact_ch.stool_ledger_consistent(),
+          "T2: second exact 2h stool window spans [7200, 14400] with zero drift");
+  }
+
   std::filesystem::remove_all(tmp);
 }
 
@@ -452,6 +498,117 @@ void test_3_legacy_chain_stool_and_census() {
   check(threw_clash,
         "T3: shared timeseries_file and strain_timeseries_file fails closed");
 
+  // Also verify hard-link alias of an existing file fails closed before truncating
+  const auto existing_csv = tmp / "existing.csv";
+  const auto hardlink_csv = tmp / "existing_alias.csv";
+  {
+    std::ofstream seed(existing_csv);
+    seed << "sentinel_do_not_truncate\n";
+  }
+  std::filesystem::create_hard_link(existing_csv, hardlink_csv);
+  SimulationConfig alias_cfg = cfg;
+  alias_cfg.layer3.timeseries_file = existing_csv.string();
+  alias_cfg.layer3.strain_timeseries_file = hardlink_csv.string();
+  ColonicChain alias_chain;
+  alias_chain.init(alias_cfg);
+  bool threw_alias = false;
+  try {
+    alias_chain.run();
+  } catch (const ConfigError&) {
+    threw_alias = true;
+  }
+  std::ifstream check_sentinel(existing_csv);
+  std::string sentinel_line;
+  std::getline(check_sentinel, sentinel_line);
+  check(threw_alias && sentinel_line == "sentinel_do_not_truncate",
+        "T3: hard-link alias fails closed without truncating existing file");
+
+  std::filesystem::remove_all(tmp);
+}
+
+void test_4_legacy_same_type_distinct_genotypes_and_guard() {
+  std::cout << "[T4] Legacy same-type distinct-genotype strain separation & "
+               "indistinguishable-strain fail-closed guard\n";
+  const std::filesystem::path tmp(secure_temp_dir("gutibm_pr_c2_c4_"));
+  const auto st_path = tmp / "same_type_strains.csv";
+
+  SimulationConfig cfg;
+  cfg.seed = 20267;
+  cfg.time.bio_dt = 300.0;
+  cfg.time.total_time = 600.0;
+  cfg.layer3.enabled = true;
+  cfg.layer3.n_patches_per_region = 24;
+  cfg.layer3.summary_interval_steps = 2;
+  cfg.layer3.lumen_seed_cells = 1.0e5;
+  cfg.layer3.strain_timeseries_file = st_path.string();
+  // All 3 strains intentionally share type = 1, distinguished by founder genotype.
+  SimulationConfig::InitialStrain st_c =
+      make_csr_strain(1, "SameType_C", "C", "BtuB", true, 1.0, false, false, 0, 30);
+  st_c.plasmids.emplace_back("ColE2");
+  st_c.receptor_expression["BtuB"] = 1.0;
+
+  SimulationConfig::InitialStrain st_s =
+      make_csr_strain(1, "SameType_S", "S", "BtuB", false, 1.0, false, false, 0, 30);
+  st_s.receptor_expression["BtuB"] = 1.0;
+
+  SimulationConfig::InitialStrain st_r =
+      make_csr_strain(1, "SameType_R", "R", "BtuB", false, 0.0, false, false, 0, 30);
+  st_r.receptor_expression["BtuB"] = 0.0;
+
+  cfg.initial_strains = {st_c, st_s, st_r};
+
+  ColonicChain chain;
+  chain.init(cfg);
+  const int cause = chain.run();
+  check(cause == static_cast<int>(to_underlying(TerminationCause::HorizonReached)),
+        "T4: legacy same-type distinct-genotype chain reached horizon");
+
+  double tot_c = 0.0;
+  double tot_s = 0.0;
+  double tot_r = 0.0;
+  double tot_patch = 0.0;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const RegionPhenotypeCensus c = chain.region_phenotype_census(r);
+    tot_c += c.mucosa_c_cells;
+    tot_s += c.mucosa_s_cells;
+    tot_r += c.mucosa_r_cells;
+    tot_patch += static_cast<double>(chain.region(r).segment.observables().patch_cells);
+  }
+  check(tot_c > 0.0 && tot_s > 0.0 && tot_r > 0.0,
+        "T4: legacy same-type distinct-genotype census separates C, S, and R");
+  check(std::abs((tot_c + tot_s + tot_r) - tot_patch) <= 1e-9,
+        "T4: legacy same-type C+S+R equals total patch_cells");
+
+  std::ifstream st_in(st_path);
+  std::string line;
+  std::getline(st_in, line);
+  std::map<int, double> mucosa_by_sid;
+  while (std::getline(st_in, line)) {
+    if (line.empty()) continue;
+    const auto f = split_csv_line(line);
+    const int sid = std::stoi(f[3]);
+    mucosa_by_sid[sid] += std::stod(f[8]) + std::stod(f[9]);
+  }
+  check(mucosa_by_sid[0] > 0.0 && mucosa_by_sid[1] > 0.0 && mucosa_by_sid[2] > 0.0,
+        "T4: per-strain CSV reports positive mucosal cells for all 3 same-type strains");
+
+  // Two strains with identical type AND identical founder genotype must fail closed.
+  SimulationConfig dup_cfg = cfg;
+  dup_cfg.layer3.strain_timeseries_file.clear();
+  dup_cfg.initial_strains = {
+      make_csr_strain(1, "Dup_A", "S", "", false, 1.0, false, false, 0, 20),
+      make_csr_strain(1, "Dup_B", "S", "", false, 1.0, false, false, 0, 20),
+  };
+  bool threw_dup = false;
+  try {
+    ColonicChain dup_chain;
+    dup_chain.init(dup_cfg);
+  } catch (const ConfigError&) {
+    threw_dup = true;
+  }
+  check(threw_dup,
+        "T4: legacy indistinguishable same-type identical-genotype strains fail closed");
+
   std::filesystem::remove_all(tmp);
 }
 
@@ -462,6 +619,7 @@ int main() {
   test_1_timeseries_and_strain_census_identities();
   test_2_stool_window_manual_reset_and_json_key_order();
   test_3_legacy_chain_stool_and_census();
+  test_4_legacy_same_type_distinct_genotypes_and_guard();
   if (g_failures > 0) {
     std::cerr << g_failures << " strain census check(s) FAILED.\n";
     return 1;

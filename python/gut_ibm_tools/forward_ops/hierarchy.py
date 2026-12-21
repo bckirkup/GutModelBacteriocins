@@ -359,21 +359,34 @@ def split_hierarchical_scoring(
     return results
 
 
-def _require_layer3_stool_spec(spec: HierarchySpec) -> None:
+def _require_layer3_stool_spec(spec: HierarchySpec, *, aggregate_by: str) -> None:
     if spec.matrix != SampleMatrix.FECES:
         raise ValueError("Layer-3 stool-flux samples require SampleMatrix.FECES metadata")
-    if spec.unit not in {AssayUnit.LINEAGE_FRACTION, AssayUnit.STRAIN_FRACTION}:
-        raise ValueError(
-            "Layer-3 stool-flux samples require lineage_fraction or strain_fraction units"
-        )
-    if spec.target_scope not in {
-        TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE,
-        TargetScope.STRAIN_WITHIN_E_COLI,
-    }:
-        raise ValueError(
-            "Layer-3 stool-flux samples require lineage_within_enterobacteriaceae or "
-            "strain_within_e_coli target_scope"
-        )
+    if aggregate_by == "lineage":
+        if spec.unit != AssayUnit.LINEAGE_FRACTION:
+            raise ValueError(
+                "aggregate_by='lineage' requires AssayUnit.LINEAGE_FRACTION metadata "
+                f"(got {spec.unit.value!r}); pass aggregate_by='strain' for strain fractions"
+            )
+        if spec.target_scope != TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE:
+            raise ValueError(
+                "aggregate_by='lineage' requires "
+                "TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE metadata "
+                f"(got {spec.target_scope.value!r})"
+            )
+    elif aggregate_by == "strain":
+        if spec.unit != AssayUnit.STRAIN_FRACTION:
+            raise ValueError(
+                "aggregate_by='strain' requires AssayUnit.STRAIN_FRACTION metadata "
+                f"(got {spec.unit.value!r}); pass aggregate_by='lineage' for lineage fractions"
+            )
+        if spec.target_scope != TargetScope.STRAIN_WITHIN_E_COLI:
+            raise ValueError(
+                "aggregate_by='strain' requires TargetScope.STRAIN_WITHIN_E_COLI "
+                f"metadata (got {spec.target_scope.value!r})"
+            )
+    else:
+        raise ValueError(f"aggregate_by must be 'lineage' or 'strain', got {aggregate_by!r}")
 
 
 def read_layer3_stool_compartment(path: str | Path) -> dict[str, Any]:
@@ -483,11 +496,11 @@ def export_layer3_stool_lineages(
     (or ``/stool/cum_counts``) directly from ``format_version = 4`` HDF5
     checkpoints and aligning counts onto a shared sorted lineage or strain ID axis.
     """
-    _require_layer3_stool_spec(spec)
     if mode not in {"window", "cumulative"}:
         raise ValueError(f"mode must be 'window' or 'cumulative', got {mode!r}")
     if aggregate_by not in {"lineage", "strain"}:
         raise ValueError(f"aggregate_by must be 'lineage' or 'strain', got {aggregate_by!r}")
+    _require_layer3_stool_spec(spec, aggregate_by=aggregate_by)
 
     paths = np.asarray(checkpoint_paths, dtype=object)
     expected = (spec.n_cages, spec.mice_per_cage, spec.replicates_per_mouse)

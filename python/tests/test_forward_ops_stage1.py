@@ -58,6 +58,7 @@ def _write_v4_checkpoint(
     window_end_s: float = 86400.0,
     include_stool: bool = True,
     format_version: int = 4,
+    pre_v4_unallocated_exports: float = 0.0,
 ) -> Path:
     with h5py.File(path, "w") as h5:
         h5["format_version"] = np.int64(format_version)
@@ -74,7 +75,10 @@ def _write_v4_checkpoint(
             stool["cum_counts"] = np.asarray([r[3] for r in stool_records], dtype=np.float64)
             stool["window_start_s"] = np.float64(window_start_s)
             stool["window_end_s"] = np.float64(window_end_s)
-            stool["total_stool_exports"] = np.float64(sum(r[3] for r in stool_records))
+            stool["total_stool_exports"] = np.float64(
+                sum(r[3] for r in stool_records) + pre_v4_unallocated_exports
+            )
+            stool["pre_v4_unallocated_exports"] = np.float64(pre_v4_unallocated_exports)
     return path
 
 
@@ -195,6 +199,70 @@ class TestC204StoolFluxAndDualTaylorLaw:
         with pytest.raises(ValueError, match="missing the /stool/ group"):
             read_layer3_stool_compartment(v4_missing)
 
+    def test_stool_export_rejects_mismatched_spec_and_partial_v3_history(
+        self, tmp_path: Path
+    ) -> None:
+        p0 = _write_v4_checkpoint(
+            tmp_path / "partial_v3_restart.h5",
+            lumen_counts={101: 200.0},
+            stool_records=[(101, 1, 40.0, 40.0), (102, 1, 10.0, 10.0), (201, 2, 50.0, 50.0)],
+            window_start_s=86400.0,
+            window_end_s=172800.0,
+            pre_v4_unallocated_exports=500.0,
+        )
+        paths = np.empty((1, 1, 1), dtype=object)
+        paths[0, 0, 0] = p0
+
+        # Devin #4: default HierarchySpec (STRAIN_FRACTION / STRAIN_WITHIN_E_COLI)
+        # must fail closed for aggregate_by='lineage' and succeed for aggregate_by='strain'.
+        default_spec = HierarchySpec(1, 1, 1)
+        with pytest.raises(ValueError, match="LINEAGE_FRACTION"):
+            export_layer3_stool_lineages(paths, default_spec, mode="window")
+        by_strain = export_layer3_stool_lineages(
+            paths, default_spec, mode="window", aggregate_by="strain"
+        )
+        assert by_strain["lineage_ids"] == (1, 2)
+        np.testing.assert_allclose(by_strain["samples"][0].true_counts, [50.0, 50.0])
+
+        # Conversely, lineage spec must fail closed for aggregate_by='strain'.
+        lineage_spec = HierarchySpec(
+            1,
+            1,
+            1,
+            matrix=SampleMatrix.FECES,
+            sample_kind="fecal_pellet",
+            unit=AssayUnit.LINEAGE_FRACTION,
+            target_scope=TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE,
+        )
+        with pytest.raises(ValueError, match="STRAIN_FRACTION"):
+            export_layer3_stool_lineages(
+                paths, lineage_spec, mode="window", aggregate_by="strain"
+            )
+
+        # Mixed unit/target_scope must also fail closed in both aggregation modes.
+        mixed_spec = HierarchySpec(
+            1,
+            1,
+            1,
+            matrix=SampleMatrix.FECES,
+            sample_kind="fecal_pellet",
+            unit=AssayUnit.LINEAGE_FRACTION,
+            target_scope=TargetScope.STRAIN_WITHIN_E_COLI,
+        )
+        with pytest.raises(ValueError, match="LINEAGE_WITHIN_ENTEROBACTERIACEAE"):
+            export_layer3_stool_lineages(paths, mixed_spec, mode="window", aggregate_by="lineage")
+
+        # Devin #1: partial v3 history fails closed in cumulative mode unless opted in,
+        # while window mode remains valid.
+        win = export_layer3_stool_lineages(paths, lineage_spec, mode="window")
+        assert win["lineage_ids"] == (101, 102, 201)
+        with pytest.raises(ValueError, match="pre-v4 unallocated stool exports"):
+            export_layer3_stool_lineages(paths, lineage_spec, mode="cumulative")
+        cum_opt_in = export_layer3_stool_lineages(
+            paths, lineage_spec, mode="cumulative", allow_partial_v3_history=True
+        )
+        np.testing.assert_allclose(cum_opt_in["samples"][0].true_counts, [40.0, 10.0, 50.0])
+
     def test_dual_absolute_and_simplex_taylor_law_long07(self) -> None:
         rng = np.random.default_rng(42)
         means = np.array([1.0e2, 1.0e3, 1.0e4, 1.0e5, 1.0e6])
@@ -285,10 +353,63 @@ class TestC206LeanSnapshotCapabilities:
         }
         out = score_lean_snapshot_spat08_spat09_spat03(snap, rng=np.random.default_rng(11))
         assert out["target_ids"] == ["SPAT-08", "SPAT-09", "SPAT-03"]
+        assert out["spat09_sterile_inner_mucus_depth_um"] == pytest.approx(
+            float(np.min(agents["z_um"]))
+        )
         assert out["spat09_frac_outside_inner_50um"] == pytest.approx(30.0 / 36.0)
         assert out["spat08_gt_outer_inner_ratio"] > 2.0
         assert out["spat03_lattice_occupancy_frac"] == pytest.approx(0.5)
         assert math.isfinite(out["spat03_morans_i"])
+
+    def test_spat09_sterile_inner_mucus_depth_distinguishes_penetration_depths(
+        self,
+    ) -> None:
+        def _make_snap(z_values: list[float]) -> dict[str, object]:
+            agents = np.zeros(len(z_values), dtype=AGENT_RECORD_DTYPE)
+            if z_values:
+                agents["patch_id"] = 0
+                agents["x_um"] = 25.0
+                agents["y_um"] = 25.0
+                agents["z_um"] = np.asarray(z_values, dtype=np.float32)
+                agents["mu_realized_per_s"] = 3.0e-4
+            return {
+                "agents": agents,
+                "lattice_summary": np.zeros(4, dtype=LATTICE_PATCH_DTYPE),
+                "metadata": {
+                    "patch_width_um": 50.0,
+                    "patch_height_um": 50.0,
+                    "grid_nx": 2,
+                    "grid_ny": 2,
+                },
+            }
+
+        snap_55 = _make_snap([55.0, 90.0, 120.0])
+        snap_80 = _make_snap([80.0, 110.0, 130.0])
+        snap_empty = _make_snap([])
+
+        out_55 = score_lean_snapshot_spat08_spat09_spat03(
+            snap_55, rng=np.random.default_rng(1)
+        )
+        out_80 = score_lean_snapshot_spat08_spat09_spat03(
+            snap_80, rng=np.random.default_rng(1)
+        )
+        out_empty = score_lean_snapshot_spat08_spat09_spat03(
+            snap_empty, rng=np.random.default_rng(1)
+        )
+
+        # Both snapshots are 100% outside the 50 um cutoff, but sterile depth separates them.
+        assert out_55["spat09_frac_outside_inner_50um"] == pytest.approx(1.0)
+        assert out_80["spat09_frac_outside_inner_50um"] == pytest.approx(1.0)
+        assert out_55["spat09_sterile_inner_mucus_depth_um"] == pytest.approx(55.0)
+        assert out_80["spat09_sterile_inner_mucus_depth_um"] == pytest.approx(80.0)
+        assert out_empty["spat09_sterile_inner_mucus_depth_um"] == pytest.approx(150.0)
+
+        entries = {
+            e["target_id"]: e
+            for e in build_forward_ops_capability_summary()["targets"]
+        }
+        assert entries["SPAT-09"]["required_unit"] == "sterile_inner_mucus_depth"
+        assert entries["SPAT-09"]["operator_function"] == "score_lean_snapshot_spat08_spat09_spat03"
 
 
 class TestC207Layer3EcologyOperatorsAndCapabilities:

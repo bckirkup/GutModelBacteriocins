@@ -289,6 +289,9 @@ class ColonicChain {
   // Attaches the pool-exit sink and the region contraction override.
   void wire_region(Int r);
   [[nodiscard]] std::vector<Agent> seed_lumen_exemplars() const;
+  [[nodiscard]] size_t resolve_strain_index(const Agent& exemplar) const;
+  [[nodiscard]] std::vector<Real> normalize_lumen_strain_weights(
+      const LumenCompartment& lumen) const;
   void process_reattach(Int r, Real dt, const LumenStepPlan& plan,
                         std::map<TagID, Int>& deposited);
   void update_region_step_metrics(Int r, Real dt, Real pre_mucosal_cells,
