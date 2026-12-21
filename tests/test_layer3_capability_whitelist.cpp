@@ -209,6 +209,17 @@ int main() {
   test_track_c_whitelisted_keys_pass();
   test_track_c_prophage_conditional_whitelist();
   test_track_c_spatial_only_mechanics_fail_closed();
+  {
+    SimulationConfig pt_only = InputParser::default_config();
+    pt_only.layer3.enabled = true;
+    pt_only.layer3.use_patch_table_v2 = true;
+    pt_only.layer3.ecology_v2_enabled = false;
+    pt_only.immigration.enabled = true;
+    const auto dead = unexecuted_mechanism_params(
+        pt_only, CapabilityContext::TrackCEcologyLayer3);
+    check(contains(dead, "immigration.enabled"),
+          "PatchTableV2-only without ecology_v2_enabled must reject immigration.enabled");
+  }
   if (g_failures > 0) {
     std::cerr << g_failures << " capability whitelist check(s) FAILED.\n";
     return 1;

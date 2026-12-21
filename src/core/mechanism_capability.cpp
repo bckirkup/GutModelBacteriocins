@@ -330,7 +330,7 @@ std::vector<std::string> unexecuted_mechanism_params(
     flag_if(v.adsorption_receptor != d.adsorption_receptor,
             "prophage.adsorption_receptor", out);
   }
-  if (!track_c) {
+  if (!(track_c && cfg.layer3.ecology_v2_enabled)) {
     flag_if(cfg.immigration.enabled, "immigration.enabled", out);
   }
   flag_if(cfg.carbon2.enabled != def.carbon2.enabled, "carbon2.enabled", out);

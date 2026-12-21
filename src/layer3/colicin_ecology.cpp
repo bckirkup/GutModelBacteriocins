@@ -561,20 +561,21 @@ void ColicinEcologyEngine::init(
     }
 
     patches_[idx].assign(static_cast<size_t>(n_patches_) * n_s, 0.0);
+    const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
     const Real inner_pen = resolve_effective_inner_penetration(regions_cfg_[idx]);
     const Real outer_ret = resolve_effective_outer_retention(regions_cfg_[idx]);
     const Real init_occ =
         std::clamp(0.18 + 0.35 * outer_ret + 0.15 * inner_pen, 0.05, 0.85);
     const Int n_occ = std::clamp(
-        static_cast<Int>(std::llround(init_occ * static_cast<Real>(n_patches_))),
-        1, n_patches_);
+        static_cast<Int>(std::llround(init_occ * static_cast<Real>(active_p))),
+        1, active_p);
 
     RNG rng_r(ecology_mix_seed(base_seed_, kSaltInitRegion,
                                static_cast<uint64_t>(r)));
-    std::vector<Int> patch_indices(static_cast<size_t>(n_patches_));
+    std::vector<Int> patch_indices(static_cast<size_t>(active_p));
     std::iota(patch_indices.begin(), patch_indices.end(), 0);
     for (Int k = 0; k < n_occ; ++k) {
-      const Int pick = rng_r.randint(k, n_patches_ - 1);
+      const Int pick = rng_r.randint(k, active_p - 1);
       std::swap(patch_indices[static_cast<size_t>(k)],
                 patch_indices[static_cast<size_t>(pick)]);
     }
@@ -853,6 +854,14 @@ bool ColicinEcologyEngine::purge_window_active() const noexcept {
   return time_s_ >= start_s && time_s_ < end_s;
 }
 
+Real ColicinEcologyEngine::purge_overlap_fraction(Real dt) const noexcept {
+  if (cfg_ == nullptr || !cfg_->layer3.purge.enabled || dt <= 0.0) return 0.0;
+  const Real start_s = cfg_->layer3.purge.trigger_time_h * 3600.0;
+  const Real end_s = start_s + cfg_->layer3.purge.duration_h * 3600.0;
+  const Real overlap = std::min(time_s_ + dt, end_s) - std::max(time_s_, start_s);
+  return (overlap > 0.0) ? std::clamp(overlap / dt, 0.0, 1.0) : 0.0;
+}
+
 void ColicinEcologyEngine::update_purge_f_ecoli_if_needed() {
   const auto& p = cfg_->layer3.purge;
   if (!p.enabled || post_purge_f_ecoli_applied_ ||
@@ -868,22 +877,32 @@ void ColicinEcologyEngine::update_purge_f_ecoli_if_needed() {
       cfg_->layer3.is_interfaces_v2_active() &&
       cfg_->layer3.coupling_mode ==
           interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  const size_t n_s = registry_.size();
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto idx = static_cast<size_t>(r);
     region_f_ecoli_[idx] = p.f_ecoli_post_purge;
     if (sparse_v2) {
+      const Int old_active = std::clamp(active_patch_counts_[idx], 1, n_patches_);
       const auto sc = interfaces_v2::compute_focal_exit_scaling(
           region_f_ecoli_[idx], regions_cfg_[idx].mucosal_area_m2,
           patch_area_m2, n_patches_);
       exit_scale_[idx] = sc.exit_scale;
       active_patch_counts_[idx] = sc.n_active_patches;
+      const Int new_active = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+      for (Int k = new_active; k < old_active; ++k) {
+        const size_t base = static_cast<size_t>(k) * n_s;
+        for (size_t g = 0; g < n_s; ++g) {
+          ledger_.purged += patches_[idx][base + g];
+          patches_[idx][base + g] = 0.0;
+        }
+      }
     }
   }
 }
 
 ColicinEcologyEngine::RegionStepOutput
 ColicinEcologyEngine::compute_region_step(
-    Int r, Real dt, Real hapc_boost, bool purge_active,
+    Int r, Real dt, Real hapc_boost, Real purge_overlap,
     const std::array<std::array<Real, kColicinReceptorCount>, kRegionCount>&
         prev_lumen_toxin) {
   const auto idx = static_cast<size_t>(r);
@@ -925,12 +944,13 @@ ColicinEcologyEngine::compute_region_step(
                            std::exp(-0.18 * env_shared_[idx]) *
                            (1.0 + 0.35 * (hapc_boost - 1.0));
   const Real purge_wash_mult =
-      purge_active ? std::max<Real>(1.0, c.purge.lumen_wash_mult) : 1.0;
+      1.0 + purge_overlap * (std::max<Real>(1.0, c.purge.lumen_wash_mult) - 1.0);
   const Real purge_shear_mult =
-      (purge_active &&
+      (purge_overlap > 0.0 &&
        c.purge.protocol ==
            interfaces_v2::PurgeProtocol::CoordinatedMucosalFlush)
-          ? std::max<Real>(1.0, c.purge.mucosa_shear_mult)
+          ? (1.0 + purge_overlap *
+                       (std::max<Real>(1.0, c.purge.mucosa_shear_mult) - 1.0))
           : 1.0;
 
   const Real sos_basal_eff =
@@ -958,10 +978,12 @@ ColicinEcologyEngine::compute_region_step(
         cost_mult_[g];
   }
 
-  // (C1) Mucosal patches: births -> decoupled prophage -> SOS + colicin -> shed
+  // (C1) Mucosal patches (active subset [0, active_p)): births -> decoupled
+  // prophage -> SOS + colicin -> shed.
+  const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
   std::vector<Real> p_cur(out.patches_flat.size(), 0.0);
   std::vector<Real> eff_mu_p(out.patches_flat.size(), 0.0);
-  for (Int p = 0; p < n_patches_; ++p) {
+  for (Int p = 0; p < active_p; ++p) {
     const size_t base = static_cast<size_t>(p) * n_s;
     Real p_tot = 0.0;
     for (size_t g = 0; g < n_s; ++g) p_tot += out.patches_flat[base + g];
@@ -990,7 +1012,7 @@ ColicinEcologyEngine::compute_region_step(
         const auto sid = static_cast<uint64_t>(registry_.at(g).strain_id);
         RNG prng(ecology_mix_seed(base_seed_, kSaltProphageMuc, u_step,
                                   (u_r << 32) | sid));
-        for (Int p = 0; p < n_patches_; ++p) {
+        for (Int p = 0; p < active_p; ++p) {
           const size_t off = static_cast<size_t>(p) * n_s + g;
           if (p_cur[off] > 0.5) {
             const Real d =
@@ -1007,7 +1029,7 @@ ColicinEcologyEngine::compute_region_step(
   std::array<Real, kColicinReceptorCount> patch_lysed_k{0.0, 0.0, 0.0, 0.0};
   if (c.colicin_enabled) {
     std::vector<Real> sos_d_p(p_cur.size(), 0.0);
-    for (Int p = 0; p < n_patches_; ++p) {
+    for (Int p = 0; p < active_p; ++p) {
       const size_t base = static_cast<size_t>(p) * n_s;
       for (size_t g = 0; g < n_s; ++g) {
         if (sos_enabled_[g] == 0 || p_cur[base + g] <= 0.5) continue;
@@ -1038,7 +1060,7 @@ ColicinEcologyEngine::compute_region_step(
         }
       }
       if (!has_prod) continue;
-      for (Int p = 0; p < n_patches_; ++p) {
+      for (Int p = 0; p < active_p; ++p) {
         const size_t base = static_cast<size_t>(p) * n_s;
         Real prod_cells = 0.0;
         for (size_t g = 0; g < n_s; ++g) {
@@ -1079,7 +1101,7 @@ ColicinEcologyEngine::compute_region_step(
                       shed_mult_r_[idx] * hapc_boost * purge_shear_mult;
   const Real p_shed = 1.0 - std::exp(-k_shed * dt);
   std::vector<Real> shed_s(n_s, 0.0);
-  for (Int p = 0; p < n_patches_; ++p) {
+  for (Int p = 0; p < active_p; ++p) {
     const size_t base = static_cast<size_t>(p) * n_s;
     for (size_t g = 0; g < n_s; ++g) {
       if (p_cur[base + g] <= 0.5) continue;
@@ -1258,7 +1280,7 @@ ColicinEcologyEngine::compute_region_step(
   }
 
   // C1-05: Windowed purge excess luminal flush conserved directly in ledger_.purged.
-  if (purge_active && purge_wash_mult > 1.0) {
+  if (purge_overlap > 0.0 && purge_wash_mult > 1.0) {
     const Real k_purge_excess = k_wash_base * (purge_wash_mult - 1.0);
     const Real p_purge = 1.0 - std::exp(-k_purge_excess * dt);
     for (size_t g = 0; g < n_s; ++g) {
@@ -1279,10 +1301,10 @@ ColicinEcologyEngine::compute_region_step(
     l_cur[g] -= d;
   }
 
-  // C2.3: Mucosal reattachment
-  std::vector<Real> recept(static_cast<size_t>(n_patches_), 0.0);
+  // C2.3: Mucosal reattachment (strictly across active patches [0, active_p))
+  std::vector<Real> recept(static_cast<size_t>(active_p), 0.0);
   Real tot_recept = 0.0;
-  for (Int p = 0; p < n_patches_; ++p) {
+  for (Int p = 0; p < active_p; ++p) {
     const size_t base = static_cast<size_t>(p) * n_s;
     Real p_tot = 0.0;
     for (size_t g = 0; g < n_s; ++g) p_tot += p_cur[base + g];
@@ -1295,7 +1317,7 @@ ColicinEcologyEngine::compute_region_step(
     }
   }
   if (tot_recept > 0.0) {
-    const Real mean_recept = tot_recept / static_cast<Real>(n_patches_);
+    const Real mean_recept = tot_recept / static_cast<Real>(active_p);
     for (size_t g = 0; g < n_s; ++g) {
       if (l_cur[g] < 1.0) continue;
       const Real rate_att = c.eco_patch_reattach_p0 * reattach_acc_f_[idx] *
@@ -1344,7 +1366,7 @@ void ColicinEcologyEngine::step(Real dt,
                                 const std::vector<Int>& region_eval_order) {
   if (cfg_ == nullptr || dt <= 0.0) return;
 
-  const bool purge_active = purge_window_active();
+  const Real purge_overlap = purge_overlap_fraction(dt);
   update_purge_f_ecoli_if_needed();
 
   // (A) Global HAPC + open genotype axis (seeded by step_count_)
@@ -1361,7 +1383,7 @@ void ColicinEcologyEngine::step(Real dt,
 
   for (const Int r : region_eval_order) {
     region_out[static_cast<size_t>(r)] =
-        compute_region_step(r, dt, hapc_boost, purge_active, prev_lumen_toxin);
+        compute_region_step(r, dt, hapc_boost, purge_overlap, prev_lumen_toxin);
   }
 
   // Commit in canonical r = 0, 1, 2 order for bit-exact G3 invariance.
@@ -1470,9 +1492,11 @@ std::vector<Real> ColicinEcologyEngine::region_luminal_by_strain(Int r) const {
 
 Int ColicinEcologyEngine::region_occupied_patches(Int r) const noexcept {
   const size_t n_s = registry_.size();
-  const auto& flat = patches_[static_cast<size_t>(r)];
+  const auto idx = static_cast<size_t>(r);
+  const auto& flat = patches_[idx];
+  const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
   Int occ = 0;
-  for (Int p = 0; p < n_patches_; ++p) {
+  for (Int p = 0; p < active_p; ++p) {
     const size_t base = static_cast<size_t>(p) * n_s;
     Real sum = 0.0;
     for (size_t g = 0; g < n_s; ++g) sum += flat[base + g];

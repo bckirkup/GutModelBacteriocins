@@ -425,6 +425,17 @@ void validate_ecology_v2_config(const SimulationConfig& cfg) {
         "QUARANTINE VIOLATION: layer3.t_unit_patch_mol_m3 must be explicitly "
         "JSON-injected (>= 0) when colicin is enabled in Track C ecology mode");
   }
+  if (!c.checkpoint_file.empty() || c.checkpoint_final ||
+      c.checkpoint_interval_steps > 0) {
+    throw ConfigError(
+        "layer3.ecology_v2_enabled checkpoints require format_version=4 "
+        "(scheduled for PR-C2; disable checkpointing under Track C in PR-C1)");
+  }
+  if (cfg.layer2.audit.has_live_patches()) {
+    throw ConfigError(
+        "layer3.ecology_v2_enabled cannot be combined with layer2.audit "
+        "live patches");
+  }
 }
 
 void validate_option_b_layer3_config(

@@ -243,6 +243,7 @@ class ColicinEcologyEngine {
     return host_load_scale_;
   }
   [[nodiscard]] bool purge_window_active() const noexcept;
+  [[nodiscard]] Real purge_overlap_fraction(Real dt) const noexcept;
   [[nodiscard]] Real effective_region_f_ecoli(Int r) const noexcept {
     return region_f_ecoli_[static_cast<size_t>(r)];
   }
@@ -310,7 +311,7 @@ class ColicinEcologyEngine {
   void apply_open_genotype_events(Real dt, RNG& grng);
   void update_purge_f_ecoli_if_needed();
   [[nodiscard]] RegionStepOutput compute_region_step(
-      Int r, Real dt, Real hapc_boost, bool purge_active,
+      Int r, Real dt, Real hapc_boost, Real purge_overlap,
       const std::array<std::array<Real, kColicinReceptorCount>, kRegionCount>&
           prev_lumen_toxin);
 

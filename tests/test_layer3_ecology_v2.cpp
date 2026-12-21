@@ -655,6 +655,81 @@ void test_8_quarantine_fail_closed_and_murine_stratification() {
   check(strep - conv >= 1.0,
         "T8d: murine Strep-SPF exceeds Conv-SPF by >= 1.0 log10 (got " +
             std::to_string(strep - conv) + ")");
+
+  // 8e: Sparse active-patch enforcement on shipped small-host preset (400 patches)
+  {
+    SimulationConfig cfg = make_base_track_c_config("murine_conventional_spf", 905);
+    cfg.layer3.n_patches_per_region = 400;
+    cfg.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
+                                       0.0, 0.0, false, false, 100)};
+    ColonicChain ch;
+    ch.init(cfg);
+    for (Int r = 0; r < 3; ++r) {
+      const Int act = ch.ecology_v2()->region_active_patches(r);
+      const Int occ = ch.ecology_v2()->region_occupied_patches(r);
+      check(act < 400 && occ <= act,
+            "T8e: init sparse active patches limit occupancy <= active_patches");
+      const auto obs = ch.export_region_micro_ecology().at(static_cast<size_t>(r));
+      check(obs.strata.outer_occupancy_frac <= 1.0 + 1e-12,
+            "T8e: init occupancy_fraction <= 1.0");
+    }
+    for (int h = 0; h < 6; ++h) ch.step(3600.0);
+    for (Int r = 0; r < 3; ++r) {
+      const Int act = ch.ecology_v2()->region_active_patches(r);
+      const Int occ = ch.ecology_v2()->region_occupied_patches(r);
+      check(occ <= act, "T8e: post-step occupancy <= active_patches");
+    }
+    check(ch.ledger_rel_err() <= 1.0e-12, "T8e: sparse ledger closure <= 1e-12");
+  }
+
+  // 8f: Sub-step purge window strictly inside one 1 h timestep executes & conserves mass
+  {
+    SimulationConfig cfg = make_base_track_c_config("human_mri_v2", 906);
+    cfg.layer3.eco_env_stoch_enabled = false;
+    cfg.layer3.purge.enabled = true;
+    cfg.layer3.purge.protocol = interfaces_v2::PurgeProtocol::LumenOnly;
+    cfg.layer3.purge.trigger_time_h = 2.25;
+    cfg.layer3.purge.duration_h = 0.25;  // 15 min inside [2h, 3h)
+    cfg.layer3.purge.lumen_wash_mult = 8.0;
+    cfg.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
+                                       0.0, 0.0, false, false, 100)};
+    ColonicChain ch;
+    ch.init(cfg);
+    for (int h = 0; h < 4; ++h) ch.step(3600.0);
+    check(ch.ledger().purged > 0.0,
+          "T8f: sub-step purge window strictly inside 1 h step must execute");
+    check(ch.ledger_rel_err() <= 1.0e-12,
+          "T8f: sub-step purge ledger closure <= 1e-12");
+  }
+
+  // 8g: Track C fails closed on unsupported PR-C2 checkpoints & live audit patches
+  {
+    SimulationConfig bad_ck = make_base_track_c_config("human_mri_v2", 907);
+    bad_ck.layer3.checkpoint_final = true;
+    bad_ck.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
+                                          0.0, 0.0, false, false, 100)};
+    bool threw_ck = false;
+    try {
+      ColonicChain ch;
+      ch.init(bad_ck);
+    } catch (const ConfigError&) {
+      threw_ck = true;
+    }
+    check(threw_ck, "T8g: Track C checkpoint_final must fail closed until PR-C2");
+
+    SimulationConfig bad_au = make_base_track_c_config("human_mri_v2", 908);
+    bad_au.layer2.audit.patch_indices = {0};
+    bad_au.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
+                                          0.0, 0.0, false, false, 100)};
+    bool threw_au = false;
+    try {
+      ColonicChain ch;
+      ch.init(bad_au);
+    } catch (const ConfigError&) {
+      threw_au = true;
+    }
+    check(threw_au, "T8g: Track C + layer2.audit live patches must fail closed");
+  }
 }
 
 }  // namespace
