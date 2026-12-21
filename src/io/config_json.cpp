@@ -436,6 +436,62 @@ class JsonCursor {
               "active_inducible_fraction must be finite and in [0, 1]");
         }
         strain.active_inducible_fraction = value;
+      } else if (key == "name") {
+        strain.name = parse_string();
+      } else if (key == "phylogroup") {
+        strain.phylogroup = parse_string();
+      } else if (key == "guild_id") {
+        strain.guild_id = static_cast<Int>(parse_number());
+      } else if (key == "regional_mu_bias") {
+        const std::vector<Real> vals = parse_real_array();
+        if (vals.size() != 3) {
+          throw ConfigError("initial_strains[].regional_mu_bias must have 3 elements");
+        }
+        for (size_t i = 0; i < 3; ++i) {
+          if (!std::isfinite(vals[i])) {
+            throw ConfigError("initial_strains[].regional_mu_bias must be finite");
+          }
+          strain.regional_mu_bias[i] = vals[i];
+        }
+      } else if (key == "regional_attach_bias") {
+        const std::vector<Real> vals = parse_real_array();
+        if (vals.size() != 3) {
+          throw ConfigError("initial_strains[].regional_attach_bias must have 3 elements");
+        }
+        for (size_t i = 0; i < 3; ++i) {
+          if (!std::isfinite(vals[i]) || vals[i] < 0.0) {
+            throw ConfigError("initial_strains[].regional_attach_bias must be finite and >= 0");
+          }
+          strain.regional_attach_bias[i] = vals[i];
+        }
+      } else if (key == "phenotype") {
+        strain.phenotype = parse_string();
+      } else if (key == "target_receptor") {
+        strain.target_receptor = parse_string();
+      } else if (key == "is_immune") {
+        strain.is_immune = parse_bool();
+      } else if (key == "toxin_affinity") {
+        const Real value = parse_number();
+        if (!std::isfinite(value) || value < 0.0) {
+          throw ConfigError("initial_strains[].toxin_affinity must be finite and >= 0");
+        }
+        strain.toxin_affinity = value;
+      } else if (key == "plasmid_cost") {
+        const Real value = parse_number();
+        if (!std::isfinite(value) || value < 0.0 || value >= 1.0) {
+          throw ConfigError("initial_strains[].plasmid_cost must be finite and in [0, 1)");
+        }
+        strain.plasmid_cost = value;
+      } else if (key == "resistance_cost") {
+        const Real value = parse_number();
+        if (!std::isfinite(value) || value < 0.0 || value >= 1.0) {
+          throw ConfigError("initial_strains[].resistance_cost must be finite and in [0, 1)");
+        }
+        strain.resistance_cost = value;
+      } else if (key == "sos_lysis_enabled") {
+        strain.sos_lysis_enabled = parse_bool();
+      } else if (key == "is_lysogen") {
+        strain.is_lysogen = parse_bool();
       } else {
         skip_value();
       }
@@ -529,13 +585,14 @@ class JsonCursor {
 
   void parse_prefixed_object(SimulationConfig& cfg,
                              std::string_view prefix,
-                             std::string_view name) {
+                             std::string_view name,
+                             bool defer_presets = true) {
     if (!match('{')) {
       throw ConfigError("expected JSON object for " + std::string(name));
     }
     skip_ws();
     if (match('}')) return;
-    if (prefix == "layer3" || prefix == "oxygen") {
+    if (defer_presets && (prefix == "layer3" || prefix == "oxygen")) {
       // Apply host_preset / preset before explicit overrides regardless of JSON key order.
       std::vector<std::pair<std::string, size_t>> deferred;
       while (true) {
@@ -561,7 +618,15 @@ class JsonCursor {
       const size_t end_pos = pos_;
       for (const auto& [flat_key, val_pos] : deferred) {
         pos_ = val_pos;
-        apply_json_scalar(cfg, flat_key, *this);
+        if (flat_key == "layer3.purge" && peek() == '{') {
+          parse_prefixed_object(cfg, "layer3.purge", "layer3.purge", false);
+        } else if ((flat_key == "layer3.ecology" ||
+                    flat_key == "layer3.calibration_hooks") &&
+                   peek() == '{') {
+          parse_prefixed_object(cfg, "layer3", flat_key, false);
+        } else {
+          apply_json_scalar(cfg, flat_key, *this);
+        }
       }
       pos_ = end_pos;
       return;
@@ -1514,6 +1579,54 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
     if (strain.active_inducible_fraction.has_value()) {
       out << ",\"active_inducible_fraction\":"
           << *strain.active_inducible_fraction;
+    }
+    if (!strain.name.empty()) {
+      out << ",\"name\":";
+      string_value(strain.name);
+    }
+    if (strain.phylogroup != "A") {
+      out << ",\"phylogroup\":";
+      string_value(strain.phylogroup);
+    }
+    if (strain.guild_id != 0) {
+      out << ",\"guild_id\":" << strain.guild_id;
+    }
+    if (strain.regional_mu_bias != std::array<Real, 3>{0.0, 0.0, 0.0}) {
+      out << ",\"regional_mu_bias\":[" << strain.regional_mu_bias[0] << ','
+          << strain.regional_mu_bias[1] << ',' << strain.regional_mu_bias[2]
+          << ']';
+    }
+    if (strain.regional_attach_bias != std::array<Real, 3>{1.0, 1.0, 1.0}) {
+      out << ",\"regional_attach_bias\":[" << strain.regional_attach_bias[0]
+          << ',' << strain.regional_attach_bias[1] << ','
+          << strain.regional_attach_bias[2] << ']';
+    }
+    if (!strain.phenotype.empty()) {
+      out << ",\"phenotype\":";
+      string_value(strain.phenotype);
+    }
+    if (!strain.target_receptor.empty()) {
+      out << ",\"target_receptor\":";
+      string_value(strain.target_receptor);
+    }
+    if (strain.is_immune) {
+      out << ",\"is_immune\":true";
+    }
+    if (strain.toxin_affinity != 1.0) {
+      out << ",\"toxin_affinity\":" << strain.toxin_affinity;
+    }
+    if (strain.plasmid_cost.has_value()) {
+      out << ",\"plasmid_cost\":" << *strain.plasmid_cost;
+    }
+    if (strain.resistance_cost.has_value()) {
+      out << ",\"resistance_cost\":" << *strain.resistance_cost;
+    }
+    if (strain.sos_lysis_enabled.has_value()) {
+      out << ",\"sos_lysis_enabled\":"
+          << (*strain.sos_lysis_enabled ? "true" : "false");
+    }
+    if (strain.is_lysogen) {
+      out << ",\"is_lysogen\":true";
     }
     out << '}';
   }

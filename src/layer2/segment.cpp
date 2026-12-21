@@ -517,7 +517,12 @@ void MucusSegment::validate_config() const {
   // no mechanism — a config sweeping mechanism parameters would produce
   // identical outputs, so report it instead of accepting the sweep.
   if (!c.audit.has_live_patches()) {
-    if (const auto dead = unexecuted_mechanism_params(*cfg_);
+    const CapabilityContext cap_ctx =
+        (cfg_->layer3.enabled &&
+         (cfg_->layer3.ecology_v2_enabled || cfg_->layer3.use_patch_table_v2))
+            ? CapabilityContext::TrackCEcologyLayer3
+            : CapabilityContext::LegacyTabulatedLayer3;
+    if (const auto dead = unexecuted_mechanism_params(*cfg_, cap_ctx);
         !dead.empty()) {
       std::string keys;
       for (const auto& k : dead) {

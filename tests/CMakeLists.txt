@@ -233,6 +233,8 @@ gutibm_add_test(layer3_interface_contract test_layer3_interface_contract.cpp LAB
 gutibm_add_test(layer3_interfaces_v2 test_layer3_interfaces_v2.cpp LABELS "unit")
 gutibm_add_test(layer3_murine_presets test_layer3_murine_presets.cpp LABELS "unit")
 gutibm_add_test(layer3_handshake_equivalence test_layer3_handshake_equivalence.cpp LABELS "unit")
+gutibm_add_test(layer3_ecology_v2 test_layer3_ecology_v2.cpp LABELS "unit")
+gutibm_add_test(layer3_capability_whitelist test_layer3_capability_whitelist.cpp LABELS "unit")
 gutibm_add_test(counter_resume test_counter_resume.cpp LABELS "unit")
 gutibm_add_test(divisions_by_type test_divisions_by_type.cpp LABELS "unit;hdf5")
 gutibm_add_test(vbf_accounting test_vbf_accounting.cpp LABELS "unit")

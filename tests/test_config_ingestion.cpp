@@ -1256,6 +1256,13 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "mu_max",          "can_utilize_carbon2", "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
       "cdi_immunity", "receptor_expression", "receptor_genotype", "receptors",
       "lysogen_prevalence", "active_inducible_fraction",
+      "name", "phylogroup", "guild_id", "regional_mu_bias",
+      "regional_attach_bias", "phenotype", "target_receptor", "is_immune",
+      "toxin_affinity", "plasmid_cost", "resistance_cost",
+      "sos_lysis_enabled", "is_lysogen",
+    "layer3.calibration_hooks",
+    "layer3.ecology",
+    "layer3.purge",
       "plasmid_overrides", "hdf5.schedule.grid_species",
       "disabled_fixes", "disabled_mechanisms"};
   return keys;
@@ -1731,6 +1738,160 @@ void test_strain_and_array_keys() {
                flat_l3.layer3.guild_id_by_strain.size() == 3 &&
                flat_l3.layer3.guild_id_by_strain[0] == 2,
            "flat layer3 array keys not ingested");
+  }
+
+  // Stage 1 Track C (PR-C1 / C1-07) JSON + flat + key-order invariance probes
+  {
+    const std::string c1_json_a = R"({
+      "layer3": {
+        "host_preset": "human_mri_v2",
+        "ecology_v2_enabled": true,
+        "colicin_enabled": true,
+        "ecology": {
+          "eco_env_tau_days": 3.5,
+          "eco_env_sigma_shared": 0.18,
+          "eco_env_sigma_guild": 0.45,
+          "guild_partition_alpha": 0.65,
+          "eco_host_load_log_sigma": 0.50,
+          "eco_immigration_enabled": true,
+          "eco_immigration_rate_per_day": 0.05,
+          "eco_mutation_enabled": true,
+          "eco_mutation_rate_per_day": 0.02
+        },
+        "calibration_hooks": {
+          "t_unit_patch_mol_m3": 3.139272e-8,
+          "t_unit_recalibration_status": "PENDING_POST_WAVE_F1",
+          "spatial_hetero_overlap": 0.40,
+          "sos_basal_vivo_scale": 0.20,
+          "sos_lysis_prob_div": 0.015,
+          "plasmid_carriage_cost": 0.007,
+          "resistance_cost": 0.004,
+          "toxin_protease_decay_s": 3.0e-4,
+          "coprophagy_transfer_rate_per_day": 0.1,
+          "coprophagy_bolus_cells": 2.0e5,
+          "prophage_inducible_hazard_per_s": 1.9e-7,
+          "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION"
+        },
+        "purge": {
+          "enabled": true,
+          "protocol": "coordinated_mucosal_flush",
+          "trigger_time_h": 24.0,
+          "duration_h": 8.0,
+          "lumen_wash_mult": 12.0,
+          "mucosa_shear_mult": 3.0,
+          "f_ecoli_post_purge": 0.01
+        }
+      },
+      "initial_strains": [
+        {
+          "type": 0, "count": 50, "name": "Prod_B2", "phylogroup": "B2",
+          "guild_id": 1, "regional_mu_bias": [-0.05, 0.0, 0.05],
+          "regional_attach_bias": [0.8, 1.0, 1.2], "phenotype": "C",
+          "target_receptor": "BtuB", "is_immune": true, "toxin_affinity": 0.9,
+          "plasmid_cost": 0.006, "resistance_cost": 0.002,
+          "sos_lysis_enabled": true, "is_lysogen": true
+        }
+      ]
+    })";
+    const std::string c1_json_b = R"({
+      "layer3": {
+        "purge": {
+          "f_ecoli_post_purge": 0.01,
+          "mucosa_shear_mult": 3.0,
+          "lumen_wash_mult": 12.0,
+          "duration_h": 8.0,
+          "trigger_time_h": 24.0,
+          "protocol": "coordinated_mucosal_flush",
+          "enabled": true
+        },
+        "calibration_hooks": {
+          "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+          "prophage_inducible_hazard_per_s": 1.9e-7,
+          "coprophagy_bolus_cells": 2.0e5,
+          "coprophagy_transfer_rate_per_day": 0.1,
+          "toxin_protease_decay_s": 3.0e-4,
+          "resistance_cost": 0.004,
+          "plasmid_carriage_cost": 0.007,
+          "sos_lysis_prob_div": 0.015,
+          "sos_basal_vivo_scale": 0.20,
+          "spatial_hetero_overlap": 0.40,
+          "t_unit_recalibration_status": "PENDING_POST_WAVE_F1",
+          "t_unit_patch_mol_m3": 3.139272e-8
+        },
+        "ecology": {
+          "eco_mutation_rate_per_day": 0.02,
+          "eco_mutation_enabled": true,
+          "eco_immigration_rate_per_day": 0.05,
+          "eco_immigration_enabled": true,
+          "eco_host_load_log_sigma": 0.50,
+          "guild_partition_alpha": 0.65,
+          "eco_env_sigma_guild": 0.45,
+          "eco_env_sigma_shared": 0.18,
+          "eco_env_tau_days": 3.5
+        },
+        "colicin_enabled": true,
+        "ecology_v2_enabled": true,
+        "host_preset": "human_mri_v2"
+      },
+      "initial_strains": [
+        {
+          "is_lysogen": true, "sos_lysis_enabled": true,
+          "resistance_cost": 0.002, "plasmid_cost": 0.006,
+          "toxin_affinity": 0.9, "is_immune": true,
+          "target_receptor": "BtuB", "phenotype": "C",
+          "regional_attach_bias": [0.8, 1.0, 1.2],
+          "regional_mu_bias": [-0.05, 0.0, 0.05], "guild_id": 1,
+          "phylogroup": "B2", "name": "Prod_B2", "count": 50, "type": 0
+        }
+      ]
+    })";
+    auto parse_str = [&](const std::string& s) {
+      {
+        std::ofstream out(path);
+        out << s;
+      }
+      SimulationConfig parsed = InputParser::parse(path);
+      std::remove(path.c_str());
+      return parsed;
+    };
+    const SimulationConfig ca = parse_str(c1_json_a);
+    const SimulationConfig cb = parse_str(c1_json_b);
+    expect(ca.layer3.ecology_v2_enabled && cb.layer3.ecology_v2_enabled,
+           "C1-07 ecology_v2_enabled ingested");
+    expect(std::abs(ca.layer3.eco_env_tau_days - 3.5) < 1e-12 &&
+               std::abs(cb.layer3.eco_env_tau_days - 3.5) < 1e-12,
+           "C1-07 key-order invariant eco_env_tau_days");
+    expect(std::abs(ca.layer3.guild_partition_alpha - 0.65) < 1e-12 &&
+               std::abs(cb.layer3.guild_partition_alpha - 0.65) < 1e-12,
+           "C1-07 key-order invariant guild_partition_alpha");
+    expect(std::abs(ca.layer3.t_unit_patch_mol_m3 - 3.139272e-8) < 1e-18 &&
+               std::abs(cb.layer3.t_unit_patch_mol_m3 - 3.139272e-8) < 1e-18,
+           "C1-07 key-order invariant t_unit_patch_mol_m3");
+    expect(std::abs(ca.layer3.prophage_inducible_hazard_per_s - 1.9e-7) < 1e-18 &&
+               ca.layer3.has_prophage_inducible_hazard &&
+               ca.layer3.prophage_recalibration_status ==
+                   "PENDING_POST_FIXPROPHAGE_RECALIBRATION" &&
+               cb.layer3.prophage_recalibration_status ==
+                   "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+           "C1-07 key-order invariant prophage recalibration hook");
+    expect(ca.layer3.purge.enabled && cb.layer3.purge.enabled &&
+               ca.layer3.purge.protocol ==
+                   interfaces_v2::PurgeProtocol::CoordinatedMucosalFlush &&
+               cb.layer3.purge.protocol ==
+                   interfaces_v2::PurgeProtocol::CoordinatedMucosalFlush &&
+               std::abs(ca.layer3.purge.f_ecoli_post_purge - 0.01) < 1e-12,
+           "C1-07 key-order invariant nested purge object");
+    expect(ca.initial_strains.size() == 1 && cb.initial_strains.size() == 1 &&
+               ca.initial_strains[0].name == "Prod_B2" &&
+               cb.initial_strains[0].name == "Prod_B2" &&
+               ca.initial_strains[0].phylogroup == "B2" &&
+               ca.initial_strains[0].guild_id == 1 &&
+               ca.initial_strains[0].phenotype == "C" &&
+               ca.initial_strains[0].target_receptor == "BtuB" &&
+               ca.initial_strains[0].is_immune &&
+               ca.initial_strains[0].is_lysogen &&
+               ca.initial_strains[0].sos_lysis_enabled.value_or(false),
+           "C1-07 initial_strains Track C fields key-order invariant");
   }
 
   std::cout << "  test_strain_and_array_keys: checked strain + array keys\n";
