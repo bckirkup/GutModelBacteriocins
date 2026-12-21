@@ -267,9 +267,9 @@
     "reason": "gutibm-devin-role lacks batch:CreateComputeEnvironment/batch:CreateJobQueue"
   },
   "operational_snapshot": {
-    "note": "scripts and JSON state only; no HDF5 files or secrets; parent builder later patched to add merged_pr_urls",
-    "s3_uri": "s3://gutibm-outputs-994254241749/wavef0/2abbf8d3/operations/wavef0_ops_snapshot_20261221T0635Z.tar.gz",
-    "sha256": "231e27ca9c13ee159039671185f16da0868ae65512a93ec2fa30f2233e44af12"
+    "note": "scripts and JSON state only; no HDF5 files or secrets; includes patched bundle builder with merged_pr_urls and first-invalidated canonical12 replacement naming",
+    "s3_uri": "s3://gutibm-outputs-994254241749/wavef0/2abbf8d3/operations/wavef0_ops_snapshot_20261221T0650Z.tar.gz",
+    "sha256": "aa29507ae0a2abf244974e5abc2cca26951bad4c26587c00d4d826fd04329e41"
   },
   "schema": "wave_f0_operations_ledger/v1",
   "stop_condition": "Open one Wave F0 readout PR against main and stop; Benjamin retains merge authority.",
