@@ -154,10 +154,12 @@ ColicinPhenotype infer_initial_phenotype(
 bool same_output_destination(const std::string& a, const std::string& b) {
   const std::filesystem::path pa(a);
   const std::filesystem::path pb(b);
-  std::error_code ec;
-  if (std::filesystem::exists(pa, ec) && !ec &&
-      std::filesystem::exists(pb, ec) && !ec) {
-    if (std::filesystem::equivalent(pa, pb, ec) && !ec) {
+  std::error_code ec_a;
+  std::error_code ec_b;
+  if (std::filesystem::exists(pa, ec_a) && !ec_a &&
+      std::filesystem::exists(pb, ec_b) && !ec_b) {
+    std::error_code ec_eq;
+    if (std::filesystem::equivalent(pa, pb, ec_eq) && !ec_eq) {
       return true;
     }
   }
