@@ -17,8 +17,12 @@ void flag_if(bool differs, const char* key, std::vector<std::string>& out) {
 // When adding a mechanism-dynamics field consumed only by the live
 // engine, flag it here or the capability limit silently widens.
 std::vector<std::string> unexecuted_mechanism_params(
-    const SimulationConfig& cfg) {
+    const SimulationConfig& cfg, CapabilityContext ctx) {
   const SimulationConfig def = InputParser::default_config();
+  const bool track_c = (ctx == CapabilityContext::TrackCEcologyLayer3);
+  const bool track_c_prophage_injected =
+      track_c && (cfg.layer3.has_prophage_inducible_hazard ||
+                  cfg.layer3.prophage_inducible_hazard_per_s > 0.0);
   std::vector<std::string> out;
 
   // Fix plugin execution itself is unsupported — both lists only steer
@@ -30,10 +34,12 @@ std::vector<std::string> unexecuted_mechanism_params(
   {
     const auto& v = cfg.fixes.bacteriocin;
     const auto& d = def.fixes.bacteriocin;
-    flag_if(v.sos_lysis_prob != d.sos_lysis_prob,
-            "fixes.bacteriocin.sos_lysis_prob", out);
-    flag_if(v.sos_basal_rate != d.sos_basal_rate,
-            "fixes.bacteriocin.sos_basal_rate", out);
+    if (!track_c) {
+      flag_if(v.sos_lysis_prob != d.sos_lysis_prob,
+              "fixes.bacteriocin.sos_lysis_prob", out);
+      flag_if(v.sos_basal_rate != d.sos_basal_rate,
+              "fixes.bacteriocin.sos_basal_rate", out);
+    }
     flag_if(v.sos_cross_induction_rate_per_occ != d.sos_cross_induction_rate_per_occ,
             "fixes.bacteriocin.sos_cross_induction_rate_per_occ", out);
     flag_if(v.burst_release_tau != d.burst_release_tau,
@@ -53,8 +59,10 @@ std::vector<std::string> unexecuted_mechanism_params(
       }
     }
     flag_if(has_exogenous_conc, "fixes.bacteriocin.exogenous_conc", out);
-    flag_if(v.exogenous_decay_rate != d.exogenous_decay_rate,
-            "fixes.bacteriocin.exogenous_decay_rate", out);
+    if (!track_c) {
+      flag_if(v.exogenous_decay_rate != d.exogenous_decay_rate,
+              "fixes.bacteriocin.exogenous_decay_rate", out);
+    }
     flag_if(v.mucin_charge.r_min != d.mucin_charge.r_min,
             "fixes.bacteriocin.mucin_charge.r_min", out);
     flag_if(v.mucin_charge.amplitude != d.mucin_charge.amplitude,
@@ -71,34 +79,36 @@ std::vector<std::string> unexecuted_mechanism_params(
   {
     const auto& v = cfg.fixes.receptor;
     const auto& d = def.fixes.receptor;
-    flag_if(v.kd_b12_btuB != d.kd_b12_btuB,
-            "fixes.receptor.kd_b12_btuB", out);
-    flag_if(v.kd_colicinE_btuB != d.kd_colicinE_btuB,
-            "fixes.receptor.kd_colicinE_btuB", out);
-    flag_if(v.kd_enterobactin != d.kd_enterobactin,
-            "fixes.receptor.kd_enterobactin", out);
-    flag_if(v.kd_colicinB_fepA != d.kd_colicinB_fepA,
-            "fixes.receptor.kd_colicinB_fepA", out);
-    flag_if(v.kd_lin_enterobactin != d.kd_lin_enterobactin,
-            "fixes.receptor.kd_lin_enterobactin", out);
-    flag_if(v.kd_colicinIa_cirA != d.kd_colicinIa_cirA,
-            "fixes.receptor.kd_colicinIa_cirA", out);
-    flag_if(v.kd_colicinM_fhuA != d.kd_colicinM_fhuA,
-            "fixes.receptor.kd_colicinM_fhuA", out);
-    flag_if(v.kd_ferrichrome != d.kd_ferrichrome,
-            "fixes.receptor.kd_ferrichrome", out);
-    flag_if(v.cirA_linearized_fraction != d.cirA_linearized_fraction,
-            "fixes.receptor.cirA_linearized_fraction", out);
-    flag_if(v.kill_rate_colicin != d.kill_rate_colicin,
-            "fixes.receptor.kill_rate_colicin", out);
+    if (!track_c) {
+      flag_if(v.kd_b12_btuB != d.kd_b12_btuB,
+              "fixes.receptor.kd_b12_btuB", out);
+      flag_if(v.kd_colicinE_btuB != d.kd_colicinE_btuB,
+              "fixes.receptor.kd_colicinE_btuB", out);
+      flag_if(v.kd_enterobactin != d.kd_enterobactin,
+              "fixes.receptor.kd_enterobactin", out);
+      flag_if(v.kd_colicinB_fepA != d.kd_colicinB_fepA,
+              "fixes.receptor.kd_colicinB_fepA", out);
+      flag_if(v.kd_lin_enterobactin != d.kd_lin_enterobactin,
+              "fixes.receptor.kd_lin_enterobactin", out);
+      flag_if(v.kd_colicinIa_cirA != d.kd_colicinIa_cirA,
+              "fixes.receptor.kd_colicinIa_cirA", out);
+      flag_if(v.kd_colicinM_fhuA != d.kd_colicinM_fhuA,
+              "fixes.receptor.kd_colicinM_fhuA", out);
+      flag_if(v.kd_ferrichrome != d.kd_ferrichrome,
+              "fixes.receptor.kd_ferrichrome", out);
+      flag_if(v.cirA_linearized_fraction != d.cirA_linearized_fraction,
+              "fixes.receptor.cirA_linearized_fraction", out);
+      flag_if(v.kill_rate_colicin != d.kill_rate_colicin,
+              "fixes.receptor.kill_rate_colicin", out);
+      flag_if(v.immunity_factor != d.immunity_factor,
+              "fixes.receptor.immunity_factor", out);
+      flag_if(v.btuB_competitor_conc != d.btuB_competitor_conc,
+              "fixes.receptor.btuB_competitor_conc", out);
+      flag_if(v.b12_free_fraction != d.b12_free_fraction,
+              "fixes.receptor.b12_free_fraction", out);
+    }
     flag_if(v.kill_rate_microcin != d.kill_rate_microcin,
             "fixes.receptor.kill_rate_microcin", out);
-    flag_if(v.immunity_factor != d.immunity_factor,
-            "fixes.receptor.immunity_factor", out);
-    flag_if(v.btuB_competitor_conc != d.btuB_competitor_conc,
-            "fixes.receptor.btuB_competitor_conc", out);
-    flag_if(v.b12_free_fraction != d.b12_free_fraction,
-            "fixes.receptor.b12_free_fraction", out);
   }
 
   // HGT / genome dynamics.
@@ -282,13 +292,15 @@ std::vector<std::string> unexecuted_mechanism_params(
     const auto real_differs = [](Real a, Real b) {
       return std::abs(a - b) > 0.0;
     };
-    flag_if(v.enabled != d.enabled, "prophage.enabled", out);
-    flag_if(real_differs(v.lysogen_prevalence_init, d.lysogen_prevalence_init),
-            "prophage.lysogen_prevalence_init", out);
-    flag_if(real_differs(v.active_inducible_fraction,
-                         d.active_inducible_fraction),
-            "prophage.active_inducible_fraction", out);
-    flag_if(real_differs(v.k_spont, d.k_spont), "prophage.k_spont", out);
+    if (!track_c_prophage_injected) {
+      flag_if(v.enabled != d.enabled, "prophage.enabled", out);
+      flag_if(real_differs(v.lysogen_prevalence_init, d.lysogen_prevalence_init),
+              "prophage.lysogen_prevalence_init", out);
+      flag_if(real_differs(v.active_inducible_fraction,
+                           d.active_inducible_fraction),
+              "prophage.active_inducible_fraction", out);
+      flag_if(real_differs(v.k_spont, d.k_spont), "prophage.k_spont", out);
+    }
     flag_if(real_differs(v.k_max_damage, d.k_max_damage),
             "prophage.k_max_damage", out);
     flag_if(real_differs(v.K_damage, d.K_damage), "prophage.K_damage", out);
@@ -318,7 +330,9 @@ std::vector<std::string> unexecuted_mechanism_params(
     flag_if(v.adsorption_receptor != d.adsorption_receptor,
             "prophage.adsorption_receptor", out);
   }
-  flag_if(cfg.immigration.enabled, "immigration.enabled", out);
+  if (!(track_c && cfg.layer3.ecology_v2_enabled)) {
+    flag_if(cfg.immigration.enabled, "immigration.enabled", out);
+  }
   flag_if(cfg.carbon2.enabled != def.carbon2.enabled, "carbon2.enabled", out);
   flag_if(cfg.culture_mix_positions_each_step != def.culture_mix_positions_each_step,
           "culture.mix_positions_each_step", out);

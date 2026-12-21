@@ -22,6 +22,7 @@
 #define GUTIBM_LAYER3_CHAIN_H
 
 #include "agent.h"
+#include "colicin_ecology.h"
 #include "layer3_config.h"
 #include "lumen.h"
 #include "random.h"
@@ -53,12 +54,23 @@ struct ChainLedger {
   Real stool_exports = 0.0;    // cells leaving region 2 to stool
   Real luminal_deaths = 0.0;   // transfer-survival losses between regions
   Real mucosal_deaths = 0.0;   // sum of segment ledger.biological_deaths
-  Real purged = 0.0;           // one-time luminal flush (recovery probe)
+  Real purged = 0.0;           // one-time or windowed purge flush
+  // Stage 1 Track C (PR-C1) extended breakdown fields (default-zero in legacy runs).
+  Real luminal_immigrations = 0.0;
+  Real mucosal_prophage_deaths = 0.0;
+  Real luminal_prophage_deaths = 0.0;
+  Real mucosal_toxin_deaths = 0.0;
+  Real luminal_toxin_deaths = 0.0;
+  Real mucosal_sos_deaths = 0.0;
+  Real luminal_sos_deaths = 0.0;
+  Int mutation_conversions = 0;
+  Real colicin_release_lyses_mucosal = 0.0;
+  Real colicin_release_lyses_luminal = 0.0;
 
   [[nodiscard]] Real expected_stocks() const {
     return initial_cells + mucosal_births + luminal_births +
-           mucosal_exit_upscale - stool_exports - luminal_deaths -
-           mucosal_deaths - purged;
+           mucosal_exit_upscale + luminal_immigrations - stool_exports -
+           luminal_deaths - mucosal_deaths - purged;
   }
 };
 
@@ -147,6 +159,12 @@ class ColonicChain {
   [[nodiscard]] LumenBoundaryState lumen_boundary_state(
       size_t region_idx) const;
 
+  // Stage 1 Track C (PR-C1): read-only access to the frozen ecology engine
+  // when layer3.ecology_v2_enabled == true (nullptr otherwise).
+  [[nodiscard]] const ColicinEcologyEngine* ecology_v2() const noexcept {
+    return ecology_v2_.get();
+  }
+
   // Checkpoint I/O (requires GUTIBM_HDF5).
   void write_checkpoint(const std::filesystem::path& path) const;
 
@@ -189,6 +207,7 @@ class ColonicChain {
   [[nodiscard]] bool step_mucosal_phase(Real dt);
   void step_luminal_phase(Real dt);
   void refresh_mucosal_ledger();
+  void sync_from_ecology_v2();
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
   void emit_timeseries_row(std::ofstream& out) const;
@@ -210,6 +229,7 @@ class ColonicChain {
   std::vector<Int> order_;                     // region processing order
   HapcEvent last_hapc_;
 
+  std::unique_ptr<ColicinEcologyEngine> ecology_v2_;
   ChainLedger ledger_;
   std::array<Real, kRegionCount> last_mean_mu_{};
   std::array<interfaces_v2::FocalExitScaling, kRegionCount> region_scaling_{};

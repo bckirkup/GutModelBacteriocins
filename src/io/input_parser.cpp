@@ -3229,6 +3229,207 @@ bool apply_layer3_option_b_key(Layer3Config& c,
     c.allow_deprecated_mucus_accessibility = parse_bool_config(val);
     return true;
   }
+  // Stage 1 Track C (PR-C1 / C1-07) ecology, purge, and recalibration hooks.
+  if (sub == "ecology_v2_enabled") {
+    c.ecology_v2_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "per_benchmark_cost_override_prohibited") {
+    const bool parsed = parse_bool_config(val);
+    if (!parsed) {
+      throw ConfigError(
+          "layer3.per_benchmark_cost_override_prohibited cannot be disabled");
+    }
+    c.per_benchmark_cost_override_prohibited = true;
+    return true;
+  }
+  if (sub == "eco_env_stoch_enabled") {
+    c.eco_env_stoch_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "eco_env_tau_days") {
+    c.eco_env_tau_days = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_env_sigma_shared") {
+    c.eco_env_sigma_shared = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_env_sigma_guild") {
+    c.eco_env_sigma_guild = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "guild_partition_alpha") {
+    c.guild_partition_alpha = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "eco_host_load_log_sigma") {
+    c.eco_host_load_log_sigma = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_discrete_threshold") {
+    c.eco_discrete_threshold = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_patch_reattach_p0") {
+    c.eco_patch_reattach_p0 = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_patch_shed_base_per_h") {
+    c.eco_patch_shed_base_per_h = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_patch_priority_strength") {
+    c.eco_patch_priority_strength = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "eco_lumen_bloom_density_scale") {
+    c.eco_lumen_bloom_density_scale = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_neutral_immigrant_regions") {
+    c.eco_neutral_immigrant_regions = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "eco_immigration_enabled") {
+    c.eco_immigration_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "eco_immigration_rate_per_day") {
+    c.eco_immigration_rate_per_day = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_immigration_bolus_cells") {
+    c.eco_immigration_bolus_cells = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_immigrant_fitness_mean") {
+    c.eco_immigrant_fitness_mean = parse_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_immigrant_fitness_sd") {
+    c.eco_immigrant_fitness_sd = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_mutation_enabled") {
+    c.eco_mutation_enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "eco_mutation_rate_per_day") {
+    c.eco_mutation_rate_per_day = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_mutant_fitness_mean") {
+    c.eco_mutant_fitness_mean = parse_config_real(key, val);
+    return true;
+  }
+  if (sub == "eco_mutant_fitness_sd") {
+    c.eco_mutant_fitness_sd = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "t_unit_patch_mol_m3") {
+    c.t_unit_patch_mol_m3 = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "t_unit_recalibration_status") {
+    c.t_unit_recalibration_status = val;
+    return true;
+  }
+  if (sub == "spatial_hetero_overlap") {
+    c.spatial_hetero_overlap = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "sos_basal_vivo_scale") {
+    c.sos_basal_vivo_scale = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "sos_lysis_prob_div") {
+    c.sos_lysis_prob_div = parse_unit_interval_real(key, val);
+    return true;
+  }
+  if (sub == "plasmid_carriage_cost") {
+    const Real v = parse_nonneg_config_real(key, val);
+    if (v >= 1.0) {
+      throw ConfigError(std::string(key) + " must be in [0, 1)");
+    }
+    c.plasmid_carriage_cost = v;
+    return true;
+  }
+  if (sub == "resistance_cost") {
+    const Real v = parse_nonneg_config_real(key, val);
+    if (v >= 1.0) {
+      throw ConfigError(std::string(key) + " must be in [0, 1)");
+    }
+    c.resistance_cost = v;
+    return true;
+  }
+  if (sub == "toxin_protease_decay_s") {
+    c.toxin_protease_decay_s = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "coprophagy_transfer_rate_per_day") {
+    c.coprophagy_transfer_rate_per_day = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "coprophagy_bolus_cells") {
+    c.coprophagy_bolus_cells = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "prophage_inducible_hazard_per_s") {
+    c.prophage_inducible_hazard_per_s = parse_nonneg_config_real(key, val);
+    c.has_prophage_inducible_hazard = true;
+    return true;
+  }
+  if (sub == "prophage_recalibration_status") {
+    c.prophage_recalibration_status = val;
+    return true;
+  }
+  if (sub == "purge.enabled") {
+    c.purge.enabled = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "purge.protocol") {
+    const auto parsed = interfaces_v2::purge_protocol_from_string(val);
+    if (!parsed.has_value()) {
+      throw ConfigError("invalid layer3.purge.protocol: '" + val +
+                        "' (expected lumen_only or coordinated_mucosal_flush)");
+    }
+    c.purge.protocol = *parsed;
+    return true;
+  }
+  if (sub == "purge.trigger_time_h") {
+    c.purge.trigger_time_h = parse_nonneg_config_real(key, val);
+    return true;
+  }
+  if (sub == "purge.duration_h") {
+    c.purge.duration_h = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "purge.lumen_wash_mult") {
+    const Real v = parse_config_real(key, val);
+    if (!std::isfinite(v) || v < 1.0) {
+      throw ConfigError("layer3.purge.lumen_wash_mult must be finite and >= 1");
+    }
+    c.purge.lumen_wash_mult = v;
+    return true;
+  }
+  if (sub == "purge.mucosa_shear_mult") {
+    const Real v = parse_config_real(key, val);
+    if (!std::isfinite(v) || v < 1.0) {
+      throw ConfigError("layer3.purge.mucosa_shear_mult must be finite and >= 1");
+    }
+    c.purge.mucosa_shear_mult = v;
+    return true;
+  }
+  if (sub == "purge.f_ecoli_post_purge") {
+    const Real v = parse_config_real(key, val);
+    if (!std::isfinite(v) || (v != -1.0 && (v <= 0.0 || v > 1.0))) {
+      throw ConfigError(
+          "layer3.purge.f_ecoli_post_purge must be -1 (retain) or in (0, 1]");
+    }
+    c.purge.f_ecoli_post_purge = v;
+    return true;
+  }
   return false;
 }
 

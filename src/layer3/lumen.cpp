@@ -4,6 +4,7 @@
 
 #include "lumen.h"
 
+#include "colicin_ecology.h"
 #include "input_parser.h"
 #include "metabolic_mode.h"
 
@@ -45,6 +46,7 @@ void LumenCompartment::init(const Layer3RegionConfig& rc,
   lineages_.clear();
   scalars_.carbon_mol_m3 = rc.lumen_carbon_mol_m3;
   scalars_.acetate_mol_m3 = 0.0;
+  scalars_.lumen_toxin_mol_m3 = {0.0, 0.0, 0.0, 0.0};
   if (seed_cells <= 0.0 || seed_exemplars.empty()) return;
   const Real per_strain = seed_cells /
                           static_cast<Real>(seed_exemplars.size());
@@ -216,6 +218,17 @@ LumenStepPlan LumenCompartment::compute(
           (1.0 - mix);
   plan.scalars.acetate_mol_m3 =
       a_mix + c_actual_mol_m3 * physio.ferm_acid_yield;
+  for (size_t k = 0; k < scalars_.lumen_toxin_mol_m3.size(); ++k) {
+    if (scalars_.lumen_toxin_mol_m3[k] > 0.0 ||
+        upstream_scalars.lumen_toxin_mol_m3[k] > 0.0) {
+      plan.scalars.lumen_toxin_mol_m3[k] = advect_and_decay_toxin(
+          scalars_.lumen_toxin_mol_m3[k],
+          upstream_scalars.lumen_toxin_mol_m3[k], 0.0, dt, tau,
+          global.toxin_protease_decay_s);
+    } else {
+      plan.scalars.lumen_toxin_mol_m3[k] = 0.0;
+    }
+  }
   return plan;
 }
 
@@ -254,6 +267,58 @@ void LumenCompartment::apply(const LumenStepPlan& plan,
   scalars_ = plan.scalars;
 }
 
+Real LumenCompartment::guild_effective_load(
+    Real own_guild_cells, Real total_cells,
+    Real guild_partition_alpha) noexcept {
+  const Real alpha = std::clamp(guild_partition_alpha, 0.0, 1.0);
+  return (1.0 - alpha) * std::max<Real>(0.0, total_cells) +
+         alpha * std::max<Real>(0.0, own_guild_cells);
+}
+
+Real LumenCompartment::advect_and_decay_toxin(
+    Real current_conc, Real upstream_conc, Real added_conc, Real dt,
+    Real transit_s, Real protease_decay_s) noexcept {
+  const Real k_wash = 1.0 / std::max<Real>(transit_s, 1.0e-6);
+  const Real k_decay = std::max<Real>(0.0, protease_decay_s);
+  const Real k_tot = std::max<Real>(k_wash + k_decay, 1.0e-12);
+  const Real inflow_rate = k_wash * std::max<Real>(0.0, upstream_conc);
+  const Real steady = inflow_rate / k_tot;
+  const Real dec = std::exp(-k_tot * std::max<Real>(0.0, dt));
+  const Real next =
+      std::max<Real>(0.0, current_conc) * dec + steady * (1.0 - dec) +
+      std::max<Real>(0.0, added_conc);
+  return std::max<Real>(0.0, next);
+}
+
+Real LumenCompartment::stochastic_low_count_round(RNG& rng, Real count,
+                                                  Real discrete_threshold) {
+  if (count <= 0.0) return 0.0;
+  if (count >= discrete_threshold) return count;
+  const Real fl = std::floor(count);
+  const Real frac = count - fl;
+  if (frac <= 0.0) return fl;
+  return fl + (rng.bernoulli(frac) ? 1.0 : 0.0);
+}
+
+void LumenCompartment::sync_from_ecology(
+    const std::vector<StrainSpecV2>& strains, const std::vector<Real>& counts,
+    const std::array<Real, 4>& lumen_toxin, const Agent& base_exemplar) {
+  lineages_.clear();
+  const size_t n = std::min(strains.size(), counts.size());
+  for (size_t i = 0; i < n; ++i) {
+    if (counts[i] <= 0.0) continue;
+    LuminalLineage lin;
+    lin.exemplar = base_exemplar;
+    lin.exemplar.identity.type = strains[i].strain_id;
+    lin.exemplar.genome.lineage_id =
+        (static_cast<TagID>(0xFD) << 48) |
+        static_cast<TagID>(strains[i].strain_id + 1);
+    lin.count = counts[i];
+    lineages_[lin.exemplar.genome.lineage_id] = std::move(lin);
+  }
+  scalars_.lumen_toxin_mol_m3 = lumen_toxin;
+}
+
 Real LumenCompartment::purge(Real fraction) {
   Real removed = 0.0;
   for (auto& [id, lin] : lineages_) {
@@ -282,6 +347,18 @@ uint64_t LumenCompartment::fingerprint() const {
   h = hash_combine(h, static_cast<uint64_t>(scalars_.carbon_mol_m3 * 1e12));
   h = hash_combine(h,
                    static_cast<uint64_t>(scalars_.acetate_mol_m3 * 1e12));
+  bool any_toxin = false;
+  for (Real t : scalars_.lumen_toxin_mol_m3) {
+    if (t > 0.0) {
+      any_toxin = true;
+      break;
+    }
+  }
+  if (any_toxin) {
+    for (Real t : scalars_.lumen_toxin_mol_m3) {
+      h = hash_combine(h, static_cast<uint64_t>(t * 1e15));
+    }
+  }
   return h;
 }
 

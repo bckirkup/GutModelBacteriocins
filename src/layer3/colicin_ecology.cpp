@@ -1,0 +1,1550 @@
+/* -----------------------------------------------------------------------
+   GutIBM – Stage 1 Track C (PR-C1): Layer-3 Colicin Ecology & Demography
+   ----------------------------------------------------------------------- */
+
+#include "colicin_ecology.h"
+
+#include "error.h"
+#include "input_parser.h"
+#include "metabolic_mode.h"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <numeric>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace gutibm {
+
+namespace {
+
+constexpr Real kPatchMuMaxPerS = 5.0e-4;
+constexpr Real kLumenMuMaxBasePerS = 5.0e-4;
+constexpr Real kLumenKmCarbonMolM3 = 1.0e-3;
+constexpr Real kBurstMolPerLysedCell = 1.66e-19;
+constexpr Real kHumanRefWashPerS = 1.0 / (10.0 * 3600.0);
+
+constexpr std::array<Real, 6> kPatchLadderSupply{
+    0.05, 0.15, 0.35, 0.70, 1.00, 1.50};
+constexpr std::array<Real, 6> kPatchLadderPeak{
+    420.0, 1150.0, 2100.0, 3200.0, 4100.0, 5000.0};
+constexpr std::array<Real, 6> kPatchLadderMuFrac{
+    0.22, 0.38, 0.56, 0.74, 0.86, 0.94};
+
+constexpr std::array<std::array<Real, kEcologyGuildCount>, kRegionCount>
+    kDefaultGuildWeights{{
+        {0.44, 0.24, 0.08, 0.24},  // Cecum
+        {0.20, 0.38, 0.18, 0.24},  // Transverse
+        {0.08, 0.20, 0.46, 0.26},  // Descending
+    }};
+
+constexpr uint64_t kSaltHostLoad = 0x484F53544C4F4144ULL;
+constexpr uint64_t kSaltInitRegion = 0x1A171A1700000100ULL;
+constexpr uint64_t kSaltGlobalStep = 0x676C6F62616C5354ULL;
+constexpr uint64_t kSaltOuRegion = 0x4F55524547494F4EULL;
+constexpr uint64_t kSaltDemoRegion = 0x44454D4F52454700ULL;
+constexpr uint64_t kSaltSosMucosal = 0x534F534D55430001ULL;
+constexpr uint64_t kSaltSosLuminal = 0x534F534C554D0002ULL;
+constexpr uint64_t kSaltToxMucosal = 0x544F584D55430003ULL;
+constexpr uint64_t kSaltToxLuminal = 0x544F584C554D0004ULL;
+constexpr uint64_t kSaltProphageMuc = 0x50524F504D554305ULL;
+constexpr uint64_t kSaltProphageLum = 0x50524F504C554D06ULL;
+constexpr uint64_t kSaltLumenBirths = 0x4C554D42ULL;
+
+uint64_t splitmix64_step(uint64_t x) noexcept {
+  x += 0x9e3779b97f4a7c15ULL;
+  x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+  x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+  return x ^ (x >> 31);
+}
+
+Real patch_table_interp(Real supply_mult,
+                        const std::array<Real, 6>& ys) noexcept {
+  const Real lx = std::log(std::max<Real>(supply_mult, 1.0e-9));
+  const Real lo = std::log(kPatchLadderSupply.front());
+  const Real hi = std::log(kPatchLadderSupply.back());
+  if (lx <= lo) return ys.front();
+  if (lx >= hi) return ys.back();
+  for (size_t i = 0; i + 1 < kPatchLadderSupply.size(); ++i) {
+    const Real x0 = std::log(kPatchLadderSupply[i]);
+    const Real x1 = std::log(kPatchLadderSupply[i + 1]);
+    if (lx >= x0 && lx <= x1) {
+      const Real frac = (lx - x0) / std::max<Real>(x1 - x0, 1.0e-12);
+      return ys[i] + frac * (ys[i + 1] - ys[i]);
+    }
+  }
+  return ys.back();
+}
+
+Real draw_poisson_real(RNG& rng, Real mean) {
+  if (!std::isfinite(mean) || mean <= 1.0e-12) return 0.0;
+  if (mean < 1.0e4) {
+    std::poisson_distribution<int64_t> dist(mean);
+    return static_cast<Real>(dist(rng.engine()));
+  }
+  return std::max<Real>(0.0, mean + std::sqrt(mean) * rng.gaussian(0.0, 1.0));
+}
+
+size_t draw_categorical(RNG& rng, const std::vector<Real>& weights) {
+  if (weights.empty()) return 0;
+  Real total = 0.0;
+  for (const Real w : weights) {
+    if (w > 0.0) total += w;
+  }
+  if (total <= 0.0) return 0;
+  const Real u = rng.uniform() * total;
+  Real acc = 0.0;
+  for (size_t i = 0; i < weights.size(); ++i) {
+    if (weights[i] > 0.0) acc += weights[i];
+    if (u <= acc) return i;
+  }
+  return weights.size() - 1;
+}
+
+ColicinReceptor infer_receptor_from_plasmids(
+    const std::vector<std::string>& plasmids) noexcept {
+  for (const std::string& p : plasmids) {
+    if (p.find("ColE") != std::string::npos || p == "BtuB") {
+      return ColicinReceptor::BtuB;
+    }
+    if (p.find("ColB") != std::string::npos || p.find("ColD") != std::string::npos ||
+        p == "FepA") {
+      return ColicinReceptor::FepA;
+    }
+    if (p.find("ColIa") != std::string::npos || p.find("ColIb") != std::string::npos ||
+        p == "CirA") {
+      return ColicinReceptor::CirA;
+    }
+    if (p.find("ColM") != std::string::npos || p == "FhuA") {
+      return ColicinReceptor::FhuA;
+    }
+  }
+  return ColicinReceptor::None;
+}
+
+Real resolve_effective_inner_penetration(const Layer3RegionConfig& rc) noexcept {
+  if (rc.inner_penetration >= 0.0) {
+    return std::clamp(rc.inner_penetration, 0.0, 1.0);
+  }
+  return 0.15;
+}
+
+Real resolve_effective_outer_retention(const Layer3RegionConfig& rc) noexcept {
+  if (rc.outer_retention >= 0.0) {
+    return std::clamp(rc.outer_retention, 0.0, 1.0);
+  }
+  return 0.50;
+}
+
+Real resolve_region_lumen_ecoli_cap_per_L(const Layer3Config& c,
+                                          const Layer3RegionConfig& rc) noexcept {
+  // Host-stratified luminal E. coli carrying density (cells/L) matching
+  // Cycle 6C layer3_ecology_prototype_v2.py, scaled by region lumen_k_scale.
+  const Real k_scale =
+      std::max<Real>((rc.lumen_k_scale > 0.0) ? rc.lumen_k_scale : c.lumen_k_scale,
+                     1.0e-9);
+  Real base_per_L = 1.2e9;
+  if (c.host_preset == "murine_gf_dixenic") {
+    base_per_L = 6.0e10;
+  } else if (c.host_preset == "murine_strep_spf") {
+    base_per_L = 4.8e10;
+  } else if (c.host_preset == "murine_conventional_spf") {
+    // Preset lumen_k_scale = 0.15 => 4.0e9 * 0.15 = 6.0e8 cells/L.
+    base_per_L = 4.0e9;
+  } else if (c.host_preset == "murine_consistent") {
+    base_per_L = 6.0e8;
+  } else if (c.host_preset == "rat_consistent") {
+    base_per_L = 8.0e8;
+  } else if (c.host_preset == "porcine_consistent") {
+    base_per_L = 1.0e9;
+  } else if (c.host_preset == "carnivore_fast") {
+    base_per_L = 4.0e8;
+  }
+  return base_per_L * k_scale;
+}
+
+uint64_t hash_real(uint64_t h, Real v) noexcept {
+  const auto bits = std::bit_cast<uint64_t>(static_cast<double>(v));
+  return splitmix64_step(h ^ bits);
+}
+
+}  // namespace
+
+std::string_view to_string(StrainOrigin origin) noexcept {
+  switch (origin) {
+    case StrainOrigin::Seed: return "seed";
+    case StrainOrigin::Immigrant: return "immigrant";
+    case StrainOrigin::Mutant: return "mutant";
+  }
+  return "seed";
+}
+
+std::string_view to_string(ColicinPhenotype pheno) noexcept {
+  switch (pheno) {
+    case ColicinPhenotype::Neutral: return "N";
+    case ColicinPhenotype::Producer: return "C";
+    case ColicinPhenotype::Killer: return "K";
+    case ColicinPhenotype::Sensitive: return "S";
+    case ColicinPhenotype::Resistant: return "R";
+  }
+  return "N";
+}
+
+std::optional<ColicinPhenotype> colicin_phenotype_from_string(
+    std::string_view name) noexcept {
+  if (name == "N" || name == "neutral") return ColicinPhenotype::Neutral;
+  if (name == "C" || name == "producer") return ColicinPhenotype::Producer;
+  if (name == "K" || name == "killer") return ColicinPhenotype::Killer;
+  if (name == "S" || name == "sensitive") return ColicinPhenotype::Sensitive;
+  if (name == "R" || name == "resistant") return ColicinPhenotype::Resistant;
+  return std::nullopt;
+}
+
+std::string_view to_string(ColicinReceptor rec) noexcept {
+  switch (rec) {
+    case ColicinReceptor::BtuB: return "BtuB";
+    case ColicinReceptor::FepA: return "FepA";
+    case ColicinReceptor::CirA: return "CirA";
+    case ColicinReceptor::FhuA: return "FhuA";
+    case ColicinReceptor::None: return "none";
+  }
+  return "none";
+}
+
+std::optional<ColicinReceptor> colicin_receptor_from_string(
+    std::string_view name) noexcept {
+  if (name.empty() || name == "none" || name == "None") {
+    return ColicinReceptor::None;
+  }
+  if (name == "BtuB" || name == "btub") return ColicinReceptor::BtuB;
+  if (name == "FepA" || name == "fepa") return ColicinReceptor::FepA;
+  if (name == "CirA" || name == "cira") return ColicinReceptor::CirA;
+  if (name == "FhuA" || name == "fhua") return ColicinReceptor::FhuA;
+  return std::nullopt;
+}
+
+ReceptorKineticEntry resolve_receptor_kinetics(
+    ColicinReceptor receptor, const ReceptorConfig& rcfg) noexcept {
+  ReceptorKineticEntry out;
+  out.kill_rate = rcfg.kill_rate_colicin;
+  switch (receptor) {
+    case ColicinReceptor::BtuB:
+      out.kd_tox = rcfg.kd_colicinE_btuB;
+      out.kd_lig = rcfg.kd_b12_btuB;
+      out.ligand_scale = 1.0;
+      break;
+    case ColicinReceptor::FepA:
+      out.kd_tox = rcfg.kd_colicinB_fepA;
+      out.kd_lig = rcfg.kd_enterobactin;
+      out.ligand_scale = 1.0;
+      break;
+    case ColicinReceptor::CirA:
+      out.kd_tox = rcfg.kd_colicinIa_cirA;
+      out.kd_lig = rcfg.kd_lin_enterobactin;
+      out.ligand_scale = rcfg.cirA_linearized_fraction;
+      break;
+    case ColicinReceptor::FhuA:
+      out.kd_tox = rcfg.kd_colicinM_fhuA;
+      out.kd_lig = rcfg.kd_ferrichrome;
+      out.ligand_scale = 1.0;
+      break;
+    case ColicinReceptor::None:
+      break;
+  }
+  return out;
+}
+
+Real competitive_receptor_occupancy(Real tox_conc, Real lig_conc,
+                                    ColicinReceptor receptor,
+                                    const ReceptorConfig& rcfg,
+                                    Real receptor_expr, Real toxin_aff,
+                                    Real ligand_aff) noexcept {
+  if (tox_conc <= 0.0 || receptor == ColicinReceptor::None ||
+      receptor_expr <= 0.0) {
+    return 0.0;
+  }
+  const ReceptorKineticEntry rp = resolve_receptor_kinetics(receptor, rcfg);
+  if (rp.kd_tox <= 0.0 || rp.kd_lig <= 0.0) return 0.0;
+  const Real eff_kd_tox = rp.kd_tox / std::max<Real>(toxin_aff, 1.0e-6);
+  const Real eff_kd_lig = rp.kd_lig / std::max<Real>(ligand_aff, 1.0e-6);
+  const Real tox_term = tox_conc / eff_kd_tox;
+  const Real lig_term =
+      std::max<Real>(0.0, lig_conc) * rp.ligand_scale / eff_kd_lig;
+  return std::clamp(receptor_expr * tox_term / (1.0 + tox_term + lig_term),
+                    0.0, 1.0);
+}
+
+Real hill_density_factor(Real rho, Real rho_half) noexcept {
+  if (rho <= 0.0) return 0.0;
+  if (rho_half <= 0.0) return 1.0;
+  const Real rho2 = rho * rho;
+  const Real half2 = rho_half * rho_half;
+  return rho2 / (rho2 + half2);
+}
+
+bool is_valid_prophage_recalibration_status(std::string_view status) noexcept {
+  return status == "PENDING_POST_FIXPROPHAGE_RECALIBRATION" ||
+         status == "CALIBRATED_POST_WAVE_F0" ||
+         status == "CALIBRATED_POST_PR_S0_3";
+}
+
+uint64_t ecology_mix_seed(uint64_t seed, uint64_t a, uint64_t b, uint64_t c,
+                          uint64_t d) noexcept {
+  uint64_t h = splitmix64_step(seed ^ a);
+  h = splitmix64_step(h ^ b);
+  h = splitmix64_step(h ^ c);
+  return splitmix64_step(h ^ d);
+}
+
+Real draw_stochastic_removal(RNG& rng, Real count, Real prob,
+                             Real discrete_threshold) {
+  if (count <= 0.0 || prob <= 0.0) return 0.0;
+  const Real p = std::clamp(prob, 0.0, 1.0);
+  if (p >= 1.0) return count;
+  if (count < discrete_threshold) {
+    const Real fl = std::floor(count);
+    const auto n_int = static_cast<int64_t>(fl);
+    const Real rem = count - fl;
+    Real d_int = 0.0;
+    if (n_int > 0) {
+      std::binomial_distribution<int64_t> bdist(n_int, p);
+      d_int = static_cast<Real>(bdist(rng.engine()));
+    }
+    return std::min(count, d_int + rem * p);
+  }
+  const Real mean = count * p;
+  const Real sd = std::sqrt(std::max<Real>(mean * (1.0 - p), 0.0));
+  return std::clamp(mean + sd * rng.gaussian(0.0, 1.0), 0.0, count);
+}
+
+// ── StrainRegistry ──────────────────────────────────────────────────────
+
+void StrainRegistry::clear() {
+  strains_.clear();
+  all_origins_.clear();
+  next_strain_id_ = 0;
+}
+
+void StrainRegistry::init(const std::vector<StrainSpecV2>& initial) {
+  clear();
+  strains_ = initial;
+  Int max_id = -1;
+  for (const StrainSpecV2& s : strains_) {
+    all_origins_[s.strain_id] = s.origin;
+    if (s.strain_id > max_id) max_id = s.strain_id;
+  }
+  next_strain_id_ = max_id + 1;
+}
+
+Int StrainRegistry::append(StrainSpecV2 spec) {
+  const Int idx = static_cast<Int>(strains_.size());
+  all_origins_[spec.strain_id] = spec.origin;
+  if (spec.strain_id >= next_strain_id_) {
+    next_strain_id_ = spec.strain_id + 1;
+  }
+  strains_.push_back(std::move(spec));
+  return idx;
+}
+
+void StrainRegistry::retain_indices(const std::vector<size_t>& keep) {
+  std::vector<StrainSpecV2> next;
+  next.reserve(keep.size());
+  for (const size_t i : keep) {
+    next.push_back(std::move(strains_[i]));
+  }
+  strains_ = std::move(next);
+}
+
+// ── ColicinEcologyEngine ────────────────────────────────────────────────
+
+void ColicinEcologyEngine::init(
+    const SimulationConfig& cfg,
+    const std::vector<Layer3RegionConfig>& resolved_regions) {
+  cfg_ = &cfg;
+  regions_cfg_ = resolved_regions;
+  base_seed_ = cfg.seed;
+  const Layer3Config& c = cfg.layer3;
+  n_patches_ = c.n_patches_per_region;
+  time_s_ = 0.0;
+  step_count_ = 0;
+  post_purge_f_ecoli_applied_ = false;
+
+  // C1-01: Draw host load log-normal multiplier once at init() from cfg.seed.
+  if (c.eco_host_load_log_sigma > 0.0) {
+    RNG host_rng(ecology_mix_seed(base_seed_, kSaltHostLoad));
+    host_load_scale_ =
+        std::exp(host_rng.gaussian(0.0, c.eco_host_load_log_sigma));
+  } else {
+    host_load_scale_ = 1.0;
+  }
+
+  // Build initial StrainSpecV2 list from cfg.initial_strains.
+  std::vector<StrainSpecV2> initial_specs;
+  initial_specs.reserve(cfg.initial_strains.size());
+  for (size_t i = 0; i < cfg.initial_strains.size(); ++i) {
+    const auto& src = cfg.initial_strains[i];
+    StrainSpecV2 spec;
+    spec.strain_id = static_cast<Int>(i);
+    spec.name = src.name.empty() ? ("strain_" + std::to_string(i)) : src.name;
+    spec.origin = StrainOrigin::Seed;
+    spec.parent_id = -1;
+    spec.arrival_day = 0.0;
+    spec.phylogroup = src.phylogroup.empty() ? "A" : src.phylogroup;
+    Int gid = src.guild_id;
+    if (i < c.guild_id_by_strain.size()) {
+      gid = static_cast<Int>(c.guild_id_by_strain[i]);
+    }
+    spec.guild_id = std::clamp(gid, 0, kEcologyGuildCount - 1);
+    spec.regional_mu_bias = src.regional_mu_bias;
+    spec.regional_attach_bias = src.regional_attach_bias;
+
+    if (const auto ph = colicin_phenotype_from_string(src.phenotype);
+        ph.has_value()) {
+      spec.phenotype = *ph;
+    } else if (!src.plasmids.empty()) {
+      spec.phenotype = ColicinPhenotype::Producer;
+    } else {
+      spec.phenotype = ColicinPhenotype::Neutral;
+    }
+
+    if (const auto rec = colicin_receptor_from_string(src.target_receptor);
+        rec.has_value() && *rec != ColicinReceptor::None) {
+      spec.target_receptor = *rec;
+    } else {
+      spec.target_receptor = infer_receptor_from_plasmids(src.plasmids);
+    }
+
+    spec.is_immune = src.is_immune ||
+                     (spec.phenotype == ColicinPhenotype::Producer &&
+                      spec.target_receptor != ColicinReceptor::None);
+    spec.toxin_affinity = src.toxin_affinity;
+    if (spec.phenotype == ColicinPhenotype::Resistant &&
+        src.toxin_affinity == 1.0) {
+      spec.toxin_affinity = 0.0;
+    }
+    if (src.plasmid_cost.has_value()) {
+      spec.plasmid_cost = *src.plasmid_cost;
+    } else if (spec.phenotype == ColicinPhenotype::Producer) {
+      spec.plasmid_cost = c.plasmid_carriage_cost;
+    }
+    if (src.resistance_cost.has_value()) {
+      spec.resistance_cost = *src.resistance_cost;
+    } else if (spec.phenotype == ColicinPhenotype::Resistant) {
+      spec.resistance_cost = c.resistance_cost;
+    }
+    if (src.sos_lysis_enabled.has_value()) {
+      spec.sos_lysis_enabled = *src.sos_lysis_enabled;
+    } else {
+      spec.sos_lysis_enabled = (spec.phenotype == ColicinPhenotype::Producer);
+    }
+    const bool lys_from_prev =
+        src.lysogen_prevalence.has_value() && *src.lysogen_prevalence > 0.0 &&
+        src.active_inducible_fraction.value_or(1.0) > 0.0;
+    spec.is_lysogen = src.is_lysogen || lys_from_prev;
+    initial_specs.push_back(std::move(spec));
+  }
+  registry_.init(initial_specs);
+
+  const auto& barrier = interfaces_v2::kLockedC1MucusWeights;
+  const Real patch_area_m2 =
+      cfg.layer2.patch_lateral_m * cfg.layer2.patch_lateral_m;
+  const bool sparse_v2 =
+      c.is_interfaces_v2_active() &&
+      c.coupling_mode ==
+          interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    const Layer3RegionConfig& rc = regions_cfg_[idx];
+    transit_s_[idx] = std::max<Real>(rc.transit_h, 1.0e-6) * 3600.0;
+    vol_L_[idx] = std::max<Real>(rc.lumen_volume_L, 1.0e-9);
+    vol_m3_[idx] = vol_L_[idx] * 1.0e-3;
+    out_surv_[idx] = std::clamp(rc.outflow_survival, 0.0, 1.0);
+    region_f_ecoli_[idx] = (rc.f_ecoli > 0.0) ? rc.f_ecoli : c.f_ecoli;
+
+    if (sparse_v2) {
+      const auto sc = interfaces_v2::compute_focal_exit_scaling(
+          region_f_ecoli_[idx], rc.mucosal_area_m2, patch_area_m2, n_patches_);
+      exit_scale_[idx] = sc.exit_scale;
+      active_patch_counts_[idx] = sc.n_active_patches;
+    } else {
+      const Real area_frac = std::clamp(
+          static_cast<Real>(n_patches_) * patch_area_m2 /
+              std::max<Real>(rc.mucosal_area_m2, 1.0e-12),
+          0.0, 1.0);
+      exit_scale_[idx] = c.scale_pool_exit_by_area_fraction
+                             ? (area_frac > 0.0 ? 1.0 / area_frac : 1.0)
+                             : 1.0;
+      active_patch_counts_[idx] = n_patches_;
+    }
+
+    const Real inner_pen = resolve_effective_inner_penetration(rc);
+    const Real outer_ret = resolve_effective_outer_retention(rc);
+    const Real pool_exit_atten = barrier.pool_exit_scale(outer_ret);
+    reattach_acc_f_[idx] =
+        std::clamp(0.45 + 0.55 * outer_ret + 0.25 * inner_pen, 0.20, 1.60);
+    shed_mult_r_[idx] = std::max<Real>(
+        0.25, (1.0 + 0.55 * (10.0 / std::max<Real>(rc.transit_h, 0.5) - 1.0)) *
+                  pool_exit_atten);
+
+    patch_K_[idx] = patch_table_interp(rc.patch_supply_scale, kPatchLadderPeak);
+    patch_mu_[idx] =
+        patch_table_interp(rc.patch_supply_scale, kPatchLadderMuFrac) *
+        kPatchMuMaxPerS;
+    lumen_K_[idx] = vol_L_[idx] * resolve_region_lumen_ecoli_cap_per_L(c, rc) *
+                    std::max<Real>(c.eco_lumen_bloom_density_scale, 1.0e-6) *
+                    host_load_scale_;
+
+    if (cfg.fixes.metabolism.acid_inhibition_enabled) {
+      const Real block_l = metabolic_mode::acid_inhibition(
+          rc.background_scfa_mol_m3, rc.ph, cfg.fixes.metabolism.acetate_pKa,
+          cfg.fixes.metabolism.acid_inhibition_Ki,
+          cfg.fixes.metabolism.acid_inhibition_max);
+      acid_fac_[idx] = 1.0 - block_l;
+      const Real ph_muc =
+          (c.mucosal_ph_mode ==
+           interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered)
+              ? ((rc.mucosal_ph_buffered > 0.0) ? rc.mucosal_ph_buffered
+                                                : c.mucosal_ph_buffered)
+              : rc.ph;
+      const Real block_m = metabolic_mode::acid_inhibition(
+          rc.background_scfa_mol_m3, ph_muc, cfg.fixes.metabolism.acetate_pKa,
+          cfg.fixes.metabolism.acid_inhibition_Ki,
+          cfg.fixes.metabolism.acid_inhibition_max);
+      mucosal_acid_fac_[idx] = 1.0 - block_m;
+    } else {
+      acid_fac_[idx] = 1.0;
+      mucosal_acid_fac_[idx] = 1.0;
+    }
+
+    const Real monod =
+        rc.lumen_carbon_mol_m3 / (kLumenKmCarbonMolM3 + rc.lumen_carbon_mol_m3);
+    mu_base_l_[idx] = kLumenMuMaxBasePerS *
+                      cfg.chem_env.oxygen.anaerobic_mu_factor * monod *
+                      acid_fac_[idx];
+
+    Real w_sum = 0.0;
+    for (int g = 0; g < kEcologyGuildCount; ++g) {
+      guild_weights_[idx][static_cast<size_t>(g)] =
+          kDefaultGuildWeights[idx][static_cast<size_t>(g)];
+      w_sum += guild_weights_[idx][static_cast<size_t>(g)];
+    }
+    for (int g = 0; g < kEcologyGuildCount; ++g) {
+      guild_weights_[idx][static_cast<size_t>(g)] /= std::max<Real>(w_sum, 1e-12);
+      guild_K_[idx][static_cast<size_t>(g)] =
+          lumen_K_[idx] * guild_weights_[idx][static_cast<size_t>(g)];
+    }
+  }
+
+  // Initialize luminal and mucosal patch populations per region.
+  const size_t n_s = registry_.size();
+  Real total_count_weight = 0.0;
+  for (const auto& src : cfg.initial_strains) {
+    total_count_weight += static_cast<Real>(std::max<Int>(1, src.count));
+  }
+  const Real seed_base = std::max<Real>(c.lumen_seed_cells, 0.0);
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    lumen_[idx].assign(n_s, 0.0);
+    const Real vol_ratio = vol_L_[idx] / std::max<Real>(vol_L_[0], 1.0e-12);
+    for (size_t g = 0; g < n_s; ++g) {
+      const Real frac =
+          static_cast<Real>(std::max<Int>(1, cfg.initial_strains[g].count)) /
+          std::max<Real>(total_count_weight, 1.0);
+      lumen_[idx][g] = seed_base * frac * vol_ratio;
+    }
+
+    patches_[idx].assign(static_cast<size_t>(n_patches_) * n_s, 0.0);
+    const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+    const Real inner_pen = resolve_effective_inner_penetration(regions_cfg_[idx]);
+    const Real outer_ret = resolve_effective_outer_retention(regions_cfg_[idx]);
+    const Real init_occ =
+        std::clamp(0.18 + 0.35 * outer_ret + 0.15 * inner_pen, 0.05, 0.85);
+    const Int n_occ = std::clamp(
+        static_cast<Int>(std::llround(init_occ * static_cast<Real>(active_p))),
+        1, active_p);
+
+    RNG rng_r(ecology_mix_seed(base_seed_, kSaltInitRegion,
+                               static_cast<uint64_t>(r)));
+    std::vector<Int> patch_indices(static_cast<size_t>(active_p));
+    std::iota(patch_indices.begin(), patch_indices.end(), 0);
+    for (Int k = 0; k < n_occ; ++k) {
+      const Int pick = rng_r.randint(k, active_p - 1);
+      std::swap(patch_indices[static_cast<size_t>(k)],
+                patch_indices[static_cast<size_t>(pick)]);
+    }
+
+    std::vector<Real> founder_w(n_s, 0.0);
+    for (size_t g = 0; g < n_s; ++g) {
+      const auto& sp = registry_.at(g);
+      const Real gw = guild_weights_[idx][static_cast<size_t>(sp.guild_id)];
+      founder_w[g] =
+          std::max<Real>(lumen_[idx][g], 1.0) * sp.regional_attach_bias[idx] * gw;
+    }
+    const Real init_cells_per_patch = std::round(0.65 * patch_K_[idx]);
+    for (Int k = 0; k < n_occ; ++k) {
+      const size_t p = static_cast<size_t>(patch_indices[static_cast<size_t>(k)]);
+      const size_t founder = draw_categorical(rng_r, founder_w);
+      patches_[idx][p * n_s + founder] = init_cells_per_patch;
+    }
+
+    lumen_toxin_[idx].fill(0.0);
+    env_shared_[idx] = 0.0;
+    env_guild_[idx].fill(0.0);
+    last_shed_rate_[idx] = 0.0;
+    last_colicin_kill_rate_[idx] = 0.0;
+    last_sos_lysis_rate_[idx] = 0.0;
+    last_mean_mu_[idx] = 0.0;
+  }
+
+  ledger_ = {};
+  ledger_.initial_cells = stocks();
+  rebuild_traits();
+}
+
+void ColicinEcologyEngine::rebuild_traits() {
+  const size_t n_s = registry_.size();
+  const ReceptorConfig& rcfg = cfg_->fixes.receptor;
+  guild_ids_.assign(n_s, 0);
+  cost_mult_.assign(n_s, 1.0);
+  sos_enabled_.assign(n_s, 0);
+  is_lysogen_.assign(n_s, 0);
+  prod_rec_.assign(n_s, -1);
+
+  for (int k = 0; k < kColicinReceptorCount; ++k) {
+    imm_mask_[static_cast<size_t>(k)].assign(n_s, 1.0);
+    tox_aff_[static_cast<size_t>(k)].assign(n_s, 1.0);
+  }
+
+  for (size_t g = 0; g < n_s; ++g) {
+    const StrainSpecV2& s = registry_.at(g);
+    guild_ids_[g] = std::clamp(s.guild_id, 0, kEcologyGuildCount - 1);
+    cost_mult_[g] =
+        std::max<Real>(0.01, 1.0 - s.plasmid_cost - s.resistance_cost);
+    sos_enabled_[g] = s.sos_lysis_enabled ? 1 : 0;
+    is_lysogen_[g] = s.is_lysogen ? 1 : 0;
+
+    const int ri = static_cast<int>(s.target_receptor);
+    if (s.phenotype == ColicinPhenotype::Producer && ri >= 0 &&
+        ri < kColicinReceptorCount) {
+      prod_rec_[g] = ri;
+      if (s.is_immune) {
+        imm_mask_[static_cast<size_t>(ri)][g] = rcfg.immunity_factor;
+      }
+    } else if (s.phenotype == ColicinPhenotype::Killer && ri >= 0 &&
+               ri < kColicinReceptorCount && s.is_immune) {
+      imm_mask_[static_cast<size_t>(ri)][g] = rcfg.immunity_factor;
+    }
+
+    if (ri >= 0 && ri < kColicinReceptorCount) {
+      tox_aff_[static_cast<size_t>(ri)][g] = s.toxin_affinity;
+    } else if (s.phenotype == ColicinPhenotype::Resistant) {
+      tox_aff_[0][g] = 0.0;
+    }
+  }
+
+  for (int k = 0; k < kColicinReceptorCount; ++k) {
+    const auto rec = static_cast<ColicinReceptor>(k);
+    const ReceptorKineticEntry rp = resolve_receptor_kinetics(rec, rcfg);
+    kill_rates_[static_cast<size_t>(k)] = rp.kill_rate;
+    for (Int r = 0; r < kRegionCount; ++r) {
+      const auto r_idx = static_cast<size_t>(r);
+      const Layer3RegionConfig& rc = regions_cfg_[r_idx];
+      Real lig_conc = 1.0e-6;
+      if (rec == ColicinReceptor::BtuB) {
+        lig_conc = (rcfg.btuB_competitor_conc >= 0.0)
+                       ? rcfg.btuB_competitor_conc
+                       : (rc.ligand_b12_mol_m3 * rcfg.b12_free_fraction);
+      } else if (rec == ColicinReceptor::FepA || rec == ColicinReceptor::CirA) {
+        lig_conc = rc.ligand_iron_mol_m3;
+      }
+      const Real comp =
+          1.0 + (std::max<Real>(0.0, lig_conc) * rp.ligand_scale) /
+                    std::max<Real>(rp.kd_lig, 1.0e-18);
+      app_kd_[r_idx][static_cast<size_t>(k)].assign(n_s, 1.0);
+      for (size_t g = 0; g < n_s; ++g) {
+        const Real aff =
+            std::max<Real>(tox_aff_[static_cast<size_t>(k)][g], 1.0e-6);
+        const Real eff_kd = rp.kd_tox / aff;
+        app_kd_[r_idx][static_cast<size_t>(k)][g] = eff_kd * comp;
+      }
+    }
+  }
+}
+
+void ColicinEcologyEngine::append_strain_storage(StrainSpecV2 spec,
+                                                 Real init_lumen_r0) {
+  const size_t old_n = registry_.size();
+  const size_t new_n = old_n + 1;
+  registry_.append(std::move(spec));
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    lumen_[idx].push_back((r == 0) ? init_lumen_r0 : 0.0);
+    std::vector<Real> grown(static_cast<size_t>(n_patches_) * new_n, 0.0);
+    for (Int p = 0; p < n_patches_; ++p) {
+      const size_t up = static_cast<size_t>(p);
+      for (size_t g = 0; g < old_n; ++g) {
+        grown[up * new_n + g] = patches_[idx][up * old_n + g];
+      }
+    }
+    patches_[idx] = std::move(grown);
+  }
+  rebuild_traits();
+}
+
+void ColicinEcologyEngine::prune_extinct() {
+  const size_t n_s = registry_.size();
+  if (n_s <= 4) return;
+  std::vector<size_t> keep;
+  keep.reserve(n_s);
+  for (size_t g = 0; g < n_s; ++g) {
+    Real sum = 0.0;
+    for (Int r = 0; r < kRegionCount; ++r) {
+      const auto idx = static_cast<size_t>(r);
+      sum += lumen_[idx][g];
+      for (Int p = 0; p < n_patches_; ++p) {
+        sum += patches_[idx][static_cast<size_t>(p) * n_s + g];
+      }
+    }
+    if (sum > 0.0) keep.push_back(g);
+  }
+  if (keep.empty() || keep.size() == n_s) return;
+
+  const size_t new_n = keep.size();
+  registry_.retain_indices(keep);
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    std::vector<Real> next_l(new_n, 0.0);
+    for (size_t k = 0; k < new_n; ++k) {
+      next_l[k] = lumen_[idx][keep[k]];
+    }
+    lumen_[idx] = std::move(next_l);
+
+    std::vector<Real> next_p(static_cast<size_t>(n_patches_) * new_n, 0.0);
+    for (Int p = 0; p < n_patches_; ++p) {
+      const size_t up = static_cast<size_t>(p);
+      for (size_t k = 0; k < new_n; ++k) {
+        next_p[up * new_n + k] = patches_[idx][up * n_s + keep[k]];
+      }
+    }
+    patches_[idx] = std::move(next_p);
+  }
+  rebuild_traits();
+}
+
+void ColicinEcologyEngine::apply_open_genotype_events(Real dt, RNG& grng) {
+  const Layer3Config& c = cfg_->layer3;
+  const Real day_now = (time_s_ + dt) / 86400.0;
+  const bool imm_enabled =
+      c.eco_immigration_enabled || cfg_->immigration.enabled;
+
+  if (imm_enabled && c.eco_immigration_rate_per_day > 0.0) {
+    const Real p_imm =
+        1.0 - std::exp(-c.eco_immigration_rate_per_day * dt / 86400.0);
+    if (grng.bernoulli(p_imm)) {
+      const Int sid = registry_.allocate_strain_id();
+      const Int gid = grng.randint(0, kEcologyGuildCount - 1);
+      StrainSpecV2 spec;
+      spec.strain_id = sid;
+      spec.name = "imm_" + std::to_string(sid);
+      spec.origin = StrainOrigin::Immigrant;
+      spec.parent_id = -1;
+      spec.arrival_day = day_now;
+      spec.phylogroup = "A";
+      spec.guild_id = gid;
+      spec.phenotype = ColicinPhenotype::Neutral;
+      if (!c.eco_neutral_immigrant_regions) {
+        const Real base_fit = grng.gaussian(c.eco_immigrant_fitness_mean,
+                                            c.eco_immigrant_fitness_sd);
+        Real mean_gw = 0.0;
+        for (Int r = 0; r < kRegionCount; ++r) {
+          mean_gw += guild_weights_[static_cast<size_t>(r)]
+                                   [static_cast<size_t>(gid)];
+        }
+        mean_gw /= static_cast<Real>(kRegionCount);
+        for (Int r = 0; r < kRegionCount; ++r) {
+          const auto idx = static_cast<size_t>(r);
+          const Real gw = guild_weights_[idx][static_cast<size_t>(gid)];
+          spec.regional_mu_bias[idx] =
+              0.28 * (gw - mean_gw) + base_fit + grng.gaussian(0.0, 0.02);
+          const Real att_proto = gw / std::max<Real>(mean_gw, 1.0e-6);
+          spec.regional_attach_bias[idx] =
+              att_proto * std::exp(grng.gaussian(0.0, 0.20));
+        }
+      }
+      const Real bolus =
+          std::max<Real>(1.0, std::round(c.eco_immigration_bolus_cells));
+      append_strain_storage(std::move(spec), bolus);
+      ledger_.luminal_immigrations += bolus;
+    }
+  }
+
+  if (c.eco_mutation_enabled && c.eco_mutation_rate_per_day > 0.0) {
+    const Real p_mut =
+        1.0 - std::exp(-c.eco_mutation_rate_per_day * dt / 86400.0);
+    if (grng.bernoulli(p_mut)) {
+      const size_t n_s = registry_.size();
+      std::vector<Real> tot_s(n_s, 0.0);
+      Real tot_all = 0.0;
+      for (size_t g = 0; g < n_s; ++g) {
+        for (Int r = 0; r < kRegionCount; ++r) {
+          const auto idx = static_cast<size_t>(r);
+          tot_s[g] += lumen_[idx][g];
+          for (Int p = 0; p < n_patches_; ++p) {
+            tot_s[g] += patches_[idx][static_cast<size_t>(p) * n_s + g];
+          }
+        }
+        tot_all += tot_s[g];
+      }
+      if (tot_all > 1.0e4) {
+        const size_t p_idx = draw_categorical(grng, tot_s);
+        std::vector<Real> rc_lum(kRegionCount, 0.0);
+        Real rc_sum = 0.0;
+        for (Int r = 0; r < kRegionCount; ++r) {
+          rc_lum[static_cast<size_t>(r)] =
+              lumen_[static_cast<size_t>(r)][p_idx];
+          rc_sum += rc_lum[static_cast<size_t>(r)];
+        }
+        if (rc_sum > 2.0e5) {
+          const size_t r_pick = draw_categorical(grng, rc_lum);
+          const Real bolus =
+              std::max<Real>(1.0, std::round(c.eco_immigration_bolus_cells));
+          const Real conv = std::min(bolus, 0.05 * lumen_[r_pick][p_idx]);
+          if (conv >= 1.0) {
+            const StrainSpecV2 par = registry_.at(p_idx);
+            StrainSpecV2 mut = par;
+            mut.strain_id = registry_.allocate_strain_id();
+            mut.name = "mut_" + std::to_string(mut.strain_id);
+            mut.origin = StrainOrigin::Mutant;
+            mut.parent_id = par.strain_id;
+            mut.arrival_day = day_now;
+            const Real dfit = grng.gaussian(c.eco_mutant_fitness_mean,
+                                            c.eco_mutant_fitness_sd);
+            for (Int r = 0; r < kRegionCount; ++r) {
+              const auto idx = static_cast<size_t>(r);
+              mut.regional_mu_bias[idx] =
+                  par.regional_mu_bias[idx] + dfit + grng.gaussian(0.0, 0.02);
+              mut.regional_attach_bias[idx] =
+                  par.regional_attach_bias[idx] *
+                  std::exp(grng.gaussian(0.0, 0.12));
+            }
+            const size_t new_idx = registry_.size();
+            append_strain_storage(std::move(mut), 0.0);
+            // Strictly mass-conserving cell conversion (zero net cell creation).
+            lumen_[r_pick][p_idx] -= conv;
+            lumen_[r_pick][new_idx] += conv;
+            ++ledger_.mutation_conversions;
+          }
+        }
+      }
+    }
+  }
+}
+
+bool ColicinEcologyEngine::purge_window_active() const noexcept {
+  if (cfg_ == nullptr || !cfg_->layer3.purge.enabled) return false;
+  const Real start_s = cfg_->layer3.purge.trigger_time_h * 3600.0;
+  const Real end_s = start_s + cfg_->layer3.purge.duration_h * 3600.0;
+  return time_s_ >= start_s && time_s_ < end_s;
+}
+
+Real ColicinEcologyEngine::purge_overlap_fraction(Real dt) const noexcept {
+  if (cfg_ == nullptr || !cfg_->layer3.purge.enabled || dt <= 0.0) return 0.0;
+  const Real start_s = cfg_->layer3.purge.trigger_time_h * 3600.0;
+  const Real end_s = start_s + cfg_->layer3.purge.duration_h * 3600.0;
+  const Real overlap = std::min(time_s_ + dt, end_s) - std::max(time_s_, start_s);
+  return (overlap > 0.0) ? std::clamp(overlap / dt, 0.0, 1.0) : 0.0;
+}
+
+void ColicinEcologyEngine::update_purge_f_ecoli_if_needed() {
+  const auto& p = cfg_->layer3.purge;
+  if (!p.enabled || post_purge_f_ecoli_applied_ ||
+      p.f_ecoli_post_purge <= 0.0) {
+    return;
+  }
+  const Real end_s = (p.trigger_time_h + p.duration_h) * 3600.0;
+  if (time_s_ < end_s) return;
+  post_purge_f_ecoli_applied_ = true;
+  const Real patch_area_m2 =
+      cfg_->layer2.patch_lateral_m * cfg_->layer2.patch_lateral_m;
+  const bool sparse_v2 =
+      cfg_->layer3.is_interfaces_v2_active() &&
+      cfg_->layer3.coupling_mode ==
+          interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+  const size_t n_s = registry_.size();
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    region_f_ecoli_[idx] = p.f_ecoli_post_purge;
+    if (sparse_v2) {
+      const Int old_active = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+      const auto sc = interfaces_v2::compute_focal_exit_scaling(
+          region_f_ecoli_[idx], regions_cfg_[idx].mucosal_area_m2,
+          patch_area_m2, n_patches_);
+      exit_scale_[idx] = sc.exit_scale;
+      active_patch_counts_[idx] = sc.n_active_patches;
+      const Int new_active = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+      for (Int k = new_active; k < old_active; ++k) {
+        const size_t base = static_cast<size_t>(k) * n_s;
+        for (size_t g = 0; g < n_s; ++g) {
+          ledger_.purged += patches_[idx][base + g];
+          patches_[idx][base + g] = 0.0;
+        }
+      }
+    }
+  }
+}
+
+ColicinEcologyEngine::RegionStepOutput
+ColicinEcologyEngine::compute_region_step(
+    Int r, Real dt, Real hapc_boost, Real purge_overlap,
+    const std::array<std::array<Real, kColicinReceptorCount>, kRegionCount>&
+        prev_lumen_toxin) {
+  const auto idx = static_cast<size_t>(r);
+  const Layer3Config& c = cfg_->layer3;
+  const size_t n_s = registry_.size();
+  const auto u_step = static_cast<uint64_t>(step_count_);
+  const auto u_r = static_cast<uint64_t>(r);
+
+  // Per-(seed, region, step) deterministic RNGs for exact G3 invariance.
+  RNG ou_rng(ecology_mix_seed(base_seed_, kSaltOuRegion, u_step, u_r));
+  RNG rng_r(ecology_mix_seed(base_seed_, kSaltDemoRegion, u_step, u_r));
+  RNG sos_muc_rng(ecology_mix_seed(base_seed_, kSaltSosMucosal, u_step, u_r));
+  RNG sos_lum_rng(ecology_mix_seed(base_seed_, kSaltSosLuminal, u_step, u_r));
+  RNG tox_muc_rng(ecology_mix_seed(base_seed_, kSaltToxMucosal, u_step, u_r));
+  RNG tox_lum_rng(ecology_mix_seed(base_seed_, kSaltToxLuminal, u_step, u_r));
+
+  // (B) Per-region OU environmental update (C1-01)
+  if (c.eco_env_stoch_enabled) {
+    const Real tau_s = std::max<Real>(c.eco_env_tau_days, 1.0e-6) * 86400.0;
+    const Real phi = std::exp(-dt / tau_s);
+    const Real sd_scale = std::sqrt(std::max<Real>(1.0 - phi * phi, 0.0));
+    env_shared_[idx] = std::clamp(
+        phi * env_shared_[idx] +
+            c.eco_env_sigma_shared * sd_scale * ou_rng.gaussian(0.0, 1.0),
+        -0.9, 0.9);
+    if (c.eco_env_sigma_guild > 0.0) {
+      for (int g = 0; g < kEcologyGuildCount; ++g) {
+        env_guild_[idx][static_cast<size_t>(g)] = std::clamp(
+            phi * env_guild_[idx][static_cast<size_t>(g)] +
+                c.eco_env_sigma_guild * sd_scale * ou_rng.gaussian(0.0, 1.0),
+            -1.6, 1.6);
+      }
+    } else {
+      env_guild_[idx].fill(0.0);
+    }
+  }
+
+  const Real k_wash_base = (1.0 / transit_s_[idx]) *
+                           std::exp(-0.18 * env_shared_[idx]) *
+                           (1.0 + 0.35 * (hapc_boost - 1.0));
+  const Real purge_wash_mult =
+      1.0 + purge_overlap * (std::max<Real>(1.0, c.purge.lumen_wash_mult) - 1.0);
+  const Real purge_shear_mult =
+      (purge_overlap > 0.0 &&
+       c.purge.protocol ==
+           interfaces_v2::PurgeProtocol::CoordinatedMucosalFlush)
+          ? (1.0 + purge_overlap *
+                       (std::max<Real>(1.0, c.purge.mucosa_shear_mult) - 1.0))
+          : 1.0;
+
+  const Real sos_basal_eff =
+      cfg_->fixes.bacteriocin.sos_basal_rate * c.sos_basal_vivo_scale;
+  const Real sos_prob_div =
+      (c.sos_lysis_prob_div != 0.01) ? c.sos_lysis_prob_div
+                                     : cfg_->fixes.bacteriocin.sos_lysis_prob;
+  const Real h_prophage = std::max<Real>(0.0, c.prophage_inducible_hazard_per_s);
+  const Real toxin_decay =
+      c.toxin_protease_decay_s + cfg_->fixes.bacteriocin.exogenous_decay_rate;
+
+  RegionStepOutput out;
+  out.patches_flat = patches_[idx];
+  out.lumen_res.assign(n_s, 0.0);
+  out.out_plan.assign(n_s, 0.0);
+
+  // Precompute strain-level patch growth rates.
+  std::vector<Real> mu_patch_s(n_s, 0.0);
+  for (size_t g = 0; g < n_s; ++g) {
+    const auto gid = static_cast<size_t>(guild_ids_[g]);
+    mu_patch_s[g] =
+        patch_mu_[idx] * mucosal_acid_fac_[idx] *
+        std::exp(registry_.at(g).regional_mu_bias[idx] +
+                 0.25 * env_shared_[idx] + 0.22 * env_guild_[idx][gid]) *
+        cost_mult_[g];
+  }
+
+  // (C1) Mucosal patches (active subset [0, active_p)): births -> decoupled
+  // prophage -> SOS + colicin -> shed.
+  const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+  std::vector<Real> p_cur(out.patches_flat.size(), 0.0);
+  std::vector<Real> eff_mu_p(out.patches_flat.size(), 0.0);
+  for (Int p = 0; p < active_p; ++p) {
+    const size_t base = static_cast<size_t>(p) * n_s;
+    Real p_tot = 0.0;
+    for (size_t g = 0; g < n_s; ++g) p_tot += out.patches_flat[base + g];
+    const Real crowd = std::max<Real>(0.0, 1.0 - p_tot / patch_K_[idx]);
+    for (size_t g = 0; g < n_s; ++g) {
+      const Real cur = out.patches_flat[base + g];
+      const Real mu_pg = crowd * mu_patch_s[g];
+      eff_mu_p[base + g] = mu_pg;
+      const Real mean_b =
+          cur * std::max<Real>(std::expm1(mu_pg * dt), 0.0);
+      const Real births = draw_poisson_real(rng_r, mean_b);
+      out.d_m_births += births;
+      p_cur[base + g] = cur + births;
+    }
+  }
+
+  // C1.1: Strictly decoupled prophage induction (ADV-044).
+  // Fires on EVERY strain with is_lysogen == true regardless of sos_enabled or
+  // colicin_enabled; uses isolated per-(compartment, region, strain_id) PRNG;
+  // routes ZERO deaths to colicin burst release.
+  if (h_prophage > 0.0) {
+    const Real p_pro = 1.0 - std::exp(-h_prophage * dt);
+    if (p_pro > 1.0e-12) {
+      for (size_t g = 0; g < n_s; ++g) {
+        if (is_lysogen_[g] == 0) continue;
+        const auto sid = static_cast<uint64_t>(registry_.at(g).strain_id);
+        RNG prng(ecology_mix_seed(base_seed_, kSaltProphageMuc, u_step,
+                                  (u_r << 32) | sid));
+        for (Int p = 0; p < active_p; ++p) {
+          const size_t off = static_cast<size_t>(p) * n_s + g;
+          if (p_cur[off] > 0.5) {
+            const Real d =
+                draw_stochastic_removal(prng, p_cur[off], p_pro, 1.0e18);
+            p_cur[off] -= d;
+            out.d_m_prophage += d;
+          }
+        }
+      }
+    }
+  }
+
+  // C1.2: Colicin producer SOS lysis + mucosal competitive colicin killing.
+  std::array<Real, kColicinReceptorCount> patch_lysed_k{0.0, 0.0, 0.0, 0.0};
+  if (c.colicin_enabled) {
+    std::vector<Real> sos_d_p(p_cur.size(), 0.0);
+    for (Int p = 0; p < active_p; ++p) {
+      const size_t base = static_cast<size_t>(p) * n_s;
+      for (size_t g = 0; g < n_s; ++g) {
+        if (sos_enabled_[g] == 0 || p_cur[base + g] <= 0.5) continue;
+        const Real h_sos =
+            sos_basal_eff +
+            0.5 * sos_prob_div * std::max<Real>(eff_mu_p[base + g], 0.0);
+        const Real p_sos = 1.0 - std::exp(-h_sos * dt);
+        if (p_sos > 1.0e-12) {
+          const Real d =
+              draw_stochastic_removal(sos_muc_rng, p_cur[base + g], p_sos, 1.0e18);
+          sos_d_p[base + g] = d;
+          p_cur[base + g] -= d;
+          out.d_m_sos += d;
+        }
+      }
+    }
+
+    const Real shear_ratio = k_wash_base / kHumanRefWashPerS;
+    const Real clearance_atten =
+        1.0 / (1.0 + 0.85 * std::max<Real>(shear_ratio - 1.0, 0.0));
+    std::vector<Real> tot_khaz_p(p_cur.size(), 0.0);
+    for (int k = 0; k < kColicinReceptorCount; ++k) {
+      bool has_prod = false;
+      for (size_t g = 0; g < n_s; ++g) {
+        if (prod_rec_[g] == k) {
+          has_prod = true;
+          break;
+        }
+      }
+      if (!has_prod) continue;
+      for (Int p = 0; p < active_p; ++p) {
+        const size_t base = static_cast<size_t>(p) * n_s;
+        Real prod_cells = 0.0;
+        for (size_t g = 0; g < n_s; ++g) {
+          if (prod_rec_[g] == k) {
+            patch_lysed_k[static_cast<size_t>(k)] += sos_d_p[base + g];
+            prod_cells += p_cur[base + g];
+          }
+        }
+        const Real prod_occ = prod_cells / std::max<Real>(patch_K_[idx], 1.0);
+        const Real t_loc = prev_lumen_toxin[idx][static_cast<size_t>(k)] +
+                           c.t_unit_patch_mol_m3 * prod_occ * clearance_atten;
+        if (t_loc > 0.0) {
+          const auto uk = static_cast<size_t>(k);
+          for (size_t g = 0; g < n_s; ++g) {
+            const Real occ = t_loc / (app_kd_[idx][uk][g] + t_loc);
+            tot_khaz_p[base + g] += kill_rates_[uk] * c.spatial_hetero_overlap *
+                                    occ * imm_mask_[uk][g] * dt;
+          }
+        }
+      }
+      out.d_rel_m += patch_lysed_k[static_cast<size_t>(k)];
+    }
+
+    for (size_t i = 0; i < p_cur.size(); ++i) {
+      if (p_cur[i] <= 0.5 || tot_khaz_p[i] <= 0.0) continue;
+      const Real p_kill = 1.0 - std::exp(-tot_khaz_p[i]);
+      if (p_kill > 1.0e-12) {
+        const Real d =
+            draw_stochastic_removal(tox_muc_rng, p_cur[i], p_kill, 1.0e18);
+        p_cur[i] -= d;
+        out.d_m_tox += d;
+      }
+    }
+  }
+
+  // C1.3: Mucosal shedding to lumen (with optional CoordinatedMucosalFlush shear).
+  const Real k_shed = (c.eco_patch_shed_base_per_h / 3600.0) *
+                      shed_mult_r_[idx] * hapc_boost * purge_shear_mult;
+  const Real p_shed = 1.0 - std::exp(-k_shed * dt);
+  std::vector<Real> shed_s(n_s, 0.0);
+  for (Int p = 0; p < active_p; ++p) {
+    const size_t base = static_cast<size_t>(p) * n_s;
+    for (size_t g = 0; g < n_s; ++g) {
+      if (p_cur[base + g] <= 0.5) continue;
+      const Real d =
+          draw_stochastic_removal(rng_r, p_cur[base + g], p_shed, 1.0e18);
+      p_cur[base + g] -= d;
+      shed_s[g] += d;
+      out.d_shed_cells += d;
+    }
+  }
+  std::vector<Real> mucosal_to_lumen(n_s, 0.0);
+  for (size_t g = 0; g < n_s; ++g) {
+    if (exit_scale_[idx] != 1.0) {
+      out.d_m_upscale += shed_s[g] * (exit_scale_[idx] - 1.0);
+    }
+    mucosal_to_lumen[g] = shed_s[g] * exit_scale_[idx];
+  }
+
+  // (C2) Stochastic Lumen with guild partitioning (C1-01)
+  const std::vector<Real>& l_pre = lumen_[idx];
+  Real l_tot = 0.0;
+  std::array<Real, kEcologyGuildCount> l_guild{0.0, 0.0, 0.0, 0.0};
+  for (size_t g = 0; g < n_s; ++g) {
+    l_tot += l_pre[g];
+    l_guild[static_cast<size_t>(guild_ids_[g])] += l_pre[g];
+  }
+
+  const Real alpha = std::clamp(c.guild_partition_alpha, 0.0, 1.0);
+  const Real k_eff_shared =
+      std::max<Real>(lumen_K_[idx] * std::exp(0.45 * env_shared_[idx]), 1.0);
+  std::array<Real, kEcologyGuildCount> k_eff_guild{};
+  for (int q = 0; q < kEcologyGuildCount; ++q) {
+    const auto uq = static_cast<size_t>(q);
+    k_eff_guild[uq] =
+        std::max<Real>(guild_K_[idx][uq] * std::exp(env_guild_[idx][uq]), 1.0);
+  }
+
+  const Real mu_max_r = std::max<Real>(mu_base_l_[idx], 3.2 * k_wash_base);
+  std::vector<Real> mu_l(n_s, 0.0);
+  std::vector<Real> starve_l(n_s, 0.0);
+  std::vector<Real> l_cur(n_s, 0.0);
+  Real mu_weighted = 0.0;
+  Real grown_sum = 0.0;
+  for (size_t g = 0; g < n_s; ++g) {
+    const auto gid = static_cast<size_t>(guild_ids_[g]);
+    const Real g_crowd = l_guild[gid] / k_eff_guild[gid];
+    const Real crowd_eff =
+        (1.0 - alpha) * (l_tot / k_eff_shared) + alpha * g_crowd;
+    mu_l[g] = mu_max_r *
+              std::exp(registry_.at(g).regional_mu_bias[idx] +
+                       0.14 * env_guild_[idx][gid]) *
+              cost_mult_[g] * std::max<Real>(0.0, 1.0 - 0.68 * crowd_eff);
+    starve_l[g] = std::max<Real>(0.0, 0.25 * mu_max_r * (0.68 * crowd_eff - 1.0));
+    const Real mean_b = l_pre[g] * std::max<Real>(std::expm1(mu_l[g] * dt), 0.0);
+    const auto sid_lb = static_cast<uint64_t>(registry_.at(g).strain_id);
+    RNG lb_rng(ecology_mix_seed(base_seed_, kSaltLumenBirths, u_step,
+                                (u_r << 32) | sid_lb));
+    const Real births = draw_poisson_real(lb_rng, mean_b);
+    out.d_l_births += births;
+    l_cur[g] = l_pre[g] + births;
+    mu_weighted += mu_l[g] * l_cur[g];
+    grown_sum += l_cur[g];
+  }
+  out.mean_mu = (grown_sum > 0.0) ? (mu_weighted / grown_sum) : 0.0;
+
+  // C2.1: Decoupled luminal prophage induction (ADV-044).
+  if (h_prophage > 0.0) {
+    const Real p_pro = 1.0 - std::exp(-h_prophage * dt);
+    if (p_pro > 1.0e-12) {
+      for (size_t g = 0; g < n_s; ++g) {
+        if (is_lysogen_[g] == 0 || l_cur[g] <= 0.0) continue;
+        const auto sid = static_cast<uint64_t>(registry_.at(g).strain_id);
+        RNG prng(ecology_mix_seed(base_seed_, kSaltProphageLum, u_step,
+                                  (u_r << 32) | sid));
+        const Real d = draw_stochastic_removal(prng, l_cur[g], p_pro,
+                                               c.eco_discrete_threshold);
+        l_cur[g] -= d;
+        out.d_l_prophage += d;
+      }
+    }
+  }
+
+  // C2.2: Luminal producer SOS lysis + toxin advection + protease decay + killing.
+  if (c.colicin_enabled) {
+    std::vector<Real> lum_sos_d(n_s, 0.0);
+    for (size_t g = 0; g < n_s; ++g) {
+      if (sos_enabled_[g] == 0 || l_cur[g] <= 0.0) continue;
+      const Real h_sos =
+          sos_basal_eff + 0.5 * sos_prob_div * std::max<Real>(mu_l[g], 0.0);
+      const Real p_sos = 1.0 - std::exp(-h_sos * dt);
+      const Real d = draw_stochastic_removal(sos_lum_rng, l_cur[g], p_sos,
+                                             c.eco_discrete_threshold);
+      lum_sos_d[g] = d;
+      l_cur[g] -= d;
+      out.d_l_sos += d;
+    }
+
+    const Real k_wash_eff = k_wash_base * purge_wash_mult;
+    const Real lum_wash_atten =
+        1.0 / (1.0 + 1.10 * std::max<Real>(k_wash_eff / kHumanRefWashPerS - 1.0,
+                                           0.0));
+    const Real lumen_dens_ml =
+        l_tot / std::max<Real>(vol_L_[idx] * 1000.0, 1.0e-6);
+    const Real dens_fac =
+        hill_density_factor(lumen_dens_ml, kColicinHillRhoHalfPerMl);
+
+    std::vector<Real> tot_khaz_l(n_s, 0.0);
+    for (int k = 0; k < kColicinReceptorCount; ++k) {
+      const auto uk = static_cast<size_t>(k);
+      Real lysed_l = 0.0;
+      Real prod_cells_l = 0.0;
+      bool has_prod = false;
+      for (size_t g = 0; g < n_s; ++g) {
+        if (prod_rec_[g] == k) {
+          has_prod = true;
+          lysed_l += lum_sos_d[g];
+          prod_cells_l += l_cur[g];
+        }
+      }
+      out.d_rel_l += lysed_l;
+      const Real lysed_m = patch_lysed_k[uk] * exit_scale_[idx] * 0.25;
+      const Real prod_rate = kBurstMolPerLysedCell * (lysed_l + lysed_m) /
+                             std::max<Real>(dt * vol_m3_[idx], 1.0e-18);
+      Real up_in = 0.0;
+      if (r > 0) {
+        const auto up = static_cast<size_t>(r - 1);
+        up_in = (vol_m3_[up] / transit_s_[up]) / vol_m3_[idx] *
+                prev_lumen_toxin[up][uk];
+      }
+      const Real k_tot = std::max<Real>(k_wash_eff + toxin_decay, 1.0e-12);
+      const Real e_t = std::exp(-k_tot * dt);
+      const Real new_tox = prev_lumen_toxin[idx][uk] * e_t +
+                           ((prod_rate + up_in) / k_tot) * (1.0 - e_t);
+      out.new_lumen_toxin[uk] = new_tox;
+
+      if (has_prod || new_tox > 0.0) {
+        const Real prod_f =
+            has_prod ? (prod_cells_l / std::max<Real>(l_tot, 1.0)) : 0.0;
+        const Real t_eff =
+            new_tox +
+            0.55 * c.t_unit_patch_mol_m3 * prod_f * dens_fac * lum_wash_atten;
+        for (size_t g = 0; g < n_s; ++g) {
+          const Real occ = t_eff / (app_kd_[idx][uk][g] + t_eff);
+          tot_khaz_l[g] += kill_rates_[uk] * occ * imm_mask_[uk][g] * dt;
+        }
+      }
+    }
+
+    for (size_t g = 0; g < n_s; ++g) {
+      if (l_cur[g] <= 0.0 || tot_khaz_l[g] <= 0.0) continue;
+      const Real p_kill = 1.0 - std::exp(-tot_khaz_l[g]);
+      const Real d = draw_stochastic_removal(tox_lum_rng, l_cur[g], p_kill,
+                                             c.eco_discrete_threshold);
+      l_cur[g] -= d;
+      out.d_l_tox += d;
+    }
+  } else {
+    // Decay residual toxin even if colicin is toggled off.
+    const Real k_tot = std::max<Real>(k_wash_base * purge_wash_mult + toxin_decay,
+                                      1.0e-12);
+    const Real e_t = std::exp(-k_tot * dt);
+    for (int k = 0; k < kColicinReceptorCount; ++k) {
+      const auto uk = static_cast<size_t>(k);
+      out.new_lumen_toxin[uk] = prev_lumen_toxin[idx][uk] * e_t;
+    }
+  }
+
+  // Starvation removal
+  for (size_t g = 0; g < n_s; ++g) {
+    if (starve_l[g] <= 0.0 || l_cur[g] <= 0.0) continue;
+    const Real d = draw_stochastic_removal(
+        rng_r, l_cur[g], 1.0 - std::exp(-starve_l[g] * dt),
+        c.eco_discrete_threshold);
+    l_cur[g] -= d;
+    out.d_l_starve += d;
+  }
+
+  // C1-05: Windowed purge excess luminal flush conserved directly in ledger_.purged.
+  if (purge_overlap > 0.0 && purge_wash_mult > 1.0) {
+    const Real k_purge_excess = k_wash_base * (purge_wash_mult - 1.0);
+    const Real p_purge = 1.0 - std::exp(-k_purge_excess * dt);
+    for (size_t g = 0; g < n_s; ++g) {
+      if (l_cur[g] <= 0.0) continue;
+      const Real d = draw_stochastic_removal(rng_r, l_cur[g], p_purge,
+                                             c.eco_discrete_threshold);
+      l_cur[g] -= d;
+      out.d_purged += d;
+    }
+  }
+
+  // Normal transit outflow
+  const Real p_out = 1.0 - std::exp(-k_wash_base * dt);
+  for (size_t g = 0; g < n_s; ++g) {
+    const Real d = draw_stochastic_removal(rng_r, l_cur[g], p_out,
+                                           c.eco_discrete_threshold);
+    out.out_plan[g] = d;
+    l_cur[g] -= d;
+  }
+
+  // C2.3: Mucosal reattachment (strictly across active patches [0, active_p))
+  std::vector<Real> recept(static_cast<size_t>(active_p), 0.0);
+  Real tot_recept = 0.0;
+  for (Int p = 0; p < active_p; ++p) {
+    const size_t base = static_cast<size_t>(p) * n_s;
+    Real p_tot = 0.0;
+    for (size_t g = 0; g < n_s; ++g) p_tot += p_cur[base + g];
+    if (p_tot < patch_K_[idx]) {
+      const Real occ = std::clamp(p_tot / patch_K_[idx], 0.0, 1.0);
+      const Real r_val =
+          std::max<Real>(0.0, 1.0 - c.eco_patch_priority_strength * occ);
+      recept[static_cast<size_t>(p)] = r_val;
+      tot_recept += r_val;
+    }
+  }
+  if (tot_recept > 0.0) {
+    const Real mean_recept = tot_recept / static_cast<Real>(active_p);
+    for (size_t g = 0; g < n_s; ++g) {
+      if (l_cur[g] < 1.0) continue;
+      const Real rate_att = c.eco_patch_reattach_p0 * reattach_acc_f_[idx] *
+                            registry_.at(g).regional_attach_bias[idx] *
+                            mean_recept;
+      const Real p_att = std::clamp(1.0 - std::exp(-rate_att * dt), 0.0, 0.1);
+      const Real mean_att = l_cur[g] * p_att;
+      const Real ka_real =
+          std::min(draw_poisson_real(rng_r, mean_att), std::floor(l_cur[g]));
+      const auto ka = static_cast<int64_t>(ka_real);
+      if (ka <= 0) continue;
+      // Distribute attaching cells across receptive patches.
+      for (int64_t a = 0; a < ka; ++a) {
+        const size_t p_dest = draw_categorical(rng_r, recept);
+        p_cur[p_dest * n_s + g] += 1.0;
+      }
+      l_cur[g] -= static_cast<Real>(ka);
+    }
+  }
+
+  for (size_t g = 0; g < n_s; ++g) {
+    l_cur[g] += mucosal_to_lumen[g];
+  }
+
+  // Low-count stochastic integer rounding (0 < count < 1)
+  for (size_t g = 0; g < n_s; ++g) {
+    if (l_cur[g] > 0.0 && l_cur[g] < 1.0) {
+      const Real val = l_cur[g];
+      const Real rounded = rng_r.bernoulli(val) ? 1.0 : 0.0;
+      const Real diff = rounded - val;
+      if (diff > 0.0) {
+        out.d_l_births += diff;
+      } else {
+        out.d_l_extinct += -diff;
+      }
+      l_cur[g] = rounded;
+    }
+  }
+
+  out.patches_flat = std::move(p_cur);
+  out.lumen_res = std::move(l_cur);
+  return out;
+}
+
+void ColicinEcologyEngine::step(Real dt,
+                                const std::vector<Int>& region_eval_order) {
+  if (cfg_ == nullptr || dt <= 0.0) return;
+
+  const Real purge_overlap = purge_overlap_fraction(dt);
+  update_purge_f_ecoli_if_needed();
+
+  // (A) Global HAPC + open genotype axis (seeded by step_count_)
+  RNG grng(ecology_mix_seed(base_seed_, kSaltGlobalStep,
+                            static_cast<uint64_t>(step_count_)));
+  const Real p_hapc =
+      1.0 - std::exp(-cfg_->layer3.hapc_rate_per_day * dt / 86400.0);
+  const Real hapc_boost = grng.bernoulli(p_hapc) ? 2.2 : 1.0;
+  apply_open_genotype_events(dt, grng);
+
+  // Snapshot pre-step luminal toxin for exact G3 permutation invariance.
+  const auto prev_lumen_toxin = lumen_toxin_;
+  std::array<RegionStepOutput, kRegionCount> region_out;
+
+  for (const Int r : region_eval_order) {
+    region_out[static_cast<size_t>(r)] =
+        compute_region_step(r, dt, hapc_boost, purge_overlap, prev_lumen_toxin);
+  }
+
+  // Commit in canonical r = 0, 1, 2 order for bit-exact G3 invariance.
+  const size_t n_s = registry_.size();
+  const Real inv_dt = 1.0 / dt;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    patches_[idx] = std::move(region_out[idx].patches_flat);
+    lumen_[idx] = std::move(region_out[idx].lumen_res);
+    lumen_toxin_[idx] = region_out[idx].new_lumen_toxin;
+    last_shed_rate_[idx] = region_out[idx].d_shed_cells * inv_dt;
+    last_colicin_kill_rate_[idx] =
+        (region_out[idx].d_m_tox + region_out[idx].d_l_tox) * inv_dt;
+    last_sos_lysis_rate_[idx] =
+        (region_out[idx].d_m_sos + region_out[idx].d_l_sos) * inv_dt;
+    last_mean_mu_[idx] = region_out[idx].mean_mu;
+  }
+
+  // Inter-region luminal advection (r = 0 -> 1 -> 2 -> stool)
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    const Real surv_f = out_surv_[idx];
+    for (size_t g = 0; g < n_s; ++g) {
+      const Real out_g = region_out[idx].out_plan[g];
+      const Real surv_g = out_g * surv_f;
+      const Real lost_g = out_g - surv_g;
+      ledger_.luminal_transfer_deaths += lost_g;
+      if (r + 1 < kRegionCount) {
+        lumen_[static_cast<size_t>(r + 1)][g] += surv_g;
+      } else {
+        ledger_.stool_exports += surv_g;
+      }
+    }
+  }
+
+  // Canonical-order ledger accumulation
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto& ro = region_out[static_cast<size_t>(r)];
+    ledger_.mucosal_births += ro.d_m_births;
+    ledger_.luminal_births += ro.d_l_births;
+    ledger_.mucosal_exit_upscale += ro.d_m_upscale;
+    ledger_.mucosal_sos_deaths += ro.d_m_sos;
+    ledger_.mucosal_prophage_deaths += ro.d_m_prophage;
+    ledger_.mucosal_toxin_deaths += ro.d_m_tox;
+    ledger_.luminal_sos_deaths += ro.d_l_sos;
+    ledger_.luminal_prophage_deaths += ro.d_l_prophage;
+    ledger_.luminal_toxin_deaths += ro.d_l_tox;
+    ledger_.luminal_transfer_deaths += ro.d_l_starve;
+    ledger_.luminal_extinction_deaths += ro.d_l_extinct;
+    ledger_.purged += ro.d_purged;
+    ledger_.colicin_release_lyses_mucosal += ro.d_rel_m;
+    ledger_.colicin_release_lyses_luminal += ro.d_rel_l;
+  }
+
+  time_s_ += dt;
+  ++step_count_;
+  update_purge_f_ecoli_if_needed();
+
+  if (step_count_ % 8 == 0) {
+    prune_extinct();
+  }
+}
+
+Real ColicinEcologyEngine::apply_legacy_purge(Real fraction) {
+  const Real f = std::clamp(fraction, 0.0, 1.0);
+  Real removed = 0.0;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    for (Real& count : lumen_[static_cast<size_t>(r)]) {
+      const Real d = count * f;
+      count -= d;
+      removed += d;
+    }
+  }
+  ledger_.purged += removed;
+  return removed;
+}
+
+Real ColicinEcologyEngine::region_mucosal_total(Int r) const noexcept {
+  Real s = 0.0;
+  for (const Real v : patches_[static_cast<size_t>(r)]) s += v;
+  return s;
+}
+
+Real ColicinEcologyEngine::region_luminal_total(Int r) const noexcept {
+  Real s = 0.0;
+  for (const Real v : lumen_[static_cast<size_t>(r)]) s += v;
+  return s;
+}
+
+std::vector<Real> ColicinEcologyEngine::region_mucosal_by_strain(Int r) const {
+  const size_t n_s = registry_.size();
+  std::vector<Real> out(n_s, 0.0);
+  const auto& flat = patches_[static_cast<size_t>(r)];
+  for (Int p = 0; p < n_patches_; ++p) {
+    const size_t base = static_cast<size_t>(p) * n_s;
+    for (size_t g = 0; g < n_s; ++g) {
+      out[g] += flat[base + g];
+    }
+  }
+  return out;
+}
+
+std::vector<Real> ColicinEcologyEngine::region_luminal_by_strain(Int r) const {
+  return lumen_[static_cast<size_t>(r)];
+}
+
+Int ColicinEcologyEngine::region_occupied_patches(Int r) const noexcept {
+  const size_t n_s = registry_.size();
+  const auto idx = static_cast<size_t>(r);
+  const auto& flat = patches_[idx];
+  const Int active_p = std::clamp(active_patch_counts_[idx], 1, n_patches_);
+  Int occ = 0;
+  for (Int p = 0; p < active_p; ++p) {
+    const size_t base = static_cast<size_t>(p) * n_s;
+    Real sum = 0.0;
+    for (size_t g = 0; g < n_s; ++g) sum += flat[base + g];
+    if (sum > 0.0) ++occ;
+  }
+  return occ;
+}
+
+Real ColicinEcologyEngine::stocks() const noexcept {
+  Real s = 0.0;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    s += region_mucosal_total(r) + region_luminal_total(r);
+  }
+  return s;
+}
+
+Real ColicinEcologyEngine::ledger_rel_err() const noexcept {
+  const Real exp_s = ledger_.expected_stocks();
+  return std::abs(stocks() - exp_s) / std::max<Real>(1.0, std::abs(exp_s));
+}
+
+uint64_t ColicinEcologyEngine::fingerprint() const noexcept {
+  uint64_t h = 0x545241434B435632ULL;
+  h = splitmix64_step(h ^ static_cast<uint64_t>(registry_.size()));
+  for (const auto& s : registry_.strains()) {
+    h = splitmix64_step(h ^ static_cast<uint64_t>(s.strain_id));
+  }
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    h = hash_real(h, env_shared_[idx]);
+    for (const Real eg : env_guild_[idx]) h = hash_real(h, eg);
+    for (const Real t : lumen_toxin_[idx]) h = hash_real(h, t);
+    for (const Real lc : lumen_[idx]) h = hash_real(h, lc);
+    for (const Real pc : patches_[idx]) h = hash_real(h, pc);
+  }
+  h = hash_real(h, ledger_.initial_cells);
+  h = hash_real(h, ledger_.mucosal_births);
+  h = hash_real(h, ledger_.luminal_births);
+  h = hash_real(h, ledger_.luminal_immigrations);
+  h = hash_real(h, ledger_.stool_exports);
+  h = hash_real(h, ledger_.mucosal_prophage_deaths);
+  h = hash_real(h, ledger_.luminal_prophage_deaths);
+  h = hash_real(h, ledger_.mucosal_sos_deaths);
+  h = hash_real(h, ledger_.luminal_sos_deaths);
+  h = hash_real(h, ledger_.mucosal_toxin_deaths);
+  h = hash_real(h, ledger_.luminal_toxin_deaths);
+  h = hash_real(h, ledger_.purged);
+  return h;
+}
+
+}  // namespace gutibm

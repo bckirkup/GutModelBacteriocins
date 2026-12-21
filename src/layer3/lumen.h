@@ -23,6 +23,7 @@
 #include "random.h"
 #include "types.h"
 
+#include <array>
 #include <map>
 #include <vector>
 
@@ -35,6 +36,7 @@ extern "C" {
 namespace gutibm {
 
 struct SimulationConfig;
+struct StrainSpecV2;
 
 // Luminal physiology resolved once from the shared Layer-1 parameters
 // (S8: same yield and acid-inhibition values, read off
@@ -68,6 +70,9 @@ struct LuminalLineage {
 struct LuminalScalars {
   Real carbon_mol_m3 = 0.0;
   Real acetate_mol_m3 = 0.0;
+  // Track C (PR-C1): per-receptor luminal colicin concentration (mol/m^3),
+  // indexed by ColicinReceptor {BtuB=0, FepA=1, CirA=2, FhuA=3}.
+  std::array<Real, 4> lumen_toxin_mol_m3{0.0, 0.0, 0.0, 0.0};
 };
 
 // A computed-but-uncommitted step outcome (see class comment).
@@ -124,6 +129,22 @@ class LumenCompartment {
   // One-time flush perturbation (recovery-kinematics probe): removes
   // `fraction` of every lineage count; returns cells removed.
   Real purge(Real fraction);
+
+  // Track C (PR-C1) helpers: per-guild crowding effective load, luminal toxin
+  // advection + protease decay, stochastic integer low-count rounding, and
+  // direct synchronization from ColicinEcologyEngine.
+  [[nodiscard]] static Real guild_effective_load(
+      Real own_guild_cells, Real total_cells,
+      Real guild_partition_alpha) noexcept;
+  [[nodiscard]] static Real advect_and_decay_toxin(
+      Real current_conc, Real upstream_conc, Real added_conc, Real dt,
+      Real transit_s, Real protease_decay_s) noexcept;
+  [[nodiscard]] static Real stochastic_low_count_round(
+      RNG& rng, Real count, Real discrete_threshold);
+  void sync_from_ecology(const std::vector<StrainSpecV2>& strains,
+                         const std::vector<Real>& counts,
+                         const std::array<Real, 4>& lumen_toxin,
+                         const Agent& base_exemplar);
 
   [[nodiscard]] Real total_cells() const;
   [[nodiscard]] const std::map<TagID, LuminalLineage>& lineages() const {

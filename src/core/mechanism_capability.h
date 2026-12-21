@@ -23,11 +23,19 @@
 
 namespace gutibm {
 
+// Execution context for the Layer-2/Layer-3 capability limit (ADV-013).
+enum class CapabilityContext : uint8_t {
+  LegacyTabulatedLayer3 = 0,
+  TrackCEcologyLayer3 = 1,
+};
+
 // Dotted config keys whose configured value differs from
-// InputParser::default_config() and has no consumer on a tabulated
-// layer. Empty when the config stays inside the tabulated surface.
+// InputParser::default_config() and has no consumer on the active
+// tabulated/ecology layer. Empty when the config stays inside the
+// supported capability surface.
 [[nodiscard]] std::vector<std::string> unexecuted_mechanism_params(
-    const SimulationConfig& cfg);
+    const SimulationConfig& cfg,
+    CapabilityContext ctx = CapabilityContext::LegacyTabulatedLayer3);
 
 }  // namespace gutibm
 

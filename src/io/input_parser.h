@@ -32,6 +32,7 @@
 #include "gpu_config.h"
 #include "immigration_config.h"
 
+#include <array>
 #include <string>
 #include <string_view>
 #include <map>
@@ -191,6 +192,20 @@ struct SimulationConfig {
     std::optional<Real> active_inducible_fraction;
     Real growth_rate_multiplier = 1.0;
     Real can_utilize_carbon2 = 0.0;
+    // Stage 1 Track C (PR-C1 / C1-02): optional open-genotype & colicin traits.
+    std::string name;
+    std::string phylogroup = "A";
+    Int guild_id = 0;
+    std::array<Real, 3> regional_mu_bias{0.0, 0.0, 0.0};
+    std::array<Real, 3> regional_attach_bias{1.0, 1.0, 1.0};
+    std::string phenotype;
+    std::string target_receptor;
+    bool is_immune = false;
+    Real toxin_affinity = 1.0;
+    std::optional<Real> plasmid_cost;
+    std::optional<Real> resistance_cost;
+    std::optional<bool> sos_lysis_enabled;
+    bool is_lysogen = false;
   };
   struct PlasmidOverride {
     std::optional<Real> retardation;

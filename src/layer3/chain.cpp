@@ -310,7 +310,7 @@ void validate_interfaces_v2_config(
     }
   }
   const bool v2_active = c.is_interfaces_v2_active() || c.use_patch_table_v2;
-  if (v2_active && cfg.time.bio_dt > 60.0) {
+  if (v2_active && !c.ecology_v2_enabled && cfg.time.bio_dt > 60.0) {
     throw ConfigError(
         "INTERFACES_V2 violation (G-C1): time.bio_dt must be <= 60.0 s "
         "when INTERFACES_V2 or PatchTableV2 mode is active");
@@ -355,6 +355,86 @@ void validate_interfaces_v2_config(
     throw ConfigError(
         "INTERFACES_V2 violation (ADV-034): layer3.coupling_mode='uniform_dilution' "
         "is prohibited when colicin_enabled==true; use 'sparse_microcolony_occupancy'.");
+  }
+}
+
+void validate_ecology_v2_config(const SimulationConfig& cfg) {
+  const Layer3Config& c = cfg.layer3;
+  if (!std::isfinite(c.prophage_inducible_hazard_per_s) ||
+      c.prophage_inducible_hazard_per_s < 0.0) {
+    throw ConfigError(
+        "layer3.prophage_inducible_hazard_per_s must be finite and >= 0");
+  }
+  if (c.prophage_inducible_hazard_per_s > 0.0 &&
+      !is_valid_prophage_recalibration_status(
+          c.prophage_recalibration_status)) {
+    throw ConfigError(
+        "layer3.prophage_inducible_hazard_per_s > 0 requires valid "
+        "layer3.prophage_recalibration_status "
+        "(PENDING_POST_FIXPROPHAGE_RECALIBRATION, CALIBRATED_POST_WAVE_F0, "
+        "or CALIBRATED_POST_PR_S0_3)");
+  }
+  if (c.purge.enabled) {
+    if (!std::isfinite(c.purge.trigger_time_h) || c.purge.trigger_time_h < 0.0 ||
+        !std::isfinite(c.purge.duration_h) || c.purge.duration_h <= 0.0 ||
+        !std::isfinite(c.purge.lumen_wash_mult) || c.purge.lumen_wash_mult < 1.0 ||
+        !std::isfinite(c.purge.mucosa_shear_mult) ||
+        c.purge.mucosa_shear_mult < 1.0) {
+      throw ConfigError("layer3.purge parameters out of range");
+    }
+    if (c.purge.f_ecoli_post_purge != -1.0 &&
+        (!std::isfinite(c.purge.f_ecoli_post_purge) ||
+         c.purge.f_ecoli_post_purge <= 0.0 ||
+         c.purge.f_ecoli_post_purge > 1.0)) {
+      throw ConfigError(
+          "layer3.purge.f_ecoli_post_purge must be -1 (retain) or in (0, 1]");
+    }
+  }
+  if (!c.ecology_v2_enabled) {
+    return;
+  }
+  if (!std::isfinite(c.eco_env_tau_days) || c.eco_env_tau_days <= 0.0 ||
+      !std::isfinite(c.eco_env_sigma_shared) || c.eco_env_sigma_shared < 0.0 ||
+      !std::isfinite(c.eco_env_sigma_guild) || c.eco_env_sigma_guild < 0.0 ||
+      !std::isfinite(c.guild_partition_alpha) ||
+      c.guild_partition_alpha < 0.0 || c.guild_partition_alpha > 1.0 ||
+      !std::isfinite(c.eco_host_load_log_sigma) ||
+      c.eco_host_load_log_sigma < 0.0 ||
+      !std::isfinite(c.spatial_hetero_overlap) ||
+      c.spatial_hetero_overlap < 0.0 || c.spatial_hetero_overlap > 1.0 ||
+      !std::isfinite(c.sos_basal_vivo_scale) || c.sos_basal_vivo_scale < 0.0 ||
+      !std::isfinite(c.sos_lysis_prob_div) || c.sos_lysis_prob_div < 0.0 ||
+      c.sos_lysis_prob_div > 1.0 ||
+      !std::isfinite(c.plasmid_carriage_cost) || c.plasmid_carriage_cost < 0.0 ||
+      c.plasmid_carriage_cost >= 1.0 ||
+      !std::isfinite(c.resistance_cost) || c.resistance_cost < 0.0 ||
+      c.resistance_cost >= 1.0 ||
+      !std::isfinite(c.toxin_protease_decay_s) ||
+      c.toxin_protease_decay_s < 0.0 ||
+      !std::isfinite(c.eco_immigration_rate_per_day) ||
+      c.eco_immigration_rate_per_day < 0.0 ||
+      !std::isfinite(c.eco_mutation_rate_per_day) ||
+      c.eco_mutation_rate_per_day < 0.0 ||
+      !std::isfinite(c.coprophagy_transfer_rate_per_day) ||
+      c.coprophagy_transfer_rate_per_day < 0.0) {
+    throw ConfigError("layer3 Track C ecology parameters out of range");
+  }
+  if (c.colicin_enabled &&
+      (!std::isfinite(c.t_unit_patch_mol_m3) || c.t_unit_patch_mol_m3 < 0.0)) {
+    throw ConfigError(
+        "QUARANTINE VIOLATION: layer3.t_unit_patch_mol_m3 must be explicitly "
+        "JSON-injected (>= 0) when colicin is enabled in Track C ecology mode");
+  }
+  if (!c.checkpoint_file.empty() || c.checkpoint_final ||
+      c.checkpoint_interval_steps > 0) {
+    throw ConfigError(
+        "layer3.ecology_v2_enabled checkpoints require format_version=4 "
+        "(scheduled for PR-C2; disable checkpointing under Track C in PR-C1)");
+  }
+  if (cfg.layer2.audit.has_live_patches()) {
+    throw ConfigError(
+        "layer3.ecology_v2_enabled cannot be combined with layer2.audit "
+        "live patches");
   }
 }
 
@@ -716,12 +796,17 @@ void ColonicChain::validate_config() const {
   }
   validate_option_b_layer3_config(*cfg_, regions_cfg_);
   validate_interfaces_v2_config(*cfg_, regions_cfg_);
-  // Capability limit: with no live patch the tabulated chain executes
-  // no mechanism-dynamics parameters — a config sweeping mechanism
-  // parameters would produce identical outputs, so report it instead
-  // of accepting the sweep.
+  validate_ecology_v2_config(*cfg_);
+  // Capability limit (ADV-013): with no live patch, legacy tabulated Layer-3
+  // executes no mechanism-dynamics parameters; Track C ecology / PatchTableV2
+  // whitelists only parameters actively executed by ColicinEcologyEngine.
   if (!audit.has_live_patches()) {
-    if (const auto dead = unexecuted_mechanism_params(*cfg_); !dead.empty()) {
+    const CapabilityContext cap_ctx =
+        (c.ecology_v2_enabled || c.use_patch_table_v2)
+            ? CapabilityContext::TrackCEcologyLayer3
+            : CapabilityContext::LegacyTabulatedLayer3;
+    if (const auto dead = unexecuted_mechanism_params(*cfg_, cap_ctx);
+        !dead.empty()) {
       std::string keys;
       for (const auto& k : dead) {
         keys += " " + k;
@@ -869,7 +954,7 @@ SimulationConfig& ColonicChain::emplace_region_cfg(
   const Layer3RegionConfig& rc = regions_cfg_[i];
   rcfg.layer2.mucus_accessibility = rc.mucus_accessibility;
   apply_option_b_region_overrides(c, rc, rcfg.layer2);
-  if (c.colicin_enabled) {
+  if (c.colicin_enabled && !c.ecology_v2_enabled) {
     rcfg.layer2.colicin_enabled = true;
   }
   // Symmetric Layer-2/Layer-3 acid inhibition & PRO-04 pH policy (ADV-006).
@@ -994,6 +1079,21 @@ void ColonicChain::init(const SimulationConfig& cfg) {
     rs.segment->init(rcfg);
     wire_region(r);
     rs.lumen.init(regions_cfg_[i], strain_exemplars_, c.lumen_seed_cells);
+  }
+
+  ecology_v2_.reset();
+  if (c.ecology_v2_enabled) {
+    ecology_v2_ = std::make_unique<ColicinEcologyEngine>();
+    ecology_v2_->init(cfg, regions_cfg_);
+    sync_from_ecology_v2();
+    purged_ = false;
+    restored_from_checkpoint_ = false;
+    last_hapc_ = {};
+    time_ = 0.0;
+    step_count_ = 0;
+    termination_cause_ = TerminationCause::IncompleteUnknown;
+    termination_detail_.clear();
+    return;
   }
 
   ledger_ = {};
@@ -1309,8 +1409,72 @@ void ColonicChain::refresh_mucosal_ledger() {
   }
 }
 
+void ColonicChain::sync_from_ecology_v2() {
+  if (ecology_v2_ == nullptr) return;
+  const EcologyLedgerV2& el = ecology_v2_->ledger();
+  ledger_ = {};
+  ledger_.initial_cells = el.initial_cells;
+  ledger_.mucosal_births = el.mucosal_births;
+  ledger_.luminal_births = el.luminal_births;
+  ledger_.mucosal_exit_upscale = el.mucosal_exit_upscale;
+  ledger_.luminal_immigrations = el.luminal_immigrations;
+  ledger_.stool_exports = el.stool_exports;
+  ledger_.luminal_deaths = el.total_luminal_deaths();
+  ledger_.mucosal_deaths = el.total_mucosal_deaths();
+  ledger_.purged = el.purged;
+  ledger_.mucosal_prophage_deaths = el.mucosal_prophage_deaths;
+  ledger_.luminal_prophage_deaths = el.luminal_prophage_deaths;
+  ledger_.mucosal_toxin_deaths = el.mucosal_toxin_deaths;
+  ledger_.luminal_toxin_deaths = el.luminal_toxin_deaths;
+  ledger_.mucosal_sos_deaths = el.mucosal_sos_deaths;
+  ledger_.luminal_sos_deaths = el.luminal_sos_deaths;
+  ledger_.mutation_conversions = el.mutation_conversions;
+  ledger_.colicin_release_lyses_mucosal = el.colicin_release_lyses_mucosal;
+  ledger_.colicin_release_lyses_luminal = el.colicin_release_lyses_luminal;
+
+  const Agent base_ex =
+      strain_exemplars_.empty() ? Agent{} : strain_exemplars_.front();
+  const auto& strains = ecology_v2_->registry().strains();
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    RegionState& rs = regions_[idx];
+    rs.lumen.sync_from_ecology(strains, ecology_v2_->region_luminal_by_strain(r),
+                               ecology_v2_->region_lumen_toxin(r), base_ex);
+    last_mean_mu_[idx] = ecology_v2_->region_last_mean_mu(r);
+    rs.last_shed_to_lumen_rate_per_s = ecology_v2_->region_last_shed_rate(r);
+    rs.last_colicin_kill_rate_per_s =
+        ecology_v2_->region_last_colicin_kill_rate(r);
+    rs.last_sos_lysis_rate_per_s = ecology_v2_->region_last_sos_lysis_rate(r);
+  }
+}
+
 void ColonicChain::step(Real dt) {
   if (termination_cause_ != TerminationCause::IncompleteUnknown) return;
+
+  if (ecology_v2_ != nullptr) {
+    const Layer3Config& c = cfg_->layer3;
+    ecology_v2_->step(dt, order_);
+    if (!purged_ && c.purge_at_s >= 0.0 && time_ + dt > c.purge_at_s) {
+      purged_ = true;
+      (void)ecology_v2_->apply_legacy_purge(c.purge_fraction);
+    }
+    sync_from_ecology_v2();
+    if (!ledger_closed()) {
+      terminate(TerminationCause::ClosureViolation,
+                std::format("track-c chain ledger diverged: stocks {:.6e} vs "
+                            "expected {:.6e}",
+                            stocks(), ledger_.expected_stocks()));
+      return;
+    }
+    if (stocks() <= 0.0) {
+      terminate(TerminationCause::PopulationStop,
+                "all cells lost from mucosa and lumen across all regions");
+      return;
+    }
+    time_ += dt;
+    ++step_count_;
+    return;
+  }
 
   last_hapc_ = draw_hapc(dt, step_count_);
   if (!step_mucosal_phase(dt)) {
@@ -1363,6 +1527,9 @@ void ColonicChain::permute_region_order_for_testing(
 // ── Observables ──────────────────────────────────────────────────────────
 
 Real ColonicChain::stocks() const {
+  if (ecology_v2_ != nullptr) {
+    return ecology_v2_->stocks();
+  }
   Real s = 0.0;
   for (const RegionState& rs : regions_) {
     s += segment_mucosal_cells(*rs.segment) + rs.lumen.total_cells();
@@ -1376,6 +1543,9 @@ Real ColonicChain::ledger_rel_err() const {
 }
 
 bool ColonicChain::ledger_closed() const {
+  if (ecology_v2_ != nullptr) {
+    return ledger_rel_err() <= 1.0e-12;
+  }
   const bool strict_v2 =
       cfg_ != nullptr &&
       (cfg_->layer3.is_interfaces_v2_active() ||
@@ -1476,6 +1646,34 @@ RegionMicroEcologyExport ColonicChain::region_micro_ecology(
         "layer3 region_idx {} out of range (size {})",
         region_idx, regions_.size()));
   }
+  if (ecology_v2_ != nullptr) {
+    const auto r = static_cast<Int>(region_idx);
+    RegionMicroEcologyExport out;
+    out.region_name = region_name(static_cast<RegionKind>(region_idx));
+    const Real patch_lat_mm = cfg_->layer2.patch_lateral_m * 1.0e3;
+    out.segment_area_mm2 =
+        static_cast<Real>(cfg_->layer3.n_patches_per_region) *
+        patch_lat_mm * patch_lat_mm;
+    out.cells_by_strain = ecology_v2_->region_mucosal_by_strain(r);
+    out.cells_by_lineage = ecology_v2_->region_luminal_by_strain(r);
+    const auto& strains = ecology_v2_->registry().strains();
+    out.guild_id_by_strain.reserve(strains.size());
+    for (const StrainSpecV2& s : strains) {
+      out.guild_id_by_strain.push_back(static_cast<uint8_t>(s.guild_id));
+    }
+    const Real m_tot = ecology_v2_->region_mucosal_total(r);
+    out.strata.outer_cells = m_tot;
+    const Int active_p = std::max<Int>(1, ecology_v2_->region_active_patches(r));
+    out.strata.outer_occupancy_frac =
+        static_cast<Real>(ecology_v2_->region_occupied_patches(r)) /
+        static_cast<Real>(active_p);
+    out.shed_to_lumen_rate_per_s = ecology_v2_->region_last_shed_rate(r);
+    out.colicin_kill_rate_per_s =
+        ecology_v2_->region_last_colicin_kill_rate(r);
+    out.sos_lysis_rate_per_s = ecology_v2_->region_last_sos_lysis_rate(r);
+    out.patch_table_version = "track_c_ecology_v2";
+    return out;
+  }
   const RegionState& rs = regions_[region_idx];
   const SegmentEcologySummary eco = rs.segment->ecology_summary();
 
@@ -1555,6 +1753,11 @@ LumenBoundaryState ColonicChain::lumen_boundary_state(
 }
 
 uint64_t ColonicChain::fingerprint() const {
+  if (ecology_v2_ != nullptr) {
+    uint64_t h = ecology_v2_->fingerprint();
+    h = hash_combine(h, purged_ ? 1ULL : 0ULL);
+    return h;
+  }
   uint64_t h = 0x9e3779b97f4a7c15ULL;
   for (const RegionState& rs : regions_) {
     h = hash_combine(h, rs.segment->fingerprint());

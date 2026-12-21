@@ -18,6 +18,7 @@
 #include "types.h"
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -265,6 +266,20 @@ void apply_layer3_host_preset(Layer3Config& cfg, std::string_view name);
 [[nodiscard]] HostScaleConsistency compute_host_scale_consistency(
     const std::vector<Layer3RegionConfig>& regions, Real stool_g_per_day);
 
+
+// Stage 1 Track C (PR-C1 / C1-05): Windowed physiological purge protocol
+// alongside legacy one-time flush (purge_at_s / purge_fraction).
+struct Layer3PurgeConfig {
+  bool enabled = false;
+  interfaces_v2::PurgeProtocol protocol =
+      interfaces_v2::PurgeProtocol::LumenOnly;
+  Real trigger_time_h = 0.0;
+  Real duration_h = 6.0;
+  Real lumen_wash_mult = 10.0;
+  Real mucosa_shear_mult = 1.0;
+  Real f_ecoli_post_purge = -1.0;  // <= 0 retains baseline f_ecoli
+};
+
 struct Layer3Config {
   bool enabled = false;
   // Sanity arm: collapse every region to the transverse profile so the
@@ -373,6 +388,59 @@ struct Layer3Config {
   Real ecological_macro_dt_s = 60.0;
   bool colicin_enabled = false;
   bool allow_deprecated_mucus_accessibility = false;
+
+  // Stage 1 Track C (PR-C1): Frozen mechanistic ecology engine hooks
+  // (C1-01 through C1-07). Disabled by default for zero regression on
+  // legacy and PR-B1/PR-B2 Layer-3 runs.
+  bool ecology_v2_enabled = false;
+  bool per_benchmark_cost_override_prohibited = true;
+
+  // C1-01: Stochastic OU demography, niche partitioning, and host load scaling.
+  bool eco_env_stoch_enabled = true;
+  Real eco_env_tau_days = 2.5;
+  Real eco_env_sigma_shared = 0.14;
+  Real eco_env_sigma_guild = 0.40;
+  Real guild_partition_alpha = 0.80;
+  Real eco_host_load_log_sigma = 0.90;
+  Real eco_discrete_threshold = 5.0e3;
+  Real eco_patch_reattach_p0 = 1.2e-7;
+  Real eco_patch_shed_base_per_h = 0.04;
+  Real eco_patch_priority_strength = 0.90;
+  Real eco_lumen_bloom_density_scale = 1.0;
+  bool eco_neutral_immigrant_regions = false;
+
+  // C1-02: Open genotype axis (opt-in oral immigration & mass-conserving mutation).
+  bool eco_immigration_enabled = false;
+  Real eco_immigration_rate_per_day = 0.026;
+  Real eco_immigration_bolus_cells = 1.0e5;
+  Real eco_immigrant_fitness_mean = -0.105;
+  Real eco_immigrant_fitness_sd = 0.060;
+  bool eco_mutation_enabled = false;
+  Real eco_mutation_rate_per_day = 0.011;
+  Real eco_mutant_fitness_mean = -0.045;
+  Real eco_mutant_fitness_sd = 0.042;
+
+  // C1-03: Reconciled colicin & protease kernel (T_unit_patch strictly JSON-injected).
+  Real t_unit_patch_mol_m3 = std::numeric_limits<Real>::quiet_NaN();
+  std::string t_unit_recalibration_status;
+  Real spatial_hetero_overlap = 0.33;
+  Real sos_basal_vivo_scale = 0.15;
+  Real sos_lysis_prob_div = 0.01;
+  Real plasmid_carriage_cost = 0.006;
+  Real resistance_cost = 0.003;
+  Real toxin_protease_decay_s = 2.5e-4;
+  Real coprophagy_transfer_rate_per_day = 0.0;
+  Real coprophagy_bolus_cells = 1.0e5;
+
+  // C1-04: Strictly decoupled prophage induction hook (ADV-044).
+  // Defaults to 0.0 /s; non-zero values must be explicitly JSON-injected
+  // together with a valid prophage_recalibration_status tag.
+  Real prophage_inducible_hazard_per_s = 0.0;
+  std::string prophage_recalibration_status;
+  bool has_prophage_inducible_hazard = false;
+
+  // C1-05: Windowed physiological purge protocol.
+  Layer3PurgeConfig purge;
 
   [[nodiscard]] bool is_interfaces_v2_active() const noexcept {
     return interfaces_v2_mode || has_coupling_mode || has_f_ecoli ||
