@@ -1,5 +1,16 @@
 {
-  "created_at_utc": "2026-12-21T06:40:00Z",
+  "canonical12_third_replacement": {
+    "evidence_path": "/tmp/wavef0_results/f0_3_spot3_orig12_invalidation.json",
+    "input_sha256": "ad6ae706e9c14ee4f953406c3c14e4d8f82f814ac2f100018a9beb1f4382f374",
+    "invalidated_job_id": "50b5ab09-43c6-4c31-a2f1-2d00b42a99ec:0",
+    "invalidation_reason": "Host EC2 (instance i-0c3647106c60c9272) terminated.",
+    "job_definition": "gutibm-wavef0-cpu:3",
+    "job_queue": "gutibm-cpu-spot",
+    "reason_slug": "spot3",
+    "replacement_index": 0,
+    "replacement_parent": "588d3789-cb6a-4b6d-afbc-d3addb43c378"
+  },
+  "created_at_utc": "2026-12-21T08:05:00Z",
   "f0_2_failure_summary": {
     "entrypoint_truncation": "deploy/aws/entry.sh uploads output.h5.gz only in normal completion path; SIGTERM path exits after checkpoint/status upload, so phase-1 full trajectory output is absent by construction",
     "first_state_divergence_key": "summary nutrient_flux/uptake_limited_agents_cumulative",
@@ -10,17 +21,14 @@
   },
   "f0_3_state_at_0605z": {
     "canonical_outputs_missing": [
-      3,
       12,
       13,
       14,
-      18,
-      19,
       21,
       22,
       23
     ],
-    "canonical_outputs_present": 18,
+    "canonical_outputs_present": 21,
     "continuous_first_attempt_required": true,
     "long_timeout_parent": "43dcd51f-4aee-45fa-a8b7-37eddb76ee0a",
     "mapping": [
@@ -223,10 +231,10 @@
     "original_retained_parent": "a31d839e-1822-4026-8ecf-ee2fdb55cc5a",
     "replacement_registry": {
       "12": {
-        "checkpoint_prefix": "wavef0/2abbf8d3/checkpoints_f03spot2_orig12",
-        "input_prefix": "wavef0/2abbf8d3/inputs_f0f3spot2_orig12",
-        "meta_path": "/tmp/wavef0_results/f0_3_spot2_orig12_submission.json",
-        "output_prefix": "wavef0/2abbf8d3/outputs_f03spot2_orig12"
+        "checkpoint_prefix": "wavef0/2abbf8d3/checkpoints_f03spot3_orig12",
+        "input_prefix": "wavef0/2abbf8d3/inputs_f0f3spot3_orig12",
+        "meta_path": "/tmp/wavef0_results/f0_3_spot3_orig12_submission.json",
+        "output_prefix": "wavef0/2abbf8d3/outputs_f03spot3_orig12"
       },
       "3": {
         "checkpoint_prefix": "wavef0/2abbf8d3/checkpoints_f03spot_orig3",
@@ -235,6 +243,7 @@
         "output_prefix": "wavef0/2abbf8d3/outputs_f03spot_orig3"
       }
     },
+    "state_note": "Counts updated at 08:00Z despite legacy field name. Canonical3 replacement and long canonical18 completed valid first-attempt. Canonical12 second replacement was Spot host terminated at about 07:46Z and replaced again.",
     "timeout_replacement_policy": "Do not duplicate or kill still-running arms merely for wall-clock speed; let Batch time out doomed arms, then exact-input replace invalid arms."
   },
   "f0_6_failure_summary": {
@@ -267,9 +276,9 @@
     "reason": "gutibm-devin-role lacks batch:CreateComputeEnvironment/batch:CreateJobQueue"
   },
   "operational_snapshot": {
-    "note": "scripts and JSON state only; no HDF5 files or secrets; includes finalization audit fixes: merged_pr_urls, artifact URI/SHA-256 indexing, non-F0-3 output hydration, continuous first-attempt output validation",
-    "s3_uri": "s3://gutibm-outputs-994254241749/wavef0/2abbf8d3/operations/wavef0_ops_snapshot_20261221T0618Z.tar.gz",
-    "sha256": "1a634460b8c331cda4ecaf6056d68e62e817be6f81d5c69918b9b9adc7c30376"
+    "note": "scripts and JSON state only; no HDF5 files or secrets; includes canonical12 third Spot replacement registry/metadata through 08:05Z and finalization audit fixes",
+    "s3_uri": "s3://gutibm-outputs-994254241749/wavef0/2abbf8d3/operations/wavef0_ops_snapshot_20261221T0805Z.tar.gz",
+    "sha256": "0f549f7c3c9c519cd36c8dd8a61713fc722c054a5b251a8946f619c74fcc7937"
   },
   "schema": "wave_f0_operations_ledger/v1",
   "stop_condition": "Open one Wave F0 readout PR against main and stop; Benjamin retains merge authority.",
