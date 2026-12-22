@@ -487,7 +487,10 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
             },
             "COL-07": {
                 "day84_c_fractions": [0.0, 0.02, 0.08, 0.12, 0.18, 0.01],
-                "persistence_threshold": 0.05,
+                "cohousing_coupled_verified": True,
+                "n_hosts_per_cage": 3,
+                "cage_csr_coexistence_flags": [0, 1, 1, 1, 1, 1],
+                "coprophagy_events_per_cage": [14, 16, 15, 18, 17, 15],
             },
         },
         "purge": {
@@ -1020,7 +1023,6 @@ def test_col07_evaluator_reads_cage_timeseries_csv_and_counts_null_wins(
     suite_inputs = _build_synthetic_suite_inputs(tmp_path)
     suite_inputs["pillar4"]["COL-07"] = {
         "cage_timeseries_paths": cage_paths,
-        "persistence_threshold": 0.05,
     }
     suite_inputs["paired_null_errors"]["COL-07"] = {
         "mechanistic_errors": [0.06, 0.05, 0.07, 0.06, 0.08, 0.05],
@@ -1038,3 +1040,83 @@ def test_col07_evaluator_reads_cage_timeseries_csv_and_counts_null_wins(
     assert col07["source_depth"] == "Abstract-Only (Paywalled)"
     assert "COL-07" in report["exit_gate"]["scored_valid_heldout_ids"]
     assert "COL-07" in report["exit_gate"]["heldout_null_win_ids"]
+
+
+def test_col07_review_guards_legacy_provenance_endpoint_day_and_1pct_lod(
+    tmp_path: Path,
+) -> None:
+    # 1. Legacy fractions-only input without coupled provenance must NOT enter held-out tally
+    legacy_inputs = _build_synthetic_suite_inputs(tmp_path)
+    legacy_inputs["pillar4"]["COL-07"] = {
+        "day84_c_fractions": [0.0, 0.02, 0.08, 0.12, 0.18, 0.01],
+    }
+    legacy_report = evaluate_wave_f3_suite(legacy_inputs, n_bootstrap=200, seed=103)
+    col07_legacy = legacy_report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert col07_legacy["cohousing_coupling_implemented"] is False
+    assert col07_legacy["eligible_for_exit_gate"] is False
+    assert col07_legacy["evaluation_status"] == "LEGACY_UNCOUPLED_FRACTIONS_DIAGNOSTIC_ONLY"
+    assert "COL-07" not in legacy_report["exit_gate"]["scored_valid_heldout_ids"]
+    # Declared 1% LOD default counts 5 of 6 entries >= 0.01 (including 0.02 and 0.01)
+    assert col07_legacy["persistence_threshold"] == pytest.approx(0.01)
+    assert col07_legacy["day84_c_persisted_count"] == 5
+
+    # Legacy unverified COL-07 cannot claim held-out demographic-null wins
+    legacy_inputs["paired_null_errors"]["COL-07"] = {
+        "mechanistic_errors": [0.05, 0.06, 0.05, 0.07, 0.06, 0.05],
+        "null_errors": [0.40, 0.42, 0.41, 0.45, 0.43, 0.44],
+    }
+    with pytest.raises(ValueError, match="coupled-cage provenance"):
+        evaluate_wave_f3_suite(legacy_inputs, n_bootstrap=200, seed=104)
+
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+    # 2. Early/truncated snapshot (< day 84) must be rejected fail-closed
+    early_csv = tmp_path / "early_cage_timeseries.csv"
+    early_csv.write_text(
+        header
+        + "145140,7257000,83.9930555,3,2,830602,1e8,2e7,3e7,5e7,0.2,0.3,0.5,"
+        "5e8,1e7,1e7,3e8,6e6,1e8,1.94e8,0.02,0.33,0.65,1,3e7,3e7,15,1\n",
+        encoding="utf-8",
+    )
+    bad_early = _build_synthetic_suite_inputs(tmp_path)
+    bad_early["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(early_csv)]}
+    with pytest.raises(ValueError, match="ended early"):
+        evaluate_wave_f3_suite(bad_early, n_bootstrap=100, seed=105)
+
+    # 3. Single-host n_hosts=1 CSV cannot pose as a coupled cage
+    single_csv = tmp_path / "single_cage_timeseries.csv"
+    single_csv.write_text(
+        header
+        + "120960,7257600,84,1,0,830600,1e8,2e7,3e7,5e7,0.2,0.3,0.5,"
+        "5e8,0,0,1e8,2e7,3e7,5e7,0.2,0.3,0.5,1,0,0,0,1\n",
+        encoding="utf-8",
+    )
+    bad_single = _build_synthetic_suite_inputs(tmp_path)
+    bad_single["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(single_csv)]}
+    with pytest.raises(ValueError, match="n_hosts >= 2"):
+        evaluate_wave_f3_suite(bad_single, n_bootstrap=100, seed=106)
+
+    # 4. Day-84 coupled cages at 2% C fraction pass default 1% LOD cutoff
+    lod_csv = tmp_path / "lod_2pct_cage_timeseries.csv"
+    lod_csv.write_text(
+        header
+        + "145152,7257600,84,3,2,830602,1e8,2e6,3e7,6.8e7,0.02,0.3,0.68,"
+        "5e8,1e7,1e7,3e8,6e6,1e8,1.94e8,0.02,0.33,0.65,1,3e7,3e7,16,1\n",
+        encoding="utf-8",
+    )
+    lod_inputs = _build_synthetic_suite_inputs(tmp_path)
+    lod_inputs["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(lod_csv)]}
+    lod_report = evaluate_wave_f3_suite(lod_inputs, n_bootstrap=100, seed=107)
+    lod_col07 = lod_report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert lod_col07["persistence_threshold"] == pytest.approx(0.01)
+    assert lod_col07["day84_c_persisted_count"] == 1
+    assert lod_col07["transparent_failure_disclosure"] is False
+    assert lod_col07["eligible_for_exit_gate"] is True

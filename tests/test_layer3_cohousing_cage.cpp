@@ -505,6 +505,74 @@ void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
       "bad_empty.json",
       "\"cohousing_n_hosts\": 2, \"cohousing_initial_host_strains\": [[0], []]",
       "empty inner host strain list rejected");
+
+  // 6. Overlapping/aliased derived CSV destinations must fail closed BEFORE truncation
+  {
+    const auto collision_dir = tmp / "collision_check";
+    std::filesystem::create_directories(collision_dir);
+    auto col_cfg = make_col07_test_config(700200, 12.0, 2.0e6, 600.0);
+    col_cfg.time.bio_dt = 60.0;
+    col_cfg.layer3.summary_interval_steps = 5;
+    col_cfg.layer3.timeseries_file =
+        (collision_dir / "trial_timeseries.csv").string();
+    // Collides with derived cage_timeseries path "trial_cage_timeseries.csv"
+    col_cfg.layer3.strain_timeseries_file =
+        (collision_dir / "trial_cage_timeseries.csv").string();
+    col_cfg.layer3.provenance_file.clear();
+    col_cfg.layer3.checkpoint_file.clear();
+
+    {
+      std::ofstream sentinel(col_cfg.layer3.strain_timeseries_file);
+      sentinel << "SENTINEL_UNMODIFIED\n";
+    }
+    bool threw_collision = false;
+    try {
+      MultiHostCageDriver col_driver;
+      col_driver.init(col_cfg);
+      col_driver.run();
+    } catch (const IOError&) {
+      threw_collision = true;
+    }
+    check(threw_collision,
+          "overlapping strain_timeseries and derived cage_timeseries throws IOError");
+    std::ifstream check_in(col_cfg.layer3.strain_timeseries_file);
+    std::string line;
+    std::getline(check_in, line);
+    check(line == "SENTINEL_UNMODIFIED",
+          "fail-closed collision check preserves existing output file unmodified");
+  }
+
+  // 7. Off-cadence horizon (bio_dt=50s, stride=60, total_time=3600s -> 72 steps)
+  // emits completed final horizon snapshot once without duplicating on-cadence runs
+  {
+    const auto cad_dir = tmp / "off_cadence";
+    std::filesystem::create_directories(cad_dir);
+    auto cad_cfg = make_col07_test_config(700300, 12.0, 2.0e6, 3600.0);
+    cad_cfg.time.bio_dt = 50.0;
+    cad_cfg.layer3.ecological_macro_dt_s = 300.0;
+    cad_cfg.layer3.summary_interval_steps = 60;
+    cad_cfg.layer3.timeseries_file = (cad_dir / "timeseries.csv").string();
+    cad_cfg.layer3.strain_timeseries_file.clear();
+    cad_cfg.layer3.provenance_file.clear();
+    cad_cfg.layer3.checkpoint_file.clear();
+
+    MultiHostCageDriver cad_driver;
+    cad_driver.init(cad_cfg);
+    const int rc_cad = cad_driver.run();
+    check(rc_cad == 0, "off-cadence horizon run reaches HorizonReached");
+
+    std::ifstream cage_in((cad_dir / "cage_timeseries.csv").string());
+    std::vector<std::string> cage_lines;
+    std::string row;
+    while (std::getline(cage_in, row)) {
+      if (!row.empty()) cage_lines.push_back(row);
+    }
+    // Header + 3 rows at step 60 + 3 rows at final step 72 = 7 lines
+    check(cage_lines.size() == 7,
+          "off-cadence horizon emits final step 72 snapshot once per host");
+    check(!cage_lines.empty() && cage_lines.back().rfind("72,3600,", 0) == 0,
+          "final cage_timeseries row matches completed step 72 (3600s)");
+  }
 }
 
 }  // namespace

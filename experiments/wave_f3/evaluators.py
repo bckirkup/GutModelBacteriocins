@@ -532,8 +532,16 @@ def evaluate_stool_lineage_checkpoints(
     }
 
 
-def _read_final_cage_summary(csv_path: str | Path) -> dict[str, float | int]:
-    """Read final-step cage-level telemetry from a MultiHostCageDriver cage_timeseries.csv."""
+COL07_DECLARED_PERSISTENCE_THRESHOLD: float = 0.01  # C >= 1% LOD per benchmark_partition_manifest.json
+COL07_REQUIRED_ENDPOINT_DAY: float = 84.0
+
+
+def _read_final_cage_summary(
+    csv_path: str | Path,
+    *,
+    expected_min_day: float = COL07_REQUIRED_ENDPOINT_DAY,
+) -> dict[str, float | int]:
+    """Read and validate final-step cage telemetry from MultiHostCageDriver cage_timeseries.csv."""
     p = validate_input_path(str(csv_path))
     last_row: dict[str, str] | None = None
     with p.open("r", encoding="utf-8", newline="") as handle:
@@ -545,11 +553,23 @@ def _read_final_cage_summary(csv_path: str | Path) -> dict[str, float | int]:
     ledger_ok = int(float(last_row["cage_ledger_ok"]))
     if ledger_ok != 1:
         raise ValueError(f"Cage ledger closure failed in {p}: cage_ledger_ok={ledger_ok}")
+    n_hosts = int(float(last_row["n_hosts"]))
+    if n_hosts < 2:
+        raise ValueError(
+            f"Coupled multi-host cage requires n_hosts >= 2 in {p}; got n_hosts={n_hosts}"
+        )
+    final_day = float(last_row["day"])
+    if not math.isfinite(final_day) or final_day < float(expected_min_day) - 1.0e-6:
+        raise ValueError(
+            f"Cage telemetry {p} ended early at day={final_day:.6f} "
+            f"(required endpoint day >= {float(expected_min_day):.6f})"
+        )
     return {
+        "day": final_day,
         "cage_c_frac": float(last_row["cage_c_frac"]),
         "cage_csr_coexistence": int(float(last_row["cage_csr_coexistence"])),
         "cage_coprophagy_events_cum": int(float(last_row["cage_coprophagy_events_cum"])),
-        "n_hosts": int(float(last_row["n_hosts"])),
+        "n_hosts": n_hosts,
     }
 
 
@@ -559,26 +579,43 @@ def _evaluate_col07_transparent(
     n_bootstrap: int = 2000,
     seed: int = 20280304,
 ) -> dict[str, Any]:
-    """Evaluate coupled multi-host COL-07 cages (day-84 C-strain & C-S-R coexistence)."""
+    """Evaluate coupled multi-host COL-07 cages (day-84 C-strain >= 1% LOD & C-S-R coexistence)."""
     coex_flags: list[int] | None = None
     copro_events: list[int] | None = None
-    n_hosts_per_cage = int(rec.get("n_hosts_per_cage", 3))
+    coupled_provenance_verified = False
+    n_hosts_per_cage = 1
 
     if "cage_timeseries_paths" in rec:
-        summaries = [_read_final_cage_summary(p) for p in rec["cage_timeseries_paths"]]
+        paths = list(rec["cage_timeseries_paths"])
+        if not paths:
+            raise ValueError("COL-07 cage_timeseries_paths must be non-empty")
+        min_day = float(rec.get("expected_endpoint_day", COL07_REQUIRED_ENDPOINT_DAY))
+        summaries = [
+            _read_final_cage_summary(p, expected_min_day=min_day) for p in paths
+        ]
         day84_c_fracs = np.asarray([float(s["cage_c_frac"]) for s in summaries], dtype=float)
         coex_flags = [int(s["cage_csr_coexistence"]) for s in summaries]
         copro_events = [int(s["cage_coprophagy_events_cum"]) for s in summaries]
-        if summaries:
-            n_hosts_per_cage = int(summaries[0]["n_hosts"])
+        n_hosts_per_cage = int(summaries[0]["n_hosts"])
+        coupled_provenance_verified = True
     else:
         day84_c_fracs = np.asarray(rec["day84_c_fractions"], dtype=float)
         if "cage_csr_coexistence_flags" in rec:
             coex_flags = [int(v) for v in rec["cage_csr_coexistence_flags"]]
         if "coprophagy_events_per_cage" in rec:
             copro_events = [int(v) for v in rec["coprophagy_events_per_cage"]]
+        n_hosts_per_cage = int(rec.get("n_hosts_per_cage", 1))
+        if (
+            bool(rec.get("cohousing_coupled_verified", False))
+            and n_hosts_per_cage >= 2
+            and coex_flags is not None
+            and len(coex_flags) == int(day84_c_fracs.size)
+            and copro_events is not None
+            and len(copro_events) == int(day84_c_fracs.size)
+        ):
+            coupled_provenance_verified = True
 
-    threshold = float(rec.get("persistence_threshold", 0.05))
+    threshold = float(rec.get("persistence_threshold", COL07_DECLARED_PERSISTENCE_THRESHOLD))
     persisted = int(np.sum(day84_c_fracs >= threshold))
     n_cohorts = int(day84_c_fracs.size)
 
@@ -587,12 +624,30 @@ def _evaluate_col07_transparent(
     logit_ci = logit_bootstrap_ci(day84_c_fracs, n_bootstrap=n_bootstrap, seed=seed)
 
     spec = BENCHMARK_PARTITION_SPECS["COL-07"]
+    eligible = bool(
+        coupled_provenance_verified
+        and bool(spec["cohousing_coupling_implemented"])
+        and "COL-07" in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS
+    )
+    eval_status = (
+        "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE"
+        if eligible
+        else "LEGACY_UNCOUPLED_FRACTIONS_DIAGNOSTIC_ONLY"
+    )
+    disclosure = (
+        "Coupled multi-host fecal-oral coprophagy cage engine active (MultiHostCageDriver); "
+        "promoted to active held-out exit-gate benchmark while transparently retaining "
+        "source_depth='Abstract-Only (Paywalled)' for Kirkup & Riley 2004 Nature."
+        if eligible
+        else "Legacy fractions-only input without verified multi-host cage provenance; "
+        "kept diagnostic-only and excluded from the held-out exit-gate tally."
+    )
     out: dict[str, Any] = {
         "partition": spec["partition"],
         "source_depth": spec["source_depth"],
-        "cohousing_coupling_implemented": bool(spec["cohousing_coupling_implemented"]),
-        "eligible_for_exit_gate": "COL-07" in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
-        "evaluation_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "cohousing_coupling_implemented": bool(coupled_provenance_verified),
+        "eligible_for_exit_gate": eligible,
+        "evaluation_status": eval_status,
         "n_cohorts": n_cohorts,
         "n_hosts_per_cage": n_hosts_per_cage,
         "day84_c_persisted_count": persisted,
@@ -602,11 +657,7 @@ def _evaluate_col07_transparent(
         "day84_c_fraction_logit_bootstrap": logit_ci,
         "colb_negative_control_status": EXCLUDED_LITERATURE["WS2A-ColB-FepA"],
         "transparent_failure_disclosure": bool(persisted == 0),
-        "transparent_cohousing_disclosure": (
-            "Coupled multi-host fecal-oral coprophagy cage engine active (MultiHostCageDriver); "
-            "promoted to active held-out exit-gate benchmark while transparently retaining "
-            "source_depth='Abstract-Only (Paywalled)' for Kirkup & Riley 2004 Nature."
-        ),
+        "transparent_cohousing_disclosure": disclosure,
         "scored_valid": bool(n_cohorts > 0 and np.all(np.isfinite(day84_c_fracs))),
     }
     if coex_flags is not None and len(coex_flags) == n_cohorts:
@@ -848,6 +899,10 @@ def evaluate_wave_f3_suite(
             raise ValueError(
                 f"Unknown or ineligible benchmark {bench_id!r} is not in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"
             )
+        if bench_id in all_scored and not bool(all_scored[bench_id].get("eligible_for_exit_gate", True)):
+            raise ValueError(
+                f"Benchmark {bench_id!r} lacks verified coupled-cage provenance and cannot count toward held-out null wins"
+            )
         null_comparisons[bench_id] = compare_mechanistic_vs_demographic_null(
             pair["mechanistic_errors"],
             pair["null_errors"],
@@ -866,6 +921,7 @@ def evaluate_wave_f3_suite(
         if bid in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS
         and rec.get("partition") == "held_out_frozen_validation"
         and bool(rec.get("scored_valid"))
+        and bool(rec.get("eligible_for_exit_gate", True))
     )
     train_diagnostic_ids = sorted(
         bid

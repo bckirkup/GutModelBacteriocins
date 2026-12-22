@@ -359,6 +359,44 @@ std::ofstream open_csv_stream(const std::filesystem::path& path,
   return out;
 }
 
+std::filesystem::path normalize_cage_output_path(
+    const std::filesystem::path& path) {
+  std::error_code ec;
+  const std::filesystem::path canonical =
+      std::filesystem::weakly_canonical(path, ec);
+  if (!ec) return canonical;
+  return std::filesystem::absolute(path, ec).lexically_normal();
+}
+
+bool same_cage_output_destination(const std::filesystem::path& lhs,
+                                  const std::filesystem::path& rhs) {
+  if (lhs.empty() || rhs.empty()) return false;
+  if (normalize_cage_output_path(lhs) == normalize_cage_output_path(rhs)) {
+    return true;
+  }
+  std::error_code ec1;
+  std::error_code ec2;
+  if (std::filesystem::exists(lhs, ec1) && std::filesystem::exists(rhs, ec2)) {
+    std::error_code eq_ec;
+    return std::filesystem::equivalent(lhs, rhs, eq_ec) && !eq_ec;
+  }
+  return false;
+}
+
+void validate_distinct_cage_outputs(
+    const std::vector<std::pair<std::string, std::filesystem::path>>& outputs) {
+  for (size_t i = 0; i < outputs.size(); ++i) {
+    validate_output_file_path(outputs[i].second);
+    for (size_t j = i + 1; j < outputs.size(); ++j) {
+      if (same_cage_output_destination(outputs[i].second, outputs[j].second)) {
+        throw IOError("cohousing output path collision between " +
+                      outputs[i].first + " and " + outputs[j].first + ": " +
+                      outputs[i].second.string());
+      }
+    }
+  }
+}
+
 struct CageTelemetryStreams {
   std::ofstream agg_ts;
   std::ofstream cage_ts;
@@ -369,17 +407,53 @@ struct CageTelemetryStreams {
   void open(const Layer3Config& c, size_t n_hosts) {
     host_ts.resize(n_hosts);
     host_strain_ts.resize(n_hosts);
+
+    std::vector<std::pair<std::string, std::filesystem::path>> planned;
+    std::filesystem::path cage_path;
+    std::vector<std::filesystem::path> host_ts_paths;
+    std::vector<std::filesystem::path> host_strain_paths;
+
+    if (!c.timeseries_file.empty()) {
+      planned.emplace_back("timeseries_file", c.timeseries_file);
+      cage_path =
+          MultiHostCageDriver::derive_cage_timeseries_path(c.timeseries_file);
+      planned.emplace_back("cage_timeseries", cage_path);
+      host_ts_paths.reserve(n_hosts);
+      for (size_t h = 0; h < n_hosts; ++h) {
+        auto hp =
+            MultiHostCageDriver::derive_host_file_path(c.timeseries_file, h);
+        planned.emplace_back("host_timeseries_" + std::to_string(h), hp);
+        host_ts_paths.push_back(std::move(hp));
+      }
+    }
+    if (!c.strain_timeseries_file.empty()) {
+      planned.emplace_back("strain_timeseries_file", c.strain_timeseries_file);
+      host_strain_paths.reserve(n_hosts);
+      for (size_t h = 0; h < n_hosts; ++h) {
+        auto sp = MultiHostCageDriver::derive_host_file_path(
+            c.strain_timeseries_file, h);
+        planned.emplace_back("host_strain_timeseries_" + std::to_string(h), sp);
+        host_strain_paths.push_back(std::move(sp));
+      }
+    }
+    if (!c.provenance_file.empty()) {
+      planned.emplace_back("provenance_file", c.provenance_file);
+    }
+    if (!c.checkpoint_file.empty()) {
+      planned.emplace_back("checkpoint_file", c.checkpoint_file);
+    }
+    validate_distinct_cage_outputs(planned);
+
     if (!c.timeseries_file.empty()) {
       agg_ts = open_csv_stream(c.timeseries_file,
                                ColonicChain::timeseries_header(),
                                "cohousing timeseries file");
-      cage_ts = open_csv_stream(
-          MultiHostCageDriver::derive_cage_timeseries_path(c.timeseries_file),
-          kCageTimeseriesHeader, "cohousing cage_timeseries file");
+      cage_ts = open_csv_stream(cage_path, kCageTimeseriesHeader,
+                                "cohousing cage_timeseries file");
       for (size_t h = 0; h < n_hosts; ++h) {
-        host_ts[h] = open_csv_stream(
-            MultiHostCageDriver::derive_host_file_path(c.timeseries_file, h),
-            ColonicChain::timeseries_header(), "host timeseries file");
+        host_ts[h] = open_csv_stream(host_ts_paths[h],
+                                     ColonicChain::timeseries_header(),
+                                     "host timeseries file");
       }
     }
     if (!c.strain_timeseries_file.empty()) {
@@ -388,9 +462,7 @@ struct CageTelemetryStreams {
                                       "cohousing strain_timeseries file");
       for (size_t h = 0; h < n_hosts; ++h) {
         host_strain_ts[h] = open_csv_stream(
-            MultiHostCageDriver::derive_host_file_path(c.strain_timeseries_file,
-                                                       h),
-            ColonicChain::strain_timeseries_header(),
+            host_strain_paths[h], ColonicChain::strain_timeseries_header(),
             "host strain_timeseries file");
       }
     }
@@ -1143,12 +1215,19 @@ int MultiHostCageDriver::run() {
          termination_cause_ == TerminationCause::IncompleteUnknown) {
     step(dt);
     if (termination_cause_ != TerminationCause::IncompleteUnknown) break;
+    bool emitted_this_step = false;
     if (c.summary_interval_steps > 0 &&
         step_count_ % c.summary_interval_steps == 0) {
       emit_periodic_telemetry(streams.agg_ts, streams.cage_ts, streams.host_ts,
                               streams.agg_strain_ts, streams.host_strain_ts);
+      emitted_this_step = true;
     }
     if (time_ >= base_cfg_.time.total_time) {
+      if (!emitted_this_step && c.summary_interval_steps > 0) {
+        emit_periodic_telemetry(streams.agg_ts, streams.cage_ts,
+                                streams.host_ts, streams.agg_strain_ts,
+                                streams.host_strain_ts);
+      }
       terminate(TerminationCause::HorizonReached, "reached configured horizon");
       break;
     }
