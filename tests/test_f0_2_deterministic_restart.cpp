@@ -146,8 +146,8 @@ std::string build_compact_vivo_core_json(Int total_steps,
   os << "{\n"
      << "  \"seed\": 20261201,\n"
      << "  \"gpu_enabled\": false,\n"
-     << "  \"domain_x\": 0.0001,\n"
-     << "  \"domain_y\": 0.0001,\n"
+     << "  \"domain_x\": 6e-05,\n"
+     << "  \"domain_y\": 6e-05,\n"
      << "  \"domain_z\": 0.00015,\n"
      << "  \"mucus_thickness\": 0.00015,\n"
      << "  \"grid_dx\": 5e-06,\n"
@@ -165,6 +165,7 @@ std::string build_compact_vivo_core_json(Int total_steps,
      << "  \"dysbiosis_threshold\": 10000000000.0,\n"
      << "  \"b12_initial_conc\": 0.001,\n"
      << "  \"receptor.btuB_competitor_conc\": 0.001,\n"
+     << "  \"carbon.initial_conc\": 5e-05,\n"
      << "  \"carbon.boundary_conc\": 0.0005,\n"
      << "  \"carbon.epithelial_boundary\": \"robin\",\n"
      << "  \"carbon.epithelial_transfer_coeff\": 8.55102e-07,\n"
@@ -181,7 +182,7 @@ std::string build_compact_vivo_core_json(Int total_steps,
      << "  \"siderophore.enabled\": true,\n"
      << "  \"vbf_density\": 100000000000.0,\n"
      << "  \"vbf_carbon_sink_vmax\": 5.5e-05,\n"
-     << "  \"vbf_mucin_liberation\": 5e-05,\n"
+     << "  \"vbf_mucin_liberation\": 2e-06,\n"
      << "  \"vbf_viscosity\": 0.01,\n"
      << "  \"closure.enforce_reaction_clip\": true,\n"
      << "  \"closure.reaction_clip_tolerance_fraction\": 0.0,\n"
@@ -215,11 +216,11 @@ std::string build_compact_vivo_core_json(Int total_steps,
      << "  },\n"
      << "  \"initial_population.placement\": \"z_slab\",\n"
      << "  \"initial_population.z_min\": 0.0,\n"
-     << "  \"initial_population.z_max\": 1.5e-05,\n"
+     << "  \"initial_population.z_max\": 1e-05,\n"
      << "  \"initial_strains\": [\n"
-     << "    {\"type\": 1, \"count\": 60, \"mu_max\": 0.00055, \"plasmids\": [\"ColE2\"], \"conjugative\": false, \"lysogen_prevalence\": 0.0, \"active_inducible_fraction\": 0.0},\n"
-     << "    {\"type\": 2, \"count\": 60, \"mu_max\": 0.00055, \"plasmids\": [], \"conjugative\": false, \"lysogen_prevalence\": 0.0, \"active_inducible_fraction\": 0.0},\n"
-     << "    {\"type\": 3, \"count\": 60, \"mu_max\": 0.0005, \"plasmids\": [], \"conjugative\": false, \"lysogen_prevalence\": 0.8, \"active_inducible_fraction\": 0.375}\n"
+     << "    {\"type\": 1, \"count\": 300, \"mu_max\": 0.00055, \"plasmids\": [\"ColE2\"], \"conjugative\": false, \"lysogen_prevalence\": 0.0, \"active_inducible_fraction\": 0.0},\n"
+     << "    {\"type\": 2, \"count\": 300, \"mu_max\": 0.00055, \"plasmids\": [], \"conjugative\": false, \"lysogen_prevalence\": 0.0, \"active_inducible_fraction\": 0.0},\n"
+     << "    {\"type\": 3, \"count\": 300, \"mu_max\": 0.0005, \"plasmids\": [], \"conjugative\": false, \"lysogen_prevalence\": 0.8, \"active_inducible_fraction\": 0.375}\n"
      << "  ],\n"
      << "  \"hdf5\": {\n"
      << "    \"enabled\": " << (enable_hdf5 ? "true" : "false") << ",\n";
@@ -572,15 +573,18 @@ void run_summary_boundary_restart_test(const fs::path& root) {
   const Real min_carbon_rationing = std::min(
       cf.delivery_rationing_factor_cumulative[static_cast<size_t>(carbon_idx)],
       cf.delivery_rationing_factor_interval[static_cast<size_t>(carbon_idx)]);
-  const Real total_carbon_retries =
-      cf.delivery_retry_events_cumulative[static_cast<size_t>(carbon_idx)]
-      + cf.delivery_retry_events_interval[static_cast<size_t>(carbon_idx)];
+  const Real pre_carbon_retries =
+      cf.delivery_retry_events_cumulative[static_cast<size_t>(carbon_idx)];
+  const Real post_carbon_retries =
+      cf.delivery_retry_events_interval[static_cast<size_t>(carbon_idx)];
+  const Real total_carbon_retries = pre_carbon_retries + post_carbon_retries;
   const Real total_carbon_uptake_limited =
       cf.uptake_limited_cumulative[static_cast<size_t>(carbon_idx)]
       + cf.uptake_limited_interval[static_cast<size_t>(carbon_idx)];
   std::cout << "[ScenarioA_rationing] min_carbon_rationing_factor="
             << std::fixed << std::setprecision(6) << min_carbon_rationing
-            << " carbon_delivery_retries=" << total_carbon_retries
+            << " pre_retries=" << pre_carbon_retries
+            << " post_retries=" << post_carbon_retries
             << " carbon_uptake_limited_agents=" << total_carbon_uptake_limited
             << " final_agents=" << ctrl.agents().size() << "\n";
 
@@ -596,6 +600,8 @@ void run_summary_boundary_restart_test(const fs::path& root) {
 
   require(min_carbon_rationing < 1.0, "carbon delivery rationing did not fire (min_carbon_rationing_factor=" + std::to_string(min_carbon_rationing) + ")");
   require(total_carbon_retries > 0.0, "carbon delivery retries did not fire (total_carbon_retries=" + std::to_string(total_carbon_retries) + ")");
+  require(post_carbon_retries > 0.0, "post-restart carbon delivery retries did not fire (post_retries=" + std::to_string(post_carbon_retries) + ")");
+  require(total_carbon_uptake_limited > 0.0, "carbon uptake_limited_agents did not fire (total=" + std::to_string(total_carbon_uptake_limited) + ")");
   require(step13_summary.int_diffs == 0, "ScenarioA step13 integer diff: " + step13_summary.first_int_diff);
   require(step13_summary.overall_max_rel_l2() <= kRelL2Tol, "ScenarioA step13 rel_l2 exceeded 1e-12");
   require(step24_summary.int_diffs == 0, "ScenarioA step24 integer diff: " + step24_summary.first_int_diff);
