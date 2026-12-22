@@ -74,6 +74,88 @@ struct ChainLedger {
   }
 };
 
+// Explicit stool-flux compartment (PR-C2 / ADV-014): accumulates surviving
+// Region 2 (DescendingSigmoid) luminal outflow per lineage and per strain into
+// both a resettable sampling window (e.g. daily 24 h pellet) and cumulative
+// totals satisfying |sum(cum_lineage_counts) - ledger.stool_exports| <= 1e-12.
+struct StoolFluxCompartment {
+  std::map<TagID, Real> window_lineage_counts;
+  std::map<TagID, Real> cum_lineage_counts;
+  std::map<TagID, Int> lineage_strain_ids;
+  std::map<Int, Real> window_strain_counts;
+  std::map<Int, Real> cum_strain_counts;
+  Real window_start_s = 0.0;
+  Real window_end_s = 0.0;
+  Real total_stool_exports = 0.0;
+  Real pre_v4_unallocated_exports = 0.0;
+
+  void clear() {
+    window_lineage_counts.clear();
+    cum_lineage_counts.clear();
+    lineage_strain_ids.clear();
+    window_strain_counts.clear();
+    cum_strain_counts.clear();
+    window_start_s = 0.0;
+    window_end_s = 0.0;
+    total_stool_exports = 0.0;
+    pre_v4_unallocated_exports = 0.0;
+  }
+
+  void reset_window(Real now_s) {
+    window_lineage_counts.clear();
+    window_strain_counts.clear();
+    window_start_s = now_s;
+    window_end_s = now_s;
+  }
+
+  void add_export(TagID lineage_id, Int strain_id, Real count, Real now_s) {
+    window_end_s = now_s;
+    if (count <= 0.0) return;
+    window_lineage_counts[lineage_id] += count;
+    cum_lineage_counts[lineage_id] += count;
+    lineage_strain_ids[lineage_id] = strain_id;
+    window_strain_counts[strain_id] += count;
+    cum_strain_counts[strain_id] += count;
+    total_stool_exports += count;
+  }
+
+  [[nodiscard]] Real window_total() const {
+    Real sum = 0.0;
+    for (const auto& [id, c] : window_lineage_counts) {
+      (void)id;
+      sum += c;
+    }
+    return sum;
+  }
+
+  [[nodiscard]] Real cum_total() const {
+    Real sum = 0.0;
+    for (const auto& [id, c] : cum_lineage_counts) {
+      (void)id;
+      sum += c;
+    }
+    return sum;
+  }
+};
+
+// Per-region C/S/R phenotype census summary (PR-C2 / ADV-013).
+struct RegionPhenotypeCensus {
+  Real mucosa_c_cells = 0.0;
+  Real mucosa_s_cells = 0.0;
+  Real mucosa_r_cells = 0.0;
+  Real lumen_c_cells = 0.0;
+  Real lumen_s_cells = 0.0;
+  Real lumen_r_cells = 0.0;
+  Real stool_window_c_cells = 0.0;
+  Real stool_window_s_cells = 0.0;
+  Real stool_window_r_cells = 0.0;
+  Real toxin_kill_deaths_cum = 0.0;
+  Real sos_lysis_deaths_cum = 0.0;
+  Real prophage_lytic_deaths_cum = 0.0;
+  Real mucosa_inner_cells = 0.0;
+  Real mucosa_outer_cells = 0.0;
+};
+
 // Per-step observables for one region's luminal compartment.
 struct LumenObservables {
   Real total_cells = 0.0;
@@ -165,6 +247,14 @@ class ColonicChain {
     return ecology_v2_.get();
   }
 
+  // Stage 1 Track C (PR-C2): explicit stool-flux compartment & census accessors.
+  [[nodiscard]] const StoolFluxCompartment& stool() const noexcept {
+    return stool_;
+  }
+  void reset_stool_window() { stool_.reset_window(time_); }
+  [[nodiscard]] bool stool_ledger_consistent() const;
+  [[nodiscard]] RegionPhenotypeCensus region_phenotype_census(Int i) const;
+
   // Checkpoint I/O (requires GUTIBM_HDF5).
   void write_checkpoint(const std::filesystem::path& path) const;
 
@@ -199,6 +289,9 @@ class ColonicChain {
   // Attaches the pool-exit sink and the region contraction override.
   void wire_region(Int r);
   [[nodiscard]] std::vector<Agent> seed_lumen_exemplars() const;
+  [[nodiscard]] size_t resolve_strain_index(const Agent& exemplar) const;
+  [[nodiscard]] std::vector<Real> normalize_lumen_strain_weights(
+      const LumenCompartment& lumen) const;
   void process_reattach(Int r, Real dt, const LumenStepPlan& plan,
                         std::map<TagID, Int>& deposited);
   void update_region_step_metrics(Int r, Real dt, Real pre_mucosal_cells,
@@ -211,6 +304,7 @@ class ColonicChain {
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
   void emit_timeseries_row(std::ofstream& out) const;
+  void emit_strain_timeseries_rows(std::ofstream& out) const;
   void write_provenance(const std::string& path) const;
   void terminate(TerminationCause cause, std::string detail);
 
@@ -231,6 +325,7 @@ class ColonicChain {
 
   std::unique_ptr<ColicinEcologyEngine> ecology_v2_;
   ChainLedger ledger_;
+  StoolFluxCompartment stool_;
   std::array<Real, kRegionCount> last_mean_mu_{};
   std::array<interfaces_v2::FocalExitScaling, kRegionCount> region_scaling_{};
   bool purged_ = false;

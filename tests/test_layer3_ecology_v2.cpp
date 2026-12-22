@@ -702,20 +702,21 @@ void test_8_quarantine_fail_closed_and_murine_stratification() {
           "T8f: sub-step purge ledger closure <= 1e-12");
   }
 
-  // 8g: Track C fails closed on unsupported PR-C2 checkpoints & live audit patches
+  // 8g: Track C allows PR-C2 format_version=4 checkpoints while failing closed
+  // on incompatible layer2.audit live patches
   {
-    SimulationConfig bad_ck = make_base_track_c_config("human_mri_v2", 907);
-    bad_ck.layer3.checkpoint_final = true;
-    bad_ck.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
-                                          0.0, 0.0, false, false, 100)};
-    bool threw_ck = false;
+    SimulationConfig ok_ck = make_base_track_c_config("human_mri_v2", 907);
+    ok_ck.layer3.checkpoint_final = true;
+    ok_ck.initial_strains = {make_strain(0, "E", "A", 0, "N", "", false, 1.0,
+                                         0.0, 0.0, false, false, 100)};
+    bool ck_init_ok = true;
     try {
       ColonicChain ch;
-      ch.init(bad_ck);
+      ch.init(ok_ck);
     } catch (const ConfigError&) {
-      threw_ck = true;
+      ck_init_ok = false;
     }
-    check(threw_ck, "T8g: Track C checkpoint_final must fail closed until PR-C2");
+    check(ck_init_ok, "T8g: Track C checkpoint_final accepted in PR-C2");
 
     SimulationConfig bad_au = make_base_track_c_config("human_mri_v2", 908);
     bad_au.layer2.audit.patch_indices = {0};

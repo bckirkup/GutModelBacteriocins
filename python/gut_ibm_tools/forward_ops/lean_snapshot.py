@@ -638,6 +638,12 @@ def score_lean_snapshot_spat08_spat09_spat03(
     n_inner, n_outer, gt_ratio, gt_log2fc = _compute_gt_outer_inner_metrics(
         z_um, inner_um, outer_um
     )
+    mucus_thickness_um = float(cfg.mucus_thickness_m * 1.0e6)
+    sterile_inner_mucus_depth_um = (
+        float(np.clip(np.min(z_um), 0.0, mucus_thickness_um))
+        if len(z_um) > 0
+        else mucus_thickness_um
+    )
     frac_outside_50um = (
         float(np.mean(z_um >= inner_exclusion_depth_um)) if len(z_um) > 0 else 0.0
     )
@@ -657,6 +663,7 @@ def score_lean_snapshot_spat08_spat09_spat03(
         ),
         "spat08_optical_outer_vs_inner_log2fc": float(radial["outer_vs_inner_log2fc"]),
         "spat08_optical_detected_objects": int(radial["total_detected_objects"]),
+        "spat09_sterile_inner_mucus_depth_um": sterile_inner_mucus_depth_um,
         "spat09_frac_outside_inner_50um": frac_outside_50um,
         "spat03_lattice_occupancy_frac": occ_frac,
         "spat03_morans_i": morans_i,

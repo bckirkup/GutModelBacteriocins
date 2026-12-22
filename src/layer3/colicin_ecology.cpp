@@ -5,6 +5,7 @@
 #include "colicin_ecology.h"
 
 #include "error.h"
+#include "h5_util.h"
 #include "input_parser.h"
 #include "metabolic_mode.h"
 
@@ -328,6 +329,8 @@ Real draw_stochastic_removal(RNG& rng, Real count, Real prob,
 void StrainRegistry::clear() {
   strains_.clear();
   all_origins_.clear();
+  all_phenotypes_.clear();
+  all_names_.clear();
   next_strain_id_ = 0;
 }
 
@@ -337,6 +340,8 @@ void StrainRegistry::init(const std::vector<StrainSpecV2>& initial) {
   Int max_id = -1;
   for (const StrainSpecV2& s : strains_) {
     all_origins_[s.strain_id] = s.origin;
+    all_phenotypes_[s.strain_id] = s.phenotype;
+    all_names_[s.strain_id] = s.name;
     if (s.strain_id > max_id) max_id = s.strain_id;
   }
   next_strain_id_ = max_id + 1;
@@ -345,6 +350,8 @@ void StrainRegistry::init(const std::vector<StrainSpecV2>& initial) {
 Int StrainRegistry::append(StrainSpecV2 spec) {
   const Int idx = static_cast<Int>(strains_.size());
   all_origins_[spec.strain_id] = spec.origin;
+  all_phenotypes_[spec.strain_id] = spec.phenotype;
+  all_names_[spec.strain_id] = spec.name;
   if (spec.strain_id >= next_strain_id_) {
     next_strain_id_ = spec.strain_id + 1;
   }
@@ -359,6 +366,23 @@ void StrainRegistry::retain_indices(const std::vector<size_t>& keep) {
     next.push_back(std::move(strains_[i]));
   }
   strains_ = std::move(next);
+}
+
+void StrainRegistry::restore(std::vector<StrainSpecV2> strains,
+                             std::map<Int, StrainOrigin> all_origins,
+                             std::map<Int, ColicinPhenotype> all_phenotypes,
+                             std::map<Int, std::string> all_names,
+                             Int next_strain_id) {
+  strains_ = std::move(strains);
+  all_origins_ = std::move(all_origins);
+  all_phenotypes_ = std::move(all_phenotypes);
+  all_names_ = std::move(all_names);
+  for (const StrainSpecV2& s : strains_) {
+    all_origins_[s.strain_id] = s.origin;
+    all_phenotypes_[s.strain_id] = s.phenotype;
+    all_names_[s.strain_id] = s.name;
+  }
+  next_strain_id_ = next_strain_id;
 }
 
 // ── ColicinEcologyEngine ────────────────────────────────────────────────
@@ -486,6 +510,10 @@ void ColicinEcologyEngine::init(
 
     const Real inner_pen = resolve_effective_inner_penetration(rc);
     const Real outer_ret = resolve_effective_outer_retention(rc);
+    const Real inner_w = std::max<Real>(inner_pen, 0.0);
+    const Real outer_w = 1.0 + std::max<Real>(outer_ret, 0.0);
+    region_inner_frac_[idx] =
+        (inner_w + outer_w > 0.0) ? (inner_w / (inner_w + outer_w)) : 0.0;
     const Real pool_exit_atten = barrier.pool_exit_scale(outer_ret);
     reattach_acc_f_[idx] =
         std::clamp(0.45 + 0.55 * outer_ret + 0.25 * inner_pen, 0.20, 1.60);
@@ -597,11 +625,16 @@ void ColicinEcologyEngine::init(
     lumen_toxin_[idx].fill(0.0);
     env_shared_[idx] = 0.0;
     env_guild_[idx].fill(0.0);
+    region_mucosal_births_[idx] = 0.0;
+    strain_toxin_deaths_[idx].clear();
+    strain_sos_deaths_[idx].clear();
+    strain_prophage_deaths_[idx].clear();
     last_shed_rate_[idx] = 0.0;
     last_colicin_kill_rate_[idx] = 0.0;
     last_sos_lysis_rate_[idx] = 0.0;
     last_mean_mu_[idx] = 0.0;
   }
+  last_step_stool_by_strain_.clear();
 
   ledger_ = {};
   ledger_.initial_cells = stocks();
@@ -966,6 +999,9 @@ ColicinEcologyEngine::compute_region_step(
   out.patches_flat = patches_[idx];
   out.lumen_res.assign(n_s, 0.0);
   out.out_plan.assign(n_s, 0.0);
+  out.d_strain_tox.assign(n_s, 0.0);
+  out.d_strain_sos.assign(n_s, 0.0);
+  out.d_strain_prophage.assign(n_s, 0.0);
 
   // Precompute strain-level patch growth rates.
   std::vector<Real> mu_patch_s(n_s, 0.0);
@@ -1019,6 +1055,7 @@ ColicinEcologyEngine::compute_region_step(
                 draw_stochastic_removal(prng, p_cur[off], p_pro, 1.0e18);
             p_cur[off] -= d;
             out.d_m_prophage += d;
+            out.d_strain_prophage[g] += d;
           }
         }
       }
@@ -1043,6 +1080,7 @@ ColicinEcologyEngine::compute_region_step(
           sos_d_p[base + g] = d;
           p_cur[base + g] -= d;
           out.d_m_sos += d;
+          out.d_strain_sos[g] += d;
         }
       }
     }
@@ -1092,6 +1130,7 @@ ColicinEcologyEngine::compute_region_step(
             draw_stochastic_removal(tox_muc_rng, p_cur[i], p_kill, 1.0e18);
         p_cur[i] -= d;
         out.d_m_tox += d;
+        out.d_strain_tox[i % n_s] += d;
       }
     }
   }
@@ -1180,6 +1219,7 @@ ColicinEcologyEngine::compute_region_step(
                                                c.eco_discrete_threshold);
         l_cur[g] -= d;
         out.d_l_prophage += d;
+        out.d_strain_prophage[g] += d;
       }
     }
   }
@@ -1197,6 +1237,7 @@ ColicinEcologyEngine::compute_region_step(
       lum_sos_d[g] = d;
       l_cur[g] -= d;
       out.d_l_sos += d;
+      out.d_strain_sos[g] += d;
     }
 
     const Real k_wash_eff = k_wash_base * purge_wash_mult;
@@ -1257,6 +1298,7 @@ ColicinEcologyEngine::compute_region_step(
                                              c.eco_discrete_threshold);
       l_cur[g] -= d;
       out.d_l_tox += d;
+      out.d_strain_tox[g] += d;
     }
   } else {
     // Decay residual toxin even if colicin is toggled off.
@@ -1403,6 +1445,7 @@ void ColicinEcologyEngine::step(Real dt,
   }
 
   // Inter-region luminal advection (r = 0 -> 1 -> 2 -> stool)
+  last_step_stool_by_strain_.clear();
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto idx = static_cast<size_t>(r);
     const Real surv_f = out_surv_[idx];
@@ -1415,13 +1458,31 @@ void ColicinEcologyEngine::step(Real dt,
         lumen_[static_cast<size_t>(r + 1)][g] += surv_g;
       } else {
         ledger_.stool_exports += surv_g;
+        if (surv_g > 0.0) {
+          last_step_stool_by_strain_.emplace_back(registry_.at(g).strain_id,
+                                                  surv_g);
+        }
       }
     }
   }
 
-  // Canonical-order ledger accumulation
+  // Canonical-order ledger and per-strain death telemetry accumulation
   for (Int r = 0; r < kRegionCount; ++r) {
-    const auto& ro = region_out[static_cast<size_t>(r)];
+    const auto idx = static_cast<size_t>(r);
+    const auto& ro = region_out[idx];
+    region_mucosal_births_[idx] += ro.d_m_births;
+    for (size_t g = 0; g < n_s; ++g) {
+      const Int sid = registry_.at(g).strain_id;
+      if (ro.d_strain_tox[g] > 0.0) {
+        strain_toxin_deaths_[idx][sid] += ro.d_strain_tox[g];
+      }
+      if (ro.d_strain_sos[g] > 0.0) {
+        strain_sos_deaths_[idx][sid] += ro.d_strain_sos[g];
+      }
+      if (ro.d_strain_prophage[g] > 0.0) {
+        strain_prophage_deaths_[idx][sid] += ro.d_strain_prophage[g];
+      }
+    }
     ledger_.mucosal_births += ro.d_m_births;
     ledger_.luminal_births += ro.d_l_births;
     ledger_.mucosal_exit_upscale += ro.d_m_upscale;
@@ -1546,5 +1607,517 @@ uint64_t ColicinEcologyEngine::fingerprint() const noexcept {
   h = hash_real(h, ledger_.purged);
   return h;
 }
+
+Real ColicinEcologyEngine::strain_toxin_deaths(Int r,
+                                               Int strain_id) const noexcept {
+  const auto& m = strain_toxin_deaths_[static_cast<size_t>(r)];
+  const auto it = m.find(strain_id);
+  return (it != m.end()) ? it->second : 0.0;
+}
+
+Real ColicinEcologyEngine::strain_sos_deaths(Int r,
+                                             Int strain_id) const noexcept {
+  const auto& m = strain_sos_deaths_[static_cast<size_t>(r)];
+  const auto it = m.find(strain_id);
+  return (it != m.end()) ? it->second : 0.0;
+}
+
+Real ColicinEcologyEngine::strain_prophage_deaths(
+    Int r, Int strain_id) const noexcept {
+  const auto& m = strain_prophage_deaths_[static_cast<size_t>(r)];
+  const auto it = m.find(strain_id);
+  return (it != m.end()) ? it->second : 0.0;
+}
+
+#ifdef GUTIBM_HDF5
+namespace {
+
+void write_strain_death_map(hid_t fid, const std::string& base,
+                            const std::map<Int, Real>& m) {
+  std::vector<int64_t> ids;
+  std::vector<double> vals;
+  ids.reserve(m.size());
+  vals.reserve(m.size());
+  for (const auto& [sid, cnt] : m) {
+    ids.push_back(static_cast<int64_t>(sid));
+    vals.push_back(cnt);
+  }
+  h5::write_vec(fid, (base + "_ids").c_str(), H5T_NATIVE_INT64, ids);
+  h5::write_vec(fid, (base + "_vals").c_str(), H5T_NATIVE_DOUBLE, vals);
+}
+
+std::map<Int, Real> read_strain_death_map(hid_t fid, const std::string& base) {
+  std::map<Int, Real> out;
+  const std::string id_path = base + "_ids";
+  if (H5Lexists(fid, id_path.c_str(), H5P_DEFAULT) <= 0) {
+    return out;
+  }
+  const auto ids = h5::read_vec<int64_t>(fid, id_path.c_str(), H5T_NATIVE_INT64);
+  const auto vals =
+      h5::read_vec<double>(fid, (base + "_vals").c_str(), H5T_NATIVE_DOUBLE);
+  if (ids.size() != vals.size()) {
+    throw HDF5Error("ecology checkpoint strain death map size mismatch: " + base);
+  }
+  for (size_t i = 0; i < ids.size(); ++i) {
+    out[static_cast<Int>(ids[i])] = vals[i];
+  }
+  return out;
+}
+
+void write_registry_table(hid_t fid, const std::string& grp,
+                          const StrainRegistry& reg) {
+  h5::make_group(fid, grp);
+  auto p = [&](const char* leaf) { return grp + "/" + leaf; };
+  const auto& strains = reg.strains();
+  const size_t n = strains.size();
+  h5::write_scalar_i64(fid, p("n_strains").c_str(), static_cast<int64_t>(n));
+  std::vector<int64_t> sids(n);
+  std::vector<std::string> names(n);
+  std::vector<int64_t> origins(n);
+  std::vector<int64_t> parents(n);
+  std::vector<double> arrival_days(n);
+  std::vector<std::string> phylogroups(n);
+  std::vector<int64_t> guild_ids(n);
+  std::vector<double> mu_bias(n * kRegionCount);
+  std::vector<double> attach_bias(n * kRegionCount);
+  std::vector<int64_t> phenotypes(n);
+  std::vector<int64_t> receptors(n);
+  std::vector<int64_t> immune(n);
+  std::vector<double> tox_aff(n);
+  std::vector<double> plasmid_cost(n);
+  std::vector<double> resistance_cost(n);
+  std::vector<int64_t> sos_flag(n);
+  std::vector<int64_t> lysogen_flag(n);
+  for (size_t i = 0; i < n; ++i) {
+    const auto& s = strains[i];
+    sids[i] = static_cast<int64_t>(s.strain_id);
+    names[i] = s.name;
+    origins[i] = static_cast<int64_t>(s.origin);
+    parents[i] = static_cast<int64_t>(s.parent_id);
+    arrival_days[i] = s.arrival_day;
+    phylogroups[i] = s.phylogroup;
+    guild_ids[i] = static_cast<int64_t>(s.guild_id);
+    for (Int r = 0; r < kRegionCount; ++r) {
+      mu_bias[i * kRegionCount + static_cast<size_t>(r)] =
+          s.regional_mu_bias[static_cast<size_t>(r)];
+      attach_bias[i * kRegionCount + static_cast<size_t>(r)] =
+          s.regional_attach_bias[static_cast<size_t>(r)];
+    }
+    phenotypes[i] = static_cast<int64_t>(s.phenotype);
+    receptors[i] = static_cast<int64_t>(s.target_receptor);
+    immune[i] = s.is_immune ? 1 : 0;
+    tox_aff[i] = s.toxin_affinity;
+    plasmid_cost[i] = s.plasmid_cost;
+    resistance_cost[i] = s.resistance_cost;
+    sos_flag[i] = s.sos_lysis_enabled ? 1 : 0;
+    lysogen_flag[i] = s.is_lysogen ? 1 : 0;
+  }
+  h5::write_vec(fid, p("strain_id").c_str(), H5T_NATIVE_INT64, sids);
+  h5::write_str_vec(fid, p("name").c_str(), names);
+  h5::write_vec(fid, p("origin").c_str(), H5T_NATIVE_INT64, origins);
+  h5::write_vec(fid, p("parent_id").c_str(), H5T_NATIVE_INT64, parents);
+  h5::write_vec(fid, p("arrival_day").c_str(), H5T_NATIVE_DOUBLE, arrival_days);
+  h5::write_str_vec(fid, p("phylogroup").c_str(), phylogroups);
+  h5::write_vec(fid, p("guild_id").c_str(), H5T_NATIVE_INT64, guild_ids);
+  h5::write_vec(fid, p("regional_mu_bias").c_str(), H5T_NATIVE_DOUBLE, mu_bias);
+  h5::write_vec(fid, p("regional_attach_bias").c_str(), H5T_NATIVE_DOUBLE,
+                attach_bias);
+  h5::write_vec(fid, p("phenotype").c_str(), H5T_NATIVE_INT64, phenotypes);
+  h5::write_vec(fid, p("target_receptor").c_str(), H5T_NATIVE_INT64, receptors);
+  h5::write_vec(fid, p("is_immune").c_str(), H5T_NATIVE_INT64, immune);
+  h5::write_vec(fid, p("toxin_affinity").c_str(), H5T_NATIVE_DOUBLE, tox_aff);
+  h5::write_vec(fid, p("plasmid_cost").c_str(), H5T_NATIVE_DOUBLE,
+                plasmid_cost);
+  h5::write_vec(fid, p("resistance_cost").c_str(), H5T_NATIVE_DOUBLE,
+                resistance_cost);
+  h5::write_vec(fid, p("sos_lysis_enabled").c_str(), H5T_NATIVE_INT64,
+                sos_flag);
+  h5::write_vec(fid, p("is_lysogen").c_str(), H5T_NATIVE_INT64, lysogen_flag);
+
+  std::vector<int64_t> hist_ids;
+  std::vector<int64_t> hist_origins;
+  std::vector<int64_t> hist_phenos;
+  std::vector<std::string> hist_names;
+  hist_ids.reserve(reg.all_origins().size());
+  for (const auto& [sid, orig] : reg.all_origins()) {
+    hist_ids.push_back(static_cast<int64_t>(sid));
+    hist_origins.push_back(static_cast<int64_t>(orig));
+    const auto pit = reg.all_phenotypes().find(sid);
+    hist_phenos.push_back(static_cast<int64_t>(
+        pit != reg.all_phenotypes().end() ? pit->second
+                                          : ColicinPhenotype::Neutral));
+    const auto nit = reg.all_names().find(sid);
+    hist_names.push_back(nit != reg.all_names().end() ? nit->second : "");
+  }
+  h5::write_vec(fid, p("hist_strain_ids").c_str(), H5T_NATIVE_INT64, hist_ids);
+  h5::write_vec(fid, p("hist_origins").c_str(), H5T_NATIVE_INT64, hist_origins);
+  h5::write_vec(fid, p("hist_phenotypes").c_str(), H5T_NATIVE_INT64,
+                hist_phenos);
+  h5::write_str_vec(fid, p("hist_names").c_str(), hist_names);
+}
+
+void read_registry_table(hid_t fid, const std::string& grp, Int next_strain_id,
+                         StrainRegistry& reg) {
+  auto p = [&](const char* leaf) { return grp + "/" + leaf; };
+  const int64_t n64 = h5::read_scalar_i64(fid, p("n_strains").c_str());
+  if (n64 < 0) {
+    throw HDF5Error("negative strain count in ecology checkpoint");
+  }
+  const auto n = static_cast<size_t>(n64);
+  const auto sids =
+      h5::read_vec<int64_t>(fid, p("strain_id").c_str(), H5T_NATIVE_INT64);
+  const auto names = h5::read_str_vec(fid, p("name").c_str());
+  const auto origins =
+      h5::read_vec<int64_t>(fid, p("origin").c_str(), H5T_NATIVE_INT64);
+  const auto parents =
+      h5::read_vec<int64_t>(fid, p("parent_id").c_str(), H5T_NATIVE_INT64);
+  const auto arrival_days =
+      h5::read_vec<double>(fid, p("arrival_day").c_str(), H5T_NATIVE_DOUBLE);
+  const auto phylogroups = h5::read_str_vec(fid, p("phylogroup").c_str());
+  const auto guild_ids =
+      h5::read_vec<int64_t>(fid, p("guild_id").c_str(), H5T_NATIVE_INT64);
+  const auto mu_bias = h5::read_vec<double>(
+      fid, p("regional_mu_bias").c_str(), H5T_NATIVE_DOUBLE);
+  const auto attach_bias = h5::read_vec<double>(
+      fid, p("regional_attach_bias").c_str(), H5T_NATIVE_DOUBLE);
+  const auto phenotypes =
+      h5::read_vec<int64_t>(fid, p("phenotype").c_str(), H5T_NATIVE_INT64);
+  const auto receptors = h5::read_vec<int64_t>(
+      fid, p("target_receptor").c_str(), H5T_NATIVE_INT64);
+  const auto immune =
+      h5::read_vec<int64_t>(fid, p("is_immune").c_str(), H5T_NATIVE_INT64);
+  const auto tox_aff =
+      h5::read_vec<double>(fid, p("toxin_affinity").c_str(), H5T_NATIVE_DOUBLE);
+  const auto plasmid_cost =
+      h5::read_vec<double>(fid, p("plasmid_cost").c_str(), H5T_NATIVE_DOUBLE);
+  const auto resistance_cost = h5::read_vec<double>(
+      fid, p("resistance_cost").c_str(), H5T_NATIVE_DOUBLE);
+  const auto sos_flag = h5::read_vec<int64_t>(
+      fid, p("sos_lysis_enabled").c_str(), H5T_NATIVE_INT64);
+  const auto lysogen_flag =
+      h5::read_vec<int64_t>(fid, p("is_lysogen").c_str(), H5T_NATIVE_INT64);
+
+  if (sids.size() != n || names.size() != n || origins.size() != n ||
+      parents.size() != n || arrival_days.size() != n ||
+      phylogroups.size() != n || guild_ids.size() != n ||
+      mu_bias.size() != n * kRegionCount ||
+      attach_bias.size() != n * kRegionCount || phenotypes.size() != n ||
+      receptors.size() != n || immune.size() != n || tox_aff.size() != n ||
+      plasmid_cost.size() != n || resistance_cost.size() != n ||
+      sos_flag.size() != n || lysogen_flag.size() != n) {
+    throw HDF5Error("ecology checkpoint strain_registry_table size mismatch");
+  }
+
+  std::vector<StrainSpecV2> strains(n);
+  for (size_t i = 0; i < n; ++i) {
+    StrainSpecV2& s = strains[i];
+    s.strain_id = static_cast<Int>(sids[i]);
+    s.name = names[i];
+    s.origin = static_cast<StrainOrigin>(origins[i]);
+    s.parent_id = static_cast<Int>(parents[i]);
+    s.arrival_day = arrival_days[i];
+    s.phylogroup = phylogroups[i];
+    s.guild_id = static_cast<Int>(guild_ids[i]);
+    for (Int r = 0; r < kRegionCount; ++r) {
+      s.regional_mu_bias[static_cast<size_t>(r)] =
+          mu_bias[i * kRegionCount + static_cast<size_t>(r)];
+      s.regional_attach_bias[static_cast<size_t>(r)] =
+          attach_bias[i * kRegionCount + static_cast<size_t>(r)];
+    }
+    s.phenotype = static_cast<ColicinPhenotype>(phenotypes[i]);
+    s.target_receptor = static_cast<ColicinReceptor>(receptors[i]);
+    s.is_immune = (immune[i] != 0);
+    s.toxin_affinity = tox_aff[i];
+    s.plasmid_cost = plasmid_cost[i];
+    s.resistance_cost = resistance_cost[i];
+    s.sos_lysis_enabled = (sos_flag[i] != 0);
+    s.is_lysogen = (lysogen_flag[i] != 0);
+  }
+
+  std::map<Int, StrainOrigin> all_origins;
+  std::map<Int, ColicinPhenotype> all_phenos;
+  std::map<Int, std::string> all_names;
+  if (H5Lexists(fid, p("hist_strain_ids").c_str(), H5P_DEFAULT) > 0) {
+    const auto hids = h5::read_vec<int64_t>(fid, p("hist_strain_ids").c_str(),
+                                            H5T_NATIVE_INT64);
+    const auto horig = h5::read_vec<int64_t>(fid, p("hist_origins").c_str(),
+                                             H5T_NATIVE_INT64);
+    const auto hphen = h5::read_vec<int64_t>(fid, p("hist_phenotypes").c_str(),
+                                             H5T_NATIVE_INT64);
+    const auto hnam = h5::read_str_vec(fid, p("hist_names").c_str());
+    if (hids.size() == horig.size() && hids.size() == hphen.size() &&
+        hids.size() == hnam.size()) {
+      for (size_t i = 0; i < hids.size(); ++i) {
+        const auto sid = static_cast<Int>(hids[i]);
+        all_origins[sid] = static_cast<StrainOrigin>(horig[i]);
+        all_phenos[sid] = static_cast<ColicinPhenotype>(hphen[i]);
+        all_names[sid] = hnam[i];
+      }
+    }
+  }
+  reg.restore(std::move(strains), std::move(all_origins), std::move(all_phenos),
+              std::move(all_names), next_strain_id);
+}
+
+}  // namespace
+
+void ColicinEcologyEngine::write_state(hid_t fid,
+                                       const std::string& prefix) const {
+  h5::make_group(fid, prefix);
+  auto p = [&](const char* leaf) { return prefix + "/" + leaf; };
+
+  h5::write_scalar_i64(fid, p("enabled").c_str(), 1);
+  h5::write_scalar_f64(fid, p("time_s").c_str(), time_s_);
+  h5::write_scalar_i64(fid, p("step_count").c_str(),
+                       static_cast<int64_t>(step_count_));
+  h5::write_scalar_f64(fid, p("host_load_scale").c_str(), host_load_scale_);
+  h5::write_scalar_i64(fid, p("post_purge_f_ecoli_applied").c_str(),
+                       post_purge_f_ecoli_applied_ ? 1 : 0);
+  h5::write_scalar_i64(fid, p("next_strain_id").c_str(),
+                       static_cast<int64_t>(registry_.next_strain_id()));
+
+  std::vector<double> ou_shared(env_shared_.begin(), env_shared_.end());
+  std::vector<double> ou_guild(kRegionCount * kEcologyGuildCount, 0.0);
+  std::vector<double> lumen_tox(kRegionCount * kColicinReceptorCount, 0.0);
+  std::vector<double> f_ecoli_v(region_f_ecoli_.begin(), region_f_ecoli_.end());
+  std::vector<double> exit_v(exit_scale_.begin(), exit_scale_.end());
+  std::vector<int64_t> active_p(kRegionCount, 0);
+  std::vector<double> reg_births(region_mucosal_births_.begin(),
+                                 region_mucosal_births_.end());
+  std::vector<double> shed_r(last_shed_rate_.begin(), last_shed_rate_.end());
+  std::vector<double> kill_r(last_colicin_kill_rate_.begin(),
+                             last_colicin_kill_rate_.end());
+  std::vector<double> sos_r(last_sos_lysis_rate_.begin(),
+                            last_sos_lysis_rate_.end());
+  std::vector<double> mu_r(last_mean_mu_.begin(), last_mean_mu_.end());
+
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    active_p[idx] = static_cast<int64_t>(active_patch_counts_[idx]);
+    for (int g = 0; g < kEcologyGuildCount; ++g) {
+      ou_guild[idx * kEcologyGuildCount + static_cast<size_t>(g)] =
+          env_guild_[idx][static_cast<size_t>(g)];
+    }
+    for (int k = 0; k < kColicinReceptorCount; ++k) {
+      lumen_tox[idx * kColicinReceptorCount + static_cast<size_t>(k)] =
+          lumen_toxin_[idx][static_cast<size_t>(k)];
+    }
+  }
+  h5::write_vec(fid, p("ou_shared").c_str(), H5T_NATIVE_DOUBLE, ou_shared);
+  h5::write_vec(fid, p("ou_guild").c_str(), H5T_NATIVE_DOUBLE, ou_guild);
+  h5::write_vec(fid, p("lumen_toxin").c_str(), H5T_NATIVE_DOUBLE, lumen_tox);
+  h5::write_vec(fid, p("region_f_ecoli").c_str(), H5T_NATIVE_DOUBLE, f_ecoli_v);
+  h5::write_vec(fid, p("exit_scale").c_str(), H5T_NATIVE_DOUBLE, exit_v);
+  h5::write_vec(fid, p("active_patch_counts").c_str(), H5T_NATIVE_INT64,
+                active_p);
+  h5::write_vec(fid, p("region_mucosal_births").c_str(), H5T_NATIVE_DOUBLE,
+                reg_births);
+  h5::write_vec(fid, p("last_shed_rate").c_str(), H5T_NATIVE_DOUBLE, shed_r);
+  h5::write_vec(fid, p("last_colicin_kill_rate").c_str(), H5T_NATIVE_DOUBLE,
+                kill_r);
+  h5::write_vec(fid, p("last_sos_lysis_rate").c_str(), H5T_NATIVE_DOUBLE,
+                sos_r);
+  h5::write_vec(fid, p("last_mean_mu").c_str(), H5T_NATIVE_DOUBLE, mu_r);
+
+  h5::write_scalar_f64(fid, p("ledger_initial_cells").c_str(),
+                       ledger_.initial_cells);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_births").c_str(),
+                       ledger_.mucosal_births);
+  h5::write_scalar_f64(fid, p("ledger_luminal_births").c_str(),
+                       ledger_.luminal_births);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_exit_upscale").c_str(),
+                       ledger_.mucosal_exit_upscale);
+  h5::write_scalar_f64(fid, p("ledger_luminal_immigrations").c_str(),
+                       ledger_.luminal_immigrations);
+  h5::write_scalar_f64(fid, p("ledger_stool_exports").c_str(),
+                       ledger_.stool_exports);
+  h5::write_scalar_f64(fid, p("ledger_luminal_transfer_deaths").c_str(),
+                       ledger_.luminal_transfer_deaths);
+  h5::write_scalar_f64(fid, p("ledger_luminal_toxin_deaths").c_str(),
+                       ledger_.luminal_toxin_deaths);
+  h5::write_scalar_f64(fid, p("ledger_luminal_sos_deaths").c_str(),
+                       ledger_.luminal_sos_deaths);
+  h5::write_scalar_f64(fid, p("ledger_luminal_prophage_deaths").c_str(),
+                       ledger_.luminal_prophage_deaths);
+  h5::write_scalar_f64(fid, p("ledger_luminal_extinction_deaths").c_str(),
+                       ledger_.luminal_extinction_deaths);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_toxin_deaths").c_str(),
+                       ledger_.mucosal_toxin_deaths);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_sos_deaths").c_str(),
+                       ledger_.mucosal_sos_deaths);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_prophage_deaths").c_str(),
+                       ledger_.mucosal_prophage_deaths);
+  h5::write_scalar_f64(fid, p("ledger_mucosal_other_deaths").c_str(),
+                       ledger_.mucosal_other_deaths);
+  h5::write_scalar_f64(fid, p("ledger_purged").c_str(), ledger_.purged);
+  h5::write_scalar_i64(fid, p("ledger_mutation_conversions").c_str(),
+                       static_cast<int64_t>(ledger_.mutation_conversions));
+  h5::write_scalar_f64(fid, p("ledger_colicin_release_lyses_mucosal").c_str(),
+                       ledger_.colicin_release_lyses_mucosal);
+  h5::write_scalar_f64(fid, p("ledger_colicin_release_lyses_luminal").c_str(),
+                       ledger_.colicin_release_lyses_luminal);
+
+  write_registry_table(fid, prefix + "/strain_registry_table", registry_);
+
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    const std::string rs = std::to_string(r);
+    h5::write_vec(fid, (prefix + "/patches_r" + rs).c_str(), H5T_NATIVE_DOUBLE,
+                  patches_[idx]);
+    h5::write_vec(fid, (prefix + "/lumen_r" + rs).c_str(), H5T_NATIVE_DOUBLE,
+                  lumen_[idx]);
+    write_strain_death_map(fid, prefix + "/strain_toxin_deaths_r" + rs,
+                           strain_toxin_deaths_[idx]);
+    write_strain_death_map(fid, prefix + "/strain_sos_deaths_r" + rs,
+                           strain_sos_deaths_[idx]);
+    write_strain_death_map(fid, prefix + "/strain_prophage_deaths_r" + rs,
+                           strain_prophage_deaths_[idx]);
+  }
+}
+
+void ColicinEcologyEngine::read_state(hid_t fid, const std::string& prefix) {
+  auto p = [&](const char* leaf) { return prefix + "/" + leaf; };
+  if (h5::read_scalar_i64(fid, p("enabled").c_str()) == 0) {
+    throw HDF5Error("ecology checkpoint group is disabled");
+  }
+
+  time_s_ = h5::read_scalar_f64(fid, p("time_s").c_str());
+  step_count_ =
+      static_cast<Int>(h5::read_scalar_i64(fid, p("step_count").c_str()));
+  host_load_scale_ = h5::read_scalar_f64(fid, p("host_load_scale").c_str());
+  post_purge_f_ecoli_applied_ =
+      h5::read_scalar_i64(fid, p("post_purge_f_ecoli_applied").c_str()) != 0;
+  const auto next_sid =
+      static_cast<Int>(h5::read_scalar_i64(fid, p("next_strain_id").c_str()));
+
+  const auto ou_shared =
+      h5::read_vec<double>(fid, p("ou_shared").c_str(), H5T_NATIVE_DOUBLE);
+  const auto ou_guild =
+      h5::read_vec<double>(fid, p("ou_guild").c_str(), H5T_NATIVE_DOUBLE);
+  const auto lumen_tox =
+      h5::read_vec<double>(fid, p("lumen_toxin").c_str(), H5T_NATIVE_DOUBLE);
+  const auto f_ecoli_v =
+      h5::read_vec<double>(fid, p("region_f_ecoli").c_str(), H5T_NATIVE_DOUBLE);
+  const auto exit_v =
+      h5::read_vec<double>(fid, p("exit_scale").c_str(), H5T_NATIVE_DOUBLE);
+  const auto active_p = h5::read_vec<int64_t>(
+      fid, p("active_patch_counts").c_str(), H5T_NATIVE_INT64);
+  const auto reg_births = h5::read_vec<double>(
+      fid, p("region_mucosal_births").c_str(), H5T_NATIVE_DOUBLE);
+  const auto shed_r =
+      h5::read_vec<double>(fid, p("last_shed_rate").c_str(), H5T_NATIVE_DOUBLE);
+  const auto kill_r = h5::read_vec<double>(
+      fid, p("last_colicin_kill_rate").c_str(), H5T_NATIVE_DOUBLE);
+  const auto sos_r = h5::read_vec<double>(
+      fid, p("last_sos_lysis_rate").c_str(), H5T_NATIVE_DOUBLE);
+  const auto mu_r =
+      h5::read_vec<double>(fid, p("last_mean_mu").c_str(), H5T_NATIVE_DOUBLE);
+
+  if (ou_shared.size() != kRegionCount ||
+      ou_guild.size() != kRegionCount * kEcologyGuildCount ||
+      lumen_tox.size() != kRegionCount * kColicinReceptorCount ||
+      f_ecoli_v.size() != kRegionCount || exit_v.size() != kRegionCount ||
+      active_p.size() != kRegionCount || reg_births.size() != kRegionCount ||
+      shed_r.size() != kRegionCount || kill_r.size() != kRegionCount ||
+      sos_r.size() != kRegionCount || mu_r.size() != kRegionCount) {
+    throw HDF5Error("ecology checkpoint regional vector size mismatch");
+  }
+
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    env_shared_[idx] = ou_shared[idx];
+    for (int g = 0; g < kEcologyGuildCount; ++g) {
+      env_guild_[idx][static_cast<size_t>(g)] =
+          ou_guild[idx * kEcologyGuildCount + static_cast<size_t>(g)];
+    }
+    for (int k = 0; k < kColicinReceptorCount; ++k) {
+      lumen_toxin_[idx][static_cast<size_t>(k)] =
+          lumen_tox[idx * kColicinReceptorCount + static_cast<size_t>(k)];
+    }
+    region_f_ecoli_[idx] = f_ecoli_v[idx];
+    exit_scale_[idx] = exit_v[idx];
+    active_patch_counts_[idx] = static_cast<Int>(active_p[idx]);
+    region_mucosal_births_[idx] = reg_births[idx];
+    last_shed_rate_[idx] = shed_r[idx];
+    last_colicin_kill_rate_[idx] = kill_r[idx];
+    last_sos_lysis_rate_[idx] = sos_r[idx];
+    last_mean_mu_[idx] = mu_r[idx];
+
+    lumen_K_[idx] = vol_L_[idx] *
+                    resolve_region_lumen_ecoli_cap_per_L(cfg_->layer3,
+                                                         regions_cfg_[idx]) *
+                    std::max<Real>(cfg_->layer3.eco_lumen_bloom_density_scale,
+                                   1.0e-6) *
+                    host_load_scale_;
+    for (int g = 0; g < kEcologyGuildCount; ++g) {
+      guild_K_[idx][static_cast<size_t>(g)] =
+          lumen_K_[idx] * guild_weights_[idx][static_cast<size_t>(g)];
+    }
+  }
+
+  ledger_ = {};
+  ledger_.initial_cells =
+      h5::read_scalar_f64(fid, p("ledger_initial_cells").c_str());
+  ledger_.mucosal_births =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_births").c_str());
+  ledger_.luminal_births =
+      h5::read_scalar_f64(fid, p("ledger_luminal_births").c_str());
+  ledger_.mucosal_exit_upscale =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_exit_upscale").c_str());
+  ledger_.luminal_immigrations =
+      h5::read_scalar_f64(fid, p("ledger_luminal_immigrations").c_str());
+  ledger_.stool_exports =
+      h5::read_scalar_f64(fid, p("ledger_stool_exports").c_str());
+  ledger_.luminal_transfer_deaths =
+      h5::read_scalar_f64(fid, p("ledger_luminal_transfer_deaths").c_str());
+  ledger_.luminal_toxin_deaths =
+      h5::read_scalar_f64(fid, p("ledger_luminal_toxin_deaths").c_str());
+  ledger_.luminal_sos_deaths =
+      h5::read_scalar_f64(fid, p("ledger_luminal_sos_deaths").c_str());
+  ledger_.luminal_prophage_deaths =
+      h5::read_scalar_f64(fid, p("ledger_luminal_prophage_deaths").c_str());
+  ledger_.luminal_extinction_deaths =
+      h5::read_scalar_f64(fid, p("ledger_luminal_extinction_deaths").c_str());
+  ledger_.mucosal_toxin_deaths =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_toxin_deaths").c_str());
+  ledger_.mucosal_sos_deaths =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_sos_deaths").c_str());
+  ledger_.mucosal_prophage_deaths =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_prophage_deaths").c_str());
+  ledger_.mucosal_other_deaths =
+      h5::read_scalar_f64(fid, p("ledger_mucosal_other_deaths").c_str());
+  ledger_.purged = h5::read_scalar_f64(fid, p("ledger_purged").c_str());
+  ledger_.mutation_conversions = static_cast<Int>(
+      h5::read_scalar_i64(fid, p("ledger_mutation_conversions").c_str()));
+  ledger_.colicin_release_lyses_mucosal = h5::read_scalar_f64(
+      fid, p("ledger_colicin_release_lyses_mucosal").c_str());
+  ledger_.colicin_release_lyses_luminal = h5::read_scalar_f64(
+      fid, p("ledger_colicin_release_lyses_luminal").c_str());
+
+  read_registry_table(fid, prefix + "/strain_registry_table", next_sid,
+                      registry_);
+  const size_t n_s = registry_.size();
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    const std::string rs = std::to_string(r);
+    patches_[idx] = h5::read_vec<double>(fid, (prefix + "/patches_r" + rs).c_str(),
+                                         H5T_NATIVE_DOUBLE);
+    lumen_[idx] = h5::read_vec<double>(fid, (prefix + "/lumen_r" + rs).c_str(),
+                                       H5T_NATIVE_DOUBLE);
+    if (patches_[idx].size() != static_cast<size_t>(n_patches_) * n_s ||
+        lumen_[idx].size() != n_s) {
+      throw HDF5Error("ecology checkpoint patches/lumen dimension mismatch");
+    }
+    strain_toxin_deaths_[idx] =
+        read_strain_death_map(fid, prefix + "/strain_toxin_deaths_r" + rs);
+    strain_sos_deaths_[idx] =
+        read_strain_death_map(fid, prefix + "/strain_sos_deaths_r" + rs);
+    strain_prophage_deaths_[idx] =
+        read_strain_death_map(fid, prefix + "/strain_prophage_deaths_r" + rs);
+  }
+  last_step_stool_by_strain_.clear();
+  rebuild_traits();
+}
+#endif  // GUTIBM_HDF5
 
 }  // namespace gutibm

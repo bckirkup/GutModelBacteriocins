@@ -122,6 +122,34 @@ inline void write_scalar_f64(hid_t fid, const char* name, double v) {
   H5Sclose(space);
 }
 
+inline void write_scalar_str(hid_t fid, const char* name, std::string_view v) {
+  hid_t type = H5Tcopy(H5T_C_S1);
+  const size_t sz = std::max<size_t>(1, v.size());
+  H5Tset_size(type, sz);
+  H5Tset_strpad(type, H5T_STR_NULLPAD);
+  hid_t space = H5Screate(H5S_SCALAR);
+  hid_t ds = H5Dcreate2(fid, name, type, space, H5P_DEFAULT, H5P_DEFAULT,
+                        H5P_DEFAULT);
+  if (ds < 0) {
+    H5Sclose(space);
+    H5Tclose(type);
+    throw HDF5Error(std::string("checkpoint write failed: ") + name);
+  }
+  std::string buf(sz, '\0');
+  if (!v.empty()) {
+    std::copy_n(v.data(), v.size(), buf.data());
+  }
+  if (H5Dwrite(ds, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data()) < 0) {
+    H5Dclose(ds);
+    H5Sclose(space);
+    H5Tclose(type);
+    throw HDF5Error(std::string("checkpoint write failed: ") + name);
+  }
+  H5Dclose(ds);
+  H5Sclose(space);
+  H5Tclose(type);
+}
+
 template <typename T>
 void write_vec(hid_t fid, const char* name, hid_t type,
                const std::vector<T>& v) {
@@ -208,6 +236,62 @@ inline double read_scalar_f64_opt(hid_t fid, const std::string& name,
     return fallback;
   }
   return read_scalar_f64(fid, name.c_str());
+}
+
+inline std::string read_scalar_str(hid_t fid, const char* name) {
+  hid_t ds = H5Dopen2(fid, name, H5P_DEFAULT);
+  if (ds < 0) {
+    throw HDF5Error(std::string("checkpoint missing dataset: ") + name);
+  }
+  hid_t ftype = H5Dget_type(ds);
+  if (ftype < 0) {
+    H5Dclose(ds);
+    throw HDF5Error(std::string("checkpoint cannot inspect string type: ") +
+                    name);
+  }
+  std::string out;
+  if (H5Tis_variable_str(ftype) > 0) {
+    char* raw = nullptr;
+    hid_t mtype = H5Tcopy(H5T_C_S1);
+    H5Tset_size(mtype, H5T_VARIABLE);
+    if (H5Dread(ds, mtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, &raw) < 0) {
+      H5Tclose(mtype);
+      H5Tclose(ftype);
+      H5Dclose(ds);
+      throw HDF5Error(std::string("checkpoint failed reading string: ") + name);
+    }
+    if (raw != nullptr) {
+      out = raw;
+      H5free_memory(raw);
+    }
+    H5Tclose(mtype);
+  } else {
+    const size_t sz = H5Tget_size(ftype);
+    std::string buf(sz, '\0');
+    hid_t mtype = H5Tcopy(H5T_C_S1);
+    H5Tset_size(mtype, sz);
+    if (sz > 0 &&
+        H5Dread(ds, mtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data()) < 0) {
+      H5Tclose(mtype);
+      H5Tclose(ftype);
+      H5Dclose(ds);
+      throw HDF5Error(std::string("checkpoint failed reading string: ") + name);
+    }
+    const auto nul = buf.find('\0');
+    out = (nul == std::string::npos) ? buf : buf.substr(0, nul);
+    H5Tclose(mtype);
+  }
+  H5Tclose(ftype);
+  H5Dclose(ds);
+  return out;
+}
+
+inline std::string read_scalar_str_opt(hid_t fid, const std::string& name,
+                                       const std::string& fallback) {
+  if (H5Lexists(fid, name.c_str(), H5P_DEFAULT) <= 0) {
+    return fallback;
+  }
+  return read_scalar_str(fid, name.c_str());
 }
 
 template <typename T>

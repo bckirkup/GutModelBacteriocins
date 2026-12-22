@@ -38,7 +38,14 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
+
+#ifdef GUTIBM_HDF5
+extern "C" {
+#include <hdf5.h>
+}
+#endif
 
 namespace gutibm {
 
@@ -147,14 +154,35 @@ class StrainRegistry {
   [[nodiscard]] const std::map<Int, StrainOrigin>& all_origins() const noexcept {
     return all_origins_;
   }
+  [[nodiscard]] const std::map<Int, ColicinPhenotype>& all_phenotypes()
+      const noexcept {
+    return all_phenotypes_;
+  }
+  [[nodiscard]] const std::map<Int, std::string>& all_names() const noexcept {
+    return all_names_;
+  }
+  [[nodiscard]] std::optional<ColicinPhenotype> phenotype_of(
+      Int strain_id) const noexcept {
+    const auto it = all_phenotypes_.find(strain_id);
+    if (it == all_phenotypes_.end()) return std::nullopt;
+    return it->second;
+  }
   [[nodiscard]] Int next_strain_id() const noexcept { return next_strain_id_; }
 
   // Retain only indices in `keep` (strictly ascending), preserving lineage IDs.
   void retain_indices(const std::vector<size_t>& keep);
 
+  // Restore full registry state from a format_version=4 checkpoint.
+  void restore(std::vector<StrainSpecV2> strains,
+               std::map<Int, StrainOrigin> all_origins,
+               std::map<Int, ColicinPhenotype> all_phenotypes,
+               std::map<Int, std::string> all_names, Int next_strain_id);
+
  private:
   std::vector<StrainSpecV2> strains_;
   std::map<Int, StrainOrigin> all_origins_;
+  std::map<Int, ColicinPhenotype> all_phenotypes_;
+  std::map<Int, std::string> all_names_;
   Int next_strain_id_ = 0;
 };
 
@@ -281,6 +309,37 @@ class ColicinEcologyEngine {
   [[nodiscard]] Int region_active_patches(Int r) const noexcept {
     return active_patch_counts_[static_cast<size_t>(r)];
   }
+  [[nodiscard]] Real region_inner_mucus_fraction(Int r) const noexcept {
+    return region_inner_frac_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] Real region_mucosal_births(Int r) const noexcept {
+    return region_mucosal_births_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] const std::vector<std::pair<Int, Real>>&
+  last_step_stool_by_strain() const noexcept {
+    return last_step_stool_by_strain_;
+  }
+  [[nodiscard]] Real strain_toxin_deaths(Int r, Int strain_id) const noexcept;
+  [[nodiscard]] Real strain_sos_deaths(Int r, Int strain_id) const noexcept;
+  [[nodiscard]] Real strain_prophage_deaths(Int r,
+                                            Int strain_id) const noexcept;
+  [[nodiscard]] const std::map<Int, Real>& region_strain_toxin_deaths(
+      Int r) const noexcept {
+    return strain_toxin_deaths_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] const std::map<Int, Real>& region_strain_sos_deaths(
+      Int r) const noexcept {
+    return strain_sos_deaths_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] const std::map<Int, Real>& region_strain_prophage_deaths(
+      Int r) const noexcept {
+    return strain_prophage_deaths_[static_cast<size_t>(r)];
+  }
+
+#ifdef GUTIBM_HDF5
+  void write_state(hid_t fid, const std::string& prefix) const;
+  void read_state(hid_t fid, const std::string& prefix);
+#endif
 
  private:
   struct RegionStepOutput {
@@ -304,6 +363,9 @@ class ColicinEcologyEngine {
     Real d_rel_l = 0.0;
     Real d_shed_cells = 0.0;
     Real mean_mu = 0.0;
+    std::vector<Real> d_strain_tox;
+    std::vector<Real> d_strain_sos;
+    std::vector<Real> d_strain_prophage;
   };
 
   void rebuild_traits();
@@ -364,7 +426,14 @@ class ColicinEcologyEngine {
       app_kd_;
   std::array<Real, kColicinReceptorCount> kill_rates_{};
 
-  // Per-region diagnostics from last step.
+  // Per-region diagnostics & per-strain death telemetry (PR-C2).
+  std::array<Real, kRegionCount> region_inner_frac_{0.25, 0.25, 0.25};
+  std::array<Real, kRegionCount> region_mucosal_births_{0.0, 0.0, 0.0};
+  std::array<std::map<Int, Real>, kRegionCount> strain_toxin_deaths_;
+  std::array<std::map<Int, Real>, kRegionCount> strain_sos_deaths_;
+  std::array<std::map<Int, Real>, kRegionCount> strain_prophage_deaths_;
+  std::vector<std::pair<Int, Real>> last_step_stool_by_strain_;
+
   std::array<Real, kRegionCount> last_shed_rate_{0.0, 0.0, 0.0};
   std::array<Real, kRegionCount> last_colicin_kill_rate_{0.0, 0.0, 0.0};
   std::array<Real, kRegionCount> last_sos_lysis_rate_{0.0, 0.0, 0.0};
