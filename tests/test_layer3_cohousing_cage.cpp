@@ -165,10 +165,11 @@ void test_zero_rate_exact_equivalence() {
   MultiHostCageDriver cage;
   cage.init(cage_cfg);
 
+  std::vector<SimulationConfig> solo_cfgs(3, cage_cfg);
   std::vector<std::unique_ptr<ColonicChain>> solo(3);
   const std::vector<Int> assigned = {0, 2, 1};
   for (size_t h = 0; h < 3; ++h) {
-    SimulationConfig scfg = cage_cfg;
+    SimulationConfig& scfg = solo_cfgs[h];
     scfg.seed = cage_cfg.seed + static_cast<uint64_t>(h);
     scfg.layer3.cohousing_n_hosts = 1;
     scfg.layer3.cohousing_initial_host_strains.clear();
