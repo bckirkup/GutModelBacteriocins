@@ -3454,6 +3454,10 @@ bool apply_layer3_option_b_key(Layer3Config& c,
     c.coprophagy_bolus_cells = parse_positive_config_real(key, val);
     return true;
   }
+  if (sub == "coprophagy_pellet_halflife_h") {
+    c.coprophagy_pellet_halflife_h = parse_positive_config_real(key, val);
+    return true;
+  }
   if (sub == "cohousing_n_hosts") {
     c.cohousing_n_hosts = parse_positive_config_int(key, val);
     return true;

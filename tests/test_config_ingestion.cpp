@@ -1946,11 +1946,13 @@ void test_strain_and_array_keys() {
         "cohousing_n_hosts": 3,
         "cohousing_initial_host_strains": [[0], [2], [1]],
         "coprophagy_transfer_rate_per_day": 0.2,
-        "coprophagy_bolus_cells": 6.0e6
+        "coprophagy_bolus_cells": 6.0e6,
+        "coprophagy_pellet_halflife_h": 6.0
       }
     })";
     const std::string coh_b = R"({
       "layer3": {
+        "coprophagy_pellet_halflife_h": 6.0,
         "coprophagy_bolus_cells": 6.0e6,
         "coprophagy_transfer_rate_per_day": 0.2,
         "cohousing_initial_host_strains": [[0], [2], [1]],
@@ -1959,8 +1961,10 @@ void test_strain_and_array_keys() {
     })";
     const SimulationConfig ca = parse_str(coh_a);
     const SimulationConfig cb = parse_str(coh_b);
-    expect(ca.layer3.cohousing_n_hosts == 3 && cb.layer3.cohousing_n_hosts == 3,
-           "cohousing_n_hosts key-order invariant");
+    expect(ca.layer3.cohousing_n_hosts == 3 && cb.layer3.cohousing_n_hosts == 3 &&
+               std::abs(ca.layer3.coprophagy_pellet_halflife_h - 6.0) < 1e-12 &&
+               std::abs(cb.layer3.coprophagy_pellet_halflife_h - 6.0) < 1e-12,
+           "cohousing_n_hosts and coprophagy_pellet_halflife_h key-order invariant");
     expect(ca.layer3.cohousing_initial_host_strains.size() == 3 &&
                ca.layer3.cohousing_initial_host_strains ==
                    cb.layer3.cohousing_initial_host_strains &&

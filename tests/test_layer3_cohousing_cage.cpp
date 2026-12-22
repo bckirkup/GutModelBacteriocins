@@ -15,7 +15,14 @@
      4. Positive transfer mechanics: an initially absent strain seeded in
         cage-mate j colonizes host i at t > 0 when rate > 0, and stays
         strictly 0.0 when rate == 0.
-     5. Telemetry file outputs (per-host + aggregate + cage_timeseries.csv)
+     5. No resurrection after extinction & discrete cell floor: exponential
+        fresh-pellet clearance empties extinct strain bedding pools to 0.0
+        with zero resurrection thereafter, and sub-single-cell bolus fractions
+        cannot deterministically bypass demographic extinction.
+     6. Fresh-pellet composition tracking: switching a donor's shedding from
+        strain A to strain B shifts both fresh bedding and transferred boluses
+        to strain B within ~4 pellet half-lives.
+     7. Telemetry file outputs (per-host + aggregate + cage_timeseries.csv)
         and strict InputParser::parse() validation & error rejection.
    ----------------------------------------------------------------------- */
 
@@ -378,8 +385,215 @@ void test_positive_transfer_colonization_mechanics() {
         "rate == 0: initially absent cage-mate strains remain strictly 0.0 across all hosts");
 }
 
+void test_no_resurrection_after_extinction_and_discrete_floor() {
+  std::cout << "[5] No resurrection after extinction & discrete cell floor\n";
+
+  // Part 5a: Extinction + >=10 pellet half-lives clearance => 0.0 bedding & zero resurrection
+  {
+    auto cfg = make_col07_test_config(910100, 6.0, 2.0e6, 20.0 * 86400.0);
+    cfg.time.bio_dt = 300.0;  // 5-min steps for fast multi-day decay verification
+    cfg.layer3.ecological_macro_dt_s = 300.0;
+    cfg.layer3.coprophagy_pellet_halflife_h = 12.0;
+
+    MultiHostCageDriver cage;
+    cage.init(cfg);
+
+    // Phase 1: Shed for 6 hours so strain 0 (C) is present in Mouse 0 bedding
+    for (int s = 0; s < 72; ++s) {
+      cage.step(300.0);
+    }
+    const auto& bed0_before = cage.available_stool_by_strain(0);
+    const Real initial_c_bedding =
+        bed0_before.contains(0) ? bed0_before.at(0) : 0.0;
+    check(initial_c_bedding > 1.0e3,
+          "strain C sheds into bedding prior to extinction (" +
+              std::to_string(initial_c_bedding) + " cells)");
+
+    // Phase 2: Extinguish strain 0 (C) across all hosts and pause transfer during
+    // bedding clearance so decay is solely via environmental pellet clearance.
+    const Real purged_c = cage.purge_strain_in_all_hosts(0);
+    check(purged_c > 0.0 && cage.cage_strain_totals()[0] == 0.0,
+          "all hosts purged of strain C with exact zero residual");
+    cage.set_coprophagy_transfer_rate_per_day(0.0);
+
+    // Verify exponential decay at exactly 10 half-lives (5 days = 120 h = 1440 steps)
+    for (int s = 0; s < 1440; ++s) {
+      cage.step(300.0);
+    }
+    const Real after_10hl = cage.available_stool_by_strain(0).contains(0)
+                                ? cage.available_stool_by_strain(0).at(0)
+                                : 0.0;
+    const Real expected_10hl = initial_c_bedding / 1024.0;
+    check(after_10hl <= expected_10hl * 1.01,
+          "bedding C decays by >= 2^10 after 10 half-lives (5 days at 12h)");
+
+    // Continue for another 20 half-lives (total 30 half-lives = 15 days >= 10 HL)
+    // so even a 1e8-cell pool falls below the 1.0-cell floor and clears to exact 0.0
+    for (int s = 0; s < 2880; ++s) {
+      cage.step(300.0);
+    }
+    bool all_c_bedding_zero = true;
+    for (size_t h = 0; h < 3; ++h) {
+      const auto& b = cage.available_stool_by_strain(h);
+      if (b.contains(0) && b.at(0) > 0.0) {
+        all_c_bedding_zero = false;
+      }
+    }
+    check(all_c_bedding_zero,
+          "extinct strain C bedding pool reaches exact 0.0 after pellet clearance");
+    check(cage.ledger().coprophagy_pellet_cleared_cells > 0.0 &&
+              cage.cage_ledger_closed() &&
+              cage.bedding_ledger_rel_err() <= 1.0e-12,
+          "pellet clearance conserves cage and bedding mass balance <= 1e-12");
+
+    // Phase 3: Re-enable aggressive coprophagy (24/day) for 2 days (576 steps)
+    const Int events_before = cage.cum_coprophagy_events();
+    cage.set_coprophagy_transfer_rate_per_day(24.0);
+    for (int s = 0; s < 576; ++s) {
+      cage.step(300.0);
+    }
+    const Int events_after = cage.cum_coprophagy_events();
+    const auto totals_after = cage.cage_strain_totals();
+    const Real c_after = totals_after.contains(0) ? totals_after.at(0) : 0.0;
+    bool bedding_still_zero = true;
+    for (size_t h = 0; h < 3; ++h) {
+      const auto& b = cage.available_stool_by_strain(h);
+      if (b.contains(0) && b.at(0) > 0.0) bedding_still_zero = false;
+    }
+    check(events_after > events_before,
+          "aggressive coprophagy remains active for surviving strains after clearance");
+    check(c_after == 0.0 && bedding_still_zero,
+          "zero resurrection of extinct strain C in any host or bedding pool");
+    check(cage.cage_ledger_closed() && cage.bedding_ledger_rel_err() <= 1.0e-12,
+          "post-extinction active coprophagy maintains exact mass closure <= 1e-12");
+  }
+
+  // Part 5b: Discrete integer cell floor eliminates sub-single-cell fractional ghosts
+  {
+    auto cfg = make_col07_test_config(910200, 48.0, 100.0, 24.0 * 3600.0);
+    cfg.layer3.cohousing_n_hosts = 2;
+    cfg.layer3.cohousing_initial_host_strains = {{1}, {2}};
+    cfg.layer3.coprophagy_pellet_halflife_h = 12.0;
+
+    MultiHostCageDriver cage;
+    cage.init(cfg);
+    // Inject a tiny trace (5 cells) of strain 0 into Host 0 (~5e-8 fraction of 1e8)
+    StrainSpecV2 trace_c;
+    trace_c.strain_id = 0;
+    trace_c.name = "ColE2_Producer_C";
+    trace_c.phenotype = ColicinPhenotype::Producer;
+    trace_c.target_receptor = ColicinReceptor::BtuB;
+    trace_c.is_immune = true;
+    trace_c.toxin_affinity = 0.0;
+    trace_c.sos_lysis_enabled = true;
+    trace_c.is_lysogen = false;
+    cage.immigrate_strain_in_host(0, trace_c, 5.0);
+
+    bool all_transfers_integer = true;
+    Real prev_ing = 0.0;
+    for (int s = 0; s < 360; ++s) {
+      cage.step(60.0);
+      const Real ing = cage.ledger().coprophagy_ingested_cells;
+      const Real delta = ing - prev_ing;
+      if (delta > 0.0 && std::abs(delta - std::round(delta)) > 1.0e-9) {
+        all_transfers_integer = false;
+      }
+      prev_ing = ing;
+    }
+    const auto h1_strains = cage.host_strain_totals(1);
+    const Real h1_c = h1_strains.contains(0) ? h1_strains.at(0) : 0.0;
+    check(cage.cum_coprophagy_events() > 0 && all_transfers_integer,
+          "every coprophagy bolus transfer is an exact discrete integer cell count");
+    check(h1_c == 0.0,
+          "trace ~1e-8 donor strain produces zero fractional-ghost seeding in recipient");
+    check(cage.cage_ledger_closed() && cage.bedding_ledger_rel_err() <= 1.0e-12,
+          "discrete-floor transfers preserve exact cage & bedding conservation <= 1e-12");
+  }
+}
+
+void test_fresh_pellet_composition_tracking() {
+  std::cout << "[6] Fresh-pellet composition tracking across donor shedding switch\n";
+  auto cfg = make_col07_test_config(920100, 0.0, 1.0e6, 6.0 * 86400.0);
+  cfg.time.bio_dt = 300.0;
+  cfg.layer3.ecological_macro_dt_s = 300.0;
+  cfg.layer3.cohousing_n_hosts = 2;
+  // Host 0 starts exclusively with strain A (0 = C); Host 1 starts with strain R (2)
+  cfg.layer3.cohousing_initial_host_strains = {{0}, {2}};
+  cfg.layer3.coprophagy_pellet_halflife_h = 12.0;
+
+  MultiHostCageDriver cage;
+  cage.init(cfg);
+
+  // Phase 1: 24 h shedding of strain A (0) from Host 0
+  for (int s = 0; s < 288; ++s) {
+    cage.step(300.0);
+  }
+  const auto& bed_phase1 = cage.available_stool_by_strain(0);
+  const Real bed_a_p1 = bed_phase1.contains(0) ? bed_phase1.at(0) : 0.0;
+  const Real bed_b_p1 = bed_phase1.contains(1) ? bed_phase1.at(1) : 0.0;
+  check(bed_a_p1 > 1.0e4 && bed_b_p1 == 0.0,
+        "before switch: donor bedding is 100% strain A");
+
+  // Phase 2: Switch Host 0 from strain A (0) to strain B (1 = S)
+  const Real purged_a = cage.purge_strain_in_host(0, 0);
+  StrainSpecV2 strain_b;
+  strain_b.strain_id = 1;
+  strain_b.name = "ColE2_Sensitive_S";
+  strain_b.phenotype = ColicinPhenotype::Sensitive;
+  strain_b.target_receptor = ColicinReceptor::BtuB;
+  strain_b.is_immune = false;
+  strain_b.toxin_affinity = 1.0;
+  strain_b.sos_lysis_enabled = false;
+  strain_b.is_lysogen = false;
+  cage.immigrate_strain_in_host(0, strain_b, 1.0e8);
+  check(purged_a > 0.0 && cage.host_strain_totals(0)[1] >= 1.0e8,
+        "donor host cleanly switched from strain A to strain B");
+
+  // Advance 4 pellet half-lives (48 h = 576 steps at 300 s)
+  for (int s = 0; s < 576; ++s) {
+    cage.step(300.0);
+  }
+  const auto& bed_phase2 = cage.available_stool_by_strain(0);
+  const Real bed_a_p2 = bed_phase2.contains(0) ? bed_phase2.at(0) : 0.0;
+  const Real bed_b_p2 = bed_phase2.contains(1) ? bed_phase2.at(1) : 0.0;
+  const Real fresh_b_frac =
+      (bed_a_p2 + bed_b_p2 > 0.0) ? (bed_b_p2 / (bed_a_p2 + bed_b_p2)) : 0.0;
+  check(fresh_b_frac > 0.90,
+        "within 4 pellet half-lives (48h), donor bedding shifts to >90% fresh strain B (frac=" +
+            std::to_string(fresh_b_frac) + ")");
+
+  // Phase 3: Enable coprophagy and verify the transferred bolus into Host 1 is
+  // predominantly fresh strain B (>90% B, <10% stale A).
+  cage.set_coprophagy_transfer_rate_per_day(24.0);
+  Real bolus_a = 0.0;
+  Real bolus_b = 0.0;
+  bool observed_transfer = false;
+  for (int s = 0; s < 288 && !observed_transfer; ++s) {
+    const auto h1_prev = cage.host_strain_totals(1);
+    const Real prev_a = h1_prev.contains(0) ? h1_prev.at(0) : 0.0;
+    const Real prev_b = h1_prev.contains(1) ? h1_prev.at(1) : 0.0;
+    cage.step(300.0);
+    const auto h1_now = cage.host_strain_totals(1);
+    const Real now_a = h1_now.contains(0) ? h1_now.at(0) : 0.0;
+    const Real now_b = h1_now.contains(1) ? h1_now.at(1) : 0.0;
+    if ((now_a - prev_a) + (now_b - prev_b) > 0.0) {
+      bolus_a = std::max<Real>(0.0, now_a - prev_a);
+      bolus_b = std::max<Real>(0.0, now_b - prev_b);
+      observed_transfer = true;
+    }
+  }
+  const Real bolus_b_frac =
+      (bolus_a + bolus_b > 0.0) ? (bolus_b / (bolus_a + bolus_b)) : 0.0;
+  check(observed_transfer && bolus_b_frac > 0.90,
+        "transferred bolus into recipient reflects >90% fresh strain B (B=" +
+            std::to_string(bolus_b) + ", A=" + std::to_string(bolus_a) +
+            ", frac_B=" + std::to_string(bolus_b_frac) + ")");
+  check(cage.cage_ledger_closed() && cage.bedding_ledger_rel_err() <= 1.0e-12,
+        "fresh-pellet switch preserves exact cage & bedding conservation <= 1e-12");
+}
+
 void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
-  std::cout << "[5] Telemetry outputs & strict InputParser::parse() validation\n";
+  std::cout << "[7] Telemetry outputs & strict InputParser::parse() validation\n";
   const auto ts_path = tmp / "col07_timeseries.csv";
   const auto st_path = tmp / "col07_strain_timeseries.csv";
   const auto pv_path = tmp / "col07_provenance.json";
@@ -409,6 +623,7 @@ void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
         << "    \"cohousing_initial_host_strains\": [[0], [2], [1]],\n"
         << "    \"coprophagy_transfer_rate_per_day\": 48.0,\n"
         << "    \"coprophagy_bolus_cells\": 6e6,\n"
+        << "    \"coprophagy_pellet_halflife_h\": 6.0,\n"
         << "    \"timeseries_file\": \"" << ts_path.string() << "\",\n"
         << "    \"strain_timeseries_file\": \"" << st_path.string() << "\",\n"
         << "    \"provenance_file\": \"" << pv_path.string() << "\"\n"
@@ -428,7 +643,8 @@ void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
             parsed.layer3.cohousing_initial_host_strains[1] == std::vector<Int>{2} &&
             parsed.layer3.cohousing_initial_host_strains[2] == std::vector<Int>{1} &&
             rel_close(parsed.layer3.coprophagy_transfer_rate_per_day, 48.0) &&
-            rel_close(parsed.layer3.coprophagy_bolus_cells, 6.0e6),
+            rel_close(parsed.layer3.coprophagy_bolus_cells, 6.0e6) &&
+            rel_close(parsed.layer3.coprophagy_pellet_halflife_h, 6.0),
         "strict InputParser::parse() binds cohousing_n_hosts, initial_host_strains, and coprophagy params");
 
   MultiHostCageDriver cage;
@@ -506,6 +722,14 @@ void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
       "bad_empty.json",
       "\"cohousing_n_hosts\": 2, \"cohousing_initial_host_strains\": [[0], []]",
       "empty inner host strain list rejected");
+  assert_parse_rejects(
+      "bad_halflife_zero.json",
+      "\"cohousing_n_hosts\": 2, \"coprophagy_pellet_halflife_h\": 0.0",
+      "coprophagy_pellet_halflife_h == 0 rejected");
+  assert_parse_rejects(
+      "bad_halflife_neg.json",
+      "\"cohousing_n_hosts\": 2, \"coprophagy_pellet_halflife_h\": -4.0",
+      "negative coprophagy_pellet_halflife_h rejected");
 
   // 6. Overlapping/aliased derived CSV destinations must fail closed BEFORE truncation
   {
@@ -576,6 +800,83 @@ void test_telemetry_and_strict_parser(const std::filesystem::path& tmp) {
   }
 }
 
+
+#ifdef GUTIBM_HDF5
+void test_checkpoint_resume_parity(const std::filesystem::path& tmp) {
+  std::cout << "[8] Checkpoint-resume restart parity (<= 1e-12)\n";
+  const auto ckpt_dir = tmp / "ckpt_parity";
+  std::filesystem::create_directories(ckpt_dir);
+  const auto ckpt_path = ckpt_dir / "cage_mid_v4.h5";
+
+  auto cfg = make_col07_test_config(930100, 12.0, 2.0e6, 240.0 * 60.0);
+  cfg.layer3.coprophagy_pellet_halflife_h = 12.0;
+
+  // Reference uninterrupted 240-step trajectory
+  MultiHostCageDriver ref_cage;
+  ref_cage.init(cfg);
+  for (int s = 0; s < 240; ++s) {
+    ref_cage.step(60.0);
+  }
+
+  // Split 120 + checkpoint + resume + 120 trajectory
+  MultiHostCageDriver part1;
+  part1.init(cfg);
+  for (int s = 0; s < 120; ++s) {
+    part1.step(60.0);
+  }
+  part1.write_checkpoint(ckpt_path);
+
+  MultiHostCageDriver resumed;
+  resumed.init_from_checkpoint(cfg, ckpt_path.string());
+  check(resumed.step_count() == 120 && rel_close(resumed.time(), 120.0 * 60.0),
+        "resumed cage restores exact step_count and time");
+  check(resumed.cum_coprophagy_events() == part1.cum_coprophagy_events() &&
+            rel_close(resumed.remaining_bedding_cells(),
+                      part1.remaining_bedding_cells()) &&
+            rel_close(resumed.ledger().coprophagy_pellet_cleared_cells,
+                      part1.ledger().coprophagy_pellet_cleared_cells),
+        "resumed cage restores exact bedding pool, cleared pellets, and events");
+
+  for (int s = 0; s < 120; ++s) {
+    resumed.step(60.0);
+  }
+
+  check(resumed.step_count() == ref_cage.step_count() &&
+            resumed.cum_coprophagy_events() == ref_cage.cum_coprophagy_events(),
+        "checkpoint-resumed cage matches uninterrupted event count and step count");
+  check(rel_close(resumed.cage_stocks(), ref_cage.cage_stocks()) &&
+            rel_close(resumed.ledger().coprophagy_ingested_cells,
+                      ref_cage.ledger().coprophagy_ingested_cells) &&
+            rel_close(resumed.ledger().coprophagy_exported_cells,
+                      ref_cage.ledger().coprophagy_exported_cells) &&
+            rel_close(resumed.ledger().coprophagy_pellet_cleared_cells,
+                      ref_cage.ledger().coprophagy_pellet_cleared_cells) &&
+            rel_close(resumed.remaining_bedding_cells(),
+                      ref_cage.remaining_bedding_cells()),
+        "checkpoint-resumed cage stocks, transfers, and bedding match uninterrupted run <= 1e-12");
+
+  bool hosts_match = true;
+  for (size_t h = 0; h < 3; ++h) {
+    if (!rel_close(resumed.host(h).stocks(), ref_cage.host(h).stocks())) {
+      hosts_match = false;
+    }
+  }
+  check(hosts_match,
+        "checkpoint-resumed per-host stocks match uninterrupted run <= 1e-12");
+
+  const auto ref_strains = ref_cage.cage_strain_totals();
+  const auto res_strains = resumed.cage_strain_totals();
+  bool strains_match = (ref_strains.size() == res_strains.size());
+  for (const auto& [sid, val] : ref_strains) {
+    if (!res_strains.contains(sid) || !rel_close(res_strains.at(sid), val)) {
+      strains_match = false;
+    }
+  }
+  check(strains_match && resumed.cage_ledger_closed(),
+        "checkpoint-resumed cage strain totals and ledger closure match <= 1e-12");
+}
+#endif
+
 }  // namespace
 
 int main() {
@@ -585,7 +886,12 @@ int main() {
   test_host_permutation_invariance();
   test_mass_conservation_and_non_negativity_under_stress();
   test_positive_transfer_colonization_mechanics();
+  test_no_resurrection_after_extinction_and_discrete_floor();
+  test_fresh_pellet_composition_tracking();
   test_telemetry_and_strict_parser(tmp);
+#ifdef GUTIBM_HDF5
+  test_checkpoint_resume_parity(tmp);
+#endif
   std::filesystem::remove_all(tmp);
 
   if (g_failures > 0) {

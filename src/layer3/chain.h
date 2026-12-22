@@ -68,8 +68,13 @@ struct ChainLedger {
   Real colicin_release_lyses_luminal = 0.0;
   Real coprophagy_ingested_cells = 0.0;
   Real coprophagy_exported_cells = 0.0;
+  Real compensated_expected_stocks = 0.0;
+  bool has_compensated_expected = false;
 
   [[nodiscard]] Real expected_stocks() const {
+    if (has_compensated_expected) {
+      return compensated_expected_stocks;
+    }
     return initial_cells + mucosal_births + luminal_births +
            mucosal_exit_upscale + luminal_immigrations +
            coprophagy_ingested_cells - stool_exports -
@@ -266,6 +271,8 @@ class ColonicChain {
   void inject_coprophagy_cells(Int strain_id, const StrainSpecV2* donor_spec,
                                Real count);
   void record_coprophagy_export(Real count);
+  Real purge_strain(Int strain_id);
+  void immigrate_strain(const StrainSpecV2& spec, Real count);
   [[nodiscard]] const SimulationConfig& config() const { return *cfg_; }
   [[nodiscard]] const HapcEvent& last_hapc() const noexcept {
     return last_hapc_;

@@ -209,6 +209,30 @@ struct EcologyLedgerV2 {
   Real colicin_release_lyses_luminal = 0.0;
   Real coprophagy_ingested_cells = 0.0;
   Real coprophagy_exported_cells = 0.0;
+  // Knuth TwoSum compensated running expected stock (prevents 1e10-scale
+  // catastrophic cancellation over 84-180 day runs while keeping strict 1e-12
+  // mass-conservation closure).
+  Real net_expected_hi = 0.0;
+  Real net_expected_lo = 0.0;
+  bool net_expected_tracked = false;
+
+  void init_expected(Real init_cells) noexcept {
+    initial_cells = init_cells;
+    net_expected_hi = init_cells;
+    net_expected_lo = 0.0;
+    net_expected_tracked = true;
+  }
+
+  void add_net(Real delta) noexcept {
+    if (!net_expected_tracked || delta == 0.0) return;
+    const Real s = net_expected_hi + delta;
+    const Real bb = s - net_expected_hi;
+    const Real err = (net_expected_hi - (s - bb)) + (delta - bb);
+    net_expected_lo += err;
+    const Real s2 = s + net_expected_lo;
+    net_expected_lo = (s - s2) + net_expected_lo;
+    net_expected_hi = s2;
+  }
 
   [[nodiscard]] Real total_mucosal_deaths() const noexcept {
     return mucosal_toxin_deaths + mucosal_sos_deaths +
@@ -222,6 +246,9 @@ struct EcologyLedgerV2 {
   }
 
   [[nodiscard]] Real expected_stocks() const noexcept {
+    if (net_expected_tracked) {
+      return net_expected_hi + net_expected_lo;
+    }
     return initial_cells + mucosal_births + luminal_births +
            mucosal_exit_upscale + luminal_immigrations +
            coprophagy_ingested_cells - stool_exports -
@@ -258,6 +285,8 @@ class ColicinEcologyEngine {
   // Multi-host co-housing fecal-oral coprophagy hooks (mass-conserving).
   void inject_coprophagy_cells(const StrainSpecV2& donor_spec, Real count);
   void record_coprophagy_export(Real count) noexcept;
+  Real purge_strain(Int strain_id);
+  void immigrate_strain(const StrainSpecV2& spec, Real count);
   [[nodiscard]] const StrainSpecV2* find_strain(Int strain_id) const noexcept;
 
   [[nodiscard]] Real stocks() const noexcept;

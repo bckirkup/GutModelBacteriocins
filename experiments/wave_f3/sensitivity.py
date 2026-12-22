@@ -24,6 +24,8 @@ from wave_f3.configs import CalibrationProvenance
 
 DEFAULT_VIF_WARN = 5.0
 DEFAULT_VIF_SEVERE = 10.0
+MIN_COHOUSING_SENSITIVITY_DRAWS = 9
+DEFAULT_COHOUSING_SENSITIVITY_DRAWS = 18
 
 
 @dataclass(frozen=True)
@@ -49,9 +51,10 @@ class UncertaintyParamSpec:
             )
         if self.distribution == "log_uniform" and self.low <= 0.0:
             raise ValueError(f"log_uniform parameter {self.name!r} requires low > 0")
-        if self.distribution == "truncated_normal":
-            if self.se is None or not math.isfinite(self.se) or self.se <= 0.0:
-                raise ValueError(f"truncated_normal parameter {self.name!r} requires finite se > 0")
+        if self.distribution == "truncated_normal" and (
+            self.se is None or not math.isfinite(self.se) or self.se <= 0.0
+        ):
+            raise ValueError(f"truncated_normal parameter {self.name!r} requires finite se > 0")
 
     def transform_unit(self, u: np.ndarray) -> np.ndarray:
         """Map unit-interval quantiles ``u in (0, 1)`` to physical parameter values."""
@@ -188,6 +191,36 @@ def build_wave_f3_uncertainty_specs(
     ]
 
 
+def build_col07_cohousing_uncertainty_specs() -> list[UncertaintyParamSpec]:
+    """Build 3-parameter murine fecal-oral coprophagy coupling specs for COL-07 F3c."""
+    return [
+        UncertaintyParamSpec(
+            name="coprophagy_transfer_rate_per_day",
+            distribution="log_uniform",
+            low=0.05,
+            high=1.0,
+            nominal=0.2,
+            source="COL-07 murine co-housing fecal-oral event frequency sensitivity range",
+        ),
+        UncertaintyParamSpec(
+            name="coprophagy_bolus_cells",
+            distribution="log_uniform",
+            low=1.0e6,
+            high=3.0e7,
+            nominal=6.0e6,
+            source="COL-07 viable E. coli cells ingested per fecal-oral coprophagy bolus",
+        ),
+        UncertaintyParamSpec(
+            name="coprophagy_pellet_halflife_h",
+            distribution="log_uniform",
+            low=4.0,
+            high=24.0,
+            nominal=12.0,
+            source="COL-07 fresh fecal pellet viability / cage-bedding clearance half-life (h)",
+        ),
+    ]
+
+
 def _latin_hypercube_unit(n_draws: int, n_params: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
     unit = np.empty((n_draws, n_params), dtype=np.float64)
@@ -209,6 +242,41 @@ def generate_lhs_design(
     """Generate a deterministic seeded Latin-Hypercube design (enforcing ``n_draws >= 50``)."""
     if n_draws < MIN_LHS_DRAWS:
         raise ValueError(f"LHS global sensitivity requires n_draws >= {MIN_LHS_DRAWS}, got {n_draws}")
+    if not specs:
+        raise ValueError("At least one UncertaintyParamSpec is required")
+    names = [s.name for s in specs]
+    if len(set(names)) != len(names):
+        raise ValueError("UncertaintyParamSpec names must be unique")
+
+    unit = _latin_hypercube_unit(n_draws, len(specs), seed)
+    matrix = np.empty_like(unit)
+    for col, spec in enumerate(specs):
+        matrix[:, col] = spec.transform_unit(unit[:, col])
+
+    draws = [
+        {name: float(matrix[row, col]) for col, name in enumerate(names)}
+        for row in range(n_draws)
+    ]
+    return {
+        "n_draws": int(n_draws),
+        "seed": int(seed),
+        "parameter_names": names,
+        "matrix": matrix,
+        "draws": draws,
+    }
+
+
+def generate_cohousing_lhs_design(
+    specs: Sequence[UncertaintyParamSpec],
+    *,
+    n_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
+    seed: int = 20280318,
+) -> dict[str, Any]:
+    """Generate a bounded seeded LHS design for the 3-parameter COL-07 coupling sub-block."""
+    if n_draws < MIN_COHOUSING_SENSITIVITY_DRAWS:
+        raise ValueError(
+            f"COL-07 coupling sensitivity requires n_draws >= {MIN_COHOUSING_SENSITIVITY_DRAWS}, got {n_draws}"
+        )
     if not specs:
         raise ValueError("At least one UncertaintyParamSpec is required")
     names = [s.name for s in specs]

@@ -841,6 +841,11 @@ void ColonicChain::validate_config() const {
     throw ConfigError(
         "layer3.coprophagy_bolus_cells must be finite and > 0");
   }
+  if (!std::isfinite(c.coprophagy_pellet_halflife_h) ||
+      c.coprophagy_pellet_halflife_h <= 0.0) {
+    throw ConfigError(
+        "layer3.coprophagy_pellet_halflife_h must be finite and > 0");
+  }
   if (!c.cohousing_initial_host_strains.empty()) {
     if (c.cohousing_initial_host_strains.size() !=
         static_cast<size_t>(c.cohousing_n_hosts)) {
@@ -1610,6 +1615,8 @@ void ColonicChain::sync_from_ecology_v2() {
   ledger_.colicin_release_lyses_luminal = el.colicin_release_lyses_luminal;
   ledger_.coprophagy_ingested_cells = el.coprophagy_ingested_cells;
   ledger_.coprophagy_exported_cells = el.coprophagy_exported_cells;
+  ledger_.compensated_expected_stocks = el.expected_stocks();
+  ledger_.has_compensated_expected = el.net_expected_tracked;
 
   const Agent base_ex =
       strain_exemplars_.empty() ? Agent{} : strain_exemplars_.front();
@@ -1743,6 +1750,23 @@ void ColonicChain::record_coprophagy_export(Real count) {
     return;
   }
   ledger_.coprophagy_exported_cells += count;
+}
+
+Real ColonicChain::purge_strain(Int strain_id) {
+  if (ecology_v2_ == nullptr) {
+    throw ConfigError("purge_strain requires ecology_v2_enabled = true");
+  }
+  const Real removed = ecology_v2_->purge_strain(strain_id);
+  sync_from_ecology_v2();
+  return removed;
+}
+
+void ColonicChain::immigrate_strain(const StrainSpecV2& spec, Real count) {
+  if (ecology_v2_ == nullptr) {
+    throw ConfigError("immigrate_strain requires ecology_v2_enabled = true");
+  }
+  ecology_v2_->immigrate_strain(spec, count);
+  sync_from_ecology_v2();
 }
 
 void ColonicChain::permute_region_order_for_testing(

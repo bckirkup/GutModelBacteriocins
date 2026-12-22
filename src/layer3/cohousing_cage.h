@@ -47,10 +47,13 @@ struct CageLedger {
   Real gross_stool_exports = 0.0;
   Real coprophagy_ingested_cells = 0.0;
   Real coprophagy_exported_cells = 0.0;
+  Real coprophagy_pellet_cleared_cells = 0.0;
   Real luminal_deaths = 0.0;
   Real mucosal_deaths = 0.0;
   Real purged = 0.0;
   Int coprophagy_events = 0;
+  Real compensated_expected_stocks = 0.0;
+  bool has_compensated_expected = false;
 
   [[nodiscard]] Real net_stool_exports() const noexcept {
     return gross_stool_exports - coprophagy_exported_cells;
@@ -61,6 +64,10 @@ struct CageLedger {
   }
 
   [[nodiscard]] Real expected_stocks() const noexcept {
+    if (has_compensated_expected) {
+      return compensated_expected_stocks +
+             (coprophagy_exported_cells - coprophagy_ingested_cells);
+    }
     return initial_cells + mucosal_births + luminal_births +
            mucosal_exit_upscale + luminal_immigrations - net_stool_exports() -
            luminal_deaths - mucosal_deaths - purged;
@@ -104,8 +111,16 @@ class MultiHostCageDriver {
     return cage_ledger_;
   }
   [[nodiscard]] Real cage_stocks() const noexcept;
+  [[nodiscard]] Real remaining_bedding_cells() const noexcept;
+  [[nodiscard]] Real bedding_ledger_rel_err() const noexcept;
   [[nodiscard]] Real cage_ledger_rel_err() const noexcept;
   [[nodiscard]] bool cage_ledger_closed() const noexcept;
+
+  // Mass-conserving ecological intervention hooks (for tests & protocols).
+  Real purge_strain_in_host(size_t h, Int strain_id);
+  Real purge_strain_in_all_hosts(Int strain_id);
+  void immigrate_strain_in_host(size_t h, const StrainSpecV2& spec, Real count);
+  void set_coprophagy_transfer_rate_per_day(Real rate);
   [[nodiscard]] Real time() const noexcept { return time_; }
   [[nodiscard]] Int step_count() const noexcept { return step_count_; }
   [[nodiscard]] Int cum_coprophagy_events() const noexcept {
@@ -133,18 +148,17 @@ class MultiHostCageDriver {
       const std::string& timeseries_path);
 
   void write_checkpoint(const std::filesystem::path& path) const;
+  void init_from_checkpoint(const SimulationConfig& cfg,
+                            const std::string& h5_file);
 
  private:
   void validate_cage_config(const SimulationConfig& cfg,
                             const std::vector<uint64_t>& host_seeds) const;
+  void decay_host_bedding_pool(size_t h, Real dt);
   bool advance_host_step(size_t h, Real dt, bool& all_extinct);
-  bool draw_coprophagy_demands(Real dt, std::vector<Real>& desired_bolus,
-                               std::vector<Int>& drawn_events) const;
   [[nodiscard]] std::vector<Real> snapshot_donor_stool_totals() const;
-  [[nodiscard]] std::vector<std::vector<Real>> compute_pairwise_demand(
-      const std::vector<Real>& desired_bolus,
-      const std::vector<Int>& drawn_events,
-      const std::vector<Real>& avail_total);
+  [[nodiscard]] std::vector<std::vector<Real>> sample_single_donor_demands(
+      Real dt, const std::vector<Real>& avail_total);
   void execute_donor_transfers(size_t donor_idx, Real avail_total_j,
                                const std::vector<std::vector<Real>>& demand);
   Real transfer_donor_strains_to_recipient(

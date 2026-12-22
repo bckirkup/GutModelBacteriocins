@@ -534,20 +534,113 @@ def evaluate_stool_lineage_checkpoints(
 
 COL07_DECLARED_PERSISTENCE_THRESHOLD: float = 0.01  # C >= 1% LOD per benchmark_partition_manifest.json
 COL07_REQUIRED_ENDPOINT_DAY: float = 84.0
+COL07_PAIRWISE_JSD_START_DAY: float = 7.0
+
+
+def _dominant_csr_index(c_val: float, s_val: float, r_val: float) -> int | None:
+    """Return dominant phenotype index (0=C, 1=S, 2=R), or None if total is near zero."""
+    total = c_val + s_val + r_val
+    if not math.isfinite(total) or total <= 1.0e-12:
+        return None
+    if c_val >= s_val and c_val >= r_val:
+        return 0
+    if s_val >= r_val:
+        return 1
+    return 2
+
+
+def _jsd_bits_pair(p_vec: tuple[float, float, float], q_vec: tuple[float, float, float]) -> float:
+    """Base-2 Jensen-Shannon divergence (bits in [0, 1]) between two 3-phenotype distributions."""
+    p_sum = p_vec[0] + p_vec[1] + p_vec[2]
+    q_sum = q_vec[0] + q_vec[1] + q_vec[2]
+    if p_sum <= 1.0e-12 or q_sum <= 1.0e-12:
+        return 0.0
+    jsd = 0.0
+    for pv, qv in zip(p_vec, q_vec, strict=True):
+        pn = max(0.0, pv / p_sum)
+        qn = max(0.0, qv / q_sum)
+        m = 0.5 * (pn + qn)
+        if pn > 0.0 and m > 0.0:
+            jsd += 0.5 * pn * math.log2(pn / m)
+        if qn > 0.0 and m > 0.0:
+            jsd += 0.5 * qn * math.log2(qn / m)
+    return max(0.0, min(1.0, jsd))
+
+
+def _mean_pairwise_jsd_step(host_vecs: Sequence[tuple[float, float, float]]) -> float | None:
+    """Mean pairwise base-2 JSD (bits) across all host pairs at one timepoint."""
+    n_h = len(host_vecs)
+    if n_h < 2:
+        return None
+    total = 0.0
+    n_pairs = 0
+    for i in range(n_h):
+        for j in range(i + 1, n_h):
+            total += _jsd_bits_pair(host_vecs[i], host_vecs[j])
+            n_pairs += 1
+    return total / float(n_pairs) if n_pairs > 0 else None
 
 
 def _read_final_cage_summary(
     csv_path: str | Path,
     *,
     expected_min_day: float = COL07_REQUIRED_ENDPOINT_DAY,
+    jsd_start_day: float = COL07_PAIRWISE_JSD_START_DAY,
 ) -> dict[str, float | int]:
-    """Read and validate final-step cage telemetry from MultiHostCageDriver cage_timeseries.csv."""
+    """Read cage_timeseries.csv and compute endpoint, cyclic transition, and JSD metrics."""
     p = validate_input_path(str(csv_path))
     last_row: dict[str, str] | None = None
+    cage_prev_dom: int | None = None
+    cage_dom_transitions = 0
+    last_step_seen: int | None = None
+    host_prev_dom: dict[int, int] = {}
+    host_dom_transitions = 0
+    step_day: float = 0.0
+    step_host_vecs: list[tuple[float, float, float]] = []
+    jsd_samples: list[float] = []
+
+    def _flush_step_jsd() -> None:
+        if step_day >= jsd_start_day - 1.0e-9 and len(step_host_vecs) >= 2:
+            val = _mean_pairwise_jsd_step(step_host_vecs)
+            if val is not None:
+                jsd_samples.append(val)
+
     with p.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
             last_row = row
+            step = int(float(row["step"]))
+            day = float(row["day"])
+            host_id = int(float(row["host_id"]))
+            if last_step_seen is not None and step != last_step_seen:
+                _flush_step_jsd()
+                step_host_vecs = []
+            if last_step_seen != step:
+                last_step_seen = step
+                step_day = day
+                c_dom = _dominant_csr_index(
+                    float(row["cage_c_frac"]),
+                    float(row["cage_s_frac"]),
+                    float(row["cage_r_frac"]),
+                )
+                if c_dom is not None:
+                    if cage_prev_dom is not None and c_dom != cage_prev_dom:
+                        cage_dom_transitions += 1
+                    cage_prev_dom = c_dom
+            h_vec = (
+                float(row["host_c_frac"]),
+                float(row["host_s_frac"]),
+                float(row["host_r_frac"]),
+            )
+            step_host_vecs.append(h_vec)
+            h_dom = _dominant_csr_index(*h_vec)
+            if h_dom is not None:
+                prev_h = host_prev_dom.get(host_id)
+                if prev_h is not None and h_dom != prev_h:
+                    host_dom_transitions += 1
+                host_prev_dom[host_id] = h_dom
+
+    _flush_step_jsd()
     if last_row is None:
         raise ValueError(f"Empty cage_timeseries.csv: {p}")
     ledger_ok = int(float(last_row["cage_ledger_ok"]))
@@ -564,12 +657,18 @@ def _read_final_cage_summary(
             f"Cage telemetry {p} ended early at day={final_day:.6f} "
             f"(required endpoint day >= {float(expected_min_day):.6f})"
         )
+    mean_jsd = float(np.mean(jsd_samples)) if jsd_samples else 0.0
     return {
         "day": final_day,
         "cage_c_frac": float(last_row["cage_c_frac"]),
+        "cage_s_frac": float(last_row["cage_s_frac"]),
+        "cage_r_frac": float(last_row["cage_r_frac"]),
         "cage_csr_coexistence": int(float(last_row["cage_csr_coexistence"])),
         "cage_coprophagy_events_cum": int(float(last_row["cage_coprophagy_events_cum"])),
         "n_hosts": n_hosts,
+        "cage_dom_transitions_0_84d": int(cage_dom_transitions),
+        "host_dom_transitions_sum_0_84d": int(host_dom_transitions),
+        "mean_pairwise_jsd_7_84d_bits": mean_jsd,
     }
 
 
@@ -582,6 +681,9 @@ def _evaluate_col07_transparent(
     """Evaluate coupled multi-host COL-07 cages (day-84 C-strain >= 1% LOD & C-S-R coexistence)."""
     coex_flags: list[int] | None = None
     copro_events: list[int] | None = None
+    cage_dom_trans: list[int] | None = None
+    host_dom_trans: list[int] | None = None
+    pairwise_jsd_bits: list[float] | None = None
     coupled_provenance_verified = False
     n_hosts_per_cage = 1
 
@@ -590,12 +692,19 @@ def _evaluate_col07_transparent(
         if not paths:
             raise ValueError("COL-07 cage_timeseries_paths must be non-empty")
         min_day = float(rec.get("expected_endpoint_day", COL07_REQUIRED_ENDPOINT_DAY))
+        jsd_day = float(rec.get("jsd_start_day", COL07_PAIRWISE_JSD_START_DAY))
         summaries = [
-            _read_final_cage_summary(p, expected_min_day=min_day) for p in paths
+            _read_final_cage_summary(
+                p, expected_min_day=min_day, jsd_start_day=jsd_day
+            )
+            for p in paths
         ]
         day84_c_fracs = np.asarray([float(s["cage_c_frac"]) for s in summaries], dtype=float)
         coex_flags = [int(s["cage_csr_coexistence"]) for s in summaries]
         copro_events = [int(s["cage_coprophagy_events_cum"]) for s in summaries]
+        cage_dom_trans = [int(s["cage_dom_transitions_0_84d"]) for s in summaries]
+        host_dom_trans = [int(s["host_dom_transitions_sum_0_84d"]) for s in summaries]
+        pairwise_jsd_bits = [float(s["mean_pairwise_jsd_7_84d_bits"]) for s in summaries]
         n_hosts_per_cage = int(summaries[0]["n_hosts"])
         coupled_provenance_verified = True
     else:
@@ -604,6 +713,12 @@ def _evaluate_col07_transparent(
             coex_flags = [int(v) for v in rec["cage_csr_coexistence_flags"]]
         if "coprophagy_events_per_cage" in rec:
             copro_events = [int(v) for v in rec["coprophagy_events_per_cage"]]
+        if "cage_dom_transitions_per_cage" in rec:
+            cage_dom_trans = [int(v) for v in rec["cage_dom_transitions_per_cage"]]
+        if "host_dom_transitions_sum_per_cage" in rec:
+            host_dom_trans = [int(v) for v in rec["host_dom_transitions_sum_per_cage"]]
+        if "mean_pairwise_jsd_7_84d_bits_per_cage" in rec:
+            pairwise_jsd_bits = [float(v) for v in rec["mean_pairwise_jsd_7_84d_bits_per_cage"]]
         n_hosts_per_cage = int(rec.get("n_hosts_per_cage", 1))
         if (
             bool(rec.get("cohousing_coupled_verified", False))
@@ -667,6 +782,20 @@ def _evaluate_col07_transparent(
     if copro_events is not None:
         out["coprophagy_events_total"] = int(sum(copro_events))
         out["coprophagy_events_per_cage"] = copro_events
+    if cage_dom_trans is not None and len(cage_dom_trans) == n_cohorts:
+        out["cage_dom_transitions_per_cage"] = cage_dom_trans
+        out["cage_dom_transitions_mean"] = float(np.mean(cage_dom_trans))
+    if host_dom_trans is not None and len(host_dom_trans) == n_cohorts:
+        out["host_dom_transitions_sum_per_cage"] = host_dom_trans
+        out["host_dom_transitions_sum_mean"] = float(np.mean(host_dom_trans))
+    if pairwise_jsd_bits is not None and len(pairwise_jsd_bits) == n_cohorts:
+        for jsd_v in pairwise_jsd_bits:
+            if not math.isfinite(jsd_v) or jsd_v < -1.0e-12 or jsd_v > 1.0 + 1.0e-12:
+                raise ValueError(
+                    f"COL-07 mean_pairwise_jsd_7_84d_bits must lie in [0, 1], got {jsd_v!r}"
+                )
+        out["mean_pairwise_jsd_7_84d_bits_per_cage"] = pairwise_jsd_bits
+        out["mean_pairwise_jsd_7_84d_bits_mean"] = float(np.mean(pairwise_jsd_bits))
     return out
 
 
@@ -1033,6 +1162,14 @@ def _load_and_validate_arm_prelaunch(
         raise ValueError(
             f"Arm {arm_entry['arm_id']} cohousing_n_hosts={cohousing_n_hosts} must be >= 1"
         )
+    copro_rate = float(l3.get("coprophagy_transfer_rate_per_day", 0.0))
+    if cohousing_n_hosts > 1 or copro_rate > 0.0:
+        hl_raw = l3.get("coprophagy_pellet_halflife_h")
+        if hl_raw is None or not math.isfinite(float(hl_raw)) or float(hl_raw) <= 0.0:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} requires finite layer3.coprophagy_pellet_halflife_h > 0, "
+                f"got {hl_raw!r}"
+            )
     if cohousing_n_hosts > 1:
         host_strains = l3.get("cohousing_initial_host_strains")
         if host_strains is not None and len(host_strains) != cohousing_n_hosts:

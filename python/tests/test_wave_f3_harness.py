@@ -5,7 +5,7 @@ Covers:
    per-benchmark cost/SOS/guild overrides (per_benchmark_cost_override_prohibited).
 2. Matched 3-parameter demographic-null parity (identical host presets & seeds,
    colicin_enabled=False, guild_partition_alpha=0.0).
-3. Bounded <=150-arm sub-wave ceilings (F3a: 91, F3b: 131, F3c: 128),
+3. Bounded <=150-arm sub-wave ceilings (F3a: 91, F3b: 131, F3c: 146),
    bio_dt <= 60.0 s, campaign_numerics validation, and biosafety_scope_boundaries.
 4. Provenance gating (--patch-table-v2, --t-unit-artifact CALIBRATED_POST_WAVE_F1,
    --dry-run-fixture NOT_FOR_PRODUCTION), ecr_guard archival/digest rejections,
@@ -22,6 +22,7 @@ Covers:
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import sys
@@ -52,8 +53,10 @@ from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
     COL07_COHOUSING_N_HOSTS,
     COL07_COPROPHAGY_BOLUS_CELLS,
+    COL07_COPROPHAGY_PELLET_HALFLIFE_H,
     COL07_COPROPHAGY_RATE_PER_DAY,
     COL07_INITIAL_HOST_STRAINS,
+    DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     DEMOGRAPHIC_NULL_PARAMS,
     ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
     FROZEN_GLOBAL_MECHANISTIC_PARAMS,
@@ -76,6 +79,7 @@ from wave_f3.evaluators import (
 from wave_f3.manifests import (
     assert_no_quarantined_constants,
     build_calibration_provenance,
+    dumps_strict_json,
     verify_manifest_ecr_image,
     write_wave_f3_manifests,
 )
@@ -218,7 +222,7 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
 
     assert len(f3a) == 91
     assert len(f3b) == 131
-    assert len(f3c) == 128
+    assert len(f3c) == 128 + DEFAULT_COHOUSING_SENSITIVITY_DRAWS == 146
     for arms in (f3a, f3b, f3c):
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
         for arm in arms:
@@ -229,7 +233,11 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
             validate_campaign_numerics(arm.config, campaign=f"wave_f3:{arm.sub_wave}")
 
     # Every F3c LHS parameter must map to an active C++ Layer-3 simulator field
-    for arm in f3c:
+    single_host_f3c = [a for a in f3c if a.metadata["regime"] != "col07_multihost_coupling"]
+    coupling_f3c = [a for a in f3c if a.metadata["regime"] == "col07_multihost_coupling"]
+    assert len(single_host_f3c) == 128
+    assert len(coupling_f3c) == DEFAULT_COHOUSING_SENSITIVITY_DRAWS == 18
+    for arm in single_host_f3c:
         assert arm.metadata["all_lhs_parameters_applied_to_simulator"] is True
         lhs_p = arm.metadata["lhs_parameters"]
         l3 = arm.config["layer3"]
@@ -237,6 +245,18 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
         assert l3["transverse_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
         assert l3["descending_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
         assert l3["eco_patch_shed_base_per_h"] == pytest.approx(lhs_p["eco_patch_shed_base_per_h"])
+    for arm in coupling_f3c:
+        assert arm.metadata["all_lhs_parameters_applied_to_simulator"] is True
+        lhs_p = arm.metadata["lhs_parameters"]
+        l3 = arm.config["layer3"]
+        assert l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert l3["coprophagy_transfer_rate_per_day"] == pytest.approx(
+            lhs_p["coprophagy_transfer_rate_per_day"]
+        )
+        assert l3["coprophagy_bolus_cells"] == pytest.approx(lhs_p["coprophagy_bolus_cells"])
+        assert l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            lhs_p["coprophagy_pellet_halflife_h"]
+        )
 
     # Anti-circularity: frozen mechanistic vector identical across all Train + Held-Out arms
     assert_no_per_benchmark_overrides(f3a)
@@ -985,6 +1005,12 @@ def test_col07_graduated_to_six_coupled_cages_with_matched_nulls() -> None:
         assert n_l3["coprophagy_transfer_rate_per_day"] == pytest.approx(COL07_COPROPHAGY_RATE_PER_DAY)
         assert m_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
         assert n_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
+        assert m_l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            COL07_COPROPHAGY_PELLET_HALFLIFE_H
+        )
+        assert n_l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            COL07_COPROPHAGY_PELLET_HALFLIFE_H
+        )
         assert m_l3["colicin_enabled"] is True
         assert n_l3["colicin_enabled"] is False
         assert m_l3["per_benchmark_cost_override_prohibited"] is True
@@ -1120,3 +1146,126 @@ def test_col07_review_guards_legacy_provenance_endpoint_day_and_1pct_lod(
     assert lod_col07["day84_c_persisted_count"] == 1
     assert lod_col07["transparent_failure_disclosure"] is False
     assert lod_col07["eligible_for_exit_gate"] is True
+
+
+def test_col07_evaluator_computes_cyclic_transitions_and_pairwise_jsd(
+    tmp_path: Path,
+) -> None:
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+
+    def _row(
+        step: int,
+        day: float,
+        host_id: int,
+        h_csr: tuple[float, float, float],
+        c_csr: tuple[float, float, float],
+    ) -> str:
+        hc, hs, hr = h_csr
+        cc, cs, cr = c_csr
+        return (
+            f"{step},{day * 86400.0:.1f},{day:.4f},3,{host_id},{830600 + host_id},1e8,"
+            f"{hc * 1e8:.1f},{hs * 1e8:.1f},{hr * 1e8:.1f},{hc:.6f},{hs:.6f},{hr:.6f},"
+            f"5e8,1e7,1e7,3e8,{cc * 3e8:.1f},{cs * 3e8:.1f},{cr * 3e8:.1f},"
+            f"{cc:.6f},{cs:.6f},{cr:.6f},1,3e7,3e7,18,1\n"
+        )
+
+    # Cage 0: cycles C -> R -> S -> C (3 cage transitions) with completely orthogonal
+    # host distributions on days >= 7 -> analytical pairwise JSD = 1.0 bit exactly.
+    cage0 = tmp_path / "cage_cyclic_ortho.csv"
+    rows0 = [header]
+    schedule0 = [
+        (0, 0.0, (0.60, 0.20, 0.20), [(1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)]),
+        (14400, 10.0, (0.20, 0.20, 0.60), [(0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.0)]),
+        (57600, 40.0, (0.20, 0.60, 0.20), [(0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)]),
+        (120960, 84.0, (0.55, 0.25, 0.20), [(1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)]),
+    ]
+    for step, day, c_csr, h_list in schedule0:
+        for hid, h_csr in enumerate(h_list):
+            rows0.append(_row(step, day, hid, h_csr, c_csr))
+    cage0.write_text("".join(rows0), encoding="utf-8")
+
+    # Cage 1: zero rank transitions and identical homogeneous hosts on days >= 7 -> JSD = 0.0 bit.
+    cage1 = tmp_path / "cage_homog_static.csv"
+    rows1 = [header]
+    for step, day in ((0, 0.0), (14400, 10.0), (120960, 84.0)):
+        for hid in range(3):
+            rows1.append(_row(step, day, hid, (0.30, 0.20, 0.50), (0.30, 0.20, 0.50)))
+    cage1.write_text("".join(rows1), encoding="utf-8")
+
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["pillar4"]["COL-07"] = {
+        "cage_timeseries_paths": [str(cage0), str(cage1)],
+    }
+    report = evaluate_wave_f3_suite(suite_inputs, n_bootstrap=200, seed=109)
+    col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
+
+    assert col07["cage_dom_transitions_per_cage"] == [3, 0]
+    assert col07["cage_dom_transitions_mean"] == pytest.approx(1.5)
+    assert col07["host_dom_transitions_sum_per_cage"] == [9, 0]
+    assert col07["host_dom_transitions_sum_mean"] == pytest.approx(4.5)
+    assert col07["mean_pairwise_jsd_7_84d_bits_per_cage"] == pytest.approx([1.0, 0.0], abs=1e-12)
+    assert col07["mean_pairwise_jsd_7_84d_bits_mean"] == pytest.approx(0.5, abs=1e-12)
+
+
+def test_f3c_coupling_sensitivity_and_prelaunch_pellet_halflife_guard(
+    tmp_path: Path,
+) -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    out_dir = tmp_path / "wave_f3_f3c"
+    summary = write_wave_f3_manifests(
+        out_dir,
+        prov,
+        sub_waves=("F3c_global_sensitivity",),
+        bio_dt_s=60.0,
+        skip_aws=True,
+    )
+    assert summary["sub_waves"]["F3c_global_sensitivity"]["total_arms"] == 146
+
+    manifest_path = out_dir / "manifest_f3c_global_sensitivity.json"
+    prelaunch = validate_f3_prelaunch(
+        manifest_path,
+        config_root=out_dir,
+        require_calibrated=False,
+        skip_aws=True,
+    )
+    assert prelaunch["valid"] is True
+    assert prelaunch["total_arms"] == 146
+
+    # Verify the 18 coupling draws stay strictly within declared log-uniform ranges
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    coupling_entries = [
+        e for e in manifest["arms"] if e["metadata"].get("regime") == "col07_multihost_coupling"
+    ]
+    assert len(coupling_entries) == 18
+    for entry in coupling_entries:
+        cfg = json.loads((out_dir / entry["relative_config_path"]).read_text(encoding="utf-8"))
+        l3 = cfg["layer3"]
+        assert 0.05 <= l3["coprophagy_transfer_rate_per_day"] <= 1.0
+        assert 1.0e6 <= l3["coprophagy_bolus_cells"] <= 3.0e7
+        assert 4.0 <= l3["coprophagy_pellet_halflife_h"] <= 24.0
+
+    # Mutating coprophagy_pellet_halflife_h to 0.0 must fail prelaunch validation
+    target_entry = coupling_entries[0]
+    cfg_path = out_dir / target_entry["relative_config_path"]
+    bad_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    bad_cfg["layer3"]["coprophagy_pellet_halflife_h"] = 0.0
+    bad_raw = dumps_strict_json(bad_cfg)
+    cfg_path.write_text(bad_raw, encoding="utf-8")
+    target_entry["config_sha256"] = hashlib.sha256(bad_raw.encode("utf-8")).hexdigest()
+    manifest_path.write_text(dumps_strict_json(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="coprophagy_pellet_halflife_h"):
+        validate_f3_prelaunch(
+            manifest_path,
+            config_root=out_dir,
+            require_calibrated=False,
+            skip_aws=True,
+        )

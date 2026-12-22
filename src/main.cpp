@@ -84,13 +84,12 @@ int main(int argc, char** argv) {
     }
     if (cfg.layer3.enabled) {
       if (cfg.layer3.cohousing_n_hosts > 1) {
-        if (!cfg.checkpoint.file.empty()) {
-          throw gutibm::ConfigError(
-              "checkpoint resume is not yet supported for multi-host "
-              "cohousing cages (cohousing_n_hosts > 1)");
-        }
         gutibm::MultiHostCageDriver cage;
-        cage.init(cfg);
+        if (!cfg.checkpoint.file.empty()) {
+          cage.init_from_checkpoint(cfg, cfg.checkpoint.file);
+        } else {
+          cage.init(cfg);
+        }
         exit_code = cage.run();
       } else {
         // Spec 13 Phase 3: the Layer-3 colonic chain drives the run;

@@ -433,6 +433,7 @@ struct Layer3Config {
   Real toxin_protease_decay_s = 2.5e-4;
   Real coprophagy_transfer_rate_per_day = 0.0;
   Real coprophagy_bolus_cells = 1.0e5;
+  Real coprophagy_pellet_halflife_h = 12.0;
 
   // Multi-host co-housing cage coupling (COL-07: Kirkup & Riley 2004).
   // Default cohousing_n_hosts = 1 preserves exact single-host behavior.

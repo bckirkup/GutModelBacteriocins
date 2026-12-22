@@ -22,6 +22,7 @@ extern "C" {
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <numbers>
 #include <numeric>
 #include <random>
 #include <set>
@@ -31,6 +32,8 @@ namespace gutibm {
 namespace {
 
 constexpr uint64_t kSaltCoprophagy = 0x434F50524F504841ULL;  // "COPROPHA"
+constexpr uint64_t kSaltCoprophagyBolus = 0x434F50424F4C5553ULL;  // "COPBOLUS"
+constexpr Real kDiscreteBolusThreshold = 100.0;
 
 const char* const kCageTimeseriesHeader =
     "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
@@ -494,6 +497,8 @@ void write_cage_ckpt_metadata(hid_t file_id, const SimulationConfig& base_cfg,
                        c.coprophagy_transfer_rate_per_day);
   h5::write_scalar_f64(file_id, "/metadata/coprophagy_bolus_cells",
                        c.coprophagy_bolus_cells);
+  h5::write_scalar_f64(file_id, "/metadata/coprophagy_pellet_halflife_h",
+                       c.coprophagy_pellet_halflife_h);
   h5::write_scalar_f64(file_id, "/metadata/bio_dt_s", base_cfg.time.bio_dt);
   h5::write_scalar_str(file_id, "/metadata/t_unit_recalibration_status",
                        c.t_unit_recalibration_status);
@@ -523,6 +528,8 @@ void write_cage_ckpt_ledger(hid_t file_id, const CageLedger& ledger) {
                        ledger.coprophagy_ingested_cells);
   h5::write_scalar_f64(file_id, "/ledger/coprophagy_exported_cells",
                        ledger.coprophagy_exported_cells);
+  h5::write_scalar_f64(file_id, "/ledger/coprophagy_pellet_cleared_cells",
+                       ledger.coprophagy_pellet_cleared_cells);
   h5::write_scalar_i64(file_id, "/ledger/coprophagy_events",
                        static_cast<int64_t>(ledger.coprophagy_events));
   h5::write_scalar_f64(file_id, "/ledger/luminal_deaths",
@@ -586,6 +593,33 @@ void write_cage_ckpt_stool(hid_t file_id,
   h5::write_scalar_f64(file_id, "/stool/window_end_s", win_end);
   h5::write_scalar_f64(file_id, "/stool/total_stool_exports", total_stool);
 }
+
+void write_cage_ckpt_bedding(
+    hid_t file_id, const std::vector<uint64_t>& host_seeds,
+    const std::vector<std::map<Int, Real>>& available_stool) {
+  h5::make_group(file_id, "/bedding");
+  std::vector<int64_t> seeds_i64;
+  seeds_i64.reserve(host_seeds.size());
+  for (const uint64_t s : host_seeds) {
+    seeds_i64.push_back(static_cast<int64_t>(s));
+  }
+  h5::write_vec(file_id, "/bedding/host_seeds", H5T_NATIVE_INT64, seeds_i64);
+  for (size_t h = 0; h < available_stool.size(); ++h) {
+    const std::string grp = "/bedding/host_" + std::to_string(h);
+    h5::make_group(file_id, grp);
+    std::vector<int64_t> sids;
+    std::vector<double> cnts;
+    sids.reserve(available_stool[h].size());
+    cnts.reserve(available_stool[h].size());
+    for (const auto& [sid, cnt] : available_stool[h]) {
+      sids.push_back(static_cast<int64_t>(sid));
+      cnts.push_back(cnt);
+    }
+    h5::write_vec(file_id, (grp + "/strain_ids").c_str(), H5T_NATIVE_INT64,
+                  sids);
+    h5::write_vec(file_id, (grp + "/counts").c_str(), H5T_NATIVE_DOUBLE, cnts);
+  }
+}
 #endif
 
 }  // namespace
@@ -641,6 +675,11 @@ void MultiHostCageDriver::validate_cage_config(
       c.coprophagy_bolus_cells <= 0.0) {
     throw ConfigError(
         "layer3.coprophagy_bolus_cells must be finite and > 0");
+  }
+  if (!std::isfinite(c.coprophagy_pellet_halflife_h) ||
+      c.coprophagy_pellet_halflife_h <= 0.0) {
+    throw ConfigError(
+        "layer3.coprophagy_pellet_halflife_h must be finite and > 0");
   }
   if (cfg.initial_strains.empty()) {
     throw ConfigError("layer3 cohousing requires at least one initial_strains entry");
@@ -706,9 +745,13 @@ void MultiHostCageDriver::terminate(TerminationCause cause,
 
 void MultiHostCageDriver::refresh_cage_ledger() {
   const Int prev_events = cage_ledger_.coprophagy_events;
+  const Real prev_cleared = cage_ledger_.coprophagy_pellet_cleared_cells;
   cage_ledger_ = {};
   cage_ledger_.coprophagy_events = prev_events;
+  cage_ledger_.coprophagy_pellet_cleared_cells = prev_cleared;
 
+  bool all_comp = !sorted_hosts_.empty();
+  Real comp_sum = 0.0;
   for (const size_t h : sorted_hosts_) {
     const ChainLedger& hl = hosts_[h]->ledger();
     cage_ledger_.initial_cells += hl.initial_cells;
@@ -722,27 +765,14 @@ void MultiHostCageDriver::refresh_cage_ledger() {
     cage_ledger_.luminal_deaths += hl.luminal_deaths;
     cage_ledger_.mucosal_deaths += hl.mucosal_deaths;
     cage_ledger_.purged += hl.purged;
-  }
-}
-
-bool MultiHostCageDriver::draw_coprophagy_demands(
-    Real dt, std::vector<Real>& desired_bolus,
-    std::vector<Int>& drawn_events) const {
-  const Real lambda =
-      (base_cfg_.layer3.coprophagy_transfer_rate_per_day / 86400.0) * dt;
-  const Real bolus = base_cfg_.layer3.coprophagy_bolus_cells;
-  bool any_event = false;
-  for (const size_t i : sorted_hosts_) {
-    RNG rng_i(ecology_mix_seed(host_seeds_[i], kSaltCoprophagy,
-                               static_cast<uint64_t>(step_count_)));
-    const Int ev = draw_poisson_events(rng_i, lambda);
-    drawn_events[i] = ev;
-    if (ev > 0) {
-      desired_bolus[i] = static_cast<Real>(ev) * bolus;
-      any_event = true;
+    if (hl.has_compensated_expected) {
+      comp_sum += hl.expected_stocks();
+    } else {
+      all_comp = false;
     }
   }
-  return any_event;
+  cage_ledger_.compensated_expected_stocks = comp_sum;
+  cage_ledger_.has_compensated_expected = all_comp;
 }
 
 std::vector<Real> MultiHostCageDriver::snapshot_donor_stool_totals() const {
@@ -758,26 +788,46 @@ std::vector<Real> MultiHostCageDriver::snapshot_donor_stool_totals() const {
   return avail_total;
 }
 
-std::vector<std::vector<Real>> MultiHostCageDriver::compute_pairwise_demand(
-    const std::vector<Real>& desired_bolus,
-    const std::vector<Int>& drawn_events,
-    const std::vector<Real>& avail_total) {
+std::vector<std::vector<Real>> MultiHostCageDriver::sample_single_donor_demands(
+    Real dt, const std::vector<Real>& avail_total) {
   const size_t n = hosts_.size();
+  const Real lambda =
+      (base_cfg_.layer3.coprophagy_transfer_rate_per_day / 86400.0) * dt;
+  const Real bolus = base_cfg_.layer3.coprophagy_bolus_cells;
   std::vector<std::vector<Real>> demand(n, std::vector<Real>(n, 0.0));
+
   for (const size_t i : sorted_hosts_) {
-    if (desired_bolus[i] <= 0.0) continue;
+    RNG rng_i(ecology_mix_seed(host_seeds_[i], kSaltCoprophagy,
+                               static_cast<uint64_t>(step_count_)));
+    const Int ev = draw_poisson_events(rng_i, lambda);
+    if (ev <= 0) continue;
+
     Real mate_avail = 0.0;
-    for (const size_t j : sorted_hosts_) {
-      if (j != i) mate_avail += avail_total[j];
-    }
-    if (mate_avail <= 0.0) continue;
-    const Real target_i = std::min(desired_bolus[i], mate_avail);
+    size_t last_positive_mate = n;
     for (const size_t j : sorted_hosts_) {
       if (j != i && avail_total[j] > 0.0) {
-        demand[i][j] = target_i * (avail_total[j] / mate_avail);
+        mate_avail += avail_total[j];
+        last_positive_mate = j;
       }
     }
-    cage_ledger_.coprophagy_events += drawn_events[i];
+    if (mate_avail <= 0.0 || last_positive_mate == n) continue;
+
+    std::uniform_real_distribution<Real> udist(0.0, mate_avail);
+    for (Int e = 0; e < ev; ++e) {
+      const Real u = udist(rng_i.engine());
+      Real cum = 0.0;
+      size_t chosen = last_positive_mate;
+      for (const size_t j : sorted_hosts_) {
+        if (j == i || avail_total[j] <= 0.0) continue;
+        cum += avail_total[j];
+        if (u < cum) {
+          chosen = j;
+          break;
+        }
+      }
+      demand[i][chosen] += bolus;
+    }
+    cage_ledger_.coprophagy_events += ev;
   }
   return demand;
 }
@@ -785,16 +835,36 @@ std::vector<std::vector<Real>> MultiHostCageDriver::compute_pairwise_demand(
 Real MultiHostCageDriver::transfer_donor_strains_to_recipient(
     size_t donor_idx, size_t recip_idx, Real transfer_ij, Real avail_total_j,
     const std::map<Int, Real>& snapshot_j) {
+  RNG rng_bolus(ecology_mix_seed(host_seeds_[recip_idx], kSaltCoprophagyBolus,
+                                 host_seeds_[donor_idx],
+                                 static_cast<uint64_t>(step_count_)));
   Real exported = 0.0;
   for (const auto& [sid, snap_cnt] : snapshot_j) {
     if (snap_cnt <= 0.0) continue;
-    const Real share = transfer_ij * (snap_cnt / avail_total_j);
-    Real& remaining = available_stool_by_strain_[donor_idx][sid];
-    const Real actual = std::min(share, std::max<Real>(0.0, remaining));
-    if (actual <= 0.0) continue;
+    const auto rem_it = available_stool_by_strain_[donor_idx].find(sid);
+    if (rem_it == available_stool_by_strain_[donor_idx].end() ||
+        rem_it->second <= 0.0) {
+      continue;
+    }
+    const Real max_whole = std::floor(std::max<Real>(0.0, rem_it->second));
+    if (max_whole < 1.0) continue;
 
-    remaining -= actual;
-    if (remaining < 1.0e-15) remaining = 0.0;
+    const Real mu_sid = transfer_ij * (snap_cnt / avail_total_j);
+    Real actual = 0.0;
+    if (mu_sid <= kDiscreteBolusThreshold) {
+      const Int drawn = draw_poisson_events(rng_bolus, mu_sid);
+      actual = std::min<Real>(static_cast<Real>(drawn), max_whole);
+    } else {
+      actual = std::min(std::floor(mu_sid), max_whole);
+    }
+    if (actual < 1.0) continue;
+
+    rem_it->second -= actual;
+    if (rem_it->second < 1.0e-15) {
+      cage_ledger_.coprophagy_pellet_cleared_cells +=
+          std::max<Real>(0.0, rem_it->second);
+      available_stool_by_strain_[donor_idx].erase(rem_it);
+    }
     exported += actual;
 
     const auto it = donor_strain_specs_[donor_idx].find(sid);
@@ -842,22 +912,36 @@ void MultiHostCageDriver::apply_coprophagy_step(Real dt) {
     return;
   }
 
-  std::vector<Real> desired_bolus(n, 0.0);
-  std::vector<Int> drawn_events(n, 0);
-  if (!draw_coprophagy_demands(dt, desired_bolus, drawn_events)) {
-    return;
-  }
-
   const std::vector<Real> avail_total = snapshot_donor_stool_totals();
-  const auto demand =
-      compute_pairwise_demand(desired_bolus, drawn_events, avail_total);
+  const auto demand = sample_single_donor_demands(dt, avail_total);
   for (const size_t j : sorted_hosts_) {
     execute_donor_transfers(j, avail_total[j], demand);
   }
 }
 
+void MultiHostCageDriver::decay_host_bedding_pool(size_t h, Real dt) {
+  auto& pool = available_stool_by_strain_[h];
+  if (pool.empty() || dt <= 0.0) return;
+  const Real halflife_s =
+      base_cfg_.layer3.coprophagy_pellet_halflife_h * 3600.0;
+  const Real factor = std::exp(-std::numbers::ln2 * dt / halflife_s);
+  for (auto it = pool.begin(); it != pool.end();) {
+    const Real prev = it->second;
+    const Real decayed = prev * factor;
+    const Real kept = (decayed < 1.0) ? 0.0 : decayed;
+    cage_ledger_.coprophagy_pellet_cleared_cells += (prev - kept);
+    if (kept <= 0.0) {
+      it = pool.erase(it);
+    } else {
+      it->second = kept;
+      ++it;
+    }
+  }
+}
+
 bool MultiHostCageDriver::advance_host_step(size_t h, Real dt,
                                             bool& all_extinct) {
+  decay_host_bedding_pool(h, dt);
   hosts_[h]->step(dt);
   const TerminationCause hc = hosts_[h]->termination_cause();
   if (hc == TerminationCause::ClosureViolation) {
@@ -897,14 +981,15 @@ void MultiHostCageDriver::step(Real dt) {
   const Real transfer_ref =
       std::max<Real>(1.0, cage_ledger_.coprophagy_ingested_cells);
   if (cage_ledger_.transfer_imbalance() > 1.0e-12 * transfer_ref ||
-      !cage_ledger_closed()) {
+      !cage_ledger_closed() || bedding_ledger_rel_err() > 1.0e-12) {
     terminate(
         TerminationCause::ClosureViolation,
         std::format("cage ledger diverged: stocks {:.6e} vs expected {:.6e} "
-                    "(ingested {:.6e}, exported {:.6e})",
+                    "(ingested {:.6e}, exported {:.6e}, bedding_err {:.6e})",
                     cage_stocks(), cage_ledger_.expected_stocks(),
                     cage_ledger_.coprophagy_ingested_cells,
-                    cage_ledger_.coprophagy_exported_cells));
+                    cage_ledger_.coprophagy_exported_cells,
+                    bedding_ledger_rel_err()));
     return;
   }
 
@@ -932,8 +1017,59 @@ Real MultiHostCageDriver::cage_ledger_rel_err() const noexcept {
          std::max<Real>(1.0, std::abs(expected));
 }
 
+Real MultiHostCageDriver::remaining_bedding_cells() const noexcept {
+  Real s = 0.0;
+  for (const size_t h : sorted_hosts_) {
+    for (const auto& [sid, cnt] : available_stool_by_strain_[h]) {
+      (void)sid;
+      if (cnt > 0.0) s += cnt;
+    }
+  }
+  return s;
+}
+
+Real MultiHostCageDriver::bedding_ledger_rel_err() const noexcept {
+  const Real gross = cage_ledger_.gross_stool_exports;
+  const Real accounted = remaining_bedding_cells() +
+                         cage_ledger_.coprophagy_pellet_cleared_cells +
+                         cage_ledger_.coprophagy_exported_cells;
+  return std::abs(accounted - gross) / std::max<Real>(1.0, std::abs(gross));
+}
+
 bool MultiHostCageDriver::cage_ledger_closed() const noexcept {
-  return cage_ledger_rel_err() <= 1.0e-12;
+  return cage_ledger_rel_err() <= 1.0e-12 &&
+         bedding_ledger_rel_err() <= 1.0e-12;
+}
+
+Real MultiHostCageDriver::purge_strain_in_host(size_t h, Int strain_id) {
+  const Real removed = hosts_.at(h)->purge_strain(strain_id);
+  refresh_cage_ledger();
+  return removed;
+}
+
+Real MultiHostCageDriver::purge_strain_in_all_hosts(Int strain_id) {
+  Real total = 0.0;
+  for (const size_t h : sorted_hosts_) {
+    total += hosts_[h]->purge_strain(strain_id);
+  }
+  refresh_cage_ledger();
+  return total;
+}
+
+void MultiHostCageDriver::immigrate_strain_in_host(size_t h,
+                                                   const StrainSpecV2& spec,
+                                                   Real count) {
+  hosts_.at(h)->immigrate_strain(spec, count);
+  donor_strain_specs_[h][spec.strain_id] = spec;
+  refresh_cage_ledger();
+}
+
+void MultiHostCageDriver::set_coprophagy_transfer_rate_per_day(Real rate) {
+  if (!std::isfinite(rate) || rate < 0.0) {
+    throw ConfigError(
+        "layer3.coprophagy_transfer_rate_per_day must be finite and >= 0");
+  }
+  base_cfg_.layer3.coprophagy_transfer_rate_per_day = rate;
 }
 
 std::map<Int, Real> MultiHostCageDriver::host_strain_totals(size_t h) const {
@@ -1117,6 +1253,7 @@ void MultiHostCageDriver::write_provenance(const std::string& path) const {
   out << "    \"coprophagy_transfer_rate_per_day\": "
       << c.coprophagy_transfer_rate_per_day << ",\n";
   out << "    \"coprophagy_bolus_cells\": " << c.coprophagy_bolus_cells << ",\n";
+  out << "    \"coprophagy_pellet_halflife_h\": " << c.coprophagy_pellet_halflife_h << ",\n";
   out << "    \"host_seeds\": [";
   for (size_t h = 0; h < host_seeds_.size(); ++h) {
     if (h > 0) out << ", ";
@@ -1133,6 +1270,12 @@ void MultiHostCageDriver::write_provenance(const std::string& path) const {
       << cage_ledger_.coprophagy_ingested_cells << ",\n";
   out << "    \"cage_coprophagy_exported_cells\": "
       << cage_ledger_.coprophagy_exported_cells << ",\n";
+  out << "    \"cage_coprophagy_pellet_cleared_cells\": "
+      << cage_ledger_.coprophagy_pellet_cleared_cells << ",\n";
+  out << "    \"cage_bedding_remaining_cells\": "
+      << remaining_bedding_cells() << ",\n";
+  out << "    \"cage_bedding_ledger_rel_err\": "
+      << bedding_ledger_rel_err() << ",\n";
   out << "    \"cage_coprophagy_events\": " << cage_ledger_.coprophagy_events
       << "\n  }\n}\n";
 }
@@ -1166,6 +1309,7 @@ void MultiHostCageDriver::write_checkpoint(
     write_cage_ckpt_metadata(fg.f, base_cfg_, hosts_.size());
     write_cage_ckpt_ledger(fg.f, cage_ledger_);
     write_cage_ckpt_stool(fg.f, hosts_, sorted_hosts_);
+    write_cage_ckpt_bedding(fg.f, host_seeds_, available_stool_by_strain_);
   }
 
   std::error_code ec;
@@ -1177,8 +1321,119 @@ void MultiHostCageDriver::write_checkpoint(
                   ec.message());
   }
 }
+
+void MultiHostCageDriver::init_from_checkpoint(const SimulationConfig& cfg,
+                                               const std::string& h5_file) {
+  h5::FileGuard fg{H5Fopen(h5_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT)};
+  if (fg.f < 0) {
+    throw HDF5Error("cannot open cage checkpoint: " + h5_file);
+  }
+  const int64_t fmt = h5::read_scalar_i64(fg.f, "/format_version");
+  if (fmt != 4) {
+    throw HDF5Error(std::format(
+        "cage checkpoint format_version mismatch (expected 4, got {})", fmt));
+  }
+  const int64_t ckpt_seed = h5::read_scalar_i64(fg.f, "/seed");
+  if (ckpt_seed != static_cast<int64_t>(cfg.seed)) {
+    throw HDF5Error("cage checkpoint seed does not match config");
+  }
+  const int64_t ckpt_hosts =
+      h5::read_scalar_i64(fg.f, "/metadata/cohousing_n_hosts");
+  if (ckpt_hosts != static_cast<int64_t>(cfg.layer3.cohousing_n_hosts)) {
+    throw HDF5Error(std::format(
+        "cage checkpoint cohousing_n_hosts ({}) does not match config ({})",
+        ckpt_hosts, cfg.layer3.cohousing_n_hosts));
+  }
+
+  const auto n = static_cast<size_t>(ckpt_hosts);
+  std::vector<uint64_t> seeds(n);
+  if (H5Lexists(fg.f, "/bedding/host_seeds", H5P_DEFAULT) > 0) {
+    const auto raw_seeds =
+        h5::read_vec<int64_t>(fg.f, "/bedding/host_seeds", H5T_NATIVE_INT64);
+    if (raw_seeds.size() != n) {
+      throw HDF5Error("cage checkpoint /bedding/host_seeds length mismatch");
+    }
+    for (size_t h = 0; h < n; ++h) {
+      seeds[h] = static_cast<uint64_t>(raw_seeds[h]);
+    }
+  } else {
+    for (size_t h = 0; h < n; ++h) {
+      seeds[h] = cfg.seed + static_cast<uint64_t>(h);
+    }
+  }
+
+  validate_cage_config(cfg, seeds);
+  base_cfg_ = cfg;
+  host_seeds_ = seeds;
+
+  sorted_hosts_.resize(n);
+  std::iota(sorted_hosts_.begin(), sorted_hosts_.end(), 0);
+  std::ranges::sort(sorted_hosts_, [this](size_t a, size_t b) {
+    return (host_seeds_[a] != host_seeds_[b]) ? (host_seeds_[a] < host_seeds_[b])
+                                              : (a < b);
+  });
+
+  host_cfgs_.clear();
+  host_cfgs_.reserve(n);
+  hosts_.clear();
+  hosts_.reserve(n);
+  available_stool_by_strain_.assign(n, {});
+  donor_strain_specs_.assign(n, {});
+
+  for (size_t h = 0; h < n; ++h) {
+    host_cfgs_.push_back(make_host_config(base_cfg_, h, host_seeds_[h]));
+    auto chain = std::make_unique<ColonicChain>();
+    const auto host_ckpt = derive_host_file_path(h5_file, h);
+    chain->init_from_checkpoint(host_cfgs_[h], host_ckpt.string());
+    if (const ColicinEcologyEngine* eco = chain->ecology_v2(); eco != nullptr) {
+      for (const StrainSpecV2& sp : eco->registry().strains()) {
+        donor_strain_specs_[h][sp.strain_id] = sp;
+      }
+    }
+    hosts_.push_back(std::move(chain));
+
+    const std::string grp = "/bedding/host_" + std::to_string(h);
+    if (H5Lexists(fg.f, grp.c_str(), H5P_DEFAULT) > 0) {
+      const auto sids = h5::read_vec<int64_t>(
+          fg.f, (grp + "/strain_ids").c_str(), H5T_NATIVE_INT64);
+      const auto cnts = h5::read_vec<double>(
+          fg.f, (grp + "/counts").c_str(), H5T_NATIVE_DOUBLE);
+      if (sids.size() != cnts.size()) {
+        throw HDF5Error("cage checkpoint bedding strain_ids/counts mismatch");
+      }
+      for (size_t k = 0; k < sids.size(); ++k) {
+        if (cnts[k] > 0.0) {
+          available_stool_by_strain_[h][static_cast<Int>(sids[k])] = cnts[k];
+        }
+      }
+    }
+  }
+
+  time_ = h5::read_scalar_f64(fg.f, "/time");
+  step_count_ = static_cast<Int>(h5::read_scalar_i64(fg.f, "/step_count"));
+  termination_cause_ = TerminationCause::IncompleteUnknown;
+  termination_detail_.clear();
+  cage_ledger_ = {};
+  cage_ledger_.coprophagy_events =
+      static_cast<Int>(h5::read_scalar_i64(fg.f, "/ledger/coprophagy_events"));
+  cage_ledger_.coprophagy_pellet_cleared_cells = h5::read_scalar_f64_opt(
+      fg.f, "/ledger/coprophagy_pellet_cleared_cells", 0.0);
+  refresh_cage_ledger();
+
+  if (!cage_ledger_closed()) {
+    throw HDF5Error(std::format(
+        "restored cage checkpoint failed mass closure (cage_err={:.3e}, "
+        "bedding_err={:.3e})",
+        cage_ledger_rel_err(), bedding_ledger_rel_err()));
+  }
+}
 #else
 void MultiHostCageDriver::write_checkpoint(const std::filesystem::path&) const {
+  throw HDF5Error("gut_ibm was built without HDF5 support");
+}
+
+void MultiHostCageDriver::init_from_checkpoint(const SimulationConfig&,
+                                               const std::string&) {
   throw HDF5Error("gut_ibm was built without HDF5 support");
 }
 #endif

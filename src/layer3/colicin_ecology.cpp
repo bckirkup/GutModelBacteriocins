@@ -651,7 +651,7 @@ void ColicinEcologyEngine::init(
   last_step_stool_by_strain_.clear();
 
   ledger_ = {};
-  ledger_.initial_cells = stocks();
+  ledger_.init_expected(stocks());
   rebuild_traits();
 }
 
@@ -829,6 +829,7 @@ void ColicinEcologyEngine::apply_open_genotype_events(Real dt, RNG& grng) {
           std::max<Real>(1.0, std::round(c.eco_immigration_bolus_cells));
       append_strain_storage(std::move(spec), bolus);
       ledger_.luminal_immigrations += bolus;
+      ledger_.add_net(bolus);
     }
   }
 
@@ -939,7 +940,9 @@ void ColicinEcologyEngine::update_purge_f_ecoli_if_needed() {
       for (Int k = new_active; k < old_active; ++k) {
         const size_t base = static_cast<size_t>(k) * n_s;
         for (size_t g = 0; g < n_s; ++g) {
-          ledger_.purged += patches_[idx][base + g];
+          const Real p_rem = patches_[idx][base + g];
+          ledger_.purged += p_rem;
+          ledger_.add_net(-p_rem);
           patches_[idx][base + g] = 0.0;
         }
       }
@@ -1468,10 +1471,12 @@ void ColicinEcologyEngine::step(Real dt,
       const Real surv_g = out_g * surv_f;
       const Real lost_g = out_g - surv_g;
       ledger_.luminal_transfer_deaths += lost_g;
+      ledger_.add_net(-lost_g);
       if (r + 1 < kRegionCount) {
         lumen_[static_cast<size_t>(r + 1)][g] += surv_g;
       } else {
         ledger_.stool_exports += surv_g;
+        ledger_.add_net(-surv_g);
         if (surv_g > 0.0) {
           last_step_stool_by_strain_.emplace_back(registry_.at(g).strain_id,
                                                   surv_g);
@@ -1509,6 +1514,18 @@ void ColicinEcologyEngine::step(Real dt,
     ledger_.luminal_transfer_deaths += ro.d_l_starve;
     ledger_.luminal_extinction_deaths += ro.d_l_extinct;
     ledger_.purged += ro.d_purged;
+    ledger_.add_net(ro.d_m_births);
+    ledger_.add_net(ro.d_l_births);
+    ledger_.add_net(ro.d_m_upscale);
+    ledger_.add_net(-ro.d_m_sos);
+    ledger_.add_net(-ro.d_m_prophage);
+    ledger_.add_net(-ro.d_m_tox);
+    ledger_.add_net(-ro.d_l_sos);
+    ledger_.add_net(-ro.d_l_prophage);
+    ledger_.add_net(-ro.d_l_tox);
+    ledger_.add_net(-ro.d_l_starve);
+    ledger_.add_net(-ro.d_l_extinct);
+    ledger_.add_net(-ro.d_purged);
     ledger_.colicin_release_lyses_mucosal += ro.d_rel_m;
     ledger_.colicin_release_lyses_luminal += ro.d_rel_l;
   }
@@ -1533,6 +1550,7 @@ Real ColicinEcologyEngine::apply_legacy_purge(Real fraction) {
     }
   }
   ledger_.purged += removed;
+  ledger_.add_net(-removed);
   return removed;
 }
 
@@ -1564,6 +1582,7 @@ void ColicinEcologyEngine::inject_coprophagy_cells(
     if (match_seed || match_dyn) {
       lumen_[0][g] += count;
       ledger_.coprophagy_ingested_cells += count;
+      ledger_.add_net(count);
       return;
     }
   }
@@ -1574,12 +1593,61 @@ void ColicinEcologyEngine::inject_coprophagy_cells(
   }
   append_strain_storage(std::move(arrived), count);
   ledger_.coprophagy_ingested_cells += count;
+  ledger_.add_net(count);
 }
 
 void ColicinEcologyEngine::record_coprophagy_export(Real count) noexcept {
   if (count > 0.0 && std::isfinite(count)) {
     ledger_.coprophagy_exported_cells += count;
   }
+}
+
+Real ColicinEcologyEngine::purge_strain(Int strain_id) {
+  const auto& strains = registry_.strains();
+  const size_t n_s = strains.size();
+  size_t target_g = n_s;
+  for (size_t g = 0; g < n_s; ++g) {
+    if (strains[g].strain_id == strain_id) {
+      target_g = g;
+      break;
+    }
+  }
+  if (target_g == n_s) return 0.0;
+
+  Real removed = 0.0;
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto idx = static_cast<size_t>(r);
+    auto& flat = patches_[idx];
+    for (Int p = 0; p < n_patches_; ++p) {
+      Real& m = flat[static_cast<size_t>(p) * n_s + target_g];
+      removed += m;
+      m = 0.0;
+    }
+    Real& l = lumen_[idx][target_g];
+    removed += l;
+    l = 0.0;
+  }
+  ledger_.purged += removed;
+  ledger_.add_net(-removed);
+  return removed;
+}
+
+void ColicinEcologyEngine::immigrate_strain(const StrainSpecV2& spec,
+                                            Real count) {
+  if (count <= 0.0 || !std::isfinite(count)) return;
+  const auto& strains = registry_.strains();
+  for (size_t g = 0; g < strains.size(); ++g) {
+    if (strains[g].strain_id == spec.strain_id) {
+      lumen_[0][g] += count;
+      ledger_.luminal_immigrations += count;
+      ledger_.add_net(count);
+      return;
+    }
+  }
+  StrainSpecV2 arrived = spec;
+  append_strain_storage(std::move(arrived), count);
+  ledger_.luminal_immigrations += count;
+  ledger_.add_net(count);
 }
 
 Real ColicinEcologyEngine::region_mucosal_total(Int r) const noexcept {
@@ -2025,6 +2093,12 @@ void ColicinEcologyEngine::write_state(hid_t fid,
                        ledger_.coprophagy_ingested_cells);
   h5::write_scalar_f64(fid, p("ledger_coprophagy_exported_cells").c_str(),
                        ledger_.coprophagy_exported_cells);
+  h5::write_scalar_i64(fid, p("ledger_net_expected_tracked").c_str(),
+                       ledger_.net_expected_tracked ? 1 : 0);
+  h5::write_scalar_f64(fid, p("ledger_net_expected_hi").c_str(),
+                       ledger_.net_expected_hi);
+  h5::write_scalar_f64(fid, p("ledger_net_expected_lo").c_str(),
+                       ledger_.net_expected_lo);
 
   write_registry_table(fid, prefix + "/strain_registry_table", registry_);
 
@@ -2166,6 +2240,12 @@ void ColicinEcologyEngine::read_state(hid_t fid, const std::string& prefix) {
       fid, p("ledger_coprophagy_ingested_cells"), 0.0);
   ledger_.coprophagy_exported_cells = h5::read_scalar_f64_opt(
       fid, p("ledger_coprophagy_exported_cells"), 0.0);
+  ledger_.net_expected_tracked =
+      h5::read_scalar_i64_opt(fid, p("ledger_net_expected_tracked"), 0) != 0;
+  ledger_.net_expected_hi =
+      h5::read_scalar_f64_opt(fid, p("ledger_net_expected_hi"), 0.0);
+  ledger_.net_expected_lo =
+      h5::read_scalar_f64_opt(fid, p("ledger_net_expected_lo"), 0.0);
 
   read_registry_table(fid, prefix + "/strain_registry_table", next_sid,
                       registry_);

@@ -90,7 +90,9 @@ DIAGNOSTIC_UNCOUPLED_BENCHMARKS: tuple[str, ...] = ()
 COL07_COHOUSING_N_HOSTS: int = 3
 COL07_COPROPHAGY_RATE_PER_DAY: float = 0.2
 COL07_COPROPHAGY_BOLUS_CELLS: float = 6.0e6
+COL07_COPROPHAGY_PELLET_HALFLIFE_H: float = 12.0
 COL07_INITIAL_HOST_STRAINS: tuple[tuple[int, ...], ...] = ((0,), (2,), (1,))
+DEFAULT_COHOUSING_SENSITIVITY_DRAWS: int = 18
 ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS: frozenset[str] = frozenset(
     {
         # Pillar 1 / spatial & biofilm benchmarks (from upstream Wave F1/F2)
@@ -624,6 +626,7 @@ def _build_base_layer3_config(
     mutation_enabled: bool,
     coprophagy_rate_per_day: float = 0.0,
     coprophagy_bolus_cells: float = 1.0e5,
+    coprophagy_pellet_halflife_h: float = COL07_COPROPHAGY_PELLET_HALFLIFE_H,
     cohousing_n_hosts: int = 1,
     cohousing_initial_host_strains: Sequence[Sequence[int]] | None = None,
     purge_cfg: dict[str, Any] | None = None,
@@ -712,6 +715,9 @@ def _build_base_layer3_config(
             else _multiguild_human_strains(colicin_active=True)
         )
 
+    eff_copro_rate = float(coprophagy_rate_per_day)
+    eff_copro_bolus = float(coprophagy_bolus_cells)
+    eff_copro_halflife_h = float(coprophagy_pellet_halflife_h)
     regional_patch_overrides: dict[str, float] = {}
     if sensitivity_overrides:
         for key, value in sensitivity_overrides.items():
@@ -722,6 +728,12 @@ def _build_base_layer3_config(
                 regional_patch_overrides["descending_patch_supply_scale"] = fval
             elif key == "eco_patch_shed_base_per_h":
                 regional_patch_overrides["eco_patch_shed_base_per_h"] = fval
+            elif key == "coprophagy_transfer_rate_per_day" and int(cohousing_n_hosts) > 1:
+                eff_copro_rate = fval
+            elif key == "coprophagy_bolus_cells" and int(cohousing_n_hosts) > 1:
+                eff_copro_bolus = fval
+            elif key == "coprophagy_pellet_halflife_h" and int(cohousing_n_hosts) > 1:
+                eff_copro_halflife_h = fval
             elif key in l3_eco:
                 l3_eco[key] = fval
             else:
@@ -752,17 +764,25 @@ def _build_base_layer3_config(
         **regional_patch_overrides,
         **l3_eco,
     }
+    if (int(cohousing_n_hosts) > 1 or eff_copro_rate > 0.0) and (
+        not math.isfinite(eff_copro_halflife_h) or eff_copro_halflife_h <= 0.0
+    ):
+        raise ValueError(
+            f"coprophagy_pellet_halflife_h must be finite and > 0, got {eff_copro_halflife_h!r}"
+        )
     if int(cohousing_n_hosts) > 1:
         layer3_section["cohousing_n_hosts"] = int(cohousing_n_hosts)
         if cohousing_initial_host_strains is not None:
             layer3_section["cohousing_initial_host_strains"] = [
                 [int(s) for s in row] for row in cohousing_initial_host_strains
             ]
-        layer3_section["coprophagy_transfer_rate_per_day"] = float(coprophagy_rate_per_day)
-        layer3_section["coprophagy_bolus_cells"] = float(coprophagy_bolus_cells)
-    elif coprophagy_rate_per_day > 0.0:
-        layer3_section["coprophagy_transfer_rate_per_day"] = float(coprophagy_rate_per_day)
-        layer3_section["coprophagy_bolus_cells"] = float(coprophagy_bolus_cells)
+        layer3_section["coprophagy_transfer_rate_per_day"] = eff_copro_rate
+        layer3_section["coprophagy_bolus_cells"] = eff_copro_bolus
+        layer3_section["coprophagy_pellet_halflife_h"] = eff_copro_halflife_h
+    elif eff_copro_rate > 0.0:
+        layer3_section["coprophagy_transfer_rate_per_day"] = eff_copro_rate
+        layer3_section["coprophagy_bolus_cells"] = eff_copro_bolus
+        layer3_section["coprophagy_pellet_halflife_h"] = eff_copro_halflife_h
     if purge_cfg is not None:
         layer3_section["purge"] = dict(purge_cfg)
 
@@ -951,6 +971,7 @@ def _build_cohort_arms(
             mutation_enabled=False,
             coprophagy_rate_per_day=COL07_COPROPHAGY_RATE_PER_DAY,
             coprophagy_bolus_cells=COL07_COPROPHAGY_BOLUS_CELLS,
+            coprophagy_pellet_halflife_h=COL07_COPROPHAGY_PELLET_HALFLIFE_H,
             cohousing_n_hosts=COL07_COHOUSING_N_HOSTS,
             cohousing_initial_host_strains=COL07_INITIAL_HOST_STRAINS,
         )
@@ -1064,17 +1085,27 @@ def build_f3c_global_sensitivity_configs(
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
+    n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
 ) -> list[WaveF3ArmSpec]:
-    """Build Sub-Wave F3c (<=150 CPU arms): >=50-draw LHS global sensitivity ensemble."""
+    """Build Sub-Wave F3c (<=150 CPU arms): single-host LHS + COL-07 coupling sensitivity."""
     if n_lhs_draws < MIN_LHS_DRAWS:
         raise ValueError(f"Wave F3c requires n_lhs_draws >= {MIN_LHS_DRAWS}, got {n_lhs_draws}")
-    if 2 * n_lhs_draws > MAX_ARMS_PER_SUB_WAVE:
+    if n_cohousing_draws < 0:
+        raise ValueError(f"Wave F3c requires n_cohousing_draws >= 0, got {n_cohousing_draws}")
+    total_f3c_arms = 2 * n_lhs_draws + n_cohousing_draws
+    if total_f3c_arms > MAX_ARMS_PER_SUB_WAVE:
         raise ValueError(
-            f"Wave F3c 2 * n_lhs_draws ({2 * n_lhs_draws}) exceeds MAX_ARMS_PER_SUB_WAVE={MAX_ARMS_PER_SUB_WAVE}"
+            f"Wave F3c total arms ({total_f3c_arms} = 2*{n_lhs_draws} + {n_cohousing_draws}) "
+            f"exceeds MAX_ARMS_PER_SUB_WAVE={MAX_ARMS_PER_SUB_WAVE}"
         )
 
-    from wave_f3.sensitivity import build_wave_f3_uncertainty_specs, generate_lhs_design
+    from wave_f3.sensitivity import (
+        build_col07_cohousing_uncertainty_specs,
+        build_wave_f3_uncertainty_specs,
+        generate_cohousing_lhs_design,
+        generate_lhs_design,
+    )
 
     specs = build_wave_f3_uncertainty_specs(provenance)
     design = generate_lhs_design(specs, n_draws=n_lhs_draws, seed=lhs_seed)
@@ -1117,6 +1148,59 @@ def build_f3c_global_sensitivity_configs(
                         "lhs_draw_index": draw_idx,
                         "lhs_seed": int(lhs_seed),
                         "regime": regime_name,
+                        "sensitivity_subblock": "single_host_mechanistic",
+                        "lhs_parameters": dict(draw_row),
+                        "all_lhs_parameters_applied_to_simulator": True,
+                    },
+                )
+            )
+
+    if n_cohousing_draws > 0:
+        cohousing_specs = build_col07_cohousing_uncertainty_specs()
+        cohousing_seed = int(lhs_seed) + 17
+        cohousing_design = generate_cohousing_lhs_design(
+            cohousing_specs, n_draws=n_cohousing_draws, seed=cohousing_seed
+        )
+        for draw_idx, draw_row in enumerate(cohousing_design["draws"]):
+            coupling_overrides = {k: float(v) for k, v in draw_row.items()}
+            seed = 832000 + draw_idx * 10
+            arm_id = f"f3c_col07_coupling_{draw_idx:02d}"
+            cfg = _build_base_layer3_config(
+                arm_id=arm_id,
+                host_preset="murine_strep_spf",
+                seed=seed,
+                total_days=84.0,
+                provenance=provenance,
+                bio_dt_s=bio_dt_s,
+                is_isogenic_csr=True,
+                demographic_null=False,
+                immigration_enabled=False,
+                mutation_enabled=False,
+                coprophagy_rate_per_day=COL07_COPROPHAGY_RATE_PER_DAY,
+                coprophagy_bolus_cells=COL07_COPROPHAGY_BOLUS_CELLS,
+                coprophagy_pellet_halflife_h=COL07_COPROPHAGY_PELLET_HALFLIFE_H,
+                cohousing_n_hosts=COL07_COHOUSING_N_HOSTS,
+                cohousing_initial_host_strains=COL07_INITIAL_HOST_STRAINS,
+                sensitivity_overrides=coupling_overrides,
+            )
+            arms.append(
+                WaveF3ArmSpec(
+                    arm_id=arm_id,
+                    sub_wave="F3c_global_sensitivity",
+                    benchmark_id="GLOBAL-SENSITIVITY",
+                    model_variant="global_sensitivity",
+                    partition="global_sensitivity",
+                    host_preset="murine_strep_spf",
+                    seed=seed,
+                    config=cfg,
+                    target_ids=("COL-07", "PRCC", "VIF"),
+                    metadata={
+                        "lhs_draw_index": draw_idx,
+                        "lhs_seed": cohousing_seed,
+                        "regime": "col07_multihost_coupling",
+                        "sensitivity_subblock": "col07_cohousing_coupling",
+                        "cohousing_n_hosts": COL07_COHOUSING_N_HOSTS,
+                        "host_initial_phenotypes": ["C", "R", "S"],
                         "lhs_parameters": dict(draw_row),
                         "all_lhs_parameters_applied_to_simulator": True,
                     },
@@ -1131,6 +1215,7 @@ def build_wave_f3_sub_wave(
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
+    n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
 ) -> list[WaveF3ArmSpec]:
     """Dispatch builder for one bounded Wave F3 sub-wave."""
@@ -1143,6 +1228,7 @@ def build_wave_f3_sub_wave(
             provenance,
             bio_dt_s=bio_dt_s,
             n_lhs_draws=n_lhs_draws,
+            n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
         )
     raise ValueError(f"Unknown Wave F3 sub-wave: {sub_wave!r}")
@@ -1264,6 +1350,19 @@ def assert_demographic_null_parity(
             raise ValueError(
                 f"Demographic-null arm {null_arm.arm_id} coprophagy_transfer_rate_per_day mismatch vs mechanistic pair"
             )
+        for copro_key, default_val in (
+            ("coprophagy_bolus_cells", 1.0e5),
+            ("coprophagy_pellet_halflife_h", COL07_COPROPHAGY_PELLET_HALFLIFE_H),
+        ):
+            if not math.isclose(
+                float(l3.get(copro_key, default_val)),
+                float(mech_l3.get(copro_key, default_val)),
+                rel_tol=1.0e-12,
+                abs_tol=1.0e-15,
+            ):
+                raise ValueError(
+                    f"Demographic-null arm {null_arm.arm_id} {copro_key} mismatch vs mechanistic pair"
+                )
         if l3.get("cohousing_initial_host_strains") != mech_l3.get("cohousing_initial_host_strains"):
             raise ValueError(
                 f"Demographic-null arm {null_arm.arm_id} cohousing_initial_host_strains mismatch vs mechanistic pair"
