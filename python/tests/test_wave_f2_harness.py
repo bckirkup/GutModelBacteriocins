@@ -1,0 +1,843 @@
+"""Unit and CLI tests for the Cycle 8 Wave F2 harness (experiments/wave_f2/)."""
+
+from __future__ import annotations
+
+import builtins
+import copy
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _p in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from wave_f2 import (
+    BIOSAFETY_SCOPE_BOUNDARIES,
+    CANONICAL_OXYGEN_PRESET_HASH,
+    MAX_ARMS_PER_SUB_WAVE,
+    POST_WAVE_F1_CALIBRATED_STATUS,
+    SCHEMA_V2_CALIBRATED_STATUS,
+    WAVE_F2_SUB_WAVES,
+    WAVE_F2A_SUB_WAVES,
+    WAVE_F2B_SUB_WAVE,
+    WAVE_F2C_SUB_WAVE,
+)
+from wave_f2.configs import (
+    build_f2a_adaptive_escalation_batches,
+    build_wave_f2_sub_wave,
+    load_post_wave_f1_t_unit_patch,
+    load_ptv2_campaign_module,
+)
+from wave_f2.evaluators import (
+    evaluate_f2a_patch_table,
+    evaluate_f2b_spat_microscopy,
+    evaluate_f2c_b4_v2,
+    validate_f2_prelaunch,
+)
+from wave_f2.manifests import (
+    assert_no_quarantined_constants,
+    build_sub_wave_manifest,
+    dumps_strict_json,
+    write_adaptive_escalation_manifests,
+    write_wave_f2_manifests,
+)
+from wave_f2.orchestrate import main as wave_f2_main
+from wave_f2.patch_table_gate import (
+    assemble_and_validate_patch_table_v2,
+    validate_patch_table_v2_locked,
+)
+
+from gut_ibm_tools.forward_ops.lean_snapshot import (
+    AGENT_RECORD_DTYPE,
+    LATTICE_PATCH_DTYPE,
+    PATCH_TYPE_EXPOSED_DISTAL,
+    PATCH_TYPE_EXPOSED_PROXIMAL,
+    STRATUM_INNER,
+    STRATUM_OUTER,
+    write_layer2_lean_snapshot,
+)
+
+CANONICAL_IMAGE = (
+    "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm"
+    "@sha256:" + "a" * 64
+)
+
+
+class _FakeECRClient:
+    """Minimal mock AWS ECR client for archival-tag guard tests."""
+
+    def __init__(self, tags: list[str]) -> None:
+        self._tags = list(tags)
+
+    def describe_images(
+        self,
+        *,
+        repositoryName: str,
+        imageIds: list[dict[str, str]],
+        **_kwargs: Any,
+    ) -> dict[str, Any]:
+        return {
+            "imageDetails": [
+                {
+                    "repositoryName": repositoryName,
+                    "imageDigest": imageIds[0]["imageDigest"],
+                    "imageTags": list(self._tags),
+                }
+            ]
+        }
+
+
+def _write_post_wave_f1_artifact(
+    tmp_path: Path,
+    *,
+    value: float = 2.45e-9,
+    status: str = POST_WAVE_F1_CALIBRATED_STATUS,
+    gate_passed: bool = True,
+    nested: bool = True,
+) -> Path:
+    path = tmp_path / "t_unit_patch_post_wave_f1.json"
+    t_val: Any = (
+        {"median": value, "ci95_low": value * 0.85, "ci95_high": value * 1.15, "ci95_ratio": 1.35}
+        if nested
+        else value
+    )
+    payload = {
+        "schema_version": "wave_f1_t_unit_patch_refit.v1",
+        "t_unit_recalibration_status": status,
+        "gate_passed": gate_passed,
+        "t_unit_patch_mol_m3": t_val,
+        "btub_log_rmse": 0.08,
+    }
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return path
+
+
+def _make_clean_locked_table() -> dict[str, Any]:
+    mod = load_ptv2_campaign_module()
+    return mod.build_synthetic_reference_table(
+        git_sha="f301ab4f",
+        t_unit_patch_mol_m3=2.45e-9,
+        t_unit_recalibration_status=SCHEMA_V2_CALIBRATED_STATUS,
+        ecr_archival_tag="campaign-cycle8-f2-f301ab4f-20261221",
+    )
+
+
+def _make_coupled_takeover_records(n: int = 10, *, takeover_seed: int | None = None) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for idx in range(n):
+        seed = 20264001 + idx
+        is_bad = takeover_seed is not None and seed == takeover_seed
+        rows.append(
+            {
+                "seed": seed,
+                "supercritical_takeover": is_bad,
+                "lumen_log10_cfu_ml": 8.1 if is_bad else 6.2,
+                "mucosa_frac_of_1e8": 0.08 if is_bad else 0.012,
+            }
+        )
+    return rows
+
+
+def _make_synthetic_lean_snapshot(
+    path: Path,
+    *,
+    seed: int,
+    n_inner: int,
+    n_outer: int,
+    inner_z_min: float,
+    inner_z_max: float,
+    lattice_nx: int,
+    lattice_ny: int,
+    clustered: bool,
+) -> Path:
+    rng = np.random.default_rng(seed)
+    total = n_inner + n_outer
+    agents = np.zeros(total, dtype=AGENT_RECORD_DTYPE)
+    for i in range(total):
+        is_outer = i >= n_inner
+        agents[i]["patch_id"] = i % (lattice_nx * lattice_ny)
+        agents[i]["patch_type"] = PATCH_TYPE_EXPOSED_DISTAL if inner_z_min >= 50.0 else PATCH_TYPE_EXPOSED_PROXIMAL
+        agents[i]["stratum_id"] = STRATUM_OUTER if is_outer else STRATUM_INNER
+        agents[i]["strain_id"] = 1
+        agents[i]["state_flags"] = 0
+        agents[i]["lineage_id"] = i + 1
+        agents[i]["x_um"] = float(rng.uniform(2.0, 58.0))
+        agents[i]["y_um"] = float(rng.uniform(2.0, 58.0))
+        agents[i]["z_um"] = (
+            float(rng.uniform(102.0, 148.0))
+            if is_outer
+            else float(rng.uniform(inner_z_min, inner_z_max))
+        )
+        agents[i]["mu_realized_per_s"] = 3.5e-4 if is_outer else 1.5e-4
+        agents[i]["mass_fg"] = 300.0
+
+    lattice = np.zeros(lattice_nx * lattice_ny, dtype=LATTICE_PATCH_DTYPE)
+    idx = 0
+    for ix in range(lattice_nx):
+        for iy in range(lattice_ny):
+            lattice[idx]["patch_id"] = idx
+            lattice[idx]["ix"] = ix
+            lattice[idx]["iy"] = iy
+            lattice[idx]["patch_type"] = PATCH_TYPE_EXPOSED_PROXIMAL
+            if clustered:
+                occupied = ix < (lattice_nx // 2)
+            else:
+                occupied = ((ix + iy) % 2) == 0
+            lattice[idx]["n_outer_c"] = 12 if occupied else 0
+            idx += 1
+
+    return write_layer2_lean_snapshot(
+        path,
+        agents,
+        lattice,
+        step_idx=24,
+        time_s=86400.0,
+        metadata={"grid_nx": lattice_nx, "grid_ny": lattice_ny},
+    )
+
+
+def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
+    t_path = _write_post_wave_f1_artifact(tmp_path)
+    injection = load_post_wave_f1_t_unit_patch(t_path)
+
+    expected_counts = {
+        "F2a_knots_anoxic": 150,
+        "F2a_knots_healthy_dtn": 150,
+        "F2a_knots_antibiotic_dtn": 150,
+        "F2a_knots_inflamed_dtn": 150,
+        "F2a_knots_val_colicin": 130,
+        "F2b_spat_microscopy": 60,
+        "F2c_b4_v2_paired": 40,
+    }
+    assert set(WAVE_F2_SUB_WAVES) == set(expected_counts)
+
+    total = 0
+    for sub_wave, expected in expected_counts.items():
+        arms = build_wave_f2_sub_wave(sub_wave, t_unit_injection=injection)
+        assert len(arms) == expected
+        assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
+        total += len(arms)
+    assert total == 830
+
+    # Verify F2a_knots_val_colicin contains 40 held-out midpoints + 90 colicin arms
+    mod = load_ptv2_campaign_module()
+    val_col_arms = build_wave_f2_sub_wave("F2a_knots_val_colicin", t_unit_injection=injection)
+    val_arms = [a for a in val_col_arms if a.block == mod.BLOCK_VALIDATION]
+    col_arms = [a for a in val_col_arms if a.block == mod.BLOCK_COLICIN]
+    assert len(val_arms) == 40
+    assert len(col_arms) == 90
+    assert {round(a.metadata["supply_mult"], 2) for a in val_arms} == {0.35, 0.71, 1.41, 2.83}
+    assert all(a.config["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9) for a in col_arms)
+
+    # Verify F2c paired structure: 20 producer + 20 kill_null (BtuB == 0)
+    f2c_arms = build_wave_f2_sub_wave(WAVE_F2C_SUB_WAVE, t_unit_injection=injection)
+    prods = [a for a in f2c_arms if a.treatment == "cole2_producer"]
+    nulls = [a for a in f2c_arms if a.treatment == "kill_null"]
+    assert len(prods) == 20
+    assert len(nulls) == 20
+    assert {a.seed for a in prods} == {a.seed for a in nulls}
+    for arm in nulls:
+        sens = arm.config["initial_strains"][1]
+        assert sens["receptors"] == {"BtuB": 0.0}
+        assert arm.config["layer2"]["microcolony_coupling_mode"] == "sparse_microcolony_occupancy"
+
+
+def test_t_unit_patch_post_wave_f1_strict_injection(tmp_path: Path) -> None:
+    # Compact scalar artifact also accepted when CALIBRATED_POST_WAVE_F1 + gate_passed=True
+    scalar_path = _write_post_wave_f1_artifact(tmp_path, value=1.8e-9, nested=False)
+    inj = load_post_wave_f1_t_unit_patch(scalar_path)
+    assert inj.value_mol_m3 == pytest.approx(1.8e-9)
+    assert inj.source_status == POST_WAVE_F1_CALIBRATED_STATUS
+    assert inj.schema_v2_status == SCHEMA_V2_CALIBRATED_STATUS
+
+    # Reject missing injection for colicin & B4 v2 sub-waves
+    with pytest.raises(ValueError, match="post-Wave-F1"):
+        build_wave_f2_sub_wave("F2a_knots_val_colicin", t_unit_injection=None)
+    with pytest.raises(ValueError, match="post-Wave-F1"):
+        build_wave_f2_sub_wave(WAVE_F2C_SUB_WAVE, t_unit_injection=None)
+
+    # Reject uncalibrated status or failed gate
+    bad_status = _write_post_wave_f1_artifact(tmp_path, status="PENDING_POST_TRACK_D_RECALIBRATION")
+    with pytest.raises(ValueError, match="CALIBRATED_POST_WAVE_F1"):
+        load_post_wave_f1_t_unit_patch(bad_status)
+
+    bad_gate = _write_post_wave_f1_artifact(tmp_path, gate_passed=False)
+    with pytest.raises(ValueError, match="gate_passed"):
+        load_post_wave_f1_t_unit_patch(bad_gate)
+
+
+def test_adaptive_escalation_cv_threshold_and_150_arm_chunking(tmp_path: Path) -> None:
+    # Below threshold -> 0 batches
+    assert build_f2a_adaptive_escalation_batches(
+        {("Crypt", "anoxic", 1.0): 0.21}
+    ) == {}
+
+    # 0.21 < CV <= 0.24 -> +4 seeds; CV > 0.24 -> +5 seeds
+    batches = build_f2a_adaptive_escalation_batches(
+        {
+            ("Crypt", "anoxic", 0.25): 0.22,
+            ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0): 0.28,
+        }
+    )
+    assert list(batches.keys()) == ["F2a_escalation_batch_01"]
+    arms = batches["F2a_escalation_batch_01"]
+    assert len(arms) == 9
+    crypt_seeds = [a.seed for a in arms if a.metadata["stratum"] == "Crypt"]
+    exp_seeds = [a.seed for a in arms if a.metadata["stratum"] == "ExposedProximal"]
+    assert len(crypt_seeds) == 4
+    assert len(exp_seeds) == 5
+
+    # 40 knots x 5 seeds = 200 arms -> cleanly chunked into 150 + 50
+    mod = load_ptv2_campaign_module()
+    many_cvs: dict[tuple[str, str, float], float] = {}
+    for stratum in mod.GEOMETRY_STRATA:
+        for o2 in mod.OXYGEN_REGIMES:
+            for sm in mod.SUPPLY_MULTS:
+                if len(many_cvs) < 40:
+                    many_cvs[(stratum, o2, sm)] = 0.27
+    out_dir = tmp_path / "esc_out"
+    summary = write_adaptive_escalation_manifests(
+        out_dir,
+        knot_cv_map=many_cvs,
+        bio_dt_s=15.0,
+        skip_aws=True,
+    )
+    assert summary["total_escalation_arms"] == 200
+    assert summary["n_triggered_knots"] == 40
+    assert summary["sub_waves"]["F2a_escalation_batch_01"]["total_arms"] == 150
+    assert summary["sub_waves"]["F2a_escalation_batch_02"]["total_arms"] == 50
+
+    for sub_name, info in summary["sub_waves"].items():
+        manifest = json.loads((out_dir / info["manifest_file"]).read_text(encoding="utf-8"))
+        res = validate_f2_prelaunch(manifest, config_root=out_dir, skip_aws=True)
+        assert res["passed"] is True
+        assert res["sub_wave"] == sub_name
+        assert res["bio_dt_s"] == pytest.approx(15.0)
+        assert res["pending_wave_f0_lock"] is True
+
+
+def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
+    t_path = _write_post_wave_f1_artifact(tmp_path)
+    inj = load_post_wave_f1_t_unit_patch(t_path)
+    out_dir = tmp_path / "manifests"
+    ecr_ok = _FakeECRClient(["campaign-cycle8-f2-f301ab4f-20261221"])
+
+    summary = write_wave_f2_manifests(
+        out_dir,
+        sub_waves=("F2a_knots_anoxic", WAVE_F2B_SUB_WAVE, WAVE_F2C_SUB_WAVE),
+        wave_f0_signed_bio_dt=15.0,
+        t_unit_injection=inj,
+        image=CANONICAL_IMAGE,
+        ecr=ecr_ok,
+        skip_aws=False,
+        upstream_git_sha="f301ab4f",
+    )
+    assert summary["pending_wave_f0_lock"] is False
+    assert summary["biosafety_scope_boundaries"] == BIOSAFETY_SCOPE_BOUNDARIES
+    assert summary["oxygen_preset_hash"] == CANONICAL_OXYGEN_PRESET_HASH
+
+    # Validate each written manifest with live mock ECR and require_signed_bio_dt
+    for sub_name, info in summary["sub_waves"].items():
+        m_path = out_dir / info["manifest_file"]
+        manifest = json.loads(m_path.read_text(encoding="utf-8"))
+        assert manifest["biosafety_scope_boundaries"] == BIOSAFETY_SCOPE_BOUNDARIES
+        res = validate_f2_prelaunch(
+            manifest,
+            config_root=out_dir,
+            require_config_root=True,
+            ecr=ecr_ok,
+            skip_aws=False,
+            allow_pending_wave_f0_lock=False,
+        )
+        assert res["passed"] is True
+        assert res["ecr_verified"] is True
+        assert res["arms_checked_on_disk"] == manifest["total_arms"]
+        if sub_name == WAVE_F2B_SUB_WAVE:
+            assert manifest["off_sandbox_czi_psf_scope"]["off_sandbox_czi_archive_gb"] == pytest.approx(54.81)
+
+    # Mutable ECR tag rejected fail-closed
+    f2c_manifest = json.loads((out_dir / "manifest_f2c_b4_v2_paired.json").read_text(encoding="utf-8"))
+    with pytest.raises(ValueError, match="archival"):
+        validate_f2_prelaunch(
+            f2c_manifest,
+            config_root=out_dir,
+            ecr=_FakeECRClient(["latest"]),
+            skip_aws=False,
+        )
+
+    # Missing biosafety_scope_boundaries rejected
+    bad_bio = copy.deepcopy(f2c_manifest)
+    bad_bio["biosafety_scope_boundaries"]["transduction_modeled"] = True
+    with pytest.raises(ValueError, match="biosafety_scope_boundaries"):
+        validate_f2_prelaunch(bad_bio, skip_aws=True)
+
+    # Wrong oxygen_preset_hash rejected
+    bad_hash = copy.deepcopy(f2c_manifest)
+    bad_hash["oxygen_preset_hash"] = "0000000000000000"
+    with pytest.raises(ValueError, match="oxygen_preset_hash"):
+        validate_f2_prelaunch(bad_hash, skip_aws=True)
+
+    # > 150 arms rejected
+    too_many = copy.deepcopy(f2c_manifest)
+    too_many["arms"] = [copy.deepcopy(f2c_manifest["arms"][0]) for _ in range(151)]
+    too_many["total_arms"] = 151
+    with pytest.raises(ValueError, match="150"):
+        validate_f2_prelaunch(too_many, skip_aws=True)
+
+    # Legacy Neumann oxygen preset in an arm JSON rejected fail-closed
+    for legacy_preset in (
+        "tissue_robin_healthy_legacy_neumann",
+        "tissue_robin_healthy",
+        "tissue_robin_healthy_150um",
+        "tissue_robin_inflamed",
+    ):
+        arm0 = copy.deepcopy(f2c_manifest["arms"][0])
+        cfg_file = out_dir / arm0["relative_config_path"]
+        orig_text = cfg_file.read_text(encoding="utf-8")
+        try:
+            tampered = json.loads(orig_text)
+            tampered["oxygen.preset"] = legacy_preset
+            tampered_text = dumps_strict_json(tampered)
+            cfg_file.write_text(tampered_text, encoding="utf-8")
+            m_copy = copy.deepcopy(f2c_manifest)
+            m_copy["arms"][0]["config_sha256"] = ""
+            with pytest.raises(ValueError):
+                validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
+        finally:
+            cfg_file.write_text(orig_text, encoding="utf-8")
+
+
+def test_patch_table_v2_gate_pass_and_fail_closed_rejections(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clean = _make_clean_locked_table()
+    coupled_ok = _make_coupled_takeover_records(10)
+
+    # Pass with full Draft202012Validator + 10-seed coupled takeover check
+    report = validate_patch_table_v2_locked(
+        clean,
+        coupled_takeover_check=coupled_ok,
+        require_coupled_takeover_check=True,
+    )
+    assert report["passed"] is True
+    assert report["oxygen_preset_hash"] == CANONICAL_OXYGEN_PRESET_HASH
+    assert report["inv_a2_outer_ge_inner_pass"] is True
+    assert report["coupled_takeover_gate"]["n_supercritical_takeovers"] == 0
+
+    # Verify builtin structural fallback works when jsonschema is unavailable
+    real_import = builtins.__import__
+
+    def _block_jsonschema(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "jsonschema":
+            raise ImportError("simulated CI without jsonschema")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", _block_jsonschema)
+    fallback_rep = validate_patch_table_v2_locked(
+        clean,
+        coupled_takeover_check=coupled_ok,
+        require_coupled_takeover_check=True,
+    )
+    assert fallback_rep["passed"] is True
+    assert fallback_rep["validator"] == "builtin_structural"
+    monkeypatch.undo()
+
+    # Rejection 1: knot n < 10
+    bad_n = copy.deepcopy(clean)
+    bad_n["strata"][0]["knots"][0]["n_seeds"] = 9
+    bad_n["strata"][0]["knots"][0]["k_micro_per_mm2"]["n"] = 9
+    with pytest.raises(ValueError, match="n_seeds|\\.n="):
+        validate_patch_table_v2_locked(bad_n)
+
+    # Rejection 2: CI95 > 15% and CV > 0.21 triggers adaptive escalation
+    bad_ci = copy.deepcopy(clean)
+    k_stat = bad_ci["strata"][0]["knots"][0]["k_micro_per_mm2"]
+    k_stat["sd"] = k_stat["mean"] * 0.25
+    k_stat["cv"] = 0.25
+    k_stat["ci95_rel_half_width_pct"] = 17.88
+    rep_ci = validate_patch_table_v2_locked(bad_ci, raise_on_failure=False)
+    assert rep_ci["passed"] is False
+    assert rep_ci["adaptive_escalation_needed"] is True
+    assert rep_ci["adaptive_escalation_n_jobs"] == 5
+    assert len(rep_ci["ci95_violations"]) >= 1
+
+    # Rejection 3: held-out midpoint interpolation error > 15%
+    bad_mid = copy.deepcopy(clean)
+    bad_mid["validation_knots"][0]["observed_k_micro_per_mm2"]["mean"] *= 1.40
+    bad_mid["validation_knots"][0]["k_rel_err_pct"] = 28.5
+    with pytest.raises(ValueError, match="midpoint"):
+        validate_patch_table_v2_locked(bad_mid)
+
+    # Rejection 4: INV-A2 violation (ExposedProximal < Crypt)
+    bad_inv = copy.deepcopy(clean)
+    for block in bad_inv["strata"]:
+        if block["stratum"] == "ExposedProximal" and block["oxygen_regime"] == "anoxic":
+            block["knots"][0]["k_micro_per_mm2"]["mean"] = 1.0
+    with pytest.raises(ValueError, match="INV-A2"):
+        validate_patch_table_v2_locked(bad_inv)
+
+    # Rejection 5: wrong oxygen_preset_hash
+    bad_o2 = copy.deepcopy(clean)
+    bad_o2["provenance"]["oxygen_preset_hash"] = "deadbeefcafebabe"
+    with pytest.raises(ValueError, match="oxygen_preset_hash"):
+        validate_patch_table_v2_locked(bad_o2)
+
+    # Rejection 6: max_negative_o2_excursions > 0
+    bad_neg = copy.deepcopy(clean)
+    bad_neg["provenance"]["max_negative_o2_excursions"] = 1
+    with pytest.raises(ValueError, match="max_negative_o2_excursions"):
+        validate_patch_table_v2_locked(bad_neg)
+
+    # Rejection 7: clip ratio > 1e-4
+    bad_clip = copy.deepcopy(clean)
+    bad_clip["provenance"]["max_all_species_clip_to_flux_ratio"] = 2.0e-4
+    with pytest.raises(ValueError, match="clip_to_flux"):
+        validate_patch_table_v2_locked(bad_clip)
+
+    # Rejection 8: mutable ECR archival tag
+    bad_tag = copy.deepcopy(clean)
+    bad_tag["provenance"]["ecr_archival_tag"] = "latest"
+    with pytest.raises(ValueError, match="ecr_archival_tag"):
+        validate_patch_table_v2_locked(bad_tag)
+
+    # Rejection 9: wave_f0_signed_pass == False
+    bad_f0 = copy.deepcopy(clean)
+    bad_f0["provenance"]["wave_f0_signed_pass"] = False
+    with pytest.raises(ValueError, match="wave_f0_signed_pass"):
+        validate_patch_table_v2_locked(bad_f0)
+
+    # Rejection 10: supercritical takeover detected in coupled 10-seed check
+    bad_takeover = _make_coupled_takeover_records(10, takeover_seed=20264003)
+    with pytest.raises(ValueError, match="supercritical"):
+        validate_patch_table_v2_locked(
+            clean,
+            coupled_takeover_check=bad_takeover,
+            require_coupled_takeover_check=True,
+        )
+
+
+def test_assemble_patch_table_v2_from_raw_seed_results(tmp_path: Path) -> None:
+    mod = load_ptv2_campaign_module()
+    results_dir = tmp_path / "ptv2_results"
+    results_dir.mkdir()
+
+    # Populate all 60 calibration knots + 4 held-out midpoints with n = 10 clean seeds each
+    idx = 0
+    for stratum_name, geom in mod.GEOMETRY_STRATA.items():
+        for o2_name in mod.OXYGEN_REGIMES:
+            for sm in mod.SUPPLY_MULTS:
+                k_m, mu_m, shed_m, b_m = mod._synthetic_knot_means(stratum_name, o2_name, sm)
+                for s_idx in range(10):
+                    scale = 1.0 + 0.01 * (s_idx - 4.5)
+                    rec = {
+                        "block": mod.BLOCK_DEMOGRAPHIC,
+                        "stratum": stratum_name,
+                        "oxygen_regime": o2_name,
+                        "supply_mult": sm,
+                        "seed": 20262001 + s_idx,
+                        "bio_dt_s": 60.0,
+                        "negative_o2_excursions": 0,
+                        "max_reaction_clip_ratio": 1.5e-5,
+                        "k_micro_per_mm2": k_m * scale,
+                        "k_micro_cells": k_m * geom["patch_area_mm2"] * scale,
+                        "mu_gross_per_s": mu_m * scale,
+                        "shed_rate_per_s": shed_m * scale,
+                        "b_peak_cells": b_m * scale,
+                    }
+                    (results_dir / f"demo_{idx:04d}.json").write_text(json.dumps(rec), encoding="utf-8")
+                    idx += 1
+
+    for sm in mod.VALIDATION_SUPPLY_MULTS:
+        k_m, mu_m, shed_m, b_m = mod._synthetic_knot_means(
+            mod.STRATUM_EXPOSED_PROXIMAL, mod.O2_HEALTHY, sm
+        )
+        for s_idx in range(10):
+            scale = 1.0 + 0.01 * (s_idx - 4.5)
+            rec = {
+                "block": mod.BLOCK_VALIDATION,
+                "stratum": mod.STRATUM_EXPOSED_PROXIMAL,
+                "oxygen_regime": mod.O2_HEALTHY,
+                "supply_mult": sm,
+                "seed": 20262101 + s_idx,
+                "bio_dt_s": 60.0,
+                "negative_o2_excursions": 0,
+                "max_reaction_clip_ratio": 1.2e-5,
+                "k_micro_per_mm2": k_m * scale,
+                "mu_gross_per_s": mu_m * scale,
+                "shed_rate_per_s": shed_m * scale,
+                "b_peak_cells": b_m * scale,
+            }
+            (results_dir / f"val_{idx:04d}.json").write_text(json.dumps(rec), encoding="utf-8")
+            idx += 1
+
+    t_unit_path = _write_post_wave_f1_artifact(tmp_path, value=2.45e-9)
+    f0_signoff = tmp_path / "wave_f0_signoff.json"
+    f0_signoff.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": True,
+                "bio_dt_s": 60.0,
+                "signed_by": "researcher",
+                "git_sha": "f301ab4f",
+            }
+        ),
+        encoding="utf-8",
+    )
+    out_locked = tmp_path / "patch_table_v2_locked.json"
+
+    table, gate_report = assemble_and_validate_patch_table_v2(
+        results_dir,
+        t_unit_patch_json=t_unit_path,
+        wave_f0_signoff=f0_signoff,
+        git_sha="f301ab4f",
+        ecr_archival_tag="campaign-cycle8-f2-f301ab4f-20261221",
+        coupled_takeover_check=_make_coupled_takeover_records(10),
+        require_coupled_takeover_check=True,
+        output_path=out_locked,
+    )
+    assert gate_report["passed"] is True
+    assert out_locked.is_file()
+    assert table["colicin_and_prophage_binding"]["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9)
+    assert table["colicin_and_prophage_binding"]["t_unit_recalibration_status"] == SCHEMA_V2_CALIBRATED_STATUS
+
+
+def test_evaluate_f2b_spat08_spat09_spat03_through_lean_snapshot(tmp_path: Path) -> None:
+    assert AGENT_RECORD_DTYPE.itemsize == 30
+    assert LATTICE_PATCH_DTYPE.itemsize == 18
+
+    records: list[dict[str, Any]] = []
+    # 4 conditions x 10 seeds each
+    specs = [
+        ("spat08_09_healthy_proximal", 15, 65, 25.0, 95.0, 6, 6, True),
+        ("spat08_09_healthy_distal", 5, 75, 62.0, 95.0, 6, 6, True),
+        ("spat03_lattice_local_seeded", 15, 65, 30.0, 95.0, 10, 10, True),
+        ("spat03_lattice_well_mixed_null", 15, 65, 30.0, 95.0, 10, 10, False),
+    ]
+    for cond_id, n_in, n_out, zmin, zmax, nx, ny, clustered in specs:
+        for s_idx in range(10):
+            seed = 20262501 + s_idx
+            snap_path = _make_synthetic_lean_snapshot(
+                tmp_path / f"{cond_id}_s{seed}.npz",
+                seed=seed + hash(cond_id) % 1000,
+                n_inner=n_in,
+                n_outer=n_out,
+                inner_z_min=zmin,
+                inner_z_max=zmax,
+                lattice_nx=nx,
+                lattice_ny=ny,
+                clustered=clustered,
+            )
+            records.append(
+                {
+                    "arm_id": f"f2b_{cond_id}_seed{seed}",
+                    "condition_id": cond_id,
+                    "seed": seed,
+                    "snapshot_path": str(snap_path),
+                    "termination_reason_code": 0,
+                    "negative_o2_excursions": 0,
+                    "all_species_clip_to_flux_max": 1.0e-5,
+                }
+            )
+
+    report = evaluate_f2b_spat_microscopy(records)
+    assert report["passed"] is True
+    assert report["lean_snapshot_record_bytes"] == {
+        "agent_record_bytes": 30,
+        "lattice_patch_record_bytes": 18,
+    }
+    assert report["target_gates"]["SPAT-08"]["passed"] is True
+    assert report["target_gates"]["SPAT-09"]["passed"] is True
+    assert report["target_gates"]["SPAT-03"]["passed"] is True
+    assert report["target_gates"]["SPAT-03"]["mean_seeded_morans_i"] > report["target_gates"]["SPAT-03"]["mean_well_mixed_null_morans_i"]
+    assert "SPAT-08_outer_enrichment" in report["holm_adjusted_pvalues"]
+    assert report["off_sandbox_czi_psf_scope"]["czi_psf_calibration_executed"] is False
+
+    # Conservation failure fails closed
+    bad_records = copy.deepcopy(records)
+    bad_records[0]["all_species_clip_to_flux_max"] = 2.0e-4
+    bad_rep = evaluate_f2b_spat_microscopy(bad_records)
+    assert bad_rep["passed"] is False
+
+
+def test_evaluate_f2c_b4_v2_tier2_paired_delta_fc() -> None:
+    rng = np.random.default_rng(20263001)
+    records: list[dict[str, Any]] = []
+    for s_idx in range(20):
+        seed = 20263001 + s_idx
+        f_null = float(rng.uniform(0.45, 0.52))
+        f_prod = min(0.95, f_null + float(rng.uniform(0.14, 0.22)))
+        records.append(
+            {
+                "arm_id": f"f2c_b4v2_cole2_producer_seed{seed}",
+                "seed": seed,
+                "treatment": "cole2_producer",
+                "final_producer_fraction": f_prod,
+                "final_sensitive_cells": 220,
+                "termination_reason_code": 0,
+                "negative_o2_excursions": 0,
+                "all_species_clip_to_flux_max": 2.0e-5,
+            }
+        )
+        records.append(
+            {
+                "arm_id": f"f2c_b4v2_kill_null_seed{seed}",
+                "seed": seed,
+                "treatment": "kill_null",
+                "final_producer_fraction": f_null,
+                "final_sensitive_cells": 640,
+                "termination_reason_code": 0,
+                "negative_o2_excursions": 0,
+                "all_species_clip_to_flux_max": 2.0e-5,
+            }
+        )
+
+    rep = evaluate_f2c_b4_v2(records, n_bootstrap=500, tost_margin=0.05)
+    assert rep["passed"] is True
+    assert rep["n_paired_seeds"] == 20
+    dfc = rep["delta_f_c"]
+    assert dfc["mean"] > 0.12
+    assert dfc["student_t"]["ci95_low"] > 0.0
+    assert dfc["bootstrap_mean"]["ci95_low"] > 0.0
+    assert dfc["tost"]["equivalent"] is False
+    assert rep["holm_adjusted_pvalues"]["delta_f_c_student_t"] < 0.01
+    assert rep["positive_advantage_wilson_ci"]["proportion"] == pytest.approx(1.0)
+    assert 0.0 <= rep["positive_advantage_wilson_ci"]["ci_low"] <= 1.0
+
+    # Null equivalence case: TOST confirms equivalence within [-0.05, +0.05]
+    null_records: list[dict[str, Any]] = []
+    for s_idx in range(20):
+        seed = 20263001 + s_idx
+        base = 0.50 + 0.005 * ((s_idx % 3) - 1)
+        null_records.append(
+            {
+                "arm_id": f"prod_{seed}",
+                "seed": seed,
+                "treatment": "cole2_producer",
+                "final_producer_fraction": base + 0.002 * ((-1) ** s_idx),
+                "termination_reason_code": 0,
+                "negative_o2_excursions": 0,
+                "all_species_clip_to_flux_max": 1.0e-5,
+            }
+        )
+        null_records.append(
+            {
+                "arm_id": f"null_{seed}",
+                "seed": seed,
+                "treatment": "kill_null",
+                "final_producer_fraction": base,
+                "termination_reason_code": 0,
+                "negative_o2_excursions": 0,
+                "all_species_clip_to_flux_max": 1.0e-5,
+            }
+        )
+    null_rep = evaluate_f2c_b4_v2(null_records, n_bootstrap=500, tost_margin=0.05)
+    assert null_rep["passed"] is True
+    assert null_rep["delta_f_c"]["tost"]["equivalent"] is True
+
+    # Underpowered (< 20 pairs) fails closed
+    short_rep = evaluate_f2c_b4_v2(records[:-2], n_bootstrap=500)
+    assert short_rep["passed"] is False
+
+
+def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    t_path = _write_post_wave_f1_artifact(tmp_path)
+
+    # 1. dry-run across all 7 base sub-waves
+    rc = wave_f2_main(["dry-run", "--bio-dt-s", "60.0", "--t-unit-patch-json", str(t_path)])
+    assert rc == 0
+    dry_out = json.loads(capsys.readouterr().out)
+    assert dry_out["total_arms"] == 830
+    assert all(v["total_arms"] <= 150 for v in dry_out["sub_waves"].values())
+
+    # 2. generate-manifests + validate-prelaunch
+    m_dir = tmp_path / "cli_manifests"
+    rc = wave_f2_main(
+        [
+            "generate-manifests",
+            "--output-dir",
+            str(m_dir),
+            "--sub-waves",
+            WAVE_F2A_SUB_WAVES[0],
+            WAVE_F2C_SUB_WAVE,
+            "--bio-dt-s",
+            "60.0",
+            "--t-unit-patch-json",
+            str(t_path),
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    capsys.readouterr()
+
+    rc = wave_f2_main(
+        [
+            "validate-prelaunch",
+            "--manifest",
+            str(m_dir / "manifest_f2c_b4_v2_paired.json"),
+            "--config-root",
+            str(m_dir),
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    pre_out = json.loads(capsys.readouterr().out)
+    assert pre_out["passed"] is True
+
+    # 3. plan-adaptive-escalation
+    cv_json = tmp_path / "cvs.json"
+    cv_json.write_text(
+        json.dumps([{"stratum": "Crypt", "oxygen_regime": "anoxic", "supply_mult": 1.0, "cv": 0.26}]),
+        encoding="utf-8",
+    )
+    esc_dir = tmp_path / "cli_esc"
+    rc = wave_f2_main(
+        [
+            "plan-adaptive-escalation",
+            "--output-dir",
+            str(esc_dir),
+            "--knot-cv-json",
+            str(cv_json),
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    esc_out = json.loads(capsys.readouterr().out)
+    assert esc_out["total_escalation_arms"] == 5
+
+    # 4. validate-patch-table + evaluate --wave F2a
+    pt_path = tmp_path / "locked.json"
+    pt_path.write_text(dumps_strict_json(_make_clean_locked_table()), encoding="utf-8")
+    coupled_path = tmp_path / "coupled.json"
+    coupled_path.write_text(dumps_strict_json(_make_coupled_takeover_records(10)), encoding="utf-8")
+
+    rc = wave_f2_main(
+        [
+            "validate-patch-table",
+            "--patch-table",
+            str(pt_path),
+            "--coupled-takeover-json",
+            str(coupled_path),
+            "--require-coupled-takeover",
+        ]
+    )
+    assert rc == 0
+    pt_out = json.loads(capsys.readouterr().out)
+    assert pt_out["passed"] is True
+
+    rc = wave_f2_main(["evaluate", "--wave", "F2a", "--patch-table", str(pt_path)])
+    assert rc == 0
+    f2a_out = json.loads(capsys.readouterr().out)
+    assert f2a_out["passed"] is True
+
+    # Quarantine assertion self-check
+    assert_no_quarantined_constants(pt_path.read_text(encoding="utf-8"), context="locked_table")
+    _ = evaluate_f2a_patch_table(patch_table=pt_path)
+    _ = build_sub_wave_manifest(WAVE_F2B_SUB_WAVE, skip_aws=True)
