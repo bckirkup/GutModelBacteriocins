@@ -382,6 +382,7 @@ STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
         "colicin_receptor",
         "colicin_ligand_conc_mol_m3",
         "sos_basal_lysis_rate_per_s",
+        "audit",
         "live_physics_mode",
         "live_oxygen_preset",
         "initial_patch_fraction",
@@ -399,6 +400,23 @@ STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
         "timeseries_file",
         "provenance_file",
         "checkpoint_final",
+        "lean_snapshot_file",
+        "lean_snapshot_interval_steps",
+        "lean_snapshot_z_barrier_um",
+        "lean_snapshot_n_z_bins",
+        "lean_snapshot_patch_spacing_um",
+        "lean_snapshot_compression_level",
+    }
+)
+
+STRICT_CPP_ALLOWED_LAYER2_AUDIT_KEYS: frozenset[str] = frozenset(
+    {
+        "patch_index",
+        "patch_indices",
+        "interval_s",
+        "tolerance",
+        "halt_on_exceed",
+        "lineage_file",
     }
 )
 
@@ -423,6 +441,17 @@ def assert_strict_cpp_config_keys(cfg: dict[str, Any], *, context: str) -> None:
                 f"{context}: unsupported C++ layer2.* key(s) {unknown_l2}; "
                 "move harness-only specs under '_wave_f2_layer2_spec'"
             )
+        audit = layer2.get("audit")
+        if audit is not None:
+            if not isinstance(audit, dict):
+                raise TypeError(f"{context}: 'layer2.audit' must be a JSON object")
+            unknown_audit = sorted(
+                k for k in audit if k not in STRICT_CPP_ALLOWED_LAYER2_AUDIT_KEYS
+            )
+            if unknown_audit:
+                raise ValueError(
+                    f"{context}: unsupported C++ layer2.audit.* key(s) {unknown_audit}"
+                )
 
 
 def _normalize_ptv2_job_config(
@@ -682,6 +711,14 @@ def build_f2b_spat_microscopy_configs(
         nx = int(cond["lattice_nx"])
         ny = int(cond["lattice_ny"])
         n_patches = nx * ny
+        live_audit_indices = sorted(
+            {
+                (ny // 4) * nx + (nx // 4),
+                (ny // 4) * nx + (3 * nx // 4),
+                (3 * ny // 4) * nx + (nx // 4),
+                (3 * ny // 4) * nx + (3 * nx // 4),
+            }
+        )
         for seed in seeds:
             arm_id = f"f2b_{cond['condition_id']}_seed{seed}"
             cfg: dict[str, Any] = {
@@ -719,9 +756,16 @@ def build_f2b_spat_microscopy_configs(
                     "lattice_periodic_bc": True,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
+                    "audit": {
+                        "patch_indices": live_audit_indices.copy(),
+                        "halt_on_exceed": False,
+                    },
                     "summary_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
                     "timeseries_file": f"out/{arm_id}_ts.csv",
                     "provenance_file": f"out/{arm_id}_prov.json",
+                    "lean_snapshot_file": f"out/{arm_id}_lean_snapshot.h5",
+                    "lean_snapshot_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
+                    "lean_snapshot_patch_spacing_um": 60.0,
                 },
                 "_wave_f2_layer2_spec": {
                     "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
@@ -734,11 +778,11 @@ def build_f2b_spat_microscopy_configs(
                         "snapshot_interval_s": SPAT_SNAPSHOT_INTERVAL_S,
                         "output_file": f"out/{arm_id}_lean_snapshot.h5",
                     },
-                    "cpp_lean_snapshot_writer_wiring_required": True,
+                    "cpp_lean_snapshot_writer_wiring_required": False,
                     "cpp_writer_prerequisite": (
-                        "src/main.cpp MucusSegment::run must invoke "
-                        "src/layer2/segment_microscopy_io.cpp lean HDF5 writer before live "
-                        "F2b AWS Batch submission."
+                        "Completed: MucusSegment::init() validates layer2.lean_snapshot_* "
+                        "keys and MucusSegment::run() invokes "
+                        "gutibm::write_lean_microscopy_snapshot() directly."
                     ),
                 },
                 "_off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),

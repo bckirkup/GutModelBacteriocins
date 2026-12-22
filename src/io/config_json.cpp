@@ -880,6 +880,21 @@ void apply_json_scalar(SimulationConfig& cfg, const std::string& key, JsonCursor
     cfg.layer2.pulses = cursor.parse_layer2_pulse_array();
     return;
   }
+  if (key == "layer2.lean_snapshot_file") {
+    cfg.layer2.lean_snapshot_file = cursor.parse_string();
+    return;
+  }
+  if (key == "layer2.lean_snapshot_interval_steps" ||
+      key == "layer2.lean_snapshot_z_barrier_um" ||
+      key == "layer2.lean_snapshot_n_z_bins" ||
+      key == "layer2.lean_snapshot_patch_spacing_um" ||
+      key == "layer2.lean_snapshot_compression_level") {
+    const char next_ch = cursor.peek();
+    if (!std::isdigit(static_cast<unsigned char>(next_ch)) &&
+        next_ch != '-' && next_ch != '+') {
+      throw ConfigError(key + " must be a JSON number");
+    }
+  }
   if (key == "layer2.audit_patch_indices" ||
       key == "layer2.audit.patch_indices") {
     if (cfg.layer2.audit.patch_index != -1) {

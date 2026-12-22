@@ -105,6 +105,12 @@ void write_lean_microscopy_snapshot(const std::string& h5_path,
                                     bool append,
                                     const LeanSnapshotOptions& options);
 
+// Prune any /snapshots/step_<NNNNNN> groups with step_idx > max_step_idx
+// from an existing lean microscopy archive (no-op if file or /snapshots does
+// not exist). Requires GUTIBM_HDF5; throws ConfigError when built without HDF5.
+void prune_lean_microscopy_snapshots_after(const std::string& h5_path,
+                                           uint64_t max_step_idx);
+
 }  // namespace gutibm
 
 #endif  // GUTIBM_LAYER2_SEGMENT_MICROSCOPY_IO_H

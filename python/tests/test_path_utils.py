@@ -209,3 +209,85 @@ def test_write_text_file_replaces_output_when_fchmod_unavailable(
 
     assert target.read_text() == "replacement"
 
+
+def test_validate_input_path_rejects_symlink_in_world_writable_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world_dir = tmp_path / "world_writable_read"
+    world_dir.mkdir(mode=0o777)
+    real_file = world_dir / "real.h5"
+    real_file.write_bytes(b"data")
+    link = world_dir / "linked.h5"
+    link.symlink_to(real_file)
+
+    monkeypatch.setattr(
+        "gut_ibm_tools.path_utils._is_world_writable_directory",
+        lambda path: path == world_dir.resolve(),
+    )
+
+    with pytest.raises(PathValidationError, match="symlink"):
+        validate_input_path(link)
+
+
+def test_validate_input_path_rejects_symlinked_parent_in_world_writable_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world_dir = tmp_path / "world_parent"
+    world_dir.mkdir(mode=0o777)
+    real_file = world_dir / "payload.json"
+    real_file.write_text("{}", encoding="utf-8")
+    parent_link = tmp_path / "parent_link"
+    parent_link.symlink_to(world_dir, target_is_directory=True)
+
+    monkeypatch.setattr(
+        "gut_ibm_tools.path_utils._is_world_writable_directory",
+        lambda path: path == world_dir.resolve(),
+    )
+
+    with pytest.raises(PathValidationError, match="symlinked parent"):
+        validate_input_path(parent_link / "payload.json")
+
+
+def test_validate_input_path_rejects_traversal_and_unsafe_segment(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(PathValidationError, match="traversal"):
+        validate_input_path(tmp_path / ".." / "escape.h5")
+
+    with pytest.raises(PathValidationError, match="unsafe path segment"):
+        validate_input_path(tmp_path / "unsafe;dir" / "file.h5")
+
+    with pytest.raises(PathValidationError, match="unsafe path segment"):
+        validate_input_path(tmp_path / "   " / "file.h5")
+
+
+def test_validate_input_path_accepts_spaces_and_checkpoint_tuple_names(
+    tmp_path: Path,
+) -> None:
+    spaced_dir = tmp_path / "Wave F2"
+    spaced_dir.mkdir(parents=True)
+    target = spaced_dir / "checkpoint_(0, 0, 0).h5"
+    target.write_bytes(b"h5")
+
+    assert validate_input_path(target) == target.resolve()
+
+
+def test_validate_input_path_accepts_relative_and_hidden_segments(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / ".cache_dir" / "_input+1@v2=ok.json"
+    target.parent.mkdir(parents=True)
+    target.write_text("{}", encoding="utf-8")
+
+    assert validate_input_path(Path(".") / ".cache_dir" / "_input+1@v2=ok.json") == target.resolve()
+
+
+def test_validate_input_path_rejects_missing_and_directory(tmp_path: Path) -> None:
+    with pytest.raises(PathValidationError, match="input file not found"):
+        validate_input_path(tmp_path / "does_not_exist.json")
+
+    subdir = tmp_path / "not_a_file"
+    subdir.mkdir()
+    with pytest.raises(PathValidationError, match="not a regular file"):
+        validate_input_path(subdir)

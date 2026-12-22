@@ -42,7 +42,7 @@ from gut_ibm_tools.forward_ops.lean_snapshot import (
     LATTICE_PATCH_DTYPE,
     score_lean_snapshot_spat08_spat09_spat03,
 )
-from gut_ibm_tools.path_utils import validate_input_path
+from gut_ibm_tools.path_utils import validate_input_path, validate_input_path_within
 
 from wave_f2 import (
     ALLOWED_BIO_DT_S,
@@ -55,6 +55,7 @@ from wave_f2 import (
     STAGE0_DTN_OXYGEN_REGIMES,
     TIER2_MIN_PAIRED_SEEDS,
     WAVE_F2_SUB_WAVES,
+    WAVE_F2B_SUB_WAVE,
     WAVE_F2C_SUB_WAVE,
 )
 from wave_f2.configs import assert_strict_cpp_config_keys
@@ -387,7 +388,7 @@ def validate_f2_prelaunch(
             rel = entry.get("relative_config_path")
             if not isinstance(rel, str) or not rel:
                 raise ValueError(f"Manifest {sub_wave} {arm_id}: missing relative_config_path")
-            cfg_path = validate_input_path(Path(config_root) / rel)
+            cfg_path = validate_input_path_within(config_root, rel)
             raw_text = cfg_path.read_text(encoding="utf-8")
             assert_no_quarantined_constants(raw_text, context=arm_id)
             actual_sha = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
@@ -411,6 +412,22 @@ def validate_f2_prelaunch(
                 raise ValueError(
                     f"Manifest {sub_wave} {arm_id}: config _oxygen_preset_hash mismatch"
                 )
+            if sub_wave == WAVE_F2B_SUB_WAVE:
+                l2 = cfg.get("layer2") or {}
+                if not l2.get("lean_snapshot_file"):
+                    raise ValueError(
+                        f"Manifest {sub_wave} {arm_id}: missing layer2.lean_snapshot_file"
+                    )
+                if int(l2.get("lean_snapshot_interval_steps", 0)) <= 0:
+                    raise ValueError(
+                        f"Manifest {sub_wave} {arm_id}: layer2.lean_snapshot_interval_steps must be > 0"
+                    )
+                audit = l2.get("audit") or {}
+                patch_indices = audit.get("patch_indices") if isinstance(audit, Mapping) else None
+                if not isinstance(patch_indices, list) or not patch_indices:
+                    raise ValueError(
+                        f"Manifest {sub_wave} {arm_id}: F2b microscopy requires live layer2.audit.patch_indices"
+                    )
             if sub_wave == WAVE_F2C_SUB_WAVE:
                 l2 = cfg.get("layer2") or {}
                 l2_spec = cfg.get("_wave_f2_layer2_spec") or {}

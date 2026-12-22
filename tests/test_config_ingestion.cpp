@@ -80,6 +80,8 @@ struct Probe {
   StrGet gs;
   std::string sval;  // sentinel for string keys
   double real_sentinel = std::numeric_limits<double>::quiet_NaN();
+  long long int_sentinel = 0;
+  bool has_int_sentinel = false;
 };
 
 Probe R(std::string key, RealGet g, bool primary = true) {
@@ -103,6 +105,13 @@ Probe I(std::string key, IntGet g, bool primary = true) {
   p.kind = Kind::Int;
   p.primary = primary;
   p.gi = std::move(g);
+  return p;
+}
+
+Probe I(std::string key, IntGet g, long long sentinel, bool primary = true) {
+  Probe p = I(std::move(key), std::move(g), primary);
+  p.int_sentinel = sentinel;
+  p.has_int_sentinel = true;
   return p;
 }
 
@@ -1184,6 +1193,32 @@ std::vector<Probe> build_probes() {
                 [](const SimulationConfig& c) {
                   return c.layer2.live_align_patch_table_delivery;
                 }));
+  v.push_back(S("layer2.lean_snapshot_file",
+                [](const SimulationConfig& c) {
+                  return c.layer2.lean_snapshot_file;
+                },
+                "probe_lean_snapshot.h5"));
+  v.push_back(I("layer2.lean_snapshot_interval_steps",
+                [](const SimulationConfig& c) {
+                  return static_cast<long long>(c.layer2.lean_snapshot_interval_steps);
+                }));
+  v.push_back(R("layer2.lean_snapshot_z_barrier_um",
+                [](const SimulationConfig& c) {
+                  return c.layer2.lean_snapshot_z_barrier_um;
+                }));
+  v.push_back(I("layer2.lean_snapshot_n_z_bins",
+                [](const SimulationConfig& c) {
+                  return static_cast<long long>(c.layer2.lean_snapshot_n_z_bins);
+                }));
+  v.push_back(R("layer2.lean_snapshot_patch_spacing_um",
+                [](const SimulationConfig& c) {
+                  return c.layer2.lean_snapshot_patch_spacing_um;
+                }));
+  v.push_back(I("layer2.lean_snapshot_compression_level",
+                [](const SimulationConfig& c) {
+                  return static_cast<long long>(c.layer2.lean_snapshot_compression_level);
+                },
+                3LL));
 
   // ── Dual-zone mucus steric barrier & top-carbon Robin (PR-A1) ─────────────
   v.push_back(B("mucus_dualzone.enabled",
@@ -1296,7 +1331,7 @@ std::string sentinel_scalar(const Probe& p, const SimulationConfig& def) {
       return fmt_real(std::isnan(p.real_sentinel)
                           ? real_sentinel(p.gr(def)) : p.real_sentinel);
     case Int:
-      return std::to_string(p.gi(def) + 7);
+      return std::to_string(p.has_int_sentinel ? p.int_sentinel : (p.gi(def) + 7));
     case Bool:
       return (!p.gb(def)) ? "true" : "false";
     case Str:
@@ -1325,7 +1360,8 @@ void check_ingested(const Probe& p, const SimulationConfig& def, const Simulatio
       break;
     }
     case Int: {
-      if (const long long s = p.gi(def) + 7; p.gi(got) != s || p.gi(got) == p.gi(def)) {
+      if (const long long s = p.has_int_sentinel ? p.int_sentinel : (p.gi(def) + 7);
+          p.gi(got) != s || p.gi(got) == p.gi(def)) {
         std::ostringstream m;
         m << "int key '" << p.key << "' got=" << p.gi(got) << " expected=" << s
           << " default=" << p.gi(def) << " (did not ingest into SimulationConfig)";
