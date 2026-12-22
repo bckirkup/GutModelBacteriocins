@@ -241,23 +241,52 @@ def _cmd_plan_adaptive_escalation(args: argparse.Namespace) -> int:
     ecr = None if args.skip_aws else _live_ecr_client()
     knot_cv_map: dict[tuple[str, str, float], float] | None = None
     existing_n: dict[tuple[str, str, float], int] | None = None
+    existing_seeds: dict[tuple[str, str, float], set[int]] | None = None
     if args.knot_cv_json:
         raw_rows = json.loads(validate_input_path(args.knot_cv_json).read_text(encoding="utf-8"))
         if isinstance(raw_rows, dict) and "knots" in raw_rows:
             raw_rows = raw_rows["knots"]
         knot_cv_map = {}
         existing_n = {}
+        existing_seeds = {}
         for row in raw_rows:
             key = (str(row["stratum"]), str(row["oxygen_regime"]), float(row["supply_mult"]))
             knot_cv_map[key] = float(row["cv"])
-            if "n" in row:
-                existing_n[key] = int(row["n"])
+            if "completed_seeds" in row and row["completed_seeds"] is not None:
+                raw_seeds = row["completed_seeds"]
+                if not isinstance(raw_seeds, list) or not raw_seeds:
+                    raise ValueError(
+                        f"knot {key}: completed_seeds must be a non-empty list of integers"
+                    )
+                parsed_seeds: set[int] = set()
+                for s in raw_seeds:
+                    if isinstance(s, bool) or not isinstance(s, int):
+                        raise TypeError(f"knot {key}: invalid seed {s!r} in completed_seeds")
+                    parsed_seeds.add(int(s))
+                existing_seeds[key] = parsed_seeds
+            if "n" in row and row["n"] is not None:
+                n_val = int(row["n"])
+                existing_n[key] = n_val
+                if key in existing_seeds and len(existing_seeds[key]) != n_val:
+                    raise ValueError(
+                        f"knot {key}: n={n_val} disagrees with len(completed_seeds)="
+                        f"{len(existing_seeds[key])}"
+                    )
+                if n_val > 10 and key not in existing_seeds:
+                    raise ValueError(
+                        f"knot {key}: follow-up escalation with n={n_val} > 10 requires "
+                        "'completed_seeds' in --knot-cv-json or --results-dir so previously "
+                        "run escalation seeds are not repeated"
+                    )
+            elif key in existing_seeds:
+                existing_n[key] = len(existing_seeds[key])
 
     summary = write_adaptive_escalation_manifests(
         Path(args.output_dir),
         knot_cv_map=knot_cv_map,
         results_dir=args.results_dir,
         existing_n_by_knot=existing_n if existing_n else None,
+        existing_seeds_by_knot=existing_seeds if existing_seeds else None,
         bio_dt_s=args.bio_dt_s,
         wave_f0_signed_bio_dt=args.wave_f0_signed_bio_dt,
         image=args.image,

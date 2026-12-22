@@ -40,6 +40,7 @@ from gut_ibm_tools.ecr_guard import ARCHIVAL_TAG_RE, EXPIRING_TAG_PREFIXES
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 from wave_f2 import (
+    ALLOWED_BIO_DT_S,
     BIOSAFETY_SCOPE_BOUNDARIES,
     CANONICAL_OXYGEN_PRESET_HASH,
     CV_ADAPTIVE_ESCALATION_THRESHOLD,
@@ -509,6 +510,55 @@ def validate_patch_table_v2_locked(
     return report
 
 
+def _resolve_uniform_calibration_bio_dt_s(
+    results_dir: Path,
+    *,
+    wave_f0_signoff_path: Path,
+) -> float | None:
+    """Verify uniform ``bio_dt_s`` across calibration seed files and Wave F0 signoff."""
+    observed_dts: set[float] = set()
+    for path in sorted(results_dir.glob("*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        rows = payload if isinstance(payload, list) else [payload]
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            raw_dt = row.get("bio_dt_s", row.get("bio_dt"))
+            if raw_dt is None:
+                continue
+            if not _is_finite_number(raw_dt):
+                raise ValueError(f"{path.name}: non-finite bio_dt_s={raw_dt!r}")
+            dt_val = float(raw_dt)
+            if dt_val not in ALLOWED_BIO_DT_S:
+                raise ValueError(
+                    f"{path.name}: bio_dt_s={dt_val!r} not in allowed {ALLOWED_BIO_DT_S}"
+                )
+            observed_dts.add(dt_val)
+
+    if len(observed_dts) > 1:
+        raise ValueError(
+            f"Mixed bio_dt_s values across calibration seed results: {sorted(observed_dts)}"
+        )
+
+    signoff_dt: float | None = None
+    signoff_payload = json.loads(validate_input_path(wave_f0_signoff_path).read_text(encoding="utf-8"))
+    if isinstance(signoff_payload, dict) and signoff_payload.get("bio_dt_s") is not None:
+        raw_sdt = signoff_payload["bio_dt_s"]
+        if not _is_finite_number(raw_sdt) or float(raw_sdt) not in ALLOWED_BIO_DT_S:
+            raise ValueError(
+                f"wave_f0_signoff bio_dt_s={raw_sdt!r} not in allowed {ALLOWED_BIO_DT_S}"
+            )
+        signoff_dt = float(raw_sdt)
+
+    seed_dt = next(iter(observed_dts)) if observed_dts else None
+    if seed_dt is not None and signoff_dt is not None and not math.isclose(seed_dt, signoff_dt):
+        raise ValueError(
+            f"Calibration seed bio_dt_s={seed_dt} disagrees with wave_f0_signoff "
+            f"bio_dt_s={signoff_dt}"
+        )
+    return seed_dt if seed_dt is not None else signoff_dt
+
+
 def assemble_and_validate_patch_table_v2(
     results_dir: str | Path,
     *,
@@ -523,16 +573,25 @@ def assemble_and_validate_patch_table_v2(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Assemble ``PatchTableV2`` from per-seed results + post-Wave-F1 ``t_unit_patch``.
 
-    Enforces ``CALIBRATED_POST_WAVE_F1`` injection, delegates core reduction to
+    Enforces ``CALIBRATED_POST_WAVE_F1`` injection, verifies uniform ``bio_dt_s``
+    across all seed outputs and Wave F0 signoff, delegates core reduction to
     ``scripts/generate_patch_table_v2_campaign.reduce_calibration_results``,
-    validates through ``validate_patch_table_v2_locked``, and optionally writes
-    the locked JSON file.
+    propagates the verified ``bio_dt_s`` into ``provenance.bio_dt_s``, validates
+    through ``validate_patch_table_v2_locked``, and optionally writes the locked
+    JSON file.
     """
     tag_err = _check_ecr_archival_tag(ecr_archival_tag)
     if tag_err:
         raise ValueError(tag_err)
     if not re.fullmatch(r"[0-9a-f]{7,40}", git_sha):
         raise ValueError(f"git_sha must be 7-40 lowercase hex chars, got {git_sha!r}")
+
+    results_path = Path(results_dir)
+    signoff_path = Path(wave_f0_signoff)
+    resolved_bio_dt = _resolve_uniform_calibration_bio_dt_s(
+        results_path,
+        wave_f0_signoff_path=signoff_path,
+    )
 
     injection = load_post_wave_f1_t_unit_patch(t_unit_patch_json)
     mod = load_ptv2_campaign_module()
@@ -545,13 +604,16 @@ def assemble_and_validate_patch_table_v2(
         }
         bridge_path.write_text(dumps_strict_json(bridge_payload), encoding="utf-8")
         table = mod.reduce_calibration_results(
-            Path(results_dir),
+            results_path,
             git_sha=git_sha,
             t_unit_patch_json=bridge_path,
-            wave_f0_signoff=Path(wave_f0_signoff),
+            wave_f0_signoff=signoff_path,
             ecr_archival_tag=ecr_archival_tag,
             schema_path=Path(schema_path),
         )
+
+    if resolved_bio_dt is not None:
+        table["provenance"]["bio_dt_s"] = resolved_bio_dt
 
     gate_report = validate_patch_table_v2_locked(
         table,
@@ -561,6 +623,7 @@ def assemble_and_validate_patch_table_v2(
         require_calibrated_t_unit=True,
         raise_on_failure=True,
     )
+    gate_report["bio_dt_s"] = float(table["provenance"]["bio_dt_s"])
     gate_report["t_unit_wave_f1_provenance"] = {
         "value_mol_m3": injection.value_mol_m3,
         "source_status": injection.source_status,

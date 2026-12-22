@@ -31,6 +31,7 @@ from wave_f2 import (
     WAVE_F2C_SUB_WAVE,
 )
 from wave_f2.configs import (
+    assert_strict_cpp_config_keys,
     build_f2a_adaptive_escalation_batches,
     build_wave_f2_sub_wave,
     load_post_wave_f1_t_unit_patch,
@@ -235,7 +236,10 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
     assert len(val_arms) == 40
     assert len(col_arms) == 90
     assert {round(a.metadata["supply_mult"], 2) for a in val_arms} == {0.35, 0.71, 1.41, 2.83}
-    assert all(a.config["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9) for a in col_arms)
+    assert all(
+        a.config["_wave_f2_metadata"]["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9)
+        for a in col_arms
+    )
 
     # Verify F2c paired structure: 20 producer + 20 kill_null (BtuB == 0)
     f2c_arms = build_wave_f2_sub_wave(WAVE_F2C_SUB_WAVE, t_unit_injection=injection)
@@ -247,7 +251,11 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
     for arm in nulls:
         sens = arm.config["initial_strains"][1]
         assert sens["receptors"] == {"BtuB": 0.0}
-        assert arm.config["layer2"]["microcolony_coupling_mode"] == "sparse_microcolony_occupancy"
+        assert (
+            arm.config["_wave_f2_layer2_spec"]["microcolony_coupling_mode"]
+            == "sparse_microcolony_occupancy"
+        )
+        assert arm.config["layer2"]["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9)
 
 
 def test_t_unit_patch_post_wave_f1_strict_injection(tmp_path: Path) -> None:
@@ -840,4 +848,231 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
     # Quarantine assertion self-check
     assert_no_quarantined_constants(pt_path.read_text(encoding="utf-8"), context="locked_table")
     _ = evaluate_f2a_patch_table(patch_table=pt_path)
-    _ = build_sub_wave_manifest(WAVE_F2B_SUB_WAVE, skip_aws=True)
+    f2b_manifest, _ = build_sub_wave_manifest(WAVE_F2B_SUB_WAVE, skip_aws=True)
+    assert f2b_manifest["cpp_lean_snapshot_writer_wiring_required"] is True
+
+
+def test_strict_cpp_config_keys_across_all_sub_waves(tmp_path: Path) -> None:
+    t_path = _write_post_wave_f1_artifact(tmp_path)
+    inj = load_post_wave_f1_t_unit_patch(t_path)
+
+    for sub_wave in WAVE_F2_SUB_WAVES:
+        arms = build_wave_f2_sub_wave(sub_wave, t_unit_injection=inj)
+        for arm in arms:
+            assert_strict_cpp_config_keys(arm.config, context=arm.arm_id)
+            assert "_oxygen_preset_hash" in arm.config
+            assert "oxygen_preset_hash" not in arm.config
+
+    # Injecting an unknown root key or layer2 subkey must fail closed
+    bad_root = copy.deepcopy(build_wave_f2_sub_wave(WAVE_F2B_SUB_WAVE)[0].config)
+    bad_root["unexpected_root_meta"] = True
+    with pytest.raises(ValueError, match="unsupported C\\+\\+ ConfigJson root key"):
+        assert_strict_cpp_config_keys(bad_root, context="bad_root")
+
+    bad_l2 = copy.deepcopy(build_wave_f2_sub_wave(WAVE_F2B_SUB_WAVE)[0].config)
+    bad_l2["layer2"]["lean_snapshot_schema"] = {"agent_record_bytes": 30}
+    with pytest.raises(ValueError, match="unsupported C\\+\\+ layer2"):
+        assert_strict_cpp_config_keys(bad_l2, context="bad_l2")
+
+
+def test_evaluate_f2b_fails_closed_on_incomplete_targets(tmp_path: Path) -> None:
+    # Only 10 antibiotic-distal arms (missing SPAT-08 healthy, SPAT-09 healthy_distal, SPAT-03)
+    partial_records: list[dict[str, Any]] = []
+    for s_idx in range(10):
+        seed = 20262501 + s_idx
+        snap = _make_synthetic_lean_snapshot(
+            tmp_path / f"abx_s{seed}.npz",
+            seed=seed,
+            n_inner=5,
+            n_outer=75,
+            inner_z_min=62.0,
+            inner_z_max=95.0,
+            lattice_nx=6,
+            lattice_ny=6,
+            clustered=True,
+        )
+        partial_records.append(
+            {
+                "arm_id": f"f2b_spat08_09_antibiotic_distal_seed{seed}",
+                "condition_id": "spat08_09_antibiotic_distal",
+                "seed": seed,
+                "snapshot_path": str(snap),
+                "termination_reason_code": 0,
+                "negative_o2_excursions": 0,
+                "all_species_clip_to_flux_max": 1.0e-5,
+            }
+        )
+
+    rep = evaluate_f2b_spat_microscopy(partial_records)
+    assert rep["passed"] is False
+    assert rep["target_gates"]["SPAT-08"]["evaluated"] is False
+    assert rep["target_gates"]["SPAT-09"]["evaluated"] is False
+    assert rep["target_gates"]["SPAT-03"]["evaluated"] is False
+    assert any("SPAT-08 not evaluated" in f for f in rep["failures"])
+    assert any("SPAT-09 not evaluated" in f for f in rep["failures"])
+    assert any("SPAT-03 not evaluated" in f for f in rep["failures"])
+
+
+def test_assemble_patch_table_v2_propagates_non_default_bio_dt_and_rejects_mixed(
+    tmp_path: Path,
+) -> None:
+    mod = load_ptv2_campaign_module()
+    results_dir = tmp_path / "ptv2_15s"
+    results_dir.mkdir()
+
+    idx = 0
+    for stratum_name, geom in mod.GEOMETRY_STRATA.items():
+        for o2_name in mod.OXYGEN_REGIMES:
+            for sm in mod.SUPPLY_MULTS:
+                k_m, mu_m, shed_m, b_m = mod._synthetic_knot_means(stratum_name, o2_name, sm)
+                for s_idx in range(10):
+                    scale = 1.0 + 0.01 * (s_idx - 4.5)
+                    rec = {
+                        "block": mod.BLOCK_DEMOGRAPHIC,
+                        "stratum": stratum_name,
+                        "oxygen_regime": o2_name,
+                        "supply_mult": sm,
+                        "seed": 20262001 + s_idx,
+                        "bio_dt_s": 15.0,
+                        "negative_o2_excursions": 0,
+                        "max_reaction_clip_ratio": 1.5e-5,
+                        "k_micro_per_mm2": k_m * scale,
+                        "k_micro_cells": k_m * geom["patch_area_mm2"] * scale,
+                        "mu_gross_per_s": mu_m * scale,
+                        "shed_rate_per_s": shed_m * scale,
+                        "b_peak_cells": b_m * scale,
+                    }
+                    (results_dir / f"demo_{idx:04d}.json").write_text(
+                        json.dumps(rec), encoding="utf-8"
+                    )
+                    idx += 1
+
+    for sm in mod.VALIDATION_SUPPLY_MULTS:
+        k_m, mu_m, shed_m, b_m = mod._synthetic_knot_means(
+            mod.STRATUM_EXPOSED_PROXIMAL, mod.O2_HEALTHY, sm
+        )
+        for s_idx in range(10):
+            scale = 1.0 + 0.01 * (s_idx - 4.5)
+            rec = {
+                "block": mod.BLOCK_VALIDATION,
+                "stratum": mod.STRATUM_EXPOSED_PROXIMAL,
+                "oxygen_regime": mod.O2_HEALTHY,
+                "supply_mult": sm,
+                "seed": 20262101 + s_idx,
+                "bio_dt_s": 15.0,
+                "negative_o2_excursions": 0,
+                "max_reaction_clip_ratio": 1.2e-5,
+                "k_micro_per_mm2": k_m * scale,
+                "mu_gross_per_s": mu_m * scale,
+                "shed_rate_per_s": shed_m * scale,
+                "b_peak_cells": b_m * scale,
+            }
+            (results_dir / f"val_{idx:04d}.json").write_text(json.dumps(rec), encoding="utf-8")
+            idx += 1
+
+    t_unit_path = _write_post_wave_f1_artifact(tmp_path, value=2.45e-9)
+    f0_signoff = tmp_path / "wave_f0_signoff_15s.json"
+    f0_signoff.write_text(
+        json.dumps(
+            {
+                "wave_f0_signed_pass": True,
+                "bio_dt_s": 15.0,
+                "signed_by": "researcher",
+                "git_sha": "f301ab4f",
+            }
+        ),
+        encoding="utf-8",
+    )
+    table, report = assemble_and_validate_patch_table_v2(
+        results_dir,
+        t_unit_patch_json=t_unit_path,
+        wave_f0_signoff=f0_signoff,
+        git_sha="f301ab4f",
+        ecr_archival_tag="campaign-cycle8-f2-f301ab4f-20261221",
+        coupled_takeover_check=_make_coupled_takeover_records(10),
+        require_coupled_takeover_check=True,
+    )
+    assert report["passed"] is True
+    assert table["provenance"]["bio_dt_s"] == pytest.approx(15.0)
+    assert report["bio_dt_s"] == pytest.approx(15.0)
+
+    # Mixed bio_dt_s across seed files must fail closed
+    first_file = results_dir / "demo_0000.json"
+    tampered = json.loads(first_file.read_text(encoding="utf-8"))
+    tampered["bio_dt_s"] = 60.0
+    first_file.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="Mixed bio_dt_s"):
+        assemble_and_validate_patch_table_v2(
+            results_dir,
+            t_unit_patch_json=t_unit_path,
+            wave_f0_signoff=f0_signoff,
+            git_sha="f301ab4f",
+            ecr_archival_tag="campaign-cycle8-f2-f301ab4f-20261221",
+            coupled_takeover_check=_make_coupled_takeover_records(10),
+            require_coupled_takeover_check=True,
+        )
+
+
+def test_followup_adaptive_escalation_requires_completed_seeds_and_avoids_duplicates(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Follow-up escalation n=14 without completed_seeds must fail closed
+    bad_cv_json = tmp_path / "followup_no_seeds.json"
+    bad_cv_json.write_text(
+        json.dumps(
+            [{"stratum": "Crypt", "oxygen_regime": "anoxic", "supply_mult": 1.0, "cv": 0.27, "n": 14}]
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="completed_seeds"):
+        wave_f2_main(
+            [
+                "plan-adaptive-escalation",
+                "--output-dir",
+                str(tmp_path / "esc_bad"),
+                "--knot-cv-json",
+                str(bad_cv_json),
+                "--skip-aws",
+            ]
+        )
+
+    # Supplying completed_seeds 20262001..20262014 must emit only unused seed 20262015
+    good_cv_json = tmp_path / "followup_with_seeds.json"
+    completed = list(range(20262001, 20262015))
+    good_cv_json.write_text(
+        json.dumps(
+            [
+                {
+                    "stratum": "Crypt",
+                    "oxygen_regime": "anoxic",
+                    "supply_mult": 1.0,
+                    "cv": 0.27,
+                    "n": 14,
+                    "completed_seeds": completed,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    esc_out = tmp_path / "esc_followup"
+    rc = wave_f2_main(
+        [
+            "plan-adaptive-escalation",
+            "--output-dir",
+            str(esc_out),
+            "--knot-cv-json",
+            str(good_cv_json),
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["total_escalation_arms"] == 1
+    manifest = json.loads(
+        (esc_out / "manifest_f2a_escalation_batch_01.json").read_text(encoding="utf-8")
+    )
+    emitted_seeds = [a["seed"] for a in manifest["arms"]]
+    assert emitted_seeds == [20262015]
+    assert set(emitted_seeds).isdisjoint(set(completed))
+

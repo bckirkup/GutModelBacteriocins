@@ -57,6 +57,7 @@ from wave_f2 import (
     WAVE_F2_SUB_WAVES,
     WAVE_F2C_SUB_WAVE,
 )
+from wave_f2.configs import assert_strict_cpp_config_keys
 from wave_f2.manifests import (
     ESCALATION_SUB_WAVE_RE,
     assert_no_deprecated_mucus_accessibility,
@@ -397,6 +398,7 @@ def validate_f2_prelaunch(
                     f"(expected {expected_sha}, got {actual_sha})"
                 )
             cfg = json.loads(raw_text)
+            assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {sub_wave} {arm_id}")
             assert_no_deprecated_mucus_accessibility(cfg, context=arm_id)
             validate_campaign_numerics(cfg, f"Wave F2 {sub_wave} {arm_id}")
             preset = cfg.get("oxygen.preset")
@@ -405,13 +407,14 @@ def validate_f2_prelaunch(
                     f"Manifest {sub_wave} {arm_id}: oxygen.preset={preset!r} is not one of "
                     f"Stage-0 DtN regimes {STAGE0_DTN_OXYGEN_REGIMES}"
                 )
-            if cfg.get("oxygen_preset_hash") != CANONICAL_OXYGEN_PRESET_HASH:
+            if cfg.get("_oxygen_preset_hash") != CANONICAL_OXYGEN_PRESET_HASH:
                 raise ValueError(
-                    f"Manifest {sub_wave} {arm_id}: config oxygen_preset_hash mismatch"
+                    f"Manifest {sub_wave} {arm_id}: config _oxygen_preset_hash mismatch"
                 )
             if sub_wave == WAVE_F2C_SUB_WAVE:
                 l2 = cfg.get("layer2") or {}
-                if l2.get("microcolony_coupling_mode") != "sparse_microcolony_occupancy":
+                l2_spec = cfg.get("_wave_f2_layer2_spec") or {}
+                if l2_spec.get("microcolony_coupling_mode") != "sparse_microcolony_occupancy":
                     raise ValueError(
                         f"Manifest {sub_wave} {arm_id}: B4 v2 requires sparse_microcolony_occupancy"
                     )
@@ -500,6 +503,7 @@ def evaluate_f2b_spat_microscopy(
     records: Sequence[Mapping[str, Any]],
     *,
     expected_arm_ids: Sequence[str] | None = None,
+    require_all_targets: bool = True,
     min_seeds_per_condition: int = 10,
     max_clip_ratio: float = MAX_CLIP_TO_FLUX_RATIO,
     spat08_min_gt_ratio: float = 1.0,
@@ -640,12 +644,16 @@ def evaluate_f2b_spat_microscopy(
                 f"SPAT-08 failed: mean outer/inner ratio {mean_ratio:.3f} < {spat08_min_gt_ratio}"
             )
         target_gates["SPAT-08"] = {
+            "evaluated": True,
             "conditions": spat08_conds,
             "mean_gt_outer_inner_ratio": mean_ratio,
             "mean_gt_log2fc": float(np.mean(log2fcs)),
             "p_raw": p_spat08,
             "passed": spat08_ok,
         }
+    elif require_all_targets:
+        failures.append("SPAT-08 not evaluated: missing healthy microscopy condition(s)")
+        target_gates["SPAT-08"] = {"evaluated": False, "passed": False}
 
     # SPAT-09: distal inner mucus clearance (fraction outside inner 50 um)
     if "spat08_09_healthy_distal" in condition_summaries:
@@ -661,6 +669,7 @@ def evaluate_f2b_spat_microscopy(
                 f"< {spat09_min_distal_exclusion_frac}"
             )
         target_gates["SPAT-09"] = {
+            "evaluated": True,
             "condition": "spat08_09_healthy_distal",
             "mean_frac_outside_inner_50um": mean_excl,
             "mean_sterile_inner_mucus_depth_um": float(
@@ -668,6 +677,9 @@ def evaluate_f2b_spat_microscopy(
             ),
             "passed": spat09_ok,
         }
+    elif require_all_targets:
+        failures.append("SPAT-09 not evaluated: missing condition 'spat08_09_healthy_distal'")
+        target_gates["SPAT-09"] = {"evaluated": False, "passed": False}
 
     # SPAT-03: 2D lattice clustering (local-seeded vs well-mixed null Moran's I)
     if (
@@ -698,11 +710,18 @@ def evaluate_f2b_spat_microscopy(
                 f"well-mixed null ({mean_null:.4f}) and floor ({spat03_min_seeded_morans_i})"
             )
         target_gates["SPAT-03"] = {
+            "evaluated": True,
             "mean_seeded_morans_i": mean_seeded,
             "mean_well_mixed_null_morans_i": mean_null,
             "p_raw": p_spat03,
             "passed": spat03_ok,
         }
+    elif require_all_targets:
+        failures.append(
+            "SPAT-03 not evaluated: missing 'spat03_lattice_local_seeded' or "
+            "'spat03_lattice_well_mixed_null'"
+        )
+        target_gates["SPAT-03"] = {"evaluated": False, "passed": False}
 
     holm_adjusted = _holm_stepdown_adjust(raw_pvalues)
     for target_key, p_label in (
@@ -717,6 +736,7 @@ def evaluate_f2b_spat_microscopy(
             "wave": "F2b",
             "passed": len(failures) == 0,
             "n_arms": len(per_arm_scores),
+            "require_all_targets": bool(require_all_targets),
             "lean_snapshot_record_bytes": {
                 "agent_record_bytes": AGENT_RECORD_DTYPE.itemsize,
                 "lattice_patch_record_bytes": LATTICE_PATCH_DTYPE.itemsize,

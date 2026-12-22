@@ -315,72 +315,186 @@ def load_post_wave_f1_t_unit_patch(
     )
 
 
+# Accepted top-level and layer2.* keys in src/io/config_json.cpp & src/io/input_parser.cpp.
+# Any root key starting with '_' is skipped cleanly by ConfigJson::parse_document().
+STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
+    {
+        "seed",
+        "bio_dt",
+        "total_time",
+        "domain_x",
+        "domain_y",
+        "domain_z",
+        "grid_dx",
+        "mucus_thickness",
+        "crypts_enabled",
+        "dysbiosis_threshold",
+        "qssa.drift_envelope_policy",
+        "qssa.fmm_near_cutoff",
+        "closure.enforce_reaction_clip",
+        "closure.reaction_clip_tolerance_fraction",
+        "metabolism.yield_carbon",
+        "metabolism.acid_inhibition_enabled",
+        "metabolism.acid_inhibition_Ki",
+        "metabolism.uptake_limit",
+        "metabolism.delivery_far_field_radius",
+        "metabolism.b12_growth_essential",
+        "carbon.boundary_conc",
+        "carbon.initial_conc",
+        "mucus_dualzone.enabled",
+        "mucus_dualzone.inner_thickness_m",
+        "mucus_dualzone.inner_penetration",
+        "mucus_dualzone.lumen_top_carbon_robin",
+        "mucus_dualzone.lumen_top_carbon_conc_mol_m3",
+        "oxygen.preset",
+        "b12.initial_conc",
+        "receptor.btuB_competitor_conc",
+        "receptor.btub_competitor_conc",
+        "initial_strains",
+        "layer2",
+    }
+)
+
+STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
+    {
+        "enabled",
+        "n_patches",
+        "patch_lateral_m",
+        "patch_depth_m",
+        "mucus_thickness_m",
+        "inner_penetration",
+        "outer_retention",
+        "use_dualzone_150um_stratum",
+        "lattice_enabled",
+        "lattice_nx",
+        "lattice_ny",
+        "patch_spacing_um",
+        "lattice_p_local",
+        "lattice_periodic_bc",
+        "use_patch_table_v2",
+        "patch_table_v2_path",
+        "allow_reference_patch_table_v2",
+        "allow_legacy_v1_schema",
+        "genotype_aware_tabulated",
+        "colicin_enabled",
+        "t_unit_patch_mol_m3",
+        "t_unit_recalibration_status",
+        "colicin_receptor",
+        "colicin_ligand_conc_mol_m3",
+        "sos_basal_lysis_rate_per_s",
+        "live_physics_mode",
+        "live_oxygen_preset",
+        "initial_patch_fraction",
+        "initial_founder_cells",
+        "initial_pool_cells",
+        "contraction_rate_per_min",
+        "agent_loss_fraction",
+        "transit_half_life_s",
+        "reattach_prob_per_transit",
+        "establish_prob_single",
+        "bloom_factor",
+        "bloom_sustain_s",
+        "invalid_patch_fraction_stop",
+        "summary_interval_steps",
+        "timeseries_file",
+        "provenance_file",
+        "checkpoint_final",
+    }
+)
+
+
+def assert_strict_cpp_config_keys(cfg: dict[str, Any], *, context: str) -> None:
+    """Fail closed if any non-underscore root key or layer2 subkey is unknown to C++."""
+    unknown_root = sorted(
+        k for k in cfg if not k.startswith("_") and k not in STRICT_CPP_ALLOWED_ROOT_KEYS
+    )
+    if unknown_root:
+        raise ValueError(
+            f"{context}: unsupported C++ ConfigJson root key(s) {unknown_root}; "
+            "move harness-only metadata under '_'-prefixed root keys"
+        )
+    layer2 = cfg.get("layer2")
+    if layer2 is not None:
+        if not isinstance(layer2, dict):
+            raise TypeError(f"{context}: 'layer2' must be a JSON object")
+        unknown_l2 = sorted(k for k in layer2 if k not in STRICT_CPP_ALLOWED_LAYER2_KEYS)
+        if unknown_l2:
+            raise ValueError(
+                f"{context}: unsupported C++ layer2.* key(s) {unknown_l2}; "
+                "move harness-only specs under '_wave_f2_layer2_spec'"
+            )
+
+
 def _normalize_ptv2_job_config(
     raw_job: dict[str, Any],
     *,
     bio_dt_s: float,
     t_unit_injection: TUnitPatchInjection | None = None,
 ) -> dict[str, Any]:
-    """Attach flat Cycle-3 numerics, Stage-0 DtN O2, and parameterized bio_dt."""
+    """Translate a PatchTableV2 job into a strict-C++-parser-valid flat JSON config."""
     mod = load_ptv2_campaign_module()
-    cfg = copy.deepcopy(raw_job["config"])
+    raw_cfg = copy.deepcopy(raw_job["config"])
     o2_name = str(raw_job["oxygen_regime"])
     if o2_name not in mod.OXYGEN_REGIMES:
         raise ValueError(f"Unsupported oxygen_regime {o2_name!r} in PatchTableV2 job")
-    o2 = mod.OXYGEN_REGIMES[o2_name]
+    stratum_name = str(raw_job["stratum"])
+    if stratum_name not in mod.GEOMETRY_STRATA:
+        raise ValueError(f"Unsupported stratum {stratum_name!r} in PatchTableV2 job")
+    geom = mod.GEOMETRY_STRATA[stratum_name]
+    sm = float(raw_job["supply_mult"])
 
-    dom = cfg["domain"]
+    dom = raw_cfg["domain"]
     hi = dom["hi"]
     lo = dom["lo"]
     dx = float(hi[0]) - float(lo[0])
     dy = float(hi[1]) - float(lo[1])
     dz = float(hi[2]) - float(lo[2])
+    total_time = float(raw_cfg["time"]["total_time"])
+    grid_dx = float(dom.get("grid_dx", mod.LOCKED_PINS["grid_dx_m"]))
+    carbon_conc = 5.0e-3 * sm
 
-    cfg["seed"] = int(raw_job["seed"])
-    cfg["bio_dt"] = float(bio_dt_s)
-    cfg["time"]["bio_dt"] = float(bio_dt_s)
-    cfg["total_time"] = float(cfg["time"]["total_time"])
-    cfg["domain_x"] = dx
-    cfg["domain_y"] = dy
-    cfg["domain_z"] = dz
-
+    cfg: dict[str, Any] = {
+        "seed": int(raw_job["seed"]),
+        "bio_dt": float(bio_dt_s),
+        "total_time": total_time,
+        "domain_x": dx,
+        "domain_y": dy,
+        "domain_z": dz,
+        "grid_dx": grid_dx,
+        "mucus_thickness": dz,
+        "crypts_enabled": bool(geom["crypts_enabled"]),
+        "dysbiosis_threshold": 0.0,
+        "metabolism.yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
+        "metabolism.acid_inhibition_enabled": bool(mod.LOCKED_PINS["acid_inhibition_enabled"]),
+        "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
+        "metabolism.uptake_limit": "delivery",
+        "metabolism.delivery_far_field_radius": 1.0e-5,
+        "carbon.boundary_conc": carbon_conc,
+        "carbon.initial_conc": carbon_conc,
+        "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
+        "oxygen.preset": o2_name,
+        "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+    }
     for key, val in DEFAULT_CAMPAIGN_NUMERICS.items():
         cfg[key] = val
-    cfg["oxygen.preset"] = o2_name
 
-    if "oxygen" not in cfg:
-        cfg["oxygen"] = {
-            "preset": o2_name,
-            "enabled": o2["enabled"],
-            "epithelial_conc": o2["tissue_conc_mol_m3"],
-            "epithelial_transfer_coeff": o2["transfer_coeff_m_per_s"],
-            "vbf_sink": o2["vbf_sink_per_s"],
-            "luminal_robin_enabled": o2["luminal_robin_enabled"],
-            "luminal_boundary_conc": o2["luminal_boundary_conc_mol_m3"],
-            "luminal_transfer_coeff": o2["luminal_transfer_coeff_m_per_s"],
-            "luminal_dtn_auto": o2["luminal_robin_enabled"],
-            "robin_face_extrapolated": o2["robin_face_extrapolated"],
-            "implicit_agent_sink": True,
-            "z_coupled_vbf_splitting": True,
-        }
+    inner_thickness_m = float(geom["inner_thickness_um"]) * 1.0e-6
+    if inner_thickness_m > 0.0 and inner_thickness_m < dz:
+        cfg["mucus_dualzone.enabled"] = True
+        cfg["mucus_dualzone.inner_thickness_m"] = inner_thickness_m
+        cfg["mucus_dualzone.inner_penetration"] = float(geom["inner_penetration_ref"])
+        if bool(geom["lumen_top_carbon_enabled"]):
+            cfg["mucus_dualzone.lumen_top_carbon_robin"] = True
+            cfg["mucus_dualzone.lumen_top_carbon_conc_mol_m3"] = carbon_conc
 
-    if "metabolism" not in cfg:
-        cfg["metabolism"] = {
-            "yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
-            "acid_inhibition_enabled": bool(mod.LOCKED_PINS["acid_inhibition_enabled"]),
-            "acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
-            "uptake_limit": "delivery",
-            "delivery_far_field_radius": 1.0e-5,
-        }
-
-    if "closure" not in cfg:
-        cfg["closure"] = {
-            "enforce_reaction_clip": True,
-            "reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
-            "fail_on_negative_o2_excursion": True,
-        }
-
-    cfg["oxygen_preset_hash"] = CANONICAL_OXYGEN_PRESET_HASH
+    wave_f2_meta: dict[str, Any] = {
+        "block": str(raw_job["block"]),
+        "stratum": stratum_name,
+        "oxygen_regime": o2_name,
+        "supply_mult": sm,
+        "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+        "fail_on_negative_o2_excursion": True,
+    }
 
     if raw_job["block"] == mod.BLOCK_COLICIN:
         if t_unit_injection is None:
@@ -388,10 +502,24 @@ def _normalize_ptv2_job_config(
                 "Colicin-kernel PatchTableV2 sub-wave requires post-Wave-F1 "
                 "t_unit_patch_mol_m3 JSON injection"
             )
-        cfg["t_unit_patch_mol_m3"] = float(t_unit_injection.value_mol_m3)
-        cfg["t_unit_recalibration_status"] = t_unit_injection.source_status
-        cfg["t_unit_source_sha256"] = t_unit_injection.source_sha256
+        cfg["b12.initial_conc"] = 1.0e-9
+        cfg["receptor.btuB_competitor_conc"] = 1.0e-9
+        cfg["metabolism.b12_growth_essential"] = False
+        cfg["initial_strains"] = [
+            {"type": 1, "name": "ColE2_producer", "count": 40, "plasmids": ["ColE2"]},
+            {"type": 2, "name": "sensitive", "count": 40, "plasmids": []},
+        ]
+        wave_f2_meta["t_unit_patch_mol_m3"] = float(t_unit_injection.value_mol_m3)
+        wave_f2_meta["t_unit_recalibration_status"] = t_unit_injection.source_status
+        wave_f2_meta["t_unit_source_sha256"] = t_unit_injection.source_sha256
+        wave_f2_meta["colicin_mucus_retardation"] = float(geom["colicin_mucus_retardation"])
+    else:
+        cfg["initial_strains"] = [
+            {"type": 1, "name": "neutral_founder", "count": 40, "plasmids": []},
+        ]
 
+    cfg["_wave_f2_metadata"] = wave_f2_meta
+    assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {raw_job['arm_id']}")
     validate_campaign_numerics(cfg, f"Wave F2 {raw_job['arm_id']}")
     return cfg
 
@@ -472,11 +600,25 @@ def build_f2a_adaptive_escalation_batches(
         raise ValueError(
             f"max_arms_per_batch must lie in [1, {MAX_ARMS_PER_SUB_WAVE}], got {max_arms_per_batch}"
         )
+    mod = load_ptv2_campaign_module()
+    if existing_n_by_knot:
+        for knot_key, existing_n in existing_n_by_knot.items():
+            if existing_n > mod.MIN_SEEDS_PER_KNOT:
+                known_seeds = (
+                    existing_seeds_by_knot.get(knot_key) if existing_seeds_by_knot else None
+                )
+                if not known_seeds or len(known_seeds) < existing_n:
+                    raise ValueError(
+                        f"Follow-up adaptive escalation for knot {knot_key} with "
+                        f"n={existing_n} > {mod.MIN_SEEDS_PER_KNOT} requires explicit "
+                        "completed_seeds / existing_seeds_by_knot (or --results-dir) to "
+                        "avoid repeating previously run escalation seeds"
+                    )
+
     dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
-    mod = load_ptv2_campaign_module()
     raw_jobs = mod.build_adaptive_escalation_jobs(
         knot_cv_map,
         existing_n_by_knot=existing_n_by_knot,
@@ -556,7 +698,7 @@ def build_f2b_spat_microscopy_configs(
                 "metabolism.acid_inhibition_enabled": False,
                 "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
                 "oxygen.preset": o2_name,
-                "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+                "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
                 "initial_strains": [
                     {"type": 1, "name": "focal_ecoli", "count": 20, "plasmids": []},
                 ],
@@ -569,18 +711,22 @@ def build_f2b_spat_microscopy_configs(
                     "use_dualzone_150um_stratum": bool(cond["use_dualzone_150um_stratum"]),
                     "inner_penetration": float(cond["inner_penetration"]),
                     "outer_retention": float(cond["outer_retention"]),
-                    "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
                     "lattice_enabled": bool(cond["lattice_enabled"]),
                     "lattice_nx": nx,
                     "lattice_ny": ny,
                     "patch_spacing_um": 60.0,
                     "lattice_p_local": float(cond["lattice_p_local"]),
                     "lattice_periodic_bc": True,
-                    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
-                    "f_ecoli": 0.003,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "summary_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
+                    "timeseries_file": f"out/{arm_id}_ts.csv",
+                    "provenance_file": f"out/{arm_id}_prov.json",
+                },
+                "_wave_f2_layer2_spec": {
+                    "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
+                    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+                    "f_ecoli": 0.003,
                     "lean_snapshot_schema": {
                         "schema_version": "1.0.0",
                         "agent_record_bytes": 30,
@@ -588,11 +734,16 @@ def build_f2b_spat_microscopy_configs(
                         "snapshot_interval_s": SPAT_SNAPSHOT_INTERVAL_S,
                         "output_file": f"out/{arm_id}_lean_snapshot.h5",
                     },
-                    "timeseries_file": f"out/{arm_id}_ts.csv",
-                    "provenance_file": f"out/{arm_id}_prov.json",
+                    "cpp_lean_snapshot_writer_wiring_required": True,
+                    "cpp_writer_prerequisite": (
+                        "src/main.cpp MucusSegment::run must invoke "
+                        "src/layer2/segment_microscopy_io.cpp lean HDF5 writer before live "
+                        "F2b AWS Batch submission."
+                    ),
                 },
-                "off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),
+                "_off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),
             }
+            assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {WAVE_F2B_SUB_WAVE} {arm_id}")
             validate_campaign_numerics(cfg, f"Wave F2 {WAVE_F2B_SUB_WAVE} {arm_id}")
             arms.append(
                 WaveF2ArmSpec(
@@ -688,7 +839,7 @@ def build_f2c_b4_v2_paired_configs(
                 "receptor.btub_competitor_conc": 1.0e-9,
                 "metabolism.b12_growth_essential": False,
                 "oxygen.preset": "tissue_robin_healthy_dtn",
-                "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+                "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
                 "initial_strains": strains,
                 "layer2": {
                     "enabled": True,
@@ -699,10 +850,6 @@ def build_f2c_b4_v2_paired_configs(
                     "use_dualzone_150um_stratum": True,
                     "inner_penetration": 0.40,
                     "outer_retention": 0.50,
-                    "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
-                    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
-                    "forbid_uniform_k_dilution_for_colicins": True,
-                    "f_ecoli": 0.003,
                     "use_patch_table_v2": True,
                     "patch_table_v2_path": patch_table_v2_path,
                     "allow_reference_patch_table_v2": False,
@@ -713,8 +860,6 @@ def build_f2c_b4_v2_paired_configs(
                     "colicin_ligand_conc_mol_m3": 1.0e-9,
                     "t_unit_patch_mol_m3": float(t_unit_injection.value_mol_m3),
                     "t_unit_recalibration_status": t_unit_injection.schema_v2_status,
-                    "t_unit_wave_f1_status": t_unit_injection.source_status,
-                    "t_unit_source_sha256": t_unit_injection.source_sha256,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": "tissue_robin_healthy_dtn",
                     "initial_patch_fraction": 1.0,
@@ -733,7 +878,16 @@ def build_f2c_b4_v2_paired_configs(
                     "provenance_file": f"out/{arm_id}_prov.json",
                     "checkpoint_final": False,
                 },
+                "_wave_f2_layer2_spec": {
+                    "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
+                    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+                    "forbid_uniform_k_dilution_for_colicins": True,
+                    "f_ecoli": 0.003,
+                    "t_unit_wave_f1_status": t_unit_injection.source_status,
+                    "t_unit_source_sha256": t_unit_injection.source_sha256,
+                },
             }
+            assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {WAVE_F2C_SUB_WAVE} {arm_id}")
             validate_campaign_numerics(cfg, f"Wave F2 {WAVE_F2C_SUB_WAVE} {arm_id}")
             arms.append(
                 WaveF2ArmSpec(

@@ -33,6 +33,7 @@ from wave_f2 import (
 from wave_f2.configs import (
     TUnitPatchInjection,
     WaveF2ArmSpec,
+    assert_strict_cpp_config_keys,
     build_f2a_adaptive_escalation_batches,
     build_wave_f2_sub_wave,
     load_ptv2_campaign_module,
@@ -181,6 +182,7 @@ def _assemble_manifest_from_arms(
     block_counts: dict[str, int] = {}
 
     for index, arm in enumerate(arms):
+        assert_strict_cpp_config_keys(arm.config, context=f"Wave F2 {sub_wave} {arm.arm_id}")
         validate_campaign_numerics(arm.config, f"Wave F2 {sub_wave} {arm.arm_id}")
         assert_no_deprecated_mucus_accessibility(arm.config, context=arm.arm_id)
         serialized = dumps_strict_json(arm.config)
@@ -237,6 +239,12 @@ def _assemble_manifest_from_arms(
     }
     if sub_wave == WAVE_F2B_SUB_WAVE:
         manifest["off_sandbox_czi_psf_scope"] = dict(OFF_SANDBOX_CZI_PSF_SCOPE)
+        manifest["cpp_lean_snapshot_writer_wiring_required"] = True
+        manifest["cpp_lean_snapshot_writer_prerequisite"] = (
+            "src/main.cpp MucusSegment::run must be wired to invoke the C++ lean HDF5 "
+            "snapshot writer (src/layer2/segment_microscopy_io.cpp) before live F2b "
+            "AWS Batch execution."
+        )
 
     manifest_text = dumps_strict_json(manifest)
     assert_no_quarantined_constants(manifest_text, context=f"manifest:{sub_wave}")
