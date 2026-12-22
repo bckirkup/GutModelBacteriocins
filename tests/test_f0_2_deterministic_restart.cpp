@@ -656,6 +656,90 @@ void run_mid_window_sigterm_restart_test(const fs::path& root) {
   require(summary.int_diffs == 0, "ScenarioB run_step24 integer diff: " + summary.first_int_diff);
   require(summary.overall_max_rel_l2() <= kRelL2Tol, "ScenarioB run_step24 rel_l2 exceeded 1e-12");
 }
+
+#ifdef GUTIBM_OPENMP
+void run_openmp_multithread_restart_diagnostic(const fs::path& root) {
+  std::cout << "=== F0-2 Scenario C: OpenMP multi-thread (4T) parity & "
+            << "restart diagnostic (step " << kSummaryHalfSteps << " -> "
+            << kTotalSteps << ") ===\n";
+
+  const SimulationConfig cfg = load_compact_config(
+      root, "scenario_c", kTotalSteps, false, "", false, "", 0);
+
+  // 1-thread reference run.
+  omp_set_num_threads(1);
+  Simulation ref_1t;
+  ref_1t.init(cfg);
+  for (Int s = 1; s <= kTotalSteps; ++s) {
+    ref_1t.step(kBioDt);
+    if (s == kSummaryHalfSteps) {
+      ref_1t.prepare_step_events_for_summary();
+      ref_1t.commit_step_events_after_summary(kSummaryHalfSteps, ref_1t.time());
+      ref_1t.chemical_field().flux_accounting().close_interval();
+    }
+  }
+
+  // 4-thread uninterrupted control and 4-thread checkpoint-resumed run.
+  omp_set_num_threads(4);
+  Simulation ctrl_4t;
+  ctrl_4t.init(cfg);
+  Simulation phase1_4t;
+  phase1_4t.init(cfg);
+  for (Int s = 1; s <= kSummaryHalfSteps; ++s) {
+    ctrl_4t.step(kBioDt);
+    phase1_4t.step(kBioDt);
+  }
+  const fs::path ckpt_path = root / "scenario_c_4t_step12.h5";
+  const bool wrote = HDF5Writer::write_closed_restart(
+      phase1_4t, ckpt_path.string(), kSummaryHalfSteps, phase1_4t.time(),
+      kBioDt, true, 1ULL << 20);
+  require(wrote, "ScenarioC HDF5Writer::write_closed_restart returned false");
+
+  ctrl_4t.prepare_step_events_for_summary();
+  ctrl_4t.commit_step_events_after_summary(kSummaryHalfSteps, ctrl_4t.time());
+  ctrl_4t.chemical_field().flux_accounting().close_interval();
+
+  Simulation resumed_4t;
+  resumed_4t.init_from_checkpoint(cfg, ckpt_path.string(), "");
+  for (Int s = kSummaryHalfSteps + 1; s <= kTotalSteps; ++s) {
+    ctrl_4t.step(kBioDt);
+    resumed_4t.step(kBioDt);
+  }
+  omp_set_num_threads(1);
+
+  ParitySummary omp1_vs_omp4;
+  compare_grids(ref_1t, ctrl_4t, "omp1_vs_omp4", omp1_vs_omp4);
+  compare_flux_accounting(ref_1t, ctrl_4t, "omp1_vs_omp4", true, omp1_vs_omp4);
+  compare_step_events(ref_1t.cumulative_events(), ctrl_4t.cumulative_events(),
+                      "omp1_vs_omp4.cumulative_events", omp1_vs_omp4);
+  compare_agents(ref_1t, ctrl_4t, "omp1_vs_omp4", omp1_vs_omp4);
+  print_summary("ScenarioC_omp1_vs_omp4", omp1_vs_omp4);
+
+  ParitySummary omp4_restart;
+  compare_grids(ctrl_4t, resumed_4t, "omp4_restart", omp4_restart);
+  compare_flux_accounting(ctrl_4t, resumed_4t, "omp4_restart", true,
+                          omp4_restart);
+  compare_step_events(ctrl_4t.cumulative_events(),
+                      resumed_4t.cumulative_events(),
+                      "omp4_restart.cumulative_events", omp4_restart);
+  compare_agents(ctrl_4t, resumed_4t, "omp4_restart", omp4_restart);
+  print_summary("ScenarioC_omp4_restart", omp4_restart);
+
+  // Non-associative #pragma omp atomic accumulation into prescribed_sink can
+  // shift a borderline voxel across run_delivery_rationing()'s 12-iteration
+  // bisection threshold (step size 2^-12 = 2.44e-4). Continuous drift must
+  // remain bounded within 5e-4 and all integer events/agent counts exact.
+  constexpr Real kParallelRationingRelTol = 5.0e-4;
+  require(omp1_vs_omp4.int_diffs == 0,
+          "ScenarioC omp1_vs_omp4 integer diff: " + omp1_vs_omp4.first_int_diff);
+  require(omp1_vs_omp4.overall_max_rel_l2() <= kParallelRationingRelTol,
+          "ScenarioC omp1_vs_omp4 rel_l2 exceeded 5e-4");
+  require(omp4_restart.int_diffs == 0,
+          "ScenarioC omp4_restart integer diff: " + omp4_restart.first_int_diff);
+  require(omp4_restart.overall_max_rel_l2() <= kParallelRationingRelTol,
+          "ScenarioC omp4_restart rel_l2 exceeded 5e-4");
+}
+#endif
 #endif
 
 }  // namespace
@@ -680,6 +764,9 @@ int main(int argc, char** argv) {
     TempDirGuard tmp("gutibm_f0_2_restart_");
     run_summary_boundary_restart_test(tmp.path);
     run_mid_window_sigterm_restart_test(tmp.path);
+#ifdef GUTIBM_OPENMP
+    run_openmp_multithread_restart_diagnostic(tmp.path);
+#endif
     std::cout << "All F0-2 deterministic 1-rank CPU restart tests passed.\n";
 #endif
   } catch (const std::exception& ex) {
