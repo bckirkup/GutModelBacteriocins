@@ -59,6 +59,7 @@ from experiments.wave_f4.manifests import (
 from experiments.wave_f4.orchestrate import main as orchestrate_main
 from experiments.wave_f4.power_and_tost import (
     bootstrap_ci,
+    bootstrap_ratio_ci,
     exact_poisson_telemetry_check,
     exact_poisson_two_sided_pvalue,
     holm_bonferroni_adjust,
@@ -125,6 +126,8 @@ def _write_synthetic_wave_f4_h5(
     glucose_clip: float = 1.0e-9,
     glucose_scale: float = 1.0e-3,
     termination_code: int = 0,
+    include_agents_layer: bool = True,
+    include_summary_n_lysogens: bool = False,
 ) -> Path:
     """Create a schema-valid synthetic Stage-0 Wave F4 HDF5 file."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -135,6 +138,7 @@ def _write_synthetic_wave_f4_h5(
         prov.create_dataset("termination_reason_code", data=np.int32(termination_code))
 
         summary = handle.create_group("summary")
+        agents = handle.create_group("agents") if include_agents_layer else None
         steps_spec = [
             ("step_000000", 0.0, competitors_init, lysogens_init, False),
             ("step_007200", 432000.0, competitors_day5, lysogens_day5, False),
@@ -144,7 +148,24 @@ def _write_synthetic_wave_f4_h5(
             grp = summary.create_group(step_name)
             grp.attrs["time"] = t_s
             grp.create_dataset("n_by_type", data=np.array([50, 50, comp_n, 0], dtype=np.int32))
-            grp.create_dataset("n_lysogens", data=np.int32(lys_n))
+            if include_summary_n_lysogens:
+                grp.create_dataset("n_lysogens", data=np.int32(lys_n))
+            if agents is not None:
+                # Mirror src/io/hdf5_writer.cpp /agents/<step> layout, including 5 dead
+                # lysogens (PhenoState::DEAD == 3) that must be excluded from live counts.
+                n_dead_lys = 5
+                n_non_lys = 10
+                total_a = lys_n + n_dead_lys + n_non_lys
+                ag = agents.create_group(step_name)
+                states = np.zeros(total_a, dtype=np.uint8)
+                states[lys_n : lys_n + n_dead_lys] = 3  # PhenoState::DEAD
+                has_ind = np.zeros(total_a, dtype=np.uint8)
+                has_ind[: lys_n + n_dead_lys] = 1
+                has_imm = np.zeros(total_a, dtype=np.uint8)
+                has_imm[: lys_n + n_dead_lys] = 1
+                ag.create_dataset("state", data=states)
+                ag.create_dataset("has_inducible_prophage", data=has_ind)
+                ag.create_dataset("has_prophage_immunity", data=has_imm)
 
             ev = grp.create_group("events")
             scale = 1.0 if is_last else 0.0
@@ -671,9 +692,16 @@ def test_evaluate_f4a_selects_comparator_and_checks_shielding(tmp_path: Path) ->
         )
 
     # Default expected_arm_ids (full 100-arm F4a wave) fails closed on partial input
-    incomplete = evaluate_f4a(records, n_bootstrap=200)
+    # AND must not sign comparator_gate_passed=True or emit an F4b-unlocking artifact.
+    inc_sel_path = tmp_path / "incomplete_f4a_selection.json"
+    incomplete = evaluate_f4a(records, output_selection_path=inc_sel_path, n_bootstrap=200)
     assert incomplete["passed"] is False
     assert incomplete["completeness"]["wave_complete"] is False
+    assert incomplete["comparator_selection"]["comparator_gate_passed"] is False
+    assert incomplete["comparator_selection"]["status"] == "FAILED_F4A_COMPARATOR_GATE"
+    assert inc_sel_path.exists()
+    with pytest.raises(ValueError, match="did not pass"):
+        validate_comparator_selection_record(json.loads(inc_sel_path.read_text(encoding="utf-8")))
 
     sel_path = tmp_path / "f4a_comparator_selection.json"
     expected_ids = [r["arm_id"] for r in records]
@@ -750,9 +778,22 @@ def test_evaluate_f4b_stratified_endpoints_interactions_and_handoff(tmp_path: Pa
                 }
             )
 
+    # Omitting authoritative expected_arm_ids must fail closed (cannot mark complete or pass handoff)
+    no_exp_handoff = tmp_path / "no_expected_handoff.json"
+    no_exp_rep = evaluate_f4b(
+        records,
+        output_hazard_handoff_path=no_exp_handoff,
+        n_bootstrap=200,
+    )
+    assert no_exp_rep["passed"] is False
+    assert no_exp_rep["completeness"]["wave_complete"] is False
+    assert json.loads(no_exp_handoff.read_text(encoding="utf-8"))["status"] == "REJECTED_GATE_FAILED"
+
+    expected_f4b_ids = [r["arm_id"] for r in records]
     handoff_path = tmp_path / "calibrated_prophage_hazard.json"
     report = evaluate_f4b(
         records,
+        expected_arm_ids=expected_f4b_ids,
         output_hazard_handoff_path=handoff_path,
         n_bootstrap=300,
         upstream_git_sha="f301ab4f",
@@ -779,6 +820,13 @@ def test_evaluate_f4b_stratified_endpoints_interactions_and_handoff(tmp_path: Pa
     assert handoff["status"] == "CALIBRATED_POST_WAVE_F4"
     assert handoff["prophage_inducible_hazard_per_s"]["h_total_1pM_per_s"] > 0.0
     assert handoff["prophage_inducible_hazard_per_s"]["n_1pM"] == 20
+    ci_pool = handoff["prophage_inducible_hazard_per_s"]["h_nuclease_1pM_bootstrap_ci95"]
+    assert ci_pool["method"] == "bootstrap_pooled_ratio"
+    assert math.isclose(
+        ci_pool["estimate"],
+        handoff["prophage_inducible_hazard_per_s"]["h_nuclease_1pM_per_s"],
+        rel_tol=1e-12,
+    )
 
     # Conservation failure fails closed in inspect_wave_f4_arm_hdf5 and rejects Layer-3 handoff
     bad_h5 = _write_synthetic_wave_f4_h5(
@@ -793,7 +841,12 @@ def test_evaluate_f4b_stratified_endpoints_interactions_and_handoff(tmp_path: Pa
     bad_records = copy.deepcopy(records)
     bad_records[0]["h5_path"] = str(bad_h5)
     bad_handoff_path = tmp_path / "rejected_handoff.json"
-    bad_rep = evaluate_f4b(bad_records, output_hazard_handoff_path=bad_handoff_path, n_bootstrap=200)
+    bad_rep = evaluate_f4b(
+        bad_records,
+        expected_arm_ids=expected_f4b_ids,
+        output_hazard_handoff_path=bad_handoff_path,
+        n_bootstrap=200,
+    )
     assert bad_rep["passed"] is False
     bad_handoff = json.loads(bad_handoff_path.read_text(encoding="utf-8"))
     assert bad_handoff["status"] != "CALIBRATED_POST_WAVE_F4"
@@ -997,6 +1050,11 @@ def test_orchestrate_cli_end_to_end(tmp_path: Path) -> None:
             }
         )
     idx_b.write_text(json.dumps(f4b_rows), encoding="utf-8")
+    mini_mb = tmp_path / "mini_f4b_manifest.json"
+    mini_mb.write_text(
+        json.dumps({"arms": [{"arm_id": r["arm_id"]} for r in f4b_rows]}),
+        encoding="utf-8",
+    )
     out_b = tmp_path / "f4b_eval.json"
     handoff_b = tmp_path / "f4b_handoff.json"
     assert (
@@ -1005,6 +1063,8 @@ def test_orchestrate_cli_end_to_end(tmp_path: Path) -> None:
                 "evaluate-f4b",
                 "--arms-index",
                 str(idx_b),
+                "--manifest",
+                str(mini_mb),
                 "--output",
                 str(out_b),
                 "--hazard-handoff-output",
@@ -1029,3 +1089,34 @@ def test_quarantine_grep_zero_hits() -> None:
         check=False,
     )
     assert proc.returncode == 1, f"Quarantined literal hit(s):\n{proc.stdout}"
+
+
+def test_small_lambda_poisson_z_score_not_clamped() -> None:
+    res = exact_poisson_telemetry_check(2, 0.2, channel="small_lambda")
+    expected_z = (2.0 - 0.2) / math.sqrt(0.2)
+    assert math.isclose(res["z_score"], expected_z, rel_tol=1e-12)
+    assert res["z_score"] > 3.0
+    assert res["passed"] is False
+
+
+def test_missing_lysogen_telemetry_fails_closed(tmp_path: Path) -> None:
+    h5_missing = _write_synthetic_wave_f4_h5(
+        tmp_path / "no_lysogen_data.h5",
+        include_agents_layer=False,
+        include_summary_n_lysogens=False,
+    )
+    insp = inspect_wave_f4_arm_hdf5(h5_missing)
+    assert any("missing lysogen telemetry" in msg for msg in insp["failures"])
+    assert insp["day5_lysogen_retention_fraction"] == 0.0
+
+
+def test_bootstrap_ratio_ci_targets_exposure_weighted_pooled_rate() -> None:
+    # Arm 0 has tiny exposure (1e4) & high rate (1e-4); Arms 1-19 have huge exposure (1e8) & low rate (1e-7).
+    # Unweighted mean is ~5.1e-6 whereas pooled ratio is ~1.0e-7.
+    nums = [1.0] + [10.0] * 19
+    dens = [1.0e4] + [1.0e8] * 19
+    ci = bootstrap_ratio_ci(nums, dens, n_boot=500, seed=12345)
+    pooled_exact = sum(nums) / sum(dens)
+    assert math.isclose(ci["estimate"], pooled_exact, rel_tol=1e-12)
+    assert ci["ci_low"] <= pooled_exact <= ci["ci_high"]
+    assert ci["ci_high"] < 1.0e-6  # firmly tracks pooled rate, not unweighted mean (~5.1e-6)

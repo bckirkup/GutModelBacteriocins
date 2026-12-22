@@ -89,6 +89,66 @@ def bootstrap_ci(
     }
 
 
+def bootstrap_ratio_ci(
+    numerators: Sequence[float] | np.ndarray,
+    denominators: Sequence[float] | np.ndarray,
+    *,
+    n_boot: int = 2000,
+    seed: int = 20280401,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Nonparametric percentile bootstrap CI for a pooled ratio sum(num) / sum(den).
+
+    Resamples paired ``(numerator, denominator)`` observations with replacement so
+    the interval targets the exact exposure-weighted pooled rate estimator rather
+    than an unweighted arithmetic mean of per-arm ratios.
+    """
+    num = np.asarray(numerators, dtype=np.float64)
+    den = np.asarray(denominators, dtype=np.float64)
+    if num.shape != den.shape:
+        raise ValueError(f"numerators and denominators shape mismatch: {num.shape} vs {den.shape}")
+    mask = np.isfinite(num) & np.isfinite(den) & (den > 0.0)
+    num = num[mask]
+    den = den[mask]
+    n = int(num.size)
+    if n == 0:
+        return {
+            "estimate": math.nan,
+            "ci_low": math.nan,
+            "ci_high": math.nan,
+            "n": 0,
+            "alpha": alpha,
+            "method": "bootstrap_pooled_ratio",
+        }
+    est = float(np.sum(num) / np.sum(den))
+    if n == 1:
+        return {
+            "estimate": est,
+            "ci_low": est,
+            "ci_high": est,
+            "n": 1,
+            "alpha": alpha,
+            "method": "bootstrap_pooled_ratio",
+        }
+    if n_boot < 200:
+        raise ValueError(f"n_boot must be >= 200, got {n_boot}")
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n, size=(n_boot, n))
+    boot_num = np.sum(num[idx], axis=1)
+    boot_den = np.sum(den[idx], axis=1)
+    boot_rates = boot_num / boot_den
+    lo = float(np.quantile(boot_rates, alpha / 2.0))
+    hi = float(np.quantile(boot_rates, 1.0 - alpha / 2.0))
+    return {
+        "estimate": est,
+        "ci_low": lo,
+        "ci_high": hi,
+        "n": n,
+        "alpha": alpha,
+        "method": "bootstrap_pooled_ratio",
+    }
+
+
 def holm_bonferroni_adjust(p_values: Sequence[float]) -> list[float]:
     """Apply step-down Holm-Bonferroni family-wise error correction."""
     m = len(p_values)
@@ -390,7 +450,7 @@ def exact_poisson_telemetry_check(
         rel_err = 0.0 if obs_int == 0 else math.inf
         p_value = 1.0 if obs_int == 0 else 0.0
     else:
-        z_score = (float(obs_int) - exp_val) / math.sqrt(max(exp_val, 1.0))
+        z_score = (float(obs_int) - exp_val) / math.sqrt(exp_val)
         rel_err = abs(float(obs_int) - exp_val) / max(exp_val, 1.0)
         p_value = exact_poisson_two_sided_pvalue(obs_int, exp_val)
 

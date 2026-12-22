@@ -61,6 +61,7 @@ from wave_f4.manifests import (
 )
 from wave_f4.power_and_tost import (
     bootstrap_ci,
+    bootstrap_ratio_ci,
     exact_poisson_telemetry_check,
     holm_bonferroni_adjust,
     paired_effect_size_dz,
@@ -299,14 +300,44 @@ def _select_day5_step(summary: Any, steps: list[str], day5_s: float = VIVO_DAY5_
     return steps[-1]
 
 
-def _extract_lysogen_count(step_group: Any) -> float:
-    """Read explicit lysogen count if serialized, else type-3 resident lysogen count."""
+_PHENO_STATE_DEAD = 3  # PhenoState::DEAD in src/core/types.h
+
+
+def _extract_lysogen_count(handle: Any, step_name: str, step_group: Any) -> float | None:
+    """Read live lysogen count from explicit summary dataset or simulator /agents/<step>.
+
+    In the C++ simulator (``src/io/hdf5_writer.cpp``), ``/summary/<step>`` does not
+    emit ``n_lysogens``; instead, ``/agents/<step>`` stores per-agent ``state``,
+    ``has_prophage_immunity``, and ``has_inducible_prophage`` arrays. Returns ``None``
+    (fail closed) when neither source is present rather than guessing from ``n_by_type``.
+    """
     if "n_lysogens" in step_group:
-        return float(np.array(step_group["n_lysogens"]).item())
-    if "n_by_type" in step_group:
-        n_by_type = [int(x) for x in step_group["n_by_type"][()]]
-        return _strain_count(n_by_type, 3)
-    return 0.0
+        val = float(np.array(step_group["n_lysogens"]).item())
+        return val if math.isfinite(val) else None
+
+    agents_root = handle.get("agents")
+    if agents_root is not None and step_name in agents_root:
+        ag = agents_root[step_name]
+        has_imm = "has_prophage_immunity" in ag
+        has_ind = "has_inducible_prophage" in ag
+        if has_imm or has_ind:
+            imm = np.asarray(ag["has_prophage_immunity"][()], dtype=np.int64) if has_imm else None
+            ind = np.asarray(ag["has_inducible_prophage"][()], dtype=np.int64) if has_ind else None
+            if imm is not None and ind is not None:
+                is_lysogen = (imm > 0) | (ind > 0)
+            elif ind is not None:
+                is_lysogen = ind > 0
+            elif imm is not None:
+                is_lysogen = imm > 0
+            else:
+                return None
+
+            if "state" in ag:
+                states = np.asarray(ag["state"][()], dtype=np.int64)
+                alive = states != _PHENO_STATE_DEAD
+                is_lysogen = is_lysogen & alive
+            return float(np.count_nonzero(is_lysogen))
+    return None
 
 
 def inspect_wave_f4_arm_hdf5(
@@ -362,9 +393,20 @@ def inspect_wave_f4_arm_hdf5(
         day5_types = [int(x) for x in day5_step["n_by_type"][()]] if "n_by_type" in day5_step else []
         final_types = [int(x) for x in last_step["n_by_type"][()]] if "n_by_type" in last_step else []
 
-        lys_init = _extract_lysogen_count(first_step)
-        lys_day5 = _extract_lysogen_count(day5_step)
-        lys_retention = (lys_day5 / lys_init) if lys_init > 0.0 else 0.0
+        lys_init_raw = _extract_lysogen_count(handle, steps[0], first_step)
+        lys_day5_raw = _extract_lysogen_count(handle, day5_name, day5_step)
+        if lys_init_raw is None or lys_day5_raw is None:
+            failures.append(
+                f"missing lysogen telemetry at {steps[0]}/{day5_name} "
+                "(expected /summary/<step>/n_lysogens or /agents/<step> prophage datasets)"
+            )
+            lys_init = math.nan if lys_init_raw is None else lys_init_raw
+            lys_day5 = math.nan if lys_day5_raw is None else lys_day5_raw
+            lys_retention = 0.0
+        else:
+            lys_init = lys_init_raw
+            lys_day5 = lys_day5_raw
+            lys_retention = (lys_day5 / lys_init) if lys_init > 0.0 else 0.0
 
         competitors_init = _strain_count(init_types, 2) + _strain_count(init_types, 3)
         competitors_day5 = _strain_count(day5_types, 2) + _strain_count(day5_types, 3)
@@ -564,8 +606,16 @@ def _summarize_stratified_group(
             "pooled_inducible_bacterium_seconds": total_ind_sec,
             "h_nuclease": {
                 "pooled_per_s": pooled_h_nuc,
+                "pooled_bootstrap_ci95": bootstrap_ratio_ci(
+                    [float(r["prophage_nuclease_expected"]) for r in rows],
+                    [float(r["prophage_inducible_seconds"]) for r in rows],
+                    n_boot=n_boot,
+                    seed=seed + 1,
+                )
+                if total_ind_sec > 0.0
+                else None,
                 "mean_per_s": float(np.mean(h_nuc)) if h_nuc else math.nan,
-                "bootstrap_ci95": bootstrap_ci(h_nuc, stat="mean", n_boot=n_boot, seed=seed + 1)
+                "mean_bootstrap_ci95": bootstrap_ci(h_nuc, stat="mean", n_boot=n_boot, seed=seed + 5)
                 if h_nuc
                 else None,
             },
@@ -710,42 +760,12 @@ def evaluate_f4a(
         )
     )
     selected_comp = passing_candidates[0] if passing_candidates else None
-    comparator_gate_passed = selected_comp is not None
-    if not comparator_gate_passed:
+    if selected_comp is None:
         failures.append(
             "F4a comparator gate FAILED: zero ColE1 candidates achieved "
             f">={COMPARATOR_MIN_SURVIVAL_FRACTION:.0%} competitor survival and "
             f">={COMPARATOR_MIN_DAY5_LYSOGEN_FRACTION:.0%} day-5 lysogen reservoir retention"
         )
-
-    selection_body: dict[str, Any] = {
-        "schema_version": "wave_f4a_comparator_selection.v1",
-        "statistical_tier": TIER1_LABEL,
-        "status": "PASSED_F4A_COMPARATOR_GATE" if comparator_gate_passed else "FAILED_F4A_COMPARATOR_GATE",
-        "production_tag": "PRODUCTION_SIGNED_F4A" if comparator_gate_passed else "BLOCKED_F4A_GATE_FAILED",
-        "comparator_gate_passed": comparator_gate_passed,
-        "gate_thresholds": {
-            "min_competitor_survival_fraction": COMPARATOR_MIN_SURVIVAL_FRACTION,
-            "min_day5_lysogen_retention_fraction": COMPARATOR_MIN_DAY5_LYSOGEN_FRACTION,
-        },
-        "selected_comparator": None
-        if selected_comp is None
-        else {
-            "candidate_id": selected_comp["candidate_id"],
-            "plasmid": selected_comp["plasmid"],
-            "cole1_pI": selected_comp["cole1_pI"],
-            "cole1_retardation": selected_comp["cole1_retardation"],
-            "cole1_burst_size": selected_comp["cole1_burst_size"],
-            "competitor_survival_fraction": selected_comp["competitor_survival_fraction"],
-            "day5_lysogen_retention_median": selected_comp["day5_lysogen_retention_median"],
-            "day5_lysogen_retention_pass_fraction": selected_comp["day5_lysogen_retention_pass_fraction"],
-        },
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-    }
-    sel_hash = hashlib.sha256(dumps_strict_json(selection_body).encode("utf-8")).hexdigest()
-    selection_artifact = {**selection_body, "selection_sha256": sel_hash}
-    if output_selection_path is not None:
-        write_text_file(output_selection_path, dumps_strict_json(selection_artifact), allow_external=True)
 
     # 2. B12 shielding check (1 uM vs 1 pM human_commensal cole2)
     cole2_1pm = {
@@ -837,6 +857,41 @@ def evaluate_f4a(
         expected_ids = list(expected_arm_ids)
     completeness, comp_failures = _check_wave_completeness(inspected, expected_ids, "F4a")
     failures.extend(comp_failures)
+
+    # Fail closed: F4a comparator selection may ONLY be signed PASSED when the full F4a
+    # screen is complete and every arm conservation, Poisson, shielding, and comparator gate passed.
+    f4a_all_passed = len(failures) == 0 and completeness["wave_complete"] and len(inspected) > 0
+    comparator_gate_passed = (selected_comp is not None) and f4a_all_passed
+
+    selection_body: dict[str, Any] = {
+        "schema_version": "wave_f4a_comparator_selection.v1",
+        "statistical_tier": TIER1_LABEL,
+        "status": "PASSED_F4A_COMPARATOR_GATE" if comparator_gate_passed else "FAILED_F4A_COMPARATOR_GATE",
+        "production_tag": "PRODUCTION_SIGNED_F4A" if comparator_gate_passed else "BLOCKED_F4A_GATE_FAILED",
+        "comparator_gate_passed": comparator_gate_passed,
+        "gate_thresholds": {
+            "min_competitor_survival_fraction": COMPARATOR_MIN_SURVIVAL_FRACTION,
+            "min_day5_lysogen_retention_fraction": COMPARATOR_MIN_DAY5_LYSOGEN_FRACTION,
+        },
+        "selected_comparator": None
+        if selected_comp is None
+        else {
+            "candidate_id": selected_comp["candidate_id"],
+            "plasmid": selected_comp["plasmid"],
+            "cole1_pI": selected_comp["cole1_pI"],
+            "cole1_retardation": selected_comp["cole1_retardation"],
+            "cole1_burst_size": selected_comp["cole1_burst_size"],
+            "competitor_survival_fraction": selected_comp["competitor_survival_fraction"],
+            "day5_lysogen_retention_median": selected_comp["day5_lysogen_retention_median"],
+            "day5_lysogen_retention_pass_fraction": selected_comp["day5_lysogen_retention_pass_fraction"],
+        },
+        "gate_failures": list(failures),
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+    }
+    sel_hash = hashlib.sha256(dumps_strict_json(selection_body).encode("utf-8")).hexdigest()
+    selection_artifact = {**selection_body, "selection_sha256": sel_hash}
+    if output_selection_path is not None:
+        write_text_file(output_selection_path, dumps_strict_json(selection_artifact), allow_external=True)
 
     # Top-level stratified endpoint aggregation across evaluated groups
     stratified_endpoints = {
@@ -1134,17 +1189,28 @@ def evaluate_f4b(
             f"F4b B12 shielding attenuation={shield_atten!r} < {SHIELDING_MIN_ATTENUATION}"
         )
 
-    if expected_arm_ids is not None:
+    if expected_arm_ids is not None and len(expected_arm_ids) > 0:
         completeness, comp_failures = _check_wave_completeness(inspected, expected_arm_ids, "F4b")
         failures.extend(comp_failures)
     else:
+        seen_ids = [str(r.get("arm_id", "")) for r in inspected]
+        counts: dict[str, int] = {}
+        for aid in seen_ids:
+            counts[aid] = counts.get(aid, 0) + 1
+        duplicates = sorted(aid for aid, cnt in counts.items() if cnt > 1)
+        failures.append(
+            "F4b completeness check requires authoritative expected_arm_ids "
+            "(pass --manifest <manifest_f4b_*.json>)"
+        )
+        if duplicates:
+            failures.append(f"F4b duplicate arm_id(s): {duplicates[:5]}")
         completeness = {
-            "expected_arm_count": len(inspected),
-            "evaluated_unique_arm_count": len({str(r.get("arm_id", "")) for r in inspected}),
-            "missing_arm_count": 0,
-            "duplicate_arm_ids": [],
+            "expected_arm_count": None,
+            "evaluated_unique_arm_count": len(set(seen_ids)),
+            "missing_arm_count": None,
+            "duplicate_arm_ids": duplicates,
             "unexpected_arm_ids": [],
-            "wave_complete": len(inspected) > 0,
+            "wave_complete": False,
         }
 
     all_passed = len(failures) == 0 and completeness["wave_complete"] and len(inspected) > 0
@@ -1166,9 +1232,9 @@ def evaluate_f4b(
                 "b12_shielding_attenuation": shield_atten,
                 "n_1pM": len(susc_1pm),
                 "n_1uM": len(susc_1um),
-                "h_nuclease_1pM_bootstrap_ci95": bootstrap_ci(
-                    [float(r["h_nuclease"]) for r in susc_1pm],
-                    stat="mean",
+                "h_nuclease_1pM_bootstrap_ci95": bootstrap_ratio_ci(
+                    [float(r["prophage_nuclease_expected"]) for r in susc_1pm],
+                    [float(r["prophage_inducible_seconds"]) for r in susc_1pm],
                     n_boot=n_bootstrap,
                     seed=bootstrap_seed + 1200,
                 )

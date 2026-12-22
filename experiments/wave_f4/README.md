@@ -37,5 +37,5 @@ python3 experiments/wave_f4/orchestrate.py evaluate-f4a   --arms-index /path/to/
 python3 experiments/wave_f4/orchestrate.py generate-f4b   --output-dir /tmp/wave_f4b_out   --comparator-selection /path/to/f4a_comparator_selection.json   --wave-f0-signed-bio-dt 60.0   --image 994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:<64-hex>
 
 # 5. Evaluate F4b Tier-2 confirmatory outputs & emit Layer-3 Track C hazard handoff
-python3 experiments/wave_f4/orchestrate.py evaluate-f4b   --arms-index /path/to/f4b_outputs_index.json   --hazard-handoff-output /path/to/wave_f4b_prophage_hazard_handoff.json   --output /path/to/f4b_evaluation_report.json
+python3 experiments/wave_f4/orchestrate.py evaluate-f4b   --arms-index /path/to/f4b_outputs_index.json   --manifest /tmp/wave_f4b_out/manifest_f4b_primary.json   --hazard-handoff-output /path/to/wave_f4b_prophage_hazard_handoff.json   --output /path/to/f4b_evaluation_report.json
 ```
