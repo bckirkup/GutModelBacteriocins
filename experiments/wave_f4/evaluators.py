@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -127,6 +128,64 @@ def assert_stratified_prophage_summary(report: dict[str, Any]) -> None:
         )
 
 
+def _verify_prelaunch_stage_rules(manifest: dict[str, Any], *, allow_dry_run_comparator: bool) -> str:
+    stage = str(manifest.get("stage", ""))
+    if stage == "F4a":
+        if manifest.get("statistical_tier") != TIER1_LABEL:
+            raise ValueError(f"Stage F4a manifest must carry statistical_tier={TIER1_LABEL!r}")
+        if manifest.get("barred_from_manuscript_null_or_interaction_claims") is not True:
+            raise ValueError("Stage F4a manifest must set barred_from_manuscript_null_or_interaction_claims=True")
+        return stage
+    if stage == "F4b":
+        if manifest.get("statistical_tier") != TIER2_LABEL:
+            raise ValueError(f"Stage F4b manifest must carry statistical_tier={TIER2_LABEL!r}")
+        comp_sel = manifest.get("comparator_selection")
+        if not isinstance(comp_sel, dict):
+            raise ValueError("Stage F4b manifest is missing signed 'comparator_selection'")
+        if manifest.get("production_tag") == DRY_RUN_COMPARATOR_TAG and not allow_dry_run_comparator:
+            raise ValueError(f"Stage F4b manifest tagged {DRY_RUN_COMPARATOR_TAG} cannot pass production prelaunch")
+        validate_comparator_selection_record(comp_sel, allow_dry_run=allow_dry_run_comparator)
+        return stage
+    raise ValueError(f"Unknown Wave F4 stage: {stage!r}")
+
+
+def _verify_prelaunch_arm_file(
+    entry: dict[str, Any],
+    *,
+    config_root: str | Path,
+    bio_dt_s: float,
+) -> None:
+    arm_id = str(entry["arm_id"])
+    raw_bytes = validate_input_path_within(config_root, entry["relative_config_path"]).read_bytes()
+    digest_hex = hashlib.sha256(raw_bytes).hexdigest()
+    manifest_sha = str(entry.get("config_sha256", ""))
+    if not manifest_sha or digest_hex != manifest_sha:
+        raise ValueError(f"{arm_id}: config checksum mismatch (expected {manifest_sha!r}, got {digest_hex!r})")
+    raw_text = raw_bytes.decode("utf-8")
+    assert_no_quarantined_constants(raw_text, context=arm_id)
+    parsed = json.loads(raw_text)
+    arm_bio_dt = float(parsed.get("bio_dt", math.nan))
+    if not math.isclose(arm_bio_dt, bio_dt_s, rel_tol=0.0, abs_tol=1.0e-12):
+        raise ValueError(f"{arm_id}: arm bio_dt={arm_bio_dt} != manifest bio_dt_s={bio_dt_s}")
+    validate_wave_f4_config(
+        parsed,
+        context=f"Wave F4 prelaunch {arm_id}",
+        expect_dnase_damage=str(entry.get("treatment", "")) in DNASE_DAMAGE_TREATMENTS,
+    )
+
+
+def _verify_prelaunch_ecr(manifest: dict[str, Any], *, ecr: Any | None, skip_aws: bool) -> dict[str, Any]:
+    uri = (manifest.get("ecr_image") or {}).get("image")
+    if skip_aws:
+        if not uri:
+            return {"image": None, "skipped_live_ecr": True}
+        repo_name, img_digest = parse_canonical_ecr_image(str(uri))
+        return {"image": str(uri), "repository": repo_name, "digest": img_digest, "skipped_live_ecr": True}
+    if not uri or ecr is None:
+        raise ValueError("Live ECR client and canonical image@sha256 URI are required when skip_aws=False")
+    return verify_archival_ecr_image(ecr, str(uri))
+
+
 def validate_f4_prelaunch(
     manifest: dict[str, Any],
     *,
@@ -148,108 +207,37 @@ def validate_f4_prelaunch(
         raise ValueError("Manifest must contain a non-empty 'arms' list")
 
     total_arms = int(manifest.get("total_arms", -1))
-    if total_arms != len(arms):
-        raise ValueError(f"Manifest total_arms={total_arms} != len(arms)={len(arms)}")
-    if total_arms > MAX_GPU_ARMS_PER_WAVE:
+    if total_arms != len(arms) or total_arms > MAX_GPU_ARMS_PER_WAVE:
         raise ValueError(
-            f"Wave {sub_wave} total_arms={total_arms} exceeds GPU arm ceiling {MAX_GPU_ARMS_PER_WAVE}"
+            f"Wave {sub_wave}: invalid total_arms={total_arms} (len={len(arms)}, cap={MAX_GPU_ARMS_PER_WAVE})"
         )
 
-    compute = manifest.get("compute") or {}
-    est_gpu_h = float(compute.get("estimated_gpu_hours", math.nan))
-    if not math.isfinite(est_gpu_h) or est_gpu_h <= 0.0 or est_gpu_h > max_gpu_hours:
-        raise ValueError(
-            f"Wave {sub_wave} estimated_gpu_hours={est_gpu_h!r} exceeds ceiling {max_gpu_hours:.1f} GPU-h"
-        )
+    est_gpu_h = float((manifest.get("compute") or {}).get("estimated_gpu_hours", math.nan))
+    if not (math.isfinite(est_gpu_h) and 0.0 < est_gpu_h <= max_gpu_hours):
+        raise ValueError(f"Wave {sub_wave} estimated_gpu_hours={est_gpu_h!r} violates (0, {max_gpu_hours:.1f}] GPU-h")
 
     biosafety = manifest.get("biosafety_scope_boundaries")
     if biosafety != BIOSAFETY_SCOPE_BOUNDARIES:
-        raise ValueError(
-            f"Manifest missing exact ADV-035 biosafety_scope_boundaries: "
-            f"expected {BIOSAFETY_SCOPE_BOUNDARIES!r}, got {biosafety!r}"
-        )
+        raise ValueError(f"Manifest biosafety_scope_boundaries mismatch: got {biosafety!r}")
 
     bio_dt_s = float(manifest.get("bio_dt_s", math.nan))
+    pending_lock = bool(manifest.get("pending_wave_f0_lock", True))
     if bio_dt_s not in ALLOWED_BIO_DT_S:
         raise ValueError(f"Manifest bio_dt_s={bio_dt_s!r} not in {ALLOWED_BIO_DT_S}")
-
-    pending_lock = bool(manifest.get("pending_wave_f0_lock", True))
     if pending_lock and not allow_pending_wave_f0_lock:
-        raise ValueError(
-            "Manifest has pending_wave_f0_lock=True; pass --wave-f0-signed-bio-dt before launch"
-        )
+        raise ValueError("Manifest has pending_wave_f0_lock=True; pass --wave-f0-signed-bio-dt before launch")
 
-    stage = str(manifest.get("stage", ""))
-    if stage == "F4a":
-        if manifest.get("statistical_tier") != TIER1_LABEL:
-            raise ValueError(f"Stage F4a manifest must carry statistical_tier={TIER1_LABEL!r}")
-        if manifest.get("barred_from_manuscript_null_or_interaction_claims") is not True:
-            raise ValueError("Stage F4a manifest must set barred_from_manuscript_null_or_interaction_claims=True")
-    elif stage == "F4b":
-        if manifest.get("statistical_tier") != TIER2_LABEL:
-            raise ValueError(f"Stage F4b manifest must carry statistical_tier={TIER2_LABEL!r}")
-        comp_sel = manifest.get("comparator_selection")
-        if not isinstance(comp_sel, dict):
-            raise ValueError("Stage F4b manifest is missing signed 'comparator_selection'")
-        if manifest.get("production_tag") == DRY_RUN_COMPARATOR_TAG and not allow_dry_run_comparator:
-            raise ValueError(
-                f"Stage F4b manifest tagged {DRY_RUN_COMPARATOR_TAG} cannot pass production prelaunch"
-            )
-        validate_comparator_selection_record(comp_sel, allow_dry_run=allow_dry_run_comparator)
-    else:
-        raise ValueError(f"Unknown Wave F4 stage: {stage!r}")
-
-    assert_no_quarantined_constants(
-        json.dumps(manifest, sort_keys=True),
-        context=f"manifest:{sub_wave}",
-    )
+    stage = _verify_prelaunch_stage_rules(manifest, allow_dry_run_comparator=allow_dry_run_comparator)
+    assert_no_quarantined_constants(json.dumps(manifest, sort_keys=True), context=f"manifest:{sub_wave}")
 
     if require_config_root and config_root is None:
-        raise ValueError(
-            "Prelaunch validation requires config_root to verify arm config checksums and Stage-0 pins"
-        )
+        raise ValueError("Prelaunch validation requires config_root to verify arm checksums and Stage-0 pins")
 
     for entry in arms:
         if entry.get("treatment") in EXCLUDED_POSITIVE_CONTROLS or entry.get("arm_id") in EXCLUDED_POSITIVE_CONTROLS:
             raise ValueError(f"Excluded positive control present in manifest: {entry.get('arm_id')!r}")
         if config_root is not None:
-            cfg_path = validate_input_path_within(config_root, entry["relative_config_path"])
-            cfg_bytes = cfg_path.read_bytes()
-            expected_sha = str(entry.get("config_sha256", ""))
-            actual_sha = hashlib.sha256(cfg_bytes).hexdigest()
-            if not expected_sha or actual_sha != expected_sha:
-                raise ValueError(
-                    f"{entry['arm_id']}: config checksum mismatch "
-                    f"(expected {expected_sha!r}, got {actual_sha!r})"
-                )
-            cfg_text = cfg_bytes.decode("utf-8")
-            assert_no_quarantined_constants(cfg_text, context=entry["arm_id"])
-            cfg = json.loads(cfg_text)
-            arm_dt = float(cfg.get("bio_dt", math.nan))
-            if not math.isclose(arm_dt, bio_dt_s, rel_tol=0.0, abs_tol=1.0e-12):
-                raise ValueError(
-                    f"{entry['arm_id']}: arm bio_dt={arm_dt} != manifest bio_dt_s={bio_dt_s}"
-                )
-            expect_dnase = str(entry.get("treatment", "")) in DNASE_DAMAGE_TREATMENTS
-            validate_wave_f4_config(
-                cfg,
-                context=f"Wave F4 prelaunch {entry['arm_id']}",
-                expect_dnase_damage=expect_dnase,
-            )
-
-    ecr_section = manifest.get("ecr_image") or {}
-    image = ecr_section.get("image")
-    if not skip_aws:
-        if not image:
-            raise ValueError("Prelaunch validation requires canonical ECR image@sha256 URI")
-        if ecr is None:
-            raise ValueError("Live ECR client required for verify_archival_ecr_image when skip_aws=False")
-        ecr_result = verify_archival_ecr_image(ecr, str(image))
-    elif image:
-        repo, digest = parse_canonical_ecr_image(str(image))
-        ecr_result = {"image": str(image), "repository": repo, "digest": digest, "skipped_live_ecr": True}
-    else:
-        ecr_result = {"image": None, "skipped_live_ecr": True}
+            _verify_prelaunch_arm_file(entry, config_root=config_root, bio_dt_s=bio_dt_s)
 
     return {
         "passed": True,
@@ -261,7 +249,7 @@ def validate_f4_prelaunch(
         "bio_dt_s": bio_dt_s,
         "pending_wave_f0_lock": pending_lock,
         "biosafety_scope_boundaries": dict(biosafety),
-        "ecr_verification": ecr_result,
+        "ecr_verification": _verify_prelaunch_ecr(manifest, ecr=ecr, skip_aws=skip_aws),
     }
 
 
@@ -517,38 +505,30 @@ def _check_wave_completeness(
     expected_arm_ids: Sequence[str],
     wave_label: str,
 ) -> tuple[dict[str, Any], list[str]]:
-    expected_set = {str(aid) for aid in expected_arm_ids}
-    seen_counts: dict[str, int] = {}
-    for row in inspected:
-        aid = str(row.get("arm_id", ""))
-        seen_counts[aid] = seen_counts.get(aid, 0) + 1
+    target_ids = frozenset(map(str, expected_arm_ids))
+    tally = Counter(str(rec.get("arm_id", "")) for rec in inspected)
+    observed_ids = frozenset(tally.keys())
+    dups = sorted(k for k, v in tally.items() if v > 1)
+    absent = sorted(target_ids - observed_ids)
+    extras = sorted(observed_ids - target_ids)
 
-    duplicates = sorted(aid for aid, cnt in seen_counts.items() if cnt > 1)
-    seen_set = set(seen_counts)
-    missing = sorted(expected_set - seen_set)
-    unexpected = sorted(seen_set - expected_set)
+    issues: list[str] = []
+    if dups:
+        issues.append(f"{wave_label}: duplicate arm_id(s): {dups[:5]}")
+    if absent:
+        issues.append(f"{wave_label}: missing {len(absent)} expected arm(s): {absent[:5]}")
+    if extras:
+        issues.append(f"{wave_label}: unexpected arm_id(s): {extras[:5]}")
 
-    failures: list[str] = []
-    if duplicates:
-        failures.append(f"{wave_label}: duplicate arm_id(s): {duplicates[:5]}")
-    if missing:
-        failures.append(
-            f"{wave_label}: incomplete wave — missing {len(missing)} expected arm(s): {missing[:5]}"
-        )
-    if unexpected:
-        failures.append(
-            f"{wave_label}: unexpected arm_id(s) not in expected wave: {unexpected[:5]}"
-        )
-
-    completeness = {
-        "expected_arm_count": len(expected_set),
-        "evaluated_unique_arm_count": len(seen_set & expected_set),
-        "missing_arm_count": len(missing),
-        "duplicate_arm_ids": duplicates,
-        "unexpected_arm_ids": unexpected,
-        "wave_complete": len(failures) == 0,
+    summary = {
+        "expected_arm_count": len(target_ids),
+        "evaluated_unique_arm_count": len(observed_ids & target_ids),
+        "missing_arm_count": len(absent),
+        "duplicate_arm_ids": dups,
+        "unexpected_arm_ids": extras,
+        "wave_complete": not issues,
     }
-    return completeness, failures
+    return summary, issues
 
 
 def _summarize_stratified_group(

@@ -304,11 +304,12 @@ def test_f4a_manifest_caps_tier_label_and_biosafety_boundaries(tmp_path: Path) -
     assert verdict["total_arms"] == 100
 
     # Reject pending_wave_f0_lock=True when signed lock is required
+    mock_ecr = _MockEcrClient()
     with pytest.raises(ValueError, match="pending_wave_f0_lock"):
         validate_f4_prelaunch(
             loaded,
             config_root=tmp_path,
-            ecr=_MockEcrClient(),
+            ecr=mock_ecr,
             allow_pending_wave_f0_lock=False,
         )
 
@@ -344,11 +345,12 @@ def test_f4b_fail_closed_comparator_gate_and_dry_run_tagging(tmp_path: Path) -> 
         ecr=_MockEcrClient(),
     )
     assert dry_manifest["production_tag"] == DRY_RUN_COMPARATOR_TAG
+    mock_ecr = _MockEcrClient()
     with pytest.raises(ValueError, match="NOT_FOR_PRODUCTION"):
         validate_f4_prelaunch(
             dry_manifest,
             require_config_root=False,
-            ecr=_MockEcrClient(),
+            ecr=mock_ecr,
             allow_dry_run_comparator=False,
         )
 

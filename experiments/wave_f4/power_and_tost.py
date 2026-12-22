@@ -27,23 +27,23 @@ from wave_f4 import POISSON_MAX_ABS_Z, POISSON_MIN_TWO_SIDED_P
 
 def wilson_ci(successes: int, total: int, *, alpha: float = 0.05) -> dict[str, float | int | str]:
     """Compute exact Wilson score confidence interval strictly bounded in ``[0.0, 1.0]``."""
-    if total <= 0:
-        raise ValueError(f"total must be positive for Wilson CI, got {total}")
-    if successes < 0 or successes > total:
-        raise ValueError(f"successes ({successes}) must lie in [0, {total}]")
-    if not (0.0 < alpha < 1.0):
-        raise ValueError(f"alpha must lie in (0, 1), got {alpha}")
-
-    p_hat = successes / float(total)
-    z = float(norm.ppf(1.0 - alpha / 2.0))
-    z2 = z * z
-    denom = 1.0 + z2 / total
-    center = (p_hat + z2 / (2.0 * total)) / denom
-    half = (z / denom) * math.sqrt((p_hat * (1.0 - p_hat) / total) + (z2 / (4.0 * total * total)))
+    if total <= 0 or not (0 <= successes <= total) or not (0.0 < alpha < 1.0):
+        raise ValueError(
+            f"Invalid Wilson CI arguments: successes={successes}, total={total}, alpha={alpha}"
+        )
+    n_f = float(total)
+    phat = float(successes) / n_f
+    z_crit = float(norm.isf(alpha * 0.5))
+    z_sq = z_crit * z_crit
+    inv_denom = 1.0 / (1.0 + z_sq / n_f)
+    mid = (phat + 0.5 * z_sq / n_f) * inv_denom
+    rad = z_crit * inv_denom * math.sqrt((phat * (1.0 - phat) + 0.25 * z_sq / n_f) / n_f)
+    lower = max(0.0, min(phat, mid - rad))
+    upper = min(1.0, max(phat, mid + rad))
     return {
-        "proportion": float(p_hat),
-        "ci_low": float(max(0.0, min(p_hat, center - half))),
-        "ci_high": float(min(1.0, max(p_hat, center + half))),
+        "proportion": phat,
+        "ci_low": lower,
+        "ci_high": upper,
         "method": "wilson",
         "alpha": float(alpha),
         "successes": int(successes),
@@ -60,32 +60,24 @@ def bootstrap_ci(
     alpha: float = 0.05,
 ) -> dict[str, float | int | str]:
     """Compute deterministic seeded percentile bootstrap two-sided CI."""
-    arr = np.asarray(values, dtype=np.float64)
-    if arr.ndim != 1 or arr.size == 0 or not np.all(np.isfinite(arr)):
+    vec = np.asarray(values, dtype=np.float64)
+    if vec.ndim != 1 or vec.size == 0 or not np.all(np.isfinite(vec)):
         raise ValueError("values must be a non-empty 1D array of finite numbers")
-    if stat not in {"mean", "median"}:
-        raise ValueError(f"stat must be 'mean' or 'median', got {stat!r}")
-    if n_boot < 200:
-        raise ValueError(f"n_boot must be >= 200, got {n_boot}")
-    if not (0.0 < alpha < 1.0):
-        raise ValueError(f"alpha must lie in (0, 1), got {alpha}")
-
-    rng = np.random.default_rng(seed)
-    idx = rng.integers(0, arr.size, size=(n_boot, arr.size))
-    samples = arr[idx]
-    boot_stats = np.mean(samples, axis=1) if stat == "mean" else np.median(samples, axis=1)
-    point = float(np.mean(arr)) if stat == "mean" else float(np.median(arr))
-    lo, hi = (
-        float(x)
-        for x in np.percentile(boot_stats, [100.0 * alpha / 2.0, 100.0 * (1.0 - alpha / 2.0)])
-    )
+    reducers = {"mean": np.mean, "median": np.median}
+    if stat not in reducers or n_boot < 200 or not (0.0 < alpha < 1.0):
+        raise ValueError(f"Invalid bootstrap arguments: stat={stat!r}, n_boot={n_boot}, alpha={alpha}")
+    reducer = reducers[stat]
+    gen = np.random.default_rng(seed)
+    draws = vec[gen.integers(0, vec.size, size=(n_boot, vec.size))]
+    boot_dist = reducer(draws, axis=1)
+    q_lo, q_hi = np.quantile(boot_dist, [alpha * 0.5, 1.0 - alpha * 0.5])
     return {
-        "estimate": point,
-        "ci_low": lo,
-        "ci_high": hi,
+        "estimate": float(reducer(vec)),
+        "ci_low": float(q_lo),
+        "ci_high": float(q_hi),
         "method": f"bootstrap_{stat}",
         "alpha": float(alpha),
-        "n": int(arr.size),
+        "n": int(vec.size),
     }
 
 
@@ -397,7 +389,7 @@ def exact_poisson_two_sided_pvalue(observed: int, expected: float) -> float:
         raise ValueError(f"observed Poisson count must be non-negative, got {observed}")
     if not math.isfinite(expected) or expected < 0.0:
         raise ValueError(f"expected Poisson mean must be finite and non-negative, got {expected!r}")
-    if expected == 0.0:
+    if expected <= 0.0:
         return 1.0 if observed == 0 else 0.0
 
     # For very large Poisson means, normal continuity approximation is exact to <1e-8
@@ -445,7 +437,7 @@ def exact_poisson_telemetry_check(
     exp_val = float(expected)
     failures: list[str] = []
 
-    if exp_val == 0.0:
+    if exp_val <= 0.0:
         z_score = 0.0 if obs_int == 0 else math.inf
         rel_err = 0.0 if obs_int == 0 else math.inf
         p_value = 1.0 if obs_int == 0 else 0.0

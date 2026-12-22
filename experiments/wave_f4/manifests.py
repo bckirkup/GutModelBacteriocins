@@ -66,29 +66,29 @@ _QUARANTINED_LITERAL_RE = re.compile(
 )
 
 
-def sanitize_for_json(value: Any) -> Any:
-    """Recursively replace non-finite floats with None for strict RFC-8259 JSON."""
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, dict):
-        return {k: sanitize_for_json(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [sanitize_for_json(v) for v in value]
-    return value
+def sanitize_for_json(obj: Any) -> Any:
+    """Walk a Python structure and coerce non-finite floats to ``None`` for RFC-8259 JSON."""
+    if isinstance(obj, dict):
+        return {key: sanitize_for_json(val) for key, val in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [sanitize_for_json(item) for item in obj]
+    if isinstance(obj, float) and not math.isfinite(obj):
+        return None
+    return obj
 
 
 def dumps_strict_json(payload: Any, *, indent: int = 2) -> str:
-    """Serialize payload as strict RFC-8259 JSON (forbidding NaN/Infinity)."""
-    return json.dumps(sanitize_for_json(payload), indent=indent, sort_keys=True, allow_nan=False) + "\n"
+    """Encode ``payload`` as strict RFC-8259 JSON without NaN/Infinity tokens."""
+    cleaned = sanitize_for_json(payload)
+    encoded = json.dumps(cleaned, indent=indent, sort_keys=True, allow_nan=False)
+    return f"{encoded}\n"
 
 
 def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
-    """Fail closed if any quarantined Track C literal appears in serialized payloads."""
-    match = _QUARANTINED_LITERAL_RE.search(payload_text)
-    if match is not None:
-        raise ValueError(
-            f"{context}: detected quarantined constant literal {match.group(0)!r}"
-        )
+    """Reject serialized configs or manifests containing quarantined Track C literals."""
+    found = _QUARANTINED_LITERAL_RE.search(payload_text)
+    if found:
+        raise ValueError(f"{context}: forbidden quarantined constant {found.group(0)!r}")
 
 
 def estimate_gpu_hours(arms: list[WaveF4ArmSpec], bio_dt_s: float) -> float:
@@ -113,40 +113,32 @@ def verify_manifest_ecr_image(
     skip_aws: bool = False,
 ) -> dict[str, Any]:
     """Validate ECR image references fail-closed via ``gut_ibm_tools.ecr_guard``."""
-    if skip_aws and image is None:
-        return {
-            "verified": False,
-            "mode": "skipped_aws_no_image",
-            "image": None,
-            "archival_tags": [],
-        }
     if not image:
+        if skip_aws:
+            return {"verified": False, "mode": "skipped_aws_no_image", "image": None, "archival_tags": []}
         raise ValueError("Non-dry-run Wave F4 manifest requires a canonical ECR image@sha256 URI")
 
-    if ecr is not None:
-        info = verify_archival_ecr_image(ecr, image)
+    if ecr is None:
+        if not skip_aws:
+            raise ValueError("Live ECR client is required to verify archival tags when skip_aws=False")
+        repo_name, img_digest = parse_canonical_ecr_image(image)
         return {
-            "verified": True,
-            "mode": "live_ecr_verified",
-            "image": info["image"],
-            "repository": info["repository"],
-            "digest": info["digest"],
-            "archival_tags": list(info["archival_tags"]),
+            "verified": False,
+            "mode": "offline_canonical_format_only",
+            "image": image,
+            "repository": repo_name,
+            "digest": img_digest,
+            "archival_tags": [],
         }
 
-    if not skip_aws:
-        raise ValueError(
-            "Live ECR client is required to verify archival tags when skip_aws=False"
-        )
-
-    repository, digest = parse_canonical_ecr_image(image)
+    verified = verify_archival_ecr_image(ecr, image)
     return {
-        "verified": False,
-        "mode": "offline_canonical_format_only",
-        "image": image,
-        "repository": repository,
-        "digest": digest,
-        "archival_tags": [],
+        "verified": True,
+        "mode": "live_ecr_verified",
+        "image": verified["image"],
+        "repository": verified["repository"],
+        "digest": verified["digest"],
+        "archival_tags": list(verified["archival_tags"]),
     }
 
 
@@ -192,6 +184,72 @@ def _assemble_arm_entries(
     return entries, group_counts
 
 
+def _finalize_wave_manifest(
+    *,
+    stage: str,
+    sub_wave: str,
+    statistical_tier: str,
+    barred_from_manuscript_claims: bool,
+    arms: list[WaveF4ArmSpec],
+    replicates_per_cell: int,
+    dt_s: float,
+    pending_lock: bool,
+    image: str | None,
+    ecr: Any | None,
+    skip_aws: bool,
+    upstream_git_sha: str | None,
+    enforce_gpu_hour_cap: bool,
+    extra_fields: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    if len(arms) > MAX_GPU_ARMS_PER_WAVE:
+        raise ValueError(f"Wave {sub_wave} exceeds GPU arm cap {MAX_GPU_ARMS_PER_WAVE}: got {len(arms)}")
+
+    est_gpu_h = estimate_gpu_hours(arms, dt_s)
+    if enforce_gpu_hour_cap and est_gpu_h > MAX_GPU_HOURS_PER_WAVE:
+        raise ValueError(
+            f"Wave {sub_wave} estimated {est_gpu_h:.3f} GPU-h exceeds cap {MAX_GPU_HOURS_PER_WAVE:.1f} GPU-h"
+        )
+
+    ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
+    arm_entries, group_counts = _assemble_arm_entries(arms, wave_label=sub_wave)
+
+    manifest: dict[str, Any] = {
+        "schema_version": MANIFEST_SCHEMA_VERSION,
+        "campaign": "cycle8_wave_f4_prophage_comparator_gpu",
+        "stage": stage,
+        "sub_wave": sub_wave,
+        "statistical_tier": statistical_tier,
+        "barred_from_manuscript_null_or_interaction_claims": barred_from_manuscript_claims,
+        "cancelled_core_v2_backfill_prohibited": True,
+        "max_gpu_arms_per_wave": MAX_GPU_ARMS_PER_WAVE,
+        "max_gpu_hours_per_wave": MAX_GPU_HOURS_PER_WAVE,
+        "total_arms": len(arm_entries),
+        "replicates_per_cell": replicates_per_cell,
+        "group_arm_counts": group_counts,
+        "bio_dt_s": dt_s,
+        "pending_wave_f0_lock": pending_lock,
+        "compute": {
+            "job_queue": GPU_SPOT_QUEUE,
+            "instance_type": GPU_INSTANCE_TYPE,
+            "vcpus": GPU_VCPUS,
+            "gpus_per_job": GPUS_PER_JOB,
+            "packed_concurrency": GPU_PACKED_CONCURRENCY,
+            "estimated_gpu_hours": est_gpu_h,
+            "estimated_wall_hours_at_2x_gpu": round(est_gpu_h / GPU_PACKED_CONCURRENCY, 3),
+            "spot_usd_per_gpu_hour": GPU_SPOT_USD_PER_HOUR,
+            "estimated_spot_cost_usd": round(est_gpu_h * GPU_SPOT_USD_PER_HOUR, 2),
+        },
+        "ecr_image": ecr_record,
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "excluded_controls_and_literature": dict(EXCLUDED_LITERATURE),
+        "upstream_git_sha": upstream_git_sha,
+        "arms": arm_entries,
+    }
+    if extra_fields:
+        manifest.update(extra_fields)
+    return manifest
+
+
 def build_f4a_manifest(
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
@@ -213,50 +271,21 @@ def build_f4a_manifest(
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
         seeds=seeds,
     )
-    if len(arms) > MAX_GPU_ARMS_PER_WAVE:
-        raise ValueError(f"Wave F4a exceeds GPU arm cap {MAX_GPU_ARMS_PER_WAVE}: got {len(arms)}")
-
-    est_gpu_h = estimate_gpu_hours(arms, dt_s)
-    if enforce_gpu_hour_cap and est_gpu_h > MAX_GPU_HOURS_PER_WAVE:
-        raise ValueError(
-            f"Wave F4a estimated {est_gpu_h:.3f} GPU-h exceeds cap {MAX_GPU_HOURS_PER_WAVE:.1f} GPU-h"
-        )
-
-    ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
-    arm_entries, group_counts = _assemble_arm_entries(arms, wave_label="F4a")
-
-    manifest: dict[str, Any] = {
-        "schema_version": MANIFEST_SCHEMA_VERSION,
-        "campaign": "cycle8_wave_f4_prophage_comparator_gpu",
-        "stage": "F4a",
-        "sub_wave": "F4a",
-        "statistical_tier": TIER1_LABEL,
-        "barred_from_manuscript_null_or_interaction_claims": True,
-        "cancelled_core_v2_backfill_prohibited": True,
-        "max_gpu_arms_per_wave": MAX_GPU_ARMS_PER_WAVE,
-        "max_gpu_hours_per_wave": MAX_GPU_HOURS_PER_WAVE,
-        "total_arms": len(arm_entries),
-        "replicates_per_cell": len(seeds),
-        "group_arm_counts": group_counts,
-        "bio_dt_s": dt_s,
-        "pending_wave_f0_lock": pending_lock,
-        "compute": {
-            "job_queue": GPU_SPOT_QUEUE,
-            "instance_type": GPU_INSTANCE_TYPE,
-            "vcpus": GPU_VCPUS,
-            "gpus_per_job": GPUS_PER_JOB,
-            "packed_concurrency": GPU_PACKED_CONCURRENCY,
-            "estimated_gpu_hours": est_gpu_h,
-            "estimated_wall_hours_at_2x_gpu": round(est_gpu_h / GPU_PACKED_CONCURRENCY, 3),
-            "spot_usd_per_gpu_hour": GPU_SPOT_USD_PER_HOUR,
-            "estimated_spot_cost_usd": round(est_gpu_h * GPU_SPOT_USD_PER_HOUR, 2),
-        },
-        "ecr_image": ecr_record,
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-        "excluded_controls_and_literature": dict(EXCLUDED_LITERATURE),
-        "upstream_git_sha": upstream_git_sha,
-        "arms": arm_entries,
-    }
+    manifest = _finalize_wave_manifest(
+        stage="F4a",
+        sub_wave="F4a",
+        statistical_tier=TIER1_LABEL,
+        barred_from_manuscript_claims=True,
+        arms=arms,
+        replicates_per_cell=len(seeds),
+        dt_s=dt_s,
+        pending_lock=pending_lock,
+        image=image,
+        ecr=ecr,
+        skip_aws=skip_aws,
+        upstream_git_sha=upstream_git_sha,
+        enforce_gpu_hour_cap=enforce_gpu_hour_cap,
+    )
     return manifest, arms
 
 
@@ -294,26 +323,7 @@ def build_f4b_manifest(
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
         seeds=seeds,
     )
-    if len(arms) > MAX_GPU_ARMS_PER_WAVE:
-        raise ValueError(f"Wave {sub_wave} exceeds GPU arm cap {MAX_GPU_ARMS_PER_WAVE}: got {len(arms)}")
-
-    est_gpu_h = estimate_gpu_hours(arms, dt_s)
-    if enforce_gpu_hour_cap and est_gpu_h > MAX_GPU_HOURS_PER_WAVE:
-        raise ValueError(
-            f"Wave {sub_wave} estimated {est_gpu_h:.3f} GPU-h exceeds cap {MAX_GPU_HOURS_PER_WAVE:.1f} GPU-h"
-        )
-
-    ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
-    arm_entries, group_counts = _assemble_arm_entries(arms, wave_label=sub_wave)
-
-    manifest: dict[str, Any] = {
-        "schema_version": MANIFEST_SCHEMA_VERSION,
-        "campaign": "cycle8_wave_f4_prophage_comparator_gpu",
-        "stage": "F4b",
-        "sub_wave": sub_wave,
-        "statistical_tier": TIER2_LABEL,
-        "barred_from_manuscript_null_or_interaction_claims": False,
-        "cancelled_core_v2_backfill_prohibited": True,
+    extra = {
         "production_tag": DRY_RUN_COMPARATOR_TAG if comp["is_dry_run"] else "PRODUCTION_SIGNED_F4A",
         "comparator_selection": {
             "status": comparator_selection.get("status"),
@@ -330,30 +340,23 @@ def build_f4b_manifest(
                 "day5_lysogen_retention_median": comp["day5_lysogen_retention_median"],
             },
         },
-        "max_gpu_arms_per_wave": MAX_GPU_ARMS_PER_WAVE,
-        "max_gpu_hours_per_wave": MAX_GPU_HOURS_PER_WAVE,
-        "total_arms": len(arm_entries),
-        "replicates_per_cell": len(seeds),
-        "group_arm_counts": group_counts,
-        "bio_dt_s": dt_s,
-        "pending_wave_f0_lock": pending_lock,
-        "compute": {
-            "job_queue": GPU_SPOT_QUEUE,
-            "instance_type": GPU_INSTANCE_TYPE,
-            "vcpus": GPU_VCPUS,
-            "gpus_per_job": GPUS_PER_JOB,
-            "packed_concurrency": GPU_PACKED_CONCURRENCY,
-            "estimated_gpu_hours": est_gpu_h,
-            "estimated_wall_hours_at_2x_gpu": round(est_gpu_h / GPU_PACKED_CONCURRENCY, 3),
-            "spot_usd_per_gpu_hour": GPU_SPOT_USD_PER_HOUR,
-            "estimated_spot_cost_usd": round(est_gpu_h * GPU_SPOT_USD_PER_HOUR, 2),
-        },
-        "ecr_image": ecr_record,
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-        "excluded_controls_and_literature": dict(EXCLUDED_LITERATURE),
-        "upstream_git_sha": upstream_git_sha,
-        "arms": arm_entries,
     }
+    manifest = _finalize_wave_manifest(
+        stage="F4b",
+        sub_wave=sub_wave,
+        statistical_tier=TIER2_LABEL,
+        barred_from_manuscript_claims=False,
+        arms=arms,
+        replicates_per_cell=len(seeds),
+        dt_s=dt_s,
+        pending_lock=pending_lock,
+        image=image,
+        ecr=ecr,
+        skip_aws=skip_aws,
+        upstream_git_sha=upstream_git_sha,
+        enforce_gpu_hour_cap=enforce_gpu_hour_cap,
+        extra_fields=extra,
+    )
     return manifest, arms
 
 

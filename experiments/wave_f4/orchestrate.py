@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,8 @@ from wave_f4.manifests import (
     write_f4a_manifest,
     write_f4b_manifests,
 )
+
+_SKIP_AWS_HELP = "Skip live AWS ECR verification"
 
 
 def _add_bio_dt_args(parser: argparse.ArgumentParser) -> None:
@@ -64,13 +67,13 @@ def _build_parser() -> argparse.ArgumentParser:
     gen_a.add_argument("--output-dir", required=True, help="Output directory for F4a configs & manifest")
     _add_bio_dt_args(gen_a)
     gen_a.add_argument("--image", default=None, help="Canonical ECR image@sha256 URI")
-    gen_a.add_argument("--skip-aws", action="store_true", help="Skip live AWS ECR verification")
+    gen_a.add_argument("--skip-aws", action="store_true", help=_SKIP_AWS_HELP)
     gen_a.add_argument("--upstream-git-sha", default=None, help="Optional upstream Git SHA provenance")
 
     val = sub.add_parser("validate-prelaunch", help="Fail-closed prelaunch verification on F4a/F4b manifest")
     val.add_argument("--manifest", required=True, help="Path to generated Wave F4 manifest JSON")
     val.add_argument("--config-root", default=None, help="Root directory containing relative arm JSONs")
-    val.add_argument("--skip-aws", action="store_true", help="Skip live AWS ECR verification")
+    val.add_argument("--skip-aws", action="store_true", help=_SKIP_AWS_HELP)
     val.add_argument(
         "--require-signed-bio-dt",
         action="store_true",
@@ -114,7 +117,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _add_bio_dt_args(gen_b)
     gen_b.add_argument("--image", default=None, help="Canonical ECR image@sha256 URI")
-    gen_b.add_argument("--skip-aws", action="store_true", help="Skip live AWS ECR verification")
+    gen_b.add_argument("--skip-aws", action="store_true", help=_SKIP_AWS_HELP)
     gen_b.add_argument("--upstream-git-sha", default=None, help="Optional upstream Git SHA provenance")
 
     ev_b = sub.add_parser("evaluate-f4b", help="Evaluate F4b Tier-2 HDF5 outputs & emit Layer-3 hazard handoff")
@@ -136,39 +139,43 @@ def _build_parser() -> argparse.ArgumentParser:
 def _live_ecr_client() -> Any:
     import boto3
 
-    return boto3.client("ecr", region_name="us-east-1")
+    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+    return boto3.client("ecr", region_name=region)
+
+
+def _emit_json(payload: dict[str, Any]) -> None:
+    print(dumps_strict_json(payload), end="")
 
 
 def _cmd_generate_f4a(args: argparse.Namespace) -> int:
-    ecr = None if args.skip_aws else _live_ecr_client()
-    summary = write_f4a_manifest(
+    client = None if args.skip_aws else _live_ecr_client()
+    out = write_f4a_manifest(
         Path(args.output_dir),
         bio_dt_s=args.bio_dt_s,
         wave_f0_signed_bio_dt=args.wave_f0_signed_bio_dt,
         image=args.image,
-        ecr=ecr,
+        ecr=client,
         skip_aws=args.skip_aws,
         upstream_git_sha=args.upstream_git_sha,
     )
-    print(dumps_strict_json(summary), end="")
+    _emit_json(out)
     return 0
 
 
 def _cmd_validate_prelaunch(args: argparse.Namespace) -> int:
-    manifest_path = validate_input_path(args.manifest)
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    ecr = None if args.skip_aws else _live_ecr_client()
-    resolved_root = Path(args.config_root) if args.config_root else manifest_path.parent
-    result = validate_f4_prelaunch(
-        manifest,
-        config_root=resolved_root,
+    m_path = validate_input_path(args.manifest)
+    payload = json.loads(m_path.read_text(encoding="utf-8"))
+    cfg_dir = Path(args.config_root) if args.config_root else m_path.parent
+    verdict = validate_f4_prelaunch(
+        payload,
+        config_root=cfg_dir,
         require_config_root=True,
-        ecr=ecr,
+        ecr=None if args.skip_aws else _live_ecr_client(),
         skip_aws=args.skip_aws,
         allow_pending_wave_f0_lock=not args.require_signed_bio_dt,
         allow_dry_run_comparator=args.allow_dry_run_comparator,
     )
-    print(dumps_strict_json(result), end="")
+    _emit_json(verdict)
     return 0
 
 

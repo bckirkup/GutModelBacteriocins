@@ -76,7 +76,7 @@ B12_CONC_MOL_M3: dict[str, float] = {
 COLE1_PI_GRID: tuple[float, ...] = (9.0, 6.5)
 COLE1_BURST_GRID: tuple[float, ...] = (1.0e5, 5.0e4)
 
-F4A_DEFAULT_SEEDS: tuple[int, ...] = tuple(range(20280401, 20280411))  # n = 10
+F4A_DEFAULT_SEEDS: tuple[int, ...] = tuple(range(20280401, 20280411))  # 10 seeds per F4a arm
 F4B_DEFAULT_SEEDS: tuple[int, ...] = tuple(range(20280501, 20280521))  # n = 20 paired
 
 COMMON_VIVO_STAGE0_DELTA: dict[str, Any] = {
@@ -243,7 +243,7 @@ def validate_wave_f4_config(
         raise ValueError(
             f"{context}: DNase damage arm requires prophage.nuclease_damage_weight > 0, got {nuc_weight!r}"
         )
-    if expect_dnase_damage is False and float(nuc_weight) != 0.0:
+    if expect_dnase_damage is False and not math.isclose(float(nuc_weight), 0.0, abs_tol=1.0e-15):
         raise ValueError(
             f"{context}: non-DNase / kill-null arm violates nuclease_only_immunity symmetry "
             f"(prophage.nuclease_damage_weight={nuc_weight!r} != 0.0)"
