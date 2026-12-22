@@ -15,7 +15,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -23,6 +22,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -39,6 +39,12 @@ using namespace gutibm;
 namespace {
 
 namespace fs = std::filesystem;
+
+void require(bool cond, const std::string& msg) {
+  if (!cond) {
+    throw std::runtime_error(msg);
+  }
+}
 
 constexpr Real kRelL2Tol = 1.0e-12;
 constexpr Real kBioDt = 60.0;
@@ -216,9 +222,11 @@ std::string build_compact_vivo_core_json(Int total_steps,
      << "    {\"type\": 3, \"count\": 60, \"mu_max\": 0.0005, \"plasmids\": [], \"conjugative\": false, \"lysogen_prevalence\": 0.8, \"active_inducible_fraction\": 0.375}\n"
      << "  ],\n"
      << "  \"hdf5\": {\n"
-     << "    \"enabled\": " << (enable_hdf5 ? "true" : "false") << ",\n"
-     << "    \"file\": \"" << h5_file << "\",\n"
-     << "    \"schedule\": {\n"
+     << "    \"enabled\": " << (enable_hdf5 ? "true" : "false") << ",\n";
+  if (!h5_file.empty()) {
+    os << "    \"file\": \"" << h5_file << "\",\n";
+  }
+  os << "    \"schedule\": {\n"
      << "      \"summary\": " << kSummaryHalfSteps << ",\n"
      << "      \"grid\": " << kTotalSteps << ",\n"
      << "      \"grid_species\": [\"all\"],\n"
@@ -229,9 +237,11 @@ std::string build_compact_vivo_core_json(Int total_steps,
      << "    }\n"
      << "  },\n"
      << "  \"restart\": {\n"
-     << "    \"enabled\": " << (enable_restart ? "true" : "false") << ",\n"
-     << "    \"directory\": \"" << restart_dir << "\",\n"
-     << "    \"interval_steps\": " << restart_interval << "\n"
+     << "    \"enabled\": " << (enable_restart ? "true" : "false") << ",\n";
+  if (!restart_dir.empty()) {
+    os << "    \"directory\": \"" << restart_dir << "\",\n";
+  }
+  os << "    \"interval_steps\": " << restart_interval << "\n"
      << "  }\n"
      << "}\n";
   return os.str();
@@ -248,7 +258,7 @@ SimulationConfig load_compact_config(const fs::path& dir,
   const fs::path cfg_path = dir / (tag + ".json");
   {
     std::ofstream out(cfg_path);
-    assert(out.is_open());
+    require(out.is_open(), "failed to open temp config JSON for writing");
     out << build_compact_vivo_core_json(
         total_steps, enable_hdf5, h5_file, enable_restart, restart_dir,
         restart_interval);
@@ -262,7 +272,7 @@ void compare_grids(const Simulation& ctrl, const Simulation& res,
                    const std::string& label, ParitySummary& summary) {
   const auto& c_chem = ctrl.chemical_field();
   const auto& r_chem = res.chemical_field();
-  assert(c_chem.num_species() == r_chem.num_species());
+  require(c_chem.num_species() == r_chem.num_species(), "species count mismatch");
   for (Int s = 0; s < c_chem.num_species(); ++s) {
     const std::string& name = c_chem.spec(s).name;
     const auto& cv = c_chem.raw_species_concentration(s);
@@ -524,7 +534,7 @@ void run_summary_boundary_restart_test(const fs::path& root) {
   const bool wrote = HDF5Writer::write_closed_restart(
       phase1, ckpt_path.string(), kSummaryHalfSteps, phase1.time(), kBioDt,
       true, 1ULL << 20);
-  assert(wrote);
+  require(wrote, "HDF5Writer::write_closed_restart returned false");
 
   // Commit reporting window on control at step N/2 to mirror HDF5 summary
   // boundary closure (which write_closed_restart + init_from_checkpoint perform).
@@ -557,7 +567,7 @@ void run_summary_boundary_restart_test(const fs::path& root) {
 
   // Verify carbon delivery rationing actually fired during the scenario.
   const Int carbon_idx = ctrl.chemical_field().find("carbon");
-  assert(carbon_idx >= 0);
+  require(carbon_idx >= 0, "carbon species not found");
   const auto& cf = ctrl.chemical_field().flux_accounting();
   const Real min_carbon_rationing = std::min(
       cf.delivery_rationing_factor_cumulative[static_cast<size_t>(carbon_idx)],
@@ -584,12 +594,12 @@ void run_summary_boundary_restart_test(const fs::path& root) {
   compare_agents(ctrl, resumed, "step24", step24_summary);
   print_summary("ScenarioA_step24", step24_summary);
 
-  assert(min_carbon_rationing < 1.0);
-  assert(total_carbon_retries > 0.0);
-  assert(step13_summary.int_diffs == 0);
-  assert(step13_summary.overall_max_rel_l2() <= kRelL2Tol);
-  assert(step24_summary.int_diffs == 0);
-  assert(step24_summary.overall_max_rel_l2() <= kRelL2Tol);
+  require(min_carbon_rationing < 1.0, "carbon delivery rationing did not fire (min_carbon_rationing_factor=" + std::to_string(min_carbon_rationing) + ")");
+  require(total_carbon_retries > 0.0, "carbon delivery retries did not fire (total_carbon_retries=" + std::to_string(total_carbon_retries) + ")");
+  require(step13_summary.int_diffs == 0, "ScenarioA step13 integer diff: " + step13_summary.first_int_diff);
+  require(step13_summary.overall_max_rel_l2() <= kRelL2Tol, "ScenarioA step13 rel_l2 exceeded 1e-12");
+  require(step24_summary.int_diffs == 0, "ScenarioA step24 integer diff: " + step24_summary.first_int_diff);
+  require(step24_summary.overall_max_rel_l2() <= kRelL2Tol, "ScenarioA step24 rel_l2 exceeded 1e-12");
 }
 
 void run_mid_window_sigterm_restart_test(const fs::path& root) {
@@ -618,7 +628,7 @@ void run_mid_window_sigterm_restart_test(const fs::path& root) {
   phase1.run();
 
   const fs::path ckpt_step10 = ckpt_dir / "step_000010.h5";
-  assert(fs::exists(ckpt_step10));
+  require(fs::exists(ckpt_step10), "expected ScenarioB checkpoint step_000010.h5 not found");
 
   const SimulationConfig res_cfg = load_compact_config(
       root, "scenario_b_res", kTotalSteps, true, res_h5.string(),
@@ -637,8 +647,8 @@ void run_mid_window_sigterm_restart_test(const fs::path& root) {
   compare_agents(ctrl, resumed, "run_step24", summary);
   print_summary("ScenarioB_run_step24", summary);
 
-  assert(summary.int_diffs == 0);
-  assert(summary.overall_max_rel_l2() <= kRelL2Tol);
+  require(summary.int_diffs == 0, "ScenarioB run_step24 integer diff: " + summary.first_int_diff);
+  require(summary.overall_max_rel_l2() <= kRelL2Tol, "ScenarioB run_step24 rel_l2 exceeded 1e-12");
 }
 #endif
 
@@ -656,8 +666,8 @@ int main(int argc, char** argv) {
 #endif
   try {
     // Verify shared delivery shortfall epsilon helper in all builds.
-    assert(!uptake::delivery_funding_shortfall(3.0e-17, 3.0e-17 * (1.0 - 1.0e-15)));
-    assert(uptake::delivery_funding_shortfall(3.0e-17, 3.0e-17 * (1.0 - 1.0e-9)));
+    require(!uptake::delivery_funding_shortfall(3.0e-17, 3.0e-17 * (1.0 - 1.0e-15)), "epsilon helper flagged 1e-15 rounding noise as shortfall");
+    require(uptake::delivery_funding_shortfall(3.0e-17, 3.0e-17 * (1.0 - 1.0e-9)), "epsilon helper missed genuine 1e-9 shortfall");
 #ifndef GUTIBM_HDF5
     std::cout << "HDF5 disabled — skipping F0-2 deterministic restart test.\n";
 #else
