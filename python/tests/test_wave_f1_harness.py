@@ -531,7 +531,41 @@ def test_t_unit_patch_refit_fails_closed_on_gate_violations(tmp_path: Path) -> N
     res_few = fit_t_unit_patch_from_arms(too_few, n_bootstrap=2000)
     assert res_few["t_unit_recalibration_status"] == STATUS_REJECTED
     assert res_few["gate_passed"] is False
-    assert any("insufficient calibration arms" in f for f in res_few["gate_failures"])
+    assert any("insufficient usable calibration arms" in f for f in res_few["gate_failures"])
+    assert res_few["n_usable_calibration_arms"] == 4
+
+    # 1b. 6 supplied arms but 2 have zero colicin kills -> only 4 usable (< 6) -> REJECTED
+    zero_kill_1 = _write_synthetic_track_d_h5(
+        few_dir / "zero_kill_1.h5",
+        times_s=[0.0, 3600.0, 7200.0],
+        n_by_type_series=[[50, 950], [50, 950], [50, 950]],
+        cum_colicin_kills=[0.0, 0.0, 0.0],
+    )
+    zero_kill_2 = _write_synthetic_track_d_h5(
+        few_dir / "zero_kill_2.h5",
+        times_s=[0.0, 3600.0, 7200.0],
+        n_by_type_series=[[50, 950], [50, 950], [50, 950]],
+        cum_colicin_kills=[0.0, 0.0, 0.0],
+    )
+    mixed_specs = list(too_few) + [
+        CalibrationArmSpec(
+            arm_id="zero_kill_arm_1",
+            h5_path=zero_kill_1,
+            b12_conc_mol_m3=44.3e-6,
+            calibration_role="btub_titration",
+        ),
+        CalibrationArmSpec(
+            arm_id="zero_kill_arm_2",
+            h5_path=zero_kill_2,
+            b12_conc_mol_m3=1.0e-3,
+            calibration_role="btub_titration",
+        ),
+    ]
+    res_mixed = fit_t_unit_patch_from_arms(mixed_specs, n_bootstrap=2000)
+    assert res_mixed["t_unit_recalibration_status"] == STATUS_REJECTED
+    assert res_mixed["n_arms_total"] == 6
+    assert res_mixed["n_usable_calibration_arms"] == 4
+    assert any("insufficient usable calibration arms" in f for f in res_mixed["gate_failures"])
 
     # 2. High noise -> wide CI ratio (> 1.5) and high RMSE (> 0.15)
     noisy_dir = tmp_path / "noisy"
@@ -657,7 +691,7 @@ def test_evaluate_f1a_and_f1b_synthetic_hdf5(tmp_path: Path) -> None:
             }
         )
 
-    f1a_res = evaluate_f1a(f1a_records, n_bootstrap=500)
+    f1a_res = evaluate_f1a(f1a_records, expected_arm_ids=[r["arm_id"] for r in f1a_records], n_bootstrap=500)
     assert f1a_res["passed"] is True
     assert f1a_res["tr12_turnover_gradient"]["monotone_positive_gradient"] is True
     assert f1a_res["col01_b12_titration"]["1pM"]["holm_p_value"] <= 1.0
@@ -748,7 +782,7 @@ def test_evaluate_f1a_and_f1b_synthetic_hdf5(tmp_path: Path) -> None:
         ]
     )
 
-    f1b_res = evaluate_f1b(f1b_records, n_bootstrap=500)
+    f1b_res = evaluate_f1b(f1b_records, expected_arm_ids=[r["arm_id"] for r in f1b_records], n_bootstrap=500)
     assert f1b_res["passed"] is True
     col04_0p5 = f1b_res["col04_closed_batch"]["0p5pct"]
     assert col04_0p5["statistical_tier"] == "tier2"
@@ -788,3 +822,108 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
             ]
         )
         assert rc == 0
+
+
+def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path) -> None:
+    out_dir = tmp_path / "f1_mismatch"
+    write_wave_f1_manifests(
+        out_dir,
+        sub_waves=("F1a_core",),
+        wave_f0_signed_bio_dt=60.0,
+        image=VALID_ECR_IMAGE,
+        skip_aws=True,
+    )
+    manifest_path = out_dir / "manifest_f1a_core.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    # Require config_root when enforced
+    with pytest.raises(ValueError, match="requires config_root"):
+        validate_f1_prelaunch(manifest, require_config_root=True, skip_aws=True)
+
+    # Regenerate arm files at 15s while keeping retained 60s manifest -> fails checksum check
+    tampered_dir = tmp_path / "f1_15s"
+    write_wave_f1_manifests(
+        tampered_dir,
+        sub_waves=("F1a_core",),
+        bio_dt_s=15.0,
+        image=VALID_ECR_IMAGE,
+        skip_aws=True,
+    )
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        validate_f1_prelaunch(manifest, config_root=tampered_dir, require_config_root=True, skip_aws=True)
+
+    # Even if checksum is updated to match a 15s config, bio_dt mismatch against manifest fails closed
+    arm0 = manifest["arms"][0]
+    cfg15_bytes = (tampered_dir / arm0["relative_config_path"]).read_bytes()
+    arm0["config_sha256"] = hashlib.sha256(cfg15_bytes).hexdigest()
+    with pytest.raises(ValueError, match="arm bio_dt=15.0 != manifest bio_dt_s=60.0"):
+        validate_f1_prelaunch(manifest, config_root=tampered_dir, require_config_root=True, skip_aws=True)
+
+
+def test_incomplete_wave_fails_closed_and_strict_json_has_no_nan_or_inf(tmp_path: Path) -> None:
+    # 1. Incomplete F1b wave (1 healthy arm out of 150) fails closed
+    single_h5 = _write_synthetic_track_d_h5(
+        tmp_path / "single_f1b.h5",
+        times_s=[0.0, 1800.0],
+        n_by_type_series=[[0, 1000], [0, 400]],
+        cum_colicin_kills=[0.0, 600.0],
+    )
+    partial_res = evaluate_f1b(
+        [
+            {
+                "arm_id": "f1b_col05_exogenous_cole2_s20270601",
+                "benchmark_id": "COL-05",
+                "treatment": "exogenous_cole2_filtrate",
+                "seed": 20270601,
+                "h5_path": str(single_h5),
+            }
+        ],
+        n_bootstrap=300,
+    )
+    assert partial_res["passed"] is False
+    assert partial_res["completeness"]["wave_complete"] is False
+    assert partial_res["completeness"]["missing_arm_count"] == 149
+
+    # 2. Six supplied calibration arms where 4 have unusable (zero-kill) windows -> REJECTED_GATE_FAILED
+    usable_specs = _make_calibration_fixture(
+        tmp_path,
+        b12_levels=[1.0e-9, 3.0e-6],
+        replicates_per_level=1,
+        n_hetero=0,
+    )
+    for idx in range(4):
+        zero_h5 = _write_synthetic_track_d_h5(
+            tmp_path / f"unusable_{idx}.h5",
+            times_s=[0.0, 86400.0],
+            n_by_type_series=[[0, 500, 500], [0, 500, 500]],
+            cum_colicin_kills=[0.0, 0.0],
+        )
+        usable_specs.append(
+            CalibrationArmSpec(
+                arm_id=f"unusable_arm_{idx}",
+                h5_path=zero_h5,
+                b12_conc_mol_m3=1.0e-9,
+                calibration_role="btub_b12_titration",
+            )
+        )
+    out_rejected = tmp_path / "rejected_strict.json"
+    rej = fit_t_unit_patch_from_arms(usable_specs, n_bootstrap=2000, output_json_path=out_rejected)
+    assert rej["t_unit_recalibration_status"] == STATUS_REJECTED
+    assert rej["n_arms_total"] == 6
+    assert rej["n_usable_calibration_arms"] == 2
+
+    # 3. Strict RFC-8259 JSON check on no-fit rejected artifact AND zero-variance TOST
+    no_fit_path = tmp_path / "no_fit_strict.json"
+    no_fit = fit_t_unit_patch_from_arms(usable_specs[2:], n_bootstrap=2000, output_json_path=no_fit_path)
+    assert no_fit["t_unit_recalibration_status"] == STATUS_REJECTED
+    assert no_fit["btub_log_rmse"] is None
+
+    def _reject_constants(tok: str) -> None:
+        raise ValueError(f"Non-RFC8259 JSON constant: {tok}")
+
+    json.loads(no_fit_path.read_text(encoding="utf-8"), parse_constant=_reject_constants)
+
+    zero_var_tost = tost_equivalence([0.05, 0.05, 0.05, 0.05], delta_low=-0.15, delta_high=0.15)
+    assert zero_var_tost["t_lower"] is None and zero_var_tost["t_upper"] is None
+    strict_tost_str = json.dumps(zero_var_tost, allow_nan=False)
+    json.loads(strict_tost_str, parse_constant=_reject_constants)

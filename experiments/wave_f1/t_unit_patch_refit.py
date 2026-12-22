@@ -38,6 +38,8 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 from campaign_numerics import validate_hdf5_species_conservation
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
+from wave_f1.manifests import dumps_strict_json, sanitize_for_json
+
 REFIT_SCHEMA_VERSION = "wave_f1_t_unit_patch_refit.v1"
 STATUS_CALIBRATED = "CALIBRATED_POST_WAVE_F1"
 STATUS_REJECTED = "REJECTED_GATE_FAILED"
@@ -303,11 +305,6 @@ def fit_t_unit_patch_from_arms(
     gate_failures: list[str] = []
 
     n_total = len(observations)
-    if n_total < MIN_CALIBRATION_ARMS:
-        gate_failures.append(
-            f"insufficient calibration arms: {n_total} < {MIN_CALIBRATION_ARMS}"
-        )
-
     conservation_failures = [o["arm_id"] for o in observations if not o["conservation_ok"]]
     if conservation_failures:
         gate_failures.append(
@@ -324,10 +321,18 @@ def fit_t_unit_patch_from_arms(
             + ", ".join(term_failures[:5])
         )
 
+    unusable_arms = [o["arm_id"] for o in observations if o["failures"]]
+    if unusable_arms:
+        gate_failures.append(
+            f"unusable calibration observations on {len(unusable_arms)} arm(s): "
+            + ", ".join(unusable_arms[:5])
+        )
+
     btub_arms = [
         o
         for o in observations
         if o["calibration_role"] != "spatial_hetero_overlap"
+        and not o["failures"]
         and math.isfinite(o["k_obs_per_h"])
         and o["k_obs_per_h"] > 0.0
         and math.isfinite(o["producer_fraction"])
@@ -337,22 +342,29 @@ def fit_t_unit_patch_from_arms(
         o
         for o in observations
         if o["calibration_role"] == "spatial_hetero_overlap"
+        and not o["failures"]
         and math.isfinite(o["k_obs_per_h"])
         and o["k_obs_per_h"] > 0.0
         and math.isfinite(o["producer_fraction"])
         and o["producer_fraction"] > 0.0
     ]
+    n_usable = len(btub_arms) + len(hetero_arms)
+    if n_usable < MIN_CALIBRATION_ARMS:
+        gate_failures.append(
+            f"insufficient usable calibration arms: {n_usable} < {MIN_CALIBRATION_ARMS} "
+            f"(supplied {n_total})"
+        )
 
     if len(btub_arms) < 2:
         gate_failures.append(
             f"fewer than 2 valid BtuB titration arms for T_unit_patch fit (got {len(btub_arms)})"
         )
-        t_point = math.nan
-        t_median = math.nan
-        ci95_low = math.nan
-        ci95_high = math.nan
-        ci95_ratio = math.nan
-        btub_log_rmse = math.nan
+        t_point: float | None = None
+        t_median: float | None = None
+        ci95_low: float | None = None
+        ci95_high: float | None = None
+        ci95_ratio: float | None = None
+        btub_log_rmse: float | None = None
         spatial_overlap = None
     else:
         b12_arr = np.array([o["b12_conc_mol_m3"] for o in btub_arms], dtype=np.float64)
@@ -427,6 +439,7 @@ def fit_t_unit_patch_from_arms(
             "max_clip_ratio": max_clip_ratio,
         },
         "n_arms_total": n_total,
+        "n_usable_calibration_arms": n_usable,
         "n_btub_fit_arms": len(btub_arms),
         "n_hetero60_arms": len(hetero_arms),
         "all_arms_conservation_ok": len(conservation_failures) == 0 and n_total > 0,
@@ -455,13 +468,14 @@ def fit_t_unit_patch_from_arms(
         "gate_failures": gate_failures,
     }
 
+    sanitized = sanitize_for_json(artifact)
     if output_json_path is not None:
         write_text_file(
             output_json_path,
-            json.dumps(artifact, indent=2, sort_keys=True) + "\n",
+            dumps_strict_json(sanitized),
             allow_external=True,
         )
-    return artifact
+    return sanitized
 
 
 def load_calibration_arms_from_index(index_path: str | Path) -> tuple[list[CalibrationArmSpec], str]:

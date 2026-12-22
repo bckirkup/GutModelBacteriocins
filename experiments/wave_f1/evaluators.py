@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
@@ -40,7 +41,12 @@ from wave_f1 import (
     MAX_ARMS_PER_SUB_WAVE,
     WAVE_F1_SUB_WAVES,
 )
-from wave_f1.manifests import assert_no_quarantined_constants
+from wave_f1.configs import (
+    build_f1a_core_configs,
+    build_f1a_groupb_configs,
+    build_f1b_configs,
+)
+from wave_f1.manifests import assert_no_quarantined_constants, sanitize_for_json
 
 DEFAULT_MAX_CLIP_RATIO = 1.0e-4
 COL05_MIN_KILL_FRACTION = 0.40
@@ -148,8 +154,8 @@ def tost_equivalence(
         inside = delta_low < mean_val < delta_high
         p_low = 0.0 if mean_val > delta_low else 1.0
         p_high = 0.0 if mean_val < delta_high else 1.0
-        t_low = math.inf if mean_val > delta_low else -math.inf
-        t_high = -math.inf if mean_val < delta_high else math.inf
+        t_low: float | None = None
+        t_high: float | None = None
         ci90_low = ci90_high = mean_val
     else:
         t_low = (mean_val - delta_low) / se_val
@@ -167,9 +173,9 @@ def tost_equivalence(
         "sd": sd_val,
         "delta_low": float(delta_low),
         "delta_high": float(delta_high),
-        "t_lower": float(t_low),
+        "t_lower": None if t_low is None else float(t_low),
         "p_lower": float(p_low),
-        "t_upper": float(t_high),
+        "t_upper": None if t_high is None else float(t_high),
         "p_upper": float(p_high),
         "p_tost": float(max(p_low, p_high)),
         "alpha": float(alpha),
@@ -194,6 +200,7 @@ def validate_f1_prelaunch(
     manifest: dict[str, Any],
     *,
     config_root: str | Path | None = None,
+    require_config_root: bool = False,
     ecr: Any | None = None,
     skip_aws: bool = False,
     allow_pending_wave_f0_lock: bool = True,
@@ -243,6 +250,11 @@ def validate_f1_prelaunch(
         context=f"manifest:{sub_wave}",
     )
 
+    if require_config_root and config_root is None:
+        raise ValueError(
+            "Prelaunch validation requires config_root to verify arm config checksums and bio_dt"
+        )
+
     for entry in arms:
         if entry.get("benchmark_id") in EXCLUDED_POSITIVE_CONTROLS:
             raise ValueError(
@@ -250,11 +262,24 @@ def validate_f1_prelaunch(
             )
         if config_root is not None:
             cfg_path = validate_input_path(Path(config_root) / entry["relative_config_path"])
-            cfg_text = cfg_path.read_text(encoding="utf-8")
+            cfg_bytes = cfg_path.read_bytes()
+            expected_sha = str(entry.get("config_sha256", ""))
+            actual_sha = hashlib.sha256(cfg_bytes).hexdigest()
+            if not expected_sha or actual_sha != expected_sha:
+                raise ValueError(
+                    f"{entry['arm_id']}: config checksum mismatch "
+                    f"(expected {expected_sha!r}, got {actual_sha!r})"
+                )
+            cfg_text = cfg_bytes.decode("utf-8")
             assert_no_quarantined_constants(cfg_text, context=entry["arm_id"])
             cfg = json.loads(cfg_text)
-            if float(cfg.get("bio_dt", math.nan)) not in ALLOWED_BIO_DT_S:
+            arm_dt = float(cfg.get("bio_dt", math.nan))
+            if arm_dt not in ALLOWED_BIO_DT_S:
                 raise ValueError(f"{entry['arm_id']}: bio_dt={cfg.get('bio_dt')!r} not allowed")
+            if not math.isclose(arm_dt, bio_dt_s, rel_tol=0.0, abs_tol=1.0e-12):
+                raise ValueError(
+                    f"{entry['arm_id']}: arm bio_dt={arm_dt} != manifest bio_dt_s={bio_dt_s}"
+                )
             validate_locked_physics_pins(cfg, physical_regime="vitro")
             validate_campaign_numerics(cfg, f"Wave F1 prelaunch {entry['arm_id']}")
 
@@ -345,9 +370,51 @@ def _strain_count(n_by_type: list[int], type_id: int) -> float:
     return float(n_by_type[type_id]) if len(n_by_type) > type_id else 0.0
 
 
+def _check_wave_completeness(
+    inspected: list[dict[str, Any]],
+    expected_arm_ids: Sequence[str],
+    wave_label: str,
+) -> tuple[dict[str, Any], list[str]]:
+    """Fail-closed check for missing, duplicate, or unexpected wave arm IDs."""
+    expected_list = [str(aid) for aid in expected_arm_ids]
+    expected_set = set(expected_list)
+    seen_counts: dict[str, int] = {}
+    for row in inspected:
+        aid = str(row.get("arm_id", ""))
+        seen_counts[aid] = seen_counts.get(aid, 0) + 1
+
+    duplicates = sorted(aid for aid, cnt in seen_counts.items() if cnt > 1)
+    seen_set = set(seen_counts)
+    missing = sorted(expected_set - seen_set)
+    unexpected = sorted(seen_set - expected_set)
+
+    failures: list[str] = []
+    if duplicates:
+        failures.append(f"{wave_label}: duplicate arm_id(s): {duplicates[:5]}")
+    if missing:
+        failures.append(
+            f"{wave_label}: incomplete wave — missing {len(missing)} expected arm(s): {missing[:5]}"
+        )
+    if unexpected:
+        failures.append(
+            f"{wave_label}: unexpected arm_id(s) not in expected wave: {unexpected[:5]}"
+        )
+
+    completeness = {
+        "expected_arm_count": len(expected_set),
+        "evaluated_unique_arm_count": len(seen_set & expected_set),
+        "missing_arm_count": len(missing),
+        "duplicate_arm_ids": duplicates,
+        "unexpected_arm_ids": unexpected,
+        "wave_complete": len(failures) == 0,
+    }
+    return completeness, failures
+
+
 def evaluate_f1a(
     arm_records: Sequence[dict[str, Any]],
     *,
+    expected_arm_ids: Sequence[str] | None = None,
     max_clip_ratio: float = DEFAULT_MAX_CLIP_RATIO,
     n_bootstrap: int = 2000,
     bootstrap_seed: int = 20270921,
@@ -458,25 +525,38 @@ def evaluate_f1a(
         if vals and all(math.isfinite(v) for v in vals)
     }
 
-    return {
-        "sub_wave": "F1a",
-        "passed": len(failures) == 0 and len(inspected) > 0,
-        "n_arms_evaluated": len(inspected),
-        "all_arms_conservation_ok": all(r["conservation_ok"] for r in inspected) and bool(inspected),
-        "all_arms_horizon_reached": (
-            all(r["termination_reason_code"] == 0 for r in inspected) and bool(inspected)
-        ),
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-        "col01_b12_titration": col01_summary,
-        "tr12_turnover_gradient": tr12_result,
-        "groupb_low_fe_sensitivity": groupb_stats,
-        "failures": failures,
-    }
+    if expected_arm_ids is None:
+        expected_ids = [
+            a.arm_id for a in (*build_f1a_core_configs(), *build_f1a_groupb_configs())
+        ]
+    else:
+        expected_ids = list(expected_arm_ids)
+    completeness, comp_failures = _check_wave_completeness(inspected, expected_ids, "F1a")
+    failures.extend(comp_failures)
+
+    return sanitize_for_json(
+        {
+            "sub_wave": "F1a",
+            "passed": len(failures) == 0 and completeness["wave_complete"] and len(inspected) > 0,
+            "n_arms_evaluated": len(inspected),
+            "completeness": completeness,
+            "all_arms_conservation_ok": all(r["conservation_ok"] for r in inspected) and bool(inspected),
+            "all_arms_horizon_reached": (
+                all(r["termination_reason_code"] == 0 for r in inspected) and bool(inspected)
+            ),
+            "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+            "col01_b12_titration": col01_summary,
+            "tr12_turnover_gradient": tr12_result,
+            "groupb_low_fe_sensitivity": groupb_stats,
+            "failures": failures,
+        }
+    )
 
 
 def evaluate_f1b(
     arm_records: Sequence[dict[str, Any]],
     *,
+    expected_arm_ids: Sequence[str] | None = None,
     max_clip_ratio: float = DEFAULT_MAX_CLIP_RATIO,
     n_bootstrap: int = 2000,
     bootstrap_seed: int = 20270931,
@@ -593,17 +673,27 @@ def evaluate_f1b(
             "coexistence_wilson_ci95": wilson_ci(coexist_hits, len(subset)),
         }
 
-    return {
-        "sub_wave": "F1b",
-        "passed": len(failures) == 0 and len(inspected) > 0,
-        "n_arms_evaluated": len(inspected),
-        "all_arms_conservation_ok": all(r["conservation_ok"] for r in inspected) and bool(inspected),
-        "all_arms_horizon_reached": (
-            all(r["termination_reason_code"] == 0 for r in inspected) and bool(inspected)
-        ),
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-        "col04_closed_batch": col04_summary,
-        "col05_exogenous_filtrate": col05_summary,
-        "col06_2d_lattice": col06_summary,
-        "failures": failures,
-    }
+    if expected_arm_ids is None:
+        expected_ids = [a.arm_id for a in build_f1b_configs()]
+    else:
+        expected_ids = list(expected_arm_ids)
+    completeness, comp_failures = _check_wave_completeness(inspected, expected_ids, "F1b")
+    failures.extend(comp_failures)
+
+    return sanitize_for_json(
+        {
+            "sub_wave": "F1b",
+            "passed": len(failures) == 0 and completeness["wave_complete"] and len(inspected) > 0,
+            "n_arms_evaluated": len(inspected),
+            "completeness": completeness,
+            "all_arms_conservation_ok": all(r["conservation_ok"] for r in inspected) and bool(inspected),
+            "all_arms_horizon_reached": (
+                all(r["termination_reason_code"] == 0 for r in inspected) and bool(inspected)
+            ),
+            "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+            "col04_closed_batch": col04_summary,
+            "col05_exogenous_filtrate": col05_summary,
+            "col06_2d_lattice": col06_summary,
+            "failures": failures,
+        }
+    )

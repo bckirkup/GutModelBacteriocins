@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -46,6 +47,22 @@ _QUARANTINED_LITERAL_RE = re.compile(
     f"{_QUARANTINED_T_UNIT_PATTERN}|{_QUARANTINED_PROPHAGE_PATTERN}",
     re.IGNORECASE,
 )
+
+
+def sanitize_for_json(value: Any) -> Any:
+    """Recursively replace non-finite floats with None for strict RFC-8259 JSON."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: sanitize_for_json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [sanitize_for_json(v) for v in value]
+    return value
+
+
+def dumps_strict_json(payload: Any, *, indent: int = 2) -> str:
+    """Serialize payload as strict RFC-8259 JSON (forbidding NaN/Infinity)."""
+    return json.dumps(sanitize_for_json(payload), indent=indent, sort_keys=True, allow_nan=False) + "\n"
 
 
 def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
@@ -143,7 +160,7 @@ def build_sub_wave_manifest(
             raise ValueError(
                 f"Excluded positive control {arm.benchmark_id!r} cannot enter Wave F1 manifest"
             )
-        serialized = json.dumps(arm.config, indent=2, sort_keys=True) + "\n"
+        serialized = dumps_strict_json(arm.config)
         assert_no_quarantined_constants(serialized, context=arm.arm_id)
         sha256 = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
         rel_path = f"{sub_wave.lower()}/{arm.arm_id}.json"
@@ -214,11 +231,11 @@ def write_wave_f1_manifests(
             upstream_git_sha=upstream_git_sha,
         )
         for arm, entry in zip(arms, manifest["arms"], strict=True):
-            cfg_text = json.dumps(arm.config, indent=2, sort_keys=True) + "\n"
+            cfg_text = dumps_strict_json(arm.config)
             write_text_file(base / entry["relative_config_path"], cfg_text, allow_external=True)
 
         manifest_name = f"manifest_{sub_wave.lower()}.json"
-        manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        manifest_text = dumps_strict_json(manifest)
         assert_no_quarantined_constants(manifest_text, context=manifest_name)
         write_text_file(base / manifest_name, manifest_text, allow_external=True)
         manifest_sha = hashlib.sha256(manifest_text.encode("utf-8")).hexdigest()
@@ -246,7 +263,7 @@ def write_wave_f1_manifests(
     }
     write_text_file(
         base / "wave_f1_index.json",
-        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        dumps_strict_json(summary),
         allow_external=True,
     )
     return summary

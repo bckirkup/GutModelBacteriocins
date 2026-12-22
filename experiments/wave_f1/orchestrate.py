@@ -29,7 +29,11 @@ from wave_f1 import (
     WAVE_F1_SUB_WAVES,
 )
 from wave_f1.evaluators import evaluate_f1a, evaluate_f1b, validate_f1_prelaunch
-from wave_f1.manifests import build_sub_wave_manifest, write_wave_f1_manifests
+from wave_f1.manifests import (
+    build_sub_wave_manifest,
+    dumps_strict_json,
+    write_wave_f1_manifests,
+)
 from wave_f1.t_unit_patch_refit import (
     MIN_BOOTSTRAP_RESAMPLES,
     fit_t_unit_patch_from_arms,
@@ -106,6 +110,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--wave", choices=["F1a", "F1b"], required=True)
     ev.add_argument("--arms-index", required=True, help="JSON index of HDF5 arm outputs")
     ev.add_argument("--output", default=None, help="Optional output JSON report path")
+    ev.add_argument("--manifest", nargs="*", default=None, help="Optional manifest JSON(s) defining expected arm IDs")
     ev.add_argument("--n-bootstrap", type=int, default=2000)
     return parser
 
@@ -134,7 +139,7 @@ def _cmd_dry_run(args: argparse.Namespace) -> int:
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
         }
         summary["total_arms"] += manifest["total_arms"]
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(dumps_strict_json(summary), end="")
     return 0
 
 
@@ -150,7 +155,7 @@ def _cmd_generate_manifests(args: argparse.Namespace) -> int:
         skip_aws=args.skip_aws,
         upstream_git_sha=args.upstream_git_sha,
     )
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(dumps_strict_json(summary), end="")
     return 0
 
 
@@ -158,14 +163,16 @@ def _cmd_validate_prelaunch(args: argparse.Namespace) -> int:
     manifest_path = validate_input_path(args.manifest)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     ecr = None if args.skip_aws else _live_ecr_client()
+    resolved_root = Path(args.config_root) if args.config_root else manifest_path.parent
     result = validate_f1_prelaunch(
         manifest,
-        config_root=args.config_root,
+        config_root=resolved_root,
+        require_config_root=True,
         ecr=ecr,
         skip_aws=args.skip_aws,
         allow_pending_wave_f0_lock=not args.require_signed_bio_dt,
     )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(dumps_strict_json(result), end="")
     return 0
 
 
@@ -182,17 +189,16 @@ def _cmd_refit_t_unit(args: argparse.Namespace) -> int:
         output_json_path=args.output,
     )
     print(
-        json.dumps(
+        dumps_strict_json(
             {
                 "status": artifact["t_unit_recalibration_status"],
                 "gate_passed": artifact["gate_passed"],
                 "t_unit_patch_mol_m3": artifact["t_unit_patch_mol_m3"],
                 "btub_log_rmse": artifact["btub_log_rmse"],
                 "gate_failures": artifact["gate_failures"],
-            },
-            indent=2,
-            sort_keys=True,
-        )
+            }
+        ),
+        end="",
     )
     return 0 if artifact["gate_passed"] else 1
 
@@ -201,17 +207,20 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     index_path = validate_input_path(args.arms_index)
     payload = json.loads(index_path.read_text(encoding="utf-8"))
     records = payload.get("arms", payload) if isinstance(payload, dict) else payload
+    expected_ids: list[str] | None = None
+    if args.manifest:
+        expected_ids = []
+        for m_path in args.manifest:
+            m_data = json.loads(validate_input_path(m_path).read_text(encoding="utf-8"))
+            expected_ids.extend(str(a["arm_id"]) for a in m_data.get("arms", []))
     if args.wave == "F1a":
-        report = evaluate_f1a(records, n_bootstrap=args.n_bootstrap)
+        report = evaluate_f1a(records, expected_arm_ids=expected_ids, n_bootstrap=args.n_bootstrap)
     else:
-        report = evaluate_f1b(records, n_bootstrap=args.n_bootstrap)
+        report = evaluate_f1b(records, expected_arm_ids=expected_ids, n_bootstrap=args.n_bootstrap)
+    report_text = dumps_strict_json(report)
     if args.output:
-        write_text_file(
-            args.output,
-            json.dumps(report, indent=2, sort_keys=True) + "\n",
-            allow_external=True,
-        )
-    print(json.dumps(report, indent=2, sort_keys=True))
+        write_text_file(args.output, report_text, allow_external=True)
+    print(report_text, end="")
     return 0 if report["passed"] else 1
 
 
