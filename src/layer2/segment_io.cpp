@@ -772,6 +772,10 @@ int MucusSegment::run() {
 
   if (lean_snapshot_enabled) {
     const bool initial_append = resumed_from_checkpoint_ || step_count_ > 0;
+    if (initial_append) {
+      prune_lean_microscopy_snapshots_after(
+          c.lean_snapshot_file, static_cast<uint64_t>(step_count_));
+    }
     write_lean_microscopy_snapshot(
         c.lean_snapshot_file, *this, static_cast<uint64_t>(step_count_),
         time_, initial_append, lean_opts);

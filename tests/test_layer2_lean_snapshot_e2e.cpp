@@ -16,6 +16,7 @@ extern "C" {
 #include <hdf5.h>
 }
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -58,9 +59,9 @@ std::string json_escape_path(const std::filesystem::path& p) {
   std::string out;
   for (const char ch : p.string()) {
     if (ch == '\\') {
-      out += "\\\\";
+      out += R"(\\)";
     } else if (ch == '"') {
-      out += "\\\"";
+      out += R"(\")";
     } else {
       out += ch;
     }
@@ -153,9 +154,9 @@ void verify_step_group(hid_t fid,
     check(H5Tget_size(dtype) == sizeof(LeanAgentRecord) &&
               H5Tget_size(dtype) == 30,
           "agents compound record size must be 30 bytes");
-    hsize_t dims[1] = {0};
+    std::array<hsize_t, 1> dims{0};
     check(H5Sget_simple_extent_ndims(space) == 1, "agents must be 1D");
-    H5Sget_simple_extent_dims(space, dims, nullptr);
+    H5Sget_simple_extent_dims(space, dims.data(), nullptr);
     check(dims[0] > 0, "agents dataset must be non-empty");
     H5Sclose(space);
     H5Tclose(dtype);
@@ -168,8 +169,8 @@ void verify_step_group(hid_t fid,
     check(ds >= 0, "missing z_profiles dataset");
     const hid_t space = H5Dget_space(ds);
     check(H5Sget_simple_extent_ndims(space) == 3, "z_profiles must be 3D");
-    hsize_t dims[3] = {0, 0, 0};
-    H5Sget_simple_extent_dims(space, dims, nullptr);
+    std::array<hsize_t, 3> dims{0, 0, 0};
+    H5Sget_simple_extent_dims(space, dims.data(), nullptr);
     check(dims[0] == 2 &&
               dims[1] == static_cast<hsize_t>(expected_n_z_bins) &&
               dims[2] == 4,
@@ -184,11 +185,11 @@ void verify_step_group(hid_t fid,
     check(ds >= 0, "missing z_bins_um dataset");
     const hid_t space = H5Dget_space(ds);
     check(H5Sget_simple_extent_ndims(space) == 1, "z_bins_um must be 1D");
-    hsize_t dims[1] = {0};
-    H5Sget_simple_extent_dims(space, dims, nullptr);
+    std::array<hsize_t, 1> dims{0};
+    H5Sget_simple_extent_dims(space, dims.data(), nullptr);
     check(dims[0] == static_cast<hsize_t>(expected_n_z_bins),
           "z_bins_um length mismatch");
-    std::vector<float> bins(dims[0], 0.0F);
+    std::vector bins(dims[0], 0.0F);
     check(H5Dread(ds, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT,
                   bins.data()) >= 0,
           "cannot read z_bins_um");
@@ -214,9 +215,9 @@ void verify_step_group(hid_t fid,
     check(H5Tget_size(dtype) == sizeof(LeanLatticePatchRecord) &&
               H5Tget_size(dtype) == 18,
           "lattice_summary compound record size must be 18 bytes");
-    hsize_t dims[1] = {0};
+    std::array<hsize_t, 1> dims{0};
     check(H5Sget_simple_extent_ndims(space) == 1, "lattice_summary must be 1D");
-    H5Sget_simple_extent_dims(space, dims, nullptr);
+    H5Sget_simple_extent_dims(space, dims.data(), nullptr);
     check(dims[0] == 4, "lattice_summary must contain 4 patches");
     H5Sclose(space);
     H5Tclose(dtype);
@@ -338,7 +339,9 @@ void test_checkpoint_resume_appends_without_truncating(
   const std::filesystem::path cfg2_path = work_dir / "resume_part2.json";
 
   const std::string ckpt_extra = std::format(
-      ",\n    \"checkpoint_file\": \"{}\",\n    \"checkpoint_final\": true",
+      R"(,
+    "checkpoint_file": "{}",
+    "checkpoint_final": true)",
       json_escape_path(ckpt_path));
   write_text(cfg1_path, build_strict_json_config(snap_path, 120.0, 2, ckpt_extra));
 
@@ -359,6 +362,141 @@ void test_checkpoint_resume_appends_without_truncating(
   verify_step_group(fid, 0, 0.0, 24, 95.0, 60.0);
   verify_step_group(fid, 2, 120.0, 24, 95.0, 60.0);
   verify_step_group(fid, 4, 240.0, 24, 95.0, 60.0);
+  H5Fclose(fid);
+}
+
+void test_checkpoint_rewind_prunes_superseded_snapshots(
+    const std::filesystem::path& work_dir) {
+  std::cout << "[test] CheckpointRewindPrunesSupersededSnapshots\n";
+  const std::filesystem::path snap_path = work_dir / "rewind_lean.h5";
+  const std::filesystem::path ckpt_path = work_dir / "rewind_step2_ckpt.h5";
+  const std::filesystem::path cfg1_path = work_dir / "rewind_part1.json";
+  const std::filesystem::path cfg2_path = work_dir / "rewind_part2.json";
+  const std::filesystem::path cfg3_path = work_dir / "rewind_part3.json";
+
+  // Phase 1: run to step 2 (120 s) and save checkpoint at step 2.
+  const std::string ckpt_extra = std::format(
+      R"(,
+    "checkpoint_file": "{}",
+    "checkpoint_final": true)",
+      json_escape_path(ckpt_path));
+  write_text(cfg1_path, build_strict_json_config(snap_path, 120.0, 2, ckpt_extra));
+  {
+    const SimulationConfig cfg1 = InputParser::parse(cfg1_path.string());
+    MucusSegment seg1;
+    seg1.init(cfg1);
+    check(seg1.run() == 0, "rewind phase-1 run must succeed");
+  }
+
+  // Phase 2: continue from step-2 checkpoint to step 6 (360 s) into same archive.
+  write_text(cfg2_path, build_strict_json_config(snap_path, 360.0, 2, ""));
+  {
+    const SimulationConfig cfg2 = InputParser::parse(cfg2_path.string());
+    MucusSegment seg2;
+    seg2.init_from_checkpoint(cfg2, ckpt_path.string());
+    check(seg2.run() == 0, "rewind phase-2 run must succeed");
+  }
+  {
+    const hid_t fid = H5Fopen(snap_path.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+    check(fid >= 0, "cannot open phase-2 rewind archive");
+    check(H5Lexists(fid, "/snapshots/step_000006", H5P_DEFAULT) > 0,
+          "phase-2 must write step_000006 before rewind");
+    H5Fclose(fid);
+  }
+
+  // Phase 3: rewind to step-2 checkpoint and stop earlier at step 4 (240 s).
+  write_text(cfg3_path, build_strict_json_config(snap_path, 240.0, 2, ""));
+  {
+    const SimulationConfig cfg3 = InputParser::parse(cfg3_path.string());
+    MucusSegment seg3;
+    seg3.init_from_checkpoint(cfg3, ckpt_path.string());
+    check(seg3.run() == 0, "rewind phase-3 run must succeed");
+  }
+
+  const hid_t fid = H5Fopen(snap_path.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  check(fid >= 0, "cannot open rewound lean snapshot HDF5 file");
+  verify_step_group(fid, 0, 0.0, 24, 95.0, 60.0);
+  verify_step_group(fid, 2, 120.0, 24, 95.0, 60.0);
+  verify_step_group(fid, 4, 240.0, 24, 95.0, 60.0);
+  check(H5Lexists(fid, "/snapshots/step_000006", H5P_DEFAULT) == 0,
+        "superseded step_000006 must be pruned when rewinding from step 2");
+  H5Fclose(fid);
+}
+
+void test_wave_f2b_config_shape_initializes_and_writes(
+    const std::filesystem::path& work_dir) {
+  std::cout << "[test] WaveF2bConfigShapeInitializesAndWrites\n";
+  const std::filesystem::path snap_path = work_dir / "f2b_shape_lean.h5";
+  const std::filesystem::path cfg_path = work_dir / "f2b_shape_config.json";
+  const std::string cfg_json = std::format(
+      R"({{
+  "seed": 20262501,
+  "bio_dt": 60.0,
+  "total_time": 120.0,
+  "domain_x": 300.0e-6,
+  "domain_y": 300.0e-6,
+  "domain_z": 150.0e-6,
+  "qssa.drift_envelope_policy": "auto",
+  "closure.enforce_reaction_clip": true,
+  "qssa.fmm_near_cutoff": 20.0e-6,
+  "metabolism.yield_carbon": 50.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.acid_inhibition_Ki": 100.0,
+  "oxygen.preset": "tissue_robin_healthy_dtn",
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "initial_strains": [
+    {{"type": 1, "name": "focal_ecoli", "count": 20, "plasmids": []}}
+  ],
+  "layer2": {{
+    "enabled": true,
+    "n_patches": 36,
+    "patch_lateral_m": 60.0e-6,
+    "patch_depth_m": 150.0e-6,
+    "mucus_thickness_m": 150.0e-6,
+    "use_dualzone_150um_stratum": true,
+    "inner_penetration": 0.40,
+    "outer_retention": 0.50,
+    "lattice_enabled": true,
+    "lattice_nx": 6,
+    "lattice_ny": 6,
+    "patch_spacing_um": 60.0,
+    "lattice_p_local": 0.80,
+    "lattice_periodic_bc": true,
+    "live_physics_mode": "inherit",
+    "live_oxygen_preset": "tissue_robin_healthy_dtn",
+    "audit": {{
+      "patch_indices": [7, 10, 25, 28],
+      "halt_on_exceed": false
+    }},
+    "summary_interval_steps": 2,
+    "lean_snapshot_file": "{}",
+    "lean_snapshot_interval_steps": 2,
+    "lean_snapshot_patch_spacing_um": 60.0
+  }},
+  "_wave_f2_layer2_spec": {{"cpp_lean_snapshot_writer_wiring_required": false}}
+}}
+)",
+      json_escape_path(snap_path));
+  write_text(cfg_path, cfg_json);
+
+  const SimulationConfig cfg = InputParser::parse(cfg_path.string());
+  MucusSegment seg;
+  seg.init(cfg);
+  check(seg.live_slot_count() == 4, "F2b config must initialize 4 live slots");
+  check(seg.run() == 0, "F2b config MucusSegment::run() must return 0");
+  check(std::filesystem::exists(snap_path), "F2b lean snapshot file not created");
+
+  const hid_t fid = H5Fopen(snap_path.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  check(fid >= 0, "cannot open F2b lean snapshot file");
+  check(H5Lexists(fid, "/snapshots/step_000000", H5P_DEFAULT) > 0,
+        "F2b step_000000 missing");
+  check(H5Lexists(fid, "/snapshots/step_000002", H5P_DEFAULT) > 0,
+        "F2b step_000002 missing");
+  const hid_t grp = H5Gopen2(fid, "/snapshots/step_000002", H5P_DEFAULT);
+  check(grp >= 0, "cannot open F2b step_000002 group");
+  check(read_scalar_attr<int64_t>(grp, "n_live_patches", H5T_NATIVE_INT64) == 4,
+        "F2b n_live_patches attribute must equal 4");
+  H5Gclose(grp);
   H5Fclose(fid);
 }
 
@@ -451,6 +589,8 @@ int main() {
   const TempDirGuard work{gutibm::secure_temp_dir("l2_lean_e2e_")};
   test_e2e_strict_json_run_emits_lean_snapshots(work.dir);
   test_checkpoint_resume_appends_without_truncating(work.dir);
+  test_checkpoint_rewind_prunes_superseded_snapshots(work.dir);
+  test_wave_f2b_config_shape_initializes_and_writes(work.dir);
   test_strict_parsing_and_fail_closed_validation(work.dir);
   std::cout << "ALL layer2_lean_snapshot_e2e tests passed.\n";
   return 0;

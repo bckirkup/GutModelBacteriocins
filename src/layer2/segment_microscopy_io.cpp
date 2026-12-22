@@ -21,6 +21,7 @@ extern "C" {
 #endif
 
 #include <algorithm>
+#include <charconv>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -519,6 +520,52 @@ struct SnapshotGeometryMeta {
   return step_grp;
 }
 
+[[nodiscard]] bool parse_snapshot_step_index(std::string_view name,
+                                             uint64_t& out_step) {
+  constexpr std::string_view kPrefix = "step_";
+  if (!name.starts_with(kPrefix) || name.size() <= kPrefix.size()) {
+    return false;
+  }
+  const std::string_view digits = name.substr(kPrefix.size());
+  uint64_t parsed = 0;
+  const char* begin = digits.data();
+  const char* end = begin + digits.size();
+  const auto [ptr, ec] = std::from_chars(begin, end, parsed);
+  if (ec != std::errc{} || ptr != end) {
+    return false;
+  }
+  out_step = parsed;
+  return true;
+}
+
+[[nodiscard]] std::vector<std::string> collect_superseded_step_groups(
+    hid_t snaps_id, uint64_t max_step_idx) {
+  H5G_info_t ginfo{};
+  if (H5Gget_info(snaps_id, &ginfo) < 0) {
+    throw HDF5Error("cannot inspect /snapshots group metadata");
+  }
+  std::vector<std::string> to_delete;
+  for (hsize_t i = 0; i < ginfo.nlinks; ++i) {
+    const ssize_t len = H5Lget_name_by_idx(
+        snaps_id, ".", H5_INDEX_NAME, H5_ITER_NATIVE, i, nullptr, 0,
+        H5P_DEFAULT);
+    if (len <= 0) {
+      continue;
+    }
+    std::vector buf(static_cast<size_t>(len) + 1, '\0');
+    if (H5Lget_name_by_idx(snaps_id, ".", H5_INDEX_NAME, H5_ITER_NATIVE, i,
+                           buf.data(), buf.size(), H5P_DEFAULT) < 0) {
+      throw HDF5Error("cannot read link name in /snapshots group");
+    }
+    const std::string name(buf.data(), static_cast<size_t>(len));
+    uint64_t step_idx = 0;
+    if (parse_snapshot_step_index(name, step_idx) && step_idx > max_step_idx) {
+      to_delete.push_back(name);
+    }
+  }
+  return to_delete;
+}
+
 void write_step_attributes(hid_t step_grp,
                            uint64_t step_idx,
                            Real time_s,
@@ -712,6 +759,40 @@ void write_lean_microscopy_snapshot([[maybe_unused]] const std::string& h5_path,
                        lattice.data(), options.compression_level},
       {n_lattice},
       {std::min<hsize_t>(std::max<hsize_t>(1, n_lattice), 1024)});
+#endif  // GUTIBM_HDF5
+}
+
+void prune_lean_microscopy_snapshots_after(
+    [[maybe_unused]] const std::string& h5_path,
+    [[maybe_unused]] uint64_t max_step_idx) {
+#ifndef GUTIBM_HDF5
+  throw ConfigError("Lean microscopy HDF5 snapshots require GUTIBM_HDF5=ON");
+#else
+  validate_output_file_path(h5_path);
+  if (!std::filesystem::exists(h5_path)) {
+    return;
+  }
+  H5Handle fid{H5Fopen(h5_path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT),
+               H5HandleKind::File};
+  if (!fid.valid()) {
+    throw HDF5Error("cannot open lean microscopy snapshot file for pruning: " +
+                    h5_path);
+  }
+  if (H5Lexists(fid.id, "/snapshots", H5P_DEFAULT) <= 0) {
+    return;
+  }
+  H5Handle snaps{H5Gopen2(fid.id, "/snapshots", H5P_DEFAULT),
+                 H5HandleKind::Group};
+  if (!snaps.valid()) {
+    throw HDF5Error("cannot open /snapshots group for pruning");
+  }
+  const std::vector<std::string> to_delete =
+      collect_superseded_step_groups(snaps.id, max_step_idx);
+  for (const std::string& name : to_delete) {
+    if (H5Ldelete(snaps.id, name.c_str(), H5P_DEFAULT) < 0) {
+      throw HDF5Error("cannot prune superseded snapshot group: " + name);
+    }
+  }
 #endif  // GUTIBM_HDF5
 }
 

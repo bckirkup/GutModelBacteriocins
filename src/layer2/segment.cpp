@@ -482,18 +482,18 @@ void validate_layer2_lean_snapshot_config(const Layer2Config& c) {
     throw ConfigError(
         "layer2.lean_snapshot_compression_level must be in [0, 9]");
   }
-  if (!c.lean_snapshot_file.empty()) {
 #ifndef GUTIBM_HDF5
+  if (!c.lean_snapshot_file.empty()) {
     throw ConfigError(
         "layer2.lean_snapshot_file requires a GUTIBM_HDF5 build");
-#else
-    if (c.lean_snapshot_interval_steps <= 0) {
-      throw ConfigError(
-          "layer2.lean_snapshot_interval_steps must be > 0 when "
-          "layer2.lean_snapshot_file is set");
-    }
-#endif
   }
+#else
+  if (!c.lean_snapshot_file.empty() && c.lean_snapshot_interval_steps <= 0) {
+    throw ConfigError(
+        "layer2.lean_snapshot_interval_steps must be > 0 when "
+        "layer2.lean_snapshot_file is set");
+  }
+#endif
 }
 
 void MucusSegment::validate_config() const {

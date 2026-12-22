@@ -855,6 +855,8 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
         assert l2["lean_snapshot_file"] == f"out/{arm.arm_id}_lean_snapshot.h5"
         assert l2["lean_snapshot_interval_steps"] == 60
         assert l2["lean_snapshot_patch_spacing_um"] == pytest.approx(60.0)
+        assert len(l2["audit"]["patch_indices"]) == 4
+        assert l2["audit"]["halt_on_exceed"] is False
         assert arm.config["_wave_f2_layer2_spec"]["cpp_lean_snapshot_writer_wiring_required"] is False
 
 
@@ -886,6 +888,43 @@ def test_strict_cpp_config_keys_across_all_sub_waves(tmp_path: Path) -> None:
     bad_l2["layer2"]["lean_snapshot_schema"] = {"agent_record_bytes": 30}
     with pytest.raises(ValueError, match="unsupported C\\+\\+ layer2"):
         assert_strict_cpp_config_keys(bad_l2, context="bad_l2")
+
+    bad_audit = copy.deepcopy(build_wave_f2_sub_wave(WAVE_F2B_SUB_WAVE)[0].config)
+    bad_audit["layer2"]["audit"]["unknown_audit_key"] = True
+    with pytest.raises(ValueError, match=r"unsupported C\+\+ layer2\.audit"):
+        assert_strict_cpp_config_keys(bad_audit, context="bad_audit")
+
+
+def test_wave_f2_generate_to_validate_prelaunch_with_space_in_output_dir(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out_dir = tmp_path / "Wave F2"
+    rc = wave_f2_main(
+        [
+            "generate-manifests",
+            "--output-dir",
+            str(out_dir),
+            "--sub-waves",
+            WAVE_F2B_SUB_WAVE,
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    _ = capsys.readouterr()
+    manifest_path = out_dir / f"manifest_{WAVE_F2B_SUB_WAVE.lower()}.json"
+    assert manifest_path.is_file()
+    rc = wave_f2_main(
+        [
+            "validate-prelaunch",
+            "--manifest",
+            str(manifest_path),
+            "--skip-aws",
+        ]
+    )
+    assert rc == 0
+    validated = json.loads(capsys.readouterr().out)
+    assert validated["passed"] is True
+    assert validated["arms_checked_on_disk"] == 60
 
 
 def test_evaluate_f2b_fails_closed_on_incomplete_targets(tmp_path: Path) -> None:

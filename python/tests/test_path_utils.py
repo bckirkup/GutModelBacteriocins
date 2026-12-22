@@ -255,7 +255,21 @@ def test_validate_input_path_rejects_traversal_and_unsafe_segment(
         validate_input_path(tmp_path / ".." / "escape.h5")
 
     with pytest.raises(PathValidationError, match="unsafe path segment"):
-        validate_input_path(tmp_path / "unsafe dir" / "file.h5")
+        validate_input_path(tmp_path / "unsafe;dir" / "file.h5")
+
+    with pytest.raises(PathValidationError, match="unsafe path segment"):
+        validate_input_path(tmp_path / "   " / "file.h5")
+
+
+def test_validate_input_path_accepts_spaces_and_checkpoint_tuple_names(
+    tmp_path: Path,
+) -> None:
+    spaced_dir = tmp_path / "Wave F2"
+    spaced_dir.mkdir(parents=True)
+    target = spaced_dir / "checkpoint_(0, 0, 0).h5"
+    target.write_bytes(b"h5")
+
+    assert validate_input_path(target) == target.resolve()
 
 
 def test_validate_input_path_accepts_relative_and_hidden_segments(
