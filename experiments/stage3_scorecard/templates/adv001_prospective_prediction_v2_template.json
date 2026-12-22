@@ -1,0 +1,190 @@
+{
+  "schema_version": "stage3_prospective_v2.0.0",
+  "prediction_id": "adv001",
+  "advisory_gate_id": "ADV-001",
+  "title": "ADV-001 v2.0 Purely Computational Prospective Falsifiable Predictions: B12 Corrinoid Receptor-Shielding Attenuation and BtuB-Competitive Colicin Selectivity",
+  "target_venue": "ASM mSystems",
+  "study_modality": "purely_computational_prospective_falsifiable_prediction",
+  "wet_lab_arm_planned": false,
+  "wet_lab_arm_assumed": false,
+  "execution_status": "PENDING_CYCLE8_LOCKED_RUNS",
+  "upstream_baseline_commit": "0201dd88",
+  "upstream_baseline_full_sha": "0201dd885d9acea44bcba41ee7dbeee598c25a2b",
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "transduction_modeled": false,
+    "orthogonal_kill_switch_required": true
+  },
+  "statistical_reporting_standards": {
+    "tier1_exploratory": {
+      "label": "EXPLORATORY_TIER1",
+      "role": "In vitro calibration, comparator decomposition, and phase-boundary mapping (Wave F4a / F1); explicitly barred from manuscript null or interaction claims.",
+      "barred_from_manuscript_null_or_interaction_claims": true
+    },
+    "tier2_confirmatory": {
+      "label": "CONFIRMATORY_TIER2",
+      "role": "Locked paired-seed confirmatory Wave F2c, F3, and F4b evaluations supporting prospective manuscript claims.",
+      "proportion_ci_methods": [
+        "Wilson score interval",
+        "Clopper-Pearson exact interval",
+        "Logit-transformed bootstrap CI"
+      ],
+      "proportion_ci_domain": "[0, 1]",
+      "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
+      "equivalence_framework": "Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin",
+      "prophage_stratified_endpoints": [
+        "primary_prophage_induction",
+        "lysogen_normalized_hazard",
+        "secondary_lytic_kills",
+        "lysogenic_conversions"
+      ],
+      "reservoir_depletion_stratified": true,
+      "unstratified_suppression_claim_barred": true
+    }
+  },
+  "related_held_out_targets": [
+    "COL-04",
+    "KIN-COL-09",
+    "KIN-COL-11",
+    "TR-12",
+    "LONG-01",
+    "LONG-07"
+  ],
+  "mechanistic_equations": [
+    "[B12]_eff = ([B12]_total * b12_free_fraction) / corrinoid_analog_kd_ratio",
+    "apparent_Kd = kd_colicinE_btuB * (1 + [B12]_eff / kd_b12_btuB)",
+    "occupancy = receptor_expr * [tox] / (apparent_Kd + [tox])",
+    "P(kill) = 1 - exp(-kill_rate * occupancy * immunity_eff * dt)",
+    "corrinoid_analog_kd_ratio = 1 / sum_i (w_i,free / r_i), where r_i = K_i,BtuB / K_Cbl,BtuB"
+  ],
+  "anchored_model_parameters": [
+    {
+      "parameter": "kd_colicinE_btuB",
+      "value": "5e-7 mol/m^3 (0.5 nM)",
+      "anchor": "Kurisu et al. 2003 (DOI: 10.1038/nsb997) ColE3 R-domain-BtuB Kd = 0.9 +/- 0.2 nM; Masi et al. 2007 (DOI: 10.1128/JB.01448-06) 5 uM B12 competitive block of ColE1 killing"
+    },
+    {
+      "parameter": "kd_b12_btuB",
+      "value": "1e-6 mol/m^3 (1.0 nM)",
+      "anchor": "FixReceptor::toxin_occupancy competitive BtuB corrinoid binding"
+    },
+    {
+      "parameter": "B12_eff shielding ladder",
+      "value": "1 pM -> 3 nM -> 44.3 nM -> 1 uM",
+      "anchor": "CF = 1.001x / 4.000x / 45.30x / 1001x; apparent ColE2 Kd = 0.5005 / 2.000 / 22.65 / 500.5 nM across luminal and mucosal regimes (Allen & Stabler 2008; Kelly et al. 2019; Wexler et al. 2018)"
+    },
+    {
+      "parameter": "shielding_min_attenuation_gate",
+      "value": ">= 0.95 (95% attenuation from 1 pM to 1 uM)",
+      "anchor": "Wave F4a b12_shielding_check confirmatory receptor-block gate"
+    },
+    {
+      "parameter": "non_btub_comparator_selection",
+      "value": "Clean non-BtuB comparator selected in Wave F4a decomposition",
+      "anchor": "Confounded FepA/TonB negative controls removed in Stage 0; zero per-benchmark cost overrides permitted"
+    }
+  ],
+  "predictions": [
+    {
+      "id": "ADV001-P1",
+      "hypothesis": "Monotonic BtuB competitive shielding attenuates ColE2 receptor occupancy and nuclease-driven prophage hazard (h_nuclease) across 1 pM -> 3 nM -> 44.3 nM -> 1 uM [B12]_eff, reaching >= 95% pooled attenuation between 1 pM and 1 uM.",
+      "wave_source": "Wave F4a / F4b",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "primary_metric": "pooled_h_nuclease_attenuation_1pM_to_1uM",
+      "metric_unit": "dimensionless fraction (0 to 1)",
+      "falsification_threshold": "pooled_attenuation < 0.95 or non-monotonic dose reversal",
+      "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
+    },
+    {
+      "id": "ADV001-P2",
+      "hypothesis": "BtuB-competitive selectivity decouples receptor classes: the locked non-BtuB comparator retains killing efficacy and induction stability across 1 pM vs 1 uM [B12]_eff while BtuB-targeting ColE2 collapses.",
+      "wave_source": "Wave F4a / F4b",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "primary_metric": "btub_vs_non_btub_shielding_interaction_delta",
+      "metric_unit": "log10 contrast (1 uM minus 1 pM)",
+      "falsification_threshold": "Holm-Bonferroni adjusted p >= 0.05 for receptor x [B12]_eff interaction or non-BtuB comparator attenuation >= 50%",
+      "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
+    },
+    {
+      "id": "ADV001-P3",
+      "hypothesis": "Carriage-cost crossover under high free corrinoid load: when [B12]_eff >= 44.3 nM (CF >= 45.3x), paired producer-minus-kill_null competitive advantage collapses toward zero while producer-minus-null becomes dominated by uniform plasmid carriage cost.",
+      "wave_source": "Wave F2c / F3a",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "primary_metric": "paired_delta_f_c_at_high_vs_low_b12",
+      "metric_unit": "producer fraction contrast (delta f_c)",
+      "falsification_threshold": "High-B12 producer-minus-kill_null remains positive within +/- 25% of unshielded 1 pM advantage or requires per-benchmark cost overrides",
+      "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
+    },
+    {
+      "id": "ADV001-P4",
+      "hypothesis": "Mucosal sequestration rescue: lowering mucosal b12_free_fraction consistent with Bacteroides BtuG/BtBEV sequestration (KD ~ 0.19 pM) restores localized BtuB ColE2 activity inside colonic mucus patches even when bulk luminal corrinoids exceed 44.3 nM.",
+      "wave_source": "Wave F2c / F4b",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "primary_metric": "mucosal_vs_luminal_cole2_kill_ratio",
+      "metric_unit": "paired log10 kill ratio",
+      "falsification_threshold": "Mucosal ColE2 advantage fails to exceed bulk-unsequestered 44.3 nM shielded baseline under Holm-Bonferroni correction",
+      "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
+      "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
+    }
+  ],
+  "falsification_decision_rules": [
+    "Purely computational falsification: no wet-lab arm is planned or assumed; all prospective claims are adjudicated directly against locked Cycle 8 Wave F1-F4 paired-seed AWS simulation readouts.",
+    "Any Tier 1 (EXPLORATORY_TIER1) screen finding from Wave F4a is reported strictly as exploratory parameter mapping and barred from confirmatory manuscript null or interaction claims.",
+    "All proportion confidence intervals must lie strictly in [0, 1] using Wilson, Clopper-Pearson, or logit-bootstrap estimators.",
+    "No hardcoded quarantined calibration constants and no per-benchmark carriage-cost overrides are permitted."
+  ],
+  "peer_reviewed_anchors": [
+    {
+      "citation": "Kurisu et al. (2003), Nature Structural Biology 10(11):948-954",
+      "doi": "10.1038/nsb997",
+      "role": "ColE3 R-domain-BtuB affinity (Kd = 0.9 +/- 0.2 nM)"
+    },
+    {
+      "citation": "Masi et al. (2007), Journal of Bacteriology 189(7):2667-2676",
+      "doi": "10.1128/JB.01448-06",
+      "role": "Competitive vitamin B12 block of BtuB colicin uptake"
+    },
+    {
+      "citation": "Allen & Stabler (2008), Am J Clin Nutr 87(5):1324-1335",
+      "doi": "10.1093/ajcn/87.5.1324",
+      "role": "Human fecal corrinoid bulk speciation (966 nM total, 1.4% Cbl)"
+    },
+    {
+      "citation": "Degnan et al. (2014a), Cell Metabolism 20(5):769-778",
+      "doi": "10.1016/j.cmet.2014.10.002",
+      "role": "Gut microbial corrinoid ecology and transporter diversity"
+    },
+    {
+      "citation": "Degnan et al. (2014b), Cell Host & Microbe 15(1):47-57",
+      "doi": "10.1016/j.chom.2013.12.007",
+      "role": "Corrinoid analog specificity across gut Bacteroides"
+    },
+    {
+      "citation": "Wexler et al. (2018), eLife 7:e37138",
+      "doi": "10.7554/eLife.37138",
+      "role": "BtuG2 femtomolar cobalamin binding (KD = 1.87 +/- 0.76e-13 M)"
+    },
+    {
+      "citation": "Kelly et al. (2019), Gut Microbes 10(6):654-662",
+      "doi": "10.1080/19490976.2019.1597667",
+      "role": "C57BL/6 murine cecal (59.0 nM) and fecal (44.3 nM) cobalamin baseline"
+    },
+    {
+      "citation": "Juodeikis et al. (2022), J Extracellular Biology 1:e61",
+      "doi": "10.1002/jex2.61",
+      "role": "Bacteroides extracellular vesicle (BtBEV) luminal cobamide scavenging"
+    },
+    {
+      "citation": "Abellon-Ruiz et al. (2023), Nature Communications 14:4714",
+      "doi": "10.1038/s41467-023-40427-2",
+      "role": "Outer-membrane BtuB-BtuG high-affinity B12 capture complex"
+    }
+  ]
+}
