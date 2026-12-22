@@ -11,7 +11,7 @@ Zero C++ edits, zero AWS compute spend, and 100% file-disjoint from Wave F1–F4
 | `data/held_out_falsification_scorecard_v2_pre_campaign.csv` | Deterministically generated 32-target v2 pre-campaign held-out scorecard synced to `capability_summary.json` (24/32 Evaluable, 8/32 Protocol-Capped) and `HELD_OUT_LOCKED_SCORES.csv` (8 PR #552 baselines). |
 | `data/held_out_falsification_scorecard_v2_pre_campaign.json` | Strict-JSON companion payload with portfolio summaries, patch counters, biosafety scope boundaries, and fail-closed validation audit. |
 | `hygiene_validator.py` | Fail-closed validator (`validate_scorecard_v2`) rejecting stale superseded PR references, duplicated text corruption, miswired CZI operators, excluded literature or controls, quarantined calibration constants, capability-summary drift, missing provenance, and LaTeX dollar-delimited (U+0024) math in Markdown tables. |
-| `regenerate_scorecard_v2.py` | Deterministic generator (`regenerate`), standalone validator (`validate`), and post-campaign ingestion CLI (`ingest-cycle8-readouts`) accepting Wave F2b, F2c, F3, F4a/F4b, or canonical target JSON readouts without manual CSV editing. |
+| `regenerate_scorecard_v2.py` | Deterministic generator (`regenerate`), standalone validator (`validate`), and post-campaign ingestion CLI (`ingest-cycle8-readouts`) accepting confirmatory Wave F2b, F2c, F3, mapped F4b (`target_updates`), or canonical target JSON readouts without manual CSV editing (Tier 1 exploratory Wave F4a reports are rejected fail-closed). |
 | `prospective_predictions.py` | Structured JSON schema, fail-closed validator, and deterministic Markdown renderer for v2.0 purely computational ASM *mSystems* prospective falsifiable predictions (`adv001` and `adv016`). |
 | `templates/` | Rendered and validated `adv001` and `adv016` v2.0 JSON and Markdown pre-campaign templates holding explicit `PENDING_CYCLE8_LOCKED_RUNS` placeholders. |
 
@@ -39,8 +39,10 @@ python3 experiments/stage3_scorecard/regenerate_scorecard_v2.py validate \
 # Ingest live Wave F2/F3/F4 JSON readouts once Cycle 8 AWS campaigns complete
 python3 experiments/stage3_scorecard/regenerate_scorecard_v2.py ingest-cycle8-readouts \
   --readout path/to/wave_f2b_summary.json \
+  --readout path/to/wave_f2c_summary.json \
   --readout path/to/wave_f3_summary.json \
-  --readout path/to/wave_f4b_summary.json \
+  --readout path/to/wave_f4b_target_updates.json \
+  --provenance-sha <execution_git_sha> \
   --output-csv experiments/stage3_scorecard/data/held_out_falsification_scorecard_v2_post_campaign.csv \
   --output-json experiments/stage3_scorecard/data/held_out_falsification_scorecard_v2_post_campaign.json
 

@@ -345,31 +345,147 @@ def _make_post_cycle8_update(
     }
 
 
+UNSPECIFIED_READOUT_PROVENANCE = "UNSPECIFIED_IN_READOUT"
+_HELD_OUT_PARTITION = "held_out_frozen_validation"
+
+
+def _resolve_readout_provenance_sha(
+    payload: Mapping[str, Any], explicit_sha: str | None = None
+) -> str:
+    """Resolve execution commit SHA strictly from readout/run metadata; never fabricate baseline."""
+    if explicit_sha and str(explicit_sha).strip():
+        return str(explicit_sha).strip()
+    run_meta = payload.get("run_metadata")
+    meta_sha = (
+        run_meta.get("execution_git_sha") or run_meta.get("git_sha") or run_meta.get("commit_sha")
+        if isinstance(run_meta, Mapping)
+        else None
+    )
+    resolved = (
+        payload.get("execution_git_sha")
+        or payload.get("provenance_sha")
+        or payload.get("git_sha")
+        or payload.get("commit_sha")
+        or meta_sha
+    )
+    if resolved and str(resolved).strip():
+        return str(resolved).strip()
+    return UNSPECIFIED_READOUT_PROVENANCE
+
+
+def _extract_f2b_metric_and_conds(
+    tid: str, gate: Mapping[str, Any]
+) -> tuple[Any, str, list[str], str | None]:
+    """Map native Wave F2b gate fields to (observed_value, observed_unit, condition_ids, metric_key)."""
+    if "mean_gt_outer_inner_ratio" in gate:
+        conds = [str(c) for c in gate.get("conditions", []) if c]
+        return gate["mean_gt_outer_inner_ratio"], "gt_outer_inner_ratio", conds, "spat08_gt_outer_inner_ratio"
+    if "mean_outer_inner_ratio" in gate:
+        conds = [str(c) for c in gate.get("conditions", []) if c]
+        return gate["mean_outer_inner_ratio"], "outer_inner_ratio", conds, None
+    if "mean_frac_outside_inner_50um" in gate:
+        cond = str(gate.get("condition", "")).strip()
+        conds = [cond] if cond else []
+        return (
+            gate["mean_frac_outside_inner_50um"],
+            "frac_outside_inner_50um",
+            conds,
+            "spat09_frac_outside_inner_50um",
+        )
+    if "mean_seeded_morans_i" in gate:
+        conds = ["spat03_lattice_local_seeded"] if tid == "SPAT-03" else []
+        return gate["mean_seeded_morans_i"], "morans_i", conds, "spat03_morans_i"
+    return gate.get("observed_value", ""), str(gate.get("observed_unit", "")), [], None
+
+
+def _extract_f2b_replicates_and_ci(
+    gate: Mapping[str, Any],
+    condition_summaries: Mapping[str, Any],
+    cond_ids: Sequence[str],
+    metric_key: str | None,
+) -> tuple[Any, Any, Any]:
+    """Derive condition-scoped replicates and 95% CI without inheriting total wave arms."""
+    n_rep: Any = gate.get("n_replicates", "")
+    if n_rep == "" and cond_ids and isinstance(condition_summaries, Mapping):
+        matched_counts = [
+            int(condition_summaries[c]["n"])
+            for c in cond_ids
+            if isinstance(condition_summaries.get(c), Mapping)
+            and condition_summaries[c].get("n") is not None
+        ]
+        if len(matched_counts) == len(cond_ids):
+            n_rep = sum(matched_counts)
+
+    ci_lo: Any = gate.get("ci95_low", "")
+    ci_hi: Any = gate.get("ci95_high", "")
+    if (
+        ci_lo == ""
+        and ci_hi == ""
+        and len(cond_ids) == 1
+        and metric_key
+        and isinstance(condition_summaries, Mapping)
+    ):
+        csum = condition_summaries.get(cond_ids[0])
+        metrics = csum.get("metrics") if isinstance(csum, Mapping) else None
+        mblock = metrics.get(metric_key) if isinstance(metrics, Mapping) else None
+        if isinstance(mblock, Mapping):
+            ci_lo = mblock.get("ci95_low", "")
+            ci_hi = mblock.get("ci95_high", "")
+    return n_rep, ci_lo, ci_hi
+
+
 def _extract_wave_f2b_updates(
     payload: Mapping[str, Any], wave_src: str, prov_sha: str
 ) -> dict[str, dict[str, str]]:
     updates: dict[str, dict[str, str]] = {}
-    n_arms = payload.get("n_arms", "")
+    cond_summaries = payload.get("condition_summaries", {})
     for tid, gate in payload.get("target_gates", {}).items():
         if not isinstance(gate, Mapping) or not gate.get("evaluated", True):
             continue
-        if "mean_outer_inner_ratio" in gate:
-            obs_val, obs_unit = gate["mean_outer_inner_ratio"], "outer_inner_ratio"
-        elif "mean_seeded_morans_i" in gate:
-            obs_val, obs_unit = gate["mean_seeded_morans_i"], "morans_i"
-        else:
-            obs_val, obs_unit = gate.get("observed_value", ""), str(gate.get("observed_unit", ""))
+        obs_val, obs_unit, cond_ids, metric_key = _extract_f2b_metric_and_conds(str(tid), gate)
+        n_rep, ci_lo, ci_hi = _extract_f2b_replicates_and_ci(
+            gate, cond_summaries, cond_ids, metric_key
+        )
         updates[str(tid)] = _make_post_cycle8_update(
             verdict=_normalize_verdict(gate.get("verdict"), gate.get("passed")),
             observed_value=obs_val,
             observed_unit=obs_unit,
-            n_replicates=gate.get("n_replicates", n_arms),
-            ci95_low=gate.get("ci95_low", ""),
-            ci95_high=gate.get("ci95_high", ""),
+            n_replicates=n_rep,
+            ci95_low=ci_lo,
+            ci95_high=ci_hi,
             wave_source=wave_src,
             provenance_sha=prov_sha,
         )
     return updates
+
+
+def _extract_ci_pair_from_container(container: Any) -> tuple[Any, Any]:
+    """Read (ci95_low, ci95_high) from either mapping or 2-element sequence."""
+    if isinstance(container, Mapping):
+        lo = container.get("ci95_low", container.get("low", ""))
+        hi = container.get("ci95_high", container.get("high", ""))
+        if lo != "" or hi != "":
+            return lo, hi
+        return "", ""
+    if isinstance(container, Sequence) and not isinstance(container, (str, bytes)) and len(container) >= 2:
+        return container[0], container[1]
+    return "", ""
+
+
+def _extract_f2c_ci95(delta: Mapping[str, Any], *, use_median: bool) -> tuple[Any, Any]:
+    """Extract 95% CI matching the reported F2c estimator (bootstrap_median for median)."""
+    preferred_keys = (
+        ("bootstrap_median", "bootstrap_ci95", "ci95", "bootstrap_mean", "student_t")
+        if use_median
+        else ("bootstrap_mean", "student_t", "bootstrap_ci95", "ci95", "bootstrap_median")
+    )
+    for key in preferred_keys:
+        if key not in delta:
+            continue
+        lo, hi = _extract_ci_pair_from_container(delta.get(key))
+        if lo != "" or hi != "":
+            return lo, hi
+    return "", ""
 
 
 def _extract_wave_f2c_updates(
@@ -378,14 +494,14 @@ def _extract_wave_f2c_updates(
     delta = payload.get("delta_f_c")
     if not isinstance(delta, Mapping):
         return {}
-    ci = delta.get("bootstrap_ci95") or delta.get("ci95") or {}
-    ci_lo = ci.get("low") if isinstance(ci, Mapping) else (ci[0] if isinstance(ci, Sequence) and len(ci) >= 2 else "")
-    ci_hi = ci.get("high") if isinstance(ci, Mapping) else (ci[1] if isinstance(ci, Sequence) and len(ci) >= 2 else "")
+    has_median = "median" in delta and delta.get("median") is not None
+    obs_val = delta["median"] if has_median else delta.get("mean", "")
+    ci_lo, ci_hi = _extract_f2c_ci95(delta, use_median=has_median)
     verdict = _normalize_verdict(payload.get("verdict"), payload.get("passed"))
     return {
         str(tid): _make_post_cycle8_update(
             verdict=verdict,
-            observed_value=delta.get("median", delta.get("mean", "")),
+            observed_value=obs_val,
             observed_unit="delta_f_c_paired_contrast",
             n_replicates=payload.get("n_paired_seeds", ""),
             ci95_low=ci_lo,
@@ -395,6 +511,19 @@ def _extract_wave_f2c_updates(
         )
         for tid in (payload.get("target_ids") or ["COL-04"])
     }
+
+
+def _extract_f3_observed_and_unit(rec: Mapping[str, Any]) -> tuple[Any, str]:
+    """Extract observed value and unit from explicit or native Wave F3 benchmark records."""
+    if "observed_median" in rec:
+        return rec["observed_median"], str(rec.get("observed_unit", rec.get("unit", "")))
+    if "observed_value" in rec:
+        return rec["observed_value"], str(rec.get("observed_unit", rec.get("unit", "")))
+    if "point_estimate" in rec:
+        return rec["point_estimate"], str(rec.get("observed_unit", rec.get("unit", "")))
+    if "relative_abundance_percent_mean" in rec:
+        return rec["relative_abundance_percent_mean"], "percent_relative_abundance"
+    return "", str(rec.get("observed_unit", rec.get("unit", "")))
 
 
 def _extract_wave_f3_updates(
@@ -408,14 +537,18 @@ def _extract_wave_f3_updates(
         for tid, rec in block.items():
             if not isinstance(rec, Mapping):
                 continue
+            partition = rec.get("partition")
+            if partition is not None and str(partition) != _HELD_OUT_PARTITION:
+                continue
+            if rec.get("eligible_for_exit_gate") is False:
+                continue
+            obs_val, obs_unit = _extract_f3_observed_and_unit(rec)
+            # Keep score validity (scored_valid) strictly separate from held-out benchmark verdict.
+            verdict = _normalize_verdict(rec.get("verdict"), rec.get("passed"))
             updates[str(tid)] = _make_post_cycle8_update(
-                verdict=_normalize_verdict(
-                    rec.get("verdict"), rec.get("passed", rec.get("scored_valid"))
-                ),
-                observed_value=rec.get(
-                    "observed_median", rec.get("observed_value", rec.get("point_estimate", ""))
-                ),
-                observed_unit=str(rec.get("observed_unit", rec.get("unit", ""))),
+                verdict=verdict,
+                observed_value=obs_val,
+                observed_unit=obs_unit,
                 n_replicates=rec.get("n_replicates", rec.get("n", "")),
                 ci95_low=rec.get("ci95_low", rec.get("ci_low", "")),
                 ci95_high=rec.get("ci95_high", rec.get("ci_high", "")),
@@ -428,33 +561,38 @@ def _extract_wave_f3_updates(
 def _extract_wave_f4_updates(
     payload: Mapping[str, Any], wave_src: str, prov_sha: str
 ) -> dict[str, dict[str, str]]:
-    updates: dict[str, dict[str, str]] = {}
+    stage = str(payload.get("stage", ""))
+    is_exploratory = (
+        stage == "F4a"
+        or bool(payload.get("barred_from_manuscript_null_or_interaction_claims"))
+        or str(payload.get("statistical_tier", "")).upper().startswith("EXPLORATORY")
+    )
+    if is_exploratory:
+        raise ValueError(
+            "Refusing to ingest Tier 1 exploratory Wave F4a screening report into locked "
+            "held-out scorecard columns; only Tier 2 confirmatory readouts with explicit "
+            "target_updates are permitted."
+        )
+
     target_map = payload.get("target_updates")
-    if isinstance(target_map, Mapping):
-        for tid, rec in target_map.items():
-            if not isinstance(rec, Mapping):
-                continue
-            updates[str(tid)] = _make_post_cycle8_update(
-                verdict=_normalize_verdict(rec.get("verdict"), rec.get("passed")),
-                observed_value=rec.get("observed_value", ""),
-                observed_unit=str(rec.get("observed_unit", "")),
-                n_replicates=rec.get("n_replicates", payload.get("n_arms_evaluated", "")),
-                ci95_low=rec.get("ci95_low", ""),
-                ci95_high=rec.get("ci95_high", ""),
-                wave_source=wave_src,
-                provenance_sha=prov_sha,
-            )
-    elif str(payload.get("stage", "")) == "F4a" and isinstance(
-        payload.get("b12_shielding_check"), Mapping
-    ):
-        shield = payload["b12_shielding_check"]
-        updates["KIN-COL-09"] = _make_post_cycle8_update(
-            verdict=_normalize_verdict(None, shield.get("passed")),
-            observed_value=shield.get("pooled_attenuation", ""),
-            observed_unit="b12_shielding_attenuation_fraction",
-            n_replicates=shield.get("pair_count", payload.get("n_arms_evaluated", "")),
-            ci95_low="",
-            ci95_high="",
+    if not isinstance(target_map, Mapping) or not target_map:
+        raise ValueError(
+            f"Wave {stage} report lacks an explicit per-target 'target_updates' mapping; "
+            "native Wave F4b factorial summaries must be mapped to held-out target_ids "
+            "via 'target_updates' or canonical 'targets' before ingestion."
+        )
+
+    updates: dict[str, dict[str, str]] = {}
+    for tid, rec in target_map.items():
+        if not isinstance(rec, Mapping):
+            continue
+        updates[str(tid)] = _make_post_cycle8_update(
+            verdict=_normalize_verdict(rec.get("verdict"), rec.get("passed")),
+            observed_value=rec.get("observed_value", ""),
+            observed_unit=str(rec.get("observed_unit", "")),
+            n_replicates=rec.get("n_replicates", ""),
+            ci95_low=rec.get("ci95_low", ""),
+            ci95_high=rec.get("ci95_high", ""),
             wave_source=wave_src,
             provenance_sha=prov_sha,
         )
@@ -489,20 +627,19 @@ def _extract_canonical_target_updates(
     }
 
 
-def extract_readout_updates(payload: Mapping[str, Any]) -> dict[str, dict[str, str]]:
-    """Extract per-target post-Cycle-8 updates from Wave F2b/F2c/F3/F4 or canonical JSON."""
+def extract_readout_updates(
+    payload: Mapping[str, Any],
+    *,
+    provenance_sha: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """Extract per-target post-Cycle-8 updates from Wave F2b/F2c/F3/F4b or canonical JSON."""
     wave_src = str(
         payload.get("wave")
         or payload.get("stage")
         or payload.get("schema_version")
         or "cycle8_readout"
     )
-    prov_sha = str(
-        payload.get("execution_git_sha")
-        or payload.get("provenance_sha")
-        or payload.get("upstream_baseline_commit")
-        or UPSTREAM_BASELINE_COMMIT
-    )
+    prov_sha = _resolve_readout_provenance_sha(payload, explicit_sha=provenance_sha)
 
     if payload.get("wave") == "F2b":
         return _extract_wave_f2b_updates(payload, wave_src, prov_sha)
@@ -515,8 +652,32 @@ def extract_readout_updates(payload: Mapping[str, Any]) -> dict[str, dict[str, s
     if "targets" in payload:
         return _extract_canonical_target_updates(payload, wave_src, prov_sha)
     raise ValueError(
-        "Unrecognized Cycle 8 readout payload schema; expected Wave F2b/F2c/F3/F4 or canonical 'targets'"
+        "Unrecognized Cycle 8 readout payload schema; expected Wave F2b/F2c/F3/F4b or canonical 'targets'"
     )
+
+
+def _apply_target_update(
+    by_id: Mapping[str, dict[str, str]],
+    tid: str,
+    fields: Mapping[str, str],
+) -> None:
+    if tid not in by_id:
+        raise KeyError(f"Readout references unknown held-out target_id {tid!r}")
+    row = by_id[tid]
+    if (
+        row["capability_status"] == CAPABILITY_CAPPED_STATUS
+        and fields["post_cycle8_locked_verdict"] != _VERDICT_CAPPED
+    ):
+        raise ValueError(
+            f"Refusing to score Protocol-Capped target {tid!r} with verdict "
+            f"{fields['post_cycle8_locked_verdict']!r}"
+        )
+    for col, val in fields.items():
+        if not col.startswith("post_cycle8_locked_"):
+            raise ValueError(
+                f"Readout attempted to overwrite non-post-Cycle-8 column {col!r}"
+            )
+        row[col] = val
 
 
 def ingest_cycle8_readouts(
@@ -525,38 +686,23 @@ def ingest_cycle8_readouts(
     *,
     capability_summary: Mapping[str, Any] | None = None,
     pr552_baseline_verdicts: Mapping[str, str] | None = None,
+    provenance_sha: str | None = None,
     trusted_root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
-    """Ingest one or more Wave F1-F4 readout dicts into a copy of the v2 scorecard.
+    """Ingest one or more Wave F2-F4b readout dicts into a copy of the v2 scorecard.
 
-    Preserves all ``pre_redesign_pr552_*`` columns verbatim, refuses updates to
-    Protocol-Capped targets unless marked ``protocol_capped``, and runs fail-closed
-    ``validate_scorecard_v2()`` before returning.
+    Preserves all ``pre_redesign_pr552_*`` columns verbatim, refuses exploratory
+    Wave F4a screening reports and Protocol-Capped target scoring, and runs
+    fail-closed ``validate_scorecard_v2()`` before returning.
     """
     rows = [dict(r) for r in scorecard_payload["rows"]]
     by_id = {r["record_id"]: r for r in rows}
 
     applied_targets: list[str] = []
     for readout in readout_payloads:
-        updates = extract_readout_updates(readout)
+        updates = extract_readout_updates(readout, provenance_sha=provenance_sha)
         for tid, fields in updates.items():
-            if tid not in by_id:
-                raise KeyError(f"Readout references unknown held-out target_id {tid!r}")
-            row = by_id[tid]
-            if (
-                row["capability_status"] == CAPABILITY_CAPPED_STATUS
-                and fields["post_cycle8_locked_verdict"] != _VERDICT_CAPPED
-            ):
-                raise ValueError(
-                    f"Refusing to score Protocol-Capped target {tid!r} with verdict "
-                    f"{fields['post_cycle8_locked_verdict']!r}"
-                )
-            for col, val in fields.items():
-                if not col.startswith("post_cycle8_locked_"):
-                    raise ValueError(
-                        f"Readout attempted to overwrite non-post-Cycle-8 column {col!r}"
-                    )
-                row[col] = val
+            _apply_target_update(by_id, tid, fields)
             applied_targets.append(tid)
 
     audit = validate_scorecard_v2(
@@ -638,6 +784,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         required=True,
         help="Output JSON path inside repo for the updated post-campaign scorecard.",
     )
+    p_ing.add_argument(
+        "--provenance-sha",
+        default=None,
+        help="Optional execution git SHA when native wave summaries omit run metadata.",
+    )
 
     args = parser.parse_args(argv)
     cmd = args.command or "regenerate"
@@ -690,6 +841,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             base_payload,
             readout_payloads,
             pr552_baseline_verdicts=pr552_verdicts,
+            provenance_sha=args.provenance_sha,
             trusted_root=REPO_ROOT,
         )
         write_scorecard_artifacts(

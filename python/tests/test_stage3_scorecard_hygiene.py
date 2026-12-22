@@ -46,6 +46,7 @@ from stage3_scorecard.prospective_predictions import (
 from stage3_scorecard.regenerate_scorecard_v2 import (
     DEFAULT_OUTPUT_CSV_REL,
     DEFAULT_OUTPUT_JSON_REL,
+    UNSPECIFIED_READOUT_PROVENANCE,
     build_scorecard_v2,
     ingest_cycle8_readouts,
     load_pr552_locked_scores,
@@ -347,20 +348,26 @@ def test_ingest_cycle8_readouts_preserves_pr552_and_validates():
             }
         },
     }
-    wave_f4a = {
-        "stage": "F4a",
+    wave_f4b = {
+        "stage": "F4b",
+        "statistical_tier": "CONFIRMATORY_TIER2",
         "execution_git_sha": "abcdef12",
         "n_arms_evaluated": 32,
-        "b12_shielding_check": {
-            "pair_count": 12,
-            "pooled_attenuation": 0.972,
-            "passed": True,
+        "target_updates": {
+            "KIN-COL-09": {
+                "verdict": "pass",
+                "observed_value": 0.972,
+                "observed_unit": "b12_shielding_attenuation_fraction",
+                "n_replicates": 20,
+                "ci95_low": 0.955,
+                "ci95_high": 0.989,
+            }
         },
     }
 
     updated = ingest_cycle8_readouts(
         payload,
-        [wave_f2b, wave_f2c, wave_f3, wave_f4a],
+        [wave_f2b, wave_f2c, wave_f3, wave_f4b],
         capability_summary=cap,
         pr552_baseline_verdicts=pr552,
     )
@@ -486,3 +493,196 @@ def test_cli_and_safe_path_handling(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     # Validate CLI exits 0 on committed CSV
     monkeypatch.chdir(REPO_ROOT)
     assert regenerate_main(["validate", "--input", str(DEFAULT_OUTPUT_CSV_REL)]) == 0
+
+
+def test_validator_rejects_legacy_abstract_only_labels_containing_full_text_substring():
+    payload, cap, pr552 = _baseline_payload_and_context()
+    for target_id, legacy_label in (
+        ("SPAT-05", "Abstract-Only (Full-Text Not retrieved)"),
+        ("TR-12", "Abstract-Only (Full-Text Not retrieved — Microbiology 2007)"),
+    ):
+        rows = copy.deepcopy(payload["rows"])
+        _row_by_id(rows, target_id)["source_depth"] = legacy_label
+        with pytest.raises(ScorecardHygieneError) as exc_info:
+            validate_scorecard_v2(
+                rows,
+                capability_summary=cap,
+                pr552_baseline_verdicts=pr552,
+                raise_on_error=True,
+            )
+        rules = {v.rule for v in exc_info.value.violations}
+        assert "stale_abstract_only_source_depth" in rules
+
+
+def test_native_f2b_f2c_f3_ingestion_and_provenance_boundaries():
+    payload, cap, pr552 = _baseline_payload_and_context()
+
+    # Native F2b report (without execution_git_sha) with condition-scoped replicates
+    native_f2b = {
+        "wave": "F2b",
+        "passed": True,
+        "n_arms": 40,
+        "condition_summaries": {
+            "spat08_09_healthy_proximal": {
+                "n": 8,
+                "metrics": {
+                    "spat08_gt_outer_inner_ratio": {
+                        "mean": 16.0,
+                        "ci95_low": 12.0,
+                        "ci95_high": 20.0,
+                    }
+                },
+            },
+            "spat08_09_healthy_distal": {
+                "n": 10,
+                "metrics": {
+                    "spat09_frac_outside_inner_50um": {
+                        "mean": 0.94,
+                        "ci95_low": 0.90,
+                        "ci95_high": 0.98,
+                    }
+                },
+            },
+            "spat03_lattice_local_seeded": {
+                "n": 12,
+                "metrics": {
+                    "spat03_morans_i": {
+                        "mean": 0.44,
+                        "ci95_low": 0.36,
+                        "ci95_high": 0.52,
+                    }
+                },
+            },
+        },
+        "target_gates": {
+            "SPAT-08": {
+                "evaluated": True,
+                "conditions": ["spat08_09_healthy_proximal", "spat08_09_healthy_distal"],
+                "mean_gt_outer_inner_ratio": 17.5,
+                "passed": True,
+            },
+            "SPAT-09": {
+                "evaluated": True,
+                "condition": "spat08_09_healthy_distal",
+                "mean_frac_outside_inner_50um": 0.94,
+                "passed": True,
+            },
+            "SPAT-03": {
+                "evaluated": True,
+                "mean_seeded_morans_i": 0.44,
+                "passed": True,
+            },
+        },
+    }
+
+    # Native F2c report using bootstrap_median layout and no execution SHA
+    native_f2c = {
+        "wave": "F2c",
+        "passed": True,
+        "n_paired_seeds": 20,
+        "delta_f_c": {
+            "median": 0.24,
+            "bootstrap_median": {
+                "estimate": 0.24,
+                "ci95_low": 0.14,
+                "ci95_high": 0.35,
+            },
+        },
+    }
+
+    # Native F3 report with scored_valid only + train/diagnostic COL-07 excluded
+    native_f3 = {
+        "schema_version": "wave_f3_evaluation_v1",
+        "run_metadata": {"git_sha": "deadbeef"},
+        "pillar2_mucus": {
+            "MUC-16S-01": {
+                "partition": "held_out_frozen_validation",
+                "relative_abundance_percent_mean": 0.01,
+                "scored_valid": True,
+            }
+        },
+        "pillar4_longitudinal_and_kin": {
+            "COL-07": {
+                "partition": "train_calibration_fit",
+                "eligible_for_exit_gate": False,
+                "scored_valid": False,
+            },
+            "KIN-COL-09": {
+                "partition": "held_out_frozen_validation",
+                "verdict": "pass",
+                "observed_value": 0.96,
+                "observed_unit": "shielding_fraction",
+                "n_replicates": 20,
+            },
+        },
+    }
+
+    updated = ingest_cycle8_readouts(
+        payload,
+        [native_f2b, native_f2c, native_f3],
+        capability_summary=cap,
+        pr552_baseline_verdicts=pr552,
+    )
+
+    spat08 = _row_by_id(updated["rows"], "SPAT-08")
+    assert spat08["post_cycle8_locked_observed_value"] == "17.5"
+    assert spat08["post_cycle8_locked_observed_unit"] == "gt_outer_inner_ratio"
+    assert spat08["post_cycle8_locked_n_replicates"] == "18"
+    assert spat08["post_cycle8_locked_provenance_sha"] == UNSPECIFIED_READOUT_PROVENANCE
+
+    spat09 = _row_by_id(updated["rows"], "SPAT-09")
+    assert spat09["post_cycle8_locked_observed_value"] == "0.94"
+    assert spat09["post_cycle8_locked_observed_unit"] == "frac_outside_inner_50um"
+    assert spat09["post_cycle8_locked_n_replicates"] == "10"
+    assert spat09["post_cycle8_locked_ci95_low"] == "0.9"
+    assert spat09["post_cycle8_locked_ci95_high"] == "0.98"
+
+    spat03 = _row_by_id(updated["rows"], "SPAT-03")
+    assert spat03["post_cycle8_locked_observed_value"] == "0.44"
+    assert spat03["post_cycle8_locked_n_replicates"] == "12"
+
+    col04 = _row_by_id(updated["rows"], "COL-04")
+    assert col04["post_cycle8_locked_observed_value"] == "0.24"
+    assert col04["post_cycle8_locked_ci95_low"] == "0.14"
+    assert col04["post_cycle8_locked_ci95_high"] == "0.35"
+    assert col04["post_cycle8_locked_provenance_sha"] == UNSPECIFIED_READOUT_PROVENANCE
+
+    muc16s = _row_by_id(updated["rows"], "MUC-16S-01")
+    assert muc16s["post_cycle8_locked_verdict"] == "inconclusive"
+    assert muc16s["post_cycle8_locked_observed_value"] == "0.01"
+    assert muc16s["post_cycle8_locked_observed_unit"] == "percent_relative_abundance"
+    assert muc16s["post_cycle8_locked_provenance_sha"] == "deadbeef"
+
+    col07 = _row_by_id(updated["rows"], "COL-07")
+    assert col07["post_cycle8_locked_verdict"] == PENDING_POST_CYCLE8_VERDICT
+
+    # Native F4a exploratory report is rejected fail-closed and cannot overwrite F3 KIN-COL-09
+    native_f4a = {
+        "stage": "F4a",
+        "statistical_tier": "EXPLORATORY_TIER1",
+        "barred_from_manuscript_null_or_interaction_claims": True,
+        "b12_shielding_check": {"pair_count": 12, "pooled_attenuation": 0.50, "passed": False},
+    }
+    with pytest.raises(ValueError, match="exploratory"):
+        ingest_cycle8_readouts(
+            payload,
+            [native_f3, native_f4a],
+            capability_summary=cap,
+            pr552_baseline_verdicts=pr552,
+        )
+
+    # Native F4b factorial summary without explicit target_updates is rejected (no silent loss)
+    native_f4b_unmapped = {
+        "stage": "F4b",
+        "statistical_tier": "CONFIRMATORY_TIER2",
+        "passed": True,
+        "cell_summaries": {},
+        "stratified_endpoints": {},
+    }
+    with pytest.raises(ValueError, match="target_updates"):
+        ingest_cycle8_readouts(
+            payload,
+            [native_f4b_unmapped],
+            capability_summary=cap,
+            pr552_baseline_verdicts=pr552,
+        )

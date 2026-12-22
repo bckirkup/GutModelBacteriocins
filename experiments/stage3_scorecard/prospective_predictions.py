@@ -38,6 +38,8 @@ from stage3_scorecard.hygiene_validator import (
 )
 
 STUDY_MODALITY_COMPUTATIONAL = "purely_computational_prospective_falsifiable_prediction"
+_WAVE_F4_AB = "Wave F4a / F4b"
+_MD_TABLE_SEP_3 = "| :--- | :--- | :--- |"
 TARGET_VENUE = "ASM mSystems"
 TIER1_LABEL = "EXPLORATORY_TIER1"
 TIER2_LABEL = "CONFIRMATORY_TIER2"
@@ -173,7 +175,7 @@ def build_adv001_v2_prediction() -> dict[str, Any]:
             _make_prediction(
                 pid='ADV001-P1',
                 hypothesis='Monotonic BtuB competitive shielding attenuates ColE2 receptor occupancy and nuclease-driven prophage hazard (h_nuclease) across 1 pM -> 3 nM -> 44.3 nM -> 1 uM [B12]_eff, reaching >= 95% pooled attenuation between 1 pM and 1 uM.',
-                wave_source='Wave F4a / F4b',
+                wave_source=_WAVE_F4_AB,
                 primary_metric='pooled_h_nuclease_attenuation_1pM_to_1uM',
                 metric_unit='dimensionless fraction (0 to 1)',
                 falsification_threshold='pooled_attenuation < 0.95 or non-monotonic dose reversal',
@@ -181,7 +183,7 @@ def build_adv001_v2_prediction() -> dict[str, Any]:
             _make_prediction(
                 pid='ADV001-P2',
                 hypothesis='BtuB-competitive selectivity decouples receptor classes: the locked non-BtuB comparator retains killing efficacy and induction stability across 1 pM vs 1 uM [B12]_eff while BtuB-targeting ColE2 collapses.',
-                wave_source='Wave F4a / F4b',
+                wave_source=_WAVE_F4_AB,
                 primary_metric='btub_vs_non_btub_shielding_interaction_delta',
                 metric_unit='log10 contrast (1 uM minus 1 pM)',
                 falsification_threshold='Holm-Bonferroni adjusted p >= 0.05 for receptor x [B12]_eff interaction or non-BtuB comparator attenuation >= 50%',
@@ -220,7 +222,7 @@ def build_adv016_v2_prediction() -> dict[str, Any]:
             _make_prediction(
                 pid='ADV016-P1',
                 hypothesis='Denominator decoupling across coupled Layer 1-2-3 dynamics: active ColE2 reduces surviving lysogen count while elevating lysogen-normalized nuclease hazard (h_nuclease) relative to carriage-matched cole2_kill_null; all four stratified prophage endpoints are reported separately and unstratified raw-count suppression claims are barred.',
-                wave_source='Wave F4a / F4b',
+                wave_source=_WAVE_F4_AB,
                 primary_metric='paired_delta_h_nuclease_and_4endpoint_profile',
                 metric_unit='hazard (/s and /bact/day) plus stratified event counts',
                 falsification_threshold='Missing any of the 4 stratified endpoints, reservoir_depletion_stratified != True, or failure of sublethal DNase arm to elevate h_nuclease over cole2_kill_null',
@@ -288,7 +290,7 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
         "## 1. Mandatory Biosafety Scope Boundaries",
         "",
         "| Scope Parameter | Frozen Computational Value | Operational Interpretation |",
-        "| :--- | :--- | :--- |",
+        _MD_TABLE_SEP_3,
         f"| `conjugation_modeled` | `{biosafety['conjugation_modeled']}` | Conjugative plasmid transfer is excluded from the solver; results cannot rule out HGT by conjugation. |",
         f"| `transduction_modeled` | `{str(biosafety['transduction_modeled']).lower()}` | Generalized and specialized phage transduction are unmodeled outside solver scope. |",
         f"| `orthogonal_kill_switch_required` | `{str(biosafety['orthogonal_kill_switch_required']).lower()}` | Any translational deployment requires an independent SOS-orthogonal kill switch outside the computational scope. |",
@@ -311,7 +313,7 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
         "```",
         "",
         "| Parameter / Benchmark Anchor | Locked Value | Provenance Anchor |",
-        "| :--- | :--- | :--- |",
+        _MD_TABLE_SEP_3,
     ]
 
     for item in spec["anchored_model_parameters"]:
@@ -351,7 +353,7 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
             "## 6. Peer-Reviewed Literature Anchors",
             "",
             "| Reference | Identifier | Modeling Role |",
-            "| :--- | :--- | :--- |",
+            _MD_TABLE_SEP_3,
         ]
     )
     for ref in spec["peer_reviewed_anchors"]:
@@ -453,6 +455,42 @@ def _validate_statistical_standards(
     return violations
 
 
+def _validate_prediction_items(
+    predictions: Any,
+    pred_id: str,
+    *,
+    require_pending_placeholders: bool,
+) -> list[HygieneViolation]:
+    violations: list[HygieneViolation] = []
+    if not isinstance(predictions, Sequence) or not predictions:
+        return [
+            HygieneViolation(
+                rule="empty_predictions",
+                record_id=pred_id,
+                field="predictions",
+                detail="At least one prospective falsifiable prediction is required",
+            )
+        ]
+    if not require_pending_placeholders:
+        return violations
+    for pred in predictions:
+        pid = str(pred.get("id", pred_id))
+        for pfield in ("post_cycle8_result", "post_cycle8_ci95", "post_cycle8_verdict"):
+            if pred.get(pfield) != PENDING_CYCLE8_LOCKED_RUNS:
+                violations.append(
+                    HygieneViolation(
+                        rule="non_pending_pre_campaign_placeholder",
+                        record_id=pid,
+                        field=pfield,
+                        detail=(
+                            f"Pre-campaign template must hold {PENDING_CYCLE8_LOCKED_RUNS!r}, "
+                            f"got {pred.get(pfield)!r}"
+                        ),
+                    )
+                )
+    return violations
+
+
 def validate_prospective_prediction_v2(
     spec: Mapping[str, Any],
     *,
@@ -466,31 +504,13 @@ def validate_prospective_prediction_v2(
     violations.extend(_validate_statistical_standards(spec, pred_id))
 
     predictions = spec.get("predictions", [])
-    if not isinstance(predictions, Sequence) or not predictions:
-        violations.append(
-            HygieneViolation(
-                rule="empty_predictions",
-                record_id=pred_id,
-                field="predictions",
-                detail="At least one prospective falsifiable prediction is required",
-            )
+    violations.extend(
+        _validate_prediction_items(
+            predictions,
+            pred_id,
+            require_pending_placeholders=require_pending_placeholders,
         )
-    elif require_pending_placeholders:
-        for pred in predictions:
-            pid = str(pred.get("id", pred_id))
-            for pfield in ("post_cycle8_result", "post_cycle8_ci95", "post_cycle8_verdict"):
-                if pred.get(pfield) != PENDING_CYCLE8_LOCKED_RUNS:
-                    violations.append(
-                        HygieneViolation(
-                            rule="non_pending_pre_campaign_placeholder",
-                            record_id=pid,
-                            field=pfield,
-                            detail=(
-                                f"Pre-campaign template must hold {PENDING_CYCLE8_LOCKED_RUNS!r}, "
-                                f"got {pred.get(pfield)!r}"
-                            ),
-                        )
-                    )
+    )
 
     serialized = json.dumps(spec, ensure_ascii=False)
     violations.extend(

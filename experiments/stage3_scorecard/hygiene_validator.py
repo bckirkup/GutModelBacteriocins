@@ -51,14 +51,14 @@ _FIELD_PR552_VERDICT = "pre_redesign_pr552_verdict"
 _FIELD_PROVENANCE_CAVEATS = "provenance_and_caveats"
 
 _STALE_PR_PATTERN = re.compile(
-    r"(?i)(?:\bPR\s*#?\s*(?:529|530|543)\b|\bpr(?:529|530|543)\b)"
+    r"(?i)\bPR(?:\s{1,4}#\s{0,2}|\s{1,4}|#\s{0,2})?(?:529|530|543)\b"
 )
 _NESTED_DUPLICATE_PATTERN = re.compile(
-    r"(?i)([A-Za-z][A-Za-z0-9_#-]{3,}(?:\s+[A-Za-z0-9_#().:/-]{2,}){2,})\s*[(;,]\s*[^)]{0,80}\1"
+    r"(?i)([a-z][a-z0-9_#-]{3,}(?:\s+[a-z0-9_#().:/-]{2,}){2,})\s{0,4}[(;,]\s{0,4}[^)]{0,80}\1"
 )
 _QUARANTINED_LITERAL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("3.139272e-8", re.compile(r"(?i)(?<![0-9.])3\.139272e-0?8(?![0-9])")),
-    ("1.9e-7", re.compile(r"(?i)(?<![0-9.])1\.90*e-0?7(?![0-9])")),
+    ("3.139272e-8", re.compile(r"(?i)(?<![\d.])3\.139272e-0?8(?!\d)")),
+    ("1.9e-7", re.compile(r"(?i)(?<![\d.])1\.90*e-0?7(?!\d)")),
 )
 _FORBIDDEN_ENTRY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -75,7 +75,7 @@ _FORBIDDEN_ENTRY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "Shoemaker 2023 (unreviewed preprint)",
-        re.compile(r"(?i)(?<!Wolff,\s)\bShoemaker\s+(?:et\s+al\.?\s*,?\s*)?\(?2023\b"),
+        re.compile(r"(?i)(?<!Wolff,\s)\bShoemaker\s{1,4}(?:et\s{1,2}al\.?(?:,\s{0,2}|\s{1,2}))?\(?2023\b"),
     ),
     (
         "Helander & Fandriks 2014 (excluded surface-area paper)",
@@ -283,13 +283,23 @@ def _check_required_and_verdict_fields(
     return violations
 
 
+def _is_verified_full_text_source_depth(source_depth: str) -> bool:
+    """Return True only when source_depth positively asserts verified full text."""
+    lower = source_depth.strip().lower()
+    return (
+        lower.startswith("full-text")
+        and "abstract-only" not in lower
+        and "not retrieved" not in lower
+    )
+
+
 def _check_source_depth_and_anchors(
     row: Mapping[str, Any], rid: str
 ) -> list[HygieneViolation]:
     violations: list[HygieneViolation] = []
     source_depth = str(row.get("source_depth", "")).strip()
 
-    if rid in UPGRADED_FULLTEXT_IDS and "full-text" not in source_depth.lower():
+    if rid in UPGRADED_FULLTEXT_IDS and not _is_verified_full_text_source_depth(source_depth):
         violations.append(
             HygieneViolation(
                 rule="stale_abstract_only_source_depth",
@@ -441,6 +451,42 @@ def _check_capability_summary_totals(
     return expected_eval, expected_capped, violations
 
 
+def _check_single_row_capability(
+    rid: str,
+    row: Mapping[str, Any],
+    cap: Mapping[str, Any],
+) -> tuple[int, int, list[HygieneViolation]]:
+    row_violations: list[HygieneViolation] = []
+    expected_status = (
+        CAPABILITY_EVALUABLE_STATUS if bool(cap.get("evaluable")) else CAPABILITY_CAPPED_STATUS
+    )
+    actual_status = str(row.get(_FIELD_CAPABILITY_STATUS, "")).strip()
+    is_eval = int(actual_status == CAPABILITY_EVALUABLE_STATUS)
+    is_capped = int(actual_status == CAPABILITY_CAPPED_STATUS)
+
+    if actual_status != expected_status:
+        row_violations.append(
+            HygieneViolation(
+                rule=_RULE_CAPABILITY_MISMATCH,
+                record_id=rid,
+                field=_FIELD_CAPABILITY_STATUS,
+                detail=f"Expected {expected_status!r} from capability_summary, got {actual_status!r}",
+            )
+        )
+    expected_fn = str(cap.get("operator_function") or OPERATOR_NONE)
+    actual_fn = str(row.get(_FIELD_CAPABILITY_OP_FN, "")).strip() or OPERATOR_NONE
+    if actual_fn != expected_fn:
+        row_violations.append(
+            HygieneViolation(
+                rule=_RULE_CAPABILITY_MISMATCH,
+                record_id=rid,
+                field=_FIELD_CAPABILITY_OP_FN,
+                detail=f"Expected operator {expected_fn!r}, got {actual_fn!r}",
+            )
+        )
+    return is_eval, is_capped, row_violations
+
+
 def _check_capability_parity(
     rows: Sequence[Mapping[str, Any]],
     capability_summary: Mapping[str, Any],
@@ -470,34 +516,10 @@ def _check_capability_parity(
         cap = cap_by_id.get(rid)
         if cap is None:
             continue
-        expected_status = (
-            CAPABILITY_EVALUABLE_STATUS if bool(cap.get("evaluable")) else CAPABILITY_CAPPED_STATUS
-        )
-        actual_status = str(row.get(_FIELD_CAPABILITY_STATUS, "")).strip()
-        if actual_status == CAPABILITY_EVALUABLE_STATUS:
-            actual_eval += 1
-        elif actual_status == CAPABILITY_CAPPED_STATUS:
-            actual_capped += 1
-        if actual_status != expected_status:
-            violations.append(
-                HygieneViolation(
-                    rule=_RULE_CAPABILITY_MISMATCH,
-                    record_id=rid,
-                    field=_FIELD_CAPABILITY_STATUS,
-                    detail=f"Expected {expected_status!r} from capability_summary, got {actual_status!r}",
-                )
-            )
-        expected_fn = str(cap.get("operator_function") or OPERATOR_NONE)
-        actual_fn = str(row.get(_FIELD_CAPABILITY_OP_FN, "")).strip() or OPERATOR_NONE
-        if actual_fn != expected_fn:
-            violations.append(
-                HygieneViolation(
-                    rule=_RULE_CAPABILITY_MISMATCH,
-                    record_id=rid,
-                    field=_FIELD_CAPABILITY_OP_FN,
-                    detail=f"Expected operator {expected_fn!r}, got {actual_fn!r}",
-                )
-            )
+        inc_eval, inc_capped, row_viols = _check_single_row_capability(rid, row, cap)
+        actual_eval += inc_eval
+        actual_capped += inc_capped
+        violations.extend(row_viols)
 
     if actual_eval != expected_eval or actual_capped != expected_capped:
         violations.append(
