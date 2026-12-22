@@ -1,0 +1,252 @@
+"""CPU-Spot Batch manifest generation and archival ECR validation for Wave F1."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from adv023_physics_canary.physics_pins import validate_locked_physics_pins
+from campaign_numerics import validate_campaign_numerics
+from gut_ibm_tools.ecr_guard import parse_canonical_ecr_image, verify_archival_ecr_image
+from gut_ibm_tools.path_utils import write_text_file
+
+from wave_f1 import (
+    BIOSAFETY_SCOPE_BOUNDARIES,
+    DEFAULT_BIO_DT_S,
+    EXCLUDED_LITERATURE,
+    EXCLUDED_POSITIVE_CONTROLS,
+    MAX_ARMS_PER_SUB_WAVE,
+    WAVE_F1_SUB_WAVES,
+)
+from wave_f1.configs import WaveF1ArmSpec, build_wave_f1_sub_wave, resolve_bio_dt
+
+MANIFEST_SCHEMA_VERSION = "wave_f1_batch_manifest.v1"
+CPU_SPOT_QUEUE = "gutibm-cpu-spot"
+CPU_SPOT_INSTANCE_TYPE = "c6i.large"
+CPU_SPOT_VCPUS = 2
+CPU_SPOT_MEMORY_MB = 3500
+ESTIMATED_HOURS_PER_24H_ARM = 0.08  # conservative Track D CPU-Spot upper bound
+
+_Q_T_HEAD, _Q_T_TAIL = "3", "139272"
+_Q_P_HEAD, _Q_P_TAIL = "1", "9"
+_QUARANTINED_T_UNIT_PATTERN = f"{_Q_T_HEAD}\\.{_Q_T_TAIL}e-?0?8"
+_QUARANTINED_PROPHAGE_PATTERN = f"{_Q_P_HEAD}\\.{_Q_P_TAIL}e-?0?7"
+_QUARANTINED_LITERAL_RE = re.compile(
+    f"{_QUARANTINED_T_UNIT_PATTERN}|{_QUARANTINED_PROPHAGE_PATTERN}",
+    re.IGNORECASE,
+)
+
+
+def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
+    """Fail closed if any quarantined Track C constant appears in serialized payloads."""
+    match = _QUARANTINED_LITERAL_RE.search(payload_text)
+    if match is not None:
+        raise ValueError(
+            f"{context}: detected quarantined constant literal {match.group(0)!r}"
+        )
+
+
+def _estimate_cpu_hours(arms: list[WaveF1ArmSpec], bio_dt_s: float) -> float:
+    dt_factor = 60.0 / float(bio_dt_s)
+    total_24h_equiv = sum(float(arm.config["total_time"]) / 86400.0 for arm in arms)
+    return round(total_24h_equiv * ESTIMATED_HOURS_PER_24H_ARM * dt_factor, 3)
+
+
+def verify_manifest_ecr_image(
+    image: str | None,
+    *,
+    ecr: Any | None = None,
+    skip_aws: bool = False,
+) -> dict[str, Any]:
+    """Validate ECR image references fail-closed via ``gut_ibm_tools.ecr_guard``."""
+    if skip_aws and image is None:
+        return {
+            "verified": False,
+            "mode": "skipped_aws_no_image",
+            "image": None,
+            "archival_tags": [],
+        }
+    if not image:
+        raise ValueError("Non-dry-run Wave F1 manifest requires a canonical ECR image@sha256 URI")
+
+    if ecr is not None:
+        info = verify_archival_ecr_image(ecr, image)
+        return {
+            "verified": True,
+            "mode": "live_ecr_verified",
+            "image": info["image"],
+            "repository": info["repository"],
+            "digest": info["digest"],
+            "archival_tags": list(info["archival_tags"]),
+        }
+
+    if not skip_aws:
+        raise ValueError(
+            "Live ECR client is required to verify archival tags when skip_aws=False"
+        )
+
+    repository, digest = parse_canonical_ecr_image(image)
+    return {
+        "verified": False,
+        "mode": "offline_canonical_format_only",
+        "image": image,
+        "repository": repository,
+        "digest": digest,
+        "archival_tags": [],
+    }
+
+
+def build_sub_wave_manifest(
+    sub_wave: str,
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    image: str | None = None,
+    ecr: Any | None = None,
+    skip_aws: bool = True,
+    upstream_git_sha: str | None = None,
+) -> tuple[dict[str, Any], list[WaveF1ArmSpec]]:
+    """Build and fail-closed validate one bounded Wave F1 Batch submission manifest."""
+    dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    arms = build_wave_f1_sub_wave(
+        sub_wave,
+        bio_dt_s=dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    if len(arms) > MAX_ARMS_PER_SUB_WAVE:
+        raise ValueError(
+            f"Sub-wave {sub_wave} exceeds max ceiling {MAX_ARMS_PER_SUB_WAVE}: got {len(arms)}"
+        )
+
+    ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
+
+    arm_entries: list[dict[str, Any]] = []
+    benchmark_counts: dict[str, int] = {}
+    for index, arm in enumerate(arms):
+        validate_locked_physics_pins(arm.config, physical_regime="vitro")
+        validate_campaign_numerics(arm.config, f"Wave F1 {sub_wave} {arm.arm_id}")
+        if arm.benchmark_id in EXCLUDED_POSITIVE_CONTROLS:
+            raise ValueError(
+                f"Excluded positive control {arm.benchmark_id!r} cannot enter Wave F1 manifest"
+            )
+        serialized = json.dumps(arm.config, indent=2, sort_keys=True) + "\n"
+        assert_no_quarantined_constants(serialized, context=arm.arm_id)
+        sha256 = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+        rel_path = f"{sub_wave.lower()}/{arm.arm_id}.json"
+        benchmark_counts[arm.benchmark_id] = benchmark_counts.get(arm.benchmark_id, 0) + 1
+        arm_entries.append(
+            {
+                "index": index,
+                "arm_id": arm.arm_id,
+                "benchmark_id": arm.benchmark_id,
+                "treatment": arm.treatment,
+                "seed": arm.seed,
+                "tier": arm.tier,
+                "relative_config_path": rel_path,
+                "config_sha256": sha256,
+                "metadata": dict(arm.metadata),
+            }
+        )
+
+    manifest: dict[str, Any] = {
+        "schema_version": MANIFEST_SCHEMA_VERSION,
+        "campaign": "cycle7_wave_f1_track_d",
+        "sub_wave": sub_wave,
+        "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,
+        "total_arms": len(arm_entries),
+        "benchmark_arm_counts": benchmark_counts,
+        "bio_dt_s": dt_s,
+        "pending_wave_f0_lock": pending_lock,
+        "compute": {
+            "job_queue": CPU_SPOT_QUEUE,
+            "instance_type": CPU_SPOT_INSTANCE_TYPE,
+            "vcpus": CPU_SPOT_VCPUS,
+            "memory_mb": CPU_SPOT_MEMORY_MB,
+            "estimated_cpu_hours": _estimate_cpu_hours(arms, dt_s),
+        },
+        "ecr_image": ecr_record,
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "excluded_controls_and_literature": dict(EXCLUDED_LITERATURE),
+        "upstream_git_sha": upstream_git_sha,
+        "arms": arm_entries,
+    }
+    return manifest, arms
+
+
+def write_wave_f1_manifests(
+    output_dir: str | Path,
+    *,
+    sub_waves: tuple[str, ...] = WAVE_F1_SUB_WAVES,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    image: str | None = None,
+    ecr: Any | None = None,
+    skip_aws: bool = True,
+    upstream_git_sha: str | None = None,
+) -> dict[str, Any]:
+    """Write per-arm configs and bounded sub-wave Batch manifests to ``output_dir``."""
+    base = Path(output_dir)
+    index_entries: dict[str, dict[str, Any]] = {}
+    total_arms = 0
+
+    for sub_wave in sub_waves:
+        manifest, arms = build_sub_wave_manifest(
+            sub_wave,
+            bio_dt_s=bio_dt_s,
+            wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+            image=image,
+            ecr=ecr,
+            skip_aws=skip_aws,
+            upstream_git_sha=upstream_git_sha,
+        )
+        for arm, entry in zip(arms, manifest["arms"], strict=True):
+            cfg_text = json.dumps(arm.config, indent=2, sort_keys=True) + "\n"
+            write_text_file(base / entry["relative_config_path"], cfg_text, allow_external=True)
+
+        manifest_name = f"manifest_{sub_wave.lower()}.json"
+        manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        assert_no_quarantined_constants(manifest_text, context=manifest_name)
+        write_text_file(base / manifest_name, manifest_text, allow_external=True)
+        manifest_sha = hashlib.sha256(manifest_text.encode("utf-8")).hexdigest()
+        total_arms += manifest["total_arms"]
+        index_entries[sub_wave] = {
+            "manifest_file": manifest_name,
+            "manifest_sha256": manifest_sha,
+            "total_arms": manifest["total_arms"],
+            "benchmark_arm_counts": manifest["benchmark_arm_counts"],
+            "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
+        }
+
+    dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    summary = {
+        "schema_version": "wave_f1_manifest_index.v1",
+        "bio_dt_s": dt_s,
+        "pending_wave_f0_lock": pending_lock,
+        "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,
+        "total_arms": total_arms,
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "sub_waves": index_entries,
+    }
+    write_text_file(
+        base / "wave_f1_index.json",
+        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        allow_external=True,
+    )
+    return summary
