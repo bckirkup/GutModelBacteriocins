@@ -3157,6 +3157,49 @@ bool apply_layer3_region_option_b_field(Layer3RegionConfig& rc,
   return false;
 }
 
+std::vector<Int> parse_cohousing_host_row(std::string_view key,
+                                          std::string_view host_tok) {
+  std::vector<Int> host_ids;
+  std::stringstream id_ss(trim_config(host_tok));
+  std::string id_tok;
+  while (std::getline(id_ss, id_tok, ',')) {
+    const std::string t = trim_config(id_tok);
+    if (t.empty()) {
+      throw ConfigError("empty entry in layer3.cohousing_initial_host_strains");
+    }
+    const Int sid = parse_config_int(key, t);
+    if (sid < 0) {
+      throw ConfigError(
+          "layer3.cohousing_initial_host_strains indices must be >= 0");
+    }
+    host_ids.push_back(sid);
+  }
+  if (host_ids.empty()) {
+    throw ConfigError(
+        "layer3.cohousing_initial_host_strains host entry cannot be empty");
+  }
+  return host_ids;
+}
+
+std::vector<std::vector<Int>> parse_cohousing_host_strains_text(
+    std::string_view key, const std::string& val) {
+  std::vector<std::vector<Int>> rows;
+  const std::string trimmed = trim_config(val);
+  if (trimmed.empty()) {
+    return rows;
+  }
+  if (trimmed.back() == ';') {
+    throw ConfigError(
+        "layer3.cohousing_initial_host_strains host entry cannot be empty");
+  }
+  std::stringstream host_ss(trimmed);
+  std::string host_tok;
+  while (std::getline(host_ss, host_tok, ';')) {
+    rows.push_back(parse_cohousing_host_row(key, host_tok));
+  }
+  return rows;
+}
+
 bool apply_layer3_option_b_key(Layer3Config& c,
                                std::string_view key,
                                std::string_view sub,
@@ -3409,6 +3452,15 @@ bool apply_layer3_option_b_key(Layer3Config& c,
   }
   if (sub == "coprophagy_bolus_cells") {
     c.coprophagy_bolus_cells = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "cohousing_n_hosts") {
+    c.cohousing_n_hosts = parse_positive_config_int(key, val);
+    return true;
+  }
+  if (sub == "cohousing_initial_host_strains") {
+    c.cohousing_initial_host_strains =
+        parse_cohousing_host_strains_text(key, val);
     return true;
   }
   if (sub == "prophage_inducible_hazard_per_s") {

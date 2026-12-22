@@ -66,10 +66,13 @@ struct ChainLedger {
   Int mutation_conversions = 0;
   Real colicin_release_lyses_mucosal = 0.0;
   Real colicin_release_lyses_luminal = 0.0;
+  Real coprophagy_ingested_cells = 0.0;
+  Real coprophagy_exported_cells = 0.0;
 
   [[nodiscard]] Real expected_stocks() const {
     return initial_cells + mucosal_births + luminal_births +
-           mucosal_exit_upscale + luminal_immigrations - stool_exports -
+           mucosal_exit_upscale + luminal_immigrations +
+           coprophagy_ingested_cells - stool_exports -
            luminal_deaths - mucosal_deaths - purged;
   }
 };
@@ -255,6 +258,23 @@ class ColonicChain {
   [[nodiscard]] bool stool_ledger_consistent() const;
   [[nodiscard]] RegionPhenotypeCensus region_phenotype_census(Int i) const;
 
+  // Multi-host co-housing coprophagy & telemetry hooks.
+  [[nodiscard]] const std::vector<std::pair<Int, Real>>&
+  last_step_stool_by_strain() const noexcept {
+    return last_step_stool_by_strain_;
+  }
+  void inject_coprophagy_cells(Int strain_id, const StrainSpecV2* donor_spec,
+                               Real count);
+  void record_coprophagy_export(Real count);
+  [[nodiscard]] const SimulationConfig& config() const { return *cfg_; }
+  [[nodiscard]] const HapcEvent& last_hapc() const noexcept {
+    return last_hapc_;
+  }
+  [[nodiscard]] static const char* timeseries_header() noexcept;
+  [[nodiscard]] static const char* strain_timeseries_header() noexcept;
+  void emit_timeseries_row(std::ofstream& out) const;
+  void emit_strain_timeseries_rows(std::ofstream& out) const;
+
   // Checkpoint I/O (requires GUTIBM_HDF5).
   void write_checkpoint(const std::filesystem::path& path) const;
 
@@ -303,8 +323,6 @@ class ColonicChain {
   void sync_from_ecology_v2();
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
-  void emit_timeseries_row(std::ofstream& out) const;
-  void emit_strain_timeseries_rows(std::ofstream& out) const;
   void write_provenance(const std::string& path) const;
   void terminate(TerminationCause cause, std::string detail);
 
@@ -324,6 +342,7 @@ class ColonicChain {
   HapcEvent last_hapc_;
 
   std::unique_ptr<ColicinEcologyEngine> ecology_v2_;
+  std::vector<std::pair<Int, Real>> last_step_stool_by_strain_;
   ChainLedger ledger_;
   StoolFluxCompartment stool_;
   std::array<Real, kRegionCount> last_mean_mu_{};

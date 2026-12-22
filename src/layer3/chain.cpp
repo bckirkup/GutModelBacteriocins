@@ -828,6 +828,49 @@ void ColonicChain::validate_config() const {
   if (cfg_->initial_strains.empty()) {
     throw ConfigError("layer3 requires at least one initial_strains entry");
   }
+  if (c.cohousing_n_hosts < 1) {
+    throw ConfigError("layer3.cohousing_n_hosts must be >= 1");
+  }
+  if (!std::isfinite(c.coprophagy_transfer_rate_per_day) ||
+      c.coprophagy_transfer_rate_per_day < 0.0) {
+    throw ConfigError(
+        "layer3.coprophagy_transfer_rate_per_day must be finite and >= 0");
+  }
+  if (!std::isfinite(c.coprophagy_bolus_cells) ||
+      c.coprophagy_bolus_cells <= 0.0) {
+    throw ConfigError(
+        "layer3.coprophagy_bolus_cells must be finite and > 0");
+  }
+  if (!c.cohousing_initial_host_strains.empty()) {
+    if (c.cohousing_initial_host_strains.size() !=
+        static_cast<size_t>(c.cohousing_n_hosts)) {
+      throw ConfigError(
+          "layer3.cohousing_initial_host_strains length must equal "
+          "layer3.cohousing_n_hosts");
+    }
+    const auto n_strains = static_cast<Int>(cfg_->initial_strains.size());
+    for (size_t h = 0; h < c.cohousing_initial_host_strains.size(); ++h) {
+      const auto& host_strains = c.cohousing_initial_host_strains[h];
+      if (host_strains.empty()) {
+        throw ConfigError(
+            "layer3.cohousing_initial_host_strains entries must be non-empty");
+      }
+      for (size_t j = 0; j < host_strains.size(); ++j) {
+        const Int sid = host_strains[j];
+        if (sid < 0 || sid >= n_strains) {
+          throw ConfigError(
+              "layer3.cohousing_initial_host_strains index out of range");
+        }
+        for (size_t k = 0; k < j; ++k) {
+          if (host_strains[k] == sid) {
+            throw ConfigError(
+                "layer3.cohousing_initial_host_strains contains duplicate "
+                "strain index for host");
+          }
+        }
+      }
+    }
+  }
   validate_option_b_layer3_config(*cfg_, regions_cfg_);
   validate_interfaces_v2_config(*cfg_, regions_cfg_);
   validate_ecology_v2_config(*cfg_);
@@ -1170,6 +1213,24 @@ void ColonicChain::init(const SimulationConfig& cfg) {
   resolve_common_config(cfg);
   const Layer3Config& c = cfg.layer3;
 
+  std::vector<Agent> active_lumen_exemplars;
+  bool has_zero_count_strain = false;
+  bool has_pos_count_strain = false;
+  for (const auto& src : cfg.initial_strains) {
+    if (src.count > 0) has_pos_count_strain = true;
+    else has_zero_count_strain = true;
+  }
+  if (has_pos_count_strain && has_zero_count_strain) {
+    for (size_t s = 0; s < cfg.initial_strains.size(); ++s) {
+      if (cfg.initial_strains[s].count > 0 && s < strain_exemplars_.size()) {
+        active_lumen_exemplars.push_back(strain_exemplars_[s]);
+      }
+    }
+  }
+  const std::vector<Agent>& lumen_seed_set =
+      active_lumen_exemplars.empty() ? strain_exemplars_
+                                     : active_lumen_exemplars;
+
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto i = static_cast<size_t>(r);
     RegionState& rs = regions_[i];
@@ -1180,10 +1241,11 @@ void ColonicChain::init(const SimulationConfig& cfg) {
     rs.segment = std::make_unique<MucusSegment>();
     rs.segment->init(rcfg);
     wire_region(r);
-    rs.lumen.init(regions_cfg_[i], strain_exemplars_, c.lumen_seed_cells);
+    rs.lumen.init(regions_cfg_[i], lumen_seed_set, c.lumen_seed_cells);
   }
 
   stool_.clear();
+  last_step_stool_by_strain_.clear();
   ecology_v2_.reset();
   if (c.ecology_v2_enabled) {
     ecology_v2_ = std::make_unique<ColicinEcologyEngine>();
@@ -1481,13 +1543,17 @@ void ColonicChain::step_luminal_phase(Real dt) {
     if (r == kRegionCount - 1) {
       ledger_.stool_exports += out * surv;
       stool_.window_end_s = time_ + dt;
+      std::map<Int, Real> step_stool_map;
       for (const auto& [lin_id, pair] : plans[u_r].outflow) {
         const Real exported = pair.first * surv;
         if (exported <= 0.0) continue;
         const auto strain_id =
             static_cast<Int>(resolve_strain_index(pair.second));
         stool_.add_export(lin_id, strain_id, exported, time_ + dt);
+        step_stool_map[strain_id] += exported;
       }
+      last_step_stool_by_strain_.assign(step_stool_map.begin(),
+                                        step_stool_map.end());
     }
   }
 
@@ -1542,6 +1608,8 @@ void ColonicChain::sync_from_ecology_v2() {
   ledger_.mutation_conversions = el.mutation_conversions;
   ledger_.colicin_release_lyses_mucosal = el.colicin_release_lyses_mucosal;
   ledger_.colicin_release_lyses_luminal = el.colicin_release_lyses_luminal;
+  ledger_.coprophagy_ingested_cells = el.coprophagy_ingested_cells;
+  ledger_.coprophagy_exported_cells = el.coprophagy_exported_cells;
 
   const Agent base_ex =
       strain_exemplars_.empty() ? Agent{} : strain_exemplars_.front();
@@ -1561,6 +1629,7 @@ void ColonicChain::sync_from_ecology_v2() {
 
 void ColonicChain::step(Real dt) {
   if (termination_cause_ != TerminationCause::IncompleteUnknown) return;
+  last_step_stool_by_strain_.clear();
 
   if (cfg_->layer3.stool_window_s > 0.0 &&
       time_ - stool_.window_start_s >= cfg_->layer3.stool_window_s - 1.0e-9) {
@@ -1570,8 +1639,9 @@ void ColonicChain::step(Real dt) {
   if (ecology_v2_ != nullptr) {
     const Layer3Config& c = cfg_->layer3;
     ecology_v2_->step(dt, order_);
+    last_step_stool_by_strain_ = ecology_v2_->last_step_stool_by_strain();
     stool_.window_end_s = time_ + dt;
-    for (const auto& [sid, exported] : ecology_v2_->last_step_stool_by_strain()) {
+    for (const auto& [sid, exported] : last_step_stool_by_strain_) {
       if (exported <= 0.0) continue;
       const TagID lid = kSeedMarker | static_cast<TagID>(sid + 1);
       stool_.add_export(lid, sid, exported, time_ + dt);
@@ -1636,6 +1706,43 @@ void ColonicChain::step_macro() {
       break;
     }
   }
+}
+
+void ColonicChain::inject_coprophagy_cells(Int strain_id,
+                                           const StrainSpecV2* donor_spec,
+                                           Real count) {
+  if (count <= 0.0 || !std::isfinite(count)) return;
+  if (ecology_v2_ != nullptr) {
+    const StrainSpecV2* spec = donor_spec;
+    if (spec == nullptr) {
+      spec = ecology_v2_->find_strain(strain_id);
+    }
+    if (spec == nullptr) {
+      throw ConfigError(
+          "inject_coprophagy_cells requires valid donor StrainSpecV2");
+    }
+    ecology_v2_->inject_coprophagy_cells(*spec, count);
+    sync_from_ecology_v2();
+    return;
+  }
+  if (strain_id < 0 ||
+      static_cast<size_t>(strain_id) >= strain_exemplars_.size()) {
+    throw ConfigError("inject_coprophagy_cells strain_id out of range");
+  }
+  regions_[0].lumen.add_strain_cells(
+      strain_exemplars_[static_cast<size_t>(strain_id)], count);
+  ledger_.coprophagy_ingested_cells += count;
+}
+
+void ColonicChain::record_coprophagy_export(Real count) {
+  if (count <= 0.0 || !std::isfinite(count)) return;
+  if (ecology_v2_ != nullptr) {
+    ecology_v2_->record_coprophagy_export(count);
+    ledger_.coprophagy_exported_cells =
+        ecology_v2_->ledger().coprophagy_exported_cells;
+    return;
+  }
+  ledger_.coprophagy_exported_cells += count;
 }
 
 void ColonicChain::permute_region_order_for_testing(

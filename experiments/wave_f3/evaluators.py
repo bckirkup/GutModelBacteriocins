@@ -17,6 +17,7 @@ or logit-transformed bootstrap estimators strictly bounded inside ``[0, 1]``
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import math
@@ -531,14 +532,52 @@ def evaluate_stool_lineage_checkpoints(
     }
 
 
+def _read_final_cage_summary(csv_path: str | Path) -> dict[str, float | int]:
+    """Read final-step cage-level telemetry from a MultiHostCageDriver cage_timeseries.csv."""
+    p = validate_input_path(str(csv_path))
+    last_row: dict[str, str] | None = None
+    with p.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            last_row = row
+    if last_row is None:
+        raise ValueError(f"Empty cage_timeseries.csv: {p}")
+    ledger_ok = int(float(last_row["cage_ledger_ok"]))
+    if ledger_ok != 1:
+        raise ValueError(f"Cage ledger closure failed in {p}: cage_ledger_ok={ledger_ok}")
+    return {
+        "cage_c_frac": float(last_row["cage_c_frac"]),
+        "cage_csr_coexistence": int(float(last_row["cage_csr_coexistence"])),
+        "cage_coprophagy_events_cum": int(float(last_row["cage_coprophagy_events_cum"])),
+        "n_hosts": int(float(last_row["n_hosts"])),
+    }
+
+
 def _evaluate_col07_transparent(
     rec: Mapping[str, Any],
     *,
     n_bootstrap: int = 2000,
     seed: int = 20280304,
 ) -> dict[str, Any]:
-    """Transparent COL-07 day-84 C-strain evaluation with bounded [0, 1] CIs."""
-    day84_c_fracs = np.asarray(rec["day84_c_fractions"], dtype=float)
+    """Evaluate coupled multi-host COL-07 cages (day-84 C-strain & C-S-R coexistence)."""
+    coex_flags: list[int] | None = None
+    copro_events: list[int] | None = None
+    n_hosts_per_cage = int(rec.get("n_hosts_per_cage", 3))
+
+    if "cage_timeseries_paths" in rec:
+        summaries = [_read_final_cage_summary(p) for p in rec["cage_timeseries_paths"]]
+        day84_c_fracs = np.asarray([float(s["cage_c_frac"]) for s in summaries], dtype=float)
+        coex_flags = [int(s["cage_csr_coexistence"]) for s in summaries]
+        copro_events = [int(s["cage_coprophagy_events_cum"]) for s in summaries]
+        if summaries:
+            n_hosts_per_cage = int(summaries[0]["n_hosts"])
+    else:
+        day84_c_fracs = np.asarray(rec["day84_c_fractions"], dtype=float)
+        if "cage_csr_coexistence_flags" in rec:
+            coex_flags = [int(v) for v in rec["cage_csr_coexistence_flags"]]
+        if "coprophagy_events_per_cage" in rec:
+            copro_events = [int(v) for v in rec["coprophagy_events_per_cage"]]
+
     threshold = float(rec.get("persistence_threshold", 0.05))
     persisted = int(np.sum(day84_c_fracs >= threshold))
     n_cohorts = int(day84_c_fracs.size)
@@ -547,14 +586,15 @@ def _evaluate_col07_transparent(
     clopper = clopper_pearson_interval(persisted, n_cohorts)
     logit_ci = logit_bootstrap_ci(day84_c_fracs, n_bootstrap=n_bootstrap, seed=seed)
 
-    return {
-        "partition": BENCHMARK_PARTITION_SPECS["COL-07"]["partition"],
-        "cohousing_coupling_implemented": False,
-        "eligible_for_exit_gate": False,
-        "evaluation_status": (
-            "DIAGNOSTIC_INDEPENDENT_MOUSE_APPROXIMATION_PENDING_COHOUSED_CAGE_ENGINE"
-        ),
+    spec = BENCHMARK_PARTITION_SPECS["COL-07"]
+    out: dict[str, Any] = {
+        "partition": spec["partition"],
+        "source_depth": spec["source_depth"],
+        "cohousing_coupling_implemented": bool(spec["cohousing_coupling_implemented"]),
+        "eligible_for_exit_gate": "COL-07" in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
+        "evaluation_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
         "n_cohorts": n_cohorts,
+        "n_hosts_per_cage": n_hosts_per_cage,
         "day84_c_persisted_count": persisted,
         "persistence_threshold": threshold,
         "persistence_rate_wilson": wilson,
@@ -563,11 +603,20 @@ def _evaluate_col07_transparent(
         "colb_negative_control_status": EXCLUDED_LITERATURE["WS2A-ColB-FepA"],
         "transparent_failure_disclosure": bool(persisted == 0),
         "transparent_cohousing_disclosure": (
-            "Independent-mouse approximation only; excluded from held-out co-housing exit-gate "
-            "counts until multi-host coprophagy cage coupling is implemented in colicin_ecology.cpp."
+            "Coupled multi-host fecal-oral coprophagy cage engine active (MultiHostCageDriver); "
+            "promoted to active held-out exit-gate benchmark while transparently retaining "
+            "source_depth='Abstract-Only (Paywalled)' for Kirkup & Riley 2004 Nature."
         ),
-        "scored_valid": False,
+        "scored_valid": bool(n_cohorts > 0 and np.all(np.isfinite(day84_c_fracs))),
     }
+    if coex_flags is not None and len(coex_flags) == n_cohorts:
+        k_coex = int(sum(1 for v in coex_flags if v > 0))
+        out["cage_csr_coexistence_count"] = k_coex
+        out["cage_csr_coexistence_wilson"] = wilson_score_interval(k_coex, n_cohorts)
+    if copro_events is not None:
+        out["coprophagy_events_total"] = int(sum(copro_events))
+        out["coprophagy_events_per_cage"] = copro_events
+    return out
 
 
 def evaluate_pillar4_longitudinal_and_kin(
@@ -921,6 +970,19 @@ def _load_and_validate_arm_prelaunch(
             raise ValueError(
                 f"Arm {arm_entry['arm_id']} prophage_recalibration_status="
                 f"{l3.get('prophage_recalibration_status')!r} is not calibrated post-Wave F0"
+            )
+
+    cohousing_n_hosts = int(l3.get("cohousing_n_hosts", 1))
+    if cohousing_n_hosts < 1:
+        raise ValueError(
+            f"Arm {arm_entry['arm_id']} cohousing_n_hosts={cohousing_n_hosts} must be >= 1"
+        )
+    if cohousing_n_hosts > 1:
+        host_strains = l3.get("cohousing_initial_host_strains")
+        if host_strains is not None and len(host_strains) != cohousing_n_hosts:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} cohousing_initial_host_strains length "
+                f"({len(host_strains)}) != cohousing_n_hosts ({cohousing_n_hosts})"
             )
 
     return WaveF3ArmSpec(

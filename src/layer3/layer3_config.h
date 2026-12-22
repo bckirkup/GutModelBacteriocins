@@ -434,6 +434,11 @@ struct Layer3Config {
   Real coprophagy_transfer_rate_per_day = 0.0;
   Real coprophagy_bolus_cells = 1.0e5;
 
+  // Multi-host co-housing cage coupling (COL-07: Kirkup & Riley 2004).
+  // Default cohousing_n_hosts = 1 preserves exact single-host behavior.
+  Int cohousing_n_hosts = 1;
+  std::vector<std::vector<Int>> cohousing_initial_host_strains;
+
   // C1-04: Strictly decoupled prophage induction hook (ADV-044).
   // Defaults to 0.0 /s; non-zero values must be explicitly JSON-injected
   // together with a valid prophage_recalibration_status tag.

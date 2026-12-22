@@ -169,6 +169,14 @@ bool same_output_destination(const std::string& a, const std::string& b) {
 
 }  // namespace
 
+const char* ColonicChain::timeseries_header() noexcept {
+  return kTimeseriesHeader;
+}
+
+const char* ColonicChain::strain_timeseries_header() noexcept {
+  return kStrainTimeseriesHeader;
+}
+
 void ColonicChain::emit_timeseries_row(std::ofstream& out) const {
   const Real stocks_now = stocks();
   const Real expected = ledger_.expected_stocks();
@@ -594,6 +602,11 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << ",\n";
   out << "    \"colicin_enabled\": " << (c.colicin_enabled ? "true" : "false")
       << ",\n";
+  out << "    \"cohousing_n_hosts\": " << c.cohousing_n_hosts << ",\n";
+  out << "    \"coprophagy_transfer_rate_per_day\": "
+      << c.coprophagy_transfer_rate_per_day << ",\n";
+  out << "    \"coprophagy_bolus_cells\": " << c.coprophagy_bolus_cells
+      << ",\n";
   out << "    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
     const Layer3RegionConfig& rc = regions_cfg_[static_cast<size_t>(r)];
@@ -976,6 +989,10 @@ void ColonicChain::write_checkpoint(const std::filesystem::path& path) const {
                      ledger_.colicin_release_lyses_mucosal);
     write_scalar_f64(fg.f, "/ledger/colicin_release_lyses_luminal",
                      ledger_.colicin_release_lyses_luminal);
+    write_scalar_f64(fg.f, "/ledger/coprophagy_ingested_cells",
+                     ledger_.coprophagy_ingested_cells);
+    write_scalar_f64(fg.f, "/ledger/coprophagy_exported_cells",
+                     ledger_.coprophagy_exported_cells);
 
     write_stool_group(fg.f, stool_);
 
@@ -1100,6 +1117,10 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
         read_scalar_f64_opt(fg.f, "/ledger/colicin_release_lyses_mucosal", 0.0);
     ledger_.colicin_release_lyses_luminal =
         read_scalar_f64_opt(fg.f, "/ledger/colicin_release_lyses_luminal", 0.0);
+    ledger_.coprophagy_ingested_cells =
+        read_scalar_f64_opt(fg.f, "/ledger/coprophagy_ingested_cells", 0.0);
+    ledger_.coprophagy_exported_cells =
+        read_scalar_f64_opt(fg.f, "/ledger/coprophagy_exported_cells", 0.0);
   }
 
   if (!has_v4_stool) {

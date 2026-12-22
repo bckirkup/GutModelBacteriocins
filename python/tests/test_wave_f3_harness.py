@@ -5,7 +5,7 @@ Covers:
    per-benchmark cost/SOS/guild overrides (per_benchmark_cost_override_prohibited).
 2. Matched 3-parameter demographic-null parity (identical host presets & seeds,
    colicin_enabled=False, guild_partition_alpha=0.0).
-3. Bounded <=150-arm sub-wave ceilings (F3a: 103, F3b: 143, F3c: 128),
+3. Bounded <=150-arm sub-wave ceilings (F3a: 91, F3b: 131, F3c: 128),
    bio_dt <= 60.0 s, campaign_numerics validation, and biosafety_scope_boundaries.
 4. Provenance gating (--patch-table-v2, --t-unit-artifact CALIBRATED_POST_WAVE_F1,
    --dry-run-fixture NOT_FOR_PRODUCTION), ecr_guard archival/digest rejections,
@@ -50,7 +50,12 @@ from wave_f3 import (
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
+    COL07_COHOUSING_N_HOSTS,
+    COL07_COPROPHAGY_BOLUS_CELLS,
+    COL07_COPROPHAGY_RATE_PER_DAY,
+    COL07_INITIAL_HOST_STRAINS,
     DEMOGRAPHIC_NULL_PARAMS,
+    ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
     FROZEN_GLOBAL_MECHANISTIC_PARAMS,
     TRAIN_CALIBRATION_BENCHMARKS,
     assert_demographic_null_parity,
@@ -211,8 +216,8 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
     f3b = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
     f3c = build_f3c_global_sensitivity_configs(prov, bio_dt_s=60.0, n_lhs_draws=64)
 
-    assert len(f3a) == 103
-    assert len(f3b) == 143
+    assert len(f3a) == 91
+    assert len(f3b) == 131
     assert len(f3c) == 128
     for arms in (f3a, f3b, f3c):
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
@@ -237,7 +242,7 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
     assert_no_per_benchmark_overrides(f3a)
     assert_no_per_benchmark_overrides(f3b)
 
-    # Matched demographic-null parity: 103 null arms match 103 F3a mechanistic arms 1:1
+    # Matched demographic-null parity: 91 null arms match 91 F3a mechanistic arms 1:1
     null_arms = [a for a in f3b if a.model_variant == "demographic_null"]
     assert len(null_arms) == len(f3a)
     assert_demographic_null_parity(f3a, null_arms)
@@ -537,12 +542,13 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     # Stool v4 HDF5 export ran cleanly on LONG-01
     assert report["pillar4_longitudinal_and_kin"]["LONG-01"]["stool_export"]["n_samples"] == 4
 
-    # COL-07 is reported transparently as independent-mouse diagnostic and excluded from exit gate
+    # COL-07 is graduated to coupled 3-mouse co-housed cages and active in held-out exit gate
     col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
-    assert col07["cohousing_coupling_implemented"] is False
-    assert col07["eligible_for_exit_gate"] is False
-    assert col07["scored_valid"] is False
-    assert "COL-07" not in report["exit_gate"]["scored_valid_heldout_ids"]
+    assert col07["cohousing_coupling_implemented"] is True
+    assert col07["eligible_for_exit_gate"] is True
+    assert col07["scored_valid"] is True
+    assert col07["source_depth"] == "Abstract-Only (Paywalled)"
+    assert "COL-07" in report["exit_gate"]["scored_valid_heldout_ids"]
 
     # Cycle 8 exit gate satisfied: >= 16 held-out targets & >= 4 demographic-null wins
     assert report["exit_gate"]["scored_valid_heldout_count"] >= 16
@@ -555,11 +561,10 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     with pytest.raises(ValueError, match="Excluded negative control"):
         evaluate_wave_f3_suite(bad_inputs, n_bootstrap=200)
 
-    # Train, upstream-quarantined, COL-07, and unknown IDs must fail closed in exit-gate inputs
+    # Train, upstream-quarantined, and unknown IDs must fail closed in exit-gate inputs
     for forbidden_id, pattern in [
         ("LONG-07", "Train or upstream-quarantined"),
         ("WS2A-v2-BtuB-Titration", "Train or upstream-quarantined"),
-        ("COL-07", "Diagnostic-only benchmark"),
         ("UNKNOWN-99", "ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"),
     ]:
         bad_add = copy.deepcopy(suite_inputs)
@@ -937,3 +942,99 @@ def test_sobol_jansen_skips_degenerate_zero_variance_bootstrap_resamples() -> No
     assert res["n_bootstrap_valid"] + res["n_bootstrap_skipped_degenerate"] == 200
     assert math.isfinite(res["parameters"]["p1"]["S1"])
     assert math.isfinite(res["parameters"]["p2"]["ST"])
+# ---------------------------------------------------------------------------
+# 8. COL-07 Multi-Host Co-Housing Cage Graduation Tests
+# ---------------------------------------------------------------------------
+
+
+def test_col07_graduated_to_six_coupled_cages_with_matched_nulls() -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    f3a = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    f3b = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
+
+    col07_spec = BENCHMARK_PARTITION_SPECS["COL-07"]
+    assert "COL-07" in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS
+    assert col07_spec["cohousing_coupling_implemented"] is True
+    assert col07_spec["excluded_from_heldout_pass_count"] is False
+    assert col07_spec["partition"] == "held_out_frozen_validation"
+    assert col07_spec["source_depth"] == "Abstract-Only (Paywalled)"
+
+    mech_col07 = [a for a in f3a if a.benchmark_id == "COL-07"]
+    null_col07 = [a for a in f3b if a.benchmark_id == "COL-07"]
+    assert len(mech_col07) == 6
+    assert len(null_col07) == 6
+
+    expected_strains = [list(row) for row in COL07_INITIAL_HOST_STRAINS]
+    for m_arm, n_arm in zip(mech_col07, null_col07, strict=True):
+        assert m_arm.seed == n_arm.seed
+        assert m_arm.host_preset == "murine_strep_spf"
+        assert m_arm.partition == "held_out_frozen_validation"
+        assert m_arm.metadata["cohousing_coupling_implemented"] is True
+        assert m_arm.metadata["source_depth"] == "Abstract-Only (Paywalled)"
+
+        m_l3 = m_arm.config["layer3"]
+        n_l3 = n_arm.config["layer3"]
+        assert m_l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert n_l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert m_l3["cohousing_initial_host_strains"] == expected_strains
+        assert n_l3["cohousing_initial_host_strains"] == expected_strains
+        assert m_l3["coprophagy_transfer_rate_per_day"] == pytest.approx(COL07_COPROPHAGY_RATE_PER_DAY)
+        assert n_l3["coprophagy_transfer_rate_per_day"] == pytest.approx(COL07_COPROPHAGY_RATE_PER_DAY)
+        assert m_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
+        assert n_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
+        assert m_l3["colicin_enabled"] is True
+        assert n_l3["colicin_enabled"] is False
+        assert m_l3["per_benchmark_cost_override_prohibited"] is True
+
+    # Non-COL-07 single-host arms must omit cohousing_n_hosts for backward compatibility
+    single_host_arms = [a for a in f3a if a.benchmark_id != "COL-07"]
+    assert all("cohousing_n_hosts" not in a.config["layer3"] for a in single_host_arms)
+
+
+def test_col07_evaluator_reads_cage_timeseries_csv_and_counts_null_wins(
+    tmp_path: Path,
+) -> None:
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+    cage_paths: list[str] = []
+    c_fracs = [0.22, 0.31, 0.18, 0.27, 0.09, 0.15]
+    for idx, cf in enumerate(c_fracs):
+        p = tmp_path / f"col07_c{idx:02d}_cage_timeseries.csv"
+        row = (
+            f"120960,7257600,84,3,2,{830600 + idx * 10 + 2},1e8,"
+            f"2e7,3e7,5e7,0.2,0.3,0.5,5e8,1e7,1e7,"
+            f"3e8,{cf * 3e8},1e8,{(1.0 - cf) * 2e8},"
+            f"{cf},0.33,{max(0.0, 0.67 - cf)},1,3e7,3e7,{15 + idx},1\n"
+        )
+        p.write_text(header + row, encoding="utf-8")
+        cage_paths.append(str(p))
+
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["pillar4"]["COL-07"] = {
+        "cage_timeseries_paths": cage_paths,
+        "persistence_threshold": 0.05,
+    }
+    suite_inputs["paired_null_errors"]["COL-07"] = {
+        "mechanistic_errors": [0.06, 0.05, 0.07, 0.06, 0.08, 0.05],
+        "null_errors": [0.45, 0.48, 0.42, 0.50, 0.46, 0.44],
+    }
+
+    report = evaluate_wave_f3_suite(suite_inputs, n_bootstrap=300, seed=101)
+    col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert col07["scored_valid"] is True
+    assert col07["n_cohorts"] == 6
+    assert col07["n_hosts_per_cage"] == 3
+    assert col07["day84_c_persisted_count"] == 6
+    assert col07["cage_csr_coexistence_count"] == 6
+    assert col07["coprophagy_events_total"] == sum(15 + i for i in range(6))
+    assert col07["source_depth"] == "Abstract-Only (Paywalled)"
+    assert "COL-07" in report["exit_gate"]["scored_valid_heldout_ids"]
+    assert "COL-07" in report["exit_gate"]["heldout_null_win_ids"]

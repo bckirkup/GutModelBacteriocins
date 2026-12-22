@@ -19,6 +19,7 @@
 #ifdef GUTIBM_HDF5
 
 #include "chain.h"
+#include "cohousing_cage.h"
 #include "error.h"
 #include "h5_util.h"
 #include "input_parser.h"
@@ -291,6 +292,95 @@ void verify_strict_json_arm_parse(const std::filesystem::path& tmp) {
         "strict_json_parse: nested layer3.purge and initial_strains bound cleanly");
 }
 
+
+void run_wave_f3_col07_cohousing_smoke(const std::filesystem::path& tmp,
+                                       bool demographic_null,
+                                       const std::string& tag) {
+  const auto json_path = tmp / (tag + "_config.json");
+  const auto ck_path = tmp / (tag + "_final_v4.h5");
+  const auto ts_path = tmp / (tag + "_timeseries.csv");
+  const auto st_path = tmp / (tag + "_strain_timeseries.csv");
+  const auto pv_path = tmp / (tag + "_provenance.json");
+
+  std::ofstream out(json_path);
+  out << "{\n"
+      << "  \"seed\": 830600,\n"
+      << "  \"bio_dt\": 60.0,\n"
+      << "  \"total_time\": 7200.0,\n"
+      << "  \"closure.enforce_reaction_clip\": true,\n"
+      << "  \"layer3\": {\n"
+      << "    \"enabled\": true,\n"
+      << "    \"host_preset\": \"murine_strep_spf\",\n"
+      << "    \"interfaces_v2_mode\": true,\n"
+      << "    \"coupling_mode\": \"sparse_microcolony_occupancy\",\n"
+      << "    \"mucosal_ph_mode\": \"juxtamucosal_hco3_buffered\",\n"
+      << "    \"n_patches_per_region\": 32,\n"
+      << "    \"lumen_seed_cells\": 1e8,\n"
+      << "    \"ecological_macro_dt_s\": 3600.0,\n"
+      << "    \"stool_window_s\": 3600.0,\n"
+      << "    \"summary_interval_steps\": 30,\n"
+      << "    \"checkpoint_final\": true,\n"
+      << "    \"checkpoint_file\": \"" << ck_path.string() << "\",\n"
+      << "    \"timeseries_file\": \"" << ts_path.string() << "\",\n"
+      << "    \"strain_timeseries_file\": \"" << st_path.string() << "\",\n"
+      << "    \"provenance_file\": \"" << pv_path.string() << "\",\n"
+      << "    \"ecology_v2_enabled\": true,\n"
+      << "    \"per_benchmark_cost_override_prohibited\": true,\n"
+      << "    \"colicin_enabled\": " << (demographic_null ? "false" : "true") << ",\n"
+      << "    \"eco_env_stoch_enabled\": true,\n"
+      << "    \"guild_partition_alpha\": " << (demographic_null ? "0.0" : "0.80") << ",\n"
+      << "    \"eco_env_sigma_guild\": " << (demographic_null ? "0.0" : "0.40") << ",\n"
+      << "    \"eco_immigration_enabled\": false,\n"
+      << "    \"eco_mutation_enabled\": false,\n"
+      << "    \"t_unit_patch_mol_m3\": 2.5e-8,\n"
+      << "    \"t_unit_recalibration_status\": \"CALIBRATED_POST_WAVE_F1\",\n"
+      << "    \"prophage_inducible_hazard_per_s\": 0.0,\n"
+      << "    \"prophage_recalibration_status\": \"CALIBRATED_POST_WAVE_F0\",\n"
+      << "    \"cohousing_n_hosts\": 3,\n"
+      << "    \"cohousing_initial_host_strains\": [[0], [2], [1]],\n"
+      << "    \"coprophagy_transfer_rate_per_day\": 0.2,\n"
+      << "    \"coprophagy_bolus_cells\": 6e6\n"
+      << "  },\n"
+      << "  \"initial_strains\": [\n"
+      << "    {\"type\": 0, \"name\": \"ColE2_Producer_C\", \"phenotype\": \"" << (demographic_null ? "S" : "C") << "\", \"target_receptor\": \"BtuB\", \"is_immune\": " << (demographic_null ? "false" : "true") << ", \"toxin_affinity\": " << (demographic_null ? "1.0" : "0.0") << ", \"sos_lysis_enabled\": " << (demographic_null ? "false" : "true") << ", \"is_lysogen\": false, \"guild_id\": 0, \"count\": 120, \"phylogroup\": \"A\"},\n"
+      << "    {\"type\": 1, \"name\": \"ColE2_Sensitive_S\", \"phenotype\": \"S\", \"target_receptor\": \"BtuB\", \"is_immune\": false, \"toxin_affinity\": 1.0, \"sos_lysis_enabled\": false, \"is_lysogen\": false, \"guild_id\": 0, \"count\": 120, \"phylogroup\": \"A\"},\n"
+      << "    {\"type\": 2, \"name\": \"ColE2_Resistant_R\", \"phenotype\": \"R\", \"target_receptor\": \"BtuB\", \"is_immune\": false, \"toxin_affinity\": 0.0, \"sos_lysis_enabled\": false, \"is_lysogen\": false, \"guild_id\": 0, \"count\": 120, \"phylogroup\": \"A\"}\n"
+      << "  ]\n"
+      << "}\n";
+  out.close();
+
+  const SimulationConfig parsed = InputParser::parse(json_path.string());
+  check(parsed.layer3.cohousing_n_hosts == 3 &&
+            parsed.layer3.cohousing_initial_host_strains.size() == 3 &&
+            std::fabs(parsed.layer3.coprophagy_transfer_rate_per_day - 0.2) < 1.0e-12 &&
+            std::fabs(parsed.layer3.coprophagy_bolus_cells - 6.0e6) < 1.0e-6,
+        tag + ": coupled COL-07 JSON parses cleanly under strict InputParser");
+
+  MultiHostCageDriver cage;
+  cage.init(parsed);
+  const int cause = cage.run();
+  check(cause == static_cast<int>(to_underlying(TerminationCause::HorizonReached)),
+        tag + ": coupled COL-07 3-mouse cage reached horizon cleanly at bio_dt=60s");
+  check(cage.cage_ledger_rel_err() <= 1.0e-12,
+        tag + ": coupled COL-07 cage_ledger_rel_err <= 1e-12");
+
+  if (demographic_null) {
+    double tox_deaths = 0.0;
+    for (size_t h = 0; h < cage.n_hosts(); ++h) {
+      tox_deaths += cage.host(h).ledger().mucosal_toxin_deaths +
+                    cage.host(h).ledger().luminal_toxin_deaths;
+    }
+    check(tox_deaths == 0.0,
+          tag + ": coupled COL-07 demographic-null cage records zero toxin deaths");
+  }
+
+  verify_v4_stool_hdf5(ck_path, tag);
+  const auto cage_ts_path =
+      MultiHostCageDriver::derive_cage_timeseries_path(ts_path.string());
+  check(std::filesystem::exists(cage_ts_path),
+        tag + ": cage_timeseries.csv emitted alongside aggregate & host CSVs");
+}
+
 }  // namespace
 
 int main() {
@@ -299,6 +389,8 @@ int main() {
   verify_strict_json_arm_parse(tmp);
   run_wave_f3_smoke_arm(tmp, false, "wave_f3_mechanistic");
   run_wave_f3_smoke_arm(tmp, true, "wave_f3_demographic_null");
+  run_wave_f3_col07_cohousing_smoke(tmp, false, "wave_f3_col07_cage_mech");
+  run_wave_f3_col07_cohousing_smoke(tmp, true, "wave_f3_col07_cage_null");
   std::filesystem::remove_all(tmp);
 
   if (g_failures > 0) {

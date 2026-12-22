@@ -321,7 +321,9 @@ def build_calibration_provenance(
 def _estimate_cpu_hours(arms: list[WaveF3ArmSpec], bio_dt_s: float) -> float:
     dt_factor = 60.0 / float(bio_dt_s)
     total_180d_equiv = sum(
-        float(arm.config["total_time"]) / (180.0 * 86400.0) for arm in arms
+        (float(arm.config["total_time"]) / (180.0 * 86400.0))
+        * float(max(1, int(arm.config.get("layer3", {}).get("cohousing_n_hosts", 1))))
+        for arm in arms
     )
     return round(total_180d_equiv * ESTIMATED_HOURS_PER_180D_ARM * dt_factor, 3)
 

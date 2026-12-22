@@ -1287,6 +1287,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "layer3.k_micro_per_mm2", "layer3.cecum_k_micro_per_mm2",
       "layer3.transverse_k_micro_per_mm2", "layer3.descending_k_micro_per_mm2",
       "layer3.guild_id_by_strain",
+      "layer3.cohousing_initial_host_strains",
       "type",         "count",
       "mu_max",          "can_utilize_carbon2", "growth_rate_multiplier", "plasmids", "conjugative", "cdi_type",
       "cdi_immunity", "receptor_expression", "receptor_genotype", "receptors",
@@ -1930,6 +1931,44 @@ void test_strain_and_array_keys() {
            "C1-07 initial_strains Track C fields key-order invariant");
   }
 
+  {
+    auto parse_str = [&](const std::string& s) {
+      {
+        std::ofstream out(path);
+        out << s;
+      }
+      SimulationConfig parsed = InputParser::parse(path);
+      std::remove(path.c_str());
+      return parsed;
+    };
+    const std::string coh_a = R"({
+      "layer3": {
+        "cohousing_n_hosts": 3,
+        "cohousing_initial_host_strains": [[0], [2], [1]],
+        "coprophagy_transfer_rate_per_day": 0.2,
+        "coprophagy_bolus_cells": 6.0e6
+      }
+    })";
+    const std::string coh_b = R"({
+      "layer3": {
+        "coprophagy_bolus_cells": 6.0e6,
+        "coprophagy_transfer_rate_per_day": 0.2,
+        "cohousing_initial_host_strains": [[0], [2], [1]],
+        "cohousing_n_hosts": 3
+      }
+    })";
+    const SimulationConfig ca = parse_str(coh_a);
+    const SimulationConfig cb = parse_str(coh_b);
+    expect(ca.layer3.cohousing_n_hosts == 3 && cb.layer3.cohousing_n_hosts == 3,
+           "cohousing_n_hosts key-order invariant");
+    expect(ca.layer3.cohousing_initial_host_strains.size() == 3 &&
+               ca.layer3.cohousing_initial_host_strains ==
+                   cb.layer3.cohousing_initial_host_strains &&
+               ca.layer3.cohousing_initial_host_strains[0] == std::vector<Int>{0} &&
+               ca.layer3.cohousing_initial_host_strains[1] == std::vector<Int>{2} &&
+               ca.layer3.cohousing_initial_host_strains[2] == std::vector<Int>{1},
+           "cohousing_initial_host_strains JSON array round-trip & key-order invariant");
+  }
   std::cout << "  test_strain_and_array_keys: checked strain + array keys\n";
 }
 

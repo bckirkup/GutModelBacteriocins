@@ -207,6 +207,8 @@ struct EcologyLedgerV2 {
   Int mutation_conversions = 0;
   Real colicin_release_lyses_mucosal = 0.0;
   Real colicin_release_lyses_luminal = 0.0;
+  Real coprophagy_ingested_cells = 0.0;
+  Real coprophagy_exported_cells = 0.0;
 
   [[nodiscard]] Real total_mucosal_deaths() const noexcept {
     return mucosal_toxin_deaths + mucosal_sos_deaths +
@@ -221,7 +223,8 @@ struct EcologyLedgerV2 {
 
   [[nodiscard]] Real expected_stocks() const noexcept {
     return initial_cells + mucosal_births + luminal_births +
-           mucosal_exit_upscale + luminal_immigrations - stool_exports -
+           mucosal_exit_upscale + luminal_immigrations +
+           coprophagy_ingested_cells - stool_exports -
            total_luminal_deaths() - total_mucosal_deaths() - purged;
   }
 };
@@ -251,6 +254,11 @@ class ColicinEcologyEngine {
 
   // Legacy one-time luminal flush conserving purged cells in ledger.
   Real apply_legacy_purge(Real fraction);
+
+  // Multi-host co-housing fecal-oral coprophagy hooks (mass-conserving).
+  void inject_coprophagy_cells(const StrainSpecV2& donor_spec, Real count);
+  void record_coprophagy_export(Real count) noexcept;
+  [[nodiscard]] const StrainSpecV2* find_strain(Int strain_id) const noexcept;
 
   [[nodiscard]] Real stocks() const noexcept;
   [[nodiscard]] Real ledger_rel_err() const noexcept;
