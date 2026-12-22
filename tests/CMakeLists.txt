@@ -301,6 +301,7 @@ if(GUTIBM_USE_HDF5)
   gutibm_add_test(layer3_checkpoint_v4_stool test_layer3_checkpoint_v4_stool.cpp LABELS "integration;hdf5")
   gutibm_add_test(wave_f3_e2e_smoke test_wave_f3_e2e_smoke.cpp LABELS "integration;hdf5")
   gutibm_add_test(f0_2_deterministic_restart test_f0_2_deterministic_restart.cpp LABELS "integration;hdf5")
+  gutibm_add_test(layer2_lean_snapshot_e2e test_layer2_lean_snapshot_e2e.cpp LABELS "integration;hdf5")
 
   if(GUTIBM_USE_MPI)
     set(fork_checkpoint_path "${CMAKE_CURRENT_BINARY_DIR}/cross_rank_fork.h5")

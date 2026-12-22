@@ -17,6 +17,7 @@
 #include "patch_table.h"
 #include "path_utils.h"
 #include "segment.h"
+#include "segment_microscopy_io.h"
 #include "simulation.h"
 
 #ifdef GUTIBM_HDF5
@@ -735,6 +736,13 @@ int MucusSegment::run() {
   const Real dt = cfg_->time.bio_dt;
   Int last_ts_step = -1;
   Int last_lin_step = -1;
+  Int last_lean_step = -1;
+  const bool lean_snapshot_enabled = !c.lean_snapshot_file.empty();
+  LeanSnapshotOptions lean_opts;
+  lean_opts.z_barrier_um = c.lean_snapshot_z_barrier_um;
+  lean_opts.n_z_bins = c.lean_snapshot_n_z_bins;
+  lean_opts.patch_spacing_um = c.lean_snapshot_patch_spacing_um;
+  lean_opts.compression_level = c.lean_snapshot_compression_level;
 
   std::ofstream ts;
   if (!c.timeseries_file.empty()) {
@@ -762,6 +770,14 @@ int MucusSegment::run() {
     last_lin_step = step_count_;
   }
 
+  if (lean_snapshot_enabled) {
+    const bool initial_append = resumed_from_checkpoint_ || step_count_ > 0;
+    write_lean_microscopy_snapshot(
+        c.lean_snapshot_file, *this, static_cast<uint64_t>(step_count_),
+        time_, initial_append, lean_opts);
+    last_lean_step = step_count_;
+  }
+
   if (termination_cause_ == TerminationCause::HorizonReached &&
       time_ < cfg_->time.total_time) {
     termination_cause_ = TerminationCause::IncompleteUnknown;
@@ -781,6 +797,13 @@ int MucusSegment::run() {
         last_lin_step = step_count_;
       }
     }
+    if (lean_snapshot_enabled && c.lean_snapshot_interval_steps > 0 &&
+        step_count_ % c.lean_snapshot_interval_steps == 0) {
+      write_lean_microscopy_snapshot(
+          c.lean_snapshot_file, *this, static_cast<uint64_t>(step_count_),
+          time_, true, lean_opts);
+      last_lean_step = step_count_;
+    }
     if (!c.checkpoint_file.empty() && c.checkpoint_interval_steps > 0 &&
         step_count_ % c.checkpoint_interval_steps == 0) {
       write_checkpoint_now();
@@ -795,6 +818,11 @@ int MucusSegment::run() {
   }
   if (lin.is_open() && step_count_ != last_lin_step) {
     emit_lineage_rows(lin);
+  }
+  if (lean_snapshot_enabled && step_count_ != last_lean_step) {
+    write_lean_microscopy_snapshot(
+        c.lean_snapshot_file, *this, static_cast<uint64_t>(step_count_),
+        time_, true, lean_opts);
   }
   if (c.checkpoint_final && !c.checkpoint_file.empty()) {
     write_checkpoint_now();
@@ -1295,6 +1323,7 @@ void MucusSegment::init_from_checkpoint_group(
   const FileGuard guard{fid};
 
   read_state(fid, prefix);
+  resumed_from_checkpoint_ = true;
 #endif  // GUTIBM_HDF5
 }
 

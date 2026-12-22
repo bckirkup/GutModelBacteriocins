@@ -239,11 +239,11 @@ def _assemble_manifest_from_arms(
     }
     if sub_wave == WAVE_F2B_SUB_WAVE:
         manifest["off_sandbox_czi_psf_scope"] = dict(OFF_SANDBOX_CZI_PSF_SCOPE)
-        manifest["cpp_lean_snapshot_writer_wiring_required"] = True
+        manifest["cpp_lean_snapshot_writer_wiring_required"] = False
         manifest["cpp_lean_snapshot_writer_prerequisite"] = (
-            "src/main.cpp MucusSegment::run must be wired to invoke the C++ lean HDF5 "
-            "snapshot writer (src/layer2/segment_microscopy_io.cpp) before live F2b "
-            "AWS Batch execution."
+            "Completed: MucusSegment::init() validates layer2.lean_snapshot_* keys and "
+            "MucusSegment::run() invokes gutibm::write_lean_microscopy_snapshot() "
+            "(src/layer2/segment_microscopy_io.cpp) directly."
         )
 
     manifest_text = dumps_strict_json(manifest)

@@ -2980,6 +2980,42 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "checkpoint_file") { c.checkpoint_file = val; return true; }
   if (sub == "checkpoint_interval_steps") { c.checkpoint_interval_steps = parse_config_int(key, val); return true; }
   if (sub == "checkpoint_final") { c.checkpoint_final = parse_bool_config(val); return true; }
+  if (sub == "lean_snapshot_file") {
+    c.lean_snapshot_file = val;
+    return true;
+  }
+  if (sub == "lean_snapshot_interval_steps") {
+    const Int v = parse_config_int(key, val);
+    if (v < 0) {
+      throw ConfigError("layer2.lean_snapshot_interval_steps must be >= 0");
+    }
+    c.lean_snapshot_interval_steps = v;
+    return true;
+  }
+  if (sub == "lean_snapshot_z_barrier_um") {
+    c.lean_snapshot_z_barrier_um = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "lean_snapshot_n_z_bins") {
+    const Int v = parse_positive_config_int(key, val);
+    if (v > static_cast<Int>(std::numeric_limits<int>::max())) {
+      throw ConfigError("layer2.lean_snapshot_n_z_bins exceeds int range");
+    }
+    c.lean_snapshot_n_z_bins = static_cast<int>(v);
+    return true;
+  }
+  if (sub == "lean_snapshot_patch_spacing_um") {
+    c.lean_snapshot_patch_spacing_um = parse_positive_config_real(key, val);
+    return true;
+  }
+  if (sub == "lean_snapshot_compression_level") {
+    const Int v = parse_config_int(key, val);
+    if (v < 0 || v > 9) {
+      throw ConfigError("layer2.lean_snapshot_compression_level must be in [0, 9]");
+    }
+    c.lean_snapshot_compression_level = static_cast<int>(v);
+    return true;
+  }
   return apply_layer2_option_b_key(c, key, sub, val);
 }
 

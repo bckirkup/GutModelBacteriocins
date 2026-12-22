@@ -511,6 +511,7 @@ class MucusSegment {
 
   Real time_ = 0.0;
   Int step_count_ = 0;
+  bool resumed_from_checkpoint_ = false;
   // Pool-origin cell tags live above the patch ranges.
   TagID next_tag_ = 0;
   uint64_t next_packet_id_ = 0;

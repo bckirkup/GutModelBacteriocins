@@ -848,8 +848,14 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
     # Quarantine assertion self-check
     assert_no_quarantined_constants(pt_path.read_text(encoding="utf-8"), context="locked_table")
     _ = evaluate_f2a_patch_table(patch_table=pt_path)
-    f2b_manifest, _ = build_sub_wave_manifest(WAVE_F2B_SUB_WAVE, skip_aws=True)
-    assert f2b_manifest["cpp_lean_snapshot_writer_wiring_required"] is True
+    f2b_manifest, f2b_arms = build_sub_wave_manifest(WAVE_F2B_SUB_WAVE, skip_aws=True)
+    assert f2b_manifest["cpp_lean_snapshot_writer_wiring_required"] is False
+    for arm in f2b_arms:
+        l2 = arm.config["layer2"]
+        assert l2["lean_snapshot_file"] == f"out/{arm.arm_id}_lean_snapshot.h5"
+        assert l2["lean_snapshot_interval_steps"] == 60
+        assert l2["lean_snapshot_patch_spacing_um"] == pytest.approx(60.0)
+        assert arm.config["_wave_f2_layer2_spec"]["cpp_lean_snapshot_writer_wiring_required"] is False
 
 
 def test_strict_cpp_config_keys_across_all_sub_waves(tmp_path: Path) -> None:
@@ -868,6 +874,13 @@ def test_strict_cpp_config_keys_across_all_sub_waves(tmp_path: Path) -> None:
     bad_root["unexpected_root_meta"] = True
     with pytest.raises(ValueError, match="unsupported C\\+\\+ ConfigJson root key"):
         assert_strict_cpp_config_keys(bad_root, context="bad_root")
+
+    good_l2 = copy.deepcopy(build_wave_f2_sub_wave(WAVE_F2B_SUB_WAVE, bio_dt_s=15.0)[0].config)
+    assert good_l2["layer2"]["lean_snapshot_interval_steps"] == 240
+    good_l2["layer2"]["lean_snapshot_z_barrier_um"] = 100.0
+    good_l2["layer2"]["lean_snapshot_n_z_bins"] = 38
+    good_l2["layer2"]["lean_snapshot_compression_level"] = 6
+    assert_strict_cpp_config_keys(good_l2, context="good_l2_lean_snapshot")
 
     bad_l2 = copy.deepcopy(build_wave_f2_sub_wave(WAVE_F2B_SUB_WAVE)[0].config)
     bad_l2["layer2"]["lean_snapshot_schema"] = {"agent_record_bytes": 30}

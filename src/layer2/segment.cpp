@@ -460,6 +460,42 @@ void validate_layer2_live_physics_and_pulses(const Layer2Config& c) {
   }
 }
 
+void validate_layer2_lean_snapshot_config(const Layer2Config& c) {
+  if (c.lean_snapshot_interval_steps < 0) {
+    throw ConfigError("layer2.lean_snapshot_interval_steps must be >= 0");
+  }
+  if (!std::isfinite(c.lean_snapshot_z_barrier_um) ||
+      c.lean_snapshot_z_barrier_um <= 0.0) {
+    throw ConfigError(
+        "layer2.lean_snapshot_z_barrier_um must be finite and > 0");
+  }
+  if (c.lean_snapshot_n_z_bins <= 0) {
+    throw ConfigError("layer2.lean_snapshot_n_z_bins must be > 0");
+  }
+  if (!std::isfinite(c.lean_snapshot_patch_spacing_um) ||
+      c.lean_snapshot_patch_spacing_um <= 0.0) {
+    throw ConfigError(
+        "layer2.lean_snapshot_patch_spacing_um must be finite and > 0");
+  }
+  if (c.lean_snapshot_compression_level < 0 ||
+      c.lean_snapshot_compression_level > 9) {
+    throw ConfigError(
+        "layer2.lean_snapshot_compression_level must be in [0, 9]");
+  }
+  if (!c.lean_snapshot_file.empty()) {
+#ifndef GUTIBM_HDF5
+    throw ConfigError(
+        "layer2.lean_snapshot_file requires a GUTIBM_HDF5 build");
+#else
+    if (c.lean_snapshot_interval_steps <= 0) {
+      throw ConfigError(
+          "layer2.lean_snapshot_interval_steps must be > 0 when "
+          "layer2.lean_snapshot_file is set");
+    }
+#endif
+  }
+}
+
 void MucusSegment::validate_config() const {
   const Layer2Config& c = cfg_->layer2;
   if (c.n_patches <= 0) {
@@ -494,6 +530,7 @@ void MucusSegment::validate_config() const {
   }
   validate_layer2_live_physics_and_pulses(c);
   validate_layer2_option_b_config(c);
+  validate_layer2_lean_snapshot_config(c);
   if (c.audit.patch_index != -1 && !c.audit.patch_indices.empty()) {
     throw ConfigError(
         "layer2 cannot specify both audit.patch_index and audit.patch_indices");
@@ -777,6 +814,7 @@ void MucusSegment::init(const SimulationConfig& cfg) {
   pulse_events_.clear();
   time_ = 0.0;
   step_count_ = 0;
+  resumed_from_checkpoint_ = false;
   next_packet_id_ = 0;
   termination_cause_ = TerminationCause::IncompleteUnknown;
   termination_detail_.clear();

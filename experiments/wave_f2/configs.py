@@ -399,6 +399,12 @@ STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
         "timeseries_file",
         "provenance_file",
         "checkpoint_final",
+        "lean_snapshot_file",
+        "lean_snapshot_interval_steps",
+        "lean_snapshot_z_barrier_um",
+        "lean_snapshot_n_z_bins",
+        "lean_snapshot_patch_spacing_um",
+        "lean_snapshot_compression_level",
     }
 )
 
@@ -722,6 +728,9 @@ def build_f2b_spat_microscopy_configs(
                     "summary_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
                     "timeseries_file": f"out/{arm_id}_ts.csv",
                     "provenance_file": f"out/{arm_id}_prov.json",
+                    "lean_snapshot_file": f"out/{arm_id}_lean_snapshot.h5",
+                    "lean_snapshot_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
+                    "lean_snapshot_patch_spacing_um": 60.0,
                 },
                 "_wave_f2_layer2_spec": {
                     "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
@@ -734,11 +743,11 @@ def build_f2b_spat_microscopy_configs(
                         "snapshot_interval_s": SPAT_SNAPSHOT_INTERVAL_S,
                         "output_file": f"out/{arm_id}_lean_snapshot.h5",
                     },
-                    "cpp_lean_snapshot_writer_wiring_required": True,
+                    "cpp_lean_snapshot_writer_wiring_required": False,
                     "cpp_writer_prerequisite": (
-                        "src/main.cpp MucusSegment::run must invoke "
-                        "src/layer2/segment_microscopy_io.cpp lean HDF5 writer before live "
-                        "F2b AWS Batch submission."
+                        "Completed: MucusSegment::init() validates layer2.lean_snapshot_* "
+                        "keys and MucusSegment::run() invokes "
+                        "gutibm::write_lean_microscopy_snapshot() directly."
                     ),
                 },
                 "_off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),

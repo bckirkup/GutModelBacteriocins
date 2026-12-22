@@ -16,6 +16,8 @@ class PathValidationError(ValueError):
 
 
 _SAFE_PATH_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+_SAFE_INPUT_SEGMENT_RE = re.compile(r"^\.?[A-Za-z0-9_][A-Za-z0-9._@+=-]*$")
+_WINDOWS_DRIVE_ROOT_RE = re.compile(r"^[A-Za-z]:[\\/]$")
 _PARENT_TRAVERSAL_MSG = "path contains parent-directory traversal ('..')"
 
 
@@ -64,18 +66,53 @@ def _reject_symlink_in_world_writable_parent(path: Path, operation: str) -> None
         )
 
 
+def _sanitize_input_segment(segment: str) -> str:
+    """Allowlist a single input path component to break S6549 taint."""
+    if segment in {".", ".."}:
+        raise PathValidationError(_PARENT_TRAVERSAL_MSG)
+    if not _SAFE_INPUT_SEGMENT_RE.fullmatch(segment):
+        raise PathValidationError(f"unsafe path segment: {segment!r}")
+    return segment
+
+
+def _rebuild_trusted_input_path(candidate: Path) -> Path:
+    """Rebuild an input path from an untainted root plus allowlisted segments."""
+    if candidate.is_absolute():
+        anchor = candidate.anchor
+        if anchor == "/":
+            trusted = Path("/")
+        elif _WINDOWS_DRIVE_ROOT_RE.fullmatch(anchor):
+            trusted = Path(anchor)
+        else:
+            raise PathValidationError(f"unsupported path root: {anchor!r}")
+        segments = candidate.parts[1:]
+    else:
+        trusted = Path.cwd().resolve()
+        segments = candidate.parts
+
+    for segment in segments:
+        if segment != ".":
+            trusted = trusted / _sanitize_input_segment(segment)
+    return trusted
+
+
+def _validate_rebuilt_input_path(trusted: Path) -> Path:
+    if not trusted.exists():
+        raise PathValidationError(f"input file not found: {trusted}")
+
+    _reject_symlink_in_world_writable_parent(trusted, "read")
+
+    if not trusted.is_file():
+        raise PathValidationError(f"input path is not a regular file: {trusted}")
+
+    return trusted.resolve()
+
+
 def validate_input_path(path: str | Path) -> Path:
     """Validate a readable file path and return its canonical form."""
     candidate = validate_path_syntax(path)
-    if not candidate.exists():
-        raise PathValidationError(f"input file not found: {candidate}")
-
-    _reject_symlink_in_world_writable_parent(candidate, "read")
-
-    if not candidate.is_file():
-        raise PathValidationError(f"input path is not a regular file: {candidate}")
-
-    return candidate.resolve()
+    trusted = _rebuild_trusted_input_path(candidate)
+    return _validate_rebuilt_input_path(trusted)
 
 
 def validate_input_path_within(root: str | Path, path: str | Path) -> Path:
@@ -109,7 +146,7 @@ def validate_input_path_within(root: str | Path, path: str | Path) -> Path:
             f"declared path must name a file below trusted root: {resolved_root}"
         )
 
-    validated = validate_input_path(trusted)
+    validated = _validate_rebuilt_input_path(trusted)
     if not validated.is_relative_to(resolved_root):
         raise PathValidationError(
             f"declared path resolves outside trusted root: {resolved_root}"

@@ -645,7 +645,43 @@ void test_restart_preserves_live_audit_halt() {
   }
 }
 
+#else
+
+void test_non_hdf5_lean_snapshot_init_fails_closed() {
+  std::cout << "[test] NonHdf5LeanSnapshotInitFailsClosed\n";
+  SimulationConfig cfg = make_dualzone_live_option_b_config();
+  cfg.layer2.lean_snapshot_file = "non_hdf5_lean_snapshot.h5";
+  cfg.layer2.lean_snapshot_interval_steps = 2;
+  bool threw = false;
+  try {
+    MucusSegment seg;
+    seg.init(cfg);
+  } catch (const ConfigError&) {
+    threw = true;
+  }
+  check(threw,
+        "MucusSegment::init must throw ConfigError when lean_snapshot_file is "
+        "set in a non-HDF5 build");
+}
+
 #endif  // GUTIBM_HDF5
+
+void test_lean_snapshot_interval_validation() {
+  std::cout << "[test] LeanSnapshotIntervalValidation\n";
+  SimulationConfig cfg = make_dualzone_live_option_b_config();
+  cfg.layer2.lean_snapshot_file = "missing_interval_lean_snapshot.h5";
+  cfg.layer2.lean_snapshot_interval_steps = 0;
+  bool threw = false;
+  try {
+    MucusSegment seg;
+    seg.init(cfg);
+  } catch (const ConfigError&) {
+    threw = true;
+  }
+  check(threw,
+        "MucusSegment::init must throw ConfigError when lean_snapshot_file is "
+        "set with lean_snapshot_interval_steps == 0");
+}
 
 }  // namespace
 
@@ -659,9 +695,11 @@ int main() {
   test_live_checkpoint_preserves_continuing_trajectory_bit_exact();
   test_restart_preserves_live_audit_halt();
 #else
+  test_non_hdf5_lean_snapshot_init_fails_closed();
   std::cout << "[skip] WriteAndInspectLeanHDF5Snapshot (no GUTIBM_HDF5)\n";
   std::cout << "[skip] LiveSlotCheckpointRoundTrip (no GUTIBM_HDF5)\n";
 #endif
+  test_lean_snapshot_interval_validation();
   std::cout << "ALL segment_microscopy_io tests passed.\n";
   return 0;
 }

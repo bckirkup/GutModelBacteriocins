@@ -42,7 +42,7 @@ from gut_ibm_tools.forward_ops.lean_snapshot import (
     LATTICE_PATCH_DTYPE,
     score_lean_snapshot_spat08_spat09_spat03,
 )
-from gut_ibm_tools.path_utils import validate_input_path
+from gut_ibm_tools.path_utils import validate_input_path, validate_input_path_within
 
 from wave_f2 import (
     ALLOWED_BIO_DT_S,
@@ -387,7 +387,7 @@ def validate_f2_prelaunch(
             rel = entry.get("relative_config_path")
             if not isinstance(rel, str) or not rel:
                 raise ValueError(f"Manifest {sub_wave} {arm_id}: missing relative_config_path")
-            cfg_path = validate_input_path(Path(config_root) / rel)
+            cfg_path = validate_input_path_within(config_root, rel)
             raw_text = cfg_path.read_text(encoding="utf-8")
             assert_no_quarantined_constants(raw_text, context=arm_id)
             actual_sha = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()

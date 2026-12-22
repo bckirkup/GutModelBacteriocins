@@ -270,6 +270,14 @@ struct Layer2Config {
   Int checkpoint_interval_steps = 0;  // 0 = no periodic checkpoint
   bool checkpoint_final = false;      // write checkpoint at run end
 
+  // Opt-in lean microscopy HDF5 snapshots (empty / 0 = disabled by default).
+  std::string lean_snapshot_file;          // HDF5 snapshot path; empty disables
+  Int lean_snapshot_interval_steps = 0;    // 0 = disabled
+  Real lean_snapshot_z_barrier_um = 100.0;
+  int lean_snapshot_n_z_bins = 38;
+  Real lean_snapshot_patch_spacing_um = 75.0;
+  int lean_snapshot_compression_level = 6;
+
   [[nodiscard]] bool resolved_live_crypt_flow() const {
     return live_crypt_flow_for_crypt_patches || live_physics_mode == "inherit";
   }
