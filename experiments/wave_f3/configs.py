@@ -227,6 +227,8 @@ FROZEN_INVARIANT_LAYER3_KEYS: tuple[str, ...] = (
     "prophage_inducible_hazard_per_s",
 )
 
+_SOURCE_DEPTH_ABSTRACT_ONLY = "Abstract-Only (secondary/directional bound)"
+
 BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
     {
         "LONG-07": {
@@ -289,7 +291,7 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "partition": "held_out_frozen_validation",
             "pillar": "pillar3_transit_turnover",
             "host_preset": "5_host_comparative_suite",
-            "source_depth": "Abstract-Only (secondary/directional bound)",
+            "source_depth": _SOURCE_DEPTH_ABSTRACT_ONLY,
             "excluded_from_heldout_pass_count": False,
             "reference": "Barnes, Sidhu & Gordon 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
         },
@@ -305,7 +307,7 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "partition": "held_out_frozen_validation",
             "pillar": "pillar3_longitudinal",
             "host_preset": "human_mri_v2",
-            "source_depth": "Abstract-Only (secondary/directional bound)",
+            "source_depth": _SOURCE_DEPTH_ABSTRACT_ONLY,
             "excluded_from_heldout_pass_count": False,
             "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
         },
@@ -313,7 +315,7 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "partition": "held_out_frozen_validation",
             "pillar": "pillar3_longitudinal",
             "host_preset": "human_mri_v2",
-            "source_depth": "Abstract-Only (secondary/directional bound)",
+            "source_depth": _SOURCE_DEPTH_ABSTRACT_ONLY,
             "excluded_from_heldout_pass_count": False,
             "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
         },
@@ -337,7 +339,7 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "partition": "held_out_frozen_validation",
             "pillar": "pillar4_colicin_kinetics",
             "host_preset": "murine_conventional_spf",
-            "source_depth": "Abstract-Only (secondary/directional bound)",
+            "source_depth": _SOURCE_DEPTH_ABSTRACT_ONLY,
             "excluded_from_heldout_pass_count": False,
             "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
         },
@@ -353,7 +355,7 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "partition": "held_out_diagnostic_pending_cohousing_engine",
             "pillar": "pillar4_colicin_ecology",
             "host_preset": "murine_strep_spf",
-            "source_depth": "Abstract-Only (secondary/directional bound)",
+            "source_depth": _SOURCE_DEPTH_ABSTRACT_ONLY,
             "cohousing_coupling_implemented": False,
             "excluded_from_heldout_pass_count": True,
             "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
@@ -1217,11 +1219,11 @@ def assert_demographic_null_parity(
         l3 = null_arm.config.get("layer3", {})
         if l3.get("colicin_enabled") is not False:
             raise ValueError(f"Demographic-null arm {null_arm.arm_id} must disable colicin")
-        if float(l3.get("guild_partition_alpha", -1.0)) != 0.0:
+        if not math.isclose(float(l3.get("guild_partition_alpha", -1.0)), 0.0, abs_tol=1.0e-12):
             raise ValueError(
                 f"Demographic-null arm {null_arm.arm_id} must set guild_partition_alpha=0.0"
             )
-        if float(l3.get("eco_env_sigma_guild", -1.0)) != 0.0:
+        if not math.isclose(float(l3.get("eco_env_sigma_guild", -1.0)), 0.0, abs_tol=1.0e-12):
             raise ValueError(
                 f"Demographic-null arm {null_arm.arm_id} must set eco_env_sigma_guild=0.0"
             )

@@ -127,8 +127,8 @@ def wilson_score_interval(
     denom = 1.0 + z2 / float(n)
     center = (p_hat + z2 / (2.0 * float(n))) / denom
     half = (z * math.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * float(n))) / float(n))) / denom
-    ci_low = 0.0 if successes == 0.0 else max(0.0, center - half)
-    ci_high = 1.0 if successes == float(n) else min(1.0, center + half)
+    ci_low = 0.0 if successes <= 0.0 else max(0.0, center - half)
+    ci_high = 1.0 if successes >= float(n) else min(1.0, center + half)
     assert_ci_in_unit_interval(ci_low, ci_high, label="wilson")
     return {
         "method": "wilson",
@@ -202,7 +202,7 @@ def logit_bootstrap_ci(
         raise ValueError(f"alpha must be in (0, 1); got {alpha}")
 
     mean_est = float(np.mean(arr))
-    if arr.size == 1 or float(np.ptp(arr)) == 0.0:
+    if arr.size == 1 or math.isclose(float(np.ptp(arr)), 0.0, abs_tol=1.0e-15):
         ci_low = max(0.0, min(1.0, mean_est))
         ci_high = ci_low
         assert_ci_in_unit_interval(ci_low, ci_high, label="logit_bootstrap")
