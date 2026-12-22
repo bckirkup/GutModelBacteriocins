@@ -299,6 +299,7 @@ if(GUTIBM_USE_HDF5)
   gutibm_add_test(summary_events test_summary_events.cpp LABELS "integration;hdf5")
   gutibm_add_test(hdf5_graceful_shutdown test_hdf5_graceful_shutdown.cpp LABELS "integration;hdf5")
   gutibm_add_test(layer3_checkpoint_v4_stool test_layer3_checkpoint_v4_stool.cpp LABELS "integration;hdf5")
+  gutibm_add_test(wave_f3_e2e_smoke test_wave_f3_e2e_smoke.cpp LABELS "integration;hdf5")
   gutibm_add_test(f0_2_deterministic_restart test_f0_2_deterministic_restart.cpp LABELS "integration;hdf5")
 
   if(GUTIBM_USE_MPI)
