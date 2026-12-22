@@ -39,3 +39,5 @@ python3 experiments/wave_f4/orchestrate.py generate-f4b   --output-dir /tmp/wave
 # 5. Evaluate F4b Tier-2 confirmatory outputs & emit Layer-3 Track C hazard handoff
 python3 experiments/wave_f4/orchestrate.py evaluate-f4b   --arms-index /path/to/f4b_outputs_index.json   --manifest /tmp/wave_f4b_out/manifest_f4b_primary.json   --hazard-handoff-output /path/to/wave_f4b_prophage_hazard_handoff.json   --output /path/to/f4b_evaluation_report.json
 ```
+
+*Live lysogen retention is read from simulator `/agents/<step>` datasets (`has_inducible_prophage` / `has_prophage_immunity`, excluding `PhenoState::DEAD == 3`) or explicit `/summary/<step>/n_lysogens`, failing closed if absent; `evaluate-f4b` requires authoritative `--manifest` arm IDs for Tier-2 completeness.*
