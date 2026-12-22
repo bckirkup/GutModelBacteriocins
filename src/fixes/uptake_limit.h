@@ -58,6 +58,23 @@ GUTIBM_UPTAKE_HOST_DEVICE inline double effective_diffusivity(
   return retardation > 0.0 ? diff_coeff / retardation : diff_coeff;
 }
 
+// Relative + sub-attomole absolute tolerance for delivery funding shortfall
+// comparisons (shared between CPU and CUDA in lockstep). Per-cell nutrient
+// demands are ~1e-18 to 1e-14 mol/step; pro-rata funding reconstruction across
+// support voxels introduces ~1-100 ULP (~1e-15 * demand) rounding error on
+// unrationed agents. A 1e-12 relative guard suppresses 1-ULP false positives
+// while still flagging every genuinely rationed agent.
+constexpr double kDeliveryShortfallRelTol = 1.0e-12;
+constexpr double kDeliveryShortfallAbsTol = 1.0e-30;
+
+GUTIBM_UPTAKE_HOST_DEVICE inline bool delivery_funding_shortfall(
+    double demand, double funded) {
+  if (demand <= 0.0) return false;
+  const double tol = kDeliveryShortfallRelTol * demand
+      + kDeliveryShortfallAbsTol;
+  return (demand - funded) > tol;
+}
+
 }  // namespace uptake
 }  // namespace gutibm
 

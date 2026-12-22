@@ -405,14 +405,16 @@ __device__ void record_delivery_ledger_device(
   if (funding.maintenance_paid > 0.0) {
     atomicAdd(&ledger[0], funding.maintenance_paid);
   }
-  if (maint_demand > funding.maintenance_paid) {
+  if (uptake::delivery_funding_shortfall(
+          maint_demand, funding.maintenance_paid)) {
     atomicAdd(&ledger[1], maint_demand - funding.maintenance_paid);
     atomicAdd(&ledger[2], 1.0);
   }
   if (funding.growth_funded > 0.0) {
     atomicAdd(&ledger[3], funding.growth_funded);
   }
-  if (growth_demand > funding.growth_funded) {
+  if (uptake::delivery_funding_shortfall(
+          growth_demand, funding.growth_funded)) {
     atomicAdd(&ledger[4], growth_demand - funding.growth_funded);
     atomicAdd(&ledger[5], 1.0);
   }

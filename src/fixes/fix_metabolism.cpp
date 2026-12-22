@@ -193,7 +193,8 @@ void record_delivery_funding(
     Real maint_demand, const DeliveryFunding& funding) {
   chem.flux_accounting().add_maintenance(
       species_index, funding.maintenance_paid);
-  if (maint_demand > funding.maintenance_paid) {
+  if (uptake::delivery_funding_shortfall(
+          maint_demand, funding.maintenance_paid)) {
     chem.flux_accounting().add_maintenance_shortfall(
         species_index, maint_demand - funding.maintenance_paid);
     chem.flux_accounting().add_maintenance_limited_agents(
@@ -201,7 +202,8 @@ void record_delivery_funding(
   }
   chem.flux_accounting().add_agent_uptake(
       species_index, funding.growth_funded);
-  if (growth_demand > funding.growth_funded) {
+  if (uptake::delivery_funding_shortfall(
+          growth_demand, funding.growth_funded)) {
     chem.flux_accounting().add_uptake_shortfall(
         species_index, growth_demand - funding.growth_funded);
     chem.flux_accounting().add_uptake_limited(species_index, 1.0);
