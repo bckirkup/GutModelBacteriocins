@@ -757,7 +757,7 @@ def build_f2b_spat_microscopy_configs(
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "audit": {
-                        "patch_indices": list(live_audit_indices),
+                        "patch_indices": live_audit_indices.copy(),
                         "halt_on_exceed": False,
                     },
                     "summary_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
