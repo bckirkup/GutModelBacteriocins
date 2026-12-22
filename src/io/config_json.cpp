@@ -236,6 +236,22 @@ class JsonCursor {
     return out;
   }
 
+  std::vector<std::vector<Int>> parse_int_matrix() {
+    std::vector<std::vector<Int>> out;
+    if (!match('[')) throw ConfigError("expected JSON array of arrays");
+    skip_ws();
+    if (match(']')) return out;
+    while (true) {
+      out.push_back(parse_int_array());
+      skip_ws();
+      if (match(']')) break;
+      if (!match(',')) {
+        throw ConfigError("expected ',' in JSON array of arrays");
+      }
+    }
+    return out;
+  }
+
   std::vector<Real> parse_real_array() {
     std::vector<Real> out;
     if (!match('[')) throw ConfigError("expected JSON array");
@@ -930,6 +946,25 @@ void apply_json_scalar(SimulationConfig& cfg, const std::string& key, JsonCursor
     for (size_t i = 0; i < vals.size(); ++i) {
       if (i > 0) oss << ',';
       oss << vals[i];
+    }
+    if (!InputParser::apply_flat_key(cfg, key, oss.str())) {
+      InputParser::handle_unknown_config_key(key);
+    }
+    return;
+  }
+  if (key == "layer3.cohousing_initial_host_strains" && cursor.peek() == '[') {
+    const std::vector<std::vector<Int>> matrix = cursor.parse_int_matrix();
+    std::ostringstream oss;
+    for (size_t h = 0; h < matrix.size(); ++h) {
+      if (matrix[h].empty()) {
+        throw ConfigError(
+            "layer3.cohousing_initial_host_strains host entry cannot be empty");
+      }
+      if (h > 0) oss << ';';
+      for (size_t j = 0; j < matrix[h].size(); ++j) {
+        if (j > 0) oss << ',';
+        oss << matrix[h][j];
+      }
     }
     if (!InputParser::apply_flat_key(cfg, key, oss.str())) {
       InputParser::handle_unknown_config_key(key);

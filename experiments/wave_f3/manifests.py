@@ -34,6 +34,7 @@ from wave_f3 import (
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
+    DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     TRAIN_CALIBRATION_BENCHMARKS,
     CalibrationProvenance,
     WaveF3ArmSpec,
@@ -321,7 +322,9 @@ def build_calibration_provenance(
 def _estimate_cpu_hours(arms: list[WaveF3ArmSpec], bio_dt_s: float) -> float:
     dt_factor = 60.0 / float(bio_dt_s)
     total_180d_equiv = sum(
-        float(arm.config["total_time"]) / (180.0 * 86400.0) for arm in arms
+        (float(arm.config["total_time"]) / (180.0 * 86400.0))
+        * float(max(1, int(arm.config.get("layer3", {}).get("cohousing_n_hosts", 1))))
+        for arm in arms
     )
     return round(total_180d_equiv * ESTIMATED_HOURS_PER_180D_ARM * dt_factor, 3)
 
@@ -402,6 +405,7 @@ def build_sub_wave_manifest(
     ecr: Any | None = None,
     skip_aws: bool = True,
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
+    n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
 ) -> tuple[dict[str, Any], list[WaveF3ArmSpec]]:
@@ -412,6 +416,7 @@ def build_sub_wave_manifest(
         provenance,
         bio_dt_s=dt_s,
         n_lhs_draws=n_lhs_draws,
+        n_cohousing_draws=n_cohousing_draws,
         lhs_seed=lhs_seed,
     )
     if len(arms) > MAX_ARMS_PER_SUB_WAVE:
@@ -533,6 +538,7 @@ def write_wave_f3_manifests(
     ecr: Any | None = None,
     skip_aws: bool = True,
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
+    n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
 ) -> dict[str, Any]:
@@ -551,6 +557,7 @@ def write_wave_f3_manifests(
             ecr=ecr,
             skip_aws=skip_aws,
             n_lhs_draws=n_lhs_draws,
+            n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
             upstream_git_sha=upstream_git_sha,
         )

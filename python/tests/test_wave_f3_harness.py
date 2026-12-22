@@ -5,7 +5,7 @@ Covers:
    per-benchmark cost/SOS/guild overrides (per_benchmark_cost_override_prohibited).
 2. Matched 3-parameter demographic-null parity (identical host presets & seeds,
    colicin_enabled=False, guild_partition_alpha=0.0).
-3. Bounded <=150-arm sub-wave ceilings (F3a: 103, F3b: 143, F3c: 128),
+3. Bounded <=150-arm sub-wave ceilings (F3a: 91, F3b: 131, F3c: 146),
    bio_dt <= 60.0 s, campaign_numerics validation, and biosafety_scope_boundaries.
 4. Provenance gating (--patch-table-v2, --t-unit-artifact CALIBRATED_POST_WAVE_F1,
    --dry-run-fixture NOT_FOR_PRODUCTION), ecr_guard archival/digest rejections,
@@ -22,6 +22,7 @@ Covers:
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import sys
@@ -50,7 +51,14 @@ from wave_f3 import (
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
+    COL07_COHOUSING_N_HOSTS,
+    COL07_COPROPHAGY_BOLUS_CELLS,
+    COL07_COPROPHAGY_PELLET_HALFLIFE_H,
+    COL07_COPROPHAGY_RATE_PER_DAY,
+    COL07_INITIAL_HOST_STRAINS,
+    DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     DEMOGRAPHIC_NULL_PARAMS,
+    ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
     FROZEN_GLOBAL_MECHANISTIC_PARAMS,
     TRAIN_CALIBRATION_BENCHMARKS,
     assert_demographic_null_parity,
@@ -71,6 +79,7 @@ from wave_f3.evaluators import (
 from wave_f3.manifests import (
     assert_no_quarantined_constants,
     build_calibration_provenance,
+    dumps_strict_json,
     verify_manifest_ecr_image,
     write_wave_f3_manifests,
 )
@@ -211,9 +220,9 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
     f3b = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
     f3c = build_f3c_global_sensitivity_configs(prov, bio_dt_s=60.0, n_lhs_draws=64)
 
-    assert len(f3a) == 103
-    assert len(f3b) == 143
-    assert len(f3c) == 128
+    assert len(f3a) == 91
+    assert len(f3b) == 131
+    assert len(f3c) == 128 + DEFAULT_COHOUSING_SENSITIVITY_DRAWS == 146
     for arms in (f3a, f3b, f3c):
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
         for arm in arms:
@@ -224,7 +233,11 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
             validate_campaign_numerics(arm.config, campaign=f"wave_f3:{arm.sub_wave}")
 
     # Every F3c LHS parameter must map to an active C++ Layer-3 simulator field
-    for arm in f3c:
+    single_host_f3c = [a for a in f3c if a.metadata["regime"] != "col07_multihost_coupling"]
+    coupling_f3c = [a for a in f3c if a.metadata["regime"] == "col07_multihost_coupling"]
+    assert len(single_host_f3c) == 128
+    assert len(coupling_f3c) == DEFAULT_COHOUSING_SENSITIVITY_DRAWS == 18
+    for arm in single_host_f3c:
         assert arm.metadata["all_lhs_parameters_applied_to_simulator"] is True
         lhs_p = arm.metadata["lhs_parameters"]
         l3 = arm.config["layer3"]
@@ -232,12 +245,24 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
         assert l3["transverse_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
         assert l3["descending_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
         assert l3["eco_patch_shed_base_per_h"] == pytest.approx(lhs_p["eco_patch_shed_base_per_h"])
+    for arm in coupling_f3c:
+        assert arm.metadata["all_lhs_parameters_applied_to_simulator"] is True
+        lhs_p = arm.metadata["lhs_parameters"]
+        l3 = arm.config["layer3"]
+        assert l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert l3["coprophagy_transfer_rate_per_day"] == pytest.approx(
+            lhs_p["coprophagy_transfer_rate_per_day"]
+        )
+        assert l3["coprophagy_bolus_cells"] == pytest.approx(lhs_p["coprophagy_bolus_cells"])
+        assert l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            lhs_p["coprophagy_pellet_halflife_h"]
+        )
 
     # Anti-circularity: frozen mechanistic vector identical across all Train + Held-Out arms
     assert_no_per_benchmark_overrides(f3a)
     assert_no_per_benchmark_overrides(f3b)
 
-    # Matched demographic-null parity: 103 null arms match 103 F3a mechanistic arms 1:1
+    # Matched demographic-null parity: 91 null arms match 91 F3a mechanistic arms 1:1
     null_arms = [a for a in f3b if a.model_variant == "demographic_null"]
     assert len(null_arms) == len(f3a)
     assert_demographic_null_parity(f3a, null_arms)
@@ -482,7 +507,10 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
             },
             "COL-07": {
                 "day84_c_fractions": [0.0, 0.02, 0.08, 0.12, 0.18, 0.01],
-                "persistence_threshold": 0.05,
+                "cohousing_coupled_verified": True,
+                "n_hosts_per_cage": 3,
+                "cage_csr_coexistence_flags": [0, 1, 1, 1, 1, 1],
+                "coprophagy_events_per_cage": [14, 16, 15, 18, 17, 15],
             },
         },
         "purge": {
@@ -537,12 +565,13 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     # Stool v4 HDF5 export ran cleanly on LONG-01
     assert report["pillar4_longitudinal_and_kin"]["LONG-01"]["stool_export"]["n_samples"] == 4
 
-    # COL-07 is reported transparently as independent-mouse diagnostic and excluded from exit gate
+    # COL-07 is graduated to coupled 3-mouse co-housed cages and active in held-out exit gate
     col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
-    assert col07["cohousing_coupling_implemented"] is False
-    assert col07["eligible_for_exit_gate"] is False
-    assert col07["scored_valid"] is False
-    assert "COL-07" not in report["exit_gate"]["scored_valid_heldout_ids"]
+    assert col07["cohousing_coupling_implemented"] is True
+    assert col07["eligible_for_exit_gate"] is True
+    assert col07["scored_valid"] is True
+    assert col07["source_depth"] == "Abstract-Only (Paywalled)"
+    assert "COL-07" in report["exit_gate"]["scored_valid_heldout_ids"]
 
     # Cycle 8 exit gate satisfied: >= 16 held-out targets & >= 4 demographic-null wins
     assert report["exit_gate"]["scored_valid_heldout_count"] >= 16
@@ -555,11 +584,10 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     with pytest.raises(ValueError, match="Excluded negative control"):
         evaluate_wave_f3_suite(bad_inputs, n_bootstrap=200)
 
-    # Train, upstream-quarantined, COL-07, and unknown IDs must fail closed in exit-gate inputs
+    # Train, upstream-quarantined, and unknown IDs must fail closed in exit-gate inputs
     for forbidden_id, pattern in [
         ("LONG-07", "Train or upstream-quarantined"),
         ("WS2A-v2-BtuB-Titration", "Train or upstream-quarantined"),
-        ("COL-07", "Diagnostic-only benchmark"),
         ("UNKNOWN-99", "ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"),
     ]:
         bad_add = copy.deepcopy(suite_inputs)
@@ -937,3 +965,307 @@ def test_sobol_jansen_skips_degenerate_zero_variance_bootstrap_resamples() -> No
     assert res["n_bootstrap_valid"] + res["n_bootstrap_skipped_degenerate"] == 200
     assert math.isfinite(res["parameters"]["p1"]["S1"])
     assert math.isfinite(res["parameters"]["p2"]["ST"])
+# ---------------------------------------------------------------------------
+# 8. COL-07 Multi-Host Co-Housing Cage Graduation Tests
+# ---------------------------------------------------------------------------
+
+
+def test_col07_graduated_to_six_coupled_cages_with_matched_nulls() -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    f3a = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    f3b = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
+
+    col07_spec = BENCHMARK_PARTITION_SPECS["COL-07"]
+    assert "COL-07" in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS
+    assert col07_spec["cohousing_coupling_implemented"] is True
+    assert col07_spec["excluded_from_heldout_pass_count"] is False
+    assert col07_spec["partition"] == "held_out_frozen_validation"
+    assert col07_spec["source_depth"] == "Abstract-Only (Paywalled)"
+
+    mech_col07 = [a for a in f3a if a.benchmark_id == "COL-07"]
+    null_col07 = [a for a in f3b if a.benchmark_id == "COL-07"]
+    assert len(mech_col07) == 6
+    assert len(null_col07) == 6
+
+    expected_strains = [list(row) for row in COL07_INITIAL_HOST_STRAINS]
+    for m_arm, n_arm in zip(mech_col07, null_col07, strict=True):
+        assert m_arm.seed == n_arm.seed
+        assert m_arm.host_preset == "murine_strep_spf"
+        assert m_arm.partition == "held_out_frozen_validation"
+        assert m_arm.metadata["cohousing_coupling_implemented"] is True
+        assert m_arm.metadata["source_depth"] == "Abstract-Only (Paywalled)"
+
+        m_l3 = m_arm.config["layer3"]
+        n_l3 = n_arm.config["layer3"]
+        assert m_l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert n_l3["cohousing_n_hosts"] == COL07_COHOUSING_N_HOSTS == 3
+        assert m_l3["cohousing_initial_host_strains"] == expected_strains
+        assert n_l3["cohousing_initial_host_strains"] == expected_strains
+        assert m_l3["coprophagy_transfer_rate_per_day"] == pytest.approx(COL07_COPROPHAGY_RATE_PER_DAY)
+        assert n_l3["coprophagy_transfer_rate_per_day"] == pytest.approx(COL07_COPROPHAGY_RATE_PER_DAY)
+        assert m_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
+        assert n_l3["coprophagy_bolus_cells"] == pytest.approx(COL07_COPROPHAGY_BOLUS_CELLS)
+        assert m_l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            COL07_COPROPHAGY_PELLET_HALFLIFE_H
+        )
+        assert n_l3["coprophagy_pellet_halflife_h"] == pytest.approx(
+            COL07_COPROPHAGY_PELLET_HALFLIFE_H
+        )
+        assert m_l3["colicin_enabled"] is True
+        assert n_l3["colicin_enabled"] is False
+        assert m_l3["per_benchmark_cost_override_prohibited"] is True
+
+    # Non-COL-07 single-host arms must omit cohousing_n_hosts for backward compatibility
+    single_host_arms = [a for a in f3a if a.benchmark_id != "COL-07"]
+    assert all("cohousing_n_hosts" not in a.config["layer3"] for a in single_host_arms)
+
+
+def test_col07_evaluator_reads_cage_timeseries_csv_and_counts_null_wins(
+    tmp_path: Path,
+) -> None:
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+    cage_paths: list[str] = []
+    c_fracs = [0.22, 0.31, 0.18, 0.27, 0.09, 0.15]
+    for idx, cf in enumerate(c_fracs):
+        p = tmp_path / f"col07_c{idx:02d}_cage_timeseries.csv"
+        row = (
+            f"120960,7257600,84,3,2,{830600 + idx * 10 + 2},1e8,"
+            f"2e7,3e7,5e7,0.2,0.3,0.5,5e8,1e7,1e7,"
+            f"3e8,{cf * 3e8},1e8,{(1.0 - cf) * 2e8},"
+            f"{cf},0.33,{max(0.0, 0.67 - cf)},1,3e7,3e7,{15 + idx},1\n"
+        )
+        p.write_text(header + row, encoding="utf-8")
+        cage_paths.append(str(p))
+
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["pillar4"]["COL-07"] = {
+        "cage_timeseries_paths": cage_paths,
+    }
+    suite_inputs["paired_null_errors"]["COL-07"] = {
+        "mechanistic_errors": [0.06, 0.05, 0.07, 0.06, 0.08, 0.05],
+        "null_errors": [0.45, 0.48, 0.42, 0.50, 0.46, 0.44],
+    }
+
+    report = evaluate_wave_f3_suite(suite_inputs, n_bootstrap=300, seed=101)
+    col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert col07["scored_valid"] is True
+    assert col07["n_cohorts"] == 6
+    assert col07["n_hosts_per_cage"] == 3
+    assert col07["day84_c_persisted_count"] == 6
+    assert col07["cage_csr_coexistence_count"] == 6
+    assert col07["coprophagy_events_total"] == sum(15 + i for i in range(6))
+    assert col07["source_depth"] == "Abstract-Only (Paywalled)"
+    assert "COL-07" in report["exit_gate"]["scored_valid_heldout_ids"]
+    assert "COL-07" in report["exit_gate"]["heldout_null_win_ids"]
+
+
+def test_col07_review_guards_legacy_provenance_endpoint_day_and_1pct_lod(
+    tmp_path: Path,
+) -> None:
+    # 1. Legacy fractions-only input without coupled provenance must NOT enter held-out tally
+    legacy_inputs = _build_synthetic_suite_inputs(tmp_path)
+    legacy_inputs["pillar4"]["COL-07"] = {
+        "day84_c_fractions": [0.0, 0.02, 0.08, 0.12, 0.18, 0.01],
+    }
+    legacy_report = evaluate_wave_f3_suite(legacy_inputs, n_bootstrap=200, seed=103)
+    col07_legacy = legacy_report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert col07_legacy["cohousing_coupling_implemented"] is False
+    assert col07_legacy["eligible_for_exit_gate"] is False
+    assert col07_legacy["evaluation_status"] == "LEGACY_UNCOUPLED_FRACTIONS_DIAGNOSTIC_ONLY"
+    assert "COL-07" not in legacy_report["exit_gate"]["scored_valid_heldout_ids"]
+    # Declared 1% LOD default counts 5 of 6 entries >= 0.01 (including 0.02 and 0.01)
+    assert col07_legacy["persistence_threshold"] == pytest.approx(0.01)
+    assert col07_legacy["day84_c_persisted_count"] == 5
+
+    # Legacy unverified COL-07 cannot claim held-out demographic-null wins
+    legacy_inputs["paired_null_errors"]["COL-07"] = {
+        "mechanistic_errors": [0.05, 0.06, 0.05, 0.07, 0.06, 0.05],
+        "null_errors": [0.40, 0.42, 0.41, 0.45, 0.43, 0.44],
+    }
+    with pytest.raises(ValueError, match="coupled-cage provenance"):
+        evaluate_wave_f3_suite(legacy_inputs, n_bootstrap=200, seed=104)
+
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+    # 2. Early/truncated snapshot (< day 84) must be rejected fail-closed
+    early_csv = tmp_path / "early_cage_timeseries.csv"
+    early_csv.write_text(
+        header
+        + "145140,7257000,83.9930555,3,2,830602,1e8,2e7,3e7,5e7,0.2,0.3,0.5,"
+        "5e8,1e7,1e7,3e8,6e6,1e8,1.94e8,0.02,0.33,0.65,1,3e7,3e7,15,1\n",
+        encoding="utf-8",
+    )
+    bad_early = _build_synthetic_suite_inputs(tmp_path)
+    bad_early["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(early_csv)]}
+    with pytest.raises(ValueError, match="ended early"):
+        evaluate_wave_f3_suite(bad_early, n_bootstrap=100, seed=105)
+
+    # 3. Single-host n_hosts=1 CSV cannot pose as a coupled cage
+    single_csv = tmp_path / "single_cage_timeseries.csv"
+    single_csv.write_text(
+        header
+        + "120960,7257600,84,1,0,830600,1e8,2e7,3e7,5e7,0.2,0.3,0.5,"
+        "5e8,0,0,1e8,2e7,3e7,5e7,0.2,0.3,0.5,1,0,0,0,1\n",
+        encoding="utf-8",
+    )
+    bad_single = _build_synthetic_suite_inputs(tmp_path)
+    bad_single["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(single_csv)]}
+    with pytest.raises(ValueError, match="n_hosts >= 2"):
+        evaluate_wave_f3_suite(bad_single, n_bootstrap=100, seed=106)
+
+    # 4. Day-84 coupled cages at 2% C fraction pass default 1% LOD cutoff
+    lod_csv = tmp_path / "lod_2pct_cage_timeseries.csv"
+    lod_csv.write_text(
+        header
+        + "145152,7257600,84,3,2,830602,1e8,2e6,3e7,6.8e7,0.02,0.3,0.68,"
+        "5e8,1e7,1e7,3e8,6e6,1e8,1.94e8,0.02,0.33,0.65,1,3e7,3e7,16,1\n",
+        encoding="utf-8",
+    )
+    lod_inputs = _build_synthetic_suite_inputs(tmp_path)
+    lod_inputs["pillar4"]["COL-07"] = {"cage_timeseries_paths": [str(lod_csv)]}
+    lod_report = evaluate_wave_f3_suite(lod_inputs, n_bootstrap=100, seed=107)
+    lod_col07 = lod_report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert lod_col07["persistence_threshold"] == pytest.approx(0.01)
+    assert lod_col07["day84_c_persisted_count"] == 1
+    assert lod_col07["transparent_failure_disclosure"] is False
+    assert lod_col07["eligible_for_exit_gate"] is True
+
+
+def test_col07_evaluator_computes_cyclic_transitions_and_pairwise_jsd(
+    tmp_path: Path,
+) -> None:
+    header = (
+        "step,time_s,day,n_hosts,host_id,host_seed,host_stocks,"
+        "host_c_cells,host_s_cells,host_r_cells,"
+        "host_c_frac,host_s_frac,host_r_frac,"
+        "host_stool_gross_cum,host_coprophagy_ingested_cum,host_coprophagy_exported_cum,"
+        "cage_stocks,cage_c_cells,cage_s_cells,cage_r_cells,"
+        "cage_c_frac,cage_s_frac,cage_r_frac,cage_csr_coexistence,"
+        "cage_coprophagy_ingested_cum,cage_coprophagy_exported_cum,"
+        "cage_coprophagy_events_cum,cage_ledger_ok\n"
+    )
+
+    def _row(
+        step: int,
+        day: float,
+        host_id: int,
+        h_csr: tuple[float, float, float],
+        c_csr: tuple[float, float, float],
+    ) -> str:
+        hc, hs, hr = h_csr
+        cc, cs, cr = c_csr
+        return (
+            f"{step},{day * 86400.0:.1f},{day:.4f},3,{host_id},{830600 + host_id},1e8,"
+            f"{hc * 1e8:.1f},{hs * 1e8:.1f},{hr * 1e8:.1f},{hc:.6f},{hs:.6f},{hr:.6f},"
+            f"5e8,1e7,1e7,3e8,{cc * 3e8:.1f},{cs * 3e8:.1f},{cr * 3e8:.1f},"
+            f"{cc:.6f},{cs:.6f},{cr:.6f},1,3e7,3e7,18,1\n"
+        )
+
+    # Cage 0: cycles C -> R -> S -> C (3 cage transitions) with completely orthogonal
+    # host distributions on days >= 7 -> analytical pairwise JSD = 1.0 bit exactly.
+    cage0 = tmp_path / "cage_cyclic_ortho.csv"
+    rows0 = [header]
+    schedule0 = [
+        (0, 0.0, (0.60, 0.20, 0.20), [(1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)]),
+        (14400, 10.0, (0.20, 0.20, 0.60), [(0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.0)]),
+        (57600, 40.0, (0.20, 0.60, 0.20), [(0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)]),
+        (120960, 84.0, (0.55, 0.25, 0.20), [(1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)]),
+    ]
+    for step, day, c_csr, h_list in schedule0:
+        for hid, h_csr in enumerate(h_list):
+            rows0.append(_row(step, day, hid, h_csr, c_csr))
+    cage0.write_text("".join(rows0), encoding="utf-8")
+
+    # Cage 1: zero rank transitions and identical homogeneous hosts on days >= 7 -> JSD = 0.0 bit.
+    cage1 = tmp_path / "cage_homog_static.csv"
+    rows1 = [header]
+    for step, day in ((0, 0.0), (14400, 10.0), (120960, 84.0)):
+        for hid in range(3):
+            rows1.append(_row(step, day, hid, (0.30, 0.20, 0.50), (0.30, 0.20, 0.50)))
+    cage1.write_text("".join(rows1), encoding="utf-8")
+
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["pillar4"]["COL-07"] = {
+        "cage_timeseries_paths": [str(cage0), str(cage1)],
+    }
+    report = evaluate_wave_f3_suite(suite_inputs, n_bootstrap=200, seed=109)
+    col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
+
+    assert col07["cage_dom_transitions_per_cage"] == [3, 0]
+    assert col07["cage_dom_transitions_mean"] == pytest.approx(1.5)
+    assert col07["host_dom_transitions_sum_per_cage"] == [9, 0]
+    assert col07["host_dom_transitions_sum_mean"] == pytest.approx(4.5)
+    assert col07["mean_pairwise_jsd_7_84d_bits_per_cage"] == pytest.approx([1.0, 0.0], abs=1e-12)
+    assert col07["mean_pairwise_jsd_7_84d_bits_mean"] == pytest.approx(0.5, abs=1e-12)
+
+
+def test_f3c_coupling_sensitivity_and_prelaunch_pellet_halflife_guard(
+    tmp_path: Path,
+) -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    out_dir = tmp_path / "wave_f3_f3c"
+    summary = write_wave_f3_manifests(
+        out_dir,
+        prov,
+        sub_waves=("F3c_global_sensitivity",),
+        bio_dt_s=60.0,
+        skip_aws=True,
+    )
+    assert summary["sub_waves"]["F3c_global_sensitivity"]["total_arms"] == 146
+
+    manifest_path = out_dir / "manifest_f3c_global_sensitivity.json"
+    prelaunch = validate_f3_prelaunch(
+        manifest_path,
+        config_root=out_dir,
+        require_calibrated=False,
+        skip_aws=True,
+    )
+    assert prelaunch["valid"] is True
+    assert prelaunch["total_arms"] == 146
+
+    # Verify the 18 coupling draws stay strictly within declared log-uniform ranges
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    coupling_entries = [
+        e for e in manifest["arms"] if e["metadata"].get("regime") == "col07_multihost_coupling"
+    ]
+    assert len(coupling_entries) == 18
+    for entry in coupling_entries:
+        cfg = json.loads((out_dir / entry["relative_config_path"]).read_text(encoding="utf-8"))
+        l3 = cfg["layer3"]
+        assert 0.05 <= l3["coprophagy_transfer_rate_per_day"] <= 1.0
+        assert 1.0e6 <= l3["coprophagy_bolus_cells"] <= 3.0e7
+        assert 4.0 <= l3["coprophagy_pellet_halflife_h"] <= 24.0
+
+    # Mutating coprophagy_pellet_halflife_h to 0.0 must fail prelaunch validation
+    target_entry = coupling_entries[0]
+    cfg_path = out_dir / target_entry["relative_config_path"]
+    bad_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    bad_cfg["layer3"]["coprophagy_pellet_halflife_h"] = 0.0
+    bad_raw = dumps_strict_json(bad_cfg)
+    cfg_path.write_text(bad_raw, encoding="utf-8")
+    target_entry["config_sha256"] = hashlib.sha256(bad_raw.encode("utf-8")).hexdigest()
+    manifest_path.write_text(dumps_strict_json(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="coprophagy_pellet_halflife_h"):
+        validate_f3_prelaunch(
+            manifest_path,
+            config_root=out_dir,
+            require_calibrated=False,
+            skip_aws=True,
+        )

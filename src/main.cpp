@@ -9,6 +9,7 @@
 #include "simulation.h"
 #include "segment.h"
 #include "chain.h"
+#include "cohousing_cage.h"
 #include "input_parser.h"
 #include "stop_signal.h"
 #include "error.h"
@@ -82,15 +83,25 @@ int main(int argc, char** argv) {
           "layer2.enabled and layer3.enabled are mutually exclusive");
     }
     if (cfg.layer3.enabled) {
-      // Spec 13 Phase 3: the Layer-3 colonic chain drives the run;
-      // each region hosts a MucusSegment plus a luminal compartment.
-      gutibm::ColonicChain chain;
-      if (!cfg.checkpoint.file.empty()) {
-        chain.init_from_checkpoint(cfg, cfg.checkpoint.file);
+      if (cfg.layer3.cohousing_n_hosts > 1) {
+        gutibm::MultiHostCageDriver cage;
+        if (!cfg.checkpoint.file.empty()) {
+          cage.init_from_checkpoint(cfg, cfg.checkpoint.file);
+        } else {
+          cage.init(cfg);
+        }
+        exit_code = cage.run();
       } else {
-        chain.init(cfg);
+        // Spec 13 Phase 3: the Layer-3 colonic chain drives the run;
+        // each region hosts a MucusSegment plus a luminal compartment.
+        gutibm::ColonicChain chain;
+        if (!cfg.checkpoint.file.empty()) {
+          chain.init_from_checkpoint(cfg, cfg.checkpoint.file);
+        } else {
+          chain.init(cfg);
+        }
+        exit_code = chain.run();
       }
-      exit_code = chain.run();
     } else if (cfg.layer2.enabled) {
       // Spec 13 Phase 1: the Layer-2 mucus segment drives the run;
       // Layer-1 Simulation instances appear only inside audit slots.
