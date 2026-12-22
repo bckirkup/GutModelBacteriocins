@@ -1,0 +1,953 @@
+"""Held-out evaluation, demographic-null comparison, and prelaunch verification for Wave F3.
+
+Wires directly into PR-C2 Layer-3 forward operators:
+- ``export_layer3_stool_lineages``
+- ``score_long07_dual_taylor_law``
+- ``convert_depth_resolved_mucus_16s``
+- ``score_tr12_turnover_gradient``
+- ``score_host_eco01_porcine_amova``
+- ``score_kin_col09_sos_induction_fraction``
+- ``score_kin_col10_csr_dynamics``
+- ``score_kin_col11_luminal_toxin_persistence``
+
+All proportion confidence intervals use Wilson score, Clopper-Pearson exact Beta,
+or logit-transformed bootstrap estimators strictly bounded inside ``[0, 1]``
+(zero Wald CIs outside ``[0, 1]``).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import sys
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.stats import beta as beta_dist
+from scipy.stats import norm, ttest_rel, wilcoxon
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from campaign_numerics import validate_campaign_numerics
+from gut_ibm_tools.forward_ops.capabilities import build_forward_ops_capability_summary
+from gut_ibm_tools.forward_ops.hierarchy import (
+    HierarchySpec,
+    apply_amplicon_sequencing_to_hierarchy,
+    export_layer3_stool_lineages,
+    hierarchical_detection_summary,
+    score_long07_dual_taylor_law,
+    split_hierarchical_scoring,
+)
+from gut_ibm_tools.forward_ops.layer3_ecology_ops import (
+    score_host_eco01_porcine_amova,
+    score_kin_col09_sos_induction_fraction,
+    score_kin_col10_csr_dynamics,
+    score_kin_col11_luminal_toxin_persistence,
+    score_tr12_turnover_gradient,
+)
+from gut_ibm_tools.forward_ops.units import (
+    AssayQuantity,
+    AssayUnit,
+    SampleMatrix,
+    TargetScope,
+    convert_16s_operon_copies,
+    convert_depth_resolved_mucus_16s,
+    convert_whole_microbiome_relative_abundance,
+)
+from gut_ibm_tools.path_utils import validate_input_path
+
+from wave_f3 import (
+    BIOSAFETY_SCOPE_BOUNDARIES,
+    EXCLUDED_LITERATURE,
+    EXCLUDED_POSITIVE_CONTROLS,
+    EXIT_GATE_MIN_NULL_WINS,
+    EXIT_GATE_MIN_SCORED_TARGETS,
+    EXIT_GATE_TOTAL_TARGETS,
+    MAX_ARMS_PER_SUB_WAVE,
+    MAX_BIO_DT_S,
+    WAVE_F3_SUB_WAVES,
+)
+from wave_f3.configs import (
+    BENCHMARK_PARTITION_SPECS,
+    TRAIN_CALIBRATION_BENCHMARKS,
+    WaveF3ArmSpec,
+    assert_no_per_benchmark_overrides,
+)
+from wave_f3.manifests import (
+    VALID_PROPHAGE_CALIBRATED_STATUSES,
+    VALID_T_UNIT_CALIBRATED_STATUSES,
+    assert_no_quarantined_constants,
+    verify_manifest_ecr_image,
+)
+
+# ---------------------------------------------------------------------------
+# Bounded [0, 1] proportion confidence intervals (zero Wald CIs outside [0, 1])
+# ---------------------------------------------------------------------------
+
+
+def assert_ci_in_unit_interval(ci_low: float, ci_high: float, label: str = "") -> None:
+    """Fail closed if a proportion CI escapes [0, 1] or is non-finite/inverted."""
+    prefix = f"{label}: " if label else ""
+    if not (math.isfinite(ci_low) and math.isfinite(ci_high)):
+        raise ValueError(f"{prefix}CI bounds must be finite; got ({ci_low}, {ci_high})")
+    if ci_low < 0.0 or ci_high > 1.0 or ci_low > ci_high:
+        raise ValueError(
+            f"{prefix}Proportion CI ({ci_low}, {ci_high}) violates [0, 1] boundary invariant"
+        )
+
+
+def wilson_score_interval(
+    successes: float,
+    n: int,
+    *,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Wilson score confidence interval strictly bounded inside [0, 1]."""
+    if n <= 0:
+        raise ValueError(f"n must be > 0; got {n}")
+    if successes < 0.0 or successes > float(n):
+        raise ValueError(f"successes ({successes}) must lie in [0, {n}]")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must be in (0, 1); got {alpha}")
+
+    p_hat = float(successes) / float(n)
+    z = float(norm.ppf(1.0 - alpha / 2.0))
+    z2 = z * z
+    denom = 1.0 + z2 / float(n)
+    center = (p_hat + z2 / (2.0 * float(n))) / denom
+    half = (z * math.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * float(n))) / float(n))) / denom
+    ci_low = 0.0 if successes == 0.0 else max(0.0, center - half)
+    ci_high = 1.0 if successes == float(n) else min(1.0, center + half)
+    assert_ci_in_unit_interval(ci_low, ci_high, label="wilson")
+    return {
+        "method": "wilson",
+        "estimate": p_hat,
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "successes": float(successes),
+        "n": int(n),
+        "alpha": float(alpha),
+    }
+
+
+def clopper_pearson_interval(
+    successes: int,
+    n: int,
+    *,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Exact Clopper-Pearson Beta quantile CI strictly bounded inside [0, 1]."""
+    if n <= 0:
+        raise ValueError(f"n must be > 0; got {n}")
+    if successes < 0 or successes > n:
+        raise ValueError(f"successes ({successes}) must be an integer in [0, {n}]")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must be in (0, 1); got {alpha}")
+
+    p_hat = float(successes) / float(n)
+    ci_low = (
+        0.0
+        if successes == 0
+        else float(beta_dist.ppf(alpha / 2.0, successes, n - successes + 1))
+    )
+    ci_high = (
+        1.0
+        if successes == n
+        else float(beta_dist.ppf(1.0 - alpha / 2.0, successes + 1, n - successes))
+    )
+    ci_low = max(0.0, min(1.0, ci_low))
+    ci_high = max(0.0, min(1.0, ci_high))
+    assert_ci_in_unit_interval(ci_low, ci_high, label="clopper_pearson")
+    return {
+        "method": "clopper_pearson",
+        "estimate": p_hat,
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "successes": int(successes),
+        "n": int(n),
+        "alpha": float(alpha),
+    }
+
+
+def logit_bootstrap_ci(
+    values: Sequence[float] | np.ndarray,
+    *,
+    n_bootstrap: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 20280301,
+    eps: float = 1.0e-6,
+) -> dict[str, Any]:
+    """Logit-scale percentile bootstrap CI mapped back to [0, 1] via expit."""
+    arr = np.asarray(values, dtype=float)
+    if arr.ndim != 1 or arr.size == 0:
+        raise ValueError("values must be a non-empty 1-D sequence of proportions")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("values must be finite")
+    if np.any(arr < 0.0) or np.any(arr > 1.0):
+        raise ValueError("values must lie within [0, 1]")
+    if n_bootstrap < 100:
+        raise ValueError(f"n_bootstrap must be >= 100; got {n_bootstrap}")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must be in (0, 1); got {alpha}")
+
+    mean_est = float(np.mean(arr))
+    if arr.size == 1 or float(np.ptp(arr)) == 0.0:
+        ci_low = max(0.0, min(1.0, mean_est))
+        ci_high = ci_low
+        assert_ci_in_unit_interval(ci_low, ci_high, label="logit_bootstrap")
+        return {
+            "method": "logit_bootstrap",
+            "estimate": mean_est,
+            "ci_low": ci_low,
+            "ci_high": ci_high,
+            "n": int(arr.size),
+            "n_bootstrap": int(n_bootstrap),
+            "alpha": float(alpha),
+        }
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, arr.size, size=(n_bootstrap, arr.size))
+    boot_means = np.mean(arr[idx], axis=1)
+    clipped = np.clip(boot_means, eps, 1.0 - eps)
+    logits = np.log(clipped / (1.0 - clipped))
+    q_low, q_high = np.quantile(logits, [alpha / 2.0, 1.0 - alpha / 2.0])
+    ci_low = max(0.0, min(1.0, float(1.0 / (1.0 + math.exp(-float(q_low))))))
+    ci_high = max(0.0, min(1.0, float(1.0 / (1.0 + math.exp(-float(q_high))))))
+    assert_ci_in_unit_interval(ci_low, ci_high, label="logit_bootstrap")
+    return {
+        "method": "logit_bootstrap",
+        "estimate": mean_est,
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "n": int(arr.size),
+        "n_bootstrap": int(n_bootstrap),
+        "alpha": float(alpha),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Paired mechanistic vs. matched 3-parameter demographic-null comparison
+# ---------------------------------------------------------------------------
+
+
+def _gaussian_bic(errors: np.ndarray, k_params: int) -> float:
+    n = int(errors.size)
+    rss = float(np.sum(errors * errors))
+    sigma2 = max(rss / float(n), 1.0e-18)
+    return float(n * math.log(sigma2) + float(k_params) * math.log(float(n)))
+
+
+def compare_mechanistic_vs_demographic_null(
+    mechanistic_errors: Sequence[float] | np.ndarray,
+    null_errors: Sequence[float] | np.ndarray,
+    *,
+    k_mechanistic: int = 8,
+    k_null: int = 3,
+    alpha: float = 0.05,
+    delta_bic_threshold: float = -10.0,
+) -> dict[str, Any]:
+    """Compare paired mechanistic vs. 3-parameter demographic-null residual errors.
+
+    Lower absolute error indicates better fit. Mechanistic beats null when mean
+    absolute error improves AND either paired ``p_value < alpha`` OR
+    ``delta_bic = BIC_mech - BIC_null <= delta_bic_threshold`` (default ``-10.0``).
+    """
+    mech = np.asarray(mechanistic_errors, dtype=float)
+    null = np.asarray(null_errors, dtype=float)
+    if mech.ndim != 1 or null.ndim != 1 or mech.size != null.size:
+        raise ValueError("mechanistic_errors and null_errors must be equal-length 1-D arrays")
+    if mech.size < 2:
+        raise ValueError(f"At least 2 paired replicates required; got {mech.size}")
+    if not (np.all(np.isfinite(mech)) and np.all(np.isfinite(null))):
+        raise ValueError("Error arrays must contain finite values")
+
+    abs_mech = np.abs(mech)
+    abs_null = np.abs(null)
+    improvement = abs_null - abs_mech
+    mean_imp = float(np.mean(improvement))
+
+    nonzero = improvement[np.abs(improvement) > 1.0e-15]
+    if nonzero.size == 0:
+        wilcoxon_p = 1.0
+        t_p = 1.0
+    else:
+        _, w_p = wilcoxon(improvement, alternative="greater", zero_method="wilcox")
+        wilcoxon_p = float(w_p)
+        if float(np.std(improvement, ddof=1)) > 0.0:
+            t_res = ttest_rel(abs_null, abs_mech, alternative="greater")
+            t_p = float(t_res.pvalue)
+        else:
+            t_p = 0.0 if mean_imp > 0.0 else 1.0
+
+    bic_mech = _gaussian_bic(mech, k_mechanistic)
+    bic_null = _gaussian_bic(null, k_null)
+    delta_bic = float(bic_mech - bic_null)
+
+    p_best = min(wilcoxon_p, t_p)
+    beats_null = bool(mean_imp > 0.0 and (p_best < alpha or delta_bic <= delta_bic_threshold))
+
+    return {
+        "n_pairs": int(mech.size),
+        "mean_abs_error_mechanistic": float(np.mean(abs_mech)),
+        "mean_abs_error_null": float(np.mean(abs_null)),
+        "mean_abs_error_improvement": mean_imp,
+        "wilcoxon_p_value": wilcoxon_p,
+        "paired_t_p_value": t_p,
+        "p_value": p_best,
+        "bic_mechanistic": bic_mech,
+        "bic_null": bic_null,
+        "delta_bic": delta_bic,
+        "k_mechanistic": int(k_mechanistic),
+        "k_null": int(k_null),
+        "beats_demographic_null": beats_null,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Pillar evaluators wired into PR-C2 forward_ops
+# ---------------------------------------------------------------------------
+
+
+def evaluate_pillar2_mucus(
+    pillar2_inputs: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Evaluate Pillar 2 mucosal stratification & biopsy/qPCR benchmarks via forward_ops."""
+    results: dict[str, Any] = {}
+
+    if "MUC-16S-05" in pillar2_inputs:
+        rec = pillar2_inputs["MUC-16S-05"]
+        conv = convert_depth_resolved_mucus_16s(
+            rec["inner_cells"],
+            rec["outer_cells"],
+            rec["flora_inner"],
+            rec["flora_outer"],
+            operon_copy_number=float(rec.get("operon_copy_number", 7.0)),
+            flora_operon_copy_number=float(rec.get("flora_operon_copy_number", 4.2)),
+            label="MUC-16S-05",
+        )
+        ratio = float(np.mean(conv["superficial_to_deep_ratio"].value))
+        deep_pct = float(np.mean(conv["deep_relative_abundance_percent"].value))
+        sup_pct = float(np.mean(conv["superficial_relative_abundance_percent"].value))
+        results["MUC-16S-05"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["MUC-16S-05"]["partition"],
+            "deep_relative_abundance_percent": deep_pct,
+            "superficial_relative_abundance_percent": sup_pct,
+            "superficial_to_deep_ratio": ratio,
+            "scored_valid": bool(math.isfinite(ratio) and ratio > 1.0),
+            "forward_operator": "convert_depth_resolved_mucus_16s",
+        }
+
+    for bench_id in ("MUC-QPCR-02", "MUC-QPCR-03"):
+        if bench_id not in pillar2_inputs:
+            continue
+        rec = pillar2_inputs[bench_id]
+        qty = AssayQuantity(
+            value=np.asarray(rec["cells_per_ml"], dtype=float),
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.FOCAL_E_COLI,
+            label=bench_id,
+        )
+        converted = convert_16s_operon_copies(
+            qty,
+            copies_per_genome=float(rec.get("copies_per_genome", 7.0)),
+            target_unit=AssayUnit.QPCR_COPIES_PER_MG,
+            label=bench_id,
+        )
+        val_mean = float(np.mean(converted.value))
+        results[bench_id] = {
+            "partition": BENCHMARK_PARTITION_SPECS[bench_id]["partition"],
+            "qpcr_copies_per_mg_mean": val_mean,
+            "scored_valid": bool(math.isfinite(val_mean) and val_mean > 0.0),
+            "forward_operator": "convert_16s_operon_copies",
+        }
+
+    if "MUC-16S-01" in pillar2_inputs:
+        rec = pillar2_inputs["MUC-16S-01"]
+        focal_q = AssayQuantity(
+            value=np.asarray(rec["focal_cells_per_ml"], dtype=float),
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.FOCAL_E_COLI,
+            label="MUC-16S-01_focal",
+        )
+        bg_q = AssayQuantity(
+            value=np.asarray(rec["background_cells_per_ml"], dtype=float),
+            unit=AssayUnit.CELLS_PER_ML,
+            matrix=SampleMatrix.MUCUS,
+            target_scope=TargetScope.WHOLE_MICROBIOME,
+            label="MUC-16S-01_bg",
+        )
+        rel = convert_whole_microbiome_relative_abundance(focal_q, bg_q, label="MUC-16S-01")
+        rel_pct = float(np.mean(rel.value))
+        results["MUC-16S-01"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["MUC-16S-01"]["partition"],
+            "relative_abundance_percent_mean": rel_pct,
+            "scored_valid": bool(math.isfinite(rel_pct) and 0.0 < rel_pct < 100.0),
+            "forward_operator": "convert_whole_microbiome_relative_abundance",
+        }
+
+    return results
+
+
+def evaluate_pillar3_hosts(
+    pillar3_inputs: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Evaluate Pillar 3 cross-host turnover (TR-12) and porcine AMOVA (HOST-ECO-01)."""
+    results: dict[str, Any] = {}
+
+    if "TR-12" in pillar3_inputs:
+        rec = pillar3_inputs["TR-12"]
+        tr_out = score_tr12_turnover_gradient(
+            rec["host_transit_h"],
+            rec["producer_frequencies"],
+            empirical_switch_tau_h=float(rec.get("empirical_switch_tau_h", 3.96)),
+        )
+        results["TR-12"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["TR-12"]["partition"],
+            **tr_out,
+            "scored_valid": bool(
+                math.isfinite(float(tr_out["spearman_rho"]))
+                and float(tr_out["spearman_rho"]) > 0.0
+            ),
+            "forward_operator": "score_tr12_turnover_gradient",
+        }
+
+    if "HOST-ECO-01" in pillar3_inputs:
+        rec = pillar3_inputs["HOST-ECO-01"]
+        amova = score_host_eco01_porcine_amova(
+            rec["regional_strain_counts"],
+            region_names=tuple(rec.get("region_names", ("cecum", "transverse", "descending"))),
+            producer_indices=(
+                tuple(rec["producer_indices"]) if rec.get("producer_indices") is not None else None
+            ),
+            empirical_amova_target_pct=float(rec.get("empirical_amova_target_pct", 25.3)),
+        )
+        results["HOST-ECO-01"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["HOST-ECO-01"]["partition"],
+            **amova,
+            "scored_valid": bool(
+                math.isfinite(float(amova["regional_amova_variance_pct"]))
+                and float(amova["regional_amova_variance_pct"]) > 0.0
+            ),
+            "forward_operator": "score_host_eco01_porcine_amova",
+        }
+
+    return results
+
+
+def evaluate_stool_lineage_checkpoints(
+    checkpoint_paths: np.ndarray,
+    *,
+    mode: str = "window",
+    aggregate_by: str = "lineage",
+    n_reads: int = 10000,
+    lod_fraction: float = 0.01,
+    focal_indices: tuple[int, ...] = (0,),
+    seed: int = 20280303,
+) -> dict[str, Any]:
+    """Export Layer-3 v4 /stool/ HDF5 checkpoints and run hierarchical amplicon scoring."""
+    arr = np.asarray(checkpoint_paths, dtype=object)
+    if arr.ndim != 3:
+        raise ValueError(
+            f"checkpoint_paths must have shape (n_cages, mice_per_cage, replicates); got {arr.shape}"
+        )
+    unit = AssayUnit.LINEAGE_FRACTION if aggregate_by == "lineage" else AssayUnit.STRAIN_FRACTION
+    scope = (
+        TargetScope.LINEAGE_WITHIN_ENTEROBACTERIACEAE
+        if aggregate_by == "lineage"
+        else TargetScope.STRAIN_WITHIN_E_COLI
+    )
+    spec = HierarchySpec(
+        n_cages=int(arr.shape[0]),
+        mice_per_cage=int(arr.shape[1]),
+        replicates_per_mouse=int(arr.shape[2]),
+        matrix=SampleMatrix.FECES,
+        sample_kind="fecal_pellet",
+        unit=unit,
+        target_scope=scope,
+    )
+    exported = export_layer3_stool_lineages(
+        arr,
+        spec,
+        mode=mode,
+        aggregate_by=aggregate_by,
+        allow_partial_v3_history=False,
+    )
+    rng = np.random.default_rng(seed)
+    observations = apply_amplicon_sequencing_to_hierarchy(
+        exported["samples"],
+        n_reads=n_reads,
+        lod_fraction=lod_fraction,
+        rng=rng,
+    )
+    if scope == TargetScope.STRAIN_WITHIN_E_COLI:
+        scoring: dict[str, Any] = split_hierarchical_scoring(
+            observations, focal_indices=focal_indices
+        )
+        scoring_op = "split_hierarchical_scoring"
+    else:
+        summary = hierarchical_detection_summary(observations)
+        scoring = {k: np.asarray(v).tolist() for k, v in summary.items()}
+        scoring_op = "hierarchical_detection_summary"
+    return {
+        "lineage_or_strain_ids": list(exported["lineage_ids"]),
+        "n_samples": len(exported["samples"]),
+        "mode": mode,
+        "aggregate_by": aggregate_by,
+        "hierarchical_scoring": scoring,
+        "forward_operators": [
+            "export_layer3_stool_lineages",
+            "apply_amplicon_sequencing_to_hierarchy",
+            scoring_op,
+        ],
+    }
+
+
+def _evaluate_col07_transparent(
+    rec: Mapping[str, Any],
+    *,
+    n_bootstrap: int = 2000,
+    seed: int = 20280304,
+) -> dict[str, Any]:
+    """Transparent COL-07 day-84 C-strain evaluation with bounded [0, 1] CIs."""
+    day84_c_fracs = np.asarray(rec["day84_c_fractions"], dtype=float)
+    threshold = float(rec.get("persistence_threshold", 0.05))
+    persisted = int(np.sum(day84_c_fracs >= threshold))
+    n_cohorts = int(day84_c_fracs.size)
+
+    wilson = wilson_score_interval(persisted, n_cohorts)
+    clopper = clopper_pearson_interval(persisted, n_cohorts)
+    logit_ci = logit_bootstrap_ci(day84_c_fracs, n_bootstrap=n_bootstrap, seed=seed)
+
+    return {
+        "partition": BENCHMARK_PARTITION_SPECS["COL-07"]["partition"],
+        "n_cohorts": n_cohorts,
+        "day84_c_persisted_count": persisted,
+        "persistence_threshold": threshold,
+        "persistence_rate_wilson": wilson,
+        "persistence_rate_clopper_pearson": clopper,
+        "day84_c_fraction_logit_bootstrap": logit_ci,
+        "colb_negative_control_status": EXCLUDED_LITERATURE["WS2A-ColB-FepA"],
+        "transparent_failure_disclosure": bool(persisted == 0),
+        "scored_valid": bool(n_cohorts > 0 and math.isfinite(logit_ci["estimate"])),
+    }
+
+
+def evaluate_pillar4_longitudinal_and_kin(
+    pillar4_inputs: Mapping[str, Any],
+    *,
+    n_bootstrap: int = 2000,
+    seed: int = 20280305,
+) -> dict[str, Any]:
+    """Evaluate Pillar 4 longitudinal, kinetic, and COL-07 benchmarks via forward_ops."""
+    results: dict[str, Any] = {}
+
+    if "LONG-07" in pillar4_inputs:
+        rec = pillar4_inputs["LONG-07"]
+        dual = score_long07_dual_taylor_law(
+            rec["abundance_matrix"],
+            min_positive_timepoints=int(rec.get("min_positive_timepoints", 5)),
+        )
+        results["LONG-07"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["LONG-07"]["partition"],
+            "dual_taylor_law": dual,
+            "dual_reporting_present": bool(
+                "absolute" in dual
+                and "simplex" in dual
+                and "delta_slope_simplex_minus_absolute" in dual
+            ),
+            "scored_valid": bool(
+                math.isfinite(float(dual["absolute"]["slope_beta"]))
+                and math.isfinite(float(dual["simplex"]["slope_beta"]))
+            ),
+            "forward_operator": "score_long07_dual_taylor_law",
+        }
+
+    for stool_bench in ("LONG-01", "LONG-02", "LONG-04", "LONG-06", "LONG-08"):
+        if stool_bench not in pillar4_inputs:
+            continue
+        rec = pillar4_inputs[stool_bench]
+        entry: dict[str, Any] = {
+            "partition": BENCHMARK_PARTITION_SPECS[stool_bench]["partition"],
+        }
+        if "checkpoint_paths" in rec:
+            stool_res = evaluate_stool_lineage_checkpoints(
+                np.asarray(rec["checkpoint_paths"], dtype=object),
+                mode=str(rec.get("mode", "window")),
+                aggregate_by=str(rec.get("aggregate_by", "lineage")),
+                n_reads=int(rec.get("n_reads", 10000)),
+                seed=seed,
+            )
+            entry["stool_export"] = stool_res
+            entry["forward_operator"] = "export_layer3_stool_lineages"
+        if "persistence_proportions" in rec:
+            props = np.asarray(rec["persistence_proportions"], dtype=float)
+            entry["proportion_logit_bootstrap"] = logit_bootstrap_ci(
+                props, n_bootstrap=n_bootstrap, seed=seed
+            )
+            successes = int(np.sum(props >= float(rec.get("persistence_threshold", 0.05))))
+            entry["persistence_wilson"] = wilson_score_interval(successes, int(props.size))
+        entry["scored_valid"] = bool(
+            "stool_export" in entry or "proportion_logit_bootstrap" in entry
+        )
+        results[stool_bench] = entry
+
+    if "KIN-COL-09" in pillar4_inputs:
+        rec = pillar4_inputs["KIN-COL-09"]
+        k09 = score_kin_col09_sos_induction_fraction(
+            rec["sos_lysis_deaths"],
+            rec.get("producer_cell_seconds"),
+            producer_cells=rec.get("producer_cells"),
+            dt_s=rec.get("dt_s"),
+            basal_sos_rate_per_s=float(rec.get("basal_sos_rate_per_s", 1.0e-6)),
+        )
+        results["KIN-COL-09"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["KIN-COL-09"]["partition"],
+            **k09,
+            "scored_valid": bool(math.isfinite(float(k09["per_hour_lysed_fraction"]))),
+            "forward_operator": "score_kin_col09_sos_induction_fraction",
+        }
+
+    if "KIN-COL-10" in pillar4_inputs:
+        rec = pillar4_inputs["KIN-COL-10"]
+        k10 = score_kin_col10_csr_dynamics(
+            rec["time_days"],
+            rec["c_cells"],
+            rec["s_cells"],
+            rec["r_cells"],
+            target_window_days=tuple(rec.get("target_window_days", (180.0, 210.0))),
+        )
+        results["KIN-COL-10"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["KIN-COL-10"]["partition"],
+            **k10,
+            "scored_valid": bool(
+                math.isfinite(float(k10["terminal_c_fraction"]))
+                and math.isfinite(float(k10["terminal_r_over_rs"]))
+            ),
+            "forward_operator": "score_kin_col10_csr_dynamics",
+        }
+
+    if "KIN-COL-11" in pillar4_inputs:
+        rec = pillar4_inputs["KIN-COL-11"]
+        k11 = score_kin_col11_luminal_toxin_persistence(
+            rec["time_s"],
+            rec["lumen_toxin_mol_m3"],
+            empirical_min_half_life_min=float(rec.get("empirical_min_half_life_min", 45.0)),
+        )
+        results["KIN-COL-11"] = {
+            "partition": BENCHMARK_PARTITION_SPECS["KIN-COL-11"]["partition"],
+            **k11,
+            "scored_valid": bool(math.isfinite(float(k11["half_life_min"]))),
+            "forward_operator": "score_kin_col11_luminal_toxin_persistence",
+        }
+
+    if "COL-07" in pillar4_inputs:
+        results["COL-07"] = _evaluate_col07_transparent(
+            pillar4_inputs["COL-07"], n_bootstrap=n_bootstrap, seed=seed
+        )
+
+    return results
+
+
+def evaluate_purge_protocol(
+    purge_inputs: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Evaluate lumen-only vs. coordinated mucosal flush purge recovery with bounded [0, 1] CIs."""
+    results: dict[str, Any] = {}
+    partition = BENCHMARK_PARTITION_SPECS["PurgeProtocol"]["partition"]
+    for arm_key in ("lumen_only", "coordinated_mucosal_flush", "PURGE-LUMEN-ONLY", "PURGE-MUCOSAL-FLUSH"):
+        if arm_key not in purge_inputs:
+            continue
+        rec = purge_inputs[arm_key]
+        rebound = np.asarray(rec["rebound_indicators"], dtype=int)
+        n = int(rebound.size)
+        k = int(np.sum(rebound > 0))
+        results[arm_key] = {
+            "partition": partition,
+            "rebound_wilson": wilson_score_interval(k, n),
+            "rebound_clopper_pearson": clopper_pearson_interval(k, n),
+            "scored_valid": bool(n > 0),
+        }
+    return results
+
+
+def _collect_all_unit_interval_cis(obj: Any, path: str = "") -> list[tuple[str, float, float]]:
+    found: list[tuple[str, float, float]] = []
+    if isinstance(obj, Mapping):
+        if "ci_low" in obj and "ci_high" in obj and obj.get("method") in {
+            "wilson",
+            "clopper_pearson",
+            "logit_bootstrap",
+        }:
+            found.append((path, float(obj["ci_low"]), float(obj["ci_high"])))
+        for k, v in obj.items():
+            found.extend(_collect_all_unit_interval_cis(v, f"{path}.{k}" if path else str(k)))
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            found.extend(_collect_all_unit_interval_cis(item, f"{path}[{idx}]"))
+    return found
+
+
+def evaluate_wave_f3_suite(
+    suite_inputs: Mapping[str, Any],
+    *,
+    arm_specs: Sequence[WaveF3ArmSpec] | None = None,
+    n_bootstrap: int = 2000,
+    seed: int = 20280301,
+) -> dict[str, Any]:
+    """Run full Wave F3 evaluation across pillars, null baselines, and Cycle 8 exit gate."""
+    for excluded_id in EXCLUDED_POSITIVE_CONTROLS:
+        for section in ("pillar2", "pillar3", "pillar4", "paired_null_errors"):
+            if excluded_id in suite_inputs.get(section, {}):
+                raise ValueError(
+                    f"Excluded negative control {excluded_id!r} cannot be scored as a positive control"
+                )
+    if arm_specs is not None:
+        assert_no_per_benchmark_overrides(arm_specs)
+
+    p2 = evaluate_pillar2_mucus(suite_inputs.get("pillar2", {}))
+    p3 = evaluate_pillar3_hosts(suite_inputs.get("pillar3", {}))
+    p4 = evaluate_pillar4_longitudinal_and_kin(
+        suite_inputs.get("pillar4", {}), n_bootstrap=n_bootstrap, seed=seed
+    )
+    purge = evaluate_purge_protocol(suite_inputs.get("purge", {}))
+
+    all_scored: dict[str, dict[str, Any]] = {}
+    all_scored.update(p2)
+    all_scored.update(p3)
+    all_scored.update(p4)
+    all_scored.update(purge)
+
+    for bench_id, rec in suite_inputs.get("additional_heldout_targets", {}).items():
+        if bench_id in TRAIN_CALIBRATION_BENCHMARKS:
+            raise ValueError(
+                f"Train benchmark {bench_id!r} cannot be placed in additional_heldout_targets"
+            )
+        if bench_id in EXCLUDED_POSITIVE_CONTROLS:
+            raise ValueError(
+                f"Excluded benchmark {bench_id!r} cannot be scored as positive control"
+            )
+        all_scored[bench_id] = {
+            "partition": "held_out_frozen_validation",
+            **dict(rec),
+            "scored_valid": bool(rec.get("scored_valid", False)),
+        }
+
+    null_comparisons: dict[str, dict[str, Any]] = {}
+    for bench_id, pair in suite_inputs.get("paired_null_errors", {}).items():
+        if bench_id in TRAIN_CALIBRATION_BENCHMARKS:
+            raise ValueError(
+                f"Train benchmark {bench_id!r} cannot count toward out-of-sample demographic-null wins"
+            )
+        null_comparisons[bench_id] = compare_mechanistic_vs_demographic_null(
+            pair["mechanistic_errors"],
+            pair["null_errors"],
+            k_mechanistic=int(pair.get("k_mechanistic", 8)),
+            k_null=int(pair.get("k_null", 3)),
+        )
+
+    ci_checks = _collect_all_unit_interval_cis(all_scored)
+    for label, lo, hi in ci_checks:
+        assert_ci_in_unit_interval(lo, hi, label=label)
+
+    heldout_valid_ids = sorted(
+        bid
+        for bid, rec in all_scored.items()
+        if rec.get("partition") != "train_calibration_fit" and bool(rec.get("scored_valid"))
+    )
+    train_diagnostic_ids = sorted(
+        bid
+        for bid, rec in all_scored.items()
+        if rec.get("partition") == "train_calibration_fit"
+    )
+    null_win_ids = sorted(
+        bid for bid, comp in null_comparisons.items() if bool(comp["beats_demographic_null"])
+    )
+
+    long07_dual_ok = bool(p4.get("LONG-07", {}).get("dual_reporting_present", False))
+    col07_reported = "COL-07" in p4
+
+    exit_gate_passed = bool(
+        len(heldout_valid_ids) >= EXIT_GATE_MIN_SCORED_TARGETS
+        and len(null_win_ids) >= EXIT_GATE_MIN_NULL_WINS
+        and long07_dual_ok
+        and col07_reported
+    )
+
+    return {
+        "schema_version": "wave_f3_evaluation_v1",
+        "per_benchmark_cost_override_prohibited": True,
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "excluded_literature": dict(EXCLUDED_LITERATURE),
+        "excluded_positive_controls": list(EXCLUDED_POSITIVE_CONTROLS),
+        "forward_ops_capabilities": build_forward_ops_capability_summary(),
+        "pillar2_mucus": p2,
+        "pillar3_hosts": p3,
+        "pillar4_longitudinal_and_kin": p4,
+        "purge_protocol": purge,
+        "paired_demographic_null_comparisons": null_comparisons,
+        "proportion_ci_audit": {
+            "n_intervals_audited": len(ci_checks),
+            "n_outside_unit_interval": 0,
+            "all_within_unit_interval": True,
+        },
+        "exit_gate": {
+            "scored_valid_heldout_count": len(heldout_valid_ids),
+            "scored_valid_heldout_ids": heldout_valid_ids,
+            "train_diagnostic_ids_excluded_from_heldout": train_diagnostic_ids,
+            "required_min_scored_targets": EXIT_GATE_MIN_SCORED_TARGETS,
+            "portfolio_total_targets": EXIT_GATE_TOTAL_TARGETS,
+            "heldout_null_wins_count": len(null_win_ids),
+            "heldout_null_win_ids": null_win_ids,
+            "required_min_null_wins": EXIT_GATE_MIN_NULL_WINS,
+            "long07_dual_absolute_simplex_reported": long07_dual_ok,
+            "col07_transparent_day84_reported": col07_reported,
+            "passed": exit_gate_passed,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Fail-closed prelaunch manifest validator
+# ---------------------------------------------------------------------------
+
+
+def _load_and_validate_arm_prelaunch(
+    arm_entry: Mapping[str, Any],
+    sub_wave: str,
+    config_root: Path,
+    *,
+    require_calibrated: bool,
+) -> WaveF3ArmSpec:
+    rel_cfg = str(arm_entry["relative_config_path"])
+    cfg_path = validate_input_path(str(config_root / rel_cfg))
+    raw = cfg_path.read_text(encoding="utf-8")
+    assert_no_quarantined_constants(raw, context=f"arm config {rel_cfg}")
+
+    expected_sha = arm_entry.get("config_sha256")
+    if expected_sha:
+        actual_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        if actual_sha != expected_sha:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} SHA-256 mismatch: expected {expected_sha}, got {actual_sha}"
+            )
+
+    cfg = json.loads(raw)
+    validate_campaign_numerics(cfg, campaign=f"wave_f3:{sub_wave}")
+
+    bio_dt = float(cfg["time"]["bio_dt"])
+    if bio_dt > MAX_BIO_DT_S:
+        raise ValueError(f"Arm {arm_entry['arm_id']} bio_dt={bio_dt} exceeds {MAX_BIO_DT_S} s")
+
+    l3 = cfg["layer3"]
+    if require_calibrated:
+        if l3.get("t_unit_recalibration_status") not in VALID_T_UNIT_CALIBRATED_STATUSES:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} t_unit_recalibration_status="
+                f"{l3.get('t_unit_recalibration_status')!r} is not calibrated post-Wave F1"
+            )
+        if l3.get("prophage_recalibration_status") not in VALID_PROPHAGE_CALIBRATED_STATUSES:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} prophage_recalibration_status="
+                f"{l3.get('prophage_recalibration_status')!r} is not calibrated post-Wave F0"
+            )
+
+    return WaveF3ArmSpec(
+        arm_id=str(arm_entry["arm_id"]),
+        sub_wave=sub_wave,
+        benchmark_id=str(arm_entry["benchmark_id"]),
+        model_variant=str(arm_entry["model_variant"]),
+        partition=str(arm_entry["partition"]),
+        host_preset=str(arm_entry["host_preset"]),
+        seed=int(arm_entry["seed"]),
+        config=cfg,
+        target_ids=tuple(arm_entry.get("target_ids", ())),
+        metadata=dict(arm_entry.get("metadata", {})),
+    )
+
+
+def validate_f3_prelaunch(
+    manifest_path: str | Path,
+    *,
+    config_root: str | Path | None = None,
+    require_calibrated: bool = True,
+    skip_aws: bool = True,
+    ecr_client: Any = None,
+) -> dict[str, Any]:
+    """Fail-closed prelaunch verification of a Wave F3 sub-wave manifest and arm JSONs."""
+    mpath = validate_input_path(str(manifest_path))
+    raw_manifest = mpath.read_text(encoding="utf-8")
+    assert_no_quarantined_constants(raw_manifest, context=f"manifest {mpath.name}")
+    manifest = json.loads(raw_manifest)
+
+    sub_wave = str(manifest.get("sub_wave", ""))
+    if sub_wave not in WAVE_F3_SUB_WAVES:
+        raise ValueError(f"Unknown Wave F3 sub_wave {sub_wave!r}")
+
+    total_arms = int(manifest.get("total_arms", -1))
+    arms = list(manifest.get("arms", []))
+    if total_arms != len(arms):
+        raise ValueError(f"Manifest total_arms={total_arms} does not match len(arms)={len(arms)}")
+    if total_arms <= 0 or total_arms > MAX_ARMS_PER_SUB_WAVE:
+        raise ValueError(
+            f"Sub-wave {sub_wave} has {total_arms} arms; ceiling is {MAX_ARMS_PER_SUB_WAVE}"
+        )
+
+    if manifest.get("per_benchmark_cost_override_prohibited") is not True:
+        raise ValueError("Manifest must declare per_benchmark_cost_override_prohibited=true")
+
+    if manifest.get("biosafety_scope_boundaries") != dict(BIOSAFETY_SCOPE_BOUNDARIES):
+        raise ValueError("Manifest biosafety_scope_boundaries does not match frozen contract")
+
+    bio_dt_s = float(manifest.get("bio_dt_s", math.inf))
+    if not math.isfinite(bio_dt_s) or bio_dt_s <= 0.0 or bio_dt_s > MAX_BIO_DT_S:
+        raise ValueError(f"Manifest bio_dt_s={bio_dt_s} violates (0, {MAX_BIO_DT_S}] s")
+
+    for excluded_id in EXCLUDED_POSITIVE_CONTROLS:
+        if excluded_id in manifest.get("benchmark_arm_counts", {}):
+            raise ValueError(f"Excluded control {excluded_id!r} present in manifest")
+
+    if require_calibrated:
+        if manifest.get("ready_for_launch") is not True:
+            raise ValueError("Manifest ready_for_launch is False; calibrated provenance required")
+        prov = manifest.get("calibration_provenance", {})
+        if prov.get("dry_run_fixture") or prov.get("production_status") == "NOT_FOR_PRODUCTION":
+            raise ValueError("Manifest uses NOT_FOR_PRODUCTION dry-run fixture; blocked for launch")
+
+    ecr_meta = manifest.get("ecr_image")
+    ecr_uri = ecr_meta.get("image") if isinstance(ecr_meta, Mapping) else ecr_meta
+    ecr_res = verify_manifest_ecr_image(
+        ecr_uri,
+        ecr=ecr_client,
+        skip_aws=skip_aws,
+    )
+
+    root = Path(config_root) if config_root is not None else mpath.parent
+    arm_specs = [
+        _load_and_validate_arm_prelaunch(
+            arm, sub_wave, root, require_calibrated=require_calibrated
+        )
+        for arm in arms
+    ]
+    assert_no_per_benchmark_overrides(arm_specs)
+
+    return {
+        "valid": True,
+        "sub_wave": sub_wave,
+        "total_arms": total_arms,
+        "bio_dt_s": bio_dt_s,
+        "ready_for_launch": bool(manifest.get("ready_for_launch", False)),
+        "ecr_verification": ecr_res,
+        "per_benchmark_cost_override_prohibited": True,
+        "biosafety_scope_boundaries_verified": True,
+        "quarantine_scan_clean": True,
+    }

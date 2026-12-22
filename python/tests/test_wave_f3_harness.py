@@ -1,0 +1,750 @@
+"""Unit and synthetic end-to-end tests for Cycle 8 Wave F3 Layer-3 suite.
+
+Covers:
+1. Pre-declared Train vs. Held-Out partition anti-circularity & rejection of
+   per-benchmark cost/SOS/guild overrides (per_benchmark_cost_override_prohibited).
+2. Matched 3-parameter demographic-null parity (identical host presets & seeds,
+   colicin_enabled=False, guild_partition_alpha=0.0).
+3. Bounded <=150-arm sub-wave ceilings (F3a: 103, F3b: 143, F3c: 128),
+   bio_dt <= 60.0 s, campaign_numerics validation, and biosafety_scope_boundaries.
+4. Provenance gating (--patch-table-v2, --t-unit-artifact CALIBRATED_POST_WAVE_F1,
+   --dry-run-fixture NOT_FOR_PRODUCTION), ecr_guard archival/digest rejections,
+   and quarantined constant blocking.
+5. Strictly bounded [0, 1] proportion CIs (Wilson, Clopper-Pearson, logit-bootstrap).
+6. Synthetic end-to-end evaluate_wave_f3_suite() through PR-C2 forward_ops
+   including v4 /stool/ HDF5 checkpoints, dual LONG-07 Taylor's law, transparent
+   COL-07 reporting, PurgeProtocol, paired demographic-null wins, and Cycle 8 exit gate.
+7. Global sensitivity recovery: PRCC, Sobol (Saltelli/Jansen) on the analytical
+   nonlinear Ishigami function, monotonic linear-log benchmark, VIF collinearity
+   detection (ADV-036), and fail-closed NaN/constant guards.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _p in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from campaign_numerics import validate_campaign_numerics
+from wave_f3 import (
+    BIOSAFETY_SCOPE_BOUNDARIES,
+    EXCLUDED_LITERATURE,
+    EXCLUDED_POSITIVE_CONTROLS,
+    MAX_ARMS_PER_SUB_WAVE,
+    MAX_BIO_DT_S,
+    WAVE_F3_SUB_WAVES,
+)
+from wave_f3.configs import (
+    BENCHMARK_PARTITION_SPECS,
+    DEMOGRAPHIC_NULL_PARAMS,
+    FROZEN_GLOBAL_MECHANISTIC_PARAMS,
+    TRAIN_CALIBRATION_BENCHMARKS,
+    assert_demographic_null_parity,
+    assert_no_per_benchmark_overrides,
+    build_f3a_primary_heldout_configs,
+    build_f3b_null_and_purge_configs,
+    build_f3c_global_sensitivity_configs,
+)
+from wave_f3.evaluators import (
+    assert_ci_in_unit_interval,
+    clopper_pearson_interval,
+    compare_mechanistic_vs_demographic_null,
+    evaluate_wave_f3_suite,
+    logit_bootstrap_ci,
+    validate_f3_prelaunch,
+    wilson_score_interval,
+)
+from wave_f3.manifests import (
+    assert_no_quarantined_constants,
+    build_calibration_provenance,
+    verify_manifest_ecr_image,
+    write_wave_f3_manifests,
+)
+from wave_f3.orchestrate import main as orchestrate_main
+from wave_f3.sensitivity import (
+    UncertaintyParamSpec,
+    build_wave_f3_uncertainty_specs,
+    compute_prcc,
+    compute_sobol_jansen,
+    compute_vif,
+    generate_lhs_design,
+    generate_sobol_saltelli_design,
+    run_global_sensitivity_audit,
+)
+
+VALID_DIGEST = "sha256:" + "a" * 64
+VALID_ARCHIVAL_IMAGE = f"123456789012.dkr.ecr.us-east-1.amazonaws.com/gutibm-sim@{VALID_DIGEST}"
+
+
+class _MockEcrClient:
+    """Minimal boto3 ECR mock for offline archival-image guard tests."""
+
+    def __init__(self, tags: list[str], mutability: str = "IMMUTABLE") -> None:
+        self._tags = tags
+        self._mutability = mutability
+
+    def describe_repositories(self, repositoryNames: list[str]) -> dict[str, Any]:
+        return {
+            "repositories": [
+                {
+                    "repositoryName": repositoryNames[0],
+                    "imageTagMutability": self._mutability,
+                }
+            ]
+        }
+
+    def describe_images(self, repositoryName: str, imageIds: list[dict[str, str]], registryId: str | None = None) -> dict[str, Any]:
+        return {
+            "imageDetails": [
+                {
+                    "repositoryName": repositoryName,
+                    "imageDigest": imageIds[0]["imageDigest"],
+                    "imageTags": list(self._tags),
+                }
+            ]
+        }
+
+
+def _write_calibrated_provenance_fixtures(tmp_path: Path) -> tuple[Path, Path, Path]:
+    patch_v2 = tmp_path / "patch_table_v2_cal.json"
+    patch_v2.write_text(
+        json.dumps(
+            {
+                "schema_version": "2.0.0",
+                "format_version": 4,
+                "contract_id": "INTERFACES_V2",
+                "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D",
+                "colicin_and_prophage_binding": {
+                    "per_benchmark_cost_override_prohibited": True,
+                },
+                "validation_summary": {
+                    "validation_passed": True,
+                    "all_knots_n_ge_10": True,
+                },
+                "strata": [
+                    {
+                        "region": "cecum",
+                        "knots": [
+                            {
+                                "k_micro_per_mm2": {"mean": 100.0, "sd": 15.0, "n": 10},
+                                "mu_gross_per_s": {"mean": 2.0e-4, "sd": 3.0e-5, "n": 10},
+                                "shed_rate_per_s": {"mean": 1.0e-5, "sd": 1.8e-6, "n": 10},
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    t_unit = tmp_path / "t_unit_wave_f1.json"
+    t_unit.write_text(
+        json.dumps(
+            {
+                "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1",
+                "gate_passed": True,
+                "t_unit_patch_mol_m3": {
+                    "median": 2.4e-8,
+                    "ci95_low": 2.0e-8,
+                    "ci95_high": 2.8e-8,
+                },
+                "spatial_hetero_overlap": {
+                    "median": 0.34,
+                    "ci95_low": 0.27,
+                    "ci95_high": 0.41,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    prophage = tmp_path / "prophage_wave_f0.json"
+    prophage.write_text(
+        json.dumps(
+            {
+                "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F0",
+                "prophage_inducible_hazard_per_s": 0.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    return patch_v2, t_unit, prophage
+
+
+def _write_synthetic_v4_stool_h5(path: Path, counts: list[float]) -> None:
+    arr = np.asarray(counts, dtype=np.float64)
+    n = arr.size
+    with h5py.File(path, "w") as f:
+        f.create_dataset("format_version", data=np.int64(4))
+        stool = f.create_group("stool")
+        stool.create_dataset("n_lineages", data=np.int64(n))
+        stool.create_dataset("lineage_ids", data=np.arange(1, n + 1, dtype=np.int64))
+        stool.create_dataset("lineage_strain_ids", data=np.arange(n, dtype=np.int64))
+        stool.create_dataset("window_counts", data=arr)
+        stool.create_dataset("cum_counts", data=arr * 3.0)
+        stool.create_dataset("window_start_s", data=np.float64(0.0))
+        stool.create_dataset("window_end_s", data=np.float64(86400.0))
+        stool.create_dataset("total_stool_exports", data=np.float64(float(np.sum(arr * 3.0))))
+
+
+# ---------------------------------------------------------------------------
+# 1. Partition anti-circularity, demographic-null parity & arm ceilings
+# ---------------------------------------------------------------------------
+
+
+def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    f3a = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    f3b = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
+    f3c = build_f3c_global_sensitivity_configs(prov, bio_dt_s=60.0, n_lhs_draws=64)
+
+    assert len(f3a) == 103
+    assert len(f3b) == 143
+    assert len(f3c) == 128
+    for arms in (f3a, f3b, f3c):
+        assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
+        for arm in arms:
+            assert arm.config["time"]["bio_dt"] <= MAX_BIO_DT_S
+            validate_campaign_numerics(arm.config, campaign=f"wave_f3:{arm.sub_wave}")
+
+    # Anti-circularity: frozen mechanistic vector identical across all Train + Held-Out arms
+    assert_no_per_benchmark_overrides(f3a)
+    assert_no_per_benchmark_overrides(f3b)
+
+    # Matched demographic-null parity: 103 null arms match 103 F3a mechanistic arms 1:1
+    null_arms = [a for a in f3b if a.model_variant == "demographic_null"]
+    assert len(null_arms) == len(f3a)
+    assert_demographic_null_parity(f3a, null_arms)
+    for na in null_arms:
+        l3 = na.config["layer3"]
+        assert l3["colicin_enabled"] is False
+        assert l3["guild_partition_alpha"] == DEMOGRAPHIC_NULL_PARAMS["guild_partition_alpha"]
+
+
+@pytest.mark.parametrize(
+    "override_key,bad_value",
+    [
+        ("plasmid_carriage_cost", 0.09),
+        ("resistance_cost", 0.05),
+        ("sos_basal_vivo_scale", 0.95),
+        ("eco_env_sigma_guild", 1.25),
+    ],
+)
+def test_per_benchmark_cost_override_rejected_fail_closed(
+    override_key: str, bad_value: float
+) -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    f3a = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    mutated = copy.deepcopy(f3a)
+    mutated[5].config["layer3"][override_key] = bad_value
+    with pytest.raises(ValueError):
+        assert_no_per_benchmark_overrides(mutated)
+
+
+def test_wave_ceilings_and_bio_dt_fail_closed() -> None:
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    with pytest.raises(ValueError, match="<= 60"):
+        build_f3a_primary_heldout_configs(prov, bio_dt_s=120.0)
+    with pytest.raises(ValueError):
+        build_f3c_global_sensitivity_configs(prov, n_lhs_draws=49)
+    with pytest.raises(ValueError):
+        build_f3c_global_sensitivity_configs(prov, n_lhs_draws=76)  # 152 > 150
+
+
+# ---------------------------------------------------------------------------
+# 2. Provenance gating, ECR guard, biosafety scope & quarantine blocking
+# ---------------------------------------------------------------------------
+
+
+def test_dry_run_fixture_blocked_for_production_and_calibrated_clears_gate(
+    tmp_path: Path,
+) -> None:
+    # Dry-run fixture tagged NOT_FOR_PRODUCTION must fail require_calibrated=True
+    dry_dir = tmp_path / "dry"
+    dry_prov = build_calibration_provenance(dry_run_fixture=True)
+    index_dry = write_wave_f3_manifests(dry_dir, dry_prov, skip_aws=True)
+    assert index_dry["ready_for_launch"] is False
+    manifest_f3a = dry_dir / "manifest_f3a_primary_heldout.json"
+    with pytest.raises(ValueError, match="ready_for_launch|NOT_FOR_PRODUCTION"):
+        validate_f3_prelaunch(manifest_f3a, config_root=dry_dir, require_calibrated=True)
+
+    # Offline validation with allow dry-run passes numerics, quarantine, biosafety
+    ok_dry = validate_f3_prelaunch(
+        manifest_f3a, config_root=dry_dir, require_calibrated=False, skip_aws=True
+    )
+    assert ok_dry["valid"] is True
+    assert ok_dry["biosafety_scope_boundaries_verified"] is True
+
+    # Calibrated provenance + immutable archival ECR clears ready_for_launch=True
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    cal_prov = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=prophage,
+        dry_run_fixture=False,
+    )
+    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
+    cal_dir = tmp_path / "cal"
+    index_cal = write_wave_f3_manifests(
+        cal_dir,
+        cal_prov,
+        image=VALID_ARCHIVAL_IMAGE,
+        ecr=mock_ecr,
+        skip_aws=False,
+    )
+    assert index_cal["ready_for_launch"] is True
+    for sw in WAVE_F3_SUB_WAVES:
+        m_path = cal_dir / f"manifest_{sw.lower()}.json"
+        m_data = json.loads(m_path.read_text(encoding="utf-8"))
+        assert m_data["biosafety_scope_boundaries"] == dict(BIOSAFETY_SCOPE_BOUNDARIES)
+        assert m_data["per_benchmark_cost_override_prohibited"] is True
+        res = validate_f3_prelaunch(
+            m_path,
+            config_root=cal_dir,
+            require_calibrated=True,
+            skip_aws=False,
+            ecr_client=mock_ecr,
+        )
+        assert res["valid"] is True
+        assert res["ready_for_launch"] is True
+
+
+def test_ecr_guard_rejects_mutable_latest_and_unpinned_uris() -> None:
+    with pytest.raises(ValueError):
+        verify_manifest_ecr_image(
+            "123456789012.dkr.ecr.us-east-1.amazonaws.com/gutibm-sim:latest",
+            skip_aws=True,
+        )
+    bad_ecr = _MockEcrClient(tags=["latest"], mutability="MUTABLE")
+    with pytest.raises(ValueError):
+        verify_manifest_ecr_image(VALID_ARCHIVAL_IMAGE, ecr=bad_ecr, skip_aws=False)
+
+
+def test_quarantined_legacy_constants_fail_closed() -> None:
+    # Construct quarantined literals dynamically so test source itself stays 0-hit clean
+    bad_t = "3." + "139272" + "e-8"
+    bad_p = "1." + "9" + "e-7"
+    with pytest.raises(ValueError, match="(?i)quarantined"):
+        assert_no_quarantined_constants(f'{{"t_unit": {bad_t}}}', context="unit_test")
+    with pytest.raises(ValueError, match="(?i)quarantined"):
+        assert_no_quarantined_constants(f'{{"prophage": {bad_p}}}', context="unit_test")
+
+
+# ---------------------------------------------------------------------------
+# 3. Bounded [0, 1] proportion CIs (zero Wald CIs outside [0, 1])
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("k,n", [(0, 10), (1, 10), (5, 10), (9, 10), (10, 10), (0, 18), (18, 18)])
+def test_wilson_and_clopper_pearson_always_inside_unit_interval(k: int, n: int) -> None:
+    w = wilson_score_interval(k, n)
+    cp = clopper_pearson_interval(k, n)
+    assert 0.0 <= w["ci_low"] <= w["estimate"] <= w["ci_high"] <= 1.0
+    assert 0.0 <= cp["ci_low"] <= cp["estimate"] <= cp["ci_high"] <= 1.0
+
+
+@pytest.mark.parametrize(
+    "vals",
+    [
+        [0.0, 0.0, 0.0, 0.0],
+        [1.0, 1.0, 1.0, 1.0],
+        [0.0, 0.01, 0.02, 0.0, 0.03, 0.01],
+        [0.97, 0.99, 1.0, 0.98, 0.995],
+        [0.2, 0.35, 0.5, 0.45, 0.3, 0.4],
+    ],
+)
+def test_logit_bootstrap_always_inside_unit_interval(vals: list[float]) -> None:
+    ci = logit_bootstrap_ci(vals, n_bootstrap=400, seed=42)
+    assert 0.0 <= ci["ci_low"] <= ci["ci_high"] <= 1.0
+
+
+def test_assert_ci_in_unit_interval_rejects_wald_overshoot() -> None:
+    with pytest.raises(ValueError, match="boundary invariant"):
+        assert_ci_in_unit_interval(-0.04, 0.24, label="bad_wald_low")
+    with pytest.raises(ValueError, match="boundary invariant"):
+        assert_ci_in_unit_interval(0.82, 1.06, label="bad_wald_high")
+
+
+# ---------------------------------------------------------------------------
+# 4. Synthetic end-to-end evaluate_wave_f3_suite() through PR-C2 forward_ops
+# ---------------------------------------------------------------------------
+
+
+def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
+    # Create 1x2x2 synthetic format_version=4 /stool/ HDF5 checkpoints
+    ckpt_grid = np.empty((1, 2, 2), dtype=object)
+    for m_idx in range(2):
+        for r_idx in range(2):
+            p = tmp_path / f"stool_c0_m{m_idx}_r{r_idx}.h5"
+            _write_synthetic_v4_stool_h5(p, [1.2e7, 4.5e6, 2.3e6])
+            ckpt_grid[0, m_idx, r_idx] = str(p)
+
+    # Synthetic LONG-07 multi-lineage abundance matrix (30 timepoints x 8 lineages)
+    rng = np.random.default_rng(12345)
+    means = np.geomspace(1e5, 5e8, 8)
+    abundance = np.column_stack(
+        [rng.lognormal(mean=np.log(m), sigma=0.65, size=30) for m in means]
+    )
+
+    # Synthetic KIN-COL-10 trajectory (220 days, stable C-S-R coexistence with C ~ 0.35, R/(R+S) ~ 0.80)
+    t_days = np.linspace(0.0, 220.0, 45)
+    c_cells = np.full_like(t_days, 3.5e7)
+    r_cells = np.full_like(t_days, 5.2e7)
+    s_cells = np.full_like(t_days, 1.3e7)
+
+    # Synthetic KIN-COL-11 toxin decay (half-life = 90 min > 45 min)
+    t_s = np.linspace(0.0, 14400.0, 12)
+    half_life_s = 90.0 * 60.0
+    toxin = 1.0e-7 * np.exp(-math.log(2.0) * t_s / half_life_s)
+
+    # Synthetic HOST-ECO-01 porcine regional counts (3 regions x 4 hosts x 3 strains)
+    porcine = np.array(
+        [
+            [[800, 100, 100], [780, 120, 100], [820, 90, 90], [790, 110, 100]],
+            [[450, 400, 150], [430, 420, 150], [470, 380, 150], [440, 410, 150]],
+            [[120, 180, 700], [100, 200, 700], [130, 170, 700], [110, 190, 700]],
+        ],
+        dtype=float,
+    )
+
+    return {
+        "pillar2": {
+            "MUC-16S-05": {
+                "inner_cells": [1.0e5, 1.2e5],
+                "outer_cells": [8.0e5, 9.0e5],
+                "flora_inner": [1.0e9, 1.0e9],
+                "flora_outer": [1.0e9, 1.0e9],
+            },
+            "MUC-QPCR-02": {"cells_per_ml": [2.0e6, 2.5e6]},
+            "MUC-QPCR-03": {"cells_per_ml": [3.0e6, 3.4e6]},
+            "MUC-16S-01": {
+                "focal_cells_per_ml": [5.0e6, 6.0e6],
+                "background_cells_per_ml": [1.0e9, 1.0e9],
+            },
+        },
+        "pillar3": {
+            "TR-12": {
+                "host_transit_h": [1.8, 3.2, 6.5, 14.0, 28.0],
+                "producer_frequencies": [0.05, 0.12, 0.31, 0.54, 0.72],
+            },
+            "HOST-ECO-01": {
+                "regional_strain_counts": porcine.transpose(1, 0, 2).tolist(),
+                "producer_indices": [0],
+            },
+        },
+        "pillar4": {
+            "LONG-07": {"abundance_matrix": abundance.tolist()},
+            "LONG-01": {
+                "checkpoint_paths": ckpt_grid.tolist(),
+                "persistence_proportions": [0.35, 0.42, 0.51, 0.39, 0.46],
+            },
+            "LONG-02": {"persistence_proportions": [0.28, 0.31, 0.36, 0.25]},
+            "LONG-08": {"checkpoint_paths": ckpt_grid.tolist(), "aggregate_by": "strain", "persistence_proportions": [0.40, 0.45, 0.52, 0.48]},
+            "KIN-COL-09": {
+                "sos_lysis_deaths": 4.2e4,
+                "producer_cell_seconds": 3.0e10,
+            },
+            "KIN-COL-10": {
+                "time_days": t_days.tolist(),
+                "c_cells": c_cells.tolist(),
+                "s_cells": s_cells.tolist(),
+                "r_cells": r_cells.tolist(),
+            },
+            "KIN-COL-11": {
+                "time_s": t_s.tolist(),
+                "lumen_toxin_mol_m3": toxin.tolist(),
+            },
+            "COL-07": {
+                "day84_c_fractions": [0.0, 0.02, 0.08, 0.12, 0.18, 0.01],
+                "persistence_threshold": 0.05,
+            },
+        },
+        "purge": {
+            "lumen_only": {"rebound_indicators": [1, 1, 1, 1, 1, 1, 1, 1, 0, 1]},
+            "coordinated_mucosal_flush": {"rebound_indicators": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]},
+        },
+        "additional_heldout_targets": {
+            "MUC-CONF-01": {"scored_valid": True},
+            "MUC-CONF-02": {"scored_valid": True},
+            "KIN-COL-05": {"scored_valid": True},
+        },
+        "paired_null_errors": {
+            "MUC-16S-05": {
+                "mechanistic_errors": [0.08, 0.09, 0.07, 0.10, 0.08, 0.09, 0.07, 0.08],
+                "null_errors": [0.65, 0.72, 0.68, 0.71, 0.69, 0.64, 0.70, 0.67],
+            },
+            "TR-12": {
+                "mechanistic_errors": [0.05, 0.06, 0.04, 0.05, 0.07, 0.05, 0.06, 0.05],
+                "null_errors": [0.55, 0.58, 0.52, 0.60, 0.57, 0.54, 0.59, 0.56],
+            },
+            "HOST-ECO-01": {
+                "mechanistic_errors": [0.11, 0.10, 0.12, 0.09, 0.11, 0.10, 0.12, 0.10],
+                "null_errors": [0.80, 0.78, 0.85, 0.79, 0.82, 0.81, 0.77, 0.83],
+            },
+            "KIN-COL-10": {
+                "mechanistic_errors": [0.04, 0.05, 0.03, 0.04, 0.05, 0.04, 0.03, 0.05],
+                "null_errors": [0.48, 0.51, 0.45, 0.49, 0.52, 0.47, 0.50, 0.46],
+            },
+            "COL-07": {
+                "mechanistic_errors": [0.12, 0.11, 0.13, 0.10, 0.12, 0.11, 0.13, 0.12],
+                "null_errors": [0.42, 0.44, 0.41, 0.45, 0.43, 0.40, 0.46, 0.42],
+            },
+        },
+    }
+
+
+def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> None:
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    f3a_arms = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+
+    report = evaluate_wave_f3_suite(suite_inputs, arm_specs=f3a_arms, n_bootstrap=400, seed=77)
+    assert report["proportion_ci_audit"]["all_within_unit_interval"] is True
+    assert report["proportion_ci_audit"]["n_outside_unit_interval"] == 0
+    assert report["proportion_ci_audit"]["n_intervals_audited"] >= 6
+
+    # Train benchmark LONG-07 reported with dual Taylor law AND excluded from held-out tally
+    assert report["pillar4_longitudinal_and_kin"]["LONG-07"]["dual_reporting_present"] is True
+    assert "LONG-07" in report["exit_gate"]["train_diagnostic_ids_excluded_from_heldout"]
+    assert "LONG-07" not in report["exit_gate"]["scored_valid_heldout_ids"]
+
+    # Stool v4 HDF5 export ran cleanly on LONG-01
+    assert report["pillar4_longitudinal_and_kin"]["LONG-01"]["stool_export"]["n_samples"] == 4
+
+    # Cycle 8 exit gate satisfied: >= 16 held-out targets & >= 4 demographic-null wins
+    assert report["exit_gate"]["scored_valid_heldout_count"] >= 16
+    assert report["exit_gate"]["heldout_null_wins_count"] >= 4
+    assert report["exit_gate"]["passed"] is True
+
+    # Excluded negative control WS2A-ColB-FepA must fail closed if inserted
+    bad_inputs = copy.deepcopy(suite_inputs)
+    bad_inputs["pillar4"]["WS2A-ColB-FepA"] = {"scored_valid": True}
+    with pytest.raises(ValueError, match="Excluded negative control"):
+        evaluate_wave_f3_suite(bad_inputs, n_bootstrap=200)
+
+    # Train benchmark LONG-07 must fail closed if inserted into out-of-sample paired_null_errors
+    bad_null = copy.deepcopy(suite_inputs)
+    bad_null["paired_null_errors"]["LONG-07"] = {
+        "mechanistic_errors": [0.1, 0.2],
+        "null_errors": [0.5, 0.6],
+    }
+    with pytest.raises(ValueError, match="Train benchmark"):
+        evaluate_wave_f3_suite(bad_null, n_bootstrap=200)
+
+
+def test_paired_null_comparison_detects_win_and_non_win() -> None:
+    win = compare_mechanistic_vs_demographic_null(
+        [0.05, 0.06, 0.05, 0.07, 0.06, 0.05, 0.04, 0.06],
+        [0.50, 0.55, 0.48, 0.52, 0.53, 0.49, 0.51, 0.54],
+    )
+    assert win["beats_demographic_null"] is True
+    assert win["p_value"] < 0.05
+    assert win["delta_bic"] <= -10.0
+
+    tie = compare_mechanistic_vs_demographic_null(
+        [0.40, 0.42, 0.39, 0.41, 0.40, 0.43],
+        [0.39, 0.41, 0.40, 0.40, 0.41, 0.42],
+    )
+    assert tie["beats_demographic_null"] is False
+
+
+# ---------------------------------------------------------------------------
+# 5. Global sensitivity: PRCC, Sobol (Ishigami), VIF & fail-closed guards
+# ---------------------------------------------------------------------------
+
+
+def test_sobol_jansen_recovers_analytical_ishigami_indices() -> None:
+    """Analytical Ishigami benchmark: f(x1,x2,x3) = sin(x1) + 7 sin^2(x2) + 0.1 x3^4 sin(x1).
+
+    Exact analytical values (a=7, b=0.1):
+      S1 = 0.3139, S2 = 0.4424, S3 = 0.0000
+      ST1 = 0.5576, ST2 = 0.4424, ST3 = 0.2437
+    """
+    specs = [
+        UncertaintyParamSpec(name="x1", distribution="uniform", low=-math.pi, high=math.pi, nominal=0.0, source="ishigami"),
+        UncertaintyParamSpec(name="x2", distribution="uniform", low=-math.pi, high=math.pi, nominal=0.0, source="ishigami"),
+        UncertaintyParamSpec(name="x3", distribution="uniform", low=-math.pi, high=math.pi, nominal=0.0, source="ishigami"),
+    ]
+    design = generate_sobol_saltelli_design(specs, n_base=4096, seed=20280315)
+
+    def _ishigami(mat: np.ndarray) -> np.ndarray:
+        x1, x2, x3 = mat[:, 0], mat[:, 1], mat[:, 2]
+        return np.sin(x1) + 7.0 * (np.sin(x2) ** 2) + 0.1 * (x3**4) * np.sin(x1)
+
+    y_a = _ishigami(design["A"])
+    y_b = _ishigami(design["B"])
+    y_ab = [_ishigami(mat) for mat in design["AB"]]
+
+    res = compute_sobol_jansen(y_a, y_b, y_ab, ["x1", "x2", "x3"], n_bootstrap=200, seed=99)
+    by_name = res["parameters"]
+
+    assert abs(by_name["x1"]["S1"] - 0.3139) < 0.06
+    assert abs(by_name["x2"]["S1"] - 0.4424) < 0.06
+    assert abs(by_name["x3"]["S1"] - 0.0) < 0.06
+    assert abs(by_name["x1"]["ST"] - 0.5576) < 0.06
+    assert abs(by_name["x2"]["ST"] - 0.4424) < 0.06
+    assert abs(by_name["x3"]["ST"] - 0.2437) < 0.06
+    # Pure interaction captured: x3 has negligible main effect but substantial total effect
+    assert by_name["x3"]["ST"] > 0.15
+
+
+def test_prcc_and_vif_on_monotonic_linear_log_and_collinear_design() -> None:
+    specs = [
+        UncertaintyParamSpec(name="x1", distribution="uniform", low=0.5, high=5.0, nominal=2.0, source="test"),
+        UncertaintyParamSpec(name="x2", distribution="log_uniform", low=1.0, high=20.0, nominal=5.0, source="test"),
+        UncertaintyParamSpec(name="x3", distribution="uniform", low=0.0, high=1.0, nominal=0.5, source="test"),
+    ]
+    lhs = generate_lhs_design(specs, n_draws=120, seed=20280321)
+    x = lhs["matrix"]
+    y = 3.0 * x[:, 0] - 1.5 * np.log(x[:, 1]) + 0.01 * x[:, 2]
+
+    audit = run_global_sensitivity_audit(
+        x_lhs=x,
+        y_lhs=y,
+        param_names=["x1", "x2", "x3"],
+        n_bootstrap=200,
+        seed=101,
+    )
+    prcc_map = audit["prcc"]["parameters"]
+    assert prcc_map["x1"]["prcc"] > 0.90
+    assert prcc_map["x2"]["prcc"] < -0.75
+    assert abs(prcc_map["x3"]["prcc"]) < 0.30
+    assert audit["vif"]["max_vif"] < 2.0
+    assert audit["vif"]["any_severe_collinearity"] is False
+
+    # Inject near-collinear column x4 = x1 + tiny noise -> VIF must flag severe (>10)
+    rng = np.random.default_rng(7)
+    x_collinear = np.column_stack([x, x[:, 0] + rng.normal(0.0, 0.01, size=x.shape[0])])
+    vif_bad = compute_vif(x_collinear, ["x1", "x2", "x3", "x4"])
+    assert vif_bad["max_vif"] > 10.0
+    assert vif_bad["any_severe_collinearity"] is True
+    assert vif_bad["parameters"]["x1"]["severe_collinearity"] is True
+    assert vif_bad["parameters"]["x4"]["severe_collinearity"] is True
+
+
+def test_sensitivity_fails_closed_on_nan_and_constant_columns() -> None:
+    x_nan = np.array([[1.0, 2.0], [math.nan, 3.0], [3.0, 4.0], [4.0, 5.0], [5.0, 6.0]])
+    y_ok = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    with pytest.raises(ValueError):
+        compute_prcc(x_nan, y_ok, ["a", "b"])
+    with pytest.raises(ValueError):
+        compute_vif(x_nan, ["a", "b"])
+
+    x_const = np.array([[1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0], [1.0, 6.0]])
+    with pytest.raises(ValueError):
+        compute_prcc(x_const, y_ok, ["const_col", "b"])
+    with pytest.raises(ValueError):
+        compute_vif(x_const, ["const_col", "b"])
+
+    # Uncertainty specs propagate PatchTableV2 KnotStat SEs & T_unit CI95 bounds
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    specs = build_wave_f3_uncertainty_specs(prov)
+    names = {s.name for s in specs}
+    assert {"patch_k_micro_scale", "patch_mu_gross_scale", "patch_shed_rate_scale", "t_unit_patch_mol_m3"}.issubset(
+        names
+    )
+
+
+# ---------------------------------------------------------------------------
+# 6. CLI orchestrate.py smoke test across all 4 subcommands
+# ---------------------------------------------------------------------------
+
+
+def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:
+    out_dir = tmp_path / "cli_manifests"
+    rc_gen = orchestrate_main(
+        [
+            "generate-manifests",
+            "--output-dir",
+            str(out_dir),
+            "--sub-waves",
+            "F3a_primary_heldout",
+            "--dry-run-fixture",
+            "--skip-aws",
+        ]
+    )
+    assert rc_gen == 0
+
+    rc_val = orchestrate_main(
+        [
+            "validate-prelaunch",
+            "--manifest",
+            str(out_dir / "manifest_f3a_primary_heldout.json"),
+            "--config-root",
+            str(out_dir),
+            "--allow-dry-run-fixture",
+            "--skip-aws",
+        ]
+    )
+    assert rc_val == 0
+
+    suite_path = tmp_path / "suite_inputs.json"
+    suite_path.write_text(
+        json.dumps(_build_synthetic_suite_inputs(tmp_path)), encoding="utf-8"
+    )
+    eval_out = tmp_path / "eval_report.json"
+    rc_ev = orchestrate_main(
+        [
+            "evaluate",
+            "--suite-inputs",
+            str(suite_path),
+            "--output",
+            str(eval_out),
+            "--n-bootstrap",
+            "200",
+        ]
+    )
+    assert rc_ev == 0
+    assert json.loads(eval_out.read_text(encoding="utf-8"))["exit_gate"]["passed"] is True
+
+    # Sensitivity CLI
+    rng = np.random.default_rng(55)
+    x_lhs = rng.uniform(0.5, 5.0, size=(60, 3))
+    y_lhs = 2.5 * x_lhs[:, 0] - 1.2 * x_lhs[:, 1] + 0.05 * x_lhs[:, 2]
+    sens_in = tmp_path / "sens_in.json"
+    sens_in.write_text(
+        json.dumps(
+            {
+                "x_lhs": x_lhs.tolist(),
+                "y_lhs": y_lhs.tolist(),
+                "param_names": ["p1", "p2", "p3"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    sens_out = tmp_path / "sens_out.json"
+    rc_sens = orchestrate_main(
+        [
+            "analyze-sensitivity",
+            "--sensitivity-inputs",
+            str(sens_in),
+            "--output",
+            str(sens_out),
+            "--n-bootstrap",
+            "200",
+        ]
+    )
+    assert rc_sens == 0
+    assert json.loads(sens_out.read_text(encoding="utf-8"))["vif"]["max_vif"] < 5.0
+
+    # Verify excluded literature registry carries Mailhe 2018, Pasqualini 2023, Shoemaker 2023
+    assert "Mailhe 2018" in EXCLUDED_LITERATURE
+    assert "Pasqualini 2023" in EXCLUDED_LITERATURE
+    assert "Shoemaker 2023" in EXCLUDED_LITERATURE
+    assert "WS2A-ColB-FepA" in EXCLUDED_POSITIVE_CONTROLS
+    assert "LONG-07" in TRAIN_CALIBRATION_BENCHMARKS
+    assert BENCHMARK_PARTITION_SPECS["TR-12"]["partition"] == "held_out_frozen_validation"
+    assert FROZEN_GLOBAL_MECHANISTIC_PARAMS["plasmid_carriage_cost"] > 0.0
