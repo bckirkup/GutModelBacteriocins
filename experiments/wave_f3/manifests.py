@@ -321,7 +321,7 @@ def build_calibration_provenance(
 def _estimate_cpu_hours(arms: list[WaveF3ArmSpec], bio_dt_s: float) -> float:
     dt_factor = 60.0 / float(bio_dt_s)
     total_180d_equiv = sum(
-        float(arm.config["time"]["total_time"]) / (180.0 * 86400.0) for arm in arms
+        float(arm.config["total_time"]) / (180.0 * 86400.0) for arm in arms
     )
     return round(total_180d_equiv * ESTIMATED_HOURS_PER_180D_ARM * dt_factor, 3)
 
@@ -428,8 +428,16 @@ def build_sub_wave_manifest(
     benchmark_counts: dict[str, int] = {}
     partition_counts: dict[str, int] = {}
     for index, arm in enumerate(arms):
+        if "time" in arm.config:
+            raise ValueError(
+                f"Arm {arm.arm_id} must use flat 'bio_dt'/'total_time' keys (C++ strict parser rejects 'time')"
+            )
+        if "live_patches" in arm.config.get("layer3", {}):
+            raise ValueError(
+                f"Arm {arm.arm_id} must omit unsupported C++ key 'layer3.live_patches'"
+            )
         validate_campaign_numerics(arm.config, f"Wave F3 {sub_wave} {arm.arm_id}")
-        arm_dt = float(arm.config["time"]["bio_dt"])
+        arm_dt = float(arm.config["bio_dt"])
         if arm_dt > MAX_BIO_DT_S or arm_dt <= 0.0:
             raise ValueError(f"Arm {arm.arm_id} violates bio_dt <= {MAX_BIO_DT_S}: {arm_dt}")
         if arm.benchmark_id in EXCLUDED_POSITIVE_CONTROLS:
@@ -463,6 +471,7 @@ def build_sub_wave_manifest(
         and provenance.patch_table_v2_format_version == 4
         and provenance.patch_table_v2_validation_passed
         and provenance.t_unit_recalibration_status in VALID_T_UNIT_CALIBRATED_STATUSES
+        and provenance.prophage_recalibration_status in VALID_PROPHAGE_CALIBRATED_STATUSES
         and ecr_record["verified"]
     )
     launch_blockers: list[str] = []
@@ -473,6 +482,10 @@ def build_sub_wave_manifest(
     if provenance.t_unit_recalibration_status not in VALID_T_UNIT_CALIBRATED_STATUSES:
         launch_blockers.append(
             f"t_unit_recalibration_status={provenance.t_unit_recalibration_status!r} != CALIBRATED_POST_WAVE_F1"
+        )
+    if provenance.prophage_recalibration_status not in VALID_PROPHAGE_CALIBRATED_STATUSES:
+        launch_blockers.append(
+            f"prophage_recalibration_status={provenance.prophage_recalibration_status!r} is pending post-Wave F0 calibration"
         )
     if not ecr_record["verified"]:
         launch_blockers.append(f"ECR archival image not live-verified (mode={ecr_record['mode']})")

@@ -76,7 +76,9 @@ def build_wave_f3_uncertainty_specs(
     """Build Wave F3 uncertainty parameter specs from PatchTableV2 SEs, T_unit CI & frozen bounds."""
     k_se = max(0.01, float(provenance.patch_knot_rel_se.get("k_micro_per_mm2", 0.06)))
     mu_se = max(0.01, float(provenance.patch_knot_rel_se.get("mu_gross_per_s", 0.05)))
+    supply_se = max(k_se, mu_se)
     shed_se = max(0.01, float(provenance.patch_knot_rel_se.get("shed_rate_per_s", 0.07)))
+    shed_nominal = 0.04  # src/layer3/layer3_config.h default eco_patch_shed_base_per_h
 
     t_lo = float(provenance.t_unit_ci95_low_mol_m3)
     t_hi = float(provenance.t_unit_ci95_high_mol_m3)
@@ -86,31 +88,22 @@ def build_wave_f3_uncertainty_specs(
 
     return [
         UncertaintyParamSpec(
-            name="patch_k_micro_scale",
+            name="patch_supply_scale",
             distribution="truncated_normal",
-            low=max(0.5, 1.0 - 3.0 * k_se),
-            high=1.0 + 3.0 * k_se,
+            low=max(0.5, 1.0 - 3.0 * supply_se),
+            high=1.0 + 3.0 * supply_se,
             nominal=1.0,
-            se=k_se,
-            source="PatchTableV2 KnotStat k_micro_per_mm2 SE",
+            se=supply_se,
+            source="PatchTableV2 KnotStat k_micro/mu_gross SE -> regional layer3.*_patch_supply_scale",
         ),
         UncertaintyParamSpec(
-            name="patch_mu_gross_scale",
+            name="eco_patch_shed_base_per_h",
             distribution="truncated_normal",
-            low=max(0.5, 1.0 - 3.0 * mu_se),
-            high=1.0 + 3.0 * mu_se,
-            nominal=1.0,
-            se=mu_se,
-            source="PatchTableV2 KnotStat mu_gross_per_s SE",
-        ),
-        UncertaintyParamSpec(
-            name="patch_shed_rate_scale",
-            distribution="truncated_normal",
-            low=max(0.5, 1.0 - 3.0 * shed_se),
-            high=1.0 + 3.0 * shed_se,
-            nominal=1.0,
-            se=shed_se,
-            source="PatchTableV2 KnotStat shed_rate_per_s SE",
+            low=max(0.005, shed_nominal * (1.0 - 3.0 * shed_se)),
+            high=shed_nominal * (1.0 + 3.0 * shed_se),
+            nominal=shed_nominal,
+            se=shed_nominal * shed_se,
+            source="PatchTableV2 KnotStat shed_rate_per_s SE -> layer3.eco_patch_shed_base_per_h",
         ),
         UncertaintyParamSpec(
             name="t_unit_patch_mol_m3",
@@ -517,17 +510,25 @@ def compute_sobol_jansen(
     s1_hi = np.full(k, math.nan)
     st_lo = np.full(k, math.nan)
     st_hi = np.full(k, math.nan)
+    n_bootstrap_valid = 0
+    n_bootstrap_skipped_degenerate = 0
     if n_bootstrap >= 50:
         rng = np.random.default_rng(seed)
         s1_boot = np.empty((n_bootstrap, k), dtype=np.float64)
         st_boot = np.empty((n_bootstrap, k), dtype=np.float64)
-        for b in range(n_bootstrap):
+        for _ in range(n_bootstrap):
             idx = rng.integers(0, n, size=n)
-            s1_b, st_b = _jansen_sobol_point(ya[idx], yb[idx], [arr[idx] for arr in yab_list])
-            s1_boot[b] = s1_b
-            st_boot[b] = st_b
-        s1_lo, s1_hi = np.percentile(s1_boot, [2.5, 97.5], axis=0)
-        st_lo, st_hi = np.percentile(st_boot, [2.5, 97.5], axis=0)
+            try:
+                s1_b, st_b = _jansen_sobol_point(ya[idx], yb[idx], [arr[idx] for arr in yab_list])
+            except ValueError:
+                n_bootstrap_skipped_degenerate += 1
+                continue
+            s1_boot[n_bootstrap_valid] = s1_b
+            st_boot[n_bootstrap_valid] = st_b
+            n_bootstrap_valid += 1
+        if n_bootstrap_valid >= 20:
+            s1_lo, s1_hi = np.percentile(s1_boot[:n_bootstrap_valid], [2.5, 97.5], axis=0)
+            st_lo, st_hi = np.percentile(st_boot[:n_bootstrap_valid], [2.5, 97.5], axis=0)
 
     params: dict[str, dict[str, Any]] = {}
     for j, name in enumerate(param_names):
@@ -546,6 +547,9 @@ def compute_sobol_jansen(
         "estimator": "saltelli_jansen_1999",
         "n_base": int(n),
         "n_parameters": int(k),
+        "n_bootstrap_requested": int(n_bootstrap) if n_bootstrap >= 50 else 0,
+        "n_bootstrap_valid": int(n_bootstrap_valid),
+        "n_bootstrap_skipped_degenerate": int(n_bootstrap_skipped_degenerate),
         "sum_S1": float(np.sum(s1)),
         "sum_ST": float(np.sum(st)),
         "ranked_by_ST": ranked,

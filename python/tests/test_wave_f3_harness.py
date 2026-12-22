@@ -217,8 +217,21 @@ def test_sub_waves_respect_150_arm_ceiling_and_campaign_numerics() -> None:
     for arms in (f3a, f3b, f3c):
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
         for arm in arms:
-            assert arm.config["time"]["bio_dt"] <= MAX_BIO_DT_S
+            assert "time" not in arm.config
+            assert "live_patches" not in arm.config["layer3"]
+            assert arm.config["bio_dt"] <= MAX_BIO_DT_S
+            assert arm.config["total_time"] > 0.0
             validate_campaign_numerics(arm.config, campaign=f"wave_f3:{arm.sub_wave}")
+
+    # Every F3c LHS parameter must map to an active C++ Layer-3 simulator field
+    for arm in f3c:
+        assert arm.metadata["all_lhs_parameters_applied_to_simulator"] is True
+        lhs_p = arm.metadata["lhs_parameters"]
+        l3 = arm.config["layer3"]
+        assert l3["cecum_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
+        assert l3["transverse_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
+        assert l3["descending_patch_supply_scale"] == pytest.approx(lhs_p["patch_supply_scale"])
+        assert l3["eco_patch_shed_base_per_h"] == pytest.approx(lhs_p["eco_patch_shed_base_per_h"])
 
     # Anti-circularity: frozen mechanistic vector identical across all Train + Held-Out arms
     assert_no_per_benchmark_overrides(f3a)
@@ -477,8 +490,8 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
             "coordinated_mucosal_flush": {"rebound_indicators": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]},
         },
         "additional_heldout_targets": {
-            "MUC-CONF-01": {"scored_valid": True},
-            "MUC-CONF-02": {"scored_valid": True},
+            "SPAT-01": {"scored_valid": True},
+            "MUC-01": {"scored_valid": True},
             "KIN-COL-05": {"scored_valid": True},
         },
         "paired_null_errors": {
@@ -498,7 +511,7 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
                 "mechanistic_errors": [0.04, 0.05, 0.03, 0.04, 0.05, 0.04, 0.03, 0.05],
                 "null_errors": [0.48, 0.51, 0.45, 0.49, 0.52, 0.47, 0.50, 0.46],
             },
-            "COL-07": {
+            "LONG-01": {
                 "mechanistic_errors": [0.12, 0.11, 0.13, 0.10, 0.12, 0.11, 0.13, 0.12],
                 "null_errors": [0.42, 0.44, 0.41, 0.45, 0.43, 0.40, 0.46, 0.42],
             },
@@ -524,6 +537,13 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     # Stool v4 HDF5 export ran cleanly on LONG-01
     assert report["pillar4_longitudinal_and_kin"]["LONG-01"]["stool_export"]["n_samples"] == 4
 
+    # COL-07 is reported transparently as independent-mouse diagnostic and excluded from exit gate
+    col07 = report["pillar4_longitudinal_and_kin"]["COL-07"]
+    assert col07["cohousing_coupling_implemented"] is False
+    assert col07["eligible_for_exit_gate"] is False
+    assert col07["scored_valid"] is False
+    assert "COL-07" not in report["exit_gate"]["scored_valid_heldout_ids"]
+
     # Cycle 8 exit gate satisfied: >= 16 held-out targets & >= 4 demographic-null wins
     assert report["exit_gate"]["scored_valid_heldout_count"] >= 16
     assert report["exit_gate"]["heldout_null_wins_count"] >= 4
@@ -535,14 +555,25 @@ def test_synthetic_end_to_end_evaluate_through_forward_ops(tmp_path: Path) -> No
     with pytest.raises(ValueError, match="Excluded negative control"):
         evaluate_wave_f3_suite(bad_inputs, n_bootstrap=200)
 
-    # Train benchmark LONG-07 must fail closed if inserted into out-of-sample paired_null_errors
-    bad_null = copy.deepcopy(suite_inputs)
-    bad_null["paired_null_errors"]["LONG-07"] = {
-        "mechanistic_errors": [0.1, 0.2],
-        "null_errors": [0.5, 0.6],
-    }
-    with pytest.raises(ValueError, match="Train benchmark"):
-        evaluate_wave_f3_suite(bad_null, n_bootstrap=200)
+    # Train, upstream-quarantined, COL-07, and unknown IDs must fail closed in exit-gate inputs
+    for forbidden_id, pattern in [
+        ("LONG-07", "Train or upstream-quarantined"),
+        ("WS2A-v2-BtuB-Titration", "Train or upstream-quarantined"),
+        ("COL-07", "Diagnostic-only benchmark"),
+        ("UNKNOWN-99", "ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"),
+    ]:
+        bad_add = copy.deepcopy(suite_inputs)
+        bad_add["additional_heldout_targets"][forbidden_id] = {"scored_valid": True}
+        with pytest.raises(ValueError, match=pattern):
+            evaluate_wave_f3_suite(bad_add, n_bootstrap=200)
+
+        bad_null = copy.deepcopy(suite_inputs)
+        bad_null["paired_null_errors"][forbidden_id] = {
+            "mechanistic_errors": [0.1, 0.2],
+            "null_errors": [0.5, 0.6],
+        }
+        with pytest.raises(ValueError, match=pattern):
+            evaluate_wave_f3_suite(bad_null, n_bootstrap=200)
 
 
 def test_paired_null_comparison_detects_win_and_non_win() -> None:
@@ -649,11 +680,12 @@ def test_sensitivity_fails_closed_on_nan_and_constant_columns() -> None:
     with pytest.raises(ValueError):
         compute_vif(x_const, ["const_col", "b"])
 
-    # Uncertainty specs propagate PatchTableV2 KnotStat SEs & T_unit CI95 bounds
+    # Uncertainty specs propagate PatchTableV2 KnotStat SEs onto active Layer-3 simulator keys
     prov = build_calibration_provenance(dry_run_fixture=True)
     specs = build_wave_f3_uncertainty_specs(prov)
     names = {s.name for s in specs}
-    assert {"patch_k_micro_scale", "patch_mu_gross_scale", "patch_shed_rate_scale", "t_unit_patch_mol_m3"}.issubset(
+    assert len(specs) == 12
+    assert {"patch_supply_scale", "eco_patch_shed_base_per_h", "t_unit_patch_mol_m3"}.issubset(
         names
     )
 
@@ -748,3 +780,160 @@ def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:
     assert "LONG-07" in TRAIN_CALIBRATION_BENCHMARKS
     assert BENCHMARK_PARTITION_SPECS["TR-12"]["partition"] == "held_out_frozen_validation"
     assert FROZEN_GLOBAL_MECHANISTIC_PARAMS["plasmid_carriage_cost"] > 0.0
+
+
+# ---------------------------------------------------------------------------
+# 7. PR Review Regression Tests (prophage gate, strict schema, live ECR,
+#    prespecified paired test, degenerate Sobol bootstrap resamples)
+# ---------------------------------------------------------------------------
+
+
+def test_prophage_calibration_required_for_ready_for_launch(tmp_path: Path) -> None:
+    patch_v2, t_unit, _prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    prov_no_prophage = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=None,
+        dry_run_fixture=False,
+    )
+    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
+    out_dir = tmp_path / "no_prophage"
+    index = write_wave_f3_manifests(
+        out_dir,
+        prov_no_prophage,
+        sub_waves=("F3a_primary_heldout",),
+        image=VALID_ARCHIVAL_IMAGE,
+        ecr=mock_ecr,
+        skip_aws=False,
+    )
+    assert index["ready_for_launch"] is False
+    m_path = out_dir / "manifest_f3a_primary_heldout.json"
+    m_data = json.loads(m_path.read_text(encoding="utf-8"))
+    assert m_data["ready_for_launch"] is False
+    assert any("prophage_recalibration_status" in b for b in m_data["launch_blockers"])
+    with pytest.raises(ValueError, match="ready_for_launch|prophage"):
+        validate_f3_prelaunch(
+            m_path, config_root=out_dir, require_calibrated=True, skip_aws=False, ecr_client=mock_ecr
+        )
+
+
+def test_prelaunch_rejects_legacy_nested_time_and_live_patches(tmp_path: Path) -> None:
+    import hashlib
+
+    dry_dir = tmp_path / "schema_guard"
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    write_wave_f3_manifests(dry_dir, prov, sub_waves=("F3a_primary_heldout",), skip_aws=True)
+    m_path = dry_dir / "manifest_f3a_primary_heldout.json"
+    m_data = json.loads(m_path.read_text(encoding="utf-8"))
+    arm_cfg_path = dry_dir / m_data["arms"][0]["relative_config_path"]
+
+    def _rewrite_arm_and_hash(payload: dict[str, Any]) -> None:
+        raw = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+        arm_cfg_path.write_text(raw, encoding="utf-8")
+        m_data["arms"][0]["config_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        m_path.write_text(json.dumps(m_data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # Inject unsupported nested time object
+    cfg = json.loads(arm_cfg_path.read_text(encoding="utf-8"))
+    cfg_time = copy.deepcopy(cfg)
+    cfg_time["time"] = {"bio_dt": 60.0, "total_time": 86400.0}
+    _rewrite_arm_and_hash(cfg_time)
+    with pytest.raises(ValueError, match="nested 'time'"):
+        validate_f3_prelaunch(m_path, config_root=dry_dir, require_calibrated=False, skip_aws=True)
+
+    # Inject unsupported layer3.live_patches key
+    cfg_lp = copy.deepcopy(cfg)
+    cfg_lp["layer3"]["live_patches"] = False
+    _rewrite_arm_and_hash(cfg_lp)
+    with pytest.raises(ValueError, match="live_patches"):
+        validate_f3_prelaunch(m_path, config_root=dry_dir, require_calibrated=False, skip_aws=True)
+
+
+def test_orchestrate_uses_live_ecr_client_when_skip_aws_omitted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import wave_f3.orchestrate as orch
+
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    calls: list[str | None] = []
+    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
+
+    def _fake_live_client(image: str | None = None) -> Any:
+        calls.append(image)
+        return mock_ecr
+
+    monkeypatch.setattr(orch, "_live_ecr_client", _fake_live_client)
+
+    out_dir = tmp_path / "live_ecr_manifests"
+    rc_gen = orchestrate_main(
+        [
+            "generate-manifests",
+            "--output-dir",
+            str(out_dir),
+            "--sub-waves",
+            "F3a_primary_heldout",
+            "--patch-table-v2",
+            str(patch_v2),
+            "--t-unit-artifact",
+            str(t_unit),
+            "--prophage-artifact",
+            str(prophage),
+            "--image",
+            VALID_ARCHIVAL_IMAGE,
+        ]
+    )
+    assert rc_gen == 0
+
+    rc_val = orchestrate_main(
+        [
+            "validate-prelaunch",
+            "--manifest",
+            str(out_dir / "manifest_f3a_primary_heldout.json"),
+            "--config-root",
+            str(out_dir),
+        ]
+    )
+    assert rc_val == 0
+    assert len(calls) == 2
+    assert calls[0] == VALID_ARCHIVAL_IMAGE
+    assert calls[1] == VALID_ARCHIVAL_IMAGE
+
+
+def test_paired_null_prespecified_primary_test_semantics() -> None:
+    mech = [0.05, 0.06, 0.05, 0.07, 0.06, 0.05, 0.04, 0.06]
+    null = [0.50, 0.55, 0.48, 0.52, 0.53, 0.49, 0.51, 0.54]
+    w_res = compare_mechanistic_vs_demographic_null(mech, null)
+    assert w_res["primary_test"] == "wilcoxon"
+    assert w_res["gate_p_value"] == pytest.approx(w_res["wilcoxon_p_value"])
+    assert w_res["p_value"] == pytest.approx(w_res["gate_p_value"])
+
+    t_res = compare_mechanistic_vs_demographic_null(mech, null, primary_test="paired_t")
+    assert t_res["primary_test"] == "paired_t"
+    assert t_res["gate_p_value"] == pytest.approx(t_res["paired_t_p_value"])
+
+    b_res = compare_mechanistic_vs_demographic_null(mech, null, primary_test="bonferroni_min")
+    assert b_res["primary_test"] == "bonferroni_min"
+    assert b_res["gate_p_value"] == pytest.approx(
+        min(1.0, 2.0 * min(b_res["wilcoxon_p_value"], b_res["paired_t_p_value"]))
+    )
+
+    with pytest.raises(ValueError, match="primary_test"):
+        compare_mechanistic_vs_demographic_null(mech, null, primary_test="invalid")
+
+
+def test_sobol_jansen_skips_degenerate_zero_variance_bootstrap_resamples() -> None:
+    # Sparse binary endpoint: only 2 of 40 base rows equal 1.0 -> some bootstrap resamples
+    # draw all zeros (zero variance) and must be skipped cleanly without aborting.
+    n = 40
+    ya = np.zeros(n, dtype=float)
+    yb = np.zeros(n, dtype=float)
+    ya[[0, 1]] = 1.0
+    yb[[2, 3]] = 1.0
+    yab = [ya.copy(), yb.copy()]
+
+    res = compute_sobol_jansen(ya, yb, yab, ["p1", "p2"], n_bootstrap=200, seed=123)
+    assert res["n_bootstrap_requested"] == 200
+    assert res["n_bootstrap_skipped_degenerate"] > 0
+    assert res["n_bootstrap_valid"] + res["n_bootstrap_skipped_degenerate"] == 200
+    assert math.isfinite(res["parameters"]["p1"]["S1"])
+    assert math.isfinite(res["parameters"]["p2"]["ST"])

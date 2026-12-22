@@ -79,6 +79,64 @@ ALL_HELDOUT_BENCHMARKS: tuple[str, ...] = (
     + HELDOUT_PILLAR4_BENCHMARKS
 )
 
+# Canonical 32-target held-out exit-gate roster (explicitly excludes Train fits,
+# upstream quarantined WS2A-v2-BtuB-Titration, excluded negative control
+# WS2A-ColB-FepA, and COL-07 until multi-host co-housed cage coupling exists in C++).
+DIAGNOSTIC_UNCOUPLED_BENCHMARKS: tuple[str, ...] = ("COL-07",)
+ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS: frozenset[str] = frozenset(
+    {
+        # Pillar 1 / spatial & biofilm benchmarks (from upstream Wave F1/F2)
+        "SPAT-01",
+        "SPAT-02",
+        "SPAT-04",
+        "SPAT-08",
+        # Pillar 2 mucosal stratification & purge recovery
+        "MUC-01",
+        "MUC-02",
+        "MUC-03",
+        "MUC-04",
+        "MUC-16S-01",
+        "MUC-16S-02",
+        "MUC-16S-03",
+        "MUC-16S-04",
+        "MUC-16S-05",
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "PurgeProtocol",
+        "lumen_only",
+        "coordinated_mucosal_flush",
+        "PURGE-LUMEN-ONLY",
+        "PURGE-MUCOSAL-FLUSH",
+        # Pillar 3 comparative host ecology & turnover
+        "TR-01",
+        "TR-05",
+        "TR-09",
+        "TR-12",
+        "HOST-ECO-01",
+        "HOST-ECO-02",
+        # Pillar 4 longitudinal & colicin kinetics (held-out only)
+        "LONG-01",
+        "LONG-02",
+        "LONG-08",
+        "KIN-COL-01",
+        "KIN-COL-03",
+        "KIN-COL-05",
+        "KIN-COL-06",
+        "KIN-COL-07",
+        "KIN-COL-08",
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11",
+        "COL-01",
+        "COL-03",
+        "COL-04",
+        "COL-05",
+        "COL-06",
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+    }
+)
+
 # Authoritative TR-12 5-host comparative transit suite (Barnes et al. 2007)
 TR12_HOST_SUITE: tuple[tuple[str, float], ...] = (
     ("carnivore_fast", 4.0),
@@ -292,11 +350,12 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "reference": "Bosak et al. 2018 Sci Rep (DOI:10.1038/s41598-018-30729-7)",
         },
         "COL-07": {
-            "partition": "held_out_frozen_validation",
+            "partition": "held_out_diagnostic_pending_cohousing_engine",
             "pillar": "pillar4_colicin_ecology",
             "host_preset": "murine_strep_spf",
             "source_depth": "Abstract-Only (secondary/directional bound)",
-            "excluded_from_heldout_pass_count": False,
+            "cohousing_coupling_implemented": False,
+            "excluded_from_heldout_pass_count": True,
             "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
         },
         "PurgeProtocol": {
@@ -640,14 +699,25 @@ def _build_base_layer3_config(
             else _multiguild_human_strains(colicin_active=True)
         )
 
+    regional_patch_overrides: dict[str, float] = {}
     if sensitivity_overrides:
         for key, value in sensitivity_overrides.items():
-            if key in l3_eco:
-                l3_eco[key] = float(value)
+            fval = float(value)
+            if key == "patch_supply_scale":
+                regional_patch_overrides["cecum_patch_supply_scale"] = fval
+                regional_patch_overrides["transverse_patch_supply_scale"] = fval
+                regional_patch_overrides["descending_patch_supply_scale"] = fval
+            elif key == "eco_patch_shed_base_per_h":
+                regional_patch_overrides["eco_patch_shed_base_per_h"] = fval
+            elif key in l3_eco:
+                l3_eco[key] = fval
+            else:
+                raise ValueError(
+                    f"Inactive sensitivity override {key!r} has no active Layer-3 engine target"
+                )
 
     layer3_section: dict[str, Any] = {
         "enabled": True,
-        "live_patches": False,
         "host_preset": host_preset,
         "interfaces_v2_mode": True,
         "coupling_mode": "sparse_microcolony_occupancy",
@@ -666,20 +736,20 @@ def _build_base_layer3_config(
         "timeseries_file": f"outputs/{arm_id}_timeseries.csv",
         "strain_timeseries_file": f"outputs/{arm_id}_strain_timeseries.csv",
         "provenance_file": f"outputs/{arm_id}_provenance.json",
-        "coprophagy_transfer_rate_per_day": float(coprophagy_rate_per_day),
-        "coprophagy_bolus_cells": float(coprophagy_bolus_cells),
+        **regional_patch_overrides,
         **l3_eco,
     }
+    if coprophagy_rate_per_day > 0.0:
+        layer3_section["coprophagy_transfer_rate_per_day"] = float(coprophagy_rate_per_day)
+        layer3_section["coprophagy_bolus_cells"] = float(coprophagy_bolus_cells)
     if purge_cfg is not None:
         layer3_section["purge"] = dict(purge_cfg)
 
     return {
         "seed": int(seed),
+        "bio_dt": dt,
+        "total_time": total_time_s,
         "closure.enforce_reaction_clip": True,
-        "time": {
-            "bio_dt": dt,
-            "total_time": total_time_s,
-        },
         "layer3": layer3_section,
         "initial_strains": strains,
     }
@@ -840,7 +910,10 @@ def _build_cohort_arms(
                 )
             )
 
-    # COL-07: 6 cages x 3 co-housed mice = 18 arms (84-day murine_strep_spf)
+    # COL-07: 6 nominal cages x 3 independent mice = 18 diagnostic arms (84-day murine_strep_spf).
+    # NOTE: src/layer3/colicin_ecology.cpp does not yet couple multi-host cages via
+    # coprophagy_transfer_rate_per_day, so these arms are explicitly tagged diagnostic-only
+    # and excluded from held-out co-housing exit-gate counts until a coupled cage engine lands.
     for cage in range(6):
         for mouse in range(3):
             seed = 830600 + cage * 10 + mouse
@@ -856,8 +929,7 @@ def _build_cohort_arms(
                 demographic_null=demographic_null,
                 immigration_enabled=False,
                 mutation_enabled=False,
-                coprophagy_rate_per_day=0.2,
-                coprophagy_bolus_cells=6.0e6,
+                coprophagy_rate_per_day=0.0,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -865,7 +937,7 @@ def _build_cohort_arms(
                     sub_wave=sub_wave,
                     benchmark_id="COL-07",
                     model_variant=variant,
-                    partition="held_out_frozen_validation",
+                    partition="held_out_diagnostic_pending_cohousing_engine",
                     host_preset="murine_strep_spf",
                     seed=seed,
                     config=cfg,
@@ -875,6 +947,8 @@ def _build_cohort_arms(
                         "mouse_id": mouse,
                         "paired_seed": seed,
                         "is_isogenic_csr": True,
+                        "cohousing_coupling_implemented": False,
+                        "cohousing_status": "DIAGNOSTIC_INDEPENDENT_MOUSE_APPROXIMATION_PENDING_COHOUSED_CAGE_ENGINE",
                     },
                 )
             )
@@ -986,16 +1060,7 @@ def build_f3c_global_sensitivity_configs(
 
     arms: list[WaveF3ArmSpec] = []
     for draw_idx, draw_row in enumerate(design["draws"]):
-        layer3_overrides = {
-            k: float(v)
-            for k, v in draw_row.items()
-            if not k.startswith("patch_")
-        }
-        patch_scales = {
-            k: float(v)
-            for k, v in draw_row.items()
-            if k.startswith("patch_")
-        }
+        layer3_overrides = {k: float(v) for k, v in draw_row.items()}
         for regime_idx, (regime_name, host_preset, is_csr, days) in enumerate(regimes):
             seed = 831000 + draw_idx * 4 + regime_idx
             arm_id = f"f3c_lhs_{draw_idx:03d}_{regime_name}"
@@ -1028,7 +1093,7 @@ def build_f3c_global_sensitivity_configs(
                         "lhs_seed": int(lhs_seed),
                         "regime": regime_name,
                         "lhs_parameters": dict(draw_row),
-                        "patch_table_knot_scales": patch_scales,
+                        "all_lhs_parameters_applied_to_simulator": True,
                     },
                 )
             )

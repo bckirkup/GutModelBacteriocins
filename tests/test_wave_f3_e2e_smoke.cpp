@@ -193,11 +193,110 @@ void run_wave_f3_smoke_arm(const std::filesystem::path& tmp,
         tag + ": strain_timeseries.csv emits exact 16-column PR-C2 schema");
 }
 
+void verify_strict_json_arm_parse(const std::filesystem::path& tmp) {
+  const std::filesystem::path json_path = tmp / "wave_f3_generated_arm.json";
+  const std::filesystem::path ck_path = tmp / "parsed_arm_v4.h5";
+  const std::filesystem::path ts_path = tmp / "parsed_arm_ts.csv";
+  const std::filesystem::path st_path = tmp / "parsed_arm_strain_ts.csv";
+  const std::filesystem::path pv_path = tmp / "parsed_arm_prov.json";
+
+  std::ofstream out(json_path);
+  out << "{\n"
+      << "  \"seed\": 830101,\n"
+      << "  \"bio_dt\": 60.0,\n"
+      << "  \"total_time\": 7200.0,\n"
+      << "  \"closure.enforce_reaction_clip\": true,\n"
+      << "  \"layer3\": {\n"
+      << "    \"enabled\": true,\n"
+      << "    \"host_preset\": \"human_mri_v2\",\n"
+      << "    \"interfaces_v2_mode\": true,\n"
+      << "    \"coupling_mode\": \"sparse_microcolony_occupancy\",\n"
+      << "    \"mucosal_ph_mode\": \"juxtamucosal_hco3_buffered\",\n"
+      << "    \"use_patch_table_v2\": true,\n"
+      << "    \"patch_table_v2_path\": \"data/patch_table_v2_schema_v2.json\",\n"
+      << "    \"allow_reference_patch_table_v2\": true,\n"
+      << "    \"allow_deprecated_mucus_accessibility\": false,\n"
+      << "    \"n_patches_per_region\": 400,\n"
+      << "    \"lumen_seed_cells\": 1e8,\n"
+      << "    \"ecological_macro_dt_s\": 3600.0,\n"
+      << "    \"stool_window_s\": 3600.0,\n"
+      << "    \"summary_interval_steps\": 60,\n"
+      << "    \"checkpoint_final\": true,\n"
+      << "    \"checkpoint_file\": \"" << ck_path.string() << "\",\n"
+      << "    \"timeseries_file\": \"" << ts_path.string() << "\",\n"
+      << "    \"strain_timeseries_file\": \"" << st_path.string() << "\",\n"
+      << "    \"provenance_file\": \"" << pv_path.string() << "\",\n"
+      << "    \"cecum_patch_supply_scale\": 1.05,\n"
+      << "    \"transverse_patch_supply_scale\": 1.05,\n"
+      << "    \"descending_patch_supply_scale\": 1.05,\n"
+      << "    \"eco_patch_shed_base_per_h\": 0.042,\n"
+      << "    \"ecology_v2_enabled\": true,\n"
+      << "    \"per_benchmark_cost_override_prohibited\": true,\n"
+      << "    \"colicin_enabled\": true,\n"
+      << "    \"eco_env_stoch_enabled\": true,\n"
+      << "    \"eco_env_tau_days\": 2.5,\n"
+      << "    \"eco_env_sigma_shared\": 0.14,\n"
+      << "    \"eco_env_sigma_guild\": 0.40,\n"
+      << "    \"guild_partition_alpha\": 0.80,\n"
+      << "    \"eco_host_load_log_sigma\": 0.90,\n"
+      << "    \"eco_neutral_immigrant_regions\": false,\n"
+      << "    \"eco_immigration_enabled\": true,\n"
+      << "    \"eco_immigration_rate_per_day\": 0.026,\n"
+      << "    \"eco_immigration_bolus_cells\": 1e5,\n"
+      << "    \"eco_immigrant_fitness_mean\": -0.105,\n"
+      << "    \"eco_immigrant_fitness_sd\": 0.060,\n"
+      << "    \"eco_mutation_enabled\": true,\n"
+      << "    \"eco_mutation_rate_per_day\": 0.011,\n"
+      << "    \"eco_mutant_fitness_mean\": -0.045,\n"
+      << "    \"eco_mutant_fitness_sd\": 0.042,\n"
+      << "    \"plasmid_carriage_cost\": 0.006,\n"
+      << "    \"resistance_cost\": 0.003,\n"
+      << "    \"sos_basal_vivo_scale\": 0.15,\n"
+      << "    \"sos_lysis_prob_div\": 0.01,\n"
+      << "    \"spatial_hetero_overlap\": 0.33,\n"
+      << "    \"toxin_protease_decay_s\": 2.5e-4,\n"
+      << "    \"t_unit_patch_mol_m3\": 2.5e-8,\n"
+      << "    \"t_unit_recalibration_status\": \"CALIBRATED_POST_WAVE_F1\",\n"
+      << "    \"prophage_inducible_hazard_per_s\": 0.0,\n"
+      << "    \"prophage_recalibration_status\": \"CALIBRATED_POST_WAVE_F0\",\n"
+      << "    \"purge\": {\n"
+      << "      \"enabled\": true,\n"
+      << "      \"protocol\": \"coordinated_mucosal_flush\",\n"
+      << "      \"trigger_time_h\": 1.0,\n"
+      << "      \"duration_h\": 1.0,\n"
+      << "      \"lumen_wash_mult\": 10.0,\n"
+      << "      \"mucosa_shear_mult\": 6.0,\n"
+      << "      \"f_ecoli_post_purge\": -1.0\n"
+      << "    }\n"
+      << "  },\n"
+      << "  \"initial_strains\": [\n"
+      << "    {\"type\": 0, \"name\": \"Resident_Guild0_ColE2\", \"phenotype\": \"C\", \"target_receptor\": \"BtuB\", \"is_immune\": true, \"toxin_affinity\": 0.0, \"sos_lysis_enabled\": true, \"is_lysogen\": false, \"guild_id\": 0, \"count\": 120, \"phylogroup\": \"B2\"},\n"
+      << "    {\"type\": 1, \"name\": \"Resident_Guild1_Sens\", \"phenotype\": \"S\", \"target_receptor\": \"BtuB\", \"is_immune\": false, \"toxin_affinity\": 1.0, \"sos_lysis_enabled\": false, \"is_lysogen\": false, \"guild_id\": 1, \"count\": 120, \"phylogroup\": \"A\"}\n"
+      << "  ]\n"
+      << "}\n";
+  out.close();
+
+  const SimulationConfig parsed = InputParser::parse(json_path.string());
+  check(parsed.layer3.enabled && parsed.layer3.ecology_v2_enabled &&
+            parsed.layer3.per_benchmark_cost_override_prohibited &&
+            parsed.closure.enforce_reaction_clip,
+        "strict_json_parse: Wave F3 flat-key JSON parses cleanly under strict C++ parser");
+  check(std::fabs(parsed.time.bio_dt - 60.0) < 1.0e-12 &&
+            std::fabs(parsed.time.total_time - 7200.0) < 1.0e-12,
+        "strict_json_parse: flat bio_dt=60s and total_time=7200s bound cleanly");
+  check(std::fabs(parsed.layer3.cecum.patch_supply_scale - 1.05) < 1.0e-12 &&
+            std::fabs(parsed.layer3.eco_patch_shed_base_per_h - 0.042) < 1.0e-12,
+        "strict_json_parse: F3c patch_supply_scale & eco_patch_shed_base_per_h bound cleanly");
+  check(parsed.layer3.purge.enabled && parsed.initial_strains.size() == 2,
+        "strict_json_parse: nested layer3.purge and initial_strains bound cleanly");
+}
+
 }  // namespace
 
 int main() {
   std::cout << "=== Cycle 8 Wave F3 Layer-3 E2E Integration Smoke Test ===\n";
   const std::filesystem::path tmp(secure_temp_dir("gutibm_wave_f3_smoke_"));
+  verify_strict_json_arm_parse(tmp);
   run_wave_f3_smoke_arm(tmp, false, "wave_f3_mechanistic");
   run_wave_f3_smoke_arm(tmp, true, "wave_f3_demographic_null");
   std::filesystem::remove_all(tmp);

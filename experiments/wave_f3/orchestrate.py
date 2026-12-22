@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -112,6 +113,24 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_ECR_REGION_RE = re.compile(r"\.dkr\.ecr\.([a-z0-9-]+)\.amazonaws\.com/")
+
+
+def _region_from_image(image: str | None) -> str:
+    if image:
+        match = _ECR_REGION_RE.search(image)
+        if match:
+            return match.group(1)
+    return "us-east-1"
+
+
+def _live_ecr_client(image: str | None = None) -> Any:
+    """Construct a boto3 ECR client matching the registry region of ``image``."""
+    import boto3
+
+    return boto3.client("ecr", region_name=_region_from_image(image))
+
+
 def _cmd_generate_manifests(args: argparse.Namespace) -> int:
     provenance = build_calibration_provenance(
         patch_table_v2_path=args.patch_table_v2,
@@ -119,6 +138,7 @@ def _cmd_generate_manifests(args: argparse.Namespace) -> int:
         prophage_artifact_path=args.prophage_artifact,
         dry_run_fixture=bool(args.dry_run_fixture),
     )
+    ecr = None if args.skip_aws else _live_ecr_client(args.image)
     index = write_wave_f3_manifests(
         args.output_dir,
         provenance,
@@ -126,6 +146,7 @@ def _cmd_generate_manifests(args: argparse.Namespace) -> int:
         bio_dt_s=args.bio_dt_s,
         n_lhs_draws=args.n_lhs_draws,
         image=args.image,
+        ecr=ecr,
         skip_aws=bool(args.skip_aws),
         upstream_git_sha=args.upstream_git_sha,
     )
@@ -134,11 +155,18 @@ def _cmd_generate_manifests(args: argparse.Namespace) -> int:
 
 
 def _cmd_validate_prelaunch(args: argparse.Namespace) -> int:
+    ecr_client: Any = None
+    if not args.skip_aws:
+        mpath = validate_input_path(args.manifest)
+        manifest_obj = json.loads(mpath.read_text(encoding="utf-8"))
+        manifest_image = (manifest_obj.get("ecr_image") or {}).get("image")
+        ecr_client = _live_ecr_client(manifest_image)
     report = validate_f3_prelaunch(
         args.manifest,
         config_root=args.config_root,
         require_calibrated=not bool(args.allow_dry_run_fixture),
         skip_aws=bool(args.skip_aws),
+        ecr_client=ecr_client,
     )
     print(dumps_strict_json(report))
     return 0

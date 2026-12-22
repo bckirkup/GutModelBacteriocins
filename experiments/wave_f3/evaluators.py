@@ -77,7 +77,10 @@ from wave_f3 import (
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
+    DIAGNOSTIC_UNCOUPLED_BENCHMARKS,
+    ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
     TRAIN_CALIBRATION_BENCHMARKS,
+    UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS,
     WaveF3ArmSpec,
     assert_no_per_benchmark_overrides,
 )
@@ -253,13 +256,20 @@ def compare_mechanistic_vs_demographic_null(
     k_null: int = 3,
     alpha: float = 0.05,
     delta_bic_threshold: float = -10.0,
+    primary_test: str = "wilcoxon",
 ) -> dict[str, Any]:
     """Compare paired mechanistic vs. 3-parameter demographic-null residual errors.
 
-    Lower absolute error indicates better fit. Mechanistic beats null when mean
-    absolute error improves AND either paired ``p_value < alpha`` OR
+    Lower absolute error indicates better fit. Uses one prespecified primary test
+    (``wilcoxon``, ``paired_t``, or Bonferroni-adjusted ``bonferroni_min``) to avoid
+    post-hoc test-selection Type-I error inflation. Mechanistic beats null when mean
+    absolute error improves AND either ``gate_p_value < alpha`` OR
     ``delta_bic = BIC_mech - BIC_null <= delta_bic_threshold`` (default ``-10.0``).
     """
+    if primary_test not in {"wilcoxon", "paired_t", "bonferroni_min"}:
+        raise ValueError(
+            f"primary_test must be 'wilcoxon', 'paired_t', or 'bonferroni_min', got {primary_test!r}"
+        )
     mech = np.asarray(mechanistic_errors, dtype=float)
     null = np.asarray(null_errors, dtype=float)
     if mech.ndim != 1 or null.ndim != 1 or mech.size != null.size:
@@ -291,17 +301,26 @@ def compare_mechanistic_vs_demographic_null(
     bic_null = _gaussian_bic(null, k_null)
     delta_bic = float(bic_mech - bic_null)
 
-    p_best = min(wilcoxon_p, t_p)
-    beats_null = bool(mean_imp > 0.0 and (p_best < alpha or delta_bic <= delta_bic_threshold))
+    bonferroni_min_p = min(1.0, 2.0 * min(wilcoxon_p, t_p))
+    if primary_test == "wilcoxon":
+        p_gate = wilcoxon_p
+    elif primary_test == "paired_t":
+        p_gate = t_p
+    else:
+        p_gate = bonferroni_min_p
+    beats_null = bool(mean_imp > 0.0 and (p_gate < alpha or delta_bic <= delta_bic_threshold))
 
     return {
         "n_pairs": int(mech.size),
         "mean_abs_error_mechanistic": float(np.mean(abs_mech)),
         "mean_abs_error_null": float(np.mean(abs_null)),
         "mean_abs_error_improvement": mean_imp,
+        "primary_test": primary_test,
         "wilcoxon_p_value": wilcoxon_p,
         "paired_t_p_value": t_p,
-        "p_value": p_best,
+        "bonferroni_min_p_value": bonferroni_min_p,
+        "gate_p_value": p_gate,
+        "p_value": p_gate,
         "bic_mechanistic": bic_mech,
         "bic_null": bic_null,
         "delta_bic": delta_bic,
@@ -530,6 +549,11 @@ def _evaluate_col07_transparent(
 
     return {
         "partition": BENCHMARK_PARTITION_SPECS["COL-07"]["partition"],
+        "cohousing_coupling_implemented": False,
+        "eligible_for_exit_gate": False,
+        "evaluation_status": (
+            "DIAGNOSTIC_INDEPENDENT_MOUSE_APPROXIMATION_PENDING_COHOUSED_CAGE_ENGINE"
+        ),
         "n_cohorts": n_cohorts,
         "day84_c_persisted_count": persisted,
         "persistence_threshold": threshold,
@@ -538,7 +562,11 @@ def _evaluate_col07_transparent(
         "day84_c_fraction_logit_bootstrap": logit_ci,
         "colb_negative_control_status": EXCLUDED_LITERATURE["WS2A-ColB-FepA"],
         "transparent_failure_disclosure": bool(persisted == 0),
-        "scored_valid": bool(n_cohorts > 0 and math.isfinite(logit_ci["estimate"])),
+        "transparent_cohousing_disclosure": (
+            "Independent-mouse approximation only; excluded from held-out co-housing exit-gate "
+            "counts until multi-host coprophagy cage coupling is implemented in colicin_ecology.cpp."
+        ),
+        "scored_valid": False,
     }
 
 
@@ -727,14 +755,25 @@ def evaluate_wave_f3_suite(
     all_scored.update(p4)
     all_scored.update(purge)
 
+    forbidden_train_or_quarantined = (
+        set(TRAIN_CALIBRATION_BENCHMARKS) | set(UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS)
+    )
     for bench_id, rec in suite_inputs.get("additional_heldout_targets", {}).items():
-        if bench_id in TRAIN_CALIBRATION_BENCHMARKS:
+        if bench_id in forbidden_train_or_quarantined:
             raise ValueError(
-                f"Train benchmark {bench_id!r} cannot be placed in additional_heldout_targets"
+                f"Train or upstream-quarantined benchmark {bench_id!r} cannot be placed in additional_heldout_targets"
             )
         if bench_id in EXCLUDED_POSITIVE_CONTROLS:
             raise ValueError(
                 f"Excluded benchmark {bench_id!r} cannot be scored as positive control"
+            )
+        if bench_id in DIAGNOSTIC_UNCOUPLED_BENCHMARKS:
+            raise ValueError(
+                f"Diagnostic-only benchmark {bench_id!r} (pending co-housing engine) cannot enter additional_heldout_targets"
+            )
+        if bench_id not in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS:
+            raise ValueError(
+                f"Unknown or ineligible benchmark {bench_id!r} is not in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"
             )
         all_scored[bench_id] = {
             "partition": "held_out_frozen_validation",
@@ -744,15 +783,28 @@ def evaluate_wave_f3_suite(
 
     null_comparisons: dict[str, dict[str, Any]] = {}
     for bench_id, pair in suite_inputs.get("paired_null_errors", {}).items():
-        if bench_id in TRAIN_CALIBRATION_BENCHMARKS:
+        if bench_id in forbidden_train_or_quarantined:
             raise ValueError(
-                f"Train benchmark {bench_id!r} cannot count toward out-of-sample demographic-null wins"
+                f"Train or upstream-quarantined benchmark {bench_id!r} cannot count toward out-of-sample demographic-null wins"
+            )
+        if bench_id in EXCLUDED_POSITIVE_CONTROLS:
+            raise ValueError(
+                f"Excluded benchmark {bench_id!r} cannot count toward out-of-sample demographic-null wins"
+            )
+        if bench_id in DIAGNOSTIC_UNCOUPLED_BENCHMARKS:
+            raise ValueError(
+                f"Diagnostic-only benchmark {bench_id!r} (pending co-housing engine) cannot count toward demographic-null wins"
+            )
+        if bench_id not in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS:
+            raise ValueError(
+                f"Unknown or ineligible benchmark {bench_id!r} is not in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS"
             )
         null_comparisons[bench_id] = compare_mechanistic_vs_demographic_null(
             pair["mechanistic_errors"],
             pair["null_errors"],
             k_mechanistic=int(pair.get("k_mechanistic", 8)),
             k_null=int(pair.get("k_null", 3)),
+            primary_test=str(pair.get("primary_test", "wilcoxon")),
         )
 
     ci_checks = _collect_all_unit_interval_cis(all_scored)
@@ -762,7 +814,9 @@ def evaluate_wave_f3_suite(
     heldout_valid_ids = sorted(
         bid
         for bid, rec in all_scored.items()
-        if rec.get("partition") != "train_calibration_fit" and bool(rec.get("scored_valid"))
+        if bid in ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS
+        and rec.get("partition") == "held_out_frozen_validation"
+        and bool(rec.get("scored_valid"))
     )
     train_diagnostic_ids = sorted(
         bid
@@ -842,11 +896,19 @@ def _load_and_validate_arm_prelaunch(
             )
 
     cfg = json.loads(raw)
+    if "time" in cfg:
+        raise ValueError(
+            f"Arm {arm_entry['arm_id']} uses unsupported nested 'time' object (expected flat 'bio_dt'/'total_time')"
+        )
+    if "live_patches" in cfg.get("layer3", {}):
+        raise ValueError(
+            f"Arm {arm_entry['arm_id']} sets unsupported key 'layer3.live_patches'"
+        )
     validate_campaign_numerics(cfg, campaign=f"wave_f3:{sub_wave}")
 
-    bio_dt = float(cfg["time"]["bio_dt"])
-    if bio_dt > MAX_BIO_DT_S:
-        raise ValueError(f"Arm {arm_entry['arm_id']} bio_dt={bio_dt} exceeds {MAX_BIO_DT_S} s")
+    bio_dt = float(cfg["bio_dt"])
+    if bio_dt > MAX_BIO_DT_S or bio_dt <= 0.0:
+        raise ValueError(f"Arm {arm_entry['arm_id']} bio_dt={bio_dt} violates 0 < bio_dt <= {MAX_BIO_DT_S} s")
 
     l3 = cfg["layer3"]
     if require_calibrated:
