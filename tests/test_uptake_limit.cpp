@@ -2159,6 +2159,36 @@ void test_none_mode_clip_does_not_close_by_default() {
 
 }  // namespace
 
+void test_delivery_funding_shortfall_epsilon() {
+  // Biological per-cell scale (~1e-17 to 1e-14 mol/step): 1-100 ULP pro-rata
+  // rounding must NOT flip uptake_limited_agents, while genuine rationing must.
+  const double bio_demand = 3.0e-17;
+  assert(!uptake::delivery_funding_shortfall(bio_demand, bio_demand));
+  assert(!uptake::delivery_funding_shortfall(
+      bio_demand, bio_demand * (1.0 - 1.0e-15)));
+  assert(!uptake::delivery_funding_shortfall(
+      bio_demand, bio_demand * (1.0 - 1.0e-13)));
+  assert(uptake::delivery_funding_shortfall(
+      bio_demand, bio_demand * (1.0 - 1.0e-9)));
+  assert(uptake::delivery_funding_shortfall(
+      bio_demand, bio_demand * (4095.0 / 4096.0)));
+  assert(uptake::delivery_funding_shortfall(bio_demand, 0.5 * bio_demand));
+  assert(uptake::delivery_funding_shortfall(bio_demand, 0.0));
+
+  // Macroscopic synthetic scale (e.g. unit-test values ~10.0).
+  const double macro_demand = 10.0;
+  assert(!uptake::delivery_funding_shortfall(
+      macro_demand, macro_demand * (1.0 - 1.0e-14)));
+  assert(uptake::delivery_funding_shortfall(
+      macro_demand, macro_demand * (1.0 - 1.0e-9)));
+
+  // Zero, negative, and sub-attomole underflow demands never trigger.
+  assert(!uptake::delivery_funding_shortfall(0.0, 0.0));
+  assert(!uptake::delivery_funding_shortfall(-1.0e-15, 0.0));
+  assert(!uptake::delivery_funding_shortfall(1.0e-35, 0.0));
+  std::cout << "  test_delivery_funding_shortfall_epsilon: PASSED\n";
+}
+
 int main() {
 #ifdef GUTIBM_POPULATION_RESOLUTION_ONLY
   test_population_scale_delivery_resolution_invariance();
@@ -2201,6 +2231,7 @@ int main() {
   test_population_delivery_gradient_budget();
   test_delivery_zero_realization_closure();
   test_none_mode_clip_does_not_close_by_default();
+  test_delivery_funding_shortfall_epsilon();
   std::cout << "All uptake limitation tests passed.\n";
 #endif
   return 0;
