@@ -71,6 +71,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libstdc++6 \
       openmpi-bin \
       python3 \
+      python3-h5py \
  && apt-get purge -y software-properties-common \
  && apt-get autoremove -y \
  && rm -rf /var/lib/apt/lists/* \
@@ -81,9 +82,22 @@ WORKDIR /opt/gutibm
 COPY --from=build --chown=root:root --chmod=755 /src/build/gut_ibm /opt/gutibm/gut_ibm
 COPY --chown=root:root --chmod=755 deploy/aws/entry.sh /opt/gutibm/entry.sh
 COPY --chown=root:root --chmod=755 deploy/aws/checkpoint_retention.sh /opt/gutibm/checkpoint_retention.sh
+COPY --chown=root:root --chmod=755 deploy/aws/annotate_execution_metadata.py /opt/gutibm/annotate_execution_metadata.py
+COPY --chown=root:root --chmod=755 deploy/aws/merge_hdf5_trajectories.py /opt/gutibm/merge_hdf5_trajectories.py
+COPY --chown=root:root --chmod=644 python/gut_ibm_tools/path_utils.py /opt/gutibm/gut_ibm_tools/path_utils.py
 # Strip CR in case entry.sh was checked out with Windows CRLF endings: a `\r` in
 # the shebang makes the container exit 127 ("/usr/bin/env: 'bash\r': not found").
-RUN sed -i 's/\r$//' /opt/gutibm/entry.sh /opt/gutibm/checkpoint_retention.sh
+RUN mkdir -p /opt/gutibm/gut_ibm_tools \
+    && printf '%s\n' '"""Minimal runtime helpers package."""' > /opt/gutibm/gut_ibm_tools/__init__.py \
+    && chown -R root:root /opt/gutibm/gut_ibm_tools \
+    && chmod 755 /opt/gutibm/gut_ibm_tools \
+    && chmod 644 /opt/gutibm/gut_ibm_tools/__init__.py \
+    && sed -i 's/\r$//' \
+       /opt/gutibm/entry.sh \
+       /opt/gutibm/checkpoint_retention.sh \
+       /opt/gutibm/annotate_execution_metadata.py \
+       /opt/gutibm/merge_hdf5_trajectories.py \
+       /opt/gutibm/gut_ibm_tools/path_utils.py
 
 # Non-root runtime (docker:S6471). Work dir defaults to /tmp which is writable.
 USER gutibm

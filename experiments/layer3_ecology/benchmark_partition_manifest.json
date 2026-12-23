@@ -68,7 +68,8 @@
         "status": "PENDING_POST_WAVE_F1_AND_F0",
         "interfaces_v2_schema_enum": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
         "point_estimate_per_s": 0.0,
-        "diagnostic_upper_bound_per_s": 1.9e-07,
+        "diagnostic_upper_bound_per_s": null,
+        "diagnostic_upper_bound_redaction": "REDACTED_HARD_QUARANTINE; recover only for authorized recalibration from the signed upstream diagnostic",
         "source_pr": "PR #590 (pre-FixProphage BtuB-shielding fix; quarantined)",
         "scope_boundary": "Primary lysogen induction mortality only; excludes 10-15x secondary lytic amplification, lysogenic conversion, and HGT"
       }

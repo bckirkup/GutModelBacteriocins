@@ -13,6 +13,36 @@ import numpy as np
 from .path_utils import validate_input_path
 
 
+def normalize_scalar_array(raw: Any, *, label: str = "HDF5 scalar") -> Any:
+    """Return the single value from either a scalar or a scalar-array dataset.
+
+    GutIBM HDF5 revisions have emitted scalar values both as rank-0 datasets
+    and as shape ``(1,)`` arrays.  Normalize only the single-element shape
+    difference; multi-value arrays remain malformed input rather than being
+    silently truncated.
+    """
+    arr = np.asarray(raw)
+    if arr.size != 1:
+        raise ValueError(f"{label} must contain exactly one value, got shape {arr.shape}")
+    return arr.item()
+
+
+def read_scalar_node(node: Any, *, label: str = "HDF5 scalar") -> Any:
+    """Read one scalar node regardless of rank-0 vs single-element array layout."""
+    raw = node[()] if hasattr(node, "__getitem__") and hasattr(node, "shape") else node
+    return normalize_scalar_array(raw, label=label)
+
+
+def decode_hdf5_text(value: Any) -> str:
+    """Decode a scalar HDF5 string/bytes value to text."""
+    scalar = normalize_scalar_array(value, label="HDF5 text scalar")
+    if isinstance(scalar, bytes):
+        return scalar.decode("utf-8")
+    if isinstance(scalar, np.bytes_):
+        return bytes(scalar).decode("utf-8")
+    return str(scalar)
+
+
 class GutIBMData:
     """Lazy-loading wrapper around a GutIBM HDF5 output file."""
 
@@ -86,7 +116,7 @@ class GutIBMData:
         grp = self._file[f"summary/{step}"]
 
         def read_scalar(name: str) -> Any:
-            return np.array(grp[name]).item()
+            return normalize_scalar_array(np.array(grp[name]), label=f"summary/{step}/{name}")
 
         out: dict[str, Any] = {
             "time": read_scalar("time"),
@@ -103,14 +133,14 @@ class GutIBMData:
 
         def read_scalar_or_list(ds: Any) -> Any:
             arr = np.array(ds)
-            return arr.item() if arr.size == 1 else arr.tolist()
+            return normalize_scalar_array(arr) if arr.size == 1 else arr.tolist()
 
         if "events" in grp:
             out["events"] = {name: read_scalar_or_list(ds) for name, ds in grp["events"].items()}
         for group_key in ("chem", "spatial", "stocks", "mechanics"):
             if group_key in grp:
                 out[group_key] = {
-                    name: np.array(ds).item() for name, ds in grp[group_key].items()
+                    name: normalize_scalar_array(np.array(ds)) for name, ds in grp[group_key].items()
                 }
         for name in (
             "num_lineages",
@@ -119,7 +149,7 @@ class GutIBMData:
             "halt_density_cells_per_mL",
         ):
             if name in grp:
-                out[name] = np.array(grp[name]).item()
+                out[name] = normalize_scalar_array(np.array(grp[name]))
         for array_key in (
             "n_by_type",
             "n_in_crypt",
@@ -140,7 +170,7 @@ class GutIBMData:
         result: dict[str, Any] = {}
         for name, dataset in group.items():
             value = np.array(dataset)
-            value = value.item() if value.ndim == 0 else value
+            value = normalize_scalar_array(value) if value.size == 1 else value
             if isinstance(value, bytes):
                 value = value.decode("utf-8")
             result[name] = value

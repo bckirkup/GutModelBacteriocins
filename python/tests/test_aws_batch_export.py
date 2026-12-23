@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 
 from gut_ibm_tools.aws_batch_export import (
+    ENV_BATCH_JOB_DEFINITION,
+    ENV_BATCH_JOB_QUEUE,
     ENV_CHECKPOINT_PREFIX,
     ENV_INPUT_PREFIX,
     ENV_MPI_RANKS,
@@ -23,6 +25,7 @@ from gut_ibm_tools.aws_batch_export import (
 )
 from gut_ibm_tools.batch_config import (
     BatchConfigError,
+    JobSpec,
     apply_overrides,
     load_simulation_template,
     parse_batch_config,
@@ -162,6 +165,8 @@ def test_upload_uris_and_submit_overrides() -> None:
     assert env[ENV_OUTPUT_PREFIX] == OUTPUT_PREFIX
     assert env[ENV_CHECKPOINT_PREFIX] == CHECKPOINT_PREFIX
     assert env[ENV_MPI_RANKS] == "1"
+    assert env[ENV_BATCH_JOB_QUEUE] == QUEUE
+    assert env[ENV_BATCH_JOB_DEFINITION] == JOB_DEF
     assert result.job_id == "abc-123"
 
 
@@ -202,3 +207,48 @@ def test_non_s3_prefix_rejected() -> None:
             s3_put=recorder.s3_put,
             submit=recorder.submit,
         )
+
+
+def test_explicit_gpu_false_is_not_overwritten() -> None:
+    recorder = _Recorder()
+    result = export_array(
+        REPO_ROOT / BASELINE,
+        input_prefix=INPUT_PREFIX,
+        output_prefix=OUTPUT_PREFIX,
+        job_queue=QUEUE,
+        job_definition=JOB_DEF,
+        dry_run=True,
+        repo_root=REPO_ROOT,
+        s3_put=recorder.s3_put,
+        submit=recorder.submit,
+    )
+    assert all(cfg["gpu_enabled"] is True for cfg in result.configs)
+
+    settings, jobs = parse_batch_config(REPO_ROOT / BASELINE, repo_root=REPO_ROOT, require_binary=False)
+    assert jobs
+    # Direct builder behavior is the regression anchor: an explicit scientific
+    # execution-mode choice must survive export rather than being forced GPU-on.
+    from gut_ibm_tools.aws_batch_export import build_array_job_config
+
+    cfg = build_array_job_config(settings, jobs[0])
+    assert cfg["gpu_enabled"] is True
+    cfg = build_array_job_config(settings, JobSpec("explicit-cpu", {"gpu_enabled": False}))
+    assert cfg["gpu_enabled"] is False
+
+
+def test_omp_threads_override_is_exported() -> None:
+    recorder = _Recorder()
+    export_array(
+        REPO_ROOT / BASELINE,
+        input_prefix=INPUT_PREFIX,
+        output_prefix=OUTPUT_PREFIX,
+        job_queue=QUEUE,
+        job_definition=JOB_DEF,
+        omp_threads=1,
+        repo_root=REPO_ROOT,
+        s3_put=recorder.s3_put,
+        submit=recorder.submit,
+    )
+    flags = _only_submit_flags(recorder)
+    env = {item["name"]: item["value"] for item in json.loads(flags["--container-overrides"])["environment"]}
+    assert env["OMP_NUM_THREADS"] == "1"

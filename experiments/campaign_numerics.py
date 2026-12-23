@@ -6,6 +6,9 @@ import math
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+from gut_ibm_tools.hdf5_reader import normalize_scalar_array
+
 DRIFT_ENVELOPE_KEY = "qssa.drift_envelope_policy"
 REACTION_CLIP_KEY = "closure.enforce_reaction_clip"
 FMM_CUTOFF_KEY = "qssa.fmm_near_cutoff"
@@ -165,7 +168,7 @@ def _check_negative_o2_excursions(handle: Any, summary_group: Any, flux_group: A
     for label, container in containers:
         if container is None or "negative_o2_excursions" not in container:
             continue
-        val = float(container["negative_o2_excursions"][()])
+        val = float(normalize_scalar_array(np.array(container["negative_o2_excursions"])))
         if not math.isfinite(val) or val > 0.0 or val < 0.0:
             raise ValueError(
                 f"{label}/negative_o2_excursions must be 0, got {val!r}"
@@ -190,7 +193,7 @@ def _extract_virion_released_cumulative(summary_group: Any) -> float:
     events = summary_group["events"]
     if "cumulative_virions_released" not in events:
         return 0.0
-    val = float(events["cumulative_virions_released"][()])
+    val = float(normalize_scalar_array(np.array(events["cumulative_virions_released"])))
     return val if math.isfinite(val) and val > 0.0 else 0.0
 
 

@@ -15,6 +15,7 @@ from typing import Any
 
 import h5py
 import numpy as np
+from scipy.stats import poisson
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -24,6 +25,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from campaign_numerics import validate_hdf5_species_conservation
+from gut_ibm_tools.hdf5_reader import normalize_scalar_array
 from gut_ibm_tools.path_utils import validate_input_path
 
 from wave_f0.run_f0_2_sigterm_parity import compare_f0_2_parity
@@ -33,7 +35,17 @@ F0_1_FMM_REL_L2_MAX = 1.0e-10
 F0_1_GPU_PARITY_REL_L2_MAX = 1.0e-12
 F0_1_DTN_RATIO_FLAG_THRESHOLD = 1.20
 F0_3_DRIFT_MAX = 0.05
-F0_3_MIN_FUNDING_SCALE = 0.90
+F0_3_NONCARBON_MIN_FUNDING_SCALE = 0.99
+# TODO(f0-27of27): calibrate from signed 27/27 bundle
+CARBON_RATIONED_FRAC_MAX = 0.05
+F0_3_ACTIVE_END_S = 86400.0  # 24 h
+F0_3_MIN_ACTIVE_TYPE2_CELLS = 20.0
+# TODO(f0-27of27): switch to regime_stratified after the signed final decision
+F0_3_SINGLE_LOCK_SELECTION = "single"
+F0_3_REGIME_LOCK_SELECTION = "regime_stratified"
+F0_3_LOW_D_LOCK_LABEL = "low_D"
+F0_3_HIGH_D_LOCK_LABEL = "high_D"
+F0_3_ACTIVE_BIO_DT_LOCK_SELECTION = F0_3_SINGLE_LOCK_SELECTION
 F0_3_STEADY_START_S = 172800.0  # 48 h
 F0_3_STEADY_END_S = 259200.0  # 72 h
 F0_4_S3_PULSE_TIME_S = 28800.0  # 8 h
@@ -49,7 +61,7 @@ F0_5_APICAL_MAX_MMHG = 10.0
 F0_5_LUMINAL_MAX_MMHG = 1.0
 F0_6_MIN_ATTENUATION = 0.95
 F0_6_UNIT_MIN_ATTENUATION = 0.99
-F0_6_MAX_RECONCILIATION_ERR = 0.05
+F0_6_POISSON_P_MIN = 0.01
 
 _CMAKE_ADD_TEST_CALL_RE = re.compile(r"\bgutibm_add_test\s*\(([^)]*)\)", re.DOTALL)
 _CMAKE_SET_PROPS_CALL_RE = re.compile(r"\bset_tests_properties\s*\(([^)]*)\)", re.DOTALL)
@@ -222,48 +234,133 @@ def _sorted_steps(group: h5py.Group) -> list[str]:
 def _read_scalar(group: h5py.Group, key: str, default: float = 0.0) -> float:
     if key not in group:
         return default
-    return float(np.array(group[key]).item())
+    return float(normalize_scalar_array(np.array(group[key]), label=f"{group.name}/{key}"))
 
 
 def _read_termination_code(handle: h5py.File) -> int:
     if "run_provenance" not in handle or "termination_reason_code" not in handle["run_provenance"]:
         return -1
-    return int(np.array(handle["run_provenance"]["termination_reason_code"]).item())
+    return int(normalize_scalar_array(np.array(handle["run_provenance"]["termination_reason_code"])))
 
 
-def _extract_step_funding_min(grp: h5py.Group) -> float | None:
-    funding_min: float | None = None
+def _decode_species_names(raw: Any) -> list[str]:
+    names: list[str] = []
+    for item in raw:
+        if isinstance(item, (bytes, bytearray)):
+            names.append(bytes(item).split(b"\x00", 1)[0].decode("utf-8"))
+        elif isinstance(item, str):
+            names.append(item.split("\x00", 1)[0])
+        elif hasattr(item, "ndim") and item.ndim >= 1:
+            names.append(
+                bytes(int(c) & 0xFF for c in item.ravel())
+                .split(b"\x00", 1)[0]
+                .decode("utf-8")
+            )
+        else:
+            names.append(str(item).split("\x00", 1)[0])
+    return names
 
-    def observe(value: float) -> None:
-        nonlocal funding_min
-        funding_min = value if funding_min is None else min(funding_min, value)
 
-    flux = grp.get("nutrient_flux")
-    if flux is not None:
-        for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
-            if key not in flux:
-                continue
-            vals = np.asarray(flux[key][()], dtype=np.float64)
-            finite = vals[np.isfinite(vals)]
-            if finite.size > 0:
-                observe(float(np.min(finite)))
+def _species_names(flux: h5py.Group, width: int) -> list[str]:
+    if "species_names" in flux:
+        names = _decode_species_names(flux["species_names"][()])
+        if len(names) >= width:
+            return names[:width]
+    return [f"species_{idx}" for idx in range(width)]
+
+
+def _rationing_width(flux: h5py.Group) -> int:
+    width = 0
+    for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
+        if key in flux:
+            width = max(width, int(np.asarray(flux[key][()]).size))
+    if width == 0 and "uptake_demand_cumulative" in flux:
+        width = int(np.asarray(flux["uptake_demand_cumulative"][()]).size)
+    return width
+
+
+def _merge_rationing_funding(
+    flux: h5py.Group,
+    names: list[str],
+    funding: dict[str, float],
+) -> None:
+    for key in ("delivery_rationing_factor_interval", "delivery_rationing_factor_cumulative"):
+        if key not in flux:
+            continue
+        vals = np.asarray(flux[key][()], dtype=np.float64).ravel()
+        for idx, value in enumerate(vals[: len(names)]):
+            if math.isfinite(value):
+                species = names[idx]
+                funding[species] = min(float(value), funding.get(species, math.inf))
+
+
+def _merge_legacy_scalar_funding(
+    grp: h5py.Group,
+    names: list[str],
+    funding: dict[str, float],
+) -> None:
     delivery = grp.get("delivery")
-    if delivery is not None and "funding_scale" in delivery:
-        f_val = float(np.array(delivery["funding_scale"]).item())
-        if math.isfinite(f_val):
-            observe(f_val)
-    return funding_min
+    if delivery is None or "funding_scale" not in delivery or not names:
+        return
+    scalar = float(
+        normalize_scalar_array(
+            np.array(delivery["funding_scale"]),
+            label=f"{delivery.name}/funding_scale",
+        )
+    )
+    if math.isfinite(scalar):
+        for species in names:
+            funding[species] = min(scalar, funding.get(species, math.inf))
 
+
+def _extract_carbon_ledgers(
+    flux: h5py.Group,
+    names: list[str],
+    telemetry: dict[str, Any],
+) -> None:
+    if "carbon" not in names:
+        return
+    carbon_idx = names.index("carbon")
+    for source_key, target_key in (
+        ("delivery_reduction_cumulative", "carbon_delivery_reduction_cumulative"),
+        ("uptake_demand_cumulative", "carbon_uptake_demand_cumulative"),
+    ):
+        if source_key not in flux:
+            continue
+        vals = np.asarray(flux[source_key][()], dtype=np.float64).ravel()
+        if carbon_idx < vals.size and math.isfinite(vals[carbon_idx]):
+            telemetry[target_key] = float(vals[carbon_idx])
+
+
+def _extract_step_delivery_telemetry(grp: h5py.Group) -> dict[str, Any]:
+    """Extract per-species funding minima and carbon cumulative rationing ledgers."""
+    telemetry: dict[str, Any] = {
+        "funding_scale_by_species": {},
+        "carbon_delivery_reduction_cumulative": None,
+        "carbon_uptake_demand_cumulative": None,
+    }
+    flux = grp.get("nutrient_flux")
+    if flux is None:
+        return telemetry
+
+    width = _rationing_width(flux)
+    names = _species_names(flux, width) if width > 0 else []
+    funding = telemetry["funding_scale_by_species"]
+    _merge_rationing_funding(flux, names, funding)
+    _merge_legacy_scalar_funding(grp, names, funding)
+    _extract_carbon_ledgers(flux, names, telemetry)
+    return telemetry
 
 def _extract_summary_row(name: str, grp: h5py.Group) -> dict[str, Any]:
     n_total = int(
-        np.array(grp["n_total"]).item()
+        normalize_scalar_array(np.array(grp["n_total"]))
         if "n_total" in grp
-        else np.array(grp["num_agents"]).item()
+        else normalize_scalar_array(np.array(grp["num_agents"]))
     )
     n_by_type = [int(x) for x in grp["n_by_type"][()]] if "n_by_type" in grp else [n_total]
     events = grp.get("events")
     chem = grp.get("chem")
+    delivery_telemetry = _extract_step_delivery_telemetry(grp)
     return {
         "step": int(name.removeprefix("step_")),
         "time_s": _read_scalar(grp, "time", default=math.nan),
@@ -276,7 +373,7 @@ def _extract_summary_row(name: str, grp: h5py.Group) -> dict[str, Any]:
         "cumulative_mortality_lysis": (
             _read_scalar(events, "cumulative_mortality_lysis", 0.0) if events is not None else 0.0
         ),
-        "min_funding_scale": _extract_step_funding_min(grp),
+        **delivery_telemetry,
     }
 
 
@@ -285,6 +382,10 @@ def _extract_summary_series(handle: h5py.File) -> list[dict[str, Any]]:
         raise ValueError("HDF5 missing /summary group")
     summary = handle["summary"]
     return [_extract_summary_row(name, summary[name]) for name in _sorted_steps(summary)]
+
+
+def _type_count(row: dict[str, Any], type_id: int) -> float:
+    return float(row["n_by_type"][type_id]) if len(row["n_by_type"]) > type_id else 0.0
 
 
 def _compute_window_kill_rate(
@@ -297,10 +398,7 @@ def _compute_window_kill_rate(
     window = [r for r in rows if t_start <= r["time_s"] <= t_end]
     if len(window) < 2:
         return None
-    sens = [
-        float(r["n_by_type"][sensitive_type_id]) if len(r["n_by_type"]) > sensitive_type_id else 0.0
-        for r in window
-    ]
+    sens = [_type_count(r, sensitive_type_id) for r in window]
     mean_sens = float(np.mean(sens))
     if mean_sens <= 0.0:
         return None
@@ -309,11 +407,117 @@ def _compute_window_kill_rate(
     return float(delta_kills / (duration_h * mean_sens))
 
 
+def _compute_active_coexistence_kill_rate(
+    rows: list[dict[str, Any]],
+) -> tuple[float | None, float, int]:
+    """Primary F0-3 active-coexistence estimator over [0, 24 h]."""
+    window = [r for r in rows if 0.0 <= r["time_s"] <= F0_3_ACTIVE_END_S]
+    if len(window) < 2:
+        return None, 0.0, len(window)
+    type2 = [_type_count(r, TRACK_D_STRAIN2_TYPE_ID) for r in window]
+    mean_type2 = float(np.mean(type2))
+    if mean_type2 < F0_3_MIN_ACTIVE_TYPE2_CELLS:
+        return None, mean_type2, len(window)
+    delta_kills = window[-1]["cumulative_mortality_colicin"] - window[0]["cumulative_mortality_colicin"]
+    duration_h = F0_3_ACTIVE_END_S / 3600.0
+    return float(delta_kills / (duration_h * mean_type2)), mean_type2, len(window)
+
+
+def _carbon_rationed_fraction(rows: list[dict[str, Any]]) -> tuple[float, bool]:
+    """Final cumulative domain-wide carbon rationed fraction."""
+    for row in reversed(rows):
+        demand = row["carbon_uptake_demand_cumulative"]
+        reduction = row["carbon_delivery_reduction_cumulative"]
+        if demand is None or reduction is None:
+            continue
+        if demand < 0.0 or reduction < 0.0:
+            return math.inf, False
+        if demand <= 0.0:
+            return math.inf, True
+        return float(reduction / demand), True
+    return math.nan, False
+
+
+def _collect_noncarbon_funding_minima(
+    rows: list[dict[str, Any]],
+    species: list[str],
+    failures: list[str],
+) -> dict[str, float]:
+    minima: dict[str, float] = {}
+    for name in species:
+        if name == "carbon":
+            continue
+        values = [
+            row["funding_scale_by_species"][name]
+            for row in rows
+            if name in row["funding_scale_by_species"]
+        ]
+        if not values:
+            failures.append(f"missing funding telemetry for non-carbon species {name}")
+            continue
+        if len(values) != len(rows):
+            failures.append(
+                f"incomplete funding telemetry for non-carbon species {name}: "
+                f"{len(values)}/{len(rows)} steps"
+            )
+            continue
+        minima[name] = float(min(values))
+        if minima[name] < F0_3_NONCARBON_MIN_FUNDING_SCALE:
+            failures.append(
+                f"non-carbon species {name}: min_funding_scale={minima[name]:.4f} "
+                f"< {F0_3_NONCARBON_MIN_FUNDING_SCALE:.2f}"
+            )
+    return minima
+
+
+def _validate_carbon_rationing(
+    rows: list[dict[str, Any]],
+    failures: list[str],
+    carbon_rationed_frac_max: float,
+) -> float:
+    carbon_fraction, carbon_present = _carbon_rationed_fraction(rows)
+    if not carbon_present:
+        failures.append("missing carbon delivery_reduction/uptake_demand cumulative telemetry")
+    elif not math.isfinite(carbon_fraction) or carbon_fraction > carbon_rationed_frac_max:
+        failures.append(
+            f"carbon rationed fraction={carbon_fraction:.4f} > "
+            f"CARBON_RATIONED_FRAC_MAX={carbon_rationed_frac_max:.4f}"
+        )
+    return carbon_fraction
+
+
+def _validate_f0_3_delivery_telemetry(
+    rows: list[dict[str, Any]],
+    failures: list[str],
+    *,
+    carbon_rationed_frac_max: float,
+) -> tuple[float, float]:
+    missing_steps = [r["step"] for r in rows if not r["funding_scale_by_species"]]
+    if missing_steps:
+        failures.append(
+            "missing funding telemetry (per-species) at step(s) " + str(missing_steps[:5])
+        )
+        return math.nan, math.nan
+
+    species = sorted({name for row in rows for name in row["funding_scale_by_species"]})
+    if "carbon" not in species:
+        failures.append("missing carbon species in delivery rationing telemetry")
+    noncarbon_minima = _collect_noncarbon_funding_minima(rows, species, failures)
+    noncarbon_min = min(noncarbon_minima.values(), default=math.nan)
+    if len(noncarbon_minima) != 10:
+        failures.append(
+            f"expected 10 non-carbon species funding entries, got {len(noncarbon_minima)}"
+        )
+    carbon_fraction = _validate_carbon_rationing(rows, failures, carbon_rationed_frac_max)
+    return noncarbon_min, carbon_fraction
+
 def _evaluate_f0_3_single_arm(
     d_per_h: float,
     bio_dt_s: float,
     seed: int,
     h5_path: str | Path,
+    *,
+    carbon_rationed_frac_max: float = CARBON_RATIONED_FRAC_MAX,
 ) -> dict[str, Any]:
     path = validate_input_path(h5_path)
     failures: list[str] = []
@@ -335,21 +539,30 @@ def _evaluate_f0_3_single_arm(
 
     steady = [r for r in rows if F0_3_STEADY_START_S <= r["time_s"] <= F0_3_STEADY_END_S]
     if not steady:
-        failures.append("no summary rows in [48 h, 72 h] steady-state window")
         n_star = math.nan
-        r_kill = None
     else:
         n_star = float(np.mean([r["n_total"] for r in steady]))
-        r_kill = _compute_window_kill_rate(rows, F0_3_STEADY_START_S, F0_3_STEADY_END_S)
-        missing_funding_steps = [r["step"] for r in steady if r["min_funding_scale"] is None]
-        if missing_funding_steps:
-            failures.append(
-                "missing funding telemetry in steady-state window at step(s) "
-                + str(missing_funding_steps[:5])
-            )
-    r_kill_0_24 = _compute_window_kill_rate(rows, 0.0, 86400.0)
-    funding_values = [r["min_funding_scale"] for r in rows if r["min_funding_scale"] is not None]
-    min_funding = min(funding_values, default=math.nan)
+    r_kill_48_72 = _compute_window_kill_rate(rows, F0_3_STEADY_START_S, F0_3_STEADY_END_S)
+    r_kill_active, mean_type2_active, active_rows = _compute_active_coexistence_kill_rate(rows)
+    if active_rows < 2:
+        failures.append("fewer than two summary rows in [0 h, 24 h] active-coexistence window")
+    elif mean_type2_active < F0_3_MIN_ACTIVE_TYPE2_CELLS:
+        failures.append(
+            f"mean_type2_0_24h={mean_type2_active:.2f} < {F0_3_MIN_ACTIVE_TYPE2_CELLS:.1f}"
+        )
+    elif r_kill_active is None:
+        failures.append("missing active-coexistence kill rate in [0 h, 24 h]")
+
+    noncarbon_min, carbon_fraction = _validate_f0_3_delivery_telemetry(
+        rows,
+        failures,
+        carbon_rationed_frac_max=carbon_rationed_frac_max,
+    )
+    all_funding = [
+        value
+        for row in rows
+        for value in row["funding_scale_by_species"].values()
+    ]
 
     return {
         "dilution_per_h": d_per_h,
@@ -359,9 +572,13 @@ def _evaluate_f0_3_single_arm(
         "termination_reason_code": term,
         "conservation_ok": conservation_ok,
         "n_star": n_star,
-        "r_kill_per_h": r_kill,
-        "r_kill_0_24_per_h": r_kill_0_24,
-        "min_funding_scale": min_funding,
+        "r_kill_per_h": r_kill_active,
+        "r_kill_0_24_per_h": r_kill_active,
+        "r_kill_48_72_per_h": r_kill_48_72,
+        "mean_type2_0_24h": mean_type2_active,
+        "min_funding_scale": min(all_funding, default=math.nan),
+        "noncarbon_min_funding_scale": noncarbon_min,
+        "carbon_rationed_fraction": carbon_fraction,
         "failures": failures,
     }
 
@@ -378,13 +595,23 @@ def _aggregate_f0_3_cells(arm_rows: list[dict[str, Any]]) -> dict[tuple[float, f
     cell_stats: dict[tuple[float, float], dict[str, Any]] = {}
     for key, grp in cells.items():
         r_kills = [r["r_kill_per_h"] for r in grp if r["r_kill_per_h"] is not None]
-        r_fallback = [r["r_kill_0_24_per_h"] for r in grp if r["r_kill_0_24_per_h"] is not None]
-        funding_values = [r["min_funding_scale"] for r in grp if r["min_funding_scale"] is not None]
+        r_diag = [r["r_kill_48_72_per_h"] for r in grp if r["r_kill_48_72_per_h"] is not None]
+        funding_values = [
+            r["noncarbon_min_funding_scale"]
+            for r in grp
+            if r["noncarbon_min_funding_scale"] is not None and math.isfinite(r["noncarbon_min_funding_scale"])
+        ]
+        carbon_values = [
+            r["carbon_rationed_fraction"]
+            for r in grp
+            if r["carbon_rationed_fraction"] is not None and math.isfinite(r["carbon_rationed_fraction"])
+        ]
         cell_stats[key] = {
             "n_star_mean": float(np.mean([r["n_star"] for r in grp])),
             "r_kill_mean": float(np.mean(r_kills)) if r_kills else None,
-            "r_kill_0_24_mean": float(np.mean(r_fallback)) if r_fallback else None,
-            "min_funding_scale": float(min(funding_values)) if funding_values else math.nan,
+            "r_kill_48_72_mean": float(np.mean(r_diag)) if r_diag else None,
+            "noncarbon_min_funding_scale": float(min(funding_values)) if funding_values else math.nan,
+            "carbon_rationed_fraction_max": float(max(carbon_values)) if carbon_values else math.nan,
         }
     return cell_stats
 
@@ -402,20 +629,22 @@ def _evaluate_f0_3_dilution_triad(
 
     n_drift_60 = _relative_drift(c60["n_star_mean"], ref["n_star_mean"], 1.0)
     n_drift_15 = _relative_drift(c15["n_star_mean"], ref["n_star_mean"], 1.0)
-    if n_drift_60 > F0_3_DRIFT_MAX:
-        failures.append(f"D={d_val}: N* drift(60s vs 5s)={n_drift_60:.4f} > {F0_3_DRIFT_MAX}")
-    if n_drift_15 > F0_3_DRIFT_MAX:
-        failures.append(f"D={d_val}: N* drift(15s vs 5s)={n_drift_15:.4f} > {F0_3_DRIFT_MAX}")
+    if not math.isfinite(n_drift_60) or n_drift_60 > F0_3_DRIFT_MAX:
+        failures.append(f"D={d_val}: N* drift(60s vs 5s)={n_drift_60:.4f} outside finite <= {F0_3_DRIFT_MAX}")
+    if not math.isfinite(n_drift_15) or n_drift_15 > F0_3_DRIFT_MAX:
+        failures.append(f"D={d_val}: N* drift(15s vs 5s)={n_drift_15:.4f} outside finite <= {F0_3_DRIFT_MAX}")
 
-    ref_k = ref["r_kill_mean"] if ref["r_kill_mean"] is not None else ref["r_kill_0_24_mean"]
-    k15 = c15["r_kill_mean"] if c15["r_kill_mean"] is not None else c15["r_kill_0_24_mean"]
-    k60 = c60["r_kill_mean"] if c60["r_kill_mean"] is not None else c60["r_kill_0_24_mean"]
+    ref_k = ref["r_kill_mean"]
+    k15 = c15["r_kill_mean"]
+    k60 = c60["r_kill_mean"]
     k_drift_60 = _relative_drift(k60, ref_k, 1.0e-12) if (ref_k is not None and k60 is not None) else None
     k_drift_15 = _relative_drift(k15, ref_k, 1.0e-12) if (ref_k is not None and k15 is not None) else None
-    if k_drift_60 is None:
-        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=60s")
-    if k_drift_15 is None:
-        failures.append(f"D={d_val}: missing kill rate drift at bio_dt=15s")
+    if k_drift_60 is None or not math.isfinite(k_drift_60):
+        failures.append(f"D={d_val}: missing active kill rate drift at bio_dt=60s")
+        k_drift_60 = None
+    if k_drift_15 is None or not math.isfinite(k_drift_15):
+        failures.append(f"D={d_val}: missing active kill rate drift at bio_dt=15s")
+        k_drift_15 = None
 
     summary = {
         "n_star_drift_60_vs_5": n_drift_60,
@@ -426,17 +655,70 @@ def _evaluate_f0_3_dilution_triad(
     return summary, k_drift_60, k_drift_15, failures
 
 
-def evaluate_f0_3(
-    arms: list[tuple[float, float, int, str | Path]],
-    *,
-    expected_total_arms: int = 27,
-) -> dict[str, Any]:
-    """Evaluate Gate F0-3: 27-run Track D bio_dt convergence sweep."""
-    failures: list[str] = []
-    arm_rows = [_evaluate_f0_3_single_arm(d, dt, seed, path) for d, dt, seed, path in arms]
-    if len(arm_rows) != expected_total_arms:
-        failures.append(f"expected {expected_total_arms} runs, got {len(arm_rows)}")
+def _select_bio_dt_from_drifts(
+    rows: list[tuple[float, float | None, float | None]],
+) -> tuple[float, float, float, bool]:
+    """Choose coarsest admissible bio_dt from (D, drift60, drift15) rows."""
+    if not rows:
+        return math.nan, math.inf, math.inf, True
+    max60 = max((r[1] for r in rows if r[1] is not None), default=math.inf)
+    max15 = max((r[2] for r in rows if r[2] is not None), default=math.inf)
+    if max60 <= F0_3_DRIFT_MAX:
+        return 60.0, max60, max15, False
+    if max15 <= F0_3_DRIFT_MAX:
+        return 15.0, max60, max15, False
+    return 5.0, max60, max15, True
 
+
+def _lock_row(
+    rows: list[tuple[float, float | None, float | None]],
+) -> dict[str, Any]:
+    locked, max60, max15, unresolved = _select_bio_dt_from_drifts(rows)
+    return {
+        "dilutions_per_h": [r[0] for r in rows],
+        "locked_bio_dt_s": locked,
+        "max_r_kill_drift_60_vs_5": max60,
+        "max_r_kill_drift_15_vs_5": max15,
+        "unresolved_at_5s": unresolved,
+    }
+
+
+def _build_bio_dt_lock_schema(
+    drift_rows: dict[float, tuple[float | None, float | None]],
+) -> dict[str, Any]:
+    all_rows = [(d, vals[0], vals[1]) for d, vals in sorted(drift_rows.items())]
+    low_rows = [row for row in all_rows if row[0] <= 0.1]
+    high_rows = [row for row in all_rows if row[0] >= 0.4]
+    return {
+        "schema_version": "wave_f0_bio_dt_lock.v1",
+        "selection_status": "pending_final_27of27_decision",
+        "active_selection": F0_3_ACTIVE_BIO_DT_LOCK_SELECTION,
+        "single": _lock_row(all_rows),
+        F0_3_REGIME_LOCK_SELECTION: {
+            F0_3_LOW_D_LOCK_LABEL: {
+                "criterion": "D <= 0.1 h^-1",
+                **_lock_row(low_rows),
+            },
+            F0_3_HIGH_D_LOCK_LABEL: {
+                "criterion": "D >= 0.4 h^-1",
+                **_lock_row(high_rows),
+            },
+        },
+    }
+
+
+def _regime_lock_for_dilution(lock_schema: dict[str, Any], d_val: float) -> float:
+    if lock_schema.get("active_selection") != F0_3_REGIME_LOCK_SELECTION:
+        return float(lock_schema[F0_3_SINGLE_LOCK_SELECTION]["locked_bio_dt_s"])
+    regimes = lock_schema[F0_3_REGIME_LOCK_SELECTION]
+    if d_val <= 0.1:
+        return float(regimes[F0_3_LOW_D_LOCK_LABEL]["locked_bio_dt_s"])
+    if d_val >= 0.4:
+        return float(regimes[F0_3_HIGH_D_LOCK_LABEL]["locked_bio_dt_s"])
+    return float(lock_schema[F0_3_SINGLE_LOCK_SELECTION]["locked_bio_dt_s"])
+
+
+def _append_f0_3_arm_failures(arm_rows: list[dict[str, Any]], failures: list[str]) -> None:
     for row in arm_rows:
         if row["failures"]:
             failures.append(
@@ -444,52 +726,120 @@ def evaluate_f0_3(
                 + "; ".join(row["failures"])
             )
 
-    cell_stats = _aggregate_f0_3_cells(arm_rows)
-    dilutions = sorted({key[0] for key in cell_stats})
-    drift_summary: dict[str, dict[str, float | None]] = {}
-    max_kill_drift_60 = 0.0
-    max_kill_drift_15 = 0.0
 
+def _evaluate_f0_3_drift_cells(
+    dilutions: list[float],
+    cell_stats: dict[tuple[float, float], dict[str, Any]],
+    failures: list[str],
+) -> tuple[dict[str, dict[str, float | None]], dict[float, tuple[float | None, float | None]]]:
+    drift_summary: dict[str, dict[str, float | None]] = {}
+    drift_rows: dict[float, tuple[float | None, float | None]] = {}
     for d_val in dilutions:
         summary, k60, k15, triad_fails = _evaluate_f0_3_dilution_triad(d_val, cell_stats)
         failures.extend(triad_fails)
-        if summary is None:
-            continue
-        drift_summary[f"{d_val}"] = summary
-        if k60 is not None:
-            max_kill_drift_60 = max(max_kill_drift_60, k60)
-        if k15 is not None:
-            max_kill_drift_15 = max(max_kill_drift_15, k15)
+        if summary is not None:
+            drift_summary[f"{d_val}"] = summary
+            drift_rows[d_val] = (k60, k15)
+    return drift_summary, drift_rows
 
-    if max_kill_drift_60 <= F0_3_DRIFT_MAX:
-        locked_bio_dt = 60.0
-    elif max_kill_drift_15 <= F0_3_DRIFT_MAX:
-        locked_bio_dt = 15.0
-    else:
-        locked_bio_dt = 5.0
+
+def _append_unresolved_lock_failures(lock_schema: dict[str, Any], failures: list[str]) -> None:
+    for mode_label, lock_row in (
+        (F0_3_SINGLE_LOCK_SELECTION, lock_schema[F0_3_SINGLE_LOCK_SELECTION]),
+        (F0_3_LOW_D_LOCK_LABEL, lock_schema[F0_3_REGIME_LOCK_SELECTION][F0_3_LOW_D_LOCK_LABEL]),
+        (F0_3_HIGH_D_LOCK_LABEL, lock_schema[F0_3_REGIME_LOCK_SELECTION][F0_3_HIGH_D_LOCK_LABEL]),
+    ):
+        if lock_row["unresolved_at_5s"]:
+            failures.append(
+                f"{mode_label}: active kill-rate drift exceeds {F0_3_DRIFT_MAX:.0%} at both 60 s "
+                f"({lock_row['max_r_kill_drift_60_vs_5']:.4f}) and 15 s "
+                f"({lock_row['max_r_kill_drift_15_vs_5']:.4f})"
+            )
+
+
+def _validate_locked_cell(
+    d_val: float,
+    regime_lock: float,
+    locked_cell: dict[str, Any],
+    carbon_rationed_frac_max: float,
+    failures: list[str],
+) -> None:
+    noncarbon_min = locked_cell["noncarbon_min_funding_scale"]
+    if not math.isfinite(noncarbon_min) or noncarbon_min < F0_3_NONCARBON_MIN_FUNDING_SCALE:
         failures.append(
-            f"kill-rate drift exceeds {F0_3_DRIFT_MAX:.0%} at both 60 s ({max_kill_drift_60:.4f}) "
-            f"and 15 s ({max_kill_drift_15:.4f})"
+            f"D={d_val} at locked bio_dt={regime_lock}s: non-carbon "
+            f"min_funding_scale={noncarbon_min:.4f} < {F0_3_NONCARBON_MIN_FUNDING_SCALE:.2f}"
+        )
+    carbon_fraction = locked_cell["carbon_rationed_fraction_max"]
+    if not math.isfinite(carbon_fraction) or carbon_fraction > carbon_rationed_frac_max:
+        failures.append(
+            f"D={d_val} at locked bio_dt={regime_lock}s: carbon rationed fraction="
+            f"{carbon_fraction:.4f} > {carbon_rationed_frac_max:.4f}"
         )
 
+
+def _validate_f0_3_regime_locks(
+    dilutions: list[float],
+    cell_stats: dict[tuple[float, float], dict[str, Any]],
+    lock_schema: dict[str, Any],
+    carbon_rationed_frac_max: float,
+    failures: list[str],
+) -> None:
     for d_val in dilutions:
-        locked_cell = cell_stats.get((d_val, locked_bio_dt))
-        if locked_cell is not None and locked_cell["min_funding_scale"] < F0_3_MIN_FUNDING_SCALE:
-            failures.append(
-                f"D={d_val} at locked bio_dt={locked_bio_dt}s: "
-                f"min_funding_scale={locked_cell['min_funding_scale']:.4f} < {F0_3_MIN_FUNDING_SCALE}"
-            )
+        regime_lock = _regime_lock_for_dilution(lock_schema, d_val)
+        locked_cell = cell_stats.get((d_val, regime_lock))
+        if locked_cell is None:
+            failures.append(f"D={d_val}: no cell at regime-locked bio_dt={regime_lock}s")
+            continue
+        _validate_locked_cell(d_val, regime_lock, locked_cell, carbon_rationed_frac_max, failures)
+
+
+def evaluate_f0_3(
+    arms: list[tuple[float, float, int, str | Path]],
+    *,
+    expected_total_arms: int = 27,
+    carbon_rationed_frac_max: float = CARBON_RATIONED_FRAC_MAX,
+) -> dict[str, Any]:
+    """Evaluate Gate F0-3: 27-run Track D bio_dt convergence sweep."""
+    failures: list[str] = []
+    arm_rows = [
+        _evaluate_f0_3_single_arm(
+            d,
+            dt,
+            seed,
+            path,
+            carbon_rationed_frac_max=carbon_rationed_frac_max,
+        )
+        for d, dt, seed, path in arms
+    ]
+    if len(arm_rows) != expected_total_arms:
+        failures.append(f"expected {expected_total_arms} runs, got {len(arm_rows)}")
+
+    _append_f0_3_arm_failures(arm_rows, failures)
+    cell_stats = _aggregate_f0_3_cells(arm_rows)
+    dilutions = sorted({key[0] for key in cell_stats})
+    drift_summary, drift_rows = _evaluate_f0_3_drift_cells(dilutions, cell_stats, failures)
+    lock_schema = _build_bio_dt_lock_schema(drift_rows)
+    _append_unresolved_lock_failures(lock_schema, failures)
+    _validate_f0_3_regime_locks(
+        dilutions,
+        cell_stats,
+        lock_schema,
+        carbon_rationed_frac_max,
+        failures,
+    )
 
     return {
         "gate": "F0-3",
         "passed": len(failures) == 0,
         "arm_count": len(arm_rows),
-        "locked_bio_dt_s": locked_bio_dt,
+        "locked_bio_dt_s": float(lock_schema[F0_3_SINGLE_LOCK_SELECTION]["locked_bio_dt_s"]),
+        "bio_dt_lock": lock_schema,
+        "carbon_rationed_frac_max": carbon_rationed_frac_max,
         "drift_summary": drift_summary,
         "arms": arm_rows,
         "failures": failures,
     }
-
 
 def _tail_log_drift_per_h(rows: list[dict[str, Any]], t_start: float, t_end: float) -> float:
     tail = [r for r in rows if t_start <= r["time_s"] <= t_end and r["n_total"] > 0]
@@ -640,7 +990,7 @@ def _resolve_grid_step_time(
     step_name: str,
 ) -> float:
     if summary is not None and step_name in summary and "time" in summary[step_name]:
-        return float(np.array(summary[step_name]["time"]).item())
+        return float(normalize_scalar_array(np.array(summary[step_name]["time"])))
     if "time" in g_step.attrs:
         return float(g_step.attrs["time"])
     return float(int(step_name.removeprefix("step_"))) * 60.0
@@ -815,6 +1165,62 @@ def _extract_f0_6_arm_telemetry(h5_path: str | Path) -> dict[str, float]:
     }
 
 
+def exact_two_sided_poisson(observed: float, expected: float) -> dict[str, float | bool]:
+    """Central doubled-tail exact Poisson goodness-of-fit statistic.
+
+    The count must be integer-valued.  ``z`` is a diagnostic mean/sqrt(mean)
+    score; the gate itself is the exact two-sided p-value, not the Gaussian z.
+    """
+    observed_f = float(observed)
+    expected_f = float(expected)
+    if not math.isfinite(observed_f) or not math.isfinite(expected_f) or expected_f < 0.0:
+        raise ValueError(f"invalid Poisson test input observed={observed}, expected={expected}")
+    if not observed_f.is_integer():
+        raise ValueError(f"Poisson observed count is not integer-valued: {observed}")
+    k = int(observed_f)
+    if k < 0:
+        raise ValueError(f"Poisson observed count is negative: {observed}")
+    expected = expected_f
+    if expected <= 0.0:
+        p_value = 1.0 if k == 0 else 0.0
+        z_score = 0.0 if k == 0 else math.inf
+    else:
+        lower = float(poisson.cdf(k, expected))
+        upper = float(poisson.sf(k - 1, expected))
+        p_value = min(1.0, 2.0 * min(lower, upper))
+        z_score = (float(k) - expected) / math.sqrt(expected)
+    return {
+        "observed": float(k),
+        "expected": float(expected),
+        "z_score": float(z_score),
+        "p_value": float(p_value),
+        "passed": bool(p_value >= F0_6_POISSON_P_MIN),
+    }
+
+
+def _arm_poisson_tests(seed: int, dose: str, telemetry: dict[str, float]) -> tuple[list[dict[str, Any]], list[str]]:
+    rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for condition, observed_key, expected_key in (
+        ("prophage", "prophage_observed", "prophage_expected_total"),
+        ("sos", "sos_observed", "sos_expected_total"),
+    ):
+        label = f"seed {seed} {dose} {condition}"
+        try:
+            result = exact_two_sided_poisson(telemetry[observed_key], telemetry[expected_key])
+        except ValueError as exc:
+            failures.append(f"{label}: {exc}")
+            continue
+        rows.append({"seed": seed, "dose": dose, "condition": condition, **result})
+        if not result["passed"]:
+            failures.append(
+                f"{label}: exact two-sided Poisson p={result['p_value']:.6g} "
+                f"< {F0_6_POISSON_P_MIN} (z={result['z_score']:+.3f}, "
+                f"observed={result['observed']:.0f}, expected={result['expected']:.4f})"
+            )
+    return rows, failures
+
+
 def _evaluate_f0_6_pair(
     seed: int,
     low: dict[str, float],
@@ -855,15 +1261,56 @@ def _evaluate_f0_6_pair(
     return row, silent, failures
 
 
+def _pooled_poisson_rows(
+    totals: dict[tuple[str, str], dict[str, float]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for (dose, condition), total in sorted(totals.items()):
+        label = f"pooled {dose} {condition}"
+        try:
+            result = exact_two_sided_poisson(total["observed"], total["expected"])
+        except ValueError as exc:
+            failures.append(f"{label}: {exc}")
+            continue
+        rows.append({"seed": None, "dose": dose, "condition": condition, "pooled": True, **result})
+        if not result["passed"]:
+            failures.append(
+                f"{label}: exact two-sided Poisson p={result['p_value']:.6g} "
+                f"< {F0_6_POISSON_P_MIN} (z={result['z_score']:+.3f}, "
+                f"observed={result['observed']:.0f}, expected={result['expected']:.4f})"
+            )
+    return rows, failures
+
+
+def _accumulate_f0_6_poisson(
+    seed: int,
+    low: dict[str, float],
+    high: dict[str, float],
+    totals: dict[tuple[str, str], dict[str, float]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for dose, telemetry in (("1pM", low), ("1uM", high)):
+        dose_rows, dose_failures = _arm_poisson_tests(seed, dose, telemetry)
+        rows.extend(dose_rows)
+        failures.extend(dose_failures)
+        for condition in ("prophage", "sos"):
+            totals[(dose, condition)]["observed"] += telemetry[f"{condition}_observed"]
+            totals[(dose, condition)]["expected"] += telemetry[f"{condition}_expected_total"]
+    return rows, failures
+
+
 def evaluate_f0_6(
     pairs: list[tuple[int, str | Path, str | Path]],
     *,
     expected_seeds: tuple[int, ...] = tuple(range(20261201, 20261206)),
     unit_test_attenuation: float | None = None,
 ) -> dict[str, Any]:
-    """Evaluate Gate F0-6: n=5 paired 1 pM vs 1 uM B12 shielding & telemetry reconciliation."""
+    """Evaluate Gate F0-6: n=5 paired 1 pM vs 1 uM B12 shielding & exact count goodness-of-fit."""
     failures: list[str] = []
     pair_rows: list[dict[str, Any]] = []
+    per_arm_poisson_rows: list[dict[str, Any]] = []
     seen_seeds: set[int] = set()
 
     if unit_test_attenuation is not None and (
@@ -877,11 +1324,12 @@ def evaluate_f0_6(
     sum_sec_1pm = 0.0
     sum_nuc_1um = 0.0
     sum_sec_1um = 0.0
-    sum_pro_obs_1pm = 0.0
-    sum_pro_exp_1pm = 0.0
-    sum_sos_obs_1pm = 0.0
-    sum_sos_exp_1pm = 0.0
     silent_zero_hazard_arms = 0
+    totals: dict[tuple[str, str], dict[str, float]] = {
+        (dose, condition): {"observed": 0.0, "expected": 0.0}
+        for dose in ("1pM", "1uM")
+        for condition in ("prophage", "sos")
+    }
 
     for seed, path_1pm, path_1um in pairs:
         seen_seeds.add(seed)
@@ -896,14 +1344,14 @@ def evaluate_f0_6(
         silent_zero_hazard_arms += silent
         failures.extend(pair_fails)
 
+        poisson_rows, poisson_fails = _accumulate_f0_6_poisson(seed, low, high, totals)
+        per_arm_poisson_rows.extend(poisson_rows)
+        failures.extend(poisson_fails)
+
         sum_nuc_1pm += low["prophage_nuclease_expected"]
         sum_sec_1pm += low["prophage_inducible_seconds"]
         sum_nuc_1um += high["prophage_nuclease_expected"]
         sum_sec_1um += high["prophage_inducible_seconds"]
-        sum_pro_obs_1pm += low["prophage_observed"]
-        sum_pro_exp_1pm += low["prophage_expected_total"]
-        sum_sos_obs_1pm += low["sos_observed"]
-        sum_sos_exp_1pm += low["sos_expected_total"]
 
     missing = sorted(set(expected_seeds) - seen_seeds)
     if missing:
@@ -923,18 +1371,14 @@ def evaluate_f0_6(
         pooled_attenuation = math.nan
         failures.append("unable to compute pooled h_nuclease attenuation (zero denominator or numerator)")
 
-    prophage_recon_err = abs(sum_pro_obs_1pm - sum_pro_exp_1pm) / max(sum_pro_exp_1pm, 1.0)
-    sos_recon_err = abs(sum_sos_obs_1pm - sum_sos_exp_1pm) / max(sum_sos_exp_1pm, 1.0)
-    if prophage_recon_err > F0_6_MAX_RECONCILIATION_ERR:
-        failures.append(
-            f"pooled prophage telemetry reconciliation error={prophage_recon_err:.4f} "
-            f"> {F0_6_MAX_RECONCILIATION_ERR}"
-        )
-    if sos_recon_err > F0_6_MAX_RECONCILIATION_ERR:
-        failures.append(
-            f"pooled SOS telemetry reconciliation error={sos_recon_err:.4f} "
-            f"> {F0_6_MAX_RECONCILIATION_ERR}"
-        )
+    pooled_poisson_rows, pooled_fails = _pooled_poisson_rows(totals)
+    failures.extend(pooled_fails)
+    poisson_tests = {
+        "method": "central doubled-tail exact two-sided Poisson",
+        "minimum_p_value": F0_6_POISSON_P_MIN,
+        "per_arm": per_arm_poisson_rows,
+        "pooled": pooled_poisson_rows,
+    }
 
     return {
         "gate": "F0-6",
@@ -944,8 +1388,7 @@ def evaluate_f0_6(
         "pooled_h_nuclease_1pM": pooled_h_1pm,
         "pooled_h_nuclease_1uM": pooled_h_1um,
         "pooled_attenuation": pooled_attenuation,
-        "prophage_reconciliation_error": prophage_recon_err,
-        "sos_reconciliation_error": sos_recon_err,
+        "poisson_tests": poisson_tests,
         "silent_zero_hazard_arms": silent_zero_hazard_arms,
         "unit_test_attenuation": unit_test_attenuation,
         "failures": failures,

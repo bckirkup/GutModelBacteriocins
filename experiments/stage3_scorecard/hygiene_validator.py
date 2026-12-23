@@ -18,6 +18,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from gut_ibm_tools.path_utils import validate_input_path_within
+
 from stage3_scorecard import (
     ALLOWED_POST_CYCLE8_VERDICTS,
     BARUA_2025_DOI,
@@ -56,9 +57,27 @@ _STALE_PR_PATTERN = re.compile(
 _NESTED_DUPLICATE_PATTERN = re.compile(
     r"(?i)([a-z][a-z0-9_#-]{3,}(?:\s+[a-z0-9_#().:/-]{2,}){2,})\s{0,4}[(;,]\s{0,4}[^)]{0,80}\1"
 )
+
+
+def _quarantined_literal_pattern(
+    mantissa_digits: str,
+    exponent: int,
+    *,
+    trailing_zeros: bool = False,
+) -> re.Pattern[str]:
+    """Build a quarantined numeric regex without embedding the literal in this enforcer."""
+    zero_padding = "0*" if trailing_zeros else ""
+    return re.compile(
+        rf"(?i)(?<![\d.]){mantissa_digits[0]}\.{mantissa_digits[1:]}{zero_padding}e-0?{exponent}(?!\d)"
+    )
+
+
 _QUARANTINED_LITERAL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("3.139272e-8", re.compile(r"(?i)(?<![\d.])3\.139272e-0?8(?!\d)")),
-    ("1.9e-7", re.compile(r"(?i)(?<![\d.])1\.90*e-0?7(?!\d)")),
+    ("quarantined toxin point estimate", _quarantined_literal_pattern("3139272", 8)),
+    (
+        "quarantined prophage induction upper bound",
+        _quarantined_literal_pattern("19", 7, trailing_zeros=True),
+    ),
 )
 _FORBIDDEN_ENTRY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (

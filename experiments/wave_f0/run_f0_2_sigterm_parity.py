@@ -38,6 +38,7 @@ PYTHON_DIR = REPO_ROOT / "python"
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
+from gut_ibm_tools.hdf5_reader import decode_hdf5_text, normalize_scalar_array
 from gut_ibm_tools.path_utils import (
     validate_input_path,
     write_text_file,
@@ -52,6 +53,21 @@ ALLOWED_GUTIBM_BINARIES: dict[str, str] = {
 
 CHECKPOINT_STEP_RE = re.compile(r"^step_(\d+)\.h5$")
 DEFAULT_REL_L2_TOL = 1.0e-12
+PARALLEL_CONTINUOUS_REL_L2_TOL = 1.0e-3
+PARALLEL_RATIONING_COUNTER_REL_L2_TOL = 5.0e-3
+RATIONING_COUNTER_PREFIXES = ("uptake_limited_agents_", "maintenance_limited_agents_")
+UNKNOWN_METADATA_VALUE = "unknown"
+DETERMINISTIC_EXECUTION_MODE = "deterministic_1rank_cpu"
+PARALLEL_EXECUTION_MODE = "parallel_or_multithreaded"
+EXECUTION_METADATA_KEYS = (
+    "backend",
+    "delivery_mode",
+    "gpu_enabled",
+    "omp_threads",
+    "mpi_ranks",
+    "hardware_queue",
+    "job_definition",
+)
 DEFAULT_TRIGGER_STEP = 180
 DEFAULT_POLL_INTERVAL_S = 2.0
 DEFAULT_MID_STEP_DELAY_S = 10.0
@@ -274,11 +290,108 @@ def _read_provenance_termination(handle: h5py.File) -> int | None:
     prov = handle["run_provenance"]
     if "termination_reason_code" not in prov:
         return None
-    return int(np.array(prov["termination_reason_code"]).item())
+    return int(normalize_scalar_array(np.array(prov["termination_reason_code"])))
 
 
 def _read_int_scalar(group: h5py.Group, key: str) -> int:
-    return int(np.array(group[key]).item()) if key in group else 0
+    return int(normalize_scalar_array(np.array(group[key]))) if key in group else 0
+
+
+
+def read_execution_metadata(handle: h5py.File) -> dict[str, Any]:
+    """Read the execution contract annotated by the Batch entrypoint.
+
+    Missing or malformed metadata is represented by ``unknown`` values; the
+    comparator treats those values as a fail-closed mismatch rather than
+    silently widening the gate.
+    """
+    if "run_provenance" not in handle or "execution_metadata" not in handle["run_provenance"]:
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
+    raw = handle["run_provenance"]["execution_metadata"][()]
+    try:
+        payload = json.loads(decode_hdf5_text(raw))
+    except (TypeError, ValueError):
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
+    if not isinstance(payload, dict):
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
+    return {key: payload.get(key, UNKNOWN_METADATA_VALUE) for key in EXECUTION_METADATA_KEYS}
+
+
+def _canonical_execution_value(key: str, value: Any) -> str:
+    """Normalize serialization-only execution metadata representations."""
+    if key == "gpu_enabled":
+        if isinstance(value, (bool, np.bool_)):
+            return "true" if bool(value) else "false"
+        lowered = str(value).strip().lower()
+        if lowered in {"1", "true", "yes"}:
+            return "true"
+        if lowered in {"0", "false", "no"}:
+            return "false"
+    if key in {"omp_threads", "mpi_ranks"}:
+        try:
+            numeric = float(str(value))
+            if numeric.is_integer():
+                return str(int(numeric))
+        except (TypeError, ValueError):
+            pass
+    return str(value)
+
+
+def validate_f0_2_execution_semantics(metadata_by_label: dict[str, dict[str, Any]]) -> list[str]:
+    """Require execution placement to agree with the declared delivery config."""
+    failures: list[str] = []
+    for label, meta in sorted(metadata_by_label.items()):
+        backend = str(meta.get("backend", UNKNOWN_METADATA_VALUE))
+        gpu = _canonical_execution_value("gpu_enabled", meta.get("gpu_enabled"))
+        delivery = str(meta.get("delivery_mode", UNKNOWN_METADATA_VALUE))
+        if delivery != "delivery":
+            failures.append(f"{label}: F0-2 requires delivery_mode=delivery, got {delivery!r}")
+        if gpu == "false" and backend != "host":
+            failures.append(f"{label}: gpu_enabled=false but backend={backend!r} != 'host'")
+        if gpu == "true" and backend not in {"device_delivery", "host_forced_delivery"}:
+            failures.append(
+                f"{label}: gpu_enabled=true delivery run has invalid backend={backend!r}"
+            )
+    return failures
+
+
+def compare_execution_metadata(
+    metadata_by_label: dict[str, dict[str, Any]],
+) -> tuple[str, list[str]]:
+    """Fail closed unless every compared arm used the same execution contract."""
+    failures: list[str] = []
+    labels = sorted(metadata_by_label)
+    reference_label = "control" if "control" in metadata_by_label else labels[0]
+    reference = metadata_by_label[reference_label]
+    for key in EXECUTION_METADATA_KEYS:
+        expected = reference.get(key, UNKNOWN_METADATA_VALUE)
+        if expected in (None, "", UNKNOWN_METADATA_VALUE):
+            failures.append(f"missing/unknown control execution metadata field {key}")
+        for label in labels:
+            if label == reference_label:
+                continue
+            actual = metadata_by_label[label].get(key, UNKNOWN_METADATA_VALUE)
+            if _canonical_execution_value(key, actual) != _canonical_execution_value(key, expected):
+                failures.append(
+                    f"execution metadata mismatch {key}: {reference_label}={expected!r} "
+                    f"!= {label}={actual!r}"
+                )
+    deterministic = (
+        _canonical_execution_value("gpu_enabled", reference.get("gpu_enabled")) == "false"
+        and _canonical_execution_value("omp_threads", reference.get("omp_threads")) == "1"
+        and _canonical_execution_value("mpi_ranks", reference.get("mpi_ranks")) == "1"
+    )
+    failures.extend(validate_f0_2_execution_semantics(metadata_by_label))
+    mode = DETERMINISTIC_EXECUTION_MODE if deterministic else PARALLEL_EXECUTION_MODE
+    return mode, failures
+
+
+def tolerance_for_f0_2_dataset(dataset_name: str, execution_mode: str, deterministic_tol: float) -> float:
+    if execution_mode == DETERMINISTIC_EXECUTION_MODE:
+        return deterministic_tol
+    if dataset_name.startswith(RATIONING_COUNTER_PREFIXES):
+        return PARALLEL_RATIONING_COUNTER_REL_L2_TOL
+    return PARALLEL_CONTINUOUS_REL_L2_TOL
 
 
 def _compare_agent_counts(
@@ -376,7 +489,8 @@ def _compare_continuous_group(
     ctrl_grp: h5py.Group,
     test_grp: h5py.Group,
     prefix: str,
-    rel_l2_tol: float,
+    execution_mode: str,
+    deterministic_tol: float,
 ) -> tuple[float, list[str], int]:
     max_err = 0.0
     violations: list[str] = []
@@ -401,8 +515,9 @@ def _compare_continuous_group(
             continue
         compared_datasets += 1
         max_err = max(max_err, err)
-        if err > rel_l2_tol:
-            violations.append(f"{prefix}/{key}: rel_l2={err:.3e} > {rel_l2_tol:.3e}")
+        tol = tolerance_for_f0_2_dataset(key, execution_mode, deterministic_tol)
+        if err > tol:
+            violations.append(f"{prefix}/{key}: rel_l2={err:.3e} > {tol:.3e}")
     return max_err, violations, compared_datasets
 
 
@@ -410,7 +525,8 @@ def _compare_telemetry_subgroups(
     ctrl_final: h5py.Group,
     test_final: h5py.Group,
     step_name: str,
-    rel_l2_tol: float,
+    execution_mode: str,
+    deterministic_tol: float,
 ) -> tuple[float, list[str]]:
     max_err = 0.0
     violations: list[str] = []
@@ -419,7 +535,7 @@ def _compare_telemetry_subgroups(
             violations.append(f"missing required summary/{step_name}/{sub} group in control or resumed output")
             continue
         err, sub_viol, _ = _compare_continuous_group(
-            ctrl_final[sub], test_final[sub], f"summary/{step_name}/{sub}", rel_l2_tol
+            ctrl_final[sub], test_final[sub], f"summary/{step_name}/{sub}", execution_mode, deterministic_tol
         )
         max_err = max(max_err, err)
         violations.extend(sub_viol)
@@ -429,7 +545,8 @@ def _compare_telemetry_subgroups(
 def _compare_final_grids(
     ctrl: h5py.File,
     test: h5py.File,
-    rel_l2_tol: float,
+    execution_mode: str,
+    deterministic_tol: float,
 ) -> tuple[float, list[str]]:
     if "grid" not in ctrl or "grid" not in test:
         return 0.0, ["missing /grid group required for final chemical grid parity check"]
@@ -441,7 +558,8 @@ def _compare_final_grids(
         ctrl["grid"][ctrl_grid_steps[-1]],
         test["grid"][test_grid_steps[-1]],
         f"grid/{ctrl_grid_steps[-1]}",
-        rel_l2_tol,
+        execution_mode,
+        deterministic_tol,
     )
     if compared_datasets == 0:
         violations.append("final grid parity compared 0 floating-point datasets")
@@ -467,14 +585,20 @@ def _check_step_continuity(
     ctrl_first = _step_number(ctrl_steps[0])
     if phase1_h5 is None:
         test_first = _step_number(test_steps[0])
-        truncation_rows = int(ctrl_first != 0) + int(test_first != 0)
-        if truncation_rows > 0:
-            msg = (
+        missing_steps = [s for s in ctrl_steps if s not in set(test_steps)]
+        truncation_rows = int(ctrl_first != 0) + int(test_first != 0) + len(missing_steps)
+        failures: list[str] = []
+        if ctrl_first != 0 or test_first != 0:
+            failures.append(
                 f"restart-truncation detected: control first_step={ctrl_first}, "
                 f"resumed first_step={test_first} (expected 0)"
             )
-            return truncation_rows, [msg]
-        return 0, []
+        if missing_steps:
+            failures.append(
+                f"restart-truncation detected: {len(missing_steps)} control summary step(s) "
+                f"missing from resumed trajectory (e.g. {missing_steps[0]})"
+            )
+        return truncation_rows, failures
 
     phase1_path = validate_input_path(phase1_h5)
     with h5py.File(phase1_path, "r") as p1:
@@ -514,7 +638,17 @@ def compare_f0_2_parity(
     test_path = validate_input_path(resumed_h5)
 
     with h5py.File(ctrl_path, "r") as ctrl, h5py.File(test_path, "r") as test:
+        metadata_by_label = {
+            "control": read_execution_metadata(ctrl),
+            "resumed": read_execution_metadata(test),
+        }
+        if phase1_h5 is not None:
+            phase1_path = validate_input_path(phase1_h5)
+            with h5py.File(phase1_path, "r") as phase1_handle:
+                metadata_by_label["phase1"] = read_execution_metadata(phase1_handle)
+        execution_mode, metadata_failures = compare_execution_metadata(metadata_by_label)
         failures = _check_terminations(ctrl, test)
+        failures.extend(metadata_failures)
         if "summary" not in ctrl or "summary" not in test:
             raise ValueError("Both control and resumed HDF5 files must contain /summary")
 
@@ -539,11 +673,11 @@ def compare_f0_2_parity(
         failures.extend(int_diffs)
 
         max_telemetry_rel_l2, tel_viol = _compare_telemetry_subgroups(
-            ctrl_final, test_final, ctrl_final_step, rel_l2_tol
+            ctrl_final, test_final, ctrl_final_step, execution_mode, rel_l2_tol
         )
         failures.extend(tel_viol)
 
-        max_grid_rel_l2, grid_viol = _compare_final_grids(ctrl, test, rel_l2_tol)
+        max_grid_rel_l2, grid_viol = _compare_final_grids(ctrl, test, execution_mode, rel_l2_tol)
         failures.extend(grid_viol)
 
     return {
@@ -554,6 +688,17 @@ def compare_f0_2_parity(
         "restart_truncation_rows": truncation_rows,
         "max_grid_rel_l2": max_grid_rel_l2,
         "max_telemetry_rel_l2": max_telemetry_rel_l2,
+        "overall_max_rel_l2": max(max_grid_rel_l2, max_telemetry_rel_l2),
+        "execution_mode": execution_mode,
+        "execution_metadata": metadata_by_label,
+        "continuous_rel_l2_tol": (
+            rel_l2_tol if execution_mode == DETERMINISTIC_EXECUTION_MODE else PARALLEL_CONTINUOUS_REL_L2_TOL
+        ),
+        "rationing_counter_rel_l2_tol": (
+            rel_l2_tol
+            if execution_mode == DETERMINISTIC_EXECUTION_MODE
+            else PARALLEL_RATIONING_COUNTER_REL_L2_TOL
+        ),
         "rel_l2_tol": rel_l2_tol,
         "ledger_residuals": ledger_residuals,
         "failures": failures,
