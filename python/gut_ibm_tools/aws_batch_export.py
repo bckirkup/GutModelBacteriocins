@@ -42,6 +42,9 @@ ENV_INPUT_PREFIX = "INPUT_S3_PREFIX"
 ENV_OUTPUT_PREFIX = "OUTPUT_S3_PREFIX"
 ENV_CHECKPOINT_PREFIX = "CHECKPOINT_S3_PREFIX"
 ENV_MPI_RANKS = "MPI_RANKS"
+ENV_BATCH_JOB_QUEUE = "BATCH_JOB_QUEUE"
+ENV_BATCH_JOB_DEFINITION = "BATCH_JOB_DEFINITION"
+ENV_OMP_NUM_THREADS = "OMP_NUM_THREADS"
 
 # Callable that uploads ``content`` to ``s3_uri`` (injected in tests).
 S3Put = Callable[[str, str], None]
@@ -88,7 +91,8 @@ def build_array_job_config(settings: BatchSettings, job: JobSpec) -> dict[str, A
     """Per-index simulation config, matching ``batch_runner`` expansion.
 
     Reuses :func:`build_job_config` so sweep/override application is identical to
-    the local runner, then pins ``gpu_enabled`` and a stable ``hdf5_file`` name.
+    the local runner, then preserves an explicit ``gpu_enabled`` choice while
+    defaulting legacy omitted manifests to GPU and using a stable HDF5 name.
     """
     config = build_job_config(
         settings.base_config,
@@ -96,7 +100,9 @@ def build_array_job_config(settings: BatchSettings, job: JobSpec) -> dict[str, A
         hdf5_file=Path(HDF5_PLACEHOLDER),
     )
     config[HDF5_FILE_KEY] = HDF5_PLACEHOLDER
-    config[GPU_ENABLED_KEY] = True
+    # Do not override an explicit scientific execution-mode choice.  The legacy
+    # GPU default remains only for old manifests that omitted the key entirely.
+    config.setdefault(GPU_ENABLED_KEY, True)
     return config
 
 
@@ -109,12 +115,19 @@ def _container_overrides(
     input_prefix: str,
     output_prefix: str,
     checkpoint_prefix: str | None,
+    job_queue: str,
+    job_definition: str,
+    omp_threads: int | None,
 ) -> dict[str, Any]:
     environment = [
         {"name": ENV_INPUT_PREFIX, "value": input_prefix},
         {"name": ENV_OUTPUT_PREFIX, "value": output_prefix},
         {"name": ENV_MPI_RANKS, "value": "1"},
+        {"name": ENV_BATCH_JOB_QUEUE, "value": job_queue},
+        {"name": ENV_BATCH_JOB_DEFINITION, "value": job_definition},
     ]
+    if omp_threads is not None:
+        environment.append({"name": ENV_OMP_NUM_THREADS, "value": str(omp_threads)})
     if checkpoint_prefix is not None:
         environment.append({"name": ENV_CHECKPOINT_PREFIX, "value": checkpoint_prefix})
     return {"environment": environment}
@@ -171,6 +184,7 @@ def export_array(
     checkpoint_prefix: str | None = None,
     job_queue: str,
     job_definition: str,
+    omp_threads: int | None = None,
     dry_run: bool = False,
     repo_root: Path | None = None,
     s3_put: S3Put = _default_s3_put,
@@ -183,6 +197,8 @@ def export_array(
         repo_root=repo_root,
         require_binary=False,
     )
+    if omp_threads is not None and omp_threads < 1:
+        raise BatchConfigError(f"omp_threads must be positive, got {omp_threads}")
     in_prefix = _require_s3_uri("--input-prefix", input_prefix)
     out_prefix = _require_s3_uri("--output-prefix", output_prefix)
     ckpt_prefix = (
@@ -213,6 +229,9 @@ def export_array(
                 input_prefix=in_prefix,
                 output_prefix=out_prefix,
                 checkpoint_prefix=ckpt_prefix,
+                job_queue=job_queue,
+                job_definition=job_definition,
+                omp_threads=omp_threads,
             ),
         )
         job_id = _extract_job_id(submit(argv))
@@ -264,6 +283,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Batch job definition name",
     )
     parser.add_argument(
+        "--omp-threads",
+        type=int,
+        default=None,
+        help="Optional OMP_NUM_THREADS container override recorded in execution metadata",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Expand and print the array without uploading or submitting",
@@ -281,6 +306,7 @@ def main(argv: list[str] | None = None) -> int:
             checkpoint_prefix=args.checkpoint_prefix,
             job_queue=args.job_queue,
             job_definition=args.job_definition,
+            omp_threads=args.omp_threads,
             dry_run=args.dry_run,
         )
     except (BatchConfigError, PathValidationError, json.JSONDecodeError) as exc:

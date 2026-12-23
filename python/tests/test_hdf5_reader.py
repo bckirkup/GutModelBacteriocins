@@ -145,3 +145,32 @@ def test_time_series_num_agents(sample_hdf5: Path) -> None:
         times, counts = data.time_series("num_agents")
         np.testing.assert_allclose(times, [0.0, 3600.0])
         np.testing.assert_array_equal(counts, [12, 12])
+
+
+def test_scalar_array_layouts_are_shape_normalized(sample_hdf5: Path, tmp_path: Path) -> None:
+    """Strict-SHA rank-1 size-one scalars and legacy rank-0 scalars both read cleanly."""
+    strict = tmp_path / "strict_sha_layout.h5"
+    shutil.copy2(sample_hdf5, strict)
+    with h5py.File(strict, "r+") as handle:
+        for path, dtype in (
+            ("summary/step_000001/time", np.float64),
+            ("run_provenance/termination_cause_code", np.int32),
+            ("run_provenance/completed_total_time", np.int32),
+        ):
+            value = np.asarray(handle[path][()]).reshape(-1)[0]
+            del handle[path]
+            handle.create_dataset(path, data=np.array([value], dtype=dtype))
+
+    with GutIBMData(strict) as data:
+        assert data.get_summary("step_000001")["time"] == pytest.approx(3600.0)
+        provenance = data.get_run_provenance()
+        assert provenance["termination_cause_code"] == 0
+        assert provenance["completed_total_time"] == 1
+
+    malformed = tmp_path / "malformed_scalar_layout.h5"
+    shutil.copy2(sample_hdf5, malformed)
+    with h5py.File(malformed, "r+") as handle:
+        del handle["summary/step_000001/time"]
+        handle.create_dataset("summary/step_000001/time", data=np.array([3600.0, 3600.0]))
+    with GutIBMData(malformed) as data, pytest.raises(ValueError, match="exactly one value"):
+        data.get_summary("step_000001")

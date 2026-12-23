@@ -174,6 +174,7 @@ def build_f0_2_sigterm_configs(
         ctrl_cfg, base_meta = _build_vivo_stage0_base(seed=seed)
         ctrl_cfg["total_time"] = 21600.0
         ctrl_cfg["output_interval"] = 3600.0
+        ctrl_cfg["gpu_enabled"] = False
         ctrl_cfg["hdf5"]["file"] = f"f0_2_control_s{seed}.h5"
         ctrl_cfg["hdf5"]["schedule"]["summary"] = 60
         ctrl_cfg["hdf5"]["schedule"]["grid"] = 60
@@ -200,6 +201,11 @@ def build_f0_2_sigterm_configs(
             "checkpoint_interval_s": 3600.0,
             "sigterm_trigger_step": 180,
             "total_steps": 360,
+            "target_batch_instance_type": "c6i.large",
+            "required_execution_mode": "deterministic_1rank_cpu",
+            "required_gpu_enabled": False,
+            "required_omp_threads": 1,
+            "required_mpi_ranks": 1,
         }
         arms.append(
             WaveF0ArmSpec(

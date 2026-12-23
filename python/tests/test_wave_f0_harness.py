@@ -11,6 +11,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -68,14 +70,17 @@ from wave_f0.run_f0_2_sigterm_parity import (
 from wave_f0.run_f0_2_sigterm_parity import main as sigterm_main
 
 SPECIES_LIST = [
-    b"oxygen",
     b"carbon",
-    b"carbon2",
-    b"siderophore",
     b"iron",
-    b"ferric_enterobactin",
-    b"virion",
     b"b12",
+    b"bacteriocin_BtuB",
+    b"bacteriocin_FepA",
+    b"bacteriocin_CirA",
+    b"bacteriocin_FhuA",
+    b"acetate",
+    b"ethanolamine",
+    b"siderophore",
+    b"ferric_enterobactin",
 ]
 
 
@@ -83,7 +88,7 @@ def _write_clean_flux(
     grp: h5py.Group,
     *,
     clips: list[float] | None = None,
-    rationing: float = 0.98,
+    rationing: float = 1.0,
     include_funding: bool = True,
 ) -> None:
     nf = grp.create_group("nutrient_flux")
@@ -93,9 +98,15 @@ def _write_clean_flux(
     nf.create_dataset("boundary_cumulative", data=np.full(n, 1.0e-6, dtype=np.float64))
     nf.create_dataset("gradient_source_cumulative", data=np.zeros(n, dtype=np.float64))
     nf.create_dataset("agent_uptake_cumulative", data=np.full(n, 5.0e-7, dtype=np.float64))
+    nf.create_dataset("uptake_demand_cumulative", data=np.full(n, 1.0e-6, dtype=np.float64))
+    nf.create_dataset("delivery_reduction_cumulative", data=np.zeros(n, dtype=np.float64))
     if include_funding:
         nf.create_dataset("delivery_rationing_factor_interval", data=np.full(n, rationing, dtype=np.float64))
         nf.create_dataset("delivery_rationing_factor_cumulative", data=np.full(n, rationing, dtype=np.float64))
+    nf.create_dataset("uptake_limited_agents_interval", data=np.full(n, 100.0, dtype=np.float64))
+    nf.create_dataset("uptake_limited_agents_cumulative", data=np.full(n, 100.0, dtype=np.float64))
+    nf.create_dataset("maintenance_limited_agents_interval", data=np.full(n, 100.0, dtype=np.float64))
+    nf.create_dataset("maintenance_limited_agents_cumulative", data=np.full(n, 100.0, dtype=np.float64))
 
 
 def _write_f0_2_h5(
@@ -111,10 +122,23 @@ def _write_f0_2_h5(
     termination_code: int = 0,
     intermediate_steps: tuple[int, ...] = (),
     empty_grid: bool = False,
+    execution_metadata: dict[str, Any] | None = None,
 ) -> Path:
     with h5py.File(path, "w") as f:
         prov = f.create_group("run_provenance")
         prov.create_dataset("termination_reason_code", data=np.int32(termination_code))
+        metadata = {
+            "backend": "host",
+            "delivery_mode": "delivery",
+            "gpu_enabled": False,
+            "omp_threads": "1",
+            "mpi_ranks": "1",
+            "hardware_queue": "gutibm-cpu-spot",
+            "job_definition": "gutibm-f0-cpu",
+        }
+        if execution_metadata:
+            metadata.update(execution_metadata)
+        prov.create_dataset("execution_metadata", data=np.bytes_(json.dumps(metadata, sort_keys=True)))
         summary = f.create_group("summary")
         for step in sorted({first_step, final_step, *intermediate_steps}):
             sg = summary.create_group(f"step_{step:06d}")
@@ -162,7 +186,7 @@ def _write_track_d_h5(
     colicin_kills: list[int],
     lyses: int = 5,
     mean_carbon: float = 0.01,
-    rationing: float = 0.96,
+    rationing: float = 1.0,
     termination_code: int = 0,
     clips: list[float] | None = None,
     include_funding: bool = True,
@@ -583,7 +607,7 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
     r_trunc = _write_f0_2_h5(tmp_path / "res_trunc.h5", first_step=180)
     res_trunc = compare_f0_2_parity(c1, r_trunc)
     assert res_trunc["passed"] is False
-    assert res_trunc["restart_truncation_rows"] == 1
+    assert res_trunc["restart_truncation_rows"] == 2
 
     # Realistic two-phase restart: phase1 covers step_000000..000180 and
     # resumed starts at step_000240, so their union covers the control cadence.
@@ -647,6 +671,121 @@ def test_f0_2_cli_dry_run_and_parity_comparator(tmp_path: Path, capsys: pytest.C
     assert p1_cfg["hdf5_file"] == str(tmp_path / "out" / "phase1_output.h5")
 
 
+def test_f0_2_execution_metadata_and_mode_stratified_tolerances(tmp_path: Path) -> None:
+    ctrl = _write_f0_2_h5(tmp_path / "ctrl_meta.h5")
+    bad_meta = _write_f0_2_h5(
+        tmp_path / "bad_meta.h5",
+        execution_metadata={"backend": "host_forced_delivery", "gpu_enabled": True},
+    )
+    mismatch = compare_f0_2_parity(ctrl, bad_meta)
+    assert mismatch["passed"] is False
+    assert any("execution metadata mismatch backend" in failure for failure in mismatch["failures"])
+    assert any("execution metadata mismatch gpu_enabled" in failure for failure in mismatch["failures"])
+
+    missing_meta = _write_f0_2_h5(tmp_path / "missing_meta.h5")
+    with h5py.File(missing_meta, "r+") as handle:
+        del handle["run_provenance"]["execution_metadata"]
+    missing_meta_result = compare_f0_2_parity(ctrl, missing_meta)
+    assert missing_meta_result["passed"] is False
+    assert any("execution metadata mismatch backend" in failure for failure in missing_meta_result["failures"])
+
+    parallel_meta = {"gpu_enabled": True, "omp_threads": "8", "backend": "device_delivery"}
+    ctrl_parallel = _write_f0_2_h5(tmp_path / "ctrl_parallel.h5", execution_metadata=parallel_meta)
+    res_parallel = _write_f0_2_h5(tmp_path / "res_parallel.h5", execution_metadata=parallel_meta)
+    final_step = "summary/step_000360/nutrient_flux/uptake_limited_agents_cumulative"
+    with h5py.File(res_parallel, "r+") as handle:
+        handle[final_step][...] = np.full(len(handle[final_step]), 100.4)
+
+    parallel_result = compare_f0_2_parity(ctrl_parallel, res_parallel)
+    assert parallel_result["passed"] is True
+    assert parallel_result["execution_mode"] == "parallel_or_multithreaded"
+
+    invalid_backend_meta = {**parallel_meta, "backend": "device"}
+    invalid_backend = _write_f0_2_h5(
+        tmp_path / "invalid_backend.h5", execution_metadata=invalid_backend_meta
+    )
+    invalid_backend_result = compare_f0_2_parity(invalid_backend, invalid_backend)
+    assert invalid_backend_result["passed"] is False
+    assert any("invalid backend" in failure for failure in invalid_backend_result["failures"])
+
+    res_deterministic_counter = _write_f0_2_h5(tmp_path / "res_det_counter.h5")
+    with h5py.File(res_deterministic_counter, "r+") as handle:
+        handle[final_step][...] = np.full(len(handle[final_step]), 100.4)
+    deterministic_result = compare_f0_2_parity(ctrl, res_deterministic_counter)
+    assert deterministic_result["passed"] is False
+    assert deterministic_result["execution_mode"] == "deterministic_1rank_cpu"
+
+    res_parallel_grid = _write_f0_2_h5(
+        tmp_path / "res_parallel_grid.h5",
+        grid_offset=5.0e-6,
+        execution_metadata=parallel_meta,
+    )
+    assert compare_f0_2_parity(ctrl_parallel, res_parallel_grid)["passed"] is True
+    res_parallel_grid_bad = _write_f0_2_h5(
+        tmp_path / "res_parallel_grid_bad.h5",
+        grid_offset=5.0e-5,
+        execution_metadata=parallel_meta,
+    )
+    assert compare_f0_2_parity(ctrl_parallel, res_parallel_grid_bad)["passed"] is False
+
+
+def test_retry_trajectory_merge_preserves_pre_resume_rows(tmp_path: Path) -> None:
+    """Simulated SIGTERM attempt + retry resume must retain the full control cadence."""
+    control = _write_f0_2_h5(
+        tmp_path / "ctrl_retry.h5",
+        intermediate_steps=(60, 120, 180, 240, 300),
+    )
+    attempt1 = _write_f0_2_h5(
+        tmp_path / "attempt1.h5",
+        final_step=180,
+        intermediate_steps=(60, 120),
+    )
+    # The retry overlaps step 180 once; the identical overlapping row is deduplicated.
+    attempt2 = _write_f0_2_h5(
+        tmp_path / "attempt2.h5",
+        first_step=180,
+        intermediate_steps=(240, 300),
+    )
+    merged = tmp_path / "merged.h5"
+    merge_script = REPO_ROOT / "deploy" / "aws" / "merge_hdf5_trajectories.py"
+    proc = subprocess.run(
+        [sys.executable, str(merge_script), "--output", str(merged), str(attempt1), str(attempt2)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    merge_report = json.loads(proc.stdout)
+    assert merge_report["restart_truncation_rows"] == 0
+
+    parity = compare_f0_2_parity(control, merged)
+    assert parity["passed"] is True
+    assert parity["restart_truncation_rows"] == 0
+
+    contradictory2 = _write_f0_2_h5(
+        tmp_path / "contradictory2.h5",
+        first_step=180,
+        n_total=184,
+        intermediate_steps=(240, 300),
+    )
+    bad_proc = subprocess.run(
+        [
+            sys.executable,
+            str(merge_script),
+            "--output",
+            str(tmp_path / "bad_merged.h5"),
+            str(attempt1),
+            str(contradictory2),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert bad_proc.returncode != 0
+    assert "contradictory duplicate" in bad_proc.stderr
+    assert not (tmp_path / "bad_merged.h5").exists()
+
+
 @pytest.mark.parametrize(
     "missing_h5_path",
     [
@@ -678,7 +817,7 @@ def _make_f0_3_matrix(
     *,
     n_offset_60s: int = 0,
     kill_60s_multiplier: float = 1.0,
-    rationing_60s: float = 0.95,
+    rationing_60s: float = 1.0,
     include_funding: bool = True,
     zero_sensitive: bool = False,
     extinct_after_24h: bool = False,
@@ -689,7 +828,9 @@ def _make_f0_3_matrix(
         for dt_val in (60.0, 15.0, 5.0):
             for seed in (20261201, 20261202, 20261203):
                 n_base = 1800 + (n_offset_60s if dt_val > 30.0 else 0)
-                k_delta = round(120 * (kill_60s_multiplier if dt_val > 30.0 else 1.0))
+                kill_multiplier = kill_60s_multiplier if dt_val > 30.0 else 1.0
+                k_delta = round(120 * kill_multiplier)
+                k_24h = round(50 * kill_multiplier)
                 sensitive = 0 if (zero_sensitive or extinct_after_24h) else 900
                 initial_sensitive = 0 if zero_sensitive else 60
                 p = _write_track_d_h5(
@@ -703,8 +844,8 @@ def _make_f0_3_matrix(
                         [0, 900, sensitive],
                         [0, 900, sensitive],
                     ],
-                    colicin_kills=[0, 50, 100, 100 + k_delta // 2, 100 + k_delta],
-                    rationing=rationing_60s if dt_val > 30.0 else 0.97,
+                    colicin_kills=[0, k_24h, 100, 100 + k_delta // 2, 100 + k_delta],
+                    rationing=rationing_60s if dt_val > 30.0 else 1.0,
                     include_funding=include_funding,
                 )
                 arms.append((d_val, dt_val, seed, p))
@@ -733,10 +874,10 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     bad_n = evaluate_f0_3(_make_f0_3_matrix(bad_n_dir, n_offset_60s=200))
     assert bad_n["passed"] is False
 
-    # min_funding_scale < 0.90 at locked bio_dt fails closed
+    # non-carbon min_funding_scale < 0.99 fails closed
     bad_f_dir = tmp_path / "bad_f"
     bad_f_dir.mkdir()
-    bad_f = evaluate_f0_3(_make_f0_3_matrix(bad_f_dir, rationing_60s=0.80))
+    bad_f = evaluate_f0_3(_make_f0_3_matrix(bad_f_dir, rationing_60s=0.98))
     assert bad_f["passed"] is False
 
     # Missing funding telemetry is a fail-closed data gap, not an implicit 1.0
@@ -746,18 +887,63 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     assert missing_f["passed"] is False
     assert any("missing funding telemetry" in failure for failure in missing_f["failures"])
 
-    # Documented extinction fallback uses the integrated 0..24h kill rate
+    # Active-coexistence kill rate is evaluated over the primary 0..24h window
     fallback_dir = tmp_path / "fallback_k"
     fallback_dir.mkdir()
     fallback = evaluate_f0_3(_make_f0_3_matrix(fallback_dir, extinct_after_24h=True))
     assert fallback["passed"] is True
 
-    # Sensitive extinction from t=0 leaves no fallback, so missing kill rates fail closed
+    # Sensitive extinction from t=0 violates the mean_type2 >= 20 active-coexistence guard
     missing_k_dir = tmp_path / "missing_k"
     missing_k_dir.mkdir()
     missing_k = evaluate_f0_3(_make_f0_3_matrix(missing_k_dir, zero_sensitive=True))
     assert missing_k["passed"] is False
-    assert any("missing kill rate" in failure for failure in missing_k["failures"])
+    assert any("mean_type2_0_24h" in failure for failure in missing_k["failures"])
+
+
+def test_f0_3_cli_carbon_threshold_override_and_lock_schema(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    arms = _make_f0_3_matrix(tmp_path)
+    for _, _, _, path in arms:
+        with h5py.File(path, "r+") as handle:
+            for step_name in handle["summary"]:
+                flux = handle["summary"][step_name]["nutrient_flux"]
+                carbon_idx = list(flux["species_names"][()]).index(b"carbon")
+                flux["uptake_demand_cumulative"][carbon_idx] = 1.0e-6
+                flux["delivery_reduction_cumulative"][carbon_idx] = 1.0e-7
+
+    manifest = tmp_path / "arms.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "arms": [
+                    {
+                        "dilution_per_h": d_val,
+                        "bio_dt_s": dt_val,
+                        "seed": seed,
+                        "h5_path": str(path),
+                    }
+                    for d_val, dt_val, seed, path in arms
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    rc = orchestrate_main(
+        [
+            "evaluate-f0-3",
+            "--arms-json",
+            str(manifest),
+            "--carbon-rationed-frac-max",
+            "0.2",
+        ]
+    )
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["passed"] is True
+    assert payload["carbon_rationed_frac_max"] == pytest.approx(0.2)
+    assert payload["bio_dt_lock"]["schema_version"] == "wave_f0_bio_dt_lock.v1"
+    assert payload["bio_dt_lock"]["regime_stratified"]["low_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
+    assert payload["bio_dt_lock"]["regime_stratified"]["high_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
 
 
 # ---------------------------------------------------------------------------
@@ -858,7 +1044,7 @@ def test_f0_5_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
     bad_clip = list(arms)
     bad_clip[0] = (
         seeds[0],
-        _write_f0_5_h5(tmp_path / "bad_clip.h5", clips=[0.0, 0.0, 0.0, 1.0e-12, 0.0, 0.0, 0.0, 0.0]),
+        _write_f0_5_h5(tmp_path / "bad_clip.h5", clips=[0.0, 1.0e-12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
     )
     assert evaluate_f0_5(bad_clip)["passed"] is False
 
@@ -893,8 +1079,14 @@ def test_f0_6_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
     ok = evaluate_f0_6(pairs, unit_test_attenuation=0.9999)
     assert ok["passed"] is True
     assert ok["pooled_attenuation"] == pytest.approx(0.99)
-    assert ok["prophage_reconciliation_error"] <= 0.05
-    assert ok["sos_reconciliation_error"] <= 0.05
+    assert len(ok["poisson_tests"]["per_arm"]) == 20
+    assert len(ok["poisson_tests"]["pooled"]) == 4
+    assert all(row["p_value"] >= 0.01 for row in ok["poisson_tests"]["per_arm"])
+    example = next(
+        row for row in ok["poisson_tests"]["per_arm"]
+        if row["seed"] == seeds[0] and row["dose"] == "1pM" and row["condition"] == "prophage"
+    )
+    assert example["z_score"] == pytest.approx((104.0 - 105.0) / np.sqrt(105.0))
 
     # Weak attenuation (< 95%) on a single pair fails closed
     weak_pairs = list(pairs)
@@ -926,7 +1118,7 @@ def test_f0_6_evaluator_pass_and_fail_closed(tmp_path: Path) -> None:
     )
     assert evaluate_f0_6(zero_pairs)["passed"] is False
 
-    # Telemetry reconciliation error > 5% fails closed
+    # Exact Poisson telemetry mismatch fails closed
     bad_recon = list(pairs)
     bad_recon[0] = (
         seeds[0],
@@ -1062,3 +1254,364 @@ def test_ecr_guard_mutability_provenance_and_return_bundle(tmp_path: Path) -> No
         rows = list(csv.DictReader(fh))
     gate_summary_gates = [r["gate"] for r in rows if r["record_type"] == "gate_summary"]
     assert gate_summary_gates == list(WAVE_F0_GATES)
+
+
+def test_wave_f1_bio_dt_contingency_audit_counts_and_costs() -> None:
+    from wave_f0.audit_wave_f1_bio_dt import audit_wave_f1_bio_dt_contingency
+
+    report = audit_wave_f1_bio_dt_contingency()
+    assert report["totals"]["total_arms"] == 400
+    assert report["totals"]["high_d_arms"] == 210
+    assert report["totals"]["dilution_arm_counts"] == {
+        "0.0": 150,
+        "0.0333": 20,
+        "0.15": 20,
+        "0.4": 180,
+        "0.6": 30,
+    }
+    contingencies = {row["bio_dt_s"]: row for row in report["contingencies"]}
+    assert contingencies[15.0]["delta_cpu_hours"] == pytest.approx(88.8)
+    assert contingencies[5.0]["delta_cpu_hours"] == pytest.approx(325.6)
+    assert contingencies[15.0]["longest_high_d_arm_wall_hours"] == pytest.approx(0.48)
+    assert contingencies[5.0]["longest_high_d_arm_wall_hours"] == pytest.approx(1.44)
+
+
+def _strict_scalar_nodes(handle: h5py.File) -> list[tuple[str, Any]]:
+    scalar_nodes: list[tuple[str, Any]] = []
+
+    def collect(name: str, obj: Any) -> None:
+        if isinstance(obj, h5py.Dataset) and obj.shape == ():
+            scalar_nodes.append((name, obj[()]))
+
+    handle.visititems(collect)
+    return scalar_nodes
+
+
+def test_f0_3_evaluator_accepts_strict_scalar_array_layout(tmp_path: Path) -> None:
+    arms = _make_f0_3_matrix(tmp_path)
+    for _, _, _, path in arms:
+        with h5py.File(path, "r+") as handle:
+            for name, value in _strict_scalar_nodes(handle):
+                del handle[name]
+                handle.create_dataset(name, data=np.array([value]))
+
+    result = evaluate_f0_3(arms)
+    assert result["passed"] is True
+    assert result["bio_dt_lock"]["single"]["locked_bio_dt_s"] == pytest.approx(60.0)
+
+
+def test_f0_6_evaluator_accepts_strict_scalar_array_layout(tmp_path: Path) -> None:
+    pairs: list[tuple[int, Path, Path]] = []
+    for seed in range(20261201, 20261206):
+        low = _write_f0_6_h5(
+            tmp_path / f"strict_1pM_{seed}.h5",
+            nuc_expected=100.0,
+            inducible_seconds=1.0e7,
+            prophage_expected_total=105.0,
+            prophage_observed=104.0,
+        )
+        high = _write_f0_6_h5(
+            tmp_path / f"strict_1uM_{seed}.h5",
+            nuc_expected=1.0,
+            inducible_seconds=1.0e7,
+            prophage_expected_total=6.0,
+            prophage_observed=6.0,
+        )
+        for path in (low, high):
+            with h5py.File(path, "r+") as handle:
+                for name, value in _strict_scalar_nodes(handle):
+                    del handle[name]
+                    handle.create_dataset(name, data=np.array([value]))
+        pairs.append((seed, low, high))
+
+    result = evaluate_f0_6(pairs)
+    assert result["passed"] is True
+    assert len(result["poisson_tests"]["per_arm"]) == 20
+
+
+def test_f0_2_parity_accepts_strict_scalar_array_layout(tmp_path: Path) -> None:
+    control = _write_f0_2_h5(tmp_path / "ctrl_strict.h5")
+    resumed = _write_f0_2_h5(tmp_path / "res_strict.h5")
+    for path in (control, resumed):
+        with h5py.File(path, "r+") as handle:
+            for name, value in _strict_scalar_nodes(handle):
+                del handle[name]
+                handle.create_dataset(name, data=np.array([value]))
+
+    result = compare_f0_2_parity(control, resumed)
+    assert result["passed"] is True
+    assert result["integer_diff_count"] == 0
+
+
+def test_entrypoint_sigterm_retry_preserves_merged_trajectory(tmp_path: Path) -> None:
+    """End-to-end local AWS/Batch stub: SIGTERM attempt + retry merge loses zero rows."""
+    stubbin = tmp_path / "stubbin"
+    store = tmp_path / "s3store"
+    stubbin.mkdir()
+    store.mkdir()
+
+    aws_impl = tmp_path / "aws_impl.py"
+    aws_impl.write_text(
+        '''#!/usr/bin/env python3
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+root = Path(os.environ["AWS_STUB_ROOT"])
+
+def parse(uri):
+    parsed = urlparse(uri)
+    return parsed.netloc, parsed.path.lstrip("/")
+
+def obj(uri):
+    _, key = parse(uri)
+    return root / key
+
+def is_s3(value):
+    return value.startswith("s3://")
+
+def cp(src, dst):
+    if is_s3(src) and is_s3(dst):
+        source, target = obj(src), obj(dst)
+    elif is_s3(src):
+        source, target = obj(src), Path(dst)
+    elif is_s3(dst):
+        source, target = Path(src), obj(dst)
+    else:
+        source, target = Path(src), Path(dst)
+    if not source.is_file():
+        return 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    return 0
+
+args = sys.argv[1:]
+if args[:2] == ["s3", "cp"]:
+    raise SystemExit(cp(args[2], args[3]))
+if args[:2] == ["s3", "ls"]:
+    path = obj(args[2])
+    if path.is_file():
+        print(path.stat().st_size, path.name)
+        raise SystemExit(0)
+    raise SystemExit(1)
+if args[:2] == ["s3", "mv"]:
+    source, target = obj(args[2]), obj(args[3])
+    if not source.is_file():
+        raise SystemExit(1)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    source.replace(target)
+    raise SystemExit(0)
+if args[:2] == ["s3", "rm"]:
+    obj(args[2]).unlink(missing_ok=True)
+    raise SystemExit(0)
+if args[:2] == ["s3api", "list-objects-v2"]:
+    bucket = args[args.index("--bucket") + 1]
+    prefix = args[args.index("--prefix") + 1]
+    contents = [
+        {"Key": str(path.relative_to(root))}
+        for path in root.rglob("*")
+        if path.is_file() and str(path.relative_to(root)).startswith(prefix)
+    ]
+    print(json.dumps({"Contents": contents}))
+    raise SystemExit(0)
+if args[:2] == ["s3api", "delete-object"]:
+    key = args[args.index("--key") + 1]
+    (root / key).unlink(missing_ok=True)
+    raise SystemExit(0)
+print("unsupported aws stub invocation: " + " ".join(args), file=sys.stderr)
+raise SystemExit(2)
+''',
+        encoding="utf-8",
+    )
+    (stubbin / "aws").write_text(
+        f'#!/usr/bin/env bash\nexec "{sys.executable}" "{aws_impl}" "$@"\n',
+        encoding="utf-8",
+    )
+    (stubbin / "python3").write_text(
+        f'#!/usr/bin/env bash\nexec "{sys.executable}" "$@"\n',
+        encoding="utf-8",
+    )
+    (stubbin / "mpirun").write_text(
+        '''#!/usr/bin/env bash
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -np) shift 2 ;;
+    --allow-run-as-root) shift ;;
+    *) exec "$@" ;;
+  esac
+done
+exit 2
+''',
+        encoding="utf-8",
+    )
+    for name in ("aws", "python3", "mpirun"):
+        (stubbin / name).chmod(0o755)
+
+    fake_binary = tmp_path / "fake_gut_ibm.py"
+    fake_binary.write_text(
+        f'''#!{sys.executable}
+import json
+import os
+import signal
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+
+def write_output(path, steps):
+    with h5py.File(path, "w") as handle:
+        prov = handle.create_group("run_provenance")
+        prov.create_dataset("chemistry_placement", data=np.bytes_("host"))
+        prov.create_dataset("termination_reason_code", data=np.int32(0))
+        summary = handle.create_group("summary")
+        for step in steps:
+            grp = summary.create_group(f"step_{{step:06d}}")
+            grp.create_dataset("time", data=np.float64(step * 60.0))
+            grp.create_dataset("step", data=np.int32(step))
+            grp.create_dataset("n_total", data=np.int32(100 + step))
+
+def write_checkpoint(path):
+    with h5py.File(path, "w") as handle:
+        handle.create_group("agents").create_group("step_000120").create_dataset("x", data=np.array([1.0]))
+        handle.create_group("grid").create_group("step_000120").create_dataset("carbon", data=np.array([1.0]))
+
+cfg = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+output = Path(cfg["hdf5_file"])
+resumed = bool(cfg.get("checkpoint_file"))
+if resumed:
+    write_output(output, [120, 180, 240, 300, 360])
+    print("Step 360 t=21600s dt=60s global_agents=460 mu_avg=0.0 pct=100 rate=1 eta_s=0", flush=True)
+else:
+    restart_dir = Path(cfg["restart"]["directory"])
+    restart_dir.mkdir(parents=True, exist_ok=True)
+    write_checkpoint(restart_dir / "step_000120.h5")
+    write_output(output, [0, 60, 120, 180])
+    print("Step 180 t=10800s dt=60s global_agents=280 mu_avg=0.0 pct=50 rate=1 eta_s=10", flush=True)
+    os.kill(os.getpid(), signal.SIGTERM)
+''',
+        encoding="utf-8",
+    )
+    fake_binary.chmod(0o755)
+
+    input_key = store / "input" / "input.json"
+    input_key.parent.mkdir(parents=True)
+    input_key.write_text(
+        json.dumps(
+            {
+                "total_time": 21600.0,
+                "gpu_enabled": False,
+                "metabolism.uptake_limit": "delivery",
+                "hdf5_file": "output.h5",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    base_env = os.environ.copy()
+    base_env.update(
+        {
+            "PATH": str(stubbin) + os.pathsep + base_env.get("PATH", ""),
+            "AWS_STUB_ROOT": str(store),
+            "INPUT_S3_URI": "s3://bucket/input/input.json",
+            "OUTPUT_S3_URI": "s3://bucket/out/output.h5.gz",
+            "CHECKPOINT_S3_PREFIX": "s3://bucket/ckpt/",
+            "AWS_BATCH_JOB_ID": "job-local",
+            "AWS_BATCH_JOB_ATTEMPT": "1",
+            "BATCH_JOB_QUEUE": "gutibm-cpu-spot",
+            "BATCH_JOB_DEFINITION": "gutibm-f0-cpu",
+            "OMP_NUM_THREADS": "1",
+            "MPI_RANKS": "1",
+            "GUTIBM_BINARY": str(fake_binary),
+            "CHECKPOINT_INTERVAL_SECONDS": "1",
+            "MEMORY_MIN_AVAILABLE_MB": "1",
+            "GPU_MIN_FREE_MB": "0",
+        }
+    )
+    entrypoint = REPO_ROOT / "deploy" / "aws" / "entry.sh"
+
+    attempt1_env = dict(base_env)
+    attempt1_env["GUTIBM_WORK_DIR"] = str(tmp_path / "attempt1_work")
+    first = subprocess.run(
+        ["bash", str(entrypoint)],
+        env=attempt1_env,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert first.returncode != 0, first.stderr + first.stdout
+    assert (store / "out" / "output.attempt_1.h5.gz").is_file()
+    assert (store / "ckpt" / "step_000120.h5").is_file()
+    assert (store / "ckpt" / "latest.json").is_file()
+
+    attempt2_env = dict(base_env)
+    attempt2_env["AWS_BATCH_JOB_ATTEMPT"] = "2"
+    attempt2_env["GUTIBM_WORK_DIR"] = str(tmp_path / "attempt2_work")
+    second = subprocess.run(
+        ["bash", str(entrypoint)],
+        env=attempt2_env,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert second.returncode == 0, second.stderr + second.stdout
+    assert (store / "out" / "output.attempt_2.h5.gz").is_file()
+
+    import gzip
+
+    merged_path = tmp_path / "merged_output.h5"
+    with gzip.open(store / "out" / "output.h5.gz", "rb") as src, merged_path.open("wb") as dst:
+        dst.write(src.read())
+    with h5py.File(merged_path, "r") as handle:
+        steps = sorted(
+            int(name.removeprefix("step_"))
+            for name in handle["summary"]
+            if name.startswith("step_")
+        )
+        assert steps == [0, 60, 120, 180, 240, 300, 360]
+        metadata = json.loads(handle["run_provenance"]["execution_metadata"][()].decode("utf-8"))
+    assert metadata["backend"] == "host"
+    assert metadata["delivery_mode"] == "delivery"
+    assert metadata["gpu_enabled"] is False
+    assert metadata["omp_threads"] == "1"
+    assert metadata["mpi_ranks"] == "1"
+    assert metadata["hardware_queue"] == "gutibm-cpu-spot"
+    assert metadata["job_definition"] == "gutibm-f0-cpu"
+
+    verify_proc = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "deploy" / "aws" / "merge_hdf5_trajectories.py"),
+            "--output",
+            str(tmp_path / "verify_copy.h5"),
+            str(merged_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert verify_proc.returncode == 0, verify_proc.stderr
+    assert json.loads(verify_proc.stdout)["restart_truncation_rows"] == 0
+
+
+def test_f0_3_regime_stratified_lock_schema_distinguishes_low_and_high_d(tmp_path: Path) -> None:
+    arms = _make_f0_3_matrix(tmp_path)
+    for d_val, dt_val, _, path in arms:
+        if d_val >= 0.4 and dt_val > 30.0:
+            with h5py.File(path, "r+") as handle:
+                handle["summary/step_1/events/cumulative_mortality_colicin"][...] = 58
+
+    result = evaluate_f0_3(arms)
+    assert result["passed"] is True
+    lock = result["bio_dt_lock"]
+    assert lock["schema_version"] == "wave_f0_bio_dt_lock.v1"
+    assert lock["selection_status"] == "pending_final_27of27_decision"
+    assert lock["active_selection"] == "single"
+    assert lock["regime_stratified"]["low_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
+    assert lock["regime_stratified"]["high_D"]["locked_bio_dt_s"] == pytest.approx(15.0)
+    assert lock["single"]["locked_bio_dt_s"] == pytest.approx(15.0)

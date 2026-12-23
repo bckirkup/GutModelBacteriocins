@@ -19,6 +19,11 @@
 #   EXTRA_MPIRUN_ARGS  optional extra flags
 #   AWS_BATCH_JOB_ARRAY_INDEX  set automatically for array jobs
 #   AWS_BATCH_JOB_ID           set automatically by Batch
+#   AWS_BATCH_JOB_ATTEMPT      set automatically by Batch retryStrategy (default 1)
+#   REQUIRE_PRIOR_ATTEMPT_OUTPUTS  1 (default) = fail closed if an earlier retry
+#                            trajectory artifact is missing before checkpoint resume
+#   BATCH_JOB_QUEUE / BATCH_JOB_DEFINITION  injected by aws_batch_export for
+#                            execution-metadata provenance
 #   MEMORY_GUARD             1 (default) = graceful stop when free RAM/VRAM is low
 #   MEMORY_MIN_AVAILABLE_MB  host/cgroup free-RAM threshold to stop (default 2048)
 #   GPU_MIN_FREE_MB          nvidia free-VRAM threshold to stop (default 512; 0=skip)
@@ -31,6 +36,7 @@ set -euo pipefail
 
 BINARY="${GUTIBM_BINARY:-/opt/gutibm/gut_ibm}"
 MPI_RANKS="${MPI_RANKS:-1}"
+export MPI_RANKS
 WORK="${GUTIBM_WORK_DIR:-/tmp/gutibm_job}"
 INDEX="${AWS_BATCH_JOB_ARRAY_INDEX:-}"
 JOB_ID="${AWS_BATCH_JOB_ID:-}"
@@ -75,6 +81,14 @@ GPU_FREE_MB=""
 CHECKPOINT_KEY=""
 CHECKPOINT_UPLOAD_STATUS="not_attempted"
 CHECKPOINT_UPLOAD_ERROR=""
+AWS_JOB_ATTEMPT="${AWS_BATCH_JOB_ATTEMPT:-1}"
+if ! [[ "${AWS_JOB_ATTEMPT}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "Invalid AWS_BATCH_JOB_ATTEMPT=${AWS_JOB_ATTEMPT}; using 1" >&2
+  AWS_JOB_ATTEMPT=1
+fi
+REQUIRE_PRIOR_ATTEMPT_OUTPUTS="${REQUIRE_PRIOR_ATTEMPT_OUTPUTS:-1}"
+PRIOR_ATTEMPT_OUTPUTS=()
+ATTEMPT_OUTPUT_UPLOADED=0
 mkdir -p "${WORK}" "${RESTART_DIR}"
 RUN_LOG="${WORK}/run.log"
 : >"${RUN_LOG}"
@@ -160,6 +174,92 @@ file_sha256() {
   else
     echo ""
   fi
+}
+
+
+# Deterministic per-attempt artifact URI beside the logical final output object.
+attempt_output_uri() {
+  local base_uri="$1"
+  local attempt="$2"
+  if [[ "${base_uri}" == *.h5.gz ]]; then
+    printf '%s.attempt_%s.h5.gz\n' "${base_uri%.h5.gz}" "${attempt}"
+  else
+    printf '%s.attempt_%s.h5.gz\n' "${base_uri}" "${attempt}"
+  fi
+}
+
+# Download every earlier per-attempt trajectory artifact before a checkpoint retry.
+download_prior_attempt_outputs() {
+  PRIOR_ATTEMPT_OUTPUTS=()
+  (( AWS_JOB_ATTEMPT > 1 )) || return 0
+  [[ "${RESUME_FROM_CHECKPOINT}" == "1" ]] || return 0
+  local prior uri gz_path h5_path
+  for (( prior=1; prior<AWS_JOB_ATTEMPT; prior++ )); do
+    uri="$(attempt_output_uri "${OUTPUT_S3_URI}" "${prior}")"
+    gz_path="${WORK}/prior_attempt_${prior}.h5.gz"
+    h5_path="${WORK}/prior_attempt_${prior}.h5"
+    rm -f "${gz_path}" "${h5_path}"
+    if aws s3 cp "${uri}" "${gz_path}" >/dev/null 2>&1 \
+       && gzip -dc "${gz_path}" >"${h5_path}" 2>/dev/null; then
+      rm -f "${gz_path}"
+      PRIOR_ATTEMPT_OUTPUTS+=("${h5_path}")
+      echo "Recovered prior attempt trajectory: ${uri}"
+    else
+      rm -f "${gz_path}" "${h5_path}"
+      echo "Missing/unreadable prior attempt trajectory: ${uri}" >&2
+      if [[ "${REQUIRE_PRIOR_ATTEMPT_OUTPUTS}" == "1" ]]; then
+        write_status_json "${STATUS_FAILED}"
+        upload_status
+        echo "Refusing checkpoint resume: cannot reconstruct pre-restart trajectory rows" >&2
+        exit 4
+      fi
+    fi
+  done
+}
+
+annotate_output_execution_metadata() {
+  [[ -f "${WORK}/output.h5" ]] || return 1
+  python3 "${SCRIPT_DIR}/annotate_execution_metadata.py" \
+    --input-json "${WORK}/input.json" \
+    --output-h5 "${WORK}/output.h5" >/dev/null
+}
+
+# Upload the immutable artifact for this attempt.  Batch retries never overwrite it.
+upload_attempt_output() {
+  [[ -f "${WORK}/output.h5" && -n "${OUTPUT_S3_URI:-}" ]] || return 1
+  if [[ "${ATTEMPT_OUTPUT_UPLOADED}" == "1" ]]; then
+    return 0
+  fi
+  if ! annotate_output_execution_metadata; then
+    echo "WARNING: could not annotate execution metadata; refusing unannotated artifact" >&2
+    return 1
+  fi
+  local attempt_uri attempt_gz
+  attempt_uri="$(attempt_output_uri "${OUTPUT_S3_URI}" "${AWS_JOB_ATTEMPT}")"
+  attempt_gz="${WORK}/output.attempt_${AWS_JOB_ATTEMPT}.h5.gz"
+  gzip -c "${WORK}/output.h5" >"${attempt_gz}"
+  echo "Uploading per-attempt trajectory artifact ${attempt_uri}"
+  aws s3 cp "${attempt_gz}" "${attempt_uri}"
+  ATTEMPT_OUTPUT_UPLOADED=1
+}
+
+# Merge oldest-to-newest attempt artifacts and upload the logical final output once.
+merge_and_upload_final_output() {
+  [[ -f "${WORK}/output.h5" && -n "${OUTPUT_S3_URI:-}" ]] || return 1
+  upload_attempt_output
+  local merged_h5 merge_inputs=()
+  merged_h5="${WORK}/output.merged.h5"
+  rm -f "${merged_h5}" "${WORK}/output.h5.gz"
+  if (( ${#PRIOR_ATTEMPT_OUTPUTS[@]} > 0 )); then
+    merge_inputs+=("${PRIOR_ATTEMPT_OUTPUTS[@]}")
+  fi
+  merge_inputs+=("${WORK}/output.h5")
+  python3 "${SCRIPT_DIR}/merge_hdf5_trajectories.py" \
+    --output "${merged_h5}" \
+    "${merge_inputs[@]}" >/dev/null
+  gzip -c "${merged_h5}" >"${WORK}/output.h5.gz"
+  echo "Uploading merged retry trajectory ${OUTPUT_S3_URI}"
+  aws s3 cp "${WORK}/output.h5.gz" "${OUTPUT_S3_URI}"
 }
 
 write_latest_json() {
@@ -687,6 +787,9 @@ on_signal() {
   fi
   stop_checkpoint_sync
   upload_checkpoint
+  if [[ -f "${WORK}/output.h5" ]]; then
+    upload_attempt_output || echo "WARNING: interrupted per-attempt artifact upload failed" >&2
+  fi
   echo "Shutdown checkpoint status: ${CHECKPOINT_UPLOAD_STATUS}" >&2
   write_status_json "stopping"
   upload_status
@@ -786,7 +889,6 @@ from pathlib import Path
 work = Path(os.environ["GUTIBM_WORK_DIR"])
 cfg = json.loads((work / "input.json").read_text())
 cfg["hdf5_file"] = str(work / "output.h5")
-cfg.setdefault("gpu_enabled", True)
 if os.environ.get("ENABLE_RESTART") == "1":
     restart = cfg.get("restart")
     if not isinstance(restart, dict):
@@ -800,6 +902,8 @@ if os.environ.get("ENABLE_RESTART") == "1":
     cfg["restart"] = restart
 (work / "input.json").write_text(json.dumps(cfg, indent=2) + "\n")
 PY
+
+download_prior_attempt_outputs
 
 write_status_json "starting"
 upload_status
@@ -838,6 +942,9 @@ stop_checkpoint_sync
 upload_checkpoint
 
 if [[ "${SPOT_NOTICED}" -eq 1 ]]; then
+  if [[ -f "${WORK}/output.h5" ]]; then
+    upload_attempt_output || echo "WARNING: Spot per-attempt artifact upload failed" >&2
+  fi
   write_status_json "spot_notice"
   upload_status
   # Non-zero so Batch retryStrategy can resume from checkpoint (even if gut_ibm
@@ -851,6 +958,9 @@ if [[ "${SPOT_NOTICED}" -eq 1 ]]; then
 fi
 
 if [[ "${MEMORY_PRESSURE}" -eq 1 ]]; then
+  if [[ -f "${WORK}/output.h5" ]]; then
+    upload_attempt_output || echo "WARNING: memory-pressure per-attempt artifact upload failed" >&2
+  fi
   write_status_json "${STATUS_MEMORY_PRESSURE}"
   upload_status
   # Do NOT rely on Batch auto-retry here — same instance size will OOM again.
@@ -864,6 +974,9 @@ if [[ "${MEMORY_PRESSURE}" -eq 1 ]]; then
 fi
 
 if [[ "${RUN_EXIT_CODE}" -ne 0 ]]; then
+  if [[ -f "${WORK}/output.h5" ]]; then
+    upload_attempt_output || echo "WARNING: failed per-attempt artifact upload failed" >&2
+  fi
   write_status_json "${STATUS_FAILED}"
   upload_status
   upload_failed_output
@@ -887,9 +1000,7 @@ if [[ "${REQUIRE_GPU}" == "1" ]]; then
 fi
 
 if [[ -f "${WORK}/output.h5" ]]; then
-  gzip -c "${WORK}/output.h5" > "${WORK}/output.h5.gz"
-  echo "Uploading ${OUTPUT_S3_URI}"
-  aws s3 cp "${WORK}/output.h5.gz" "${OUTPUT_S3_URI}"
+  merge_and_upload_final_output
 else
   write_status_json "${STATUS_FAILED}"
   upload_status
