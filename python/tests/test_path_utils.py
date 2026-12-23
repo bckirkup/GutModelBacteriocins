@@ -10,6 +10,7 @@ from gut_ibm_tools.path_utils import (
     PathValidationError,
     prepare_output_directory,
     prepare_output_file,
+    replace_file_atomically,
     validate_input_path,
     validate_input_path_within,
     validate_output_path,
@@ -291,3 +292,28 @@ def test_validate_input_path_rejects_missing_and_directory(tmp_path: Path) -> No
     subdir.mkdir()
     with pytest.raises(PathValidationError, match="not a regular file"):
         validate_input_path(subdir)
+
+
+def test_replace_file_atomically_replaces_validated_regular_file(tmp_path: Path) -> None:
+    source = tmp_path / "source.h5"
+    destination = tmp_path / "destination.h5"
+    source.write_bytes(b"merged")
+    destination.write_bytes(b"old")
+
+    resolved = replace_file_atomically(source, destination)
+
+    assert resolved == destination.resolve()
+    assert destination.read_bytes() == b"merged"
+    assert not source.exists()
+
+
+def test_replace_file_atomically_rejects_symlink_destination(tmp_path: Path) -> None:
+    source = tmp_path / "source.h5"
+    target = tmp_path / "target.h5"
+    destination = tmp_path / "destination.h5"
+    source.write_bytes(b"merged")
+    target.write_bytes(b"target")
+    destination.symlink_to(target)
+
+    with pytest.raises(PathValidationError, match="symlink"):
+        replace_file_atomically(source, destination)

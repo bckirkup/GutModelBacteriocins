@@ -78,7 +78,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && useradd --create-home --uid 1000 --shell /bin/bash gutibm
 
 WORKDIR /opt/gutibm
-RUN mkdir -p /opt/gutibm/gut_ibm_tools
 # Keep binaries owned by root (docker:S6504); gutibm may execute but not rewrite them.
 COPY --from=build --chown=root:root --chmod=755 /src/build/gut_ibm /opt/gutibm/gut_ibm
 COPY --chown=root:root --chmod=755 deploy/aws/entry.sh /opt/gutibm/entry.sh
@@ -88,11 +87,17 @@ COPY --chown=root:root --chmod=755 deploy/aws/merge_hdf5_trajectories.py /opt/gu
 COPY --chown=root:root --chmod=644 python/gut_ibm_tools/path_utils.py /opt/gutibm/gut_ibm_tools/path_utils.py
 # Strip CR in case entry.sh was checked out with Windows CRLF endings: a `\r` in
 # the shebang makes the container exit 127 ("/usr/bin/env: 'bash\r': not found").
-RUN printf '%s\n' '"""Minimal runtime helpers package."""' > /opt/gutibm/gut_ibm_tools/__init__.py \
+RUN mkdir -p /opt/gutibm/gut_ibm_tools \
+    && printf '%s\n' '"""Minimal runtime helpers package."""' > /opt/gutibm/gut_ibm_tools/__init__.py \
     && chown -R root:root /opt/gutibm/gut_ibm_tools \
     && chmod 755 /opt/gutibm/gut_ibm_tools \
-    && chmod 644 /opt/gutibm/gut_ibm_tools/__init__.py
-RUN sed -i 's/\r$//' /opt/gutibm/entry.sh /opt/gutibm/checkpoint_retention.sh /opt/gutibm/annotate_execution_metadata.py /opt/gutibm/merge_hdf5_trajectories.py /opt/gutibm/gut_ibm_tools/path_utils.py
+    && chmod 644 /opt/gutibm/gut_ibm_tools/__init__.py \
+    && sed -i 's/\r$//' \
+       /opt/gutibm/entry.sh \
+       /opt/gutibm/checkpoint_retention.sh \
+       /opt/gutibm/annotate_execution_metadata.py \
+       /opt/gutibm/merge_hdf5_trajectories.py \
+       /opt/gutibm/gut_ibm_tools/path_utils.py
 
 # Non-root runtime (docker:S6471). Work dir defaults to /tmp which is writable.
 USER gutibm

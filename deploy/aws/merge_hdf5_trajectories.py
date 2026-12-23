@@ -24,7 +24,11 @@ sys.path.insert(0, str(_SCRIPT_DIR))
 
 import h5py
 import numpy as np
-from gut_ibm_tools.path_utils import validate_input_path, validate_output_path
+from gut_ibm_tools.path_utils import (
+    replace_file_atomically,
+    validate_input_path,
+    validate_output_path,
+)
 
 STEP_LAYER_NAMES = frozenset({"summary", "grid", "agents", "lineage", "genome", "provenance"})
 RUN_PROVENANCE = "run_provenance"
@@ -160,7 +164,7 @@ def merge_hdf5_trajectories(inputs: list[Path], output: Path) -> dict[str, Any]:
             for input_path in inputs:
                 _merge_one(input_path, dst)
         verification = verify_merged_trajectory(tmp_path)
-        tmp_path.replace(output)
+        replace_file_atomically(tmp_path, output)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise

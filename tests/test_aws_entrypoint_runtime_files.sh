@@ -44,7 +44,7 @@ for file in "${runtime_files[@]}"; do
     echo "Dockerfile does not preserve executable permissions for sourced file: ${file}" >&2
     exit 1
   }
-  sed_line="$(grep -E "^[[:space:]]*RUN sed -i 's/\\\\r\\$//'" "${DOCKERFILE}" || true)"
+  sed_line="$(awk '/sed -i/{capture=1} capture{print; if ($0 !~ /\\$/) exit}' "${DOCKERFILE}" || true)"
   grep -Fq "${destination}" <<<"${sed_line}" || {
     echo "Dockerfile does not normalize sourced file line endings: ${file}" >&2
     exit 1

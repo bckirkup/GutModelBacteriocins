@@ -1283,6 +1283,24 @@ def _pooled_poisson_rows(
     return rows, failures
 
 
+def _accumulate_f0_6_poisson(
+    seed: int,
+    low: dict[str, float],
+    high: dict[str, float],
+    totals: dict[tuple[str, str], dict[str, float]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for dose, telemetry in (("1pM", low), ("1uM", high)):
+        dose_rows, dose_failures = _arm_poisson_tests(seed, dose, telemetry)
+        rows.extend(dose_rows)
+        failures.extend(dose_failures)
+        for condition in ("prophage", "sos"):
+            totals[(dose, condition)]["observed"] += telemetry[f"{condition}_observed"]
+            totals[(dose, condition)]["expected"] += telemetry[f"{condition}_expected_total"]
+    return rows, failures
+
+
 def evaluate_f0_6(
     pairs: list[tuple[int, str | Path, str | Path]],
     *,
@@ -1326,13 +1344,9 @@ def evaluate_f0_6(
         silent_zero_hazard_arms += silent
         failures.extend(pair_fails)
 
-        for dose, telemetry in (("1pM", low), ("1uM", high)):
-            poisson_rows, poisson_fails = _arm_poisson_tests(seed, dose, telemetry)
-            per_arm_poisson_rows.extend(poisson_rows)
-            failures.extend(poisson_fails)
-            for condition in ("prophage", "sos"):
-                totals[(dose, condition)]["observed"] += telemetry[f"{condition}_observed"]
-                totals[(dose, condition)]["expected"] += telemetry[f"{condition}_expected_total"]
+        poisson_rows, poisson_fails = _accumulate_f0_6_poisson(seed, low, high, totals)
+        per_arm_poisson_rows.extend(poisson_rows)
+        failures.extend(poisson_fails)
 
         sum_nuc_1pm += low["prophage_nuclease_expected"]
         sum_sec_1pm += low["prophage_inducible_seconds"]

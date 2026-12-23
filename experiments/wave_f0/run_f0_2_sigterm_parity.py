@@ -306,14 +306,14 @@ def read_execution_metadata(handle: h5py.File) -> dict[str, Any]:
     silently widening the gate.
     """
     if "run_provenance" not in handle or "execution_metadata" not in handle["run_provenance"]:
-        return {key: UNKNOWN_METADATA_VALUE for key in EXECUTION_METADATA_KEYS}
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
     raw = handle["run_provenance"]["execution_metadata"][()]
     try:
         payload = json.loads(decode_hdf5_text(raw))
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return {key: UNKNOWN_METADATA_VALUE for key in EXECUTION_METADATA_KEYS}
+    except (TypeError, ValueError):
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
     if not isinstance(payload, dict):
-        return {key: UNKNOWN_METADATA_VALUE for key in EXECUTION_METADATA_KEYS}
+        return dict.fromkeys(EXECUTION_METADATA_KEYS, UNKNOWN_METADATA_VALUE)
     return {key: payload.get(key, UNKNOWN_METADATA_VALUE) for key in EXECUTION_METADATA_KEYS}
 
 

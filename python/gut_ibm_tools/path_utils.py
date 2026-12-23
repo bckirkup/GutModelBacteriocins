@@ -361,6 +361,16 @@ def write_text_file(
                 pass
 
 
+def replace_file_atomically(source: str | Path, destination: str | Path) -> Path:
+    """Atomically replace a validated output file with a validated input file."""
+    trusted_source = validate_input_path(source)
+    candidate = validate_path_syntax(destination)
+    trusted_destination = _trusted_external_output_path(candidate)
+    _validate_output_parent(trusted_destination)
+    os.replace(trusted_source, trusted_destination)
+    return trusted_destination
+
+
 def write_json_file(
     path: str | Path,
     payload: Any,

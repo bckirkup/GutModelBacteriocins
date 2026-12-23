@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     try:
         metadata = annotate_execution_metadata(Path(args.input_json), Path(args.output_h5))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"execution metadata annotation failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(metadata, sort_keys=True))

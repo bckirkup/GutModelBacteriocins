@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "evaluate-f0-3":
         try:
             arms = _load_f0_3_arms(validate_input_path(args.arms_json))
-        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+        except (OSError, TypeError, ValueError) as exc:
             print(f"invalid F0-3 arms manifest: {exc}", file=sys.stderr)
             return 2
         result = evaluate_f0_3(arms, carbon_rationed_frac_max=args.carbon_rationed_frac_max)
