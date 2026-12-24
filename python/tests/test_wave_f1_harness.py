@@ -913,6 +913,32 @@ def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path)
         validate_f1_prelaunch(manifest, config_root=tampered_dir, require_config_root=True, skip_aws=True)
 
 
+def test_prelaunch_recomputes_cpu_cost_from_referenced_configs(tmp_path: Path) -> None:
+    out_dir = tmp_path / "f1_cpu_recompute"
+    write_wave_f1_manifests(
+        out_dir,
+        sub_waves=("F1a_core_part1",),
+        image=VALID_ECR_IMAGE,
+        skip_aws=True,
+    )
+    manifest = json.loads((out_dir / "manifest_f1a_core_part1.json").read_text(encoding="utf-8"))
+    for entry in manifest["arms"]:
+        cfg_path = out_dir / entry["relative_config_path"]
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        cfg["total_time"] = float(cfg["total_time"]) * 2.0
+        cfg_bytes = (json.dumps(cfg, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+        cfg_path.write_bytes(cfg_bytes)
+        entry["config_sha256"] = hashlib.sha256(cfg_bytes).hexdigest()
+
+    with pytest.raises(ValueError, match="recomputed estimated_cpu_hours=.*exceeds ceiling"):
+        validate_f1_prelaunch(
+            manifest,
+            config_root=out_dir,
+            require_config_root=True,
+            skip_aws=True,
+        )
+
+
 def test_incomplete_wave_fails_closed_and_strict_json_has_no_nan_or_inf(tmp_path: Path) -> None:
     # 1. Incomplete F1b wave (1 healthy arm out of 150) fails closed
     single_h5 = _write_synthetic_track_d_h5(

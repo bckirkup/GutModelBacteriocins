@@ -48,7 +48,11 @@ from wave_f1.configs import (
     build_f1b_configs,
     locked_bio_dt_for_dilution,
 )
-from wave_f1.manifests import assert_no_quarantined_constants, sanitize_for_json
+from wave_f1.manifests import (
+    ESTIMATED_HOURS_PER_24H_ARM,
+    assert_no_quarantined_constants,
+    sanitize_for_json,
+)
 
 DEFAULT_MAX_CLIP_RATIO = 1.0e-4
 COL05_MIN_KILL_FRACTION = 0.40
@@ -286,6 +290,7 @@ def validate_f1_prelaunch(
             "Prelaunch validation requires config_root to verify arm config checksums and bio_dt"
         )
 
+    measured_cpu_hours = 0.0
     for entry in arms:
         if entry.get("benchmark_id") in EXCLUDED_POSITIVE_CONTROLS:
             raise ValueError(
@@ -304,9 +309,16 @@ def validate_f1_prelaunch(
             cfg_text = cfg_bytes.decode("utf-8")
             assert_no_quarantined_constants(cfg_text, context=entry["arm_id"])
             cfg = json.loads(cfg_text)
+            total_time_raw = cfg.get("total_time")
+            total_time = float(total_time_raw) if isinstance(total_time_raw, (int, float)) else math.nan
             arm_dt = float(cfg.get("bio_dt", math.nan))
             if arm_dt not in ALLOWED_BIO_DT_S:
                 raise ValueError(f"{entry['arm_id']}: bio_dt={cfg.get('bio_dt')!r} not allowed")
+            measured_cpu_hours += (
+                (60.0 / arm_dt)
+                * (total_time / 86400.0)
+                * ESTIMATED_HOURS_PER_24H_ARM
+            )
             expected_dt = _expected_manifest_bio_dt(manifest, cfg)
             if not math.isclose(arm_dt, expected_dt, rel_tol=0.0, abs_tol=1.0e-12):
                 raise ValueError(
@@ -314,6 +326,20 @@ def validate_f1_prelaunch(
                 )
             validate_locked_physics_pins(cfg, physical_regime="vitro")
             validate_campaign_numerics(cfg, f"Wave F1 prelaunch {entry['arm_id']}")
+
+    if config_root is not None:
+        measured_cpu_hours = round(measured_cpu_hours, 3)
+        if not math.isfinite(measured_cpu_hours) or measured_cpu_hours > MAX_CPU_HOURS_PER_SUB_WAVE:
+            raise ValueError(
+                f"Sub-wave {sub_wave} recomputed estimated_cpu_hours={measured_cpu_hours} exceeds "
+                f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
+            )
+        if not math.isclose(measured_cpu_hours, estimated_cpu, rel_tol=0.0, abs_tol=0.001):
+            raise ValueError(
+                f"Sub-wave {sub_wave} recorded estimated_cpu_hours={estimated_cpu} does not match "
+                f"recomputed value {measured_cpu_hours}"
+            )
+        estimated_cpu = measured_cpu_hours
 
     ecr_section = manifest.get("ecr_image") or {}
     image = ecr_section.get("image")
