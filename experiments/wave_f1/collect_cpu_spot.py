@@ -22,7 +22,11 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 REGION = "us-east-1"
 EXPECTED_QUEUE = "gutibm-cpu-spot"
@@ -196,8 +200,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     batch, s3 = clients()
     launch = load_json(args.record)
     manifests = {str(m["sub_wave"]): m for m in (load_json(path) for path in args.manifest)}
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = prepare_output_directory(args.output_dir)
 
     all_records: list[dict[str, Any]] = []
     failures: list[str] = []

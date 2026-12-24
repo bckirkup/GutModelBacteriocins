@@ -17,7 +17,9 @@ import boto3
 from botocore.exceptions import ClientError
 
 REPO = Path(__file__).resolve().parents[3]
-WORK = Path("/tmp/wavef0launch")
+WORK = Path.home() / ".cache" / "gutibm" / "wavef0launch"
+WORK.mkdir(parents=True, mode=0o700, exist_ok=True)
+os.chmod(WORK, 0o700)
 STATE_PATH = WORK / "f02_state.json"
 REGION = "us-east-1"
 PROFILE = "gutibm"

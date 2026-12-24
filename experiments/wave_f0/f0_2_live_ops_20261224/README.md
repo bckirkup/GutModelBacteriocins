@@ -1,6 +1,6 @@
 # F0-2 live same-hardware restart-parity operations, 2026-12-24
 
-This directory preserves the exact operational inputs, controller, and outcome logs for the valid round-4 live F0-2 gate. The scientific gate result is in `../F0_2_LIVE_CLOSURE_20261224.json`.
+This directory preserves the operational inputs, controller, and outcome logs for the valid round-4 live F0-2 gate. The scientific gate result is in `../F0_2_LIVE_CLOSURE_20261224.json`. The two Python controllers are security-hardened archival copies: their scratch root is now a user-private home-cache directory and canonical-input restoration is constrained to the generated canonical path; the scientific inputs, AWS evidence, controller event log, and comparator evidence are unchanged.
 
 ## Important replay boundary
 

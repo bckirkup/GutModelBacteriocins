@@ -13,7 +13,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import f02_ops
 
-DRIVE_LOG = Path("/tmp/wavef0launch/f02_drive2_events.jsonl")
+DRIVE_LOG = f02_ops.WORK / "f02_drive2_events.jsonl"
 SIGNAL_CMD = (
     "/bin/bash -c 'for p in /proc/[0-9]*; do "
     "comm=$(cat \"$p/comm\" 2>/dev/null); [ \"$comm\" = mpirun ] || continue; "
@@ -95,11 +95,14 @@ def batch_task_map(batch: Any, wanted_job_ids: set[str]) -> dict[str, dict[str, 
 
 def restore_canonical_input(s3: Any, state: dict[str, Any], index: int) -> None:
     files = state.get("canonical_input_files") or []
-    if index >= len(files):
+    if index < 0 or index >= len(files):
         raise RuntimeError(f"missing canonical input file for index {index}")
+    canonical_path = f02_ops.WORK / "canonical_inputs" / f"{index}.json"
+    if Path(str(files[index])) != canonical_path:
+        raise RuntimeError(f"canonical input path mismatch for index {index}")
     uri = f"{f02_ops.SIGTERM_INPUT}/{index}/input.json"
     bucket, key = f02_ops.s3_parts(uri)
-    body = Path(files[index]).read_bytes()
+    body = canonical_path.read_bytes()
     s3.put_object(Bucket=bucket, Key=key, Body=body)
     log("canonical_input_restored", index=index, uri=uri, bytes=len(body))
 
