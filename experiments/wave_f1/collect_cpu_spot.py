@@ -231,8 +231,14 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
 
         for arm, job, output_uri, output_head in rows:
             h5_path = output_dir / "h5" / sub_wave.lower() / f"{int(arm['index']):03d}_{arm['arm_id']}.h5"
-            should_download = bool(output_head) and not args.status_only and job.get("status") == "SUCCEEDED"
-            download = {"downloaded": False, "h5_path": str(h5_path) if should_download else None}
+            output_ready = bool(output_head) and job.get("status") == "SUCCEEDED"
+            already_local = output_ready and h5_path.is_file() and h5_path.stat().st_size > 0
+            should_download = output_ready and not already_local and not args.status_only
+            download = (
+                {"downloaded": True, "h5_path": str(h5_path), "cached_local": True}
+                if already_local
+                else {"downloaded": False, "h5_path": str(h5_path) if should_download else None}
+            )
             record = flatten_record(
                 sub_wave=sub_wave,
                 arm=arm,
