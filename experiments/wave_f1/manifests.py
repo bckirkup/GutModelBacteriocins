@@ -28,11 +28,13 @@ from wave_f1 import (
     EXCLUDED_LITERATURE,
     EXCLUDED_POSITIVE_CONTROLS,
     MAX_ARMS_PER_SUB_WAVE,
+    MAX_CPU_HOURS_PER_SUB_WAVE,
+    WAVE_F0_BIO_DT_LOCK,
     WAVE_F1_SUB_WAVES,
 )
 from wave_f1.configs import WaveF1ArmSpec, build_wave_f1_sub_wave, resolve_bio_dt
 
-MANIFEST_SCHEMA_VERSION = "wave_f1_batch_manifest.v1"
+MANIFEST_SCHEMA_VERSION = "wave_f1_batch_manifest.v2"
 CPU_SPOT_QUEUE = "gutibm-cpu-spot"
 CPU_SPOT_INSTANCE_TYPE = "c6i.large"
 CPU_SPOT_VCPUS = 2
@@ -74,10 +76,15 @@ def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
         )
 
 
-def _estimate_cpu_hours(arms: list[WaveF1ArmSpec], bio_dt_s: float) -> float:
-    dt_factor = 60.0 / float(bio_dt_s)
-    total_24h_equiv = sum(float(arm.config["total_time"]) / 86400.0 for arm in arms)
-    return round(total_24h_equiv * ESTIMATED_HOURS_PER_24H_ARM * dt_factor, 3)
+def _estimate_cpu_hours(arms: list[WaveF1ArmSpec]) -> float:
+    """Sum per-arm cost using each arm's own regime-locked or overridden bio_dt."""
+    total = sum(
+        (60.0 / float(arm.config["bio_dt"]))
+        * (float(arm.config["total_time"]) / 86400.0)
+        * ESTIMATED_HOURS_PER_24H_ARM
+        for arm in arms
+    )
+    return round(total, 3)
 
 
 def verify_manifest_ecr_image(
@@ -135,18 +142,24 @@ def build_sub_wave_manifest(
     upstream_git_sha: str | None = None,
 ) -> tuple[dict[str, Any], list[WaveF1ArmSpec]]:
     """Build and fail-closed validate one bounded Wave F1 Batch submission manifest."""
-    dt_s, pending_lock = resolve_bio_dt(
+    override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
     arms = build_wave_f1_sub_wave(
         sub_wave,
-        bio_dt_s=dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+        bio_dt_s=override_dt_s,
+        wave_f0_signed_bio_dt=None,
     )
     if len(arms) > MAX_ARMS_PER_SUB_WAVE:
         raise ValueError(
             f"Sub-wave {sub_wave} exceeds max ceiling {MAX_ARMS_PER_SUB_WAVE}: got {len(arms)}"
+        )
+    estimated_cpu_hours = _estimate_cpu_hours(arms)
+    if estimated_cpu_hours > MAX_CPU_HOURS_PER_SUB_WAVE:
+        raise ValueError(
+            f"Sub-wave {sub_wave} estimated_cpu_hours={estimated_cpu_hours} exceeds "
+            f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
         )
 
     ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
@@ -186,14 +199,22 @@ def build_sub_wave_manifest(
         "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,
         "total_arms": len(arm_entries),
         "benchmark_arm_counts": benchmark_counts,
-        "bio_dt_s": dt_s,
+        "bio_dt_s": (
+            float(arms[0].config["bio_dt"])
+            if len({float(arm.config["bio_dt"]) for arm in arms}) == 1
+            else None
+        ),
+        "bio_dt_values_s": sorted({float(arm.config["bio_dt"]) for arm in arms}),
+        "bio_dt_policy": arms[0].metadata["bio_dt_policy"] if arms else None,
+        "wave_f0_bio_dt_lock": dict(WAVE_F0_BIO_DT_LOCK),
         "pending_wave_f0_lock": pending_lock,
         "compute": {
             "job_queue": CPU_SPOT_QUEUE,
             "instance_type": CPU_SPOT_INSTANCE_TYPE,
             "vcpus": CPU_SPOT_VCPUS,
             "memory_mb": CPU_SPOT_MEMORY_MB,
-            "estimated_cpu_hours": _estimate_cpu_hours(arms, dt_s),
+            "estimated_cpu_hours": estimated_cpu_hours,
+            "max_cpu_hours_per_sub_wave": MAX_CPU_HOURS_PER_SUB_WAVE,
         },
         "ecr_image": ecr_record,
         "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
@@ -246,17 +267,21 @@ def write_wave_f1_manifests(
             "total_arms": manifest["total_arms"],
             "benchmark_arm_counts": manifest["benchmark_arm_counts"],
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
+            "bio_dt_values_s": manifest["bio_dt_values_s"],
         }
 
-    dt_s, pending_lock = resolve_bio_dt(
+    override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
     summary = {
-        "schema_version": "wave_f1_manifest_index.v1",
-        "bio_dt_s": dt_s,
+        "schema_version": "wave_f1_manifest_index.v2",
+        "bio_dt_s": override_dt_s,
+        "bio_dt_policy": "explicit_scalar_override" if override_dt_s is not None else "wave_f0_regime_stratified_lock.v1",
+        "wave_f0_bio_dt_lock": dict(WAVE_F0_BIO_DT_LOCK),
         "pending_wave_f0_lock": pending_lock,
         "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,
+        "max_cpu_hours_per_sub_wave": MAX_CPU_HOURS_PER_SUB_WAVE,
         "total_arms": total_arms,
         "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
         "sub_waves": index_entries,

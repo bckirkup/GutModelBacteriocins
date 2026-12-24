@@ -39,12 +39,14 @@ from wave_f1 import (
     BIOSAFETY_SCOPE_BOUNDARIES,
     EXCLUDED_POSITIVE_CONTROLS,
     MAX_ARMS_PER_SUB_WAVE,
+    MAX_CPU_HOURS_PER_SUB_WAVE,
     WAVE_F1_SUB_WAVES,
 )
 from wave_f1.configs import (
     build_f1a_core_configs,
     build_f1a_groupb_configs,
     build_f1b_configs,
+    locked_bio_dt_for_dilution,
 )
 from wave_f1.manifests import assert_no_quarantined_constants, sanitize_for_json
 
@@ -196,6 +198,21 @@ def _paired_two_sided_pvalue(deltas: np.ndarray) -> float:
         return 1.0
 
 
+def _expected_manifest_bio_dt(
+    manifest: dict[str, Any],
+    cfg: dict[str, Any],
+) -> float:
+    """Expected arm bio_dt under the manifest's signed policy or scalar override."""
+    policy = manifest.get("bio_dt_policy")
+    if policy == "wave_f0_regime_stratified_lock.v1":
+        dilution_per_h = float(cfg.get("culture.dilution_rate", 0.0)) * 3600.0
+        return locked_bio_dt_for_dilution(dilution_per_h)
+    manifest_dt = manifest.get("bio_dt_s")
+    if manifest_dt is None:
+        raise ValueError(f"Manifest bio_dt_policy={policy!r} without scalar bio_dt_s")
+    return float(manifest_dt)
+
+
 def validate_f1_prelaunch(
     manifest: dict[str, Any],
     *,
@@ -235,14 +252,23 @@ def validate_f1_prelaunch(
             f"expected {BIOSAFETY_SCOPE_BOUNDARIES!r}, got {biosafety!r}"
         )
 
-    bio_dt_s = float(manifest.get("bio_dt_s", math.nan))
-    if bio_dt_s not in ALLOWED_BIO_DT_S:
-        raise ValueError(f"Manifest bio_dt_s={bio_dt_s!r} not in {ALLOWED_BIO_DT_S}")
+    manifest_bio_dt = manifest.get("bio_dt_s")
+    if manifest_bio_dt is not None and float(manifest_bio_dt) not in ALLOWED_BIO_DT_S:
+        raise ValueError(f"Manifest bio_dt_s={manifest_bio_dt!r} not in {ALLOWED_BIO_DT_S}")
+    policy = manifest.get("bio_dt_policy")
+    if policy not in {"wave_f0_regime_stratified_lock.v1", "explicit_scalar_override"}:
+        raise ValueError(f"Manifest bio_dt_policy={policy!r} is not recognized")
+    estimated_cpu = float(manifest.get("compute", {}).get("estimated_cpu_hours", math.inf))
+    if not math.isfinite(estimated_cpu) or estimated_cpu > MAX_CPU_HOURS_PER_SUB_WAVE:
+        raise ValueError(
+            f"Sub-wave {sub_wave} estimated_cpu_hours={estimated_cpu} exceeds "
+            f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
+        )
 
     pending_lock = bool(manifest.get("pending_wave_f0_lock", True))
     if pending_lock and not allow_pending_wave_f0_lock:
         raise ValueError(
-            "Manifest has pending_wave_f0_lock=True; pass --wave-f0-signed-bio-dt before launch"
+            "Manifest has pending_wave_f0_lock=True; use the signed PR #613 regime lock before launch"
         )
 
     assert_no_quarantined_constants(
@@ -276,9 +302,10 @@ def validate_f1_prelaunch(
             arm_dt = float(cfg.get("bio_dt", math.nan))
             if arm_dt not in ALLOWED_BIO_DT_S:
                 raise ValueError(f"{entry['arm_id']}: bio_dt={cfg.get('bio_dt')!r} not allowed")
-            if not math.isclose(arm_dt, bio_dt_s, rel_tol=0.0, abs_tol=1.0e-12):
+            expected_dt = _expected_manifest_bio_dt(manifest, cfg)
+            if not math.isclose(arm_dt, expected_dt, rel_tol=0.0, abs_tol=1.0e-12):
                 raise ValueError(
-                    f"{entry['arm_id']}: arm bio_dt={arm_dt} != manifest bio_dt_s={bio_dt_s}"
+                    f"{entry['arm_id']}: arm bio_dt={arm_dt} != expected policy bio_dt={expected_dt}"
                 )
             validate_locked_physics_pins(cfg, physical_regime="vitro")
             validate_campaign_numerics(cfg, f"Wave F1 prelaunch {entry['arm_id']}")
@@ -301,7 +328,9 @@ def validate_f1_prelaunch(
         "passed": True,
         "sub_wave": sub_wave,
         "total_arms": total_arms,
-        "bio_dt_s": bio_dt_s,
+        "bio_dt_s": manifest_bio_dt,
+        "bio_dt_policy": policy,
+        "estimated_cpu_hours": estimated_cpu,
         "pending_wave_f0_lock": pending_lock,
         "biosafety_scope_boundaries": dict(biosafety),
         "ecr_verification": ecr_result,

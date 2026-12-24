@@ -858,7 +858,7 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     ok_arms = _make_f0_3_matrix(ok_dir)
     ok = evaluate_f0_3(ok_arms)
     assert ok["passed"] is True
-    assert ok["locked_bio_dt_s"] == pytest.approx(60.0)
+    assert ok["locked_bio_dt_s"] == {"low_D": pytest.approx(60.0), "high_D": pytest.approx(60.0)}
 
     # 60s kill drift > 5% locks bio_dt to 15.0 s while still passing
     tight_dir = tmp_path / "tight"
@@ -866,7 +866,7 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     tight_arms = _make_f0_3_matrix(tight_dir, kill_60s_multiplier=1.15)
     tight = evaluate_f0_3(tight_arms)
     assert tight["passed"] is True
-    assert tight["locked_bio_dt_s"] == pytest.approx(15.0)
+    assert tight["locked_bio_dt_s"] == {"low_D": pytest.approx(15.0), "high_D": pytest.approx(15.0)}
 
     # N* drift > 5% fails closed
     bad_n_dir = tmp_path / "bad_n"
@@ -901,7 +901,7 @@ def test_f0_3_evaluator_pass_tightening_and_fail_closed(tmp_path: Path) -> None:
     assert any("mean_type2_0_24h" in failure for failure in missing_k["failures"])
 
 
-def test_f0_3_cli_carbon_threshold_override_and_lock_schema(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_f0_3_cli_and_lock_schema(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     arms = _make_f0_3_matrix(tmp_path)
     for _, _, _, path in arms:
         with h5py.File(path, "r+") as handle:
@@ -933,14 +933,13 @@ def test_f0_3_cli_carbon_threshold_override_and_lock_schema(tmp_path: Path, caps
             "evaluate-f0-3",
             "--arms-json",
             str(manifest),
-            "--carbon-rationed-frac-max",
-            "0.2",
         ]
     )
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["passed"] is True
-    assert payload["carbon_rationed_frac_max"] == pytest.approx(0.2)
+    assert payload["carbon_reference_rationed_frac_max"] == pytest.approx(0.15)
+    assert payload["carbon_delivered_drift_max"] == pytest.approx(0.02)
     assert payload["bio_dt_lock"]["schema_version"] == "wave_f0_bio_dt_lock.v1"
     assert payload["bio_dt_lock"]["regime_stratified"]["low_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
     assert payload["bio_dt_lock"]["regime_stratified"]["high_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
@@ -1260,8 +1259,10 @@ def test_wave_f1_bio_dt_contingency_audit_counts_and_costs() -> None:
     from wave_f0.audit_wave_f1_bio_dt import audit_wave_f1_bio_dt_contingency
 
     report = audit_wave_f1_bio_dt_contingency()
+    assert report["passed"] is True
     assert report["totals"]["total_arms"] == 400
-    assert report["totals"]["high_d_arms"] == 210
+    assert report["totals"]["high_d_arms"] == 230
+    assert report["totals"]["low_d_arms"] == 170
     assert report["totals"]["dilution_arm_counts"] == {
         "0.0": 150,
         "0.0333": 20,
@@ -1269,11 +1270,19 @@ def test_wave_f1_bio_dt_contingency_audit_counts_and_costs() -> None:
         "0.4": 180,
         "0.6": 30,
     }
-    contingencies = {row["bio_dt_s"]: row for row in report["contingencies"]}
-    assert contingencies[15.0]["delta_cpu_hours"] == pytest.approx(88.8)
-    assert contingencies[5.0]["delta_cpu_hours"] == pytest.approx(325.6)
-    assert contingencies[15.0]["longest_high_d_arm_wall_hours"] == pytest.approx(0.48)
-    assert contingencies[5.0]["longest_high_d_arm_wall_hours"] == pytest.approx(1.44)
+    assert report["totals"]["bio_dt_arm_counts"] == {"15.0": 230, "60.0": 170}
+    assert report["totals"]["estimated_cpu_hours"] == pytest.approx(137.617, abs=1.0e-3)
+    rows = {row["sub_wave"]: row for row in report["sub_waves"]}
+    assert rows["F1a_core_part1"]["total_arms"] == 40
+    assert rows["F1a_core_part1"]["estimated_cpu_hours"] == pytest.approx(38.4)
+    assert rows["F1a_core_part2"]["estimated_cpu_hours"] == pytest.approx(38.4)
+    assert rows["F1a_core_hetero"]["estimated_cpu_hours"] == pytest.approx(6.4)
+    assert rows["F1a_groupb_part1"]["total_arms"] == 80
+    assert rows["F1a_groupb_part1"]["estimated_cpu_hours"] == pytest.approx(20.8)
+    assert rows["F1a_groupb_part2"]["total_arms"] == 70
+    assert rows["F1a_groupb_part2"]["estimated_cpu_hours"] == pytest.approx(22.4)
+    assert rows["F1b"]["estimated_cpu_hours"] == pytest.approx(11.217, abs=1.0e-3)
+    assert all(row["within_arm_ceiling"] and row["within_cpu_ceiling"] for row in rows.values())
 
 
 def _strict_scalar_nodes(handle: h5py.File) -> list[tuple[str, Any]]:
@@ -1298,6 +1307,7 @@ def test_f0_3_evaluator_accepts_strict_scalar_array_layout(tmp_path: Path) -> No
     result = evaluate_f0_3(arms)
     assert result["passed"] is True
     assert result["bio_dt_lock"]["single"]["locked_bio_dt_s"] == pytest.approx(60.0)
+    assert result["locked_bio_dt_s"]["high_D"] == pytest.approx(60.0)
 
 
 def test_f0_6_evaluator_accepts_strict_scalar_array_layout(tmp_path: Path) -> None:
@@ -1610,8 +1620,8 @@ def test_f0_3_regime_stratified_lock_schema_distinguishes_low_and_high_d(tmp_pat
     assert result["passed"] is True
     lock = result["bio_dt_lock"]
     assert lock["schema_version"] == "wave_f0_bio_dt_lock.v1"
-    assert lock["selection_status"] == "pending_final_27of27_decision"
-    assert lock["active_selection"] == "single"
+    assert lock["selection_status"] == "locked_from_signed_27of27_wave_f0"
+    assert lock["active_selection"] == "regime_stratified"
     assert lock["regime_stratified"]["low_D"]["locked_bio_dt_s"] == pytest.approx(60.0)
     assert lock["regime_stratified"]["high_D"]["locked_bio_dt_s"] == pytest.approx(15.0)
     assert lock["single"]["locked_bio_dt_s"] == pytest.approx(15.0)
