@@ -756,9 +756,10 @@ def _paired_candidate_convergence(
 
     t_stat, p_value = _paired_t_test(candidate, reference)
     pooled_mean = float(np.mean(rel_drifts)) if rel_drifts else math.nan
+    reference_total = sum(reference)
     ratio_of_means = (
-        float(sum(candidate) / sum(reference) - 1.0)
-        if candidate and reference and sum(reference) != 0.0
+        float(sum(candidate) / reference_total - 1.0)
+        if candidate and reference and abs(reference_total) > 1.0e-15
         else math.nan
     )
     admissible = (
@@ -922,6 +923,68 @@ def _validate_f0_3_regime_locks(
         _validate_locked_cell(d_val, regime_lock, locked_cell, failures)
 
 
+def _validate_f0_3_carbon_reference(
+    d_val: float,
+    ref: dict[str, Any],
+    failures: list[str],
+) -> tuple[float, float] | None:
+    ref_delivered = ref["carbon_delivered_mean"]
+    ref_raw = ref["carbon_rationed_fraction_max"]
+    if not math.isfinite(ref_raw) or ref_raw > CARBON_REFERENCE_RATIONED_FRAC_MAX:
+        failures.append(
+            f"D={d_val} reference bio_dt=5s raw carbon rationed fraction="
+            f"{ref_raw:.4f} > {CARBON_REFERENCE_RATIONED_FRAC_MAX:.2f}"
+        )
+    if not math.isfinite(ref_delivered) or ref_delivered <= 0.0:
+        failures.append(
+            f"D={d_val}: invalid reference net delivered carbon={ref_delivered:.6e}"
+        )
+        return None
+    return ref_delivered, ref_raw
+
+
+def _f0_3_carbon_cell_entry(
+    d_val: float,
+    dt_val: float,
+    cell: dict[str, Any],
+    ref_delivered: float,
+    failures: list[str],
+) -> tuple[dict[str, float], float | None]:
+    delivered = cell["carbon_delivered_mean"]
+    drift = (delivered - ref_delivered) / ref_delivered if math.isfinite(delivered) else math.nan
+    if not math.isfinite(drift) or abs(drift) > CARBON_DELIVERED_DRIFT_MAX:
+        failures.append(
+            f"D={d_val} bio_dt={dt_val}s net delivered carbon drift={drift:.4%} "
+            f"outside +/-{CARBON_DELIVERED_DRIFT_MAX:.0%}"
+        )
+    entry = {
+        "delivered_mean": delivered,
+        "signed_rel_drift_vs_5s": drift,
+        "raw_rationed_fraction_max_diagnostic": cell["carbon_rationed_fraction_max"],
+    }
+    return entry, drift if math.isfinite(drift) else None
+
+
+def _validate_f0_3_carbon_timesteps(
+    d_val: float,
+    ref_delivered: float,
+    cell_stats: dict[tuple[float, float], dict[str, Any]],
+    failures: list[str],
+) -> tuple[dict[str, dict[str, float]], float]:
+    entries: dict[str, dict[str, float]] = {}
+    finite_drifts: list[float] = []
+    for dt_val in (5.0, 15.0, 60.0):
+        cell = cell_stats.get((d_val, dt_val))
+        if cell is None:
+            failures.append(f"D={d_val}: missing carbon cell at bio_dt={dt_val}s")
+            continue
+        entry, drift = _f0_3_carbon_cell_entry(d_val, dt_val, cell, ref_delivered, failures)
+        entries[f"{dt_val:g}"] = entry
+        if drift is not None:
+            finite_drifts.append(abs(drift))
+    return entries, max(finite_drifts, default=0.0)
+
+
 def _validate_f0_3_carbon_convergence(
     dilutions: list[float],
     cell_stats: dict[tuple[float, float], dict[str, Any]],
@@ -935,43 +998,19 @@ def _validate_f0_3_carbon_convergence(
         if ref is None:
             failures.append(f"D={d_val}: missing carbon reference cell at bio_dt=5s")
             continue
-        ref_delivered = ref["carbon_delivered_mean"]
-        ref_raw = ref["carbon_rationed_fraction_max"]
-        if not math.isfinite(ref_raw) or ref_raw > CARBON_REFERENCE_RATIONED_FRAC_MAX:
-            failures.append(
-                f"D={d_val} reference bio_dt=5s raw carbon rationed fraction="
-                f"{ref_raw:.4f} > {CARBON_REFERENCE_RATIONED_FRAC_MAX:.2f}"
-            )
-        if not math.isfinite(ref_delivered) or ref_delivered <= 0.0:
-            failures.append(
-                f"D={d_val}: invalid reference net delivered carbon={ref_delivered:.6e}"
-            )
+        reference = _validate_f0_3_carbon_reference(d_val, ref, failures)
+        if reference is None:
             continue
-        d_key = f"{d_val}"
-        summary[d_key] = {
+        ref_delivered, ref_raw = reference
+        entries, d_max_drift = _validate_f0_3_carbon_timesteps(
+            d_val, ref_delivered, cell_stats, failures
+        )
+        max_abs_drift = max(max_abs_drift, d_max_drift)
+        summary[f"{d_val}"] = {
             "reference_delivered_mean": ref_delivered,
             "reference_raw_rationed_fraction_max": ref_raw,
-            "by_bio_dt_s": {},
+            "by_bio_dt_s": entries,
         }
-        for dt_val in (5.0, 15.0, 60.0):
-            cell = cell_stats.get((d_val, dt_val))
-            if cell is None:
-                failures.append(f"D={d_val}: missing carbon cell at bio_dt={dt_val}s")
-                continue
-            delivered = cell["carbon_delivered_mean"]
-            drift = (delivered - ref_delivered) / ref_delivered if math.isfinite(delivered) else math.nan
-            if not math.isfinite(drift) or abs(drift) > CARBON_DELIVERED_DRIFT_MAX:
-                failures.append(
-                    f"D={d_val} bio_dt={dt_val}s net delivered carbon drift={drift:.4%} "
-                    f"outside +/-{CARBON_DELIVERED_DRIFT_MAX:.0%}"
-                )
-            if math.isfinite(drift):
-                max_abs_drift = max(max_abs_drift, abs(drift))
-            summary[d_key]["by_bio_dt_s"][f"{dt_val:g}"] = {
-                "delivered_mean": delivered,
-                "signed_rel_drift_vs_5s": drift,
-                "raw_rationed_fraction_max_diagnostic": cell["carbon_rationed_fraction_max"],
-            }
     return summary, max_abs_drift
 
 
