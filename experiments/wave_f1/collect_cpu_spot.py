@@ -174,6 +174,14 @@ def flatten_record(
         "batch_status_reason": job.get("statusReason"),
         "attempt_count": len(attempts),
         "attempt_exit_codes": [a.get("container", {}).get("exitCode") for a in attempts],
+        "batch_created_at": job.get("createdAt"),
+        "batch_started_at": job.get("startedAt"),
+        "batch_stopped_at": job.get("stoppedAt"),
+        "batch_run_ms": (
+            int(job["stoppedAt"]) - int(job["startedAt"])
+            if job.get("startedAt") is not None and job.get("stoppedAt") is not None
+            else None
+        ),
         "output_uri": output_uri,
         "output_object": output_head,
         **download,
