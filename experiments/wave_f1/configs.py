@@ -38,6 +38,7 @@ from wave_f1 import (
     LOW_D_BIO_DT_S,
     LOW_D_MAX_DILUTION_PER_H,
     MAX_ARMS_PER_SUB_WAVE,
+    SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F1_SUB_WAVES,
 )
 
@@ -809,7 +810,7 @@ def _annotate_bio_dt_policy(
     policy = (
         "explicit_scalar_override"
         if override_dt_s is not None
-        else "wave_f0_regime_stratified_lock.v1"
+        else SIGNED_WAVE_F0_BIO_DT_POLICY
     )
     for arm in arms:
         arm.metadata["bio_dt_policy"] = policy

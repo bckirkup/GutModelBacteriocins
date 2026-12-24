@@ -40,6 +40,7 @@ from wave_f1 import (
     EXCLUDED_POSITIVE_CONTROLS,
     MAX_ARMS_PER_SUB_WAVE,
     MAX_CPU_HOURS_PER_SUB_WAVE,
+    SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F1_SUB_WAVES,
 )
 from wave_f1.configs import (
@@ -208,7 +209,7 @@ def _expected_manifest_bio_dt(
 ) -> float:
     """Expected arm bio_dt under the manifest's signed policy or scalar override."""
     policy = manifest.get("bio_dt_policy")
-    if policy == "wave_f0_regime_stratified_lock.v1":
+    if policy == SIGNED_WAVE_F0_BIO_DT_POLICY:
         dilution_per_h = float(cfg.get("culture.dilution_rate", 0.0)) * 3600.0
         return locked_bio_dt_for_dilution(dilution_per_h)
     manifest_dt = manifest.get("bio_dt_s")
@@ -260,7 +261,7 @@ def validate_f1_prelaunch(
     if manifest_bio_dt is not None and float(manifest_bio_dt) not in ALLOWED_BIO_DT_S:
         raise ValueError(f"Manifest bio_dt_s={manifest_bio_dt!r} not in {ALLOWED_BIO_DT_S}")
     policy = manifest.get("bio_dt_policy")
-    if policy not in {"wave_f0_regime_stratified_lock.v1", "explicit_scalar_override"}:
+    if policy not in {SIGNED_WAVE_F0_BIO_DT_POLICY, "explicit_scalar_override"}:
         raise ValueError(f"Manifest bio_dt_policy={policy!r} is not recognized")
     estimated_cpu = float(manifest.get("compute", {}).get("estimated_cpu_hours", math.inf))
     if not math.isfinite(estimated_cpu) or estimated_cpu > MAX_CPU_HOURS_PER_SUB_WAVE:
@@ -275,7 +276,7 @@ def validate_f1_prelaunch(
             raise ValueError(
                 "Manifest has pending_wave_f0_lock=True; use the signed PR #613 regime lock before launch"
             )
-        if policy != "wave_f0_regime_stratified_lock.v1":
+        if policy != SIGNED_WAVE_F0_BIO_DT_POLICY:
             raise ValueError(
                 f"Manifest bio_dt_policy={policy!r} is an explicit override, not the signed PR #613 regime lock"
             )

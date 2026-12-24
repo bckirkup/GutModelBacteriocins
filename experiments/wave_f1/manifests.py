@@ -29,6 +29,7 @@ from wave_f1 import (
     EXCLUDED_POSITIVE_CONTROLS,
     MAX_ARMS_PER_SUB_WAVE,
     MAX_CPU_HOURS_PER_SUB_WAVE,
+    SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F0_BIO_DT_LOCK,
     WAVE_F1_SUB_WAVES,
 )
@@ -283,7 +284,7 @@ def write_wave_f1_manifests(
     summary = {
         "schema_version": "wave_f1_manifest_index.v2",
         "bio_dt_s": override_dt_s,
-        "bio_dt_policy": "explicit_scalar_override" if override_dt_s is not None else "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_policy": "explicit_scalar_override" if override_dt_s is not None else SIGNED_WAVE_F0_BIO_DT_POLICY,
         "wave_f0_bio_dt_lock": dict(WAVE_F0_BIO_DT_LOCK),
         "pending_wave_f0_lock": pending_lock,
         "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,

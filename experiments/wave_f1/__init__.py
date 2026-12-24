@@ -18,6 +18,7 @@ DEFAULT_BIO_DT_S: float | None = None
 LOW_D_MAX_DILUTION_PER_H: float = 0.1
 LOW_D_BIO_DT_S: float = 60.0
 HIGH_D_BIO_DT_S: float = 15.0
+SIGNED_WAVE_F0_BIO_DT_POLICY: str = "wave_f0_regime_stratified_lock.v1"
 WAVE_F0_BIO_DT_LOCK: dict[str, object] = {
     "schema_version": "wave_f0_bio_dt_lock.v1",
     "selection_status": "locked_from_signed_27of27_wave_f0",
@@ -51,6 +52,7 @@ __all__ = [
     "LOW_D_MAX_DILUTION_PER_H",
     "MAX_ARMS_PER_SUB_WAVE",
     "MAX_CPU_HOURS_PER_SUB_WAVE",
+    "SIGNED_WAVE_F0_BIO_DT_POLICY",
     "WAVE_F0_BIO_DT_LOCK",
     "WAVE_F1_SUB_WAVES",
 ]
