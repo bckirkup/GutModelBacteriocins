@@ -29,7 +29,8 @@
       ],
       "Resource": [
         "arn:aws:ecs:us-east-1:994254241749:cluster/AWSBatch-gutibm-cpu-spot-ce-*",
-        "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-*/*"
+        "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-*/*",
+        "arn:aws:ecs:us-east-1:994254241749:container-instance/AWSBatch-gutibm-cpu-spot-ce-*/*"
       ]
     },
     {
