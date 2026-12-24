@@ -48,6 +48,19 @@ def test_signed_pr613_f0_3_regime_lock_and_carbon_convergence() -> None:
     assert high_d["60"]["admissible"] is False
 
 
+def test_signed_pr613_f0_3_fails_closed_when_interval_funding_is_unprovable() -> None:
+    payload = _diagnostics()
+    rationing = payload["f0_3_enriched_diagnostics"]["arms"][0]["rationing_0_72h"]
+    rationing["max_non_carbon_delivery_reduction_cumulative"] = 1.0e-12
+    rationing["max_non_carbon_uptake_demand_cumulative"] = 1.0e-10
+    rationing["max_non_carbon_rationed_fraction"] = 0.01
+
+    result = evaluate_f0_3_signed_diagnostics(payload)
+
+    assert result["passed"] is False
+    assert any("cannot prove the worst reporting-interval funding scale" in f for f in result["failures"])
+
+
 def test_signed_pr613_f0_6_exact_poisson_and_attenuation() -> None:
     result = evaluate_f0_6_signed_diagnostics(_diagnostics())
 

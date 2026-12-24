@@ -1073,6 +1073,24 @@ def evaluate_f0_3(
     return _evaluate_f0_3_rows(arm_rows, expected_total_arms=expected_total_arms)
 
 
+def _offline_noncarbon_interval_funding(
+    rationing: dict[str, Any],
+) -> tuple[float, list[str]]:
+    """Infer interval non-carbon funding only when cumulative zero reduction proves it."""
+    reduction = float(rationing.get("max_non_carbon_delivery_reduction_cumulative", math.nan))
+    demand = float(rationing.get("max_non_carbon_uptake_demand_cumulative", math.nan))
+    if not (math.isfinite(reduction) and math.isfinite(demand)) or reduction < 0.0 or demand < 0.0:
+        return math.nan, ["invalid non-carbon cumulative delivery ledger in signed diagnostics"]
+    if reduction <= 0.0:
+        return 1.0, []
+    return math.nan, [
+        (
+            "positive cumulative non-carbon delivery reduction cannot prove the worst "
+            "reporting-interval funding scale offline"
+        )
+    ]
+
+
 def evaluate_f0_3_signed_diagnostics(
     payload: dict[str, Any],
     *,
@@ -1090,7 +1108,7 @@ def evaluate_f0_3_signed_diagnostics(
         rationing = arm["rationing_0_72h"]
         demand = float(rationing["carbon_uptake_demand_cumulative"])
         reduction = float(rationing["carbon_delivery_reduction_cumulative"])
-        noncarbon_min = 1.0 - float(rationing.get("max_non_carbon_rationed_fraction", 0.0))
+        noncarbon_min, noncarbon_failures = _offline_noncarbon_interval_funding(rationing)
         kill_rate = arm.get("early_0_24h", {}).get("r_kill_per_h")
         arm_rows.append(
             {
@@ -1111,7 +1129,7 @@ def evaluate_f0_3_signed_diagnostics(
                 "carbon_uptake_demand_cumulative": demand,
                 "carbon_delivery_reduction_cumulative": reduction,
                 "carbon_delivered_cumulative": demand - reduction,
-                "failures": [],
+                "failures": noncarbon_failures,
             }
         )
     result = _evaluate_f0_3_rows(arm_rows, expected_total_arms=expected_total_arms)
