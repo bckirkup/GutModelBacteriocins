@@ -25,11 +25,7 @@ from gut_ibm_tools.path_utils import validate_input_path
 
 from wave_f0 import WAVE_F0_GATES
 from wave_f0.configs import write_wave_f0_configs
-from wave_f0.evaluators import (
-    CARBON_RATIONED_FRAC_MAX,
-    discover_gpu_labelled_tests,
-    evaluate_f0_3,
-)
+from wave_f0.evaluators import discover_gpu_labelled_tests, evaluate_f0_3
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -51,12 +47,6 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     f03 = sub.add_parser("evaluate-f0-3", help="Evaluate an offline F0-3 HDF5 arm manifest")
     f03.add_argument("--arms-json", required=True, help="JSON list/object with dilution_per_h,bio_dt_s,seed,h5_path")
-    f03.add_argument(
-        "--carbon-rationed-frac-max",
-        type=float,
-        default=CARBON_RATIONED_FRAC_MAX,
-        help="Override the placeholder carbon domain-wide rationed-fraction ceiling",
-    )
     return parser.parse_args(argv)
 
 
@@ -106,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, TypeError, ValueError) as exc:
             print(f"invalid F0-3 arms manifest: {exc}", file=sys.stderr)
             return 2
-        result = evaluate_f0_3(arms, carbon_rationed_frac_max=args.carbon_rationed_frac_max)
+        result = evaluate_f0_3(arms)
         print(json.dumps(result, indent=2, sort_keys=True, default=str))
         return 0 if result["passed"] else 1
     return 2

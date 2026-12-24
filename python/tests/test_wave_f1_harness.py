@@ -34,6 +34,7 @@ from wave_f1.configs import (
     build_f1a_core_configs,
     build_f1a_groupb_configs,
     build_f1b_configs,
+    locked_bio_dt_for_dilution,
     resolve_bio_dt,
     washout_coupled_protease_half_life_s,
 )
@@ -209,15 +210,31 @@ def _make_calibration_fixture(
 def test_wave_f1_sub_wave_counts_and_fractional_ceilings() -> None:
     all_waves = build_all_wave_f1_configs()
     assert tuple(all_waves.keys()) == WAVE_F1_SUB_WAVES
-    assert len(all_waves["F1a_core"]) == 100
-    assert len(all_waves["F1a_groupb"]) == 150
-    assert len(all_waves["F1b"]) == 150
+    expected_counts = {
+        "F1a_core_part1": 40,
+        "F1a_core_part2": 40,
+        "F1a_core_hetero": 20,
+        "F1a_groupb_part1": 80,
+        "F1a_groupb_part2": 70,
+        "F1b": 150,
+    }
+    assert {name: len(arms) for name, arms in all_waves.items()} == expected_counts
+    assert sum(expected_counts.values()) == 400
+
+    aggregate_ids = {
+        arm.arm_id
+        for arms in (build_f1a_core_configs(), build_f1a_groupb_configs(), build_f1b_configs())
+        for arm in arms
+    }
+    split_ids = {arm.arm_id for arms in all_waves.values() for arm in arms}
+    assert split_ids == aggregate_ids
 
     for sub_wave, arms in all_waves.items():
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
         seen_ids = {arm.arm_id for arm in arms}
         assert len(seen_ids) == len(arms), f"duplicate arm_id in {sub_wave}"
         for arm in arms:
+            assert arm.sub_wave == sub_wave
             validate_locked_physics_pins(arm.config, physical_regime="vitro")
             validate_campaign_numerics(arm.config, f"Wave F1 {sub_wave} {arm.arm_id}")
             assert arm.config["prophage.enabled"] is False
@@ -227,8 +244,13 @@ def test_wave_f1_sub_wave_counts_and_fractional_ceilings() -> None:
 
 def test_bio_dt_parameterization_and_pending_wave_f0_lock() -> None:
     dt, pending = resolve_bio_dt()
-    assert dt == 60.0
-    assert pending is True
+    assert dt is None
+    assert pending is False
+    assert locked_bio_dt_for_dilution(0.0) == pytest.approx(60.0)
+    assert locked_bio_dt_for_dilution(0.0333) == pytest.approx(60.0)
+    assert locked_bio_dt_for_dilution(0.1) == pytest.approx(60.0)
+    assert locked_bio_dt_for_dilution(0.15) == pytest.approx(15.0)
+    assert locked_bio_dt_for_dilution(0.4) == pytest.approx(15.0)
 
     dt_signed, pending_signed = resolve_bio_dt(wave_f0_signed_bio_dt=15.0)
     assert dt_signed == 15.0
@@ -238,13 +260,32 @@ def test_bio_dt_parameterization_and_pending_wave_f0_lock() -> None:
         with pytest.raises(ValueError, match="bio_dt_s"):
             resolve_bio_dt(bio_dt_s=bad_dt)
 
-    # Confirm COL-01 +8h pulse step and summary cadence rescale cleanly with bio_dt.
-    core_15 = build_f1a_core_configs(wave_f0_signed_bio_dt=15.0)
-    col01_arm = next(a for a in core_15 if a.benchmark_id == "COL-01")
+    # Confirm the signed regime lock drives COL-01 timing and summary cadence.
+    core_default = build_f1a_core_configs()
+    col01_arm = next(a for a in core_default if a.benchmark_id == "COL-01")
     assert col01_arm.config["bio_dt"] == 15.0
     assert col01_arm.config["immigration"]["step"] == 1920
     assert col01_arm.config["hdf5"]["schedule"]["summary"] == 20
     assert col01_arm.metadata["pending_wave_f0_lock"] is False
+    assert col01_arm.metadata["bio_dt_policy"] == "wave_f0_regime_stratified_lock.v1"
+
+    groupb_default = build_f1a_groupb_configs()
+    assert all(
+        a.config["bio_dt"] == 60.0
+        for a in groupb_default
+        if a.metadata.get("dilution_per_h") == pytest.approx(0.0333)
+    )
+    assert all(
+        a.config["bio_dt"] == 15.0
+        for a in groupb_default
+        if a.metadata.get("dilution_per_h", 0.4) > 0.1
+    )
+    assert all(a.config["bio_dt"] == 60.0 for a in build_f1b_configs())
+
+    core_override = build_f1a_core_configs(bio_dt_s=60.0)
+    col01_override = next(a for a in core_override if a.benchmark_id == "COL-01")
+    assert col01_override.config["bio_dt"] == 60.0
+    assert col01_override.metadata["bio_dt_policy"] == "explicit_scalar_override"
 
 
 def test_tr12_washout_half_lives_and_groupb_payne1997_bounds() -> None:
@@ -379,7 +420,7 @@ def test_legacy_neumann_oxygen_presets_rejected(legacy_preset: str) -> None:
 
 def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: Path) -> None:
     manifest, _ = build_sub_wave_manifest(
-        "F1a_core",
+        "F1a_core_part1",
         bio_dt_s=60.0,
         image=VALID_ECR_IMAGE,
         skip_aws=True,
@@ -387,7 +428,7 @@ def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: 
 
     # Exceeds <= 150 arm ceiling
     oversized = json.loads(json.dumps(manifest))
-    oversized["arms"] = oversized["arms"] + oversized["arms"][:51]
+    oversized["arms"] = oversized["arms"] * 4
     oversized["total_arms"] = len(oversized["arms"])
     with pytest.raises(ValueError, match="exceeds ceiling 150"):
         validate_f1_prelaunch(oversized, skip_aws=True)
@@ -399,8 +440,15 @@ def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: 
         validate_f1_prelaunch(bad_bio, skip_aws=True)
 
     # Pending wave F0 lock rejected when require_signed_bio_dt is enforced
+    pending_manifest = json.loads(json.dumps(manifest))
+    pending_manifest["pending_wave_f0_lock"] = True
     with pytest.raises(ValueError, match="pending_wave_f0_lock"):
-        validate_f1_prelaunch(manifest, skip_aws=True, allow_pending_wave_f0_lock=False)
+        validate_f1_prelaunch(pending_manifest, skip_aws=True, allow_pending_wave_f0_lock=False)
+
+    # Explicit scalar overrides are sensitivity audits, not the signed launch policy.
+    override_manifest, _ = build_sub_wave_manifest("F1a_core_part1", bio_dt_s=15.0, skip_aws=True)
+    with pytest.raises(ValueError, match="explicit override"):
+        validate_f1_prelaunch(override_manifest, skip_aws=True, allow_pending_wave_f0_lock=False)
 
     # Excluded WS2A-ColB-FepA positive control rejected
     bad_ctrl = json.loads(json.dumps(manifest))
@@ -426,8 +474,7 @@ def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: 
 
 def test_prelaunch_ecr_guard_rejections_and_archival_acceptance() -> None:
     base_manifest, _ = build_sub_wave_manifest(
-        "F1a_core",
-        wave_f0_signed_bio_dt=60.0,
+        "F1a_core_part1",
         skip_aws=True,
     )
 
@@ -799,7 +846,6 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
     out_dir = tmp_path / "wave_f1_gen"
     summary = write_wave_f1_manifests(
         out_dir,
-        wave_f0_signed_bio_dt=60.0,
         image=VALID_ECR_IMAGE,
         skip_aws=True,
         upstream_git_sha="00baef790c051924de9c59c23caa7e506bdbb375",
@@ -824,16 +870,23 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
         assert rc == 0
 
 
+def test_manifest_generation_validates_all_sub_waves_before_first_write(tmp_path: Path) -> None:
+    out_dir = tmp_path / "f1_atomic_generation"
+    with pytest.raises(ValueError, match="estimated_cpu_hours=.*exceeds ceiling 40.0"):
+        write_wave_f1_manifests(out_dir, bio_dt_s=15.0, image=VALID_ECR_IMAGE, skip_aws=True)
+    assert not out_dir.exists() or not list(out_dir.rglob("*.json"))
+
+
 def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path) -> None:
     out_dir = tmp_path / "f1_mismatch"
     write_wave_f1_manifests(
         out_dir,
-        sub_waves=("F1a_core",),
+        sub_waves=("F1a_core_part1",),
         wave_f0_signed_bio_dt=60.0,
         image=VALID_ECR_IMAGE,
         skip_aws=True,
     )
-    manifest_path = out_dir / "manifest_f1a_core.json"
+    manifest_path = out_dir / "manifest_f1a_core_part1.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     # Require config_root when enforced
@@ -844,7 +897,7 @@ def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path)
     tampered_dir = tmp_path / "f1_15s"
     write_wave_f1_manifests(
         tampered_dir,
-        sub_waves=("F1a_core",),
+        sub_waves=("F1a_core_part1",),
         bio_dt_s=15.0,
         image=VALID_ECR_IMAGE,
         skip_aws=True,
@@ -856,8 +909,34 @@ def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path)
     arm0 = manifest["arms"][0]
     cfg15_bytes = (tampered_dir / arm0["relative_config_path"]).read_bytes()
     arm0["config_sha256"] = hashlib.sha256(cfg15_bytes).hexdigest()
-    with pytest.raises(ValueError, match="arm bio_dt=15.0 != manifest bio_dt_s=60.0"):
+    with pytest.raises(ValueError, match="arm bio_dt=15.0 != expected policy bio_dt=60.0"):
         validate_f1_prelaunch(manifest, config_root=tampered_dir, require_config_root=True, skip_aws=True)
+
+
+def test_prelaunch_recomputes_cpu_cost_from_referenced_configs(tmp_path: Path) -> None:
+    out_dir = tmp_path / "f1_cpu_recompute"
+    write_wave_f1_manifests(
+        out_dir,
+        sub_waves=("F1a_core_part1",),
+        image=VALID_ECR_IMAGE,
+        skip_aws=True,
+    )
+    manifest = json.loads((out_dir / "manifest_f1a_core_part1.json").read_text(encoding="utf-8"))
+    for entry in manifest["arms"]:
+        cfg_path = out_dir / entry["relative_config_path"]
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        cfg["total_time"] = float(cfg["total_time"]) * 2.0
+        cfg_bytes = (json.dumps(cfg, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+        cfg_path.write_bytes(cfg_bytes)
+        entry["config_sha256"] = hashlib.sha256(cfg_bytes).hexdigest()
+
+    with pytest.raises(ValueError, match="recomputed estimated_cpu_hours=.*exceeds ceiling"):
+        validate_f1_prelaunch(
+            manifest,
+            config_root=out_dir,
+            require_config_root=True,
+            skip_aws=True,
+        )
 
 
 def test_incomplete_wave_fails_closed_and_strict_json_has_no_nan_or_inf(tmp_path: Path) -> None:

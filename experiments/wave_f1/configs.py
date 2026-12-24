@@ -1,25 +1,16 @@
 """Bounded Track D in vitro configuration generators for Cycle 7 Wave F1.
 
-Partitions Wave F1 cleanly into three bounded fractional sub-waves, each
-enforcing the <= 150 CPU-arm ceiling:
-
-- ``F1a_core`` (100 arms): COL-01 Robin B12 titration (4 levels x 2 x n=10 = 80)
-  and hetero60 spatial heterogeneity calibration (2 x n=10 = 20).
-- ``F1a_groupb`` (150 arms): TR-12 washout-coupled Robin turnover gradient
-  (4 dilutions x 2 x n=10 + 10 uncoupled D=0.60 h^-1 control = 90) and
-  low-Fe Group B sensitivity bounds (ColIa on CirA = 20; ColB on FepA using
-  Payne 1997 Kd = 185 +/- 45 nM / FeEnt Kd = 24 +/- 8 nM bounds = 40).
-- ``F1b`` (150 arms): COL-04 closed-batch M9 rare-founder Tier-2 paired arms
-  (0.5% and 1.0% at n=20/arm = 80; 2.0% and 50% at n=10/arm = 40), COL-05
-  30-min exogenous ColE2 filtrate kill assay (n=10), and COL-06 2D lattice
-  static vs mixed 3-strain C-S-R coexistence (2 x n=10 = 20).
+The unchanged 400-arm Wave F1 population is partitioned into bounded
+submission sub-waves at manifest generation time.  The signed PR #613 Wave F0
+regime lock selects bio_dt=60 s for D <= 0.1 h^-1 and bio_dt=15 s for
+D > 0.1 h^-1 unless an explicit scalar override is supplied.
 """
 
 from __future__ import annotations
 
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +34,11 @@ from wave_f1 import (
     ALLOWED_BIO_DT_S,
     DEFAULT_BIO_DT_S,
     EXCLUDED_POSITIVE_CONTROLS,
+    HIGH_D_BIO_DT_S,
+    LOW_D_BIO_DT_S,
+    LOW_D_MAX_DILUTION_PER_H,
     MAX_ARMS_PER_SUB_WAVE,
+    SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F1_SUB_WAVES,
 )
 
@@ -112,24 +107,48 @@ class WaveF1ArmSpec:
     metadata: dict[str, Any]
 
 
+def locked_bio_dt_for_dilution(dilution_per_h: float) -> float:
+    """Signed Wave F0 regime-stratified bio_dt lock from PR #613."""
+    if not math.isfinite(dilution_per_h) or dilution_per_h < 0.0:
+        raise ValueError(f"dilution_per_h must be finite and non-negative, got {dilution_per_h!r}")
+    if dilution_per_h <= LOW_D_MAX_DILUTION_PER_H:
+        return LOW_D_BIO_DT_S
+    return HIGH_D_BIO_DT_S
+
+
 def resolve_bio_dt(
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
-) -> tuple[float, bool]:
-    """Validate bio_dt parameterization and return ``(bio_dt_s, pending_wave_f0_lock)``."""
-    if wave_f0_signed_bio_dt is not None:
-        chosen = float(wave_f0_signed_bio_dt)
-        pending_lock = False
-    else:
-        chosen = float(bio_dt_s)
-        pending_lock = True
+) -> tuple[float | None, bool]:
+    """Validate an optional scalar override.
 
-    if not math.isfinite(chosen) or chosen not in ALLOWED_BIO_DT_S:
+    ``None`` selects the signed regime-stratified Wave F0 lock.  The boolean is
+    retained for manifest compatibility and is always ``False`` because PR #613
+    signed the 27/27 Wave F0 readout.
+    """
+    if (
+        bio_dt_s is not None
+        and wave_f0_signed_bio_dt is not None
+        and not math.isclose(float(bio_dt_s), float(wave_f0_signed_bio_dt), rel_tol=0.0, abs_tol=1.0e-12)
+    ):
+        raise ValueError("--bio-dt-s and --wave-f0-signed-bio-dt disagree")
+    chosen = wave_f0_signed_bio_dt if wave_f0_signed_bio_dt is not None else bio_dt_s
+    if chosen is None:
+        return None, False
+    chosen_f = float(chosen)
+    if not math.isfinite(chosen_f) or chosen_f not in ALLOWED_BIO_DT_S:
         raise ValueError(
-            f"bio_dt_s must be one of {ALLOWED_BIO_DT_S}, got {chosen!r}"
+            f"bio_dt_s must be one of {ALLOWED_BIO_DT_S}, got {chosen_f!r}"
         )
-    return chosen, pending_lock
+    return chosen_f, False
+
+
+def bio_dt_for_arm(dilution_per_h: float, override_dt_s: float | None) -> float:
+    """Return explicit scalar override or the signed regime lock for one arm."""
+    if override_dt_s is not None:
+        return float(override_dt_s)
+    return locked_bio_dt_for_dilution(dilution_per_h)
 
 
 def washout_coupled_protease_half_life_s(
@@ -272,14 +291,15 @@ def _build_track_d_vitro_config(
 
 def build_f1a_core_configs(
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
 ) -> list[WaveF1ArmSpec]:
     """Build F1a_core (100 arms): COL-01 B12 titration + hetero60 calibration."""
-    dt_s, pending_lock = resolve_bio_dt(
+    override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
+    dt_s = bio_dt_for_arm(0.40, override_dt_s)
     pulse_step = round(COL01_PULSE_TIME_S / dt_s)
     arms: list[WaveF1ArmSpec] = []
 
@@ -395,17 +415,18 @@ def build_f1a_core_configs(
                 )
             )
 
+    _annotate_bio_dt_policy(arms, override_dt_s)
     _assert_sub_wave_ceiling("F1a_core", arms)
     return arms
 
 
 def build_f1a_groupb_configs(
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
 ) -> list[WaveF1ArmSpec]:
     """Build F1a_groupb (150 arms): TR-12 turnover gradient + low-Fe Group B bounds."""
-    dt_s, pending_lock = resolve_bio_dt(
+    override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
@@ -414,6 +435,7 @@ def build_f1a_groupb_configs(
     # 1. TR-12 Robin turnover gradient (4 dilutions x 2 x 10 + 10 uncoupled D=0.60 = 90 arms)
     for d_per_h in TR12_DILUTION_RATES_PER_H:
         d_tag = _format_rate_tag(d_per_h)
+        arm_dt_s = bio_dt_for_arm(d_per_h, override_dt_s)
         t_half_coupled = washout_coupled_protease_half_life_s(d_per_h)
         for treatment in ("cole2_producer", "kill_null"):
             sens_receptors = {"BtuB": 0.0} if treatment == "kill_null" else None
@@ -421,7 +443,7 @@ def build_f1a_groupb_configs(
                 seed = SEED_BASE_TR12 + idx
                 cfg = _build_track_d_vitro_config(
                     seed=seed,
-                    bio_dt_s=dt_s,
+                    bio_dt_s=arm_dt_s,
                     total_time_s=86400.0,
                     dilution_per_h=d_per_h,
                     carbon_boundary_mode="robin",
@@ -457,18 +479,19 @@ def build_f1a_groupb_configs(
                             "washout_coupled": True,
                             "protease_half_life_s": t_half_coupled,
                             "pending_wave_f0_lock": pending_lock,
-                            "bio_dt_s": dt_s,
+                            "bio_dt_s": arm_dt_s,
                             "n_replicates_arm": TIER1_N,
                         },
                     )
                 )
 
     # Uncoupled D = 0.60 h^-1 washout negative control (10 arms)
+    uncoupled_dt_s = bio_dt_for_arm(0.60, override_dt_s)
     for idx in range(TIER1_N):
         seed = SEED_BASE_TR12 + idx
         cfg = _build_track_d_vitro_config(
             seed=seed,
-            bio_dt_s=dt_s,
+            bio_dt_s=uncoupled_dt_s,
             total_time_s=86400.0,
             dilution_per_h=0.60,
             carbon_boundary_mode="robin",
@@ -499,7 +522,7 @@ def build_f1a_groupb_configs(
                     "washout_coupled": False,
                     "protease_half_life_s": BASE_PROTEASE_HALF_LIFE_S,
                     "pending_wave_f0_lock": pending_lock,
-                    "bio_dt_s": dt_s,
+                    "bio_dt_s": uncoupled_dt_s,
                     "n_replicates_arm": TIER1_N,
                 },
             )
@@ -507,13 +530,14 @@ def build_f1a_groupb_configs(
 
     # 2. Low-Fe Group B sensitivity bounds (non-prophage; excludes WS2A-ColB-FepA as positive control)
     # 2a. ColIa on CirA (2 x 10 = 20 arms)
+    groupb_dt_s = bio_dt_for_arm(0.40, override_dt_s)
     for treatment in ("colia_producer", "kill_null"):
         sens_receptors = {"CirA": 0.0} if treatment == "kill_null" else None
         for idx in range(TIER1_N):
             seed = SEED_BASE_GROUPB + idx
             cfg = _build_track_d_vitro_config(
                 seed=seed,
-                bio_dt_s=dt_s,
+                bio_dt_s=groupb_dt_s,
                 total_time_s=86400.0,
                 dilution_per_h=0.40,
                 carbon_boundary_mode="robin",
@@ -554,7 +578,7 @@ def build_f1a_groupb_configs(
                         "iron_conc_mol_m3": LOW_FE_CONC_MOL_M3,
                         "kd_colicinIa_cirA_mol_m3": COLIA_CIRA_KD_MOL_M3,
                         "pending_wave_f0_lock": pending_lock,
-                        "bio_dt_s": dt_s,
+                        "bio_dt_s": groupb_dt_s,
                         "n_replicates_arm": TIER1_N,
                     },
                 )
@@ -574,7 +598,7 @@ def build_f1a_groupb_configs(
             seed = SEED_BASE_GROUPB + idx
             cfg = _build_track_d_vitro_config(
                 seed=seed,
-                bio_dt_s=dt_s,
+                bio_dt_s=groupb_dt_s,
                 total_time_s=86400.0,
                 dilution_per_h=0.40,
                 carbon_boundary_mode="robin",
@@ -618,26 +642,28 @@ def build_f1a_groupb_configs(
                         "excluded_positive_controls": list(EXCLUDED_POSITIVE_CONTROLS),
                         "iron_conc_mol_m3": LOW_FE_CONC_MOL_M3,
                         "pending_wave_f0_lock": pending_lock,
-                        "bio_dt_s": dt_s,
+                        "bio_dt_s": groupb_dt_s,
                         "n_replicates_arm": TIER1_N,
                     },
                 )
             )
 
+    _annotate_bio_dt_policy(arms, override_dt_s)
     _assert_sub_wave_ceiling("F1a_groupb", arms)
     return arms
 
 
 def build_f1b_configs(
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
 ) -> list[WaveF1ArmSpec]:
     """Build F1b (150 arms): COL-04 closed-batch Tier-2 rare-founder, COL-05, COL-06."""
-    dt_s, pending_lock = resolve_bio_dt(
+    override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
+    dt_s = bio_dt_for_arm(0.0, override_dt_s)
     arms: list[WaveF1ArmSpec] = []
 
     # 1. COL-04 closed-batch M9 (C0=10 mM, N0=1,000, D=0, 24 h): 40+40+20+20 = 120 arms
@@ -772,8 +798,22 @@ def build_f1b_configs(
                 )
             )
 
+    _annotate_bio_dt_policy(arms, override_dt_s)
     _assert_sub_wave_ceiling("F1b", arms)
     return arms
+
+
+def _annotate_bio_dt_policy(
+    arms: list[WaveF1ArmSpec],
+    override_dt_s: float | None,
+) -> None:
+    policy = (
+        "explicit_scalar_override"
+        if override_dt_s is not None
+        else SIGNED_WAVE_F0_BIO_DT_POLICY
+    )
+    for arm in arms:
+        arm.metadata["bio_dt_policy"] = policy
 
 
 def _assert_sub_wave_ceiling(sub_wave: str, arms: list[WaveF1ArmSpec]) -> None:
@@ -784,34 +824,73 @@ def _assert_sub_wave_ceiling(sub_wave: str, arms: list[WaveF1ArmSpec]) -> None:
         )
 
 
+def _assign_sub_wave(arms: list[WaveF1ArmSpec], sub_wave: str) -> list[WaveF1ArmSpec]:
+    assigned = [replace(arm, sub_wave=sub_wave) for arm in arms]
+    _assert_sub_wave_ceiling(sub_wave, assigned)
+    return assigned
+
+
+def _split_f1a_core(arms: list[WaveF1ArmSpec], sub_wave: str) -> list[WaveF1ArmSpec]:
+    """Split the unchanged 100 core arms into 40/40 COL-01 parts plus hetero60."""
+    col01 = [arm for arm in arms if arm.benchmark_id == "COL-01"]
+    hetero = [arm for arm in arms if arm.benchmark_id == "HETERO60"]
+    if len(col01) != 80 or len(hetero) != 20:
+        raise ValueError(f"F1a_core split invariant broken: COL-01={len(col01)}, HETERO60={len(hetero)}")
+    parts = {
+        "F1a_core_part1": col01[:40],
+        "F1a_core_part2": col01[40:],
+        "F1a_core_hetero": hetero,
+    }
+    return _assign_sub_wave(parts[sub_wave], sub_wave)
+
+
+def _split_f1a_groupb(arms: list[WaveF1ArmSpec], sub_wave: str) -> list[WaveF1ArmSpec]:
+    """Split unchanged group-B/TR-12 arms into coupled-TR-12 and remaining arms."""
+    coupled_tr12 = [
+        arm
+        for arm in arms
+        if arm.benchmark_id == "TR-12" and arm.metadata.get("washout_coupled") is True
+    ]
+    remainder = [arm for arm in arms if arm not in coupled_tr12]
+    if len(coupled_tr12) != 80 or len(remainder) != 70:
+        raise ValueError(
+            f"F1a_groupb split invariant broken: coupled={len(coupled_tr12)}, remainder={len(remainder)}"
+        )
+    parts = {
+        "F1a_groupb_part1": coupled_tr12,
+        "F1a_groupb_part2": remainder,
+    }
+    return _assign_sub_wave(parts[sub_wave], sub_wave)
+
+
 def build_wave_f1_sub_wave(
     sub_wave: str,
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
 ) -> list[WaveF1ArmSpec]:
-    """Build configs for one named Wave F1 sub-wave."""
-    builders = {
-        "F1a_core": build_f1a_core_configs,
-        "F1a_groupb": build_f1a_groupb_configs,
-        "F1b": build_f1b_configs,
+    """Build configs for one named bounded Wave F1 sub-wave."""
+    kwargs = {
+        "bio_dt_s": bio_dt_s,
+        "wave_f0_signed_bio_dt": wave_f0_signed_bio_dt,
     }
-    if sub_wave not in builders:
-        raise ValueError(
-            f"Unknown Wave F1 sub-wave {sub_wave!r}; expected one of {WAVE_F1_SUB_WAVES}"
-        )
-    return builders[sub_wave](
-        bio_dt_s=bio_dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    if sub_wave in {"F1a_core_part1", "F1a_core_part2", "F1a_core_hetero"}:
+        return _split_f1a_core(build_f1a_core_configs(**kwargs), sub_wave)
+    if sub_wave in {"F1a_groupb_part1", "F1a_groupb_part2"}:
+        return _split_f1a_groupb(build_f1a_groupb_configs(**kwargs), sub_wave)
+    if sub_wave == "F1b":
+        return build_f1b_configs(**kwargs)
+    raise ValueError(
+        f"Unknown Wave F1 sub-wave {sub_wave!r}; expected one of {WAVE_F1_SUB_WAVES}"
     )
 
 
 def build_all_wave_f1_configs(
     *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
 ) -> dict[str, list[WaveF1ArmSpec]]:
-    """Build all three bounded Wave F1 sub-waves."""
+    """Build all bounded Wave F1 sub-waves."""
     return {
         name: build_wave_f1_sub_wave(
             name,

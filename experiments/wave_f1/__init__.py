@@ -2,10 +2,30 @@
 
 from __future__ import annotations
 
-WAVE_F1_SUB_WAVES: tuple[str, ...] = ("F1a_core", "F1a_groupb", "F1b")
+WAVE_F1_SUB_WAVES: tuple[str, ...] = (
+    "F1a_core_part1",
+    "F1a_core_part2",
+    "F1a_core_hetero",
+    "F1a_groupb_part1",
+    "F1a_groupb_part2",
+    "F1b",
+)
 MAX_ARMS_PER_SUB_WAVE: int = 150
+MAX_CPU_HOURS_PER_SUB_WAVE: float = 40.0
 ALLOWED_BIO_DT_S: tuple[float, ...] = (60.0, 15.0, 5.0)
-DEFAULT_BIO_DT_S: float = 60.0
+DEFAULT_BIO_DT_S: float | None = None
+
+LOW_D_MAX_DILUTION_PER_H: float = 0.1
+LOW_D_BIO_DT_S: float = 60.0
+HIGH_D_BIO_DT_S: float = 15.0
+SIGNED_WAVE_F0_BIO_DT_POLICY: str = "wave_f0_regime_stratified_lock.v1"
+WAVE_F0_BIO_DT_LOCK: dict[str, object] = {
+    "schema_version": "wave_f0_bio_dt_lock.v1",
+    "selection_status": "locked_from_signed_27of27_wave_f0",
+    "source_pr": 613,
+    "low_D": {"criterion": "D <= 0.1 h^-1", "bio_dt_s": LOW_D_BIO_DT_S},
+    "high_D": {"criterion": "D > 0.1 h^-1", "bio_dt_s": HIGH_D_BIO_DT_S},
+}
 
 BIOSAFETY_SCOPE_BOUNDARIES: dict[str, int | bool] = {
     "conjugation_modeled": 0,
@@ -27,6 +47,12 @@ __all__ = [
     "DEFAULT_BIO_DT_S",
     "EXCLUDED_LITERATURE",
     "EXCLUDED_POSITIVE_CONTROLS",
+    "HIGH_D_BIO_DT_S",
+    "LOW_D_BIO_DT_S",
+    "LOW_D_MAX_DILUTION_PER_H",
     "MAX_ARMS_PER_SUB_WAVE",
+    "MAX_CPU_HOURS_PER_SUB_WAVE",
+    "SIGNED_WAVE_F0_BIO_DT_POLICY",
+    "WAVE_F0_BIO_DT_LOCK",
     "WAVE_F1_SUB_WAVES",
 ]

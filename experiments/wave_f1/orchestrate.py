@@ -47,14 +47,14 @@ def _add_bio_dt_args(parser: argparse.ArgumentParser) -> None:
         type=float,
         choices=list(ALLOWED_BIO_DT_S),
         default=DEFAULT_BIO_DT_S,
-        help="Tentative Track D bio_dt in seconds (marks pending_wave_f0_lock=True).",
+        help="Optional explicit scalar Track D bio_dt override in seconds; omit for the signed PR #613 regime lock.",
     )
     parser.add_argument(
         "--wave-f0-signed-bio-dt",
         type=float,
         choices=list(ALLOWED_BIO_DT_S),
         default=None,
-        help="Wave F0 signed-off bio_dt in seconds (clears pending_wave_f0_lock).",
+        help="Deprecated alias for an explicit scalar bio_dt override retained for compatibility.",
     )
 
 
@@ -94,7 +94,7 @@ def _build_parser() -> argparse.ArgumentParser:
     val.add_argument(
         "--require-signed-bio-dt",
         action="store_true",
-        help="Reject manifests still carrying pending_wave_f0_lock=True",
+        help="Reject pending or explicit-override bio_dt manifests instead of the signed regime lock",
     )
 
     refit = sub.add_parser("refit-t-unit", help="Run post-F1a T_unit_patch bootstrap calibration")
@@ -135,6 +135,8 @@ def _cmd_dry_run(args: argparse.Namespace) -> int:
             "total_arms": manifest["total_arms"],
             "benchmark_arm_counts": manifest["benchmark_arm_counts"],
             "bio_dt_s": manifest["bio_dt_s"],
+            "bio_dt_values_s": manifest["bio_dt_values_s"],
+            "bio_dt_policy": manifest["bio_dt_policy"],
             "pending_wave_f0_lock": manifest["pending_wave_f0_lock"],
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
         }
