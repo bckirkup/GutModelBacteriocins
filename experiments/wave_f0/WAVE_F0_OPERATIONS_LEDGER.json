@@ -1,0 +1,286 @@
+{
+  "canonical12_third_replacement": {
+    "evidence_path": "/tmp/wavef0_results/f0_3_spot3_orig12_invalidation.json",
+    "input_sha256": "ad6ae706e9c14ee4f953406c3c14e4d8f82f814ac2f100018a9beb1f4382f374",
+    "invalidated_job_id": "50b5ab09-43c6-4c31-a2f1-2d00b42a99ec:0",
+    "invalidation_reason": "Host EC2 (instance i-0c3647106c60c9272) terminated.",
+    "job_definition": "gutibm-wavef0-cpu:3",
+    "job_queue": "gutibm-cpu-spot",
+    "reason_slug": "spot3",
+    "replacement_index": 0,
+    "replacement_parent": "588d3789-cb6a-4b6d-afbc-d3addb43c378"
+  },
+  "created_at_utc": "2026-12-21T08:05:00Z",
+  "f0_2_failure_summary": {
+    "entrypoint_truncation": "deploy/aws/entry.sh uploads output.h5.gz only in normal completion path; SIGTERM path exits after checkpoint/status upload, so phase-1 full trajectory output is absent by construction",
+    "first_state_divergence_key": "summary nutrient_flux/uptake_limited_agents_cumulative",
+    "integer_event_counter_diff_count": 0,
+    "placement_confound": "continuous control ran GPU/T4 host_forced_delivery; valid phase1/resume ran CPU Spot host; control restart.enabled=false versus phase1 true",
+    "seed_20261201_first_rel_l2": 0.046096734783891834,
+    "seed_20261202_first_rel_l2": 0.04351386060317536
+  },
+  "f0_3_state_at_0605z": {
+    "canonical_outputs_missing": [
+      12,
+      13,
+      14,
+      21,
+      22,
+      23
+    ],
+    "canonical_outputs_present": 21,
+    "continuous_first_attempt_required": true,
+    "long_timeout_parent": "43dcd51f-4aee-45fa-a8b7-37eddb76ee0a",
+    "mapping": [
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 9,
+        "long_index": 0,
+        "original_index": 9,
+        "seed": 20261201,
+        "smoke_source": "f0_3_D0p4_dt15s_s20261201.json",
+        "source": "f0_3_D0p4_dt15s_s20261201.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 10,
+        "long_index": 1,
+        "original_index": 10,
+        "seed": 20261202,
+        "smoke_source": "f0_3_D0p4_dt15s_s20261202.json",
+        "source": "f0_3_D0p4_dt15s_s20261202.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 11,
+        "long_index": 2,
+        "original_index": 11,
+        "seed": 20261203,
+        "smoke_source": "f0_3_D0p4_dt15s_s20261203.json",
+        "source": "f0_3_D0p4_dt15s_s20261203.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 18,
+        "long_index": 3,
+        "original_index": 18,
+        "seed": 20261201,
+        "smoke_source": "f0_3_D0p6_dt15s_s20261201.json",
+        "source": "f0_3_D0p6_dt15s_s20261201.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 19,
+        "long_index": 4,
+        "original_index": 19,
+        "seed": 20261202,
+        "smoke_source": "f0_3_D0p6_dt15s_s20261202.json",
+        "source": "f0_3_D0p6_dt15s_s20261202.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 15.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 20,
+        "long_index": 5,
+        "original_index": 20,
+        "seed": 20261203,
+        "smoke_source": "f0_3_D0p6_dt15s_s20261203.json",
+        "source": "f0_3_D0p6_dt15s_s20261203.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.0333,
+        "gpu_enabled": false,
+        "index": 3,
+        "long_index": 6,
+        "original_index": 3,
+        "seed": 20261201,
+        "smoke_source": "f0_3_D0p0333_dt5s_s20261201.json",
+        "source": "f0_3_D0p0333_dt5s_s20261201.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.0333,
+        "gpu_enabled": false,
+        "index": 4,
+        "long_index": 7,
+        "original_index": 4,
+        "seed": 20261202,
+        "smoke_source": "f0_3_D0p0333_dt5s_s20261202.json",
+        "source": "f0_3_D0p0333_dt5s_s20261202.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.0333,
+        "gpu_enabled": false,
+        "index": 5,
+        "long_index": 8,
+        "original_index": 5,
+        "seed": 20261203,
+        "smoke_source": "f0_3_D0p0333_dt5s_s20261203.json",
+        "source": "f0_3_D0p0333_dt5s_s20261203.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 12,
+        "long_index": 9,
+        "original_index": 12,
+        "seed": 20261201,
+        "smoke_source": "f0_3_D0p4_dt5s_s20261201.json",
+        "source": "f0_3_D0p4_dt5s_s20261201.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 13,
+        "long_index": 10,
+        "original_index": 13,
+        "seed": 20261202,
+        "smoke_source": "f0_3_D0p4_dt5s_s20261202.json",
+        "source": "f0_3_D0p4_dt5s_s20261202.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.4,
+        "gpu_enabled": false,
+        "index": 14,
+        "long_index": 11,
+        "original_index": 14,
+        "seed": 20261203,
+        "smoke_source": "f0_3_D0p4_dt5s_s20261203.json",
+        "source": "f0_3_D0p4_dt5s_s20261203.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 21,
+        "long_index": 12,
+        "original_index": 21,
+        "seed": 20261201,
+        "smoke_source": "f0_3_D0p6_dt5s_s20261201.json",
+        "source": "f0_3_D0p6_dt5s_s20261201.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 22,
+        "long_index": 13,
+        "original_index": 22,
+        "seed": 20261202,
+        "smoke_source": "f0_3_D0p6_dt5s_s20261202.json",
+        "source": "f0_3_D0p6_dt5s_s20261202.json",
+        "total_time": 259200.0
+      },
+      {
+        "bio_dt": 5.0,
+        "btub_competitor_conc": null,
+        "dilution_per_h": 0.6,
+        "gpu_enabled": false,
+        "index": 23,
+        "long_index": 14,
+        "original_index": 23,
+        "seed": 20261203,
+        "smoke_source": "f0_3_D0p6_dt5s_s20261203.json",
+        "source": "f0_3_D0p6_dt5s_s20261203.json",
+        "total_time": 259200.0
+      }
+    ],
+    "original_retained_parent": "a31d839e-1822-4026-8ecf-ee2fdb55cc5a",
+    "replacement_registry": {
+      "12": {
+        "checkpoint_prefix": "wavef0/2abbf8d3/checkpoints_f03spot3_orig12",
+        "input_prefix": "wavef0/2abbf8d3/inputs_f0f3spot3_orig12",
+        "meta_path": "/tmp/wavef0_results/f0_3_spot3_orig12_submission.json",
+        "output_prefix": "wavef0/2abbf8d3/outputs_f03spot3_orig12"
+      },
+      "3": {
+        "checkpoint_prefix": "wavef0/2abbf8d3/checkpoints_f03spot_orig3",
+        "input_prefix": "wavef0/2abbf8d3/inputs_f0f3spot_orig3",
+        "meta_path": "/tmp/wavef0_results/f0_3_spotrepl_orig3_submission.json",
+        "output_prefix": "wavef0/2abbf8d3/outputs_f03spot_orig3"
+      }
+    },
+    "state_note": "Counts updated at 08:00Z despite legacy field name. Canonical3 replacement and long canonical18 completed valid first-attempt. Canonical12 second replacement was Spot host terminated at about 07:46Z and replaced again.",
+    "timeout_replacement_policy": "Do not duplicate or kill still-running arms merely for wall-clock speed; let Batch time out doomed arms, then exact-input replace invalid arms."
+  },
+  "f0_6_failure_summary": {
+    "measured_counts": "detailed per-seed counts and Poisson tails are in wave_f0_failure_diagnostics.json",
+    "pooled_attenuation": 0.9999974948929232,
+    "prophage_reconciliation_error": 0.32635318517167144,
+    "sos_reconciliation_error": 0.01621476516577521,
+    "unit_attenuation": 0.999919
+  },
+  "handoff_successor_session": "https://app.devin.ai/sessions/1f4a096875a44d8daa7b382c0cfe2d53",
+  "measured_gate_state": {
+    "F0-1": "PASS",
+    "F0-2": "FAIL",
+    "F0-3": "PENDING but certain FAIL under strict evaluator because valid completed arms already violate min funding scale >=0.90 at every possible locked bio_dt",
+    "F0-4": "PASS",
+    "F0-5": "PASS",
+    "F0-6": "FAIL"
+  },
+  "non_goals": [
+    "Wave F1",
+    "Wave F2",
+    "PR-B1",
+    "multi-arm production campaign",
+    "F0-2/F0-6 repair implementation"
+  ],
+  "ondemand_fallback": {
+    "authorized": true,
+    "measured_spend_usd": 0.0,
+    "provisioned": false,
+    "reason": "gutibm-devin-role lacks batch:CreateComputeEnvironment/batch:CreateJobQueue"
+  },
+  "operational_snapshot": {
+    "note": "scripts and JSON state only; no HDF5 files or secrets; includes canonical12 third Spot replacement registry/metadata through 08:05Z and finalization audit fixes",
+    "s3_uri": "s3://gutibm-outputs-994254241749/wavef0/2abbf8d3/operations/wavef0_ops_snapshot_20261221T0805Z.tar.gz",
+    "sha256": "0f549f7c3c9c519cd36c8dd8a61713fc722c054a5b251a8946f619c74fcc7937"
+  },
+  "schema": "wave_f0_operations_ledger/v1",
+  "stop_condition": "Open one Wave F0 readout PR against main and stop; Benjamin retains merge authority.",
+  "strict_full_sha": "2abbf8d3a73c1c5f3a8a891b2c940b94de2f15d4"
+}
