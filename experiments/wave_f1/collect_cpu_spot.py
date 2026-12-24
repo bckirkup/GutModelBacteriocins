@@ -271,7 +271,11 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
 
     f1a_records = [r for r in all_records if str(r.get("sub_wave", "")).startswith("F1a") and r.get("downloaded")]
     f1b_records = [r for r in all_records if str(r.get("sub_wave", "")) == "F1b" and r.get("downloaded")]
-    calibration_records = [r for r in f1a_records if r.get("calibration_role")]
+    calibration_records = [
+        r
+        for r in f1a_records
+        if r.get("calibration_role") and r.get("treatment") == "cole2_producer"
+    ]
 
     complete = not failures and sum(int(s["array_size"]) for s in sub_wave_summaries.values()) == len(all_records)
     collection = {
