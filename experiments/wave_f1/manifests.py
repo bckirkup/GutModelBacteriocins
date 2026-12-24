@@ -241,6 +241,7 @@ def write_wave_f1_manifests(
     index_entries: dict[str, dict[str, Any]] = {}
     total_arms = 0
 
+    prepared: list[tuple[list[WaveF1ArmSpec], dict[str, Any], str, str]] = []
     for sub_wave in sub_waves:
         manifest, arms = build_sub_wave_manifest(
             sub_wave,
@@ -251,14 +252,9 @@ def write_wave_f1_manifests(
             skip_aws=skip_aws,
             upstream_git_sha=upstream_git_sha,
         )
-        for arm, entry in zip(arms, manifest["arms"], strict=True):
-            cfg_text = dumps_strict_json(arm.config)
-            write_text_file(base / entry["relative_config_path"], cfg_text, allow_external=True)
-
         manifest_name = f"manifest_{sub_wave.lower()}.json"
         manifest_text = dumps_strict_json(manifest)
         assert_no_quarantined_constants(manifest_text, context=manifest_name)
-        write_text_file(base / manifest_name, manifest_text, allow_external=True)
         manifest_sha = hashlib.sha256(manifest_text.encode("utf-8")).hexdigest()
         total_arms += manifest["total_arms"]
         index_entries[sub_wave] = {
@@ -269,6 +265,16 @@ def write_wave_f1_manifests(
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
             "bio_dt_values_s": manifest["bio_dt_values_s"],
         }
+        prepared.append((arms, manifest, manifest_name, manifest_text))
+
+    # Validation of every sub-wave is complete before the first output write:
+    # a late governance rejection must not leave newly written manifests behind
+    # an unchanged stale index.
+    for arms, manifest, manifest_name, manifest_text in prepared:
+        for arm, entry in zip(arms, manifest["arms"], strict=True):
+            cfg_text = dumps_strict_json(arm.config)
+            write_text_file(base / entry["relative_config_path"], cfg_text, allow_external=True)
+        write_text_file(base / manifest_name, manifest_text, allow_external=True)
 
     override_dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,

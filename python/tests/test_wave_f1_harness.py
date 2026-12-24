@@ -867,6 +867,13 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
         assert rc == 0
 
 
+def test_manifest_generation_validates_all_sub_waves_before_first_write(tmp_path: Path) -> None:
+    out_dir = tmp_path / "f1_atomic_generation"
+    with pytest.raises(ValueError, match="estimated_cpu_hours=.*exceeds ceiling 40.0"):
+        write_wave_f1_manifests(out_dir, bio_dt_s=15.0, image=VALID_ECR_IMAGE, skip_aws=True)
+    assert not out_dir.exists() or not list(out_dir.rglob("*.json"))
+
+
 def test_prelaunch_rejects_mismatched_config_checksum_and_bio_dt(tmp_path: Path) -> None:
     out_dir = tmp_path / "f1_mismatch"
     write_wave_f1_manifests(
