@@ -1,0 +1,37 @@
+{
+  "output_dir": "/tmp/unused-local-output",
+  "base_config": "experiments/wave_f0/f0_2_live_ops_20261224/configs/f0_2_control_s20261201.json",
+  "binary": "build/gut_ibm",
+  "mpi_ranks": 1,
+  "runs": [
+    {
+      "id": "f0_2_control_s20261201",
+      "overrides": {}
+    },
+    {
+      "id": "f0_2_control_s20261202",
+      "overrides": {
+        "seed": 20261202,
+        "hdf5": {
+          "file": "f0_2_control_s20261202.h5",
+          "schedule": {
+            "agents": 360,
+            "genome": 0,
+            "grid": 60,
+            "grid_species": [
+              "all"
+            ],
+            "lineage": 0,
+            "provenance": 0,
+            "summary": 60
+          }
+        },
+        "restart": {
+          "directory": "restart/s20261202",
+          "enabled": false,
+          "interval_steps": 60
+        }
+      }
+    }
+  ]
+}

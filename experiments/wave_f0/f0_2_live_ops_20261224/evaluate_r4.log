@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "pair_count": 2,
+  "failures": [],
+  "pairs": [
+    {
+      "seed": 20261201,
+      "passed": true,
+      "execution_mode": "deterministic_1rank_cpu",
+      "integer_diff_count": 0,
+      "restart_truncation_rows": 0,
+      "overall_max_rel_l2": 9.640486372154537e-15,
+      "failure_count": 0
+    },
+    {
+      "seed": 20261202,
+      "passed": true,
+      "execution_mode": "deterministic_1rank_cpu",
+      "integer_diff_count": 0,
+      "restart_truncation_rows": 0,
+      "overall_max_rel_l2": 0.0,
+      "failure_count": 0
+    }
+  ]
+}
