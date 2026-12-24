@@ -1,0 +1,1883 @@
+{
+  "arms": [
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270301",
+      "benchmark_id": "TR-12",
+      "config_sha256": "49c202d29f33abece44367917807c05aeecbab5d3809814d7e09635b747fbf7b",
+      "index": 0,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270301.json",
+      "seed": 20270301,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270302",
+      "benchmark_id": "TR-12",
+      "config_sha256": "9406d14d82d806e59b6d0cd3137553eaf038b32ed8a60ba466efdb7f34164cdb",
+      "index": 1,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270302.json",
+      "seed": 20270302,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270303",
+      "benchmark_id": "TR-12",
+      "config_sha256": "73f934e0bf36b4963b36504cdf48caecd6569594c5dd8b01c6e1e4edb54496fd",
+      "index": 2,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270303.json",
+      "seed": 20270303,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270304",
+      "benchmark_id": "TR-12",
+      "config_sha256": "06e5e67373e095ecf6e2091483d0549639512e7c9f6244314b8dd43c033115e1",
+      "index": 3,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270304.json",
+      "seed": 20270304,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270305",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a14e9e45fd85b655a86952c75f85d2f9ef3aeeb8068bb472b9a0a33103c6ec7d",
+      "index": 4,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270305.json",
+      "seed": 20270305,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270306",
+      "benchmark_id": "TR-12",
+      "config_sha256": "d14ac269f4b45854666612f17e5bfb324df532680323ba942c0a3169c5cd8317",
+      "index": 5,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270306.json",
+      "seed": 20270306,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270307",
+      "benchmark_id": "TR-12",
+      "config_sha256": "d9ff2675a6659be7fc33e488ce4e28ff2644dbf4d81cfe72628ce24ce14b02d1",
+      "index": 6,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270307.json",
+      "seed": 20270307,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270308",
+      "benchmark_id": "TR-12",
+      "config_sha256": "8bab55a3bdbc54ac9ce1626b4c7125398b8c158c7b4728698758359217c7e98b",
+      "index": 7,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270308.json",
+      "seed": 20270308,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270309",
+      "benchmark_id": "TR-12",
+      "config_sha256": "abf5fe4a835088afc7801ff3995d705c70a53618ed993095356030c6d12f6ca4",
+      "index": 8,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270309.json",
+      "seed": 20270309,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_tr12_D0p6_cole2_producer_uncoupled_s20270310",
+      "benchmark_id": "TR-12",
+      "config_sha256": "f8c12e05e75f95de178fef13eaa2835ef82cbc64750e107b3e340ef10ba5aec9",
+      "index": 9,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "dilution_per_h": 0.6,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "protease_half_life_s": 1800.0,
+        "transit_time_h": 1.6666666666666667,
+        "washout_coupled": false
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_tr12_D0p6_cole2_producer_uncoupled_s20270310.json",
+      "seed": 20270310,
+      "tier": "tier1",
+      "treatment": "cole2_producer_uncoupled"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270401",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "9de768430e49721f85b31140a055a48cf2b6d0835e16bb2c921c8e46ae1bdf16",
+      "index": 10,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270402",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "d75059d0fa1f8a86c99d2fc5b07cee4f7ee4c88262c514edaf5129e98d2acafd",
+      "index": 11,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270403",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "69ebfc0612e07d5a33061b80e4f8fc87cac3321b1cb3ad7f2d075b230a544ebd",
+      "index": 12,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270404",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "780d789394b4811425e2f8d8cde2648bb1197cc301f29a87f0678d657dbfe680",
+      "index": 13,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270405",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "ebcdf4449df017a65d93fca97da9648416ee5c59f466e13bad5e9ffcd9e68e33",
+      "index": 14,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270406",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "31077357f84b788f4f4de1d15c10f713a2fe33a76b7d762794a70253c8c31f1f",
+      "index": 15,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270407",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "7edf5c61ebcaf48b5a30ffb868159e45c2358278dd486389971b43caf24026d7",
+      "index": 16,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270408",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "d736408d76c084a17fd330425074953646473cfd79deef3f6132cf01c77bc837",
+      "index": 17,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270409",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "981e7c85512e5b7ebc2e81a041ea8f493add1bc6902fe0f8ed8f4ccb67f12ede",
+      "index": 18,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_colia_producer_s20270410",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "8b54eb3ef82e183a86dbfe5ebd00a04304d615fa00d111b5c932006a75029a9d",
+      "index": 19,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_colia_producer_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "colia_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270401",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "901630edc06e3347e7b717cd0d5f2377038430a060bc59d12711a1722ac774ab",
+      "index": 20,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270402",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "e516b795e1558d0c67a6b388ea8596f5771416367a9c969783e8f504bdf0cd90",
+      "index": 21,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270403",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "b1d5374cd22812700749e726187332af3884261ecc59207de49cb6dc1b4d583a",
+      "index": 22,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270404",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "591c14f3ee201fa7922c8c3ac2530fa30852a114ae23c22c14f496b00a691ce8",
+      "index": 23,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270405",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "5763ae45a7c1d1abaf42cd4ed796fd3e072e0856920c218fe4e2617dd0e4ce7b",
+      "index": 24,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270406",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "4ffa779ebf48c46e81ab05db26d3a46af8c7389146e132760c7a7d35edceb038",
+      "index": 25,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270407",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "1f7a3570cc4c3e5fc50e2b4c310cf3881c07e2d44a321e196b3701b9f9b1bc74",
+      "index": 26,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270408",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "4b137c2fb0c81ed1401ced0566c7e6a93a8806d3651d23349dda050b2aa00ed8",
+      "index": 27,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270409",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "3169175689e7f9ef3ac6988d2530ea061e51d09ae90eb3784b53180f4d441470",
+      "index": 28,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colia_kill_null_s20270410",
+      "benchmark_id": "GROUPB-COLIA",
+      "config_sha256": "4867f13b3d283b038f099887c297a0cd143cc876a4126d3480b73390f3027b3f",
+      "index": 29,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinIa_cirA_mol_m3": 3e-06,
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "CirA",
+        "toxin": "ColIa"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colia_kill_null_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270401",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "3a99cc77b4027350a1309ce88a73fc80e96f204009f56f4cd73ae3de6f9f1dc6",
+      "index": 30,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270402",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "868bf7f6ace620e91fda55b3f766c0d1d21824bffb3764436eb88bc2addd550f",
+      "index": 31,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270403",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "cda7dfc12eadc768c5b9ac81957e63d6974fd93943920cc4d658006ff55e17cf",
+      "index": 32,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270404",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "dd6ee68e09865d7f96fe54ba33462278101f1066a0ed3623c3e145f8010a449b",
+      "index": 33,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270405",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "16600b63479d610fc90f03b7a3a16e1aeb8fa53725ff62765c789893ffc110a7",
+      "index": 34,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270406",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "efe50d477a7fb750a568ab57301d038cc75052790ebed15c6a409af388d4e2d7",
+      "index": 35,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270407",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "10c964cc5486bc9667557f55280209fd855a0bc539fbfc75f6a00e37c3bd3b1b",
+      "index": 36,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270408",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "d6f68fd7b3b13052847583b23ea518128a7f87f765001ce271f7ae3b3d168a05",
+      "index": 37,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270409",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "e902613c7b2b1a9e72d39819939bf7cd5151ba87634c81ebf6a80ef650079ff2",
+      "index": 38,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_colb_producer_s20270410",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "f3c38c5312061b8dc751ef34b63bd17170d8374345c90cf0f758030c4e186d58",
+      "index": 39,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_colb_producer_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270401",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "80cec8b5d5fdaad5d05c97e18230b8c35089d2f2cbacd07d0b779a88bf8c79ac",
+      "index": 40,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270402",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "cde55b5010bc651c0169c1e88b9a4ad9afb9b2dd5cd9015a6ee072caa05ff4b3",
+      "index": 41,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270403",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "6cb701888fe6179ec389528020985e9cc27d5fb1335682f7790938679120daf3",
+      "index": 42,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270404",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "79d3f15b424e9e9b74516b04352c96140808d197629d7fae6652596dfcb7a58c",
+      "index": 43,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270405",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "d525c14ca9a2251d0b55023bb2e6585068b83051c7854e74efb8047f6558282b",
+      "index": 44,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270406",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "adab9d9f6cae1be7338b1a73a2ffc4249c070e2988965818a202ab8e1dfc618d",
+      "index": 45,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270407",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "eee848dba366e06a362ffe5c93c5ceaa95411ea89ad71e4b3a02170afd1e7bd8",
+      "index": 46,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270408",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "5147253ce239bb14e46cc4dc44194b31befe1f261de3956bee82073a2c03bd12",
+      "index": 47,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270409",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "18fe86dc93651405d2162d9e82208e7e1d7d20118b66c5e5a507731e8b0b086e",
+      "index": 48,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_nominal_kill_null_s20270410",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "3ec4eed4a8eda79f72a24bf9e1b1b03554c2573b8cc739d9e0733cf0508d7e40",
+      "index": 49,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.000185,
+        "kd_enterobactin_mol_m3": 2.4e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "nominal",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_nominal_kill_null_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270401",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "9708f19b203f5f9b6f26155167650ba08b05ed35373883beb242f9f6ae915690",
+      "index": 50,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270402",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "6d57a256973ba5109317cb04ccb98b0f535afb82ae99c350f2c250916988fcac",
+      "index": 51,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270403",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "034cdf56d1bbc92378a3534a4f9916e63e5dbb783bdc13969a42a52e6b1f9f36",
+      "index": 52,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270404",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "02b65d15b4a453a555a8e57ea3ba797f784e2b6fdfe5ff76b1e460f173531d83",
+      "index": 53,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270405",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "af0cfb230d8ce4e3f49537bfa870d8f7b9caa2e68b16a44694b47580e8c8a797",
+      "index": 54,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270406",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "529510653d3a6c601f834042cc654b01fd0691822ffbbd50a37c2b89138e6d84",
+      "index": 55,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270407",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "bf5b3645de8018833927d4a3a03d0a34b27dcd8b1cb3519d206b55607117495a",
+      "index": 56,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270408",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "61329ca357fc0dd39071ef22fbd40118dfe9f441a9001dfc97eec1c46fa4fa5e",
+      "index": 57,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270409",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "bdf52c3be426e4232059ba8d737df742635253dce4992f2bb7354f520dd45b73",
+      "index": 58,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_high_shield_colb_producer_s20270410",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "bfa0e517a3a96c60d6b8eb5c4b44981e34e448f4d20d5f2e64967d3297d3fb19",
+      "index": 59,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00023,
+        "kd_enterobactin_mol_m3": 1.6e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "high_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_high_shield_colb_producer_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270401",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "1272b175e5cbf2211b86a03b033ebd61a134ad96da85521671e8e089b0237b5d",
+      "index": 60,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270401.json",
+      "seed": 20270401,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270402",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "e0420d443e2eee5fd41d1e0a2e9053bdfcaa692dcab0c712757e646b31c726ef",
+      "index": 61,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270402.json",
+      "seed": 20270402,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270403",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "ed7b100f1372cb159b02955cd55d4ea4e729cf49bad0c743b7a2d1c75a6162fc",
+      "index": 62,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270403.json",
+      "seed": 20270403,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270404",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "ce26cb6fec64563ef6eeec2424b5a491b25bdf0be8752f6e9e744e7766629a19",
+      "index": 63,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270404.json",
+      "seed": 20270404,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270405",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "326e8939c961591d840c4a3365761b08d52316d4a909f6d5626b8787d31b857c",
+      "index": 64,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270405.json",
+      "seed": 20270405,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270406",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "bf39c79873c560ec71ae40a394129b4341e6bb2fc37c1bb2f5ab6597b4043c31",
+      "index": 65,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270406.json",
+      "seed": 20270406,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270407",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "47ab6297ccb4e03af8220caa2e619e86cd8050cff8bee5f2c12a01cabb9985b9",
+      "index": 66,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270407.json",
+      "seed": 20270407,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270408",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "3ec39d797e5da0da1294f2e1ac6606b60f49a2bdbd164d44e577196c0dd2d4e6",
+      "index": 67,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270408.json",
+      "seed": 20270408,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270409",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "6156f6f24ed6f5d89dad862a3328e98e9ca101ae029cb3072fa37b04465d1917",
+      "index": 68,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270409.json",
+      "seed": 20270409,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    },
+    {
+      "arm_id": "f1a_groupb_colb_low_shield_colb_producer_s20270410",
+      "benchmark_id": "GROUPB-COLB-SENSITIVITY",
+      "config_sha256": "b7121770239e95dcdb604481f5fa0b23ad3cd2f1cfaee1640b388749606d2396",
+      "index": 69,
+      "metadata": {
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "colicin_group": "B",
+        "excluded_positive_controls": [
+          "WS2A-ColB-FepA"
+        ],
+        "iron_conc_mol_m3": 1e-07,
+        "kd_colicinB_fepA_mol_m3": 0.00014,
+        "kd_enterobactin_mol_m3": 3.2e-05,
+        "kd_reference_pmid": "9268330",
+        "n_replicates_arm": 10,
+        "non_prophage_only": true,
+        "pending_wave_f0_lock": false,
+        "receptor": "FepA",
+        "sensitivity_bound": "low_shield",
+        "toxin": "ColB"
+      },
+      "relative_config_path": "f1a_groupb_part2/f1a_groupb_colb_low_shield_colb_producer_s20270410.json",
+      "seed": 20270410,
+      "tier": "tier1",
+      "treatment": "colb_producer"
+    }
+  ],
+  "benchmark_arm_counts": {
+    "GROUPB-COLB-SENSITIVITY": 40,
+    "GROUPB-COLIA": 20,
+    "TR-12": 10
+  },
+  "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+  "bio_dt_s": 15.0,
+  "bio_dt_values_s": [
+    15.0
+  ],
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "campaign": "cycle7_wave_f1_track_d",
+  "compute": {
+    "estimated_cpu_hours": 22.4,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "max_cpu_hours_per_sub_wave": 40.0,
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "max_arms_per_sub_wave": 150,
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f1_batch_manifest.v2",
+  "sub_wave": "F1a_groupb_part2",
+  "total_arms": 70,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "wave_f0_bio_dt_lock": {
+    "high_D": {
+      "bio_dt_s": 15.0,
+      "criterion": "D > 0.1 h^-1"
+    },
+    "low_D": {
+      "bio_dt_s": 60.0,
+      "criterion": "D <= 0.1 h^-1"
+    },
+    "schema_version": "wave_f0_bio_dt_lock.v1",
+    "selection_status": "locked_from_signed_27of27_wave_f0",
+    "source_pr": 613
+  }
+}

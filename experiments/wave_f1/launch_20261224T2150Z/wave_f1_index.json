@@ -1,0 +1,106 @@
+{
+  "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+  "bio_dt_s": null,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "max_arms_per_sub_wave": 150,
+  "max_cpu_hours_per_sub_wave": 40.0,
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f1_manifest_index.v2",
+  "sub_waves": {
+    "F1a_core_hetero": {
+      "benchmark_arm_counts": {
+        "HETERO60": 20
+      },
+      "bio_dt_values_s": [
+        15.0
+      ],
+      "estimated_cpu_hours": 6.4,
+      "manifest_file": "manifest_f1a_core_hetero.json",
+      "manifest_sha256": "76b06870cb50e24fbb6eaa1f091258284ae81dd11d6f1ca56f2bd65158066d63",
+      "total_arms": 20
+    },
+    "F1a_core_part1": {
+      "benchmark_arm_counts": {
+        "COL-01": 40
+      },
+      "bio_dt_values_s": [
+        15.0
+      ],
+      "estimated_cpu_hours": 38.4,
+      "manifest_file": "manifest_f1a_core_part1.json",
+      "manifest_sha256": "e052629e450617ba1dffc068cfef9156ce86e92321cf875fb484e011d54b2300",
+      "total_arms": 40
+    },
+    "F1a_core_part2": {
+      "benchmark_arm_counts": {
+        "COL-01": 40
+      },
+      "bio_dt_values_s": [
+        15.0
+      ],
+      "estimated_cpu_hours": 38.4,
+      "manifest_file": "manifest_f1a_core_part2.json",
+      "manifest_sha256": "9f52a2b2302ad0807c4c899172142a15d2d52bfc523a7eb232d429b27ce6e9b4",
+      "total_arms": 40
+    },
+    "F1a_groupb_part1": {
+      "benchmark_arm_counts": {
+        "TR-12": 80
+      },
+      "bio_dt_values_s": [
+        15.0,
+        60.0
+      ],
+      "estimated_cpu_hours": 20.8,
+      "manifest_file": "manifest_f1a_groupb_part1.json",
+      "manifest_sha256": "46499ec801010418a03ae6933b6f6ef6b67e51c7e54eff127281b103e49dce16",
+      "total_arms": 80
+    },
+    "F1a_groupb_part2": {
+      "benchmark_arm_counts": {
+        "GROUPB-COLB-SENSITIVITY": 40,
+        "GROUPB-COLIA": 20,
+        "TR-12": 10
+      },
+      "bio_dt_values_s": [
+        15.0
+      ],
+      "estimated_cpu_hours": 22.4,
+      "manifest_file": "manifest_f1a_groupb_part2.json",
+      "manifest_sha256": "a8a0a7ddaa18dc442b87c7a3a24af282cd5e13689f1fbd05dbd9089bd8bd85f6",
+      "total_arms": 70
+    },
+    "F1b": {
+      "benchmark_arm_counts": {
+        "COL-04": 120,
+        "COL-05": 10,
+        "COL-06": 20
+      },
+      "bio_dt_values_s": [
+        60.0
+      ],
+      "estimated_cpu_hours": 11.217,
+      "manifest_file": "manifest_f1b.json",
+      "manifest_sha256": "6841bfb731ccf1719c42a4ca571a9c70e211f05406a28f9fa5f5c8ec38548b7b",
+      "total_arms": 150
+    }
+  },
+  "total_arms": 400,
+  "wave_f0_bio_dt_lock": {
+    "high_D": {
+      "bio_dt_s": 15.0,
+      "criterion": "D > 0.1 h^-1"
+    },
+    "low_D": {
+      "bio_dt_s": 60.0,
+      "criterion": "D <= 0.1 h^-1"
+    },
+    "schema_version": "wave_f0_bio_dt_lock.v1",
+    "selection_status": "locked_from_signed_27of27_wave_f0",
+    "source_pr": 613
+  }
+}

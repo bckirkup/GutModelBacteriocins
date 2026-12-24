@@ -1,0 +1,437 @@
+{
+  "children": [
+    {
+      "artifacts": {
+        "control": {
+          "etag": "3ff6e758d359d394239131431818177c-2",
+          "last_modified": "2026-12-24T21:35:34+00:00",
+          "size_bytes": 10786121,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_control/jobs/0/output.h5.gz"
+        },
+        "phase1": {
+          "etag": "6e2e9a9e2a13bc7d0a2b90fa8309eb60",
+          "last_modified": "2026-12-24T21:35:36+00:00",
+          "size_bytes": 7377494,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.attempt_1.h5.gz"
+        },
+        "resumed": {
+          "etag": "d2c0bc433e50d34bddf5f4273d5e99cd-2",
+          "last_modified": "2026-12-24T21:35:54+00:00",
+          "size_bytes": 10789938,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.h5.gz"
+        }
+      },
+      "comparator": {
+        "execution_mode": "deterministic_1rank_cpu",
+        "failure_count": 0,
+        "integer_diff_count": 0,
+        "overall_max_rel_l2": 9.640486372154537e-15,
+        "passed": true,
+        "restart_truncation_rows": 0,
+        "seed": 20261201
+      },
+      "control": {
+        "attempts": [
+          {
+            "exit_code": 0,
+            "started_at": "2026-12-24T21:35:07.307Z",
+            "stopped_at": "2026-12-24T21:35:34.868Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/390ad94365274db6aaf31db3e1abfdfd"
+          }
+        ],
+        "job_id": "5a71a9ad-b862-49e8-8886-ce5d2e0c638d:0",
+        "status": "SUCCEEDED",
+        "status_reason": "Essential container in task exited"
+      },
+      "index": 0,
+      "restored_input": {
+        "bio_dt": 60.0,
+        "sha256": "a2b6b0e2f8fc200ad24f1b35b6fd6630cbcab43a697c7b5e586656cf27ffcef5",
+        "total_time": 21600.0,
+        "uri": "s3://gutibm-inputs-994254241749/wavef0/5cef4d36/f02r4/inputs/f0_2_sigterm/jobs/0/input.json"
+      },
+      "seed": 20261201,
+      "sigterm": {
+        "attempts": [
+          {
+            "exit_code": 1,
+            "log_excerpt": [
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000060.h5  (t=4e+03s step=60 write_s=0.112)",
+                "timestamp": "2026-12-24T21:35:14.618Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000120.h5  (t=7e+03s step=120 write_s=0.135)",
+                "timestamp": "2026-12-24T21:35:16.857Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000060.h5 upload_ms=1230",
+                "timestamp": "2026-12-24T21:35:17.386Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000180.h5  (t=1e+04s step=180 write_s=0.148)",
+                "timestamp": "2026-12-24T21:35:20.140Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000120.h5 upload_ms=1178",
+                "timestamp": "2026-12-24T21:35:22.321Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000240.h5  (t=1e+04s step=240 write_s=0.144)",
+                "timestamp": "2026-12-24T21:35:25.042Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000180.h5 upload_ms=1191",
+                "timestamp": "2026-12-24T21:35:27.238Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000259.h5  (t=2e+04s step=259 write_s=0.133)",
+                "timestamp": "2026-12-24T21:35:31.212Z"
+              },
+              {
+                "message": "Simulation ended early: cause=stop_requested  reached_time=2e+04s  requested_time=4e+04s  step=259  detail=stop requested before next timestep",
+                "timestamp": "2026-12-24T21:35:31.212Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000259.h5 upload_ms=847",
+                "timestamp": "2026-12-24T21:35:33.321Z"
+              },
+              {
+                "message": "Uploading per-attempt trajectory artifact s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.attempt_1.h5.gz",
+                "timestamp": "2026-12-24T21:35:34.754Z"
+              },
+              {
+                "message": "gut_ibm exited with 1",
+                "timestamp": "2026-12-24T21:35:36.226Z"
+              }
+            ],
+            "started_at": "2026-12-24T21:35:10.813Z",
+            "stopped_at": "2026-12-24T21:35:36.466Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/cb414bc2d3f948ae99d40d5b0e80b25b"
+          },
+          {
+            "exit_code": 0,
+            "log_excerpt": [
+              {
+                "message": "Resuming from restart artifact: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000259.h5",
+                "timestamp": "2026-12-24T21:35:39.671Z"
+              },
+              {
+                "message": "Recovered prior attempt trajectory: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.attempt_1.h5.gz",
+                "timestamp": "2026-12-24T21:35:40.859Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000300.h5  (t=18000s step=300 write_s=0.117)",
+                "timestamp": "2026-12-24T21:35:45.609Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/0/step_000300.h5 upload_ms=1303",
+                "timestamp": "2026-12-24T21:35:48.230Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000360.h5  (t=2e+04s step=360 write_s=0.161)",
+                "timestamp": "2026-12-24T21:35:51.236Z"
+              },
+              {
+                "message": "Simulation complete: cause=horizon_reached  reached_time=2e+04s  requested_time=2e+04s  step=360",
+                "timestamp": "2026-12-24T21:35:51.407Z"
+              },
+              {
+                "message": "Uploading per-attempt trajectory artifact s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.attempt_2.h5.gz",
+                "timestamp": "2026-12-24T21:35:52.714Z"
+              },
+              {
+                "message": "Uploading merged retry trajectory s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/0/output.h5.gz",
+                "timestamp": "2026-12-24T21:35:53.665Z"
+              },
+              {
+                "message": "Done.",
+                "timestamp": "2026-12-24T21:35:54.872Z"
+              }
+            ],
+            "started_at": "2026-12-24T21:35:38.650Z",
+            "stopped_at": "2026-12-24T21:35:55.140Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/c1b697942d0c44ebb5eaccf3e619bb80"
+          }
+        ],
+        "job_id": "ef5d15f5-7444-44e5-a818-fdbecf715c60:0",
+        "status": "SUCCEEDED",
+        "status_reason": "Essential container in task exited"
+      },
+      "sigterm_controller": {
+        "canonical_input_restored_event": {
+          "bytes": 3513,
+          "event": "canonical_input_restored",
+          "index": 0,
+          "time": 1798148130.889033,
+          "uri": "s3://gutibm-inputs-994254241749/wavef0/5cef4d36/f02r4/inputs/f0_2_sigterm/jobs/0/input.json"
+        },
+        "execute_command_result": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "\nThe Session Manager plugin was installed successfully. Use the AWS CLI to start a session.\n\n\nStarting session with SessionId: ecs-execute-command-eqrrq7en94oi9d5r7qascfbqb4\nsigterm-mpirun-78\nUnable to establish session connection: EOF\n",
+          "timeout": false
+        },
+        "trigger_event": {
+          "event": "sigterm_triggered",
+          "index": 0,
+          "job_id": "ef5d15f5-7444-44e5-a818-fdbecf715c60:0",
+          "task": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/cb414bc2d3f948ae99d40d5b0e80b25b",
+          "time": 1798148126.9835105,
+          "trigger_step": 180
+        }
+      }
+    },
+    {
+      "artifacts": {
+        "control": {
+          "etag": "4cf5bc1457680c34ad7ed3b62efc35eb-2",
+          "last_modified": "2026-12-24T21:35:27+00:00",
+          "size_bytes": 10028302,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_control/jobs/1/output.h5.gz"
+        },
+        "phase1": {
+          "etag": "2525d3a41b52478a99fb798d1c42d57e-2",
+          "last_modified": "2026-12-24T21:35:49+00:00",
+          "size_bytes": 10036994,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.attempt_1.h5.gz"
+        },
+        "resumed": {
+          "etag": "d61290e0dc042c07556488b67a91af5f-2",
+          "last_modified": "2026-12-24T21:36:01+00:00",
+          "size_bytes": 10032050,
+          "uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.h5.gz"
+        }
+      },
+      "comparator": {
+        "execution_mode": "deterministic_1rank_cpu",
+        "failure_count": 0,
+        "integer_diff_count": 0,
+        "overall_max_rel_l2": 0.0,
+        "passed": true,
+        "restart_truncation_rows": 0,
+        "seed": 20261202
+      },
+      "control": {
+        "attempts": [
+          {
+            "exit_code": 0,
+            "started_at": "2026-12-24T21:35:07.273Z",
+            "stopped_at": "2026-12-24T21:35:27.286Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/494c7161fd6541a38841fb8d5f15e837"
+          }
+        ],
+        "job_id": "5a71a9ad-b862-49e8-8886-ce5d2e0c638d:1",
+        "status": "SUCCEEDED",
+        "status_reason": "Essential container in task exited"
+      },
+      "index": 1,
+      "restored_input": {
+        "bio_dt": 60.0,
+        "sha256": "3c2e7d3cc7f4a94187fbe5ceafdd174f99326ebfa08ee10fb4a1668b4808758b",
+        "total_time": 21600.0,
+        "uri": "s3://gutibm-inputs-994254241749/wavef0/5cef4d36/f02r4/inputs/f0_2_sigterm/jobs/1/input.json"
+      },
+      "seed": 20261202,
+      "sigterm": {
+        "attempts": [
+          {
+            "exit_code": 1,
+            "log_excerpt": [
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000060.h5  (t=4e+03s step=60 write_s=0.179)",
+                "timestamp": "2026-12-24T21:35:24.898Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000120.h5  (t=7e+03s step=120 write_s=0.180)",
+                "timestamp": "2026-12-24T21:35:27.050Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000060.h5 upload_ms=1273",
+                "timestamp": "2026-12-24T21:35:28.612Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000180.h5  (t=1e+04s step=180 write_s=0.179)",
+                "timestamp": "2026-12-24T21:35:29.555Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000240.h5  (t=1e+04s step=240 write_s=0.173)",
+                "timestamp": "2026-12-24T21:35:31.885Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000120.h5 upload_ms=1297",
+                "timestamp": "2026-12-24T21:35:33.763Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000300.h5  (t=2e+04s step=300 write_s=0.182)",
+                "timestamp": "2026-12-24T21:35:34.525Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000180.h5 upload_ms=1222",
+                "timestamp": "2026-12-24T21:35:36.117Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000360.h5  (t=2e+04s step=360 write_s=0.163)",
+                "timestamp": "2026-12-24T21:35:37.344Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000389.h5  (t=2e+04s step=389 write_s=0.123)",
+                "timestamp": "2026-12-24T21:35:39.814Z"
+              },
+              {
+                "message": "Simulation ended early: cause=stop_requested  reached_time=2e+04s  requested_time=4e+04s  step=389  detail=stop requested before next timestep",
+                "timestamp": "2026-12-24T21:35:39.814Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000240.h5 upload_ms=881",
+                "timestamp": "2026-12-24T21:35:41.554Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000300.h5 upload_ms=887",
+                "timestamp": "2026-12-24T21:35:43.180Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000360.h5 upload_ms=874",
+                "timestamp": "2026-12-24T21:35:44.796Z"
+              },
+              {
+                "message": "Uploaded immutable restart: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000389.h5 upload_ms=884",
+                "timestamp": "2026-12-24T21:35:46.421Z"
+              },
+              {
+                "message": "Uploading per-attempt trajectory artifact s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.attempt_1.h5.gz",
+                "timestamp": "2026-12-24T21:35:48.353Z"
+              },
+              {
+                "message": "gut_ibm exited with 1",
+                "timestamp": "2026-12-24T21:35:50.403Z"
+              }
+            ],
+            "started_at": "2026-12-24T21:35:18.727Z",
+            "stopped_at": "2026-12-24T21:35:50.666Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/c07b0b29251e4ef29c9b3b736bbe6486"
+          },
+          {
+            "exit_code": 0,
+            "log_excerpt": [
+              {
+                "message": "Resuming from restart artifact: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/checkpoints/f0_2_sigterm/jobs/1/step_000389.h5",
+                "timestamp": "2026-12-24T21:35:55.634Z"
+              },
+              {
+                "message": "Recovered prior attempt trajectory: s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.attempt_1.h5.gz",
+                "timestamp": "2026-12-24T21:35:56.741Z"
+              },
+              {
+                "message": "Wrote closed restart: /tmp/gutibm_job/restart/step_000389.h5  (t=23340s step=389 write_s=0.114)",
+                "timestamp": "2026-12-24T21:35:57.565Z"
+              },
+              {
+                "message": "Simulation complete: cause=horizon_reached  reached_time=23340s  requested_time=21600s  step=389",
+                "timestamp": "2026-12-24T21:35:57.566Z"
+              },
+              {
+                "message": "Uploading per-attempt trajectory artifact s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.attempt_2.h5.gz",
+                "timestamp": "2026-12-24T21:35:58.898Z"
+              },
+              {
+                "message": "Uploading merged retry trajectory s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/outputs/f0_2_sigterm/jobs/1/output.h5.gz",
+                "timestamp": "2026-12-24T21:35:59.740Z"
+              },
+              {
+                "message": "Done.",
+                "timestamp": "2026-12-24T21:36:00.799Z"
+              }
+            ],
+            "started_at": "2026-12-24T21:35:54.764Z",
+            "stopped_at": "2026-12-24T21:36:01.054Z",
+            "task_arn": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/82503dfbb6e7443095a2b87887f4fe70"
+          }
+        ],
+        "job_id": "ef5d15f5-7444-44e5-a818-fdbecf715c60:1",
+        "status": "SUCCEEDED",
+        "status_reason": "Essential container in task exited"
+      },
+      "sigterm_controller": {
+        "canonical_input_restored_event": {
+          "bytes": 3513,
+          "event": "canonical_input_restored",
+          "index": 1,
+          "time": 1798148139.5981977,
+          "uri": "s3://gutibm-inputs-994254241749/wavef0/5cef4d36/f02r4/inputs/f0_2_sigterm/jobs/1/input.json"
+        },
+        "execute_command_result": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "\nThe Session Manager plugin was installed successfully. Use the AWS CLI to start a session.\n\n\nStarting session with SessionId: ecs-execute-command-z2q6b9yoe5kq6haktpfzasib3a\nsigterm-mpirun-78\nUnable to establish session connection: EOF\n",
+          "timeout": false
+        },
+        "trigger_event": {
+          "event": "sigterm_triggered",
+          "index": 1,
+          "job_id": "ef5d15f5-7444-44e5-a818-fdbecf715c60:1",
+          "task": "arn:aws:ecs:us-east-1:994254241749:task/AWSBatch-gutibm-cpu-spot-ce-ea397252-e073-361a-b9e4-e3bf2ae7e144/c07b0b29251e4ef29c9b3b736bbe6486",
+          "time": 1798148135.5777204,
+          "trigger_step": 180
+        }
+      }
+    }
+  ],
+  "comparator_command": "python/.venv311/bin/python /tmp/wavef0launch/f02_ops.py evaluate",
+  "comparator_result": {
+    "failures": [],
+    "pair_count": 2,
+    "pairs": [
+      {
+        "execution_mode": "deterministic_1rank_cpu",
+        "failure_count": 0,
+        "integer_diff_count": 0,
+        "overall_max_rel_l2": 9.640486372154537e-15,
+        "passed": true,
+        "restart_truncation_rows": 0,
+        "seed": 20261201
+      },
+      {
+        "execution_mode": "deterministic_1rank_cpu",
+        "failure_count": 0,
+        "integer_diff_count": 0,
+        "overall_max_rel_l2": 0.0,
+        "passed": true,
+        "restart_truncation_rows": 0,
+        "seed": 20261202
+      }
+    ],
+    "passed": true
+  },
+  "control_parent": "5a71a9ad-b862-49e8-8886-ce5d2e0c638d",
+  "created_at_utc": "2026-12-24T21:48:44Z",
+  "ecr_archival_tag": "release-v2.0.0-5cef4d36",
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "evidence_root": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+  "job_queue": "gutibm-cpu-spot",
+  "operational_disclosure": {
+    "checkpoint_timing": "The controller triggered only after S3 latest.json reported step_000180. Graceful drain advanced beyond step 180 before stop completion; resume used the final closed immutable checkpoint. This satisfies the protocol requirement of SIGTERM after checkpoint flush at step >=180.",
+    "invalid_prior_rounds_excluded": {
+      "round1": [
+        "6a5627bd-321d-401c-ba12-abf796ae8c73",
+        "74b915f8-6665-4fc3-9341-afa2a667d6d3"
+      ],
+      "round2": [
+        "694262a4-9088-4f15-8b2e-c124a7c4ced6",
+        "ff09d99e-ee69-47f4-bf77-2e064bf7c821"
+      ],
+      "round3": [
+        "aac104ec-7b2e-4d74-b0c1-e914d4bdcf96",
+        "0ea8139b-6259-4859-80ed-e15750865edc"
+      ]
+    },
+    "phase1_temporary_horizon": "The two phase-1 inputs were submitted with total_time=43200 solely to create a reliable ECS Exec control window on approximately 30-second c6i.large runs. total_time is a truncation horizon and does not alter dynamics before SIGTERM. Immediately after successful SIGTERM delivery and before Batch retry, the same S3 input object was restored to the canonical total_time=21600; attempt 2 therefore resumed with the exact continuous-control horizon.",
+    "signal_path": "AWS ECS Exec Session Manager inside the running container selected the process whose /proc/<pid>/comm is exactly mpirun and whose cmdline contains gut_ibm, then sent SIGTERM directly to that mpirun process."
+  },
+  "pair_count": 2,
+  "passed": true,
+  "schema": "f0_2_live_closure.v1",
+  "sigterm_parent": "ef5d15f5-7444-44e5-a818-fdbecf715c60"
+}

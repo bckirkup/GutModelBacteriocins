@@ -1,0 +1,481 @@
+{
+  "arms": [
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270201",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "f417a3446086f34c9f7791605dd2edce10d32f48b05c75faad160bee7dc43b23",
+      "index": 0,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270201.json",
+      "seed": 20270201,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270202",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "720fd2629e9ae78e80cc021596a833cce128b6b5bc74185d34ee597f3afe010c",
+      "index": 1,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270202.json",
+      "seed": 20270202,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270203",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "0b1aa88487d7ce26bce7043b5e9e14ec7ec65de6318c20f13e108de862c329ab",
+      "index": 2,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270203.json",
+      "seed": 20270203,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270204",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "446b5c068f6347c76df2df91ae914c10b289295ce48d9070606d993ca420e4fe",
+      "index": 3,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270204.json",
+      "seed": 20270204,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270205",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "aa6e87b90f1e3d3fdb4df268d47be67efd4d825c9db03cd22f58d23e9e399956",
+      "index": 4,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270205.json",
+      "seed": 20270205,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270206",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "1bf740c54abab3c77ca960669fb28ab70f39812a6f7f5f2ad3ea1fe539699a13",
+      "index": 5,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270206.json",
+      "seed": 20270206,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270207",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "2af194cc80e1373f7662f88685003f9508881c5114ee73b0803da5e1504e7baf",
+      "index": 6,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270207.json",
+      "seed": 20270207,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270208",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "fafb0243202af96196f906e2d258cecab26922b7296411a108d8b80a8348ec73",
+      "index": 7,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270208.json",
+      "seed": 20270208,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270209",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "ff12123e6a2b058817f3e7e18b58f55e6e3e9b7ebd0f7dbe306d0e79d4d9047b",
+      "index": 8,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270209.json",
+      "seed": 20270209,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270210",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "17996569511829ad89013e30bd3ecdca51963039786fae47ad569137706fe97b",
+      "index": 9,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_cole2_producer_s20270210.json",
+      "seed": 20270210,
+      "tier": "tier1",
+      "treatment": "cole2_producer"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270201",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "5c0bf7c4462b1d7d82e90ae71c32d9fdee3c68aa50cc2076ffcc6bbe07b6fe71",
+      "index": 10,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270201.json",
+      "seed": 20270201,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270202",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "02685eec273a4bfd23d594a6d0143437cf7e38edd5450650f5ebd2e326e0ef88",
+      "index": 11,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270202.json",
+      "seed": 20270202,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270203",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "3a49b51adf2797496ef0b00c88b62838b5ceeb38b537acd3a448bdaab89f1299",
+      "index": 12,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270203.json",
+      "seed": 20270203,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270204",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "0d7303b8d80f5406d729655948634d2af09489398908c115d1d5471a4779b9e9",
+      "index": 13,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270204.json",
+      "seed": 20270204,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270205",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "897d43e0f8b6b12d896db5c767359012a98dfbc2a76e455985f4a5fbaa21a69f",
+      "index": 14,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270205.json",
+      "seed": 20270205,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270206",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "f1a29d9ff4704431c01e8ac31883eb4eef4b7223e51f177429a07e97c0fdaf51",
+      "index": 15,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270206.json",
+      "seed": 20270206,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270207",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "431d4825d5e430a8b5e3f10db5eb79f595926f80be953e69f5b945d8611d7c58",
+      "index": 16,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270207.json",
+      "seed": 20270207,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270208",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "12856535dfab8b253c88cc29a802b0e0cb187e27885539c4b6372e947368e494",
+      "index": 17,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270208.json",
+      "seed": 20270208,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270209",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "040c4dda602538beeeef52afd0036a7dece4780b7790b71ca2c9c26f92d2bf1f",
+      "index": 18,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270209.json",
+      "seed": 20270209,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270210",
+      "benchmark_id": "HETERO60",
+      "config_sha256": "213695f36014b36a49ea2fb39394d6e8bef468af7c3701092f95ffec7fec837d",
+      "index": 19,
+      "metadata": {
+        "b12_conc_mol_m3": 1e-09,
+        "b12_label": "1pM",
+        "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+        "bio_dt_s": 15.0,
+        "calibration_role": "spatial_hetero_overlap",
+        "dilution_per_h": 0.4,
+        "n_replicates_arm": 10,
+        "pending_wave_f0_lock": false,
+        "sos_lysis_delay_mean_s": 3600.0
+      },
+      "relative_config_path": "f1a_core_hetero/f1a_hetero60_kill_null_s20270210.json",
+      "seed": 20270210,
+      "tier": "tier1",
+      "treatment": "kill_null"
+    }
+  ],
+  "benchmark_arm_counts": {
+    "HETERO60": 20
+  },
+  "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+  "bio_dt_s": 15.0,
+  "bio_dt_values_s": [
+    15.0
+  ],
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "campaign": "cycle7_wave_f1_track_d",
+  "compute": {
+    "estimated_cpu_hours": 6.4,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "max_cpu_hours_per_sub_wave": 40.0,
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "max_arms_per_sub_wave": 150,
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f1_batch_manifest.v2",
+  "sub_wave": "F1a_core_hetero",
+  "total_arms": 20,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "wave_f0_bio_dt_lock": {
+    "high_D": {
+      "bio_dt_s": 15.0,
+      "criterion": "D > 0.1 h^-1"
+    },
+    "low_D": {
+      "bio_dt_s": 60.0,
+      "criterion": "D <= 0.1 h^-1"
+    },
+    "schema_version": "wave_f0_bio_dt_lock.v1",
+    "selection_status": "locked_from_signed_27of27_wave_f0",
+    "source_pr": 613
+  }
+}
