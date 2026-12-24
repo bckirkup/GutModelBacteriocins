@@ -3610,6 +3610,14 @@
     "c6i_large_ondemand_usd_per_hour": 0.085,
     "ce_state_after": {
       "desiredvCpus": 0,
+      "maxvCpus": 0,
+      "minvCpus": 0,
+      "state": "DISABLED",
+      "status": "VALID",
+      "statusReason": "ComputeEnvironment Healthy"
+    },
+    "ce_state_after_devin_attempt": {
+      "desiredvCpus": 0,
       "maxvCpus": 8,
       "state": "ENABLED",
       "status": "VALID"
@@ -3645,6 +3653,12 @@
     },
     "jobs_run": 6,
     "jq_state_after": {
+      "priority": 10,
+      "state": "DISABLED",
+      "status": "VALID",
+      "statusReason": "JobQueue Healthy"
+    },
+    "jq_state_after_devin_attempt": {
       "state": "ENABLED",
       "status": "VALID"
     },
@@ -3710,6 +3724,32 @@
         "stopped_at_ms": 1798113618823
       }
     ],
+    "owner_teardown_confirmation": {
+      "actor": "Benjamin Kirkup",
+      "live_reverification": {
+        "compute_environment": {
+          "desiredvCpus": 0,
+          "maxvCpus": 0,
+          "minvCpus": 0,
+          "state": "DISABLED",
+          "status": "VALID",
+          "statusReason": "ComputeEnvironment Healthy"
+        },
+        "job_queue": {
+          "priority": 10,
+          "state": "DISABLED",
+          "status": "VALID",
+          "statusReason": "JobQueue Healthy"
+        },
+        "verified_at_utc": "2026-12-24T16:32:04Z"
+      },
+      "method": "owner-executed AWS Batch update-job-queue and update-compute-environment commands",
+      "owner_supplied_compute_environment_response": {
+        "computeEnvironmentArn": "arn:aws:batch:us-east-1:994254241749:compute-environment/gutibm-cpu-f03-ondemand-ce",
+        "computeEnvironmentName": "gutibm-cpu-f03-ondemand-ce"
+      }
+    },
+    "owner_teardown_confirmed_at_utc": "2026-12-24T16:32:04Z",
     "provisioned": true,
     "provisioned_by": "Benjamin via AWS CloudShell",
     "queue": "gutibm-cpu-f03-ondemand",
@@ -3724,6 +3764,8 @@
       }
     },
     "teardown_attempted_at_utc": "2026-12-24T12:14:16Z",
+    "teardown_chronology": "Devin's direct UpdateJobQueue/UpdateComputeEnvironment attempt at 2026-12-24T12:14:16Z was denied by IAM (exact AccessDeniedException messages retained in teardown_actions). Benjamin then executed the owner teardown command; live re-verification at 2026-12-24T16:32:04Z confirmed both queue and compute environment DISABLED with CE maxvCpus=0 and zero desired instances.",
+    "teardown_complete": true,
     "total_instance_hours": 206.7815
   },
   "f0_3_replacement_registry": {
