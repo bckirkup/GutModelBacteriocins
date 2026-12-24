@@ -165,6 +165,14 @@ def execution_metadata_failures(metadata: dict[str, Any], job_definition: str, b
     return failures
 
 
+def readout_valid_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        record
+        for record in records
+        if record.get("downloaded") and not record.get("execution_metadata_failures")
+    ]
+
+
 def flatten_record(
     *,
     sub_wave: str,
@@ -306,8 +314,9 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             record["execution_metadata_failures"] = meta_failures
             failures.extend(f"{record['arm_id']}: {failure}" for failure in meta_failures)
 
-    f1a_records = [r for r in all_records if str(r.get("sub_wave", "")).startswith("F1a") and r.get("downloaded")]
-    f1b_records = [r for r in all_records if str(r.get("sub_wave", "")) == "F1b" and r.get("downloaded")]
+    readout_valid = readout_valid_records(all_records)
+    f1a_records = [r for r in readout_valid if str(r.get("sub_wave", "")).startswith("F1a")]
+    f1b_records = [r for r in readout_valid if str(r.get("sub_wave", "")) == "F1b"]
     calibration_records = [
         r
         for r in f1a_records

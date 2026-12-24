@@ -1050,3 +1050,17 @@ def test_wave_f1_cached_output_requires_matching_batch_job_id(tmp_path: Path) ->
         "execution_metadata/batch_job_id='old-parent:0' != 'new-parent:0'"
     ]
     assert execution_metadata_failures(metadata, "gutibm-stage0-cpu-5cef4d36:2", "old-parent:0") == []
+
+
+def test_wave_f1_readout_indexes_exclude_execution_metadata_mismatch() -> None:
+    from wave_f1.collect_cpu_spot import readout_valid_records
+
+    valid = {"arm_id": "valid", "downloaded": True}
+    wrong_job = {
+        "arm_id": "wrong-job",
+        "downloaded": True,
+        "execution_metadata_failures": ["execution_metadata/batch_job_id='old:0' != 'new:0'"],
+    }
+    missing = {"arm_id": "missing", "downloaded": False}
+
+    assert readout_valid_records([valid, wrong_job, missing]) == [valid]
