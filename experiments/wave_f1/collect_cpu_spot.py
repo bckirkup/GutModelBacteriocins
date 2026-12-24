@@ -141,7 +141,13 @@ def read_execution_metadata(h5_path: Path) -> dict[str, Any]:
         return {"metadata_error": f"{type(exc).__name__}: {exc}"}
 
 
-def execution_metadata_failures(metadata: dict[str, Any], job_definition: str) -> list[str]:
+def cached_output_matches_job(h5_path: Path, batch_job_id: str) -> bool:
+    if not h5_path.is_file() or h5_path.stat().st_size <= 0:
+        return False
+    return read_execution_metadata(h5_path).get("batch_job_id") == batch_job_id
+
+
+def execution_metadata_failures(metadata: dict[str, Any], job_definition: str, batch_job_id: str) -> list[str]:
     failures: list[str] = []
     expected = {
         "backend": "host",
@@ -151,6 +157,7 @@ def execution_metadata_failures(metadata: dict[str, Any], job_definition: str) -
         "mpi_ranks": "1",
         "hardware_queue": EXPECTED_QUEUE,
         "job_definition": job_definition,
+        "batch_job_id": batch_job_id,
     }
     for key, want in expected.items():
         if metadata.get(key) != want:
@@ -238,12 +245,18 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
         for arm, job, output_uri, output_head in rows:
             h5_path = output_dir / "h5" / sub_wave.lower() / f"{int(arm['index']):03d}_{arm['arm_id']}.h5"
             output_ready = bool(output_head) and job.get("status") == "SUCCEEDED"
-            already_local = output_ready and h5_path.is_file() and h5_path.stat().st_size > 0
+            local_present = output_ready and h5_path.is_file() and h5_path.stat().st_size > 0
+            cached_job_matches = local_present and cached_output_matches_job(h5_path, str(job.get("jobId")))
+            already_local = cached_job_matches
             should_download = output_ready and not already_local and not args.status_only
             download = (
                 {"downloaded": True, "h5_path": str(h5_path), "cached_local": True}
                 if already_local
-                else {"downloaded": False, "h5_path": str(h5_path) if should_download else None}
+                else {
+                    "downloaded": False,
+                    "h5_path": str(h5_path) if should_download else None,
+                    "replaced_stale_cache": local_present and not cached_job_matches,
+                }
             )
             record = flatten_record(
                 sub_wave=sub_wave,
@@ -284,7 +297,11 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             continue
         metadata = read_execution_metadata(Path(str(record["h5_path"])))
         record["execution_metadata"] = metadata
-        meta_failures = execution_metadata_failures(metadata, str(launch["sub_waves"][0]["job_definition"]))
+        meta_failures = execution_metadata_failures(
+            metadata,
+            str(launch["sub_waves"][0]["job_definition"]),
+            str(record["batch_job_id"]),
+        )
         if meta_failures:
             record["execution_metadata_failures"] = meta_failures
             failures.extend(f"{record['arm_id']}: {failure}" for failure in meta_failures)

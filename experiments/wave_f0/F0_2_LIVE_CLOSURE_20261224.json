@@ -409,10 +409,16 @@
   "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
   "evidence_root": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r4/",
   "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "gate_validity": "invalid_superseded",
+  "invalidation": {
+    "invalid_seed": 20261202,
+    "reason": "seed 20261202 resumed from checkpoint step_000389 at t=23340 s, already beyond the canonical 21600 s horizon; attempt 2 ran zero post-restart simulation steps, so restart parity was not exercised for that seed",
+    "valid_seed": 20261201
+  },
   "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
   "job_queue": "gutibm-cpu-spot",
   "operational_disclosure": {
-    "checkpoint_timing": "The controller triggered only after S3 latest.json reported step_000180. Graceful drain advanced beyond step 180 before stop completion; resume used the final closed immutable checkpoint. This satisfies the protocol requirement of SIGTERM after checkpoint flush at step >=180.",
+    "checkpoint_timing": "The controller triggered only after S3 evidence of a step>=180 closed checkpoint. Graceful drain advanced beyond the trigger checkpoint before stop completion. Seed 20261201 remained inside the canonical horizon, but seed 20261202 overshot to step 389/23340 s and therefore ran zero post-restart simulation steps; the round is invalid and superseded by round 5.",
     "invalid_prior_rounds_excluded": {
       "round1": [
         "6a5627bd-321d-401c-ba12-abf796ae8c73",
@@ -431,7 +437,8 @@
     "signal_path": "AWS ECS Exec Session Manager inside the running container selected the process whose /proc/<pid>/comm is exactly mpirun and whose cmdline contains gut_ibm, then sent SIGTERM directly to that mpirun process."
   },
   "pair_count": 2,
-  "passed": true,
+  "passed": false,
   "schema": "f0_2_live_closure.v1",
-  "sigterm_parent": "ef5d15f5-7444-44e5-a818-fdbecf715c60"
+  "sigterm_parent": "ef5d15f5-7444-44e5-a818-fdbecf715c60",
+  "superseded_by": "experiments/wave_f0/F0_2_LIVE_CLOSURE_ROUND5_20261224.json"
 }

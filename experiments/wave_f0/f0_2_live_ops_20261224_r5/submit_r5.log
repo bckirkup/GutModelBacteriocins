@@ -1,0 +1,12 @@
+{
+  "control_parent": "0ad0d24d-35b4-48ab-8516-19c5a8340ab0",
+  "sigterm_parent": "727c0492-d72d-4e30-b40f-c1fab4e20143",
+  "control_children": [
+    "0ad0d24d-35b4-48ab-8516-19c5a8340ab0:0",
+    "0ad0d24d-35b4-48ab-8516-19c5a8340ab0:1"
+  ],
+  "sigterm_children": [
+    "727c0492-d72d-4e30-b40f-c1fab4e20143:0",
+    "727c0492-d72d-4e30-b40f-c1fab4e20143:1"
+  ]
+}

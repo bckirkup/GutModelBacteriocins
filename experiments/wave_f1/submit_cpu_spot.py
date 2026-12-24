@@ -80,6 +80,13 @@ def put_text(s3: Any, uri: str, text: str) -> None:
     s3.put_object(Bucket=bucket, Key=key, Body=text.encode("utf-8"))
 
 
+def assert_s3_prefix_empty(s3: Any, prefix: str, label: str) -> None:
+    bucket, key = parse_s3_prefix(prefix)
+    response = s3.list_objects_v2(Bucket=bucket, Prefix=f"{key}/", MaxKeys=1)
+    if response.get("KeyCount", 0):
+        raise ValueError(f"{label} already contains objects; refusing to reuse launch paths: {prefix}")
+
+
 def validate_cpu_queue(batch: Any) -> dict[str, Any]:
     queues = batch.describe_job_queues(jobQueues=[QUEUE]).get("jobQueues", [])
     if len(queues) != 1:
@@ -193,6 +200,10 @@ def submit_sub_wave(
     input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
     checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{root}/checkpoints"
+    if not dry_run:
+        assert_s3_prefix_empty(s3, input_prefix, f"{sub_wave} input prefix")
+        assert_s3_prefix_empty(s3, output_prefix, f"{sub_wave} output prefix")
+        assert_s3_prefix_empty(s3, checkpoint_prefix, f"{sub_wave} checkpoint prefix")
     input_hashes: dict[str, str] = {}
     arm_ids: list[str] = []
 
