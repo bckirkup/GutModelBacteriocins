@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -119,9 +120,11 @@ def gunzip_file(source: Path, target: Path) -> None:
 def download_output(s3: Any, uri: str, h5_path: Path) -> dict[str, Any]:
     bucket, key = parse_s3_uri(uri)
     gz_path = h5_path.with_suffix(h5_path.suffix + ".gz")
+    tmp_h5_path = h5_path.with_suffix(h5_path.suffix + ".tmp")
     h5_path.parent.mkdir(parents=True, exist_ok=True)
     s3.download_file(bucket, key, str(gz_path))
-    gunzip_file(gz_path, h5_path)
+    gunzip_file(gz_path, tmp_h5_path)
+    os.replace(tmp_h5_path, h5_path)
     gz_path.unlink()
     return {"h5_path": str(h5_path), "downloaded": True}
 
