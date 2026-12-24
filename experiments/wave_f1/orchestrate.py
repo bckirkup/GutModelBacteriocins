@@ -94,7 +94,7 @@ def _build_parser() -> argparse.ArgumentParser:
     val.add_argument(
         "--require-signed-bio-dt",
         action="store_true",
-        help="Reject manifests still carrying pending_wave_f0_lock=True",
+        help="Reject pending or explicit-override bio_dt manifests instead of the signed regime lock",
     )
 
     refit = sub.add_parser("refit-t-unit", help="Run post-F1a T_unit_patch bootstrap calibration")

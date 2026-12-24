@@ -445,6 +445,11 @@ def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: 
     with pytest.raises(ValueError, match="pending_wave_f0_lock"):
         validate_f1_prelaunch(pending_manifest, skip_aws=True, allow_pending_wave_f0_lock=False)
 
+    # Explicit scalar overrides are sensitivity audits, not the signed launch policy.
+    override_manifest, _ = build_sub_wave_manifest("F1a_core_part1", bio_dt_s=15.0, skip_aws=True)
+    with pytest.raises(ValueError, match="explicit override"):
+        validate_f1_prelaunch(override_manifest, skip_aws=True, allow_pending_wave_f0_lock=False)
+
     # Excluded WS2A-ColB-FepA positive control rejected
     bad_ctrl = json.loads(json.dumps(manifest))
     bad_ctrl["arms"][0]["benchmark_id"] = "WS2A-ColB-FepA"
@@ -470,7 +475,6 @@ def test_prelaunch_rejects_ceiling_biosafety_excluded_and_quarantined(tmp_path: 
 def test_prelaunch_ecr_guard_rejections_and_archival_acceptance() -> None:
     base_manifest, _ = build_sub_wave_manifest(
         "F1a_core_part1",
-        wave_f0_signed_bio_dt=60.0,
         skip_aws=True,
     )
 
@@ -842,7 +846,6 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
     out_dir = tmp_path / "wave_f1_gen"
     summary = write_wave_f1_manifests(
         out_dir,
-        wave_f0_signed_bio_dt=60.0,
         image=VALID_ECR_IMAGE,
         skip_aws=True,
         upstream_git_sha="00baef790c051924de9c59c23caa7e506bdbb375",

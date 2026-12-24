@@ -266,10 +266,15 @@ def validate_f1_prelaunch(
         )
 
     pending_lock = bool(manifest.get("pending_wave_f0_lock", True))
-    if pending_lock and not allow_pending_wave_f0_lock:
-        raise ValueError(
-            "Manifest has pending_wave_f0_lock=True; use the signed PR #613 regime lock before launch"
-        )
+    if not allow_pending_wave_f0_lock:
+        if pending_lock:
+            raise ValueError(
+                "Manifest has pending_wave_f0_lock=True; use the signed PR #613 regime lock before launch"
+            )
+        if policy != "wave_f0_regime_stratified_lock.v1":
+            raise ValueError(
+                f"Manifest bio_dt_policy={policy!r} is an explicit override, not the signed PR #613 regime lock"
+            )
 
     assert_no_quarantined_constants(
         json.dumps(manifest, sort_keys=True),

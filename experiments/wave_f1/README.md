@@ -37,7 +37,7 @@ The split changes only submission boundaries. Arm IDs, seeds, benchmark specific
 
 ## Go / No-Go exit criteria
 
-1. **Prelaunch (`validate_f1_prelaunch`):** `total_arms <= 150`, `estimated_cpu_hours <= 40.0`, exact `biosafety_scope_boundaries`, per-arm `bio_dt` equal to the signed regime lock (or a deliberately recorded scalar override), `validate_campaign_numerics()` and `validate_locked_physics_pins()` on 100% of arm JSONs, and `ecr_guard.verify_archival_ecr_image()` on non-`--skip-aws` launches.
+1. **Prelaunch (`validate_f1_prelaunch`):** `total_arms <= 150`, `estimated_cpu_hours <= 40.0`, exact `biosafety_scope_boundaries`, per-arm `bio_dt` equal to the signed regime lock (or a deliberately recorded scalar override when `--require-signed-bio-dt` is not enforced), `validate_campaign_numerics()` and `validate_locked_physics_pins()` on 100% of arm JSONs, and `ecr_guard.verify_archival_ecr_image()` on non-`--skip-aws` launches.
 2. **Conservation & completion (`evaluate_f1a` / `evaluate_f1b`):** 100% of arms pass `validate_hdf5_species_conservation()` (`clip/flux <= 1e-4`, `0` negative O₂ excursions) and terminate with `termination_reason_code == 0` (`horizon_reached`).
 3. **`T_unit_patch` recalibration (`t_unit_patch_refit.py`):** emits `t_unit_recalibration_status = "CALIBRATED_POST_WAVE_F1"` only when `n_arms >= 6`, `B >= 2,000` seeded bootstrap resamples give `ci95_ratio <= 1.5`, `btub_log_rmse <= 0.15`, and 100% arm conservation/completion hold; otherwise fails closed with `"REJECTED_GATE_FAILED"`.
 
