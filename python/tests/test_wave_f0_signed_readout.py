@@ -48,6 +48,19 @@ def test_signed_pr613_f0_3_regime_lock_and_carbon_convergence() -> None:
     assert high_d["60"]["admissible"] is False
 
 
+def test_signed_pr613_f0_3_rejects_duplicated_incomplete_seed_matrix() -> None:
+    payload = _diagnostics()
+    arms = list(payload["f0_3_enriched_diagnostics"]["arms"])
+    arms[0] = dict(arms[1])
+    payload["f0_3_enriched_diagnostics"]["arms"] = arms
+
+    result = evaluate_f0_3_signed_diagnostics(payload)
+
+    assert result["passed"] is False
+    assert any("duplicate F0-3 arm cell" in f for f in result["failures"])
+    assert any("missing paired seeds" in f or "distinct paired seeds" in f for f in result["failures"])
+
+
 def test_signed_pr613_f0_3_fails_closed_when_interval_funding_is_unprovable() -> None:
     payload = _diagnostics()
     rationing = payload["f0_3_enriched_diagnostics"]["arms"][0]["rationing_0_72h"]

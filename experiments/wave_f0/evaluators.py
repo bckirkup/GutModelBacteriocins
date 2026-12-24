@@ -36,6 +36,9 @@ F0_1_GPU_PARITY_REL_L2_MAX = 1.0e-12
 F0_1_DTN_RATIO_FLAG_THRESHOLD = 1.20
 F0_3_DRIFT_MAX = 0.05
 F0_3_PAIRED_P_MIN = 0.05
+F0_3_EXPECTED_DILUTION_COUNT = 3
+F0_3_EXPECTED_SEED_COUNT = 3
+F0_3_REQUIRED_BIO_DT_S = (5.0, 15.0, 60.0)
 F0_3_NONCARBON_MIN_FUNDING_SCALE = 0.99
 CARBON_DELIVERED_DRIFT_MAX = 0.02
 CARBON_REFERENCE_RATIONED_FRAC_MAX = 0.15
@@ -852,6 +855,39 @@ def _regime_lock_for_dilution(lock_schema: dict[str, Any], d_val: float) -> floa
     return float(lock_schema[F0_3_SINGLE_LOCK_SELECTION]["locked_bio_dt_s"])
 
 
+def _append_f0_3_matrix_failures(arm_rows: list[dict[str, Any]], failures: list[str]) -> None:
+    """Require the canonical complete dilution x bio_dt x seed matrix without duplicates."""
+    seen: set[tuple[float, float, int]] = set()
+    duplicated: set[tuple[float, float, int]] = set()
+    seeds_by_d_dt: dict[float, dict[float, set[int]]] = {}
+    for row in arm_rows:
+        key = (float(row["dilution_per_h"]), float(row["bio_dt_s"]), int(row["seed"]))
+        if key in seen:
+            duplicated.add(key)
+        seen.add(key)
+        seeds_by_d_dt.setdefault(key[0], {}).setdefault(key[1], set()).add(key[2])
+
+    for d_val, dt_val, seed in sorted(duplicated):
+        failures.append(f"duplicate F0-3 arm cell D={d_val} bio_dt={dt_val}s seed={seed}")
+
+    if len(seeds_by_d_dt) != F0_3_EXPECTED_DILUTION_COUNT:
+        failures.append(
+            f"expected {F0_3_EXPECTED_DILUTION_COUNT} F0-3 dilution regimes, got {len(seeds_by_d_dt)}"
+        )
+
+    for d_val, by_dt in sorted(seeds_by_d_dt.items()):
+        seed_union = set().union(*by_dt.values()) if by_dt else set()
+        if len(seed_union) != F0_3_EXPECTED_SEED_COUNT:
+            failures.append(
+                f"D={d_val}: expected {F0_3_EXPECTED_SEED_COUNT} distinct paired seeds, "
+                f"got {len(seed_union)}"
+            )
+        for dt_val in F0_3_REQUIRED_BIO_DT_S:
+            missing = sorted(seed_union - by_dt.get(dt_val, set()))
+            if missing:
+                failures.append(f"D={d_val} bio_dt={dt_val}s missing paired seeds {missing}")
+
+
 def _append_f0_3_arm_failures(arm_rows: list[dict[str, Any]], failures: list[str]) -> None:
     for row in arm_rows:
         if row["failures"]:
@@ -1024,6 +1060,7 @@ def _evaluate_f0_3_rows(
     if len(arm_rows) != expected_total_arms:
         failures.append(f"expected {expected_total_arms} runs, got {len(arm_rows)}")
 
+    _append_f0_3_matrix_failures(arm_rows, failures)
     _append_f0_3_arm_failures(arm_rows, failures)
     cell_stats = _aggregate_f0_3_cells(arm_rows)
     dilutions = sorted({key[0] for key in cell_stats})
