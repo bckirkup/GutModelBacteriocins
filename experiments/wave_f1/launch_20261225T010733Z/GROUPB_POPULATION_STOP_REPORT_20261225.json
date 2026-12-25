@@ -2189,7 +2189,7 @@
     "valid_arm_count": 340
   },
   "created_by": "Devin session cf1d16d222ed42c3ab92df0a621d5a21",
-  "diagnostic_package": "experiments/wave_f1/launch_20261225T010733Z/population_stop_diagnostic/WAVE_F1_COLLECTION.json",
+  "diagnostic_package": "experiments/wave_f1/launch_20261225T010733Z/readout/WAVE_F1_COLLECTION.json",
   "dominant_failure": {
     "affected_indices": [
       10,
@@ -2545,5 +2545,5 @@
   ],
   "raw_hdf5_committed": false,
   "schema": "wave_f1_groupb_population_stop_report.v1",
-  "sha256_manifest": "experiments/wave_f1/launch_20261225T010733Z/population_stop_diagnostic/WAVE_F1_OUTPUT_SHA256_MANIFEST.json"
+  "sha256_manifest": "experiments/wave_f1/launch_20261225T010733Z/readout/WAVE_F1_OUTPUT_SHA256_MANIFEST.json"
 }
