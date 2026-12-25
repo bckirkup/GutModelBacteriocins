@@ -1084,3 +1084,22 @@ def test_wave_f1_collection_runtime_inventory() -> None:
     assert inventory["runtime_hours_total"] == pytest.approx(3.0)
     assert inventory["runtime_hours_mean"] == pytest.approx(1.5)
     assert inventory["runtime_hours_max"] == pytest.approx(2.0)
+
+
+def test_wave_f1_spot_cost_estimate_uses_live_or_fallback_quote() -> None:
+    from wave_f1.collect_cpu_spot import (
+        FALLBACK_SPOT_USD_PER_HOUR,
+        spot_cost_estimate,
+        spot_price_quote,
+    )
+
+    live_quote = spot_price_quote(lambda _instance_type: 0.02)
+    assert live_quote["live_price_available"] is True
+    live_cost = spot_cost_estimate(3.0, live_quote)
+    assert live_cost["estimated_spot_cost_usd"] == pytest.approx(0.06)
+
+    fallback_quote = spot_price_quote(lambda _instance_type: None)
+    assert fallback_quote["live_price_available"] is False
+    assert fallback_quote["usd_per_instance_hour"] == pytest.approx(FALLBACK_SPOT_USD_PER_HOUR)
+    fallback_cost = spot_cost_estimate(2.0, fallback_quote)
+    assert fallback_cost["estimated_spot_cost_usd"] == pytest.approx(0.068)

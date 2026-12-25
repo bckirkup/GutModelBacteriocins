@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,6 +24,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from gut_ibm_tools.aws_batch_estimate import fetch_live_spot_price
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
@@ -34,6 +36,8 @@ from wave_f1.evaluators import inspect_arm_hdf5
 REGION = "us-east-1"
 EXPECTED_QUEUE = "gutibm-cpu-spot"
 STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
+SPOT_INSTANCE_TYPE = "c6i.large"
+FALLBACK_SPOT_USD_PER_HOUR = 0.034
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -137,6 +141,33 @@ def runtime_inventory(records: list[dict[str, Any]]) -> dict[str, Any]:
         "runtime_hours_total": sum(run_ms) / 3_600_000.0,
         "runtime_hours_mean": (sum(run_ms) / len(run_ms)) / 3_600_000.0,
         "runtime_hours_max": max(run_ms) / 3_600_000.0,
+    }
+
+
+def spot_price_quote(price_lookup: Callable[[str], float | None] | None = None) -> dict[str, Any]:
+    lookup = price_lookup or (
+        lambda instance_type: fetch_live_spot_price(instance_type, region=REGION)
+    )
+    live_price = lookup(SPOT_INSTANCE_TYPE)
+    if live_price is None:
+        return {
+            "instance_type": SPOT_INSTANCE_TYPE,
+            "usd_per_instance_hour": FALLBACK_SPOT_USD_PER_HOUR,
+            "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+            "live_price_available": False,
+        }
+    return {
+        "instance_type": SPOT_INSTANCE_TYPE,
+        "usd_per_instance_hour": float(live_price),
+        "cost_basis": "latest Spot quote times measured Batch child wall-hours; final invoice can differ",
+        "live_price_available": True,
+    }
+
+
+def spot_cost_estimate(runtime_hours: float, quote: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "estimated_spot_cost_usd": runtime_hours * float(quote["usd_per_instance_hour"]),
+        "spot_price": quote,
     }
 
 
@@ -323,6 +354,12 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             "checkpoints": s3_prefix_inventory(s3, str(sub_record["checkpoint_prefix"])),
         }
 
+    quote = spot_price_quote()
+    for summary in sub_wave_summaries.values():
+        summary["spot_cost"] = spot_cost_estimate(
+            float(summary["runtime"].get("runtime_hours_total", 0.0)), quote
+        )
+
     if downloads and not args.status_only:
         with ThreadPoolExecutor(max_workers=max(1, int(args.download_workers))) as pool:
             future_map = {
@@ -381,6 +418,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
         "complete": complete,
         "status_only": bool(args.status_only),
         "runtime": runtime_inventory(all_records),
+        "spot_cost": spot_cost_estimate(float(runtime_inventory(all_records).get("runtime_hours_total", 0.0)), quote),
         "checkpoint_bytes_total": checkpoint_bytes_total,
         "checkpoint_gib_total": checkpoint_bytes_total / (1024**3),
         "wrong_job_mismatch_count": wrong_job_mismatch_count,
@@ -405,6 +443,8 @@ def main(argv: list[str] | None = None) -> int:
         "failure_count": len(collection["failures"]),
         "elapsed_s": round(time.time() - started, 3),
         "runtime": collection["runtime"],
+        "estimated_spot_cost_usd": collection["spot_cost"]["estimated_spot_cost_usd"],
+        "spot_cost_basis": collection["spot_cost"]["spot_price"]["cost_basis"],
         "checkpoint_gib_total": collection["checkpoint_gib_total"],
         "wrong_job_mismatch_count": collection["wrong_job_mismatch_count"],
         "readout_valid_arm_count": collection["readout_valid_arm_count"],
