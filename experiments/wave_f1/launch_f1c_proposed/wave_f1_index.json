@@ -1,0 +1,57 @@
+{
+  "bio_dt_policy": "wave_f0_regime_stratified_lock.v1",
+  "bio_dt_s": null,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "max_arms_per_sub_wave": 150,
+  "max_cpu_hours_per_sub_wave": 40.0,
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f1_manifest_index.v2",
+  "sub_waves": {
+    "F1c_cal_btub": {
+      "benchmark_arm_counts": {
+        "F1C-CAL-BTUB": 40
+      },
+      "bio_dt_values_s": [
+        15.0
+      ],
+      "estimated_cpu_hours": 41.204,
+      "manifest_file": "manifest_f1c_cal_btub.json",
+      "manifest_sha256": "434cc18d622b072de49d8f008e81c14500245131ddc5686a312562c613bedef9",
+      "max_cpu_hours_per_sub_wave": 45.0,
+      "total_arms": 40
+    },
+    "F1c_clean_kill_null": {
+      "benchmark_arm_counts": {
+        "COL-01": 40,
+        "COL-04": 60
+      },
+      "bio_dt_values_s": [
+        15.0,
+        60.0
+      ],
+      "estimated_cpu_hours": 58.512,
+      "manifest_file": "manifest_f1c_clean_kill_null.json",
+      "manifest_sha256": "5c3c88b7dd6d3ea5de3f3fe9cfec2659c8a77b7cf48d2dea112f8b09756fcad5",
+      "max_cpu_hours_per_sub_wave": 60.0,
+      "total_arms": 100
+    }
+  },
+  "total_arms": 140,
+  "wave_f0_bio_dt_lock": {
+    "high_D": {
+      "bio_dt_s": 15.0,
+      "criterion": "D > 0.1 h^-1"
+    },
+    "low_D": {
+      "bio_dt_s": 60.0,
+      "criterion": "D <= 0.1 h^-1"
+    },
+    "schema_version": "wave_f0_bio_dt_lock.v1",
+    "selection_status": "locked_from_signed_27of27_wave_f0",
+    "source_pr": 613
+  }
+}

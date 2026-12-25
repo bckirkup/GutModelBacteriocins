@@ -10,8 +10,21 @@ WAVE_F1_SUB_WAVES: tuple[str, ...] = (
     "F1a_groupb_part2",
     "F1b",
 )
+WAVE_F1C_SUB_WAVES: tuple[str, ...] = (
+    "F1c_cal_btub",
+    "F1c_clean_kill_null",
+)
 MAX_ARMS_PER_SUB_WAVE: int = 150
 MAX_CPU_HOURS_PER_SUB_WAVE: float = 40.0
+SUB_WAVE_CPU_HOUR_CEILINGS: dict[str, float] = {
+    "F1c_cal_btub": 45.0,
+    "F1c_clean_kill_null": 60.0,
+}
+
+
+def cpu_hour_ceiling_for_sub_wave(sub_wave: str) -> float:
+    """Return the bounded CPU-hour ceiling authorized for one sub-wave."""
+    return float(SUB_WAVE_CPU_HOUR_CEILINGS.get(sub_wave, MAX_CPU_HOURS_PER_SUB_WAVE))
 ALLOWED_BIO_DT_S: tuple[float, ...] = (60.0, 15.0, 5.0)
 DEFAULT_BIO_DT_S: float | None = None
 
@@ -53,6 +66,9 @@ __all__ = [
     "MAX_ARMS_PER_SUB_WAVE",
     "MAX_CPU_HOURS_PER_SUB_WAVE",
     "SIGNED_WAVE_F0_BIO_DT_POLICY",
+    "SUB_WAVE_CPU_HOUR_CEILINGS",
     "WAVE_F0_BIO_DT_LOCK",
+    "WAVE_F1C_SUB_WAVES",
     "WAVE_F1_SUB_WAVES",
+    "cpu_hour_ceiling_for_sub_wave",
 ]

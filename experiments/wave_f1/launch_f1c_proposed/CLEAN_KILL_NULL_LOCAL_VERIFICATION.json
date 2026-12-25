@@ -1,0 +1,70 @@
+{
+  "b12_label": "1uM",
+  "count_scale": 0.1,
+  "failures": [],
+  "fast_truncated_horizon_s": 3600.0,
+  "full_campaign_pulse_time_s": 28800.0,
+  "passed": true,
+  "pulse_time_s": 1800.0,
+  "rows": {
+    "cole2_producer": {
+      "colicin_kills": 0.0,
+      "h5_path": "experiments/wave_f1/collect_work/f1c_local_verification/cole2_producer_20270101.h5",
+      "input_json": "experiments/wave_f1/collect_work/f1c_local_verification/cole2_producer_20270101.input.json",
+      "n_by_type": [
+        0,
+        469,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "resolved_kill_rate_colicin": 0.001,
+      "returncode": 0,
+      "step": 240,
+      "termination_reason_code": 0,
+      "termination_time_s": 3600.0,
+      "time_s": 3600.0,
+      "wall_time_s": 129.05
+    },
+    "contrast": {
+      "kill_null_invader_type2_final": 0.0,
+      "kill_null_resident_type1_final": 469.0,
+      "producer_invader_type2_final": 0.0,
+      "producer_minus_null_log10_decades": 0.0,
+      "producer_resident_type1_final": 469.0
+    },
+    "kill_null": {
+      "colicin_kills": 0.0,
+      "h5_path": "experiments/wave_f1/collect_work/f1c_local_verification/kill_null_20270101.h5",
+      "input_json": "experiments/wave_f1/collect_work/f1c_local_verification/kill_null_20270101.input.json",
+      "n_by_type": [
+        0,
+        469,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "resolved_kill_rate_colicin": 0.0,
+      "returncode": 0,
+      "step": 240,
+      "termination_reason_code": 0,
+      "termination_time_s": 3600.0,
+      "time_s": 3600.0,
+      "wall_time_s": 124.743
+    },
+    "trajectory_parity": {
+      "first_divergence": null,
+      "kill_null_summary_points": 13,
+      "n_by_type_series_identical": true,
+      "producer_summary_points": 13
+    }
+  },
+  "schema": "wave_f1c_clean_kill_null_local_verification.v1",
+  "seed": 20270101
+}

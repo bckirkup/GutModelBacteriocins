@@ -1,0 +1,92 @@
+{
+  "b12.initial_conc": 2e-05,
+  "bacteriocin.couple_dilution_washout": false,
+  "bacteriocin.sos_growth_gate_exponent": 1.0,
+  "bacteriocin.sos_lysis_delay_cv": 0.5,
+  "bacteriocin.sos_lysis_delay_mean_s": 3600.0,
+  "bio_dt": 15.0,
+  "carbon.boundary_conc": 5.0,
+  "carbon.epithelial_boundary": "robin",
+  "carbon.epithelial_flux": 0.0,
+  "carbon.epithelial_transfer_coeff": 1.1111111111111112e-08,
+  "carbon.initial_conc": 5.0,
+  "carbon_z_gradient": false,
+  "closure.all_species_clip_to_flux_max": 0.0001,
+  "closure.enforce_reaction_clip": true,
+  "closure.reaction_clip_tolerance_fraction": 0.0,
+  "crypts_enabled": false,
+  "culture.dilution_rate": 0.00011111111111111112,
+  "culture.mix_positions_each_step": true,
+  "distal_transit": 1000000000.0,
+  "domain_x": 0.0001,
+  "domain_y": 0.0001,
+  "domain_z": 0.0001,
+  "dysbiosis_threshold": 10000000000.0,
+  "fixes": [
+    "metabolism",
+    "bacteriocin",
+    "receptor",
+    "mechanics"
+  ],
+  "grid_dx": 2e-06,
+  "hdf5": {
+    "schedule": {
+      "agents": 0,
+      "genome": 0,
+      "grid": 0,
+      "lineage": 0,
+      "provenance": 0,
+      "summary": 20
+    }
+  },
+  "initial_population.async_cell_cycle": true,
+  "initial_population.placement": "z_slab",
+  "initial_population.z_max": 0.0001,
+  "initial_population.z_min": 0.0,
+  "initial_strains": [
+    {
+      "conjugative": false,
+      "count": 60,
+      "is_lysogen": false,
+      "mu_max": 0.00055,
+      "plasmids": [
+        "ColE2"
+      ],
+      "type": 1
+    },
+    {
+      "conjugative": false,
+      "count": 60,
+      "is_lysogen": false,
+      "mu_max": 0.00055,
+      "plasmids": [],
+      "type": 2
+    }
+  ],
+  "layer2.bloom_factor": 100.0,
+  "layer3.reattach_p0": 0.0005,
+  "metabolism.acid_inhibition_Ki": 2.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.b12_growth_essential": false,
+  "metabolism.uptake_limit": "delivery",
+  "metabolism.yield_carbon": 3.18,
+  "motility.enabled": false,
+  "mucus_thickness": 0.0001,
+  "output_interval": 300.0,
+  "oxygen.preset": "o2_off",
+  "peristaltic_enabled": false,
+  "prophage.enabled": false,
+  "qssa.drift_envelope_policy": "auto",
+  "qssa.fmm_near_cutoff": 2e-05,
+  "qssa.use_fmm": true,
+  "radial_turnover": 1000000000.0,
+  "receptor.btuB_competitor_conc": 2e-05,
+  "seed": 20270810,
+  "siderophore.enabled": false,
+  "total_time": 86400.0,
+  "vbf.agent_carbon_coupling": 0.0,
+  "vbf_carbon_sink_vmax": 0.0,
+  "vbf_density": 0.0,
+  "vbf_mucin_liberation": 0.0,
+  "vbf_nutrient_sink": 0.0
+}

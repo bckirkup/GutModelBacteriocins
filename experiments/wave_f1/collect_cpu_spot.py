@@ -507,7 +507,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     f1b_records = [r for r in readout_valid if str(r.get("sub_wave", "")) == "F1b"]
     calibration_records = [
         r
-        for r in f1a_records
+        for r in readout_valid
         if r.get("calibration_role") and r.get("treatment") == "cole2_producer"
     ]
 

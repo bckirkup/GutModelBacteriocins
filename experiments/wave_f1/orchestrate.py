@@ -28,6 +28,7 @@ from wave_f1 import (
     ALLOWED_BIO_DT_S,
     DEFAULT_BIO_DT_S,
     WAVE_F1_SUB_WAVES,
+    WAVE_F1C_SUB_WAVES,
 )
 from wave_f1.evaluators import evaluate_f1a, evaluate_f1b, validate_f1_prelaunch
 from wave_f1.manifests import (
@@ -63,7 +64,7 @@ def _add_sub_wave_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--sub-waves",
         nargs="+",
-        choices=list(WAVE_F1_SUB_WAVES),
+        choices=list(WAVE_F1_SUB_WAVES + WAVE_F1C_SUB_WAVES),
         default=list(WAVE_F1_SUB_WAVES),
         help="Subset of Wave F1 bounded sub-waves.",
     )

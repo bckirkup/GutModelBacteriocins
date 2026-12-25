@@ -32,6 +32,8 @@ from wave_f1 import (
     SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F0_BIO_DT_LOCK,
     WAVE_F1_SUB_WAVES,
+    WAVE_F1C_SUB_WAVES,
+    cpu_hour_ceiling_for_sub_wave,
 )
 from wave_f1.configs import WaveF1ArmSpec, build_wave_f1_sub_wave, resolve_bio_dt
 
@@ -77,8 +79,19 @@ def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
         )
 
 
+F1C_MEASURED_ANALOG_HOURS_PER_ARM: dict[str, float] = {
+    # PR #617 measured means on the identical c6i.large Spot image/queue:
+    # HETERO60 20/20 arms, COL-01 kill_null 40/40 arms, COL-04 kill_null 60/60 arms.
+    "F1C-CAL-BTUB": 1.0301011528,
+    "COL-01": 1.1108754514,
+    "COL-04": 0.2346111713,
+}
+
+
 def _estimate_cpu_hours(arms: list[WaveF1ArmSpec]) -> float:
-    """Sum per-arm cost using each arm's own regime-locked or overridden bio_dt."""
+    """Sum per-arm cost, using measured Wave F1 analogues for F1c follow-up arms."""
+    if arms and all(arm.sub_wave in WAVE_F1C_SUB_WAVES for arm in arms):
+        return round(sum(F1C_MEASURED_ANALOG_HOURS_PER_ARM[str(arm.benchmark_id)] for arm in arms), 3)
     total = sum(
         (60.0 / float(arm.config["bio_dt"]))
         * (float(arm.config["total_time"]) / 86400.0)
@@ -157,10 +170,11 @@ def build_sub_wave_manifest(
             f"Sub-wave {sub_wave} exceeds max ceiling {MAX_ARMS_PER_SUB_WAVE}: got {len(arms)}"
         )
     estimated_cpu_hours = _estimate_cpu_hours(arms)
-    if estimated_cpu_hours > MAX_CPU_HOURS_PER_SUB_WAVE:
+    cpu_ceiling = cpu_hour_ceiling_for_sub_wave(sub_wave)
+    if estimated_cpu_hours > cpu_ceiling:
         raise ValueError(
             f"Sub-wave {sub_wave} estimated_cpu_hours={estimated_cpu_hours} exceeds "
-            f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
+            f"ceiling {cpu_ceiling}"
         )
 
     ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
@@ -215,7 +229,12 @@ def build_sub_wave_manifest(
             "vcpus": CPU_SPOT_VCPUS,
             "memory_mb": CPU_SPOT_MEMORY_MB,
             "estimated_cpu_hours": estimated_cpu_hours,
-            "max_cpu_hours_per_sub_wave": MAX_CPU_HOURS_PER_SUB_WAVE,
+            "max_cpu_hours_per_sub_wave": cpu_ceiling,
+            "cpu_hour_estimation_method": (
+                "wave_f1_pr617_measured_c6i_spot_analog_mean_per_arm"
+                if sub_wave in WAVE_F1C_SUB_WAVES
+                else "wave_f1_planning_duration_bio_dt_scaling"
+            ),
         },
         "ecr_image": ecr_record,
         "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
@@ -264,6 +283,7 @@ def write_wave_f1_manifests(
             "total_arms": manifest["total_arms"],
             "benchmark_arm_counts": manifest["benchmark_arm_counts"],
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
+            "max_cpu_hours_per_sub_wave": manifest["compute"]["max_cpu_hours_per_sub_wave"],
             "bio_dt_values_s": manifest["bio_dt_values_s"],
         }
         prepared.append((arms, manifest, manifest_name, manifest_text))
