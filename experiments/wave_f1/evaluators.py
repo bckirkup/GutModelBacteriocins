@@ -7,6 +7,7 @@ import json
 import math
 import sys
 from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -369,7 +370,7 @@ def validate_f1_prelaunch(
     }
 
 
-def _inspect_arm_hdf5(
+def inspect_arm_hdf5(
     h5_path: str | Path,
     *,
     max_clip_ratio: float = DEFAULT_MAX_CLIP_RATIO,
@@ -410,16 +411,47 @@ def _inspect_arm_hdf5(
             [k for k in summary if k.startswith("step_")],
             key=lambda name: int(name.removeprefix("step_")),
         )
-        first = summary[steps[0]]
-        last = summary[steps[-1]]
-        init_types = [int(x) for x in first["n_by_type"][()]] if "n_by_type" in first else []
-        final_types = [int(x) for x in last["n_by_type"][()]] if "n_by_type" in last else []
-        final_total = int(np.array(last["n_total"]).item()) if "n_total" in last else sum(final_types)
+        step_numbers = [int(name.removeprefix("step_")) for name in steps]
+        first_step = step_numbers[0] if step_numbers else None
+        final_step = step_numbers[-1] if step_numbers else None
+        missing_rows = 0
+        nonuniform_stride = False
+        if not step_numbers:
+            failures.append("missing /summary step rows")
+        else:
+            strides = [right - left for left, right in pairwise(step_numbers)]
+            nonuniform_stride = len(set(strides)) > 1
+            if first_step != 0:
+                failures.append(f"summary_first_step={first_step} != 0")
+            if any(stride <= 0 for stride in strides) or nonuniform_stride:
+                failures.append("summary step rows are not a single increasing uniform stride")
+            termination_step = -1
+            if (
+                "run_provenance" in handle
+                and "termination_step" in handle["run_provenance"]
+            ):
+                termination_step = int(np.array(handle["run_provenance"]["termination_step"]).item())
+                if final_step != termination_step:
+                    failures.append(f"summary_final_step={final_step} != termination_step={termination_step}")
+
+        if steps:
+            first = summary[steps[0]]
+            last = summary[steps[-1]]
+            init_types = [int(x) for x in first["n_by_type"][()]] if "n_by_type" in first else []
+            final_types = [int(x) for x in last["n_by_type"][()]] if "n_by_type" in last else []
+            final_total = int(np.array(last["n_total"]).item()) if "n_total" in last else sum(final_types)
+        else:
+            init_types = []
+            final_types = []
+            final_total = 0
 
     return {
         "path": str(path),
         "conservation_ok": conservation_ok,
         "termination_reason_code": term,
+        "summary_first_step": first_step,
+        "summary_final_step": final_step,
+        "summary_missing_rows": missing_rows,
         "initial_n_by_type": init_types,
         "final_n_by_type": final_types,
         "final_n_total": final_total,
@@ -488,7 +520,7 @@ def evaluate_f1a(
         if rec.get("benchmark_id") in EXCLUDED_POSITIVE_CONTROLS:
             failures.append(f"excluded control {rec.get('benchmark_id')!r} cannot be evaluated")
             continue
-        info = _inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
+        info = inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
         row = {**rec, **info}
         inspected.append(row)
         if info["failures"]:
@@ -628,7 +660,7 @@ def evaluate_f1b(
     inspected: list[dict[str, Any]] = []
 
     for rec in arm_records:
-        info = _inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
+        info = inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
         row = {**rec, **info}
         inspected.append(row)
         if info["failures"]:

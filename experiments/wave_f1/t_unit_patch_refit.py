@@ -104,6 +104,13 @@ def _read_scalar(group: h5py.Group, key: str, default: float = math.nan) -> floa
     return float(np.array(group[key]).item())
 
 
+def _portable_h5_path(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def _file_sha256(path: Path) -> str:
     hasher = hashlib.sha256()
     with path.open("rb") as handle:
@@ -197,7 +204,7 @@ def extract_calibration_arm_observation(
     return {
         "arm_id": arm.arm_id,
         "calibration_role": arm.calibration_role,
-        "h5_path": str(path),
+        "h5_path": _portable_h5_path(path),
         "sha256": sha256,
         "b12_conc_mol_m3": float(arm.b12_conc_mol_m3),
         "conservation_ok": conservation_ok,
@@ -220,7 +227,7 @@ def _empty_arm_observation(
     return {
         "arm_id": arm.arm_id,
         "calibration_role": arm.calibration_role,
-        "h5_path": str(path),
+        "h5_path": _portable_h5_path(path),
         "sha256": sha256,
         "b12_conc_mol_m3": float(arm.b12_conc_mol_m3),
         "conservation_ok": conservation_ok,

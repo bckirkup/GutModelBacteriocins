@@ -9,6 +9,7 @@ Provides ``dry-run``, ``generate-manifests``, ``validate-prelaunch``,
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -110,8 +111,18 @@ def _build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--wave", choices=["F1a", "F1b"], required=True)
     ev.add_argument("--arms-index", required=True, help="JSON index of HDF5 arm outputs")
     ev.add_argument("--output", default=None, help="Optional output JSON report path")
-    ev.add_argument("--manifest", nargs="*", default=None, help="Optional manifest JSON(s) defining expected arm IDs")
+    ev.add_argument("--manifest", nargs="*", action="append", default=None, help="Optional manifest JSON(s) defining expected arm IDs")
     ev.add_argument("--n-bootstrap", type=int, default=2000)
+    ev.add_argument(
+        "--diagnostic-exclusion-report",
+        default=None,
+        help="Optional JSON report whose arms are excluded from completeness/gates/metrics and disclosed as diagnostic exclusions",
+    )
+    ev.add_argument(
+        "--diagnostic-exclusion-classification",
+        default="WASHED_OUT_LOW_FE_HIGH_D",
+        help="Readout classification label for --diagnostic-exclusion-report arms",
+    )
     return parser
 
 
@@ -205,6 +216,39 @@ def _cmd_refit_t_unit(args: argparse.Namespace) -> int:
     return 0 if artifact["gate_passed"] else 1
 
 
+def load_diagnostic_exclusions(
+    report_path: str | Path,
+    *,
+    classification: str,
+) -> dict[str, Any]:
+    """Load explicit diagnostic arm exclusions without weakening default gates."""
+    path = validate_input_path(report_path)
+    raw = path.read_bytes()
+    payload = json.loads(raw.decode("utf-8"))
+    rows = payload.get("arms")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"Diagnostic exclusion report {path} has no non-empty arms list")
+    arm_ids = sorted({str(row["arm_id"]) for row in rows})
+    causes = sorted({str(row.get("termination_cause", "")) for row in rows})
+    try:
+        portable_report_path = path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        portable_report_path = path.as_posix()
+    return {
+        "classification": classification,
+        "excluded_arm_count": len(arm_ids),
+        "excluded_arm_ids": arm_ids,
+        "termination_causes": causes,
+        "report_path": portable_report_path,
+        "report_sha256": hashlib.sha256(raw).hexdigest(),
+        "excluded_from": [
+            "wave_completeness",
+            "termination_reason_code_gate",
+            "inferential_metrics",
+        ],
+    }
+
+
 def _cmd_evaluate(args: argparse.Namespace) -> int:
     index_path = validate_input_path(args.arms_index)
     payload = json.loads(index_path.read_text(encoding="utf-8"))
@@ -212,13 +256,26 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     expected_ids: list[str] | None = None
     if args.manifest:
         expected_ids = []
-        for m_path in args.manifest:
-            m_data = json.loads(validate_input_path(m_path).read_text(encoding="utf-8"))
-            expected_ids.extend(str(a["arm_id"]) for a in m_data.get("arms", []))
+        for manifest_group in args.manifest:
+            for m_path in manifest_group:
+                m_data = json.loads(validate_input_path(m_path).read_text(encoding="utf-8"))
+                expected_ids.extend(str(a["arm_id"]) for a in m_data.get("arms", []))
+    exclusions: dict[str, Any] | None = None
+    if args.diagnostic_exclusion_report:
+        exclusions = load_diagnostic_exclusions(
+            args.diagnostic_exclusion_report,
+            classification=args.diagnostic_exclusion_classification,
+        )
+        excluded = set(exclusions["excluded_arm_ids"])
+        records = [row for row in records if str(row.get("arm_id")) not in excluded]
+        if expected_ids is not None:
+            expected_ids = [arm_id for arm_id in expected_ids if arm_id not in excluded]
     if args.wave == "F1a":
         report = evaluate_f1a(records, expected_arm_ids=expected_ids, n_bootstrap=args.n_bootstrap)
     else:
         report = evaluate_f1b(records, expected_arm_ids=expected_ids, n_bootstrap=args.n_bootstrap)
+    if exclusions is not None:
+        report["diagnostic_exclusions"] = exclusions
     report_text = dumps_strict_json(report)
     if args.output:
         write_text_file(args.output, report_text, allow_external=True)

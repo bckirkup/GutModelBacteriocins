@@ -1,0 +1,70 @@
+{
+  "apply": true,
+  "created_at_utc": "2026-12-25T09:31:20Z",
+  "schema": "wave_f1_cpu_spot_remediation_scan.v1",
+  "sub_waves": [
+    {
+      "arm_count": 20,
+      "base_status_counts": {
+        "FAILED": 4,
+        "SUCCEEDED": 16
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {
+        "SUCCEEDED": 4
+      },
+      "sub_wave": "F1a_core_hetero"
+    },
+    {
+      "arm_count": 150,
+      "base_status_counts": {
+        "SUCCEEDED": 150
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1b"
+    },
+    {
+      "arm_count": 80,
+      "base_status_counts": {
+        "RUNNING": 13,
+        "SUCCEEDED": 67
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1a_groupb_part1"
+    },
+    {
+      "arm_count": 70,
+      "base_status_counts": {
+        "RUNNING": 10,
+        "SUCCEEDED": 60
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1a_groupb_part2"
+    },
+    {
+      "arm_count": 40,
+      "base_status_counts": {
+        "RUNNABLE": 22,
+        "RUNNING": 17,
+        "SUCCEEDED": 1
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1a_core_part1"
+    },
+    {
+      "arm_count": 40,
+      "base_status_counts": {
+        "RUNNABLE": 40
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1a_core_part2"
+    }
+  ],
+  "submitted_repair_count": 0,
+  "submitted_repairs": []
+}

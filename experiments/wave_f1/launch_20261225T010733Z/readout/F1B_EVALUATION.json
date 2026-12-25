@@ -1,0 +1,192 @@
+{
+  "all_arms_conservation_ok": true,
+  "all_arms_horizon_reached": true,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "col04_closed_batch": {
+    "0p5pct": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.12441013276794421,
+        "ci_low": -0.21645226802021936,
+        "estimate": -0.17261682907801734,
+        "method": "bootstrap_median",
+        "n": 20
+      },
+      "discrepancy_log10_decades": -0.46041855900901735,
+      "holm_p_value": 1.1444091796875e-05,
+      "mean_log10_decades": -0.1629278993204106,
+      "median_log10_decades": -0.17261682907801734,
+      "n_pairs": 20,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.23613119344674205,
+        "ci_low": 0.008881448800795402,
+        "method": "wilson",
+        "n": 20,
+        "proportion": 0.05,
+        "successes": 1
+      },
+      "raw_p_value": 3.814697265625e-06,
+      "statistical_tier": "tier2",
+      "tost_equivalence": {
+        "alpha": 0.05,
+        "ci90_high": -0.12898327532110854,
+        "ci90_low": -0.19687252331971267,
+        "delta_high": 0.15,
+        "delta_low": -0.15,
+        "equivalent": false,
+        "mean": -0.1629278993204106,
+        "n": 20,
+        "p_lower": 0.7409552518718308,
+        "p_tost": 0.7409552518718308,
+        "p_upper": 9.398558289548077e-13,
+        "sd": 0.08779254690832887,
+        "t_lower": -0.6585447786791337,
+        "t_upper": -15.940488790404716
+      }
+    },
+    "1p0pct": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.13268185413490785,
+        "ci_low": -0.18095926257276582,
+        "estimate": -0.1488791231027626,
+        "method": "bootstrap_median",
+        "n": 20
+      },
+      "discrepancy_log10_decades": -0.4366808530337626,
+      "holm_p_value": 7.62939453125e-06,
+      "mean_log10_decades": -0.15402042270159969,
+      "median_log10_decades": -0.1488791231027626,
+      "n_pairs": 20,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.16112515805281938,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 20,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 1.9073486328125e-06,
+      "statistical_tier": "tier2"
+    },
+    "2p0pct": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.1316207173872907,
+        "ci_low": -0.18428573767095283,
+        "estimate": -0.15012499626810133,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "discrepancy_log10_decades": -0.43792672619910133,
+      "holm_p_value": 0.00390625,
+      "mean_log10_decades": -0.157343196470152,
+      "median_log10_decades": -0.15012499626810133,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.001953125,
+      "statistical_tier": "tier1"
+    },
+    "50pct": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.02195203883224142,
+        "ci_low": -0.038004022913970335,
+        "estimate": -0.032530210556962445,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "discrepancy_log10_decades": -0.32033194048796243,
+      "holm_p_value": 0.00390625,
+      "mean_log10_decades": -0.02957943680198059,
+      "median_log10_decades": -0.032530210556962445,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.001953125,
+      "statistical_tier": "tier1"
+    }
+  },
+  "col05_exogenous_filtrate": {
+    "exceeds_40pct_kill_wilson_ci95": {
+      "alpha": 0.05,
+      "ci_high": 0.9821237869049271,
+      "ci_low": 0.5958499732047615,
+      "method": "wilson",
+      "n": 10,
+      "proportion": 0.9,
+      "successes": 9
+    },
+    "kill_fraction_ci95": {
+      "alpha": 0.05,
+      "ci_high": 0.465,
+      "ci_low": 0.405,
+      "estimate": 0.4425,
+      "method": "bootstrap_median",
+      "n": 10
+    },
+    "n": 10,
+    "statistical_tier": "tier1"
+  },
+  "col06_2d_lattice": {
+    "mixed_control": {
+      "coexistence_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.6032218525388546,
+        "ci_low": 0.10779126740630099,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.3,
+        "successes": 3
+      },
+      "n": 10,
+      "statistical_tier": "tier1"
+    },
+    "static_2d": {
+      "coexistence_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "n": 10,
+      "statistical_tier": "tier1"
+    }
+  },
+  "completeness": {
+    "duplicate_arm_ids": [],
+    "evaluated_unique_arm_count": 150,
+    "expected_arm_count": 150,
+    "missing_arm_count": 0,
+    "unexpected_arm_ids": [],
+    "wave_complete": true
+  },
+  "failures": [],
+  "n_arms_evaluated": 150,
+  "passed": true,
+  "sub_wave": "F1b"
+}

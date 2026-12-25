@@ -1,0 +1,99 @@
+{
+  "ecr_archival_tags": [
+    "release-v2.0.0-5cef4d36"
+  ],
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "job_definition_validation": {
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-stage0-cpu-5cef4d36:2",
+    "job_definition_name": "gutibm-stage0-cpu-5cef4d36",
+    "memory": 3500,
+    "revision": 2,
+    "vcpus": 2
+  },
+  "launch_id": "20261225T010733Z",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "wave_f1_cpu_spot_launch_record.v1",
+  "sub_waves": [
+    {
+      "arm_ids": [
+        "f1a_hetero60_cole2_producer_s20270201",
+        "f1a_hetero60_cole2_producer_s20270202",
+        "f1a_hetero60_cole2_producer_s20270203",
+        "f1a_hetero60_cole2_producer_s20270204",
+        "f1a_hetero60_cole2_producer_s20270205",
+        "f1a_hetero60_cole2_producer_s20270206",
+        "f1a_hetero60_cole2_producer_s20270207",
+        "f1a_hetero60_cole2_producer_s20270208",
+        "f1a_hetero60_cole2_producer_s20270209",
+        "f1a_hetero60_cole2_producer_s20270210",
+        "f1a_hetero60_kill_null_s20270201",
+        "f1a_hetero60_kill_null_s20270202",
+        "f1a_hetero60_kill_null_s20270203",
+        "f1a_hetero60_kill_null_s20270204",
+        "f1a_hetero60_kill_null_s20270205",
+        "f1a_hetero60_kill_null_s20270206",
+        "f1a_hetero60_kill_null_s20270207",
+        "f1a_hetero60_kill_null_s20270208",
+        "f1a_hetero60_kill_null_s20270209",
+        "f1a_hetero60_kill_null_s20270210"
+      ],
+      "array_size": 20,
+      "checkpoint_prefix": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/checkpoints",
+      "dry_run": false,
+      "input_prefix": "s3://gutibm-inputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/inputs",
+      "input_sha256": {
+        "0": "915f4572eacacceec0402f690c32f0921311a0f0d0b995c4f60189c202942ebd",
+        "1": "267f1c4cd7dfb77664ac94df59c3b2c5bf35795b4cc3e51a2d137b9a556d54f5",
+        "10": "6938e11b780d07a507ce349594db9a7fc3d58b167023639158e5c1b53ee42755",
+        "11": "e28d285a87be93193e503fc070a62bdc94f5c70488d66b1ea84dca1dca1adf83",
+        "12": "810aedad3c1f90e1b428766c848709c293c9cc668ae964d596f8b7c69c51348c",
+        "13": "31ec14106c5fff5fac2bf85f5f55e735260a7098db3c29758a38760971e98892",
+        "14": "24ddfc2b064a1d0d86e15a6ef4218054664603c54eb2c4d39e445669117264d7",
+        "15": "f58dd971af59a29a078bd185d13e11c4107b08350ea9e3f56313bc0aa9b71206",
+        "16": "bd115427ca7f6ebb39f1a4b201162d8c4b4ce3acc222da2c7726b84c6f9f8400",
+        "17": "160df3a4b3f95f7e6c6393fab54573cd1879b297c86bc1ea83b5858469c37834",
+        "18": "a22a0329bc4e3662ae5f3c21a04847bb063db6cad6ea9a92bdc6d62cf364d59c",
+        "19": "f8f5af44cf749ba06602d108ba3ac6b23dde4d9b3b485e9961093931514305c0",
+        "2": "47fe3ddb4998b5f8fcfc47ea55cbd659f5353654bec2d1e5e0488731af27cddb",
+        "3": "f4d966ceb45cbf0c7c5211312c20844f8bd09b933158f0ef136cf2f6898fdecb",
+        "4": "865b73bdeb57c03c044c7d2623406bf238b0c77fe5ef7e8f7e1ec6c5d35e83b7",
+        "5": "9437d5b462819386e21b3ac5657c1512076e52c78e64dcba239f85e15cafbf7b",
+        "6": "36b354183842ffedadf97f1e7bc36a86635ffcf27b54bf6a1ffda47a4fad8ea8",
+        "7": "55acda00498bc67270bc4fbe0f6defbae81cbbec1470f88ccdcc457724076b17",
+        "8": "4ea33433c673ca96f943b4afadb8eda04518a5cc9773b5227858486630f1984c",
+        "9": "23f04bbfd0368fe351352813a2547aa68869d84b6dbe880b3b62c7b7bdd167df"
+      },
+      "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+      "job_name": "wavef1-f1a_core_hetero-20261225t010733z",
+      "job_queue": "gutibm-cpu-spot",
+      "manifest_sha256": "76b06870cb50e24fbb6eaa1f091258284ae81dd11d6f1ca56f2bd65158066d63",
+      "output_prefix": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs",
+      "parent_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f",
+      "prelaunch": {
+        "estimated_cpu_hours": 6.4,
+        "passed": true,
+        "total_arms": 20
+      },
+      "sub_wave": "F1a_core_hetero",
+      "submitted": true,
+      "submitted_at_epoch": 1798161027
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import math
@@ -52,6 +53,7 @@ from wave_f1.manifests import (
     build_sub_wave_manifest,
     write_wave_f1_manifests,
 )
+from wave_f1.orchestrate import load_diagnostic_exclusions
 from wave_f1.orchestrate import main as orchestrate_main
 from wave_f1.t_unit_patch_refit import (
     STATUS_CALIBRATED,
@@ -870,6 +872,34 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
         assert rc == 0
 
 
+def test_diagnostic_exclusion_report_loading(tmp_path: Path) -> None:
+    report_path = tmp_path / "population_stop_report.json"
+    report_path.write_text(
+        json.dumps(
+            {
+                "arms": [
+                    {"arm_id": "arm_b", "termination_cause": "population_stop"},
+                    {"arm_id": "arm_a", "termination_cause": "population_stop"},
+                    {"arm_id": "arm_a", "termination_cause": "population_stop"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    exclusions = load_diagnostic_exclusions(
+        report_path,
+        classification="WASHED_OUT_LOW_FE_HIGH_D",
+    )
+
+    assert exclusions["classification"] == "WASHED_OUT_LOW_FE_HIGH_D"
+    assert exclusions["excluded_arm_count"] == 2
+    assert exclusions["excluded_arm_ids"] == ["arm_a", "arm_b"]
+    assert exclusions["termination_causes"] == ["population_stop"]
+    assert len(exclusions["report_sha256"]) == 64
+    assert "termination_reason_code_gate" in exclusions["excluded_from"]
+
+
 def test_manifest_generation_validates_all_sub_waves_before_first_write(tmp_path: Path) -> None:
     out_dir = tmp_path / "f1_atomic_generation"
     with pytest.raises(ValueError, match="estimated_cpu_hours=.*exceeds ceiling 40.0"):
@@ -1061,6 +1091,138 @@ def test_wave_f1_readout_indexes_exclude_execution_metadata_mismatch() -> None:
         "downloaded": True,
         "execution_metadata_failures": ["execution_metadata/batch_job_id='old:0' != 'new:0'"],
     }
+    bad_integrity = {
+        "arm_id": "bad-integrity",
+        "downloaded": True,
+        "scientific_integrity_failures": ["termination_reason_code=1 != 0"],
+    }
     missing = {"arm_id": "missing", "downloaded": False}
 
-    assert readout_valid_records([valid, wrong_job, missing]) == [valid]
+    assert readout_valid_records([valid, wrong_job, bad_integrity, missing]) == [valid]
+
+
+def test_wave_f1_collection_runtime_inventory() -> None:
+    from wave_f1.collect_cpu_spot import runtime_inventory
+
+    inventory = runtime_inventory([
+        {"batch_run_ms": 3_600_000},
+        {"batch_run_ms": 7_200_000},
+        {"batch_run_ms": None},
+    ])
+
+    assert inventory["measured_jobs"] == 2
+    assert inventory["runtime_hours_total"] == pytest.approx(3.0)
+    assert inventory["runtime_hours_mean"] == pytest.approx(1.5)
+    assert inventory["runtime_hours_max"] == pytest.approx(2.0)
+
+
+def test_wave_f1_spot_cost_estimate_uses_live_or_fallback_quote() -> None:
+    from wave_f1.collect_cpu_spot import (
+        FALLBACK_SPOT_USD_PER_HOUR,
+        spot_cost_estimate,
+        spot_price_quote,
+    )
+
+    live_quote = spot_price_quote(lambda _instance_type: 0.02)
+    assert live_quote["live_price_available"] is True
+    live_cost = spot_cost_estimate(3.0, live_quote)
+    assert live_cost["estimated_spot_cost_usd"] == pytest.approx(0.06)
+
+    fallback_quote = spot_price_quote(lambda _instance_type: None)
+    assert fallback_quote["live_price_available"] is False
+    assert fallback_quote["usd_per_instance_hour"] == pytest.approx(FALLBACK_SPOT_USD_PER_HOUR)
+    fallback_cost = spot_cost_estimate(2.0, fallback_quote)
+    assert fallback_cost["estimated_spot_cost_usd"] == pytest.approx(0.068)
+
+
+def test_wave_f1_inspection_rejects_noncontinuous_summary_steps(tmp_path: Path) -> None:
+    from wave_f1.evaluators import inspect_arm_hdf5
+
+    path = _write_synthetic_track_d_h5(
+        tmp_path / "gap.h5",
+        times_s=[0.0, 10.0, 20.0, 30.0],
+        n_by_type_series=[[0, 10, 10]] * 4,
+        cum_colicin_kills=[0.0, 1.0, 2.0, 3.0],
+    )
+    with h5py.File(path, "a") as handle:
+        del handle["summary"]["step_10"]
+
+    info = inspect_arm_hdf5(path)
+
+    assert info["summary_first_step"] == 0
+    assert any("uniform stride" in failure for failure in info["failures"])
+
+
+def test_wave_f1_runtime_inventory_includes_superseded_repair_consumption() -> None:
+    from wave_f1.collect_cpu_spot import runtime_inventory
+
+    inventory = runtime_inventory([
+        {"batch_run_ms": 3_600_000, "superseded_batch_run_ms": [1_800_000]},
+    ])
+
+    assert inventory["measured_jobs"] == 2
+    assert inventory["runtime_hours_total"] == pytest.approx(1.5)
+
+
+def test_wave_f1_repair_entries_select_latest_iteration(tmp_path: Path) -> None:
+    from wave_f1.collect_cpu_spot import repair_entries_by_index
+
+    path = tmp_path / "repairs.json"
+    payload = {
+        "schema_version": "wave_f1_cpu_spot_repair_record.v1",
+        "repairs": [
+            {"sub_wave": "F1b", "index": 3, "repair_iteration": 2, "job_id": "new", "submitted": True},
+            {"sub_wave": "F1b", "index": 3, "repair_iteration": 1, "job_id": "old", "submitted": True},
+        ],
+    }
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    entries = repair_entries_by_index([str(path)])
+
+    assert [item["job_id"] for item in entries[("F1b", 3)]] == ["old", "new"]
+
+
+def test_wave_f1_remediation_targets_only_latest_terminal_failures() -> None:
+    from wave_f1.remediate_cpu_spot import indexes_requiring_repair
+
+    base = {0: "FAILED", 1: "FAILED", 2: "RUNNING", 3: "SUCCEEDED", 4: "FAILED"}
+    repairs = {0: "SUCCEEDED", 1: "RUNNING", 4: "FAILED"}
+
+    assert indexes_requiring_repair(base, repairs) == [4]
+
+
+def test_wave_f1_download_output_records_compressed_and_hdf5_sha256(tmp_path: Path) -> None:
+    from wave_f1.collect_cpu_spot import download_output
+
+    payload = b"wave-f1-hdf5-payload"
+    compressed = gzip.compress(payload, mtime=0)
+
+    class FakeS3:
+        def download_file(self, bucket: str, key: str, target: str) -> None:
+            assert bucket == "outputs"
+            assert key == "arm/output.h5.gz"
+            Path(target).write_bytes(compressed)
+
+    h5_path = tmp_path / "arm.h5"
+    result = download_output(FakeS3(), "s3://outputs/arm/output.h5.gz", h5_path)
+
+    assert result["output_s3_sha256"] == hashlib.sha256(compressed).hexdigest()
+    assert result["output_h5_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert h5_path.read_bytes() == payload
+    assert not h5_path.with_suffix(".h5.gz").exists()
+
+
+def test_wave_f1_readout_packaging_rewrites_only_h5_paths() -> None:
+    from wave_f1.package_readout import REPO_ROOT, portable_h5_paths
+
+    inside = REPO_ROOT / "experiments/wave_f1/x.h5"
+    payload = {
+        "h5_path": str(inside),
+        "nested": [{"h5_path": str(inside), "output_uri": "s3://bucket/x.h5.gz"}],
+    }
+
+    rewritten = portable_h5_paths(payload)
+
+    assert rewritten["h5_path"] == "experiments/wave_f1/x.h5"
+    assert rewritten["nested"][0]["h5_path"] == "experiments/wave_f1/x.h5"
+    assert rewritten["nested"][0]["output_uri"] == "s3://bucket/x.h5.gz"

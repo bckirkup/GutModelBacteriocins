@@ -1,0 +1,12 @@
+{
+  "dry_run": false,
+  "launch_id": "20261225T010733Z",
+  "sub_waves": {
+    "F1a_core_part1": "2845e090-7eb0-4a4f-b48b-960a41a9bb9d",
+    "F1a_core_part2": "51716b08-b4d5-4149-8f0a-d3d7335f5b86",
+    "F1a_groupb_part1": "414d448a-c20e-46b6-9c42-c1388c60dbcf",
+    "F1a_groupb_part2": "854836c0-fcb4-4e7c-ba08-d8462c86fb15",
+    "F1b": "05081774-e598-433e-8e17-8457a031b22e"
+  },
+  "total_arms": 380
+}
