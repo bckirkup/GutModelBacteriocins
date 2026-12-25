@@ -134,6 +134,13 @@ def s3_prefix_inventory(s3: Any, prefix: str) -> dict[str, Any]:
 
 
 def job_run_ms(job: dict[str, Any]) -> int | None:
+    attempt_ms = [
+        int(attempt["stoppedAt"]) - int(attempt["startedAt"])
+        for attempt in job.get("attempts", [])
+        if attempt.get("startedAt") is not None and attempt.get("stoppedAt") is not None
+    ]
+    if attempt_ms:
+        return sum(attempt_ms)
     if job.get("startedAt") is None or job.get("stoppedAt") is None:
         return None
     return int(job["stoppedAt"]) - int(job["startedAt"])

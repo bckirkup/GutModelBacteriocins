@@ -1,0 +1,120 @@
+{
+  "checkpoint_bytes_total": 3371539243,
+  "checkpoint_gib_total": 3.1399906082078815,
+  "continuous_output_contract": "all readout-valid outputs passed inspect_arm_hdf5 continuity checks: summary first step 0, uniform increasing summary stride, final summary step equals termination_step when present",
+  "created_at_utc": "2026-12-25T04:25:00Z",
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "effective_status_counts": {
+    "FAILED": 0,
+    "PENDING": 0,
+    "RUNNABLE": 0,
+    "RUNNING": 0,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 20
+  },
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "failure_count": 0,
+  "launch_id": "20261225T010733Z",
+  "notes": [
+    "The original checkpointed canary checkpoint artifacts are retained; no S3 objects were deleted.",
+    "The four replacement jobs ran without CHECKPOINT_S3_PREFIX and succeeded on their first Batch attempts.",
+    "Runtime and Spot cost include superseded original child consumption plus replacement jobs; Spot cost remains an estimate using the repo-documented fallback because live EC2 price lookup is unauthorized.",
+    "Raw HDF5 files are not committed."
+  ],
+  "parent_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f",
+  "passed": true,
+  "readout_valid_arm_count": 20,
+  "repair_record": "experiments/wave_f1/launch_20261225T010733Z/canary/WAVE_F1_CPU_SPOT_REPAIR_RECORD.json",
+  "repairs": [
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270201",
+      "checkpointing_enabled": false,
+      "index": 0,
+      "job_id": "3585c026-52ab-4ca9-956d-601c2cd5a75a",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/repairs/f1a_core_hetero/000/r01/output.h5.gz",
+      "retry_attempts": 3
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270208",
+      "checkpointing_enabled": false,
+      "index": 7,
+      "job_id": "a07247df-9ec7-4912-8ceb-57533c6e27bf",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/repairs/f1a_core_hetero/007/r01/output.h5.gz",
+      "retry_attempts": 3
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270205",
+      "checkpointing_enabled": false,
+      "index": 14,
+      "job_id": "99dea4b3-b8da-408c-8fde-23b33ea503ca",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/repairs/f1a_core_hetero/014/r01/output.h5.gz",
+      "retry_attempts": 3
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270208",
+      "checkpointing_enabled": false,
+      "index": 17,
+      "job_id": "815806c2-8b3a-47d4-95f1-12987243c074",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/repairs/f1a_core_hetero/017/r01/output.h5.gz",
+      "retry_attempts": 3
+    }
+  ],
+  "runtime": {
+    "measured_jobs": 24,
+    "runtime_hours_max": 1.3782494444444444,
+    "runtime_hours_mean": 1.001515810185185,
+    "runtime_hours_total": 24.036379444444446
+  },
+  "schema": "wave_f1_canary_repaired_closure.v1",
+  "scientific_integrity": {
+    "all_conservation_ok": true,
+    "all_execution_metadata_valid": true,
+    "all_scientific_integrity_valid": true,
+    "all_termination_reason_code_zero": true
+  },
+  "spot_cost": {
+    "estimated_spot_cost_usd": 0.8172369011111112,
+    "spot_price": {
+      "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+      "instance_type": "c6i.large",
+      "live_price_available": false,
+      "usd_per_instance_hour": 0.034
+    }
+  },
+  "superseded_consumption": {
+    "0": [
+      {
+        "job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:0",
+        "run_ms": 2547,
+        "status": "FAILED",
+        "status_reason": "Essential container in task exited"
+      }
+    ],
+    "14": [
+      {
+        "job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:14",
+        "run_ms": 4117131,
+        "status": "FAILED",
+        "status_reason": "User authorized stop after canary spot resilience failure"
+      }
+    ],
+    "17": [
+      {
+        "job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:17",
+        "run_ms": 4117651,
+        "status": "FAILED",
+        "status_reason": "User authorized stop after canary spot resilience failure"
+      }
+    ],
+    "7": [
+      {
+        "job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:7",
+        "run_ms": 4126354,
+        "status": "FAILED",
+        "status_reason": "User authorized stop after canary spot resilience failure"
+      }
+    ]
+  },
+  "wrong_job_mismatch_count": 0
+}
