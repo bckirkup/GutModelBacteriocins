@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import sys
 from dataclasses import dataclass, replace
+from itertools import product
 from pathlib import Path
 from typing import Any, cast
 
@@ -309,69 +310,71 @@ def _build_col01_titration_arms(
 ) -> list[WaveF1ArmSpec]:
     """Build COL-01 Robin chemostat B12 titration arms (4 x 2 x 10 = 80)."""
     arms: list[WaveF1ArmSpec] = []
-    for b12_label, b12_conc in B12_TITRATION_MOL_M3:
-        for treatment in ("cole2_producer", "kill_null"):
-            resident_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
-            for idx in range(TIER1_N):
-                seed = SEED_BASE_COL01 + idx
-                cfg = _build_track_d_vitro_config(
-                    seed=seed,
-                    bio_dt_s=dt_s,
-                    total_time_s=259200.0,  # 72 h
-                    dilution_per_h=0.40,
-                    carbon_boundary_mode="robin",
-                    carbon_conc_mm=ROBIN_C_FEED_MM,
-                    b12_conc_mol_m3=b12_conc,
-                    initial_strains=[
-                        _make_strain(
-                            strain_type=1,
-                            count=1950,
-                            plasmids=[],
-                            receptor_expression=resident_receptors,
-                        ),
-                        _make_strain(
-                            strain_type=2,
-                            count=0,
-                            plasmids=["ColE2"],
-                            receptor_expression=(
-                                dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
-                            ),
-                        ),
-                    ],
-                    extra_keys={
-                        "immigration": {
-                            "enabled": True,
-                            "schedule": "pulse",
-                            "step": pulse_step,
-                            "count": 10,
-                            "strain_index": 1,
-                        },
-                        **({"kill_rate_colicin": 0.0} if treatment == "kill_null" else {}),
-                    },
-                )
-                arms.append(
-                    WaveF1ArmSpec(
-                        sub_wave="F1a_core",
-                        benchmark_id="COL-01",
-                        arm_id=f"f1a_col01_b12_{b12_label}_{treatment}_s{seed}",
-                        treatment=treatment,
-                        seed=seed,
-                        tier="tier1",
-                        config=cfg,
-                        metadata={
-                            "b12_label": b12_label,
-                            "b12_conc_mol_m3": b12_conc,
-                            "dilution_per_h": 0.40,
-                            "pulse_time_s": COL01_PULSE_TIME_S,
-                            "pulse_step": pulse_step,
-                            "pulse_fraction_pct": 0.5,
-                            "calibration_role": "btub_b12_titration",
-                            "pending_wave_f0_lock": pending_lock,
-                            "bio_dt_s": dt_s,
-                            "n_replicates_arm": TIER1_N,
-                        },
-                    )
-                )
+    for (b12_label, b12_conc), treatment, idx in product(
+        B12_TITRATION_MOL_M3,
+        ("cole2_producer", "kill_null"),
+        range(TIER1_N),
+    ):
+        resident_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+        seed = SEED_BASE_COL01 + idx
+        cfg = _build_track_d_vitro_config(
+            seed=seed,
+            bio_dt_s=dt_s,
+            total_time_s=259200.0,  # 72 h
+            dilution_per_h=0.40,
+            carbon_boundary_mode="robin",
+            carbon_conc_mm=ROBIN_C_FEED_MM,
+            b12_conc_mol_m3=b12_conc,
+            initial_strains=[
+                _make_strain(
+                    strain_type=1,
+                    count=1950,
+                    plasmids=[],
+                    receptor_expression=resident_receptors,
+                ),
+                _make_strain(
+                    strain_type=2,
+                    count=0,
+                    plasmids=["ColE2"],
+                    receptor_expression=(
+                        dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+                    ),
+                ),
+            ],
+            extra_keys={
+                "immigration": {
+                    "enabled": True,
+                    "schedule": "pulse",
+                    "step": pulse_step,
+                    "count": 10,
+                    "strain_index": 1,
+                },
+                **({"kill_rate_colicin": 0.0} if treatment == "kill_null" else {}),
+            },
+        )
+        arms.append(
+            WaveF1ArmSpec(
+                sub_wave="F1a_core",
+                benchmark_id="COL-01",
+                arm_id=f"f1a_col01_b12_{b12_label}_{treatment}_s{seed}",
+                treatment=treatment,
+                seed=seed,
+                tier="tier1",
+                config=cfg,
+                metadata={
+                    "b12_label": b12_label,
+                    "b12_conc_mol_m3": b12_conc,
+                    "dilution_per_h": 0.40,
+                    "pulse_time_s": COL01_PULSE_TIME_S,
+                    "pulse_step": pulse_step,
+                    "pulse_fraction_pct": 0.5,
+                    "calibration_role": "btub_b12_titration",
+                    "pending_wave_f0_lock": pending_lock,
+                    "bio_dt_s": dt_s,
+                    "n_replicates_arm": TIER1_N,
+                },
+            )
+        )
 
     return arms
 
@@ -688,58 +691,60 @@ def _build_col04_founder_arms(
 ) -> list[WaveF1ArmSpec]:
     """Build COL-04 closed-batch founder schedule arms (40+40+20+20 = 120)."""
     arms: list[WaveF1ArmSpec] = []
-    for frac_label, n_prod, n_sens, n_reps, tier in COL04_FOUNDER_SCHEDULE:
-        for treatment in ("cole2_producer", "kill_null"):
-            sens_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
-            for idx in range(n_reps):
-                seed = SEED_BASE_COL04 + idx
-                cfg = _build_track_d_vitro_config(
+    for (frac_label, n_prod, n_sens, n_reps, tier), treatment in product(
+        COL04_FOUNDER_SCHEDULE,
+        ("cole2_producer", "kill_null"),
+    ):
+        sens_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+        for idx in range(n_reps):
+            seed = SEED_BASE_COL04 + idx
+            cfg = _build_track_d_vitro_config(
+                seed=seed,
+                bio_dt_s=dt_s,
+                total_time_s=86400.0,
+                dilution_per_h=0.0,
+                carbon_boundary_mode="flux",
+                carbon_conc_mm=BATCH_C0_MM,
+                b12_conc_mol_m3=B12_TITRATION_MOL_M3[0][1],
+                initial_strains=[
+                    _make_strain(
+                        strain_type=1,
+                        count=n_prod,
+                        plasmids=["ColE2"],
+                        receptor_expression=(
+                            dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+                        ),
+                    ),
+                    _make_strain(
+                        strain_type=2,
+                        count=n_sens,
+                        plasmids=[],
+                        receptor_expression=sens_receptors,
+                    ),
+                ],
+                extra_keys={"kill_rate_colicin": 0.0} if treatment == "kill_null" else None,
+            )
+            arms.append(
+                WaveF1ArmSpec(
+                    sub_wave="F1b",
+                    benchmark_id="COL-04",
+                    arm_id=f"f1b_col04_{frac_label}_{treatment}_s{seed}",
+                    treatment=treatment,
                     seed=seed,
-                    bio_dt_s=dt_s,
-                    total_time_s=86400.0,
-                    dilution_per_h=0.0,
-                    carbon_boundary_mode="flux",
-                    carbon_conc_mm=BATCH_C0_MM,
-                    b12_conc_mol_m3=B12_TITRATION_MOL_M3[0][1],
-                    initial_strains=[
-                        _make_strain(
-                            strain_type=1,
-                            count=n_prod,
-                            plasmids=["ColE2"],
-                            receptor_expression=(
-                                dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
-                            ),
-                        ),
-                        _make_strain(
-                            strain_type=2,
-                            count=n_sens,
-                            plasmids=[],
-                            receptor_expression=sens_receptors,
-                        ),
-                    ],
-                    extra_keys={"kill_rate_colicin": 0.0} if treatment == "kill_null" else None,
+                    tier=tier,
+                    config=cfg,
+                    metadata={
+                        "founder_label": frac_label,
+                        "initial_producer_count": n_prod,
+                        "initial_sensitive_count": n_sens,
+                        "initial_producer_fraction": n_prod / float(n_prod + n_sens),
+                        "n_replicates_arm": n_reps,
+                        "statistical_tier": tier,
+                        "pending_wave_f0_lock": pending_lock,
+                        "bio_dt_s": dt_s,
+                    },
                 )
-                arms.append(
-                    WaveF1ArmSpec(
-                        sub_wave="F1b",
-                        benchmark_id="COL-04",
-                        arm_id=f"f1b_col04_{frac_label}_{treatment}_s{seed}",
-                        treatment=treatment,
-                        seed=seed,
-                        tier=tier,
-                        config=cfg,
-                        metadata={
-                            "founder_label": frac_label,
-                            "initial_producer_count": n_prod,
-                            "initial_sensitive_count": n_sens,
-                            "initial_producer_fraction": n_prod / float(n_prod + n_sens),
-                            "n_replicates_arm": n_reps,
-                            "statistical_tier": tier,
-                            "pending_wave_f0_lock": pending_lock,
-                            "bio_dt_s": dt_s,
-                        },
-                    )
-                )
+            )
 
     return arms
 
