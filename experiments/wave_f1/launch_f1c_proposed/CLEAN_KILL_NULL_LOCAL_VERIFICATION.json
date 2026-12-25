@@ -31,8 +31,10 @@
     },
     "contrast": {
       "kill_null_invader_type2_final": 0.0,
+      "kill_null_resident_type1_final": 469.0,
       "producer_invader_type2_final": 0.0,
-      "producer_minus_null_log10_decades": 0.0
+      "producer_minus_null_log10_decades": 0.0,
+      "producer_resident_type1_final": 469.0
     },
     "kill_null": {
       "colicin_kills": 0.0,
@@ -55,6 +57,12 @@
       "termination_time_s": 3600.0,
       "time_s": 3600.0,
       "wall_time_s": 124.743
+    },
+    "trajectory_parity": {
+      "first_divergence": null,
+      "kill_null_summary_points": 13,
+      "n_by_type_series_identical": true,
+      "producer_summary_points": 13
     }
   },
   "schema": "wave_f1c_clean_kill_null_local_verification.v1",

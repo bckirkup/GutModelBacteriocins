@@ -37,7 +37,7 @@ Cost estimate: **99.716 instance-hours x USD 0.034 = USD 3.390** at the fallback
 
 COL-01 and COL-04 `kill_null` configs now preserve `receptor_expression={"BtuB": 1.0}` on all strains and set the already-parsed top-level `kill_rate_colicin` assay control to `0.0`. This avoids the automatic `metE` penalty triggered by BtuB knockout while disabling colicin killing.
 
-Local prelaunch smoke evidence: `CLEAN_KILL_NULL_LOCAL_VERIFICATION.json`. The smoke uses the generated COL-01 1 uM seed 20270101 pair with a transparent 10x population downscale, the pulse moved to 30 min, and a 1 h horizon (30 min post-pulse); it is a mechanism/parser check, not a full-density/full-horizon surrogate and not a substitute for the 100-arm Batch closure.
+Local prelaunch smoke evidence: `CLEAN_KILL_NULL_LOCAL_VERIFICATION.json`. The smoke uses the generated COL-01 1 uM seed 20270101 pair with a transparent 10x population downscale, the pulse moved to 30 min, and a 1 h horizon (30 min post-pulse); it is a mechanism/parser check, not a full-density/full-horizon surrogate and not a substitute for the 100-arm Batch closure. In that smoke the producer and clean-null type-resolved population trajectories were identical at all 13 summary points (final resident type-1 count 469 in both), while the clean null resolved `kill_rate_colicin=0.0` and recorded zero colicin kills.
 
 ## Campaign-gate mapping
 

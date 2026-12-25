@@ -90,6 +90,38 @@ def final_summary_row(path: Path) -> dict[str, Any]:
         }
 
 
+def n_by_type_series(path: Path) -> list[dict[str, Any]]:
+    with h5py.File(path, "r") as handle:
+        summary = handle["summary"]
+        names = sorted(
+            [name for name in summary if name.startswith("step_")],
+            key=lambda name: int(name.removeprefix("step_")),
+        )
+        return [
+            {
+                "step": int(name.removeprefix("step_")),
+                "n_by_type": [int(x) for x in summary[name]["n_by_type"][()]],
+            }
+            for name in names
+        ]
+
+
+def trajectory_parity(rows: dict[str, Any]) -> dict[str, Any]:
+    producer = n_by_type_series(REPO_ROOT / rows["cole2_producer"]["h5_path"])
+    null = n_by_type_series(REPO_ROOT / rows["kill_null"]["h5_path"])
+    first_divergence = None
+    for left, right in zip(producer, null, strict=False):
+        if left != right:
+            first_divergence = {"producer": left, "kill_null": right}
+            break
+    return {
+        "n_by_type_series_identical": first_divergence is None and len(producer) == len(null),
+        "producer_summary_points": len(producer),
+        "kill_null_summary_points": len(null),
+        "first_divergence": first_divergence,
+    }
+
+
 def col01_1um_pair(seed: int) -> tuple[Any, Any]:
     arms = {
         (arm.treatment, arm.seed): arm
@@ -170,8 +202,11 @@ def evaluate_rows(rows: dict[str, Any], *, total_time_s: float) -> list[str]:
     rows["contrast"] = {
         "producer_invader_type2_final": prod_invader,
         "kill_null_invader_type2_final": null_invader,
+        "producer_resident_type1_final": float(prod_types[1] if len(prod_types) > 1 else 0),
+        "kill_null_resident_type1_final": float(null_types[1] if len(null_types) > 1 else 0),
         "producer_minus_null_log10_decades": contrast,
     }
+    rows["trajectory_parity"] = trajectory_parity(rows)
     if not math.isclose(rows["kill_null"]["resolved_kill_rate_colicin"], 0.0, rel_tol=0.0, abs_tol=1.0e-15):
         failures.append(
             f"kill_null resolved kill_rate_colicin={rows['kill_null']['resolved_kill_rate_colicin']} != 0"
