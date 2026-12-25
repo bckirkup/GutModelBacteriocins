@@ -1,0 +1,28 @@
+{
+  "apply": false,
+  "created_at_utc": "2026-12-25T22:49:51Z",
+  "schema": "wave_f1_cpu_spot_remediation_scan.v1",
+  "sub_waves": [
+    {
+      "arm_count": 40,
+      "base_status_counts": {
+        "SUCCEEDED": 40
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1c_cal_btub"
+    },
+    {
+      "arm_count": 100,
+      "base_status_counts": {
+        "RUNNING": 2,
+        "SUCCEEDED": 98
+      },
+      "indexes_requiring_repair": [],
+      "repair_status_counts": {},
+      "sub_wave": "F1c_clean_kill_null"
+    }
+  ],
+  "submitted_repair_count": 0,
+  "submitted_repairs": []
+}
