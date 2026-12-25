@@ -29,6 +29,8 @@ from gut_ibm_tools.path_utils import (
     write_text_file,
 )
 
+from wave_f1.evaluators import inspect_arm_hdf5
+
 REGION = "us-east-1"
 EXPECTED_QUEUE = "gutibm-cpu-spot"
 STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
@@ -110,6 +112,34 @@ def s3_exists(s3: Any, uri: str) -> tuple[bool, dict[str, Any]]:
     }
 
 
+def s3_prefix_inventory(s3: Any, prefix: str) -> dict[str, Any]:
+    bucket, key = parse_s3_uri(prefix)
+    object_count = 0
+    total_bytes = 0
+    paginator = s3.get_paginator("list_objects_v2")
+    for page in paginator.paginate(Bucket=bucket, Prefix=f"{key}/"):
+        for item in page.get("Contents", []):
+            object_count += 1
+            total_bytes += int(item.get("Size", 0))
+    return {
+        "object_count": object_count,
+        "bytes": total_bytes,
+        "gib": total_bytes / (1024**3),
+    }
+
+
+def runtime_inventory(records: list[dict[str, Any]]) -> dict[str, Any]:
+    run_ms = [int(r["batch_run_ms"]) for r in records if r.get("batch_run_ms") is not None]
+    if not run_ms:
+        return {"measured_jobs": 0, "runtime_hours_total": 0.0}
+    return {
+        "measured_jobs": len(run_ms),
+        "runtime_hours_total": sum(run_ms) / 3_600_000.0,
+        "runtime_hours_mean": (sum(run_ms) / len(run_ms)) / 3_600_000.0,
+        "runtime_hours_max": max(run_ms) / 3_600_000.0,
+    }
+
+
 def gunzip_file(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(source, "rb") as src, target.open("wb") as dst:
@@ -169,7 +199,9 @@ def readout_valid_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]
     return [
         record
         for record in records
-        if record.get("downloaded") and not record.get("execution_metadata_failures")
+        if record.get("downloaded")
+        and not record.get("execution_metadata_failures")
+        and not record.get("scientific_integrity_failures")
     ]
 
 
@@ -250,6 +282,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
                 failures.append(f"{sub_wave}/{index} {arm['arm_id']}: missing output.h5.gz")
             rows.append((arm, job, output_uri, output_head))
 
+        subwave_records: list[dict[str, Any]] = []
         for arm, job, output_uri, output_head in rows:
             h5_path = output_dir / "h5" / sub_wave.lower() / f"{int(arm['index']):03d}_{arm['arm_id']}.h5"
             output_ready = bool(output_head) and job.get("status") == "SUCCEEDED"
@@ -276,6 +309,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             )
             record_position = len(all_records)
             all_records.append(record)
+            subwave_records.append(record)
             if should_download:
                 downloads.append((record_position, output_uri, h5_path))
 
@@ -285,6 +319,8 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             "child_count": len(children),
             "status_counts": status_counts,
             "outputs_present": sum(1 for row in rows if row[3]),
+            "runtime": runtime_inventory(subwave_records),
+            "checkpoints": s3_prefix_inventory(s3, str(sub_record["checkpoint_prefix"])),
         }
 
     if downloads and not args.status_only:
@@ -313,7 +349,18 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
         if meta_failures:
             record["execution_metadata_failures"] = meta_failures
             failures.extend(f"{record['arm_id']}: {failure}" for failure in meta_failures)
+        integrity = inspect_arm_hdf5(Path(str(record["h5_path"])))
+        record["conservation_ok"] = bool(integrity["conservation_ok"])
+        record["termination_reason_code"] = int(integrity["termination_reason_code"])
+        if integrity["failures"]:
+            record["scientific_integrity_failures"] = list(integrity["failures"])
+            failures.extend(f"{record['arm_id']}: {failure}" for failure in integrity["failures"])
 
+    wrong_job_mismatch_count = sum(
+        1
+        for record in all_records
+        if any("execution_metadata/batch_job_id" in failure for failure in record.get("execution_metadata_failures", []))
+    )
     readout_valid = readout_valid_records(all_records)
     f1a_records = [r for r in readout_valid if str(r.get("sub_wave", "")).startswith("F1a")]
     f1b_records = [r for r in readout_valid if str(r.get("sub_wave", "")) == "F1b"]
@@ -324,14 +371,20 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     ]
 
     complete = not failures and sum(int(s["array_size"]) for s in sub_wave_summaries.values()) == len(all_records)
+    checkpoint_bytes_total = sum(int(s["checkpoints"]["bytes"]) for s in sub_wave_summaries.values())
     collection = {
-        "schema": "wave_f1_cpu_spot_collection.v1",
+        "schema": "wave_f1_cpu_spot_collection.v2",
         "created_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "launch_id": launch.get("launch_id"),
         "execution_sha": launch.get("execution_sha"),
         "ecr_image": launch.get("ecr_image"),
         "complete": complete,
         "status_only": bool(args.status_only),
+        "runtime": runtime_inventory(all_records),
+        "checkpoint_bytes_total": checkpoint_bytes_total,
+        "checkpoint_gib_total": checkpoint_bytes_total / (1024**3),
+        "wrong_job_mismatch_count": wrong_job_mismatch_count,
+        "readout_valid_arm_count": len(readout_valid),
         "sub_waves": sub_wave_summaries,
         "arms": all_records,
         "failures": failures,
@@ -351,6 +404,10 @@ def main(argv: list[str] | None = None) -> int:
         "complete": collection["complete"],
         "failure_count": len(collection["failures"]),
         "elapsed_s": round(time.time() - started, 3),
+        "runtime": collection["runtime"],
+        "checkpoint_gib_total": collection["checkpoint_gib_total"],
+        "wrong_job_mismatch_count": collection["wrong_job_mismatch_count"],
+        "readout_valid_arm_count": collection["readout_valid_arm_count"],
         "status_counts": {
             wave: data["status_counts"] for wave, data in collection["sub_waves"].items()
         },

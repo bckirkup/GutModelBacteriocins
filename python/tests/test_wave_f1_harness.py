@@ -1061,6 +1061,26 @@ def test_wave_f1_readout_indexes_exclude_execution_metadata_mismatch() -> None:
         "downloaded": True,
         "execution_metadata_failures": ["execution_metadata/batch_job_id='old:0' != 'new:0'"],
     }
+    bad_integrity = {
+        "arm_id": "bad-integrity",
+        "downloaded": True,
+        "scientific_integrity_failures": ["termination_reason_code=1 != 0"],
+    }
     missing = {"arm_id": "missing", "downloaded": False}
 
-    assert readout_valid_records([valid, wrong_job, missing]) == [valid]
+    assert readout_valid_records([valid, wrong_job, bad_integrity, missing]) == [valid]
+
+
+def test_wave_f1_collection_runtime_inventory() -> None:
+    from wave_f1.collect_cpu_spot import runtime_inventory
+
+    inventory = runtime_inventory([
+        {"batch_run_ms": 3_600_000},
+        {"batch_run_ms": 7_200_000},
+        {"batch_run_ms": None},
+    ])
+
+    assert inventory["measured_jobs"] == 2
+    assert inventory["runtime_hours_total"] == pytest.approx(3.0)
+    assert inventory["runtime_hours_mean"] == pytest.approx(1.5)
+    assert inventory["runtime_hours_max"] == pytest.approx(2.0)

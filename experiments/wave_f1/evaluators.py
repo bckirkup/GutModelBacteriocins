@@ -369,7 +369,7 @@ def validate_f1_prelaunch(
     }
 
 
-def _inspect_arm_hdf5(
+def inspect_arm_hdf5(
     h5_path: str | Path,
     *,
     max_clip_ratio: float = DEFAULT_MAX_CLIP_RATIO,
@@ -488,7 +488,7 @@ def evaluate_f1a(
         if rec.get("benchmark_id") in EXCLUDED_POSITIVE_CONTROLS:
             failures.append(f"excluded control {rec.get('benchmark_id')!r} cannot be evaluated")
             continue
-        info = _inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
+        info = inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
         row = {**rec, **info}
         inspected.append(row)
         if info["failures"]:
@@ -628,7 +628,7 @@ def evaluate_f1b(
     inspected: list[dict[str, Any]] = []
 
     for rec in arm_records:
-        info = _inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
+        info = inspect_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
         row = {**rec, **info}
         inspected.append(row)
         if info["failures"]:
