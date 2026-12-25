@@ -1181,3 +1181,19 @@ def test_wave_f1_download_output_records_compressed_and_hdf5_sha256(tmp_path: Pa
     assert result["output_h5_sha256"] == hashlib.sha256(payload).hexdigest()
     assert h5_path.read_bytes() == payload
     assert not h5_path.with_suffix(".h5.gz").exists()
+
+
+def test_wave_f1_readout_packaging_rewrites_only_h5_paths() -> None:
+    from wave_f1.package_readout import REPO_ROOT, portable_h5_paths
+
+    inside = REPO_ROOT / "experiments/wave_f1/x.h5"
+    payload = {
+        "h5_path": str(inside),
+        "nested": [{"h5_path": str(inside), "output_uri": "s3://bucket/x.h5.gz"}],
+    }
+
+    rewritten = portable_h5_paths(payload)
+
+    assert rewritten["h5_path"] == "experiments/wave_f1/x.h5"
+    assert rewritten["nested"][0]["h5_path"] == "experiments/wave_f1/x.h5"
+    assert rewritten["nested"][0]["output_uri"] == "s3://bucket/x.h5.gz"
