@@ -1,0 +1,212 @@
+{
+  "all_arms_conservation_ok": true,
+  "all_arms_horizon_reached": true,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "col01_b12_titration": {
+    "1pM": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.5730640178391191,
+        "ci_low": -2.012837224705172,
+        "estimate": -1.5292130122285026,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "holm_p_value": 0.03125,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.0078125,
+      "statistical_tier": "tier1"
+    },
+    "1uM": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.6558769305278771,
+        "ci_low": -1.9294189257142929,
+        "estimate": -1.5292130122285026,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "holm_p_value": 0.03125,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.0078125,
+      "statistical_tier": "tier1"
+    },
+    "3nM": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.5611079391364133,
+        "ci_low": -2.012837224705172,
+        "estimate": -1.2442753582502222,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "holm_p_value": 0.03125,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.0078125,
+      "statistical_tier": "tier1"
+    },
+    "44p3nM": {
+      "bootstrap_log10_ci95": {
+        "alpha": 0.05,
+        "ci_high": -0.5730640178391191,
+        "ci_low": -1.9294189257142929,
+        "estimate": -1.5292130122285026,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "holm_p_value": 0.03125,
+      "n_pairs": 10,
+      "positive_advantage_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.2775327998628892,
+        "ci_low": 0.0,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.0,
+        "successes": 0
+      },
+      "raw_p_value": 0.0078125,
+      "statistical_tier": "tier1"
+    }
+  },
+  "completeness": {
+    "duplicate_arm_ids": [],
+    "evaluated_unique_arm_count": 190,
+    "expected_arm_count": 190,
+    "missing_arm_count": 0,
+    "unexpected_arm_ids": [],
+    "wave_complete": true
+  },
+  "diagnostic_exclusions": {
+    "classification": "WASHED_OUT_LOW_FE_HIGH_D",
+    "excluded_arm_count": 60,
+    "excluded_arm_ids": [
+      "f1a_groupb_colb_high_shield_colb_producer_s20270401",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270402",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270403",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270404",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270405",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270406",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270407",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270408",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270409",
+      "f1a_groupb_colb_high_shield_colb_producer_s20270410",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270401",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270402",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270403",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270404",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270405",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270406",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270407",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270408",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270409",
+      "f1a_groupb_colb_low_shield_colb_producer_s20270410",
+      "f1a_groupb_colb_nominal_colb_producer_s20270401",
+      "f1a_groupb_colb_nominal_colb_producer_s20270402",
+      "f1a_groupb_colb_nominal_colb_producer_s20270403",
+      "f1a_groupb_colb_nominal_colb_producer_s20270404",
+      "f1a_groupb_colb_nominal_colb_producer_s20270405",
+      "f1a_groupb_colb_nominal_colb_producer_s20270406",
+      "f1a_groupb_colb_nominal_colb_producer_s20270407",
+      "f1a_groupb_colb_nominal_colb_producer_s20270408",
+      "f1a_groupb_colb_nominal_colb_producer_s20270409",
+      "f1a_groupb_colb_nominal_colb_producer_s20270410",
+      "f1a_groupb_colb_nominal_kill_null_s20270401",
+      "f1a_groupb_colb_nominal_kill_null_s20270402",
+      "f1a_groupb_colb_nominal_kill_null_s20270403",
+      "f1a_groupb_colb_nominal_kill_null_s20270404",
+      "f1a_groupb_colb_nominal_kill_null_s20270405",
+      "f1a_groupb_colb_nominal_kill_null_s20270406",
+      "f1a_groupb_colb_nominal_kill_null_s20270407",
+      "f1a_groupb_colb_nominal_kill_null_s20270408",
+      "f1a_groupb_colb_nominal_kill_null_s20270409",
+      "f1a_groupb_colb_nominal_kill_null_s20270410",
+      "f1a_groupb_colia_colia_producer_s20270401",
+      "f1a_groupb_colia_colia_producer_s20270402",
+      "f1a_groupb_colia_colia_producer_s20270403",
+      "f1a_groupb_colia_colia_producer_s20270404",
+      "f1a_groupb_colia_colia_producer_s20270405",
+      "f1a_groupb_colia_colia_producer_s20270406",
+      "f1a_groupb_colia_colia_producer_s20270407",
+      "f1a_groupb_colia_colia_producer_s20270408",
+      "f1a_groupb_colia_colia_producer_s20270409",
+      "f1a_groupb_colia_colia_producer_s20270410",
+      "f1a_groupb_colia_kill_null_s20270401",
+      "f1a_groupb_colia_kill_null_s20270402",
+      "f1a_groupb_colia_kill_null_s20270403",
+      "f1a_groupb_colia_kill_null_s20270404",
+      "f1a_groupb_colia_kill_null_s20270405",
+      "f1a_groupb_colia_kill_null_s20270406",
+      "f1a_groupb_colia_kill_null_s20270407",
+      "f1a_groupb_colia_kill_null_s20270408",
+      "f1a_groupb_colia_kill_null_s20270409",
+      "f1a_groupb_colia_kill_null_s20270410"
+    ],
+    "excluded_from": [
+      "wave_completeness",
+      "termination_reason_code_gate",
+      "inferential_metrics"
+    ],
+    "report_path": "experiments/wave_f1/launch_20261225T010733Z/GROUPB_POPULATION_STOP_REPORT_20261225.json",
+    "report_sha256": "2e61af4846a29df91d53e86e15a7d01a129bc70eb1f07315653acb7a4d435c8a",
+    "termination_causes": [
+      "population_stop"
+    ]
+  },
+  "failures": [],
+  "groupb_low_fe_sensitivity": {},
+  "n_arms_evaluated": 190,
+  "passed": true,
+  "sub_wave": "F1a",
+  "tr12_turnover_gradient": {
+    "empirical_switch_tau_h": 3.96,
+    "fast_transit_mean_producer_freq": 0.918042864350612,
+    "monotone_positive_gradient": false,
+    "n_hosts": 4,
+    "per_dilution_mean_producer_freq": {
+      "0.0333": 0.9117058304412724,
+      "0.15": 0.9561831843208491,
+      "0.4": 0.8895934498144239,
+      "0.6": 0.9464922788868
+    },
+    "quantitative_threshold_status": "pending_wave_f1_t_unit_patch_recalibration",
+    "slow_transit_mean_producer_freq": 0.9339445073810608,
+    "spearman_p_value": 1.0,
+    "spearman_rho": 0.0,
+    "switch_delta_slow_minus_fast": 0.01590164303044883,
+    "target_ids": [
+      "TR-12"
+    ]
+  }
+}

@@ -53,6 +53,7 @@ from wave_f1.manifests import (
     build_sub_wave_manifest,
     write_wave_f1_manifests,
 )
+from wave_f1.orchestrate import load_diagnostic_exclusions
 from wave_f1.orchestrate import main as orchestrate_main
 from wave_f1.t_unit_patch_refit import (
     STATUS_CALIBRATED,
@@ -869,6 +870,34 @@ def test_orchestrate_cli_dry_run_generate_and_validate(tmp_path: Path) -> None:
             ]
         )
         assert rc == 0
+
+
+def test_diagnostic_exclusion_report_loading(tmp_path: Path) -> None:
+    report_path = tmp_path / "population_stop_report.json"
+    report_path.write_text(
+        json.dumps(
+            {
+                "arms": [
+                    {"arm_id": "arm_b", "termination_cause": "population_stop"},
+                    {"arm_id": "arm_a", "termination_cause": "population_stop"},
+                    {"arm_id": "arm_a", "termination_cause": "population_stop"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    exclusions = load_diagnostic_exclusions(
+        report_path,
+        classification="WASHED_OUT_LOW_FE_HIGH_D",
+    )
+
+    assert exclusions["classification"] == "WASHED_OUT_LOW_FE_HIGH_D"
+    assert exclusions["excluded_arm_count"] == 2
+    assert exclusions["excluded_arm_ids"] == ["arm_a", "arm_b"]
+    assert exclusions["termination_causes"] == ["population_stop"]
+    assert len(exclusions["report_sha256"]) == 64
+    assert "termination_reason_code_gate" in exclusions["excluded_from"]
 
 
 def test_manifest_generation_validates_all_sub_waves_before_first_write(tmp_path: Path) -> None:
