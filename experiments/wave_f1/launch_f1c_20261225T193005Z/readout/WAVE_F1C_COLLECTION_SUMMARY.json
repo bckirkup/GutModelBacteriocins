@@ -1,0 +1,107 @@
+{
+  "artifact_files": {
+    "F1C_COLLECTED_CALIBRATION_INDEX.json": {
+      "bytes": 92493,
+      "sha256": "ff3292a662ab810cfa1f3f74b2a5a7f2ea9f9fc8db916f2856a450d283afc0b2"
+    },
+    "WAVE_F1C_COLLECTION.json": {
+      "bytes": 336014,
+      "sha256": "ad02f0b26c78cc2c9525a6a2f941d6a0e1a2b0d132049c6de510b10bfddd15fe"
+    },
+    "WAVE_F1C_OUTPUT_SHA256_MANIFEST.json": {
+      "bytes": 63534,
+      "sha256": "335705bbf46d5049f07b181f936900033253459f8ad7281a42309fbfd4d842ae"
+    }
+  },
+  "checkpoint_bytes_total": 0,
+  "checkpoint_gib_total": 0.0,
+  "complete": true,
+  "diagnostic": false,
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "launch_id": "20261225T193005Z",
+  "readout_valid_arm_count": 140,
+  "runtime": {
+    "measured_jobs": 140,
+    "runtime_hours_max": 1.6163341666666666,
+    "runtime_hours_mean": 0.8170689821428572,
+    "runtime_hours_total": 114.3896575
+  },
+  "schema": "wave_f1c_readout_package.v1",
+  "spot_cost": {
+    "estimated_spot_cost_usd": 3.8892483550000003,
+    "spot_price": {
+      "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+      "instance_type": "c6i.large",
+      "live_price_available": false,
+      "usd_per_instance_hour": 0.034
+    }
+  },
+  "sub_waves": {
+    "F1c_cal_btub": {
+      "array_size": 40,
+      "checkpoints": {
+        "bytes": 0,
+        "gib": 0.0,
+        "object_count": 0
+      },
+      "runtime": {
+        "measured_jobs": 40,
+        "runtime_hours_max": 1.6163341666666666,
+        "runtime_hours_mean": 1.0181447083333335,
+        "runtime_hours_total": 40.725788333333334
+      },
+      "spot_cost": {
+        "estimated_spot_cost_usd": 1.3846768033333334,
+        "spot_price": {
+          "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+          "instance_type": "c6i.large",
+          "live_price_available": false,
+          "usd_per_instance_hour": 0.034
+        }
+      },
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 40
+      }
+    },
+    "F1c_clean_kill_null": {
+      "array_size": 100,
+      "checkpoints": {
+        "bytes": 0,
+        "gib": 0.0,
+        "object_count": 0
+      },
+      "runtime": {
+        "measured_jobs": 100,
+        "runtime_hours_max": 1.5937788888888889,
+        "runtime_hours_mean": 0.7366386916666666,
+        "runtime_hours_total": 73.66386916666667
+      },
+      "spot_cost": {
+        "estimated_spot_cost_usd": 2.504571551666667,
+        "spot_price": {
+          "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+          "instance_type": "c6i.large",
+          "live_price_available": false,
+          "usd_per_instance_hour": 0.034
+        }
+      },
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 100
+      }
+    }
+  },
+  "wrong_job_mismatch_count": 0
+}

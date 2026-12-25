@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -54,11 +55,24 @@ def type_contract_from_config(config: dict[str, Any]) -> dict[str, float | int]:
     }
 
 
+def repo_portable_path(value: str) -> str:
+    path = Path(value)
+    if not path.is_absolute():
+        return value
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return value
+
+
 def apply_explicit_contract(row: dict[str, Any], contract: dict[str, float | int], *, source: str) -> dict[str, Any]:
     out = dict(row)
+    h5_path = out.get("h5_path")
+    if isinstance(h5_path, str):
+        out["h5_path"] = repo_portable_path(h5_path)
     for key, expected in contract.items():
         existing = out.get(key)
-        if existing is not None and float(existing) != float(expected):
+        if existing is not None and not math.isclose(float(existing), float(expected), rel_tol=0.0, abs_tol=1.0e-12):
             raise ValueError(f"{out.get('arm_id')}: {key}={existing} conflicts with {source} config {expected}")
         out[key] = expected
     missing = [key for key in REQUIRED_EXTRACTION_FIELDS if out.get(key) is None]
