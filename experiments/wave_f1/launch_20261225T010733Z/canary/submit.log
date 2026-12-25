@@ -1,0 +1,8 @@
+{
+  "dry_run": false,
+  "launch_id": "20261225T010733Z",
+  "sub_waves": {
+    "F1a_core_hetero": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f"
+  },
+  "total_arms": 20
+}
