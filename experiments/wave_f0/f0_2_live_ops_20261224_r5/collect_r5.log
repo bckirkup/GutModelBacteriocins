@@ -1,0 +1,30 @@
+{
+  "arms": [
+    {
+      "index": 0,
+      "seed": 20261201,
+      "control_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_control/jobs/0/output.h5.gz",
+      "control_downloaded": true,
+      "control_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/control_20261201.h5",
+      "resumed_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_sigterm/jobs/0/output.h5.gz",
+      "resumed_downloaded": true,
+      "resumed_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/resumed_20261201.h5",
+      "phase1_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_sigterm/jobs/0/output.attempt_1.h5.gz",
+      "phase1_downloaded": true,
+      "phase1_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/phase1_20261201.h5"
+    },
+    {
+      "index": 1,
+      "seed": 20261202,
+      "control_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_control/jobs/1/output.h5.gz",
+      "control_downloaded": true,
+      "control_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/control_20261202.h5",
+      "resumed_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_sigterm/jobs/1/output.h5.gz",
+      "resumed_downloaded": true,
+      "resumed_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/resumed_20261202.h5",
+      "phase1_uri": "s3://gutibm-outputs-994254241749/wavef0/5cef4d36/f02r5/outputs/f0_2_sigterm/jobs/1/output.attempt_1.h5.gz",
+      "phase1_downloaded": true,
+      "phase1_h5": "/home/ubuntu/.cache/gutibm/wavef0launch/f02r5/h5/phase1_20261202.h5"
+    }
+  ]
+}

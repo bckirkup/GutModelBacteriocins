@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Collect and index Wave F1 CPU-Spot Batch outputs for fail-closed evaluation."""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import h5py
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
+
+REGION = "us-east-1"
+EXPECTED_QUEUE = "gutibm-cpu-spot"
+STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record", required=True, help="Wave F1 CPU Spot launch record JSON")
+    parser.add_argument("--manifest", action="append", required=True, help="Signed sub-wave manifest JSON; repeat for each sub-wave")
+    parser.add_argument("--output-dir", required=True, help="Local collection directory for decompressed HDF5 and indexes")
+    parser.add_argument("--status-only", action="store_true", help="Only summarize Batch/S3 completion; do not download HDF5 outputs")
+    parser.add_argument("--require-complete", action="store_true", help="Exit nonzero unless every arm succeeded and produced output")
+    parser.add_argument("--download-workers", type=int, default=8)
+    return parser.parse_args(argv)
+
+
+def clients() -> tuple[Any, Any]:
+    import boto3
+
+    return boto3.client("batch", region_name=REGION), boto3.client("s3", region_name=REGION)
+
+
+def load_json(path: str | Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
+
+
+def parse_s3_uri(uri: str) -> tuple[str, str]:
+    if not uri.startswith("s3://"):
+        raise ValueError(f"not an S3 URI: {uri}")
+    bucket, separator, key = uri.removeprefix("s3://").partition("/")
+    if not bucket or not separator or not key:
+        raise ValueError(f"bad S3 URI: {uri}")
+    return bucket, key
+
+
+def list_array_children(batch: Any, parent_job_id: str) -> list[str]:
+    # AWS Batch requires a status filter for useful array-child listing; without
+    # one the API can return an empty page even when children exist.
+    children: set[str] = set()
+    for status in STATUS_ORDER:
+        token: str | None = None
+        while True:
+            kwargs: dict[str, Any] = {
+                "arrayJobId": parent_job_id,
+                "jobStatus": status,
+                "maxResults": 100,
+            }
+            if token:
+                kwargs["nextToken"] = token
+            response = batch.list_jobs(**kwargs)
+            children.update(str(item["jobId"]) for item in response.get("jobSummaryList", []))
+            token = response.get("nextToken")
+            if not token:
+                break
+    return sorted(children, key=lambda job_id: int(job_id.rsplit(":", 1)[-1]))
+
+
+def describe_jobs(batch: Any, job_ids: list[str]) -> dict[str, dict[str, Any]]:
+    described: dict[str, dict[str, Any]] = {}
+    for start in range(0, len(job_ids), 100):
+        chunk = job_ids[start:start + 100]
+        if not chunk:
+            continue
+        for job in batch.describe_jobs(jobs=chunk).get("jobs", []):
+            described[str(job["jobId"])] = job
+    return described
+
+
+def s3_exists(s3: Any, uri: str) -> tuple[bool, dict[str, Any]]:
+    bucket, key = parse_s3_uri(uri)
+    try:
+        head = s3.head_object(Bucket=bucket, Key=key)
+    except Exception:  # noqa: BLE001  # missing output is evidence, not a collector crash
+        return False, {}
+    return True, {
+        "size_bytes": int(head.get("ContentLength", 0)),
+        "etag": str(head.get("ETag", "")).strip('"'),
+        "last_modified": head.get("LastModified").isoformat() if head.get("LastModified") else None,
+    }
+
+
+def gunzip_file(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(source, "rb") as src, target.open("wb") as dst:
+        while chunk := src.read(1024 * 1024):
+            dst.write(chunk)
+
+
+def download_output(s3: Any, uri: str, h5_path: Path) -> dict[str, Any]:
+    bucket, key = parse_s3_uri(uri)
+    gz_path = h5_path.with_suffix(h5_path.suffix + ".gz")
+    tmp_h5_path = h5_path.with_suffix(h5_path.suffix + ".tmp")
+    h5_path.parent.mkdir(parents=True, exist_ok=True)
+    s3.download_file(bucket, key, str(gz_path))
+    gunzip_file(gz_path, tmp_h5_path)
+    os.replace(tmp_h5_path, h5_path)
+    gz_path.unlink()
+    return {"h5_path": str(h5_path), "downloaded": True}
+
+
+def read_execution_metadata(h5_path: Path) -> dict[str, Any]:
+    try:
+        with h5py.File(h5_path, "r") as handle:
+            raw = handle["run_provenance"]["execution_metadata"][()]
+        if isinstance(raw, bytes):
+            raw = raw.decode("utf-8")
+        value = json.loads(str(raw))
+        return value if isinstance(value, dict) else {}
+    except Exception as exc:  # noqa: BLE001  # preserve malformed metadata as evidence
+        return {"metadata_error": f"{type(exc).__name__}: {exc}"}
+
+
+def cached_output_matches_job(h5_path: Path, batch_job_id: str) -> bool:
+    if not h5_path.is_file() or h5_path.stat().st_size <= 0:
+        return False
+    return read_execution_metadata(h5_path).get("batch_job_id") == batch_job_id
+
+
+def execution_metadata_failures(metadata: dict[str, Any], job_definition: str, batch_job_id: str) -> list[str]:
+    failures: list[str] = []
+    expected = {
+        "backend": "host",
+        "delivery_mode": "delivery",
+        "gpu_enabled": False,
+        "omp_threads": "1",
+        "mpi_ranks": "1",
+        "hardware_queue": EXPECTED_QUEUE,
+        "job_definition": job_definition,
+        "batch_job_id": batch_job_id,
+    }
+    for key, want in expected.items():
+        if metadata.get(key) != want:
+            failures.append(f"execution_metadata/{key}={metadata.get(key)!r} != {want!r}")
+    return failures
+
+
+def readout_valid_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        record
+        for record in records
+        if record.get("downloaded") and not record.get("execution_metadata_failures")
+    ]
+
+
+def flatten_record(
+    *,
+    sub_wave: str,
+    arm: dict[str, Any],
+    job: dict[str, Any],
+    output_uri: str,
+    output_head: dict[str, Any],
+    download: dict[str, Any],
+) -> dict[str, Any]:
+    attempts = job.get("attempts", [])
+    record = {
+        "sub_wave": sub_wave,
+        "index": int(arm["index"]),
+        "arm_id": str(arm["arm_id"]),
+        "benchmark_id": str(arm["benchmark_id"]),
+        "treatment": str(arm["treatment"]),
+        "seed": int(arm["seed"]),
+        "tier": str(arm.get("tier", "tier1")),
+        "batch_job_id": job.get("jobId"),
+        "batch_status": job.get("status"),
+        "batch_status_reason": job.get("statusReason"),
+        "attempt_count": len(attempts),
+        "attempt_exit_codes": [a.get("container", {}).get("exitCode") for a in attempts],
+        "batch_created_at": job.get("createdAt"),
+        "batch_started_at": job.get("startedAt"),
+        "batch_stopped_at": job.get("stoppedAt"),
+        "batch_run_ms": (
+            int(job["stoppedAt"]) - int(job["startedAt"])
+            if job.get("startedAt") is not None and job.get("stoppedAt") is not None
+            else None
+        ),
+        "output_uri": output_uri,
+        "output_object": output_head,
+        **download,
+    }
+    metadata = arm.get("metadata", {})
+    if isinstance(metadata, dict):
+        record.update(metadata)
+    return record
+
+
+def collect(args: argparse.Namespace) -> dict[str, Any]:
+    batch, s3 = clients()
+    launch = load_json(args.record)
+    manifests = {str(m["sub_wave"]): m for m in (load_json(path) for path in args.manifest)}
+    output_dir = prepare_output_directory(args.output_dir)
+
+    all_records: list[dict[str, Any]] = []
+    failures: list[str] = []
+    sub_wave_summaries: dict[str, Any] = {}
+    downloads: list[tuple[int, str, Path]] = []
+
+    for sub_record in launch.get("sub_waves", []):
+        sub_wave = str(sub_record["sub_wave"])
+        manifest = manifests.get(sub_wave)
+        if manifest is None:
+            failures.append(f"missing manifest for {sub_wave}")
+            continue
+        parent = str(sub_record["parent_job_id"])
+        children = list_array_children(batch, parent)
+        jobs = describe_jobs(batch, children)
+        status_counts = {name: 0 for name in STATUS_ORDER}
+        rows: list[tuple[dict[str, Any], dict[str, Any], str, dict[str, Any]]] = []
+        for arm in manifest.get("arms", []):
+            index = int(arm["index"])
+            child_id = f"{parent}:{index}"
+            job = jobs.get(child_id, {"jobId": child_id, "status": "MISSING"})
+            status = str(job.get("status"))
+            status_counts[status] = status_counts.get(status, 0) + 1
+            output_uri = f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
+            exists, output_head = s3_exists(s3, output_uri)
+            if status != "SUCCEEDED":
+                failures.append(f"{sub_wave}/{index} {arm['arm_id']}: Batch status {status}")
+            if not exists:
+                failures.append(f"{sub_wave}/{index} {arm['arm_id']}: missing output.h5.gz")
+            rows.append((arm, job, output_uri, output_head))
+
+        for arm, job, output_uri, output_head in rows:
+            h5_path = output_dir / "h5" / sub_wave.lower() / f"{int(arm['index']):03d}_{arm['arm_id']}.h5"
+            output_ready = bool(output_head) and job.get("status") == "SUCCEEDED"
+            local_present = output_ready and h5_path.is_file() and h5_path.stat().st_size > 0
+            cached_job_matches = local_present and cached_output_matches_job(h5_path, str(job.get("jobId")))
+            already_local = cached_job_matches
+            should_download = output_ready and not already_local and not args.status_only
+            download = (
+                {"downloaded": True, "h5_path": str(h5_path), "cached_local": True}
+                if already_local
+                else {
+                    "downloaded": False,
+                    "h5_path": str(h5_path) if should_download else None,
+                    "replaced_stale_cache": local_present and not cached_job_matches,
+                }
+            )
+            record = flatten_record(
+                sub_wave=sub_wave,
+                arm=arm,
+                job=job,
+                output_uri=output_uri,
+                output_head=output_head,
+                download=download,
+            )
+            record_position = len(all_records)
+            all_records.append(record)
+            if should_download:
+                downloads.append((record_position, output_uri, h5_path))
+
+        sub_wave_summaries[sub_wave] = {
+            "parent_job_id": parent,
+            "array_size": len(manifest.get("arms", [])),
+            "child_count": len(children),
+            "status_counts": status_counts,
+            "outputs_present": sum(1 for row in rows if row[3]),
+        }
+
+    if downloads and not args.status_only:
+        with ThreadPoolExecutor(max_workers=max(1, int(args.download_workers))) as pool:
+            future_map = {
+                pool.submit(download_output, s3, uri, h5_path): position
+                for position, uri, h5_path in downloads
+            }
+            for future in as_completed(future_map):
+                position = future_map[future]
+                try:
+                    all_records[position].update(future.result())
+                except Exception as exc:  # noqa: BLE001  # preserve per-arm download evidence
+                    failures.append(f"{all_records[position]['arm_id']}: download failed: {type(exc).__name__}: {exc}")
+
+    for record in all_records:
+        if not record.get("downloaded") or not record.get("h5_path"):
+            continue
+        metadata = read_execution_metadata(Path(str(record["h5_path"])))
+        record["execution_metadata"] = metadata
+        meta_failures = execution_metadata_failures(
+            metadata,
+            str(launch["sub_waves"][0]["job_definition"]),
+            str(record["batch_job_id"]),
+        )
+        if meta_failures:
+            record["execution_metadata_failures"] = meta_failures
+            failures.extend(f"{record['arm_id']}: {failure}" for failure in meta_failures)
+
+    readout_valid = readout_valid_records(all_records)
+    f1a_records = [r for r in readout_valid if str(r.get("sub_wave", "")).startswith("F1a")]
+    f1b_records = [r for r in readout_valid if str(r.get("sub_wave", "")) == "F1b"]
+    calibration_records = [
+        r
+        for r in f1a_records
+        if r.get("calibration_role") and r.get("treatment") == "cole2_producer"
+    ]
+
+    complete = not failures and sum(int(s["array_size"]) for s in sub_wave_summaries.values()) == len(all_records)
+    collection = {
+        "schema": "wave_f1_cpu_spot_collection.v1",
+        "created_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "launch_id": launch.get("launch_id"),
+        "execution_sha": launch.get("execution_sha"),
+        "ecr_image": launch.get("ecr_image"),
+        "complete": complete,
+        "status_only": bool(args.status_only),
+        "sub_waves": sub_wave_summaries,
+        "arms": all_records,
+        "failures": failures,
+    }
+    write_text_file(output_dir / "wave_f1_collection.json", json.dumps(collection, indent=2, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(output_dir / "f1a_outputs.json", json.dumps({"arms": f1a_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(output_dir / "f1b_outputs.json", json.dumps({"arms": f1b_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
+    write_text_file(output_dir / "f1a_calibration_index.json", json.dumps({"arms": calibration_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
+    return collection
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    started = time.time()
+    collection = collect(args)
+    summary = {
+        "complete": collection["complete"],
+        "failure_count": len(collection["failures"]),
+        "elapsed_s": round(time.time() - started, 3),
+        "status_counts": {
+            wave: data["status_counts"] for wave, data in collection["sub_waves"].items()
+        },
+    }
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    if args.require_complete and not collection["complete"]:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

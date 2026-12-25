@@ -1006,3 +1006,61 @@ def test_incomplete_wave_fails_closed_and_strict_json_has_no_nan_or_inf(tmp_path
     assert zero_var_tost["t_lower"] is None and zero_var_tost["t_upper"] is None
     strict_tost_str = json.dumps(zero_var_tost, allow_nan=False)
     json.loads(strict_tost_str, parse_constant=_reject_constants)
+
+
+def test_wave_f1_reused_launch_s3_prefixes_fail_closed() -> None:
+    from wave_f1.submit_cpu_spot import assert_s3_prefix_empty
+
+    class _OccupiedS3:
+        def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
+            assert kwargs["MaxKeys"] == 1
+            return {"KeyCount": 1}
+
+    with pytest.raises(ValueError, match="refusing to reuse launch paths"):
+        assert_s3_prefix_empty(
+            _OccupiedS3(),
+            "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/reused/checkpoints",
+            "checkpoint prefix",
+        )
+
+
+def test_wave_f1_cached_output_requires_matching_batch_job_id(tmp_path: Path) -> None:
+    from wave_f1.collect_cpu_spot import (
+        cached_output_matches_job,
+        execution_metadata_failures,
+    )
+
+    path = tmp_path / "cached.h5"
+    with h5py.File(path, "w") as handle:
+        provenance = handle.create_group("run_provenance")
+        metadata = {
+            "backend": "host",
+            "delivery_mode": "delivery",
+            "gpu_enabled": False,
+            "omp_threads": "1",
+            "mpi_ranks": "1",
+            "hardware_queue": "gutibm-cpu-spot",
+            "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+            "batch_job_id": "old-parent:0",
+        }
+        provenance.create_dataset("execution_metadata", data=np.bytes_(json.dumps(metadata)))
+
+    assert not cached_output_matches_job(path, "new-parent:0")
+    assert execution_metadata_failures(metadata, "gutibm-stage0-cpu-5cef4d36:2", "new-parent:0") == [
+        "execution_metadata/batch_job_id='old-parent:0' != 'new-parent:0'"
+    ]
+    assert execution_metadata_failures(metadata, "gutibm-stage0-cpu-5cef4d36:2", "old-parent:0") == []
+
+
+def test_wave_f1_readout_indexes_exclude_execution_metadata_mismatch() -> None:
+    from wave_f1.collect_cpu_spot import readout_valid_records
+
+    valid = {"arm_id": "valid", "downloaded": True}
+    wrong_job = {
+        "arm_id": "wrong-job",
+        "downloaded": True,
+        "execution_metadata_failures": ["execution_metadata/batch_job_id='old:0' != 'new:0'"],
+    }
+    missing = {"arm_id": "missing", "downloaded": False}
+
+    assert readout_valid_records([valid, wrong_job, missing]) == [valid]

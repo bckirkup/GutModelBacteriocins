@@ -1,0 +1,106 @@
+{
+  "failures": [],
+  "gate": "F0-2",
+  "pair_count": 2,
+  "pairs": [
+    {
+      "continuous_rel_l2_tol": 1e-12,
+      "control_h5": "/tmp/wavef0launch/h5/control_20261201.h5",
+      "execution_metadata": {
+        "control": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        },
+        "phase1": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        },
+        "resumed": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        }
+      },
+      "execution_mode": "deterministic_1rank_cpu",
+      "failures": [],
+      "integer_diff_count": 0,
+      "ledger_residuals": {
+        "control": 180,
+        "resumed": 180
+      },
+      "max_grid_rel_l2": 0.0,
+      "max_telemetry_rel_l2": 9.640486372154537e-15,
+      "overall_max_rel_l2": 9.640486372154537e-15,
+      "passed": true,
+      "rationing_counter_rel_l2_tol": 1e-12,
+      "rel_l2_tol": 1e-12,
+      "restart_truncation_rows": 0,
+      "resumed_h5": "/tmp/wavef0launch/h5/resumed_20261201.h5",
+      "seed": 20261201
+    },
+    {
+      "continuous_rel_l2_tol": 1e-12,
+      "control_h5": "/tmp/wavef0launch/h5/control_20261202.h5",
+      "execution_metadata": {
+        "control": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        },
+        "phase1": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        },
+        "resumed": {
+          "backend": "host",
+          "delivery_mode": "delivery",
+          "gpu_enabled": false,
+          "hardware_queue": "gutibm-cpu-spot",
+          "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+          "mpi_ranks": "1",
+          "omp_threads": "1"
+        }
+      },
+      "execution_mode": "deterministic_1rank_cpu",
+      "failures": [],
+      "integer_diff_count": 0,
+      "ledger_residuals": {
+        "control": 180,
+        "resumed": 180
+      },
+      "max_grid_rel_l2": 0.0,
+      "max_telemetry_rel_l2": 0.0,
+      "overall_max_rel_l2": 0.0,
+      "passed": true,
+      "rationing_counter_rel_l2_tol": 1e-12,
+      "rel_l2_tol": 1e-12,
+      "restart_truncation_rows": 0,
+      "resumed_h5": "/tmp/wavef0launch/h5/resumed_20261202.h5",
+      "seed": 20261202
+    }
+  ],
+  "passed": true
+}

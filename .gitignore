@@ -32,3 +32,6 @@ experiments/host_transit_sensitivity/out/
 
 # ADV-012 local measurement artifacts
 experiments/adv012_checks/out/
+
+# Wave F1 local collection cache (large uncompressed HDF5; never commit)
+experiments/wave_f1/collect_work/
