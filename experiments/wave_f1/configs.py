@@ -12,7 +12,7 @@ import math
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -301,21 +301,14 @@ def _build_track_d_vitro_config(
     return cfg
 
 
-def build_f1a_core_configs(
+def _build_col01_titration_arms(
     *,
-    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
-    wave_f0_signed_bio_dt: float | None = None,
+    dt_s: float,
+    pulse_step: int,
+    pending_lock: bool,
 ) -> list[WaveF1ArmSpec]:
-    """Build F1a_core (100 arms): COL-01 B12 titration + hetero60 calibration."""
-    override_dt_s, pending_lock = resolve_bio_dt(
-        bio_dt_s=bio_dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
-    )
-    dt_s = bio_dt_for_arm(0.40, override_dt_s)
-    pulse_step = round(COL01_PULSE_TIME_S / dt_s)
+    """Build COL-01 Robin chemostat B12 titration arms (4 x 2 x 10 = 80)."""
     arms: list[WaveF1ArmSpec] = []
-
-    # 1. COL-01 Robin chemostat B12 titration (4 x 2 x 10 = 80 arms)
     for b12_label, b12_conc in B12_TITRATION_MOL_M3:
         for treatment in ("cole2_producer", "kill_null"):
             resident_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
@@ -379,6 +372,25 @@ def build_f1a_core_configs(
                         },
                     )
                 )
+
+    return arms
+
+
+def build_f1a_core_configs(
+    *,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+) -> list[WaveF1ArmSpec]:
+    """Build F1a_core (100 arms): COL-01 B12 titration + hetero60 calibration."""
+    override_dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    dt_s = bio_dt_for_arm(0.40, override_dt_s)
+    pulse_step = round(COL01_PULSE_TIME_S / dt_s)
+    arms: list[WaveF1ArmSpec] = []
+
+    arms.extend(_build_col01_titration_arms(dt_s=dt_s, pulse_step=pulse_step, pending_lock=pending_lock))
 
     # 2. hetero60 spatial heterogeneity calibration (2 x 10 = 20 arms)
     for treatment in ("cole2_producer", "kill_null"):
@@ -669,20 +681,13 @@ def build_f1a_groupb_configs(
     return arms
 
 
-def build_f1b_configs(
+def _build_col04_founder_arms(
     *,
-    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
-    wave_f0_signed_bio_dt: float | None = None,
+    dt_s: float,
+    pending_lock: bool,
 ) -> list[WaveF1ArmSpec]:
-    """Build F1b (150 arms): COL-04 closed-batch Tier-2 rare-founder, COL-05, COL-06."""
-    override_dt_s, pending_lock = resolve_bio_dt(
-        bio_dt_s=bio_dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
-    )
-    dt_s = bio_dt_for_arm(0.0, override_dt_s)
+    """Build COL-04 closed-batch founder schedule arms (40+40+20+20 = 120)."""
     arms: list[WaveF1ArmSpec] = []
-
-    # 1. COL-04 closed-batch M9 (C0=10 mM, N0=1,000, D=0, 24 h): 40+40+20+20 = 120 arms
     for frac_label, n_prod, n_sens, n_reps, tier in COL04_FOUNDER_SCHEDULE:
         for treatment in ("cole2_producer", "kill_null"):
             sens_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
@@ -735,6 +740,24 @@ def build_f1b_configs(
                         },
                     )
                 )
+
+    return arms
+
+
+def build_f1b_configs(
+    *,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+) -> list[WaveF1ArmSpec]:
+    """Build F1b (150 arms): COL-04 closed-batch Tier-2 rare-founder, COL-05, COL-06."""
+    override_dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    dt_s = bio_dt_for_arm(0.0, override_dt_s)
+    arms: list[WaveF1ArmSpec] = []
+
+    arms.extend(_build_col04_founder_arms(dt_s=dt_s, pending_lock=pending_lock))
 
     # 2. COL-05 30-min exogenous ColE2 filtrate kill assay (Kuhn 2023; n=10)
     for idx in range(TIER1_N):
@@ -902,11 +925,14 @@ def _f1c_clean_null_arm(arm: WaveF1ArmSpec) -> WaveF1ArmSpec:
             "paired_cole2_producer_arm_id": arm.arm_id.replace("kill_null", "cole2_producer"),
         }
     )
-    return replace(
-        arm,
-        sub_wave="F1c_clean_kill_null",
-        arm_id=arm.arm_id.replace("kill_null", "clean_kill_null").replace("f1a_", "f1c_").replace("f1b_", "f1c_"),
-        metadata=metadata,
+    return cast(
+        WaveF1ArmSpec,
+        replace(
+            arm,
+            sub_wave="F1c_clean_kill_null",
+            arm_id=arm.arm_id.replace("kill_null", "clean_kill_null").replace("f1a_", "f1c_").replace("f1b_", "f1c_"),
+            metadata=metadata,
+        ),
     )
 
 
