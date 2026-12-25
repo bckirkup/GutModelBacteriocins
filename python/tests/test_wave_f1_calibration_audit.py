@@ -119,6 +119,7 @@ def test_audit_arm_detects_col01_orientation_and_strict_post_pulse_window(
         entry,
         {"failures": [], "k_obs_per_h": None, "producer_fraction": None},
         t_unit_for_prediction=1e-7,
+        trusted_root=tmp_path,
     )
 
     assert result["refit_producer_type_id"] == 1

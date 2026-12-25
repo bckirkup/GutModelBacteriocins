@@ -30,7 +30,12 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    validate_input_path_within,
+    write_text_file,
+)
 
 from wave_f1.manifests import dumps_strict_json, sanitize_for_json
 from wave_f1.t_unit_patch_refit import predict_well_mixed_kill_rate_per_h
@@ -142,32 +147,35 @@ def _window_metrics(
     }
 
 
+def _classify_kill_rate_failure(failure: str) -> str:
+    if re.search(r"delta_kills=0(?:\.0+)?(?:,|$)", failure):
+        return "zero_delta_colicin_kills"
+    if re.search(r"mean_sens=0(?:\.0+)?(?:,|$)", failure):
+        return "zero_mean_sensitive_count"
+    if re.search(r"f_prod=0(?:\.0+)?(?:,|$)", failure):
+        return "zero_producer_fraction"
+    return "invalid_kill_rate_window"
+
+
+def _classify_one_failure(failure: str) -> str:
+    if "termination_reason_code" in failure:
+        return "termination_reason_code_nonzero"
+    if "missing /summary" in failure:
+        return "missing_summary_group"
+    if "fewer than 2 summary points" in failure:
+        return "fewer_than_2_summary_points"
+    if "invalid kill-rate window" in failure:
+        return _classify_kill_rate_failure(failure)
+    if "conservation" in failure or "negative O2" in failure:
+        return "conservation_failure"
+    return "other_validation_failure"
+
+
 def classify_unusable_reason(failures: list[str]) -> str:
     """Compress detailed fail-closed validation messages into stable categories."""
     if not failures:
         return ""
-    categories: list[str] = []
-    for failure in failures:
-        if "termination_reason_code" in failure:
-            categories.append("termination_reason_code_nonzero")
-        elif "missing /summary" in failure:
-            categories.append("missing_summary_group")
-        elif "fewer than 2 summary points" in failure:
-            categories.append("fewer_than_2_summary_points")
-        elif "invalid kill-rate window" in failure:
-            if re.search(r"delta_kills=0(?:\.0+)?(?:,|$)", failure):
-                categories.append("zero_delta_colicin_kills")
-            elif re.search(r"mean_sens=0(?:\.0+)?(?:,|$)", failure):
-                categories.append("zero_mean_sensitive_count")
-            elif re.search(r"f_prod=0(?:\.0+)?(?:,|$)", failure):
-                categories.append("zero_producer_fraction")
-            else:
-                categories.append("invalid_kill_rate_window")
-        elif "conservation" in failure or "negative O2" in failure:
-            categories.append("conservation_failure")
-        else:
-            categories.append("other_validation_failure")
-    return ";".join(sorted(set(categories)))
+    return ";".join(sorted({_classify_one_failure(failure) for failure in failures}))
 
 
 def _float_or_nan(value: Any) -> float:
@@ -185,11 +193,8 @@ def _portable_repo_path(path: Path) -> str:
         return str(path)
 
 
-def _resolve_h5_path(raw_path: str) -> Path:
-    path = Path(raw_path)
-    if not path.is_absolute():
-        path = REPO_ROOT / path
-    return validate_input_path(path)
+def _resolve_h5_path(raw_path: str, trusted_root: Path = REPO_ROOT) -> Path:
+    return validate_input_path_within(trusted_root, raw_path)
 
 
 def _type_count(row: dict[str, Any], type_id: int) -> int:
@@ -254,18 +259,9 @@ def _actual_ids(contract: dict[str, Any]) -> tuple[int | None, int | None]:
     return producer, sensitive
 
 
-def audit_arm(
-    entry: dict[str, Any],
-    refit_observation: dict[str, Any],
-    *,
-    t_unit_for_prediction: float,
+def _refit_extraction(
+    entry: dict[str, Any], rows: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Audit one calibration arm using the exact extraction defaults in the refit."""
-    path = _resolve_h5_path(str(entry["h5_path"]))
-    rows = _read_summary_rows(path)
-    config = _read_resolved_config(path)
-    contract = _strain_contract(config)
-
     producer_type_id = int(entry.get("producer_type_id", 1))
     sensitive_type_id = int(entry.get("sensitive_type_id", 2))
     start_s = (
@@ -283,6 +279,18 @@ def audit_arm(
         start_s=start_s,
         end_s=end_s,
     )
+    return {
+        "producer_type_id": producer_type_id,
+        "sensitive_type_id": sensitive_type_id,
+        "start_s": start_s,
+        "end_s": end_s,
+        "metrics": extracted,
+    }
+
+
+def _prediction_and_residual(
+    entry: dict[str, Any], extracted: dict[str, Any], t_unit_for_prediction: float
+) -> tuple[float, float]:
     f_prod = extracted["f_prod"]
     k_pred = math.nan
     if math.isfinite(f_prod) and f_prod > 0.0:
@@ -297,28 +305,37 @@ def audit_arm(
     log10_residual = math.nan
     if math.isfinite(k_obs) and k_obs > 0.0 and math.isfinite(k_pred) and k_pred > 0.0:
         log10_residual = float(math.log10(k_obs) - math.log10(k_pred))
+    return k_pred, log10_residual
 
-    actual_producer, actual_sensitive = _actual_ids(contract)
-    corrected: dict[str, Any] = {}
-    corrected_window_start_s = None
-    corrected_window_end_s = None
-    if actual_producer is not None and actual_sensitive is not None:
-        pulse_time_s = contract["pulse_time_s"]
-        if pulse_time_s is not None:
-            first_post = _row_after(rows, float(pulse_time_s))
-            corrected_window_start_s = first_post["time_s"] if first_post else rows[-1]["time_s"]
-        else:
-            corrected_window_start_s = rows[0]["time_s"]
-        corrected_window_end_s = rows[-1]["time_s"]
-        corrected = _window_metrics(
-            rows,
-            producer_type_id=actual_producer,
-            sensitive_type_id=actual_sensitive,
-            start_s=float(corrected_window_start_s),
-            end_s=float(corrected_window_end_s),
-        )
 
-    failures = list(refit_observation.get("failures", []))
+def _corrected_metrics(
+    rows: list[dict[str, Any]],
+    contract: dict[str, Any],
+    actual_producer: int | None,
+    actual_sensitive: int | None,
+) -> tuple[dict[str, Any], float | None, float | None]:
+    if actual_producer is None or actual_sensitive is None:
+        return {}, None, None
+    pulse_time_s = contract["pulse_time_s"]
+    if pulse_time_s is not None:
+        first_post = _row_after(rows, float(pulse_time_s))
+        start_s = first_post["time_s"] if first_post else rows[-1]["time_s"]
+    else:
+        start_s = rows[0]["time_s"]
+    end_s = rows[-1]["time_s"]
+    corrected = _window_metrics(
+        rows,
+        producer_type_id=actual_producer,
+        sensitive_type_id=actual_sensitive,
+        start_s=float(start_s),
+        end_s=float(end_s),
+    )
+    return corrected, start_s, end_s
+
+
+def _matches_refit_observation(
+    refit_observation: dict[str, Any], k_obs: float, f_prod: float
+) -> bool:
     refit_k = _float_or_nan(refit_observation.get("k_obs_per_h", math.nan))
     refit_f = _float_or_nan(refit_observation.get("producer_fraction", math.nan))
     k_matches = (math.isnan(refit_k) and math.isnan(k_obs)) or math.isclose(
@@ -327,14 +344,52 @@ def audit_arm(
     f_matches = (math.isnan(refit_f) and math.isnan(f_prod)) or math.isclose(
         refit_f, f_prod, rel_tol=1e-12, abs_tol=1e-15
     )
+    return bool(k_matches and f_matches)
 
+
+def _pulse_evidence(
+    rows: list[dict[str, Any]], pulse_time_s: float | None
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    if pulse_time_s is None:
+        return None, None
+    return _row_at_or_after(rows, float(pulse_time_s)), _row_after(rows, float(pulse_time_s))
+
+
+def audit_arm(
+    entry: dict[str, Any],
+    refit_observation: dict[str, Any],
+    *,
+    t_unit_for_prediction: float,
+    trusted_root: Path = REPO_ROOT,
+) -> dict[str, Any]:
+    """Audit one calibration arm using the exact extraction defaults in the refit."""
+    path = _resolve_h5_path(str(entry["h5_path"]), trusted_root)
+    rows = _read_summary_rows(path)
+    config = _read_resolved_config(path)
+    contract = _strain_contract(config)
+    extraction = _refit_extraction(entry, rows)
+    extracted = extraction["metrics"]
+    producer_type_id = extraction["producer_type_id"]
+    sensitive_type_id = extraction["sensitive_type_id"]
+    start_s = extraction["start_s"]
+    end_s = extraction["end_s"]
+    f_prod = extracted["f_prod"]
+    k_obs = extracted["k_obs_per_h"]
+    k_pred, log10_residual = _prediction_and_residual(
+        entry, extracted, t_unit_for_prediction
+    )
+
+    actual_producer, actual_sensitive = _actual_ids(contract)
+    corrected, corrected_start, corrected_end = _corrected_metrics(
+        rows, contract, actual_producer, actual_sensitive
+    )
+    failures = list(refit_observation.get("failures", []))
     first_row = rows[0]
     final_row = rows[-1]
     pulse_time_s = contract["pulse_time_s"]
-    at_pulse = _row_at_or_after(rows, float(pulse_time_s)) if pulse_time_s is not None else None
-    after_pulse = _row_after(rows, float(pulse_time_s)) if pulse_time_s is not None else None
+    at_pulse, after_pulse = _pulse_evidence(rows, pulse_time_s)
 
-    result = {
+    return {
         "arm_id": entry["arm_id"],
         "benchmark_id": entry["benchmark_id"],
         "b12_label": entry["b12_label"],
@@ -361,19 +416,19 @@ def audit_arm(
         "refit_orientation_matches_config": (
             actual_producer == producer_type_id and actual_sensitive == sensitive_type_id
         ),
-        "corrected_window_start_s": corrected_window_start_s,
-        "corrected_window_end_s": corrected_window_end_s,
+        "corrected_window_start_s": corrected_start,
+        "corrected_window_end_s": corrected_end,
         "corrected_window_start_h": (
-            corrected_window_start_s / 3600.0
-            if corrected_window_start_s is not None
-            else None
+            corrected_start / 3600.0 if corrected_start is not None else None
         ),
         "corrected_mean_producer_count": corrected.get("mean_producer_count"),
         "corrected_mean_sensitive_count": corrected.get("mean_sensitive_count"),
         "corrected_f_prod": corrected.get("f_prod"),
         "corrected_delta_colicin_kills": corrected.get("delta_colicin_kills"),
         "corrected_k_obs_per_h": corrected.get("k_obs_per_h"),
-        "reimplementation_matches_refit": bool(k_matches and f_matches),
+        "reimplementation_matches_refit": _matches_refit_observation(
+            refit_observation, k_obs, f_prod
+        ),
         "first_n_by_type": first_row["n_by_type"],
         "final_n_by_type": final_row["n_by_type"],
         "n_type1_t0": _type_count(first_row, 1),
@@ -391,7 +446,6 @@ def audit_arm(
         "strain_contract": contract,
         "h5_path": entry["h5_path"],
     }
-    return result
 
 
 def _corrected_diagnostic_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -717,7 +771,7 @@ def build_audit(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def write_outputs(result: dict[str, Any], output_dir: Path) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = prepare_output_directory(output_dir)
     rows = result["rows"]
     stratification = result["stratification"]
     audit = result["audit"]
