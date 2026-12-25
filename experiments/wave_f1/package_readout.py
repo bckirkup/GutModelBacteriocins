@@ -29,6 +29,12 @@ INDEX_FILES = {
     "f1a_calibration_index.json": "F1A_CALIBRATION_INDEX.json",
 }
 
+F1C_INDEX_FILES = {
+    "wave_f1_collection.json": "WAVE_F1C_COLLECTION.json",
+    "wave_f1_output_sha256_manifest.json": "WAVE_F1C_OUTPUT_SHA256_MANIFEST.json",
+    "f1a_calibration_index.json": "F1C_COLLECTED_CALIBRATION_INDEX.json",
+}
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -38,6 +44,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--execution-sha", required=True)
     parser.add_argument("--ecr-image", required=True)
     parser.add_argument("--diagnostic", action="store_true", help="Package an incomplete/failed collection as diagnostic evidence")
+    parser.add_argument("--expected-readout-valid-arms", type=int, default=400)
+    parser.add_argument("--f1c-artifacts", action="store_true", help="Use Wave F1c artifact names and omit empty legacy F1a/F1b indexes")
     return parser.parse_args(argv)
 
 
@@ -74,15 +82,17 @@ def package(args: argparse.Namespace) -> dict[str, Any]:
     collection_dir = prepare_output_directory(args.collection_dir)
     output_dir = prepare_output_directory(args.output_dir)
     collection = load_json(collection_dir / "wave_f1_collection.json")
+    expected = int(args.expected_readout_valid_arms)
     if not collection.get("complete") and not args.diagnostic:
         raise ValueError("collection is not complete; refusing to package readout")
-    if not args.diagnostic and int(collection.get("readout_valid_arm_count", 0)) != 400:
-        raise ValueError("collection does not contain 400 readout-valid arms")
+    if not args.diagnostic and int(collection.get("readout_valid_arm_count", 0)) != expected:
+        raise ValueError(f"collection does not contain {expected} readout-valid arms")
     if int(collection.get("wrong_job_mismatch_count", -1)) != 0:
         raise ValueError("collection contains wrong-job execution metadata mismatches")
 
+    index_files = F1C_INDEX_FILES if args.f1c_artifacts else INDEX_FILES
     written: dict[str, dict[str, str | int]] = {}
-    for source_name, target_name in INDEX_FILES.items():
+    for source_name, target_name in index_files.items():
         payload = portable_h5_paths(load_json(collection_dir / source_name))
         text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
         target = output_dir / target_name
@@ -92,8 +102,9 @@ def package(args: argparse.Namespace) -> dict[str, Any]:
             "bytes": len(text.encode("utf-8")),
         }
 
+    artifact_prefix = "WAVE_F1C" if args.f1c_artifacts else "WAVE_F1"
     summary = {
-        "schema": "wave_f1_readout_package.v1",
+        "schema": "wave_f1c_readout_package.v1" if args.f1c_artifacts else "wave_f1_readout_package.v1",
         "launch_id": args.launch_id,
         "execution_sha": args.execution_sha,
         "ecr_image": args.ecr_image,
@@ -118,7 +129,7 @@ def package(args: argparse.Namespace) -> dict[str, Any]:
         "artifact_files": written,
     }
     summary_text = json.dumps(summary, indent=2, sort_keys=True) + "\n"
-    write_text_file(output_dir / "WAVE_F1_COLLECTION_SUMMARY.json", summary_text, allow_external=True)
+    write_text_file(output_dir / f"{artifact_prefix}_COLLECTION_SUMMARY.json", summary_text, allow_external=True)
     return summary
 
 
