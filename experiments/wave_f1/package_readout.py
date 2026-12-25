@@ -21,8 +21,10 @@ from gut_ibm_tools.path_utils import (
     write_text_file,
 )
 
+COLLECTION_SOURCE_FILENAME = "wave_f1_collection.json"
+
 INDEX_FILES = {
-    "wave_f1_collection.json": "WAVE_F1_COLLECTION.json",
+    COLLECTION_SOURCE_FILENAME: "WAVE_F1_COLLECTION.json",
     "wave_f1_output_sha256_manifest.json": "WAVE_F1_OUTPUT_SHA256_MANIFEST.json",
     "f1a_outputs.json": "F1A_OUTPUTS_INDEX.json",
     "f1b_outputs.json": "F1B_OUTPUTS_INDEX.json",
@@ -30,7 +32,7 @@ INDEX_FILES = {
 }
 
 F1C_INDEX_FILES = {
-    "wave_f1_collection.json": "WAVE_F1C_COLLECTION.json",
+    COLLECTION_SOURCE_FILENAME: "WAVE_F1C_COLLECTION.json",
     "wave_f1_output_sha256_manifest.json": "WAVE_F1C_OUTPUT_SHA256_MANIFEST.json",
     "f1a_calibration_index.json": "F1C_COLLECTED_CALIBRATION_INDEX.json",
 }
@@ -81,7 +83,7 @@ def sha256_text(text: str) -> str:
 def package(args: argparse.Namespace) -> dict[str, Any]:
     collection_dir = prepare_output_directory(args.collection_dir)
     output_dir = prepare_output_directory(args.output_dir)
-    collection = load_json(collection_dir / "wave_f1_collection.json")
+    collection = load_json(collection_dir / COLLECTION_SOURCE_FILENAME)
     expected = int(args.expected_readout_valid_arms)
     if not collection.get("complete") and not args.diagnostic:
         raise ValueError("collection is not complete; refusing to package readout")
