@@ -70,9 +70,7 @@ def sha256_text(text: str) -> str:
 
 
 def package(args: argparse.Namespace) -> dict[str, Any]:
-    collection_dir = validate_input_path(args.collection_dir)
-    if not collection_dir.is_dir():
-        raise ValueError(f"collection dir is not a directory: {collection_dir}")
+    collection_dir = prepare_output_directory(args.collection_dir)
     output_dir = prepare_output_directory(args.output_dir)
     collection = load_json(collection_dir / "wave_f1_collection.json")
     if not collection.get("complete"):
