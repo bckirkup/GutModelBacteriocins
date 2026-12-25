@@ -207,9 +207,10 @@ def main(argv: list[str] | None = None) -> int:
             retry_attempts=args.retry_attempts,
             dry_run=args.dry_run,
         )
-        repair_record["repairs"].append(result)
         submitted.append(result)
-        write_text_file(repair_path, json.dumps(repair_record, indent=2, sort_keys=True) + "\n", allow_external=True)
+        if not args.dry_run:
+            repair_record["repairs"].append(result)
+            write_text_file(repair_path, json.dumps(repair_record, indent=2, sort_keys=True) + "\n", allow_external=True)
 
     print(json.dumps({"repairs": submitted, "count": len(submitted), "dry_run": args.dry_run}, indent=2, sort_keys=True))
     return 0
