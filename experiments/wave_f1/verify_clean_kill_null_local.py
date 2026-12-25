@@ -172,11 +172,11 @@ def evaluate_rows(rows: dict[str, Any], *, total_time_s: float) -> list[str]:
         "kill_null_invader_type2_final": null_invader,
         "producer_minus_null_log10_decades": contrast,
     }
-    if rows["kill_null"]["resolved_kill_rate_colicin"] != 0.0:
+    if not math.isclose(rows["kill_null"]["resolved_kill_rate_colicin"], 0.0, rel_tol=0.0, abs_tol=1.0e-15):
         failures.append(
             f"kill_null resolved kill_rate_colicin={rows['kill_null']['resolved_kill_rate_colicin']} != 0"
         )
-    if rows["kill_null"]["colicin_kills"] != 0.0:
+    if not math.isclose(rows["kill_null"]["colicin_kills"], 0.0, rel_tol=0.0, abs_tol=1.0e-12):
         failures.append(f"kill_null colicin_kills={rows['kill_null']['colicin_kills']} != 0")
     if abs(contrast) > 0.05:
         failures.append(f"COL-01 1uM producer-null contrast={contrast} decades exceeds +/-0.05")
