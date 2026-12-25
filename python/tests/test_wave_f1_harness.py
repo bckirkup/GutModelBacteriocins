@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import math
@@ -1159,3 +1160,24 @@ def test_wave_f1_remediation_targets_only_latest_terminal_failures() -> None:
     repairs = {0: "SUCCEEDED", 1: "RUNNING", 4: "FAILED"}
 
     assert indexes_requiring_repair(base, repairs) == [4]
+
+
+def test_wave_f1_download_output_records_compressed_and_hdf5_sha256(tmp_path: Path) -> None:
+    from wave_f1.collect_cpu_spot import download_output
+
+    payload = b"wave-f1-hdf5-payload"
+    compressed = gzip.compress(payload, mtime=0)
+
+    class FakeS3:
+        def download_file(self, bucket: str, key: str, target: str) -> None:
+            assert bucket == "outputs"
+            assert key == "arm/output.h5.gz"
+            Path(target).write_bytes(compressed)
+
+    h5_path = tmp_path / "arm.h5"
+    result = download_output(FakeS3(), "s3://outputs/arm/output.h5.gz", h5_path)
+
+    assert result["output_s3_sha256"] == hashlib.sha256(compressed).hexdigest()
+    assert result["output_h5_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert h5_path.read_bytes() == payload
+    assert not h5_path.with_suffix(".h5.gz").exists()

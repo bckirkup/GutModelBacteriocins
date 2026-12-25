@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import sys
@@ -194,16 +195,40 @@ def gunzip_file(source: Path, target: Path) -> None:
             dst.write(chunk)
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def download_output(s3: Any, uri: str, h5_path: Path) -> dict[str, Any]:
     bucket, key = parse_s3_uri(uri)
     gz_path = h5_path.with_suffix(h5_path.suffix + ".gz")
     tmp_h5_path = h5_path.with_suffix(h5_path.suffix + ".tmp")
     h5_path.parent.mkdir(parents=True, exist_ok=True)
     s3.download_file(bucket, key, str(gz_path))
+    output_s3_sha256 = sha256_file(gz_path)
     gunzip_file(gz_path, tmp_h5_path)
     os.replace(tmp_h5_path, h5_path)
+    output_h5_sha256 = sha256_file(h5_path)
     gz_path.unlink()
-    return {"h5_path": str(h5_path), "downloaded": True}
+    return {
+        "h5_path": str(h5_path),
+        "downloaded": True,
+        "output_s3_sha256": output_s3_sha256,
+        "output_h5_sha256": output_h5_sha256,
+    }
+
+
+def sha256_s3_object(s3: Any, uri: str) -> str:
+    bucket, key = parse_s3_uri(uri)
+    response = s3.get_object(Bucket=bucket, Key=key)
+    digest = hashlib.sha256()
+    for chunk in response["Body"].iter_chunks(1024 * 1024):
+        digest.update(chunk)
+    return digest.hexdigest()
 
 
 def read_execution_metadata(h5_path: Path) -> dict[str, Any]:
@@ -447,7 +472,15 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     for record in all_records:
         if not record.get("downloaded") or not record.get("h5_path"):
             continue
-        metadata = read_execution_metadata(Path(str(record["h5_path"])))
+        h5_path = Path(str(record["h5_path"]))
+        if not record.get("output_h5_sha256"):
+            record["output_h5_sha256"] = sha256_file(h5_path)
+        if not record.get("output_s3_sha256"):
+            try:
+                record["output_s3_sha256"] = sha256_s3_object(s3, str(record["output_uri"]))
+            except Exception as exc:  # noqa: BLE001  # preserve per-arm evidence rather than hiding output
+                failures.append(f"{record['arm_id']}: output S3 SHA-256 failed: {type(exc).__name__}: {exc}")
+        metadata = read_execution_metadata(h5_path)
         record["execution_metadata"] = metadata
         meta_failures = execution_metadata_failures(
             metadata,
@@ -502,6 +535,33 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     write_text_file(output_dir / "f1a_outputs.json", json.dumps({"arms": f1a_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
     write_text_file(output_dir / "f1b_outputs.json", json.dumps({"arms": f1b_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
     write_text_file(output_dir / "f1a_calibration_index.json", json.dumps({"arms": calibration_records}, indent=2, sort_keys=True) + "\n", allow_external=True)
+    sha256_entries = [
+        {
+            "sub_wave": record.get("sub_wave"),
+            "index": record.get("index"),
+            "arm_id": record.get("arm_id"),
+            "output_uri": record.get("output_uri"),
+            "output_s3_gzip_sha256": record.get("output_s3_sha256"),
+            "output_h5_sha256": record.get("output_h5_sha256"),
+        }
+        for record in all_records
+        if record.get("output_s3_sha256") and record.get("output_h5_sha256")
+    ]
+    write_text_file(
+        output_dir / "wave_f1_output_sha256_manifest.json",
+        json.dumps(
+            {
+                "schema": "wave_f1_output_sha256_manifest.v1",
+                "hash_algorithm": "sha256",
+                "output_count": len(sha256_entries),
+                "outputs": sha256_entries,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        allow_external=True,
+    )
     return collection
 
 
