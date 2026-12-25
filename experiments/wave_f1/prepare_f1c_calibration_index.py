@@ -17,7 +17,12 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    PathValidationError,
+    validate_input_path,
+    validate_path_syntax,
+    write_text_file,
+)
 
 from wave_f1.configs import build_f1a_core_configs, build_f1c_cal_btub_configs
 from wave_f1.manifests import dumps_strict_json
@@ -56,13 +61,13 @@ def type_contract_from_config(config: dict[str, Any]) -> dict[str, float | int]:
 
 
 def repo_portable_path(value: str) -> str:
-    path = Path(value)
-    if not path.is_absolute():
-        return value
-    try:
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        return value
+    declared = validate_path_syntax(value)
+    if not declared.is_absolute():
+        return declared.as_posix()
+    root_parts = REPO_ROOT.parts
+    if declared.parts[: len(root_parts)] != root_parts:
+        raise PathValidationError(f"declared path is outside trusted root: {REPO_ROOT}")
+    return Path(*declared.parts[len(root_parts) :]).as_posix()
 
 
 def apply_explicit_contract(row: dict[str, Any], contract: dict[str, float | int], *, source: str) -> dict[str, Any]:
