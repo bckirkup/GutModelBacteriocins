@@ -1,0 +1,2391 @@
+{
+  "benchmark_contracts": [
+    {
+      "actual_producer_type_id": 2,
+      "actual_sensitive_type_id": 1,
+      "array_evidence": [
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270101",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1978,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2019,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270102",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1912,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2072,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270103",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1903,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2018,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270104",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1932,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2016,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2001,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270105",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1901,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2014,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2040,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270106",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1975,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            1987,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            1978,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270107",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1998,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2007,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270108",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2035,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2027,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270109",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1982,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2082,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2064,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1pM_cole2_producer_s20270110",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            2034,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2067,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270101",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1978,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2019,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270102",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1912,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2072,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270103",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1903,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2018,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270104",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1932,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2016,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2001,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270105",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1931,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2014,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2040,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270106",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1891,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            1987,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            1978,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270107",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1959,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2007,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270108",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2035,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2027,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270109",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            1982,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2082,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2064,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_1uM_cole2_producer_s20270110",
+          "b12_label": "1uM",
+          "final_n_by_type": [
+            0,
+            2015,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2067,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270101",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1978,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2019,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270102",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1912,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2072,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270103",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1903,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2018,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270104",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1932,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2016,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2001,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270105",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1929,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2014,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2040,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270106",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1945,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            1987,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            1978,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270107",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1972,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2007,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270108",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2035,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2027,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270109",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            1982,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2082,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2064,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_3nM_cole2_producer_s20270110",
+          "b12_label": "3nM",
+          "final_n_by_type": [
+            0,
+            2016,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2067,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270101",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1978,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2019,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270102",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1912,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2072,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270103",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1903,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2018,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270104",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1932,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2016,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2001,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270105",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1894,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2014,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2040,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270106",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1959,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            1987,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            1978,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270107",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1941,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2023,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2007,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270108",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2035,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2027,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270109",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1982,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2082,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2064,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        },
+        {
+          "arm_id": "f1a_col01_b12_44p3nM_cole2_producer_s20270110",
+          "b12_label": "44p3nM",
+          "final_n_by_type": [
+            0,
+            1997,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            1950,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": [
+            0,
+            2070,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_first_post_pulse_summary": [
+            0,
+            2067,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "time_at_pulse_summary_s": 28800.0,
+          "time_first_post_pulse_summary_s": 29100.0
+        }
+      ],
+      "benchmark_id": "COL-01",
+      "corrected_window_start_hours": [
+        8.083333333333334
+      ],
+      "immigration_count": 10,
+      "immigration_step": 1920,
+      "immigration_strain_index": 1,
+      "initial_strains": [
+        {
+          "count": 1950,
+          "initial_strains_index": 0,
+          "phenotype": "sensitive_or_null",
+          "plasmids": [],
+          "receptor_expression": {},
+          "type_id": 1
+        },
+        {
+          "count": 0,
+          "initial_strains_index": 1,
+          "phenotype": "producer",
+          "plasmids": [
+            "ColE2"
+          ],
+          "receptor_expression": {},
+          "type_id": 2
+        }
+      ],
+      "n_arms": 40,
+      "orientation_mismatch_arm_count": 40,
+      "orientation_mismatch_arm_ids": [
+        "f1a_col01_b12_1pM_cole2_producer_s20270101",
+        "f1a_col01_b12_1pM_cole2_producer_s20270102",
+        "f1a_col01_b12_1pM_cole2_producer_s20270103",
+        "f1a_col01_b12_1pM_cole2_producer_s20270104",
+        "f1a_col01_b12_1pM_cole2_producer_s20270105",
+        "f1a_col01_b12_1pM_cole2_producer_s20270106",
+        "f1a_col01_b12_1pM_cole2_producer_s20270107",
+        "f1a_col01_b12_1pM_cole2_producer_s20270108",
+        "f1a_col01_b12_1pM_cole2_producer_s20270109",
+        "f1a_col01_b12_1pM_cole2_producer_s20270110",
+        "f1a_col01_b12_1uM_cole2_producer_s20270101",
+        "f1a_col01_b12_1uM_cole2_producer_s20270102",
+        "f1a_col01_b12_1uM_cole2_producer_s20270103",
+        "f1a_col01_b12_1uM_cole2_producer_s20270104",
+        "f1a_col01_b12_1uM_cole2_producer_s20270105",
+        "f1a_col01_b12_1uM_cole2_producer_s20270106",
+        "f1a_col01_b12_1uM_cole2_producer_s20270107",
+        "f1a_col01_b12_1uM_cole2_producer_s20270108",
+        "f1a_col01_b12_1uM_cole2_producer_s20270109",
+        "f1a_col01_b12_1uM_cole2_producer_s20270110",
+        "f1a_col01_b12_3nM_cole2_producer_s20270101",
+        "f1a_col01_b12_3nM_cole2_producer_s20270102",
+        "f1a_col01_b12_3nM_cole2_producer_s20270103",
+        "f1a_col01_b12_3nM_cole2_producer_s20270104",
+        "f1a_col01_b12_3nM_cole2_producer_s20270105",
+        "f1a_col01_b12_3nM_cole2_producer_s20270106",
+        "f1a_col01_b12_3nM_cole2_producer_s20270107",
+        "f1a_col01_b12_3nM_cole2_producer_s20270108",
+        "f1a_col01_b12_3nM_cole2_producer_s20270109",
+        "f1a_col01_b12_3nM_cole2_producer_s20270110",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270101",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270102",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270103",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270104",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270105",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270106",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270107",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270108",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270109",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270110"
+      ],
+      "pulse_time_h": 8.0,
+      "pulse_time_s": 28800.0,
+      "refit_producer_type_id": 1,
+      "refit_sensitive_type_id": 2,
+      "refit_window_end_hours": [
+        72.0
+      ],
+      "refit_window_includes_pulse_or_prepulse_arm_count": 40,
+      "refit_window_includes_pulse_or_prepulse_arm_ids": [
+        "f1a_col01_b12_1pM_cole2_producer_s20270101",
+        "f1a_col01_b12_1pM_cole2_producer_s20270102",
+        "f1a_col01_b12_1pM_cole2_producer_s20270103",
+        "f1a_col01_b12_1pM_cole2_producer_s20270104",
+        "f1a_col01_b12_1pM_cole2_producer_s20270105",
+        "f1a_col01_b12_1pM_cole2_producer_s20270106",
+        "f1a_col01_b12_1pM_cole2_producer_s20270107",
+        "f1a_col01_b12_1pM_cole2_producer_s20270108",
+        "f1a_col01_b12_1pM_cole2_producer_s20270109",
+        "f1a_col01_b12_1pM_cole2_producer_s20270110",
+        "f1a_col01_b12_1uM_cole2_producer_s20270101",
+        "f1a_col01_b12_1uM_cole2_producer_s20270102",
+        "f1a_col01_b12_1uM_cole2_producer_s20270103",
+        "f1a_col01_b12_1uM_cole2_producer_s20270104",
+        "f1a_col01_b12_1uM_cole2_producer_s20270105",
+        "f1a_col01_b12_1uM_cole2_producer_s20270106",
+        "f1a_col01_b12_1uM_cole2_producer_s20270107",
+        "f1a_col01_b12_1uM_cole2_producer_s20270108",
+        "f1a_col01_b12_1uM_cole2_producer_s20270109",
+        "f1a_col01_b12_1uM_cole2_producer_s20270110",
+        "f1a_col01_b12_3nM_cole2_producer_s20270101",
+        "f1a_col01_b12_3nM_cole2_producer_s20270102",
+        "f1a_col01_b12_3nM_cole2_producer_s20270103",
+        "f1a_col01_b12_3nM_cole2_producer_s20270104",
+        "f1a_col01_b12_3nM_cole2_producer_s20270105",
+        "f1a_col01_b12_3nM_cole2_producer_s20270106",
+        "f1a_col01_b12_3nM_cole2_producer_s20270107",
+        "f1a_col01_b12_3nM_cole2_producer_s20270108",
+        "f1a_col01_b12_3nM_cole2_producer_s20270109",
+        "f1a_col01_b12_3nM_cole2_producer_s20270110",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270101",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270102",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270103",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270104",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270105",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270106",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270107",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270108",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270109",
+        "f1a_col01_b12_44p3nM_cole2_producer_s20270110"
+      ],
+      "refit_window_start_hours": [
+        0.0
+      ]
+    },
+    {
+      "actual_producer_type_id": 1,
+      "actual_sensitive_type_id": 2,
+      "array_evidence": [
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270201",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1380,
+            448,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270202",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1179,
+            600,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270203",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1283,
+            599,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270204",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1282,
+            564,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270205",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1177,
+            626,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270206",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1243,
+            565,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270207",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1107,
+            761,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270208",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1469,
+            340,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270209",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1340,
+            395,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        },
+        {
+          "arm_id": "f1a_hetero60_cole2_producer_s20270210",
+          "b12_label": "1pM",
+          "final_n_by_type": [
+            0,
+            1248,
+            739,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_n_by_type": [
+            0,
+            60,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "n_by_type_at_pulse_summary": null,
+          "n_by_type_first_post_pulse_summary": null,
+          "time_at_pulse_summary_s": null,
+          "time_first_post_pulse_summary_s": null
+        }
+      ],
+      "benchmark_id": "HETERO60",
+      "corrected_window_start_hours": [
+        0.0
+      ],
+      "immigration_count": 1,
+      "immigration_step": 0,
+      "immigration_strain_index": 0,
+      "initial_strains": [
+        {
+          "count": 60,
+          "initial_strains_index": 0,
+          "phenotype": "producer",
+          "plasmids": [
+            "ColE2"
+          ],
+          "receptor_expression": {},
+          "type_id": 1
+        },
+        {
+          "count": 60,
+          "initial_strains_index": 1,
+          "phenotype": "sensitive_or_null",
+          "plasmids": [],
+          "receptor_expression": {},
+          "type_id": 2
+        }
+      ],
+      "n_arms": 10,
+      "orientation_mismatch_arm_count": 0,
+      "orientation_mismatch_arm_ids": [],
+      "pulse_time_h": null,
+      "pulse_time_s": null,
+      "refit_producer_type_id": 1,
+      "refit_sensitive_type_id": 2,
+      "refit_window_end_hours": [
+        24.0
+      ],
+      "refit_window_includes_pulse_or_prepulse_arm_count": 0,
+      "refit_window_includes_pulse_or_prepulse_arm_ids": [],
+      "refit_window_start_hours": [
+        0.0
+      ]
+    }
+  ],
+  "corrected_col01_diagnostics": {
+    "corrected_positive_rate_count": 12,
+    "corrected_positive_rate_max_per_h": 0.0016847825216788597,
+    "corrected_positive_rate_min_per_h": 7.977038365121984e-06,
+    "corrected_post_pulse_zero_kill_arm_ids": [
+      "f1a_col01_b12_1pM_cole2_producer_s20270101",
+      "f1a_col01_b12_1pM_cole2_producer_s20270102",
+      "f1a_col01_b12_1pM_cole2_producer_s20270103",
+      "f1a_col01_b12_1pM_cole2_producer_s20270104",
+      "f1a_col01_b12_1pM_cole2_producer_s20270108",
+      "f1a_col01_b12_1pM_cole2_producer_s20270109",
+      "f1a_col01_b12_1uM_cole2_producer_s20270101",
+      "f1a_col01_b12_1uM_cole2_producer_s20270102",
+      "f1a_col01_b12_1uM_cole2_producer_s20270103",
+      "f1a_col01_b12_1uM_cole2_producer_s20270104",
+      "f1a_col01_b12_1uM_cole2_producer_s20270105",
+      "f1a_col01_b12_1uM_cole2_producer_s20270106",
+      "f1a_col01_b12_1uM_cole2_producer_s20270107",
+      "f1a_col01_b12_1uM_cole2_producer_s20270108",
+      "f1a_col01_b12_1uM_cole2_producer_s20270109",
+      "f1a_col01_b12_1uM_cole2_producer_s20270110",
+      "f1a_col01_b12_3nM_cole2_producer_s20270101",
+      "f1a_col01_b12_3nM_cole2_producer_s20270102",
+      "f1a_col01_b12_3nM_cole2_producer_s20270103",
+      "f1a_col01_b12_3nM_cole2_producer_s20270104",
+      "f1a_col01_b12_3nM_cole2_producer_s20270108",
+      "f1a_col01_b12_3nM_cole2_producer_s20270109",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270101",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270102",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270103",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270104",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270108",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270109"
+    ],
+    "corrected_post_pulse_zero_kill_count": 28,
+    "refit_over_corrected_rate_ratio_count": 12,
+    "refit_over_corrected_rate_ratio_max": 1826.7812258363829,
+    "refit_over_corrected_rate_ratio_median": 1120.8373580328582,
+    "refit_over_corrected_rate_ratio_min": 159.64822948466468,
+    "table_btub_log_rmse": 0.3172148330250375,
+    "table_btub_log_rmse_n": 12
+  },
+  "n_arms": 50,
+  "n_unusable": 28,
+  "n_usable": 22,
+  "offline_only_no_new_aws_runs": true,
+  "orientation_counts": {
+    "COL-01|matches=False": 40,
+    "HETERO60|matches=True": 10
+  },
+  "refit_extraction_contract": {
+    "immigration_strain_index_semantics": "zero-based index into resolved_config initial_strains",
+    "index_overrides_present": {
+      "producer_type_id": 0,
+      "sensitive_type_id": 0,
+      "t_end_s": 0,
+      "t_start_s": 0
+    },
+    "null_window_semantics": "null t_start_s/t_end_s resolve to first/final HDF5 summary times",
+    "producer_type_id_default": 1,
+    "sensitive_type_id_default": 2,
+    "t_unit_prediction_basis": "bootstrap median, matching btub_log_rmse in t_unit_patch_refit.py",
+    "t_unit_used_for_k_pred": 8.573986336369782e-08
+  },
+  "reimplementation_mismatch_arm_ids": [],
+  "schema_version": "wave_f1_t_unit_calibration_audit.v1",
+  "source_artifacts": {
+    "calibration_index": {
+      "path": "experiments/wave_f1/launch_20261225T010733Z/readout/F1A_CALIBRATION_INDEX.json",
+      "sha256": "2b159987eaecf4f29b86a9a6cf4b1ec6eb9c40bafd7d05c3bc4e77d77a00014d"
+    },
+    "f1a_evaluation": {
+      "path": "experiments/wave_f1/launch_20261225T010733Z/readout/F1A_EVALUATION.json",
+      "sha256": "f22477df921ca2c4696dfc8d0d36cb11c7dd536ec0326300c3b96a243b9f8d63"
+    },
+    "f1b_evaluation": {
+      "path": "experiments/wave_f1/launch_20261225T010733Z/readout/F1B_EVALUATION.json",
+      "sha256": "db88988658b740dcd30907c737a1670ebcb57ecbe91dddb44899a57f76c2f5b2"
+    },
+    "groupb_report": {
+      "path": "experiments/wave_f1/launch_20261225T010733Z/GROUPB_POPULATION_STOP_REPORT_20261225.json",
+      "sha256": "ed88b01cc35431c21acecc57248f07e28c6103a25996d69190892c9b96403040"
+    },
+    "refit": {
+      "path": "experiments/wave_f1/launch_20261225T010733Z/readout/T_UNIT_PATCH_POST_WAVE_F1.json",
+      "sha256": "abbf48e01abdcf08658d1033b58b966f4c30204e045397a197c090ef8964a036"
+    }
+  },
+  "t_unit_recalibration_status": "REJECTED_GATE_FAILED"
+}

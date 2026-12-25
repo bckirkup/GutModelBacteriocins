@@ -1,0 +1,62 @@
+[
+  {
+    "arm_ids": [
+      "f1a_col01_b12_1pM_cole2_producer_s20270101",
+      "f1a_col01_b12_1pM_cole2_producer_s20270102",
+      "f1a_col01_b12_1pM_cole2_producer_s20270103",
+      "f1a_col01_b12_1pM_cole2_producer_s20270104",
+      "f1a_col01_b12_1pM_cole2_producer_s20270108",
+      "f1a_col01_b12_1pM_cole2_producer_s20270109"
+    ],
+    "b12_label": "1pM",
+    "benchmark_id": "COL-01",
+    "count": 6,
+    "unusable_reason": "zero_delta_colicin_kills"
+  },
+  {
+    "arm_ids": [
+      "f1a_col01_b12_1uM_cole2_producer_s20270101",
+      "f1a_col01_b12_1uM_cole2_producer_s20270102",
+      "f1a_col01_b12_1uM_cole2_producer_s20270103",
+      "f1a_col01_b12_1uM_cole2_producer_s20270104",
+      "f1a_col01_b12_1uM_cole2_producer_s20270105",
+      "f1a_col01_b12_1uM_cole2_producer_s20270106",
+      "f1a_col01_b12_1uM_cole2_producer_s20270107",
+      "f1a_col01_b12_1uM_cole2_producer_s20270108",
+      "f1a_col01_b12_1uM_cole2_producer_s20270109",
+      "f1a_col01_b12_1uM_cole2_producer_s20270110"
+    ],
+    "b12_label": "1uM",
+    "benchmark_id": "COL-01",
+    "count": 10,
+    "unusable_reason": "zero_delta_colicin_kills"
+  },
+  {
+    "arm_ids": [
+      "f1a_col01_b12_3nM_cole2_producer_s20270101",
+      "f1a_col01_b12_3nM_cole2_producer_s20270102",
+      "f1a_col01_b12_3nM_cole2_producer_s20270103",
+      "f1a_col01_b12_3nM_cole2_producer_s20270104",
+      "f1a_col01_b12_3nM_cole2_producer_s20270108",
+      "f1a_col01_b12_3nM_cole2_producer_s20270109"
+    ],
+    "b12_label": "3nM",
+    "benchmark_id": "COL-01",
+    "count": 6,
+    "unusable_reason": "zero_delta_colicin_kills"
+  },
+  {
+    "arm_ids": [
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270101",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270102",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270103",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270104",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270108",
+      "f1a_col01_b12_44p3nM_cole2_producer_s20270109"
+    ],
+    "b12_label": "44p3nM",
+    "benchmark_id": "COL-01",
+    "count": 6,
+    "unusable_reason": "zero_delta_colicin_kills"
+  }
+]
