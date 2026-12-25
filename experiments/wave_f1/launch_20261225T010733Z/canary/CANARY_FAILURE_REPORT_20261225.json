@@ -1,0 +1,141 @@
+{
+  "batch_status_counts": {
+    "FAILED": 4,
+    "PENDING": 0,
+    "RUNNABLE": 0,
+    "RUNNING": 0,
+    "STARTING": 0,
+    "SUBMITTED": 0,
+    "SUCCEEDED": 16
+  },
+  "campaign_state": "stopped_pending_user_instruction",
+  "canary_gate_passed": false,
+  "checkpoints": {
+    "bytes": 3371539243,
+    "gib": 3.1399906082078815,
+    "object_count": 960
+  },
+  "created_at_utc": "2026-12-25T02:25:00Z",
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "failed_children": [
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270201",
+      "attempt_count": 2,
+      "attempt_exit_codes": [
+        null,
+        4
+      ],
+      "batch_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:0",
+      "batch_status": "FAILED",
+      "batch_status_reason": "Essential container in task exited",
+      "index": 0,
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/0/output.h5.gz"
+    },
+    {
+      "arm_id": "f1a_hetero60_cole2_producer_s20270208",
+      "attempt_count": 1,
+      "attempt_exit_codes": [
+        1
+      ],
+      "batch_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:7",
+      "batch_status": "FAILED",
+      "batch_status_reason": "User authorized stop after canary spot resilience failure",
+      "index": 7,
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/7/output.h5.gz"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270205",
+      "attempt_count": 1,
+      "attempt_exit_codes": [
+        1
+      ],
+      "batch_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:14",
+      "batch_status": "FAILED",
+      "batch_status_reason": "User authorized stop after canary spot resilience failure",
+      "index": 14,
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/14/output.h5.gz"
+    },
+    {
+      "arm_id": "f1a_hetero60_kill_null_s20270208",
+      "attempt_count": 1,
+      "attempt_exit_codes": [
+        1
+      ],
+      "batch_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:17",
+      "batch_status": "FAILED",
+      "batch_status_reason": "User authorized stop after canary spot resilience failure",
+      "index": 17,
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/17/output.h5.gz"
+    }
+  ],
+  "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+  "launch_id": "20261225T010733Z",
+  "notes": [
+    "No remaining five Wave F1 sub-waves were submitted.",
+    "No S3 objects were deleted or pruned.",
+    "Spot spend is an estimate from measured Batch child wall-hours times the repo-documented conservative c6i.large Spot planning bound because the Devin role lacks ec2:DescribeSpotPriceHistory; it is not invoice-measured spend.",
+    "Raw HDF5 files are not committed."
+  ],
+  "parent_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f",
+  "queue": "gutibm-cpu-spot",
+  "readout_valid_arm_count": 16,
+  "remaining_sub_waves_submitted": false,
+  "runtime": {
+    "measured_jobs": 20,
+    "runtime_hours_max": 1.1462094444444444,
+    "runtime_hours_mean": 0.9544671388888889,
+    "runtime_hours_total": 19.089342777777777
+  },
+  "s3_roots": {
+    "checkpoints": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/checkpoints/",
+    "inputs": "s3://gutibm-inputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/inputs/",
+    "outputs": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/"
+  },
+  "schema": "wave_f1_canary_failure_report.v1",
+  "spot_cost": {
+    "estimated_spot_cost_usd": 0.6490376544444445,
+    "spot_price": {
+      "cost_basis": "repo-documented conservative c6i.large Spot planning bound; live EC2 price query unavailable",
+      "instance_type": "c6i.large",
+      "live_price_available": false,
+      "usd_per_instance_hour": 0.034
+    }
+  },
+  "spot_interruption_failure_forensics": {
+    "attempt_1_last_progress": "step 3540/5760 at 2026-12-25T01:48:34Z",
+    "attempt_1_log_stream": "gutibm-stage0-cpu-5cef4d36/default/39055c66db3c48389593a604bb180c8d",
+    "attempt_2_exit_code": 4,
+    "attempt_2_failure": "Refusing checkpoint resume: cannot reconstruct pre-restart trajectory rows",
+    "attempt_2_log_stream": "gutibm-stage0-cpu-5cef4d36/default/2c8f8752e72d43b99ed5da82e5ece47e",
+    "batch_job_id": "ea8dc4f5-0dfa-421a-8722-36a32ef8700f:0",
+    "child_index": 0,
+    "external_sigterm_times_utc": [
+      "2026-12-25T01:48:38.241Z",
+      "2026-12-25T01:48:41.896Z"
+    ],
+    "interpretation": "external Spot-style termination did not leave enough graceful-shutdown time to upload the per-attempt trajectory; retry correctly failed closed rather than producing a discontinuous merged trajectory",
+    "latest_checkpoint_upload_time_utc": "2026-12-25T01:44:48Z",
+    "latest_uploaded_checkpoint": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/checkpoints/0/step_003180.h5",
+    "missing_prior_attempt_trajectory": "s3://gutibm-outputs-994254241749/wavef1/5cef4d36/20261225T010733Z/f1a_core_hetero/outputs/0/output.attempt_1.h5.gz"
+  },
+  "successful_arm_integrity": {
+    "conservation_ok": true,
+    "downloaded_successful_arms": 16,
+    "execution_metadata_failures": 0,
+    "termination_reason_codes": [
+      0
+    ]
+  },
+  "user_stop": {
+    "authorized_action": "cancel remaining running canary children and stop campaign pending further instructions",
+    "parent_terminated": true,
+    "termination_reason": "User authorized stop after canary spot resilience failure",
+    "user_terminated_indices": [
+      7,
+      14,
+      17
+    ]
+  },
+  "wrong_job_mismatch_count": 0
+}
