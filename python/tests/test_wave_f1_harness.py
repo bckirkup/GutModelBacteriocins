@@ -1103,3 +1103,50 @@ def test_wave_f1_spot_cost_estimate_uses_live_or_fallback_quote() -> None:
     assert fallback_quote["usd_per_instance_hour"] == pytest.approx(FALLBACK_SPOT_USD_PER_HOUR)
     fallback_cost = spot_cost_estimate(2.0, fallback_quote)
     assert fallback_cost["estimated_spot_cost_usd"] == pytest.approx(0.068)
+
+
+def test_wave_f1_inspection_rejects_noncontinuous_summary_steps(tmp_path: Path) -> None:
+    from wave_f1.evaluators import inspect_arm_hdf5
+
+    path = _write_synthetic_track_d_h5(
+        tmp_path / "gap.h5",
+        times_s=[0.0, 10.0, 20.0, 30.0],
+        n_by_type_series=[[0, 10, 10]] * 4,
+        cum_colicin_kills=[0.0, 1.0, 2.0, 3.0],
+    )
+    with h5py.File(path, "a") as handle:
+        del handle["summary"]["step_10"]
+
+    info = inspect_arm_hdf5(path)
+
+    assert info["summary_first_step"] == 0
+    assert any("uniform stride" in failure for failure in info["failures"])
+
+
+def test_wave_f1_runtime_inventory_includes_superseded_repair_consumption() -> None:
+    from wave_f1.collect_cpu_spot import runtime_inventory
+
+    inventory = runtime_inventory([
+        {"batch_run_ms": 3_600_000, "superseded_batch_run_ms": [1_800_000]},
+    ])
+
+    assert inventory["measured_jobs"] == 2
+    assert inventory["runtime_hours_total"] == pytest.approx(1.5)
+
+
+def test_wave_f1_repair_entries_select_latest_iteration(tmp_path: Path) -> None:
+    from wave_f1.collect_cpu_spot import repair_entries_by_index
+
+    path = tmp_path / "repairs.json"
+    payload = {
+        "schema_version": "wave_f1_cpu_spot_repair_record.v1",
+        "repairs": [
+            {"sub_wave": "F1b", "index": 3, "repair_iteration": 2, "job_id": "new", "submitted": True},
+            {"sub_wave": "F1b", "index": 3, "repair_iteration": 1, "job_id": "old", "submitted": True},
+        ],
+    }
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    entries = repair_entries_by_index([str(path)])
+
+    assert [item["job_id"] for item in entries[("F1b", 3)]] == ["old", "new"]

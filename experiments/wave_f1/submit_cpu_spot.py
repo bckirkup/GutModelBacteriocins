@@ -51,6 +51,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--execution-sha", required=True, help="Exact 40-hex upstream execution Git SHA")
     parser.add_argument("--launch-id", default=None, help="Safe launch identifier used in S3 prefixes and job names")
     parser.add_argument("--record", required=True, help="Output JSON launch record path")
+    parser.add_argument("--disable-checkpoints", action="store_true", help="Omit CHECKPOINT_S3_PREFIX so retries restart cleanly from step 0")
+    parser.add_argument("--retry-attempts", type=int, default=2, help="Batch retryStrategy attempts override")
     parser.add_argument("--dry-run", action="store_true", help="Validate and render without S3 uploads or Batch submission")
     return parser.parse_args(argv)
 
@@ -183,6 +185,8 @@ def submit_sub_wave(
     launch_id: str,
     job_definition: str,
     dry_run: bool,
+    disable_checkpoints: bool,
+    retry_attempts: int,
 ) -> dict[str, Any]:
     sub_wave = str(manifest["sub_wave"])
     prelaunch = validate_f1_prelaunch(
@@ -199,11 +203,12 @@ def submit_sub_wave(
     root = f"wavef1/{str(manifest.get('upstream_git_sha'))[:8]}/{launch_id}/{sub_wave.lower()}"
     input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
-    checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{root}/checkpoints"
+    checkpoint_prefix = None if disable_checkpoints else f"s3://{OUTPUT_BUCKET}/{root}/checkpoints"
     if not dry_run:
         assert_s3_prefix_empty(s3, input_prefix, f"{sub_wave} input prefix")
         assert_s3_prefix_empty(s3, output_prefix, f"{sub_wave} output prefix")
-        assert_s3_prefix_empty(s3, checkpoint_prefix, f"{sub_wave} checkpoint prefix")
+        if checkpoint_prefix is not None:
+            assert_s3_prefix_empty(s3, checkpoint_prefix, f"{sub_wave} checkpoint prefix")
     input_hashes: dict[str, str] = {}
     arm_ids: list[str] = []
 
@@ -229,13 +234,14 @@ def submit_sub_wave(
     environment = [
         {"name": "INPUT_S3_PREFIX", "value": input_prefix},
         {"name": "OUTPUT_S3_PREFIX", "value": output_prefix},
-        {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix},
         {"name": "MPI_RANKS", "value": "1"},
         {"name": "OMP_NUM_THREADS", "value": "1"},
         {"name": "REQUIRE_GPU", "value": "0"},
         {"name": "BATCH_JOB_QUEUE", "value": QUEUE},
         {"name": "BATCH_JOB_DEFINITION", "value": job_definition},
     ]
+    if checkpoint_prefix is not None:
+        environment.insert(2, {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix})
     job_name = f"wavef1-{sanitize_job_fragment(sub_wave)}-{sanitize_job_fragment(launch_id)}"[:128]
     record: dict[str, Any] = {
         "sub_wave": sub_wave,
@@ -247,6 +253,8 @@ def submit_sub_wave(
         "input_prefix": input_prefix,
         "output_prefix": output_prefix,
         "checkpoint_prefix": checkpoint_prefix,
+        "checkpointing_enabled": checkpoint_prefix is not None,
+        "retry_attempts": retry_attempts,
         "input_sha256": input_hashes,
         "manifest_sha256": hashlib.sha256(dumps_strict_json(manifest).encode("utf-8")).hexdigest(),
         "prelaunch": {
@@ -266,6 +274,7 @@ def submit_sub_wave(
         jobDefinition=job_definition,
         arrayProperties={"size": len(arm_ids)},
         containerOverrides={"environment": environment},
+        retryStrategy={"attempts": retry_attempts},
     )
     record.update(
         {
@@ -282,6 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not FULL_SHA_RE.fullmatch(args.execution_sha):
         raise ValueError("--execution-sha must be a full 40-hex Git SHA")
+    if args.retry_attempts < 1:
+        raise ValueError("--retry-attempts must be >= 1")
     launch_id = args.launch_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     if not SAFE_LAUNCH_RE.fullmatch(launch_id):
         raise ValueError(f"unsafe launch id {launch_id!r}")
@@ -316,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
             launch_id=launch_id,
             job_definition=args.job_definition,
             dry_run=args.dry_run,
+            disable_checkpoints=args.disable_checkpoints,
+            retry_attempts=args.retry_attempts,
         )
         record["sub_waves"].append(sub_record)
         write_text_file(args.record, json.dumps(record, indent=2, sort_keys=True) + "\n", allow_external=True)

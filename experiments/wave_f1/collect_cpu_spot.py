@@ -44,6 +44,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", required=True, help="Wave F1 CPU Spot launch record JSON")
     parser.add_argument("--manifest", action="append", required=True, help="Signed sub-wave manifest JSON; repeat for each sub-wave")
+    parser.add_argument("--repair-record", action="append", default=[], help="Targeted repair record JSON; repeat when split across files")
     parser.add_argument("--output-dir", required=True, help="Local collection directory for decompressed HDF5 and indexes")
     parser.add_argument("--status-only", action="store_true", help="Only summarize Batch/S3 completion; do not download HDF5 outputs")
     parser.add_argument("--require-complete", action="store_true", help="Exit nonzero unless every arm succeeded and produced output")
@@ -132,8 +133,16 @@ def s3_prefix_inventory(s3: Any, prefix: str) -> dict[str, Any]:
     }
 
 
+def job_run_ms(job: dict[str, Any]) -> int | None:
+    if job.get("startedAt") is None or job.get("stoppedAt") is None:
+        return None
+    return int(job["stoppedAt"]) - int(job["startedAt"])
+
+
 def runtime_inventory(records: list[dict[str, Any]]) -> dict[str, Any]:
     run_ms = [int(r["batch_run_ms"]) for r in records if r.get("batch_run_ms") is not None]
+    for record in records:
+        run_ms.extend(int(value) for value in record.get("superseded_batch_run_ms", []) if value is not None)
     if not run_ms:
         return {"measured_jobs": 0, "runtime_hours_total": 0.0}
     return {
@@ -236,6 +245,22 @@ def readout_valid_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]
     ]
 
 
+def repair_entries_by_index(paths: list[str]) -> dict[tuple[str, int], list[dict[str, Any]]]:
+    entries: dict[tuple[str, int], list[dict[str, Any]]] = {}
+    for path in paths:
+        record = load_json(path)
+        if record.get("schema_version") != "wave_f1_cpu_spot_repair_record.v1":
+            raise ValueError(f"{path}: unsupported repair record schema")
+        for repair in record.get("repairs", []):
+            if not repair.get("submitted") or not repair.get("job_id"):
+                continue
+            key = (str(repair["sub_wave"]), int(repair["index"]))
+            entries.setdefault(key, []).append(repair)
+    for repairs in entries.values():
+        repairs.sort(key=lambda item: int(item.get("repair_iteration", 0)))
+    return entries
+
+
 def flatten_record(
     *,
     sub_wave: str,
@@ -262,11 +287,7 @@ def flatten_record(
         "batch_created_at": job.get("createdAt"),
         "batch_started_at": job.get("startedAt"),
         "batch_stopped_at": job.get("stoppedAt"),
-        "batch_run_ms": (
-            int(job["stoppedAt"]) - int(job["startedAt"])
-            if job.get("startedAt") is not None and job.get("stoppedAt") is not None
-            else None
-        ),
+        "batch_run_ms": job_run_ms(job),
         "output_uri": output_uri,
         "output_object": output_head,
         **download,
@@ -281,6 +302,8 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     batch, s3 = clients()
     launch = load_json(args.record)
     manifests = {str(m["sub_wave"]): m for m in (load_json(path) for path in args.manifest)}
+    repair_entries = repair_entries_by_index(list(args.repair_record or []))
+    repair_overlay = {key: entries[-1] for key, entries in repair_entries.items()}
     output_dir = prepare_output_directory(args.output_dir)
 
     all_records: list[dict[str, Any]] = []
@@ -296,16 +319,28 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             continue
         parent = str(sub_record["parent_job_id"])
         children = list_array_children(batch, parent)
-        jobs = describe_jobs(batch, children)
+        subwave_repair_entries = [
+            repair
+            for (repair_wave, _index), entries in repair_entries.items()
+            if repair_wave == sub_wave
+            for repair in entries
+        ]
+        repair_job_ids = [str(repair["job_id"]) for repair in subwave_repair_entries]
+        jobs = describe_jobs(batch, children + repair_job_ids)
         status_counts = {name: 0 for name in STATUS_ORDER}
         rows: list[tuple[dict[str, Any], dict[str, Any], str, dict[str, Any]]] = []
         for arm in manifest.get("arms", []):
             index = int(arm["index"])
-            child_id = f"{parent}:{index}"
+            repair = repair_overlay.get((sub_wave, index))
+            child_id = str(repair["job_id"]) if repair else f"{parent}:{index}"
             job = jobs.get(child_id, {"jobId": child_id, "status": "MISSING"})
             status = str(job.get("status"))
             status_counts[status] = status_counts.get(status, 0) + 1
-            output_uri = f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
+            output_uri = (
+                str(repair["output_uri"])
+                if repair
+                else f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
+            )
             exists, output_head = s3_exists(s3, output_uri)
             if status != "SUCCEEDED":
                 failures.append(f"{sub_wave}/{index} {arm['arm_id']}: Batch status {status}")
@@ -338,6 +373,31 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
                 output_head=output_head,
                 download=download,
             )
+            index = int(arm["index"])
+            repairs = repair_entries.get((sub_wave, index), [])
+            if repairs:
+                original_child_id = f"{parent}:{index}"
+                original_job = jobs.get(original_child_id, {"jobId": original_child_id, "status": "MISSING"})
+                superseded_jobs = [original_job]
+                superseded_jobs.extend(
+                    jobs.get(str(old_repair["job_id"]), {"jobId": str(old_repair["job_id"]), "status": "MISSING"})
+                    for old_repair in repairs[:-1]
+                )
+                record["repair_job"] = repairs[-1]
+                record["superseded_jobs"] = [
+                    {
+                        "job_id": superseded.get("jobId"),
+                        "status": superseded.get("status"),
+                        "status_reason": superseded.get("statusReason"),
+                        "run_ms": job_run_ms(superseded),
+                    }
+                    for superseded in superseded_jobs
+                ]
+                record["superseded_batch_run_ms"] = [
+                    value
+                    for value in (job_run_ms(superseded) for superseded in superseded_jobs)
+                    if value is not None
+                ]
             record_position = len(all_records)
             all_records.append(record)
             subwave_records.append(record)
@@ -351,7 +411,11 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             "status_counts": status_counts,
             "outputs_present": sum(1 for row in rows if row[3]),
             "runtime": runtime_inventory(subwave_records),
-            "checkpoints": s3_prefix_inventory(s3, str(sub_record["checkpoint_prefix"])),
+            "checkpoints": (
+                s3_prefix_inventory(s3, str(sub_record["checkpoint_prefix"]))
+                if sub_record.get("checkpoint_prefix")
+                else {"object_count": 0, "bytes": 0, "gib": 0.0}
+            ),
         }
 
     quote = spot_price_quote()
