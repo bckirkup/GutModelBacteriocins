@@ -18,7 +18,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from botocore.exceptions import ClientError
 from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
@@ -61,6 +60,8 @@ def load_json(path: str | Path) -> dict[str, Any]:
 
 
 def s3_object_exists(s3: Any, uri: str) -> bool:
+    from botocore.exceptions import ClientError
+
     without = uri.removeprefix("s3://")
     bucket, key = without.split("/", 1)
     try:
