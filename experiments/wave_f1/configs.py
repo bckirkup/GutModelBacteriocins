@@ -40,6 +40,7 @@ from wave_f1 import (
     MAX_ARMS_PER_SUB_WAVE,
     SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F1_SUB_WAVES,
+    WAVE_F1C_SUB_WAVES,
 )
 
 CAMPAIGN_TAG = "Wave F1"
@@ -91,6 +92,17 @@ SEED_BASE_GROUPB = 20270401
 SEED_BASE_COL04 = 20270501
 SEED_BASE_COL05 = 20270601
 SEED_BASE_COL06 = 20270701
+SEED_BASE_F1C_CAL_BTUB = 20270801
+
+F1C_CAL_B12_TITRATION_MOL_M3: tuple[tuple[str, float], ...] = (
+    ("1pM", 1.0e-9),
+    ("3nM", 3.0e-6),
+    ("20nM", 20.0e-6),
+    ("100nM", 100.0e-6),
+)
+# A BtuB knockout is not a clean kill-null control: fix_metabolism applies the
+# metE penalty whenever expr_btuB < 0.5, even when B12 is not growth-essential.
+CLEAN_KILL_NULL_RECEPTORS = {"BtuB": 1.0}
 
 
 @dataclass(frozen=True)
@@ -306,7 +318,7 @@ def build_f1a_core_configs(
     # 1. COL-01 Robin chemostat B12 titration (4 x 2 x 10 = 80 arms)
     for b12_label, b12_conc in B12_TITRATION_MOL_M3:
         for treatment in ("cole2_producer", "kill_null"):
-            resident_receptors = {"BtuB": 0.0} if treatment == "kill_null" else None
+            resident_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
             for idx in range(TIER1_N):
                 seed = SEED_BASE_COL01 + idx
                 cfg = _build_track_d_vitro_config(
@@ -328,6 +340,9 @@ def build_f1a_core_configs(
                             strain_type=2,
                             count=0,
                             plasmids=["ColE2"],
+                            receptor_expression=(
+                                dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+                            ),
                         ),
                     ],
                     extra_keys={
@@ -337,7 +352,8 @@ def build_f1a_core_configs(
                             "step": pulse_step,
                             "count": 10,
                             "strain_index": 1,
-                        }
+                        },
+                        **({"kill_rate_colicin": 0.0} if treatment == "kill_null" else {}),
                     },
                 )
                 arms.append(
@@ -669,7 +685,7 @@ def build_f1b_configs(
     # 1. COL-04 closed-batch M9 (C0=10 mM, N0=1,000, D=0, 24 h): 40+40+20+20 = 120 arms
     for frac_label, n_prod, n_sens, n_reps, tier in COL04_FOUNDER_SCHEDULE:
         for treatment in ("cole2_producer", "kill_null"):
-            sens_receptors = {"BtuB": 0.0} if treatment == "kill_null" else None
+            sens_receptors = dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
             for idx in range(n_reps):
                 seed = SEED_BASE_COL04 + idx
                 cfg = _build_track_d_vitro_config(
@@ -681,7 +697,14 @@ def build_f1b_configs(
                     carbon_conc_mm=BATCH_C0_MM,
                     b12_conc_mol_m3=B12_TITRATION_MOL_M3[0][1],
                     initial_strains=[
-                        _make_strain(strain_type=1, count=n_prod, plasmids=["ColE2"]),
+                        _make_strain(
+                            strain_type=1,
+                            count=n_prod,
+                            plasmids=["ColE2"],
+                            receptor_expression=(
+                                dict(CLEAN_KILL_NULL_RECEPTORS) if treatment == "kill_null" else None
+                            ),
+                        ),
                         _make_strain(
                             strain_type=2,
                             count=n_sens,
@@ -689,6 +712,7 @@ def build_f1b_configs(
                             receptor_expression=sens_receptors,
                         ),
                     ],
+                    extra_keys={"kill_rate_colicin": 0.0} if treatment == "kill_null" else None,
                 )
                 arms.append(
                     WaveF1ArmSpec(
@@ -803,6 +827,121 @@ def build_f1b_configs(
     return arms
 
 
+def build_f1c_cal_btub_configs(
+    *,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+) -> list[WaveF1ArmSpec]:
+    """Build the dedicated 40-arm well-mixed F1c BtuB calibration sub-wave."""
+    override_dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    dt_s = bio_dt_for_arm(0.40, override_dt_s)
+    arms: list[WaveF1ArmSpec] = []
+    for b12_label, b12_conc in F1C_CAL_B12_TITRATION_MOL_M3:
+        for idx in range(TIER1_N):
+            seed = SEED_BASE_F1C_CAL_BTUB + idx
+            cfg = _build_track_d_vitro_config(
+                seed=seed,
+                bio_dt_s=dt_s,
+                total_time_s=86400.0,
+                dilution_per_h=0.40,
+                carbon_boundary_mode="robin",
+                carbon_conc_mm=ROBIN_C_FEED_MM,
+                b12_conc_mol_m3=b12_conc,
+                initial_strains=[
+                    _make_strain(strain_type=1, count=60, plasmids=["ColE2"]),
+                    _make_strain(strain_type=2, count=60, plasmids=[]),
+                ],
+                mix_positions_each_step=True,
+                extra_keys={
+                    "bacteriocin.sos_lysis_delay_mean_s": 3600.0,
+                    "bacteriocin.sos_lysis_delay_cv": 0.5,
+                    "bacteriocin.sos_growth_gate_exponent": 1.0,
+                },
+            )
+            arms.append(
+                WaveF1ArmSpec(
+                    sub_wave="F1c_cal_btub",
+                    benchmark_id="F1C-CAL-BTUB",
+                    arm_id=f"f1c_cal_btub_b12_{b12_label}_s{seed}",
+                    treatment="cole2_producer",
+                    seed=seed,
+                    tier="tier1",
+                    config=cfg,
+                    metadata={
+                        "b12_label": b12_label,
+                        "b12_conc_mol_m3": b12_conc,
+                        "dilution_per_h": 0.40,
+                        "calibration_role": "btub_b12_titration",
+                        "producer_type_id": 1,
+                        "sensitive_type_id": 2,
+                        "t_start_s": 0.0,
+                        "t_end_s": 86400.0,
+                        "mix_positions_each_step": True,
+                        "paired_spatial_calibration_benchmark": "HETERO60",
+                        "sos_lysis_delay_mean_s": 3600.0,
+                        "pending_wave_f0_lock": pending_lock,
+                        "bio_dt_s": dt_s,
+                        "n_replicates_arm": TIER1_N,
+                    },
+                )
+            )
+    _annotate_bio_dt_policy(arms, override_dt_s)
+    _assert_sub_wave_ceiling("F1c_cal_btub", arms)
+    return arms
+
+
+def _f1c_clean_null_arm(arm: WaveF1ArmSpec) -> WaveF1ArmSpec:
+    metadata = dict(arm.metadata)
+    metadata.update(
+        {
+            "clean_kill_null_method": "kill_rate_colicin_zero_btub_expression_preserved",
+            "source_wave_f1_arm_id": arm.arm_id,
+            "paired_cole2_producer_arm_id": arm.arm_id.replace("kill_null", "cole2_producer"),
+        }
+    )
+    return replace(
+        arm,
+        sub_wave="F1c_clean_kill_null",
+        arm_id=arm.arm_id.replace("kill_null", "clean_kill_null").replace("f1a_", "f1c_").replace("f1b_", "f1c_"),
+        metadata=metadata,
+    )
+
+
+def build_f1c_clean_kill_null_configs(
+    *,
+    bio_dt_s: float | None = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+) -> list[WaveF1ArmSpec]:
+    """Build the bounded 100-arm clean kill-null closure sub-wave.
+
+    The COL-01/COL-04 kill-null arms reuse their original seed/treatment axes but
+    preserve BtuB=1.0 receptor expression and disable killing through the parsed
+    top-level ``kill_rate_colicin=0.0`` assay control.
+    """
+    kwargs = {
+        "bio_dt_s": bio_dt_s,
+        "wave_f0_signed_bio_dt": wave_f0_signed_bio_dt,
+    }
+    col01 = [
+        arm
+        for arm in build_f1a_core_configs(**kwargs)
+        if arm.benchmark_id == "COL-01" and arm.treatment == "kill_null"
+    ]
+    col04 = [
+        arm
+        for arm in build_f1b_configs(**kwargs)
+        if arm.benchmark_id == "COL-04" and arm.treatment == "kill_null"
+    ]
+    arms = [_f1c_clean_null_arm(arm) for arm in col01 + col04]
+    if len(col01) != 40 or len(col04) != 60 or len(arms) != 100:
+        raise ValueError(f"F1c clean kill-null invariant broken: COL-01={len(col01)}, COL-04={len(col04)}")
+    _assert_sub_wave_ceiling("F1c_clean_kill_null", arms)
+    return arms
+
+
 def _annotate_bio_dt_policy(
     arms: list[WaveF1ArmSpec],
     override_dt_s: float | None,
@@ -880,8 +1019,12 @@ def build_wave_f1_sub_wave(
         return _split_f1a_groupb(build_f1a_groupb_configs(**kwargs), sub_wave)
     if sub_wave == "F1b":
         return build_f1b_configs(**kwargs)
+    if sub_wave == "F1c_cal_btub":
+        return build_f1c_cal_btub_configs(**kwargs)
+    if sub_wave == "F1c_clean_kill_null":
+        return build_f1c_clean_kill_null_configs(**kwargs)
     raise ValueError(
-        f"Unknown Wave F1 sub-wave {sub_wave!r}; expected one of {WAVE_F1_SUB_WAVES}"
+        f"Unknown Wave F1 sub-wave {sub_wave!r}; expected one of {WAVE_F1_SUB_WAVES + WAVE_F1C_SUB_WAVES}"
     )
 
 

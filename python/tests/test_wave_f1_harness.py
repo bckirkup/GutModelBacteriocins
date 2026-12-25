@@ -35,6 +35,8 @@ from wave_f1.configs import (
     build_f1a_core_configs,
     build_f1a_groupb_configs,
     build_f1b_configs,
+    build_f1c_cal_btub_configs,
+    build_f1c_clean_kill_null_configs,
     locked_bio_dt_for_dilution,
     resolve_bio_dt,
     washout_coupled_protease_half_life_s,
@@ -55,11 +57,15 @@ from wave_f1.manifests import (
 )
 from wave_f1.orchestrate import load_diagnostic_exclusions
 from wave_f1.orchestrate import main as orchestrate_main
+from wave_f1.prepare_f1c_calibration_index import (
+    main as prepare_f1c_calibration_index_main,
+)
 from wave_f1.t_unit_patch_refit import (
     STATUS_CALIBRATED,
     STATUS_REJECTED,
     CalibrationArmSpec,
     fit_t_unit_patch_from_arms,
+    load_calibration_arms_from_index,
     predict_well_mixed_kill_rate_per_h,
 )
 
@@ -175,6 +181,7 @@ def _make_calibration_fixture(
                     calibration_role="btub_b12_titration",
                     producer_type_id=1,
                     sensitive_type_id=2,
+                    t_start_s=0.0,
                 )
             )
             arm_counter += 1
@@ -199,6 +206,7 @@ def _make_calibration_fixture(
                 calibration_role="spatial_hetero_overlap",
                 producer_type_id=1,
                 sensitive_type_id=2,
+                t_start_s=0.0,
             )
         )
     return specs
@@ -242,6 +250,165 @@ def test_wave_f1_sub_wave_counts_and_fractional_ceilings() -> None:
             assert arm.config["prophage.enabled"] is False
             assert arm.config["closure.enforce_reaction_clip"] is True
             assert arm.config["closure.all_species_clip_to_flux_max"] <= 1.0e-4
+
+
+def test_f1c_calibration_and_clean_kill_null_generation_contract(tmp_path: Path) -> None:
+    cal_arms = build_f1c_cal_btub_configs()
+    assert len(cal_arms) == 40
+    assert {arm.benchmark_id for arm in cal_arms} == {"F1C-CAL-BTUB"}
+    assert {arm.metadata["b12_label"] for arm in cal_arms} == {"1pM", "3nM", "20nM", "100nM"}
+    for arm in cal_arms:
+        assert arm.config["bio_dt"] == pytest.approx(15.0)
+        assert arm.config["total_time"] == pytest.approx(86400.0)
+        assert arm.config["culture.dilution_rate"] == pytest.approx(0.40 / 3600.0)
+        assert arm.config["culture.mix_positions_each_step"] is True
+        assert arm.config["initial_strains"][0]["type"] == arm.metadata["producer_type_id"] == 1
+        assert arm.config["initial_strains"][0]["count"] == 60
+        assert arm.config["initial_strains"][0]["plasmids"] == ["ColE2"]
+        assert arm.config["initial_strains"][1]["type"] == arm.metadata["sensitive_type_id"] == 2
+        assert arm.config["initial_strains"][1]["count"] == 60
+        assert arm.metadata["t_start_s"] == pytest.approx(0.0)
+        assert arm.metadata["t_end_s"] == pytest.approx(86400.0)
+
+    # Config-index parity: the explicit extraction metadata round-trips through
+    # the strict refit index loader without any implicit type/window fallback.
+    arm = cal_arms[0]
+    index_path = tmp_path / "f1c_calibration_index.json"
+    index_path.write_text(
+        json.dumps(
+            {
+                "arms": [
+                    {
+                        "arm_id": arm.arm_id,
+                        "h5_path": "unused.h5",
+                        "b12_conc_mol_m3": arm.metadata["b12_conc_mol_m3"],
+                        "calibration_role": arm.metadata["calibration_role"],
+                        "producer_type_id": arm.metadata["producer_type_id"],
+                        "sensitive_type_id": arm.metadata["sensitive_type_id"],
+                        "t_start_s": arm.metadata["t_start_s"],
+                        "t_end_s": arm.metadata["t_end_s"],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    specs, _ = load_calibration_arms_from_index(index_path)
+    assert specs[0].producer_type_id == arm.config["initial_strains"][0]["type"]
+    assert specs[0].sensitive_type_id == arm.config["initial_strains"][1]["type"]
+    assert specs[0].t_start_s == pytest.approx(0.0)
+
+    missing_payload = json.loads(index_path.read_text(encoding="utf-8"))
+    del missing_payload["arms"][0]["producer_type_id"]
+    missing_path = tmp_path / "missing_explicit_refit_fields.json"
+    missing_path.write_text(json.dumps(missing_payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing explicit producer_type_id"):
+        load_calibration_arms_from_index(missing_path)
+
+    source_col01_null = next(
+        arm
+        for arm in build_f1a_core_configs()
+        if arm.benchmark_id == "COL-01" and arm.treatment == "kill_null"
+    )
+    source_col04_null = next(
+        arm
+        for arm in build_f1b_configs()
+        if arm.benchmark_id == "COL-04" and arm.treatment == "kill_null"
+    )
+    for source in (source_col01_null, source_col04_null):
+        assert source.config["kill_rate_colicin"] == pytest.approx(0.0)
+        assert all(
+            strain.get("receptor_expression", {}).get("BtuB") == pytest.approx(1.0)
+            for strain in source.config["initial_strains"]
+        )
+
+    clean_arms = build_f1c_clean_kill_null_configs()
+    assert len(clean_arms) == 100
+    assert sum(arm.benchmark_id == "COL-01" for arm in clean_arms) == 40
+    assert sum(arm.benchmark_id == "COL-04" for arm in clean_arms) == 60
+    for clean in clean_arms:
+        assert clean.treatment == "kill_null"
+        assert clean.config["kill_rate_colicin"] == pytest.approx(0.0)
+        assert all(
+            strain.get("receptor_expression", {}).get("BtuB") == pytest.approx(1.0)
+            for strain in clean.config["initial_strains"]
+        )
+        assert clean.metadata["clean_kill_null_method"] == "kill_rate_colicin_zero_btub_expression_preserved"
+
+    cal_manifest, _ = build_sub_wave_manifest("F1c_cal_btub", image=VALID_ECR_IMAGE, skip_aws=True)
+    clean_manifest, _ = build_sub_wave_manifest("F1c_clean_kill_null", image=VALID_ECR_IMAGE, skip_aws=True)
+    measured_cpu_hours = (
+        cal_manifest["compute"]["estimated_cpu_hours"]
+        + clean_manifest["compute"]["estimated_cpu_hours"]
+    )
+    fallback_spot_usd = measured_cpu_hours * 0.034
+    assert cal_manifest["total_arms"] == 40
+    assert clean_manifest["total_arms"] == 100
+    assert measured_cpu_hours == pytest.approx(99.716, abs=0.001)
+    assert fallback_spot_usd == pytest.approx(3.390, abs=0.001)
+
+
+def test_f1c_combined_calibration_index_injects_config_derived_hetero_contract(tmp_path: Path) -> None:
+    f1c_rows = []
+    for arm in build_f1c_cal_btub_configs():
+        row = {
+            "arm_id": arm.arm_id,
+            "h5_path": "f1c.h5",
+            "benchmark_id": arm.benchmark_id,
+            "treatment": arm.treatment,
+        }
+        row.update(
+            {
+                key: arm.metadata[key]
+                for key in (
+                    "b12_conc_mol_m3",
+                    "calibration_role",
+                    "producer_type_id",
+                    "sensitive_type_id",
+                    "t_start_s",
+                    "t_end_s",
+                )
+            }
+        )
+        f1c_rows.append(row)
+    hetero_rows = [
+        {
+            "arm_id": arm.arm_id,
+            "h5_path": "hetero.h5",
+            "benchmark_id": arm.benchmark_id,
+            "treatment": arm.treatment,
+            "b12_conc_mol_m3": arm.metadata["b12_conc_mol_m3"],
+            "calibration_role": arm.metadata["calibration_role"],
+        }
+        for arm in build_f1a_core_configs()
+        if arm.benchmark_id == "HETERO60" and arm.treatment == "cole2_producer"
+    ]
+    f1c_index = tmp_path / "f1c.json"
+    hetero_index = tmp_path / "hetero.json"
+    combined = tmp_path / "combined.json"
+    f1c_index.write_text(json.dumps({"arms": f1c_rows}), encoding="utf-8")
+    hetero_index.write_text(json.dumps({"arms": hetero_rows}), encoding="utf-8")
+
+    assert prepare_f1c_calibration_index_main(
+        [
+            "--f1c-index",
+            str(f1c_index),
+            "--hetero-index",
+            str(hetero_index),
+            "--output",
+            str(combined),
+        ]
+    ) == 0
+    payload = json.loads(combined.read_text(encoding="utf-8"))
+    assert len(payload["arms"]) == 50
+    assert payload["btub_arm_count"] == 40
+    assert payload["spatial_hetero_overlap_arm_count"] == 10
+    hetero_out = payload["arms"][-1]
+    assert hetero_out["producer_type_id"] == 1
+    assert hetero_out["sensitive_type_id"] == 2
+    assert hetero_out["t_start_s"] == pytest.approx(0.0)
+    specs, _ = load_calibration_arms_from_index(combined)
+    assert len(specs) == 50
 
 
 def test_bio_dt_parameterization_and_pending_wave_f0_lock() -> None:
@@ -370,8 +537,12 @@ def test_all_wave_f1_config_keys_recognized_by_cpp_parser() -> None:
 
     stripped_prefixes = ("bacteriocin.", "layer2.", "layer3.")
     all_waves = build_all_wave_f1_configs()
+    config_groups = list(all_waves.values()) + [
+        build_f1c_cal_btub_configs(),
+        build_f1c_clean_kill_null_configs(),
+    ]
     unrecognized: set[str] = set()
-    for arms in all_waves.values():
+    for arms in config_groups:
         for arm in arms:
             for key, val in arm.config.items():
                 if key.startswith("bacteriocin.exogenous_conc."):
@@ -602,12 +773,18 @@ def test_t_unit_patch_refit_fails_closed_on_gate_violations(tmp_path: Path) -> N
             h5_path=zero_kill_1,
             b12_conc_mol_m3=44.3e-6,
             calibration_role="btub_titration",
+            producer_type_id=1,
+            sensitive_type_id=2,
+            t_start_s=0.0,
         ),
         CalibrationArmSpec(
             arm_id="zero_kill_arm_2",
             h5_path=zero_kill_2,
             b12_conc_mol_m3=1.0e-3,
             calibration_role="btub_titration",
+            producer_type_id=1,
+            sensitive_type_id=2,
+            t_start_s=0.0,
         ),
     ]
     res_mixed = fit_t_unit_patch_from_arms(mixed_specs, n_bootstrap=2000)
@@ -1013,6 +1190,9 @@ def test_incomplete_wave_fails_closed_and_strict_json_has_no_nan_or_inf(tmp_path
                 h5_path=zero_h5,
                 b12_conc_mol_m3=1.0e-9,
                 calibration_role="btub_b12_titration",
+                producer_type_id=1,
+                sensitive_type_id=2,
+                t_start_s=0.0,
             )
         )
     out_rejected = tmp_path / "rejected_strict.json"

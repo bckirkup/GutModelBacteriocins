@@ -1,0 +1,38 @@
+{
+  "cost_type": "fallback_spot_rate_estimate_not_invoice_measured_spend",
+  "fallback_spot_usd_per_instance_hour": 0.034,
+  "instance_type": "c6i.large",
+  "measured_analog_hours_per_arm": {
+    "COL-01": 1.1108754514,
+    "COL-04": 0.2346111713,
+    "F1C-CAL-BTUB": 1.0301011528
+  },
+  "measured_analog_source": "PR #617 Wave F1 final collection on identical immutable image/queue",
+  "schema": "wave_f1c_spot_cost_estimate.v1",
+  "sub_waves": [
+    {
+      "benchmark_arm_counts": {
+        "F1C-CAL-BTUB": 40
+      },
+      "estimated_instance_hours": 41.204,
+      "estimation_method": "wave_f1_pr617_measured_c6i_spot_analog_mean_per_arm",
+      "max_cpu_hours_per_sub_wave": 45.0,
+      "sub_wave": "F1c_cal_btub",
+      "total_arms": 40
+    },
+    {
+      "benchmark_arm_counts": {
+        "COL-01": 40,
+        "COL-04": 60
+      },
+      "estimated_instance_hours": 58.512,
+      "estimation_method": "wave_f1_pr617_measured_c6i_spot_analog_mean_per_arm",
+      "max_cpu_hours_per_sub_wave": 60.0,
+      "sub_wave": "F1c_clean_kill_null",
+      "total_arms": 100
+    }
+  ],
+  "total_arms": 140,
+  "total_estimated_instance_hours": 99.716,
+  "total_estimated_spot_usd": 3.39
+}

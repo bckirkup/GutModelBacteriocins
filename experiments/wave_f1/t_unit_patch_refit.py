@@ -66,10 +66,10 @@ class CalibrationArmSpec:
     arm_id: str
     h5_path: Path
     b12_conc_mol_m3: float
+    producer_type_id: int
+    sensitive_type_id: int
+    t_start_s: float
     calibration_role: str = "btub_b12_titration"
-    producer_type_id: int = 1
-    sensitive_type_id: int = 2
-    t_start_s: float | None = None
     t_end_s: float | None = None
 
 
@@ -166,7 +166,7 @@ def extract_calibration_arm_observation(
             )
             rows.append({"time_s": t_s, "n_by_type": n_by_type, "cum_kills": cum_kills})
 
-    t_start = arm.t_start_s if arm.t_start_s is not None else (rows[0]["time_s"] if rows else 0.0)
+    t_start = float(arm.t_start_s)
     t_end = arm.t_end_s if arm.t_end_s is not None else (rows[-1]["time_s"] if rows else 0.0)
     window = [r for r in rows if t_start <= r["time_s"] <= t_end]
     if len(window) < 2:
@@ -493,16 +493,23 @@ def load_calibration_arms_from_index(index_path: str | Path) -> tuple[list[Calib
     payload = json.loads(raw_text)
     entries = payload.get("arms", payload) if isinstance(payload, dict) else payload
     specs: list[CalibrationArmSpec] = []
+    required = ("producer_type_id", "sensitive_type_id", "t_start_s")
     for item in entries:
+        missing = [field for field in required if item.get(field) is None]
+        if missing:
+            raise ValueError(
+                f"calibration index entry {item.get('arm_id', '<missing>')!r} is missing explicit "
+                + ", ".join(missing)
+            )
         specs.append(
             CalibrationArmSpec(
                 arm_id=str(item["arm_id"]),
                 h5_path=Path(item["h5_path"]),
                 b12_conc_mol_m3=float(item["b12_conc_mol_m3"]),
                 calibration_role=str(item.get("calibration_role", "btub_b12_titration")),
-                producer_type_id=int(item.get("producer_type_id", 1)),
-                sensitive_type_id=int(item.get("sensitive_type_id", 2)),
-                t_start_s=float(item["t_start_s"]) if item.get("t_start_s") is not None else None,
+                producer_type_id=int(item["producer_type_id"]),
+                sensitive_type_id=int(item["sensitive_type_id"]),
+                t_start_s=float(item["t_start_s"]),
                 t_end_s=float(item["t_end_s"]) if item.get("t_end_s") is not None else None,
             )
         )

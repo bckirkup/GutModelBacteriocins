@@ -40,9 +40,10 @@ from wave_f1 import (
     BIOSAFETY_SCOPE_BOUNDARIES,
     EXCLUDED_POSITIVE_CONTROLS,
     MAX_ARMS_PER_SUB_WAVE,
-    MAX_CPU_HOURS_PER_SUB_WAVE,
     SIGNED_WAVE_F0_BIO_DT_POLICY,
     WAVE_F1_SUB_WAVES,
+    WAVE_F1C_SUB_WAVES,
+    cpu_hour_ceiling_for_sub_wave,
 )
 from wave_f1.configs import (
     build_f1a_core_configs,
@@ -52,6 +53,7 @@ from wave_f1.configs import (
 )
 from wave_f1.manifests import (
     ESTIMATED_HOURS_PER_24H_ARM,
+    F1C_MEASURED_ANALOG_HOURS_PER_ARM,
     assert_no_quarantined_constants,
     sanitize_for_json,
 )
@@ -236,7 +238,7 @@ def validate_f1_prelaunch(
     ``ecr_guard.verify_archival_ecr_image()`` on any non-``--skip-aws`` launch.
     """
     sub_wave = manifest.get("sub_wave")
-    if sub_wave not in WAVE_F1_SUB_WAVES:
+    if sub_wave not in WAVE_F1_SUB_WAVES + WAVE_F1C_SUB_WAVES:
         raise ValueError(f"Unknown Wave F1 sub_wave: {sub_wave!r}")
 
     arms = manifest.get("arms")
@@ -265,10 +267,11 @@ def validate_f1_prelaunch(
     if policy not in {SIGNED_WAVE_F0_BIO_DT_POLICY, "explicit_scalar_override"}:
         raise ValueError(f"Manifest bio_dt_policy={policy!r} is not recognized")
     estimated_cpu = float(manifest.get("compute", {}).get("estimated_cpu_hours", math.inf))
-    if not math.isfinite(estimated_cpu) or estimated_cpu > MAX_CPU_HOURS_PER_SUB_WAVE:
+    cpu_ceiling = cpu_hour_ceiling_for_sub_wave(str(sub_wave))
+    if not math.isfinite(estimated_cpu) or estimated_cpu > cpu_ceiling:
         raise ValueError(
             f"Sub-wave {sub_wave} estimated_cpu_hours={estimated_cpu} exceeds "
-            f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
+            f"ceiling {cpu_ceiling}"
         )
 
     pending_lock = bool(manifest.get("pending_wave_f0_lock", True))
@@ -316,11 +319,14 @@ def validate_f1_prelaunch(
             arm_dt = float(cfg.get("bio_dt", math.nan))
             if arm_dt not in ALLOWED_BIO_DT_S:
                 raise ValueError(f"{entry['arm_id']}: bio_dt={cfg.get('bio_dt')!r} not allowed")
-            measured_cpu_hours += (
-                (60.0 / arm_dt)
-                * (total_time / 86400.0)
-                * ESTIMATED_HOURS_PER_24H_ARM
-            )
+            if sub_wave in WAVE_F1C_SUB_WAVES:
+                measured_cpu_hours += F1C_MEASURED_ANALOG_HOURS_PER_ARM[str(entry["benchmark_id"])]
+            else:
+                measured_cpu_hours += (
+                    (60.0 / arm_dt)
+                    * (total_time / 86400.0)
+                    * ESTIMATED_HOURS_PER_24H_ARM
+                )
             expected_dt = _expected_manifest_bio_dt(manifest, cfg)
             if not math.isclose(arm_dt, expected_dt, rel_tol=0.0, abs_tol=1.0e-12):
                 raise ValueError(
@@ -331,10 +337,10 @@ def validate_f1_prelaunch(
 
     if config_root is not None:
         measured_cpu_hours = round(measured_cpu_hours, 3)
-        if not math.isfinite(measured_cpu_hours) or measured_cpu_hours > MAX_CPU_HOURS_PER_SUB_WAVE:
+        if not math.isfinite(measured_cpu_hours) or measured_cpu_hours > cpu_ceiling:
             raise ValueError(
                 f"Sub-wave {sub_wave} recomputed estimated_cpu_hours={measured_cpu_hours} exceeds "
-                f"ceiling {MAX_CPU_HOURS_PER_SUB_WAVE}"
+                f"ceiling {cpu_ceiling}"
             )
         if not math.isclose(measured_cpu_hours, estimated_cpu, rel_tol=0.0, abs_tol=0.001):
             raise ValueError(
