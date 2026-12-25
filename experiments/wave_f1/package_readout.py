@@ -37,6 +37,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--launch-id", required=True)
     parser.add_argument("--execution-sha", required=True)
     parser.add_argument("--ecr-image", required=True)
+    parser.add_argument("--diagnostic", action="store_true", help="Package an incomplete/failed collection as diagnostic evidence")
     return parser.parse_args(argv)
 
 
@@ -73,9 +74,9 @@ def package(args: argparse.Namespace) -> dict[str, Any]:
     collection_dir = prepare_output_directory(args.collection_dir)
     output_dir = prepare_output_directory(args.output_dir)
     collection = load_json(collection_dir / "wave_f1_collection.json")
-    if not collection.get("complete"):
+    if not collection.get("complete") and not args.diagnostic:
         raise ValueError("collection is not complete; refusing to package readout")
-    if int(collection.get("readout_valid_arm_count", 0)) != 400:
+    if not args.diagnostic and int(collection.get("readout_valid_arm_count", 0)) != 400:
         raise ValueError("collection does not contain 400 readout-valid arms")
     if int(collection.get("wrong_job_mismatch_count", -1)) != 0:
         raise ValueError("collection contains wrong-job execution metadata mismatches")
@@ -96,6 +97,7 @@ def package(args: argparse.Namespace) -> dict[str, Any]:
         "launch_id": args.launch_id,
         "execution_sha": args.execution_sha,
         "ecr_image": args.ecr_image,
+        "diagnostic": bool(args.diagnostic),
         "complete": collection["complete"],
         "readout_valid_arm_count": collection["readout_valid_arm_count"],
         "wrong_job_mismatch_count": collection["wrong_job_mismatch_count"],
