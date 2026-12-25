@@ -1150,3 +1150,12 @@ def test_wave_f1_repair_entries_select_latest_iteration(tmp_path: Path) -> None:
     entries = repair_entries_by_index([str(path)])
 
     assert [item["job_id"] for item in entries[("F1b", 3)]] == ["old", "new"]
+
+
+def test_wave_f1_remediation_targets_only_latest_terminal_failures() -> None:
+    from wave_f1.remediate_cpu_spot import indexes_requiring_repair
+
+    base = {0: "FAILED", 1: "FAILED", 2: "RUNNING", 3: "SUCCEEDED", 4: "FAILED"}
+    repairs = {0: "SUCCEEDED", 1: "RUNNING", 4: "FAILED"}
+
+    assert indexes_requiring_repair(base, repairs) == [4]
