@@ -1,0 +1,436 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "ac43fd9243c894318249bcc97efd9ecbc1e7ff5181373e1b41f6c999cda74807",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "d7eeed413a1c551168046bd6bac632cf7ce1dd177c282b0baaf36c36ba275085",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "5b3886b8b45f888f5a6b949c5cd7162e162e53bc375a48db6ac1aec3be629aac",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "a82763524f9d4d4538ab4c1a422eabdcb7a939ba6da2084287982b7299f2cb9a",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "604623822a997a5ba777cb22306a53503b502dc8348a0df80fa37a32f3bdeb91",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "a1429ca8464973f89138c11abade1a208c3d5d11b2b3b69551c86e0140abd7ac",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "b11fe72fa3ad0c8af23a00a547759b185c75af14d9a8e4a0922978b400b46a43",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "7c0359b4368bd811cc4ef6fdc96fba3257078e5a9322ab511c6401da758125c3",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "b6b58706847a59dab433cc0e58932d231d47a2bebca1685cf2b8c110ac67c85a",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "26e17ced796a868fc21b07f2084b53c1ae1de3bc2165637225a0424e8f934d1d",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262011",
+      "block": "demographic_tensor",
+      "config_sha256": "29e6f4f50670eaf6406098c48d2206a78fbe26716d6a96a33adba266c816ff98",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262011.json",
+      "seed": 20262011,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262012",
+      "block": "demographic_tensor",
+      "config_sha256": "0052f44ee56fd4ac81ce4618aa526ed52a944ebe9cbbf36d8e865e42fcadd179",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262012.json",
+      "seed": 20262012,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262013",
+      "block": "demographic_tensor",
+      "config_sha256": "25879beafc31875bbf40b21efbb3291e0bcc37f38733390d78fb20a213519078",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262013.json",
+      "seed": 20262013,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262014",
+      "block": "demographic_tensor",
+      "config_sha256": "50db889acfcc2e92cbb23db0d83036bd05d0332eec9ec0f5a94431d7174930df",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262014.json",
+      "seed": 20262014,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262015",
+      "block": "demographic_tensor",
+      "config_sha256": "d7a28397372831e763c75c62f86ce00cb58ebb36e6dfe4cdff5dfc2256213948",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262015.json",
+      "seed": 20262015,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262016",
+      "block": "demographic_tensor",
+      "config_sha256": "00403260af3dcc306e76aaecea6e3d4078ab470745fef6954557b5638f429dcd",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262016.json",
+      "seed": 20262016,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262017",
+      "block": "demographic_tensor",
+      "config_sha256": "1438c16752e2f04c068caf0a97a87e0b1ba0b2a101771214fde8283f509aa4f0",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262017.json",
+      "seed": 20262017,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262018",
+      "block": "demographic_tensor",
+      "config_sha256": "5c9c44189b31af609ea80d17a28edad337e0d3383d78b40ba3546b59708a4545",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262018.json",
+      "seed": 20262018,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262019",
+      "block": "demographic_tensor",
+      "config_sha256": "654e1f17d354726696a2ea1318b15e3d3eb0cf37741083450a44bb8e8e742eb6",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262019.json",
+      "seed": 20262019,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262020",
+      "block": "demographic_tensor",
+      "config_sha256": "12906bcab2dad40cdfb8e0ef4b7ff3ddb25d74c75d12ec1035bb01ca2ea7e74e",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262020.json",
+      "seed": 20262020,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "demographic_tensor": 150
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "canary": {
+    "cell_key": [
+      "Crypt",
+      "anoxic",
+      0.25
+    ],
+    "cell_key_fields": [
+      "stratum",
+      "oxygen_regime",
+      "supply_mult"
+    ],
+    "cell_label": "Crypt anoxic supply 0.25",
+    "created_at_utc": "2026-12-26T10:51:57Z",
+    "independent_seed_policy": "first 10 source seeds plus 10 contiguous independent seeds",
+    "schema": "cycle8_one_cell_canary.v1",
+    "seed_count": 20,
+    "source_manifest": "experiments/wave_f2/prelaunch_cycle8/manifests/manifest_f2a_knots_anoxic.json",
+    "source_manifest_sha256": "d6714032f0fbf11b54fad4f7fea353e8126ba2c6b6bade64da5140b93a2d5cb4",
+    "source_total_arms": 150,
+    "submission_status": "STAGED_NOT_SUBMITTED"
+  },
+  "compute": {
+    "batch_retry_attempts": 3,
+    "canary_scaling": {
+      "canary_arms": 20,
+      "method": "linear_per_arm_scaling_from_source_manifest_estimate",
+      "source_arms": 150
+    },
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 1.1,
+    "estimated_spot_cost_usd": 0.0374,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "sub_wave": "F2a_knots_anoxic",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 20,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+}
