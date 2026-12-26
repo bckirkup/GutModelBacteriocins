@@ -1,0 +1,20 @@
+{
+  "collection": "experiments/cycle8_ops/canary_launch_20261226T130923Z/f4_collection/CYCLE8_COLLECTION.json",
+  "created_at_utc": "2026-12-26T15:03:25Z",
+  "expected_arms": 20,
+  "failures": [
+    "readout_valid=0 != expected=20"
+  ],
+  "final_population": {
+    "max": 0,
+    "min": 0,
+    "zero_count": 0
+  },
+  "measured_instance_hours": 2.8813683333333335,
+  "passed": false,
+  "readout_valid_arms": 0,
+  "schema": "cycle8_canary_readout.v1",
+  "succeeded_arms": 20,
+  "termination_reason_codes": [],
+  "zero_final_population_arms": 0
+}

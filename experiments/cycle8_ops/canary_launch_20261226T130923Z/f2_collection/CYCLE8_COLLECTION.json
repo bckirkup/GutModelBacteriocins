@@ -1,0 +1,1326 @@
+{
+  "complete": false,
+  "created_at_utc": "2026-12-26T13:38:53Z",
+  "failure_count": 15,
+  "failures": [
+    "demo_Crypt_anoxic_s0p25_seed20262001: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262003: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262004: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262005: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262006: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262007: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262008: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262009: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262012: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262015: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262016: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262017: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262018: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262019: termination_reason_code=2 != 0",
+    "demo_Crypt_anoxic_s0p25_seed20262020: termination_reason_code=2 != 0"
+  ],
+  "launch_id": "20261226T130923Z",
+  "readout_valid_arm_count": 5,
+  "records": [
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262001",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:0",
+      "batch_run_ms": 23690,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:0",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/000.h5",
+      "index": 0,
+      "output_h5_sha256": "71fc482b15cd2406557f8bdd842b48b6cc4b4cf930929d3d51ad27fad383a2ca",
+      "output_object": {
+        "etag": "e409a652e05447723981f9c49172a68a",
+        "last_modified": "2026-12-26T13:13:36+00:00",
+        "size_bytes": 5808193
+      },
+      "output_s3_sha256": "3a35907d1aa5b6692d8b58f67960fceb5b3a79902ba7f2dc326b28865b55cea5",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/0/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/000.h5",
+        "summary_final_step": 451,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262002",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:1",
+      "batch_run_ms": 65571,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:1",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/001.h5",
+      "index": 1,
+      "output_h5_sha256": "fd3bb1f5739da879ceef13b26388a1e199962c9ff5469ddca4f9e9e486d24b39",
+      "output_object": {
+        "etag": "57332704210ea587101106f67eed9ecb-3",
+        "last_modified": "2026-12-26T13:14:22+00:00",
+        "size_bytes": 18453114
+      },
+      "output_s3_sha256": "95c856228c378ff77fcf2af2de49c4c9098bba6eb1e39c9a6706d3cf4f105ab4",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/1/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 4,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/001.h5",
+        "summary_final_step": 1440,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262003",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:2",
+      "batch_run_ms": 14806,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:2",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/002.h5",
+      "index": 2,
+      "output_h5_sha256": "0c5039598eeaf017f93126258d26c031e83dc571202fc51914ebb1f740125095",
+      "output_object": {
+        "etag": "cecf67cfb1709e84609353411d5f64d3",
+        "last_modified": "2026-12-26T13:13:27+00:00",
+        "size_bytes": 3576085
+      },
+      "output_s3_sha256": "66b27e5e09db56af78b9a2a82af5c12480c73015134c36bc3f780a5bf6241737",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/2/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/002.h5",
+        "summary_final_step": 276,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262004",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:3",
+      "batch_run_ms": 19767,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:3",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/003.h5",
+      "index": 3,
+      "output_h5_sha256": "ff55b8a39339339495eb5e62c94a6a55984c34c6b042f0cbc2c9a7988069e358",
+      "output_object": {
+        "etag": "11c852a70e26a9b91dedc4f5e5047c2d",
+        "last_modified": "2026-12-26T13:13:33+00:00",
+        "size_bytes": 4633456
+      },
+      "output_s3_sha256": "360d410c0062db3a1a017e73b32e45fd7d2e9b608a6a48490bda1a1ea3b345a1",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/3/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/003.h5",
+        "summary_final_step": 360,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262005",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:4",
+      "batch_run_ms": 36298,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:4",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/004.h5",
+      "index": 4,
+      "output_h5_sha256": "618a73b5476c1400f2e2f731e4d5f8609c8b6251dc48b025cbc319981c8854af",
+      "output_object": {
+        "etag": "94f6445621746e7db5a87744ac78f1ab-2",
+        "last_modified": "2026-12-26T13:13:49+00:00",
+        "size_bytes": 9123834
+      },
+      "output_s3_sha256": "fc7b7d31525f41d907c19af91454122a6b3d233e8b5e1b6c36098b49349f3ec6",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/4/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/004.h5",
+        "summary_final_step": 713,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262006",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:5",
+      "batch_run_ms": 30178,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:5",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/005.h5",
+      "index": 5,
+      "output_h5_sha256": "3f8cdfeaa22a2be0e13de2df8ba9abc126f243473c18dd286a84c8dd93174b37",
+      "output_object": {
+        "etag": "d4d4081b5e38f07ba12f0a0de96f5017",
+        "last_modified": "2026-12-26T13:13:42+00:00",
+        "size_bytes": 7867856
+      },
+      "output_s3_sha256": "22e898c8be4980c6e6ea3b9ae23167efdf3c67f8a749d2fe81e924cb58050c7b",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/5/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/005.h5",
+        "summary_final_step": 612,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262007",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:6",
+      "batch_run_ms": 32390,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:6",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/006.h5",
+      "index": 6,
+      "output_h5_sha256": "6afad0d2474af0ead38ecbfad1fd1426be6393fa9cd20af6b0872f6b4a1d26d0",
+      "output_object": {
+        "etag": "dccaf03987e0f2c4a4216ffe0fe14516",
+        "last_modified": "2026-12-26T13:13:45+00:00",
+        "size_bytes": 8255786
+      },
+      "output_s3_sha256": "a63a2ddfaa8f96fbd771fbc81ff93bd9f0d29500147bddcf656ff38f339b5f88",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/6/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/006.h5",
+        "summary_final_step": 644,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262008",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:7",
+      "batch_run_ms": 41477,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:7",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/007.h5",
+      "index": 7,
+      "output_h5_sha256": "48c1b34438214b7f582de9e6954f48fb520b0b79dd8d26bb9551a4571d6999fe",
+      "output_object": {
+        "etag": "802aa9207b4f5512306191408797a05d-2",
+        "last_modified": "2026-12-26T13:13:53+00:00",
+        "size_bytes": 10740429
+      },
+      "output_s3_sha256": "67099e53dd131da86c7288e99e0745d3ffc3f92667a66010b8b7674f0b5e5652",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/7/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/007.h5",
+        "summary_final_step": 840,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262009",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:8",
+      "batch_run_ms": 39860,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:8",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/008.h5",
+      "index": 8,
+      "output_h5_sha256": "5b7adf21d9d85a8c165b0b7676d49822b7b560ae56689c5a7db3817ee687f399",
+      "output_object": {
+        "etag": "a3b098e97eeb864e31d3a5e23ec48395-2",
+        "last_modified": "2026-12-26T13:13:51+00:00",
+        "size_bytes": 9052141
+      },
+      "output_s3_sha256": "0a4dc8b104bbe8edf50619ab0b715527f869c20dd6f41173414605826fe995c7",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/8/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/008.h5",
+        "summary_final_step": 704,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262010",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:9",
+      "batch_run_ms": 64583,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:9",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/009.h5",
+      "index": 9,
+      "output_h5_sha256": "cd854e4539002a699896d77639098c59ec41736ff0751993c0b8ac6d689c280b",
+      "output_object": {
+        "etag": "bc48074ed6bfca9383e062e8d35acf41-3",
+        "last_modified": "2026-12-26T13:14:17+00:00",
+        "size_bytes": 18373910
+      },
+      "output_s3_sha256": "603ee1cab38acc589977f00257f2b8b3e7ac75f00b9fc79f4dd99af52766daae",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/9/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 5,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/009.h5",
+        "summary_final_step": 1440,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262011",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:10",
+      "batch_run_ms": 67037,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:10",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/010.h5",
+      "index": 10,
+      "output_h5_sha256": "8217514497c52fdc335938f8d7f65a5f4a4d7ffc378a12c4220eb911461c9fec",
+      "output_object": {
+        "etag": "de9441bc709506bbfd3c35adff830d3c-3",
+        "last_modified": "2026-12-26T13:14:20+00:00",
+        "size_bytes": 18361895
+      },
+      "output_s3_sha256": "3423ad0a2be0836f476d8e3b5ffaa342e9f501ab160bf6e136ad9add5a6a628c",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/10/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 3,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/010.h5",
+        "summary_final_step": 1440,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262012",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:11",
+      "batch_run_ms": 34200,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:11",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/011.h5",
+      "index": 11,
+      "output_h5_sha256": "2cf89c9c171b09823a2cabe53d2b4d2df7cc48eb8a576d568ace3e35c341a48f",
+      "output_object": {
+        "etag": "6bc1e70f31c0c3a92154732aa3b80310-2",
+        "last_modified": "2026-12-26T13:13:47+00:00",
+        "size_bytes": 8636575
+      },
+      "output_s3_sha256": "46df7fbaa331c82e4e63496b90e251c663171ed8f10fd238f3e6f87b007180b7",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/11/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/011.h5",
+        "summary_final_step": 673,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262013",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:12",
+      "batch_run_ms": 66446,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:12",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/012.h5",
+      "index": 12,
+      "output_h5_sha256": "1b20568becc78d78891a56103fc832997931a46e56cec0497f6fe92ea53c029f",
+      "output_object": {
+        "etag": "69483b7598a3d82a053924cf89bb47d2-3",
+        "last_modified": "2026-12-26T13:14:22+00:00",
+        "size_bytes": 18403621
+      },
+      "output_s3_sha256": "63bed7a477de745f30235d55524639c5bc14cbdd36e433e0d257b8604a34cd5d",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/12/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 11,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/012.h5",
+        "summary_final_step": 1440,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262014",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:13",
+      "batch_run_ms": 65115,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:13",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/013.h5",
+      "index": 13,
+      "output_h5_sha256": "bbf12c751ec0c99f4705dcbfe032dd05b27ba5632b8f4969220d479a328c606b",
+      "output_object": {
+        "etag": "0084122610d7e9c141173a7cefd13a47-3",
+        "last_modified": "2026-12-26T13:14:36+00:00",
+        "size_bytes": 18377735
+      },
+      "output_s3_sha256": "18fa74881e5791e994fd109347ca331b705efedfb9b044efa55564a30bbbeb7a",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/13/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 6,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/013.h5",
+        "summary_final_step": 1440,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262015",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:14",
+      "batch_run_ms": 65029,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:14",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/014.h5",
+      "index": 14,
+      "output_h5_sha256": "ac5d553e561a87cdc98a753fa5bb06b6ec6e36328a09264793799941f4abc7f4",
+      "output_object": {
+        "etag": "c555426c8263ed69bd51f02eea0f7d38-3",
+        "last_modified": "2026-12-26T13:14:33+00:00",
+        "size_bytes": 17533278
+      },
+      "output_s3_sha256": "f3ad995db85d98d62fd2f415a4a9e869c275710de6bf909c2944a812a68ffa64",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/14/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/014.h5",
+        "summary_final_step": 1370,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262016",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:15",
+      "batch_run_ms": 30084,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:15",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/015.h5",
+      "index": 15,
+      "output_h5_sha256": "28c6632ae249511862c6fe4d85729616398c21c1bf58acb16acf749d9338c15b",
+      "output_object": {
+        "etag": "336f2408d72e9c9d5293d42df3341d9c",
+        "last_modified": "2026-12-26T13:13:43+00:00",
+        "size_bytes": 7550653
+      },
+      "output_s3_sha256": "b003541dc1dea6b038790f9391dc707e87e75533058abdefdd736c23a52c1e95",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/15/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/015.h5",
+        "summary_final_step": 588,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262017",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:16",
+      "batch_run_ms": 57964,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:16",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/016.h5",
+      "index": 16,
+      "output_h5_sha256": "748116805ef13b70e5a536e8664ba86d820ffb020d9df45c69c9c70626d64423",
+      "output_object": {
+        "etag": "81353a7794e595a11e60f7841992d8fc-2",
+        "last_modified": "2026-12-26T13:14:20+00:00",
+        "size_bytes": 15914613
+      },
+      "output_s3_sha256": "7007884fbe2f60369f7ee0fa792c28181f39179d68ccc813397c67adb6e30baf",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/16/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/016.h5",
+        "summary_final_step": 1252,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262018",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:17",
+      "batch_run_ms": 36236,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:17",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/017.h5",
+      "index": 17,
+      "output_h5_sha256": "bc2ee818139698646455c40061bb94eb5d70c47d9805d45e3349afc759451eb3",
+      "output_object": {
+        "etag": "21166ddf07135ecc25c34dce93b42835-2",
+        "last_modified": "2026-12-26T13:14:02+00:00",
+        "size_bytes": 9525571
+      },
+      "output_s3_sha256": "5c9f6febc4f7296d0a1b6af0bf48ea789d40aa492ad07a543b21da68bb4579b8",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/17/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/017.h5",
+        "summary_final_step": 749,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262019",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:18",
+      "batch_run_ms": 26167,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:18",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/018.h5",
+      "index": 18,
+      "output_h5_sha256": "00982a8845d612c8eb4a6d31f9d0ca6943c9b680e2b0186e86d0d257e453a6f3",
+      "output_object": {
+        "etag": "98ea8153c569161fba69b52e72e93c46",
+        "last_modified": "2026-12-26T13:13:52+00:00",
+        "size_bytes": 6677407
+      },
+      "output_s3_sha256": "871319e4e5c4076f774a3cee15f6f122aea37b07331cf3e7c59830d45862b390",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/18/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/018.h5",
+        "summary_final_step": 521,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262020",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:19",
+      "batch_run_ms": 44016,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host",
+        "batch_attempt": "1",
+        "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:19",
+        "delivery_mode": "delivery",
+        "gpu_enabled": false,
+        "hardware_queue": "gutibm-cpu-spot",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "mpi_ranks": "1",
+        "omp_threads": "1"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/019.h5",
+      "index": 19,
+      "output_h5_sha256": "af7084c9a8e54dc46d724912bcd7196f5b3e500836633b22bcaeff8ba641af3f",
+      "output_object": {
+        "etag": "6f0566335d5c64ed494a5e7a2334db43-2",
+        "last_modified": "2026-12-26T13:13:56+00:00",
+        "size_bytes": 9326770
+      },
+      "output_s3_sha256": "3282fdc77c0b7cef8c88721fde454de770415a1592b9f285cd24641f4a179ac2",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/20261226T130923Z/f2a_knots_anoxic/outputs/19/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [
+          "termination_reason_code=2 != 0"
+        ],
+        "final_n_by_type": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 1,
+        "initial_n_by_type": [
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/canary_launch_20261226T130923Z/f2_collection/h5/f2a_knots_anoxic/019.h5",
+        "summary_final_step": 731,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 2
+      },
+      "sub_wave": "F2a_knots_anoxic"
+    }
+  ],
+  "schema": "cycle8_batch_collection.v1",
+  "sub_wave_summaries": {
+    "F2a_knots_anoxic": {
+      "array_size": 20,
+      "checkpoints": {
+        "bytes": 0,
+        "gib": 0.0,
+        "object_count": 0
+      },
+      "child_count": 20,
+      "outputs_present": 20,
+      "parent_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb",
+      "runtime": {
+        "measured_jobs": 20,
+        "runtime_hours_max": 0.01862138888888889,
+        "runtime_hours_mean": 0.011957138888888889,
+        "runtime_hours_total": 0.2391427777777778
+      },
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 20
+      }
+    }
+  },
+  "wave": "f2"
+}
