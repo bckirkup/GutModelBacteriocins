@@ -1,6 +1,8 @@
 # Cycle 8 Wave F2/F4 launch harness and canary plan
 
-Status: **staged only; zero AWS Batch jobs submitted**. The commands below are operational templates, not authorization. Do not remove `--dry-run` or execute a real submission until Benjamin explicitly authorizes that exact launch immediately before execution.
+Status: **historical staging plan; canaries have since executed**. The commands below are operational templates, not authorization. Do not remove `--dry-run` or execute a real submission until Benjamin explicitly authorizes that exact launch immediately before execution.
+
+2026-12-26 update: the staged canaries were launched and read out in PR #625. Wave F2a failed its horizon/population-stop gate and remains blocked. Wave F4a failed the original `device_delivery` backend gate but passed all scientific trajectory checks; Benjamin subsequently accepted `host_forced_delivery` for oxygen-Robin F4a. The current F4a amended-gate launch package is `f4a_amended_gate_launch_package/F4A_AMENDED_GATE_LAUNCH_PACKAGE.md`; the estimates below are the original pre-canary model estimates.
 
 ## Immutable execution identity
 

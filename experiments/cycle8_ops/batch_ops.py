@@ -72,6 +72,8 @@ SAFE_LAUNCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,80}")
 STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
 MAX_BATCH_ARRAY_SIZE = 10_000
 MAX_BATCH_SUB_WAVES = 100
+F4_OXYGEN_ROBIN_BACKEND = "host_forced_delivery"
+F4_BACKEND_GATE_POLICY = "oxygen_robin_host_forced_delivery_accepted_post_canary"
 
 WAVE_SPECS: dict[str, dict[str, Any]] = {
     "f2": {
@@ -102,7 +104,8 @@ WAVE_SPECS: dict[str, dict[str, Any]] = {
         "gpu_enabled": True,
         "omp_threads": "8",
         "mpi_ranks": "1",
-        "backend": "device_delivery",
+        "backend": F4_OXYGEN_ROBIN_BACKEND,
+        "backend_gate_policy": F4_BACKEND_GATE_POLICY,
     },
 }
 
@@ -290,6 +293,11 @@ def render_input(config: dict[str, Any], expected_sha256: str, arm_id: str, wave
     actual_sha = sha256_text(canonical)
     if actual_sha != expected_sha256:
         raise ValueError(f"{arm_id}: config sha256 mismatch {actual_sha} != {expected_sha256}")
+    if wave == "f4":
+        if config.get("oxygen.luminal_robin_enabled") is not True:
+            raise ValueError(f"{arm_id}: amended F4 backend gate requires oxygen.luminal_robin_enabled=true")
+        if config.get("metabolism.uptake_limit") != "delivery":
+            raise ValueError(f"{arm_id}: amended F4 backend gate requires metabolism.uptake_limit=delivery")
     submitted = dict(config)
     submitted["gpu_enabled"] = bool(wave_spec(wave)["gpu_enabled"])
     payload = json.dumps(submitted, indent=1, sort_keys=True, allow_nan=False) + "\n"
@@ -361,6 +369,7 @@ def submit_sub_wave(
         "checkpointing_enabled": checkpoint_prefix is not None,
         "checkpoint_options": checkpoint_options if checkpoint_prefix is not None else {},
         "retry_attempts": retry_attempts,
+        "expected_execution_backend": spec["backend"],
         "input_sha256": input_hashes,
         "manifest_sha256": sha256_text(strict_json(manifest)),
         "prelaunch": {
@@ -368,6 +377,8 @@ def submit_sub_wave(
             "total_arms": prelaunch.get("total_arms"),
         },
     }
+    if spec.get("backend_gate_policy"):
+        record["backend_gate_policy"] = spec["backend_gate_policy"]
     if dry_run:
         record["submitted"] = False
         record["dry_run"] = True
@@ -825,9 +836,20 @@ def validate_collected_hdf5(
         record["output_h5_sha256"] = sha256_file(h5_path)
         metadata = read_execution_metadata(h5_path)
         record["execution_metadata"] = metadata
-        job_definition = str(launch.get("sub_waves", [{}])[0].get("job_definition", ""))
+        sub_record = next(
+            (
+                item
+                for item in launch.get("sub_waves", [])
+                if item.get("sub_wave") == record.get("sub_wave")
+            ),
+            {},
+        )
+        expected_spec = dict(spec)
+        if sub_record.get("expected_execution_backend"):
+            expected_spec["backend"] = str(sub_record["expected_execution_backend"])
+        job_definition = str(sub_record.get("job_definition", ""))
         meta_failures = execution_metadata_failures(
-            metadata, spec, job_definition, str(record["batch_job_id"])
+            metadata, expected_spec, job_definition, str(record["batch_job_id"])
         )
         if meta_failures:
             record["execution_metadata_failures"] = meta_failures

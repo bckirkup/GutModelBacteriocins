@@ -76,7 +76,13 @@ def test_pure_layer2_subwaves_fail_closed_on_entrypoint_artifact_contract():
 
 
 def test_render_input_enforces_exact_hash_and_backend_switch():
-    config = {"seed": 7, "total_time": 60.0, "gpu_enabled": True}
+    config = {
+        "seed": 7,
+        "total_time": 60.0,
+        "gpu_enabled": True,
+        "oxygen.luminal_robin_enabled": True,
+        "metabolism.uptake_limit": "delivery",
+    }
     expected = sha256_text(strict_json(config))
     payload, payload_hash = render_input(config, expected, "arm", "f2")
     rendered = json.loads(payload)
@@ -86,6 +92,25 @@ def test_render_input_enforces_exact_hash_and_backend_switch():
     assert json.loads(payload)["gpu_enabled"] is True
     with pytest.raises(ValueError, match="config sha256 mismatch"):
         render_input(config, "0" * 64, "arm", "f2")
+
+
+def test_f4_render_input_fail_closed_outside_accepted_oxygen_robin_gate():
+    config = {
+        "seed": 7,
+        "total_time": 60.0,
+        "oxygen.luminal_robin_enabled": True,
+        "metabolism.uptake_limit": "delivery",
+    }
+    expected = sha256_text(strict_json(config))
+    render_input(config, expected, "arm", "f4")
+    for key, value in (
+        ("oxygen.luminal_robin_enabled", False),
+        ("metabolism.uptake_limit", "none"),
+    ):
+        bad = dict(config, **{key: value})
+        bad_hash = sha256_text(strict_json(bad))
+        with pytest.raises(ValueError, match="amended F4 backend gate"):
+            render_input(bad, bad_hash, "arm", "f4")
 
 
 def metadata_for(spec: dict, job_id: str, backend: str) -> dict:
@@ -113,12 +138,13 @@ def test_execution_metadata_wrong_job_and_wrong_backend_fail_closed():
     assert any("backend" in failure for failure in failures)
 
     gpu = wave_spec("f4")
-    gpu_good = metadata_for(gpu, "gpu-job", "device_delivery")
+    gpu_good = metadata_for(gpu, "gpu-job", "host_forced_delivery")
     gpu_good["job_definition"] = "gutibm-cuda-campaign:17"
     assert execution_metadata_failures(gpu_good, gpu, "gutibm-cuda-campaign:17", "gpu-job") == []
-    gpu_host = dict(gpu_good, backend="host")
-    failures = execution_metadata_failures(gpu_host, gpu, "gutibm-cuda-campaign:17", "gpu-job")
-    assert any("backend" in failure for failure in failures)
+    for bad_backend in ("host", "device_delivery"):
+        wrong_gpu = dict(gpu_good, backend=bad_backend)
+        failures = execution_metadata_failures(wrong_gpu, gpu, "gutibm-cuda-campaign:17", "gpu-job")
+        assert any("backend" in failure for failure in failures)
 
 
 def test_repair_request_rejects_out_of_bounds_indexes_before_mutation():

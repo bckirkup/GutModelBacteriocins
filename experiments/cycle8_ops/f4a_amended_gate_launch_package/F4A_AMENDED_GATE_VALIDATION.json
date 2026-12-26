@@ -1,0 +1,45 @@
+{
+  "amended_canary_readout": {
+    "collection_sha256": "3a0f495fd3886c67ce4eda6a628b5ba0d1aeec555a0d1c18184509fcc3ae09f3",
+    "passed": true,
+    "readout_sha256": "3fa710d7846b1a6fced96cedb2553fa7df95ee717c8f12f7bd0940a800d2c551",
+    "readout_valid_arms": 20,
+    "succeeded_arms": 20,
+    "termination_reason_codes": [
+      0
+    ]
+  },
+  "aws_batch_jobs_submitted": 0,
+  "aws_mutations_performed": false,
+  "aws_read_only_operations": "ECR/Batch queue/job-definition validation plus S3 object downloads for already-completed canary outputs",
+  "created_at_utc": "2026-12-26T16:45:34Z",
+  "full_f4a_dryrun": {
+    "array_size": 100,
+    "backend_gate_policy": "oxygen_robin_host_forced_delivery_accepted_post_canary",
+    "checkpointing_enabled": false,
+    "expected_execution_backend": "host_forced_delivery",
+    "passed": true,
+    "record_sha256": "7a99a60934189fdd648954f79a1d005e5a91c7147d8250b0a35d822a2c952edb",
+    "submitted": false
+  },
+  "package_sha256": "3e839ec7c107fadeb2c5769dbb4be81ade4ea325e2d73887e0fcc6482db9da2e",
+  "python_regression_tests": {
+    "command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests -q -m 'not integration'",
+    "deselected": 4,
+    "failed": 0,
+    "passed": 789
+  },
+  "ruff": {
+    "files": [
+      "experiments/cycle8_ops/batch_ops.py",
+      "python/tests/test_cycle8_ops.py"
+    ],
+    "passed": true
+  },
+  "schema": "cycle8_f4a_amended_gate_validation.v1",
+  "targeted_contract_tests": {
+    "command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests/test_cycle8_ops.py -q",
+    "failed": 0,
+    "passed": 13
+  }
+}
