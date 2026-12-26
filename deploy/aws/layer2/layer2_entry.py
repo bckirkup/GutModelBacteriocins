@@ -405,6 +405,7 @@ class Supervisor:
 
     def __init__(self, on_heartbeat: Any) -> None:
         self.stop_reason: str | None = None
+        self.engine_done = False
         self.on_heartbeat = on_heartbeat
         self.spot_poll_s = float(os.environ.get("LAYER2_SPOT_POLL_SECONDS", "15"))
         self.grace_s = float(os.environ.get("LAYER2_STOP_GRACE_SECONDS", "10"))
@@ -413,7 +414,9 @@ class Supervisor:
             signal.signal(signum, self._on_signal)
 
     def _on_signal(self, signum: int, _frame: Any) -> None:
-        self.stop_reason = self.stop_reason or signal.Signals(signum).name
+        # Once the engine has finished, its results are complete: keep publishing them.
+        if not self.engine_done:
+            self.stop_reason = self.stop_reason or signal.Signals(signum).name
 
     def _tee(self, process: subprocess.Popen[bytes], run_log: Path) -> None:
         assert process.stdout is not None
@@ -436,6 +439,7 @@ class Supervisor:
 
     def run(self, command: list[str], cwd: Path, run_log: Path) -> int:
         if self.stop_reason:
+            self.engine_done = True
             return 128 + signal.SIGTERM
         process = subprocess.Popen(
             command,
@@ -461,6 +465,9 @@ class Supervisor:
         if process.poll() is None:
             log(f"Stopping gut_ibm: {self.stop_reason}")
             self._terminate(process)
+        else:
+            self.stop_reason = None
+        self.engine_done = True
         reader.join(timeout=self.grace_s)
         code = process.wait()
         return code if code >= 0 else 128 - code

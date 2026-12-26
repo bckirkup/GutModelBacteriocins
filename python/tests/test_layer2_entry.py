@@ -270,6 +270,19 @@ def test_unreadable_output_still_uploads_the_other_evidence(harness):
     assert not harness.final_manifest_exists()
 
 
+def test_sigterm_after_the_engine_finished_still_publishes_consistently(harness):
+    process = harness.start(layer2_config(), FAKE_MANIFEST_STALL="1")
+    assert process.stdout is not None
+    for line in process.stdout:
+        if "manifest upload started" in line:
+            break
+    process.send_signal(signal.SIGTERM)
+    process.communicate(timeout=30)
+    assert process.returncode == 0
+    assert harness.json(f"{OUT}/output.layer2_manifest.json")["status"] == "succeeded"
+    assert harness.json(f"{OUT}/status.json")["state"] == "succeeded"
+
+
 def test_stalled_heartbeat_does_not_block_shutdown(harness):
     process = harness.start(
         layer2_config(), STUB_HANG="1", FAKE_HEARTBEAT_STALL="50", CHECKPOINT_INTERVAL_SECONDS="0.1"
