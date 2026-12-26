@@ -1,0 +1,196 @@
+{
+  "artifact_contract": {
+    "blocker_report": "experiments/cycle8_ops/LAYER2_ARTIFACT_CONTRACT_BLOCKER.json",
+    "f2b_f2c_submission": "fail_closed_by_validate_manifest_shape"
+  },
+  "aws_jobs_submitted": 0,
+  "aws_mutations_performed": false,
+  "canaries": {
+    "f2": {
+      "cell_label": "Crypt anoxic supply 0.25",
+      "compute": {
+        "batch_retry_attempts": 3,
+        "canary_scaling": {
+          "canary_arms": 20,
+          "method": "linear_per_arm_scaling_from_source_manifest_estimate",
+          "source_arms": 150
+        },
+        "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+        "estimated_cpu_hours": 1.1,
+        "estimated_spot_cost_usd": 0.0374,
+        "instance_type": "c6i.large",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "job_queue": "gutibm-cpu-spot",
+        "memory_mb": 3500,
+        "spot_cost_fallback_usd_per_instance_hour": 0.034,
+        "vcpus": 2
+      },
+      "manifest_path": "experiments/cycle8_ops/canaries/f2/manifest_f2_canary.json",
+      "manifest_sha256": "727e5fd2a99571c4296353c80c67b5f908bcc0062d011bedaedbb75c6cdc9e2d",
+      "seed_range": [
+        20262001,
+        20262020
+      ],
+      "validation_passed": true
+    },
+    "f4": {
+      "cell_label": "human_commensal ColE1 pI9.0 burst1e5 1pM",
+      "compute": {
+        "canary_scaling": {
+          "canary_arms": 20,
+          "method": "linear_per_arm_scaling_from_source_manifest_estimate",
+          "source_arms": 100
+        },
+        "estimated_gpu_hours": 5.8856,
+        "estimated_spot_cost_usd": 2.472,
+        "estimated_wall_hours_at_2x_gpu": 2.9428,
+        "gpus_per_job": 1,
+        "instance_type": "g5.2xlarge",
+        "job_queue": "gutibm-gpu-campaign",
+        "packed_concurrency": 2,
+        "spot_usd_per_gpu_hour": 0.42,
+        "vcpus": 8
+      },
+      "manifest_path": "experiments/cycle8_ops/canaries/f4/manifest_f4_canary.json",
+      "manifest_sha256": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a",
+      "seed_range": [
+        20280401,
+        20280420
+      ],
+      "validation_passed": true
+    }
+  },
+  "canary_index_sha256": "928c622a8b87a18828302b509fd6cda1e585b41ab96dbb97036461c6623eee35",
+  "checkpoint_policy": {
+    "wave_f2": "always_disabled",
+    "wave_f4": "default_disabled_explicit_cadence_required_for_opt_in"
+  },
+  "created_at_utc": "2026-12-26T11:01:00Z",
+  "dry_run_records": {
+    "f2_canary_live_readonly": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F2a_knots_anoxic": "727e5fd2a99571c4296353c80c67b5f908bcc0062d011bedaedbb75c6cdc9e2d"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f2_canary_live_dryrun_record.json",
+      "queue": "gutibm-cpu-spot",
+      "sha256": "4b3436fba0dd026a9b54a9198568ce521af6548e6c88f0bc87b0b4ba4b27c437",
+      "submitted": false,
+      "total_arms": 20
+    },
+    "f2_canary_offline": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F2a_knots_anoxic": "727e5fd2a99571c4296353c80c67b5f908bcc0062d011bedaedbb75c6cdc9e2d"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f2_canary_dryrun_record.json",
+      "queue": "gutibm-cpu-spot",
+      "sha256": "867ef17f855a246f19982ee01da3ff5d2cb726ca729adc15afef23e734bbd4bd",
+      "submitted": false,
+      "total_arms": 20
+    },
+    "f2a_full_live_readonly": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F2a_knots_anoxic": "d6714032f0fbf11b54fad4f7fea353e8126ba2c6b6bade64da5140b93a2d5cb4",
+        "F2a_knots_antibiotic_dtn": "f207d53ce77f4e184f1c1cf4775566097d4033996e65523bf844f706a3509b7a",
+        "F2a_knots_healthy_dtn": "6d0fe900fb03e74a2dfd5cea365959336385ee0c0cb92147214bc25f9fd5b02b",
+        "F2a_knots_inflamed_dtn": "7026d2263e5f28a3f157486f4e3064cc7422e7d30b564f829ab8da6c811b351a",
+        "F2a_knots_val_colicin": "83f6332f17bbb2a2964e1fae1199fedc913f8a097d684ec965af23a5dbcec862"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f2a_full_live_dryrun_record.json",
+      "queue": "gutibm-cpu-spot",
+      "sha256": "3f5db450ee8e3ecaefb9ca157a195a6c62200891d0d0c107126ba39e3adb54c1",
+      "submitted": false,
+      "total_arms": 730
+    },
+    "f4_canary_checkpoint_live_readonly": {
+      "checkpoint_options": {
+        "CHECKPOINT_ARCHIVE_INTERVAL_STEPS": "1440",
+        "CHECKPOINT_INTERVAL_SECONDS": "300",
+        "CHECKPOINT_RETAIN_NEWEST_K": "2",
+        "RESTART_INTERVAL_STEPS": "120"
+      },
+      "checkpointing_enabled": true,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F4a": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f4_canary_checkpoint_live_dryrun_record.json",
+      "queue": "gutibm-gpu-campaign",
+      "sha256": "206a0b1dd2eaeccdcc856c89eed65d3d817e7993fff55dcaadd9cd4f77358d0f",
+      "submitted": false,
+      "total_arms": 20
+    },
+    "f4_canary_live_readonly": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F4a": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f4_canary_live_dryrun_record.json",
+      "queue": "gutibm-gpu-campaign",
+      "sha256": "244a6d09f96933fe7ace5877082e7ea90d900ca7849355b6e86123343e5ec141",
+      "submitted": false,
+      "total_arms": 20
+    },
+    "f4_canary_offline": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F4a": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f4_canary_dryrun_record.json",
+      "queue": "gutibm-gpu-campaign",
+      "sha256": "81cbcad3bcae53fec999fc6d4f76858b39f675c60330c2ee25da5c5385f4b007",
+      "submitted": false,
+      "total_arms": 20
+    },
+    "f4a_full_live_readonly": {
+      "checkpoint_options": {},
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "manifest_sha256": {
+        "F4a": "a3e7549cd52d0a185ecbf00d680a0b8c90c6ba2cad4ff35918565d453f18a744"
+      },
+      "path": "experiments/cycle8_ops/offline_validation/f4a_full_live_dryrun_record.json",
+      "queue": "gutibm-gpu-campaign",
+      "sha256": "94623a8019b5ec8bc22f8b862a66e018a9f69de82211377bac07ad6b0bfec37e",
+      "submitted": false,
+      "total_arms": 100
+    }
+  },
+  "f4a_exact_image_startup_smoke": {
+    "cuda_validation_status": "CPU_FALLBACK_ONLY_BATCH_CANARY_REQUIRED_FOR_CUDA",
+    "gpu_active_locally": false,
+    "passed": true,
+    "path": "experiments/cycle8_ops/F4A_EXACT_IMAGE_STARTUP_SMOKE.json",
+    "sha256": "ed2021c23496ceabab185c8b25a3cf02e859113c23c9b09a831ab3035274a2a4"
+  },
+  "local_tests": {
+    "contract_command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests/test_cycle8_ops.py -q",
+    "contract_failed": 0,
+    "contract_passed": 7,
+    "wave_regression_command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests/test_wave_f2_harness.py python/tests/test_wave_f4_harness.py python/tests/test_wave_f1_harness.py python/tests/test_cycle8_ops.py -q",
+    "wave_regression_failed": 0,
+    "wave_regression_passed": 71
+  },
+  "repair_dry_run": {
+    "aws_mutations_performed": false,
+    "repair_record_created": false,
+    "tested": "F2a_knots_anoxic index 0"
+  },
+  "ruff": {
+    "command": "python/.venv311/bin/python -m ruff check experiments/cycle8_ops python/tests/test_cycle8_ops.py",
+    "passed": true
+  },
+  "schema": "cycle8_launch_harness_offline_validation.v1"
+}

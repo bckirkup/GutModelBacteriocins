@@ -1,0 +1,36 @@
+{
+  "cuda_fallback_observed": true,
+  "cuda_validation_status": "CPU_FALLBACK_ONLY_BATCH_CANARY_REQUIRED_FOR_CUDA",
+  "failures": [],
+  "gpu_active_locally": false,
+  "horizon_s": 600.0,
+  "image": {
+    "exact_digest_present": true,
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "repo_digests": [
+      "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+    ]
+  },
+  "input_config": "experiments/cycle8_ops/canaries/f4/f4a/f4a_cole1_pI9p0_burst1e5_1pM_s20280401.json",
+  "metrics": {
+    "chemistry_placement": "host",
+    "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+    "gpu_compiled": true,
+    "summary_final_step": 10,
+    "summary_first_step": 0,
+    "summary_step_count": 11,
+    "termination_reason_code": 0,
+    "termination_step": 10,
+    "termination_time_s": 600.0
+  },
+  "passed": true,
+  "run": {
+    "returncode": 0,
+    "stderr_file": "f4a_startup.stderr.txt",
+    "stdout_file": "f4a_startup.stdout.txt",
+    "wall_time_s": 1.173
+  },
+  "schema": "cycle8_f4a_startup_smoke.v1",
+  "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=1.35966 (configured-plasmid basis: ColE1; D_eff=7.9642e-13) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
+  "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0418873\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=1432  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10\n  Final global agents: 180\n  Final global density: 3e+07 cells/mL\n  Steps taken: 10\n  Resident retention: 1e+02%\n  Dominant lineage: 180\n"
+}

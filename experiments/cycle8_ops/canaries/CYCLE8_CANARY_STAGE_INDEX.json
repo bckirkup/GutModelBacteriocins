@@ -1,0 +1,111 @@
+{
+  "aws_mutation_performed": false,
+  "canaries": [
+    {
+      "cell_key": [
+        "Crypt",
+        "anoxic",
+        0.25
+      ],
+      "cell_label": "Crypt anoxic supply 0.25",
+      "compute": {
+        "batch_retry_attempts": 3,
+        "canary_scaling": {
+          "canary_arms": 20,
+          "method": "linear_per_arm_scaling_from_source_manifest_estimate",
+          "source_arms": 150
+        },
+        "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+        "estimated_cpu_hours": 1.1,
+        "estimated_spot_cost_usd": 0.0374,
+        "instance_type": "c6i.large",
+        "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+        "job_queue": "gutibm-cpu-spot",
+        "memory_mb": 3500,
+        "spot_cost_fallback_usd_per_instance_hour": 0.034,
+        "vcpus": 2
+      },
+      "manifest_path": "experiments/cycle8_ops/canaries/f2/manifest_f2_canary.json",
+      "manifest_sha256": "727e5fd2a99571c4296353c80c67b5f908bcc0062d011bedaedbb75c6cdc9e2d",
+      "seed_range": [
+        20262001,
+        20262020
+      ],
+      "total_arms": 20,
+      "validation": {
+        "arms_checked_on_disk": 20,
+        "bio_dt_s": 60.0,
+        "biosafety_scope_boundaries": {
+          "conjugation_modeled": 0,
+          "orthogonal_kill_switch_required": true,
+          "transduction_modeled": false
+        },
+        "ecr_archival_tags": [],
+        "ecr_verified": false,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "passed": true,
+        "pending_wave_f0_lock": false,
+        "sub_wave": "F2a_knots_anoxic",
+        "total_arms": 20
+      },
+      "wave": "f2"
+    },
+    {
+      "cell_key": [
+        "human_commensal",
+        "cole1_pI9p0_burst1e5",
+        "1pM"
+      ],
+      "cell_label": "human_commensal ColE1 pI9.0 burst1e5 1pM",
+      "compute": {
+        "canary_scaling": {
+          "canary_arms": 20,
+          "method": "linear_per_arm_scaling_from_source_manifest_estimate",
+          "source_arms": 100
+        },
+        "estimated_gpu_hours": 5.8856,
+        "estimated_spot_cost_usd": 2.472,
+        "estimated_wall_hours_at_2x_gpu": 2.9428,
+        "gpus_per_job": 1,
+        "instance_type": "g5.2xlarge",
+        "job_queue": "gutibm-gpu-campaign",
+        "packed_concurrency": 2,
+        "spot_usd_per_gpu_hour": 0.42,
+        "vcpus": 8
+      },
+      "manifest_path": "experiments/cycle8_ops/canaries/f4/manifest_f4_canary.json",
+      "manifest_sha256": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a",
+      "seed_range": [
+        20280401,
+        20280420
+      ],
+      "total_arms": 20,
+      "validation": {
+        "bio_dt_s": 60.0,
+        "biosafety_scope_boundaries": {
+          "conjugation_modeled": 0,
+          "orthogonal_kill_switch_required": true,
+          "transduction_modeled": false
+        },
+        "ecr_verification": {
+          "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+          "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+          "repository": "gutibm",
+          "skipped_live_ecr": true
+        },
+        "estimated_gpu_hours": 5.8856,
+        "passed": true,
+        "pending_wave_f0_lock": false,
+        "stage": "F4a",
+        "statistical_tier": "EXPLORATORY_TIER1",
+        "sub_wave": "F4a",
+        "total_arms": 20
+      },
+      "wave": "f4"
+    }
+  ],
+  "canary_gate": ">=20 independent seeds at one cell; stop and report after readout",
+  "created_at_utc": "2026-12-26T10:51:57Z",
+  "schema": "cycle8_canary_stage_index.v1",
+  "submission_status": "STAGED_NOT_SUBMITTED"
+}
