@@ -316,6 +316,10 @@ def load_post_wave_f1_t_unit_patch(
     )
 
 
+METABOLISM_UPTAKE_LIMIT_KEY = "metabolism.uptake_limit"
+METABOLISM_DELIVERY_RADIUS_KEY = "metabolism.delivery_far_field_radius"
+RECEPTOR_BTUB_COMPETITOR_KEY = "receptor.btuB_competitor_conc"
+
 # Accepted top-level and layer2.* keys in src/io/config_json.cpp & src/io/input_parser.cpp.
 # Any root key starting with '_' is skipped cleanly by ConfigJson::parse_document().
 STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
@@ -337,8 +341,8 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "metabolism.yield_carbon",
         "metabolism.acid_inhibition_enabled",
         "metabolism.acid_inhibition_Ki",
-        "metabolism.uptake_limit",
-        "metabolism.delivery_far_field_radius",
+        METABOLISM_UPTAKE_LIMIT_KEY,
+        METABOLISM_DELIVERY_RADIUS_KEY,
         "metabolism.b12_growth_essential",
         "carbon.boundary_conc",
         "carbon.initial_conc",
@@ -349,7 +353,7 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "mucus_dualzone.lumen_top_carbon_conc_mol_m3",
         "oxygen.preset",
         "b12.initial_conc",
-        "receptor.btuB_competitor_conc",
+        RECEPTOR_BTUB_COMPETITOR_KEY,
         "receptor.btub_competitor_conc",
         "initial_strains",
         "layer2",
@@ -460,18 +464,50 @@ F2C_DEAD_LAYER1_CONFIG_KEYS: frozenset[str] = frozenset(
         "qssa.drift_envelope_policy",
         "qssa.fmm_near_cutoff",
         "b12.initial_conc",
-        "receptor.btuB_competitor_conc",
+        RECEPTOR_BTUB_COMPETITOR_KEY,
         "receptor.btub_competitor_conc",
         "oxygen.preset",
         "metabolism.yield_carbon",
         "metabolism.acid_inhibition_enabled",
         "metabolism.acid_inhibition_Ki",
-        "metabolism.uptake_limit",
-        "metabolism.delivery_far_field_radius",
+        METABOLISM_UPTAKE_LIMIT_KEY,
+        METABOLISM_DELIVERY_RADIUS_KEY,
         "metabolism.b12_growth_essential",
         "kill_rate_colicin",
     }
 )
+
+
+def _validate_f2c_layer2_contract(layer2: Any, *, context: str) -> None:
+    if not isinstance(layer2, dict):
+        raise TypeError(f"{context}: missing layer2 object")
+    required_true = (
+        "enabled",
+        "use_patch_table_v2",
+        "genotype_aware_tabulated",
+    )
+    for key in required_true:
+        if layer2.get(key) is not True:
+            raise ValueError(f"{context}: layer2.{key} must be true")
+    if layer2.get("allow_reference_patch_table_v2") is not False:
+        raise ValueError(f"{context}: production F2c requires allow_reference_patch_table_v2=false")
+    if layer2.get("colicin_receptor") != "BtuB":
+        raise ValueError(f"{context}: layer2.colicin_receptor must be BtuB")
+    if layer2.get("live_oxygen_preset") not in STAGE0_DTN_OXYGEN_REGIMES:
+        raise ValueError(
+            f"{context}: layer2.live_oxygen_preset must be a Stage-0 DtN regime"
+        )
+    audit = layer2.get("audit")
+    if isinstance(audit, dict):
+        has_live = audit.get("patch_index", -1) != -1 or bool(audit.get("patch_indices"))
+        if has_live:
+            raise ValueError(f"{context}: pure-tabulated F2c must not configure live audit patches")
+    for key in ("patch_table_v2_path", "t_unit_recalibration_status"):
+        if not isinstance(layer2.get(key), str) or not layer2[key]:
+            raise ValueError(f"{context}: layer2.{key} must be a non-empty string")
+    t_unit = layer2.get("t_unit_patch_mol_m3")
+    if type(t_unit) not in (int, float) or not math.isfinite(float(t_unit)) or float(t_unit) <= 0.0:
+        raise ValueError(f"{context}: layer2.t_unit_patch_mol_m3 must be finite and positive")
 
 
 def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> None:
@@ -495,34 +531,7 @@ def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> 
         raise ValueError(
             f"{context}: pure-tabulated F2c must not carry dead Layer-1 mechanism keys {dead}"
         )
-    layer2 = cfg.get("layer2")
-    if not isinstance(layer2, dict):
-        raise TypeError(f"{context}: missing layer2 object")
-    if layer2.get("enabled") is not True:
-        raise ValueError(f"{context}: layer2.enabled must be true")
-    if layer2.get("use_patch_table_v2") is not True:
-        raise ValueError(f"{context}: layer2.use_patch_table_v2 must be true")
-    if layer2.get("genotype_aware_tabulated") is not True:
-        raise ValueError(f"{context}: layer2.genotype_aware_tabulated must be true")
-    if layer2.get("allow_reference_patch_table_v2") is not False:
-        raise ValueError(f"{context}: production F2c requires allow_reference_patch_table_v2=false")
-    if layer2.get("colicin_receptor") != "BtuB":
-        raise ValueError(f"{context}: layer2.colicin_receptor must be BtuB")
-    if layer2.get("live_oxygen_preset") not in STAGE0_DTN_OXYGEN_REGIMES:
-        raise ValueError(
-            f"{context}: layer2.live_oxygen_preset must be a Stage-0 DtN regime"
-        )
-    audit = layer2.get("audit")
-    if isinstance(audit, dict):
-        has_live = audit.get("patch_index", -1) != -1 or bool(audit.get("patch_indices"))
-        if has_live:
-            raise ValueError(f"{context}: pure-tabulated F2c must not configure live audit patches")
-    for key in ("patch_table_v2_path", "t_unit_recalibration_status"):
-        if not isinstance(layer2.get(key), str) or not layer2[key]:
-            raise ValueError(f"{context}: layer2.{key} must be a non-empty string")
-    t_unit = layer2.get("t_unit_patch_mol_m3")
-    if type(t_unit) not in (int, float) or not math.isfinite(float(t_unit)) or float(t_unit) <= 0.0:
-        raise ValueError(f"{context}: layer2.t_unit_patch_mol_m3 must be finite and positive")
+    _validate_f2c_layer2_contract(cfg.get("layer2"), context=context)
 
 
 def _normalize_ptv2_job_config(
@@ -567,8 +576,8 @@ def _normalize_ptv2_job_config(
         "metabolism.yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
         "metabolism.acid_inhibition_enabled": bool(mod.LOCKED_PINS["acid_inhibition_enabled"]),
         "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
-        "metabolism.uptake_limit": "delivery",
-        "metabolism.delivery_far_field_radius": 1.0e-5,
+        METABOLISM_UPTAKE_LIMIT_KEY: "delivery",
+        METABOLISM_DELIVERY_RADIUS_KEY: 1.0e-5,
         "carbon.boundary_conc": carbon_conc,
         "carbon.initial_conc": carbon_conc,
         "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
@@ -603,7 +612,7 @@ def _normalize_ptv2_job_config(
                 "t_unit_patch_mol_m3 JSON injection"
             )
         cfg["b12.initial_conc"] = 1.0e-9
-        cfg["receptor.btuB_competitor_conc"] = 1.0e-9
+        cfg[RECEPTOR_BTUB_COMPETITOR_KEY] = 1.0e-9
         cfg["metabolism.b12_growth_essential"] = False
         cfg["initial_strains"] = [
             {"type": 1, "name": "ColE2_producer", "count": 40, "plasmids": ["ColE2"]},

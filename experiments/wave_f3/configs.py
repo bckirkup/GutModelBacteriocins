@@ -453,14 +453,18 @@ class CalibrationProvenance:
             raise ValueError("prophage_inducible_hazard_per_s must be finite and >= 0")
         if not math.isfinite(self.spatial_hetero_overlap) or not (0.0 <= self.spatial_hetero_overlap <= 1.0):
             raise ValueError("spatial_hetero_overlap must lie in [0, 1]")
-        for name in (
-            "raw_spatial_hetero_overlap_ratio",
-            "raw_spatial_hetero_ci95_low_ratio",
-            "raw_spatial_hetero_ci95_high_ratio",
-        ):
-            value = getattr(self, name)
-            if value is not None and (not math.isfinite(float(value)) or float(value) < 0.0):
-                raise ValueError(f"{name} must be finite and >= 0 when present")
+        invalid_raw_ratios = [
+            name
+            for name in (
+                "raw_spatial_hetero_overlap_ratio",
+                "raw_spatial_hetero_ci95_low_ratio",
+                "raw_spatial_hetero_ci95_high_ratio",
+            )
+            if (value := getattr(self, name)) is not None
+            and (not math.isfinite(float(value)) or float(value) < 0.0)
+        ]
+        if invalid_raw_ratios:
+            raise ValueError(f"{invalid_raw_ratios[0]} must be finite and >= 0 when present")
         if self.dry_run_fixture and self.production_status != "NOT_FOR_PRODUCTION":
             object.__setattr__(self, "production_status", "NOT_FOR_PRODUCTION")
 

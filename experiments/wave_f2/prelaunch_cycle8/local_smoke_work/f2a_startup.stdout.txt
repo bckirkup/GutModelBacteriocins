@@ -10,8 +10,8 @@ GutIBM initialized:
   Adaptive dt: OFF
   Total time: 600 s
   GPU: OFF (gpu_enabled=false, device_id=-1)
-Heartbeat step=1  t=60s  wall_elapsed_s=0.0554111
-Step 1  t=60s  dt=60s  global_agents=32  density_cells_per_mL=5.93e+06  local_agents=32  mu_avg=3.92e-05  pct=10  rate=1083  eta_s=0
+Heartbeat step=1  t=60s  wall_elapsed_s=0.0671983
+Step 1  t=60s  dt=60s  global_agents=32  density_cells_per_mL=5.93e+06  local_agents=32  mu_avg=3.92e-05  pct=10  rate=892.9  eta_s=1
 
 Simulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10
   Final global agents: 30

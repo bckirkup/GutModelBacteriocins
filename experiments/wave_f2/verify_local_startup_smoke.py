@@ -229,19 +229,14 @@ def prepare_f2b_input(workspace: Path, t_unit_json: Path, total_time_s: float) -
     return {"arm_id": arm.arm_id, "input_json": "f2b_startup.json"}
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    t_unit_json = validate_input_path(args.t_unit_patch_json)
-    workspace = prepare_output_directory(args.output_dir)
-    write_text_file(workspace / "hwloc_topology.xml", TOPOLOGY_XML)
-
-    image_info = docker_inspect_digest()
-    failures: list[str] = []
-    if not image_info["exact_digest_present"]:
-        failures.append(f"local Docker image does not carry exact archival digest {EXPECTED_DIGEST}")
-
-    f2c_rows = prepare_f2c_inputs(workspace, t_unit_json, float(args.total_time_s))
-    for treatment, row in f2c_rows.items():
+def _run_f2c_pair(
+    workspace: Path,
+    t_unit_json: Path,
+    total_time_s: float,
+    failures: list[str],
+) -> dict[str, dict[str, Any]]:
+    rows = prepare_f2c_inputs(workspace, t_unit_json, total_time_s)
+    for treatment, row in rows.items():
         run = run_exact_image(workspace, f"f2c_{treatment}")
         row.update(run)
         checkpoint = workspace / f"f2c_{treatment}_checkpoint.h5"
@@ -249,11 +244,19 @@ def main(argv: list[str] | None = None) -> int:
             row.update(layer2_checkpoint_metrics(checkpoint))
         if run["returncode"] != 0:
             failures.append(f"F2c {treatment}: exact-image run exited {run['returncode']}")
+    return rows
 
-    startup_rows: dict[str, dict[str, Any]] = {}
+
+def _run_startup_pair(
+    workspace: Path,
+    t_unit_json: Path,
+    total_time_s: float,
+    failures: list[str],
+) -> dict[str, dict[str, Any]]:
+    rows: dict[str, dict[str, Any]] = {}
     for label, preparer in (("f2a", prepare_f2a_input), ("f2b", prepare_f2b_input)):
-        row = preparer(workspace, t_unit_json, float(args.total_time_s))
-        startup_rows[label] = row
+        row = preparer(workspace, t_unit_json, total_time_s)
+        rows[label] = row
         run = run_exact_image(workspace, f"{label}_startup")
         row.update(run)
         if label == "f2a" and run["returncode"] == 0:
@@ -267,20 +270,44 @@ def main(argv: list[str] | None = None) -> int:
             failures.append(f"f2a: termination_reason_code={row.get('termination_reason_code')} != 0")
         if label == "f2b" and row.get("termination_cause") != "horizon_reached":
             failures.append(f"f2b: termination_cause={row.get('termination_cause')!r}")
+    return rows
 
-    prod = f2c_rows["cole2_producer"]
-    null = f2c_rows["kill_null"]
+
+def _validate_f2c_pair_rows(rows: dict[str, dict[str, Any]], failures: list[str]) -> bool:
+    prod = rows["cole2_producer"]
+    null = rows["kill_null"]
     same_strains = prod["initial_strains"] == null["initial_strains"]
-    if not same_strains:
-        failures.append("F2c producer/kill_null initial_strains differ")
-    if not math.isclose(float(null.get("cum_colicin_kills", math.nan)), 0.0, rel_tol=0.0, abs_tol=1.0e-15):
-        failures.append(f"F2c kill_null cum_colicin_kills={null.get('cum_colicin_kills')} != 0")
-    if float(null.get("cum_sos_lyses", 0.0)) <= 0.0:
-        failures.append("F2c kill_null cum_sos_lyses is not nonzero")
-    if float(prod.get("cum_colicin_kills", 0.0)) <= 0.0:
-        failures.append("F2c producer cum_colicin_kills is not nonzero")
-    if float(prod.get("cum_sos_lyses", 0.0)) <= 0.0:
-        failures.append("F2c producer cum_sos_lyses is not nonzero")
+    checks = (
+        (same_strains, "F2c producer/kill_null initial_strains differ"),
+        (
+            math.isclose(float(null.get("cum_colicin_kills", math.nan)), 0.0, rel_tol=0.0, abs_tol=1.0e-15),
+            f"F2c kill_null cum_colicin_kills={null.get('cum_colicin_kills')} != 0",
+        ),
+        (float(null.get("cum_sos_lyses", 0.0)) > 0.0, "F2c kill_null cum_sos_lyses is not nonzero"),
+        (float(prod.get("cum_colicin_kills", 0.0)) > 0.0, "F2c producer cum_colicin_kills is not nonzero"),
+        (float(prod.get("cum_sos_lyses", 0.0)) > 0.0, "F2c producer cum_sos_lyses is not nonzero"),
+    )
+    for passed, message in checks:
+        if not passed:
+            failures.append(message)
+    return same_strains
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    t_unit_json = validate_input_path(args.t_unit_patch_json)
+    workspace = prepare_output_directory(args.output_dir)
+    write_text_file(workspace / "hwloc_topology.xml", TOPOLOGY_XML)
+
+    image_info = docker_inspect_digest()
+    failures: list[str] = []
+    if not image_info["exact_digest_present"]:
+        failures.append(f"local Docker image does not carry exact archival digest {EXPECTED_DIGEST}")
+
+    total_time_s = float(args.total_time_s)
+    f2c_rows = _run_f2c_pair(workspace, t_unit_json, total_time_s, failures)
+    startup_rows = _run_startup_pair(workspace, t_unit_json, total_time_s, failures)
+    same_strains = _validate_f2c_pair_rows(f2c_rows, failures)
 
     report = {
         "schema": "wave_f2_local_startup_smoke.v1",
@@ -288,7 +315,7 @@ def main(argv: list[str] | None = None) -> int:
         "failures": failures,
         "image": image_info,
         "smoke_scope": {
-            "fast_truncated_horizon_s": float(args.total_time_s),
+            "fast_truncated_horizon_s": total_time_s,
             "f2c_n_patches": 4,
             "test_only_reference_patch_table": True,
             "production_patch_table_v2_path": "data/patch_table_v2_locked.json",

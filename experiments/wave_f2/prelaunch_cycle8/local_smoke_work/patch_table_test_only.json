@@ -133,7 +133,7 @@
     "bio_dt_s": 60.0,
     "calibration_horizon_h": 24.0,
     "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
-    "generated_utc": "2026-12-26T02:37:33Z",
+    "generated_utc": "2026-12-26T02:41:49Z",
     "gutibm_git_sha": "2abbf8d3",
     "max_all_species_clip_to_flux_ratio": 2e-05,
     "max_negative_o2_excursions": 0,

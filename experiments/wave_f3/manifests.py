@@ -165,6 +165,21 @@ def load_patch_table_v2_provenance(path: str | Path) -> dict[str, Any]:
     }
 
 
+def _raw_hetero_ratio_block(data: dict[str, Any]) -> tuple[float | None, float | None, float | None]:
+    hetero_block = data.get("spatial_hetero_overlap")
+    if not isinstance(hetero_block, dict) or hetero_block.get("median") is None:
+        return None, None, None
+    values = (
+        float(hetero_block["median"]),
+        float(hetero_block.get("ci95_low", math.nan)),
+        float(hetero_block.get("ci95_high", math.nan)),
+    )
+    for label, value in zip(("median", "ci95_low", "ci95_high"), values, strict=True):
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError(f"spatial_hetero_overlap.{label} must be finite and >= 0")
+    return values
+
+
 def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
     """Load and fail-closed validate a post-Wave-F1 T_unit_patch calibration artifact."""
     resolved = validate_input_path(path)
@@ -195,21 +210,7 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
     if (ci_high / ci_low) > 1.5 + 1.0e-9:
         raise ValueError(f"T_unit_patch bootstrap 95% CI ratio {ci_high / ci_low:.4f} exceeds 1.5")
 
-    hetero_block = data.get("spatial_hetero_overlap")
-    raw_hetero_med: float | None = None
-    raw_hetero_lo: float | None = None
-    raw_hetero_hi: float | None = None
-    if isinstance(hetero_block, dict) and hetero_block.get("median") is not None:
-        raw_hetero_med = float(hetero_block["median"])
-        raw_hetero_lo = float(hetero_block.get("ci95_low", math.nan))
-        raw_hetero_hi = float(hetero_block.get("ci95_high", math.nan))
-        for label, value in (
-            ("median", raw_hetero_med),
-            ("ci95_low", raw_hetero_lo),
-            ("ci95_high", raw_hetero_hi),
-        ):
-            if not math.isfinite(value) or value < 0.0:
-                raise ValueError(f"spatial_hetero_overlap.{label} must be finite and >= 0")
+    raw_hetero_med, raw_hetero_lo, raw_hetero_hi = _raw_hetero_ratio_block(data)
 
     # HETERO60 reports a ratio against the well-mixed F1c calibration, not a
     # unit-interval mucosal overlap fraction.  In particular the adopted

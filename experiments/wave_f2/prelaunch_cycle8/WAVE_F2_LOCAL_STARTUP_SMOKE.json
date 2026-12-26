@@ -7,7 +7,7 @@
     "stdout_file": "f2a_startup.stdout.txt",
     "termination_reason_code": 0,
     "termination_time_s": 600.0,
-    "wall_time_s": 1.268
+    "wall_time_s": 1.426
   },
   "f2b": {
     "arm_id": "f2b_spat08_09_healthy_proximal_seed20262501",
@@ -18,7 +18,7 @@
     "stderr_file": "f2b_startup.stderr.txt",
     "stdout_file": "f2b_startup.stdout.txt",
     "termination_cause": "horizon_reached",
-    "wall_time_s": 2.273
+    "wall_time_s": 2.681
   },
   "f2c": {
     "cole2_producer": {
@@ -48,7 +48,7 @@
       "returncode": 0,
       "stderr_file": "f2c_cole2_producer.stderr.txt",
       "stdout_file": "f2c_cole2_producer.stdout.txt",
-      "wall_time_s": 0.668
+      "wall_time_s": 0.775
     },
     "initial_strains_identical": true,
     "kill_null": {
@@ -78,7 +78,7 @@
       "returncode": 0,
       "stderr_file": "f2c_kill_null.stderr.txt",
       "stdout_file": "f2c_kill_null.stdout.txt",
-      "wall_time_s": 0.669
+      "wall_time_s": 0.668
     }
   },
   "failures": [],
