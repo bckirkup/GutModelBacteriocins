@@ -157,94 +157,98 @@ def _extract_error_line(stderr_text: str) -> str:
     return lines[-1] if lines else "unknown startup failure"
 
 
-def build_diagnostic_cells() -> list[dict[str, Any]]:
-    """Build diagnostic-only cell specs from existing F2a configs."""
+def _load_seed_arms() -> dict[tuple[str, str, float], Any]:
+    """Load the diagnostic seed arms for the requested strata, regimes, and supply knots."""
     by_key: dict[tuple[str, str, float], Any] = {}
     for regime_name, sub_wave in REGIMES:
-        arms = build_f2a_sub_wave_configs(sub_wave)
-        for arm in arms:
+        for arm in build_f2a_sub_wave_configs(sub_wave):
             if arm.seed != DIAGNOSTIC_SEED:
                 continue
             stratum = str(arm.metadata["stratum"])
             sm = float(arm.metadata["supply_mult"])
             if stratum in STRATA and sm in SUPPLY_MULTS:
                 by_key[(stratum, regime_name, sm)] = arm
+    return by_key
 
-    cells: list[dict[str, Any]] = []
-    # 1. Primary 20-cell matrix (exact unmodified F2a configs)
-    for stratum in STRATA:
-        for regime_name, _ in REGIMES:
-            for sm in SUPPLY_MULTS:
-                arm = by_key[(stratum, regime_name, sm)]
-                cfg = copy.deepcopy(arm.config)
-                cfg["total_time"] = HORIZON_S
-                cell_id = f"{stratum}_{regime_name}_{_supply_label(sm)}_f40"
-                cfg["hdf5_file"] = f"/work/{cell_id}.h5"
-                cfg["_diagnostic_only"] = True
-                cells.append(
-                    {
-                        "cell_id": cell_id,
-                        "group": "primary_matrix",
-                        "source_arm_id": arm.arm_id,
-                        "stratum": stratum,
-                        "oxygen_regime": regime_name,
-                        "supply_mult": sm,
-                        "founders": 40,
-                        "seed": arm.seed,
-                        "diagnostic_override": None,
-                        "config": cfg,
-                    }
-                )
 
-    # 2. Additional 200-founder check on Crypt / anoxic / s0p25
-    base_arm = by_key[("Crypt", "anoxic", 0.25)]
-    cfg_200 = copy.deepcopy(base_arm.config)
-    cfg_200["total_time"] = HORIZON_S
-    cfg_200["initial_strains"][0]["count"] = 200
-    cell_id_200 = "Crypt_anoxic_s0p25_f200"
-    cfg_200["hdf5_file"] = f"/work/{cell_id_200}.h5"
-    cfg_200["_diagnostic_only"] = True
+def _make_cell_spec(
+    arm: Any,
+    *,
+    cell_id: str,
+    group: str,
+    stratum: str,
+    regime_name: str,
+    supply_mult: float,
+    founders: int,
+    diagnostic_override: str | None = None,
+    disable_carbon_z_gradient: bool = False,
+) -> dict[str, Any]:
+    cfg = copy.deepcopy(arm.config)
+    cfg["total_time"] = HORIZON_S
+    if founders != 40:
+        cfg["initial_strains"][0]["count"] = founders
+    if disable_carbon_z_gradient:
+        cfg["carbon_z_gradient"] = False
+    cfg["hdf5_file"] = f"/work/{cell_id}.h5"
+    cfg["_diagnostic_only"] = True
+    return {
+        "cell_id": cell_id,
+        "group": group,
+        "source_arm_id": arm.arm_id,
+        "stratum": stratum,
+        "oxygen_regime": regime_name,
+        "supply_mult": supply_mult,
+        "founders": founders,
+        "seed": arm.seed,
+        "diagnostic_override": diagnostic_override,
+        "config": cfg,
+    }
+
+
+def build_diagnostic_cells() -> list[dict[str, Any]]:
+    """Build diagnostic-only cell specs from existing F2a configs."""
+    by_key = _load_seed_arms()
+    cells = [
+        _make_cell_spec(
+            by_key[(stratum, regime_name, sm)],
+            cell_id=f"{stratum}_{regime_name}_{_supply_label(sm)}_f40",
+            group="primary_matrix",
+            stratum=stratum,
+            regime_name=regime_name,
+            supply_mult=sm,
+            founders=40,
+        )
+        for stratum in STRATA
+        for regime_name, _ in REGIMES
+        for sm in SUPPLY_MULTS
+    ]
     cells.append(
-        {
-            "cell_id": cell_id_200,
-            "group": "founder_check",
-            "source_arm_id": base_arm.arm_id,
-            "stratum": "Crypt",
-            "oxygen_regime": "anoxic",
-            "supply_mult": 0.25,
-            "founders": 200,
-            "seed": base_arm.seed,
-            "diagnostic_override": "initial_strains[0].count=200",
-            "config": cfg_200,
-        }
+        _make_cell_spec(
+            by_key[("Crypt", "anoxic", 0.25)],
+            cell_id="Crypt_anoxic_s0p25_f200",
+            group="founder_check",
+            stratum="Crypt",
+            regime_name="anoxic",
+            supply_mult=0.25,
+            founders=200,
+            diagnostic_override="initial_strains[0].count=200",
+        )
     )
-
-    # 3. Diagnostic-only ExposedProximal companion with carbon_z_gradient=false
-    #    (unblocks 24 h ExposedProximal dynamics observation without modifying F2a configs)
-    for regime_name, _ in REGIMES:
-        for sm in SUPPLY_MULTS:
-            arm = by_key[("ExposedProximal", regime_name, sm)]
-            cfg = copy.deepcopy(arm.config)
-            cfg["total_time"] = HORIZON_S
-            cfg["carbon_z_gradient"] = False
-            cell_id = f"ExposedProximal_{regime_name}_{_supply_label(sm)}_f40_nozgrad"
-            cfg["hdf5_file"] = f"/work/{cell_id}.h5"
-            cfg["_diagnostic_only"] = True
-            cells.append(
-                {
-                    "cell_id": cell_id,
-                    "group": "exposed_proximal_nozgrad_override",
-                    "source_arm_id": arm.arm_id,
-                    "stratum": "ExposedProximal",
-                    "oxygen_regime": regime_name,
-                    "supply_mult": sm,
-                    "founders": 40,
-                    "seed": arm.seed,
-                    "diagnostic_override": "carbon_z_gradient=false",
-                    "config": cfg,
-                }
-            )
-
+    cells.extend(
+        _make_cell_spec(
+            by_key[("ExposedProximal", regime_name, sm)],
+            cell_id=f"ExposedProximal_{regime_name}_{_supply_label(sm)}_f40_nozgrad",
+            group="exposed_proximal_nozgrad_override",
+            stratum="ExposedProximal",
+            regime_name=regime_name,
+            supply_mult=sm,
+            founders=40,
+            diagnostic_override="carbon_z_gradient=false",
+            disable_carbon_z_gradient=True,
+        )
+        for regime_name, _ in REGIMES
+        for sm in SUPPLY_MULTS
+    )
     return cells
 
 
@@ -540,6 +544,27 @@ def _format_table_row(row: dict[str, Any], *, include_stratum: bool = True) -> s
     )
 
 
+def _format_founder_bullet(founder: list[dict[str, Any]]) -> str:
+    if not founder:
+        return "- **200-founder check:** not run."
+    row = founder[0]
+    wc = row.get("washout_counts")
+    dc = row.get("death_counts")
+    if wc is None or dc is None:
+        return (
+            f"- **200-founder check (`Crypt / anoxic / s0p25`):** "
+            f"`{row.get('termination_cause')}` ({row.get('error') or row.get('termination_detail')})."
+        )
+    return (
+        f"- **200-founder check (`Crypt / anoxic / s0p25`):** "
+        f"`{row['termination_cause']}` at `t={_fmt_time(row['termination_time_s'])} s` "
+        f"(step `{row['termination_step']}`), `initial_n={row['initial_n']}`, "
+        f"`step1_n={row['step1_n']}`, `final_n={row['final_n']}`, "
+        f"`divisions={row['divisions']}`, `washout={wc['total_washout']}`, "
+        f"`death={dc['total_death']}`."
+    )
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     primary = [r for r in report["cells"] if r["group"] == "primary_matrix"]
     founder = [r for r in report["cells"] if r["group"] == "founder_check"]
@@ -580,14 +605,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"(`{summary['exposed_proximal_nozgrad_s0p25_population_stop']}/{summary['exposed_proximal_nozgrad_s0p25_total']}` at `s0p25`, "
             f"`{summary['exposed_proximal_nozgrad_above_s0p25_population_stop']}/{summary['exposed_proximal_nozgrad_above_s0p25_total']}` for `supply_mult >= 0.5`)."
         ),
-        f"- **200-founder check (`Crypt / anoxic / s0p25`):** "
-        f"`{founder[0]['termination_cause']}` at `t={_fmt_time(founder[0]['termination_time_s'])} s` "
-        f"(step `{founder[0]['termination_step']}`), `initial_n={founder[0]['initial_n']}`, "
-        f"`step1_n={founder[0]['step1_n']}`, `final_n={founder[0]['final_n']}`, "
-        f"`divisions={founder[0]['divisions']}`, `washout={founder[0]['washout_counts']['total_washout']}`, "
-        f"`death={founder[0]['death_counts']['total_death']}`."
-        if founder
-        else "- **200-founder check:** not run.",
+        _format_founder_bullet(founder),
         "",
         "## Metric Definitions",
         "",
