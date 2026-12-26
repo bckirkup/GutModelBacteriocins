@@ -1,0 +1,53 @@
+{
+  "jobDefinitionName": "gutibm-cuda-campaign",
+  "type": "container",
+  "parameters": {},
+  "containerProperties": {
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "vcpus": 8,
+    "memory": 28000,
+    "jobRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-job-role",
+    "executionRoleArn": "arn:aws:iam::994254241749:role/gutibm-batch-execution-role",
+    "environment": [
+      {
+        "name": "GUTIBM_IMAGE_DIGEST",
+        "value": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+      },
+      {
+        "name": "REQUIRE_GPU",
+        "value": "1"
+      }
+    ],
+    "privileged": true,
+    "resourceRequirements": [
+      {
+        "value": "1",
+        "type": "GPU"
+      }
+    ],
+    "linuxParameters": {
+      "devices": [],
+      "sharedMemorySize": 2048,
+      "tmpfs": []
+    }
+  },
+  "retryStrategy": {
+    "attempts": 5,
+    "evaluateOnExit": [
+      {
+        "onStatusReason": "Host EC2*",
+        "action": "retry"
+      },
+      {
+        "onReason": "*",
+        "action": "exit"
+      }
+    ]
+  },
+  "timeout": {
+    "attemptDurationSeconds": 21600
+  },
+  "platformCapabilities": [
+    "EC2"
+  ]
+}

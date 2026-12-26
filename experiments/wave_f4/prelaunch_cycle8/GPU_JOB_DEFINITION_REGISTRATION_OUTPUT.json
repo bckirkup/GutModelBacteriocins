@@ -1,0 +1,5 @@
+{
+    "jobDefinitionName": "gutibm-cuda-campaign",
+    "jobDefinitionArn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-cuda-campaign:17",
+    "revision": 17
+}

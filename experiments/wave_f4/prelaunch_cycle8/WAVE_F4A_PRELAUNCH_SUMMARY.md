@@ -7,7 +7,8 @@ No AWS Batch jobs were submitted. The 100-arm F4a manifest was generated at `bio
 - Estimated wall time at 2x GPU packing: **14.714 h**
 - Estimated Spot cost: **$12.36** at the harness fallback `$0.42/GPU-h`
 - Queue: `gutibm-gpu-campaign`
+- GPU job definition: `gutibm-cuda-campaign:17`
 
-## GPU job-definition blocker
+## GPU job definition
 
-The exact CUDA-capable archival image digest built from `5cef4d36` exists and is live-verified with archival tag `release-v2.0.0-5cef4d36`, but the read-only Batch scan found **no ACTIVE job definition** combining that digest with a GPU resource requirement. A GPU job definition revision must be registered before F4a submission; do not substitute the older active `gutibm-cuda-campaign` revisions because they pin pre-5cef4d36 digests.
+Registered and verified ACTIVE revision `gutibm-cuda-campaign:17` (`arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-cuda-campaign:17`), pinning exact digest `sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f` with one GPU resource requirement. The revision inherits the prior GPU campaign shape: 8 vCPUs, 28000 MiB, `REQUIRE_GPU=1`, privileged container, retry attempts 5, and 21600 s attempt timeout. No Batch jobs were submitted.
