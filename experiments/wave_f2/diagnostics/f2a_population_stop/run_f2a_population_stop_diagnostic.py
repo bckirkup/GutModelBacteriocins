@@ -84,14 +84,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--json-out",
         type=Path,
-        default=DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.json",
-        help="Output path for the structured JSON diagnostic report.",
+        default=None,
+        help="Output path for the structured JSON diagnostic report (required with --only-cell).",
     )
     parser.add_argument(
         "--md-out",
         type=Path,
-        default=DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.md",
-        help="Output path for the Markdown diagnostic report.",
+        default=None,
+        help="Output path for the Markdown diagnostic report (required with --only-cell).",
     )
     parser.add_argument(
         "--workers",
@@ -539,23 +539,23 @@ def render_markdown(report: dict[str, Any]) -> str:
         summary["conclusion_text"],
         "",
         (
-            f"- **Unmodified `Crypt` (10 cells, `founders=40`):** "
-            f"`{summary['crypt_horizon_reached']}/10` reached 24 h horizon, "
-            f"`{summary['crypt_population_stop']}/10` terminated with `population_stop` "
-            f"(`{summary['crypt_s0p25_population_stop']}/2` at `s0p25`, "
-            f"`{summary['crypt_above_s0p25_population_stop']}/8` for `supply_mult >= 0.5`)."
+            f"- **Unmodified `Crypt` ({summary['crypt_total']} cells, `founders=40`):** "
+            f"`{summary['crypt_horizon_reached']}/{summary['crypt_total']}` reached 24 h horizon, "
+            f"`{summary['crypt_population_stop']}/{summary['crypt_total']}` terminated with `population_stop` "
+            f"(`{summary['crypt_s0p25_population_stop']}/{summary['crypt_s0p25_total']}` at `s0p25`, "
+            f"`{summary['crypt_above_s0p25_population_stop']}/{summary['crypt_above_s0p25_total']}` for `supply_mult >= 0.5`)."
         ),
         (
-            f"- **Unmodified `ExposedProximal` (10 cells, `founders=40`):** "
-            f"`{summary['exposed_proximal_unmodified_startup_error']}/10` failed at C++ startup (`rc=1`) with "
+            f"- **Unmodified `ExposedProximal` ({summary['exposed_proximal_unmodified_total']} cells, `founders=40`):** "
+            f"`{summary['exposed_proximal_unmodified_startup_error']}/{summary['exposed_proximal_unmodified_total']}` failed at C++ startup (`rc=1`) with "
             "`Error: mucus_dualzone.lumen_top_carbon_robin cannot be combined with carbon_z_gradient=true`."
         ),
         (
-            f"- **Diagnostic-only `ExposedProximal` with `carbon_z_gradient=false` (10 cells, `founders=40`):** "
-            f"`{summary['exposed_proximal_nozgrad_horizon_reached']}/10` reached 24 h horizon, "
-            f"`{summary['exposed_proximal_nozgrad_population_stop']}/10` terminated with `population_stop` "
-            f"(`{summary['exposed_proximal_nozgrad_s0p25_population_stop']}/2` at `s0p25`, "
-            f"`{summary['exposed_proximal_nozgrad_above_s0p25_population_stop']}/8` for `supply_mult >= 0.5`)."
+            f"- **Diagnostic-only `ExposedProximal` with `carbon_z_gradient=false` ({summary['exposed_proximal_nozgrad_total']} cells, `founders=40`):** "
+            f"`{summary['exposed_proximal_nozgrad_horizon_reached']}/{summary['exposed_proximal_nozgrad_total']}` reached 24 h horizon, "
+            f"`{summary['exposed_proximal_nozgrad_population_stop']}/{summary['exposed_proximal_nozgrad_total']}` terminated with `population_stop` "
+            f"(`{summary['exposed_proximal_nozgrad_s0p25_population_stop']}/{summary['exposed_proximal_nozgrad_s0p25_total']}` at `s0p25`, "
+            f"`{summary['exposed_proximal_nozgrad_above_s0p25_population_stop']}/{summary['exposed_proximal_nozgrad_above_s0p25_total']}` for `supply_mult >= 0.5`)."
         ),
         f"- **200-founder check (`Crypt / anoxic / s0p25`):** "
         f"`{founder[0]['termination_cause']}` at `t={_fmt_time(founder[0]['termination_time_s'])} s` "
@@ -620,7 +620,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
+def build_summary(cells: list[dict[str, Any]], *, is_partial: bool = False) -> dict[str, Any]:
     primary = [c for c in cells if c["group"] == "primary_matrix"]
     crypt = [c for c in primary if c["stratum"] == "Crypt"]
     ep_unmod = [c for c in primary if c["stratum"] == "ExposedProximal"]
@@ -630,24 +630,22 @@ def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
         horizon = sum(1 for r in rows if r.get("termination_cause") == "horizon_reached")
         pop_stop = sum(1 for r in rows if r.get("termination_cause") == "population_stop")
         startup_err = sum(1 for r in rows if r.get("termination_cause") == "startup_error")
+        s0p25_rows = [r for r in rows if math.isclose(float(r["supply_mult"]), 0.25)]
+        above_rows = [r for r in rows if float(r["supply_mult"]) > 0.25]
         s0p25_stop = sum(
-            1
-            for r in rows
-            if math.isclose(float(r["supply_mult"]), 0.25)
-            and r.get("termination_cause") == "population_stop"
+            1 for r in s0p25_rows if r.get("termination_cause") == "population_stop"
         )
         above_stop = sum(
-            1
-            for r in rows
-            if float(r["supply_mult"]) > 0.25
-            and r.get("termination_cause") == "population_stop"
+            1 for r in above_rows if r.get("termination_cause") == "population_stop"
         )
         return {
             "total": len(rows),
             "horizon": horizon,
             "pop_stop": pop_stop,
             "startup_err": startup_err,
+            "s0p25_total": len(s0p25_rows),
             "s0p25_stop": s0p25_stop,
+            "above_total": len(above_rows),
             "above_stop": above_stop,
         }
 
@@ -655,26 +653,40 @@ def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
     ep_u_stats = _counts(ep_unmod)
     ep_n_stats = _counts(ep_nozgrad)
 
+    total_exec = c_stats["total"] + ep_n_stats["total"]
+    total_exec_above = c_stats["above_total"] + ep_n_stats["above_total"]
     total_exec_pop_stop = c_stats["pop_stop"] + ep_n_stats["pop_stop"]
     total_exec_above_stop = c_stats["above_stop"] + ep_n_stats["above_stop"]
 
-    if total_exec_above_stop > 0:
+    if is_partial:
+        classification = "partial_diagnostic_run"
+        conclusion = (
+            f"Targeted partial diagnostic run ({len(cells)} cell(s)); "
+            "grid-wide collapse classification is omitted for partial subsets."
+        )
+    elif total_exec_above_stop > 0:
         classification = "systemic_across_grid_plus_exposed_proximal_startup_blocker"
         conclusion = (
             "Collapse is **systemic across the F2a grid**, NOT isolated to sub-critical `s0p25` "
             "(and unmodified `ExposedProximal` F2a configs additionally fail at C++ startup because "
             "`mucus_dualzone.lumen_top_carbon_robin=true` conflicts with default `carbon_z_gradient=true`). "
-            f"Across the 20 executable 40-founder cells (10 unmodified `Crypt` + 10 diagnostic-only "
-            f"`ExposedProximal` with `carbon_z_gradient=false`), `{total_exec_pop_stop}/20` hit "
-            f"`population_stop`, including `{total_exec_above_stop}/16` cells with `supply_mult >= 0.5`. "
+            f"Across the {total_exec} executable 40-founder cells ({c_stats['total']} unmodified `Crypt` + "
+            f"{ep_n_stats['total']} diagnostic-only `ExposedProximal` with `carbon_z_gradient=false`), "
+            f"`{total_exec_pop_stop}/{total_exec}` hit `population_stop`, including "
+            f"`{total_exec_above_stop}/{total_exec_above}` cells with `supply_mult >= 0.5`. "
             "All removals are physical boundary/turnover washout (`outflow_boundary`); biological "
             "`total_death` and `IMPOSED` `outflow_washout` are identically `0` across every cell."
+        )
+    elif total_exec_pop_stop == 0:
+        classification = "no_population_stop_observed"
+        conclusion = (
+            f"No `population_stop` occurred across the {total_exec} executable 40-founder cells."
         )
     else:
         classification = "isolated_to_subcritical_s0p25"
         conclusion = (
             f"Population collapse is isolated to `s0p25` (`{total_exec_pop_stop}` total stops, "
-            f"`0` for `supply_mult >= 0.5`)."
+            f"`0/{total_exec_above}` for `supply_mult >= 0.5`)."
         )
 
     shas = sorted({str(c.get("git_sha")) for c in cells if c.get("git_sha")})
@@ -689,14 +701,22 @@ def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "classification": classification,
         "conclusion_text": conclusion,
+        "is_partial": is_partial,
+        "crypt_total": c_stats["total"],
         "crypt_horizon_reached": c_stats["horizon"],
         "crypt_population_stop": c_stats["pop_stop"],
+        "crypt_s0p25_total": c_stats["s0p25_total"],
         "crypt_s0p25_population_stop": c_stats["s0p25_stop"],
+        "crypt_above_s0p25_total": c_stats["above_total"],
         "crypt_above_s0p25_population_stop": c_stats["above_stop"],
+        "exposed_proximal_unmodified_total": ep_u_stats["total"],
         "exposed_proximal_unmodified_startup_error": ep_u_stats["startup_err"],
+        "exposed_proximal_nozgrad_total": ep_n_stats["total"],
         "exposed_proximal_nozgrad_horizon_reached": ep_n_stats["horizon"],
         "exposed_proximal_nozgrad_population_stop": ep_n_stats["pop_stop"],
+        "exposed_proximal_nozgrad_s0p25_total": ep_n_stats["s0p25_total"],
         "exposed_proximal_nozgrad_s0p25_population_stop": ep_n_stats["s0p25_stop"],
+        "exposed_proximal_nozgrad_above_s0p25_total": ep_n_stats["above_total"],
         "exposed_proximal_nozgrad_above_s0p25_population_stop": ep_n_stats["above_stop"],
         "observed_git_shas": shas,
         "max_abs_conservation_residual_cells": max_abs_residual,
@@ -705,6 +725,12 @@ def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.only_cell and (args.json_out is None or args.md_out is None):
+        raise ValueError(
+            "--only-cell requires explicit --json-out and --md-out paths so full-matrix reports are not overwritten"
+        )
+    json_out = args.json_out or (DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.json")
+    md_out = args.md_out or (DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.md")
     image_info = docker_inspect_digest()
     if not image_info["exact_digest_present"]:
         raise RuntimeError(
@@ -768,7 +794,7 @@ def main(argv: list[str] | None = None) -> int:
             temp_ctx.cleanup()
 
     ordered_results = [results_by_id[c["cell_id"]] for c in cells]
-    summary = build_summary(ordered_results)
+    summary = build_summary(ordered_results, is_partial=bool(args.only_cell))
     report: dict[str, Any] = {
         "schema": "wave_f2a_population_stop_diagnostic.v1",
         "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -822,10 +848,10 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     write_text_file(
-        args.json_out,
+        json_out,
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
     )
-    write_text_file(args.md_out, render_markdown(report))
+    write_text_file(md_out, render_markdown(report))
     return 0
 
 
