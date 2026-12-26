@@ -29,7 +29,7 @@ from cycle8_ops.batch_ops import (
     validated_path_segment,
     wave_spec,
 )
-from cycle8_ops.repair_jobs import validate_repair_request
+from cycle8_ops.repair_jobs import submit_repair, validate_repair_request
 from cycle8_ops.stage_canaries import CANARY_SEED_COUNT
 
 EXECUTION_SHA = "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
@@ -215,3 +215,32 @@ def test_repair_records_from_another_launch_fail_collection_binding(tmp_path):
     with pytest.raises(ValueError, match="launch_id does not match"):
         repair_entries_by_index([str(foreign)], {"launch_id": "this-launch", "wave": "f2"})
     assert repair_entries_by_index([], {"launch_id": "this-launch", "wave": "f2"}) == {}
+
+
+def test_checkpointed_launch_repairs_restart_from_step_zero_without_checkpoint_env():
+    spec = wave_spec("f4")
+    launch = {"execution_sha": EXECUTION_SHA, "launch_id": "launch"}
+    sub_record = {
+        "sub_wave": "F4a",
+        "input_prefix": "s3://inputs/prefix",
+        "checkpointing_enabled": True,
+        "checkpoint_prefix": "s3://outputs/ckpt",
+        "checkpoint_options": {"RESTART_INTERVAL_STEPS": "120"},
+        "arm_ids": ["arm0"],
+    }
+    repair = submit_repair(
+        None,
+        None,
+        launch=launch,
+        sub_record=sub_record,
+        index=0,
+        repair_iteration=1,
+        spec=spec,
+        job_definition="jobdef",
+        retry_attempts=None,
+        dry_run=True,
+    )
+    assert repair["checkpointing_enabled"] is False
+    assert repair["checkpoint_prefix"] is None
+    assert repair["checkpoint_options"] == {}
+    assert "restart_from_step0" in repair["checkpoint_policy"]

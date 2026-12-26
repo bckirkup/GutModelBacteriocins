@@ -96,10 +96,8 @@ def repair_environment(
     input_uri: str,
     output_uri: str,
     job_definition: str,
-    checkpoint_prefix: str | None,
-    checkpoint_options: dict[str, str] | None = None,
 ) -> list[dict[str, str]]:
-    environment = [
+    return [
         {"name": "INPUT_S3_URI", "value": input_uri},
         {"name": "OUTPUT_S3_URI", "value": output_uri},
         {"name": "MPI_RANKS", "value": str(spec["mpi_ranks"])},
@@ -108,11 +106,6 @@ def repair_environment(
         {"name": "BATCH_JOB_QUEUE", "value": str(spec["queue"])},
         {"name": "BATCH_JOB_DEFINITION", "value": job_definition},
     ]
-    if checkpoint_prefix is not None:
-        environment.insert(2, {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix})
-        for name, value in (checkpoint_options or {}).items():
-            environment.append({"name": name, "value": value})
-    return environment
 
 
 def submit_repair(
@@ -139,13 +132,12 @@ def submit_repair(
     output_uri = f"s3://{OUTPUT_BUCKET}/{root}/{index:03d}/r{repair_iteration:02d}/output.h5.gz"
     if not dry_run and s3_object_exists(s3, output_uri):
         raise ValueError(f"repair output already exists: {output_uri}")
+    # The immutable entrypoint reconstructs pre-restart trajectory rows only from
+    # earlier attempts of the same Batch job. A standalone repair job cannot merge
+    # a checkpointed suffix into a step-0 trajectory, so repairs always restart
+    # cleanly from step 0 rather than publishing a scientifically invalid suffix.
     checkpoint_prefix = None
     checkpoint_options: dict[str, str] = {}
-    if sub_record.get("checkpointing_enabled") and sub_record.get("checkpoint_prefix"):
-        checkpoint_prefix = f"{str(sub_record['checkpoint_prefix']).rstrip('/')}/{index}/"
-        raw_options = sub_record.get("checkpoint_options", {})
-        if isinstance(raw_options, dict):
-            checkpoint_options = {str(key): str(value) for key, value in raw_options.items()}
     job_name = (
         f"{spec['prefix']}-repair-{sanitize_job_fragment(sub_wave)}-i{index}-"
         f"r{repair_iteration}-{sanitize_job_fragment(str(launch.get('launch_id')))}"
@@ -164,6 +156,7 @@ def submit_repair(
         "checkpointing_enabled": checkpoint_prefix is not None,
         "checkpoint_prefix": checkpoint_prefix,
         "checkpoint_options": checkpoint_options,
+        "checkpoint_policy": "disabled_restart_from_step0_cross_job_checkpoint_merge_unsupported",
         "retry_attempts": retry_attempts,
     }
     if dry_run:
@@ -175,7 +168,7 @@ def submit_repair(
         "jobQueue": spec["queue"],
         "jobDefinition": job_definition,
         "containerOverrides": {
-            "environment": repair_environment(spec, input_uri, output_uri, job_definition, checkpoint_prefix, checkpoint_options)
+            "environment": repair_environment(spec, input_uri, output_uri, job_definition)
         },
     }
     if retry_attempts is not None:

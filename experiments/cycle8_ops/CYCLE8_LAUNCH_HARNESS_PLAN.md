@@ -134,7 +134,7 @@ PYTHONPATH=experiments:python python/.venv311/bin/python \
   --report <canary-readout.json>
 ```
 
-Targeted repair submissions are implemented but intentionally explicit per index. They are dry-run-capable and write immutable repair output paths. Do not run a non-dry-run repair without separate explicit repair authorization:
+Targeted repair submissions are implemented but intentionally explicit per index. They are dry-run-capable and write immutable repair output paths. Repairs always restart cleanly from step 0 without `CHECKPOINT_S3_PREFIX`: the immutable entrypoint can reconstruct pre-restart trajectory rows only from earlier attempts of the same Batch job, so a standalone checkpoint-resume repair cannot publish a valid step-0 merged trajectory. Do not run a non-dry-run repair without separate explicit repair authorization:
 
 ```bash
 AWS_PROFILE=gutibm PYTHONPATH=experiments:python python/.venv311/bin/python \
