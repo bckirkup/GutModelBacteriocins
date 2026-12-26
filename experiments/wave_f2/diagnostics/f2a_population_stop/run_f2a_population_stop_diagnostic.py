@@ -48,6 +48,8 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
+    prepare_output_file,
+    validate_path_syntax,
     write_text_file,
 )
 from wave_f2.configs import build_f2a_sub_wave_configs
@@ -764,14 +766,33 @@ def build_summary(cells: list[dict[str, Any]], *, is_partial: bool = False) -> d
     }
 
 
+def _write_report_file(
+    explicit_path: Path | None, default_name: str, text: str
+) -> None:
+    if explicit_path is None:
+        write_text_file(DEFAULT_OUT_DIR / default_name, text, allow_external=True)
+    else:
+        write_text_file(explicit_path, text)
+
+
+def _validate_explicit_output_path(path: Path) -> None:
+    candidate = validate_path_syntax(path)
+    cwd = Path.cwd().resolve()
+    if not candidate.resolve().is_relative_to(cwd):
+        raise ValueError(f"output path must resolve under the working directory: {path}")
+    prepare_output_file(candidate)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.only_cell and (args.json_out is None or args.md_out is None):
         raise ValueError(
             "--only-cell requires explicit --json-out and --md-out paths so full-matrix reports are not overwritten"
         )
-    json_out = args.json_out or (DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.json")
-    md_out = args.md_out or (DEFAULT_OUT_DIR / "F2A_POPULATION_STOP_DIAGNOSTIC.md")
+    if args.json_out is not None:
+        _validate_explicit_output_path(args.json_out)
+    if args.md_out is not None:
+        _validate_explicit_output_path(args.md_out)
     image_info = docker_inspect_digest()
     if not image_info["exact_digest_present"]:
         raise RuntimeError(
@@ -888,11 +909,16 @@ def main(argv: list[str] | None = None) -> int:
         "cells": ordered_results,
     }
 
-    write_text_file(
-        json_out,
+    _write_report_file(
+        args.json_out,
+        "F2A_POPULATION_STOP_DIAGNOSTIC.json",
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
     )
-    write_text_file(md_out, render_markdown(report))
+    _write_report_file(
+        args.md_out,
+        "F2A_POPULATION_STOP_DIAGNOSTIC.md",
+        render_markdown(report),
+    )
     return 0
 
 
