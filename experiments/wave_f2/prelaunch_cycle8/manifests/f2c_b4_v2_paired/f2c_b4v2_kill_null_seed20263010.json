@@ -1,0 +1,78 @@
+{
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_layer2_spec": {
+    "c1_mucus_weights": {
+      "c_establish_amp": 2.0,
+      "c_reattach_amp": 8.0,
+      "pool_exit_floor": 0.15,
+      "w_disrupt": 0.8,
+      "w_entrainment": 0.85,
+      "w_pool_exit": 0.85,
+      "w_wash": 0.75
+    },
+    "f_ecoli": 0.003,
+    "forbid_uniform_k_dilution_for_colicins": true,
+    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+    "t_unit_source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_wave_f1_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "bio_dt": 60.0,
+  "closure.enforce_reaction_clip": true,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 0.00015,
+  "initial_strains": [
+    {
+      "count": 10,
+      "name": "ColE2_producer",
+      "plasmids": [
+        "ColE2"
+      ],
+      "type": 1
+    },
+    {
+      "count": 10,
+      "name": "sensitive",
+      "plasmids": [],
+      "type": 2
+    }
+  ],
+  "layer2": {
+    "agent_loss_fraction": 0.2,
+    "allow_legacy_v1_schema": false,
+    "allow_reference_patch_table_v2": false,
+    "bloom_factor": 100.0,
+    "bloom_sustain_s": 3600.0,
+    "checkpoint_final": false,
+    "colicin_enabled": false,
+    "colicin_ligand_conc_mol_m3": 1e-09,
+    "colicin_receptor": "BtuB",
+    "contraction_rate_per_min": 0.5,
+    "enabled": true,
+    "establish_prob_single": 0.05,
+    "genotype_aware_tabulated": true,
+    "initial_founder_cells": 20,
+    "initial_patch_fraction": 1.0,
+    "initial_pool_cells": 120,
+    "inner_penetration": 0.4,
+    "invalid_patch_fraction_stop": 1.0,
+    "live_oxygen_preset": "tissue_robin_healthy_dtn",
+    "mucus_thickness_m": 0.00015,
+    "n_patches": 100,
+    "outer_retention": 0.5,
+    "patch_depth_m": 0.00015,
+    "patch_lateral_m": 0.0003,
+    "patch_table_v2_path": "data/patch_table_v2_locked.json",
+    "provenance_file": "out/f2c_b4v2_kill_null_seed20263010_prov.json",
+    "reattach_prob_per_transit": 0.5,
+    "summary_interval_steps": 60,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D",
+    "timeseries_file": "out/f2c_b4v2_kill_null_seed20263010_ts.csv",
+    "transit_half_life_s": 7200.0,
+    "use_dualzone_150um_stratum": true,
+    "use_patch_table_v2": true
+  },
+  "seed": 20263010,
+  "total_time": 172800.0
+}

@@ -1,0 +1,2750 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "34a27fc204f69360fb7dc7f73693ae4f665299282f04b3226ecbad8955323853",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "ea55423f5390555a85ca20f6956b4bf6967fde76a1290c730c72912ddc691c01",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "283d4aff4c191ae9d157d997a68285e91c61d80671def808589e076fd99b1eac",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "b165a7d7afd0f8904f0a9c36478c8a58db3743796568d27683343b44e8216d4c",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "33cb2e2678e05f8e0c58b3f370947643c8162ce58cde31556bb2874aa7e3ad39",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "a1df0da78b4585fafba941a1ce70884c2ebb6ecc7b283d9d476e14bbebc15b8f",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "6ce4abe1d73cb87124e5e08c7f2eafe214db10a6db646e14886949dc9975acb0",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "31eb41611f3eb84b665348a8ee902e61ea89f8f3cf096b4468097f376f0c7739",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "7511c16a9acdf9a3be6f07a032f36e5196052bce7d9bcf99a8b361ee69d46cb0",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "956941900c085768deb9798325299e35c2b560363a8795efcdcf2b73273035bd",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "29da3ba5d6a1a89b4926842766f85ac2758fa1dc74a4ae5847f653bd7ed6fa85",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "00f0b9c316baacf53e3108ff1a34fb0e50b85cf512204f368977870cae7db893",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "252eac1f914751d93247a5eece848cf716f4f09526c49996131fb01686720576",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "d56467a0a09393984d0cd07150760f84f3016186b5c84a7cf488907197eb6537",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "58afd9d2f74aeaf26771c2256c623aeb38412bdc1aa6e1b458d1cbb341bbf1af",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "85af1f68f5936426fdddaed6502908ebd3208d641db48e6ccef93b91988c0c3e",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "5e81997a0ea0a4489c03a3cbba83c81e96ef30193015e022c90185879a61e6b7",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "8fde1260ceab24c58f43d06e61d99cd5587eb938474ad68725e39ef47bbc0f5e",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "a730d1121c2fc1bd0b61d88e2e4c30d3ba826cd4da687ebbaef5d633e74abb19",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "ce4677144e29afee2241da4fb4d7ddef24d80abf1733a8de9ff8960fe83de78d",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "9b847104467a967dc5c86335b054e8e04e0ffd197880880ea927314978afcf40",
+      "index": 20,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "ffdbb003b1ccc89c63879a54260e0820a4954a20fc76fe9185899babf9383e18",
+      "index": 21,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "dfe8ad8132ce22a656bf93cdf05cf6bc53e1798ee648876ba155c7f2f7e2976e",
+      "index": 22,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "767a61b807171e656596ee7d87d9b281ba56c6736c4e14c6c140cc7e6d5e717e",
+      "index": 23,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "3324fa98f27c183acc9b2a7e70e30358ae9c554eea69387232c4dd7310b55336",
+      "index": 24,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "c18b004e7c0175e0a220c2ddc45f5dd6e4e69aa9e9716fa0c0b0b4e20f1197b3",
+      "index": 25,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "53aab469c5d62c8235f02fafe513db3aa36139ec98a37c1a2b4e9850309c3582",
+      "index": 26,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "5e2854878b236ab68489fc6c82e9833b4eb5bb6b9fa2e945bb5e82629e86482e",
+      "index": 27,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "a3f208ab79159306feac01c8c792564d0fb4bd29e6f947bdf44eefb73442792c",
+      "index": 28,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "5d463c8212c213af2763452ea1961cc67fc7df7380c6454951d379d7082f33f2",
+      "index": 29,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "ef135fdfae0dc8fc16654f713ae3110c12760ae0ebada0d506a8e17b892e80d4",
+      "index": 30,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "337f9bbc68c86e05b5d6ddb14a9ced39ee9e5b008ea7414048f18783eb093277",
+      "index": 31,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "3b09fb953fed1671405980c7176b5e39431be443a102b8546427b2812991dafc",
+      "index": 32,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "7e581bb6435efa775cee4991a846d2281ac48233ad59e4798ec37e2a6fde76bb",
+      "index": 33,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "ab03a176d661ff845959505bfeccb521086c3de4164635b672a6340379cd679c",
+      "index": 34,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "968c89b6ecb10f0ecaa0ebef3eea5e30bf2e9c71e37ab6a5db836dd5546aea9d",
+      "index": 35,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "1134eaf10d71c6830fcae4040bcbb774726d993554d9d883cf78d8417d26d2a5",
+      "index": 36,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "900a94f48b6e10a03f79f0d223afb038859054b9d3ab15e981c9b2b36f9d7a16",
+      "index": 37,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "c68013a8b341fde0acdfa41101d4bc0d95ba31d3d63170f6c5317eeb1b0d3fe9",
+      "index": 38,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "2b1503162d3d75493f29db08355c35a42a6f28dedb307d055251372b81553981",
+      "index": 39,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "6c3aad6ee30391301b182b2d2534752a7ed3ba2a33165d0dda6c5bd959c0358f",
+      "index": 40,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "7961f4850ad47d149586e026b72c9f58bbc3adb6612343b11b94598827b7fa1d",
+      "index": 41,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "d737f696d07640a886b444df68cbb4b33347494a6729127684423e5764ede4e0",
+      "index": 42,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "bb9d4c6cb9f323487922273664f065dd454eeb86ff5ea1ab85442facefd7f08f",
+      "index": 43,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "c64434493b8da0795edca79de55fb2e563e903d4d28fbc508f5e28443f2f24fc",
+      "index": 44,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d2aaa38ae26b9b436d9c47a43355fbdb716706ff21a8cbbf5026bbecc1a7bd81",
+      "index": 45,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "33e5c8090a3e93091489579e54f5839e1a36fc8848ed51ca7fbd60a7bece97d9",
+      "index": 46,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "b62af4767bd72e0e8d50e5c85468959a2f6a3069dc7f58cb051598f65b5dcf13",
+      "index": 47,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "805c6b06b970362aaf923efde460f73f3d2714b75ac0f9b188083364924cedcc",
+      "index": 48,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "7f2d713915378bd7c79ed2f395501fc023aa214380ac9ac3f89b8515bd15fcfa",
+      "index": 49,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "adc1d6a9ad540cc56cf99af989e545b3a83bc9327d93436aba7f5fecddaec217",
+      "index": 50,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "8a1716087b02d518fb35602ffaff4a07649c8f45a5ef096ad059488358b17898",
+      "index": 51,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "3dd5c5808eb10f37cdffded9fbc208ad9ffc8fc7e683ca71f100dd1d0a957605",
+      "index": 52,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "de8a831ad292d043fbbaeb145e38e9ba34579b44d42d9ce6a7adae791db3c00f",
+      "index": 53,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "8216e53ba9422b6a6230062c3245c5c4fad3eb94947778cc013e2eb72855e187",
+      "index": 54,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "71f6b3d5386a4f3b1c58f3a4c2a2733042b98a24f3201b8bc990fe0d07157a0f",
+      "index": 55,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "c86a6d4444372ef3e7dd50b83d40fb85d6c821d164c59cd54d27a74f38dbf312",
+      "index": 56,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "a883aedafaa2722faebd5dfc343e1581f2e23f5189d02b435c72c29aee44a920",
+      "index": 57,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "f131235c1ef606c87c7374bcc1b2fcf7c213a4787b2faf630def462342ec8735",
+      "index": 58,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "4acc03a2680e38a294ceecf4b1fd488145753d9f689a3d15c7aa63843dd52f25",
+      "index": 59,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "168ff3b0fdc532def6394f78eb504a849001c02cc79c0bb39b9ed33c0d605526",
+      "index": 60,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "32475374c4eb288b8e3d538532fb0c85f2c47fc25c4cdcae4d0283f409bbe55c",
+      "index": 61,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "2fc9341e51bcd06d48d2d0a429a1b4555d2fcefab43dfb6c05f7af6e7d7e3313",
+      "index": 62,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "284d1260e03577123b9df615aa3198b022b6299944f7f997b8a2580d24e55cb8",
+      "index": 63,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "30f52dd66eafa71ab0ba9cc85e9a437d763d66526d234e0baf1e60e0799d1b83",
+      "index": 64,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "6dcf6ea0ef69398ee9003e5b69bca648f241637dd1e229ab47f5bffc49ac1708",
+      "index": 65,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "5fb027f6ee37f6f39c59eec989ca2eada4775f30b3bbae96fa8f7d3dcc0c2890",
+      "index": 66,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "0f2710fda8d9e5726fa7ab226d75e37d99dc23d087e10c6238811ed4812ae04c",
+      "index": 67,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "3acc4320f124859e66a68fcf98708d2803e0528d9e2137fd57259455b07d5c0b",
+      "index": 68,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "e9b7303bd90ad5ac5bccfa9bac273ca929dbc46d00fcfb9876214a9f1bb60333",
+      "index": 69,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "692fca37c76e098c00a51fcbdba87912bae68ee34ace72cc71e43ef333743481",
+      "index": 70,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "e1c25026fecf496c0f2b6a4a1ebc5a5f71f9a56bc385eff2a0b8ee1c6c8ba407",
+      "index": 71,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "2a3c6a19db5462a2a0e7e726284b88399e54e28cc578eadff3dda178131ce0d6",
+      "index": 72,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "95dac3a2030d6dd98532d0c736327b5c0c454e82e81416f5f90002e873a7a80e",
+      "index": 73,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "aba0d2ec49ee756131569375ee87b0d94a3ba452fdfb0b9ed070343a6140c46f",
+      "index": 74,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d2e8ae00602d2d962b7ece5783fc3d623713f47c8f1f0c2689af07df1e5d5ec8",
+      "index": 75,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a6dbabc01a4e1037ce78901fbbd946303beac7172547a2ec5d715748057ba953",
+      "index": 76,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "4f8bffbaf0edac88e103571a2635dfd639905ee264f9ac25d1627f97574f8c64",
+      "index": 77,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "f9ca8038481687118c8fc7b017dc25d7bcf9d0156b6219a9d32781df8b34c975",
+      "index": 78,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "fd1dd9a39a804c449c693443f6d95b7135d711f76b55ad0db58a8ab2681c8104",
+      "index": 79,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "205ea621b19fcc878ed8956d94dc301a1992afd070404ea5b4f6c43c6bf2cad7",
+      "index": 80,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "ca18b38b3b269bd97eb6aabf4a0e0aa82c83f7a115e2a859de131ae325968dc5",
+      "index": 81,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "d67b29a3102eb4fba6367e7055ece5b46e9a876e847b53b132952f5df086f6fb",
+      "index": 82,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "6fcffa414047e277dae024640c29446fe18cfcc8b72800a9a102b31edb3883a4",
+      "index": 83,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "85bd185d2e4047224238c961962c726e5073f68eed14a8862ca9062e5624b85e",
+      "index": 84,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "5f29ee301835fa66bb019ca7e815ce6de7fb0552da64f2afa8075bb57f66090b",
+      "index": 85,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "ec5bddb6790e9dac90b02cd18d96d7a7f87bfaef067d4972194ae7efcdfbe138",
+      "index": 86,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "20158295fa02b08941ba34f28041667a2600a197f533befa5e3fda0f93144690",
+      "index": 87,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "3cc84ac0073e9a29730935a590aaa1927176f6e99cfdbb28f9e27d25810eeab6",
+      "index": 88,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "457845ffed78859bd0191742508cd4c746048163e7d78c160bb84bc71994f862",
+      "index": 89,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "098fedbcb3784978f314d2a64d7a6d7bb4fbef3fd548c39f32cebe0018519334",
+      "index": 90,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "91c63db6d9d53a05c15a21a3ccb5fe42ea31e78ca369bfacfd49d582d7a9e902",
+      "index": 91,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "43ea57072daedb88bff050dbfe9ccaa47c016cdf259fb5d96199d33d297a51a3",
+      "index": 92,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "a43f666b94f8b77a15ab6c9981e408cde66eaf804b3b80aabf04eba12b28f147",
+      "index": 93,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "06bc32aef8ddc9b71a2c3046932f90ee848779a9dcf0ae404f4658d22df41816",
+      "index": 94,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "098dfa173db0434e5595819c9c6ace0a79261690628407d01800ea5289b2671d",
+      "index": 95,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "11132b49561fbf3765436a305a5a74313d4030593044fdbcad3e4dd48981babb",
+      "index": 96,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "9a8b7e8b2ce2fafe3448b48b82845aa4821a0b8494d7c7549709b2316f20cd2e",
+      "index": 97,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "8f39ce5f3f6e2ec390900a3cde34e3dd40adb3af156ce8a4e87ebbb765853321",
+      "index": 98,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "4410b56cb905d2c6fdbfe166eb62cbe4d2123f74c850aab4bec745c7153c1caf",
+      "index": 99,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "966a54f36820ceff97cca6e5faf1eccb9f488fbc663ed5eb47141ee6a56e9160",
+      "index": 100,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "56b5efc26f2e674a9df868c4eb9ee295ebc6062ca6187e7e776e83f1ade23a4b",
+      "index": 101,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "ca3656431540e8ccaec9ad0eb52baecc955f6a26e9ce6221ea583a1b5fe7f819",
+      "index": 102,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "11c02f6db019eabd87f9a33abf360e5fc1af7ebf317652d7530c0b7b326e2598",
+      "index": 103,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "98a775116839d232e94edaf2db859580ec74cf5cdc081bb73815aa40249f621b",
+      "index": 104,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "6e40f11e661f15e5278cd254368dff4f1e1cecdc565a0c33e40cc037828ae669",
+      "index": 105,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "433ac0b1fd405006fceccda54fe32ad321482da95ba33823e272565af484176b",
+      "index": 106,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "db815050b165cbef038aa762b37a8cb77fadf72239dbfc9bd756699112cfd480",
+      "index": 107,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "ef91563baf4cae11ee3bdb5dcc52ef3b951d818c1a111f724d912055dc164197",
+      "index": 108,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "5c58c251e522081f620141d9c04e2176f1dd1fd3c8ca64eeef902ba5bc6e5990",
+      "index": 109,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "b130aac419ca241bf17080627121fd50fa19c07ef382cbc04a1531c7503908bc",
+      "index": 110,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "c40a26a00189024290b4572db380d144a22b755e009552a0fda7fbf4eeeab666",
+      "index": 111,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "1dea0cce835aed21783e75838ba7bbb3ac5450650d3d88e9851b96c697ba0632",
+      "index": 112,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "102b2dfaf5fffa99bfffb341c46a25d13b3460536a4fb20d48990e9706f2f758",
+      "index": 113,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "f6b649ea2d6bc69ea377e122c79d62f86c944dc734ed7bc162a24d5b3173ae94",
+      "index": 114,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "25278ac6f194391671b854a86e6e0dafc18a2592423b28842e49fc26c7f453f9",
+      "index": 115,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "6c7ebc3eb144562007c4a0c1ee06539395ccc2e9acffb069df4887ce7f474388",
+      "index": 116,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "43927c8920d307fd1f7b931b3c118eefd6c6944386507f8a5933d2feff8fee87",
+      "index": 117,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "8843a1129898017475f779f66c68dbbabcfedf4a34b39802dcd329c5a212e14c",
+      "index": 118,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "f207be0262fe553331c39321b6cf733a20d24b53297563dff7f52fba203c28b6",
+      "index": 119,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "c9b98a6528537afe31a964eaf620ad7d7cfa52b71f55225be869c81f4c35c472",
+      "index": 120,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "8fbe365eaa51905b1e5eca77531708caea2720687ed43aa2bc7b064aeecea51f",
+      "index": 121,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "b0bba29efddb44de9141dee200938a28d435edaab9910bf6b64c0a849e1083c7",
+      "index": 122,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "491be7b9d92b8d7d66d895a03388b2a551ecebc632364e7a83d945f3241f9d76",
+      "index": 123,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "7273fac1a31dfee64708c81de901411766cd8c290d979f1fa42b46ce294a2bf7",
+      "index": 124,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "83ffe59c3fbe461e833189e4090a0024b0f699e2222ea2356b6a006e64520cb2",
+      "index": 125,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "62b1ca5eb70526474225e5b7897ec12beeba9fe80ceacabbf6642dc1874b3e2f",
+      "index": 126,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "97e9860b938a9a9795b37fa018205d204c8a3f0d423adbbdc2bab106c633f700",
+      "index": 127,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "22cc4802c8c3abc2637d322dcead94095129c312bcf7046d847c490eca3bfb1c",
+      "index": 128,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "65289d60dd55824a8c3be088f0e3c487f0329443df51743a8bec740ec25a0166",
+      "index": 129,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "328fd391e8033cc3a1dc50d04cc3b85edbf43f76c52ef293f1673898678bea82",
+      "index": 130,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "2251928d4b46f9c5308321c4695b721a6bc6c437dcfef101e38ce3b7559c257e",
+      "index": 131,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "d5d63bf6a352bd8f81455903cb0315b7742df0b5b591bc94dfa66a5775546510",
+      "index": 132,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "e487e0b06c5e58470234aec642030e2accf23bd892a460d5d8e563fc1d6bcae8",
+      "index": 133,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "6c1c251e52963863fcd41a219ca3aad17b95e6fa192a91c751fd5f84116f7f18",
+      "index": 134,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "519bb3f161bb651df6552fe934a02456b697511458dedf51436f838a9c7affe9",
+      "index": 135,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "46a71a93ee5193a4e6c91994f3c883a58f96a0ce65208f345ecf3bffa118c65c",
+      "index": 136,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "4d81d8e2413006fc4fa3bc722628a08ebb5ba74c3ffd09413a2aaeb02e5ebed6",
+      "index": 137,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "44efa4d8c80f6d2d79dcfa8354893d064e94e7b7d33df3a4beb4eaf95bc46528",
+      "index": 138,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "abac57b825e77e4fcd4c4e7d6cdad6c56e308215789444a82d534cdd1392f6cf",
+      "index": 139,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "ea8928a46a16e0d803bdc7533dcfdbfeacbf0f1965a09549f9057a288ce7a2de",
+      "index": 140,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "7130eaf02d4e46d7ae69bf9a7bf04ff37862c308294b1219a90cf48d0c0b6821",
+      "index": 141,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "e636c40a3fef583969e7bd1a48d2ca4dd765bea6c62a6cafc4b9de0ce0b3b7b5",
+      "index": 142,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "934aa67b704c0397c4a8e331414fc3907206fd95accfe4104d01ab168d0163b2",
+      "index": 143,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "867a0943df1ba8bfa7e69c6653b3f91a91db609650730e5beefcdbe201a2ce37",
+      "index": 144,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "2ffe20c846de4a9e57d6aaa124dd43ab057a99eaf789513c5f5584e4f1591a8b",
+      "index": 145,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "487cf5b4c06a9e0eb84b445597733c01755e34294420f4ee71e04d2603ac8127",
+      "index": 146,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "57ea1834342f9193645454791b8ec99098bf4b3f6dd1f2a03db26ac3de767733",
+      "index": 147,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "30a7f7cbe03fa69c25390c98f81753d8bb807e87724d5eff600b0f0dbbce1011",
+      "index": 148,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "3f87be5c56119372e872831a710e66111d1e80926e1e148573ccb316e7f0b048",
+      "index": 149,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_antibiotic_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_antibiotic_dtn/demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_antibiotic_dtn:s4.0"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "demographic_tensor": 150
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "compute": {
+    "batch_retry_attempts": 3,
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 8.25,
+    "estimated_spot_cost_usd": 0.2805,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "sub_wave": "F2a_knots_antibiotic_dtn",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 150,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+}

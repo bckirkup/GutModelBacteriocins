@@ -132,7 +132,7 @@ def load_patch_table_v2_provenance(path: str | Path) -> dict[str, Any]:
     assert_no_quarantined_constants(raw, context=f"PatchTableV2({resolved.name})")
     data = json.loads(raw)
     if not isinstance(data, dict):
-        raise ValueError("PatchTableV2 artifact must be a JSON object")
+        raise TypeError("PatchTableV2 artifact must be a JSON object")
     if data.get("schema_version") != "2.0.0":
         raise ValueError(
             f"PatchTableV2 requires schema_version='2.0.0', got {data.get('schema_version')!r}"
@@ -172,7 +172,7 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
     assert_no_quarantined_constants(raw, context=f"TUnitArtifact({resolved.name})")
     data = json.loads(raw)
     if not isinstance(data, dict):
-        raise ValueError("T_unit_patch artifact must be a JSON object")
+        raise TypeError("T_unit_patch artifact must be a JSON object")
     status = str(data.get("t_unit_recalibration_status", ""))
     if status not in VALID_T_UNIT_CALIBRATED_STATUSES:
         raise ValueError(
@@ -184,7 +184,7 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
 
     t_block = data.get("t_unit_patch_mol_m3")
     if not isinstance(t_block, dict):
-        raise ValueError("T_unit_patch artifact missing t_unit_patch_mol_m3 object")
+        raise TypeError("T_unit_patch artifact missing t_unit_patch_mol_m3 object")
     median = float(t_block.get("median", math.nan))
     ci_low = float(t_block.get("ci95_low", math.nan))
     ci_high = float(t_block.get("ci95_high", math.nan))
@@ -196,12 +196,29 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
         raise ValueError(f"T_unit_patch bootstrap 95% CI ratio {ci_high / ci_low:.4f} exceeds 1.5")
 
     hetero_block = data.get("spatial_hetero_overlap")
+    raw_hetero_med: float | None = None
+    raw_hetero_lo: float | None = None
+    raw_hetero_hi: float | None = None
     if isinstance(hetero_block, dict) and hetero_block.get("median") is not None:
-        hetero_med = float(hetero_block["median"])
-        hetero_lo = float(hetero_block.get("ci95_low", max(0.05, hetero_med * 0.75)))
-        hetero_hi = float(hetero_block.get("ci95_high", min(1.0, hetero_med * 1.25)))
-    else:
-        hetero_med, hetero_lo, hetero_hi = 0.33, 0.25, 0.42
+        raw_hetero_med = float(hetero_block["median"])
+        raw_hetero_lo = float(hetero_block.get("ci95_low", math.nan))
+        raw_hetero_hi = float(hetero_block.get("ci95_high", math.nan))
+        for label, value in (
+            ("median", raw_hetero_med),
+            ("ci95_low", raw_hetero_lo),
+            ("ci95_high", raw_hetero_hi),
+        ):
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(f"spatial_hetero_overlap.{label} must be finite and >= 0")
+
+    # HETERO60 reports a ratio against the well-mixed F1c calibration, not a
+    # unit-interval mucosal overlap fraction.  In particular the adopted
+    # post-F1c artifact has median > 1 because unmixed boundary-layer
+    # co-localization increases exposure relative to the well-mixed reference.
+    # Preserve that raw ratio as provenance, but drive the C++ unit-interval
+    # PatchTableV2 control with the declared 0.33 prior/F2-derived mucosal
+    # overlap and its declared F3c sweep interval.
+    hetero_med, hetero_lo, hetero_hi = 0.33, 0.25, 0.42
 
     return {
         "path": str(resolved),
@@ -213,6 +230,9 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
         "spatial_hetero_overlap": hetero_med,
         "spatial_hetero_ci95_low": hetero_lo,
         "spatial_hetero_ci95_high": hetero_hi,
+        "raw_spatial_hetero_overlap_ratio": raw_hetero_med,
+        "raw_spatial_hetero_ci95_low_ratio": raw_hetero_lo,
+        "raw_spatial_hetero_ci95_high_ratio": raw_hetero_hi,
     }
 
 
@@ -223,7 +243,7 @@ def load_prophage_artifact(path: str | Path) -> dict[str, Any]:
     assert_no_quarantined_constants(raw, context=f"ProphageArtifact({resolved.name})")
     data = json.loads(raw)
     if not isinstance(data, dict):
-        raise ValueError("Prophage artifact must be a JSON object")
+        raise TypeError("Prophage artifact must be a JSON object")
     status = str(data.get("prophage_recalibration_status", ""))
     if status not in VALID_PROPHAGE_CALIBRATED_STATUSES:
         raise ValueError(
@@ -313,6 +333,9 @@ def build_calibration_provenance(
         spatial_hetero_overlap=tu["spatial_hetero_overlap"],
         spatial_hetero_ci95_low=tu["spatial_hetero_ci95_low"],
         spatial_hetero_ci95_high=tu["spatial_hetero_ci95_high"],
+        raw_spatial_hetero_overlap_ratio=tu["raw_spatial_hetero_overlap_ratio"],
+        raw_spatial_hetero_ci95_low_ratio=tu["raw_spatial_hetero_ci95_low_ratio"],
+        raw_spatial_hetero_ci95_high_ratio=tu["raw_spatial_hetero_ci95_high_ratio"],
         patch_knot_rel_se=MappingProxyType(pt["knot_rel_se"]),
         dry_run_fixture=False,
         production_status="CALIBRATED_POST_WAVE_F1_AND_F2",
@@ -392,6 +415,12 @@ def _provenance_summary_dict(provenance: CalibrationProvenance) -> dict[str, Any
         "prophage_artifact_path": provenance.prophage_artifact_path,
         "prophage_artifact_sha256": provenance.prophage_artifact_sha256,
         "spatial_hetero_overlap": provenance.spatial_hetero_overlap,
+        "spatial_hetero_ci95_low": provenance.spatial_hetero_ci95_low,
+        "spatial_hetero_ci95_high": provenance.spatial_hetero_ci95_high,
+        "spatial_hetero_overlap_source": provenance.spatial_hetero_overlap_source,
+        "raw_spatial_hetero_overlap_ratio": provenance.raw_spatial_hetero_overlap_ratio,
+        "raw_spatial_hetero_ci95_low_ratio": provenance.raw_spatial_hetero_ci95_low_ratio,
+        "raw_spatial_hetero_ci95_high_ratio": provenance.raw_spatial_hetero_ci95_high_ratio,
         "patch_knot_rel_se": dict(provenance.patch_knot_rel_se),
     }
 

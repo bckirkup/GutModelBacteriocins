@@ -1,0 +1,108 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.025298221281347035,
+      "mu_gross_per_s": 0.025298284894405193,
+      "shed_rate_per_s": 0.0253025974925059
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f3/prelaunch_cycle8/dry_run_validation_work/NOT_FOR_PRODUCTION_synthetic_patch_table_v2.json",
+    "patch_table_v2_sha256": "82909e5ab5ee5e0fa21b755fa18c9d5244c3291a17c785b6a00213e967a00235",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F2",
+    "prophage_artifact_path": null,
+    "prophage_artifact_sha256": null,
+    "prophage_inducible_hazard_per_s": 0.0,
+    "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "max_arms_per_sub_wave": 150,
+  "per_benchmark_cost_override_prohibited": true,
+  "production_status": "CALIBRATED_POST_WAVE_F1_AND_F2",
+  "ready_for_launch": false,
+  "schema_version": "wave_f3_manifest_index.v1",
+  "sub_waves": {
+    "F3a_primary_heldout": {
+      "benchmark_arm_counts": {
+        "COL-07": 6,
+        "HOST-ECO-01": 10,
+        "KIN-COL-10": 10,
+        "LONG-01": 20,
+        "LONG-07": 10,
+        "MUC-16S-05": 10,
+        "TR-12": 25
+      },
+      "estimated_cpu_hours": 10.315,
+      "launch_blockers": [
+        "prophage_recalibration_status='PENDING_POST_FIXPROPHAGE_RECALIBRATION' is pending post-Wave F0 calibration",
+        "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+      ],
+      "manifest_file": "manifest_f3a_primary_heldout.json",
+      "manifest_sha256": "8cbc6e2cb0b4418586c028b28c06852fb1fff1f6f7692b4826cfd1d6618cf321",
+      "ready_for_launch": false,
+      "total_arms": 91
+    },
+    "F3b_null_and_purge": {
+      "benchmark_arm_counts": {
+        "COL-07": 6,
+        "HOST-ECO-01": 10,
+        "KIN-COL-10": 10,
+        "LONG-01": 20,
+        "LONG-07": 10,
+        "MUC-16S-05": 10,
+        "PurgeProtocol": 40,
+        "TR-12": 25
+      },
+      "estimated_cpu_hours": 10.968,
+      "launch_blockers": [
+        "prophage_recalibration_status='PENDING_POST_FIXPROPHAGE_RECALIBRATION' is pending post-Wave F0 calibration",
+        "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+      ],
+      "manifest_file": "manifest_f3b_null_and_purge.json",
+      "manifest_sha256": "c9bcb8d498971a40cfaa993199cb5511cf187a29d43c685cb7daf3f296b5654a",
+      "ready_for_launch": false,
+      "total_arms": 131
+    },
+    "F3c_global_sensitivity": {
+      "benchmark_arm_counts": {
+        "GLOBAL-SENSITIVITY": 146
+      },
+      "estimated_cpu_hours": 13.981,
+      "launch_blockers": [
+        "prophage_recalibration_status='PENDING_POST_FIXPROPHAGE_RECALIBRATION' is pending post-Wave F0 calibration",
+        "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+      ],
+      "manifest_file": "manifest_f3c_global_sensitivity.json",
+      "manifest_sha256": "dfe462f8928cd5183344360314c4c18e8e524ff47e7a26d4887f992b07f2e95a",
+      "ready_for_launch": false,
+      "total_arms": 146
+    }
+  },
+  "total_arms": 368
+}
+

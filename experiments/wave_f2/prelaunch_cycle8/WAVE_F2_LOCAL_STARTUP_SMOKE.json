@@ -1,0 +1,101 @@
+{
+  "f2a": {
+    "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001",
+    "input_json": "f2a_startup.json",
+    "returncode": 0,
+    "stderr_file": "f2a_startup.stderr.txt",
+    "stdout_file": "f2a_startup.stdout.txt",
+    "termination_reason_code": 0,
+    "termination_time_s": 600.0,
+    "wall_time_s": 1.268
+  },
+  "f2b": {
+    "arm_id": "f2b_spat08_09_healthy_proximal_seed20262501",
+    "input_json": "f2b_startup.json",
+    "lean_snapshot_exists": true,
+    "ledger_closed": true,
+    "returncode": 0,
+    "stderr_file": "f2b_startup.stderr.txt",
+    "stdout_file": "f2b_startup.stdout.txt",
+    "termination_cause": "horizon_reached",
+    "wall_time_s": 2.273
+  },
+  "f2c": {
+    "cole2_producer": {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263001",
+      "colicin_enabled": true,
+      "cum_colicin_kills": 6.820492638394125e-05,
+      "cum_sos_lyses": 0.23317833161015045,
+      "f_producer_initial": 0.5,
+      "initial_strains": [
+        {
+          "count": 10,
+          "name": "ColE2_producer",
+          "plasmids": [
+            "ColE2"
+          ],
+          "type": 1
+        },
+        {
+          "count": 10,
+          "name": "sensitive",
+          "plasmids": [],
+          "type": 2
+        }
+      ],
+      "input_json": "f2c_cole2_producer.json",
+      "max_ledger_rel_err": 1.4210854715202004e-16,
+      "returncode": 0,
+      "stderr_file": "f2c_cole2_producer.stderr.txt",
+      "stdout_file": "f2c_cole2_producer.stdout.txt",
+      "wall_time_s": 0.668
+    },
+    "initial_strains_identical": true,
+    "kill_null": {
+      "arm_id": "f2c_b4v2_kill_null_seed20263001",
+      "colicin_enabled": false,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 0.23317833159071846,
+      "f_producer_initial": 0.5,
+      "initial_strains": [
+        {
+          "count": 10,
+          "name": "ColE2_producer",
+          "plasmids": [
+            "ColE2"
+          ],
+          "type": 1
+        },
+        {
+          "count": 10,
+          "name": "sensitive",
+          "plasmids": [],
+          "type": 2
+        }
+      ],
+      "input_json": "f2c_kill_null.json",
+      "max_ledger_rel_err": 7.020536856960396e-16,
+      "returncode": 0,
+      "stderr_file": "f2c_kill_null.stderr.txt",
+      "stdout_file": "f2c_kill_null.stdout.txt",
+      "wall_time_s": 0.669
+    }
+  },
+  "failures": [],
+  "image": {
+    "exact_digest_present": true,
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "repo_digests": [
+      "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+    ]
+  },
+  "passed": true,
+  "schema": "wave_f2_local_startup_smoke.v1",
+  "smoke_scope": {
+    "f2c_n_patches": 4,
+    "fast_truncated_horizon_s": 600.0,
+    "local_hwloc_topology_xml_workaround": true,
+    "production_patch_table_v2_path": "data/patch_table_v2_locked.json",
+    "test_only_reference_patch_table": true
+  }
+}

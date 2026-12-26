@@ -29,6 +29,7 @@ from wave_f2 import (
     OFF_SANDBOX_CZI_PSF_SCOPE,
     WAVE_F2_SUB_WAVES,
     WAVE_F2B_SUB_WAVE,
+    WAVE_F2C_SUB_WAVE,
 )
 from wave_f2.configs import (
     TUnitPatchInjection,
@@ -38,6 +39,7 @@ from wave_f2.configs import (
     build_wave_f2_sub_wave,
     load_ptv2_campaign_module,
     resolve_bio_dt,
+    validate_f2c_pure_tabulated_config,
 )
 
 MANIFEST_SCHEMA_VERSION = "wave_f2_batch_manifest.v1"
@@ -48,6 +50,9 @@ CPU_SPOT_QUEUE = "gutibm-cpu-spot"
 CPU_SPOT_INSTANCE_TYPE = "c6i.large"
 CPU_SPOT_VCPUS = 2
 CPU_SPOT_MEMORY_MB = 3500
+CPU_SPOT_JOB_DEFINITION = "gutibm-stage0-cpu-5cef4d36:2"
+BATCH_RETRY_ATTEMPTS = 3
+SPOT_FALLBACK_USD_PER_INSTANCE_HOUR = 0.034
 ESTIMATED_HOURS_PER_24H_ARM = 0.055  # conservative Layer-1/2 CPU-Spot upper bound
 
 ESCALATION_SUB_WAVE_RE = re.compile(r"^F2a_escalation_batch_[0-9]{2,}$")
@@ -183,7 +188,12 @@ def _assemble_manifest_from_arms(
 
     for index, arm in enumerate(arms):
         assert_strict_cpp_config_keys(arm.config, context=f"Wave F2 {sub_wave} {arm.arm_id}")
-        validate_campaign_numerics(arm.config, f"Wave F2 {sub_wave} {arm.arm_id}")
+        if sub_wave == WAVE_F2C_SUB_WAVE:
+            validate_f2c_pure_tabulated_config(
+                arm.config, context=f"Wave F2 {sub_wave} {arm.arm_id}"
+            )
+        else:
+            validate_campaign_numerics(arm.config, f"Wave F2 {sub_wave} {arm.arm_id}")
         assert_no_deprecated_mucus_accessibility(arm.config, context=arm.arm_id)
         serialized = dumps_strict_json(arm.config)
         assert_no_quarantined_constants(serialized, context=arm.arm_id)
@@ -227,10 +237,18 @@ def _assemble_manifest_from_arms(
         "t_unit_patch_provenance": t_unit_prov,
         "compute": {
             "job_queue": CPU_SPOT_QUEUE,
+            "job_definition": CPU_SPOT_JOB_DEFINITION,
             "instance_type": CPU_SPOT_INSTANCE_TYPE,
             "vcpus": CPU_SPOT_VCPUS,
             "memory_mb": CPU_SPOT_MEMORY_MB,
+            "batch_retry_attempts": BATCH_RETRY_ATTEMPTS,
+            "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
             "estimated_cpu_hours": _estimate_cpu_hours(arms, dt_s),
+            "spot_cost_fallback_usd_per_instance_hour": SPOT_FALLBACK_USD_PER_INSTANCE_HOUR,
+            "estimated_spot_cost_usd": round(
+                _estimate_cpu_hours(arms, dt_s) * SPOT_FALLBACK_USD_PER_INSTANCE_HOUR,
+                6,
+            ),
         },
         "ecr_image": ecr_record,
         "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),

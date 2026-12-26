@@ -1,0 +1,26 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "ecr_verification": {
+    "all_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "repository": "gutibm"
+  },
+  "estimated_gpu_hours": 29.428,
+  "passed": true,
+  "pending_wave_f0_lock": false,
+  "stage": "F4a",
+  "statistical_tier": "EXPLORATORY_TIER1",
+  "sub_wave": "F4a",
+  "total_arms": 100
+}

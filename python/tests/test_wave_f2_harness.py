@@ -241,21 +241,44 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
         for a in col_arms
     )
 
-    # Verify F2c paired structure: 20 producer + 20 kill_null (BtuB == 0)
+    # Verify F2c paired structure: 20 producer + 20 clean kill_null arms.
+    # The pure-tabulated kill-null ablates only the reduced Layer-2 colicin
+    # kernel while leaving both initial strain definitions unchanged.
     f2c_arms = build_wave_f2_sub_wave(WAVE_F2C_SUB_WAVE, t_unit_injection=injection)
     prods = [a for a in f2c_arms if a.treatment == "cole2_producer"]
     nulls = [a for a in f2c_arms if a.treatment == "kill_null"]
     assert len(prods) == 20
     assert len(nulls) == 20
     assert {a.seed for a in prods} == {a.seed for a in nulls}
+    assert all(
+        a.config["initial_strains"] == prods[0].config["initial_strains"]
+        for a in f2c_arms
+    )
+    forbidden_dead_keys = {
+        "qssa.drift_envelope_policy",
+        "qssa.fmm_near_cutoff",
+        "b12.initial_conc",
+        "receptor.btuB_competitor_conc",
+        "receptor.btub_competitor_conc",
+        "oxygen.preset",
+        "kill_rate_colicin",
+    }
+    for arm in f2c_arms:
+        assert forbidden_dead_keys.isdisjoint(arm.config)
+        assert not any(k.startswith("metabolism.") for k in arm.config)
+        assert "audit" not in arm.config["layer2"]
     for arm in nulls:
-        sens = arm.config["initial_strains"][1]
-        assert sens["receptors"] == {"BtuB": 0.0}
+        assert "receptors" not in arm.config["initial_strains"][1]
+        assert arm.config["layer2"]["colicin_enabled"] is False
+        assert arm.metadata["clean_kill_null_method"] == (
+            "layer2_colicin_disabled_btub_expression_preserved_pure_tabulated"
+        )
         assert (
             arm.config["_wave_f2_layer2_spec"]["microcolony_coupling_mode"]
             == "sparse_microcolony_occupancy"
         )
         assert arm.config["layer2"]["t_unit_patch_mol_m3"] == pytest.approx(2.45e-9)
+    assert all(arm.config["layer2"]["colicin_enabled"] is True for arm in prods)
 
 
 def test_t_unit_patch_post_wave_f1_strict_injection(tmp_path: Path) -> None:

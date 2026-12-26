@@ -1,0 +1,21 @@
+GutIBM initialized:
+  Domain: 75x75x15 cells (84375 total)
+  MPI ranks: 1
+  Slab [0, 0.0003) m
+  Local agents: 40  Global agents: 40
+  Global density: 7.40741e+06 cells/mL
+  Chemical species: 12
+  Chemistry species subset: full
+  Bio dt: 60 s
+  Adaptive dt: OFF
+  Total time: 600 s
+  GPU: OFF (gpu_enabled=false, device_id=-1)
+Heartbeat step=1  t=60s  wall_elapsed_s=0.0554111
+Step 1  t=60s  dt=60s  global_agents=32  density_cells_per_mL=5.93e+06  local_agents=32  mu_avg=3.92e-05  pct=10  rate=1083  eta_s=0
+
+Simulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10
+  Final global agents: 30
+  Final global density: 6e+06 cells/mL
+  Steps taken: 10
+  Resident retention: 1e+02%
+  Dominant lineage: 32

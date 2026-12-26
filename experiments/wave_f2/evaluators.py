@@ -58,7 +58,10 @@ from wave_f2 import (
     WAVE_F2B_SUB_WAVE,
     WAVE_F2C_SUB_WAVE,
 )
-from wave_f2.configs import assert_strict_cpp_config_keys
+from wave_f2.configs import (
+    assert_strict_cpp_config_keys,
+    validate_f2c_pure_tabulated_config,
+)
 from wave_f2.manifests import (
     ESCALATION_SUB_WAVE_RE,
     assert_no_deprecated_mucus_accessibility,
@@ -401,13 +404,18 @@ def validate_f2_prelaunch(
             cfg = json.loads(raw_text)
             assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {sub_wave} {arm_id}")
             assert_no_deprecated_mucus_accessibility(cfg, context=arm_id)
-            validate_campaign_numerics(cfg, f"Wave F2 {sub_wave} {arm_id}")
-            preset = cfg.get("oxygen.preset")
-            if preset not in STAGE0_DTN_OXYGEN_REGIMES:
-                raise ValueError(
-                    f"Manifest {sub_wave} {arm_id}: oxygen.preset={preset!r} is not one of "
-                    f"Stage-0 DtN regimes {STAGE0_DTN_OXYGEN_REGIMES}"
+            if sub_wave == WAVE_F2C_SUB_WAVE:
+                validate_f2c_pure_tabulated_config(
+                    cfg, context=f"Wave F2 {sub_wave} {arm_id}"
                 )
+            else:
+                validate_campaign_numerics(cfg, f"Wave F2 {sub_wave} {arm_id}")
+                preset = cfg.get("oxygen.preset")
+                if preset not in STAGE0_DTN_OXYGEN_REGIMES:
+                    raise ValueError(
+                        f"Manifest {sub_wave} {arm_id}: oxygen.preset={preset!r} is not one of "
+                        f"Stage-0 DtN regimes {STAGE0_DTN_OXYGEN_REGIMES}"
+                    )
             if cfg.get("_oxygen_preset_hash") != CANONICAL_OXYGEN_PRESET_HASH:
                 raise ValueError(
                     f"Manifest {sub_wave} {arm_id}: config _oxygen_preset_hash mismatch"

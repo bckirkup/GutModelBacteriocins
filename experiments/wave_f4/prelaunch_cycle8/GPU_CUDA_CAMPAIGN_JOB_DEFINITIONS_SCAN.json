@@ -1,0 +1,156 @@
+[
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 16,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:f10a493f6b7547e576b842fc2a9a03b47dae2db0473096167dcd3510f570deeb",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 15,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:0741f68d40ab9a9971ef4c96e46f3766f63709c246be403e72eb42b4d9c2e1db",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 14,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:fafc77ee802882bee6e47321515057aed20c0326d622bfb287862ef15304f748",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 12,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:fafc77ee802882bee6e47321515057aed20c0326d622bfb287862ef15304f748",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 11,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:bb9bc096364ff5d0b019e766ba14bebaa653675ac238184020a93f65b87f3509",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 10,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:bb9bc096364ff5d0b019e766ba14bebaa653675ac238184020a93f65b87f3509",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 9,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:348f1b5d2b6ba045686a6f14799aa2f1f8a8ba8a8b663a03568e3cbe834ac490",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 8,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:786576980ca74d836a4cf006c66a65cfd33fa6d8f7311fdf77cc77384020d9d8",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 7,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:24a08caa2ad31040229c2d31ba9c5b279d61a100732660a51534bc15249c842d",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 6,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:f10b2a63b2ea26e5912f46f5561bbd4d807adc8b687d933b6313c3b7ef4a94e5",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 4,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c3199c3f9825b263b8c172687596e9a9333a0c01ba147b4f866c4c4751c0ea12",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 3,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:88eab769ec95434d9c1867e436eb19cc108e1e9943bb5cbacddedb9382ce72da",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 2,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:28cd3bdf776a7992c2fbb74d551764119513113002f587e90f6419aac6501ab9",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    },
+    {
+        "name": "gutibm-cuda-campaign",
+        "revision": 1,
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:cuda",
+        "resourceRequirements": [
+            {
+                "value": "1",
+                "type": "GPU"
+            }
+        ]
+    }
+]

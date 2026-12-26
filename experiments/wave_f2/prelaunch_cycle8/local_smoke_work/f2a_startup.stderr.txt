@@ -1,0 +1,2 @@
+Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version
+NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.0589256 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md

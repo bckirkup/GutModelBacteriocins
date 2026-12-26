@@ -1,0 +1,2750 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "58f694a147301a6419d18da4371df898e81a493695194ce367c13ca40410fb57",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "47bf22eefe340acbb54d50c7c858e4c6e61cb0a98993f00dd3207f811d4df1fc",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "7bc57d506c7f04c48dc3282439b62e1cfaae40b3cbfc79cebb4f78f2ed135862",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "84ec4cee8a690b5e10b33806724a1356f4286944fc37a153618568c7ba7d98ff",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "990df1504c97aa697f3fe872f47dc035f0c31b895590c76ce55b334585a693e0",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "54622ea1cb5f1c121ee2faeb67f23a3f176b26113c692fdf768b5a933b49d0f8",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "e2775bcbd7ab062d98b9931acf4637c98c0bcfae41d454904accf8fe9d032daa",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "a360e82592bf1743a6c0621f3afda2b6becfa4cd43dcc4cf150abca63cb1c5bb",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "242862dc4e7f568c1a7155a9a14b80dc09e658016d69ae6a4501073ae5dcdb46",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "82cb001602f7ee65715024556bba765a0def2c070040934df66d750385dabb4d",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "b2c537928dae11966ebddfee273eb1a53b6f5677dbfc9f590e3d1a419f564f13",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "a9e7ea188d3403cb47ed4cebfc4cadda89660e506010e14ccd801555e0cf22cc",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "329c4675d54cc9aabf750769a67e6db732e64ce1cbe2c13f29e3d2578a86e2e5",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "cd8c0e8065ee4f241164a38ab32d51f87789a388b45486471f7aa8472fb9ff78",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "aaa1fc4d19e959963c8ca43ba503e65185b39a0f03381a48a180d83de613dc70",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "fd97e182347dff103b7a2a4b8c681e5e4396902e935606e5f876712de7883da2",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "cc85be0afaa592b744a1fc35b348b78b689f6e2a6dab73cab120dc49483560c1",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "5dfec64b3a218310536724a48f1adce60411fc793f158584332099d734a6ace6",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "2a482e9c6eb169d1105693ae48b742c76db6edd301deacf5f8881a16a308bb08",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "def32bbcfe7dcdeec1dc64800bd077aec60aaa9ce6b675520388bafc78a26134",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "f862bb1f0bf2996f720985c60a4a1be4e18812fa81b7e3ab506fc422b90d9896",
+      "index": 20,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "257402b4d890796df433ba5753e79438d5dbdf432b10702d5b3a8536bbb68476",
+      "index": 21,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "6e5bfded21f7ee541a096add8444205c2a4db54ebd59c366833b2ae680b93eed",
+      "index": 22,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "b964f45d163e5f383408ef8f71a0ac8690c9fec61d7c39685e0f7bfa971e4b90",
+      "index": 23,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "4c2f7404745b3d7939b9e1426503d87118f04499902d53137be26811bc5eae8f",
+      "index": 24,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "15b3ac99e61c6afcaa918814cd9d8687a5915fcd8475e0559cbddb12fcc9b557",
+      "index": 25,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "cac79996b13cde836c6817f7a7719a17c0756268d13b96e91a9699462e9b946f",
+      "index": 26,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "3a3dfcc32a6189357b26b4a3e8bde7cd85e000df265f2bb135e83d649cf88ccc",
+      "index": 27,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "778fe09ae7e2bc5871d9f915476d047a577ad6645da454ebd73c1561f27de945",
+      "index": 28,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "3ce9d00e1abf77669ec67ab735dd281d86b34cd4dca0ad48a330ce1fbf2fa743",
+      "index": 29,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "d490904fa61d002319c45444966508e1b4414954dd89aac503df4202257c8133",
+      "index": 30,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "6dbd6f2ba21250199d8aae3386a7036b948d597ce7aab841f5225dc903e9d87f",
+      "index": 31,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "581ff0bee8ab6d04e44f074ee1337e7e9a5c652275bcaacd413eb61b9bf52c37",
+      "index": 32,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "bba0c6fbbbff38eb88c1bfea07938a215cbe1253b8527cfe5f4f67e47348fce2",
+      "index": 33,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "ff55316f3b97a233a7ccd84bf42f7ca5f47c36c68d7a2f9563f07adf2b62d8eb",
+      "index": 34,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "a399e0ddecf3214e8f1f79c0d266d546f958a895afa50cbabfb689c9f8c360ac",
+      "index": 35,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "d30c5cf1c86bd54602d38e69a254356a8ccddba9c02603e4bfd785729b1e2f21",
+      "index": 36,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "6f2d4f94f71f331f2b9f954b9dcd5b37222edc5b882fc2d2480f56c9672246c2",
+      "index": 37,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "6e28f40c06350832f341db4b707e4529fd84169eeefbdd017eabd8fd766b02a6",
+      "index": 38,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "f83fb59ca3fe8736d7890842b9754956c141b819e5bf20aa1f7bca6479366eb2",
+      "index": 39,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "b625fa63b4088620e40973f5b2a1c51aa097fe0880a2becba8c153cb236fbe60",
+      "index": 40,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "d84d1bb76cae1e8259027fa67f5b0c72ace6bccec9cf9a7f1ed3119ac53a7dc1",
+      "index": 41,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "cecbb7bee43877b7f76f8e9ef0320dcbf578573ce847140d881012ca87afe376",
+      "index": 42,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "bd632b79978258652414b125bf3a599a83ab1d7cd5c80e29bdc733c801c7c3ab",
+      "index": 43,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "bf87c2c23bf354130da19a3e84e3cdfb4a3bf69dab4cf79516a7f1426e07b1de",
+      "index": 44,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "449e64fbc277c55a586a044ef0381b1836d53135e2b8710191276e8f2f8d02de",
+      "index": 45,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "d3ddc72db50176e2d21e9c3fe3c6e062aeace466a56413ccc362bee650bdc4bc",
+      "index": 46,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "2320ecfd8c46534bc153e3fcfbfa66cdf061f0c3619154ad6aa9b83ee66771e9",
+      "index": 47,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "dc80aa0e389ab937ed2afe145cd47b088733066244b32d561bfb573796cd7854",
+      "index": 48,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "bdb7cec478bdaa44b91ac53970f23f917e8e2ce921117aa8cf89cc6c9220806e",
+      "index": 49,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "0b6448cadc7852fd9db22ccbcfbafe5eee74661d2354885873f9e293acfa2b61",
+      "index": 50,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "720e07db39068be1f14bcbf2d7493501534385d18961eac6353414333179c5b2",
+      "index": 51,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "6ffd3cd004e36d757459cebdb67cc1a2b244cadd45423d26f89d38350916615b",
+      "index": 52,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "be0c5c707723b344f5e08470c46db31d0cab17c95d9dda8ef3cb3136739e5e01",
+      "index": 53,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "061c55a1a5dbb25129e09a2a9ea2c76f471a5bd3b6aeba5fd535fd48c3225caf",
+      "index": 54,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "8c2e5628e1b8781252972648eb0374b56226ec046dd0d98dd82bb3df2de0e3a8",
+      "index": 55,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "1b346748b4dd407961f47551da4bb2f163efd17641eaa95327e7bc65768f1e33",
+      "index": 56,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "c2d92bf9f587a33ce76db7e8cbc8a61d7617ea6f4880745d3b49a9609debd20d",
+      "index": 57,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "4e218d81c143a00875559f35cfe799a146812fd8c7447b8fe31ab0d082d24554",
+      "index": 58,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "f427ac0b0e9add03b7417ed068e259296c94603b0ef8d055e98dbe97cfa56933",
+      "index": 59,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "74ef96c9073f7172f5ebe6478f879a51a82c8829ba24646e39d89824f1372b22",
+      "index": 60,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "8eec5c3b9200a909081fc12db97d0b321716a953178a695198015d7f9e41c9c6",
+      "index": 61,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "94e89f80d092b0d427e174b7e484755a1cf2a4c73728749c09dec21572bcc30d",
+      "index": 62,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "f07f052d7cf225162cf52e4038c9fb80a020f03fde56fbac0666833066d1944d",
+      "index": 63,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "075f43c4b8194e0ee1b963f9a3e1ad5574738e4c9c143b4e624ed61e34725271",
+      "index": 64,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "996d5faef41cd1863d773cddb00040681484887c5012f8d715fc6902cd4003c6",
+      "index": 65,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "33fa3726e1985899606c7973d0b07c9e2ce5c1f1d83591a0bad9d9eef6bd12c8",
+      "index": 66,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "e70afc0a4a5d9b65d044262a4b54a33ba79b7a4f40d752db21debb03f08b3eaf",
+      "index": 67,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "2d4b6cf5078f8dacd5bd890cc21e27d1eb68f664404ed4cedc9de0660bb304c0",
+      "index": 68,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "44dc0abb22a95e2ee9005b28c05f3c0ecac59c1e396664541c9c86d83b1cc860",
+      "index": 69,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "930636019fd7d14129ef967698f7f818c138ba55d9d33d273fed4485216062aa",
+      "index": 70,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "0322249a620606d6dcd62b4f41a9f8117289310d95ebc1a9f74ec2f7f3dc564f",
+      "index": 71,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "98430723873fcce2be4b3f8a31e584db9b5bcfd52b019ac1a8c0a76c41f12c4c",
+      "index": 72,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "e281c247b8b19a2e0a97d8616baafad7b67e2a8cc054188f6550de39e7f988aa",
+      "index": 73,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "276e25583a719e37d5ef44efe54f07ea8fa9571a1d17ee1f5a487c0cc92600c6",
+      "index": 74,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "2aae8f6709ea37110449318beafe79624b628b614fec0e7f472a30a68161c0e6",
+      "index": 75,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "8828722407899e6100f806faf529b5d6f724f5a11bfd9b2a5f632ce7338d4087",
+      "index": 76,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "878128b9b30b059975fb9b14debb4dcb56f6b6c71a2949e37b10d4a8038d7f0f",
+      "index": 77,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "9a9499d7147ba15fc665440e51c68b4e4ec048a939b1d7ec68eec6a1717b24e3",
+      "index": 78,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "7039e208d2e3da2e74d0368a09fb3b0c7a914ab47e634b54e06aa9ed26e98c05",
+      "index": 79,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "1e5bdb7d5673a6ede05b3081e22fd7178822460bdef7e5635b4524c2d90c2c84",
+      "index": 80,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "3e62f61e88f88df424c41bb78b54dd441bf122d18db6270bb91e19d2c7736abf",
+      "index": 81,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "32155301624b3769e160a0004b4ad6140e88cc7337b0e73671156f7b53b207c6",
+      "index": 82,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "ff0d4e955bb3961e4c98647722ea51dbd4cfe3a8b361d510e1a4f5b60d65e85a",
+      "index": 83,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "7cfbbbeafd5d6c6d67f7036b4cb71c3f4b0ce4cc43c0d2eb4ab30a0ca320a6a6",
+      "index": 84,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "c338761eee83b0346f1ea1e46370238a6234c923c98362dd605a664cbe61cfaa",
+      "index": 85,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "2ac079dd461929d6948116aecf859bec7d03a04b21351f454ef22bf14898c815",
+      "index": 86,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "06ef5501350472d3181825954f0a275df07b3f9f485242328fe07486fa42c7dc",
+      "index": 87,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "745d032a76368b8a675953bc63ed3017579ac928ba33751f0a40e78bc2c56875",
+      "index": 88,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "64858a6154801c5981cb899f6ec6029a3b7a69a0ba80c914536da5d43055c25c",
+      "index": 89,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "010e0716dd9cb397bff6c2a7f7de76d8c61a42fa01643076e2f67f88cdee0abb",
+      "index": 90,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "1f5adbd0db4ae45068c0870b6bb5d31c30d8d1eca097fdb0ae46b61432c557ff",
+      "index": 91,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "2ccc7254d6989e07cf8de01410b2858833b4d5de57255ab00c24a73e66cab444",
+      "index": 92,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "c43f0a6082a3030a57f15a4ce7a262a8fb6144b4227f257909390eaebfa84718",
+      "index": 93,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "230e2ac23ee637a3d5b9b43ceb5ed6ce268d42f822b4fb6cf824222d8311c157",
+      "index": 94,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "784cb8c859e8a9c983ccb55d66c760c4f61d38f0cc7e490e5fb237e834349cb6",
+      "index": 95,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "e03fedced4c86cd5a98b6452a9968e2fbd3000476a2e4a57be613be5459ae5d0",
+      "index": 96,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "0c0d5db50c7a4c3575e2dcfd371e951ee7be51cd37d9fbe07372b5a4b3439ab3",
+      "index": 97,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "ce1a1f65d3b9e45c8aeb5172fa3c157e7e351d0668a3e52e1405d940ad1755c4",
+      "index": 98,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "55d72ffd67b59a1a1a21b6f81ed2e95811cbbfa1d7147f3ff0692d312926219c",
+      "index": 99,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "4d4b461a62e02487914910067b86cbb6b0338f50442ddf8aff93c1bef2e5cd38",
+      "index": 100,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "cc4403520e5ab8f8c967f3311b4e56e67d41071a194f3e78aaf9257b8e492533",
+      "index": 101,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "3a573867394929bc22adef373ff473f305410c5b69c32973cade7d43f9cc4d05",
+      "index": 102,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "5f23d851d6209d259abc09eb1ef61c9f9ed2620f55b9b2a01049b6f8efa5c565",
+      "index": 103,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "41b3d99ed05d68b6b13184c5c3b11e5d4e9a0238e9d63da6d068f90ee03f7d31",
+      "index": 104,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "49d8ef3dd456a8ed6d77dcbbb51149ea64910531e025fd23336523db616cc69f",
+      "index": 105,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "450a51c41462fbebe87c3d15ca8e34c2324637a3d09d2d41399f924d67e9725e",
+      "index": 106,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "74c31d95ea71d5889c709a727f8fa322f41711fab464fb73359b6f55a4eedca3",
+      "index": 107,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "5094588d9d83b37ae379573f3cc13cd1e6944ba10477c22f38a0235fac644109",
+      "index": 108,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "7b96873f3324fac23dd479e94946e71751031b8d1dc20daaa77c4c43b708f084",
+      "index": 109,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "e690178afcb10eb716560538af7f09c061d666ad01ccee904a6b096786d8ce6f",
+      "index": 110,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "8361ac2f6d93ec756d59221b2c2d0d0a747399ea29ac20d4b639ac509bf7be7b",
+      "index": 111,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "201a9e41009631ac8a3f039e1c6ad2dc4a319af45a43ee9b71ac709d712ba56e",
+      "index": 112,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "ed409c92fa111ee96237e56bc1a6521f79f066023b184b060c8615ef2d5a9ab0",
+      "index": 113,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "a8d7c6612a8f05e3e8e02fe223ab9f2433dee09dcec6c74b8643879dc22d9cff",
+      "index": 114,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "5f843dc25e3c37bfa5040e0edd263f7dd856d50e54a88763cb57ce1cc6b1fd75",
+      "index": 115,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "5255d42a3dab7a6b7fcb086c06bc26705b0c3daf9305b848fca3a247e3d3c8ed",
+      "index": 116,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "179419cd454aa39afe8cdc7f4601c3075dc4dff2b627850f392e37dc29871c7e",
+      "index": 117,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "557b2b5fd697374beec762390d654c192b51a44c4b82ffcf0addc314af9dc0b8",
+      "index": 118,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "783236a631779a734efb1f671398cb971ddb4b93a525f6c89b5d7729b15eac9b",
+      "index": 119,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "513cc21bf6a5f822077dd1eae580111c750f31506404c6b6c7c64eb0b6645806",
+      "index": 120,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "c361d46a0c98a95d48b0d0af323bdfc8a47d8cff356bb884f6d5e1ac941f7080",
+      "index": 121,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "b16a1bfbaf30930e00f0423147da63985449cdc330410d257070bc599a7af30d",
+      "index": 122,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "af0128ec1239f5aead0f606004ad873221ccfea9d105ab89ae345f32e22addb9",
+      "index": 123,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "4c0c736c262158a7be335a844933b812e7e91721f917f95a7aa76f4eaab19251",
+      "index": 124,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "1645087273472155a5c91d90fc0119b227a3c0992804e506d8a6f8b69dc988bc",
+      "index": 125,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "af5da32a8c934e9b051198a31414180b753157b9b627d23134cd8168f21c6dd9",
+      "index": 126,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "4e71a2ebed150a19b6e656504e6fc7f86de0a52c9fc23f84df704a2899c40735",
+      "index": 127,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "99184d3fb06149de832561323f8066071544ae05561197f83b5a9d37792071dd",
+      "index": 128,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "6f0b930856b5623cdf7f44438332c00db6c9e21573dc1d39368a587d6af70276",
+      "index": 129,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "1832171bd51f058da0422117d0644b0be2e818455a0f79547cfc0bc7e53dfe2d",
+      "index": 130,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "14e740f6f03220c8c9c9d6809a168deb0a64db8e4893f4b23114b507541930ae",
+      "index": 131,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "810f169079c3b5f0ac6a9f20032de9b0675b124a967bfff94b79b530c429e983",
+      "index": 132,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "329e0459c7bcb1b2211cb0c96e636c401a6146b2ba8bfdffb3f53548822ab771",
+      "index": 133,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "7b3c7d862353fd3e8d546aca6ba8ea35cc6685879745b198be90179e80dd66eb",
+      "index": 134,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "1939ee97c17830ca9ef3cffed8fc73a01c4acedbb2c902ae6947f07ef6f2fb79",
+      "index": 135,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "86f4c7731164af7fb22760266e159a22e185faaf22872258f3b8bbc26de0a593",
+      "index": 136,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "8ebe64045d9a019fa730775c777db075825a0ff418adf464ec7023b207605561",
+      "index": 137,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "8fe6dd03fd840b5b553144c0d2e0a589650c8dda360e7ca6ed361fb251537148",
+      "index": 138,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "1ba3f260888db7a3db5257f1b11fc6145a390f2b77c199c240431032a1121faf",
+      "index": 139,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "6b2891cb6f3131a69500b5b27ef90598ba2118c5df679fe43e2d30d8c4c6f484",
+      "index": 140,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "2408e6a29f4a29c00574500ba3c86b842717e79cb8403a3f31170f32ac2b42b4",
+      "index": 141,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "9d096a753adc022ada4b5abe66e96b8f0eb57ce6f1da888d95df69af791551f7",
+      "index": 142,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "fdfa04e62cd712d40ae3cc41dc234e7a678d547817d47e8608d01cd4c79d9786",
+      "index": 143,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "6ab0a6454387a949e7451cbb61d91095dc4df2915f67fcc4bd9567fa9dc735c3",
+      "index": 144,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "f367130858842fef3fe499e74bacfe9993eebfaef85c6883ace239e5b9be3024",
+      "index": 145,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "e7b603ccd832c0f320b6340c21a9c3ca15d2d4c840524879e269a4bb321bceac",
+      "index": 146,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "3149c003eb733ed10c96572c55881b6c52cee4d0966246ccb0f7b5946c423628",
+      "index": 147,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "1dcc384627ba0f521e2970978db9003e6a991e801b366d9df31cd0319f0ed093",
+      "index": 148,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "499db43862fe7b3c8d40510792883a820be7ba4f2934bd84f90d25556b098ab9",
+      "index": 149,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_healthy_dtn/demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_healthy_dtn:s4.0"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "demographic_tensor": 150
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "compute": {
+    "batch_retry_attempts": 3,
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 8.25,
+    "estimated_spot_cost_usd": 0.2805,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "sub_wave": "F2a_knots_healthy_dtn",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 150,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+}

@@ -1,0 +1,46 @@
+{
+  "command": "PYTHONPATH=experiments:python python/.venv311/bin/python experiments/wave_f3/orchestrate.py generate-manifests --output-dir <work>/generated --patch-table-v2 <work>/NOT_FOR_PRODUCTION_synthetic_patch_table_v2.json --t-unit-artifact experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json --bio-dt-s 60.0 --skip-aws",
+  "generation": {
+    "returncode": 0,
+    "sub_waves": {
+      "F3a_primary_heldout": {
+        "manifest_sha256": "8cbc6e2cb0b4418586c028b28c06852fb1fff1f6f7692b4826cfd1d6618cf321",
+        "total_arms": 91
+      },
+      "F3b_null_and_purge": {
+        "manifest_sha256": "c9bcb8d498971a40cfaa993199cb5511cf187a29d43c685cb7daf3f296b5654a",
+        "total_arms": 131
+      },
+      "F3c_global_sensitivity": {
+        "manifest_sha256": "dfe462f8928cd5183344360314c4c18e8e524ff47e7a26d4887f992b07f2e95a",
+        "total_arms": 146
+      }
+    },
+    "total_arms": 368
+  },
+  "passed": true,
+  "schema": "wave_f3_t_unit_ingestion_verification.v1",
+  "scope": "dry-run manifest generation only; synthetic PatchTableV2 is a schema-valid nonproduction stand-in because no calibrated production PatchTableV2 exists yet; no AWS jobs submitted",
+  "spatial_overlap_ingestion": {
+    "first_f3c_lhs_spatial_hetero_overlap": 0.3021134366434515,
+    "raw_hetero60_ratio_ci95": [
+      1.0821814680112778,
+      1.4727940820718168
+    ],
+    "raw_hetero60_ratio_median": 1.393456305802311,
+    "source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "unit_interval_ci95": [
+      0.25,
+      0.42
+    ],
+    "unit_interval_mucosal_overlap_nominal": 0.33
+  },
+  "synthetic_patch_table_sha256": "82909e5ab5ee5e0fa21b755fa18c9d5244c3291a17c785b6a00213e967a00235",
+  "t_unit_artifact": {
+    "path": "experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_median_mol_m3": 1.4370106621732902e-08
+  }
+}
