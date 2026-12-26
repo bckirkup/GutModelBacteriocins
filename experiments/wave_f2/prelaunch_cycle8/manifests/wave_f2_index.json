@@ -1,0 +1,80 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_manifest_index.v1",
+  "sub_waves": {
+    "F2a_knots_anoxic": {
+      "block_arm_counts": {
+        "demographic_tensor": 150
+      },
+      "estimated_cpu_hours": 8.25,
+      "manifest_file": "manifest_f2a_knots_anoxic.json",
+      "manifest_sha256": "d6714032f0fbf11b54fad4f7fea353e8126ba2c6b6bade64da5140b93a2d5cb4",
+      "total_arms": 150
+    },
+    "F2a_knots_antibiotic_dtn": {
+      "block_arm_counts": {
+        "demographic_tensor": 150
+      },
+      "estimated_cpu_hours": 8.25,
+      "manifest_file": "manifest_f2a_knots_antibiotic_dtn.json",
+      "manifest_sha256": "f207d53ce77f4e184f1c1cf4775566097d4033996e65523bf844f706a3509b7a",
+      "total_arms": 150
+    },
+    "F2a_knots_healthy_dtn": {
+      "block_arm_counts": {
+        "demographic_tensor": 150
+      },
+      "estimated_cpu_hours": 8.25,
+      "manifest_file": "manifest_f2a_knots_healthy_dtn.json",
+      "manifest_sha256": "6d0fe900fb03e74a2dfd5cea365959336385ee0c0cb92147214bc25f9fd5b02b",
+      "total_arms": 150
+    },
+    "F2a_knots_inflamed_dtn": {
+      "block_arm_counts": {
+        "demographic_tensor": 150
+      },
+      "estimated_cpu_hours": 8.25,
+      "manifest_file": "manifest_f2a_knots_inflamed_dtn.json",
+      "manifest_sha256": "7026d2263e5f28a3f157486f4e3064cc7422e7d30b564f829ab8da6c811b351a",
+      "total_arms": 150
+    },
+    "F2a_knots_val_colicin": {
+      "block_arm_counts": {
+        "colicin_kernel": 90,
+        "heldout_validation": 40
+      },
+      "estimated_cpu_hours": 7.15,
+      "manifest_file": "manifest_f2a_knots_val_colicin.json",
+      "manifest_sha256": "83f6332f17bbb2a2964e1fae1199fedc913f8a097d684ec965af23a5dbcec862",
+      "total_arms": 130
+    },
+    "F2b_spat_microscopy": {
+      "block_arm_counts": {
+        "spat_lean_microscopy": 60
+      },
+      "estimated_cpu_hours": 3.3,
+      "manifest_file": "manifest_f2b_spat_microscopy.json",
+      "manifest_sha256": "268dbe12114647006f96af9c95c560dad57f58571552eb73c40d64a0c23a0adc",
+      "total_arms": 60
+    },
+    "F2c_b4_v2_paired": {
+      "block_arm_counts": {
+        "b4_v2_paired": 40
+      },
+      "estimated_cpu_hours": 4.4,
+      "manifest_file": "manifest_f2c_b4_v2_paired.json",
+      "manifest_sha256": "7914bbdb15b824ab8704474d1174c7ecd28c2610f69df209088639a98ec37e13",
+      "total_arms": 40
+    }
+  },
+  "total_arms": 830
+}

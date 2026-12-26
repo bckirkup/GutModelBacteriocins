@@ -1,0 +1,58 @@
+{
+  "archival_gpu_job_definition": {
+    "active_job_definitions_using_digest": [
+      {
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "name": "gutibm-stage0-cpu-5cef4d36",
+        "resourceRequirements": [],
+        "revision": 2
+      },
+      {
+        "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "name": "gutibm-stage0-cpu-5cef4d36",
+        "resourceRequirements": [],
+        "revision": 1
+      }
+    ],
+    "exists": false,
+    "latest_gutibm_cuda_campaign_revision": {
+      "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:f10a493f6b7547e576b842fc2a9a03b47dae2db0473096167dcd3510f570deeb",
+      "name": "gutibm-cuda-campaign",
+      "resourceRequirements": [
+        {
+          "type": "GPU",
+          "value": "1"
+        }
+      ],
+      "revision": 16
+    },
+    "launch_blocker": "No ACTIVE AWS Batch job definition currently combines the exact archival 5cef4d36 digest with a GPU resource requirement. The exact digest is present and live-verified in ECR (CUDA-capable image), but a GPU job definition revision must be registered before F4a submission.",
+    "matching_gpu_job_definitions": [],
+    "required_image_digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+  },
+  "archival_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "bio_dt_s": 60.0,
+  "estimated_gpu_hours": 29.428,
+  "estimated_spot_cost_usd": 12.36,
+  "estimated_wall_hours_at_2x_gpu": 14.714,
+  "instance_type": "g5.2xlarge",
+  "manifest": "f4a/manifest_f4a.json",
+  "manifest_sha256": "a3e7549cd52d0a185ecbf00d680a0b8c90c6ba2cad4ff35918565d453f18a744",
+  "no_aws_jobs_submitted": true,
+  "passed": true,
+  "pending_wave_f0_lock": false,
+  "prelaunch_validation_output": "WAVE_F4A_PRELAUNCH_VALIDATION_OUTPUT.json",
+  "queue": "gutibm-gpu-campaign",
+  "schema": "wave_f4a_prelaunch_validation.v1",
+  "spot_usd_per_gpu_hour": 0.42,
+  "total_arms": 100
+}

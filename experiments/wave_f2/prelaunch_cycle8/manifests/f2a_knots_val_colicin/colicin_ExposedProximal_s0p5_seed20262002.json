@@ -1,0 +1,61 @@
+{
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_metadata": {
+    "block": "colicin_kernel",
+    "colicin_mucus_retardation": 3.5,
+    "fail_on_negative_o2_excursion": true,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.5,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046"
+  },
+  "b12.initial_conc": 1e-09,
+  "bio_dt": 60.0,
+  "carbon.boundary_conc": 0.0025,
+  "carbon.initial_conc": 0.0025,
+  "closure.enforce_reaction_clip": true,
+  "closure.reaction_clip_tolerance_fraction": 0.0001,
+  "crypts_enabled": false,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 0.00015,
+  "dysbiosis_threshold": 0.0,
+  "grid_dx": 4e-06,
+  "initial_strains": [
+    {
+      "count": 40,
+      "name": "ColE2_producer",
+      "plasmids": [
+        "ColE2"
+      ],
+      "type": 1
+    },
+    {
+      "count": 40,
+      "name": "sensitive",
+      "plasmids": [],
+      "type": 2
+    }
+  ],
+  "metabolism.acid_inhibition_Ki": 2.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.b12_growth_essential": false,
+  "metabolism.delivery_far_field_radius": 1e-05,
+  "metabolism.uptake_limit": "delivery",
+  "metabolism.yield_carbon": 3.18,
+  "mucus_dualzone.enabled": true,
+  "mucus_dualzone.inner_penetration": 0.4,
+  "mucus_dualzone.inner_thickness_m": 9.999999999999999e-05,
+  "mucus_dualzone.lumen_top_carbon_conc_mol_m3": 0.0025,
+  "mucus_dualzone.lumen_top_carbon_robin": true,
+  "mucus_thickness": 0.00015,
+  "oxygen.preset": "tissue_robin_healthy_dtn",
+  "qssa.drift_envelope_policy": "auto",
+  "qssa.fmm_near_cutoff": 2e-05,
+  "receptor.btuB_competitor_conc": 1e-09,
+  "seed": 20262002,
+  "total_time": 86400.0
+}

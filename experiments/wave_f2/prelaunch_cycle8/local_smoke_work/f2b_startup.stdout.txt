@@ -1,0 +1,49 @@
+GutIBM initialized:
+  Domain: 30x30x75 cells (67500 total)
+  MPI ranks: 1
+  Slab [0, 6e-05) m
+  Local agents: 0  Global agents: 0
+  Global density: 0 cells/mL
+  Chemical species: 12
+  Chemistry species subset: full
+  Bio dt: 60 s
+  Adaptive dt: OFF
+  Total time: 1.79769e+308 s
+  GPU: OFF (gpu_enabled=false, device_id=-1)
+GutIBM initialized:
+  Domain: 30x30x75 cells (67500 total)
+  MPI ranks: 1
+  Slab [0, 6e-05) m
+  Local agents: 0  Global agents: 0
+  Global density: 0 cells/mL
+  Chemical species: 12
+  Chemistry species subset: full
+  Bio dt: 60 s
+  Adaptive dt: OFF
+  Total time: 1.79769e+308 s
+  GPU: OFF (gpu_enabled=false, device_id=-1)
+GutIBM initialized:
+  Domain: 30x30x75 cells (67500 total)
+  MPI ranks: 1
+  Slab [0, 6e-05) m
+  Local agents: 0  Global agents: 0
+  Global density: 0 cells/mL
+  Chemical species: 12
+  Chemistry species subset: full
+  Bio dt: 60 s
+  Adaptive dt: OFF
+  Total time: 1.79769e+308 s
+  GPU: OFF (gpu_enabled=false, device_id=-1)
+GutIBM initialized:
+  Domain: 30x30x75 cells (67500 total)
+  MPI ranks: 1
+  Slab [0, 6e-05) m
+  Local agents: 0  Global agents: 0
+  Global density: 0 cells/mL
+  Chemical species: 12
+  Chemistry species subset: full
+  Bio dt: 60 s
+  Adaptive dt: OFF
+  Total time: 1.79769e+308 s
+  GPU: OFF (gpu_enabled=false, device_id=-1)
+layer2 segment terminated: horizon_reached (reached configured horizon)

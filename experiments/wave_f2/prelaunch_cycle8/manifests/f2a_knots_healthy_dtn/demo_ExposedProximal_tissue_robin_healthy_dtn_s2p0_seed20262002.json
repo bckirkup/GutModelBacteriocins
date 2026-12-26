@@ -1,0 +1,46 @@
+{
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_metadata": {
+    "block": "demographic_tensor",
+    "fail_on_negative_o2_excursion": true,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.0
+  },
+  "bio_dt": 60.0,
+  "carbon.boundary_conc": 0.01,
+  "carbon.initial_conc": 0.01,
+  "closure.enforce_reaction_clip": true,
+  "closure.reaction_clip_tolerance_fraction": 0.0001,
+  "crypts_enabled": false,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 0.00015,
+  "dysbiosis_threshold": 0.0,
+  "grid_dx": 4e-06,
+  "initial_strains": [
+    {
+      "count": 40,
+      "name": "neutral_founder",
+      "plasmids": [],
+      "type": 1
+    }
+  ],
+  "metabolism.acid_inhibition_Ki": 2.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.delivery_far_field_radius": 1e-05,
+  "metabolism.uptake_limit": "delivery",
+  "metabolism.yield_carbon": 3.18,
+  "mucus_dualzone.enabled": true,
+  "mucus_dualzone.inner_penetration": 0.4,
+  "mucus_dualzone.inner_thickness_m": 9.999999999999999e-05,
+  "mucus_dualzone.lumen_top_carbon_conc_mol_m3": 0.01,
+  "mucus_dualzone.lumen_top_carbon_robin": true,
+  "mucus_thickness": 0.00015,
+  "oxygen.preset": "tissue_robin_healthy_dtn",
+  "qssa.drift_envelope_policy": "auto",
+  "qssa.fmm_near_cutoff": 2e-05,
+  "seed": 20262002,
+  "total_time": 86400.0
+}

@@ -122,7 +122,7 @@ def build_wave_f3_uncertainty_specs(
             low=float(provenance.spatial_hetero_ci95_low),
             high=float(provenance.spatial_hetero_ci95_high),
             nominal=float(provenance.spatial_hetero_overlap),
-            source="Post-Wave-F1 hetero60 spatial overlap CI",
+            source="Unit-interval mucosal-overlap prior/F2-derived sweep; raw HETERO60 ratio retained as provenance",
         ),
         UncertaintyParamSpec(
             name="eco_env_tau_days",

@@ -1,0 +1,2750 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "ac43fd9243c894318249bcc97efd9ecbc1e7ff5181373e1b41f6c999cda74807",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "d7eeed413a1c551168046bd6bac632cf7ce1dd177c282b0baaf36c36ba275085",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "5b3886b8b45f888f5a6b949c5cd7162e162e53bc375a48db6ac1aec3be629aac",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "a82763524f9d4d4538ab4c1a422eabdcb7a939ba6da2084287982b7299f2cb9a",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "604623822a997a5ba777cb22306a53503b502dc8348a0df80fa37a32f3bdeb91",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "a1429ca8464973f89138c11abade1a208c3d5d11b2b3b69551c86e0140abd7ac",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "b11fe72fa3ad0c8af23a00a547759b185c75af14d9a8e4a0922978b400b46a43",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "7c0359b4368bd811cc4ef6fdc96fba3257078e5a9322ab511c6401da758125c3",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "b6b58706847a59dab433cc0e58932d231d47a2bebca1685cf2b8c110ac67c85a",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "26e17ced796a868fc21b07f2084b53c1ae1de3bc2165637225a0424e8f934d1d",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "7cf42b2f2a680273595880d760686e7b4be7f49030e3b5334cc03f15c96a55f1",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "d7fd65582140645438b554287c9d2f8d96f4cf148091146720a6e5c4928b586c",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "75fc8c424ac42784aad37aa9b1aaadbb6ddef7a5c9a48809b0d4eb14fce75744",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "00b248e21117e160e5d2738b7bc0c7630aee8f17ceae2d2d67cadae4fbef63bb",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "3424d8686169ed70e69f5e6a250c5fd841cd0d3a4fcc4c8290ad53f439b6e4fa",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "508f9d12dfc6cf7589ef7ddd6c9eb4cd3f843866baab985c6f593ef37024d1f0",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "26abdc326f9f0a4e4b465f9567b50b8cae2cbad38d0c3c6310967df442b763d2",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "9b9eb8cf3b6367f5722226834d85263edb5133cbf70945f8ae1c0ca1b4d03c22",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "76ffd030719ad00a4fc2b397dbf9ebd780c658b59039301554182db8b49b63ef",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "abadb043115cf117dd017151f850a6a4d6c7052e35a82fa67801cfcc57feed21",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "8ab68ec64b3d50fcd0f01050ed3a0806eaaddf68bac80493d2989a543ff90a5a",
+      "index": 20,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "b57cf41592762b7f1a35198b0220617092ca9c698829530ea4f5aa0e2d8a7240",
+      "index": 21,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "8cc453402138a9eddf4fe761a64f049ee59ec5e5ca57c791dec9ffc6627f1f90",
+      "index": 22,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "34a89ee5c1cc52960f893dd0819d2a8105e4cbe4533fca1a805a062680d07785",
+      "index": 23,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "680f63b70af7ed6d369fa4d0943d2309a483e6a188c3acf8be5d6ecb0b0e8d26",
+      "index": 24,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "ab860386012676be17eada5e3c6ab84161015585c3c7714908286a3d15cbe9c2",
+      "index": 25,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "95271d19909700663dd2027c50bb7a1d0ac59760607d9f12f3dc94731f50075a",
+      "index": 26,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "22372746abaa36149bef79dbc2e497c36a9060bf2581a2e30ec32738a68b925c",
+      "index": 27,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "37e99d998d5a2516303a0ff2be13752fb8152f1bca0fa93dda1a9041d240bd0d",
+      "index": 28,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "c0c329b450f443c6356114161b68f200af0eac190b4e669282db9a1a0e484b65",
+      "index": 29,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "088ada02920dfdb8dfc09d4591719234bd0440143050d5a9f5d48c134e443659",
+      "index": 30,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "0d0f9b3ede7172ba8441274f0eeed94e541a9055651cb765b9d9c709bc0ecd47",
+      "index": 31,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "e31f1c1728a86ce49e3d5b3dfe7d52e7d2c86809b924e5f55793eac306a7c728",
+      "index": 32,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "a9ef26f7c5bdf4f077bffc6618170e4cc77198cda4138de69d5adb9d94380451",
+      "index": 33,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "f7e123e3bc7cc6ce61cab6948528eedf0060d8d486ad2a65745e2f6b5a89e36a",
+      "index": 34,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "adcba77bffe7146d42187af712abe98dd2a25b6179d121d817fdf39569cca990",
+      "index": 35,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "ae2adada0f2c27c8b4fd122a44101b93baf88d495d89c42a9224147780209458",
+      "index": 36,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "fddaa0f40e11a6f9de64c5b88bae779445e7a6864da177c3addbc230e20737d8",
+      "index": 37,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "7307be7e17a309f1bc89be9990d6a7c76686c78804f39e46cffa7f47951535ee",
+      "index": 38,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "3f7e6ec10a2814408cedc42a29975e8bc88ca69664f01cb68abf861752e71ffe",
+      "index": 39,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "1832b15d0b209220b43aa603544c54cd31a61528ed500dd18b79634635828d4b",
+      "index": 40,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "a662d4cca0d5922f7f2041cb50f3219cd6c141489413835aef50345274905324",
+      "index": 41,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "fc9ccf398b6e11b3f3e740ab79264b5b6362af557ddaf7e6915e5143c6aff438",
+      "index": 42,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "ee062df97e525df8588b2852d663110d874c5e020dcce13f19528983625ea388",
+      "index": 43,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "3ecac504ae2cb7846d1615bc8116b355c61ff6f71bb02d3400169f80d6c54c11",
+      "index": 44,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "57d8641b7549a32cc0a47002600d8de95b26a46171c7b3638615434312174b99",
+      "index": 45,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "b457dc10c84ef18ef49f6630aa84e84e50ff3d71d444fe0626a772d6cfe9c632",
+      "index": 46,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "9e79252428259d86b90027dac56baeb173efb14549038c5b5347989a5701b37a",
+      "index": 47,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "aaf065267cafb2729adfd39a5847f8cb91721aa585b478939f9a1d0bbcd13fbc",
+      "index": 48,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "9635f4fc1f399af6bcd9a2afb7543d097646c82027343e7ac55c086e7d6fd0ea",
+      "index": 49,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_Crypt_anoxic_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "d28eba72b975b5bbbc2be9bb5d2e1dd4341e4c1c5d466f37b5d10c4feac34d08",
+      "index": 50,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "8b419fb4521ce4e8f49fde03d34450a3a03d507da97a348bfab89e3db576d90a",
+      "index": 51,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "cd920afe6f057f8470ea27a4c38d4eae23b6687e7c47e24bd1fd20d69f54abf9",
+      "index": 52,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "449f5a3069aef9fa5ee46b8d95df0d4280e54a60ecdd0d8b29f9e68656fecaad",
+      "index": 53,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "dc1a4b49af1932ae18be376d6d82a8cc6f2c1f1ecb96b9215ec48a5dfee965cf",
+      "index": 54,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "5075c4e0fcaa5bed8628b0fc0ec2185a14626262a58f2096741071db5539a3b5",
+      "index": 55,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "b1eb7fbf8a10f9426f95e6e3c467cf64107f23a91efe7b37fa4e31c067e35a26",
+      "index": 56,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "5e0ec42a22a3e7707806319139c8db351221a6c3602d6fc2d9fa3730bbf6231a",
+      "index": 57,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "5a9eb12faa76981966dc56c250ebf882e9238f539f91598bc510d747373e309e",
+      "index": 58,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "5423ee2648e14788b0aa0138850dd0d1c8acbc4d4ea1a5de0ea74ea8064bd874",
+      "index": 59,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "cd55e063d03fed640288969c3b1c3db36d490cc27e1c73e8ab6a4756fd5573a7",
+      "index": 60,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "102dbe067df517cdaeda847e06c7002e31a1423910119ad6d3a3e4ff829709f9",
+      "index": 61,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "259c40f9ed94f785a302aac670b17b215e116276d148c30ae70b75c52d5e2ebd",
+      "index": 62,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "66453756765ad9d66cc3e94a9f9ddb946309d5c5474caa8cf759fdaa9de2dd35",
+      "index": 63,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "c0c62623b0cb6873d9ed80689024d5cb3b95bcbb0e47c1357a236ce268a9b2de",
+      "index": 64,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d49c5871f8592bdfa44a262f216462c522a65a4d540598ba444aee98a8d99b3c",
+      "index": 65,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "12df415adce261ec16a68421440eb9fd0e625cf2335d44c5c9a64a6ebd47c867",
+      "index": 66,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "57825384f1043ceb178dc0353eefce67cd1f8ede3260b7df28e0ab38bcf1b864",
+      "index": 67,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "ec6765d53decf1e19b4cf969734fe2d38fbbf9353592dd61986c1f6563a1d0fb",
+      "index": 68,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "aac699fb35bd0af5ea4aea99e8ad78160c85a63583b7241686c792324765e68d",
+      "index": 69,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "d9c93bf528662b0784e38c3027e182eb2177d476cb02866b54cb3344a4038392",
+      "index": 70,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "fad04b7a4ad020d706010494a8ac086afb06786066ba273b8bd790b675eb9b13",
+      "index": 71,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "edf96d3288c117f95ef5487881ae41e9ed758e4d771d8b1a383e77676de8142b",
+      "index": 72,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "99014c7633a727e8b8bbb2ed6334cbeb0b3737ee4e421837328a9b254bdf8be7",
+      "index": 73,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "2b0bceb0b4aa06a00998f9e741f5a4241eab5cc7397292bb0a20d1d6fc587059",
+      "index": 74,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d7d581efbec3b1deedc905776f7bae961d324d7110df89b7c0a960ea42076378",
+      "index": 75,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "19404fcc06cd98059e3c661a51c517c8c3cfcfeb966c8f120e90a9bece422b3d",
+      "index": 76,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "1573fad6d251ce5f6eb173d7d4e5f884ff825b78b89aaf4184da18022aafe935",
+      "index": 77,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "d7b5f5fbd18f5730742ecc7e973a8d4d352240a32003ae2157cadc402ab7e8db",
+      "index": 78,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "a8f941df02a148c1c9c23a6853444aa6f65308cba2191c05f38f17ec54f63d9e",
+      "index": 79,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "f797b7ce3723ef2887f1065676bb71f920b6df7579223e6f506fff9ecdbfeda1",
+      "index": 80,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "33b9217e7084e7b0876c91e95b2adc0b49e26011842384dc989288fced71686b",
+      "index": 81,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "9659271361c90f9d76b780d49a571e7dcf4071150a13c82c8ed801aa3f4ce633",
+      "index": 82,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "3b4a10bd596483649beb7a744224730cc8d349953b7b88d33d5ff0c71d17bc5c",
+      "index": 83,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "cbc4c9c69abee62f9a370de397a3ea16e8d5485fd56965267df426c6e9d41adb",
+      "index": 84,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "ae663984d80b27b9dc48b279fde5a89f26eb955a9b72eb14e8153d579e346aec",
+      "index": 85,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "5389552b5e9a65cbbe19161b88551c9cc516aa3117236d9bf9f2c84e918c1fa2",
+      "index": 86,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "08d4403c599e3ee3fe553bd34c6fec1d3fa37e029e0d36780d41bca94802916b",
+      "index": 87,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "5a504e138cffcfd3f740bbbb7ff71843768b701a816c1a388abe3de995e39f0c",
+      "index": 88,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "2f63b525ae8b124fb6e001593066e7226263c8e1ead59be8034e8255c001960b",
+      "index": 89,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "62940310dba7dff49a0148c6ecef6e9e35008b0c8d111475bcfc8db3fe80773f",
+      "index": 90,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "33cd1cb06c98c682877145e43e59dbeab99b502da102d757ef045a1a0fd84225",
+      "index": 91,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "aa77287bf814e2bcf750fcfd82d8f32ea8bbac7270da72cc2167f8ef52eede22",
+      "index": 92,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "234e1b958a224090ca4cc62dd37dd1cefeb8de2252bf2bcb2426da6094142a2c",
+      "index": 93,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "bbc5cf908267937c7e84f0ff8f5123257620e44b30c858ce41c6dc19bda45c60",
+      "index": 94,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "8118b19f1622450f19e408f36190a6ebb6571058d31ac2d9ba251274d789bd7c",
+      "index": 95,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "1860f99d203ca9237609747286acafec91efae0862b2bb3a9b06b267b9400a91",
+      "index": 96,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "adb39cff911d595ca4f2c48a437af5b78977664042997bfa3da36f5023852e38",
+      "index": 97,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "8157c6564fa7388c76b3170581dd71be7345129a47d82e336dff7165ba6bb86f",
+      "index": 98,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "6318b01bed616024ce553cdf469322bfe81d92cce5140fd5ed5fb065272fcd2b",
+      "index": 99,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedProximal_anoxic_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "42525e2fe8bf33250b904ad43c6d8dd67ace7b32db33910e8380be13a267cf41",
+      "index": 100,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "32228565880abbaf972b5fe9628a33e229417dbcf4173c73d51d9f64a75b22ab",
+      "index": 101,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "f1e9f618ff5512f7d0c2935e643f14da4082d990979bfe31ecd7cd0a92b65719",
+      "index": 102,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "b2de2bd6847002ee04ce83d32412df904cfe9355a3a7dbd960e752067de3e574",
+      "index": 103,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "64a6563572db5133bb57e18b0bbede5581340f4805abe5441d918de676b95658",
+      "index": 104,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "80dde86c3920456f501d9db153bca7ff5f188374ec50384dac6eda2487b264bb",
+      "index": 105,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "e42523cd1de376b9f10e6672b05f34ef523746ad75d382fd39273bf29058b195",
+      "index": 106,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "7332e4ff48b5f8d3d63fc8e6243e9dba9801c2b5d8394a07639511ed786665b0",
+      "index": 107,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "85a07671c42a38c311882d882b22d67e745bfad7328805e97b628bed91912c4b",
+      "index": 108,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "525b8319fe58a24ca7047574b468428ecb78eeb2bda0d1c4982b7531cd601a90",
+      "index": 109,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "b8bd3f80535242542725a041712f62cce35fd56f0de983c9f040a78eef51ed65",
+      "index": 110,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "d0881e0b980d0d683b644db10c66ea51c13906793d96046b51880e11303d9c2e",
+      "index": 111,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "96f12925e9557a28cecbc967b5505671a5d7dd9f757b06f99e718ad6b77d05f5",
+      "index": 112,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "f9782953a407775a37ad691181c3bc33b0876bee402f4ca0143358572cf0b70c",
+      "index": 113,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "0ddc3ad674307e9cd8f55b0f3e5775e434379b5fbff35869ff7e2c124ef8239d",
+      "index": 114,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "91a9380b34b8e606c1681ef1294b87758a06e310a999a70e18df64593173c01e",
+      "index": 115,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "11975ec087114c46dae7fc241a239eb22b4d5c101b33363184cef21dce078546",
+      "index": 116,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "25640d3eee3ff7889ef7ba096dce9cdbe48a65ee503d48d827b3bde01e812217",
+      "index": 117,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "94c4219e937c9dd26d62a5ed36110035d2a92a3c67cecc008877471037ac7a5c",
+      "index": 118,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "cf3bf214c27a6936d90a90da46daae796edbbd8e4018655e8a57e59b181d1167",
+      "index": 119,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "5eee4fd7f4e6936066a3f35d09d11f6a6c2e706d1543d701f9c17620783abe54",
+      "index": 120,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "7f83c179148383b95095ffa6674739762f06ddec42c31013749f96c831425144",
+      "index": 121,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "490e75587b785203f96555711d629ae26799ad70610bffbe806dcebc2dfc3c27",
+      "index": 122,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "1dcc2bda0c0e37f5e71c8335ef35cc2bfdc5d21e74c870dd0352b69344183abe",
+      "index": 123,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "e8a45d51958e3bd44fe72c1390035c1690fce94babc46050a0ba085554fe1cb1",
+      "index": 124,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "c224509ba9b33afb0fbb9dfede1a06212ef89c06d5da07dcdf9c72197ac7e3c7",
+      "index": 125,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "2085920bca0ef21d58b71e816d29e4399e9491d6012da6372f631957d04e3895",
+      "index": 126,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "b3af9c3e2bfb8cb1febf219e6f2a17aea514636fd563afbb4e5b8ce5a807c4f2",
+      "index": 127,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "7d8972e6ad81685ed36c0ceeb8999fb9877b0c2598f3664004e071544da24485",
+      "index": 128,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "de0c3ba5c37aa4a68ed3dba04e9b9e177b819cdc356bcdc6d1e3a817a0f924f0",
+      "index": 129,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "b11adf1ee996fc57499796e3e7794b17f5be84c4e31dc2aa664ae93955461713",
+      "index": 130,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "08ebc7924448fe4b6bd8ae048685707780efe9842a037baf177a124aee464503",
+      "index": 131,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "0fc48a44dfa7929542ffa5cb8e1b758e398e2b63fd775343302e23e6c286268e",
+      "index": 132,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "22adf840f133e8413bb786a1fb5c11476d706c842e5c6a38628453eccad96bae",
+      "index": 133,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "46ef12779c0c6b16ea2cebb82dad928fa2b6f87d2219166e99e9d929a7b024c4",
+      "index": 134,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "f3b0bde45c3b913882f6e55f2aa8ae379fcf336143062ad63c0d76b23a03056b",
+      "index": 135,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a7420a8b62f4dbeb9fd6cf1e3c08ca1e652f6a0f06a5528c1cba3656d8abb878",
+      "index": 136,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "1cdf31c2669d24dea896be57b9b6beb8e0739d3431f17840fa3ef7a0d72d4248",
+      "index": 137,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "8f03418e0f74ba07fadb07d2547c187be18ce9405a58626ddc6ff35c0d4ac2b3",
+      "index": 138,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "8bbe234d3e8bd7ff63f17ac981630989a9bb25b9eaf4d77137e222c08097c6fa",
+      "index": 139,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "beeb9440188d69c971e6c6887ac3df8eb2aabcf1b661c8648099ba5afd74e9cb",
+      "index": 140,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "6f1954c142356f3d82ec64b63e16b10084e84957e8e5fb44cb4733ef781c3f85",
+      "index": 141,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "c57f9c3c8e5adb24cf39c8c4dcf691dfbbe4d9a0cd3cc656c349459ad75931a5",
+      "index": 142,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "119d219bad5850a9259126673dbe15232f62e4119b8a87cf58927fe66a6bd399",
+      "index": 143,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "c66744babb07bbd471cc7bf565b2187509fa9adc47eec7fee8916aabd98f1af7",
+      "index": 144,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "b1fbf2cc93ada1ab46a956f5f7ad80b52e2a86e1020c892fcc043ec3c49264c2",
+      "index": 145,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "cac3c42070ae799b2d78ff326b956ece11e7dcba0a82fc8f9db7dc201a56d38c",
+      "index": 146,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "bec6cee39a3eb22a5624f10df176a7f511eb74b6c2b251bb4ec3a9cdf443e839",
+      "index": 147,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "42102d897b662954aaa5c3f8f55bb3a4c2b05f81493beb05a9f57fa33994e8c0",
+      "index": 148,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "648d99907462cd77ccbc0a7dc267abd416b7ce410f46c857369d224692936770",
+      "index": 149,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "anoxic",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_anoxic/demo_ExposedDistal_anoxic_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:anoxic:s4.0"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "demographic_tensor": 150
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "compute": {
+    "batch_retry_attempts": 3,
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 8.25,
+    "estimated_spot_cost_usd": 0.2805,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.0.0-5cef4d36"
+    ],
+    "digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "sub_wave": "F2a_knots_anoxic",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 150,
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+}

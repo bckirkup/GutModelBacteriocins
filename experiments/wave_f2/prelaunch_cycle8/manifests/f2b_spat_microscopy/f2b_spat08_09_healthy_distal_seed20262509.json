@@ -1,0 +1,89 @@
+{
+  "_off_sandbox_czi_psf_scope": {
+    "czi_psf_calibration_executed": false,
+    "off_sandbox_czi_archive_gb": 54.81,
+    "optical_sectioning_model": "DUNCAN_2021_150UM_CONFIG_nominal_psf",
+    "protocol_capped_targets": [
+      "SPAT-DS-01",
+      "SPAT-DS-02"
+    ],
+    "scope_note": "Off-sandbox 54.81 GB raw .czi confocal PSF calibration is outside sandbox scope; SPAT-08/09/03 evaluate packed 30 B LeanAgentRecord and 18 B LeanLatticePatchRecord snapshots via nominal optical sectioning while SPAT-DS-01/02 remain protocol-capped."
+  },
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_layer2_spec": {
+    "c1_mucus_weights": {
+      "c_establish_amp": 2.0,
+      "c_reattach_amp": 8.0,
+      "pool_exit_floor": 0.15,
+      "w_disrupt": 0.8,
+      "w_entrainment": 0.85,
+      "w_pool_exit": 0.85,
+      "w_wash": 0.75
+    },
+    "cpp_lean_snapshot_writer_wiring_required": false,
+    "cpp_writer_prerequisite": "Completed: MucusSegment::init() validates layer2.lean_snapshot_* keys and MucusSegment::run() invokes gutibm::write_lean_microscopy_snapshot() directly.",
+    "f_ecoli": 0.003,
+    "lean_snapshot_schema": {
+      "agent_record_bytes": 30,
+      "lattice_patch_record_bytes": 18,
+      "output_file": "out/f2b_spat08_09_healthy_distal_seed20262509_lean_snapshot.h5",
+      "schema_version": "1.0.0",
+      "snapshot_interval_s": 3600.0
+    },
+    "microcolony_coupling_mode": "sparse_microcolony_occupancy"
+  },
+  "bio_dt": 60.0,
+  "closure.enforce_reaction_clip": true,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 0.00015,
+  "initial_strains": [
+    {
+      "count": 20,
+      "name": "focal_ecoli",
+      "plasmids": [],
+      "type": 1
+    }
+  ],
+  "layer2": {
+    "audit": {
+      "halt_on_exceed": false,
+      "patch_indices": [
+        7,
+        10,
+        25,
+        28
+      ]
+    },
+    "enabled": true,
+    "inner_penetration": 0.05,
+    "lattice_enabled": true,
+    "lattice_nx": 6,
+    "lattice_ny": 6,
+    "lattice_p_local": 0.8,
+    "lattice_periodic_bc": true,
+    "lean_snapshot_file": "out/f2b_spat08_09_healthy_distal_seed20262509_lean_snapshot.h5",
+    "lean_snapshot_interval_steps": 60,
+    "lean_snapshot_patch_spacing_um": 60.0,
+    "live_oxygen_preset": "tissue_robin_healthy_dtn",
+    "live_physics_mode": "inherit",
+    "mucus_thickness_m": 0.00015,
+    "n_patches": 36,
+    "outer_retention": 0.5,
+    "patch_depth_m": 0.00015,
+    "patch_lateral_m": 6e-05,
+    "patch_spacing_um": 60.0,
+    "provenance_file": "out/f2b_spat08_09_healthy_distal_seed20262509_prov.json",
+    "summary_interval_steps": 60,
+    "timeseries_file": "out/f2b_spat08_09_healthy_distal_seed20262509_ts.csv",
+    "use_dualzone_150um_stratum": true
+  },
+  "metabolism.acid_inhibition_Ki": 2.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.yield_carbon": 3.18,
+  "oxygen.preset": "tissue_robin_healthy_dtn",
+  "qssa.drift_envelope_policy": "auto",
+  "qssa.fmm_near_cutoff": 2e-05,
+  "seed": 20262509,
+  "total_time": 86400.0
+}

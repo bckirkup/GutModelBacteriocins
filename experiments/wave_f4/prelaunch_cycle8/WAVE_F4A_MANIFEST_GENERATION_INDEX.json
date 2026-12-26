@@ -1,0 +1,15 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "estimated_gpu_hours": 29.428,
+  "manifest_file": "manifest_f4a.json",
+  "manifest_sha256": "a3e7549cd52d0a185ecbf00d680a0b8c90c6ba2cad4ff35918565d453f18a744",
+  "pending_wave_f0_lock": false,
+  "stage": "F4a",
+  "statistical_tier": "EXPLORATORY_TIER1",
+  "total_arms": 100
+}

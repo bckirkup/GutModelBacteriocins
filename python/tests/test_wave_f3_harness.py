@@ -360,6 +360,46 @@ def test_dry_run_fixture_blocked_for_production_and_calibrated_clears_gate(
         assert res["ready_for_launch"] is True
 
 
+def test_raw_hetero60_ratio_gt_one_is_provenance_not_unit_interval_input(tmp_path: Path) -> None:
+    patch_v2, t_unit, _prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    payload = json.loads(t_unit.read_text(encoding="utf-8"))
+    payload["spatial_hetero_overlap"] = {
+        "median": 1.393456305802311,
+        "ci95_low": 1.0821814680112778,
+        "ci95_high": 1.4727940820718168,
+        "n_hetero60_arms": 10,
+    }
+    t_unit.write_text(json.dumps(payload), encoding="utf-8")
+
+    prov = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        dry_run_fixture=False,
+    )
+    assert prov.t_unit_patch_mol_m3 == pytest.approx(2.4e-8)
+    assert prov.spatial_hetero_overlap == pytest.approx(0.33)
+    assert prov.spatial_hetero_ci95_low == pytest.approx(0.25)
+    assert prov.spatial_hetero_ci95_high == pytest.approx(0.42)
+    assert prov.raw_spatial_hetero_overlap_ratio == pytest.approx(1.393456305802311)
+    assert prov.raw_spatial_hetero_ci95_low_ratio == pytest.approx(1.0821814680112778)
+    assert prov.raw_spatial_hetero_ci95_high_ratio == pytest.approx(1.4727940820718168)
+
+    out_dir = tmp_path / "hetero_ratio"
+    index = write_wave_f3_manifests(
+        out_dir,
+        prov,
+        sub_waves=("F3c_global_sensitivity",),
+        skip_aws=True,
+    )
+    entry = index["sub_waves"]["F3c_global_sensitivity"]
+    manifest = json.loads((out_dir / entry["manifest_file"]).read_text(encoding="utf-8"))
+    provenance_block = manifest["calibration_provenance"]
+    assert provenance_block["spatial_hetero_overlap"] == pytest.approx(0.33)
+    assert provenance_block["raw_spatial_hetero_overlap_ratio"] == pytest.approx(1.393456305802311)
+    first_cfg = json.loads((out_dir / manifest["arms"][0]["relative_config_path"]).read_text(encoding="utf-8"))
+    assert 0.25 <= first_cfg["layer3"]["spatial_hetero_overlap"] <= 0.42
+
+
 def test_ecr_guard_rejects_mutable_latest_and_unpinned_uris() -> None:
     with pytest.raises(ValueError):
         verify_manifest_ecr_image(

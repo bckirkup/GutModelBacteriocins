@@ -46,6 +46,7 @@ from wave_f2 import (
     OFF_SANDBOX_CZI_PSF_SCOPE,
     POST_WAVE_F1_CALIBRATED_STATUS,
     SCHEMA_V2_CALIBRATED_STATUS,
+    STAGE0_DTN_OXYGEN_REGIMES,
     WAVE_F2_SUB_WAVES,
     WAVE_F2A_SUB_WAVES,
     WAVE_F2B_SUB_WAVE,
@@ -315,6 +316,10 @@ def load_post_wave_f1_t_unit_patch(
     )
 
 
+METABOLISM_UPTAKE_LIMIT_KEY = "metabolism.uptake_limit"
+METABOLISM_DELIVERY_RADIUS_KEY = "metabolism.delivery_far_field_radius"
+RECEPTOR_BTUB_COMPETITOR_KEY = "receptor.btuB_competitor_conc"
+
 # Accepted top-level and layer2.* keys in src/io/config_json.cpp & src/io/input_parser.cpp.
 # Any root key starting with '_' is skipped cleanly by ConfigJson::parse_document().
 STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
@@ -336,8 +341,8 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "metabolism.yield_carbon",
         "metabolism.acid_inhibition_enabled",
         "metabolism.acid_inhibition_Ki",
-        "metabolism.uptake_limit",
-        "metabolism.delivery_far_field_radius",
+        METABOLISM_UPTAKE_LIMIT_KEY,
+        METABOLISM_DELIVERY_RADIUS_KEY,
         "metabolism.b12_growth_essential",
         "carbon.boundary_conc",
         "carbon.initial_conc",
@@ -348,7 +353,7 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "mucus_dualzone.lumen_top_carbon_conc_mol_m3",
         "oxygen.preset",
         "b12.initial_conc",
-        "receptor.btuB_competitor_conc",
+        RECEPTOR_BTUB_COMPETITOR_KEY,
         "receptor.btub_competitor_conc",
         "initial_strains",
         "layer2",
@@ -454,6 +459,90 @@ def assert_strict_cpp_config_keys(cfg: dict[str, Any], *, context: str) -> None:
                 )
 
 
+F2C_DEAD_LAYER1_CONFIG_KEYS: frozenset[str] = frozenset(
+    {
+        "qssa.drift_envelope_policy",
+        "qssa.fmm_near_cutoff",
+        "b12.initial_conc",
+        RECEPTOR_BTUB_COMPETITOR_KEY,
+        "receptor.btub_competitor_conc",
+        "oxygen.preset",
+        "metabolism.yield_carbon",
+        "metabolism.acid_inhibition_enabled",
+        "metabolism.acid_inhibition_Ki",
+        METABOLISM_UPTAKE_LIMIT_KEY,
+        METABOLISM_DELIVERY_RADIUS_KEY,
+        "metabolism.b12_growth_essential",
+        "kill_rate_colicin",
+    }
+)
+
+
+def _validate_f2c_no_live_audit(layer2: dict[str, Any], *, context: str) -> None:
+    audit = layer2.get("audit")
+    if not isinstance(audit, dict):
+        return
+    has_live = audit.get("patch_index", -1) != -1 or bool(audit.get("patch_indices"))
+    if has_live:
+        raise ValueError(f"{context}: pure-tabulated F2c must not configure live audit patches")
+
+
+def _validate_f2c_executable_payload(layer2: dict[str, Any], *, context: str) -> None:
+    for key in ("patch_table_v2_path", "t_unit_recalibration_status"):
+        if not isinstance(layer2.get(key), str) or not layer2[key]:
+            raise ValueError(f"{context}: layer2.{key} must be a non-empty string")
+    t_unit = layer2.get("t_unit_patch_mol_m3")
+    if type(t_unit) not in (int, float) or not math.isfinite(float(t_unit)) or float(t_unit) <= 0.0:
+        raise ValueError(f"{context}: layer2.t_unit_patch_mol_m3 must be finite and positive")
+
+
+def _validate_f2c_layer2_contract(layer2: Any, *, context: str) -> None:
+    if not isinstance(layer2, dict):
+        raise TypeError(f"{context}: missing layer2 object")
+    required_true = (
+        "enabled",
+        "use_patch_table_v2",
+        "genotype_aware_tabulated",
+    )
+    for key in required_true:
+        if layer2.get(key) is not True:
+            raise ValueError(f"{context}: layer2.{key} must be true")
+    if layer2.get("allow_reference_patch_table_v2") is not False:
+        raise ValueError(f"{context}: production F2c requires allow_reference_patch_table_v2=false")
+    if layer2.get("colicin_receptor") != "BtuB":
+        raise ValueError(f"{context}: layer2.colicin_receptor must be BtuB")
+    if layer2.get("live_oxygen_preset") not in STAGE0_DTN_OXYGEN_REGIMES:
+        raise ValueError(
+            f"{context}: layer2.live_oxygen_preset must be a Stage-0 DtN regime"
+        )
+    _validate_f2c_no_live_audit(layer2, context=context)
+    _validate_f2c_executable_payload(layer2, context=context)
+
+
+def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> None:
+    """Validate the executable reduced-layer contract for pure-tabulated F2c.
+
+    Pure-tabulated PatchTableV2 has no live audit patch, so Layer-1 mechanism
+    knobs are dead and rejected by the immutable C++ capability guard.  The
+    reduced-layer controls under ``layer2`` are therefore the executable
+    scientific contract.
+    """
+    if cfg.get("closure.enforce_reaction_clip") is not True:
+        raise ValueError(f"{context}: requires closure.enforce_reaction_clip=true")
+    present_dead = sorted(k for k in F2C_DEAD_LAYER1_CONFIG_KEYS if k in cfg)
+    prefixed_dead = sorted(
+        k for k in cfg
+        if k.startswith(("qssa.", "metabolism."))
+        and k not in present_dead
+    )
+    dead = sorted(set(present_dead + prefixed_dead))
+    if dead:
+        raise ValueError(
+            f"{context}: pure-tabulated F2c must not carry dead Layer-1 mechanism keys {dead}"
+        )
+    _validate_f2c_layer2_contract(cfg.get("layer2"), context=context)
+
+
 def _normalize_ptv2_job_config(
     raw_job: dict[str, Any],
     *,
@@ -496,8 +585,8 @@ def _normalize_ptv2_job_config(
         "metabolism.yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
         "metabolism.acid_inhibition_enabled": bool(mod.LOCKED_PINS["acid_inhibition_enabled"]),
         "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
-        "metabolism.uptake_limit": "delivery",
-        "metabolism.delivery_far_field_radius": 1.0e-5,
+        METABOLISM_UPTAKE_LIMIT_KEY: "delivery",
+        METABOLISM_DELIVERY_RADIUS_KEY: 1.0e-5,
         "carbon.boundary_conc": carbon_conc,
         "carbon.initial_conc": carbon_conc,
         "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
@@ -532,7 +621,7 @@ def _normalize_ptv2_job_config(
                 "t_unit_patch_mol_m3 JSON injection"
             )
         cfg["b12.initial_conc"] = 1.0e-9
-        cfg["receptor.btuB_competitor_conc"] = 1.0e-9
+        cfg[RECEPTOR_BTUB_COMPETITOR_KEY] = 1.0e-9
         cfg["metabolism.b12_growth_essential"] = False
         cfg["initial_strains"] = [
             {"type": 1, "name": "ColE2_producer", "count": 40, "plasmids": ["ColE2"]},
@@ -842,7 +931,6 @@ def build_f2c_b4_v2_paired_configs(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )
-    mod = load_ptv2_campaign_module()
     arms: list[WaveF2ArmSpec] = []
 
     for seed in seeds:
@@ -850,12 +938,10 @@ def build_f2c_b4_v2_paired_configs(
             arm_id = f"f2c_b4v2_{treatment}_seed{seed}"
             sens_strain: dict[str, Any] = {
                 "type": 2,
-                "name": "sensitive_btub_null" if treatment == "kill_null" else "sensitive",
+                "name": "sensitive",
                 "count": 10,
                 "plasmids": [],
             }
-            if treatment == "kill_null":
-                sens_strain["receptors"] = {"BtuB": 0.0}
 
             strains = [
                 {
@@ -873,16 +959,7 @@ def build_f2c_b4_v2_paired_configs(
                 "domain_x": 300.0e-6,
                 "domain_y": 300.0e-6,
                 "domain_z": 150.0e-6,
-                "qssa.drift_envelope_policy": "auto",
                 "closure.enforce_reaction_clip": True,
-                "qssa.fmm_near_cutoff": 20.0e-6,
-                "metabolism.yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
-                "metabolism.acid_inhibition_enabled": False,
-                "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
-                "b12.initial_conc": 1.0e-9,
-                "receptor.btub_competitor_conc": 1.0e-9,
-                "metabolism.b12_growth_essential": False,
-                "oxygen.preset": "tissue_robin_healthy_dtn",
                 "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
                 "initial_strains": strains,
                 "layer2": {
@@ -904,7 +981,6 @@ def build_f2c_b4_v2_paired_configs(
                     "colicin_ligand_conc_mol_m3": 1.0e-9,
                     "t_unit_patch_mol_m3": float(t_unit_injection.value_mol_m3),
                     "t_unit_recalibration_status": t_unit_injection.schema_v2_status,
-                    "live_physics_mode": "inherit",
                     "live_oxygen_preset": "tissue_robin_healthy_dtn",
                     "initial_patch_fraction": 1.0,
                     "initial_founder_cells": 20,
@@ -931,8 +1007,10 @@ def build_f2c_b4_v2_paired_configs(
                     "t_unit_source_sha256": t_unit_injection.source_sha256,
                 },
             }
+            if treatment == "kill_null":
+                cfg["layer2"]["colicin_enabled"] = False
             assert_strict_cpp_config_keys(cfg, context=f"Wave F2 {WAVE_F2C_SUB_WAVE} {arm_id}")
-            validate_campaign_numerics(cfg, f"Wave F2 {WAVE_F2C_SUB_WAVE} {arm_id}")
+            validate_f2c_pure_tabulated_config(cfg, context=f"Wave F2 {WAVE_F2C_SUB_WAVE} {arm_id}")
             arms.append(
                 WaveF2ArmSpec(
                     sub_wave=WAVE_F2C_SUB_WAVE,
@@ -948,6 +1026,11 @@ def build_f2c_b4_v2_paired_configs(
                         "oxygen_regime": "tissue_robin_healthy_dtn",
                         "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
                         "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+                        **(
+                            {"clean_kill_null_method": "layer2_colicin_disabled_btub_expression_preserved_pure_tabulated"}
+                            if treatment == "kill_null"
+                            else {}
+                        ),
                         "t_unit_patch_mol_m3": float(t_unit_injection.value_mol_m3),
                         "t_unit_wave_f1_status": t_unit_injection.source_status,
                         "t_unit_source_sha256": t_unit_injection.source_sha256,
