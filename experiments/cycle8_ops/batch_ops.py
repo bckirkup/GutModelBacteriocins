@@ -67,8 +67,11 @@ GPU_QUEUE = "gutibm-gpu-campaign"
 CPU_JOB_DEFINITION = "gutibm-stage0-cpu-5cef4d36:2"
 GPU_JOB_DEFINITION = "gutibm-cuda-campaign:17"
 FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
+SAFE_PATH_SEGMENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 SAFE_LAUNCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,80}")
 STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
+MAX_BATCH_ARRAY_SIZE = 10_000
+MAX_BATCH_SUB_WAVES = 100
 
 WAVE_SPECS: dict[str, dict[str, Any]] = {
     "f2": {
@@ -492,12 +495,36 @@ def submit_command(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def validated_path_segment(value: Any, field: str) -> str:
+    text = str(value)
+    if not SAFE_PATH_SEGMENT_RE.fullmatch(text):
+        raise ValueError(f"unsafe {field} path segment {text!r}")
+    return text
+
+
+def bounded_launch_sub_waves(launch: dict[str, Any]) -> list[dict[str, Any]]:
+    sub_waves = launch.get("sub_waves", [])
+    if not isinstance(sub_waves, list) or len(sub_waves) > MAX_BATCH_SUB_WAVES:
+        raise ValueError(f"launch record sub_waves is not a bounded list of at most {MAX_BATCH_SUB_WAVES}")
+    return sub_waves
+
+
+def validated_array_size(value: Any, sub_wave: str) -> int:
+    try:
+        size = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{sub_wave}: array_size is not an integer") from exc
+    if size < 0 or size > MAX_BATCH_ARRAY_SIZE:
+        raise ValueError(f"{sub_wave}: array_size {size} outside supported bounds 0..{MAX_BATCH_ARRAY_SIZE}")
+    return size
+
+
 def scan_command(args: argparse.Namespace) -> dict[str, Any]:
     batch, _s3, _ecr = clients()
     launch = load_json(args.record)
     sub_waves: dict[str, Any] = {}
     terminal_failures: list[dict[str, Any]] = []
-    for sub_record in launch.get("sub_waves", []):
+    for sub_record in bounded_launch_sub_waves(launch):
         sub_wave = str(sub_record["sub_wave"])
         parent = str(sub_record.get("parent_job_id", ""))
         if not parent:
@@ -507,7 +534,8 @@ def scan_command(args: argparse.Namespace) -> dict[str, Any]:
         jobs = describe_jobs(batch, children)
         counts = {name: 0 for name in STATUS_ORDER}
         rows = []
-        for index in range(int(sub_record["array_size"])):
+        array_size = validated_array_size(sub_record["array_size"], sub_wave)
+        for index in range(array_size):
             job_id = f"{parent}:{index}"
             job = jobs.get(job_id, {"jobId": job_id, "status": "MISSING"})
             status = str(job.get("status"))
@@ -525,7 +553,7 @@ def scan_command(args: argparse.Namespace) -> dict[str, Any]:
                 terminal_failures.append({"sub_wave": sub_wave, **row})
         sub_waves[sub_wave] = {
             "parent_job_id": parent,
-            "array_size": int(sub_record["array_size"]),
+            "array_size": array_size,
             "child_count": len(children),
             "status_counts": counts,
             "jobs": rows,
@@ -598,7 +626,7 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
     all_records: list[dict[str, Any]] = []
     failures: list[str] = []
     summaries: dict[str, Any] = {}
-    for sub_record in launch.get("sub_waves", []):
+    for sub_record in bounded_launch_sub_waves(launch):
         sub_wave = str(sub_record["sub_wave"])
         parent = str(sub_record.get("parent_job_id", ""))
         children = list_array_children(batch, parent) if parent else []
@@ -612,7 +640,11 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
         jobs = describe_jobs(batch, children + repair_job_ids)
         rows = []
         counts = {name: 0 for name in STATUS_ORDER}
-        for index in range(int(sub_record["array_size"])):
+        array_size = validated_array_size(sub_record["array_size"], sub_wave)
+        arm_ids = sub_record.get("arm_ids", [])
+        if not isinstance(arm_ids, list) or len(arm_ids) > MAX_BATCH_ARRAY_SIZE:
+            raise ValueError(f"{sub_wave}: arm_ids is not a bounded list")
+        for index in range(array_size):
             repairs = repair_entries.get((sub_wave, index), [])
             repair = repairs[-1] if repairs else None
             job_id = str(repair["job_id"]) if repair else f"{parent}:{index}"
@@ -625,11 +657,11 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
                 else f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
             )
             exists, output_head = s3_exists(s3, output_uri)
-            h5_path = output_dir / "h5" / sub_wave.lower() / f"{index:03d}.h5"
+            h5_path = output_dir / "h5" / validated_path_segment(sub_wave.lower(), "sub_wave") / f"{index:03d}.h5"
             download = {"downloaded": False, "h5_path": str(h5_path)}
             if exists and status == "SUCCEEDED" and not args.status_only:
                 download = download_output(s3, output_uri, h5_path)
-            arm_id = sub_record.get("arm_ids", [None] * int(sub_record["array_size"]))[index]
+            arm_id = arm_ids[index] if index < len(arm_ids) else None
             record = {
                 "sub_wave": sub_wave,
                 "index": index,
@@ -652,7 +684,7 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
             all_records.append(record)
         summaries[sub_wave] = {
             "parent_job_id": parent,
-            "array_size": int(sub_record["array_size"]),
+            "array_size": array_size,
             "child_count": len(children),
             "status_counts": counts,
             "outputs_present": sum(1 for row in rows if row.get("output_object")),

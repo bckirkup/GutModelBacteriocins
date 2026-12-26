@@ -178,10 +178,10 @@
   "local_tests": {
     "contract_command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests/test_cycle8_ops.py -q",
     "contract_failed": 0,
-    "contract_passed": 7,
+    "contract_passed": 9,
     "wave_regression_command": "PYTHONPATH=experiments:python python/.venv311/bin/python -m pytest python/tests/test_wave_f2_harness.py python/tests/test_wave_f4_harness.py python/tests/test_wave_f1_harness.py python/tests/test_cycle8_ops.py -q",
     "wave_regression_failed": 0,
-    "wave_regression_passed": 71
+    "wave_regression_passed": 73
   },
   "repair_dry_run": {
     "aws_mutations_performed": false,

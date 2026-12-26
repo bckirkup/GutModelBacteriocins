@@ -24,6 +24,8 @@ from cycle8_ops.batch_ops import (
     sha256_text,
     strict_json,
     validate_manifest_shape,
+    validated_array_size,
+    validated_path_segment,
     wave_spec,
 )
 from cycle8_ops.repair_jobs import validate_repair_request
@@ -180,3 +182,17 @@ def test_checkpoint_environment_is_explicit_and_ordered():
     values = {item["name"]: item["value"] for item in with_checkpoint}
     assert values["RESTART_INTERVAL_STEPS"] == "120"
     assert values["CHECKPOINT_ARCHIVE_INTERVAL_STEPS"] == "1440"
+
+
+def test_launch_array_size_is_bounded_before_scan_or_collection_loops():
+    assert validated_array_size(150, "F2a") == 150
+    for bad in (-1, 10_001, "many"):
+        with pytest.raises(ValueError, match="array_size"):
+            validated_array_size(bad, "F2a")
+
+
+def test_collection_subwave_path_segment_rejects_traversal_and_separators():
+    assert validated_path_segment("F2a_knots_anoxic", "sub_wave") == "F2a_knots_anoxic"
+    for bad in ("../escape", "a/b", "/tmp/x", ".."):
+        with pytest.raises(ValueError, match="unsafe sub_wave path segment"):
+            validated_path_segment(bad, "sub_wave")
