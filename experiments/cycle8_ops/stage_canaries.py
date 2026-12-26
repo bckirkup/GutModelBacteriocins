@@ -83,7 +83,7 @@ def replace_seed_text(value: Any, old_seed: int, new_seed: int) -> Any:
 
 
 def extended_seed_entries(
-    manifest: dict[str, Any], cell_arms: list[dict[str, Any]], config_root: Path
+    cell_arms: list[dict[str, Any]], config_root: Path
 ) -> list[tuple[dict[str, Any], dict[str, Any], str]]:
     if len(cell_arms) < 1:
         raise ValueError("no first-cell arms found")
@@ -146,7 +146,7 @@ def build_canary(
     source = load_json(source_manifest_path)
     source_text = validate_input_path(source_manifest_path).read_text(encoding="utf-8")
     cell_arms, cell_key = first_cell_arms(source, key_fields)
-    rows = extended_seed_entries(source, cell_arms, config_root)
+    rows = extended_seed_entries(cell_arms, config_root)
     wave_dir = output_root / wave
     manifest = deepcopy(source)
     manifest["arms"] = [entry for entry, _config, _text in rows]
