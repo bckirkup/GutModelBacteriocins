@@ -1,0 +1,1272 @@
+{
+  "cases": {
+    "f2b": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "d5ae21853c886bb22d1892d0bf3d4984c97004924c91a14f76f4432616458998",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:55:49Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "a28164849dbb2aa1eb45fea3a72258faaf4128cba69ea8ec4547aa723bb436e5",
+        "input_uri": "s3://smoke/f2b/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer2",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": null,
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:55:32Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 17.158,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "lean_snapshot_groups": [
+        "step_000000",
+        "step_000060",
+        "step_000120"
+      ],
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer2.timeseries_file",
+            "configured_path": "out/f2b_spat08_09_healthy_proximal_seed20262501_ts.csv",
+            "declared": true,
+            "name": "f2b_spat08_09_healthy_proximal_seed20262501_ts.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "58a22b4d25e4a8e81b8981d97a8a3e749b9a7884cc7a8347ce45fa390e319fdf",
+            "size_bytes": 953,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_ts.csv"
+          },
+          {
+            "config_key": "layer2.provenance_file",
+            "configured_path": "out/f2b_spat08_09_healthy_proximal_seed20262501_prov.json",
+            "declared": true,
+            "name": "f2b_spat08_09_healthy_proximal_seed20262501_prov.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "881c74d6858a63dc685124e66e3dd5ca368b9b8ed2a5456bd769cad2e40068be",
+            "size_bytes": 2073,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_prov.json"
+          },
+          {
+            "config_key": "layer2.lean_snapshot_file",
+            "configured_path": "out/f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5",
+            "declared": true,
+            "name": "f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "e2da5fc3924eade0a1c7b3af251c61a40039d21c2aac2c964b516fe4bba8a46f",
+            "size_bytes": 43112,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:55:51Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "df582011ab7b5763d4d59acb57c52deebb4f1391f5125276837d6479c4f760a9",
+            "size_bytes": 1155,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "d5ae21853c886bb22d1892d0bf3d4984c97004924c91a14f76f4432616458998",
+            "size_bytes": 3166,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "5950451781a6e6f0036e85caff2175a4d753541bfa0cfec0611cece1294fdddc",
+            "size_bytes": 2701,
+            "uploaded": true,
+            "uri": "s3://smoke/f2b/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer2",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": "horizon_reached",
+      "uploaded_keys": [
+        "f2b/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f2b/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5",
+        "f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_prov.json",
+        "f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_ts.csv",
+        "f2b/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f2b/outputs/0/output.layer2/attempt_1/run.log",
+        "f2b/outputs/0/output.layer2_manifest.json",
+        "f2b/outputs/0/status.json"
+      ]
+    },
+    "f2c_cole2_producer": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "cc9fcdf1f791fbfa3ebf8fc21fa162bb0ddc5a7d0c5cd977577adb80906a18e6",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:56:37Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "dd2067c095a43e2baaebe42e906d2ef35bb0a53005689a133663e4214bea4886",
+        "input_uri": "s3://smoke/f2c_cole2_producer/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer2",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "data/patch_table_v2_locked.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:56:36Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 1.242,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer2.timeseries_file",
+            "configured_path": "out/f2c_b4v2_cole2_producer_seed20263001_ts.csv",
+            "declared": true,
+            "name": "f2c_b4v2_cole2_producer_seed20263001_ts.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "98a7614a668d5bed26e985e207b6e2100201065f9dd4d11c61846ddcb5d79f83",
+            "size_bytes": 952,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_cole2_producer/outputs/0/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263001_ts.csv"
+          },
+          {
+            "config_key": "layer2.provenance_file",
+            "configured_path": "out/f2c_b4v2_cole2_producer_seed20263001_prov.json",
+            "declared": true,
+            "name": "f2c_b4v2_cole2_producer_seed20263001_prov.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "f64ef68c97572f423b261ab85000408aad618e66f8babd4f6cd37bcda916cb16",
+            "size_bytes": 1878,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_cole2_producer/outputs/0/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263001_prov.json"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:39Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "e5ba16a2eb013cfdcd594d118cae11a8158ae01902b9587697feece070f89c3a",
+            "size_bytes": 1828,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_cole2_producer/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "cc9fcdf1f791fbfa3ebf8fc21fa162bb0ddc5a7d0c5cd977577adb80906a18e6",
+            "size_bytes": 2500,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_cole2_producer/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "ce925c32814c94bfdbc4399fb2a3f786f3bd7124ac28887bb786668406df37d6",
+            "size_bytes": 177,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_cole2_producer/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer2",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": "horizon_reached",
+      "uploaded_keys": [
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263001_prov.json",
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263001_ts.csv",
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f2c_cole2_producer/outputs/0/output.layer2/attempt_1/run.log",
+        "f2c_cole2_producer/outputs/0/output.layer2_manifest.json",
+        "f2c_cole2_producer/outputs/0/status.json"
+      ]
+    },
+    "f2c_kill_null": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "8a2633f38d616fe66152a374b7ed989117448adbf19aaf3a7bd3eaa9cf882d27",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:56:42Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "c998904dea1e21d36ca5327d1420775ff790a4dd718fa630b5406a9b85cf8887",
+        "input_uri": "s3://smoke/f2c_kill_null/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer2",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "data/patch_table_v2_locked.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:56:41Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 1.276,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer2.timeseries_file",
+            "configured_path": "out/f2c_b4v2_kill_null_seed20263001_ts.csv",
+            "declared": true,
+            "name": "f2c_b4v2_kill_null_seed20263001_ts.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "98a7614a668d5bed26e985e207b6e2100201065f9dd4d11c61846ddcb5d79f83",
+            "size_bytes": 952,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_kill_null/outputs/0/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263001_ts.csv"
+          },
+          {
+            "config_key": "layer2.provenance_file",
+            "configured_path": "out/f2c_b4v2_kill_null_seed20263001_prov.json",
+            "declared": true,
+            "name": "f2c_b4v2_kill_null_seed20263001_prov.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "f64ef68c97572f423b261ab85000408aad618e66f8babd4f6cd37bcda916cb16",
+            "size_bytes": 1878,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_kill_null/outputs/0/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263001_prov.json"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:44Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "ca396825dcb434ff61dd26dd82251c4e61abd4bad8c7f12fba521a6e9b7248a8",
+            "size_bytes": 1823,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_kill_null/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "8a2633f38d616fe66152a374b7ed989117448adbf19aaf3a7bd3eaa9cf882d27",
+            "size_bytes": 2491,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_kill_null/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "ce925c32814c94bfdbc4399fb2a3f786f3bd7124ac28887bb786668406df37d6",
+            "size_bytes": 177,
+            "uploaded": true,
+            "uri": "s3://smoke/f2c_kill_null/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer2",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": "horizon_reached",
+      "uploaded_keys": [
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263001_prov.json",
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263001_ts.csv",
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f2c_kill_null/outputs/0/output.layer2/attempt_1/run.log",
+        "f2c_kill_null/outputs/0/output.layer2_manifest.json",
+        "f2c_kill_null/outputs/0/status.json"
+      ]
+    },
+    "f3a_col07_cage": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "0d7376737c0013369f51f5238203b07f2dd071433dbf1467111ac5c69543ae30",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:56:08Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "668bd10e91cf529973e8c7335fd633afa1233799145380931724c40699470535",
+        "input_uri": "s3://smoke/f3a_col07_cage/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer3",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "/home/ubuntu/repos/GutModelBacteriocins/build/layer2_smoke/synthetic_patch_table_v2.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:56:03Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 5.469,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer3.timeseries_file",
+            "configured_path": "outputs/col07_c00_mech_timeseries.csv",
+            "declared": true,
+            "name": "col07_c00_mech_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "6ee23ca626e9df60122e5f6c5a2b3d3a77601bf22d86091bb7c0807d9fec9713",
+            "size_bytes": 55661,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file",
+            "configured_path": "outputs/col07_c00_mech_strain_timeseries.csv",
+            "declared": true,
+            "name": "col07_c00_mech_strain_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "95bc2942ef2a2080637bc4470efddda5ba1636478ba81c64b367c3d9a95cb47d",
+            "size_bytes": 56103,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.provenance_file",
+            "configured_path": "outputs/col07_c00_mech_provenance.json",
+            "declared": true,
+            "name": "col07_c00_mech_provenance.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "65d4b031df89be215bf020a230a10e3685bc1ef12ca013a61ef7be6a21e794ad",
+            "size_bytes": 738,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_provenance.json"
+          },
+          {
+            "config_key": "layer3.checkpoint_file",
+            "configured_path": "outputs/col07_c00_mech_final_v4.h5",
+            "declared": true,
+            "name": "col07_c00_mech_final_v4.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "61d71765809bed44afafcced6f7834c4e87b0bf2af14c6120cd310a625ed0ac1",
+            "size_bytes": 23568,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4.h5"
+          },
+          {
+            "config_key": "layer3.timeseries_file#host_0",
+            "configured_path": "outputs/col07_c00_mech_timeseries_host_0.csv",
+            "declared": true,
+            "name": "col07_c00_mech_timeseries_host_0.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "bff7cf1f6979c4adf944ec47b71a2b0a0ee04836327ea1f73a15b59cb9adfdec",
+            "size_bytes": 48113,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_0.csv"
+          },
+          {
+            "config_key": "layer3.timeseries_file#host_1",
+            "configured_path": "outputs/col07_c00_mech_timeseries_host_1.csv",
+            "declared": true,
+            "name": "col07_c00_mech_timeseries_host_1.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "08037a1e793367eae6450ec2d38ccc34f27e8d37cee0d8d07f8ed3ee486386a9",
+            "size_bytes": 46863,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_1.csv"
+          },
+          {
+            "config_key": "layer3.timeseries_file#host_2",
+            "configured_path": "outputs/col07_c00_mech_timeseries_host_2.csv",
+            "declared": true,
+            "name": "col07_c00_mech_timeseries_host_2.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "5bcf9ea558e102cff2ce0fbd7cedc621c90becce5d3c37a35e91e3545d837f86",
+            "size_bytes": 43666,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_2.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file#host_0",
+            "configured_path": "outputs/col07_c00_mech_strain_timeseries_host_0.csv",
+            "declared": true,
+            "name": "col07_c00_mech_strain_timeseries_host_0.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "8c52638c75fde2d7f5e4fbc7979421bf74074605053b395e58cea87b68afeccb",
+            "size_bytes": 40205,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_0.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file#host_1",
+            "configured_path": "outputs/col07_c00_mech_strain_timeseries_host_1.csv",
+            "declared": true,
+            "name": "col07_c00_mech_strain_timeseries_host_1.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "eae389bf4413a1896b213b739420019102e0f30833860eee4b2fcf1f575e75b2",
+            "size_bytes": 42869,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_1.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file#host_2",
+            "configured_path": "outputs/col07_c00_mech_strain_timeseries_host_2.csv",
+            "declared": true,
+            "name": "col07_c00_mech_strain_timeseries_host_2.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "03fb3f36b42197f1cefe37541d12aaf3a7e53c5b218f24827f9fa0bea94e523b",
+            "size_bytes": 35843,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_2.csv"
+          },
+          {
+            "config_key": "layer3.checkpoint_file#host_0",
+            "configured_path": "outputs/col07_c00_mech_final_v4_host_0.h5",
+            "declared": true,
+            "name": "col07_c00_mech_final_v4_host_0.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "682b31f64614e7071343bfd0708628cfed0dd0b12470188672f904cbb15623df",
+            "size_bytes": 20326768,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_0.h5"
+          },
+          {
+            "config_key": "layer3.checkpoint_file#host_1",
+            "configured_path": "outputs/col07_c00_mech_final_v4_host_1.h5",
+            "declared": true,
+            "name": "col07_c00_mech_final_v4_host_1.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "3ee6a02fc3f173a56e8f98c9998e0d1b30338810646eaae676a0aa0c4dbbf0a0",
+            "size_bytes": 20330880,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_1.h5"
+          },
+          {
+            "config_key": "layer3.checkpoint_file#host_2",
+            "configured_path": "outputs/col07_c00_mech_final_v4_host_2.h5",
+            "declared": true,
+            "name": "col07_c00_mech_final_v4_host_2.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "c17c801e149191d9a761d0faf21dde1ba82f249c341f6713bd9a9b1da0bdac5e",
+            "size_bytes": 20326768,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_2.h5"
+          },
+          {
+            "config_key": "layer3.timeseries_file#cage",
+            "configured_path": "outputs/col07_c00_mech_cage_timeseries.csv",
+            "declared": true,
+            "name": "col07_c00_mech_cage_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "1edf9ba004957c074c41eae132cc3fac605f2143f1835c003a910c4f7e1c8f91",
+            "size_bytes": 36630,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_cage_timeseries.csv"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:15Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "a5c9f45e8a598369c110a9109506f1eed9b895246a013b02f1b346a14a070a20",
+            "size_bytes": 1881,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "0d7376737c0013369f51f5238203b07f2dd071433dbf1467111ac5c69543ae30",
+            "size_bytes": 3627,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "3ae07d6294d98c2f2fcd8e14e5bfe99b37ec40eff3f8016cd7ead0177cadd041",
+            "size_bytes": 295,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_col07_cage/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer3",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": null,
+      "uploaded_keys": [
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_cage_timeseries.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4.h5",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_0.h5",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_1.h5",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_final_v4_host_2.h5",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_provenance.json",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_0.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_1.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_strain_timeseries_host_2.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_0.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_1.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/col07_c00_mech_timeseries_host_2.csv",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f3a_col07_cage/outputs/0/output.layer2/attempt_1/run.log",
+        "f3a_col07_cage/outputs/0/output.layer2_manifest.json",
+        "f3a_col07_cage/outputs/0/status.json"
+      ]
+    },
+    "f3a_single_host": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "d77369834261c3e478c52852db2bd6190c2840b9629aec8a9e3dd20d6f9d4d51",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:55:58Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "ad5e663b77e9cb663109ddb1a088c62c487a7229002b2d657650b91f32135059",
+        "input_uri": "s3://smoke/f3a_single_host/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer3",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "/home/ubuntu/repos/GutModelBacteriocins/build/layer2_smoke/synthetic_patch_table_v2.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:55:53Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 4.89,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer3.timeseries_file",
+            "configured_path": "outputs/human_longitudinal_mech_r00_timeseries.csv",
+            "declared": true,
+            "name": "human_longitudinal_mech_r00_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "1f530cfb3a6ce4b8bf4376977d3e51aa0daa693ebb82ad7151e8ba93edda95b1",
+            "size_bytes": 54850,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file",
+            "configured_path": "outputs/human_longitudinal_mech_r00_strain_timeseries.csv",
+            "declared": true,
+            "name": "human_longitudinal_mech_r00_strain_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "1a104a64e43bc83c1a40408b57718696cb9050ee59a9176a83aa768144189cc3",
+            "size_bytes": 78848,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_strain_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.provenance_file",
+            "configured_path": "outputs/human_longitudinal_mech_r00_provenance.json",
+            "declared": true,
+            "name": "human_longitudinal_mech_r00_provenance.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "0341bc0fe7dc17efc8185350a53efb2adaa3089d93dff41095b0a18077f34620",
+            "size_bytes": 5899,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_provenance.json"
+          },
+          {
+            "config_key": "layer3.checkpoint_file",
+            "configured_path": "outputs/human_longitudinal_mech_r00_final_v4.h5",
+            "declared": true,
+            "name": "human_longitudinal_mech_r00_final_v4.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "a29ba68ca86c09d5ebcdc525e9fca37748ae2065936d1479712daaf0760d80c5",
+            "size_bytes": 20410952,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_final_v4.h5"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:01Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "97bc58932d24e3dec4549ddbfcd9cdb6b34c12e6351f55148b640077e6951b60",
+            "size_bytes": 1881,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "d77369834261c3e478c52852db2bd6190c2840b9629aec8a9e3dd20d6f9d4d51",
+            "size_bytes": 3732,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "51d8a9eabe60fbdef59d62b93d558062c4c060035f87255ab169014bf3c37d89",
+            "size_bytes": 251,
+            "uploaded": true,
+            "uri": "s3://smoke/f3a_single_host/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer3",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": null,
+      "uploaded_keys": [
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_final_v4.h5",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_provenance.json",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_strain_timeseries.csv",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/human_longitudinal_mech_r00_timeseries.csv",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f3a_single_host/outputs/0/output.layer2/attempt_1/run.log",
+        "f3a_single_host/outputs/0/output.layer2_manifest.json",
+        "f3a_single_host/outputs/0/status.json"
+      ]
+    },
+    "f3b": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "943d8bd3912bb5029abe99f3b0705bc48ac67348bfe4b4dc5116995a4d132b44",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:56:22Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "cf14b1b553b9fb39760379a43e048114bebbd853562c01978f4aa5686784f8d7",
+        "input_uri": "s3://smoke/f3b/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer3",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "/home/ubuntu/repos/GutModelBacteriocins/build/layer2_smoke/synthetic_patch_table_v2.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:56:17Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 4.083,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer3.timeseries_file",
+            "configured_path": "outputs/human_longitudinal_null_r00_timeseries.csv",
+            "declared": true,
+            "name": "human_longitudinal_null_r00_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "d3e3f9d6cb9cf9646ba29d97bf065c2ca84eff41992e99ba602d4b5ad60a3ce9",
+            "size_bytes": 46303,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file",
+            "configured_path": "outputs/human_longitudinal_null_r00_strain_timeseries.csv",
+            "declared": true,
+            "name": "human_longitudinal_null_r00_strain_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "1f9f193617567b3ed2487c3a2126db99a2ad1147c32fb4421d07b80eff9a5476",
+            "size_bytes": 68110,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_strain_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.provenance_file",
+            "configured_path": "outputs/human_longitudinal_null_r00_provenance.json",
+            "declared": true,
+            "name": "human_longitudinal_null_r00_provenance.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "47ecff099b8f6f5fb007ef448846b86c73a191f1521d6470d92fb9aed485570a",
+            "size_bytes": 5860,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_provenance.json"
+          },
+          {
+            "config_key": "layer3.checkpoint_file",
+            "configured_path": "outputs/human_longitudinal_null_r00_final_v4.h5",
+            "declared": true,
+            "name": "human_longitudinal_null_r00_final_v4.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "f8f3ebf5132980dbd6c5546c8059a102a0bc90cda16a1d7b5989bbfc6c573769",
+            "size_bytes": 20410952,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_final_v4.h5"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:24Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "b86a08c11daad005fd86b5694796ff54530421451a47a71a7a461939a559a57e",
+            "size_bytes": 1870,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "943d8bd3912bb5029abe99f3b0705bc48ac67348bfe4b4dc5116995a4d132b44",
+            "size_bytes": 3698,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "f35d6b38242f883a047079dd3d300363bdd0be947177cc18caf6ecc8c5e1fcb7",
+            "size_bytes": 251,
+            "uploaded": true,
+            "uri": "s3://smoke/f3b/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer3",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": null,
+      "uploaded_keys": [
+        "f3b/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f3b/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_final_v4.h5",
+        "f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_provenance.json",
+        "f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_strain_timeseries.csv",
+        "f3b/outputs/0/output.layer2/attempt_1/human_longitudinal_null_r00_timeseries.csv",
+        "f3b/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f3b/outputs/0/output.layer2/attempt_1/run.log",
+        "f3b/outputs/0/output.layer2_manifest.json",
+        "f3b/outputs/0/status.json"
+      ]
+    },
+    "f3c": {
+      "checks": {
+        "all_required_uploaded": true,
+        "exit_zero": true,
+        "manifest_succeeded": true,
+        "no_unaccounted_objects": true,
+        "no_undeclared_outputs": true,
+        "sha256_of_every_upload_matches": true,
+        "status_succeeded": true,
+        "table_injection_recorded": true
+      },
+      "execution_metadata": {
+        "array_index": "0",
+        "backend": "host",
+        "base_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+        "batch_attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "binary_path": "/opt/gutibm/gut_ibm",
+        "binary_sha256": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+        "delivery_mode": "unknown",
+        "effective_input_sha256": "52b4772d476fa2a429c5c15f043655050c3a63ea4aa33bad0eb4a75425787cb8",
+        "exit_code": 0,
+        "finished_at": "2026-12-26T18:56:31Z",
+        "gpu_enabled": false,
+        "hardware_queue": "local-smoke-queue",
+        "image_digest": null,
+        "input_sha256": "3514740faccdfee8cee4e24bd0a3a9c89ec3a478d70933ad637bb3c0a4dbbb3c",
+        "input_uri": "s3://smoke/f3c/inputs/0/input.json",
+        "job_definition": "local-smoke-definition",
+        "layer": "layer3",
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "patch_table_v2": {
+          "configured_path": "/home/ubuntu/repos/GutModelBacteriocins/build/layer2_smoke/synthetic_patch_table_v2.json",
+          "container_path": "/tmp/gutibm_job/data/patch_table_v2_locked.json",
+          "contract_id": "INTERFACES_V2",
+          "ecr_archival_tag": "campaign-ptv2-selftest-2abbf8d3-20261220",
+          "format_version": 4,
+          "generated_utc": "2026-12-26T18:55:22Z",
+          "gutibm_git_sha": "2abbf8d3",
+          "schema_version": "2.0.0",
+          "selftest_table": true,
+          "sha256": "73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+          "source_uri": "s3://smoke/tables/patch_table_v2_locked.json",
+          "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+          "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+        },
+        "schema": "gutibm_layer2_execution_metadata.v1",
+        "started_at": "2026-12-26T18:56:26Z",
+        "stop_reason": null,
+        "wall_elapsed_s": 4.926,
+        "wrapper_sha256": "c3e72ef0912b4c2b3b1cea00fd0b256736f4d0cc32edc8b0c8c9fdf43dd2a4ab"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "config_key": "layer3.timeseries_file",
+            "configured_path": "outputs/f3c_lhs_000_human_multiguild_timeseries.csv",
+            "declared": true,
+            "name": "f3c_lhs_000_human_multiguild_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "b2efb5abdcc282c9969b8e4bb3e8335f7f42989cc62e9cda860800fb70d7f045",
+            "size_bytes": 54740,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.strain_timeseries_file",
+            "configured_path": "outputs/f3c_lhs_000_human_multiguild_strain_timeseries.csv",
+            "declared": true,
+            "name": "f3c_lhs_000_human_multiguild_strain_timeseries.csv",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "7c14fab93463489da18f65681e3ee0d488f27d9c1f31b73931783148cd83633c",
+            "size_bytes": 95365,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_strain_timeseries.csv"
+          },
+          {
+            "config_key": "layer3.provenance_file",
+            "configured_path": "outputs/f3c_lhs_000_human_multiguild_provenance.json",
+            "declared": true,
+            "name": "f3c_lhs_000_human_multiguild_provenance.json",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "07208461e04b1bd1c14edc56a673561f0155b5a8685b6e7fa0cb32fb9392f2ad",
+            "size_bytes": 5922,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_provenance.json"
+          },
+          {
+            "config_key": "layer3.checkpoint_file",
+            "configured_path": "outputs/f3c_lhs_000_human_multiguild_final_v4.h5",
+            "declared": true,
+            "name": "f3c_lhs_000_human_multiguild_final_v4.h5",
+            "present": true,
+            "problem": null,
+            "required": true,
+            "sha256": "bf99c7e27c8e34156c19e6994325d022f6e7d4300c296ab064c93dacbf0792ee",
+            "size_bytes": 20533016,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_final_v4.h5"
+          }
+        ],
+        "attempt": "1",
+        "batch_job_id": "local-smoke-job",
+        "created_at": "2026-12-26T18:56:34Z",
+        "execution_artifacts": [
+          {
+            "name": "execution_metadata.json",
+            "sha256": "4c33407886b7007681bcde9c6f2505f7e0b2b5169f5fe2e2891863f26f4e0687",
+            "size_bytes": 1870,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/execution_metadata.json"
+          },
+          {
+            "name": "input.effective.json",
+            "sha256": "52b4772d476fa2a429c5c15f043655050c3a63ea4aa33bad0eb4a75425787cb8",
+            "size_bytes": 4086,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/input.effective.json"
+          },
+          {
+            "name": "run.log",
+            "sha256": "ff9477bbae49bced516dbe28ccb26b40e96b2290f2b6ee505bf1750e005d9016",
+            "size_bytes": 251,
+            "uploaded": true,
+            "uri": "s3://smoke/f3c/outputs/0/output.layer2/attempt_1/run.log"
+          }
+        ],
+        "exit_code": 0,
+        "failures": [],
+        "layer": "layer3",
+        "schema": "gutibm_layer2_artifact_manifest.v1",
+        "status": "succeeded"
+      },
+      "passed": true,
+      "returncode": 0,
+      "termination_cause": null,
+      "uploaded_keys": [
+        "f3c/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "f3c/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_final_v4.h5",
+        "f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_provenance.json",
+        "f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_strain_timeseries.csv",
+        "f3c/outputs/0/output.layer2/attempt_1/f3c_lhs_000_human_multiguild_timeseries.csv",
+        "f3c/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "f3c/outputs/0/output.layer2/attempt_1/run.log",
+        "f3c/outputs/0/output.layer2_manifest.json",
+        "f3c/outputs/0/status.json"
+      ]
+    },
+    "layer1_f2a_base_vs_wrapper": {
+      "checks": {
+        "both_exit_zero": true,
+        "same_datasets_except_wall_clock": true,
+        "same_execution_metadata": true,
+        "same_uploaded_keys": true
+      },
+      "differing_datasets": [
+        "run_provenance/termination_wall_seconds"
+      ],
+      "n_datasets": 2118,
+      "passed": true,
+      "uploaded_keys": [
+        "outputs/0/output.attempt_1.h5.gz",
+        "outputs/0/output.h5.gz",
+        "outputs/0/status.json"
+      ]
+    },
+    "reject_missing_object": {
+      "error": "[layer2-entry] ERROR: could not download PatchTableV2 from s3://smoke/tables/patch_table_v2_locked.json.absent",
+      "passed": true,
+      "returncode": 2,
+      "uploaded_keys": [
+        "reject_missing_object/outputs/0/status.json"
+      ]
+    },
+    "reject_no_sha": {
+      "error": "[layer2-entry] ERROR: PATCH_TABLE_V2_SHA256 must be the 64-hex SHA-256 of the locked table",
+      "passed": true,
+      "returncode": 2,
+      "uploaded_keys": [
+        "reject_no_sha/outputs/0/status.json"
+      ]
+    },
+    "reject_no_table_uri": {
+      "error": "[layer2-entry] ERROR: layer2.use_patch_table_v2=true requires a valid PATCH_TABLE_V2_S3_URI",
+      "passed": true,
+      "returncode": 2,
+      "uploaded_keys": [
+        "reject_no_table_uri/outputs/0/status.json"
+      ]
+    },
+    "reject_selftest_table": {
+      "error": "[layer2-entry] ERROR: PatchTableV2 is a synthetic self-test table (campaign-ptv2-selftest-2abbf8d3-20261220); refusing to run",
+      "passed": true,
+      "returncode": 2,
+      "uploaded_keys": [
+        "reject_selftest_table/outputs/0/status.json"
+      ]
+    },
+    "reject_sha_mismatch": {
+      "error": "[layer2-entry] ERROR: PatchTableV2 SHA-256 mismatch: expected 0000000000000000000000000000000000000000000000000000000000000000, got 73c114c3038f7cc4eaa4a77bda21aa10760e0811ba8920d1346c0bf8a78de34a",
+      "passed": true,
+      "returncode": 2,
+      "uploaded_keys": [
+        "reject_sha_mismatch/outputs/0/status.json"
+      ]
+    },
+    "sigterm_f2b": {
+      "failures": [
+        "layer2.timeseries_file (f2b_spat08_09_healthy_proximal_seed20262501_ts.csv): empty",
+        "layer2.provenance_file (f2b_spat08_09_healthy_proximal_seed20262501_prov.json): missing",
+        "stopped: SIGTERM"
+      ],
+      "passed": true,
+      "returncode": 1,
+      "uploaded_keys": [
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/attempt_manifest.json",
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/execution_metadata.json",
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5",
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_ts.csv",
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/input.effective.json",
+        "sigterm_f2b/outputs/0/output.layer2/attempt_1/run.log",
+        "sigterm_f2b/outputs/0/status.json"
+      ]
+    }
+  },
+  "failures": [],
+  "identity": {
+    "all_sha256_match": true,
+    "base_image": {
+      "exact_digest_present": true,
+      "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "repo_digests": [
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+      ]
+    },
+    "base_sha256": {
+      "/opt/gutibm/annotate_execution_metadata.py": "32a27538b2d61661237a73c98f268a4592aa3d058815b10d2fa43e4fa147c828",
+      "/opt/gutibm/checkpoint_retention.sh": "473b3c55d87e17c06f1661becd968de94759b8e5df539d79238ec4b5d6772386",
+      "/opt/gutibm/entry.sh": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+      "/opt/gutibm/gut_ibm": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+      "/opt/gutibm/merge_hdf5_trajectories.py": "6d8171c6166b8e63059bbd7144135420cbbfe8489464a94041cc7e803151e71f"
+    },
+    "gut_ibm_cmp_byte_identical": true,
+    "wrapper_sha256": {
+      "/opt/gutibm/annotate_execution_metadata.py": "32a27538b2d61661237a73c98f268a4592aa3d058815b10d2fa43e4fa147c828",
+      "/opt/gutibm/checkpoint_retention.sh": "473b3c55d87e17c06f1661becd968de94759b8e5df539d79238ec4b5d6772386",
+      "/opt/gutibm/entry.sh": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+      "/opt/gutibm/gut_ibm": "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85",
+      "/opt/gutibm/merge_hdf5_trajectories.py": "6d8171c6166b8e63059bbd7144135420cbbfe8489464a94041cc7e803151e71f"
+    }
+  },
+  "passed": true,
+  "schema": "cycle8_layer2_wrapper_smoke.v1",
+  "scope": {
+    "config_changes": "total_time truncated and gpu_enabled=false; output paths as shipped",
+    "horizon_s": {
+      "f2": 7200.0,
+      "f3": 172800.0,
+      "layer1": 600.0
+    },
+    "local_hwloc_topology_xml_workaround": true,
+    "patch_table_v2": "synthetic self-test table; not calibration evidence",
+    "s3": "local moto server through the container's own AWS CLI; no AWS access"
+  }
+}
