@@ -20,12 +20,17 @@ OUT = "bucket/out/3"
 ATTEMPT = f"{OUT}/output.layer2/attempt_1"
 
 AWS_STUB = """#!/usr/bin/env python3
-import os, pathlib, shutil, sys
+import os, pathlib, shutil, sys, time
 source, target = sys.argv[3:5]
 root = pathlib.Path(os.environ["FAKE_S3"])
 def local(uri):
     return root / uri[5:] if uri.startswith("s3://") else pathlib.Path(uri)
 deny = os.environ.get("FAKE_S3_DENY")
+if '"running"' in (local(source).read_text(errors="ignore") if local(source).is_file() else ""):
+    time.sleep(float(os.environ.get("FAKE_HEARTBEAT_STALL", "0")))
+if target.endswith("attempt_manifest.json") and "FAKE_MANIFEST_STALL" in os.environ:
+    print("manifest upload started", flush=True)
+    time.sleep(1)
 if (deny and deny in target) or not local(source).is_file():
     sys.exit(1)
 local(target).parent.mkdir(parents=True, exist_ok=True)
@@ -251,6 +256,22 @@ def test_sigterm_kills_an_unresponsive_engine_and_uploads_the_log(harness):
     assert time.monotonic() - started < 20
     assert "stopped: SIGTERM" in harness.json(f"{ATTEMPT}/attempt_manifest.json")["failures"]
     assert not harness.final_manifest_exists()
+
+
+def test_stalled_heartbeat_does_not_block_shutdown(harness):
+    process = harness.start(
+        layer2_config(), STUB_HANG="1", FAKE_HEARTBEAT_STALL="50", CHECKPOINT_INTERVAL_SECONDS="0.1"
+    )
+    assert process.stdout is not None
+    for line in process.stdout:
+        if "engine started" in line:
+            break
+    time.sleep(1)
+    started = time.monotonic()
+    process.send_signal(signal.SIGTERM)
+    process.communicate(timeout=60)
+    assert time.monotonic() - started < 20
+    assert harness.json(f"{ATTEMPT}/attempt_manifest.json")["status"] == "failed"
 
 
 def test_locked_patch_table_is_injected_over_the_configured_path(harness):

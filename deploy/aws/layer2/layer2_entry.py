@@ -50,6 +50,7 @@ MANIFEST_SCHEMA = "gutibm_layer2_artifact_manifest.v1"
 METADATA_SCHEMA = "gutibm_layer2_execution_metadata.v1"
 EFFECTIVE_INPUT_NAME = "input.effective.json"
 EXIT_CONTRACT = 2
+HEARTBEAT_TIMEOUT_S = 5.0
 EXIT_ARTIFACT = 5
 EXIT_UPLOAD = 6
 EXIT_NO_GPU = 42
@@ -296,9 +297,12 @@ def content_problem(path: Path) -> str | None:
 # --- S3 ---------------------------------------------------------------------
 
 
-def s3_cp(source: str, target: str) -> bool:
-    completed = subprocess.run(["aws", "s3", "cp", source, target, "--only-show-errors"], check=False)
-    return completed.returncode == 0
+def s3_cp(source: str, target: str, timeout_s: float | None = None) -> bool:
+    command = ["aws", "s3", "cp", source, target, "--only-show-errors"]
+    try:
+        return subprocess.run(command, check=False, timeout=timeout_s).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
 
 
 def is_s3_uri(uri: str) -> bool:
@@ -506,9 +510,13 @@ class Layer2Job:
         self.patch_table: dict[str, Any] | None = None
         self.artifacts: list[Artifact] = []
         self.exit_code: int | None = None
-        self.supervisor = Supervisor(lambda: self.put_status("running"))
+        self.supervisor = Supervisor(
+            lambda: self.put_status("running", timeout_s=HEARTBEAT_TIMEOUT_S)
+        )
 
-    def put_status(self, state: str, error: str | None = None) -> None:
+    def put_status(
+        self, state: str, error: str | None = None, timeout_s: float | None = None
+    ) -> None:
         path = self.work / "status.json"
         write_json(
             path,
@@ -527,7 +535,7 @@ class Layer2Job:
                 "updated_at": utc_now(),
             },
         )
-        if not s3_cp(str(path), self.status_uri):
+        if not s3_cp(str(path), self.status_uri, timeout_s):
             log(f"WARNING: status upload failed: {self.status_uri}")
 
     def check_environment(self) -> None:
