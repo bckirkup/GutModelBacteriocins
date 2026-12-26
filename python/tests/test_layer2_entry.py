@@ -62,6 +62,8 @@ for host in range(layer.get("cohousing_n_hosts", 0)):
         emit(str(path.with_name(f"{path.stem}_host_{host}{path.suffix}")))
 if "cohousing_n_hosts" in layer:
     emit(layer["timeseries_file"].replace("_timeseries.csv", "_cage_timeseries.csv"))
+if "STUB_UNREADABLE" in os.environ:
+    os.chmod(layer["timeseries_file"], 0)
 sys.exit(int(os.environ.get("STUB_EXIT", "0")))
 """
 
@@ -255,6 +257,16 @@ def test_sigterm_kills_an_unresponsive_engine_and_uploads_the_log(harness):
     assert process.returncode != 0
     assert time.monotonic() - started < 20
     assert "stopped: SIGTERM" in harness.json(f"{ATTEMPT}/attempt_manifest.json")["failures"]
+    assert not harness.final_manifest_exists()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores file modes")
+def test_unreadable_output_still_uploads_the_other_evidence(harness):
+    code, _ = harness.run(layer2_config(), STUB_UNREADABLE="1")
+    assert code == 5
+    manifest = harness.json(f"{ATTEMPT}/attempt_manifest.json")
+    uploaded = {row["name"]: row["uploaded"] for row in manifest["artifacts"]}
+    assert uploaded == {"a_ts.csv": False, "a_prov.json": True}
     assert not harness.final_manifest_exists()
 
 

@@ -646,14 +646,12 @@ class Layer2Job:
         return rows, failures
 
     def upload(self, path: Path, row: dict[str, Any]) -> bool:
-        row.update(
-            {
-                "uri": f"{self.attempt_prefix}/{path.name}",
-                "size_bytes": path.stat().st_size,
-                "sha256": sha256_file(path),
-            }
-        )
-        row["uploaded"] = s3_cp(str(path), row["uri"])
+        row["uri"] = f"{self.attempt_prefix}/{path.name}"
+        try:
+            row.update({"size_bytes": path.stat().st_size, "sha256": sha256_file(path)})
+            row["uploaded"] = s3_cp(str(path), row["uri"])
+        except OSError as exc:
+            row.update({"uploaded": False, "problem": f"unreadable: {exc}"})
         log(f"{'Uploaded' if row['uploaded'] else 'UPLOAD FAILED'} {row['uri']}")
         return bool(row["uploaded"])
 
