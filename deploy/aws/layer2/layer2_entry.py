@@ -35,9 +35,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
-import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from datetime import datetime, timezone
@@ -48,6 +48,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LAYER1_ENTRY = SCRIPT_DIR / "entry.sh"
 MANIFEST_SCHEMA = "gutibm_layer2_artifact_manifest.v1"
 METADATA_SCHEMA = "gutibm_layer2_execution_metadata.v1"
+EFFECTIVE_INPUT_NAME = "input.effective.json"
 EXIT_CONTRACT = 2
 EXIT_ARTIFACT = 5
 EXIT_UPLOAD = 6
@@ -210,8 +211,7 @@ def absent_reason(leaves: dict[str, Leaf], dotted: str) -> str | None:
     return None
 
 
-def plan_artifacts(leaves: dict[str, Leaf], layer: str, artifact_dir: Path) -> list[Artifact]:
-    """Redirect every declared output into ``artifact_dir`` and list what to collect."""
+def declared_paths(leaves: dict[str, Leaf], layer: str) -> dict[str, str]:
     names = LAYER2_FILE_KEYS if layer == "layer2" else LAYER3_FILE_KEYS
     configured: dict[str, str] = {}
     for dotted in (f"{layer}.{name}" for name in names):
@@ -220,16 +220,25 @@ def plan_artifacts(leaves: dict[str, Leaf], layer: str, artifact_dir: Path) -> l
             raise ContractError(f"{dotted} must be a string path")
         if value:
             configured[dotted] = value
-    basenames = {dotted: PurePosixPath(path).name for dotted, path in configured.items()}
-    derived = cage_derived_names(leaves, basenames)
+    return configured
 
-    seen: dict[str, str] = {}
-    for dotted, name in {**basenames, **derived}.items():
-        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", name):
+
+def check_artifact_names(names: dict[str, str]) -> None:
+    seen: set[str] = set()
+    for dotted, name in names.items():
+        if not re.fullmatch(r"\w[\w.-]*", name, re.ASCII):
             raise ContractError(f"{dotted}: unsafe artifact file name {name!r}")
         if name in RESERVED_NAMES or name in seen:
             raise ContractError(f"{dotted}: artifact name {name!r} collides")
-        seen[name] = dotted
+        seen.add(name)
+
+
+def plan_artifacts(leaves: dict[str, Leaf], layer: str, artifact_dir: Path) -> list[Artifact]:
+    """Redirect every declared output into ``artifact_dir`` and list what to collect."""
+    configured = declared_paths(leaves, layer)
+    basenames = {dotted: PurePosixPath(path).name for dotted, path in configured.items()}
+    derived = cage_derived_names(leaves, basenames)
+    check_artifact_names({**basenames, **derived})
 
     artifacts = []
     for dotted, name in basenames.items():
@@ -253,7 +262,7 @@ RESERVED_NAMES = frozenset(
     {
         "attempt_manifest.json",
         "execution_metadata.json",
-        "input.effective.json",
+        EFFECTIVE_INPUT_NAME,
         "run.log",
         "output.h5",
     }
@@ -468,7 +477,7 @@ def spot_interruption_pending() -> bool:
         )
         with urllib.request.urlopen(action, timeout=1) as response:
             return bool(response.read().strip())
-    except (OSError, ValueError, urllib.error.URLError):
+    except (OSError, ValueError):
         return False
 
 
@@ -543,7 +552,7 @@ class Layer2Job:
         self.artifacts = plan_artifacts(leaves, self.layer, self.artifact_dir)
         self.patch_table = inject_patch_table(leaves, self.layer, self.work)
         config["hdf5_file"] = str(self.artifact_dir / "output.h5")
-        effective = self.work / "input.effective.json"
+        effective = self.work / EFFECTIVE_INPUT_NAME
         write_json(effective, config)
         self.effective_sha256 = sha256_file(effective)
 
@@ -561,7 +570,7 @@ class Layer2Job:
             "1",
             *shlex.split(os.environ.get("EXTRA_MPIRUN_ARGS", "")),
             str(self.binary),
-            str(self.work / "input.effective.json"),
+            str(self.work / EFFECTIVE_INPUT_NAME),
         ]
         log(f"Running {shlex.join(command)}")
         self.exit_code = self.supervisor.run(command, self.work, self.run_log)
@@ -650,7 +659,7 @@ class Layer2Job:
             path = self.artifact_dir / row["name"]
             if row["present"] and path.is_file() and not path.is_symlink():
                 uploads_ok &= self.upload(path, row)
-        for path in (metadata_path, self.work / "input.effective.json", self.run_log):
+        for path in (metadata_path, self.work / EFFECTIVE_INPUT_NAME, self.run_log):
             if path.is_file():
                 row = {"name": path.name}
                 uploads_ok &= self.upload(path, row)
@@ -712,17 +721,17 @@ class Layer2Job:
         return code
 
 
-def run_layer1(argv: list[str]) -> None:
-    os.execv(str(LAYER1_ENTRY), [str(LAYER1_ENTRY), *argv])
+def run_layer1() -> None:
+    os.execv(str(LAYER1_ENTRY), [str(LAYER1_ENTRY)])
 
 
-def main(argv: list[str]) -> int:
+def main() -> int:
     input_uri = resolve_uri("INPUT", "input.json")
     output_uri = resolve_uri("OUTPUT", "output.h5.gz")
     if not input_uri or not output_uri:
-        run_layer1(argv)
+        run_layer1()
 
-    work = Path(os.environ.get("GUTIBM_WORK_DIR", "/tmp/gutibm_job"))
+    work = Path(os.environ.get("GUTIBM_WORK_DIR") or tempfile.mkdtemp(prefix="gutibm_layer2_"))
     work.mkdir(parents=True, exist_ok=True)
     input_path = work / "input.submitted.json"
     if not s3_cp(input_uri, str(input_path)):
@@ -735,7 +744,7 @@ def main(argv: list[str]) -> int:
         if os.environ.get("PATCH_TABLE_V2_S3_URI"):
             raise ContractError("PATCH_TABLE_V2_S3_URI is set for a config that is not Layer-2/3")
         input_path.unlink()
-        run_layer1(argv)
+        run_layer1()
     config = json.loads(
         input_path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys
     )
@@ -744,7 +753,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main())
     except ContractError as error:
         print(f"[layer2-entry] ERROR: {error}", file=sys.stderr, flush=True)
         sys.exit(error.exit_code)

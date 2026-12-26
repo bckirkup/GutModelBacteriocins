@@ -60,6 +60,8 @@ UNCHANGED_FILES = (
     "/opt/gutibm/annotate_execution_metadata.py",
     "/opt/gutibm/merge_hdf5_trajectories.py",
 )
+WRAPPER_IMAGE = "gutibm:layer2-wrapper-local"
+MOTO_PORT = 5599
 BUCKET = "smoke"
 TABLE_URI = f"s3://{BUCKET}/tables/patch_table_v2_locked.json"
 F2_HORIZON_S = 7200.0
@@ -79,10 +81,10 @@ HARNESS_METADATA = {
 class LocalS3:
     """Minimal client for the moto endpoint."""
 
-    def __init__(self, port: int) -> None:
-        self.endpoint = f"http://127.0.0.1:{port}"
+    def __init__(self) -> None:
+        self.endpoint = f"http://127.0.0.1:{MOTO_PORT}"
         self.process = subprocess.Popen(
-            ["uvx", "--from", "moto[server,s3]==5.1.4", "moto_server", "-H", "127.0.0.1", "-p", str(port)],
+            ["uvx", "--from", "moto[server,s3]==5.1.4", "moto_server", "-H", "127.0.0.1", "-p", str(MOTO_PORT)],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -401,10 +403,8 @@ def run_rejections(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", default="gutibm:layer2-wrapper-local")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--report", required=True)
-    parser.add_argument("--port", type=int, default=5599)
     return parser.parse_args(argv)
 
 
@@ -420,15 +420,15 @@ def main(argv: list[str] | None = None) -> int:
     (mount / "aws").chmod(0o755)
 
     base_hashes = image_hashes(ARCHIVAL_IMAGE)
-    wrapper_hashes = image_hashes(args.image)
+    wrapper_hashes = image_hashes(WRAPPER_IMAGE)
     configs, table_text = smoke_configs(workspace)
     table_sha = hashlib.sha256(table_text.encode()).hexdigest()
-    s3 = LocalS3(args.port)
+    s3 = LocalS3()
     try:
         s3.put("tables/patch_table_v2_locked.json", table_text)
         cases: dict[str, Any] = {}
         layer1 = {}
-        for label, image in (("base", ARCHIVAL_IMAGE), ("wrapper", args.image)):
+        for label, image in (("base", ARCHIVAL_IMAGE), ("wrapper", WRAPPER_IMAGE)):
             name = f"layer1_{label}"
             s3.put(f"{name}/inputs/0/input.json", json.dumps(configs["f2a_layer1"]))
             returncode, _ = run_container(workspace, s3, image, name, {})
@@ -448,11 +448,11 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
             s3.put(f"{name}/inputs/0/input.json", json.dumps(config))
-            returncode, _ = run_container(workspace, s3, args.image, name, env)
+            returncode, _ = run_container(workspace, s3, WRAPPER_IMAGE, name, env)
             cases[name] = check_layer23_case(s3, name, returncode, table_sha)
-        cases["sigterm_f2b"] = run_sigterm_case(workspace, s3, args.image, configs["sigterm_f2b"])
+        cases["sigterm_f2b"] = run_sigterm_case(workspace, s3, WRAPPER_IMAGE, configs["sigterm_f2b"])
         cases.update(
-            run_rejections(workspace, s3, args.image, json.dumps(configs["f2c_kill_null"]), table_sha)
+            run_rejections(workspace, s3, WRAPPER_IMAGE, json.dumps(configs["f2c_kill_null"]), table_sha)
         )
     finally:
         s3.process.terminate()
@@ -462,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         "base_sha256": base_hashes,
         "wrapper_sha256": wrapper_hashes,
         "all_sha256_match": base_hashes == wrapper_hashes,
-        "gut_ibm_cmp_byte_identical": binaries_byte_identical(workspace, args.image),
+        "gut_ibm_cmp_byte_identical": binaries_byte_identical(workspace, WRAPPER_IMAGE),
     }
     failures = [name for name, case in cases.items() if not case["passed"]]
     if not (identity["all_sha256_match"] and identity["gut_ibm_cmp_byte_identical"]):

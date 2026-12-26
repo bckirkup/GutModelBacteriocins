@@ -17,4 +17,5 @@ RUN echo "${GUTIBM_BINARY_SHA256}  /opt/gutibm/gut_ibm" | sha256sum -c - \
 
 ENV GUTIBM_BASE_IMAGE=${BASE_IMAGE} \
     GUTIBM_BINARY_SHA256=${GUTIBM_BINARY_SHA256}
+USER gutibm
 ENTRYPOINT ["python3", "/opt/gutibm/layer2_entry.py"]
