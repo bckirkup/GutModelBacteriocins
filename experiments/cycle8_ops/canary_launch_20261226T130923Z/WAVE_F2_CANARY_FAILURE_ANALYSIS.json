@@ -1,0 +1,397 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262001",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:0",
+      "batch_run_ms": 23690,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 0,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 451,
+      "termination_time_s": 27060.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262002",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:1",
+      "batch_run_ms": 65571,
+      "completed_total_time": 1,
+      "final_n_total": 4,
+      "index": 1,
+      "initial_n_total": 40,
+      "readout_valid": true,
+      "termination_cause": "horizon_reached",
+      "termination_detail": "requested simulation horizon reached",
+      "termination_reason_code": 0,
+      "termination_step": 1440,
+      "termination_time_s": 86400.0,
+      "validation_failures": []
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262003",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:2",
+      "batch_run_ms": 14806,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 2,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 276,
+      "termination_time_s": 16560.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262004",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:3",
+      "batch_run_ms": 19767,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 3,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 360,
+      "termination_time_s": 21600.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262005",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:4",
+      "batch_run_ms": 36298,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 4,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 713,
+      "termination_time_s": 42780.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262006",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:5",
+      "batch_run_ms": 30178,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 5,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 612,
+      "termination_time_s": 36720.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262007",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:6",
+      "batch_run_ms": 32390,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 6,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 644,
+      "termination_time_s": 38640.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262008",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:7",
+      "batch_run_ms": 41477,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 7,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 840,
+      "termination_time_s": 50400.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262009",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:8",
+      "batch_run_ms": 39860,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 8,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 704,
+      "termination_time_s": 42240.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262010",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:9",
+      "batch_run_ms": 64583,
+      "completed_total_time": 1,
+      "final_n_total": 5,
+      "index": 9,
+      "initial_n_total": 40,
+      "readout_valid": true,
+      "termination_cause": "horizon_reached",
+      "termination_detail": "requested simulation horizon reached",
+      "termination_reason_code": 0,
+      "termination_step": 1440,
+      "termination_time_s": 86400.0,
+      "validation_failures": []
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262011",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:10",
+      "batch_run_ms": 67037,
+      "completed_total_time": 1,
+      "final_n_total": 3,
+      "index": 10,
+      "initial_n_total": 40,
+      "readout_valid": true,
+      "termination_cause": "horizon_reached",
+      "termination_detail": "requested simulation horizon reached",
+      "termination_reason_code": 0,
+      "termination_step": 1440,
+      "termination_time_s": 86400.0,
+      "validation_failures": []
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262012",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:11",
+      "batch_run_ms": 34200,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 11,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 673,
+      "termination_time_s": 40380.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262013",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:12",
+      "batch_run_ms": 66446,
+      "completed_total_time": 1,
+      "final_n_total": 11,
+      "index": 12,
+      "initial_n_total": 40,
+      "readout_valid": true,
+      "termination_cause": "horizon_reached",
+      "termination_detail": "requested simulation horizon reached",
+      "termination_reason_code": 0,
+      "termination_step": 1440,
+      "termination_time_s": 86400.0,
+      "validation_failures": []
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262014",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:13",
+      "batch_run_ms": 65115,
+      "completed_total_time": 1,
+      "final_n_total": 6,
+      "index": 13,
+      "initial_n_total": 40,
+      "readout_valid": true,
+      "termination_cause": "horizon_reached",
+      "termination_detail": "requested simulation horizon reached",
+      "termination_reason_code": 0,
+      "termination_step": 1440,
+      "termination_time_s": 86400.0,
+      "validation_failures": []
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262015",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:14",
+      "batch_run_ms": 65029,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 14,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 1370,
+      "termination_time_s": 82200.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262016",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:15",
+      "batch_run_ms": 30084,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 15,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 588,
+      "termination_time_s": 35280.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262017",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:16",
+      "batch_run_ms": 57964,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 16,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 1252,
+      "termination_time_s": 75120.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262018",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:17",
+      "batch_run_ms": 36236,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 17,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 749,
+      "termination_time_s": 44940.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262019",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:18",
+      "batch_run_ms": 26167,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 18,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 521,
+      "termination_time_s": 31260.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262020",
+      "batch_job_id": "19cc3f35-d84f-443e-bd8f-3b706915c8bb:19",
+      "batch_run_ms": 44016,
+      "completed_total_time": 0,
+      "final_n_total": 1,
+      "index": 19,
+      "initial_n_total": 40,
+      "readout_valid": false,
+      "termination_cause": "population_stop",
+      "termination_detail": "population stop threshold reached",
+      "termination_reason_code": 2,
+      "termination_step": 731,
+      "termination_time_s": 43860.0,
+      "validation_failures": [
+        "termination_reason_code=2 != 0"
+      ]
+    }
+  ],
+  "created_at_utc": "2026-12-26T13:39:34Z",
+  "failure_count": 15,
+  "horizon_reached_seeds": [
+    "20262002",
+    "20262010",
+    "20262011",
+    "20262013",
+    "20262014"
+  ],
+  "interpretation": {
+    "inference": "The canary is operationally executable end-to-end, but this cell does not meet the predeclared 20/20 horizon-completion scientific validation gate.",
+    "measured": "15/20 SUCCEEDED Batch arms terminated early because global_agent_count reached the hardcoded population-stop threshold of 1 before the 24 h horizon; 5/20 reached horizon with termination_reason_code=0.",
+    "not_evidence": "This artifact does not establish whether population collapse is biologically expected or a configuration/physics defect; no repair/resubmission is justified without a design decision."
+  },
+  "launch_id": "20261226T130923Z",
+  "measured_batch_instance_hours": 0.2391427777777778,
+  "population_stop_count": 15,
+  "population_stop_seeds": [
+    "20262001",
+    "20262003",
+    "20262004",
+    "20262005",
+    "20262006",
+    "20262007",
+    "20262008",
+    "20262009",
+    "20262012",
+    "20262015",
+    "20262016",
+    "20262017",
+    "20262018",
+    "20262019",
+    "20262020"
+  ],
+  "primary_failure_mode": "population_stop_before_horizon",
+  "readout_valid_arms": 5,
+  "schema": "cycle8_f2_canary_failure_analysis.v1",
+  "status": "FAILED_CANARY_GATE_NO_REPAIR_AUTHORIZED",
+  "succeeded_batch_arms": 20,
+  "termination_cause_counts": {
+    "horizon_reached": 5,
+    "population_stop": 15
+  }
+}
