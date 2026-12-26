@@ -147,7 +147,8 @@ def validate_launch_record_overwrite(path: str | Path) -> None:
     if not candidate.is_file():
         return
     try:
-        existing = json.loads(candidate.read_text(encoding="utf-8"))
+        trusted = validate_input_path(candidate)
+        existing = json.loads(trusted.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"refusing to overwrite unreadable existing launch record: {path}") from exc
     if existing.get("schema_version") != "cycle8_batch_launch_record.v1":

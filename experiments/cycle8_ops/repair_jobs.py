@@ -136,8 +136,6 @@ def submit_repair(
     # earlier attempts of the same Batch job. A standalone repair job cannot merge
     # a checkpointed suffix into a step-0 trajectory, so repairs always restart
     # cleanly from step 0 rather than publishing a scientifically invalid suffix.
-    checkpoint_prefix = None
-    checkpoint_options: dict[str, str] = {}
     job_name = (
         f"{spec['prefix']}-repair-{sanitize_job_fragment(sub_wave)}-i{index}-"
         f"r{repair_iteration}-{sanitize_job_fragment(str(launch.get('launch_id')))}"
@@ -153,9 +151,9 @@ def submit_repair(
         "job_definition": job_definition,
         "input_uri": input_uri,
         "output_uri": output_uri,
-        "checkpointing_enabled": checkpoint_prefix is not None,
-        "checkpoint_prefix": checkpoint_prefix,
-        "checkpoint_options": checkpoint_options,
+        "checkpointing_enabled": False,
+        "checkpoint_prefix": None,
+        "checkpoint_options": {},
         "checkpoint_policy": "disabled_restart_from_step0_cross_job_checkpoint_merge_unsupported",
         "retry_attempts": retry_attempts,
     }
