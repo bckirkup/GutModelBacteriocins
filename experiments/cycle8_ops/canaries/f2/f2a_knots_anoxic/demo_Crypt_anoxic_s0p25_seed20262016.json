@@ -1,0 +1,44 @@
+{
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_metadata": {
+    "block": "demographic_tensor",
+    "fail_on_negative_o2_excursion": true,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "anoxic",
+    "stratum": "Crypt",
+    "supply_mult": 0.25
+  },
+  "bio_dt": 60.0,
+  "carbon.boundary_conc": 0.00125,
+  "carbon.initial_conc": 0.00125,
+  "closure.enforce_reaction_clip": true,
+  "closure.reaction_clip_tolerance_fraction": 0.0001,
+  "crypts_enabled": true,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 6e-05,
+  "dysbiosis_threshold": 0.0,
+  "grid_dx": 4e-06,
+  "initial_strains": [
+    {
+      "count": 40,
+      "name": "neutral_founder",
+      "plasmids": [],
+      "type": 1
+    }
+  ],
+  "metabolism.acid_inhibition_Ki": 2.0,
+  "metabolism.acid_inhibition_enabled": false,
+  "metabolism.delivery_far_field_radius": 1e-05,
+  "metabolism.uptake_limit": "delivery",
+  "metabolism.yield_carbon": 3.18,
+  "mucus_dualzone.enabled": true,
+  "mucus_dualzone.inner_penetration": 0.9,
+  "mucus_dualzone.inner_thickness_m": 2.9999999999999997e-05,
+  "mucus_thickness": 6e-05,
+  "oxygen.preset": "anoxic",
+  "qssa.drift_envelope_policy": "auto",
+  "qssa.fmm_near_cutoff": 2e-05,
+  "seed": 20262016,
+  "total_time": 86400.0
+}

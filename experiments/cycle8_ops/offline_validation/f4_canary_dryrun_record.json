@@ -1,0 +1,85 @@
+{
+  "checkpointing_enabled": false,
+  "created_at_utc": "2026-12-26T10:53:27Z",
+  "ecr_archival_tags": [
+    "release-v2.0.0-5cef4d36"
+  ],
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "job_definition_validation": {
+    "job_definition": "gutibm-cuda-campaign:17",
+    "mode": "skipped_for_offline_dry_run"
+  },
+  "launch_id": "CANARY-DRYRUN",
+  "queue_validation": {
+    "mode": "skipped_for_offline_dry_run",
+    "queue": "gutibm-gpu-campaign"
+  },
+  "schema_version": "cycle8_batch_launch_record.v1",
+  "sub_waves": [
+    {
+      "arm_ids": [
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280401",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280402",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280403",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280404",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280405",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280406",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280407",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280408",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280409",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280410",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280411",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280412",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280413",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280414",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280415",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280416",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280417",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280418",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280419",
+        "f4a_cole1_pI9p0_burst1e5_1pM_s20280420"
+      ],
+      "array_size": 20,
+      "checkpoint_prefix": null,
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "input_prefix": "s3://gutibm-inputs-994254241749/wavef4/5cef4d36/CANARY-DRYRUN/f4a/inputs",
+      "input_sha256": {
+        "0": "aebbeb387ac95b5531668e6e46793e4604d7e351549eebd54386e162a1826425",
+        "1": "e63ed222e4b7207b009aa2672f403d0c0c97641487a2d989942021dff3aa1d6a",
+        "10": "6672f4b92254ae90997d4cc8e6d80a903765fb989c8bce1028590b5b66e12be8",
+        "11": "a3997307da982995715ab9807d86ecc0193360d956eb5451f6de2f387f25b100",
+        "12": "b80c6ed8f293d920715766c822fc7d693fc18dab8e7fce5244e546254ba6c8b3",
+        "13": "4aba834a03ffc32cbcd75557055567c8d0f05314dcfa52e7191cde01b23fee73",
+        "14": "78ecc3e530b631fe65db4019b4a8472f93c1d8525208cacf62bdf69e60610a9c",
+        "15": "eda69decfb0aab4781b15b57fb481fdf19e9048e8fe2f5110067ce7e409ada76",
+        "16": "f95ae33e887110080cebc6a61eea9ea98544f784cb3b0c337374175b7ee6b1fc",
+        "17": "0c6e13a7ce5ddd08ce701cc53d44ad16ffd5a4313ea79792a3790c4fcdbe8e3d",
+        "18": "2cc10c3b30a10236c5b733f5a7cddd317bab2e66de829abd77dac0aea95cc19a",
+        "19": "ad6f7f8971d69f1e7ec1b548538bd900dddb9a35f2c76263e048a04b6884208b",
+        "2": "00b506ffc9ae26f27f8402cf794fef8154f95a53d752b48efac5d75ba7539fa8",
+        "3": "ce732cc1f624c879baf713bf7ed20e83c734a063288f149fc4a4423de8059527",
+        "4": "1878dc69d37d4eb50ee9abc728e868a709780bbb82745441b59be72c5a09c128",
+        "5": "7ee1e97e586f45ea15cc5bfc51a4f2be07e3aaecfbccd635daa5e6135d7875e6",
+        "6": "50a82a0f22b0dc4ba26fc620eab0272d02ecdf9a9ddb5b0ecb2a95eca9d61bb4",
+        "7": "d953b5fa15e354ff2d97e6f9ba592ade52ea8cf918e44ff4e2767591fb644c65",
+        "8": "d97de308729a976cb14d9bce26002be7d9ba45898243a7bf25a304f93b3669be",
+        "9": "5813f11f98afe6eadd30a47e8208c061b6483c79f29aac78383d731c50f0d4c8"
+      },
+      "job_definition": "gutibm-cuda-campaign:17",
+      "job_name": "wavef4-f4a-canary-dryrun",
+      "job_queue": "gutibm-gpu-campaign",
+      "manifest_sha256": "e87aa905eaba7be517fa9e9551e3fa547f03ac61b1e0f64aa410dd090a26a09a",
+      "output_prefix": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/CANARY-DRYRUN/f4a/outputs",
+      "prelaunch": {
+        "passed": true,
+        "total_arms": 20
+      },
+      "retry_attempts": null,
+      "sub_wave": "F4a",
+      "submitted": false
+    }
+  ],
+  "wave": "f4"
+}

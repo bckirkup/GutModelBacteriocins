@@ -1,0 +1,953 @@
+#!/usr/bin/env python3
+"""Generic immutable-image AWS Batch operations for Cycle 8 Wave F2/F4 campaigns.
+
+All mutating operations are explicit subcommands; importing this module never
+submits or mutates AWS resources. The harness intentionally fail-closes pure
+Layer-2 sub-waves whose runtime artifact contract is incompatible with the
+immutable archival entrypoint.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    validate_input_path_within,
+    write_text_file,
+)
+from wave_f1.collect_cpu_spot import (
+    describe_jobs,
+    download_output,
+    job_run_ms,
+    list_array_children,
+    read_execution_metadata,
+    runtime_inventory,
+    s3_exists,
+    s3_prefix_inventory,
+    sha256_file,
+)
+from wave_f1.evaluators import inspect_arm_hdf5
+from wave_f1.submit_cpu_spot import (
+    assert_s3_prefix_empty,
+    put_text,
+    sanitize_job_fragment,
+)
+from wave_f2 import WAVE_F2A_SUB_WAVES
+from wave_f2.evaluators import validate_f2_prelaunch
+from wave_f4.evaluators import validate_f4_prelaunch
+
+INPUT_BUCKET = "gutibm-inputs-994254241749"
+OUTPUT_BUCKET = "gutibm-outputs-994254241749"
+EXECUTION_SHA = "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+ARCHIVAL_IMAGE = (
+    "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@"
+    "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+)
+CPU_QUEUE = "gutibm-cpu-spot"
+GPU_QUEUE = "gutibm-gpu-campaign"
+CPU_JOB_DEFINITION = "gutibm-stage0-cpu-5cef4d36:2"
+GPU_JOB_DEFINITION = "gutibm-cuda-campaign:17"
+FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
+SAFE_PATH_SEGMENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+SAFE_LAUNCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,80}")
+STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
+MAX_BATCH_ARRAY_SIZE = 10_000
+MAX_BATCH_SUB_WAVES = 100
+
+WAVE_SPECS: dict[str, dict[str, Any]] = {
+    "f2": {
+        "schema_version": "wave_f2_batch_manifest.v1",
+        "queue": CPU_QUEUE,
+        "job_definition": CPU_JOB_DEFINITION,
+        "expected_vcpus": 2,
+        "expected_memory_mb": 3500,
+        "expected_gpu_count": 0,
+        "instance_types": ["c6i.large"],
+        "require_gpu": "0",
+        "prefix": "wavef2",
+        "gpu_enabled": False,
+        "omp_threads": "1",
+        "mpi_ranks": "1",
+        "backend": "host",
+    },
+    "f4": {
+        "schema_version": "wave_f4_gpu_batch_manifest.v1",
+        "queue": GPU_QUEUE,
+        "job_definition": GPU_JOB_DEFINITION,
+        "expected_vcpus": 8,
+        "expected_memory_mb": 28000,
+        "expected_gpu_count": 1,
+        "instance_types": ["g5.2xlarge"],
+        "require_gpu": "1",
+        "prefix": "wavef4",
+        "gpu_enabled": True,
+        "omp_threads": "8",
+        "mpi_ranks": "1",
+        "backend": "device_delivery",
+    },
+}
+
+LAYER2_ARTIFACT_CONTRACT_BLOCK = (
+    "pure Layer-2 sub-waves do not produce the immutable entrypoint's required "
+    "output.h5; auxiliary layer2 outputs are container-local and are not uploaded"
+)
+
+
+def utc_now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def clients() -> tuple[Any, Any, Any]:
+    import boto3
+
+    return (
+        boto3.client("batch"),
+        boto3.client("s3"),
+        boto3.client("ecr"),
+    )
+
+
+def load_json(path: str | Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
+
+
+def strict_json(payload: Any) -> str:
+    return json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def write_json(path: str | Path, payload: dict[str, Any]) -> None:
+    write_text_file(path, strict_json(payload), allow_external=True)
+
+
+def wave_spec(wave: str) -> dict[str, Any]:
+    try:
+        return WAVE_SPECS[wave]
+    except KeyError as exc:
+        raise ValueError(f"unsupported wave {wave!r}") from exc
+
+
+def artifact_contract_block(manifest: dict[str, Any], wave: str) -> str | None:
+    sub_wave = str(manifest.get("sub_wave"))
+    if wave == "f2" and sub_wave not in WAVE_F2A_SUB_WAVES:
+        return f"{sub_wave}: {LAYER2_ARTIFACT_CONTRACT_BLOCK}"
+    if wave == "f4" and sub_wave != "F4a":
+        return f"{sub_wave}: only F4a is staged for Cycle 8 launch"
+    return None
+
+
+def validate_manifest_shape(manifest: dict[str, Any], wave: str, execution_sha: str) -> None:
+    spec = wave_spec(wave)
+    if manifest.get("schema_version") != spec["schema_version"]:
+        raise ValueError(f"unsupported schema_version {manifest.get('schema_version')!r}")
+    if manifest.get("upstream_git_sha") != execution_sha:
+        raise ValueError(
+            f"upstream_git_sha {manifest.get('upstream_git_sha')!r} != {execution_sha}"
+        )
+    if manifest.get("pending_wave_f0_lock") is not False:
+        raise ValueError("signed Wave F0 bio_dt lock is pending")
+    if int(manifest.get("total_arms", -1)) != len(manifest.get("arms", [])):
+        raise ValueError("total_arms does not match arm entries")
+    compute = manifest.get("compute", {})
+    if compute.get("job_queue") != spec["queue"]:
+        raise ValueError(f"compute target queue is not {spec['queue']}")
+    blocker = artifact_contract_block(manifest, wave)
+    if blocker:
+        raise ValueError(blocker)
+
+
+def validate_wave_prelaunch(
+    manifest: dict[str, Any], wave: str, config_root: Path, *, skip_aws: bool = True
+) -> dict[str, Any]:
+    if wave == "f2":
+        return validate_f2_prelaunch(
+            manifest,
+            config_root=config_root,
+            require_config_root=True,
+            ecr=None,
+            skip_aws=skip_aws,
+            allow_pending_wave_f0_lock=False,
+        )
+    return validate_f4_prelaunch(
+        manifest,
+        config_root=config_root,
+        require_config_root=True,
+        ecr=None,
+        skip_aws=skip_aws,
+        allow_pending_wave_f0_lock=False,
+    )
+
+
+def validate_queue(batch: Any, wave: str) -> dict[str, Any]:
+    spec = wave_spec(wave)
+    queue_name = str(spec["queue"])
+    queues = batch.describe_job_queues(jobQueues=[queue_name]).get("jobQueues", [])
+    if len(queues) != 1:
+        raise RuntimeError(f"queue {queue_name} missing")
+    queue = queues[0]
+    if queue.get("state") != "ENABLED" or queue.get("status") != "VALID":
+        raise RuntimeError(f"queue {queue_name} is {queue.get('state')}/{queue.get('status')}")
+    ce_names = [item["computeEnvironment"] for item in queue.get("computeEnvironmentOrder", [])]
+    environments = batch.describe_compute_environments(computeEnvironments=ce_names).get(
+        "computeEnvironments", []
+    )
+    details = []
+    for environment in environments:
+        resources = environment.get("computeResources", {})
+        instance_types = sorted(resources.get("instanceTypes", []))
+        detail = {
+            "name": environment.get("computeEnvironmentName"),
+            "type": resources.get("type"),
+            "allocationStrategy": resources.get("allocationStrategy"),
+            "instanceTypes": instance_types,
+            "maxvCpus": resources.get("maxvCpus"),
+            "state": environment.get("state"),
+            "status": environment.get("status"),
+        }
+        details.append(detail)
+        if resources.get("type") != "SPOT" or instance_types != spec["instance_types"]:
+            raise ValueError(f"{queue_name} target mismatch: {detail}")
+    return {"queue": queue_name, "compute_environments": details}
+
+
+def validate_job_definition(batch: Any, wave: str, job_definition: str, image: str) -> dict[str, Any]:
+    spec = wave_spec(wave)
+    definitions = batch.describe_job_definitions(jobDefinitions=[job_definition]).get(
+        "jobDefinitions", []
+    )
+    if len(definitions) != 1:
+        raise RuntimeError(f"job definition {job_definition} did not resolve exactly once")
+    definition = definitions[0]
+    container = definition.get("containerProperties", {})
+    problems = []
+    if definition.get("status") != "ACTIVE":
+        problems.append(f"status={definition.get('status')}")
+    if container.get("image") != image:
+        problems.append("image mismatch")
+    if int(container.get("vcpus", 0)) != int(spec["expected_vcpus"]):
+        problems.append(f"vcpus={container.get('vcpus')}")
+    if int(container.get("memory", 0)) != int(spec["expected_memory_mb"]):
+        problems.append(f"memory={container.get('memory')}")
+    gpu_count = sum(
+        int(item.get("value", 0))
+        for item in container.get("resourceRequirements", [])
+        if item.get("type") == "GPU"
+    )
+    if gpu_count != int(spec["expected_gpu_count"]):
+        problems.append(f"gpu_count={gpu_count}")
+    if problems:
+        raise ValueError(f"unsafe job definition {job_definition}: {', '.join(problems)}")
+    return {
+        "job_definition_arn": definition["jobDefinitionArn"],
+        "job_definition_name": definition["jobDefinitionName"],
+        "revision": definition["revision"],
+        "image": container["image"],
+        "vcpus": container["vcpus"],
+        "memory": container["memory"],
+        "gpu_count": gpu_count,
+    }
+
+
+def render_input(config: dict[str, Any], expected_sha256: str, arm_id: str, wave: str) -> tuple[str, str]:
+    canonical = strict_json(config)
+    actual_sha = sha256_text(canonical)
+    if actual_sha != expected_sha256:
+        raise ValueError(f"{arm_id}: config sha256 mismatch {actual_sha} != {expected_sha256}")
+    submitted = dict(config)
+    submitted["gpu_enabled"] = bool(wave_spec(wave)["gpu_enabled"])
+    payload = json.dumps(submitted, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    return payload, sha256_text(payload)
+
+
+def load_arm_config(config_root: Path, arm: dict[str, Any]) -> dict[str, Any]:
+    rel_path = str(arm["relative_config_path"])
+    if rel_path.startswith("/"):
+        raise ValueError(f"unsafe absolute relative_config_path {rel_path!r}")
+    config_path = validate_input_path_within(config_root, rel_path)
+    return json.loads(config_path.read_text(encoding="utf-8"))
+
+
+def submit_sub_wave(
+    batch: Any,
+    s3: Any,
+    manifest: dict[str, Any],
+    *,
+    wave: str,
+    config_root: Path,
+    launch_id: str,
+    job_definition: str,
+    dry_run: bool,
+    retry_attempts: int | None,
+    enable_checkpoints: bool,
+    checkpoint_options: dict[str, str],
+) -> dict[str, Any]:
+    spec = wave_spec(wave)
+    sub_wave = str(manifest["sub_wave"])
+    prelaunch = validate_wave_prelaunch(manifest, wave, config_root, skip_aws=True)
+    root = f"{spec['prefix']}/{str(manifest.get('upstream_git_sha'))[:8]}/{launch_id}/{sub_wave.lower()}"
+    input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
+    output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
+    checkpoint_prefix = f"s3://{OUTPUT_BUCKET}/{root}/checkpoints" if enable_checkpoints else None
+    if not dry_run:
+        assert_s3_prefix_empty(s3, input_prefix, f"{sub_wave} input prefix")
+        assert_s3_prefix_empty(s3, output_prefix, f"{sub_wave} output prefix")
+        if checkpoint_prefix is not None:
+            assert_s3_prefix_empty(s3, checkpoint_prefix, f"{sub_wave} checkpoint prefix")
+    input_hashes: dict[str, str] = {}
+    arm_ids: list[str] = []
+    for position, arm in enumerate(manifest["arms"]):
+        if int(arm["index"]) != position:
+            raise ValueError(f"{sub_wave}: manifest arm indexes are not contiguous array positions")
+        arm_id = str(arm["arm_id"])
+        config = load_arm_config(config_root, arm)
+        payload, payload_sha = render_input(config, str(arm["config_sha256"]), arm_id, wave)
+        arm_ids.append(arm_id)
+        input_hashes[str(position)] = payload_sha
+        if not dry_run:
+            put_text(s3, f"{input_prefix}/{position}/input.json", payload)
+    if not dry_run:
+        put_text(s3, f"{input_prefix}/manifest.json", strict_json(manifest))
+    environment = batch_environment(
+        spec, input_prefix, output_prefix, job_definition, checkpoint_prefix, checkpoint_options
+    )
+    job_name = f"{spec['prefix']}-{sanitize_job_fragment(sub_wave)}-{sanitize_job_fragment(launch_id)}"[:128]
+    record: dict[str, Any] = {
+        "sub_wave": sub_wave,
+        "array_size": len(arm_ids),
+        "arm_ids": arm_ids,
+        "job_name": job_name,
+        "job_queue": spec["queue"],
+        "job_definition": job_definition,
+        "input_prefix": input_prefix,
+        "output_prefix": output_prefix,
+        "checkpoint_prefix": checkpoint_prefix,
+        "checkpointing_enabled": checkpoint_prefix is not None,
+        "checkpoint_options": checkpoint_options if checkpoint_prefix is not None else {},
+        "retry_attempts": retry_attempts,
+        "input_sha256": input_hashes,
+        "manifest_sha256": sha256_text(strict_json(manifest)),
+        "prelaunch": {
+            "passed": bool(prelaunch.get("passed")),
+            "total_arms": prelaunch.get("total_arms"),
+        },
+    }
+    if dry_run:
+        record["submitted"] = False
+        record["dry_run"] = True
+        return record
+    submit_kwargs: dict[str, Any] = {
+        "jobName": job_name,
+        "jobQueue": spec["queue"],
+        "jobDefinition": job_definition,
+        "arrayProperties": {"size": len(arm_ids)},
+        "containerOverrides": {"environment": environment},
+    }
+    if retry_attempts is not None:
+        submit_kwargs["retryStrategy"] = {"attempts": retry_attempts}
+    response = batch.submit_job(**submit_kwargs)
+    record.update(
+        {
+            "submitted": True,
+            "dry_run": False,
+            "parent_job_id": response["jobId"],
+            "submitted_at_epoch": int(time.time()),
+        }
+    )
+    return record
+
+
+def batch_environment(
+    spec: dict[str, Any],
+    input_prefix: str,
+    output_prefix: str,
+    job_definition: str,
+    checkpoint_prefix: str | None,
+    checkpoint_options: dict[str, str] | None = None,
+) -> list[dict[str, str]]:
+    environment = [
+        {"name": "INPUT_S3_PREFIX", "value": input_prefix},
+        {"name": "OUTPUT_S3_PREFIX", "value": output_prefix},
+        {"name": "MPI_RANKS", "value": str(spec["mpi_ranks"])},
+        {"name": "OMP_NUM_THREADS", "value": str(spec["omp_threads"])},
+        {"name": "REQUIRE_GPU", "value": str(spec["require_gpu"])},
+        {"name": "BATCH_JOB_QUEUE", "value": str(spec["queue"])},
+        {"name": "BATCH_JOB_DEFINITION", "value": job_definition},
+    ]
+    if checkpoint_prefix is not None:
+        environment.insert(2, {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix})
+        for name, value in (checkpoint_options or {}).items():
+            environment.append({"name": name, "value": value})
+    return environment
+
+
+def validated_checkpoint_options(args: argparse.Namespace) -> dict[str, str]:
+    if not args.enable_checkpoints:
+        return {}
+    missing = []
+    if args.restart_interval_steps is None:
+        missing.append("--restart-interval-steps")
+    if args.checkpoint_archive_interval_steps is None:
+        missing.append("--checkpoint-archive-interval-steps")
+    if missing:
+        raise ValueError(f"checkpoint cadence must be explicit: missing {', '.join(missing)}")
+    values = {
+        "RESTART_INTERVAL_STEPS": args.restart_interval_steps,
+        "CHECKPOINT_INTERVAL_SECONDS": args.checkpoint_interval_seconds,
+        "CHECKPOINT_RETAIN_NEWEST_K": args.checkpoint_retain_newest_k,
+        "CHECKPOINT_ARCHIVE_INTERVAL_STEPS": args.checkpoint_archive_interval_steps,
+    }
+    invalid = [name for name, value in values.items() if value is None or int(value) < 1]
+    if invalid:
+        raise ValueError(f"checkpoint cadence values must be positive: {invalid}")
+    return {name: str(int(value)) for name, value in values.items()}
+
+
+def validate_submit_request(args: argparse.Namespace) -> dict[str, str]:
+    if not FULL_SHA_RE.fullmatch(args.execution_sha):
+        raise ValueError("--execution-sha must be a full 40-hex Git SHA")
+    if args.retry_attempts is not None and args.retry_attempts < 1:
+        raise ValueError("--retry-attempts must be >= 1")
+    if args.enable_checkpoints and args.wave != "f4":
+        raise ValueError("--enable-checkpoints is only supported for the longer GPU Wave F4 contract")
+    if args.no_aws_validation and not args.dry_run:
+        raise ValueError("--no-aws-validation is only permitted with --dry-run")
+    return validated_checkpoint_options(args)
+
+
+def validated_launch_id(raw_launch_id: str | None) -> str:
+    launch_id = raw_launch_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    if not SAFE_LAUNCH_RE.fullmatch(launch_id):
+        raise ValueError(f"unsafe launch id {launch_id!r}")
+    return launch_id
+
+
+def load_and_validate_manifests(args: argparse.Namespace) -> list[dict[str, Any]]:
+    manifests = [load_json(path) for path in args.manifest]
+    for manifest in manifests:
+        validate_manifest_shape(manifest, args.wave, args.execution_sha)
+    images = {str(manifest.get("ecr_image", {}).get("image")) for manifest in manifests}
+    if images != {ARCHIVAL_IMAGE}:
+        raise ValueError(f"manifest image set is not exactly the archival digest: {sorted(images)}")
+    return manifests
+
+
+def submission_aws_context(
+    args: argparse.Namespace, spec: dict[str, Any], job_definition: str
+) -> tuple[Any, Any, dict[str, Any], dict[str, Any], dict[str, Any]]:
+    if args.dry_run and args.no_aws_validation:
+        archival = {"archival_tags": ["release-v2.0.0-5cef4d36"], "mode": "skipped_for_offline_dry_run"}
+        queue_record = {"queue": spec["queue"], "mode": "skipped_for_offline_dry_run"}
+        jobdef_record = {"job_definition": job_definition, "mode": "skipped_for_offline_dry_run"}
+        return None, None, archival, queue_record, jobdef_record
+    batch, s3, ecr = clients()
+    archival = verify_archival_ecr_image(ecr, ARCHIVAL_IMAGE)
+    queue_record = validate_queue(batch, args.wave)
+    jobdef_record = validate_job_definition(batch, args.wave, job_definition, ARCHIVAL_IMAGE)
+    return batch, s3, archival, queue_record, jobdef_record
+
+
+def initial_launch_record(
+    args: argparse.Namespace,
+    launch_id: str,
+    archival: dict[str, Any],
+    queue_record: dict[str, Any],
+    jobdef_record: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "schema_version": "cycle8_batch_launch_record.v1",
+        "created_at_utc": utc_now(),
+        "wave": args.wave,
+        "launch_id": launch_id,
+        "execution_sha": args.execution_sha,
+        "ecr_image": ARCHIVAL_IMAGE,
+        "ecr_archival_tags": archival.get("archival_tags", []),
+        "queue_validation": queue_record,
+        "job_definition_validation": jobdef_record,
+        "checkpointing_enabled": bool(args.enable_checkpoints),
+        "sub_waves": [],
+    }
+
+
+def submit_command(args: argparse.Namespace) -> dict[str, Any]:
+    checkpoint_options = validate_submit_request(args)
+    launch_id = validated_launch_id(args.launch_id)
+    spec = wave_spec(args.wave)
+    job_definition = args.job_definition or str(spec["job_definition"])
+    config_root = Path(args.config_root)
+    manifests = load_and_validate_manifests(args)
+    batch, s3, archival, queue_record, jobdef_record = submission_aws_context(
+        args, spec, job_definition
+    )
+    record = initial_launch_record(args, launch_id, archival, queue_record, jobdef_record)
+    for manifest in manifests:
+        sub_record = submit_sub_wave(
+            batch,
+            s3,
+            manifest,
+            wave=args.wave,
+            config_root=config_root,
+            launch_id=launch_id,
+            job_definition=job_definition,
+            dry_run=args.dry_run,
+            retry_attempts=args.retry_attempts,
+            enable_checkpoints=args.enable_checkpoints,
+            checkpoint_options=checkpoint_options,
+        )
+        record["sub_waves"].append(sub_record)
+        write_json(args.record, record)
+    write_json(args.record, record)
+    return {
+        "launch_id": launch_id,
+        "wave": args.wave,
+        "sub_waves": {item["sub_wave"]: item.get("parent_job_id") for item in record["sub_waves"]},
+        "total_arms": sum(int(item["array_size"]) for item in record["sub_waves"]),
+        "dry_run": args.dry_run,
+    }
+
+def validated_path_segment(value: Any, field: str) -> str:
+    text = str(value)
+    if not SAFE_PATH_SEGMENT_RE.fullmatch(text):
+        raise ValueError(f"unsafe {field} path segment {text!r}")
+    return text
+
+
+def bounded_launch_sub_waves(launch: dict[str, Any]) -> list[dict[str, Any]]:
+    sub_waves = launch.get("sub_waves", [])
+    if not isinstance(sub_waves, list) or len(sub_waves) > MAX_BATCH_SUB_WAVES:
+        raise ValueError(f"launch record sub_waves is not a bounded list of at most {MAX_BATCH_SUB_WAVES}")
+    return sub_waves
+
+
+def validated_array_size(value: Any, sub_wave: str) -> int:
+    try:
+        size = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{sub_wave}: array_size is not an integer") from exc
+    if size < 0 or size > MAX_BATCH_ARRAY_SIZE:
+        raise ValueError(f"{sub_wave}: array_size {size} outside supported bounds 0..{MAX_BATCH_ARRAY_SIZE}")
+    return size
+
+
+def scan_command(args: argparse.Namespace) -> dict[str, Any]:
+    batch, _s3, _ecr = clients()
+    launch = load_json(args.record)
+    sub_waves: dict[str, Any] = {}
+    terminal_failures: list[dict[str, Any]] = []
+    for sub_record in bounded_launch_sub_waves(launch):
+        sub_wave = str(sub_record["sub_wave"])
+        parent = str(sub_record.get("parent_job_id", ""))
+        if not parent:
+            sub_waves[sub_wave] = {"parent_job_id": None, "error": "launch record has no parent_job_id"}
+            continue
+        children = list_array_children(batch, parent)
+        jobs = describe_jobs(batch, children)
+        counts = dict.fromkeys(STATUS_ORDER, 0)
+        rows = []
+        array_size = validated_array_size(sub_record["array_size"], sub_wave)
+        for index in range(array_size):
+            job_id = f"{parent}:{index}"
+            job = jobs.get(job_id, {"jobId": job_id, "status": "MISSING"})
+            status = str(job.get("status"))
+            counts[status] = counts.get(status, 0) + 1
+            row = {
+                "index": index,
+                "job_id": job_id,
+                "status": status,
+                "status_reason": job.get("statusReason"),
+                "attempt_count": len(job.get("attempts", [])),
+                "batch_run_ms": job_run_ms(job),
+            }
+            rows.append(row)
+            if status == "FAILED":
+                terminal_failures.append({"sub_wave": sub_wave, **row})
+        sub_waves[sub_wave] = {
+            "parent_job_id": parent,
+            "array_size": array_size,
+            "child_count": len(children),
+            "status_counts": counts,
+            "jobs": rows,
+        }
+    report = {
+        "schema": "cycle8_batch_scan.v1",
+        "created_at_utc": utc_now(),
+        "launch_id": launch.get("launch_id"),
+        "wave": launch.get("wave"),
+        "sub_waves": sub_waves,
+        "terminal_failure_count": len(terminal_failures),
+        "terminal_failures": terminal_failures,
+    }
+    write_json(args.report, report)
+    return {
+        "launch_id": launch.get("launch_id"),
+        "terminal_failure_count": len(terminal_failures),
+        "status_counts": {
+            wave: data.get("status_counts", {}) for wave, data in sub_waves.items()
+        },
+    }
+
+
+def execution_metadata_failures(
+    metadata: dict[str, Any], spec: dict[str, Any], job_definition: str, batch_job_id: str
+) -> list[str]:
+    expected = {
+        "gpu_enabled": bool(spec["gpu_enabled"]),
+        "omp_threads": str(spec["omp_threads"]),
+        "mpi_ranks": str(spec["mpi_ranks"]),
+        "hardware_queue": str(spec["queue"]),
+        "job_definition": job_definition,
+        "batch_job_id": batch_job_id,
+    }
+    failures = []
+    for key, want in expected.items():
+        if metadata.get(key) != want:
+            failures.append(f"execution_metadata/{key}={metadata.get(key)!r} != {want!r}")
+    backend = metadata.get("backend")
+    if backend != spec["backend"]:
+        failures.append(f"execution_metadata/backend={backend!r} != {spec['backend']!r}")
+    if metadata.get("delivery_mode") != "delivery":
+        failures.append(f"execution_metadata/delivery_mode={metadata.get('delivery_mode')!r} != 'delivery'")
+    return failures
+
+
+def repair_entries_by_index(paths: list[str] | None) -> dict[tuple[str, int], list[dict[str, Any]]]:
+    entries: dict[tuple[str, int], list[dict[str, Any]]] = {}
+    for path in paths or []:
+        record = load_json(path)
+        if record.get("schema_version") != "cycle8_batch_repair_record.v1":
+            raise ValueError(f"{path}: unsupported repair record schema")
+        for repair in record.get("repairs", []):
+            if not repair.get("submitted") or not repair.get("job_id"):
+                continue
+            key = (str(repair["sub_wave"]), int(repair["index"]))
+            entries.setdefault(key, []).append(repair)
+    for repairs in entries.values():
+        repairs.sort(key=lambda item: int(item.get("repair_iteration", 0)))
+    return entries
+
+
+def bounded_arm_ids(sub_record: dict[str, Any], sub_wave: str) -> list[Any]:
+    arm_ids = sub_record.get("arm_ids", [])
+    if not isinstance(arm_ids, list) or len(arm_ids) > MAX_BATCH_ARRAY_SIZE:
+        raise ValueError(f"{sub_wave}: arm_ids is not a bounded list")
+    return arm_ids
+
+
+def repairs_for_sub_wave(
+    repair_entries: dict[tuple[str, int], list[dict[str, Any]]], sub_wave: str
+) -> list[dict[str, Any]]:
+    return [
+        repair
+        for (repair_wave, _index), entries in repair_entries.items()
+        if repair_wave == sub_wave
+        for repair in entries
+    ]
+
+
+def arm_output_uri(sub_record: dict[str, Any], repair: dict[str, Any] | None, index: int) -> str:
+    if repair:
+        return str(repair["output_uri"])
+    return f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
+
+
+def collect_arm_record(
+    s3: Any,
+    args: argparse.Namespace,
+    output_dir: Path,
+    sub_record: dict[str, Any],
+    repair_entries: dict[tuple[str, int], list[dict[str, Any]]],
+    jobs: dict[str, dict[str, Any]],
+    arm_ids: list[Any],
+    index: int,
+) -> tuple[dict[str, Any], list[str]]:
+    sub_wave = str(sub_record["sub_wave"])
+    parent = str(sub_record.get("parent_job_id", ""))
+    repairs = repair_entries.get((sub_wave, index), [])
+    repair = repairs[-1] if repairs else None
+    job_id = str(repair["job_id"]) if repair else f"{parent}:{index}"
+    job = jobs.get(job_id, {"jobId": job_id, "status": "MISSING"})
+    status = str(job.get("status"))
+    output_uri = arm_output_uri(sub_record, repair, index)
+    exists, output_head = s3_exists(s3, output_uri)
+    h5_path = (
+        output_dir
+        / "h5"
+        / validated_path_segment(sub_wave.lower(), "sub_wave")
+        / f"{index:03d}.h5"
+    )
+    download = {"downloaded": False, "h5_path": str(h5_path)}
+    if exists and status == "SUCCEEDED" and not args.status_only:
+        download = download_output(s3, output_uri, h5_path)
+    record = {
+        "sub_wave": sub_wave,
+        "index": index,
+        "arm_id": arm_ids[index] if index < len(arm_ids) else None,
+        "batch_job_id": job_id,
+        "batch_status": status,
+        "batch_status_reason": job.get("statusReason"),
+        "batch_run_ms": job_run_ms(job),
+        "output_uri": output_uri,
+        "output_object": output_head,
+        "repair_job": repair,
+        "repair_count": len(repairs),
+        **download,
+    }
+    failures = []
+    if status != "SUCCEEDED":
+        failures.append(f"{sub_wave}/{index}: Batch status {status}")
+    if not exists:
+        failures.append(f"{sub_wave}/{index}: missing output.h5.gz")
+    return record, failures
+
+
+def checkpoint_inventory_for_subwave(s3: Any, sub_record: dict[str, Any]) -> dict[str, Any]:
+    if not sub_record.get("checkpoint_prefix"):
+        return {"object_count": 0, "bytes": 0, "gib": 0.0}
+    return s3_prefix_inventory(s3, str(sub_record["checkpoint_prefix"]))
+
+
+def collect_sub_wave(
+    batch: Any,
+    s3: Any,
+    args: argparse.Namespace,
+    output_dir: Path,
+    sub_record: dict[str, Any],
+    repair_entries: dict[tuple[str, int], list[dict[str, Any]]],
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    sub_wave = str(sub_record["sub_wave"])
+    parent = str(sub_record.get("parent_job_id", ""))
+    children = list_array_children(batch, parent) if parent else []
+    subwave_repairs = repairs_for_sub_wave(repair_entries, sub_wave)
+    repair_job_ids = [str(repair["job_id"]) for repair in subwave_repairs]
+    jobs = describe_jobs(batch, children + repair_job_ids)
+    counts = dict.fromkeys(STATUS_ORDER, 0)
+    array_size = validated_array_size(sub_record["array_size"], sub_wave)
+    arm_ids = bounded_arm_ids(sub_record, sub_wave)
+    rows = []
+    failures = []
+    for index in range(array_size):
+        record, arm_failures = collect_arm_record(
+            s3, args, output_dir, sub_record, repair_entries, jobs, arm_ids, index
+        )
+        counts[record["batch_status"]] = counts.get(record["batch_status"], 0) + 1
+        rows.append(record)
+        failures.extend(arm_failures)
+    summary = {
+        "parent_job_id": parent,
+        "array_size": array_size,
+        "child_count": len(children),
+        "status_counts": counts,
+        "outputs_present": sum(1 for row in rows if row.get("output_object")),
+        "runtime": runtime_inventory(rows),
+        "checkpoints": checkpoint_inventory_for_subwave(s3, sub_record),
+    }
+    return summary, rows, failures
+
+
+def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    batch, s3, _ecr = clients()
+    launch = load_json(args.record)
+    wave = str(launch.get("wave") or args.wave)
+    spec = wave_spec(wave)
+    output_dir = prepare_output_directory(args.output_dir)
+    repair_entries = repair_entries_by_index(list(args.repair_record or []))
+    all_records: list[dict[str, Any]] = []
+    failures: list[str] = []
+    summaries: dict[str, Any] = {}
+    for sub_record in bounded_launch_sub_waves(launch):
+        summary, rows, subwave_failures = collect_sub_wave(
+            batch, s3, args, output_dir, sub_record, repair_entries
+        )
+        summaries[str(sub_record["sub_wave"])] = summary
+        all_records.extend(rows)
+        failures.extend(subwave_failures)
+    return (
+        {
+            "launch": launch,
+            "spec": spec,
+            "sub_wave_summaries": summaries,
+            "failures": failures,
+        },
+        all_records,
+    )
+
+def validate_collected_hdf5(
+    records: list[dict[str, Any]], spec: dict[str, Any], launch: dict[str, Any], failures: list[str]
+) -> int:
+    valid_count = 0
+    for record in records:
+        if not record.get("downloaded"):
+            continue
+        h5_path = Path(str(record["h5_path"]))
+        record["output_h5_sha256"] = sha256_file(h5_path)
+        metadata = read_execution_metadata(h5_path)
+        record["execution_metadata"] = metadata
+        job_definition = str(launch.get("sub_waves", [{}])[0].get("job_definition", ""))
+        meta_failures = execution_metadata_failures(
+            metadata, spec, job_definition, str(record["batch_job_id"])
+        )
+        if meta_failures:
+            record["execution_metadata_failures"] = meta_failures
+            failures.extend(f"{record['arm_id']}: {failure}" for failure in meta_failures)
+        integrity = inspect_arm_hdf5(h5_path)
+        record["scientific_integrity"] = integrity
+        if integrity.get("failures"):
+            failures.extend(f"{record['arm_id']}: {failure}" for failure in integrity["failures"])
+        if not meta_failures and not integrity.get("failures"):
+            valid_count += 1
+    return valid_count
+
+
+def collect_command(args: argparse.Namespace) -> dict[str, Any]:
+    context, records = collect_records(args)
+    failures = list(context["failures"])
+    valid_count = 0
+    if not args.status_only:
+        valid_count = validate_collected_hdf5(
+            records, context["spec"], context["launch"], failures
+        )
+    collection = {
+        "schema": "cycle8_batch_collection.v1",
+        "created_at_utc": utc_now(),
+        "launch_id": context["launch"].get("launch_id"),
+        "wave": context["launch"].get("wave"),
+        "complete": not failures,
+        "failure_count": len(failures),
+        "failures": failures,
+        "readout_valid_arm_count": valid_count,
+        "sub_wave_summaries": context["sub_wave_summaries"],
+        "records": records,
+    }
+    output_path = Path(args.output_dir) / "CYCLE8_COLLECTION.json"
+    write_json(output_path, collection)
+    return {
+        "launch_id": context["launch"].get("launch_id"),
+        "complete": collection["complete"],
+        "failure_count": collection["failure_count"],
+        "readout_valid_arm_count": valid_count,
+    }
+
+
+def readout_canary_command(args: argparse.Namespace) -> dict[str, Any]:
+    collection_path = Path(args.collection)
+    collection = load_json(collection_path)
+    records = collection.get("records", [])
+    expected = int(args.expected_arms)
+    failures = []
+    succeeded = [r for r in records if r.get("batch_status") == "SUCCEEDED"]
+    valid = [
+        r
+        for r in succeeded
+        if not r.get("execution_metadata_failures")
+        and not (r.get("scientific_integrity") or {}).get("failures")
+    ]
+    if len(succeeded) != expected:
+        failures.append(f"succeeded={len(succeeded)} != expected={expected}")
+    if len(valid) != expected:
+        failures.append(f"readout_valid={len(valid)} != expected={expected}")
+    termination_codes = sorted({int((r.get("scientific_integrity") or {}).get("termination_reason_code", -1)) for r in valid})
+    final_totals = [int((r.get("scientific_integrity") or {}).get("final_n_total", 0)) for r in valid]
+    zero_population = sum(1 for value in final_totals if value == 0)
+    if termination_codes and termination_codes != [0]:
+        failures.append(f"termination_reason_code values are not all zero: {termination_codes}")
+    runtime_hours = sum(float(r.get("batch_run_ms") or 0) for r in records) / 3_600_000.0
+    readout = {
+        "schema": "cycle8_canary_readout.v1",
+        "created_at_utc": utc_now(),
+        "collection": str(collection_path),
+        "expected_arms": expected,
+        "succeeded_arms": len(succeeded),
+        "readout_valid_arms": len(valid),
+        "zero_final_population_arms": zero_population,
+        "termination_reason_codes": termination_codes,
+        "measured_instance_hours": runtime_hours,
+        "passed": not failures,
+        "failures": failures,
+        "final_population": {
+            "min": min(final_totals, default=0),
+            "max": max(final_totals, default=0),
+            "zero_count": zero_population,
+        },
+    }
+    write_json(args.report, readout)
+    return readout
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    submit = subparsers.add_parser("submit", help="validate and optionally submit immutable Batch arrays")
+    submit.add_argument("--wave", choices=sorted(WAVE_SPECS), required=True)
+    submit.add_argument("--manifest", action="append", required=True)
+    submit.add_argument("--config-root", required=True)
+    submit.add_argument("--job-definition")
+    submit.add_argument("--execution-sha", default=EXECUTION_SHA)
+    submit.add_argument("--launch-id")
+    submit.add_argument("--record", required=True)
+    submit.add_argument("--retry-attempts", type=int)
+    submit.add_argument("--enable-checkpoints", action="store_true", help="F4-only Spot checkpoint/resume contract")
+    submit.add_argument("--restart-interval-steps", type=int)
+    submit.add_argument("--checkpoint-interval-seconds", type=int, default=300)
+    submit.add_argument("--checkpoint-retain-newest-k", type=int, default=2)
+    submit.add_argument("--checkpoint-archive-interval-steps", type=int)
+    submit.add_argument("--dry-run", action="store_true")
+    submit.add_argument("--no-aws-validation", action="store_true", help="offline validation only; never use for submission")
+    scan = subparsers.add_parser("scan", help="scan Batch child statuses without mutation")
+    scan.add_argument("--record", required=True)
+    scan.add_argument("--report", required=True)
+    collect = subparsers.add_parser("collect", help="download and validate output.h5 artifacts")
+    collect.add_argument("--record", required=True)
+    collect.add_argument("--repair-record", action="append", default=[])
+    collect.add_argument("--wave", choices=sorted(WAVE_SPECS))
+    collect.add_argument("--output-dir", required=True)
+    collect.add_argument("--status-only", action="store_true")
+    collect.add_argument("--require-complete", action="store_true")
+    readout = subparsers.add_parser("readout-canary", help="evaluate collected canary completion")
+    readout.add_argument("--collection", required=True)
+    readout.add_argument("--expected-arms", type=int, required=True)
+    readout.add_argument("--report", required=True)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "submit":
+        result = submit_command(args)
+    elif args.command == "scan":
+        result = scan_command(args)
+    elif args.command == "collect":
+        result = collect_command(args)
+    elif args.command == "readout-canary":
+        result = readout_canary_command(args)
+    else:
+        raise ValueError(f"unsupported command {args.command}")
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+    if args.command == "collect" and getattr(args, "require_complete", False) and not result.get("complete", False):
+        return 2
+    if args.command == "readout-canary" and not result.get("passed", False):
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

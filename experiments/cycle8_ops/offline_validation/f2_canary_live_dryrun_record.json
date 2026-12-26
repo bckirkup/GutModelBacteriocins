@@ -1,0 +1,103 @@
+{
+  "checkpointing_enabled": false,
+  "created_at_utc": "2026-12-26T10:59:13Z",
+  "ecr_archival_tags": [
+    "release-v2.0.0-5cef4d36"
+  ],
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "job_definition_validation": {
+    "gpu_count": 0,
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-stage0-cpu-5cef4d36:2",
+    "job_definition_name": "gutibm-stage0-cpu-5cef4d36",
+    "memory": 3500,
+    "revision": 2,
+    "vcpus": 2
+  },
+  "launch_id": "CANARY-LIVE-DRYRUN",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "cycle8_batch_launch_record.v1",
+  "sub_waves": [
+    {
+      "arm_ids": [
+        "demo_Crypt_anoxic_s0p25_seed20262001",
+        "demo_Crypt_anoxic_s0p25_seed20262002",
+        "demo_Crypt_anoxic_s0p25_seed20262003",
+        "demo_Crypt_anoxic_s0p25_seed20262004",
+        "demo_Crypt_anoxic_s0p25_seed20262005",
+        "demo_Crypt_anoxic_s0p25_seed20262006",
+        "demo_Crypt_anoxic_s0p25_seed20262007",
+        "demo_Crypt_anoxic_s0p25_seed20262008",
+        "demo_Crypt_anoxic_s0p25_seed20262009",
+        "demo_Crypt_anoxic_s0p25_seed20262010",
+        "demo_Crypt_anoxic_s0p25_seed20262011",
+        "demo_Crypt_anoxic_s0p25_seed20262012",
+        "demo_Crypt_anoxic_s0p25_seed20262013",
+        "demo_Crypt_anoxic_s0p25_seed20262014",
+        "demo_Crypt_anoxic_s0p25_seed20262015",
+        "demo_Crypt_anoxic_s0p25_seed20262016",
+        "demo_Crypt_anoxic_s0p25_seed20262017",
+        "demo_Crypt_anoxic_s0p25_seed20262018",
+        "demo_Crypt_anoxic_s0p25_seed20262019",
+        "demo_Crypt_anoxic_s0p25_seed20262020"
+      ],
+      "array_size": 20,
+      "checkpoint_options": {},
+      "checkpoint_prefix": null,
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "input_prefix": "s3://gutibm-inputs-994254241749/wavef2/5cef4d36/CANARY-LIVE-DRYRUN/f2a_knots_anoxic/inputs",
+      "input_sha256": {
+        "0": "dcc881f10c908bccfd70834e9e323e8749d1fcab12b1c53ab1a9d0558929a83c",
+        "1": "b5ebde089582e1deae5d16f5acb7c02692e85a0d09db60e6a9dd9d36158bf4e6",
+        "10": "68cc7bd7f8aec837630af9db5c7ccc722dfc89ce79f83a115e5e85d30d103932",
+        "11": "3deaa4110c300b004902cc79838b2c664c01e98646f2c9e06d3ef6494091ebb5",
+        "12": "cb33b043bdba270c8a6cc681b0fe3ee63510f5298775ad6db8fe0249b372a652",
+        "13": "e8927df3f91c984f385a33ede11548cb284ca7401203b046cb05291e4b8498c3",
+        "14": "0eee5b353ae0c80992242f36aed15b892af567789700a272ef5bf7a580604b76",
+        "15": "048a6a8a68719b6c721d8670097cd87104132aa9b10fc271b153ad6c0127a3c7",
+        "16": "0123fc33ed8481b41d8549c66cf75e73cc13bafc60c7e8a95aab8c04491a8889",
+        "17": "16019db02201095048eac6fdc21c3eddbb18ff1b2c5a3a9756d71e1c111878c4",
+        "18": "f3d92e14dc8cf1c7cb0f1ad0d276437e3f39ae037ac21a5300e3f88a6c043357",
+        "19": "956405a22a8ff1226ff76f610dfe8432fb5addbdfeb8bc4726ba7308e7e5036c",
+        "2": "d8bcf7112bd0da701a70e7b4931ad44334f6517405ed73feeae2359cf50097d3",
+        "3": "933c67d028c69df7545c87b609f3ffa8ed60679e018c6249f3533bbbc364dffa",
+        "4": "143c7adf18664293a526b6f06a63ba0dcff4f3380001341f4b9b9d9c8164a195",
+        "5": "4a5bb93c6f4ec061168062b4bcb1d5abf90bc1480ba7c4d54320c9bb7b98be41",
+        "6": "494e51570976eeda45f1635c66fb1b212064a2516c6977c97a8b1888d7597164",
+        "7": "271238ad7a9290935fe97a5e30c3576b78442e8e8e87664e68b912d074770062",
+        "8": "94740322fb8e00c1ba715097b648c820e7710d7160fd349b605cf4896f2077a5",
+        "9": "81617ec5748afbf7a03eb1b8bc4cf5deeb7bc2da10bf113fb6cdedd0b7c1e7e1"
+      },
+      "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+      "job_name": "wavef2-f2a_knots_anoxic-canary-live-dryrun",
+      "job_queue": "gutibm-cpu-spot",
+      "manifest_sha256": "727e5fd2a99571c4296353c80c67b5f908bcc0062d011bedaedbb75c6cdc9e2d",
+      "output_prefix": "s3://gutibm-outputs-994254241749/wavef2/5cef4d36/CANARY-LIVE-DRYRUN/f2a_knots_anoxic/outputs",
+      "prelaunch": {
+        "passed": true,
+        "total_arms": 20
+      },
+      "retry_attempts": 3,
+      "sub_wave": "F2a_knots_anoxic",
+      "submitted": false
+    }
+  ],
+  "wave": "f2"
+}

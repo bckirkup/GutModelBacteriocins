@@ -1,0 +1,30 @@
+{
+  "schema": "cycle8_layer2_artifact_contract_blocker.v1",
+  "created_at_utc": "2026-12-26T10:50:00Z",
+  "status": "HARD_LAUNCH_BLOCKER_FOR_PURE_LAYER2_SUBWAVES",
+  "affected_subwaves": [
+    "F2b_spat_microscopy",
+    "F2c_b4_v2_paired"
+  ],
+  "compatible_subwaves": [
+    "F2a_knots_anoxic",
+    "F2a_knots_healthy_dtn",
+    "F2a_knots_antibiotic_dtn",
+    "F2a_knots_inflamed_dtn",
+    "F2a_knots_val_colicin",
+    "F4a"
+  ],
+  "immutable_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "measured_evidence": {
+    "local_exact_image_smoke": "experiments/wave_f2/prelaunch_cycle8/WAVE_F2_LOCAL_STARTUP_SMOKE.json",
+    "f2b_standard_output_h5_present": false,
+    "f2b_lean_snapshot_present": true,
+    "f2b_provenance_present": true,
+    "f2c_standard_output_h5_present": false,
+    "f2c_layer2_checkpoint_present": true,
+    "observation": "Pure Layer-2 runs exited 0 but did not produce output.h5; deploy/aws/entry.sh requires, annotates, compresses, and uploads only output.h5. layer2 lean/provenance/timeseries/checkpoint files remain container-local under the immutable entrypoint."
+  },
+  "operational_consequence": "The current immutable image/entrypoint artifact contract cannot produce collectable Batch outputs for F2b/F2c. The Cycle 8 Batch harness fail-closes those subwaves rather than submitting jobs that would be operationally uncollectable.",
+  "resolution_required_before_f2b_f2c_launch": "Change the container entrypoint/artifact contract (which requires a new image digest and new Batch job definition revision) or otherwise produce/upload the Layer-2 artifacts and a valid output.h5 contract without violating immutability. No C++ physics rebuild is implied by this diagnosis."
+}
