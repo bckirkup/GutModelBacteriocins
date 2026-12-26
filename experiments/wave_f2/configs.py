@@ -478,6 +478,24 @@ F2C_DEAD_LAYER1_CONFIG_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _validate_f2c_no_live_audit(layer2: dict[str, Any], *, context: str) -> None:
+    audit = layer2.get("audit")
+    if not isinstance(audit, dict):
+        return
+    has_live = audit.get("patch_index", -1) != -1 or bool(audit.get("patch_indices"))
+    if has_live:
+        raise ValueError(f"{context}: pure-tabulated F2c must not configure live audit patches")
+
+
+def _validate_f2c_executable_payload(layer2: dict[str, Any], *, context: str) -> None:
+    for key in ("patch_table_v2_path", "t_unit_recalibration_status"):
+        if not isinstance(layer2.get(key), str) or not layer2[key]:
+            raise ValueError(f"{context}: layer2.{key} must be a non-empty string")
+    t_unit = layer2.get("t_unit_patch_mol_m3")
+    if type(t_unit) not in (int, float) or not math.isfinite(float(t_unit)) or float(t_unit) <= 0.0:
+        raise ValueError(f"{context}: layer2.t_unit_patch_mol_m3 must be finite and positive")
+
+
 def _validate_f2c_layer2_contract(layer2: Any, *, context: str) -> None:
     if not isinstance(layer2, dict):
         raise TypeError(f"{context}: missing layer2 object")
@@ -497,17 +515,8 @@ def _validate_f2c_layer2_contract(layer2: Any, *, context: str) -> None:
         raise ValueError(
             f"{context}: layer2.live_oxygen_preset must be a Stage-0 DtN regime"
         )
-    audit = layer2.get("audit")
-    if isinstance(audit, dict):
-        has_live = audit.get("patch_index", -1) != -1 or bool(audit.get("patch_indices"))
-        if has_live:
-            raise ValueError(f"{context}: pure-tabulated F2c must not configure live audit patches")
-    for key in ("patch_table_v2_path", "t_unit_recalibration_status"):
-        if not isinstance(layer2.get(key), str) or not layer2[key]:
-            raise ValueError(f"{context}: layer2.{key} must be a non-empty string")
-    t_unit = layer2.get("t_unit_patch_mol_m3")
-    if type(t_unit) not in (int, float) or not math.isfinite(float(t_unit)) or float(t_unit) <= 0.0:
-        raise ValueError(f"{context}: layer2.t_unit_patch_mol_m3 must be finite and positive")
+    _validate_f2c_no_live_audit(layer2, context=context)
+    _validate_f2c_executable_payload(layer2, context=context)
 
 
 def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> None:
