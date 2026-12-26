@@ -103,7 +103,7 @@ AWS_PROFILE=gutibm PYTHONPATH=experiments:python python/.venv311/bin/python \
 
 ## Post-authorization operating sequence
 
-For a real canary launch, use a fresh timestamped `--launch-id`, remove `--dry-run`, and keep every other argument unchanged. The submitter verifies the archival ECR digest, exact queue shape, exact job-definition image/resources, contiguous array indexes, per-arm config SHA-256, and empty fresh S3 prefixes before submission. With the default no-checkpoint canary commands above, it never sets `CHECKPOINT_S3_PREFIX`.
+For a real canary launch, use a fresh timestamped `--launch-id`, remove `--dry-run`, and keep every other argument unchanged. The submitter verifies the archival ECR digest, exact queue shape, exact job-definition image/resources, contiguous array indexes, per-arm config SHA-256, and empty fresh S3 prefixes before submission. It also refuses to overwrite an existing launch record that contains submitted Batch jobs, preventing a later dry-run from erasing live parent-job tracking. With the default no-checkpoint canary commands above, it never sets `CHECKPOINT_S3_PREFIX`.
 
 After submission, use scan-only remediation status:
 

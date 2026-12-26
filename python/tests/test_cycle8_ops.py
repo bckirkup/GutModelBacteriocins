@@ -24,6 +24,7 @@ from cycle8_ops.batch_ops import (
     repair_entries_by_index,
     sha256_text,
     strict_json,
+    validate_launch_record_overwrite,
     validate_manifest_shape,
     validated_array_size,
     validated_path_segment,
@@ -244,3 +245,31 @@ def test_checkpointed_launch_repairs_restart_from_step_zero_without_checkpoint_e
     assert repair["checkpoint_prefix"] is None
     assert repair["checkpoint_options"] == {}
     assert "restart_from_step0" in repair["checkpoint_policy"]
+
+
+def test_launch_record_overwrite_guard_protects_submitted_live_records(tmp_path):
+    live = tmp_path / "live.json"
+    live.write_text(
+        json.dumps(
+            {
+                "schema_version": "cycle8_batch_launch_record.v1",
+                "sub_waves": [{"submitted": True}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="submitted Batch jobs"):
+        validate_launch_record_overwrite(live)
+
+    dry = tmp_path / "dry.json"
+    dry.write_text(
+        json.dumps(
+            {
+                "schema_version": "cycle8_batch_launch_record.v1",
+                "sub_waves": [{"submitted": False}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    validate_launch_record_overwrite(dry)
+    validate_launch_record_overwrite(tmp_path / "new.json")

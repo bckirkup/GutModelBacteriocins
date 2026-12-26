@@ -31,6 +31,7 @@ from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
     validate_input_path_within,
+    validate_path_syntax,
     write_text_file,
 )
 from wave_f1.collect_cpu_spot import (
@@ -139,6 +140,20 @@ def sha256_text(text: str) -> str:
 
 def write_json(path: str | Path, payload: dict[str, Any]) -> None:
     write_text_file(path, strict_json(payload), allow_external=True)
+
+
+def validate_launch_record_overwrite(path: str | Path) -> None:
+    candidate = Path(validate_path_syntax(path))
+    if not candidate.is_file():
+        return
+    try:
+        existing = json.loads(candidate.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"refusing to overwrite unreadable existing launch record: {path}") from exc
+    if existing.get("schema_version") != "cycle8_batch_launch_record.v1":
+        raise ValueError(f"refusing to overwrite non-launch-record file: {path}")
+    if any(bool(item.get("submitted")) for item in existing.get("sub_waves", [])):
+        raise ValueError(f"refusing to overwrite launch record with submitted Batch jobs: {path}")
 
 
 def wave_spec(wave: str) -> dict[str, Any]:
@@ -490,6 +505,7 @@ def initial_launch_record(
 
 
 def submit_command(args: argparse.Namespace) -> dict[str, Any]:
+    validate_launch_record_overwrite(args.record)
     checkpoint_options = validate_submit_request(args)
     launch_id = validated_launch_id(args.launch_id)
     spec = wave_spec(args.wave)
