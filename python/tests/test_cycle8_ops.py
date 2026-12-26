@@ -21,6 +21,7 @@ from cycle8_ops.batch_ops import (
     execution_metadata_failures,
     readout_canary_command,
     render_input,
+    repair_entries_by_index,
     sha256_text,
     strict_json,
     validate_manifest_shape,
@@ -196,3 +197,21 @@ def test_collection_subwave_path_segment_rejects_traversal_and_separators():
     for bad in ("../escape", "a/b", "/tmp/x", ".."):
         with pytest.raises(ValueError, match="unsafe sub_wave path segment"):
             validated_path_segment(bad, "sub_wave")
+
+
+def test_repair_records_from_another_launch_fail_collection_binding(tmp_path):
+    foreign = tmp_path / "foreign_repair.json"
+    foreign.write_text(
+        json.dumps(
+            {
+                "schema_version": "cycle8_batch_repair_record.v1",
+                "launch_id": "other-launch",
+                "wave": "f2",
+                "repairs": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="launch_id does not match"):
+        repair_entries_by_index([str(foreign)], {"launch_id": "this-launch", "wave": "f2"})
+    assert repair_entries_by_index([], {"launch_id": "this-launch", "wave": "f2"}) == {}

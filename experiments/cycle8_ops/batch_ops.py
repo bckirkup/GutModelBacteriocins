@@ -630,12 +630,18 @@ def execution_metadata_failures(
     return failures
 
 
-def repair_entries_by_index(paths: list[str] | None) -> dict[tuple[str, int], list[dict[str, Any]]]:
+def repair_entries_by_index(
+    paths: list[str] | None, launch: dict[str, Any]
+) -> dict[tuple[str, int], list[dict[str, Any]]]:
     entries: dict[tuple[str, int], list[dict[str, Any]]] = {}
     for path in paths or []:
         record = load_json(path)
         if record.get("schema_version") != "cycle8_batch_repair_record.v1":
             raise ValueError(f"{path}: unsupported repair record schema")
+        if record.get("launch_id") != launch.get("launch_id"):
+            raise ValueError(f"{path}: repair record launch_id does not match collection launch")
+        if record.get("wave") != launch.get("wave"):
+            raise ValueError(f"{path}: repair record wave does not match collection launch")
         for repair in record.get("repairs", []):
             if not repair.get("submitted") or not repair.get("job_id"):
                 continue
@@ -770,7 +776,7 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
     wave = str(launch.get("wave") or args.wave)
     spec = wave_spec(wave)
     output_dir = prepare_output_directory(args.output_dir)
-    repair_entries = repair_entries_by_index(list(args.repair_record or []))
+    repair_entries = repair_entries_by_index(list(args.repair_record or []), launch)
     all_records: list[dict[str, Any]] = []
     failures: list[str] = []
     summaries: dict[str, Any] = {}
