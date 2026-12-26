@@ -248,6 +248,29 @@ def build_diagnostic_cells() -> list[dict[str, Any]]:
     return cells
 
 
+def _is_complete_hdf5(h5_path: Path) -> bool:
+    """Return True only when an existing HDF5 file contains full termination and summary data."""
+    if not h5_path.exists():
+        return False
+    try:
+        with h5py.File(h5_path, "r") as handle:
+            if "run_provenance" not in handle or "summary" not in handle:
+                return False
+            prov = handle["run_provenance"]
+            required_prov = (
+                "termination_cause",
+                "termination_reason_code",
+                "termination_step",
+                "termination_time",
+                "termination_detail",
+            )
+            if any(k not in prov for k in required_prov):
+                return False
+            return len(handle["summary"].keys()) > 0
+    except OSError:
+        return False
+
+
 def run_cell_docker(work_dir: Path, cell: dict[str, Any], *, reuse_existing: bool) -> dict[str, Any]:
     cell_id = str(cell["cell_id"])
     input_path = work_dir / f"{cell_id}.json"
@@ -260,7 +283,7 @@ def run_cell_docker(work_dir: Path, cell: dict[str, Any], *, reuse_existing: boo
         encoding="utf-8",
     )
 
-    if reuse_existing and h5_path.exists():
+    if reuse_existing and _is_complete_hdf5(h5_path):
         wall_time_s = 0.0
         returncode = 0
         reused = True
