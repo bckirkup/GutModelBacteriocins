@@ -783,6 +783,16 @@ def _validate_explicit_output_path(path: Path) -> None:
     prepare_output_file(candidate)
 
 
+def _resolve_work_dir(explicit_work_dir: Path | None, temp_dir_name: str | None) -> Path:
+    if temp_dir_name is not None:
+        return Path(temp_dir_name)
+    if explicit_work_dir is None:
+        raise ValueError("work_dir must be provided when no temporary directory is created")
+    if explicit_work_dir == Path("."):
+        return Path.cwd().resolve()
+    return prepare_output_directory(explicit_work_dir)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.reuse_existing and args.work_dir is None:
@@ -815,10 +825,9 @@ def main(argv: list[str] | None = None) -> int:
         else None
     )
     try:
-        work_dir = (
-            Path(temp_ctx.name)
-            if temp_ctx is not None
-            else prepare_output_directory(args.work_dir)
+        work_dir = _resolve_work_dir(
+            args.work_dir,
+            temp_ctx.name if temp_ctx is not None else None,
         )
         topo_path = work_dir / "hwloc_topology.xml"
         if topo_path.is_symlink():
