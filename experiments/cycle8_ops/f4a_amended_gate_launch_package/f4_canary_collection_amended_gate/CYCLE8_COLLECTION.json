@@ -1,0 +1,1280 @@
+{
+  "complete": true,
+  "created_at_utc": "2026-12-26T16:40:04Z",
+  "failure_count": 0,
+  "failures": [],
+  "launch_id": "20261226T130923Z",
+  "readout_valid_arm_count": 20,
+  "records": [
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280401",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:0",
+      "batch_run_ms": 540815,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:0",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/000.h5",
+      "index": 0,
+      "output_h5_sha256": "16b96c38e0108cd1b6e529eb9272c95cdd26ad0b65a46749294da78e8d774a18",
+      "output_object": {
+        "etag": "c5778f2f333d1e5597ae45d8f9ab82f9",
+        "last_modified": "2026-12-26T13:22:38+00:00",
+        "size_bytes": 3355678
+      },
+      "output_s3_sha256": "8e76a37689f1289d88c5afbbf9cb1e14a26e471f79e718cec54e43e24d360758",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/0/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 95,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/000.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280402",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:1",
+      "batch_run_ms": 482630,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:1",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/001.h5",
+      "index": 1,
+      "output_h5_sha256": "e0ecfc987ae71e68af9ff8853dd84d254707b0d31db59cc1abe603a212043474",
+      "output_object": {
+        "etag": "28f21c86bbfd345a3396e341dbfd4f85",
+        "last_modified": "2026-12-26T13:21:28+00:00",
+        "size_bytes": 3306490
+      },
+      "output_s3_sha256": "b3ee4c15ffe607114f5f1ee958c63ebc911a7def93fe20e3fbd7d7b3bfe66093",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/1/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 14,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/001.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280403",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:2",
+      "batch_run_ms": 500350,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:2",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/002.h5",
+      "index": 2,
+      "output_h5_sha256": "8f06bed67c9869b4a6f36606ef70d4bdb6854f42dc5bf9aa48bd88bf0edcb6f3",
+      "output_object": {
+        "etag": "c4bb217ba6a9be14fd8ca1e9bbc08233",
+        "last_modified": "2026-12-26T13:31:04+00:00",
+        "size_bytes": 3309878
+      },
+      "output_s3_sha256": "e435a2ca1247e3de0d1138082dad177770d51d211f22311f39202e7e10acebff",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/2/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          43,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 43,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/002.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280404",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:3",
+      "batch_run_ms": 522687,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:3",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/003.h5",
+      "index": 3,
+      "output_h5_sha256": "12a1bf1f698e5bda974c412a7411e9026b8d744ed2b8db90b70d4129d765b5b1",
+      "output_object": {
+        "etag": "3aaf66d2e5c9ee22b4cbfbc646527dcc",
+        "last_modified": "2026-12-26T13:30:13+00:00",
+        "size_bytes": 3342490
+      },
+      "output_s3_sha256": "4348a772407f0319acd67ab9d960366c64b3b02c31bc85bfc3775ab8d30c20a3",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/3/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          63,
+          0,
+          15,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 78,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/003.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280405",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:4",
+      "batch_run_ms": 511573,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:4",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/004.h5",
+      "index": 4,
+      "output_h5_sha256": "d2002d102ae498c00d8d56e9039f6ebbd8b852386f34846e64e81f443bed2129",
+      "output_object": {
+        "etag": "522645c4dace24d72638154440d61303",
+        "last_modified": "2026-12-26T13:39:41+00:00",
+        "size_bytes": 3317223
+      },
+      "output_s3_sha256": "deea9b7e500ac5f802cb146d3da8df007d01248a8c472a6a60c3c7c648286f1d",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/4/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 37,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/004.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280406",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:5",
+      "batch_run_ms": 513698,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:5",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/005.h5",
+      "index": 5,
+      "output_h5_sha256": "d95daf674a8544c1a2d08ee5733aa143274eaaa32e623a379d746df5294ddf6d",
+      "output_object": {
+        "etag": "4199148c4ad099bdea8c2fe302157ec6",
+        "last_modified": "2026-12-26T13:38:50+00:00",
+        "size_bytes": 3308199
+      },
+      "output_s3_sha256": "51fa6cbd1b8efa72f1888459c849864f4877deb172d3dd6c77a27bd1caff49c0",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/5/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          51,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 51,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/005.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280407",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:6",
+      "batch_run_ms": 520660,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:6",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/006.h5",
+      "index": 6,
+      "output_h5_sha256": "5c7b7c66eb142bf5a2a513a9f432aa6e63826c5cdd56acd3a74835ede147d4ed",
+      "output_object": {
+        "etag": "66db92911c9ad0af9e6949b48212f464",
+        "last_modified": "2026-12-26T13:48:29+00:00",
+        "size_bytes": 3353229
+      },
+      "output_s3_sha256": "a0bed8fb314f6a9e7ad0f3803f4f4a1d5d88928276ebef8e8ae95a9643ef8c21",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/6/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          41,
+          23,
+          12,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 76,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/006.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280408",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:7",
+      "batch_run_ms": 488754,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:7",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/007.h5",
+      "index": 7,
+      "output_h5_sha256": "1caedfbf08478db5a5fd423635adc5590429234394c527b1bf489850986c7622",
+      "output_object": {
+        "etag": "ede194617dc46845c0f5ddfd47491f9f",
+        "last_modified": "2026-12-26T13:55:50+00:00",
+        "size_bytes": 3294219
+      },
+      "output_s3_sha256": "89b5af478c14a66aa69460f72e2710d6c59fca917faad20fc098663dc5175722",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/7/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 37,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/007.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280409",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:8",
+      "batch_run_ms": 519963,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:8",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/008.h5",
+      "index": 8,
+      "output_h5_sha256": "520001017d20e4fbffbaa71b6ad7ef1151ff0098f4746562921f4cdd536bbf40",
+      "output_object": {
+        "etag": "5b2de57964201afe4de71b2aab62c47c",
+        "last_modified": "2026-12-26T13:47:35+00:00",
+        "size_bytes": 3359900
+      },
+      "output_s3_sha256": "ed253687e473ea4cef37adf15acead3fde61668b67ffab8fb9c7640b3e79e0af",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/8/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          44,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 44,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/008.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280410",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:9",
+      "batch_run_ms": 532296,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:9",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/009.h5",
+      "index": 9,
+      "output_h5_sha256": "2b8d29e97986c099eec1af9edcef3d2f6b107898df38d0255684932f6cce6788",
+      "output_object": {
+        "etag": "c333e58d4bfddcf4ec8d9fb3e6733968",
+        "last_modified": "2026-12-26T13:57:25+00:00",
+        "size_bytes": 3339742
+      },
+      "output_s3_sha256": "f76b3251769d202f76929bb6dbc966691b6f55949f9a7e844295deab0bc30f17",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/9/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          58,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 58,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/009.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280411",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:10",
+      "batch_run_ms": 503096,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:10",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/010.h5",
+      "index": 10,
+      "output_h5_sha256": "f91e75045ad2669df8908b1102ed6fa43ad9e89311ad11a4fbe6678fb78fd1ec",
+      "output_object": {
+        "etag": "3909700ad60ca355440ee55eff67098c",
+        "last_modified": "2026-12-26T14:04:20+00:00",
+        "size_bytes": 3365608
+      },
+      "output_s3_sha256": "aacd9a91d74a0a09751eee8658017716df623f657a0a571f15dae8bda782cb3d",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/10/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          26,
+          10,
+          20,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 56,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/010.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280412",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:11",
+      "batch_run_ms": 519906,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:11",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/011.h5",
+      "index": 11,
+      "output_h5_sha256": "f9f0bb96834b259f81d5af787fa60002103948b4cab3d8fa7279b0a290da34fc",
+      "output_object": {
+        "etag": "6eb3c162f9fa71d167b98ed11a5a6abe",
+        "last_modified": "2026-12-26T14:06:10+00:00",
+        "size_bytes": 3340652
+      },
+      "output_s3_sha256": "3f41562d0b29790d40f416eda2bb06ddb2c6d036e1c8e800ad4228dd05716495",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/11/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          19,
+          15,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 34,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/011.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280413",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:12",
+      "batch_run_ms": 530712,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:12",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/012.h5",
+      "index": 12,
+      "output_h5_sha256": "de527655eda27245a263a69dd7358c58f16af6405420e04211d03c6187f2b15c",
+      "output_object": {
+        "etag": "45717a55b5a50a24e054677cd04bbb53",
+        "last_modified": "2026-12-26T14:13:16+00:00",
+        "size_bytes": 3357574
+      },
+      "output_s3_sha256": "5ec907fa834e38e0d1b4c7ee95080605629e8bdfcb7ea682054ba62290545777",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/12/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          85,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 85,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/012.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280414",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:13",
+      "batch_run_ms": 521596,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:13",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/013.h5",
+      "index": 13,
+      "output_h5_sha256": "30d10719615ae293d10bd7a69d165d29b8a6caf0167ac85ea12643e8ace5a6af",
+      "output_object": {
+        "etag": "30733a67b98a455e69ff7acdad2207a8",
+        "last_modified": "2026-12-26T14:14:57+00:00",
+        "size_bytes": 3342658
+      },
+      "output_s3_sha256": "766acd72952e0c99bf4ad5979cb4ea25ccf87cfe07d4caabf99c99b6e153b6e7",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/13/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          37,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 48,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/013.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280415",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:14",
+      "batch_run_ms": 539445,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:14",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/014.h5",
+      "index": 14,
+      "output_h5_sha256": "26f899e998781382fa0a434952d79359f742646d28cdb9951b9fbfaa796abf44",
+      "output_object": {
+        "etag": "21ef04070eec6cf18d770961f8992ef2",
+        "last_modified": "2026-12-26T14:23:59+00:00",
+        "size_bytes": 3382083
+      },
+      "output_s3_sha256": "2c518ad9c434959a7c8ddca0f33a29abd9be68f7999dfac3d940e6d9f4c99aff",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/14/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          76,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 76,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/014.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280416",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:15",
+      "batch_run_ms": 531485,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:15",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/015.h5",
+      "index": 15,
+      "output_h5_sha256": "6688236182cfe5cddf13e4073ba44c72c2fd47aeee9fc4e973cefc2ba8aa4916",
+      "output_object": {
+        "etag": "c8490b0b1741c2eeec7e4cb50aa427ff",
+        "last_modified": "2026-12-26T14:22:13+00:00",
+        "size_bytes": 3391290
+      },
+      "output_s3_sha256": "1cca3846f15a3158286a13047c8b0413b53c6973d29df62531f8eb3e8d1a97d5",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/15/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          90,
+          41,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 131,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/015.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280417",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:16",
+      "batch_run_ms": 538681,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:16",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/016.h5",
+      "index": 16,
+      "output_h5_sha256": "350f98298c715a278668ede2e7dd8d92ec8f69600f6798275f4a4fe798f0237f",
+      "output_object": {
+        "etag": "88b4edaedbd553b1377de20d973c524b",
+        "last_modified": "2026-12-26T14:31:15+00:00",
+        "size_bytes": 3352775
+      },
+      "output_s3_sha256": "8244ef3206281da768b88d54acd38455b711bb8438f78aeaf8485770a6f99c1c",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/16/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          52,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 52,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/016.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280418",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:17",
+      "batch_run_ms": 502609,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:17",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/017.h5",
+      "index": 17,
+      "output_h5_sha256": "9c7c9bc3fe025ad0ee266f7bf3ac12b12e38400c4f308bdf73d0d7f0d2ae0e9d",
+      "output_object": {
+        "etag": "2dac7012c7669ef7bf2d0c5e1f9c9109",
+        "last_modified": "2026-12-26T14:32:24+00:00",
+        "size_bytes": 3325541
+      },
+      "output_s3_sha256": "95817c0f90abd8185895eb3435166092330443608dfe88ca32bf23305de7a486",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/17/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          43,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 43,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/017.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280419",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:18",
+      "batch_run_ms": 516312,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:18",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/018.h5",
+      "index": 18,
+      "output_h5_sha256": "9f21b117e6e3141d407decdc7de2fa677b8ce1addbd1734d6e6ccb9c929c0db9",
+      "output_object": {
+        "etag": "23864be58404001e2100b52b19b12043",
+        "last_modified": "2026-12-26T14:41:04+00:00",
+        "size_bytes": 3343416
+      },
+      "output_s3_sha256": "7f752758bb34b8f61f77f72e142b73abf8d9dd7e119aa0b197aa10904af5a697",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/18/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          52,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 52,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/018.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    },
+    {
+      "arm_id": "f4a_cole1_pI9p0_burst1e5_1pM_s20280420",
+      "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:19",
+      "batch_run_ms": 535658,
+      "batch_status": "SUCCEEDED",
+      "batch_status_reason": "Essential container in task exited",
+      "downloaded": true,
+      "execution_metadata": {
+        "backend": "host_forced_delivery",
+        "batch_attempt": "1",
+        "batch_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1:19",
+        "delivery_mode": "delivery",
+        "gpu_enabled": true,
+        "hardware_queue": "gutibm-gpu-campaign",
+        "job_definition": "gutibm-cuda-campaign:17",
+        "mpi_ranks": "1",
+        "omp_threads": "8"
+      },
+      "h5_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/019.h5",
+      "index": 19,
+      "output_h5_sha256": "46f5cfbfd217c4eda6aaad29a8d1479ac3fd3a360dd52d1831aaad7223d658fd",
+      "output_object": {
+        "etag": "24865bd7171cd90c9e660a9609138a7f",
+        "last_modified": "2026-12-26T14:40:14+00:00",
+        "size_bytes": 3350096
+      },
+      "output_s3_sha256": "8dcd1d4566c5d8ea9524b08277a04515b9488510ec6fc22e91f8f341d4f5eb35",
+      "output_uri": "s3://gutibm-outputs-994254241749/wavef4/5cef4d36/20261226T130923Z/f4a/outputs/19/output.h5.gz",
+      "repair_count": 0,
+      "repair_job": null,
+      "scientific_integrity": {
+        "conservation_ok": true,
+        "failures": [],
+        "final_n_by_type": [
+          0,
+          68,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_n_total": 68,
+        "initial_n_by_type": [
+          0,
+          60,
+          60,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_amended_gate_launch_package/f4_canary_collection_amended_gate/h5/f4a/019.h5",
+        "summary_final_step": 14400,
+        "summary_first_step": 0,
+        "summary_missing_rows": 0,
+        "termination_reason_code": 0
+      },
+      "sub_wave": "F4a"
+    }
+  ],
+  "schema": "cycle8_batch_collection.v1",
+  "sub_wave_summaries": {
+    "F4a": {
+      "array_size": 20,
+      "checkpoints": {
+        "bytes": 0,
+        "gib": 0.0,
+        "object_count": 0
+      },
+      "child_count": 20,
+      "outputs_present": 20,
+      "parent_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1",
+      "runtime": {
+        "measured_jobs": 20,
+        "runtime_hours_max": 0.1502263888888889,
+        "runtime_hours_mean": 0.14406841666666667,
+        "runtime_hours_total": 2.8813683333333335
+      },
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 20
+      }
+    }
+  },
+  "wave": "f4"
+}

@@ -1,0 +1,81 @@
+{
+  "aws_mutation_performed": false,
+  "backend_gate": {
+    "applies_only_when": {
+      "metabolism.uptake_limit": "delivery",
+      "oxygen.luminal_robin_enabled": true
+    },
+    "expected_execution_backend": "host_forced_delivery",
+    "full_manifest_delivery_config_count": 100,
+    "full_manifest_oxygen_robin_config_count": 100,
+    "full_manifest_total_arms": 100,
+    "source_contract": "immutable apply_diffusion_gpu intentionally falls back for luminal-Robin species as the Stage 0 exact CPU-vs-GPU O2 parity bridge"
+  },
+  "canary_amended_gate_readout": {
+    "collection_sha256": "3a0f495fd3886c67ce4eda6a628b5ba0d1aeec555a0d1c18184509fcc3ae09f3",
+    "fallback_spot_cost_usd_at_0p42_per_gpu_h": 1.2101747,
+    "final_population": {
+      "max": 131,
+      "min": 14,
+      "zero_count": 0
+    },
+    "launch_id": "20261226T130923Z",
+    "measured_gpu_instance_hours": 2.8813683333333335,
+    "measured_gpu_instance_hours_per_arm": 0.14406841666666667,
+    "original_failure_analysis_sha256": "de8bbc6df7100fe5ff2b8d05004cc3458a87dbb3b4576068681682834c554e67",
+    "parent_job_id": "a0ce500e-9862-434e-b0e2-b1b4aab0c4a1",
+    "passed": true,
+    "readout_sha256": "3fa710d7846b1a6fced96cedb2553fa7df95ee717c8f12f7bd0940a800d2c551",
+    "readout_valid_arms": 20,
+    "succeeded_arms": 20,
+    "termination_reason_codes": [
+      0
+    ]
+  },
+  "created_at_utc": "2026-12-26T16:41:07Z",
+  "decision": {
+    "basis_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/625",
+    "decided_at_session": "2026-12-26",
+    "decided_by": "Benjamin Kirkup",
+    "decision": "Accept host_forced_delivery for oxygen-Robin F4a and prepare an amended-gate launch package without launching",
+    "policy": "oxygen_robin_host_forced_delivery_accepted_post_canary"
+  },
+  "full_f4a_package": {
+    "dryrun_record_path": "experiments/cycle8_ops/f4a_amended_gate_launch_package/F4A_FULL_AMENDED_GATE_DRYRUN_RECORD.json",
+    "dryrun_record_sha256": "7a99a60934189fdd648954f79a1d005e5a91c7147d8250b0a35d822a2c952edb",
+    "dryrun_validation": {
+      "array_size": 100,
+      "backend_gate_policy": "oxygen_robin_host_forced_delivery_accepted_post_canary",
+      "checkpointing_enabled": false,
+      "dry_run": true,
+      "expected_execution_backend": "host_forced_delivery",
+      "job_definition_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "queue": "gutibm-gpu-campaign",
+      "submitted": false
+    },
+    "manifest_path": "experiments/wave_f4/prelaunch_cycle8/f4a/manifest_f4a.json",
+    "manifest_sha256": "a3e7549cd52d0a185ecbf00d680a0b8c90c6ba2cad4ff35918565d453f18a744",
+    "measured_canary_scaled_estimate_gpu_hours": 14.406841666666667,
+    "measured_canary_scaled_estimate_spot_cost_usd_at_0p42_per_gpu_h": 6.0508735,
+    "measured_canary_scaled_estimate_wall_hours_at_2x_gpu": 7.203420833333333,
+    "original_model_estimate_gpu_hours": 29.428,
+    "original_model_estimate_spot_cost_usd": 12.36,
+    "total_arms": 100
+  },
+  "immutable_execution_identity": {
+    "bio_dt_s": 60.0,
+    "checkpoint_policy": "omit_CHECKPOINT_S3_PREFIX",
+    "execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "job_definition": "gutibm-cuda-campaign:17",
+    "queue": "gutibm-gpu-campaign"
+  },
+  "remaining_blockers": [
+    "Full F4a campaign submission requires explicit authorization immediately before execution.",
+    "Wave F2a canary failed the horizon/population-stop gate and remains blocked independently.",
+    "F2b/F2c remain blocked by the immutable Layer-2 artifact contract; F2c also lacks production patch_table_v2_locked.json."
+  ],
+  "schema": "cycle8_f4a_amended_gate_launch_package.v1",
+  "status": "STAGED_NOT_SUBMITTED",
+  "submission_authorization": "NOT_GRANTED_FOR_FULL_CAMPAIGN"
+}
