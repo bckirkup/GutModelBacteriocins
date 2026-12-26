@@ -18,7 +18,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from gut_ibm_tools.path_utils import (
-    PathValidationError,
     validate_input_path,
     validate_path_syntax,
     write_text_file,
@@ -66,7 +65,7 @@ def repo_portable_path(value: str) -> str:
         return declared.as_posix()
     root_parts = REPO_ROOT.parts
     if declared.parts[: len(root_parts)] != root_parts:
-        raise PathValidationError(f"declared path is outside trusted root: {REPO_ROOT}")
+        return declared.as_posix()
     return Path(*declared.parts[len(root_parts) :]).as_posix()
 
 
