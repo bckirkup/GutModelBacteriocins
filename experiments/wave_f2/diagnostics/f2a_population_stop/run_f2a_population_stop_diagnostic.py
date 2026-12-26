@@ -785,6 +785,10 @@ def _validate_explicit_output_path(path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.reuse_existing and args.work_dir is None:
+        raise ValueError(
+            "--reuse-existing requires an explicit --work-dir containing prior run artifacts"
+        )
     if args.only_cell and (args.json_out is None or args.md_out is None):
         raise ValueError(
             "--only-cell requires explicit --json-out and --md-out paths so full-matrix reports are not overwritten"
