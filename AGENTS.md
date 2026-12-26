@@ -111,6 +111,7 @@ Chemical transport is applied once per biological step. Toxins use instantaneous
 | `.agents/skills/sonarqube-python/SKILL.md` | Python SonarQube patterns |
 | `docs/AWS_BATCH.md` | AWS Batch Spot + CUDA deployment plan + Phase Observability |
 | `deploy/aws/` | Dockerfile / Batch entrypoint / status heartbeat and AWS ops scripts |
+| `deploy/aws/layer2/` | Thin wrapper image adding the Layer-2/3 S3 artifact contract and PatchTableV2 injection to the immutable `5cef4d36` image |
 | `docs/LANDMINES_ARCHIVE.md` | Resolved landmines (same table format, `Fixed in` PR column) |
 
 ## Key Concepts
