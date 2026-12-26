@@ -30,6 +30,7 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,6 +46,10 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    write_text_file,
+)
 from wave_f2.configs import build_f2a_sub_wave_configs
 from wave_f2.verify_local_startup_smoke import (
     ARCHIVAL_IMAGE,
@@ -53,7 +58,6 @@ from wave_f2.verify_local_startup_smoke import (
     docker_inspect_digest,
 )
 
-DEFAULT_WORK_DIR = Path("/tmp/f2a_population_stop_work")
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent
 DIAGNOSTIC_SEED = 20262001
 SUPPLY_MULTS: tuple[float, ...] = (0.25, 0.5, 1.0, 2.0, 4.0)
@@ -71,8 +75,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--work-dir",
         type=Path,
-        default=DEFAULT_WORK_DIR,
-        help="Temporary directory outside the repo for diagnostic inputs and raw HDF5 files.",
+        default=None,
+        help=(
+            "Optional cwd-relative work directory for diagnostic inputs and raw HDF5 files. "
+            "When omitted, a private temporary directory is created automatically."
+        ),
     )
     parser.add_argument(
         "--json-out",
@@ -698,10 +705,6 @@ def build_summary(cells: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    work_dir = args.work_dir.expanduser().resolve()
-    work_dir.mkdir(parents=True, exist_ok=True)
-    (work_dir / "hwloc_topology.xml").write_text(TOPOLOGY_XML, encoding="utf-8")
-
     image_info = docker_inspect_digest()
     if not image_info["exact_digest_present"]:
         raise RuntimeError(
@@ -714,36 +717,55 @@ def main(argv: list[str] | None = None) -> int:
         if not cells:
             raise ValueError(f"No cell matched --only-cell={args.only_cell!r}")
 
-    results_by_id: dict[str, dict[str, Any]] = {}
-    if args.workers <= 1:
-        for idx, cell in enumerate(cells, start=1):
-            res = run_cell_docker(work_dir, cell, reuse_existing=args.reuse_existing)
-            results_by_id[cell["cell_id"]] = res
-            print(
-                f"[{idx}/{len(cells)}] {res['cell_id']}: "
-                f"cause={res.get('termination_cause')} t={res.get('termination_time_s')}s "
-                f"n={res.get('initial_n')}->{res.get('step1_n')}->{res.get('final_n')} "
-                f"wall={res['wall_time_s']}s",
-                flush=True,
-            )
-    else:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-            future_map = {
-                pool.submit(
-                    run_cell_docker, work_dir, cell, reuse_existing=args.reuse_existing
-                ): cell
-                for cell in cells
-            }
-            for done, fut in enumerate(concurrent.futures.as_completed(future_map), start=1):
-                res = fut.result()
-                results_by_id[res["cell_id"]] = res
+    temp_ctx = (
+        tempfile.TemporaryDirectory(prefix="f2a_population_stop_")
+        if args.work_dir is None
+        else None
+    )
+    try:
+        work_dir = (
+            Path(temp_ctx.name)
+            if temp_ctx is not None
+            else prepare_output_directory(args.work_dir)
+        )
+        topo_path = work_dir / "hwloc_topology.xml"
+        if topo_path.is_symlink():
+            raise RuntimeError(f"Refusing to overwrite symlinked topology file: {topo_path}")
+        topo_path.write_text(TOPOLOGY_XML, encoding="utf-8")
+
+        results_by_id: dict[str, dict[str, Any]] = {}
+        if args.workers <= 1:
+            for idx, cell in enumerate(cells, start=1):
+                res = run_cell_docker(work_dir, cell, reuse_existing=args.reuse_existing)
+                results_by_id[cell["cell_id"]] = res
                 print(
-                    f"[{done}/{len(cells)}] {res['cell_id']}: "
+                    f"[{idx}/{len(cells)}] {res['cell_id']}: "
                     f"cause={res.get('termination_cause')} t={res.get('termination_time_s')}s "
                     f"n={res.get('initial_n')}->{res.get('step1_n')}->{res.get('final_n')} "
                     f"wall={res['wall_time_s']}s",
                     flush=True,
                 )
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+                future_map = {
+                    pool.submit(
+                        run_cell_docker, work_dir, cell, reuse_existing=args.reuse_existing
+                    ): cell
+                    for cell in cells
+                }
+                for done, fut in enumerate(concurrent.futures.as_completed(future_map), start=1):
+                    res = fut.result()
+                    results_by_id[res["cell_id"]] = res
+                    print(
+                        f"[{done}/{len(cells)}] {res['cell_id']}: "
+                        f"cause={res.get('termination_cause')} t={res.get('termination_time_s')}s "
+                        f"n={res.get('initial_n')}->{res.get('step1_n')}->{res.get('final_n')} "
+                        f"wall={res['wall_time_s']}s",
+                        flush=True,
+                    )
+    finally:
+        if temp_ctx is not None:
+            temp_ctx.cleanup()
 
     ordered_results = [results_by_id[c["cell_id"]] for c in cells]
     summary = build_summary(ordered_results)
@@ -799,13 +821,11 @@ def main(argv: list[str] | None = None) -> int:
         "cells": ordered_results,
     }
 
-    args.json_out.parent.mkdir(parents=True, exist_ok=True)
-    args.md_out.parent.mkdir(parents=True, exist_ok=True)
-    args.json_out.write_text(
+    write_text_file(
+        args.json_out,
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        encoding="utf-8",
     )
-    args.md_out.write_text(render_markdown(report), encoding="utf-8")
+    write_text_file(args.md_out, render_markdown(report))
     return 0
 
 
