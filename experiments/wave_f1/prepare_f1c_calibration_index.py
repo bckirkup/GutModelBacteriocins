@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,11 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    validate_input_path,
+    validate_path_syntax,
+    write_text_file,
+)
 
 from wave_f1.configs import build_f1a_core_configs, build_f1c_cal_btub_configs
 from wave_f1.manifests import dumps_strict_json
@@ -54,11 +59,24 @@ def type_contract_from_config(config: dict[str, Any]) -> dict[str, float | int]:
     }
 
 
+def repo_portable_path(value: str) -> str:
+    declared = validate_path_syntax(value)
+    if not declared.is_absolute():
+        return declared.as_posix()
+    root_parts = REPO_ROOT.parts
+    if declared.parts[: len(root_parts)] != root_parts:
+        return declared.as_posix()
+    return Path(*declared.parts[len(root_parts) :]).as_posix()
+
+
 def apply_explicit_contract(row: dict[str, Any], contract: dict[str, float | int], *, source: str) -> dict[str, Any]:
     out = dict(row)
+    h5_path = out.get("h5_path")
+    if isinstance(h5_path, str):
+        out["h5_path"] = repo_portable_path(h5_path)
     for key, expected in contract.items():
         existing = out.get(key)
-        if existing is not None and float(existing) != float(expected):
+        if existing is not None and not math.isclose(float(existing), float(expected), rel_tol=0.0, abs_tol=1.0e-12):
             raise ValueError(f"{out.get('arm_id')}: {key}={existing} conflicts with {source} config {expected}")
         out[key] = expected
     missing = [key for key in REQUIRED_EXTRACTION_FIELDS if out.get(key) is None]

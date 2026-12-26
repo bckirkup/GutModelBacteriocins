@@ -60,6 +60,7 @@ from wave_f1.orchestrate import main as orchestrate_main
 from wave_f1.prepare_f1c_calibration_index import (
     main as prepare_f1c_calibration_index_main,
 )
+from wave_f1.prepare_f1c_calibration_index import repo_portable_path
 from wave_f1.t_unit_patch_refit import (
     STATUS_CALIBRATED,
     STATUS_REJECTED,
@@ -409,6 +410,38 @@ def test_f1c_combined_calibration_index_injects_config_derived_hetero_contract(t
     assert hetero_out["t_start_s"] == pytest.approx(0.0)
     specs, _ = load_calibration_arms_from_index(combined)
     assert len(specs) == 50
+
+
+def test_f1c_repo_portable_path_preserves_external_absolute_paths() -> None:
+    external = Path("/wave-f1c-scratch/arm.h5")
+    assert repo_portable_path(str(external)) == external.as_posix()
+    inside = REPO_ROOT / "experiments" / "wave_f1" / "arm.h5"
+    assert repo_portable_path(str(inside)) == "experiments/wave_f1/arm.h5"
+
+
+def test_calibration_index_repo_relative_h5_path_resolves_from_repo_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    index = tmp_path / "index.json"
+    index.write_text(
+        json.dumps(
+            {
+                "arms": [
+                    {
+                        "arm_id": "arm",
+                        "h5_path": "experiments/wave_f1/arm.h5",
+                        "b12_conc_mol_m3": 1.0e-9,
+                        "calibration_role": "btub_b12_titration",
+                        "producer_type_id": 1,
+                        "sensitive_type_id": 2,
+                        "t_start_s": 0.0,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    specs, _ = load_calibration_arms_from_index(index)
+    assert specs[0].h5_path == REPO_ROOT / "experiments" / "wave_f1" / "arm.h5"
 
 
 def test_bio_dt_parameterization_and_pending_wave_f0_lock() -> None:

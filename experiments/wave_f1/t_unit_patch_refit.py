@@ -501,10 +501,12 @@ def load_calibration_arms_from_index(index_path: str | Path) -> tuple[list[Calib
                 f"calibration index entry {item.get('arm_id', '<missing>')!r} is missing explicit "
                 + ", ".join(missing)
             )
+        declared_h5_path = Path(item["h5_path"])
+        h5_path = declared_h5_path if declared_h5_path.is_absolute() else REPO_ROOT / declared_h5_path
         specs.append(
             CalibrationArmSpec(
                 arm_id=str(item["arm_id"]),
-                h5_path=Path(item["h5_path"]),
+                h5_path=h5_path,
                 b12_conc_mol_m3=float(item["b12_conc_mol_m3"]),
                 calibration_role=str(item.get("calibration_role", "btub_b12_titration")),
                 producer_type_id=int(item["producer_type_id"]),
