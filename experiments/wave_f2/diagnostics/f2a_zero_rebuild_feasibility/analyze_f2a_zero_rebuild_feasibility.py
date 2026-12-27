@@ -19,7 +19,7 @@ PYTHON_DIR = REPO_ROOT / "python"
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
-from gut_ibm_tools.path_utils import prepare_output_file
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 PATCH_AREA_MM2 = 0.09
 # Above this density the patch is more crowded than the highest locked
@@ -32,9 +32,10 @@ EXPECTED_MIDPOINTS = [0.35, 0.71, 1.41, 2.83]
 
 
 def load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    trusted_path = validate_input_path(path)
+    payload = json.loads(trusted_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
-        raise TypeError(f"{path}: expected JSON object")
+        raise TypeError(f"{trusted_path}: expected JSON object")
     return payload
 
 
@@ -49,7 +50,8 @@ def fmt(value: Any, digits: int = 3) -> str:
         return str(value)
     if not math.isfinite(number):
         return "-"
-    if number != 0.0 and (abs(number) < 1.0e-3 or abs(number) >= 1.0e5):
+    nonzero = abs(number) > 0.0
+    if nonzero and (abs(number) < 1.0e-3 or abs(number) >= 1.0e5):
         return f"{number:.3e}"
     return f"{number:.{digits}f}"
 
@@ -77,53 +79,73 @@ def enrich_rows_from_h5(rows: list[dict[str, Any]], h5_dir: Path | None) -> None
             row["auxiliary_h5_read_error"] = True
 
 
-def classify_row(row: dict[str, Any]) -> dict[str, Any]:
-    cause = row.get("termination_cause")
-    k_micro = row.get("k_micro_per_mm2")
+def nonstationary_failure(row: dict[str, Any]) -> str:
     slope = row.get("terminal_window_log_slope_per_h")
     final_n = row.get("final_n")
-    stationary = row.get("stationary_positive") is True
-    packing_warning = (
-        k_micro is not None and float(k_micro) > PACKING_WARNING_PER_MM2
-    )
-    valid_physics = str(row.get("candidate_validity", "")).startswith("valid_candidate")
-    cell_pass = bool(
+    if slope is not None and float(slope) > STATIONARY_SLOPE_PER_H:
+        return "positive_terminal_growth"
+    if slope is not None and float(slope) < -STATIONARY_SLOPE_PER_H:
+        return "negative_terminal_decay"
+    if final_n is not None and int(final_n) < 20:
+        return "subcritical_final_population"
+    if row.get("k_micro_cells") is not None and float(row["k_micro_cells"]) < 20.0:
+        return "subcritical_terminal_window_mean"
+    return "nonstationary_window"
+
+
+def cell_passes(row: dict[str, Any], *, valid_physics: bool, stationary: bool, packing_warning: bool) -> bool:
+    final_n = row.get("final_n")
+    return bool(
         valid_physics
-        and cause == "horizon_reached"
+        and row.get("termination_cause") == "horizon_reached"
         and stationary
         and final_n is not None
         and int(final_n) >= 20
         and not packing_warning
     )
+
+
+def failure_mode_for(row: dict[str, Any], *, valid_physics: bool, stationary: bool, packing_warning: bool) -> str:
+    cause = row.get("termination_cause")
     if cause == "population_stop":
-        failure_mode = "population_stop"
-    elif cause != "horizon_reached":
-        failure_mode = "startup_or_output_error"
-    elif packing_warning:
-        failure_mode = "runaway_packing_warning"
-    elif not stationary:
-        if slope is not None and float(slope) > STATIONARY_SLOPE_PER_H:
-            failure_mode = "positive_terminal_growth"
-        elif slope is not None and float(slope) < -STATIONARY_SLOPE_PER_H:
-            failure_mode = "negative_terminal_decay"
-        elif final_n is not None and int(final_n) < 20:
-            failure_mode = "subcritical_final_population"
-        elif row.get("k_micro_cells") is not None and float(row["k_micro_cells"]) < 20.0:
-            failure_mode = "subcritical_terminal_window_mean"
-        else:
-            failure_mode = "nonstationary_window"
-    elif not valid_physics:
-        failure_mode = "invalid_candidate_physics"
-    else:
-        failure_mode = "pass"
+        return "population_stop"
+    if cause != "horizon_reached":
+        return "startup_or_output_error"
+    if packing_warning:
+        return "runaway_packing_warning"
+    if not stationary:
+        return nonstationary_failure(row)
+    if not valid_physics:
+        return "invalid_candidate_physics"
+    return "pass"
+
+
+def classify_row(row: dict[str, Any]) -> dict[str, Any]:
+    cause = row.get("termination_cause")
+    k_micro = row.get("k_micro_per_mm2")
+    stationary = row.get("stationary_positive") is True
+    packing_warning = (
+        k_micro is not None and float(k_micro) > PACKING_WARNING_PER_MM2
+    )
+    valid_physics = str(row.get("candidate_validity", "")).startswith("valid_candidate")
     return {
         "population_stop": cause == "population_stop",
         "horizon_reached": cause == "horizon_reached",
         "stationary": stationary,
         "packing_warning": packing_warning,
         "valid_physics": valid_physics,
-        "cell_pass": cell_pass,
-        "failure_mode": failure_mode,
+        "cell_pass": cell_passes(
+            row,
+            valid_physics=valid_physics,
+            stationary=stationary,
+            packing_warning=packing_warning,
+        ),
+        "failure_mode": failure_mode_for(
+            row,
+            valid_physics=valid_physics,
+            stationary=stationary,
+            packing_warning=packing_warning,
+        ),
     }
 
 
@@ -141,50 +163,76 @@ def index_rows(rows: list[dict[str, Any]]) -> dict[tuple[str, str, str, float, i
     return indexed
 
 
+def inv_a2_comparison(
+    indexed: dict[tuple[str, str, str, float, int], dict[str, Any]],
+    *,
+    arm_id: str,
+    regime: str,
+    supply_mult: float,
+    seed: int,
+    exposed_stratum: str,
+) -> dict[str, Any]:
+    crypt = indexed.get((arm_id, "Crypt", regime, supply_mult, seed))
+    exposed = indexed.get((arm_id, exposed_stratum, regime, supply_mult, seed))
+    if crypt is None or exposed is None:
+        status = "missing_cell"
+    elif crypt.get("k_micro_per_mm2") is None or exposed.get("k_micro_per_mm2") is None:
+        status = "unevaluable_no_stationary_k"
+    elif float(exposed["k_micro_per_mm2"]) + 1.0e-9 < float(crypt["k_micro_per_mm2"]):
+        status = "violation"
+    else:
+        status = "pass"
+    return {
+        "oxygen_regime": regime,
+        "supply_mult": supply_mult,
+        "seed": seed,
+        "exposed_stratum": exposed_stratum,
+        "crypt_k_micro_per_mm2": None if crypt is None else crypt.get("k_micro_per_mm2"),
+        "exposed_k_micro_per_mm2": None if exposed is None else exposed.get("k_micro_per_mm2"),
+        "status": status,
+    }
+
+
+def inv_a2_for_arm(
+    indexed: dict[tuple[str, str, str, float, int], dict[str, Any]],
+    arm_id: str,
+    arm_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    seen = {
+        (str(row["oxygen_regime"]), float(row["supply_mult"]), int(row.get("seed", 0)))
+        for row in arm_rows
+    }
+    comparisons = [
+        inv_a2_comparison(
+            indexed,
+            arm_id=arm_id,
+            regime=regime,
+            supply_mult=sm,
+            seed=seed,
+            exposed_stratum=exposed,
+        )
+        for regime, sm, seed in sorted(seen)
+        for exposed in ("ExposedProximal", "ExposedDistal")
+    ]
+    violations = [c for c in comparisons if c["status"] == "violation"]
+    unevaluable = [c for c in comparisons if c["status"] not in {"pass", "violation"}]
+    return {
+        "comparisons": comparisons,
+        "violation_count": len(violations),
+        "unevaluable_count": len(unevaluable),
+        "passes": not violations and not unevaluable,
+    }
+
+
 def inv_a2_summary(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     indexed = index_rows(rows)
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         grouped[str(row["arm_id"])].append(row)
-
-    output: dict[str, dict[str, Any]] = {}
-    for arm_id, arm_rows in grouped.items():
-        comparisons = []
-        seen = {
-            (str(row["oxygen_regime"]), float(row["supply_mult"]), int(row.get("seed", 0)))
-            for row in arm_rows
-        }
-        for regime, sm, seed in sorted(seen):
-            crypt = indexed.get((arm_id, "Crypt", regime, sm, seed))
-            for exposed in ("ExposedProximal", "ExposedDistal"):
-                exp = indexed.get((arm_id, exposed, regime, sm, seed))
-                status = "pass"
-                if crypt is None or exp is None:
-                    status = "missing_cell"
-                elif crypt.get("k_micro_per_mm2") is None or exp.get("k_micro_per_mm2") is None:
-                    status = "unevaluable_no_stationary_k"
-                elif float(exp["k_micro_per_mm2"]) + 1.0e-9 < float(crypt["k_micro_per_mm2"]):
-                    status = "violation"
-                comparisons.append(
-                    {
-                        "oxygen_regime": regime,
-                        "supply_mult": sm,
-                        "seed": seed,
-                        "exposed_stratum": exposed,
-                        "crypt_k_micro_per_mm2": None if crypt is None else crypt.get("k_micro_per_mm2"),
-                        "exposed_k_micro_per_mm2": None if exp is None else exp.get("k_micro_per_mm2"),
-                        "status": status,
-                    }
-                )
-        violations = [c for c in comparisons if c["status"] == "violation"]
-        unevaluable = [c for c in comparisons if c["status"] != "pass" and c["status"] != "violation"]
-        output[arm_id] = {
-            "comparisons": comparisons,
-            "violation_count": len(violations),
-            "unevaluable_count": len(unevaluable),
-            "passes": not violations and not unevaluable,
-        }
-    return output
+    return {
+        arm_id: inv_a2_for_arm(indexed, arm_id, arm_rows)
+        for arm_id, arm_rows in grouped.items()
+    }
 
 
 def summarize_screen(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -354,10 +402,8 @@ def main(argv: list[str] | None = None) -> int:
     enrich_rows_from_h5(merged_rows, args.screen_h5_dir)
     payloads["screen"] = {"results": merged_rows}
     analysis = build_report(payloads)
-    prepare_output_file(args.json_out)
-    args.json_out.write_text(json.dumps(analysis, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
-    prepare_output_file(args.md_out)
-    args.md_out.write_text(render_markdown(analysis, merged_rows), encoding="utf-8")
+    write_text_file(args.json_out, json.dumps(analysis, indent=2, sort_keys=True, allow_nan=False) + "\n", allow_external=True)
+    write_text_file(args.md_out, render_markdown(analysis, merged_rows), allow_external=True)
     print(json.dumps({"json_out": str(args.json_out), "md_out": str(args.md_out)}, sort_keys=True))
     return 0
 

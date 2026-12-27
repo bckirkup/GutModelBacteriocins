@@ -27,7 +27,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.path_utils import prepare_output_directory, prepare_output_file
+from gut_ibm_tools.path_utils import prepare_output_directory, write_text_file
 from wave_f2.configs import build_f2a_sub_wave_configs
 from wave_f2.verify_local_startup_smoke import TOPOLOGY_XML
 
@@ -49,6 +49,10 @@ HORIZON_48H_S = 172800.0
 HORIZON_72H_S = 259200.0
 FINAL_WINDOW_24H_START_S = 64800.0
 FINAL_WINDOW_12H_FRACTION = 43200.0
+AGENT_CARBON_COUPLING_KEY = "vbf.agent_carbon_coupling"
+ACID_INHIBITION_KEY = "metabolism.acid_inhibition_enabled"
+MUCIN_ENABLED_KEY = "mucin.enabled"
+MUCIN_DRAG_KEY = "motility.mucin_drag_enabled"
 
 
 def surface_sensing(depth_um: float, floor: float) -> dict[str, Any]:
@@ -127,67 +131,67 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     },
     "ACC20": {
         "label": "Agent-density VBF carbon coupling 1e-20 mol/s/agent",
-        "overrides": {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F30_ACC20": {
         "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-20",
-        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": surface_sensing(10.0, 0.30) | {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F25_ACC20": {
         "label": "Surface sensing depth=15 um floor=0.25 + density coupling 1e-20",
-        "overrides": surface_sensing(15.0, 0.25) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": surface_sensing(15.0, 0.25) | {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F30_ACC21": {
         "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-21",
-        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "overrides": surface_sensing(10.0, 0.30) | {AGENT_CARBON_COUPLING_KEY: 1.0e-21},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F30_ACC19": {
         "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-19",
-        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "overrides": surface_sensing(10.0, 0.30) | {AGENT_CARBON_COUPLING_KEY: 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F10_ACC21": {
         "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-21",
-        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "overrides": surface_sensing(10.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-21},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F10_ACC20": {
         "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-20",
-        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": surface_sensing(10.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F10_ACC19": {
         "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-19",
-        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "overrides": surface_sensing(10.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F10_ACC21": {
         "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-21",
-        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "overrides": surface_sensing(15.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-21},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F10_ACC20": {
         "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-20",
-        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": surface_sensing(15.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F10_ACC19": {
         "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-19",
-        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "overrides": surface_sensing(15.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_ACC20": {
         "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-20",
-        "overrides": surface_sensing(30.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "overrides": surface_sensing(30.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_ACC19": {
         "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-19",
-        "overrides": surface_sensing(30.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "overrides": surface_sensing(30.0, 0.10) | {AGENT_CARBON_COUPLING_KEY: 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "SS10F30_RT2H": {
@@ -203,7 +207,7 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "SS15F10_RT2H_ACC20": {
         "label": "Strong surface sensing + radial turnover 7200 s + density coupling 1e-20",
         "overrides": surface_sensing(15.0, 0.10)
-        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-20},
+        | {"radial_turnover": 7200.0, AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_RT2H": {
@@ -214,44 +218,44 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "SS30F10_RT2H_ACC20": {
         "label": "Deep surface sensing + radial turnover 7200 s + density coupling 1e-20",
         "overrides": surface_sensing(30.0, 0.10)
-        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-20},
+        | {"radial_turnover": 7200.0, AGENT_CARBON_COUPLING_KEY: 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_RT2H_ACC19": {
         "label": "Deep surface sensing + radial turnover 7200 s + density coupling 1e-19",
         "overrides": surface_sensing(30.0, 0.10)
-        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-19},
+        | {"radial_turnover": 7200.0, AGENT_CARBON_COUPLING_KEY: 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "AI_ONLY": {
         "label": "Pinned undissociated-acetate growth inhibition",
-        "overrides": {"metabolism.acid_inhibition_enabled": True},
+        "overrides": {ACID_INHIBITION_KEY: True},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F10_AI": {
         "label": "Strong surface sensing depth=15 um floor=0.10 + pinned acid inhibition",
         "overrides": surface_sensing(15.0, 0.10)
-        | {"metabolism.acid_inhibition_enabled": True},
+        | {ACID_INHIBITION_KEY: True},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_AI": {
         "label": "Deep surface sensing depth=30 um floor=0.10 + pinned acid inhibition",
         "overrides": surface_sensing(30.0, 0.10)
-        | {"metabolism.acid_inhibition_enabled": True},
+        | {ACID_INHIBITION_KEY: True},
         "validity": "valid_candidate_density_brake",
     },
     "SS15F10_RT2H_AI": {
         "label": "Strong surface sensing + radial turnover 7200 s + pinned acid inhibition",
         "overrides": surface_sensing(15.0, 0.10)
-        | {"radial_turnover": 7200.0, "metabolism.acid_inhibition_enabled": True},
+        | {"radial_turnover": 7200.0, ACID_INHIBITION_KEY: True},
         "validity": "valid_candidate_density_brake",
     },
     "SS30F10_AI_ACC19": {
         "label": "Deep surface sensing + pinned acid inhibition + density coupling 1e-19",
         "overrides": surface_sensing(30.0, 0.10)
         | {
-            "metabolism.acid_inhibition_enabled": True,
-            "vbf.agent_carbon_coupling": 1.0e-19,
+            ACID_INHIBITION_KEY: True,
+            AGENT_CARBON_COUPLING_KEY: 1.0e-19,
         },
         "validity": "valid_candidate_density_brake",
     },
@@ -279,35 +283,35 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "MD_DEFAULT": {
         "label": "Dynamic mucin drag with default carbon-conserving liberation",
         "overrides": {
-            "mucin.enabled": True,
-            "motility.mucin_drag_enabled": True,
+            MUCIN_ENABLED_KEY: True,
+            MUCIN_DRAG_KEY: True,
         },
         "validity": "valid_candidate",
     },
     "SS10F30_MD": {
         "label": "Default-range surface sensing + dynamic mucin drag",
         "overrides": surface_sensing(10.0, 0.30)
-        | {"mucin.enabled": True, "motility.mucin_drag_enabled": True},
+        | {MUCIN_ENABLED_KEY: True, MUCIN_DRAG_KEY: True},
         "validity": "valid_candidate",
     },
     "SS10F30_MD_ACC20": {
         "label": "Surface sensing + dynamic mucin drag + density coupling 1e-20",
         "overrides": surface_sensing(10.0, 0.30)
         | {
-            "mucin.enabled": True,
-            "motility.mucin_drag_enabled": True,
-            "vbf.agent_carbon_coupling": 1.0e-20,
+            MUCIN_ENABLED_KEY: True,
+            MUCIN_DRAG_KEY: True,
+            AGENT_CARBON_COUPLING_KEY: 1.0e-20,
         },
         "validity": "valid_candidate_density_brake",
     },
     "MD_UNIFORM_DRAGONLY": {
         "label": "Uniform mucin drag-only probe (k_liberation=0)",
         "overrides": {
-            "mucin.enabled": True,
+            MUCIN_ENABLED_KEY: True,
             "mucin.initial_conc": 1.0e-2,
             "mucin.secretion_rate": 0.0,
             "mucin.k_liberation": 0.0,
-            "motility.mucin_drag_enabled": True,
+            MUCIN_DRAG_KEY: True,
             "motility.mucin_drag_reference": 1.0e-2,
         },
         "validity": "invalid_for_calibration_static_carbon_source_suppressed",
@@ -808,7 +812,7 @@ def run_batch(
                     "updated_at_unix": time.time(),
                     "results": [results[cell["cell_id"]] for cell in cells if cell["cell_id"] in results],
                 }
-                checkpoint_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                write_text_file(checkpoint_path, json.dumps(payload, indent=2, sort_keys=True) + "\n")
     return [results[cell["cell_id"]] for cell in cells]
 
 
@@ -819,8 +823,7 @@ def terminal_window_for_horizon(horizon_s: float) -> float:
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
-    prepare_output_file(path)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    write_text_file(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", allow_external=True)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -853,30 +856,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def build_cells(args: argparse.Namespace, by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
-    if args.experiment == "screen":
-        cells = build_screen_cells(by_key)
-    elif args.experiment == "witness_low":
-        cells = build_low_witness_cells(by_key)
-    elif args.experiment == "witness_screen":
-        cells = build_witness_screen_cells(by_key)
-    elif args.experiment == "witness_high":
-        cells = build_high_witness_cells(by_key)
-    elif args.experiment == "mechanism_probes":
-        cells = build_mechanism_probe_cells(by_key)
-    elif args.experiment == "surface_bound_probes":
-        cells = build_surface_bound_probe_cells(by_key)
-    elif args.experiment == "seed_check":
-        cells = build_seed_check_cells(by_key, args.candidate)
-    elif args.experiment == "founder_check":
-        cells = build_founder_check_cells(by_key, args.candidate)
-    elif args.experiment == "horizon_check":
-        cells = build_horizon_check_cells(by_key, args.candidate)
-    elif args.experiment == "immigration_probe":
-        cells = build_immigration_probe_cells(by_key, args.candidate)
-    elif args.experiment == "knot_validation":
-        cells = build_knot_validation_cells(by_key, args.candidate)
-    else:
-        raise ValueError(f"unknown experiment: {args.experiment}")
+    builders = {
+        "screen": lambda: build_screen_cells(by_key),
+        "witness_low": lambda: build_low_witness_cells(by_key),
+        "witness_screen": lambda: build_witness_screen_cells(by_key),
+        "witness_high": lambda: build_high_witness_cells(by_key),
+        "mechanism_probes": lambda: build_mechanism_probe_cells(by_key),
+        "surface_bound_probes": lambda: build_surface_bound_probe_cells(by_key),
+        "seed_check": lambda: build_seed_check_cells(by_key, args.candidate),
+        "founder_check": lambda: build_founder_check_cells(by_key, args.candidate),
+        "horizon_check": lambda: build_horizon_check_cells(by_key, args.candidate),
+        "immigration_probe": lambda: build_immigration_probe_cells(by_key, args.candidate),
+        "knot_validation": lambda: build_knot_validation_cells(by_key, args.candidate),
+    }
+    try:
+        cells = builders[args.experiment]()
+    except KeyError as exc:
+        raise ValueError(f"unknown experiment: {args.experiment}") from exc
     if args.candidates is not None:
         selected = {part.strip() for part in args.candidates.split(",") if part.strip()}
         unknown = sorted(selected.difference(CANDIDATES))
