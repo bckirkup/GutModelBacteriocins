@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 import h5py
-
 from gut_ibm_tools.path_utils import (
     prepare_output_file,
     write_json_file,
@@ -68,8 +67,9 @@ def run_binary(binary: Path, config: dict[str, Any], run_dir: Path) -> dict[str,
         env["HWLOC_XMLFILE"] = hwloc_xml
     started = time.monotonic()
     try:
+        mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
         proc = subprocess.run(
-            ["/usr/bin/mpiexec.hydra", "-n", "1", str(binary), str(input_path)],
+            [mpiexec, "-n", "1", str(binary), str(input_path)],
             cwd=run_dir,
             env=env,
             text=True,
