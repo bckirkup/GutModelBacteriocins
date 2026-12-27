@@ -654,7 +654,7 @@ def compare_pair(
         baseline.get("returncode") == 0
         and candidate.get("returncode") == 0
         and digest_equal
-        and cpp_digest_equal is not False
+        and cpp_digest_equal is True
     )
     return {
         "fixture": fixture,
@@ -679,6 +679,8 @@ def compare_pair(
         "candidate_artifact": candidate.get("artifact"),
         "baseline_command": baseline.get("command"),
         "candidate_command": candidate.get("command"),
+        "baseline_environment": baseline.get("environment"),
+        "candidate_environment": candidate.get("environment"),
     }
 
 
@@ -953,7 +955,7 @@ def compare_restart_split(
         continuous.get("returncode") == 0
         and split.get("returncode") == 0
         and digests_equal
-        and cpp_digests_equal is not False
+        and cpp_digests_equal is True
         and counters_continuous
     )
     expectation = (
@@ -1104,7 +1106,7 @@ def recompute_ledger_digests(
                 row.get("baseline_returncode") == 0
                 and row.get("candidate_returncode") == 0
                 and row["digest_equal"]
-                and row["cpp_digest_equal"] is not False
+                and row["cpp_digest_equal"] is True
             )
         elif row.get("comparison") == "archival_image_vs_candidate_omitted":
             baseline_artifact = row.get("baseline_artifact")
@@ -1127,6 +1129,14 @@ def recompute_ledger_digests(
         provenance["candidate_digest_tool"] = digest_tool_metadata(
             candidate_digest_tool
         )
+        provenance["mpiexec"] = os.environ.get(
+            "GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra"
+        )
+        provenance["host_mpi_environment"] = {
+            key: os.environ.get(key)
+            for key in ("HWLOC_XMLFILE", "HWLOC_COMPONENTS", "HWLOC_SYNTHETIC")
+            if os.environ.get(key) is not None
+        }
         provenance["merge_base_diff"] = merge_base_diff
         provenance["wave_f1_f4_source_diff"] = wave_f1_f4_source_diff_metadata(
             str(merge_base_diff["merge_base"])
@@ -1407,7 +1417,12 @@ def regression_provenance(
                 "after the harness reported the image absent locally"
             ),
         },
-        "mpiexec": "/usr/bin/mpiexec.hydra",
+        "mpiexec": os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra"),
+        "host_mpi_environment": {
+            key: os.environ.get(key)
+            for key in ("HWLOC_XMLFILE", "HWLOC_COMPONENTS", "HWLOC_SYNTHETIC")
+            if os.environ.get(key) is not None
+        },
         "toolchain": toolchain_metadata(),
         "docker_runner": {
             "entrypoint": "/usr/bin/mpiexec --oversubscribe -n <np> /opt/gutibm/gut_ibm input.json",
