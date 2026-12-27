@@ -18,6 +18,12 @@ from typing import Any
 
 import h5py
 
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    write_json_file,
+    write_text_file,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 for path in (str(REPO_ROOT), str(REPO_ROOT / "experiments")):
     if path not in sys.path:
@@ -36,9 +42,14 @@ F2B_SEED = 20262501
 F2C_SEED = 20263001
 
 
+def prepare_external_directory(path: Path) -> Path:
+    """Validate and create an external output directory via path_utils."""
+    prepare_output_file(path / ".directory-probe")
+    return path
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    write_json_file(path, payload, indent=2, allow_external=True)
 
 
 def sha256_json(payload: dict[str, Any]) -> str:
@@ -47,8 +58,8 @@ def sha256_json(payload: dict[str, Any]) -> str:
 
 
 def run_binary(binary: Path, config: dict[str, Any], run_dir: Path) -> dict[str, Any]:
-    run_dir.mkdir(parents=True, exist_ok=True)
-    (run_dir / "out").mkdir(exist_ok=True)
+    prepare_external_directory(run_dir)
+    prepare_external_directory(run_dir / "out")
     input_path = run_dir / "input.json"
     write_json(input_path, config)
     env = os.environ.copy()
@@ -65,8 +76,8 @@ def run_binary(binary: Path, config: dict[str, Any], run_dir: Path) -> dict[str,
         timeout=8 * 3600,
         check=False,
     )
-    (run_dir / "stdout.txt").write_text(proc.stdout)
-    (run_dir / "stderr.txt").write_text(proc.stderr)
+    write_text_file(run_dir / "stdout.txt", proc.stdout, allow_external=True)
+    write_text_file(run_dir / "stderr.txt", proc.stderr, allow_external=True)
     return {
         "returncode": proc.returncode,
         "wall_s": round(time.monotonic() - started, 3),

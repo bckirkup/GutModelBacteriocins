@@ -26,6 +26,13 @@ from typing import Any
 import h5py
 import numpy as np
 
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    validate_input_path,
+    write_json_file,
+    write_text_file,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "experiments"))
 
@@ -179,15 +186,20 @@ def fixture_f2c(reference_table: Path, treatment: str) -> dict[str, Any]:
     return cfg
 
 
+def prepare_external_directory(path: Path) -> Path:
+    """Validate and create an external output directory via path_utils."""
+    prepare_output_file(path / ".directory-probe")
+    return path
+
+
 def write_json(path: Path, obj: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    write_json_file(path, obj, indent=2, allow_external=True)
 
 
 def run_binary(binary: Path, config: dict[str, Any], run_dir: Path, *, np: int) -> dict[str, Any]:
-    run_dir.mkdir(parents=True, exist_ok=True)
+    prepare_external_directory(run_dir)
     for sub in ("restart", "out"):
-        (run_dir / sub).mkdir(exist_ok=True)
+        prepare_external_directory(run_dir / sub)
     input_path = run_dir / "input.json"
     write_json(input_path, config)
     mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
@@ -212,8 +224,8 @@ def run_binary(binary: Path, config: dict[str, Any], run_dir: Path, *, np: int) 
         timeout=3600,
         check=False,
     )
-    (run_dir / "stdout.txt").write_text(proc.stdout)
-    (run_dir / "stderr.txt").write_text(proc.stderr)
+    write_text_file(run_dir / "stdout.txt", proc.stdout, allow_external=True)
+    write_text_file(run_dir / "stderr.txt", proc.stderr, allow_external=True)
     artifact = find_state_artifact(run_dir)
     result = {
         "returncode": proc.returncode,
@@ -258,9 +270,9 @@ def run_archival_binary(
     *,
     np: int,
 ) -> dict[str, Any]:
-    run_dir.mkdir(parents=True, exist_ok=True)
+    prepare_external_directory(run_dir)
     for sub in ("restart", "out"):
-        (run_dir / sub).mkdir(exist_ok=True)
+        prepare_external_directory(run_dir / sub)
     input_path = run_dir / "input.json"
     write_json(input_path, config)
     cmd = [
@@ -294,8 +306,8 @@ def run_archival_binary(
         timeout=3600,
         check=False,
     )
-    (run_dir / "stdout.txt").write_text(proc.stdout)
-    (run_dir / "stderr.txt").write_text(proc.stderr)
+    write_text_file(run_dir / "stdout.txt", proc.stdout, allow_external=True)
+    write_text_file(run_dir / "stderr.txt", proc.stderr, allow_external=True)
     artifact = find_state_artifact(run_dir)
     result = {
         "returncode": proc.returncode,
@@ -1007,7 +1019,7 @@ def main() -> int:
     ]
     if missing:
         raise SystemExit(f"missing required arguments for execution: {missing}")
-    reference_table = args.reference_table.resolve()
+    reference_table = validate_input_path(args.reference_table)
     f2a_cfg = fixture_f2a()
     fixtures = {
         "f1a_col01_cpu": (fixture_f1a(), True, 1),

@@ -16,6 +16,8 @@ sys.path.insert(0, str(REPO_ROOT / "experiments/wave_f2/local_verification"))
 
 import exact_state_regression as exact
 
+from gut_ibm_tools.path_utils import write_json_file
+
 L0_COEFFICIENTS = {
     "mucosal_retention.enabled": True,
     "mucosal_retention.inward_velocity_m_per_s": 3.0e-8,
@@ -27,8 +29,7 @@ L0_COEFFICIENTS = {
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    write_json_file(path, payload, indent=2, allow_external=True)
 
 
 def enabled_config() -> dict[str, Any]:

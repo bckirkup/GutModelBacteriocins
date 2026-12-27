@@ -26,6 +26,12 @@ from typing import Any
 import h5py
 import numpy as np
 
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    write_json_file,
+    write_text_file,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
 for path in (str(REPO_ROOT), str(EXPERIMENTS_DIR)):
@@ -255,6 +261,12 @@ def extend_metrics(h5_path: Path) -> dict[str, Any]:
     return metrics
 
 
+def prepare_external_directory(path: Path) -> Path:
+    """Validate and create an external output directory via path_utils."""
+    prepare_output_file(path / ".directory-probe")
+    return path
+
+
 def run_cell(
     workdir: Path,
     cell: dict[str, Any],
@@ -283,7 +295,7 @@ def run_cell(
         wall_s = 0.0
         reused = True
     else:
-        input_path.write_text(cfg_text)
+        write_text_file(input_path, cfg_text, allow_external=True)
         cmd = ["/usr/bin/mpiexec.hydra", "-n", "1", str(binary), str(input_path)]
         env = os.environ.copy()
         hwloc = Path.home() / ".config/gutibm/minimal_hwloc.xml"
@@ -302,9 +314,9 @@ def run_cell(
         wall_s = time.monotonic() - start
         rc = proc.returncode
         reused = False
-        stdout_path.write_text(proc.stdout)
-        stderr_path.write_text(proc.stderr)
-        binary_sha_path.write_text(binary_sha256 + "\n")
+        write_text_file(stdout_path, proc.stdout, allow_external=True)
+        write_text_file(stderr_path, proc.stderr, allow_external=True)
+        write_text_file(binary_sha_path, binary_sha256 + "\n", allow_external=True)
 
     row: dict[str, Any] = {
         key: cell[key]
@@ -558,14 +570,13 @@ def endpoint_supply_response(rows: list[dict[str, Any]]) -> list[dict[str, Any]]
     return out
 
 def write_ledger(path: Path, rows: list[dict[str, Any]], extra: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema": "wave_f2_layer1_l1_l3_local_verification_v1",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "rows": rows,
         **extra,
     }
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    write_json_file(path, payload, indent=2, allow_external=True)
 
 
 def execute_cells(
@@ -603,7 +614,7 @@ def execute_cells(
     skipped = len(rows)
     if skipped:
         print(f"[resume] reusing {skipped} complete ledger rows", flush=True)
-    workdir.mkdir(parents=True, exist_ok=True)
+    prepare_external_directory(workdir)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {
             pool.submit(
