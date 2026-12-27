@@ -735,6 +735,7 @@ def summarize_arm(
                     )
 
     # Check anoxic vs healthy_dtn growth-rate inversion (mu_gross_per_s)
+    o2_pairs_checked = 0
     o2_inversions: list[dict[str, Any]] = []
     for stratum in ALL_STRATA:
         for sm in ABLATION_SUPPLY_MULTS:
@@ -745,16 +746,17 @@ def summarize_arm(
                 and hlth
                 and anox.get("mu_gross_per_s") is not None
                 and hlth.get("mu_gross_per_s") is not None
-                and float(hlth["mu_gross_per_s"]) < float(anox["mu_gross_per_s"])
             ):
-                o2_inversions.append(
-                    {
-                        "stratum": stratum,
-                        "supply_mult": sm,
-                        "anoxic_mu_gross_per_s": round(float(anox["mu_gross_per_s"]), 8),
-                        "healthy_dtn_mu_gross_per_s": round(float(hlth["mu_gross_per_s"]), 8),
-                    }
-                )
+                o2_pairs_checked += 1
+                if float(hlth["mu_gross_per_s"]) < float(anox["mu_gross_per_s"]):
+                    o2_inversions.append(
+                        {
+                            "stratum": stratum,
+                            "supply_mult": sm,
+                            "anoxic_mu_gross_per_s": round(float(anox["mu_gross_per_s"]), 8),
+                            "healthy_dtn_mu_gross_per_s": round(float(hlth["mu_gross_per_s"]), 8),
+                        }
+                    )
 
     return {
         "arm_id": arm_spec["arm_id"],
@@ -770,6 +772,7 @@ def summarize_arm(
         "inv_a2_violations_count": len(inv_a2_violations),
         "inv_a2_pass": inv_a2_checked > 0 and len(inv_a2_violations) == 0,
         "inv_a2_violations": inv_a2_violations,
+        "anoxic_vs_healthy_pairs_checked": o2_pairs_checked,
         "anoxic_gt_healthy_mu_inversions_count": len(o2_inversions),
         "anoxic_gt_healthy_mu_inversions": o2_inversions,
     }
@@ -822,7 +825,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"({100.0 * (arm['population_stop_rate'] or 0.0):.1f}%) | "
             f"{arm['positive_population_count']}/{arm['total_cells']} | "
             f"{arm['stationary_positive_count']}/{arm['total_cells']} | "
-            f"{inv_str} | {arm['anoxic_gt_healthy_mu_inversions_count']} |"
+            f"{inv_str} | {arm['anoxic_gt_healthy_mu_inversions_count']}/{arm['anoxic_vs_healthy_pairs_checked']} |"
         )
 
     lines.extend(["", "## 3. Per-Arm 24 h Cell Readouts", ""])
@@ -949,7 +952,9 @@ def build_remediation_protocol() -> dict[str, Any]:
                 "11x-13.6x INV-A2 violations)."
             ),
             (
-                "2. Oxygen-parity fix (verified 9/9, 0 inversions, F2b-consistent): "
+                "2. Oxygen-parity fix (9/9 anoxic cells run; 0/3 comparable "
+                "anoxic-vs-healthy_dtn mu_gross inversions, 6 pairs uncomparable "
+                "due to population_stop; F2b-consistent): "
                 "apply A5_anoxic_switch_parity (oxygen.enabled=true, epithelial_conc=0, "
                 "luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, "
                 "q_consumption=0, q_maintenance=0, vbf_sink=0) to the anoxic F2a sub-wave "
