@@ -51,15 +51,15 @@
         "present": true,
         "values": {
           "CMAKE_BUILD_TYPE": "Release",
-          "CMAKE_CXX_COMPILER": "/usr/bin/mpicxx.mpich",
+          "CMAKE_CXX_COMPILER": "/usr/bin/mpicxx.openmpi",
           "CMAKE_CXX_FLAGS": "",
           "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
           "GUTIBM_USE_CUDA": "OFF",
           "GUTIBM_USE_HDF5": "ON",
           "GUTIBM_USE_MPI": "ON",
-          "MPI_CXX_COMPILER": "/usr/bin/mpicxx.mpich"
+          "MPI_CXX_COMPILER": "/usr/bin/mpicxx.openmpi"
         },
-        "sha256": "bf2b1ffe9f085777ea62f4c1deed5d78f17ce6eb180d8e1647101f452b5e437f"
+        "sha256": "c6d64cf3e585dc2058a6b501332d8beb849b49a6fbabb5a19a9b4f5383985df4"
       }
     },
     "baseline_digest_tool": {
@@ -99,10 +99,13 @@
     },
     "mpiexec": "/home/ubuntu/verification/layer1/mpiexec-openmpi-wrapper",
     "toolchain": {
-      "mpich_cxx": "g++ -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -flto=auto -Wl,-z,relro -I/usr/include/x86_64-linux-gnu/mpich -L/usr/lib/x86_64-linux-gnu -lmpichcxx -lmpich",
+      "openmpi_cxx": "g++-13 -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -L/usr/lib/x86_64-linux-gnu/openmpi/lib -lmpi_cxx -lmpi",
+      "openmpi_cxx_env": "OMPI_CXX=g++-13",
+      "mpich_cxx": "g++-13 -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -flto=auto -Wl,-z,relro -I/usr/include/x86_64-linux-gnu/mpich -L/usr/lib/x86_64-linux-gnu -lmpichcxx -lmpich",
       "mpich_cxx_env": "MPICH_CXX=g++-13",
       "gxx_version": "g++-13 (Ubuntu 13.4.0-6ubuntu1~22~ppa2) 13.4.0",
-      "mpiexec_version": "HYDRA build details:"
+      "mpiexec": "/home/ubuntu/verification/layer1/mpiexec-openmpi-wrapper",
+      "mpiexec_version": "mpiexec.openmpi (OpenRTE) 4.1.2"
     },
     "docker_runner": {
       "entrypoint": "/usr/bin/mpiexec --oversubscribe -n <np> /opt/gutibm/gut_ibm input.json",

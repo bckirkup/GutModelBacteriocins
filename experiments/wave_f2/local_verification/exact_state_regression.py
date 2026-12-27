@@ -1129,6 +1129,12 @@ def recompute_ledger_digests(
     if "execution_provenance" in ledger:
         merge_base_diff = merge_base_diff_metadata()
         provenance = ledger["execution_provenance"]
+        for binary_key in ("baseline_binary", "candidate_binary"):
+            binary_path_value = provenance.get(binary_key, {}).get("path")
+            if binary_path_value and Path(str(binary_path_value)).exists():
+                provenance[binary_key]["cmake"] = cmake_cache_summary(
+                    Path(str(binary_path_value))
+                )
         provenance["toolchain"] = toolchain_metadata()
         provenance["baseline_digest_tool"] = digest_tool_metadata(
             baseline_digest_tool
