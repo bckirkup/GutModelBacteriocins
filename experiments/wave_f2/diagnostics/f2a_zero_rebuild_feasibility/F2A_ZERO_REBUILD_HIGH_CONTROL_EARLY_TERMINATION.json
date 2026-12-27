@@ -78,6 +78,13 @@
       "mu_avg_per_s": 0.000263,
       "step": 1,
       "time_s": 60
+    },
+    {
+      "cell": "AI ExposedDistal/healthy_dtn/s4.0",
+      "global_agents": 357,
+      "mu_avg_per_s": 0.000212,
+      "step": 360,
+      "time_s": 21600
     }
   ],
   "reason": "local runaway-growth witness controls/candidates were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative growth witnesses, not substitute stationary-K measurements",
