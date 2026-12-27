@@ -1,0 +1,1453 @@
+{
+  "all_arms_conservation_ok": true,
+  "all_arms_horizon_reached": true,
+  "b12_shielding_check": {
+    "min_attenuation_gate": 0.95,
+    "pair_count": 10,
+    "pairs": [
+      {
+        "attenuation": 0.9999979843928619,
+        "h_nuclease_1pM": 3.9465158661134964e-08,
+        "h_nuclease_1uM": 7.954625550494994e-14,
+        "seed": 20280401
+      },
+      {
+        "attenuation": 0.9999959975740168,
+        "h_nuclease_1pM": 6.093577503237214e-08,
+        "h_nuclease_1uM": 2.4389092929277325e-13,
+        "seed": 20280402
+      },
+      {
+        "attenuation": 0.99999960866145,
+        "h_nuclease_1pM": 3.006896147478884e-07,
+        "h_nuclease_1uM": 1.1767143785035778e-13,
+        "seed": 20280403
+      },
+      {
+        "attenuation": 0.9999962303783566,
+        "h_nuclease_1pM": 5.404186526072201e-08,
+        "h_nuclease_1uM": 2.037173849366572e-13,
+        "seed": 20280404
+      },
+      {
+        "attenuation": 0.9999912049827776,
+        "h_nuclease_1pM": 4.94727964513477e-08,
+        "h_nuclease_1uM": 4.351140968305523e-13,
+        "seed": 20280405
+      },
+      {
+        "attenuation": 0.9999987615470609,
+        "h_nuclease_1pM": 7.333661433089457e-08,
+        "h_nuclease_1uM": 9.08239455585819e-14,
+        "seed": 20280406
+      },
+      {
+        "attenuation": 0.9999992133849033,
+        "h_nuclease_1pM": 7.207755471760698e-08,
+        "h_nuclease_1uM": 5.669729267907915e-14,
+        "seed": 20280407
+      },
+      {
+        "attenuation": 0.9999993758666591,
+        "h_nuclease_1pM": 6.613967647827359e-08,
+        "h_nuclease_1uM": 4.127997724302701e-14,
+        "seed": 20280408
+      },
+      {
+        "attenuation": 0.9999866978016345,
+        "h_nuclease_1pM": 2.719105354029756e-08,
+        "h_nuclease_1uM": 3.6170078795980025e-13,
+        "seed": 20280409
+      },
+      {
+        "attenuation": 0.9999991972729334,
+        "h_nuclease_1pM": 2.796619730178258e-07,
+        "h_nuclease_1uM": 2.2449223524788884e-13,
+        "seed": 20280410
+      }
+    ],
+    "passed": true,
+    "pooled_attenuation": 0.9999983228700676,
+    "pooled_h_nuclease_1pM_per_s": 5.62590030505529e-08,
+    "pooled_h_nuclease_1uM_per_s": 9.435365797959534e-14
+  },
+  "barred_from_manuscript_null_or_interaction_claims": true,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "comparator_decomposition": {
+    "cole1_pI6p5_burst1e5": {
+      "candidate_id": "cole1_pI6p5_burst1e5",
+      "cole1_burst_size": 100000.0,
+      "cole1_pI": 6.5,
+      "cole1_retardation": 2.0357177004872127,
+      "competitor_survival_fraction": 1.0,
+      "competitor_survival_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.7224672001371106,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 1.0,
+        "successes": 10
+      },
+      "day5_lysogen_retention_ci95": {
+        "alpha": 0.05,
+        "ci_high": 2.4375,
+        "ci_low": 0.5111111111111111,
+        "estimate": 1.2160603371783496,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "day5_lysogen_retention_median": 1.2160603371783496,
+      "day5_lysogen_retention_pass_fraction": 1.0,
+      "n": 10,
+      "passes_comparator_gate": true,
+      "plasmid": "ColE1",
+      "stratified_summary": {
+        "lysogen_normalized_hazard": {
+          "h_nuclease": {
+            "mean_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_mean",
+              "n": 10
+            },
+            "mean_per_s": 0.0,
+            "pooled_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_pooled_ratio",
+              "n": 10
+            },
+            "pooled_per_s": 0.0
+          },
+          "h_ros": {
+            "mean_per_s": 0.0,
+            "pooled_per_s": 0.0
+          },
+          "h_spont": {
+            "mean_per_s": 1.1999999999999594e-07,
+            "pooled_per_s": 1.1999999999999268e-07
+          },
+          "pooled_inducible_bacterium_seconds": 440515920.0
+        },
+        "lysogenic_conversions": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 49.70749999999996,
+            "ci_low": 15.9975,
+            "estimate": 33.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 33.0,
+          "median": 35.0
+        },
+        "n": 10,
+        "pooled_poisson_telemetry": {
+          "prophage": {
+            "channel": "pooled_prophage",
+            "expected": 52.86191039999678,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 57,
+            "p_value": 0.5359757397009836,
+            "passed": true,
+            "relative_error": 0.07828112091846517,
+            "z_score": 0.569152257615917
+          },
+          "sos": {
+            "channel": "pooled_sos",
+            "expected": 644.3802778097461,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 644,
+            "p_value": 1.0,
+            "passed": true,
+            "relative_error": 0.0005901450166020651,
+            "z_score": -0.014980622628782655
+          }
+        },
+        "primary_prophage_induction": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.9,
+            "ci_low": 2.8,
+            "estimate": 5.7,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 5.7,
+          "median": 5.5
+        },
+        "reservoir_metrics": {
+          "competitor_survival_wilson_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.7224672001371106,
+            "method": "wilson",
+            "n": 10,
+            "proportion": 1.0,
+            "successes": 10
+          },
+          "day5_lysogen_retention_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.4375,
+            "ci_low": 0.5111111111111111,
+            "estimate": 1.2160603371783496,
+            "method": "bootstrap_median",
+            "n": 10
+          },
+          "day5_lysogen_retention_median": 1.2160603371783496
+        },
+        "secondary_lytic_kills": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 210.1,
+            "ci_low": 63.597500000000004,
+            "estimate": 137.3,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 137.3,
+          "mean_secondary_to_primary_ratio": 17.262103174603176,
+          "mean_virions_released": 1730.2999999999986,
+          "median": 151.0
+        }
+      }
+    },
+    "cole1_pI6p5_burst5e4": {
+      "candidate_id": "cole1_pI6p5_burst5e4",
+      "cole1_burst_size": 50000.0,
+      "cole1_pI": 6.5,
+      "cole1_retardation": 2.0357177004872127,
+      "competitor_survival_fraction": 1.0,
+      "competitor_survival_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.7224672001371106,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 1.0,
+        "successes": 10
+      },
+      "day5_lysogen_retention_ci95": {
+        "alpha": 0.05,
+        "ci_high": 2.4038461538461537,
+        "ci_low": 0.47632653061224495,
+        "estimate": 0.8070652173913043,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "day5_lysogen_retention_median": 0.8070652173913043,
+      "day5_lysogen_retention_pass_fraction": 0.9,
+      "n": 10,
+      "passes_comparator_gate": true,
+      "plasmid": "ColE1",
+      "stratified_summary": {
+        "lysogen_normalized_hazard": {
+          "h_nuclease": {
+            "mean_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_mean",
+              "n": 10
+            },
+            "mean_per_s": 0.0,
+            "pooled_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_pooled_ratio",
+              "n": 10
+            },
+            "pooled_per_s": 0.0
+          },
+          "h_ros": {
+            "mean_per_s": 0.0,
+            "pooled_per_s": 0.0
+          },
+          "h_spont": {
+            "mean_per_s": 1.199999999999961e-07,
+            "pooled_per_s": 1.199999999999909e-07
+          },
+          "pooled_inducible_bacterium_seconds": 397680660.0
+        },
+        "lysogenic_conversions": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 47.30249999999998,
+            "ci_low": 7.1,
+            "estimate": 26.8,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 26.8,
+          "median": 5.5
+        },
+        "n": 10,
+        "pooled_poisson_telemetry": {
+          "prophage": {
+            "channel": "pooled_prophage",
+            "expected": 47.72167919999638,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 45,
+            "p_value": 0.7719583647465956,
+            "passed": true,
+            "relative_error": 0.057032343488797155,
+            "z_score": -0.39398444512506864
+          },
+          "sos": {
+            "channel": "pooled_sos",
+            "expected": 710.6092268793162,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 710,
+            "p_value": 0.9999999999997176,
+            "passed": true,
+            "relative_error": 0.0008573303811318096,
+            "z_score": -0.02285407431159534
+          }
+        },
+        "primary_prophage_induction": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.1,
+            "ci_low": 1.5,
+            "estimate": 4.5,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 4.5,
+          "median": 2.0
+        },
+        "reservoir_metrics": {
+          "competitor_survival_wilson_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.7224672001371106,
+            "method": "wilson",
+            "n": 10,
+            "proportion": 1.0,
+            "successes": 10
+          },
+          "day5_lysogen_retention_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.4038461538461537,
+            "ci_low": 0.47632653061224495,
+            "estimate": 0.8070652173913043,
+            "method": "bootstrap_median",
+            "n": 10
+          },
+          "day5_lysogen_retention_median": 0.8070652173913043
+        },
+        "secondary_lytic_kills": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 186.30499999999998,
+            "ci_low": 33.2,
+            "estimate": 106.8,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 106.8,
+          "mean_secondary_to_primary_ratio": 13.422121212121212,
+          "mean_virions_released": 1346.73,
+          "median": 45.0
+        }
+      }
+    },
+    "cole1_pI9p0_burst1e5": {
+      "candidate_id": "cole1_pI9p0_burst1e5",
+      "cole1_burst_size": 100000.0,
+      "cole1_pI": 9.0,
+      "cole1_retardation": 50.224730051998456,
+      "competitor_survival_fraction": 0.1,
+      "competitor_survival_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.40415002679523854,
+        "ci_low": 0.017876213095072924,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.1,
+        "successes": 1
+      },
+      "day5_lysogen_retention_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.9052589321557607,
+        "ci_low": 0.0,
+        "estimate": 0.07407407407407407,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "day5_lysogen_retention_median": 0.07407407407407407,
+      "day5_lysogen_retention_pass_fraction": 0.5,
+      "n": 10,
+      "passes_comparator_gate": false,
+      "plasmid": "ColE1",
+      "stratified_summary": {
+        "lysogen_normalized_hazard": {
+          "h_nuclease": {
+            "mean_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_mean",
+              "n": 10
+            },
+            "mean_per_s": 0.0,
+            "pooled_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_pooled_ratio",
+              "n": 10
+            },
+            "pooled_per_s": 0.0
+          },
+          "h_ros": {
+            "mean_per_s": 0.0,
+            "pooled_per_s": 0.0
+          },
+          "h_spont": {
+            "mean_per_s": 1.1999999999999946e-07,
+            "pooled_per_s": 1.1999999999999536e-07
+          },
+          "pooled_inducible_bacterium_seconds": 151926240.0
+        },
+        "lysogenic_conversions": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 20.5,
+            "ci_low": 3.0,
+            "estimate": 10.4,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 10.4,
+          "median": 0.0
+        },
+        "n": 10,
+        "pooled_poisson_telemetry": {
+          "prophage": {
+            "channel": "pooled_prophage",
+            "expected": 18.231148799999296,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 21,
+            "p_value": 0.4812846630768052,
+            "passed": true,
+            "relative_error": 0.1518747518533122,
+            "z_score": 0.6484740464497037
+          },
+          "sos": {
+            "channel": "pooled_sos",
+            "expected": 1116.0199281577084,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 1161,
+            "p_value": 0.17794929870732565,
+            "passed": true,
+            "relative_error": 0.04030400417360232,
+            "z_score": 1.3464312099994764
+          }
+        },
+        "primary_prophage_induction": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 4.3,
+            "ci_low": 0.0,
+            "estimate": 2.1,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 2.1,
+          "median": 0.0
+        },
+        "reservoir_metrics": {
+          "competitor_survival_wilson_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.40415002679523854,
+            "ci_low": 0.017876213095072924,
+            "method": "wilson",
+            "n": 10,
+            "proportion": 0.1,
+            "successes": 1
+          },
+          "day5_lysogen_retention_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.9052589321557607,
+            "ci_low": 0.0,
+            "estimate": 0.07407407407407407,
+            "method": "bootstrap_median",
+            "n": 10
+          },
+          "day5_lysogen_retention_median": 0.07407407407407407
+        },
+        "secondary_lytic_kills": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 103.0,
+            "ci_low": 13.8,
+            "estimate": 51.5,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 51.5,
+          "mean_secondary_to_primary_ratio": 7.536904761904762,
+          "mean_virions_released": 648.5600000000002,
+          "median": 0.0
+        }
+      }
+    },
+    "cole1_pI9p0_burst5e4": {
+      "candidate_id": "cole1_pI9p0_burst5e4",
+      "cole1_burst_size": 50000.0,
+      "cole1_pI": 9.0,
+      "cole1_retardation": 50.224730051998456,
+      "competitor_survival_fraction": 0.9,
+      "competitor_survival_wilson_ci95": {
+        "alpha": 0.05,
+        "ci_high": 0.982123786904927,
+        "ci_low": 0.5958499732047614,
+        "method": "wilson",
+        "n": 10,
+        "proportion": 0.9,
+        "successes": 9
+      },
+      "day5_lysogen_retention_ci95": {
+        "alpha": 0.05,
+        "ci_high": 2.237774355025029,
+        "ci_low": 0.36493987049028676,
+        "estimate": 0.9722222222222223,
+        "method": "bootstrap_median",
+        "n": 10
+      },
+      "day5_lysogen_retention_median": 0.9722222222222223,
+      "day5_lysogen_retention_pass_fraction": 1.0,
+      "n": 10,
+      "passes_comparator_gate": true,
+      "plasmid": "ColE1",
+      "stratified_summary": {
+        "lysogen_normalized_hazard": {
+          "h_nuclease": {
+            "mean_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_mean",
+              "n": 10
+            },
+            "mean_per_s": 0.0,
+            "pooled_bootstrap_ci95": {
+              "alpha": 0.05,
+              "ci_high": 0.0,
+              "ci_low": 0.0,
+              "estimate": 0.0,
+              "method": "bootstrap_pooled_ratio",
+              "n": 10
+            },
+            "pooled_per_s": 0.0
+          },
+          "h_ros": {
+            "mean_per_s": 0.0,
+            "pooled_per_s": 0.0
+          },
+          "h_spont": {
+            "mean_per_s": 1.1999999999999602e-07,
+            "pooled_per_s": 1.1999999999999147e-07
+          },
+          "pooled_inducible_bacterium_seconds": 386013540.0
+        },
+        "lysogenic_conversions": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 46.7,
+            "ci_low": 11.5,
+            "estimate": 29.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 29.0,
+          "median": 27.5
+        },
+        "n": 10,
+        "pooled_poisson_telemetry": {
+          "prophage": {
+            "channel": "pooled_prophage",
+            "expected": 46.321624799996705,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 44,
+            "p_value": 0.825307637793302,
+            "passed": true,
+            "relative_error": 0.05011967542202601,
+            "z_score": -0.3411144696836546
+          },
+          "sos": {
+            "channel": "pooled_sos",
+            "expected": 870.3174372109706,
+            "failures": [],
+            "integral_consistent": null,
+            "max_abs_z": 3.0,
+            "min_p_value": 0.01,
+            "observed": 841,
+            "p_value": 0.3339587332927839,
+            "passed": true,
+            "relative_error": 0.033685912699763475,
+            "z_score": -0.9937729270158018
+          }
+        },
+        "primary_prophage_induction": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 7.3,
+            "ci_low": 1.7,
+            "estimate": 4.4,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 4.4,
+          "median": 3.0
+        },
+        "reservoir_metrics": {
+          "competitor_survival_wilson_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.982123786904927,
+            "ci_low": 0.5958499732047614,
+            "method": "wilson",
+            "n": 10,
+            "proportion": 0.9,
+            "successes": 9
+          },
+          "day5_lysogen_retention_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.237774355025029,
+            "ci_low": 0.36493987049028676,
+            "estimate": 0.9722222222222223,
+            "method": "bootstrap_median",
+            "n": 10
+          },
+          "day5_lysogen_retention_median": 0.9722222222222223
+        },
+        "secondary_lytic_kills": {
+          "bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 177.1,
+            "ci_low": 41.7,
+            "estimate": 108.6,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean": 108.6,
+          "mean_secondary_to_primary_ratio": 13.802727272727271,
+          "mean_virions_released": 1367.3000000000002,
+          "median": 89.0
+        }
+      }
+    }
+  },
+  "comparator_selection": {
+    "biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "transduction_modeled": false
+    },
+    "comparator_gate_passed": true,
+    "gate_failures": [],
+    "gate_thresholds": {
+      "min_competitor_survival_fraction": 0.8,
+      "min_day5_lysogen_retention_fraction": 0.1
+    },
+    "production_tag": "PRODUCTION_SIGNED_F4A",
+    "schema_version": "wave_f4a_comparator_selection.v1",
+    "selected_comparator": {
+      "candidate_id": "cole1_pI6p5_burst1e5",
+      "cole1_burst_size": 100000.0,
+      "cole1_pI": 6.5,
+      "cole1_retardation": 2.0357177004872127,
+      "competitor_survival_fraction": 1.0,
+      "day5_lysogen_retention_median": 1.2160603371783496,
+      "day5_lysogen_retention_pass_fraction": 1.0,
+      "plasmid": "ColE1"
+    },
+    "selection_sha256": "f65cc928c3a5b401e8a5a4994c6d37071d51317aa0442ccadeeb6f8a7342b7f1",
+    "statistical_tier": "EXPLORATORY_TIER1",
+    "status": "PASSED_F4A_COMPARATOR_GATE"
+  },
+  "completeness": {
+    "duplicate_arm_ids": [],
+    "evaluated_unique_arm_count": 100,
+    "expected_arm_count": 100,
+    "missing_arm_count": 0,
+    "unexpected_arm_ids": [],
+    "wave_complete": true
+  },
+  "failures": [],
+  "n_arms_evaluated": 100,
+  "passed": true,
+  "phase_boundary_map": {
+    "phase_screen:human:cole2:1pM": {
+      "day5_lysogen_retention_median": 2.1520833333333336,
+      "h_nuclease_pooled_per_s": 5.62590030505529e-08,
+      "mean_lysogenic_conversions": 53.5,
+      "mean_primary_inductions": 10.5,
+      "mean_secondary_lytic_kills": 218.2,
+      "mean_virions_released": 2767.2699999999977,
+      "regime_classification": "MIXED_TRANSITION"
+    },
+    "phase_screen:human:cole2:1uM": {
+      "day5_lysogen_retention_median": 1.3694444444444445,
+      "h_nuclease_pooled_per_s": 9.435365797959534e-14,
+      "mean_lysogenic_conversions": 33.0,
+      "mean_primary_inductions": 5.5,
+      "mean_secondary_lytic_kills": 127.8,
+      "mean_virions_released": 1612.9299999999982,
+      "regime_classification": "SHIELDED_BASAL"
+    },
+    "phase_screen:human:cole2:3nM": {
+      "day5_lysogen_retention_median": 1.5699999999999998,
+      "h_nuclease_pooled_per_s": 4.470153054835122e-09,
+      "mean_lysogenic_conversions": 34.6,
+      "mean_primary_inductions": 5.4,
+      "mean_secondary_lytic_kills": 175.9,
+      "mean_virions_released": 2193.7299999999977,
+      "regime_classification": "SHIELDED_BASAL"
+    },
+    "phase_screen:human:cole2:44p3nM": {
+      "day5_lysogen_retention_median": 1.2362040133779264,
+      "h_nuclease_pooled_per_s": 3.8739834865217105e-11,
+      "mean_lysogenic_conversions": 37.3,
+      "mean_primary_inductions": 5.7,
+      "mean_secondary_lytic_kills": 167.8,
+      "mean_virions_released": 2099.349999999998,
+      "regime_classification": "SHIELDED_BASAL"
+    },
+    "phase_screen:human:cole2_kill_null:1pM": {
+      "day5_lysogen_retention_median": 1.890468227424749,
+      "h_nuclease_pooled_per_s": 0.0,
+      "mean_lysogenic_conversions": 35.3,
+      "mean_primary_inductions": 5.9,
+      "mean_secondary_lytic_kills": 152.3,
+      "mean_virions_released": 1914.219999999998,
+      "regime_classification": "SHIELDED_BASAL"
+    },
+    "phase_screen:murine:cole2:1pM": {
+      "day5_lysogen_retention_median": 4.324999999999999,
+      "h_nuclease_pooled_per_s": 1.662164510803099e-07,
+      "mean_lysogenic_conversions": 78.6,
+      "mean_primary_inductions": 558.4,
+      "mean_secondary_lytic_kills": 328.1,
+      "mean_virions_released": 10726.650000000014,
+      "regime_classification": "SHIELDED_BASAL"
+    }
+  },
+  "reservoir_depletion_stratified": true,
+  "stage": "F4a",
+  "statistical_tier": "EXPLORATORY_TIER1",
+  "stratified_endpoints": {
+    "lysogen_normalized_hazard": {
+      "h_nuclease": {
+        "comparator:cole1_pI6p5_burst1e5": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI6p5_burst5e4": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI9p0_burst1e5": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI9p0_burst5e4": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.740045822648699e-07,
+            "ci_low": 5.298639202777868e-08,
+            "estimate": 1.0230120822383637e-07,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 1.0230120822383637e-07,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.912830855353492e-08,
+            "ci_low": 4.64248829712047e-08,
+            "estimate": 5.62590030505529e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 5.62590030505529e-08
+        },
+        "phase_screen:human:cole2:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.6602863372286007e-13,
+            "ci_low": 1.1257893286525307e-13,
+            "estimate": 1.8549343431036678e-13,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 1.8549343431036678e-13,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.3634992841078523e-13,
+            "ci_low": 6.900551414220888e-14,
+            "estimate": 9.435365797959536e-14,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 9.435365797959534e-14
+        },
+        "phase_screen:human:cole2:3nM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.0805118974630157e-08,
+            "ci_low": 3.924582143992764e-09,
+            "estimate": 6.554921869505697e-09,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 6.554921869505697e-09,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.407371692815692e-09,
+            "ci_low": 3.227831512745843e-09,
+            "estimate": 4.470153054835122e-09,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 4.470153054835122e-09
+        },
+        "phase_screen:human:cole2:44p3nM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.737170606176239e-11,
+            "ci_low": 3.5835576422464547e-11,
+            "estimate": 5.86717428614163e-11,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 5.86717428614163e-11,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 5.2209949404235665e-11,
+            "ci_low": 2.914436704432326e-11,
+            "estimate": 3.8739834865217105e-11,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 3.8739834865217105e-11
+        },
+        "phase_screen:human:cole2_kill_null:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:murine:cole2:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.0772304310003934e-07,
+            "ci_low": 1.2559100521489741e-07,
+            "estimate": 1.6673486200898672e-07,
+            "method": "bootstrap_mean",
+            "n": 10
+          },
+          "mean_per_s": 1.6673486200898672e-07,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 2.0781914791435586e-07,
+            "ci_low": 1.272150023500918e-07,
+            "estimate": 1.662164510803099e-07,
+            "method": "bootstrap_pooled_ratio",
+            "n": 10
+          },
+          "pooled_per_s": 1.662164510803099e-07
+        }
+      },
+      "h_ros": {
+        "comparator:cole1_pI6p5_burst1e5": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI6p5_burst5e4": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI9p0_burst1e5": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "comparator:cole1_pI9p0_burst5e4": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2:3nM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2:44p3nM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:human:cole2_kill_null:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "phase_screen:murine:cole2:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        }
+      },
+      "h_spont": {
+        "comparator:cole1_pI6p5_burst1e5": {
+          "mean_per_s": 1.1999999999999594e-07,
+          "pooled_per_s": 1.1999999999999268e-07
+        },
+        "comparator:cole1_pI6p5_burst5e4": {
+          "mean_per_s": 1.199999999999961e-07,
+          "pooled_per_s": 1.199999999999909e-07
+        },
+        "comparator:cole1_pI9p0_burst1e5": {
+          "mean_per_s": 1.1999999999999946e-07,
+          "pooled_per_s": 1.1999999999999536e-07
+        },
+        "comparator:cole1_pI9p0_burst5e4": {
+          "mean_per_s": 1.1999999999999602e-07,
+          "pooled_per_s": 1.1999999999999147e-07
+        },
+        "phase_screen:human:cole2:1pM": {
+          "mean_per_s": 1.199999999999927e-07,
+          "pooled_per_s": 1.1999999999999065e-07
+        },
+        "phase_screen:human:cole2:1uM": {
+          "mean_per_s": 1.1999999999999406e-07,
+          "pooled_per_s": 1.1999999999998964e-07
+        },
+        "phase_screen:human:cole2:3nM": {
+          "mean_per_s": 1.1999999999999485e-07,
+          "pooled_per_s": 1.1999999999999255e-07
+        },
+        "phase_screen:human:cole2:44p3nM": {
+          "mean_per_s": 1.1999999999999536e-07,
+          "pooled_per_s": 1.1999999999999255e-07
+        },
+        "phase_screen:human:cole2_kill_null:1pM": {
+          "mean_per_s": 1.1999999999999435e-07,
+          "pooled_per_s": 1.1999999999999152e-07
+        },
+        "phase_screen:murine:cole2:1pM": {
+          "mean_per_s": 1.999999999999126e-06,
+          "pooled_per_s": 1.9999999999991253e-06
+        }
+      }
+    },
+    "lysogenic_conversions": {
+      "comparator:cole1_pI6p5_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 50.50249999999998,
+          "ci_low": 15.5925,
+          "estimate": 33.0,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 33.0,
+        "median": 35.0
+      },
+      "comparator:cole1_pI6p5_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 47.50249999999998,
+          "ci_low": 7.0,
+          "estimate": 26.8,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 26.8,
+        "median": 5.5
+      },
+      "comparator:cole1_pI9p0_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 21.302499999999988,
+          "ci_low": 3.0,
+          "estimate": 10.4,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 10.4,
+        "median": 0.0
+      },
+      "comparator:cole1_pI9p0_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 46.8,
+          "ci_low": 11.4,
+          "estimate": 29.0,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 29.0,
+        "median": 27.5
+      },
+      "phase_screen:human:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 71.40249999999999,
+          "ci_low": 33.195,
+          "estimate": 53.5,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 53.5,
+        "median": 55.5
+      },
+      "phase_screen:human:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 54.90249999999998,
+          "ci_low": 11.8,
+          "estimate": 33.0,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 33.0,
+        "median": 24.5
+      },
+      "phase_screen:human:cole2:3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 48.50249999999998,
+          "ci_low": 21.0975,
+          "estimate": 34.6,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 34.6,
+        "median": 30.5
+      },
+      "phase_screen:human:cole2:44p3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 55.004999999999974,
+          "ci_low": 19.995,
+          "estimate": 37.3,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 37.3,
+        "median": 30.5
+      },
+      "phase_screen:human:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 54.202499999999986,
+          "ci_low": 16.5975,
+          "estimate": 35.3,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 35.3,
+        "median": 37.0
+      },
+      "phase_screen:murine:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 86.5,
+          "ci_low": 71.0975,
+          "estimate": 78.6,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 78.6,
+        "median": 76.5
+      }
+    },
+    "primary_prophage_induction": {
+      "comparator:cole1_pI6p5_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.9,
+          "ci_low": 2.9,
+          "estimate": 5.7,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 5.7,
+        "median": 5.5
+      },
+      "comparator:cole1_pI6p5_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 7.8,
+          "ci_low": 1.5,
+          "estimate": 4.5,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 4.5,
+        "median": 2.0
+      },
+      "comparator:cole1_pI9p0_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 4.2,
+          "ci_low": 0.0,
+          "estimate": 2.1,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 2.1,
+        "median": 0.0
+      },
+      "comparator:cole1_pI9p0_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 7.3,
+          "ci_low": 1.7,
+          "estimate": 4.4,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 4.4,
+        "median": 3.0
+      },
+      "phase_screen:human:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.8,
+          "ci_low": 6.8,
+          "estimate": 10.5,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 10.5,
+        "median": 13.0
+      },
+      "phase_screen:human:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.3,
+          "ci_low": 2.0975,
+          "estimate": 5.5,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 5.5,
+        "median": 3.0
+      },
+      "phase_screen:human:cole2:3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.0,
+          "ci_low": 3.1,
+          "estimate": 5.4,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 5.4,
+        "median": 5.0
+      },
+      "phase_screen:human:cole2:44p3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.502499999999987,
+          "ci_low": 3.2,
+          "estimate": 5.7,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 5.7,
+        "median": 5.5
+      },
+      "phase_screen:human:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.0,
+          "ci_low": 2.9,
+          "estimate": 5.9,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 5.9,
+        "median": 5.5
+      },
+      "phase_screen:murine:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 575.5024999999999,
+          "ci_low": 541.1,
+          "estimate": 558.4,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 558.4,
+        "median": 557.0
+      }
+    },
+    "secondary_lytic_kills": {
+      "comparator:cole1_pI6p5_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 208.71249999999992,
+          "ci_low": 67.4975,
+          "estimate": 137.3,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 137.3,
+        "mean_secondary_to_primary_ratio": 17.262103174603176,
+        "mean_virions_released": 1730.2999999999986,
+        "median": 151.0
+      },
+      "comparator:cole1_pI6p5_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 182.1174999999999,
+          "ci_low": 36.8,
+          "estimate": 106.8,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 106.8,
+        "mean_secondary_to_primary_ratio": 13.422121212121212,
+        "mean_virions_released": 1346.73,
+        "median": 45.0
+      },
+      "comparator:cole1_pI9p0_burst1e5": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 105.2,
+          "ci_low": 0.0,
+          "estimate": 51.5,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 51.5,
+        "mean_secondary_to_primary_ratio": 7.536904761904762,
+        "mean_virions_released": 648.5600000000002,
+        "median": 0.0
+      },
+      "comparator:cole1_pI9p0_burst5e4": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 176.8,
+          "ci_low": 41.7,
+          "estimate": 108.6,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 108.6,
+        "mean_secondary_to_primary_ratio": 13.802727272727271,
+        "mean_virions_released": 1367.3000000000002,
+        "median": 89.0
+      },
+      "phase_screen:human:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 290.9074999999999,
+          "ci_low": 136.19,
+          "estimate": 218.2,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 218.2,
+        "mean_secondary_to_primary_ratio": 16.858394383394383,
+        "mean_virions_released": 2767.2699999999977,
+        "median": 242.5
+      },
+      "phase_screen:human:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 214.42499999999987,
+          "ci_low": 46.5,
+          "estimate": 127.8,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 127.8,
+        "mean_secondary_to_primary_ratio": 13.123365384615386,
+        "mean_virions_released": 1612.9299999999982,
+        "median": 94.0
+      },
+      "phase_screen:human:cole2:3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 247.1025,
+          "ci_low": 104.4975,
+          "estimate": 175.9,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 175.9,
+        "mean_secondary_to_primary_ratio": 35.42821428571428,
+        "mean_virions_released": 2193.7299999999977,
+        "median": 153.0
+      },
+      "phase_screen:human:cole2:44p3nM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 244.3199999999999,
+          "ci_low": 92.0,
+          "estimate": 167.8,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 167.8,
+        "mean_secondary_to_primary_ratio": 26.051607142857144,
+        "mean_virions_released": 2099.349999999998,
+        "median": 145.5
+      },
+      "phase_screen:human:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 241.6025,
+          "ci_low": 69.2775,
+          "estimate": 152.3,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 152.3,
+        "mean_secondary_to_primary_ratio": 16.848333333333333,
+        "mean_virions_released": 1914.219999999998,
+        "median": 153.0
+      },
+      "phase_screen:murine:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 363.3,
+          "ci_low": 295.7925,
+          "estimate": 328.1,
+          "method": "bootstrap_mean",
+          "n": 10
+        },
+        "mean": 328.1,
+        "mean_secondary_to_primary_ratio": 0.5893469017736724,
+        "mean_virions_released": 10726.650000000014,
+        "median": 331.0
+      }
+    }
+  },
+  "unstratified_suppression_claim_barred": true
+}
