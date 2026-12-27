@@ -67,19 +67,32 @@ def run_binary(binary: Path, config: dict[str, Any], run_dir: Path) -> dict[str,
     if Path(hwloc_xml).exists():
         env["HWLOC_XMLFILE"] = hwloc_xml
     started = time.monotonic()
-    proc = subprocess.run(
-        ["/usr/bin/mpiexec.hydra", "-n", "1", str(binary), str(input_path)],
-        cwd=run_dir,
-        env=env,
-        text=True,
-        capture_output=True,
-        timeout=8 * 3600,
-        check=False,
-    )
-    write_text_file(run_dir / "stdout.txt", proc.stdout, allow_external=True)
-    write_text_file(run_dir / "stderr.txt", proc.stderr, allow_external=True)
+    try:
+        proc = subprocess.run(
+            ["/usr/bin/mpiexec.hydra", "-n", "1", str(binary), str(input_path)],
+            cwd=run_dir,
+            env=env,
+            text=True,
+            capture_output=True,
+            timeout=8 * 3600,
+            check=False,
+        )
+        stdout = proc.stdout
+        stderr = proc.stderr
+        returncode = proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or ""
+        stderr = exc.stderr or ""
+        if isinstance(stdout, bytes):
+            stdout = stdout.decode(errors="replace")
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode(errors="replace")
+        stderr += "\nL4 verification arm timed out after 28800 s\n"
+        returncode = 124
+    write_text_file(run_dir / "stdout.txt", stdout, allow_external=True)
+    write_text_file(run_dir / "stderr.txt", stderr, allow_external=True)
     return {
-        "returncode": proc.returncode,
+        "returncode": returncode,
         "wall_s": round(time.monotonic() - started, 3),
         "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
         "stderr_path": str(run_dir / "stderr.txt"),

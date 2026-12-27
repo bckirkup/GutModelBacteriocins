@@ -302,20 +302,32 @@ def run_cell(
         if hwloc.exists():
             env["HWLOC_XMLFILE"] = str(hwloc)
         start = time.monotonic()
-        proc = subprocess.run(
-            cmd,
-            cwd=workdir,
-            env=env,
-            text=True,
-            capture_output=True,
-            timeout=7200,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=workdir,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=7200,
+                check=False,
+            )
+            stdout = proc.stdout
+            stderr = proc.stderr
+            rc = proc.returncode
+        except subprocess.TimeoutExpired as exc:
+            stdout = exc.stdout or ""
+            stderr = exc.stderr or ""
+            if isinstance(stdout, bytes):
+                stdout = stdout.decode(errors="replace")
+            if isinstance(stderr, bytes):
+                stderr = stderr.decode(errors="replace")
+            stderr += "\nlocal verification cell timed out after 7200 s\n"
+            rc = 124
         wall_s = time.monotonic() - start
-        rc = proc.returncode
         reused = False
-        write_text_file(stdout_path, proc.stdout, allow_external=True)
-        write_text_file(stderr_path, proc.stderr, allow_external=True)
+        write_text_file(stdout_path, stdout, allow_external=True)
+        write_text_file(stderr_path, stderr, allow_external=True)
         write_text_file(binary_sha_path, binary_sha256 + "\n", allow_external=True)
 
     row: dict[str, Any] = {

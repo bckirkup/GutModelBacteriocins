@@ -40,14 +40,28 @@ def enabled_config() -> dict[str, Any]:
 
 def digest_row(label: str, reference: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
     equal = reference.get("digest") == candidate.get("digest")
+    cpp_equal = None
+    if reference.get("cpp_digest") is not None or candidate.get("cpp_digest") is not None:
+        cpp_equal = (
+            reference.get("cpp_digest") is not None
+            and reference.get("cpp_digest") == candidate.get("cpp_digest")
+        )
     return {
         "comparison": label,
-        "pass": bool(reference.get("returncode") == 0 and candidate.get("returncode") == 0 and equal),
+        "pass": bool(
+            reference.get("returncode") == 0
+            and candidate.get("returncode") == 0
+            and equal
+            and cpp_equal is not False
+        ),
         "reference_returncode": reference.get("returncode"),
         "candidate_returncode": candidate.get("returncode"),
         "reference_digest": reference.get("digest"),
         "candidate_digest": candidate.get("digest"),
         "digest_equal": bool(equal),
+        "reference_cpp_digest": reference.get("cpp_digest"),
+        "candidate_cpp_digest": candidate.get("cpp_digest"),
+        "cpp_digest_equal": cpp_equal,
         "reference_wall_s": reference.get("wall_s"),
         "candidate_wall_s": candidate.get("wall_s"),
     }
@@ -58,13 +72,21 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--workdir", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, required=True)
+    parser.add_argument("--digest-tool", type=Path)
     args = parser.parse_args()
 
     cfg = enabled_config()
     root = args.workdir.resolve()
-    continuous = exact.run_binary(args.binary.resolve(), cfg, root / "continuous", np=1)
-    repeat = exact.run_binary(args.binary.resolve(), cfg, root / "repeat", np=1)
-    split = exact.run_restart_split(args.binary.resolve(), cfg, root / "restart_split", np=1)
+    digest_tool = args.digest_tool.resolve() if args.digest_tool else None
+    continuous = exact.run_binary(
+        args.binary.resolve(), cfg, root / "continuous", np=1, digest_tool=digest_tool
+    )
+    repeat = exact.run_binary(
+        args.binary.resolve(), cfg, root / "repeat", np=1, digest_tool=digest_tool
+    )
+    split = exact.run_restart_split(
+        args.binary.resolve(), cfg, root / "restart_split", np=1, digest_tool=digest_tool
+    )
     restart_row = exact.compare_restart_split(
         fixture="f2a_crypt_healthy_s1_cpu_np1_100_steps_enabled",
         continuous=continuous,
