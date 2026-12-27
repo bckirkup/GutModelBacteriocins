@@ -902,6 +902,73 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
     throw ConfigError(
         "metabolism.delivery_far_field_radius must be non-negative");
   }
+
+  {
+    const auto& retention = cfg.mucosal_retention;
+    if (!std::isfinite(retention.inward_velocity_m_per_s)
+        || retention.inward_velocity_m_per_s < 0.0) {
+      throw ConfigError(
+          "mucosal_retention.inward_velocity_m_per_s must be finite and non-negative");
+    }
+    if (!std::isfinite(retention.depth_m) || retention.depth_m < 0.0) {
+      throw ConfigError(
+          "mucosal_retention.depth_m must be finite and non-negative");
+    }
+    const Real z_extent = cfg.domain.hi[2] - cfg.domain.lo[2];
+    if (retention.enabled) {
+      if (retention.inward_velocity_m_per_s <= 0.0) {
+        throw ConfigError(
+            "mucosal_retention.inward_velocity_m_per_s must be positive when enabled");
+      }
+      if (retention.depth_m <= 0.0) {
+        throw ConfigError(
+            "mucosal_retention.depth_m must be positive when enabled");
+      }
+      if (retention.depth_m > z_extent) {
+        throw ConfigError(
+            "mucosal_retention.depth_m must fit inside the configured z extent");
+      }
+    }
+  }
+  {
+    const auto& space = cfg.space_limited_growth;
+    if (!std::isfinite(space.probe_radius_m) || space.probe_radius_m < 0.0) {
+      throw ConfigError(
+          "space_limited_growth.probe_radius_m must be finite and non-negative");
+    }
+    if (!std::isfinite(space.arrest_volume_fraction)
+        || space.arrest_volume_fraction < 0.0
+        || space.arrest_volume_fraction > 0.64) {
+      throw ConfigError(
+          "space_limited_growth.arrest_volume_fraction must be finite and in [0, 0.64]");
+    }
+    if (space.enabled) {
+      if (space.probe_radius_m <= 0.0) {
+        throw ConfigError(
+            "space_limited_growth.probe_radius_m must be positive when enabled");
+      }
+      if (space.arrest_volume_fraction <= 0.0) {
+        throw ConfigError(
+            "space_limited_growth.arrest_volume_fraction must be in (0, 0.64] when enabled");
+      }
+      const Real z_extent = cfg.domain.hi[2] - cfg.domain.lo[2];
+      const Real x_extent = cfg.domain.hi[0] - cfg.domain.lo[0];
+      const Real y_extent = cfg.domain.hi[1] - cfg.domain.lo[1];
+      if (2.0 * space.probe_radius_m > z_extent
+          || space.probe_radius_m > 0.5 * x_extent
+          || space.probe_radius_m > 0.5 * y_extent) {
+        throw ConfigError(
+            "space_limited_growth.probe_radius_m must fit inside the configured domain");
+      }
+    }
+  }
+  if (cfg.gpu.enabled
+      && (cfg.mucosal_retention.enabled || cfg.space_limited_growth.enabled)) {
+    throw ConfigError(
+        "mucosal_retention and space_limited_growth are CPU-only mechanisms; "
+        "disable gpu.enabled or omit these mechanisms");
+  }
+
   if (cfg.chemistry_decomposition == "slab"
       && metabolism.delivery_far_field_radius > 0.0) {
     throw ConfigError(std::format(
@@ -3664,6 +3731,41 @@ bool apply_memory_key(SimulationConfig& cfg, std::string_view key,
   return false;
 }
 
+bool apply_space_retention_key(SimulationConfig& cfg, std::string_view key,
+                               const std::string& val) {
+  if (key == "mucosal_retention.enabled") {
+    cfg.mucosal_retention.enabled = parse_bool_config(val);
+    cfg.mucosal_retention.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_retention.inward_velocity_m_per_s") {
+    cfg.mucosal_retention.inward_velocity_m_per_s = parse_config_real(key, val);
+    cfg.mucosal_retention.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_retention.depth_m") {
+    cfg.mucosal_retention.depth_m = parse_config_real(key, val);
+    cfg.mucosal_retention.key_present = true;
+    return true;
+  }
+  if (key == "space_limited_growth.enabled") {
+    cfg.space_limited_growth.enabled = parse_bool_config(val);
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  if (key == "space_limited_growth.probe_radius_m") {
+    cfg.space_limited_growth.probe_radius_m = parse_config_real(key, val);
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  if (key == "space_limited_growth.arrest_volume_fraction") {
+    cfg.space_limited_growth.arrest_volume_fraction = parse_config_real(key, val);
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  return false;
+}
+
 bool apply_mucus_dualzone_key(SimulationConfig& cfg, std::string_view key,
                               const std::string& val) {
   if (key == "mucus_dualzone.enabled") {
@@ -3727,7 +3829,7 @@ bool apply_mucus_dualzone_key(SimulationConfig& cfg, std::string_view key,
   return false;
 }
 
-constexpr std::array<FlatKeyHandler, 36> k_flat_key_handlers = {
+constexpr std::array<FlatKeyHandler, 37> k_flat_key_handlers = {
   apply_time_key,
   apply_domain_key,
   apply_chemistry_key,
@@ -3762,6 +3864,7 @@ constexpr std::array<FlatKeyHandler, 36> k_flat_key_handlers = {
   apply_quorum_sensing_key,
   apply_prophage_key,
   apply_mucus_dualzone_key,
+  apply_space_retention_key,
   apply_layer2_key,
   apply_layer3_key,
 };

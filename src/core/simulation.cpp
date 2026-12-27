@@ -2618,6 +2618,15 @@ void Simulation::module_physics(Real dt) {
       a.motility.step_displacement = {0.0, 0.0, 0.0};
     }
 
+    if (cfg_.mucosal_retention.enabled && !a.flags.is_ghost) {
+      const Real z_rel = std::max(0.0, a.x[2] - domain_.lo()[2]);
+      const Real depth = cfg_.mucosal_retention.depth_m;
+      if (z_rel < depth) {
+        a.x[2] -= cfg_.mucosal_retention.inward_velocity_m_per_s
+            * (1.0 - z_rel / depth) * dt;
+      }
+    }
+
     // PBC / boundary
     domain_.apply_pbc(a.x);
   }

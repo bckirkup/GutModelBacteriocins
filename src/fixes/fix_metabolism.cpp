@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_metabolism.h"
+#include "space_limited_growth.h"
 #include "species_names.h"
 #include "simulation.h"
 #include "receptor_utils.h"
@@ -1458,6 +1459,7 @@ void apply_daughter_dualzone_barrier(const Agent& parent, Agent& daughter,
 }  // namespace
 
 void FixMetabolism::compute(Real dt) {
+  prepare_space_limited_biomass_snapshot();
   if (sim_.config().carbon_bulk_chemostat_mode) {
     prepare_delivery_support_cache();
     compute_bulk_chemostat(dt);
@@ -1934,6 +1936,16 @@ void FixMetabolism::prepare_carbon_maintenance() {
   }
 }
 
+void FixMetabolism::prepare_space_limited_biomass_snapshot() {
+  space_limited_biomass_snapshot_.clear();
+  if (!sim_.config().space_limited_growth.enabled) return;
+  const auto& agents = sim_.agents();
+  space_limited_biomass_snapshot_.reserve(agents.size());
+  for (const Agent& agent : agents) {
+    space_limited_biomass_snapshot_.push_back(agent.biomass);
+  }
+}
+
 Real coupled_siderophore_chelation_delta(
     Real s0, Real fe0, Real chelation_rate, Real dt) {
   if (s0 <= 0.0 || fe0 <= 0.0 || chelation_rate <= 0.0 || dt <= 0.0) {
@@ -2318,6 +2330,15 @@ Real FixMetabolism::compute_non_carbon_growth_factor(
     Real plasmid_cost = per_locus * agent.genome.bi_loci.size();
     plasmid_cost = std::min(plasmid_cost, cfg_.plasmid_cost_cap);
     g *= (1.0 - plasmid_cost);
+  }
+
+  if (g > 0.0 && sim_.config().space_limited_growth.enabled) {
+    const auto& slg = sim_.config().space_limited_growth;
+    const Real occupied = space_limited_growth::occupied_volume_fraction(
+        agent, sim_.agents(), sim_.domain().spatial_hash(), sim_.domain(),
+        slg.probe_radius_m, &space_limited_biomass_snapshot_);
+    g *= space_limited_growth::free_volume_factor(
+        occupied, slg.arrest_volume_fraction);
   }
 
   return g;

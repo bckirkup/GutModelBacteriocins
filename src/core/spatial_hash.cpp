@@ -5,6 +5,8 @@
 #include "spatial_hash.h"
 #include <cmath>
 #include <algorithm>
+#include <set>
+#include <tuple>
 
 namespace gutibm {
 
@@ -50,6 +52,42 @@ std::vector<Int> SpatialHash::query_radius(const Vec3& pos, Real radius) const {
         append_cell_agents({center.ix + dx, center.iy + dy, center.iz + dz}, result);
       }
     }
+  }
+  return result;
+}
+
+std::vector<Int> SpatialHash::query_radius_periodic_xy(
+    const Vec3& pos, Real radius, bool periodic_x, bool periodic_y) const {
+  std::vector<Int> result;
+  const auto cells_span = static_cast<Int>(std::ceil(radius / cell_size_));
+  const CellKey center = pos_to_cell(pos);
+  const auto axis_cells = [this](Int axis) {
+    return std::max(
+        Int{1}, static_cast<Int>(std::ceil((hi_[axis] - lo_[axis]) / cell_size_)));
+  };
+  const Int nx = axis_cells(0);
+  const Int ny = axis_cells(1);
+
+  std::set<std::tuple<Int, Int, Int>> keys;
+  for (Int dz = -cells_span; dz <= cells_span; ++dz) {
+    for (Int dy = -cells_span; dy <= cells_span; ++dy) {
+      for (Int dx = -cells_span; dx <= cells_span; ++dx) {
+        Int ix = center.ix + dx;
+        Int iy = center.iy + dy;
+        if (periodic_x) {
+          ix %= nx;
+          if (ix < 0) ix += nx;
+        }
+        if (periodic_y) {
+          iy %= ny;
+          if (iy < 0) iy += ny;
+        }
+        keys.emplace(ix, iy, center.iz + dz);
+      }
+    }
+  }
+  for (const auto& [ix, iy, iz] : keys) {
+    append_cell_agents({ix, iy, iz}, result);
   }
   return result;
 }

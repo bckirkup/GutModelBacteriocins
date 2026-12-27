@@ -1152,6 +1152,12 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
       cursor.parse_prefixed_object(cfg, "prophage", "prophage");
     } else if (key == "mucus_dualzone") {
       cursor.parse_prefixed_object(cfg, "mucus_dualzone", "mucus_dualzone");
+    } else if (key == "mucosal_retention") {
+      cfg.mucosal_retention.key_present = true;
+      cursor.parse_prefixed_object(cfg, "mucosal_retention", "mucosal_retention");
+    } else if (key == "space_limited_growth") {
+      cfg.space_limited_growth.key_present = true;
+      cursor.parse_prefixed_object(cfg, "space_limited_growth", "space_limited_growth");
     } else {
       apply_json_scalar(cfg, key, cursor);
     }

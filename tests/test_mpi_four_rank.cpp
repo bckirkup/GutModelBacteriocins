@@ -4,6 +4,7 @@
    ----------------------------------------------------------------------- */
 
 #include "simulation.h"
+#include "space_limited_growth.h"
 #include "input_parser.h"
 #include "mpi_test_helpers.h"
 #include "plasmid.h"
@@ -63,6 +64,95 @@ void test_four_rank_slab_decomposition() {
 
   if (rank == 0) {
     std::cout << "  test_four_rank_slab_decomposition: PASSED\n";
+  }
+}
+
+
+void test_space_limited_growth_rank_boundary_ownership() {
+  require_mpi_ranks(4);
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+  SimulationConfig cfg = make_mpi_config(20262130, 0);
+  cfg.enabled_fixes = {"metabolism"};
+  cfg.chem_env.oxygen.enabled = false;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  cfg.fixes.metabolism.uptake_limit = "none";
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.space_limited_growth.enabled = true;
+  cfg.space_limited_growth.probe_radius_m = 3.0e-6;
+  cfg.space_limited_growth.arrest_volume_fraction = 0.02;
+  for (auto& chemical : cfg.chemicals) {
+    if (chemical.name == species::CARBON) {
+      chemical.initial_conc = 1.0e3;
+      chemical.boundary_conc = 1.0e3;
+      chemical.z_gradient_enabled = false;
+      chemical.diffusion_enabled = false;
+    }
+  }
+
+  Simulation sim;
+  sim.init(cfg);
+  const Vec3 left_pos = {24.0e-6, 25.0e-6, 25.0e-6};
+  const Vec3 right_pos = {26.0e-6, 25.0e-6, 25.0e-6};
+  Real reference_biomass = 0.0;
+  Real reference_km_carbon = 0.0;
+  if (rank == sim.domain().owner_rank(left_pos)) {
+    sim.agents().push_back(Agent::create_default(101, 1, left_pos, 5.0e-4));
+    reference_biomass = sim.agents()[sim.agents().size() - 1].biomass;
+    reference_km_carbon = sim.agents()[sim.agents().size() - 1].km.km_carbon;
+  }
+  if (rank == sim.domain().owner_rank(right_pos)) {
+    sim.agents().push_back(Agent::create_default(102, 1, right_pos, 5.0e-4));
+    reference_biomass = sim.agents()[sim.agents().size() - 1].biomass;
+    reference_km_carbon = sim.agents()[sim.agents().size() - 1].km.km_carbon;
+  }
+  MPI_Allreduce(MPI_IN_PLACE, &reference_biomass, 1, MPI_DOUBLE, MPI_MAX,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &reference_km_carbon, 1, MPI_DOUBLE, MPI_MAX,
+                MPI_COMM_WORLD);
+  assert(reference_biomass > 0.0);
+  assert(reference_km_carbon > 0.0);
+
+  sim.step(60.0);
+
+  std::array<double, 4> local{-1.0, 0.0, -1.0, 0.0};
+  int slot = 0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.flags.is_ghost || slot >= 2) continue;
+    local[static_cast<size_t>(2 * slot)] = static_cast<double>(agent.identity.tag);
+    local[static_cast<size_t>(2 * slot + 1)] = agent.mu_realized;
+    ++slot;
+  }
+  std::vector<double> gathered(16, 0.0);
+  MPI_Allgather(local.data(), 4, MPI_DOUBLE, gathered.data(), 4, MPI_DOUBLE,
+                MPI_COMM_WORLD);
+
+  const Real probe = cfg.space_limited_growth.probe_radius_m;
+  const Real accessible = space_limited_growth::accessible_probe_volume(
+      25.0e-6, probe, 0.0, 50.0e-6);
+  const Real occupied =
+      2.0 * reference_biomass / CELL_DENSITY_DEFAULT / accessible;
+  const Real expected_factor = space_limited_growth::free_volume_factor(
+      occupied, cfg.space_limited_growth.arrest_volume_fraction);
+  const Real monod = 1.0e3 / (reference_km_carbon + 1.0e3);
+  int found = 0;
+  for (size_t i = 0; i < gathered.size(); i += 2) {
+    const double tag = gathered[i];
+    if (tag != 101.0 && tag != 102.0) continue;
+    ++found;
+    const Real inferred_factor =
+        gathered[i + 1] / (5.0e-4 * monod);
+    assert(std::abs(inferred_factor - expected_factor) < 2.0e-12);
+  }
+  assert(found == 2);
+
+  if (rank == 0) {
+    std::cout << "  test_space_limited_growth_rank_boundary_ownership: PASSED\n";
   }
 }
 
@@ -462,6 +552,7 @@ int main(int argc, char** argv) {
   }
 
   test_four_rank_slab_decomposition();
+  test_space_limited_growth_rank_boundary_ownership();
   test_reaction_sum_four_ranks();
   test_bulk_chemostat_seed_uses_global_owned_mean();
   test_flux_delivery_four_ranks();
