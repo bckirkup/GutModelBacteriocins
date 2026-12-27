@@ -28,7 +28,46 @@ def _load_json(path: str) -> dict[str, Any]:
     return payload
 
 
-def build_arms_index(collection: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
+def _validated_h5_segment(value: Any, *, arm_id: str) -> str:
+    segment = str(value).lower()
+    if not segment or segment in {".", ".."} or "/" in segment or "\\" in segment:
+        raise ValueError(f"{arm_id}: invalid collection HDF5 path segment {value!r}")
+    return segment
+
+
+def _resolve_record_h5_path(record: dict[str, Any], collection_dir: Path, *, arm_id: str) -> str:
+    if record.get("downloaded") is not True or not isinstance(record.get("scientific_integrity"), dict):
+        raise ValueError(f"{arm_id}: collection record was not downloaded and validated")
+    try:
+        index = int(record["index"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{arm_id}: collection record has no valid array index") from exc
+    if index < 0:
+        raise ValueError(f"{arm_id}: collection record has negative array index")
+
+    candidates = [
+        collection_dir
+        / "h5"
+        / _validated_h5_segment(record.get("sub_wave", ""), arm_id=arm_id)
+        / f"{index:03d}.h5"
+    ]
+    raw_path = str(record.get("h5_path", ""))
+    if raw_path:
+        candidates.append(Path(raw_path))
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    raise FileNotFoundError(
+        f"{arm_id}: validated HDF5 output not found at collection-relative or recorded path"
+    )
+
+
+def build_arms_index(
+    collection: dict[str, Any],
+    manifest: dict[str, Any],
+    *,
+    collection_dir: Path | None = None,
+) -> dict[str, Any]:
     if collection.get("complete") is not True or int(collection.get("failure_count", -1)) != 0:
         raise ValueError("F4a collection must be complete with zero failures before readout packaging")
     records = collection.get("records")
@@ -45,6 +84,11 @@ def build_arms_index(collection: dict[str, Any], manifest: dict[str, Any]) -> di
         if entry is None:
             missing.append(arm_id)
             continue
+        h5_path = (
+            _resolve_record_h5_path(record, collection_dir, arm_id=arm_id)
+            if collection_dir is not None
+            else str(record["h5_path"])
+        )
         metadata = dict(entry.get("metadata") or {})
         row = {
             "arm_id": arm_id,
@@ -54,7 +98,7 @@ def build_arms_index(collection: dict[str, Any], manifest: dict[str, Any]) -> di
             "community": str(entry["community"]),
             "producer_state": str(entry["producer_state"]),
             "group_id": str(entry.get("group_id", "")),
-            "h5_path": str(record["h5_path"]),
+            "h5_path": h5_path,
             "metadata": metadata,
         }
         for key in _METADATA_LIFT_KEYS:
@@ -86,9 +130,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
 
+    collection_path = validate_input_path(args.collection)
     collection = _load_json(args.collection)
     manifest = _load_json(args.manifest)
-    payload = build_arms_index(collection, manifest)
+    payload = build_arms_index(collection, manifest, collection_dir=collection_path.parent)
     text = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
     write_text_file(args.output, text, allow_external=True)
     print(
