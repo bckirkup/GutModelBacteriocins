@@ -1301,15 +1301,25 @@ def cmake_cache_summary(binary: Path) -> dict[str, Any]:
 
 
 def toolchain_metadata() -> dict[str, Any]:
-    def first_line(cmd: list[str]) -> str:
-        proc = subprocess.run(cmd, text=True, capture_output=True, check=False)
-        return proc.stdout.splitlines()[0] if proc.stdout.splitlines() else proc.stderr.splitlines()[0] if proc.stderr.splitlines() else ""
+    def first_line(cmd: list[str], env: dict[str, str] | None = None) -> str:
+        proc = subprocess.run(cmd, text=True, capture_output=True, check=False, env=env)
+        if proc.stdout.splitlines():
+            return proc.stdout.splitlines()[0]
+        return proc.stderr.splitlines()[0] if proc.stderr.splitlines() else ""
 
+    openmpi_env = os.environ.copy()
+    openmpi_env["OMPI_CXX"] = "g++-13"
+    mpich_env = os.environ.copy()
+    mpich_env["MPICH_CXX"] = "g++-13"
+    mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
     return {
-        "mpich_cxx": first_line(["/usr/bin/mpicxx.mpich", "-show"]),
+        "openmpi_cxx": first_line(["/usr/bin/mpicxx.openmpi", "-show"], env=openmpi_env),
+        "openmpi_cxx_env": "OMPI_CXX=g++-13",
+        "mpich_cxx": first_line(["/usr/bin/mpicxx.mpich", "-show"], env=mpich_env),
         "mpich_cxx_env": "MPICH_CXX=g++-13",
         "gxx_version": first_line(["g++-13", "--version"]),
-        "mpiexec_version": first_line(["/usr/bin/mpiexec.hydra", "--version"]),
+        "mpiexec": mpiexec,
+        "mpiexec_version": first_line([mpiexec, "--version"]),
     }
 
 
