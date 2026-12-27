@@ -264,6 +264,18 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         },
         "validity": "mechanistic_probe_not_expected_to_retain",
     },
+    "SS30F10_VSINK2X": {
+        "label": "Deep surface sensing + 2x VBF carbon sink sensitivity",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {"vbf_carbon_sink_vmax": 1.1e-4},
+        "validity": "sensitivity_probe_not_locked_physics",
+    },
+    "SS30F10_VSINK4X": {
+        "label": "Deep surface sensing + 4x VBF carbon sink sensitivity",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {"vbf_carbon_sink_vmax": 2.2e-4},
+        "validity": "sensitivity_probe_not_locked_physics",
+    },
     "MD_DEFAULT": {
         "label": "Dynamic mucin drag with default carbon-conserving liberation",
         "overrides": {
@@ -497,6 +509,8 @@ WITNESS_CANDIDATE_IDS = (
     "SS30F10_AI",
     "SS15F10_RT2H_AI",
     "SS30F10_AI_ACC19",
+    "SS30F10_VSINK2X",
+    "SS30F10_VSINK4X",
 )
 
 
