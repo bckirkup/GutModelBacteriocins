@@ -1,0 +1,61 @@
+{
+  "artifact_sha256": {
+    "F4A_ARMS_INDEX.json": "4f876bd338032ffb4cd1a8eebb4ede1bd3605c3f4f40b7fbeac42d507db13bf4",
+    "F4A_COMPARATOR_SELECTION.json": "660e9aa9e0587983f400eac86777ec798e36a20301eb24f5639d2c85cb60864a",
+    "WAVE_F4A_EVALUATION.json": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_collection/CYCLE8_COLLECTION.json": "2e7071507f163767abcbd6ae0ff8170977ae4faabd78a552d25c462854f89742"
+  },
+  "collection": {
+    "checkpoint_object_count": 0,
+    "complete": true,
+    "execution_backends": [
+      "host_forced_delivery"
+    ],
+    "failure_count": 0,
+    "final_population_max": 268,
+    "final_population_min": 2,
+    "outputs_present": 100,
+    "readout_valid_arm_count": 100,
+    "repair_count_total": 0,
+    "termination_reason_codes": [
+      0
+    ]
+  },
+  "created_at_utc": "2026-12-27T02:09:15Z",
+  "evaluation": {
+    "all_arms_conservation_ok": true,
+    "all_arms_horizon_reached": true,
+    "b12_pooled_attenuation": 0.9999983228700676,
+    "b12_shielding_passed": true,
+    "comparator_selection_status": "PASSED_F4A_COMPARATOR_GATE",
+    "failures": [],
+    "n_arms_evaluated": 100,
+    "passed": true,
+    "phase_boundary_group_count": 6,
+    "production_tag": "PRODUCTION_SIGNED_F4A",
+    "selected_comparator": {
+      "candidate_id": "cole1_pI6p5_burst1e5",
+      "cole1_burst_size": 100000.0,
+      "cole1_pI": 6.5,
+      "cole1_retardation": 2.0357177004872127,
+      "competitor_survival_fraction": 1.0,
+      "day5_lysogen_retention_median": 1.2160603371783496,
+      "day5_lysogen_retention_pass_fraction": 1.0,
+      "plasmid": "ColE1"
+    },
+    "selection_sha256": "f65cc928c3a5b401e8a5a4994c6d37071d51317aa0442ccadeeb6f8a7342b7f1",
+    "wave_complete": true
+  },
+  "launch_id": "20261226T184214Z",
+  "measured_cost": {
+    "fallback_spot_cost_usd": 5.975025816666666,
+    "fallback_spot_rate_usd_per_gpu_instance_hour": 0.42,
+    "gpu_instance_hours": 14.226251944444444,
+    "output_bytes_compressed": 337802063,
+    "runtime_hours_max_per_job": 0.1594375,
+    "runtime_hours_mean_per_job": 0.14226251944444446,
+    "theoretical_serial_wall_hours_at_measured_2x_packing": 7.113125972222222
+  },
+  "parent_array_job_id": "7820ba19-7712-457b-b7fe-607205cefc5d",
+  "schema": "wave_f4a_final_validation.v1"
+}

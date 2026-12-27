@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Build a Wave F4a evaluator arm index from a Cycle 8 collection and manifest."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PYTHON_DIR = REPO_ROOT / "python"
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
+_METADATA_LIFT_KEYS = ("comparator_candidate_id", "cole1_pI", "cole1_burst_size")
+
+
+def _load_json(path: str) -> dict[str, Any]:
+    payload = json.loads(validate_input_path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise TypeError(f"{path}: expected a JSON object")
+    return payload
+
+
+def build_arms_index(collection: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
+    if collection.get("complete") is not True or int(collection.get("failure_count", -1)) != 0:
+        raise ValueError("F4a collection must be complete with zero failures before readout packaging")
+    records = collection.get("records")
+    manifest_arms = manifest.get("arms")
+    if not isinstance(records, list) or not isinstance(manifest_arms, list):
+        raise TypeError("collection records and manifest arms must be lists")
+
+    manifest_by_id = {str(arm.get("arm_id", "")): arm for arm in manifest_arms}
+    rows: list[dict[str, Any]] = []
+    missing: list[str] = []
+    for record in records:
+        arm_id = str(record.get("arm_id", ""))
+        entry = manifest_by_id.get(arm_id)
+        if entry is None:
+            missing.append(arm_id)
+            continue
+        metadata = dict(entry.get("metadata") or {})
+        row = {
+            "arm_id": arm_id,
+            "seed": int(entry["seed"]),
+            "treatment": str(entry["treatment"]),
+            "b12_label": str(entry["b12_label"]),
+            "community": str(entry["community"]),
+            "producer_state": str(entry["producer_state"]),
+            "group_id": str(entry.get("group_id", "")),
+            "h5_path": str(record["h5_path"]),
+            "metadata": metadata,
+        }
+        for key in _METADATA_LIFT_KEYS:
+            if key in metadata:
+                row[key] = metadata[key]
+        rows.append(row)
+
+    if missing:
+        raise ValueError(f"collection arm(s) absent from manifest: {missing[:5]}")
+    expected_ids = [str(arm.get("arm_id", "")) for arm in manifest_arms]
+    observed_ids = {row["arm_id"] for row in rows}
+    absent = [arm_id for arm_id in expected_ids if arm_id not in observed_ids]
+    if absent:
+        raise ValueError(f"manifest arm(s) absent from collection: {absent[:5]}")
+
+    return {
+        "schema": "wave_f4a_cycle8_arms_index.v1",
+        "created_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "collection_schema": collection.get("schema"),
+        "collection_launch_id": collection.get("launch_id"),
+        "arms": rows,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--collection", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+
+    collection = _load_json(args.collection)
+    manifest = _load_json(args.manifest)
+    payload = build_arms_index(collection, manifest)
+    text = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    write_text_file(args.output, text, allow_external=True)
+    print(
+        json.dumps(
+            {
+                "arms": len(payload["arms"]),
+                "output": args.output,
+                "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            },
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
