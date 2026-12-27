@@ -25,7 +25,6 @@ from typing import Any
 
 import h5py
 import numpy as np
-
 from gut_ibm_tools.path_utils import (
     prepare_output_file,
     validate_input_path,
@@ -268,6 +267,16 @@ def run_binary(
         "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
         "command": cmd,
         "runner": "host_mpiexec",
+        "environment": {
+            key: env.get(key)
+            for key in (
+                "GUTIBM_MPIEXEC",
+                "HWLOC_XMLFILE",
+                "HWLOC_COMPONENTS",
+                "HWLOC_SYNTHETIC",
+            )
+            if env.get(key) is not None
+        },
     }
     if artifact is not None:
         result["digest"] = canonical_hdf5_digest(artifact)

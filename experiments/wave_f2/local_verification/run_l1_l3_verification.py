@@ -25,7 +25,6 @@ from typing import Any
 
 import h5py
 import numpy as np
-
 from gut_ibm_tools.path_utils import (
     prepare_output_file,
     write_json_file,
@@ -38,8 +37,9 @@ for path in (str(REPO_ROOT), str(EXPERIMENTS_DIR)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import experiments.wave_f2.diagnostics.f2a_physics_ablation.run_f2a_physics_ablation as ablation
 from wave_f2.configs import _normalize_ptv2_job_config
+
+import experiments.wave_f2.diagnostics.f2a_physics_ablation.run_f2a_physics_ablation as ablation
 
 PATCH_AREA_MM2 = 0.09
 PACKING_WARNING_PER_MM2 = 65000.0
@@ -296,7 +296,8 @@ def run_cell(
         reused = True
     else:
         write_text_file(input_path, cfg_text, allow_external=True)
-        cmd = ["/usr/bin/mpiexec.hydra", "-n", "1", str(binary), str(input_path)]
+        mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
+        cmd = [mpiexec, "-n", "1", str(binary), str(input_path)]
         env = os.environ.copy()
         hwloc = Path.home() / ".config/gutibm/minimal_hwloc.xml"
         if hwloc.exists():
