@@ -66,20 +66,6 @@
       "time_s": 79200
     },
     {
-      "cell": "ACC19 ExposedProximal/healthy_dtn/s1.0",
-      "global_agents": 39,
-      "mu_avg_per_s": 0.000161,
-      "step": 1,
-      "time_s": 60
-    },
-    {
-      "cell": "ACC19 ExposedDistal/healthy_dtn/s4.0",
-      "global_agents": 39,
-      "mu_avg_per_s": 0.000263,
-      "step": 1,
-      "time_s": 60
-    },
-    {
       "cell": "AI ExposedDistal/healthy_dtn/s4.0",
       "global_agents": 357,
       "mu_avg_per_s": 0.000212,
