@@ -453,15 +453,20 @@ def build_low_witness_cells(by_key: dict[tuple[str, str, float, int], Any]) -> l
     ]
 
 
+HIGH_WITNESS_CELLS: tuple[tuple[str, str, float], ...] = (
+    ("Crypt", "anoxic", 4.0),
+    ("Crypt", "tissue_robin_healthy_dtn", 4.0),
+    ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0),
+    ("ExposedDistal", "tissue_robin_healthy_dtn", 4.0),
+)
+
+
 def build_witness_screen_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
     candidate_ids = WITNESS_CANDIDATE_IDS
     witnesses = (
         ("Crypt", "anoxic", 0.25),
         ("ExposedDistal", "anoxic", 0.25),
-        ("Crypt", "anoxic", 4.0),
-        ("Crypt", "tissue_robin_healthy_dtn", 4.0),
-        ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0),
-        ("ExposedDistal", "tissue_robin_healthy_dtn", 4.0),
+        *HIGH_WITNESS_CELLS,
     )
     cells = []
     for candidate_id in candidate_ids:
@@ -478,6 +483,22 @@ def build_witness_screen_cells(by_key: dict[tuple[str, str, float, int], Any]) -
                 )
             )
     return cells
+
+
+def build_high_witness_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
+    return [
+        make_cell(
+            by_key,
+            candidate_id=candidate_id,
+            stratum=stratum,
+            regime_name=regime_name,
+            supply_mult=sm,
+            seed=SCREEN_SEED,
+            tag="screen",
+        )
+        for candidate_id in WITNESS_CANDIDATE_IDS
+        for stratum, regime_name, sm in HIGH_WITNESS_CELLS
+    ]
 
 
 def build_mechanism_probe_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
@@ -733,6 +754,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "screen",
             "witness_low",
             "witness_screen",
+            "witness_high",
             "mechanism_probes",
             "surface_bound_probes",
             "seed_check",
@@ -760,6 +782,8 @@ def build_cells(args: argparse.Namespace, by_key: dict[tuple[str, str, float, in
         cells = build_low_witness_cells(by_key)
     elif args.experiment == "witness_screen":
         cells = build_witness_screen_cells(by_key)
+    elif args.experiment == "witness_high":
+        cells = build_high_witness_cells(by_key)
     elif args.experiment == "mechanism_probes":
         cells = build_mechanism_probe_cells(by_key)
     elif args.experiment == "surface_bound_probes":
