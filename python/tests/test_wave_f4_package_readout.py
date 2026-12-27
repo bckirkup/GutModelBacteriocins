@@ -62,9 +62,8 @@ def test_build_arms_index_rebases_recorded_h5_path_to_restored_collection(tmp_pa
 
 
 def test_build_arms_index_rejects_status_only_collection(tmp_path: Path):
+    collection = _collection(downloaded=False)
+    manifest = _manifest()
+
     with pytest.raises(ValueError, match="not downloaded and validated"):
-        build_arms_index(
-            _collection(downloaded=False),
-            _manifest(),
-            collection_dir=tmp_path,
-        )
+        build_arms_index(collection, manifest, collection_dir=tmp_path)
