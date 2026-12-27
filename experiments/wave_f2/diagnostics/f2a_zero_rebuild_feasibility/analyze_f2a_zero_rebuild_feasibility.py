@@ -108,6 +108,8 @@ def classify_row(row: dict[str, Any]) -> dict[str, Any]:
             failure_mode = "negative_terminal_decay"
         elif final_n is not None and int(final_n) < 20:
             failure_mode = "subcritical_final_population"
+        elif row.get("k_micro_cells") is not None and float(row["k_micro_cells"]) < 20.0:
+            failure_mode = "subcritical_terminal_window_mean"
         else:
             failure_mode = "nonstationary_window"
     elif not valid_physics:
@@ -288,8 +290,16 @@ def render_detail_table(rows: list[dict[str, Any]], *, max_rows: int = 120) -> l
     return lines
 
 
+def merge_rows(payloads: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    merged: dict[str, dict[str, Any]] = {}
+    for payload in payloads.values():
+        for row in payload.get("results", []):
+            merged[str(row["cell_id"])] = row
+    return list(merged.values())
+
+
 def build_report(payloads: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    screen_rows = payloads.get("screen", {}).get("results", [])
+    screen_rows = merge_rows(payloads)
     return {
         "schema": "f2a_zero_rebuild_feasibility_analysis.v1",
         "screen_summary": summarize_screen(screen_rows),
@@ -330,7 +340,7 @@ def render_markdown(analysis: dict[str, Any], rows: list[dict[str, Any]]) -> str
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--screen", type=Path, required=True)
+    parser.add_argument("--screen", type=Path, required=True, action="append")
     parser.add_argument("--screen-h5-dir", type=Path, default=None)
     parser.add_argument("--json-out", type=Path, required=True)
     parser.add_argument("--md-out", type=Path, required=True)
@@ -339,14 +349,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    payloads = {"screen": load_json(args.screen)}
-    enrich_rows_from_h5(payloads["screen"].get("results", []), args.screen_h5_dir)
+    payloads = {path.stem: load_json(path) for path in args.screen}
+    merged_rows = merge_rows(payloads)
+    enrich_rows_from_h5(merged_rows, args.screen_h5_dir)
+    payloads["screen"] = {"results": merged_rows}
     analysis = build_report(payloads)
     prepare_output_file(args.json_out)
     args.json_out.write_text(json.dumps(analysis, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     prepare_output_file(args.md_out)
-    rows = payloads["screen"].get("results", [])
-    args.md_out.write_text(render_markdown(analysis, rows), encoding="utf-8")
+    args.md_out.write_text(render_markdown(analysis, merged_rows), encoding="utf-8")
     print(json.dumps({"json_out": str(args.json_out), "md_out": str(args.md_out)}, sort_keys=True))
     return 0
 

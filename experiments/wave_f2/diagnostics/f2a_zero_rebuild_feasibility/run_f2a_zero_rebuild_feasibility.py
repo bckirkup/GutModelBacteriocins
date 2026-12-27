@@ -95,6 +95,21 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         "overrides": {"radial_turnover": 7200.0},
         "validity": "valid_candidate_boundary",
     },
+    "SS10_F10": {
+        "label": "Strong surface sensing depth=10 um floor=0.10",
+        "overrides": surface_sensing(10.0, 0.10),
+        "validity": "valid_candidate_strength_bound",
+    },
+    "SS10_F20": {
+        "label": "Intermediate surface sensing depth=10 um floor=0.20",
+        "overrides": surface_sensing(10.0, 0.20),
+        "validity": "valid_candidate_strength_bound",
+    },
+    "SS15_F20": {
+        "label": "Intermediate surface sensing depth=15 um floor=0.20",
+        "overrides": surface_sensing(15.0, 0.20),
+        "validity": "valid_candidate_strength_bound",
+    },
     "SS15_F10": {
         "label": "Strong surface sensing depth=15 um floor=0.10",
         "overrides": surface_sensing(15.0, 0.10),
@@ -110,10 +125,81 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         "overrides": surface_sensing(30.0, 0.30),
         "validity": "valid_candidate_strength_bound",
     },
+    "ACC20": {
+        "label": "Agent-density VBF carbon coupling 1e-20 mol/s/agent",
+        "overrides": {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F30_ACC20": {
+        "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-20",
+        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS15F25_ACC20": {
+        "label": "Surface sensing depth=15 um floor=0.25 + density coupling 1e-20",
+        "overrides": surface_sensing(15.0, 0.25) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F30_ACC21": {
+        "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-21",
+        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F30_ACC19": {
+        "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-19",
+        "overrides": surface_sensing(10.0, 0.30) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F10_ACC21": {
+        "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-21",
+        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F10_ACC20": {
+        "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-20",
+        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS10F10_ACC19": {
+        "label": "Strong surface sensing depth=10 um floor=0.10 + density coupling 1e-19",
+        "overrides": surface_sensing(10.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS15F10_ACC21": {
+        "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-21",
+        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-21},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS15F10_ACC20": {
+        "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-20",
+        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS15F10_ACC19": {
+        "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-19",
+        "overrides": surface_sensing(15.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS30F10_ACC20": {
+        "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-20",
+        "overrides": surface_sensing(30.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
     "SS10F30_RT2H": {
         "label": "Surface sensing depth=10 um floor=0.30 + radial turnover 7200 s",
         "overrides": surface_sensing(10.0, 0.30) | {"radial_turnover": 7200.0},
         "validity": "valid_candidate_boundary",
+    },
+    "SS15F10_RT2H": {
+        "label": "Strong surface sensing + radial turnover 7200 s",
+        "overrides": surface_sensing(15.0, 0.10) | {"radial_turnover": 7200.0},
+        "validity": "valid_candidate_boundary",
+    },
+    "SS15F10_RT2H_ACC20": {
+        "label": "Strong surface sensing + radial turnover 7200 s + density coupling 1e-20",
+        "overrides": surface_sensing(15.0, 0.10)
+        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
     },
     "ADH_DEFAULT": {
         "label": "Default EPS cell-cell adhesion probe",
@@ -123,6 +209,30 @@ CANDIDATES: dict[str, dict[str, Any]] = {
             "adhesion_range": 0.5e-6,
         },
         "validity": "mechanistic_probe_not_expected_to_retain",
+    },
+    "MD_DEFAULT": {
+        "label": "Dynamic mucin drag with default carbon-conserving liberation",
+        "overrides": {
+            "mucin.enabled": True,
+            "motility.mucin_drag_enabled": True,
+        },
+        "validity": "valid_candidate",
+    },
+    "SS10F30_MD": {
+        "label": "Default-range surface sensing + dynamic mucin drag",
+        "overrides": surface_sensing(10.0, 0.30)
+        | {"mucin.enabled": True, "motility.mucin_drag_enabled": True},
+        "validity": "valid_candidate",
+    },
+    "SS10F30_MD_ACC20": {
+        "label": "Surface sensing + dynamic mucin drag + density coupling 1e-20",
+        "overrides": surface_sensing(10.0, 0.30)
+        | {
+            "mucin.enabled": True,
+            "motility.mucin_drag_enabled": True,
+            "vbf.agent_carbon_coupling": 1.0e-20,
+        },
+        "validity": "valid_candidate_density_brake",
     },
     "MD_UNIFORM_DRAGONLY": {
         "label": "Uniform mucin drag-only probe (k_liberation=0)",
@@ -294,10 +404,87 @@ def build_screen_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[d
     return cells
 
 
+WITNESS_CANDIDATE_IDS = (
+    "M0_mandatory_only",
+    "SS10_F25",
+    "SS10_F30",
+    "SS10_F35",
+    "SS15_F25",
+    "SS15_F35",
+    "SS10_F10",
+    "SS10_F20",
+    "SS15_F20",
+    "SS15_F10",
+    "SS30_F10",
+    "SS30_F30",
+    "RT2H",
+    "SS10F30_RT2H",
+    "ACC20",
+    "SS10F30_ACC20",
+    "SS15F25_ACC20",
+    "SS10F10_ACC21",
+    "SS10F10_ACC20",
+    "SS10F10_ACC19",
+    "SS15F10_ACC21",
+    "SS15F10_ACC20",
+    "SS15F10_ACC19",
+    "SS30F10_ACC20",
+    "MD_DEFAULT",
+    "SS10F30_MD",
+    "SS10F30_MD_ACC20",
+    "SS15F10_RT2H",
+    "SS15F10_RT2H_ACC20",
+)
+
+
+def build_low_witness_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
+    return [
+        make_cell(
+            by_key,
+            candidate_id=candidate_id,
+            stratum=stratum,
+            regime_name="anoxic",
+            supply_mult=0.25,
+            seed=SCREEN_SEED,
+            tag="screen",
+        )
+        for candidate_id in WITNESS_CANDIDATE_IDS
+        for stratum in ("Crypt", "ExposedDistal")
+    ]
+
+
+def build_witness_screen_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
+    candidate_ids = WITNESS_CANDIDATE_IDS
+    witnesses = (
+        ("Crypt", "anoxic", 0.25),
+        ("ExposedDistal", "anoxic", 0.25),
+        ("Crypt", "anoxic", 4.0),
+        ("Crypt", "tissue_robin_healthy_dtn", 4.0),
+        ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0),
+        ("ExposedDistal", "tissue_robin_healthy_dtn", 4.0),
+    )
+    cells = []
+    for candidate_id in candidate_ids:
+        for stratum, regime_name, sm in witnesses:
+            cells.append(
+                make_cell(
+                    by_key,
+                    candidate_id=candidate_id,
+                    stratum=stratum,
+                    regime_name=regime_name,
+                    supply_mult=sm,
+                    seed=SCREEN_SEED,
+                    tag="screen",
+                )
+            )
+    return cells
+
+
 def build_mechanism_probe_cells(by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
     probes = []
     probe_corners = (
         ("Crypt", "anoxic", 0.25),
+        ("ExposedDistal", "anoxic", 0.25),
         ("Crypt", "anoxic", 4.0),
         ("Crypt", "tissue_robin_healthy_dtn", 0.25),
         ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0),
@@ -350,7 +537,7 @@ def build_seed_check_cells(
             regime_name="tissue_robin_healthy_dtn",
             supply_mult=4.0,
             seed=seed,
-            tag="seedcheck",
+            tag="screen" if seed == SCREEN_SEED else "seedcheck",
         )
         for seed in MULTI_SEEDS
     ]
@@ -373,7 +560,7 @@ def build_founder_check_cells(
                             supply_mult=sm,
                             seed=SCREEN_SEED,
                             founders=founders,
-                            tag="foundercheck",
+                            tag="screen" if founders == 40 else "foundercheck",
                         )
                     )
     return cells
@@ -446,7 +633,7 @@ def build_knot_validation_cells(
                         regime_name=regime_name,
                         supply_mult=sm,
                         seed=SCREEN_SEED,
-                        tag="knotval",
+                        tag="screen",
                     )
                 )
     return cells
@@ -544,6 +731,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--experiment",
         choices=(
             "screen",
+            "witness_low",
+            "witness_screen",
             "mechanism_probes",
             "surface_bound_probes",
             "seed_check",
@@ -558,6 +747,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--json-out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--candidates", default=None)
     parser.add_argument("--reuse-existing", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
     return parser.parse_args(argv)
@@ -566,6 +756,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def build_cells(args: argparse.Namespace, by_key: dict[tuple[str, str, float, int], Any]) -> list[dict[str, Any]]:
     if args.experiment == "screen":
         cells = build_screen_cells(by_key)
+    elif args.experiment == "witness_low":
+        cells = build_low_witness_cells(by_key)
+    elif args.experiment == "witness_screen":
+        cells = build_witness_screen_cells(by_key)
     elif args.experiment == "mechanism_probes":
         cells = build_mechanism_probe_cells(by_key)
     elif args.experiment == "surface_bound_probes":
@@ -582,6 +776,12 @@ def build_cells(args: argparse.Namespace, by_key: dict[tuple[str, str, float, in
         cells = build_knot_validation_cells(by_key, args.candidate)
     else:
         raise ValueError(f"unknown experiment: {args.experiment}")
+    if args.candidates is not None:
+        selected = {part.strip() for part in args.candidates.split(",") if part.strip()}
+        unknown = sorted(selected.difference(CANDIDATES))
+        if unknown:
+            raise ValueError(f"unknown candidates: {unknown}")
+        cells = [cell for cell in cells if cell["arm_id"] in selected]
     return cells if args.limit is None else cells[: args.limit]
 
 
