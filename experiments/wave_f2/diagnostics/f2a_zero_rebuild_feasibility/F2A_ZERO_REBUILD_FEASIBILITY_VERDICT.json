@@ -1,0 +1,80 @@
+{
+  "decision": "NO_GO_ZERO_REBUILD",
+  "evidence_files": [
+    "F2A_ZERO_REBUILD_WITNESS_LOW.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_LOW_EXPOSED_SURFACE_FIRST_PASS.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_LOW_EXTENDED.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_HIGH_SS30.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_SS30_ACC19.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_SS30_AI.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_MD.raw.json",
+    "F2A_ZERO_REBUILD_WITNESS_VSINK.raw.json",
+    "F2A_ZERO_REBUILD_HIGH_CONTROL_EARLY_TERMINATION.json",
+    "F2A_ZERO_REBUILD_DENSITY_FEEDBACK_EXTRACT.json"
+  ],
+  "inference_not_measurement": {
+    "high_supply_equilibrium_density": "First-order extrapolation of measured carbon depletion, holding non-carbon factors fixed and using the low-knot per-capita shedding scale (~2.2e-5 to 2.6e-5/s), implies roughly 3.1e4 to 7.3e4 cells per patch before high/mid-supply growth could fall to that loss scale. That corresponds to about 3.4e5 to 8.1e5 cells/mm2, far above the 6.5e4 cells/mm2 packing-warning triage threshold. Because boundary influx generally strengthens as local carbon falls and the VBF sink can partially saturate, this is an order-of-magnitude lower-bound style inference, not a calibration constant."
+  },
+  "invariant_verdicts": {
+    "cpp_loader_grid_compatibility": "PASS as a schema contract only: exact required arrays are present and fail-closed; this does not rescue feasibility.",
+    "f2b_live_inherit_consistency": "FAIL for acid- or immigration-dependent routes; mechanically consistent confinement routes fail the physical gates.",
+    "inv_a2_exposed_ge_crypt": "FAIL for the strongest low-knot survivor SS30_F10 at anoxic/s0.25 (ExposedDistal 293.60 < Crypt 339.55 cells/mm2).",
+    "population_stop_zero_percent": "FAIL across candidate families; no valid uniform candidate demonstrated.",
+    "stationary_positive_k_micro": "FAIL at high/mid supply due sustained positive growth/runaway; low-knot passes are isolated and do not generalize."
+  },
+  "measured_core_evidence": [
+    {
+      "evidence": "mandatory_baseline_low_knot",
+      "result": "M0 Crypt/anoxic(A5)/s0.25 population-stopped 40->32->1; PR632-range shallow surface settings and radial-turnover boundary also population-stopped."
+    },
+    {
+      "evidence": "strong_surface_low_knot",
+      "result": "SS30_F10 reached horizon at Crypt and ExposedDistal anoxic(A5)/s0.25 with stationary-positive cell metrics (K 339.55 and 293.60 cells/mm2), but ExposedDistal K < Crypt K, an INV-A2 violation."
+    },
+    {
+      "evidence": "strong_surface_high_supply",
+      "result": "SS30_F10 high-supply/mid-supply partial witnesses continued positive exponential growth: Crypt/healthy/s4 N=9069 at 12.67 h with mu=1.82e-4/s; Crypt/anoxic/s4 N=5407 at 23.03 h with mu=1.22e-4/s; ExposedProximal/healthy/s1 N=3355 at 15.95 h with mu=1.31e-4/s; ExposedDistal/healthy/s4 N=1011 at 6.30 h with mu=2.46e-4/s."
+    },
+    {
+      "evidence": "agent_carbon_coupling",
+      "result": "At documented upper sensitivity 1e-19, low-knot final metrics were unchanged (Crypt K=339.55, ExposedDistal K=293.60) and high-supply growth remained positive (Crypt/anoxic/s4 N=4162 at 22.0 h, mu=1.25e-4/s)."
+    },
+    {
+      "evidence": "vbf_carbon_sink_sensitivity",
+      "result": "Even 2x/4x vbf_carbon_sink_vmax sensitivity probes left high-supply carbon and growth effectively unchanged (4x Crypt/anoxic/s4 mean carbon 0.00750 mol/m3 (7.50 micromolar), mu=1.23e-4/s at N=358, comparable to baseline); these sensitivity values are not proposed locked physics."
+    },
+    {
+      "evidence": "acid_inhibition",
+      "result": "Pinned acid inhibition over-suppressed the required low knot (Crypt/anoxic/s0.25 final N=12, K=148.54) while ExposedDistal/healthy/s4 still grew 40->357 by 6 h with mu=2.12e-4/s."
+    },
+    {
+      "evidence": "dynamic_mucin_drag",
+      "result": "Default dynamic mucin drag population-stopped Crypt/anoxic/s0.25 and left ExposedDistal/anoxic/s0.25 subcritical at final N=4."
+    }
+  ],
+  "minimum_alternative": "No schema-only alternative exists because the measured Layer-1 dynamics do not provide stationary positive endogenous K values across the mandated grid. Minimum C++ remediation requires both (1) a physically validated epithelial/mucus retention or adhesion mechanism shared with F2b and (2) an explicit local crowding/space-dependent division or mortality feedback (or an equivalently validated strong nutrient-feedback mechanism) that produces stable K below packing while preserving low-knot survival, followed by recalibration on the exact five-knot/four-midpoint schema.",
+  "required_grid": {
+    "heldout_midpoint_knots": [
+      0.35,
+      0.71,
+      1.41,
+      2.83
+    ],
+    "supply_mult_knots": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ]
+  },
+  "schema": "f2a_zero_rebuild_feasibility_verdict.v1",
+  "scope": "Exact immutable 5cef4d36 image; diagnostic-only local runs; zero AWS spend; production F2a configs and launch gates unchanged.",
+  "structural_findings": [
+    "Surface sensing, mucin drag, radial turnover, crypt migration, and EPS adhesion change movement/loss, not division; EPS adhesion is pairwise cell-cell only and is not epithelial anchoring.",
+    "There is no contact-inhibition or carrying-capacity control on division in the immutable binary; crypt_carrying_capacity only limits stochastic crypt entry, not division of cells already in the crypt.",
+    "Carbon diffusion crosses approximately 77 um in one 60 s step, comparable to/exceeding the 60 um patch depth, so epithelial/luminal boundary re-equilibration weakens voxel-level carbon feedback; measured vbf.agent_carbon_coupling and 2x/4x VBF sink sensitivities did not materially reduce realized growth.",
+    "Continuous immigration is forcibly disabled in F2b live patches (live.immigration.enabled=false), so immigration-dependent calibration is not live_physics_mode=inherit consistent and would bias endogenous K_micro/shed_rate_per_s.",
+    "F2b production configs explicitly set metabolism.acid_inhibition_enabled=false; acid-dependent F2a calibration is therefore not current F2b live-inheritance consistent."
+  ]
+}

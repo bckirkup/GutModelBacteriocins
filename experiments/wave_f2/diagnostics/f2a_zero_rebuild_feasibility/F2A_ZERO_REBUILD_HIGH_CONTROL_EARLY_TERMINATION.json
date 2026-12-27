@@ -1,0 +1,99 @@
+{
+  "candidate": "SS30_F10",
+  "image": "release-v2.0.0-5cef4d36",
+  "observations": [
+    {
+      "cell": "Crypt/anoxic/s4.0",
+      "global_agents": 4515,
+      "mu_avg_per_s": 0.000125,
+      "step": 1320,
+      "time_s": 79200
+    },
+    {
+      "cell": "Crypt/healthy_dtn/s4.0",
+      "global_agents": 6717,
+      "mu_avg_per_s": 0.000196,
+      "step": 720,
+      "time_s": 43200
+    },
+    {
+      "cell": "ExposedProximal/healthy_dtn/s1.0",
+      "global_agents": 2238,
+      "mu_avg_per_s": 0.000133,
+      "step": 900,
+      "time_s": 54000
+    },
+    {
+      "cell": "ExposedDistal/healthy_dtn/s4.0",
+      "global_agents": 549,
+      "mu_avg_per_s": 0.000248,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "ACC20 Crypt/healthy_dtn/s4.0",
+      "global_agents": 839,
+      "mu_avg_per_s": 0.000206,
+      "step": 420,
+      "time_s": 25200
+    },
+    {
+      "cell": "ACC20 Crypt/anoxic/s4.0",
+      "global_agents": 412,
+      "mu_avg_per_s": 0.000122,
+      "step": 660,
+      "time_s": 39600
+    },
+    {
+      "cell": "ACC20 ExposedDistal/healthy_dtn/s4.0",
+      "global_agents": 556,
+      "mu_avg_per_s": 0.000248,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "ACC19 Crypt/healthy_dtn/s4.0",
+      "global_agents": 1278,
+      "mu_avg_per_s": 0.000202,
+      "step": 480,
+      "time_s": 28800
+    },
+    {
+      "cell": "ACC19 Crypt/anoxic/s4.0",
+      "global_agents": 4162,
+      "mu_avg_per_s": 0.000125,
+      "step": 1320,
+      "time_s": 79200
+    },
+    {
+      "cell": "AI ExposedDistal/healthy_dtn/s4.0",
+      "global_agents": 357,
+      "mu_avg_per_s": 0.000212,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "VSINK2X Crypt/anoxic/s4.0",
+      "global_agents": 153,
+      "mu_avg_per_s": 0.000121,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "VSINK2X Crypt/healthy_dtn/s4.0",
+      "global_agents": 543,
+      "mu_avg_per_s": 0.000211,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "VSINK4X Crypt/anoxic/s4.0",
+      "global_agents": 262,
+      "mu_avg_per_s": 0.000119,
+      "step": 480,
+      "time_s": 28800
+    }
+  ],
+  "reason": "local runaway-growth witness controls/candidates were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative growth witnesses, not substitute stationary-K measurements",
+  "schema": "f2a_zero_rebuild_high_control_early_termination.v1"
+}

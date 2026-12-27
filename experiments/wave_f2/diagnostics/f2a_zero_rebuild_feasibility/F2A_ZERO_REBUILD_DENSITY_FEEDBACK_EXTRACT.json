@@ -1,0 +1,470 @@
+{
+  "schema": "f2a_zero_rebuild_density_feedback_extract.v1",
+  "series": {
+    "SS30F10_VSINK2X__Crypt__anoxic__s4p0": {
+      "final_mean_carbon_mol_m3": 0.007509788335101936,
+      "final_mu_mean_per_s": 0.00012227956633059067,
+      "final_n_total": 428,
+      "final_time_h": 9.8833,
+      "mean_carbon_change_per_cell_mol_m3": -1.5331334522233982e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.0075692739130482035,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007566889077829227,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.000128915267480197,
+          "n_total": 37,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007561268751977962,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012255512061421238,
+          "n_total": 101,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0075492036135871915,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012126842688988033,
+          "n_total": 153,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.00753108249784988,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00011986963086111243,
+          "n_total": 285,
+          "time_h": 8.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007509788335101936,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012227956633059067,
+          "n_total": 428,
+          "time_h": 9.8833
+        }
+      ]
+    },
+    "SS30F10_VSINK2X__Crypt__healthy_dtn__s4p0": {
+      "final_mean_carbon_mol_m3": 0.0074959945669611115,
+      "final_mu_mean_per_s": 0.00020620082462694022,
+      "final_n_total": 755,
+      "final_time_h": 6.7833,
+      "mean_carbon_change_per_cell_mol_m3": -1.0248859592600283e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.0075692739130482035,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007571106699523065,
+          "mean_oxygen_mol_m3": 0.006373186083022398,
+          "mu_mean_per_s": 0.00022286890950833316,
+          "n_total": 63,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007557466072015649,
+          "mean_oxygen_mol_m3": 0.006272195315571816,
+          "mu_mean_per_s": 0.00021878809000943465,
+          "n_total": 232,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007523688424802258,
+          "mean_oxygen_mol_m3": 0.00609014087261722,
+          "mu_mean_per_s": 0.00021081090009788386,
+          "n_total": 543,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0074959945669611115,
+          "mean_oxygen_mol_m3": 0.0059752911431381435,
+          "mu_mean_per_s": 0.00020620082462694022,
+          "n_total": 755,
+          "time_h": 6.7833
+        }
+      ]
+    },
+    "SS30F10_VSINK4X__Crypt__anoxic__s4p0": {
+      "final_mean_carbon_mol_m3": 0.0074967166482680925,
+      "final_mu_mean_per_s": 0.00012311628992311217,
+      "final_n_total": 358,
+      "final_time_h": 9.5167,
+      "mean_carbon_change_per_cell_mol_m3": -2.2816749930852526e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.0075692739130482035,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007541854556386945,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0001384123637461084,
+          "n_total": 39,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0075382047876192265,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0001290256759710173,
+          "n_total": 87,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007526249557359634,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012361881295834318,
+          "n_total": 134,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007508488039324217,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0001187133053809256,
+          "n_total": 262,
+          "time_h": 8.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0074967166482680925,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012311628992311217,
+          "n_total": 358,
+          "time_h": 9.5167
+        }
+      ]
+    },
+    "SS30F10_VSINK4X__ExposedProximal__healthy_dtn__s1p0": {
+      "final_mean_carbon_mol_m3": 0.00429905012955877,
+      "final_mu_mean_per_s": 0.00015257772499843917,
+      "final_n_total": 98,
+      "final_time_h": 4.15,
+      "mean_carbon_change_per_cell_mol_m3": -1.2085342593823816e-05,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.005000000000000552,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004301115649814258,
+          "mean_oxygen_mol_m3": 0.003930175735604913,
+          "mu_mean_per_s": 0.00015276230295555233,
+          "n_total": 45,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0042986346762448596,
+          "mean_oxygen_mol_m3": 0.003911748190822653,
+          "mu_mean_per_s": 0.0001522644002620407,
+          "n_total": 104,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.00429905012955877,
+          "mean_oxygen_mol_m3": 0.003913523891704927,
+          "mu_mean_per_s": 0.00015257772499843917,
+          "n_total": 98,
+          "time_h": 4.15
+        }
+      ]
+    },
+    "SS30_F10__Crypt__anoxic__s4p0": {
+      "final_mean_carbon_mol_m3": 0.006859494577653161,
+      "final_mu_mean_per_s": 0.0001219516340998268,
+      "final_n_total": 5407,
+      "final_time_h": 23.0333,
+      "mean_carbon_change_per_cell_mol_m3": -1.322488048062311e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.0075692739130482035,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007616459468742372,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00013230697767631464,
+          "n_total": 26,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007613539656290905,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012721651787747678,
+          "n_total": 51,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007603764091072633,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0001226932006529053,
+          "n_total": 91,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007587778623618335,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012272901011439939,
+          "n_total": 211,
+          "time_h": 8.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007566381753187219,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012004180740680542,
+          "n_total": 306,
+          "time_h": 10.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007541863767583422,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012232566384999687,
+          "n_total": 513,
+          "time_h": 12.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0075044880870307855,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012091436092119288,
+          "n_total": 747,
+          "time_h": 14.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.00744585037266838,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012029714725103407,
+          "n_total": 1033,
+          "time_h": 16.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007374390848630075,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012301673542753508,
+          "n_total": 1695,
+          "time_h": 18.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007248169590141347,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012423192401244236,
+          "n_total": 2328,
+          "time_h": 20.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007035944393607417,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.00012486190882425482,
+          "n_total": 4515,
+          "time_h": 22.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.006859494577653161,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0001219516340998268,
+          "n_total": 5407,
+          "time_h": 23.0333
+        }
+      ]
+    },
+    "SS30_F10__Crypt__healthy_dtn__s4p0": {
+      "final_mean_carbon_mol_m3": 0.006682062339572766,
+      "final_mu_mean_per_s": 0.00018241758789977887,
+      "final_n_total": 9069,
+      "final_time_h": 12.6667,
+      "mean_carbon_change_per_cell_mol_m3": -9.826244030074625e-08,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.0075692739130482035,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007615375601297437,
+          "mean_oxygen_mol_m3": 0.006372741266941023,
+          "mu_mean_per_s": 0.00021119691576057504,
+          "n_total": 66,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007603277072062563,
+          "mean_oxygen_mol_m3": 0.006268938224827787,
+          "mu_mean_per_s": 0.000217677365627974,
+          "n_total": 236,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007563281071992846,
+          "mean_oxygen_mol_m3": 0.006084433802541997,
+          "mu_mean_per_s": 0.00020663384618867307,
+          "n_total": 558,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007482889691346707,
+          "mean_oxygen_mol_m3": 0.00567394579619173,
+          "mu_mean_per_s": 0.00020218072165220795,
+          "n_total": 1325,
+          "time_h": 8.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.007332100739111812,
+          "mean_oxygen_mol_m3": 0.004854399601710155,
+          "mu_mean_per_s": 0.00020738166331319007,
+          "n_total": 2965,
+          "time_h": 10.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.006905259409719338,
+          "mean_oxygen_mol_m3": 0.0035654861702512372,
+          "mu_mean_per_s": 0.00019570977870064958,
+          "n_total": 6717,
+          "time_h": 12.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.006682062339572766,
+          "mean_oxygen_mol_m3": 0.0030685676632940836,
+          "mu_mean_per_s": 0.00018241758789977887,
+          "n_total": 9069,
+          "time_h": 12.6667
+        }
+      ]
+    },
+    "SS30_F10__ExposedDistal__healthy_dtn__s4p0": {
+      "final_mean_carbon_mol_m3": 0.019223272170593,
+      "final_mu_mean_per_s": 0.0002462791480238173,
+      "final_n_total": 1004,
+      "final_time_h": 6.3,
+      "mean_carbon_change_per_cell_mol_m3": -8.057342628726202e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.020000000000002207,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.019444030906945995,
+          "mean_oxygen_mol_m3": 0.003919558619116655,
+          "mu_mean_per_s": 0.0002540049561708792,
+          "n_total": 57,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.01941520366899673,
+          "mean_oxygen_mol_m3": 0.0038428753147606463,
+          "mu_mean_per_s": 0.0002510350116948452,
+          "n_total": 247,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.019267629795092497,
+          "mean_oxygen_mol_m3": 0.0037228386839934804,
+          "mu_mean_per_s": 0.0002482461487389108,
+          "n_total": 549,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.019223272170593,
+          "mean_oxygen_mol_m3": 0.0035617302055178917,
+          "mu_mean_per_s": 0.0002462791480238173,
+          "n_total": 1004,
+          "time_h": 6.3
+        }
+      ]
+    },
+    "SS30_F10__ExposedProximal__healthy_dtn__s1p0": {
+      "final_mean_carbon_mol_m3": 0.004048810759721077,
+      "final_mu_mean_per_s": 0.00013090176999486903,
+      "final_n_total": 3355,
+      "final_time_h": 15.95,
+      "mean_carbon_change_per_cell_mol_m3": -2.869349141114555e-07,
+      "points": [
+        {
+          "mean_carbon_mol_m3": 0.005000000000000552,
+          "mean_oxygen_mol_m3": 0.0,
+          "mu_mean_per_s": 0.0005000000000000003,
+          "n_total": 40,
+          "time_h": 0.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004491778622918862,
+          "mean_oxygen_mol_m3": 0.003934973170126742,
+          "mu_mean_per_s": 0.00015519104621237965,
+          "n_total": 29,
+          "time_h": 2.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.0044867493752947345,
+          "mean_oxygen_mol_m3": 0.003917346812430387,
+          "mu_mean_per_s": 0.0001523883409061712,
+          "n_total": 87,
+          "time_h": 4.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004481594090208549,
+          "mean_oxygen_mol_m3": 0.003912414611657614,
+          "mu_mean_per_s": 0.00015240105380143898,
+          "n_total": 103,
+          "time_h": 6.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004457270517419681,
+          "mean_oxygen_mol_m3": 0.0038555023057619355,
+          "mu_mean_per_s": 0.0001502153102022678,
+          "n_total": 290,
+          "time_h": 8.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004417585397074752,
+          "mean_oxygen_mol_m3": 0.0038122481994967935,
+          "mu_mean_per_s": 0.0001465758500218344,
+          "n_total": 448,
+          "time_h": 10.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004328636331936059,
+          "mean_oxygen_mol_m3": 0.0036501190028432116,
+          "mu_mean_per_s": 0.00014391511570154846,
+          "n_total": 1071,
+          "time_h": 12.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004211112639747508,
+          "mean_oxygen_mol_m3": 0.0034810940901660297,
+          "mu_mean_per_s": 0.0001345520685574096,
+          "n_total": 1859,
+          "time_h": 14.0
+        },
+        {
+          "mean_carbon_mol_m3": 0.004048810759721077,
+          "mean_oxygen_mol_m3": 0.0031850199132990504,
+          "mu_mean_per_s": 0.00013090176999486903,
+          "n_total": 3355,
+          "time_h": 15.95
+        }
+      ]
+    }
+  },
+  "source": "uncommitted local exact-image HDF5 summaries distilled to JSON before deletion/VM loss"
+}
