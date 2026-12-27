@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -41,6 +42,7 @@ def _collection(*, downloaded: bool = True) -> dict:
     }
     if downloaded:
         record["scientific_integrity"] = {"failures": []}
+        record["output_h5_sha256"] = hashlib.sha256(b"h5").hexdigest()
     return {
         "schema": "cycle8_batch_collection.v1",
         "launch_id": "test",
@@ -67,3 +69,14 @@ def test_build_arms_index_rejects_status_only_collection(tmp_path: Path):
 
     with pytest.raises(ValueError, match="not downloaded and validated"):
         build_arms_index(collection, manifest, collection_dir=tmp_path)
+
+def test_build_arms_index_rejects_mismatched_restored_h5(tmp_path: Path):
+    collection_dir = tmp_path / "f4a_collection"
+    restored = collection_dir / "h5" / "f4a" / "000.h5"
+    restored.parent.mkdir(parents=True)
+    restored.write_bytes(b"wrong launch output")
+    collection = _collection()
+    manifest = _manifest()
+
+    with pytest.raises(ValueError, match="SHA-256 does not match"):
+        build_arms_index(collection, manifest, collection_dir=collection_dir)

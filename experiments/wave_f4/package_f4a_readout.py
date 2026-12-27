@@ -21,6 +21,7 @@ PYTHON_DIR = REPO_ROOT / "python"
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
+from gut_ibm_tools.experiment_packaging import sha256_file
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 _METADATA_LIFT_KEYS = ("comparator_candidate_id", "cole1_pI", "cole1_burst_size")
@@ -57,11 +58,21 @@ def _resolve_record_h5_path(record: dict[str, Any], collection_dir: Path, *, arm
         / f"{index:03d}.h5"
     )
     try:
-        return str(validate_input_path(candidate))
+        validated = validate_input_path(candidate)
     except ValueError as exc:
         raise FileNotFoundError(
             f"{arm_id}: validated HDF5 output not found beside the collection"
         ) from exc
+
+    expected_sha256 = record.get("output_h5_sha256")
+    if not isinstance(expected_sha256, str) or len(expected_sha256) != 64:
+        raise ValueError(f"{arm_id}: collection record has no valid output_h5_sha256")
+    actual_sha256 = sha256_file(validated)
+    if actual_sha256 != expected_sha256.lower():
+        raise ValueError(
+            f"{arm_id}: restored HDF5 SHA-256 does not match the validated collection record"
+        )
+    return str(validated)
 
 
 def build_arms_index(
