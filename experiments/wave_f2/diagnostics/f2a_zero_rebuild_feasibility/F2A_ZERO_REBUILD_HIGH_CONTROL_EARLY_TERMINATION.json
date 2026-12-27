@@ -1,0 +1,29 @@
+{
+  "candidate": "SS30_F10",
+  "image": "release-v2.0.0-5cef4d36",
+  "observations": [
+    {
+      "cell": "Crypt/anoxic/s4.0",
+      "global_agents": 4515,
+      "mu_avg_per_s": 0.000125,
+      "step": 1320,
+      "time_s": 79200
+    },
+    {
+      "cell": "Crypt/healthy_dtn/s4.0",
+      "global_agents": 6717,
+      "mu_avg_per_s": 0.000196,
+      "step": 720,
+      "time_s": 43200
+    },
+    {
+      "cell": "ExposedProximal/healthy_dtn/s1.0",
+      "global_agents": 2238,
+      "mu_avg_per_s": 0.000133,
+      "step": 900,
+      "time_s": 54000
+    }
+  ],
+  "reason": "local runaway-growth witness controls were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative controls, not substitute stationary-K measurements",
+  "schema": "f2a_zero_rebuild_high_control_early_termination.v1"
+}
