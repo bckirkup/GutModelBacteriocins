@@ -1,0 +1,54 @@
+{
+  "candidate": null,
+  "cell_count": 1,
+  "elapsed_wall_s": 24.37,
+  "experiment": "screen",
+  "image": {
+    "exact_digest_present": true,
+    "expected_digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "repo_digests": [
+      "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+    ]
+  },
+  "results": [
+    {
+      "arm_id": "M0_mandatory_only",
+      "b_peak_cells": 40,
+      "candidate_label": "Mandatory PR #632 baseline only",
+      "candidate_validity": "valid_candidate",
+      "cell_id": "screen__M0_mandatory_only__Crypt__anoxic__s0p25__seed20262001__f40__24h",
+      "cumulative_immigrations": 0,
+      "final_n": 1,
+      "founders": 40,
+      "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+      "horizon_s": 86400.0,
+      "immigration_rate": null,
+      "initial_n": 40,
+      "k_micro_cells": null,
+      "k_micro_per_mm2": null,
+      "mu_avg": 9.089460056409534e-06,
+      "mu_gross_per_s": null,
+      "oxygen_regime": "anoxic",
+      "returncode": 0,
+      "reused": false,
+      "seed": 20262001,
+      "shed_rate_per_s": null,
+      "stationary_positive": false,
+      "step1_n": 32,
+      "stratum": "Crypt",
+      "supply_mult": 0.25,
+      "terminal_window_log_slope_per_h": null,
+      "terminal_window_rel_drift": null,
+      "termination_cause": "population_stop",
+      "termination_step": 715,
+      "termination_time_s": 42900.0,
+      "total_death": 0,
+      "total_divisions": 1,
+      "total_washout": 40,
+      "wall_time_s": 24.025
+    }
+  ],
+  "schema": "f2a_zero_rebuild_feasibility_results.v1",
+  "terminal_window_start_s": 64800.0
+}
