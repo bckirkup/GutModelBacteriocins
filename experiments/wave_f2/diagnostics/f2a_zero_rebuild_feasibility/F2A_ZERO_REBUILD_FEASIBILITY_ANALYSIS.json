@@ -1,0 +1,1468 @@
+{
+  "decision": "NO_GO_ZERO_REBUILD",
+  "invariant_verdicts": {
+    "cpp_loader_grid_compatibility": "PASS as a schema contract only: exact required arrays are present and fail-closed; this does not rescue feasibility.",
+    "f2b_live_inherit_consistency": "FAIL for acid- or immigration-dependent routes; mechanically consistent confinement routes fail the physical gates.",
+    "inv_a2_exposed_ge_crypt": "FAIL for the strongest low-knot survivor SS30_F10 at anoxic/s0.25 (ExposedDistal 293.60 < Crypt 339.55 cells/mm2).",
+    "population_stop_zero_percent": "FAIL across candidate families; no valid uniform candidate demonstrated.",
+    "stationary_positive_k_micro": "FAIL at high/mid supply due sustained positive growth/runaway; low-knot passes are isolated and do not generalize."
+  },
+  "minimum_alternative": "No schema-only alternative exists because the measured Layer-1 dynamics do not provide stationary positive endogenous K values across the mandated grid. Minimum C++ remediation requires both (1) a physically validated epithelial/mucus retention or adhesion mechanism shared with F2b and (2) an explicit local crowding/space-dependent division or mortality feedback (or an equivalently validated strong nutrient-feedback mechanism) that produces stable K below packing while preserving low-knot survival, followed by recalibration on the exact five-knot/four-midpoint schema.",
+  "packing_warning_threshold_per_mm2": 65000.0,
+  "payloads": {
+    "F2A_ZERO_REBUILD_WITNESS_HIGH_SS30.raw": {
+      "cell_count": 8
+    },
+    "F2A_ZERO_REBUILD_WITNESS_LOW.raw": {
+      "cell_count": 14
+    },
+    "F2A_ZERO_REBUILD_WITNESS_LOW_EXPOSED_SURFACE_FIRST_PASS.raw": {
+      "cell_count": 6
+    },
+    "F2A_ZERO_REBUILD_WITNESS_LOW_EXTENDED.raw": {
+      "cell_count": 7
+    },
+    "F2A_ZERO_REBUILD_WITNESS_MD.raw": {
+      "cell_count": 6
+    },
+    "F2A_ZERO_REBUILD_WITNESS_SS30_ACC19.raw": {
+      "cell_count": 6
+    },
+    "F2A_ZERO_REBUILD_WITNESS_SS30_AI.raw": {
+      "cell_count": 6
+    },
+    "F2A_ZERO_REBUILD_WITNESS_VSINK.raw": {
+      "cell_count": 12
+    },
+    "screen": {
+      "cell_count": 62
+    }
+  },
+  "schema": "f2a_zero_rebuild_feasibility_analysis.v1",
+  "screen_summary": {
+    "ACC20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Agent-density VBF carbon coupling 1e-20 mol/s/agent",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "M0_mandatory_only": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Mandatory PR #632 baseline only",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "MD_DEFAULT": {
+      "cell_count": 6,
+      "failure_counts": {
+        "population_stop": 1,
+        "startup_or_output_error": 4,
+        "subcritical_final_population": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 22.093023255813954,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 22.093023255813954,
+            "exposed_k_micro_per_mm2": 41.70514004309018,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "pass",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 7,
+        "violation_count": 0
+      },
+      "label": "Dynamic mucin drag with default carbon-conserving liberation",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "RT2H": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Radial turnover 7200 s (documented 1-2 h upper edge)",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_boundary"
+    },
+    "SS10F30_ACC20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=10 um floor=0.30 + density coupling 1e-20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS10F30_RT2H": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=10 um floor=0.30 + radial turnover 7200 s",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_boundary"
+    },
+    "SS10_F10": {
+      "cell_count": 2,
+      "failure_counts": {
+        "positive_terminal_growth": 1,
+        "subcritical_final_population": 1
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 121.39119729147431,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 121.39119729147431,
+            "exposed_k_micro_per_mm2": 161.49584487534625,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "pass",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 1,
+        "violation_count": 0
+      },
+      "label": "Strong surface sensing depth=10 um floor=0.10",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_strength_bound"
+    },
+    "SS10_F20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "positive_terminal_growth": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 52.385349338257925,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 52.385349338257925,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Intermediate surface sensing depth=10 um floor=0.20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_strength_bound"
+    },
+    "SS10_F25": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=10 um floor=0.25",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "SS10_F30": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=10 um floor=0.30",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "SS10_F35": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 22.18239745121466,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 22.18239745121466,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=10 um floor=0.35",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "SS15F10_ACC19": {
+      "cell_count": 1,
+      "failure_counts": {
+        "subcritical_terminal_window_mean": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-19",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS15F10_ACC20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "subcritical_terminal_window_mean": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS15F10_ACC21": {
+      "cell_count": 1,
+      "failure_counts": {
+        "subcritical_terminal_window_mean": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Strong surface sensing depth=15 um floor=0.10 + density coupling 1e-21",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS15F25_ACC20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 22.17948717948718,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 22.17948717948718,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=15 um floor=0.25 + density coupling 1e-20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS15_F10": {
+      "cell_count": 2,
+      "failure_counts": {
+        "subcritical_final_population": 1,
+        "subcritical_terminal_window_mean": 1
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 221.76054170514007,
+            "exposed_k_micro_per_mm2": 121.79132040627886,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "violation",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 1,
+        "violation_count": 1
+      },
+      "label": "Strong surface sensing depth=15 um floor=0.10",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_strength_bound"
+    },
+    "SS15_F20": {
+      "cell_count": 1,
+      "failure_counts": {
+        "negative_terminal_decay": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 99.07663896583566,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 99.07663896583566,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Intermediate surface sensing depth=15 um floor=0.20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_strength_bound"
+    },
+    "SS15_F25": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 22.17948717948718,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 22.17948717948718,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=15 um floor=0.25",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "SS15_F35": {
+      "cell_count": 1,
+      "failure_counts": {
+        "population_stop": 1
+      },
+      "horizon_reached_count": 0,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 85.75015693659762,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 85.75015693659762,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Surface sensing depth=15 um floor=0.35",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 1,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate"
+    },
+    "SS30F10_ACC19": {
+      "cell_count": 6,
+      "failure_counts": {
+        "pass": 2,
+        "startup_or_output_error": 4
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": 293.59803016312713,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "violation",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 7,
+        "violation_count": 1
+      },
+      "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-19",
+      "packing_warning_count": 0,
+      "passing_cell_count": 2,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 2,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS30F10_ACC20": {
+      "cell_count": 5,
+      "failure_counts": {
+        "pass": 1,
+        "startup_or_output_error": 4
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 8,
+        "violation_count": 0
+      },
+      "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-20",
+      "packing_warning_count": 0,
+      "passing_cell_count": 1,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 1,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS30F10_AI": {
+      "cell_count": 6,
+      "failure_counts": {
+        "startup_or_output_error": 5,
+        "subcritical_final_population": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 148.53801169590645,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 148.53801169590645,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 8,
+        "violation_count": 0
+      },
+      "label": "Deep surface sensing depth=30 um floor=0.10 + pinned acid inhibition",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_density_brake"
+    },
+    "SS30F10_VSINK2X": {
+      "cell_count": 6,
+      "failure_counts": {
+        "invalid_candidate_physics": 2,
+        "startup_or_output_error": 4
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 359.71068020929516,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 359.71068020929516,
+            "exposed_k_micro_per_mm2": 328.1317328408741,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "violation",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 7,
+        "violation_count": 1
+      },
+      "label": "Deep surface sensing + 2x VBF carbon sink sensitivity",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 2,
+      "validity": "sensitivity_probe_not_locked_physics"
+    },
+    "SS30F10_VSINK4X": {
+      "cell_count": 6,
+      "failure_counts": {
+        "invalid_candidate_physics": 1,
+        "positive_terminal_growth": 1,
+        "startup_or_output_error": 4
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 358.97199138196373,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 358.97199138196373,
+            "exposed_k_micro_per_mm2": 433.394890735611,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "pass",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 7,
+        "violation_count": 0
+      },
+      "label": "Deep surface sensing + 4x VBF carbon sink sensitivity",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 1,
+      "validity": "sensitivity_probe_not_locked_physics"
+    },
+    "SS30_F10": {
+      "cell_count": 6,
+      "failure_counts": {
+        "pass": 2,
+        "startup_or_output_error": 4
+      },
+      "horizon_reached_count": 2,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 339.55063096337335,
+            "exposed_k_micro_per_mm2": 293.59803016312713,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "violation",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 1.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 4.0
+          },
+          {
+            "crypt_k_micro_per_mm2": null,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "tissue_robin_healthy_dtn",
+            "seed": 20262001,
+            "status": "unevaluable_no_stationary_k",
+            "supply_mult": 4.0
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 7,
+        "violation_count": 1
+      },
+      "label": "Deep surface sensing depth=30 um floor=0.10 bound",
+      "packing_warning_count": 0,
+      "passing_cell_count": 2,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 2,
+      "validity": "valid_candidate_strength_bound"
+    },
+    "SS30_F30": {
+      "cell_count": 1,
+      "failure_counts": {
+        "subcritical_final_population": 1
+      },
+      "horizon_reached_count": 1,
+      "inv_a2": {
+        "comparisons": [
+          {
+            "crypt_k_micro_per_mm2": 42.536164973838105,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedProximal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          },
+          {
+            "crypt_k_micro_per_mm2": 42.536164973838105,
+            "exposed_k_micro_per_mm2": null,
+            "exposed_stratum": "ExposedDistal",
+            "oxygen_regime": "anoxic",
+            "seed": 20262001,
+            "status": "missing_cell",
+            "supply_mult": 0.25
+          }
+        ],
+        "passes": false,
+        "unevaluable_count": 2,
+        "violation_count": 0
+      },
+      "label": "Deep surface sensing depth=30 um floor=0.30 probe",
+      "packing_warning_count": 0,
+      "passing_cell_count": 0,
+      "population_stop_count": 0,
+      "screen_pass": false,
+      "stationary_count": 0,
+      "validity": "valid_candidate_strength_bound"
+    }
+  },
+  "static_cpp_audits": {
+    "adhesion_is_pairwise_not_surface_anchor": true,
+    "f2b_live_config_copies_top_level": true,
+    "f2b_live_disables_immigration": true,
+    "loader_exact_arrays_present": true,
+    "loader_midpoint_knots": [
+      0.35,
+      0.71,
+      1.41,
+      2.83
+    ],
+    "loader_supply_knots": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "mucin_drag_requires_mucin_species": true,
+    "mucin_enabled_forces_dynamic_mucin": true
+  }
+}
