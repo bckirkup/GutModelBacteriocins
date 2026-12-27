@@ -1,6 +1,6 @@
 # Wave F2a Zero-AWS Exact-Image Physics Ablation & Remediation Protocol
 
-- **Generated (UTC):** `2026-12-27T01:19:11Z`
+- **Generated (UTC):** `2026-12-27T01:26:41Z`
 - **Archival image:** `994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f` (binary `git_sha`: `5cef4d3617f26aee4b050fcdf96b39324a9a55b6`, zero C++ rebuilds)
 - **AWS spend:** `$0.00` (local Docker exact-image diagnostic only; zero AWS Batch jobs; zero production F2a edits)
 - **Seed / Horizon / Terminal window:** `20262001` / `86400 s (24 h)` / `[64800, 86400] s (final 6 h)`
@@ -14,12 +14,12 @@
 
 | Arm | Pop-Stop | Positive (`final_n>=20`) | Stationary (`|dlnN/dt|<=0.05/h`) | `INV-A2` (`Exp>=Crypt`) | `anoxic > healthy_dtn` `mu` Inversions |
 | --- | ---: | ---: | ---: | --- | ---: |
-| `A0_baseline_zgrad_fix` | 11/27 (40.7%) | 14/27 | 3/27 | PASS (9/9) | 4 |
-| `A3a_crypt_zgrad_false` | 8/27 (29.6%) | 16/27 | 3/27 | FAIL (4/11 viol) | 6 |
-| `A3b_carbon_scale_4x` | 0/9 (0.0%) | 9/9 | 0/9 | FAIL (6/6 viol) | 3 |
-| `A4_switch_off_parity` | 8/27 (29.6%) | 17/27 | 6/27 | FAIL (1/11 viol) | 2 |
-| `A5_anoxic_switch_parity` | 13/27 (48.1%) | 13/27 | 3/27 | PASS (7/7) | 0 |
-| `A6_combined_motility_off_a5` | 1/9 (11.1%) | 4/9 | 2/9 | PASS (6/6) | 0 |
+| `A0_baseline_zgrad_fix` | 11/27 (40.7%) | 14/27 | 3/27 | PASS (9/9) | 4/4 |
+| `A3a_crypt_zgrad_false` | 8/27 (29.6%) | 16/27 | 3/27 | FAIL (4/11 viol) | 6/6 |
+| `A3b_carbon_scale_4x` | 0/9 (0.0%) | 9/9 | 0/9 | FAIL (6/6 viol) | 3/3 |
+| `A4_switch_off_parity` | 8/27 (29.6%) | 17/27 | 6/27 | FAIL (1/11 viol) | 2/5 |
+| `A5_anoxic_switch_parity` | 13/27 (48.1%) | 13/27 | 3/27 | PASS (7/7) | 0/3 |
+| `A6_combined_motility_off_a5` | 1/9 (11.1%) | 4/9 | 2/9 | PASS (6/6) | 0/3 |
 
 ## 3. Per-Arm 24 h Cell Readouts
 
@@ -143,7 +143,7 @@
 
 ### Mandatory Fixes (Measured)
 - 1. Startup fix (verified 40/40): set carbon_z_gradient=false ONLY on lumen_top_carbon_robin=true strata (ExposedProximal, ExposedDistal); keep carbon_z_gradient=true on Crypt (turning it off on Crypt causes 11x-13.6x INV-A2 violations).
-- 2. Oxygen-parity fix (verified 9/9, 0 inversions, F2b-consistent): apply A5_anoxic_switch_parity (oxygen.enabled=true, epithelial_conc=0, luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, q_consumption=0, q_maintenance=0, vbf_sink=0) to the anoxic F2a sub-wave while keeping Stage-0 DtN presets untouched on healthy/antibiotic/inflamed.
+- 2. Oxygen-parity fix (9/9 anoxic cells run; 0/3 comparable anoxic-vs-healthy_dtn mu_gross inversions, 6 pairs uncomparable due to population_stop; F2b-consistent): apply A5_anoxic_switch_parity (oxygen.enabled=true, epithelial_conc=0, luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, q_consumption=0, q_maintenance=0, vbf_sink=0) to the anoxic F2a sub-wave while keeping Stage-0 DtN presets untouched on healthy/antibiotic/inflamed.
 
 ### Rejected Interventions (Measured)
 - motility.enabled=false: collapses ExposedProximal and ExposedDistal into bit-for-bit identical strata (destroying inner_penetration), still hits population_stop on Crypt/anoxic(A5)/s0p25, and causes runaway packing (>15k agents) at s=4.0.

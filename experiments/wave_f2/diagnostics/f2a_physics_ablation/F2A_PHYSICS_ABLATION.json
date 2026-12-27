@@ -1886,6 +1886,7 @@
         }
       ],
       "anoxic_gt_healthy_mu_inversions_count": 4,
+      "anoxic_vs_healthy_pairs_checked": 4,
       "arm_id": "A0_baseline_zgrad_fix",
       "description": "Unmodified F2a physics except carbon_z_gradient=false on ExposedProximal/ExposedDistal to unblock C++ startup.",
       "inv_a2_pairs_checked": 9,
@@ -1940,6 +1941,7 @@
         }
       ],
       "anoxic_gt_healthy_mu_inversions_count": 6,
+      "anoxic_vs_healthy_pairs_checked": 6,
       "arm_id": "A3a_crypt_zgrad_false",
       "description": "A0 + carbon_z_gradient=false on Crypt across anoxic and healthy_dtn at s in {0.25, 1.0} to test flat carbon BC parity and INV-A2.",
       "inv_a2_pairs_checked": 11,
@@ -2005,6 +2007,7 @@
         }
       ],
       "anoxic_gt_healthy_mu_inversions_count": 3,
+      "anoxic_vs_healthy_pairs_checked": 3,
       "arm_id": "A3b_carbon_scale_4x",
       "description": "A0 + carbon_z_gradient=false + base carbon scaled 4x (20.0e-3 mol/m^3 at s=1.0, so s=0.25 sits at Km_carbon=5.0e-3).",
       "inv_a2_pairs_checked": 6,
@@ -2078,6 +2081,7 @@
         }
       ],
       "anoxic_gt_healthy_mu_inversions_count": 2,
+      "anoxic_vs_healthy_pairs_checked": 5,
       "arm_id": "A4_switch_off_parity",
       "description": "A0 + oxygen.metabolic_switch_enabled=false on healthy_dtn so anoxic=1.0x baseline and O2 provides aerobic Monod boost.",
       "inv_a2_pairs_checked": 11,
@@ -2103,6 +2107,7 @@
     {
       "anoxic_gt_healthy_mu_inversions": [],
       "anoxic_gt_healthy_mu_inversions_count": 0,
+      "anoxic_vs_healthy_pairs_checked": 3,
       "arm_id": "A5_anoxic_switch_parity",
       "description": "A0 + oxygen.enabled=true, epithelial_conc=0, luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, zero O2 sinks on anoxic.",
       "inv_a2_pairs_checked": 7,
@@ -2120,6 +2125,7 @@
     {
       "anoxic_gt_healthy_mu_inversions": [],
       "anoxic_gt_healthy_mu_inversions_count": 0,
+      "anoxic_vs_healthy_pairs_checked": 3,
       "arm_id": "A6_combined_motility_off_a5",
       "description": "A0 + motility.enabled=false across all strata + A5 anoxic switch parity at sub-critical s=0.25 (healthy/inflamed DtN cells equal OFAT motility.enabled=false).",
       "inv_a2_pairs_checked": 6,
@@ -2154,7 +2160,7 @@
     "f2b_independent_of_patch_table_v2": true,
     "f2c_gated_on_f2a": true
   },
-  "generated_utc": "2026-12-27T01:19:11Z",
+  "generated_utc": "2026-12-27T01:26:41Z",
   "horizon_s": 86400.0,
   "image": {
     "exact_digest_present": true,
@@ -2388,7 +2394,7 @@
     ],
     "mandatory_fixes": [
       "1. Startup fix (verified 40/40): set carbon_z_gradient=false ONLY on lumen_top_carbon_robin=true strata (ExposedProximal, ExposedDistal); keep carbon_z_gradient=true on Crypt (turning it off on Crypt causes 11x-13.6x INV-A2 violations).",
-      "2. Oxygen-parity fix (verified 9/9, 0 inversions, F2b-consistent): apply A5_anoxic_switch_parity (oxygen.enabled=true, epithelial_conc=0, luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, q_consumption=0, q_maintenance=0, vbf_sink=0) to the anoxic F2a sub-wave while keeping Stage-0 DtN presets untouched on healthy/antibiotic/inflamed."
+      "2. Oxygen-parity fix (9/9 anoxic cells run; 0/3 comparable anoxic-vs-healthy_dtn mu_gross inversions, 6 pairs uncomparable due to population_stop; F2b-consistent): apply A5_anoxic_switch_parity (oxygen.enabled=true, epithelial_conc=0, luminal_boundary_conc=0, z_gradient=false, metabolic_switch_enabled=true, q_consumption=0, q_maintenance=0, vbf_sink=0) to the anoxic F2a sub-wave while keeping Stage-0 DtN presets untouched on healthy/antibiotic/inflamed."
     ],
     "recommended_next_decision": "Approve Option 1 before editing production F2a configs or spending AWS budget: (a) adopt carbon_z_gradient=false on Exposed strata only + A5 anoxic switch parity, (b) run a bounded local canary of shallow epithelial surface sensing (depth=10-15 um, floor=0.25-0.35, default swim_speed=7.76 um/s, shared with F2b) combined with raising the PatchTableV2 primary supply-knot floor above the sub-critical s=0.25 Crypt washout regime (e.g. s in {0.5, 1.0, 2.0, 4.0}), and (c) in parallel, F2b may proceed independently under the PR #628 wrapper without waiting on locked PatchTableV2 (while F2c stays gated on F2a).",
     "rejected_interventions": [
@@ -2428,7 +2434,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.191,
+        "wall_time_s": 2.015,
         "zgrad_fixed": false
       },
       {
@@ -2486,7 +2492,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.114,
+        "wall_time_s": 1.988,
         "zgrad_fixed": false
       },
       {
@@ -2544,7 +2550,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.949,
+        "wall_time_s": 1.93,
         "zgrad_fixed": false
       },
       {
@@ -2602,7 +2608,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.893,
+        "wall_time_s": 1.916,
         "zgrad_fixed": false
       },
       {
@@ -2660,7 +2666,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.873,
+        "wall_time_s": 2.033,
         "zgrad_fixed": false
       },
       {
@@ -2718,7 +2724,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.908,
+        "wall_time_s": 1.96,
         "zgrad_fixed": false
       },
       {
@@ -2776,7 +2782,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.872,
+        "wall_time_s": 2.088,
         "zgrad_fixed": false
       },
       {
@@ -2834,7 +2840,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.861,
+        "wall_time_s": 2.092,
         "zgrad_fixed": false
       },
       {
@@ -2892,7 +2898,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.981,
+        "wall_time_s": 1.941,
         "zgrad_fixed": false
       },
       {
@@ -2950,7 +2956,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.974,
+        "wall_time_s": 2.013,
         "zgrad_fixed": false
       },
       {
@@ -3008,7 +3014,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.963,
+        "wall_time_s": 1.875,
         "zgrad_fixed": false
       },
       {
@@ -3066,7 +3072,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.006,
+        "wall_time_s": 2.018,
         "zgrad_fixed": false
       },
       {
@@ -3124,7 +3130,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.075,
+        "wall_time_s": 1.792,
         "zgrad_fixed": false
       },
       {
@@ -3182,7 +3188,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.017,
+        "wall_time_s": 1.871,
         "zgrad_fixed": false
       },
       {
@@ -3240,7 +3246,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.954,
+        "wall_time_s": 1.815,
         "zgrad_fixed": false
       },
       {
@@ -3298,7 +3304,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.937,
+        "wall_time_s": 1.856,
         "zgrad_fixed": false
       },
       {
@@ -3356,7 +3362,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.056,
+        "wall_time_s": 1.812,
         "zgrad_fixed": false
       },
       {
@@ -3414,7 +3420,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.017,
+        "wall_time_s": 1.821,
         "zgrad_fixed": false
       },
       {
@@ -3472,7 +3478,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.944,
+        "wall_time_s": 1.829,
         "zgrad_fixed": false
       },
       {
@@ -3530,7 +3536,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.028,
+        "wall_time_s": 1.704,
         "zgrad_fixed": false
       },
       {
@@ -3588,7 +3594,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.855,
+        "wall_time_s": 1.868,
         "zgrad_fixed": false
       },
       {
@@ -3646,7 +3652,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.962,
+        "wall_time_s": 1.802,
         "zgrad_fixed": false
       },
       {
@@ -3704,7 +3710,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.866,
+        "wall_time_s": 1.687,
         "zgrad_fixed": false
       },
       {
@@ -3762,7 +3768,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.852,
+        "wall_time_s": 1.777,
         "zgrad_fixed": false
       },
       {
@@ -3820,7 +3826,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.991,
+        "wall_time_s": 1.891,
         "zgrad_fixed": false
       },
       {
@@ -3878,7 +3884,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 2.08,
+        "wall_time_s": 1.851,
         "zgrad_fixed": false
       },
       {
@@ -3936,7 +3942,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.942,
+        "wall_time_s": 2.006,
         "zgrad_fixed": false
       },
       {
@@ -3994,7 +4000,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.971,
+        "wall_time_s": 2.027,
         "zgrad_fixed": false
       },
       {
@@ -4052,7 +4058,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.901,
+        "wall_time_s": 2.009,
         "zgrad_fixed": false
       },
       {
@@ -4110,7 +4116,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.986,
+        "wall_time_s": 1.963,
         "zgrad_fixed": false
       },
       {
@@ -4168,7 +4174,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.822,
+        "wall_time_s": 1.82,
         "zgrad_fixed": false
       },
       {
@@ -4226,7 +4232,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.844,
+        "wall_time_s": 1.816,
         "zgrad_fixed": false
       },
       {
@@ -4284,7 +4290,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.824,
+        "wall_time_s": 1.814,
         "zgrad_fixed": false
       },
       {
@@ -4342,7 +4348,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.827,
+        "wall_time_s": 1.805,
         "zgrad_fixed": false
       },
       {
@@ -4400,7 +4406,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.751,
+        "wall_time_s": 1.89,
         "zgrad_fixed": false
       },
       {
@@ -4458,7 +4464,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.784,
+        "wall_time_s": 1.884,
         "zgrad_fixed": false
       },
       {
@@ -4516,7 +4522,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.855,
+        "wall_time_s": 1.772,
         "zgrad_fixed": false
       },
       {
@@ -4574,7 +4580,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.879,
+        "wall_time_s": 1.79,
         "zgrad_fixed": false
       },
       {
@@ -4632,7 +4638,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.866,
+        "wall_time_s": 1.751,
         "zgrad_fixed": false
       },
       {
@@ -4690,7 +4696,7 @@
         "total_death": null,
         "total_divisions": null,
         "total_washout": null,
-        "wall_time_s": 1.839,
+        "wall_time_s": 1.729,
         "zgrad_fixed": false
       },
       {
