@@ -1,0 +1,362 @@
+{
+  "created_at_utc": "2026-12-27T18:25:29Z",
+  "launch_id": "20261227T165426Z",
+  "schema": "cycle8_batch_scan.v1",
+  "sub_waves": {
+    "F4b_interaction": {
+      "array_size": 20,
+      "child_count": 20,
+      "jobs": [
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 0,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:0",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 1,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:1",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 2,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:2",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 3,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:3",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 4,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:4",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 5,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:5",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 6,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:6",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 7,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:7",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 8,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:8",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 9,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:9",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 10,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:10",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 11,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:11",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 12,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:12",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 13,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:13",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 14,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:14",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 15,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:15",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 16,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:16",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 17,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:17",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 18,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:18",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 19,
+          "job_id": "57f3e69f-d047-4f61-b90b-03618ca80513:19",
+          "status": "RUNNABLE",
+          "status_reason": null
+        }
+      ],
+      "parent_job_id": "57f3e69f-d047-4f61-b90b-03618ca80513",
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 18,
+        "RUNNING": 2,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 0
+      }
+    },
+    "F4b_primary": {
+      "array_size": 20,
+      "child_count": 20,
+      "jobs": [
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 515001,
+          "index": 0,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:0",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 497212,
+          "index": 1,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:1",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 511802,
+          "index": 2,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:2",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 519062,
+          "index": 3,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:3",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 497627,
+          "index": 4,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:4",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 518200,
+          "index": 5,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:5",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 505351,
+          "index": 6,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:6",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 515650,
+          "index": 7,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:7",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 504121,
+          "index": 8,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:8",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 496689,
+          "index": 9,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:9",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 494719,
+          "index": 10,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:10",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 496125,
+          "index": 11,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:11",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 495217,
+          "index": 12,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:12",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 500145,
+          "index": 13,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:13",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 490037,
+          "index": 14,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:14",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 515710,
+          "index": 15,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:15",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 498038,
+          "index": 16,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:16",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 486417,
+          "index": 17,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:17",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 506075,
+          "index": 18,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:18",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        },
+        {
+          "attempt_count": 1,
+          "batch_run_ms": 496892,
+          "index": 19,
+          "job_id": "ef624193-3f92-4737-b2e5-96ffe304b357:19",
+          "status": "SUCCEEDED",
+          "status_reason": "Essential container in task exited"
+        }
+      ],
+      "parent_job_id": "ef624193-3f92-4737-b2e5-96ffe304b357",
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 20
+      }
+    }
+  },
+  "terminal_failure_count": 0,
+  "terminal_failures": [],
+  "wave": "f4"
+}
