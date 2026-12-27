@@ -1,0 +1,75 @@
+{
+  "schema": "wave_f2_pr636_l0_enabled_restart_v1",
+  "generated_utc": "2026-12-27T21:59:12Z",
+  "coefficients": {
+    "mucosal_retention.enabled": true,
+    "mucosal_retention.inward_velocity_m_per_s": 3e-08,
+    "mucosal_retention.depth_m": 3e-05,
+    "space_limited_growth.enabled": true,
+    "space_limited_growth.probe_radius_m": 3e-06,
+    "space_limited_growth.arrest_volume_fraction": 0.25
+  },
+  "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps",
+  "results": [
+    {
+      "comparison": "enabled_repeat_determinism",
+      "pass": true,
+      "reference_returncode": 0,
+      "candidate_returncode": 0,
+      "reference_digest": "e48ed9554a0b190a03f3ae861308852246a6f1bdc180be4b1afe860215dc7158",
+      "candidate_digest": "e48ed9554a0b190a03f3ae861308852246a6f1bdc180be4b1afe860215dc7158",
+      "digest_equal": true,
+      "reference_cpp_digest": "2d27f01372e1bb440cc9eb7708040a902e4e6b3cf1d82f902fb82d93e9ef3c82",
+      "candidate_cpp_digest": "2d27f01372e1bb440cc9eb7708040a902e4e6b3cf1d82f902fb82d93e9ef3c82",
+      "cpp_digest_equal": true,
+      "reference_wall_s": 50.46,
+      "candidate_wall_s": 52.216
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps_enabled",
+      "comparison": "enabled_continuous_vs_restart_split",
+      "expectation": "exact state equality outside documented non-checkpointed cumulative observability counters, plus exact additive counter continuity",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "eab9d0118d382d77a870777f6ba0d5491c427792bc2f9a83d6a01c53ec05958c",
+      "candidate_digest": "eab9d0118d382d77a870777f6ba0d5491c427792bc2f9a83d6a01c53ec05958c",
+      "digest_equal": true,
+      "baseline_cpp_digest": "63a7612c8b2e50a3aef4699366574f36bbd8a408c537b186d757d62fde0e928d",
+      "candidate_cpp_digest": "63a7612c8b2e50a3aef4699366574f36bbd8a408c537b186d757d62fde0e928d",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": null,
+      "restart_counter_continuity": {
+        "events/cumulative_outflow_dilution": true,
+        "mechanics/cumulative_displacement_clamps": true
+      },
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": false,
+      "layer2_summary_included_digest_equal": null,
+      "layer2_summary_scope_note": null,
+      "baseline_wall_s": 50.46,
+      "candidate_wall_s": 27.405,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "bb7775746ae5a9e0176eaacf2211a101608a2fc71f5cbca96b637e3e668ea460",
+      "candidate_input_sha256": "76fdea3f425e5c88b9175e7fd0ba03dd9ac0f5756793acc4b76f8b63c1ea8993",
+      "baseline_artifact": "/home/ubuntu/verification/layer1/l0_enabled_restart_openmpi/continuous/restart/step_000100.h5",
+      "candidate_artifact": "/home/ubuntu/verification/layer1/l0_enabled_restart_openmpi/restart_split/second_half/restart/step_000100.h5",
+      "baseline_command": [
+        "/home/ubuntu/verification/layer1/mpiexec-openmpi-wrapper",
+        "-n",
+        "1",
+        "/home/ubuntu/verification/layer1/gut_ibm_final_candidate_openmpi",
+        "/home/ubuntu/verification/layer1/l0_enabled_restart_openmpi/continuous/input.json"
+      ],
+      "candidate_command": [
+        "/home/ubuntu/verification/layer1/mpiexec-openmpi-wrapper",
+        "-n",
+        "1",
+        "/home/ubuntu/verification/layer1/gut_ibm_final_candidate_openmpi",
+        "/home/ubuntu/verification/layer1/l0_enabled_restart_openmpi/restart_split/second_half/input.json"
+      ]
+    }
+  ],
+  "overall_pass": true
+}
