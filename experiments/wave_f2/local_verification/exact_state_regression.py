@@ -1348,10 +1348,13 @@ def wave_f1_f4_source_diff_metadata(merge_base: str) -> dict[str, Any]:
 def digest_tool_metadata(tool: Path | None) -> dict[str, Any]:
     if tool is None:
         return {"present": False}
+    harness_source = REPO_ROOT / "tests" / "exact_hdf5_digest.cpp"
     return {
         "present": True,
         "path": str(tool),
         "sha256": sha256_file(tool),
+        "source_path": str(harness_source),
+        "source_sha256": sha256_file(harness_source),
         "contract": (
             "test-only canonical raw-state HDF5 digest utility; per-agent rows "
             "sorted by serialized id, ragged genome arrays canonicalized, and "
