@@ -53,6 +53,7 @@ from wave_f1.submit_cpu_spot import (
 )
 from wave_f2 import WAVE_F2A_SUB_WAVES
 from wave_f2.evaluators import validate_f2_prelaunch
+from wave_f4 import WAVE_F4_ALL_WAVES
 from wave_f4.evaluators import validate_f4_prelaunch
 
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -171,8 +172,8 @@ def artifact_contract_block(manifest: dict[str, Any], wave: str) -> str | None:
     sub_wave = str(manifest.get("sub_wave"))
     if wave == "f2" and sub_wave not in WAVE_F2A_SUB_WAVES:
         return f"{sub_wave}: {LAYER2_ARTIFACT_CONTRACT_BLOCK}"
-    if wave == "f4" and sub_wave != "F4a":
-        return f"{sub_wave}: only F4a is staged for Cycle 8 launch"
+    if wave == "f4" and sub_wave not in WAVE_F4_ALL_WAVES:
+        return f"{sub_wave}: unsupported Wave F4 sub-wave for immutable Batch launch"
     return None
 
 
