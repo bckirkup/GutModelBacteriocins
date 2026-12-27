@@ -196,7 +196,40 @@ def write_json(path: Path, obj: dict[str, Any]) -> None:
     write_json_file(path, obj, indent=2, allow_external=True)
 
 
-def run_binary(binary: Path, config: dict[str, Any], run_dir: Path, *, np: int) -> dict[str, Any]:
+def cpp_hdf5_digest(
+    artifact: Path,
+    digest_tool: Path | None,
+    *,
+    exclude_summary_groups: bool = False,
+    excluded_basenames: set[str] | frozenset[str] | tuple[str, ...] = (),
+) -> str | None:
+    """Run the test-only compiled exact-state digest harness fail-closed."""
+    if digest_tool is None:
+        return None
+    artifact_path = validate_input_path(artifact)
+    tool_path = validate_input_path(digest_tool)
+    cmd = [str(tool_path)]
+    if exclude_summary_groups:
+        cmd.append("--exclude-summary-groups")
+    for basename in sorted(excluded_basenames):
+        cmd.append(f"--exclude-basename={basename}")
+    cmd.append(str(artifact_path))
+    proc = subprocess.run(cmd, text=True, capture_output=True, timeout=120, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"compiled exact-state digest harness failed for {artifact_path}: {proc.stderr.strip()}"
+        )
+    return proc.stdout.strip().splitlines()[0]
+
+
+def run_binary(
+    binary: Path,
+    config: dict[str, Any],
+    run_dir: Path,
+    *,
+    np: int,
+    digest_tool: Path | None = None,
+) -> dict[str, Any]:
     prepare_external_directory(run_dir)
     for sub in ("restart", "out"):
         prepare_external_directory(run_dir / sub)
@@ -238,6 +271,8 @@ def run_binary(binary: Path, config: dict[str, Any], run_dir: Path, *, np: int) 
     }
     if artifact is not None:
         result["digest"] = canonical_hdf5_digest(artifact)
+        result["cpp_digest"] = cpp_hdf5_digest(artifact, digest_tool)
+    result["cpp_digest_tool"] = str(digest_tool) if digest_tool is not None else None
     return result
 
 
@@ -269,6 +304,7 @@ def run_archival_binary(
     run_dir: Path,
     *,
     np: int,
+    digest_tool: Path | None = None,
 ) -> dict[str, Any]:
     prepare_external_directory(run_dir)
     for sub in ("restart", "out"):
@@ -320,6 +356,8 @@ def run_archival_binary(
     }
     if artifact is not None:
         result["digest"] = canonical_hdf5_digest(artifact)
+        result["cpp_digest"] = cpp_hdf5_digest(artifact, digest_tool)
+    result["cpp_digest_tool"] = str(digest_tool) if digest_tool is not None else None
     return result
 
 
@@ -597,10 +635,17 @@ def compare_pair(
     expectation: str,
 ) -> dict[str, Any]:
     digest_equal = baseline.get("digest") == candidate.get("digest")
+    cpp_digest_equal = None
+    if baseline.get("cpp_digest") is not None or candidate.get("cpp_digest") is not None:
+        cpp_digest_equal = (
+            baseline.get("cpp_digest") is not None
+            and baseline.get("cpp_digest") == candidate.get("cpp_digest")
+        )
     passed = (
         baseline.get("returncode") == 0
         and candidate.get("returncode") == 0
         and digest_equal
+        and cpp_digest_equal is not False
     )
     return {
         "fixture": fixture,
@@ -612,6 +657,9 @@ def compare_pair(
         "baseline_digest": baseline.get("digest"),
         "candidate_digest": candidate.get("digest"),
         "digest_equal": bool(digest_equal),
+        "baseline_cpp_digest": baseline.get("cpp_digest"),
+        "candidate_cpp_digest": candidate.get("cpp_digest"),
+        "cpp_digest_equal": cpp_digest_equal,
         "baseline_wall_s": baseline.get("wall_s"),
         "candidate_wall_s": candidate.get("wall_s"),
         "baseline_runner": baseline.get("runner"),
@@ -636,6 +684,8 @@ def run_fixture(
     restart_split: bool,
     run_workers: int = 1,
     archival_image: str | None = None,
+    baseline_digest_tool: Path | None = None,
+    candidate_digest_tool: Path | None = None,
 ) -> list[dict[str, Any]]:
     fw = workdir / fixture
     results = []
@@ -655,10 +705,20 @@ def run_fixture(
     effective_workers = max(1, run_workers) if np == 1 else 1
     completed: dict[str, dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=effective_workers) as pool:
-        futures = {
-            name: pool.submit(runner, executable, run_cfg, run_dir, np=np)
-            for name, (runner, executable, run_cfg, run_dir) in independent.items()
-        }
+        futures = {}
+        for name, (runner, executable, run_cfg, run_dir) in independent.items():
+            if name == "base_plain" or name == "archival_plain":
+                digest_tool = baseline_digest_tool
+            else:
+                digest_tool = candidate_digest_tool
+            futures[name] = pool.submit(
+                runner,
+                executable,
+                run_cfg,
+                run_dir,
+                np=np,
+                digest_tool=digest_tool,
+            )
         for name, future in futures.items():
             completed[name] = future.result()
     base_plain = completed["base_plain"]
@@ -744,7 +804,13 @@ def run_fixture(
         results.append(archival_row)
 
     if restart_split:
-        split = run_restart_split(candidate_binary, cfg, fw / "candidate_restart_split", np=np)
+        split = run_restart_split(
+            candidate_binary,
+            cfg,
+            fw / "candidate_restart_split",
+            np=np,
+            digest_tool=candidate_digest_tool,
+        )
         results.append(compare_restart_split(
             fixture=fixture,
             continuous=cand_plain,
@@ -802,6 +868,8 @@ def compare_restart_split(
     digests_equal = False
     continuity = {path: False for path in RESTART_COUNTER_PATHS}
     summary_included_digest_equal = None
+    cpp_digests_equal = None
+    cpp_summary_included_digest_equal = None
     layer2_checkpoint_fixture = fixture.startswith(("f2b_", "f2c_"))
     if continuous_artifact and split_artifact:
         continuous_digest = canonical_hdf5_digest(
@@ -815,6 +883,25 @@ def compare_restart_split(
             exclude_summary_groups=layer2_checkpoint_fixture,
         )
         digests_equal = continuous_digest == split_digest
+        digest_tool_value = continuous.get("cpp_digest_tool") or split.get("cpp_digest_tool")
+        digest_tool = Path(str(digest_tool_value)) if digest_tool_value else None
+        continuous_cpp_digest = cpp_hdf5_digest(
+            Path(str(continuous_artifact)),
+            digest_tool,
+            exclude_summary_groups=layer2_checkpoint_fixture,
+            excluded_basenames=RESTART_EXCLUDED_DATASET_BASENAMES,
+        )
+        split_cpp_digest = cpp_hdf5_digest(
+            Path(str(split_artifact)),
+            digest_tool,
+            exclude_summary_groups=layer2_checkpoint_fixture,
+            excluded_basenames=RESTART_EXCLUDED_DATASET_BASENAMES,
+        )
+        if continuous_cpp_digest is not None or split_cpp_digest is not None:
+            cpp_digests_equal = (
+                continuous_cpp_digest is not None
+                and continuous_cpp_digest == split_cpp_digest
+            )
         if layer2_checkpoint_fixture:
             summary_included_digest_equal = (
                 canonical_hdf5_digest(
@@ -824,6 +911,19 @@ def compare_restart_split(
                     Path(str(split_artifact)), RESTART_EXCLUDED_DATASET_BASENAMES
                 )
             )
+            if digest_tool is not None:
+                cpp_summary_included_digest_equal = (
+                    cpp_hdf5_digest(
+                        Path(str(continuous_artifact)),
+                        digest_tool,
+                        excluded_basenames=RESTART_EXCLUDED_DATASET_BASENAMES,
+                    )
+                    == cpp_hdf5_digest(
+                        Path(str(split_artifact)),
+                        digest_tool,
+                        excluded_basenames=RESTART_EXCLUDED_DATASET_BASENAMES,
+                    )
+                )
         if first_artifact:
             continuity = restart_counter_continuity(
                 Path(str(continuous_artifact)),
@@ -833,6 +933,8 @@ def compare_restart_split(
     else:
         continuous_digest = None
         split_digest = None
+        continuous_cpp_digest = None
+        split_cpp_digest = None
     counters_continuous = (
         all(continuity.values())
         if continuity is not None
@@ -842,6 +944,7 @@ def compare_restart_split(
         continuous.get("returncode") == 0
         and split.get("returncode") == 0
         and digests_equal
+        and cpp_digests_equal is not False
         and counters_continuous
     )
     expectation = (
@@ -863,6 +966,10 @@ def compare_restart_split(
         "baseline_digest": continuous_digest,
         "candidate_digest": split_digest,
         "digest_equal": bool(digests_equal),
+        "baseline_cpp_digest": continuous_cpp_digest,
+        "candidate_cpp_digest": split_cpp_digest,
+        "cpp_digest_equal": cpp_digests_equal,
+        "cpp_layer2_summary_included_digest_equal": cpp_summary_included_digest_equal,
         "restart_counter_continuity": continuity,
         "restart_counter_continuity_pass": bool(counters_continuous),
         "layer2_derived_summary_excluded": layer2_checkpoint_fixture,
@@ -885,13 +992,20 @@ def compare_restart_split(
     }
 
 
-def run_restart_split(binary: Path, cfg: dict[str, Any], root: Path, *, np: int) -> dict[str, Any]:
+def run_restart_split(
+    binary: Path,
+    cfg: dict[str, Any],
+    root: Path,
+    *,
+    np: int,
+    digest_tool: Path | None = None,
+) -> dict[str, Any]:
     first = copy.deepcopy(cfg)
     dt = float(first.get("bio_dt", 60.0))
     full_time = float(first["total_time"])
     first["total_time"] = full_time / 2.0
     first_dir = root / "first_half"
-    first_result = run_binary(binary, first, first_dir, np=np)
+    first_result = run_binary(binary, first, first_dir, np=np, digest_tool=digest_tool)
     if first_result["returncode"] != 0 or not first_result.get("artifact"):
         return {
             "returncode": first_result["returncode"],
@@ -903,7 +1017,7 @@ def run_restart_split(binary: Path, cfg: dict[str, Any], root: Path, *, np: int)
     second["checkpoint_file"] = first_result["artifact"]
     second["checkpoint_step"] = f"step_{round((full_time / 2.0) / dt):06d}"
     second_dir = root / "second_half"
-    result = run_binary(binary, second, second_dir, np=np)
+    result = run_binary(binary, second, second_dir, np=np, digest_tool=digest_tool)
     artifact = find_state_artifact(second_dir)
     result["first_artifact"] = first_result.get("artifact")
     if artifact is not None:
@@ -912,13 +1026,27 @@ def run_restart_split(binary: Path, cfg: dict[str, Any], root: Path, *, np: int)
     return result
 
 
-def recompute_ledger_digests(ledger_path: Path) -> dict[str, Any]:
+def recompute_ledger_digests(
+    ledger_path: Path,
+    *,
+    baseline_digest_tool: Path | None = None,
+    candidate_digest_tool: Path | None = None,
+) -> dict[str, Any]:
     ledger = json.loads(ledger_path.read_text())
     for row in ledger.get("results", []):
+        comparison = str(row.get("comparison", ""))
         for side in ("baseline", "candidate"):
             artifact = row.get(f"{side}_artifact")
             if artifact and Path(str(artifact)).exists():
                 row[f"{side}_digest"] = canonical_hdf5_digest(Path(str(artifact)))
+                digest_tool = (
+                    candidate_digest_tool
+                    if side == "candidate" or comparison.startswith("candidate_")
+                    else baseline_digest_tool
+                )
+                row[f"{side}_cpp_digest"] = cpp_hdf5_digest(
+                    Path(str(artifact)), digest_tool
+                )
         if row.get("comparison") == "candidate_continuous_vs_restart_split":
             first_artifact = None
             candidate_artifact = row.get("candidate_artifact")
@@ -945,6 +1073,10 @@ def recompute_ledger_digests(ledger_path: Path) -> dict[str, Any]:
                 )
             }
             split["first_artifact"] = first_artifact
+            continuous["cpp_digest_tool"] = (
+                str(candidate_digest_tool) if candidate_digest_tool is not None else None
+            )
+            split["cpp_digest_tool"] = continuous["cpp_digest_tool"]
             row.update(compare_restart_split(
                 fixture=str(row.get("fixture")),
                 continuous=continuous,
@@ -952,10 +1084,18 @@ def recompute_ledger_digests(ledger_path: Path) -> dict[str, Any]:
             ))
         elif str(row.get("expectation", "")).startswith("exact state equality"):
             row["digest_equal"] = row.get("baseline_digest") == row.get("candidate_digest")
+            row["cpp_digest_equal"] = (
+                row.get("baseline_cpp_digest") is not None
+                and row.get("baseline_cpp_digest") == row.get("candidate_cpp_digest")
+                if row.get("baseline_cpp_digest") is not None
+                or row.get("candidate_cpp_digest") is not None
+                else None
+            )
             row["pass"] = bool(
                 row.get("baseline_returncode") == 0
                 and row.get("candidate_returncode") == 0
                 and row["digest_equal"]
+                and row["cpp_digest_equal"] is not False
             )
         elif row.get("comparison") == "archival_image_vs_candidate_omitted":
             baseline_artifact = row.get("baseline_artifact")
@@ -968,11 +1108,18 @@ def recompute_ledger_digests(ledger_path: Path) -> dict[str, Any]:
                 row.get("baseline_returncode") == 0
                 and row.get("candidate_returncode") == 0
             )
-    if "provenance" in ledger:
+    if "execution_provenance" in ledger:
         merge_base_diff = merge_base_diff_metadata()
-        ledger["provenance"]["toolchain"] = toolchain_metadata()
-        ledger["provenance"]["merge_base_diff"] = merge_base_diff
-        ledger["provenance"]["wave_f1_f4_source_diff"] = wave_f1_f4_source_diff_metadata(
+        provenance = ledger["execution_provenance"]
+        provenance["toolchain"] = toolchain_metadata()
+        provenance["baseline_digest_tool"] = digest_tool_metadata(
+            baseline_digest_tool
+        )
+        provenance["candidate_digest_tool"] = digest_tool_metadata(
+            candidate_digest_tool
+        )
+        provenance["merge_base_diff"] = merge_base_diff
+        provenance["wave_f1_f4_source_diff"] = wave_f1_f4_source_diff_metadata(
             str(merge_base_diff["merge_base"])
         )
     scan = ledger.get("wave_f1_f4_manifest_scan", {})
@@ -994,6 +1141,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mpi-np", type=int, default=1)
     parser.add_argument("--fixtures", default="all")
     parser.add_argument("--run-workers", type=int, default=1)
+    parser.add_argument("--baseline-digest-tool", type=Path)
+    parser.add_argument("--candidate-digest-tool", type=Path)
     parser.add_argument(
         "--archival-image",
         default=(
@@ -1008,7 +1157,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     if args.recompute_ledger is not None:
-        ledger = recompute_ledger_digests(args.recompute_ledger)
+        ledger = recompute_ledger_digests(
+            args.recompute_ledger,
+            baseline_digest_tool=args.baseline_digest_tool,
+            candidate_digest_tool=args.candidate_digest_tool,
+        )
         print(json.dumps({"pass": ledger["overall_pass"], "ledger": str(args.recompute_ledger)}, indent=2))
         return 0 if ledger["overall_pass"] else 1
     missing = [
@@ -1040,6 +1193,12 @@ def main() -> int:
         baseline_binary=args.baseline_binary.resolve(),
         candidate_binary=args.candidate_binary.resolve(),
         archival_image=args.archival_image,
+        baseline_digest_tool=(
+            args.baseline_digest_tool.resolve() if args.baseline_digest_tool else None
+        ),
+        candidate_digest_tool=(
+            args.candidate_digest_tool.resolve() if args.candidate_digest_tool else None
+        ),
     )
     all_results: list[dict[str, Any]] = []
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -1059,6 +1218,12 @@ def main() -> int:
             archival_image=(
                 None if args.archival_image.lower() == "none"
                 else args.archival_image
+            ),
+            baseline_digest_tool=(
+                args.baseline_digest_tool.resolve() if args.baseline_digest_tool else None
+            ),
+            candidate_digest_tool=(
+                args.candidate_digest_tool.resolve() if args.candidate_digest_tool else None
             ),
         ))
         write_json(args.ledger, ledger_document(
@@ -1180,11 +1345,28 @@ def wave_f1_f4_source_diff_metadata(merge_base: str) -> dict[str, Any]:
     }
 
 
+def digest_tool_metadata(tool: Path | None) -> dict[str, Any]:
+    if tool is None:
+        return {"present": False}
+    return {
+        "present": True,
+        "path": str(tool),
+        "sha256": sha256_file(tool),
+        "contract": (
+            "test-only canonical raw-state HDF5 digest utility; per-agent rows "
+            "sorted by serialized id, ragged genome arrays canonicalized, and "
+            "embedded live-patch HDF5 images recursively digested"
+        ),
+    }
+
+
 def regression_provenance(
     *,
     baseline_binary: Path,
     candidate_binary: Path,
     archival_image: str,
+    baseline_digest_tool: Path | None = None,
+    candidate_digest_tool: Path | None = None,
 ) -> dict[str, Any]:
     merge_base_diff = merge_base_diff_metadata()
     return {
@@ -1198,6 +1380,8 @@ def regression_provenance(
             "sha256": sha256_file(candidate_binary),
             "cmake": cmake_cache_summary(candidate_binary),
         },
+        "baseline_digest_tool": digest_tool_metadata(baseline_digest_tool),
+        "candidate_digest_tool": digest_tool_metadata(candidate_digest_tool),
         "merge_base_diff": merge_base_diff,
         "wave_f1_f4_source_diff": wave_f1_f4_source_diff_metadata(
             str(merge_base_diff["merge_base"])
@@ -1229,11 +1413,14 @@ def ledger_document(
 ) -> dict[str, Any]:
     manifest_scan = wave_f1_f4_zero_key_scan()
     return {
-        "schema": "wave_f2_pr636_exact_state_regression_v1",
+        "schema": "wave_f2_pr636_exact_state_regression_v2",
         "started_utc": started_utc,
         "baseline_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
         "digest_contract": {
-            "method": "canonical semantic HDF5 dataset digest",
+            "method": (
+                "compiled test-only canonical raw-state HDF5 digest, cross-checked "
+                "by the Python semantic diagnostic digest"
+            ),
             "excluded_prefixes": list(EXCLUDED_HDF5_PREFIXES),
             "excluded_dataset_basenames": sorted(EXCLUDED_HDF5_DATASET_BASENAMES),
             "agent_ordering": (

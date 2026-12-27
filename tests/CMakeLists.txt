@@ -291,6 +291,9 @@ gutibm_add_test(hdf5_fail_closed test_hdf5_fail_closed.cpp LABELS "unit")
 gutibm_add_test(openmp_parity test_openmp_parity.cpp LABELS "openmp")
 
 if(GUTIBM_USE_HDF5)
+  add_executable(exact_hdf5_digest exact_hdf5_digest.cpp)
+  target_link_libraries(exact_hdf5_digest PRIVATE gutibm)
+
   gutibm_add_test(hdf5_roundtrip test_hdf5_roundtrip.cpp LABELS "integration;hdf5")
   gutibm_add_test(hdf5_checkpoint test_hdf5_checkpoint.cpp LABELS "integration;hdf5")
   gutibm_add_test(hdf5_restart test_hdf5_restart.cpp LABELS "integration;hdf5")

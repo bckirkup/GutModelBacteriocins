@@ -469,6 +469,59 @@ void test_crowding_uses_step_start_biomass_synchronously() {
   std::cout << "  crowding_uses_step_start_biomass_synchronously: PASSED\n";
 }
 
+void test_crowding_growth_resumes_when_occupancy_falls() {
+  const Real probe_radius = 5.0e-6;
+  const Real z_center = 20.0e-6;
+  const Agent probe_agent = Agent::create_default(
+      1, 1, {10.0e-6, 10.0e-6, z_center}, 5.0e-4);
+  const Real probe_volume = space_limited_growth::accessible_probe_volume(
+      z_center, probe_radius, 0.0, 40.0e-6);
+  const Real single_occupancy =
+      probe_agent.biomass / CELL_DENSITY_DEFAULT / probe_volume;
+
+  SimulationConfig cfg = small_simulation_config(2);
+  cfg.chem_env.oxygen.enabled = false;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  cfg.fixes.metabolism.uptake_limit = "none";
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.space_limited_growth.enabled = true;
+  cfg.space_limited_growth.probe_radius_m = probe_radius;
+  cfg.space_limited_growth.arrest_volume_fraction = 1.5 * single_occupancy;
+  for (auto& chemical : cfg.chemicals) {
+    if (chemical.name == "carbon") {
+      chemical.initial_conc = 1.0e3;
+      chemical.boundary_conc = 1.0e3;
+      chemical.z_gradient_enabled = false;
+      chemical.diffusion_enabled = false;
+    }
+  }
+
+  Simulation sim;
+  sim.init(cfg);
+  assert(sim.agents().size() == 2);
+  const Vec3 crowded = {10.0e-6, 10.0e-6, z_center};
+  for (Agent& agent : sim.agents()) {
+    agent.x = crowded;
+  }
+  const Real initial_biomass = sim.agents()[0].biomass;
+  sim.step(60.0);
+  assert(sim.agents()[0].mu_realized == 0.0);
+  assert(sim.agents()[0].biomass == initial_biomass);
+
+  sim.agents()[0].x = {5.0e-6, 10.0e-6, z_center};
+  sim.agents()[1].x = {15.0e-6, 10.0e-6, z_center};
+  sim.step(60.0);
+  assert(sim.agents()[0].mu_realized > 0.0);
+  assert(sim.agents()[1].mu_realized > 0.0);
+  assert(sim.agents()[0].biomass > initial_biomass);
+  assert(sim.agents()[1].biomass > initial_biomass);
+  std::cout << "  crowding_growth_resumes_when_occupancy_falls: PASSED\n";
+}
+
 void test_crowding_leaves_nonpositive_maintenance_path_unchanged() {
   const Real dt = 60.0;
   SimulationConfig off_cfg = small_simulation_config(100);
@@ -505,6 +558,7 @@ int main() {
   test_retention_direction_sensitivity_and_rng();
   test_crowding_growth_sensitivity_and_rng();
   test_crowding_uses_step_start_biomass_synchronously();
+  test_crowding_growth_resumes_when_occupancy_falls();
   test_crowding_leaves_nonpositive_maintenance_path_unchanged();
   std::cout << "All space/retention mechanism tests passed.\n";
   return 0;
