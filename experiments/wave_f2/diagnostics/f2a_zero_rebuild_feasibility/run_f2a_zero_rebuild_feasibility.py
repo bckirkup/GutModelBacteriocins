@@ -185,6 +185,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         "overrides": surface_sensing(30.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-20},
         "validity": "valid_candidate_density_brake",
     },
+    "SS30F10_ACC19": {
+        "label": "Deep surface sensing depth=30 um floor=0.10 + density coupling 1e-19",
+        "overrides": surface_sensing(30.0, 0.10) | {"vbf.agent_carbon_coupling": 1.0e-19},
+        "validity": "valid_candidate_density_brake",
+    },
     "SS10F30_RT2H": {
         "label": "Surface sensing depth=10 um floor=0.30 + radial turnover 7200 s",
         "overrides": surface_sensing(10.0, 0.30) | {"radial_turnover": 7200.0},
@@ -199,6 +204,23 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         "label": "Strong surface sensing + radial turnover 7200 s + density coupling 1e-20",
         "overrides": surface_sensing(15.0, 0.10)
         | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS30F10_RT2H": {
+        "label": "Deep surface sensing + radial turnover 7200 s",
+        "overrides": surface_sensing(30.0, 0.10) | {"radial_turnover": 7200.0},
+        "validity": "valid_candidate_boundary",
+    },
+    "SS30F10_RT2H_ACC20": {
+        "label": "Deep surface sensing + radial turnover 7200 s + density coupling 1e-20",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-20},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS30F10_RT2H_ACC19": {
+        "label": "Deep surface sensing + radial turnover 7200 s + density coupling 1e-19",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
     "ADH_DEFAULT": {
@@ -429,11 +451,15 @@ WITNESS_CANDIDATE_IDS = (
     "SS15F10_ACC20",
     "SS15F10_ACC19",
     "SS30F10_ACC20",
+    "SS30F10_ACC19",
     "MD_DEFAULT",
     "SS10F30_MD",
     "SS10F30_MD_ACC20",
     "SS15F10_RT2H",
     "SS15F10_RT2H_ACC20",
+    "SS30F10_RT2H",
+    "SS30F10_RT2H_ACC20",
+    "SS30F10_RT2H_ACC19",
 )
 
 
