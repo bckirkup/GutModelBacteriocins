@@ -682,6 +682,11 @@ def run_cell_docker(
     return base
 
 
+OFAT_A0_DEPENDENT_ARMS = frozenset(
+    {"A3a_crypt_zgrad_false", "A4_switch_off_parity", "A5_anoxic_switch_parity"}
+)
+
+
 def _composite_arm_rows(
     arm_id: str, rows_by_arm: dict[str, list[dict[str, Any]]]
 ) -> list[dict[str, Any]]:
@@ -689,7 +694,7 @@ def _composite_arm_rows(
     own = rows_by_arm.get(arm_id, [])
     by_key = {(r["stratum"], r["oxygen_regime"], r["supply_mult"]): r for r in own}
 
-    if arm_id in {"A3a_crypt_zgrad_false", "A4_switch_off_parity", "A5_anoxic_switch_parity"}:
+    if arm_id in OFAT_A0_DEPENDENT_ARMS:
         for r in rows_by_arm.get("A0_baseline_zgrad_fix", []):
             key = (r["stratum"], r["oxygen_regime"], r["supply_mult"])
             if key not in by_key:
@@ -1133,8 +1138,13 @@ def main(argv: list[str] | None = None) -> int:
 
     by_key = _load_seed_arms(ALL_REGIMES)
     selected_arms = set(args.arms) if args.arms else None
+    execution_arms = (
+        selected_arms | {"A0_baseline_zgrad_fix"}
+        if selected_arms is not None and (selected_arms & OFAT_A0_DEPENDENT_ARMS)
+        else selected_arms
+    )
     startup_cells = [] if args.skip_startup_check else build_startup_verification_cells(by_key)
-    ablation_cells = build_ablation_cells(by_key, selected_arms=selected_arms)
+    ablation_cells = build_ablation_cells(by_key, selected_arms=execution_arms)
     probe_cells = [] if selected_arms is not None else build_motility_probe_cells(by_key)
 
     temp_ctx = (
