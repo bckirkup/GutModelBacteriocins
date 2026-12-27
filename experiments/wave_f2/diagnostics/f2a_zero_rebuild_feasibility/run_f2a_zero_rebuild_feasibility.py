@@ -240,6 +240,12 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         | {"metabolism.acid_inhibition_enabled": True},
         "validity": "valid_candidate_density_brake",
     },
+    "SS15F10_RT2H_AI": {
+        "label": "Strong surface sensing + radial turnover 7200 s + pinned acid inhibition",
+        "overrides": surface_sensing(15.0, 0.10)
+        | {"radial_turnover": 7200.0, "metabolism.acid_inhibition_enabled": True},
+        "validity": "valid_candidate_density_brake",
+    },
     "SS30F10_AI_ACC19": {
         "label": "Deep surface sensing + pinned acid inhibition + density coupling 1e-19",
         "overrides": surface_sensing(30.0, 0.10)
@@ -489,6 +495,7 @@ WITNESS_CANDIDATE_IDS = (
     "AI_ONLY",
     "SS15F10_AI",
     "SS30F10_AI",
+    "SS15F10_RT2H_AI",
     "SS30F10_AI_ACC19",
 )
 
