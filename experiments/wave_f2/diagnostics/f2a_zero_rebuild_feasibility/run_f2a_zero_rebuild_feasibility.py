@@ -223,6 +223,32 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         | {"radial_turnover": 7200.0, "vbf.agent_carbon_coupling": 1.0e-19},
         "validity": "valid_candidate_density_brake",
     },
+    "AI_ONLY": {
+        "label": "Pinned undissociated-acetate growth inhibition",
+        "overrides": {"metabolism.acid_inhibition_enabled": True},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS15F10_AI": {
+        "label": "Strong surface sensing depth=15 um floor=0.10 + pinned acid inhibition",
+        "overrides": surface_sensing(15.0, 0.10)
+        | {"metabolism.acid_inhibition_enabled": True},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS30F10_AI": {
+        "label": "Deep surface sensing depth=30 um floor=0.10 + pinned acid inhibition",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {"metabolism.acid_inhibition_enabled": True},
+        "validity": "valid_candidate_density_brake",
+    },
+    "SS30F10_AI_ACC19": {
+        "label": "Deep surface sensing + pinned acid inhibition + density coupling 1e-19",
+        "overrides": surface_sensing(30.0, 0.10)
+        | {
+            "metabolism.acid_inhibition_enabled": True,
+            "vbf.agent_carbon_coupling": 1.0e-19,
+        },
+        "validity": "valid_candidate_density_brake",
+    },
     "ADH_DEFAULT": {
         "label": "Default EPS cell-cell adhesion probe",
         "overrides": {
@@ -460,6 +486,10 @@ WITNESS_CANDIDATE_IDS = (
     "SS30F10_RT2H",
     "SS30F10_RT2H_ACC20",
     "SS30F10_RT2H_ACC19",
+    "AI_ONLY",
+    "SS15F10_AI",
+    "SS30F10_AI",
+    "SS30F10_AI_ACC19",
 )
 
 
