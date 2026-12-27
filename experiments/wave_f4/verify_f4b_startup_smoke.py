@@ -9,7 +9,9 @@ outputs after extracting schema/telemetry metrics.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -125,12 +127,24 @@ def read_hdf5_metrics(path: Path) -> dict[str, Any]:
         }
 
 
-def prepare_input(config_path: Path, workspace: Path, input_name: str, total_time_s: float) -> None:
-    config = json.loads(validate_input_path(config_path).read_text(encoding="utf-8"))
+def prepare_input(
+    config_path: Path,
+    workspace: Path,
+    input_name: str,
+    total_time_s: float,
+    expected_config_sha256: str,
+) -> None:
+    raw_bytes = validate_input_path(config_path).read_bytes()
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    if digest != expected_config_sha256:
+        raise ValueError(
+            f"config checksum mismatch: manifest expects {expected_config_sha256}, file is {digest}"
+        )
+    config = json.loads(raw_bytes.decode("utf-8"))
     config["total_time"] = float(total_time_s)
     config["hdf5_file"] = f"/work/{input_name}.h5"
     config.setdefault("hdf5", {}).setdefault("schedule", {})["summary"] = 1
-    config["hdf5"]["schedule"]["agents"] = 10
+    config["hdf5"]["schedule"]["agents"] = 1
     write_json(workspace / f"{input_name}.json", config)
 
 
@@ -143,6 +157,43 @@ def nonstatistical_evaluator_failures(evaluator: dict[str, Any]) -> list[str]:
     ]
 
 
+def smoke_exception_result(
+    arm: dict[str, Any],
+    input_name: str,
+    exc: Exception,
+) -> dict[str, Any]:
+    arm_id = str(arm.get("arm_id", "unknown"))
+    error = f"{type(exc).__name__}: {exc}"[:500]
+    checks = {"smoke_exception_free": False}
+    return {
+        "arm_id": arm_id,
+        "sub_wave": arm.get("sub_wave"),
+        "producer_state": arm.get("producer_state"),
+        "treatment": arm.get("treatment"),
+        "b12_label": arm.get("b12_label"),
+        "seed": arm.get("seed"),
+        "run": {},
+        "metrics": {},
+        "evaluator": {
+            "conservation_ok": None,
+            "termination_reason_code": None,
+            "poisson_prophage_passed": None,
+            "poisson_sos_passed": None,
+            "failures": [],
+            "nonstatistical_failures": [],
+            "short_horizon_poisson_diagnostic_not_production_gate": True,
+        },
+        "gpu_active_locally": False,
+        "cuda_fallback_observed": False,
+        "checks": checks,
+        "failures": [f"{arm_id}:smoke_exception_free"],
+        "error": error,
+        "stdout_excerpt": "",
+        "stderr_excerpt": "",
+        "input_name": input_name,
+    }
+
+
 def smoke_one(
     config_root: Path,
     workspace: Path,
@@ -150,10 +201,29 @@ def smoke_one(
     total_time_s: float,
     position: int,
 ) -> dict[str, Any]:
-    arm_id = str(arm["arm_id"])
     input_name = f"f4b_smoke_{position:02d}"
+    try:
+        return run_smoke_one(config_root, workspace, arm, total_time_s, input_name)
+    except (ValueError, KeyError, OSError, RuntimeError, TypeError, subprocess.SubprocessError) as exc:
+        return smoke_exception_result(arm, input_name, exc)
+
+
+def run_smoke_one(
+    config_root: Path,
+    workspace: Path,
+    arm: dict[str, Any],
+    total_time_s: float,
+    input_name: str,
+) -> dict[str, Any]:
+    arm_id = str(arm["arm_id"])
     config_path = validate_input_path_within(config_root, str(arm["relative_config_path"]))
-    prepare_input(config_path, workspace, input_name, total_time_s)
+    prepare_input(
+        config_path,
+        workspace,
+        input_name,
+        total_time_s,
+        str(arm["config_sha256"]),
+    )
     run = run_exact_image(workspace, input_name)
     stdout_text = (workspace / f"{input_name}.stdout.txt").read_text(encoding="utf-8")
     stderr_text = (workspace / f"{input_name}.stderr.txt").read_text(encoding="utf-8")
@@ -164,6 +234,7 @@ def smoke_one(
         metrics = read_hdf5_metrics(h5_path)
         evaluator = inspect_wave_f4_arm_hdf5(h5_path)
     checks = {
+        "smoke_exception_free": True,
         "returncode_zero": run["returncode"] == 0,
         "output_h5_exists": h5_path.exists(),
         "git_sha_exact": metrics.get("git_sha") == EXECUTION_SHA,
@@ -201,6 +272,7 @@ def smoke_one(
         "failures": failures,
         "stdout_excerpt": stdout_text[:600],
         "stderr_excerpt": stderr_text[:600],
+        "input_name": input_name,
     }
     h5_path.unlink(missing_ok=True)
     return result

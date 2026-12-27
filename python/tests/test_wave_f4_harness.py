@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import subprocess
@@ -76,7 +77,9 @@ from experiments.wave_f4.stage_f4b_canaries import (
 from experiments.wave_f4.verify_f4b_startup_smoke import (
     TARGET_CELLS,
     nonstatistical_evaluator_failures,
+    prepare_input,
     select_representative_arms,
+    smoke_one,
 )
 
 MOCK_ARCHIVAL_DIGEST = "sha256:" + "a" * 64
@@ -1228,3 +1231,73 @@ def test_f4b_canary_selection_fails_closed_without_twenty_unique_seeds() -> None
     }
     with pytest.raises(ValueError, match="unique-seed canary arms"):
         select_canary_arms(production)
+
+
+def test_f4b_smoke_prepares_agent_snapshots_every_step(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    workspace = tmp_path / "work"
+    workspace.mkdir()
+    config_path = tmp_path / "input.json"
+    config_path.write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    digest = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    prepare_input(config_path, workspace, "case", 300.0, digest)
+    prepared = json.loads((workspace / "case.json").read_text(encoding="utf-8"))
+    assert prepared["hdf5"]["schedule"]["agents"] == 1
+    assert prepared["hdf5"]["schedule"]["summary"] == 1
+
+
+def test_f4b_smoke_checksum_mismatch_fails_before_docker(tmp_path: Path) -> None:
+    config_root = tmp_path / "configs"
+    config_root.mkdir()
+    (config_root / "arm.json").write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    arm = {
+        "arm_id": "mismatched_arm",
+        "sub_wave": "F4b_primary",
+        "producer_state": "susceptible",
+        "treatment": "cole2",
+        "b12_label": "1pM",
+        "seed": 20280501,
+        "relative_config_path": "arm.json",
+        "config_sha256": "0" * 64,
+    }
+    row = smoke_one(config_root, tmp_path, arm, 300.0, 0)
+    assert row["checks"]["smoke_exception_free"] is False
+    assert row["failures"] == ["mismatched_arm:smoke_exception_free"]
+    assert "config checksum mismatch" in row["error"]
+    assert row["run"] == {}
+
+
+def test_f4b_smoke_broken_hdf5_is_reported_as_failed_arm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    config_root = tmp_path / "configs"
+    config_root.mkdir()
+    config_path = config_root / "arm.json"
+    config_path.write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    digest = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    workspace = tmp_path / "work"
+    workspace.mkdir()
+
+    def fake_run_exact_image(workdir: Path, input_name: str) -> dict[str, Any]:
+        (workdir / f"{input_name}.stdout.txt").write_text("", encoding="utf-8")
+        (workdir / f"{input_name}.stderr.txt").write_text("", encoding="utf-8")
+        with h5py.File(workdir / f"{input_name}.h5", "w"):
+            pass
+        return {"returncode": 0, "wall_time_s": 0.0, "stdout_file": "stdout", "stderr_file": "stderr"}
+
+    import experiments.wave_f4.verify_f4b_startup_smoke as smoke_mod
+
+    monkeypatch.setattr(smoke_mod, "run_exact_image", fake_run_exact_image)
+    arm = {
+        "arm_id": "broken_hdf5_arm",
+        "sub_wave": "F4b_primary",
+        "producer_state": "susceptible",
+        "treatment": "cole2",
+        "b12_label": "1pM",
+        "seed": 20280501,
+        "relative_config_path": "arm.json",
+        "config_sha256": digest,
+    }
+    row = smoke_one(config_root, workspace, arm, 300.0, 0)
+    assert row["checks"]["smoke_exception_free"] is False
+    assert row["failures"] == ["broken_hdf5_arm:smoke_exception_free"]
+    assert "run_provenance" in row["error"]
