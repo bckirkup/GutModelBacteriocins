@@ -21,6 +21,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -41,6 +42,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_00",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -58,11 +60,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_00.stderr.txt",
         "stdout_file": "f4b_smoke_00.stdout.txt",
-        "wall_time_s": 0.866
+        "wall_time_s": 0.92
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0273168\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000172  pct=10  rate=2196  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0280679\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000172  pct=10  rate=2138  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_primary",
       "treatment": "null"
     },
@@ -75,6 +77,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -92,6 +95,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_01",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -109,11 +113,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_01.stderr.txt",
         "stdout_file": "f4b_smoke_01.stdout.txt",
-        "wall_time_s": 0.868
+        "wall_time_s": 0.867
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0272792\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2199  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0281741\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2130  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_primary",
       "treatment": "cole2"
     },
@@ -126,6 +130,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -143,6 +148,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_02",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -160,11 +166,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_02.stderr.txt",
         "stdout_file": "f4b_smoke_02.stdout.txt",
-        "wall_time_s": 0.871
+        "wall_time_s": 0.816
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0273837\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2191  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.028639\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2095  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10\n",
       "sub_wave": "F4b_primary",
       "treatment": "cole2"
     },
@@ -177,6 +183,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -194,6 +201,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_03",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -211,11 +219,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_03.stderr.txt",
         "stdout_file": "f4b_smoke_03.stdout.txt",
-        "wall_time_s": 0.968
+        "wall_time_s": 0.868
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0304727\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=1969  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0296059\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2027  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_primary",
       "treatment": "cole2_kill_null"
     },
@@ -228,6 +236,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -245,6 +254,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_04",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -262,11 +272,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_04.stderr.txt",
         "stdout_file": "f4b_smoke_04.stdout.txt",
-        "wall_time_s": 0.922
+        "wall_time_s": 0.921
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.028795\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2084  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10\n",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0303882\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=1974  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_primary",
       "treatment": "matched_non_dnase_comparator"
     },
@@ -279,6 +289,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -299,6 +310,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_05",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -316,11 +328,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_05.stderr.txt",
         "stdout_file": "f4b_smoke_05.stdout.txt",
-        "wall_time_s": 0.918
+        "wall_time_s": 0.917
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.02918\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2056  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10\n ",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0307506\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=1951  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_interaction",
       "treatment": "cole2"
     },
@@ -333,6 +345,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -353,6 +366,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_06",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -374,7 +388,7 @@
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0285251\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2103  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0310237\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=1934  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_interaction",
       "treatment": "cole2"
     },
@@ -387,6 +401,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -407,6 +422,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_07",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -424,11 +440,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_07.stderr.txt",
         "stdout_file": "f4b_smoke_07.stdout.txt",
-        "wall_time_s": 0.968
+        "wall_time_s": 0.869
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0281757\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2129  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0279031\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2150  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_interaction",
       "treatment": "cole2_kill_null"
     },
@@ -441,6 +457,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -461,6 +478,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_08",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -478,11 +496,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_08.stderr.txt",
         "stdout_file": "f4b_smoke_08.stdout.txt",
-        "wall_time_s": 0.922
+        "wall_time_s": 0.866
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0278419\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2155  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0284782\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2107  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_interaction",
       "treatment": "matched_non_dnase_comparator"
     },
@@ -495,6 +513,7 @@
         "gpu_compiled": true,
         "output_h5_exists": true,
         "returncode_zero": true,
+        "smoke_exception_free": true,
         "summary_reaches_termination": true,
         "summary_starts_at_zero": true,
         "telemetry_schema_complete": true,
@@ -512,6 +531,7 @@
       },
       "failures": [],
       "gpu_active_locally": false,
+      "input_name": "f4b_smoke_09",
       "metrics": {
         "chemistry_placement": "host",
         "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
@@ -529,11 +549,11 @@
         "returncode": 0,
         "stderr_file": "f4b_smoke_09.stderr.txt",
         "stdout_file": "f4b_smoke_09.stdout.txt",
-        "wall_time_s": 0.924
+        "wall_time_s": 0.866
       },
       "seed": 20280501,
       "stderr_excerpt": "Warning: CUDA probe before MPI_Init failed: CUDA driver version is insufficient for CUDA runtime version\nNOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n  GPU requested (gpu_enabled) but inactive: CUDA driver version is insufficient for CUDA runtime version\n",
-      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0281837\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2129  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
+      "stdout_excerpt": "GutIBM initialized:\n  Domain: 40x40x30 cells (48000 total)\n  MPI ranks: 1\n  Slab [0, 0.0002) m\n  Local agents: 180  Global agents: 180\n  Global density: 3e+07 cells/mL\n  Chemical species: 13\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 600 s\n  GPU: OFF (gpu_enabled=true, device_id=-1)\nHeartbeat step=1  t=60s  wall_elapsed_s=0.0290264\nStep 1  t=60s  dt=60s  global_agents=180  density_cells_per_mL=3e+07  local_agents=180  mu_avg=0.000171  pct=10  rate=2067  eta_s=0\n\nSimulation complete: cause=horizon_reached  reached_time=6e+02s  requested_time=6e+02s  step=10",
       "sub_wave": "F4b_interaction",
       "treatment": "cole2_sublethal_dnase"
     }
