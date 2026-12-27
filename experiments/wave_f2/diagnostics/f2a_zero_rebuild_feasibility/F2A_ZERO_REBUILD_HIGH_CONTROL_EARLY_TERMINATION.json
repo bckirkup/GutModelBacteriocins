@@ -29,8 +29,29 @@
       "mu_avg_per_s": 0.000248,
       "step": 360,
       "time_s": 21600
+    },
+    {
+      "cell": "ACC20 Crypt/healthy_dtn/s4.0",
+      "global_agents": 839,
+      "mu_avg_per_s": 0.000206,
+      "step": 420,
+      "time_s": 25200
+    },
+    {
+      "cell": "ACC20 Crypt/anoxic/s4.0",
+      "global_agents": 412,
+      "mu_avg_per_s": 0.000122,
+      "step": 660,
+      "time_s": 39600
+    },
+    {
+      "cell": "ACC20 ExposedDistal/healthy_dtn/s4.0",
+      "global_agents": 556,
+      "mu_avg_per_s": 0.000248,
+      "step": 360,
+      "time_s": 21600
     }
   ],
-  "reason": "local runaway-growth witness controls were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative controls, not substitute stationary-K measurements",
+  "reason": "local runaway-growth witness controls/candidates were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative growth witnesses, not substitute stationary-K measurements",
   "schema": "f2a_zero_rebuild_high_control_early_termination.v1"
 }
