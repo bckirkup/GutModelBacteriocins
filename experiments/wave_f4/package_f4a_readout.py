@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build a Wave F4a evaluator arm index from a Cycle 8 collection and manifest."""
+"""Build a Wave F4a evaluator arm index from a Cycle 8 collection and manifest.
+
+The collection JSON must be beside its collector output tree so each arm can be
+rebuilt as ``<collection-dir>/h5/<sub-wave>/<index:03d>.h5`` without relying on
+absolute paths from the machine that originally ran the collection.
+"""
 
 from __future__ import annotations
 
@@ -45,28 +50,25 @@ def _resolve_record_h5_path(record: dict[str, Any], collection_dir: Path, *, arm
     if index < 0:
         raise ValueError(f"{arm_id}: collection record has negative array index")
 
-    candidates = [
+    candidate = (
         collection_dir
         / "h5"
         / _validated_h5_segment(record.get("sub_wave", ""), arm_id=arm_id)
         / f"{index:03d}.h5"
-    ]
-    raw_path = str(record.get("h5_path", ""))
-    if raw_path:
-        candidates.append(Path(raw_path))
-    for candidate in candidates:
-        if candidate.is_file():
-            return str(candidate)
-    raise FileNotFoundError(
-        f"{arm_id}: validated HDF5 output not found at collection-relative or recorded path"
     )
+    try:
+        return str(validate_input_path(candidate))
+    except ValueError as exc:
+        raise FileNotFoundError(
+            f"{arm_id}: validated HDF5 output not found beside the collection"
+        ) from exc
 
 
 def build_arms_index(
     collection: dict[str, Any],
     manifest: dict[str, Any],
     *,
-    collection_dir: Path | None = None,
+    collection_dir: Path,
 ) -> dict[str, Any]:
     if collection.get("complete") is not True or int(collection.get("failure_count", -1)) != 0:
         raise ValueError("F4a collection must be complete with zero failures before readout packaging")
@@ -84,11 +86,7 @@ def build_arms_index(
         if entry is None:
             missing.append(arm_id)
             continue
-        h5_path = (
-            _resolve_record_h5_path(record, collection_dir, arm_id=arm_id)
-            if collection_dir is not None
-            else str(record["h5_path"])
-        )
+        h5_path = _resolve_record_h5_path(record, collection_dir, arm_id=arm_id)
         metadata = dict(entry.get("metadata") or {})
         row = {
             "arm_id": arm_id,
