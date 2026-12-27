@@ -36,7 +36,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from campaign_numerics import validate_campaign_numerics
-
 from gut_ibm_tools.ecr_guard import parse_canonical_ecr_image, verify_archival_ecr_image
 from gut_ibm_tools.forward_ops.lean_snapshot import (
     AGENT_RECORD_DTYPE,
@@ -44,6 +43,7 @@ from gut_ibm_tools.forward_ops.lean_snapshot import (
     score_lean_snapshot_spat08_spat09_spat03,
 )
 from gut_ibm_tools.path_utils import validate_input_path, validate_input_path_within
+
 from wave_f2 import (
     ALLOWED_BIO_DT_S,
     BIOSAFETY_SCOPE_BOUNDARIES,

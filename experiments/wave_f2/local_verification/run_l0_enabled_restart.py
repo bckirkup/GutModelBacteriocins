@@ -15,7 +15,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "experiments/wave_f2/local_verification"))
 
 import exact_state_regression as exact
-
 from gut_ibm_tools.path_utils import write_json_file
 
 L0_COEFFICIENTS = {
