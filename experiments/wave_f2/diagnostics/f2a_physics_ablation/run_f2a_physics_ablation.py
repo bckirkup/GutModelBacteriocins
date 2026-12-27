@@ -1199,9 +1199,18 @@ def main(argv: list[str] | None = None) -> int:
     fixed = [r for r in startup_results if r.get("zgrad_fixed")]
     startup_summary = {
         "unmodified_total": len(unmod),
-        "unmodified_failed": sum(1 for r in unmod if r["returncode"] != 0),
+        "unmodified_failed": sum(
+            1
+            for r in unmod
+            if r["returncode"] != 0
+            and "lumen_top_carbon_robin" in str(r.get("error") or "")
+        ),
         "zgrad_false_total": len(fixed),
-        "zgrad_false_passed": sum(1 for r in fixed if r["returncode"] == 0),
+        "zgrad_false_passed": sum(
+            1
+            for r in fixed
+            if r["returncode"] == 0 and r.get("termination_cause") != "startup_error"
+        ),
         "cells": startup_results,
     }
 
