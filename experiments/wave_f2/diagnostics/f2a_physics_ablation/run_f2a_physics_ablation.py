@@ -595,16 +595,19 @@ def run_cell_docker(
     stdout_path = work_dir / f"{cell_id}.stdout.txt"
     stderr_path = work_dir / f"{cell_id}.stderr.txt"
 
-    input_path.write_text(
-        _serialize_config_json(cell["config"]),
-        encoding="utf-8",
+    cfg_text = _serialize_config_json(cell["config"])
+    can_reuse = (
+        reuse_existing
+        and input_path.exists()
+        and input_path.read_text(encoding="utf-8") == cfg_text
+        and _is_complete_hdf5(h5_path)
     )
-
-    if reuse_existing and _is_complete_hdf5(h5_path):
+    if can_reuse:
         wall_s = 0.0
         rc = 0
         reused = True
     else:
+        input_path.write_text(cfg_text, encoding="utf-8")
         cmd = [
             "docker",
             "run",
