@@ -877,11 +877,15 @@ def compare_restart_split(
     split_artifact = split.get("artifact")
     first_artifact = split.get("first_artifact")
     digests_equal = False
-    continuity = {path: False for path in RESTART_COUNTER_PATHS}
+    layer2_checkpoint_fixture = fixture.startswith(("f2b_", "f2c_"))
+    continuity = (
+        None
+        if layer2_checkpoint_fixture
+        else {path: False for path in RESTART_COUNTER_PATHS}
+    )
     summary_included_digest_equal = None
     cpp_digests_equal = None
     cpp_summary_included_digest_equal = None
-    layer2_checkpoint_fixture = fixture.startswith(("f2b_", "f2c_"))
     if continuous_artifact and split_artifact:
         continuous_digest = canonical_hdf5_digest(
             Path(str(continuous_artifact)),
@@ -1064,8 +1068,11 @@ def recompute_ledger_digests(
             if candidate_artifact:
                 second_artifact = Path(str(candidate_artifact))
                 split_root = second_artifact.parent.parent.parent
+                first_checkpoint = split_root / "first_half" / "layer2_checkpoint.h5"
                 first_files = sorted((split_root / "first_half" / "restart").glob("step_*.h5"))
-                if first_files:
+                if first_checkpoint.exists():
+                    first_artifact = str(first_checkpoint)
+                elif first_files:
                     first_artifact = str(first_files[-1])
             continuous = {
                 key.removeprefix("baseline_"): row.get(key)
