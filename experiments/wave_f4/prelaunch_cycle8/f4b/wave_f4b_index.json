@@ -1,0 +1,32 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "max_gpu_arms_per_wave": 160,
+  "max_gpu_hours_per_wave": 50.0,
+  "pending_wave_f0_lock": false,
+  "production_tag": "PRODUCTION_SIGNED_F4A",
+  "schema_version": "wave_f4b_manifest_index.v1",
+  "stage": "F4b",
+  "statistical_tier": "CONFIRMATORY_TIER2",
+  "sub_waves": {
+    "F4b_interaction": {
+      "estimated_gpu_hours": 45.254,
+      "manifest_file": "manifest_f4b_interaction.json",
+      "manifest_sha256": "9ef46a16d9ecdeab15b9751a7e8c5a05129d15f783aa68adda8babef65f2d669",
+      "production_tag": "PRODUCTION_SIGNED_F4A",
+      "total_arms": 140
+    },
+    "F4b_primary": {
+      "estimated_gpu_hours": 45.254,
+      "manifest_file": "manifest_f4b_primary.json",
+      "manifest_sha256": "8c3b4ba79f64dfa76f0fe811158e788d90325e574f0c4c4c704bc9ef55149831",
+      "production_tag": "PRODUCTION_SIGNED_F4A",
+      "total_arms": 140
+    }
+  },
+  "total_arms": 280
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import subprocess
@@ -68,6 +69,17 @@ from experiments.wave_f4.power_and_tost import (
     tost_equivalence,
     two_by_two_paired_interaction,
     wilson_ci,
+)
+from experiments.wave_f4.stage_f4b_canaries import (
+    build_canary_manifest,
+    select_canary_arms,
+)
+from experiments.wave_f4.verify_f4b_startup_smoke import (
+    TARGET_CELLS,
+    nonstatistical_evaluator_failures,
+    prepare_input,
+    select_representative_arms,
+    smoke_one,
 )
 
 MOCK_ARCHIVAL_DIGEST = "sha256:" + "a" * 64
@@ -1122,3 +1134,170 @@ def test_bootstrap_ratio_ci_targets_exposure_weighted_pooled_rate() -> None:
     assert math.isclose(ci["estimate"], pooled_exact, rel_tol=1e-12)
     assert ci["ci_low"] <= pooled_exact <= ci["ci_high"]
     assert ci["ci_high"] < 1.0e-6  # firmly tracks pooled rate, not unweighted mean (~5.1e-6)
+
+
+def test_f4b_smoke_selects_one_seed_per_required_representative_cell() -> None:
+    manifests: dict[str, dict[str, Any]] = {}
+    for sub_wave, producer_state, treatment, b12_label in TARGET_CELLS:
+        manifests.setdefault(sub_wave, {"sub_wave": sub_wave, "arms": []})["arms"].append(
+            {
+                "arm_id": f"arm_{sub_wave}_{producer_state}_{treatment}_{b12_label}",
+                "sub_wave": sub_wave,
+                "producer_state": producer_state,
+                "treatment": treatment,
+                "b12_label": b12_label,
+                "seed": 20280501,
+                "relative_config_path": "unused.json",
+            }
+        )
+    selected = select_representative_arms(list(manifests.values()))
+    assert len(selected) == len(TARGET_CELLS)
+    assert {tuple(row[key] for key in ("sub_wave", "producer_state", "treatment", "b12_label")) for row in selected} == set(TARGET_CELLS)
+    assert all(int(row["seed"]) == 20280501 for row in selected)
+
+
+def test_f4b_smoke_excludes_only_short_horizon_poisson_noise_from_schema_gate() -> None:
+    evaluator = {
+        "failures": [
+            "prophage: exact Poisson p=0.001 < 0.01",
+            "prophage: |z|=30.5 > 3.0",
+            "sos: exact Poisson p=0.001 < 0.01",
+            "missing lysogen telemetry at day5/final step",
+        ]
+    }
+    assert nonstatistical_evaluator_failures(evaluator) == ["missing lysogen telemetry at day5/final step"]
+
+
+def test_f4b_canary_manifest_reindexes_one_cell_and_scales_cost_invariants() -> None:
+    arms = []
+    for seed in range(20280501, 20280521):
+        arms.append(
+            {
+                "arm_id": f"target_{seed}",
+                "producer_state": "susceptible",
+                "treatment": "cole2",
+                "b12_label": "1pM",
+                "seed": seed,
+                "index": seed - 20280501 + 20,
+            }
+        )
+    arms.append(
+        {
+            "arm_id": "distractor",
+            "producer_state": "susceptible",
+            "treatment": "cole2",
+            "b12_label": "1uM",
+            "seed": 20280601,
+            "index": 99,
+        }
+    )
+    production = {
+        "sub_wave": "F4b_primary",
+        "total_arms": 140,
+        "arms": arms,
+        "compute": {
+            "estimated_gpu_hours": 45.254,
+            "estimated_spot_cost_usd": 19.01,
+            "packed_concurrency": 2,
+        },
+    }
+    canary = build_canary_manifest(
+        production,
+        production_manifest_sha256="0" * 64,
+        measured_unit_gpu_hours=0.1,
+        spot_rate_usd_per_gpu_hour=0.5,
+    )
+    assert canary["total_arms"] == 20
+    assert [row["index"] for row in canary["arms"]] == list(range(20))
+    assert {row["arm_id"] for row in canary["arms"]} == {f"target_{seed}" for seed in range(20280501, 20280521)}
+    assert canary["compute"]["estimated_gpu_hours"] == pytest.approx(2.0)
+    assert canary["compute"]["estimated_spot_cost_usd"] == pytest.approx(1.0)
+    assert 0.0 < canary["compute"]["design_ceiling_gpu_hours_prorated"] < production["compute"]["estimated_gpu_hours"]
+
+
+def test_f4b_canary_selection_fails_closed_without_twenty_unique_seeds() -> None:
+    production = {
+        "sub_wave": "F4b_primary",
+        "arms": [
+            {
+                "arm_id": "same_seed",
+                "producer_state": "susceptible",
+                "treatment": "cole2",
+                "b12_label": "1pM",
+                "seed": 20280501,
+            }
+        ]
+        * 20
+    }
+    with pytest.raises(ValueError, match="unique-seed canary arms"):
+        select_canary_arms(production)
+
+
+def test_f4b_smoke_prepares_agent_snapshots_every_step(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    workspace = tmp_path / "work"
+    workspace.mkdir()
+    config_path = tmp_path / "input.json"
+    config_path.write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    digest = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    prepare_input(config_path, workspace, "case", 300.0, digest)
+    prepared = json.loads((workspace / "case.json").read_text(encoding="utf-8"))
+    assert prepared["hdf5"]["schedule"]["agents"] == 1
+    assert prepared["hdf5"]["schedule"]["summary"] == 1
+
+
+def test_f4b_smoke_checksum_mismatch_fails_before_docker(tmp_path: Path) -> None:
+    config_root = tmp_path / "configs"
+    config_root.mkdir()
+    (config_root / "arm.json").write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    arm = {
+        "arm_id": "mismatched_arm",
+        "sub_wave": "F4b_primary",
+        "producer_state": "susceptible",
+        "treatment": "cole2",
+        "b12_label": "1pM",
+        "seed": 20280501,
+        "relative_config_path": "arm.json",
+        "config_sha256": "0" * 64,
+    }
+    row = smoke_one(config_root, tmp_path, arm, 300.0, 0)
+    assert row["checks"]["smoke_exception_free"] is False
+    assert row["failures"] == ["mismatched_arm:smoke_exception_free"]
+    assert "config checksum mismatch" in row["error"]
+    assert row["run"] == {}
+
+
+def test_f4b_smoke_broken_hdf5_is_reported_as_failed_arm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    config_root = tmp_path / "configs"
+    config_root.mkdir()
+    config_path = config_root / "arm.json"
+    config_path.write_text(json.dumps({"total_time": 864000.0}), encoding="utf-8")
+    digest = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    workspace = tmp_path / "work"
+    workspace.mkdir()
+
+    def fake_run_exact_image(workdir: Path, input_name: str) -> dict[str, Any]:
+        (workdir / f"{input_name}.stdout.txt").write_text("", encoding="utf-8")
+        (workdir / f"{input_name}.stderr.txt").write_text("", encoding="utf-8")
+        with h5py.File(workdir / f"{input_name}.h5", "w"):
+            pass
+        return {"returncode": 0, "wall_time_s": 0.0, "stdout_file": "stdout", "stderr_file": "stderr"}
+
+    import experiments.wave_f4.verify_f4b_startup_smoke as smoke_mod
+
+    monkeypatch.setattr(smoke_mod, "run_exact_image", fake_run_exact_image)
+    arm = {
+        "arm_id": "broken_hdf5_arm",
+        "sub_wave": "F4b_primary",
+        "producer_state": "susceptible",
+        "treatment": "cole2",
+        "b12_label": "1pM",
+        "seed": 20280501,
+        "relative_config_path": "arm.json",
+        "config_sha256": digest,
+    }
+    row = smoke_one(config_root, workspace, arm, 300.0, 0)
+    assert row["checks"]["smoke_exception_free"] is False
+    assert row["failures"] == ["broken_hdf5_arm:smoke_exception_free"]
+    assert "run_provenance" in row["error"]

@@ -1,0 +1,123 @@
+{
+  "aws_batch_submissions": 0,
+  "aws_gpu_spend_usd": 0.0,
+  "canary_decision": {
+    "reason": "standing campaign gate requires a >=20-seed one-cell canary readout before each full array; F4a AWS CUDA success proves the shared image/jobdef path but does not replace first biological-config validation for F4b",
+    "recommended_sequence": [
+      "launch F4b_primary 20-arm canary only after explicit AWS authorization",
+      "collect/read out canary and stop for decision",
+      "launch full F4b_primary only after explicit full-array authorization",
+      "repeat equivalent gate for F4b_interaction"
+    ],
+    "required_before_full_f4b_interaction": true,
+    "required_before_full_f4b_primary": true
+  },
+  "canary_manifests": {
+    "F4b_interaction": {
+      "arms": 20,
+      "cell": "inducible_lysogen/cole2/1pM",
+      "path": "experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_interaction_canary_cole2_1pM.json",
+      "sha256": "9b143b4476ce8c5ce7dc283ef59a85b24faf462353b269a4ab85f5792af9856a"
+    },
+    "F4b_primary": {
+      "arms": 20,
+      "cell": "susceptible/cole2/1pM",
+      "path": "experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_primary_canary_cole2_1pM.json",
+      "sha256": "4d0127ac9f022a8caa78714a7bb24bd23400a0c1ea893c730875725dffddbb33"
+    }
+  },
+  "comparator_selection": {
+    "artifact_file_sha256": "660e9aa9e0587983f400eac86777ec798e36a20301eb24f5639d2c85cb60864a",
+    "artifact_path": "experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/F4A_COMPARATOR_SELECTION.json",
+    "production_tag": "PRODUCTION_SIGNED_F4A",
+    "selected_comparator": "cole1_pI6p5_burst1e5",
+    "selection_sha256": "f65cc928c3a5b401e8a5a4994c6d37071d51317aa0442ccadeeb6f8a7342b7f1",
+    "status": "PASSED_F4A_COMPARATOR_GATE"
+  },
+  "cost_projection": {
+    "both_canaries_40_arms": {
+      "design_ceiling_gpu_hours": 12.929714285714285,
+      "design_ceiling_spot_cost_usd": 5.431428571428572,
+      "measured_gpu_hours": 5.690500777777778,
+      "measured_spot_cost_usd": 2.390010326666667
+    },
+    "both_subwaves_280_arms": {
+      "design_ceiling_gpu_hours": 90.508,
+      "design_ceiling_spot_cost_usd": 38.02,
+      "measured_gpu_hours": 39.83350544444445,
+      "measured_spot_cost_usd": 16.73007228666667
+    },
+    "measured_f4a_gpu_hours_per_arm": 0.14226251944444446,
+    "per_canary_20_arms": {
+      "design_ceiling_gpu_hours": 6.464857142857142,
+      "design_ceiling_spot_cost_usd": 2.715714285714286,
+      "measured_gpu_hours": 2.845250388888889,
+      "measured_spot_cost_usd": 1.1950051633333334
+    },
+    "per_subwave_140_arms": {
+      "design_ceiling_gpu_hours": 45.254,
+      "design_ceiling_spot_cost_usd": 19.01,
+      "measured_gpu_hours": 19.916752722222224,
+      "measured_spot_cost_usd": 8.365036143333334
+    },
+    "spot_rate_usd_per_gpu_hour": 0.42
+  },
+  "cpp_changes": 0,
+  "immutable_execution_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "immutable_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "production_manifests": {
+    "F4b_interaction": {
+      "arms": 140,
+      "cells": 7,
+      "path": "experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_interaction.json",
+      "replicates_per_cell": 20,
+      "sha256": "9ef46a16d9ecdeab15b9751a7e8c5a05129d15f783aa68adda8babef65f2d669"
+    },
+    "F4b_primary": {
+      "arms": 140,
+      "cells": 7,
+      "path": "experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_primary.json",
+      "replicates_per_cell": 20,
+      "sha256": "8c3b4ba79f64dfa76f0fe811158e788d90325e574f0c4c4c704bc9ef55149831"
+    }
+  },
+  "schema": "wave_f4b_staging_summary.v1",
+  "validation": {
+    "canary_dryrun_record": "WAVE_F4B_CANARY_DRYRUN_RECORD.json",
+    "canary_dryrun_total_arms": 40,
+    "canary_dryrun_zero_parent_jobs": true,
+    "canary_prelaunch_passed": true,
+    "local_exact_image_smoke": {
+      "cuda_validation_status": "CPU_FALLBACK_ONLY_BATCH_CUDA_HARDWARE_REQUIRED",
+      "passed": true,
+      "representative_cells": 10,
+      "short_horizon_poisson_not_production_gate": true
+    },
+    "oxygen_robin_host_forced_delivery_coverage": {
+      "all_covered": true,
+      "schema": "wave_f4b_backend_gate_coverage.v1",
+      "sub_waves": {
+        "F4b_interaction": {
+          "covered_arms": 140,
+          "failure_count": 0,
+          "failures": [],
+          "oxygen_robin_true": 140,
+          "total_arms": 140,
+          "uptake_delivery": 140
+        },
+        "F4b_primary": {
+          "covered_arms": 140,
+          "failure_count": 0,
+          "failures": [],
+          "oxygen_robin_true": 140,
+          "total_arms": 140,
+          "uptake_delivery": 140
+        }
+      }
+    },
+    "production_dryrun_record": "WAVE_F4B_PRODUCTION_DRYRUN_RECORD.json",
+    "production_dryrun_total_arms": 280,
+    "production_dryrun_zero_parent_jobs": true,
+    "production_prelaunch_passed": true
+  }
+}

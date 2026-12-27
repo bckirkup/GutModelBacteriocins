@@ -1,0 +1,48 @@
+{
+  "aws_batch_submissions": 0,
+  "aws_gpu_spend_usd": 0.0,
+  "measured_f4a_gpu_hours_per_arm": 0.14226251944444446,
+  "outputs": [
+    {
+      "cell": {
+        "b12_label": "1pM",
+        "full_subwave_arm_count": 140,
+        "producer_state": "susceptible",
+        "replicates": 20,
+        "selection_reason": "highest-relevant cole2/DNase/active-prophage operational cell for immutable Batch validation",
+        "source_production_manifest_sha256": "8c3b4ba79f64dfa76f0fe811158e788d90325e574f0c4c4c704bc9ef55149831",
+        "treatment": "cole2"
+      },
+      "design_ceiling_gpu_hours_prorated": 6.464857142857142,
+      "design_ceiling_spot_cost_usd_prorated": 2.7157142857142857,
+      "estimated_gpu_hours": 2.845250388888889,
+      "estimated_spot_cost_usd": 1.1950051633333334,
+      "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_primary_canary_cole2_1pM.json",
+      "sha256": "4d0127ac9f022a8caa78714a7bb24bd23400a0c1ea893c730875725dffddbb33",
+      "sub_wave": "F4b_primary",
+      "total_arms": 20
+    },
+    {
+      "cell": {
+        "b12_label": "1pM",
+        "full_subwave_arm_count": 140,
+        "producer_state": "inducible_lysogen",
+        "replicates": 20,
+        "selection_reason": "highest-relevant cole2/DNase/active-prophage operational cell for immutable Batch validation",
+        "source_production_manifest_sha256": "9ef46a16d9ecdeab15b9751a7e8c5a05129d15f783aa68adda8babef65f2d669",
+        "treatment": "cole2"
+      },
+      "design_ceiling_gpu_hours_prorated": 6.464857142857142,
+      "design_ceiling_spot_cost_usd_prorated": 2.7157142857142857,
+      "estimated_gpu_hours": 2.845250388888889,
+      "estimated_spot_cost_usd": 1.1950051633333334,
+      "path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f4/prelaunch_cycle8/f4b/manifest_f4b_interaction_canary_cole2_1pM.json",
+      "sha256": "9b143b4476ce8c5ce7dc283ef59a85b24faf462353b269a4ab85f5792af9856a",
+      "sub_wave": "F4b_interaction",
+      "total_arms": 20
+    }
+  ],
+  "schema": "wave_f4b_canary_staging.v1",
+  "spot_rate_usd_per_gpu_hour": 0.42
+}
+

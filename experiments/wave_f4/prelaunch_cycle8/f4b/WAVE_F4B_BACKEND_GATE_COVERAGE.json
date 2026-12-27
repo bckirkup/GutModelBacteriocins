@@ -1,0 +1,22 @@
+{
+  "all_covered": true,
+  "schema": "wave_f4b_backend_gate_coverage.v1",
+  "sub_waves": {
+    "F4b_interaction": {
+      "covered_arms": 140,
+      "failure_count": 0,
+      "failures": [],
+      "oxygen_robin_true": 140,
+      "total_arms": 140,
+      "uptake_delivery": 140
+    },
+    "F4b_primary": {
+      "covered_arms": 140,
+      "failure_count": 0,
+      "failures": [],
+      "oxygen_robin_true": 140,
+      "total_arms": 140,
+      "uptake_delivery": 140
+    }
+  }
+}

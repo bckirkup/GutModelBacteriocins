@@ -299,3 +299,18 @@ def test_launch_record_overwrite_guard_protects_submitted_live_records(tmp_path)
     )
     validate_launch_record_overwrite(dry)
     validate_launch_record_overwrite(tmp_path / "new.json")
+
+
+def test_f4b_subwaves_are_launchable_but_unknown_f4_subwaves_fail_closed():
+    base = {
+        "schema_version": "wave_f4_gpu_batch_manifest.v1",
+        "upstream_git_sha": EXECUTION_SHA,
+        "pending_wave_f0_lock": False,
+        "total_arms": 0,
+        "arms": [],
+        "compute": {"job_queue": "gutibm-gpu-campaign"},
+    }
+    for sub_wave in ("F4a", "F4b_primary", "F4b_interaction"):
+        validate_manifest_shape(dict(base, sub_wave=sub_wave), "f4", EXECUTION_SHA)
+    with pytest.raises(ValueError, match="unsupported Wave F4 sub-wave"):
+        validate_manifest_shape(dict(base, sub_wave="F4c"), "f4", EXECUTION_SHA)

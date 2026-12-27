@@ -1,0 +1,10 @@
+{
+  "dry_run": true,
+  "launch_id": "F4B-CANARY-DRYRUN-20261227T153959Z",
+  "sub_waves": {
+    "F4b_interaction": null,
+    "F4b_primary": null
+  },
+  "total_arms": 40,
+  "wave": "f4"
+}
