@@ -71,6 +71,27 @@
       "mu_avg_per_s": 0.000212,
       "step": 360,
       "time_s": 21600
+    },
+    {
+      "cell": "VSINK2X Crypt/anoxic/s4.0",
+      "global_agents": 153,
+      "mu_avg_per_s": 0.000121,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "VSINK2X Crypt/healthy_dtn/s4.0",
+      "global_agents": 543,
+      "mu_avg_per_s": 0.000211,
+      "step": 360,
+      "time_s": 21600
+    },
+    {
+      "cell": "VSINK4X Crypt/anoxic/s4.0",
+      "global_agents": 262,
+      "mu_avg_per_s": 0.000119,
+      "step": 480,
+      "time_s": 28800
     }
   ],
   "reason": "local runaway-growth witness controls/candidates were stopped before horizon after sustained exponential expansion made 24 h completion computationally prohibitive; these rows are qualitative growth witnesses, not substitute stationary-K measurements",
