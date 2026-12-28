@@ -1,39 +1,6 @@
 {
-  "schema": "wave_f2_pr636_l0_build_test_v1",
-  "generated_utc": "2026-12-27T23:15:52Z",
-  "cuda": {
-    "status": "pending_pre_ecr_verification_no_local_cuda_driver",
-    "waived": false,
-    "local_evidence": "no nvcc, nvidia-smi, or /dev/nvidia* on the verification VM"
-  },
   "builds": {
-    "serial_warning_build": {
-      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-serial",
-      "binary_sha256": "5c50fe0c6e3d496cd1c491aee33c34da06f2ad5d3acdc74f1a45d15c114d8b55",
-      "cmake": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_CXX_COMPILER": "/usr/bin/g++-13",
-        "CMAKE_CXX_FLAGS": "-Wall -Wextra",
-        "GUTIBM_USE_CUDA": "OFF",
-        "GUTIBM_USE_HDF5": "ON",
-        "GUTIBM_USE_MPI": "OFF",
-        "GUTIBM_USE_OPENMP": "OFF"
-      },
-      "rc0_logs": [
-        "/tmp/build-serial-warnings-target.log",
-        "/tmp/build-serial-space-snapshot.log",
-        "/tmp/build-serial-final-incremental.log"
-      ],
-      "final_incremental_warnings": {
-        "total_warning_lines": 1,
-        "warning_lines_in_branch_modified_files": 0,
-        "by_file": {
-          "tests/test_hdf5_roundtrip.cpp": 1
-        }
-      }
-    },
     "mpi_mpich_warning_build": {
-      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-mpich-warnings",
       "binary_sha256": "1af7c903fb04a583f65f77b907c9adc1517a735a44b1ca3bda61cf2565619471",
       "cmake": {
         "CMAKE_BUILD_TYPE": "Release",
@@ -44,13 +11,18 @@
         "GUTIBM_USE_MPI": "ON",
         "GUTIBM_USE_OPENMP": "OFF"
       },
+      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-mpich-warnings",
+      "final_incremental_warnings": {
+        "by_file": {},
+        "total_warning_lines": 0,
+        "warning_lines_in_branch_modified_files": 0
+      },
+      "note": "MPICH is used only for warning-flag build evidence; canonical multi-rank runtime evidence uses OpenMPI because measured MPICH ch4:ofi reductions were pathologically slow on this VM.",
       "rc0_logs": [
         "/tmp/build-mpich-warnings.log",
         "/tmp/build-mpich-warnings-final-incremental.log"
       ],
       "warnings": {
-        "total_warning_lines": 121,
-        "warning_lines_in_branch_modified_files": 0,
         "by_file": {
           "tests/test_config_diversity.cpp": 6,
           "tests/test_counter_resume.cpp": 8,
@@ -60,17 +32,12 @@
           "tests/test_robin_lumen_bc.cpp": 2,
           "tests/test_uptake_limit.cpp": 39,
           "tests/test_washout_trap.cpp": 40
-        }
-      },
-      "final_incremental_warnings": {
-        "total_warning_lines": 0,
-        "warning_lines_in_branch_modified_files": 0,
-        "by_file": {}
-      },
-      "note": "MPICH is used only for warning-flag build evidence; canonical multi-rank runtime evidence uses OpenMPI because measured MPICH ch4:ofi reductions were pathologically slow on this VM."
+        },
+        "total_warning_lines": 121,
+        "warning_lines_in_branch_modified_files": 0
+      }
     },
     "mpi_openmpi_runtime_build": {
-      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-openmpi-release",
       "binary_sha256": "a03ed21d40421080235d4b71ad69715dcad32420f74fb5ed3dc7fb72705cce50",
       "cmake": {
         "CMAKE_BUILD_TYPE": "Release",
@@ -81,66 +48,106 @@
         "GUTIBM_USE_MPI": "ON",
         "GUTIBM_USE_OPENMP": "OFF"
       },
+      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-openmpi-release",
+      "note": "Canonical verification binary copied before later test-only rebuilds; production src diff after bb53e12f is empty.",
       "rc0_logs": [
         "/tmp/build-openmpi-candidate.log",
         "/tmp/build-openmpi-alltests.log"
-      ],
-      "note": "Canonical verification binary copied before later test-only rebuilds; production src diff after bb53e12f is empty."
+      ]
+    },
+    "serial_warning_build": {
+      "binary_sha256": "5c50fe0c6e3d496cd1c491aee33c34da06f2ad5d3acdc74f1a45d15c114d8b55",
+      "cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++-13",
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra",
+        "GUTIBM_USE_CUDA": "OFF",
+        "GUTIBM_USE_HDF5": "ON",
+        "GUTIBM_USE_MPI": "OFF",
+        "GUTIBM_USE_OPENMP": "OFF"
+      },
+      "dir": "/home/ubuntu/repos/GutModelBacteriocins/build-serial",
+      "final_incremental_warnings": {
+        "by_file": {
+          "tests/test_hdf5_roundtrip.cpp": 1
+        },
+        "total_warning_lines": 1,
+        "warning_lines_in_branch_modified_files": 0
+      },
+      "rc0_logs": [
+        "/tmp/build-serial-warnings-target.log",
+        "/tmp/build-serial-space-snapshot.log",
+        "/tmp/build-serial-final-incremental.log"
+      ]
     }
   },
+  "cuda": {
+    "local_evidence": "no nvcc, nvidia-smi, or /dev/nvidia* on the verification VM",
+    "status": "pending_pre_ecr_verification_no_local_cuda_driver",
+    "waived": false
+  },
+  "generated_utc": "2026-12-28T12:20:00Z",
+  "schema": "wave_f2_pr636_l0_build_test_v1",
   "test_evidence": {
+    "config_ingestion_postfix": {
+      "log": "/tmp/ctest-config-ingestion-rerun.log",
+      "note": "The only initial failure was a test-completeness omission; after adding probes in a test-only commit, the target passes. A redundant interim full suite was stopped to preserve scarce 2-CPU L1 capacity, but the final full suite was rerun to completion after the scan wound down (see ctest_openmpi_final_full).",
+      "pass": true
+    },
+    "ctest_openmpi_final_full": {
+      "failed": 0,
+      "log": "/tmp/ctest-openmpi-final-full.log",
+      "note": "Complete final rerun on the merged branch tree (after the config_ingestion probe fix and all harness commits). Supersedes the composite initial-run-plus-targeted-rerun evidence; GPU tests skip cleanly because no CUDA device is present.",
+      "passed": 203,
+      "tests": 203
+    },
     "ctest_openmpi_initial": {
-      "tests": 203,
-      "passed": 202,
       "failed": 1,
       "failure": "config_ingestion missing probes for the newly added Layer-1 keys",
-      "log": "/tmp/ctest-openmpi-full.log"
+      "log": "/tmp/ctest-openmpi-full.log",
+      "passed": 202,
+      "tests": 203
     },
-    "config_ingestion_postfix": {
-      "pass": true,
-      "log": "/tmp/ctest-config-ingestion-rerun.log",
-      "note": "The only initial failure was a test-completeness omission; after adding probes in a test-only commit, the target passes. A redundant second full suite was stopped to preserve scarce 2-CPU L1 capacity."
-    },
-    "space_retention": {
-      "pass": true,
-      "source": "OpenMPI CTest test 10 in /tmp/ctest-openmpi-full.log"
+    "enabled_restart": {
+      "ledger": "/home/ubuntu/verification/layer1/l0_enabled_restart_ledger_openmpi.json",
+      "pass": true
     },
     "mpi_four_rank": {
       "pass": true,
       "source": "OpenMPI CTest test 169 in /tmp/ctest-openmpi-full.log"
     },
     "pytest_nonintegration": {
-      "passed": 835,
+      "completed_before": "582e7dcd verification-harness-only commits; no subsequent production or python package edits",
       "deselected": 4,
       "duration_s": 3129.96,
       "log": "/tmp/pytest-nonintegration-full.log",
-      "completed_before": "582e7dcd verification-harness-only commits; no subsequent production or python package edits",
-      "note": "The run completed before later verification-harness/provenance-only commits; those commits did not edit production C++ or python/gut_ibm_tools package code. Import formatting was subsequently validated by the final ruff run."
-    },
-    "enabled_restart": {
-      "pass": true,
-      "ledger": "/home/ubuntu/verification/layer1/l0_enabled_restart_ledger_openmpi.json"
+      "note": "The run completed before later verification-harness/provenance-only commits; those commits did not edit production C++ or python/gut_ibm_tools package code. Import formatting was subsequently validated by the final ruff run.",
+      "passed": 835
     },
     "python_ruff": {
-      "pass": true,
       "command_scope": "python/gut_ibm_tools python/tests experiments/wave_f2/local_verification experiments/wave_f2/configs.py experiments/wave_f2/evaluators.py",
-      "log": "/tmp/ruff-final2.log"
-    },
-    "wave_f2_harness_targeted": {
-      "passed": 14,
-      "duration_s": 7.16,
-      "log": "/tmp/pytest-wavef2-target-final.log",
-      "note": "targeted Wave F2 harness regression test after final import-formatting and pairing-validation commits"
+      "log": "/tmp/ruff-final2.log",
+      "pass": true
     },
     "python_ruff_pinned_ci": {
-      "pass": true,
-      "ruff_version": "0.16.0",
       "command_scope": "experiments/wave_f2/local_verification experiments/wave_f2/configs.py experiments/wave_f2/evaluators.py python/tests/test_wave_f2_harness.py",
-      "log": "/tmp/ruff-pinned-current.log"
+      "log": "/tmp/ruff-pinned-current.log",
+      "pass": true,
+      "ruff_version": "0.16.0"
+    },
+    "space_retention": {
+      "pass": true,
+      "source": "OpenMPI CTest test 10 in /tmp/ctest-openmpi-full.log"
+    },
+    "wave_f2_harness_targeted": {
+      "duration_s": 7.16,
+      "log": "/tmp/pytest-wavef2-target-final.log",
+      "note": "targeted Wave F2 harness regression test after final import-formatting and pairing-validation commits",
+      "passed": 14
     }
   },
   "warning_assessment": {
-    "zero_warning_lines_in_branch_modified_files_in_completed_mpich_warning_build": true,
-    "preexisting_serial_only_simulation_warning_note": "The serial build retains a pre-existing unused classify_migration warning in src/core/simulation.cpp; the function is outside the branch diff, which adds only the mucosal-retention displacement block in that file."
+    "preexisting_serial_only_simulation_warning_note": "The serial build retains a pre-existing unused classify_migration warning in src/core/simulation.cpp; the function is outside the branch diff, which adds only the mucosal-retention displacement block in that file.",
+    "zero_warning_lines_in_branch_modified_files_in_completed_mpich_warning_build": true
   }
 }
