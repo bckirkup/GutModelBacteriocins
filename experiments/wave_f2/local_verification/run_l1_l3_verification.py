@@ -27,6 +27,7 @@ import h5py
 import numpy as np
 from gut_ibm_tools.path_utils import (
     prepare_output_file,
+    validate_input_path,
     write_json_file,
     write_text_file,
 )
@@ -297,6 +298,10 @@ def run_cell(
         reused = True
     else:
         write_text_file(input_path, cfg_text, allow_external=True)
+        # Remove any stale artifact from a prior run of this cell id before
+        # executing: a failed or timed-out rerun must never leave a complete
+        # HDF5 that a later resume could mistake for output of the new inputs.
+        h5_path.unlink(missing_ok=True)
         mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
         cmd = [mpiexec, "-n", "1", str(binary), str(input_path)]
         env = os.environ.copy()
@@ -862,10 +867,17 @@ def main() -> int:
             "terminal_window_start_s": ablation.TERMINAL_WINDOW_START_S,
         },
     }
+    # Canonicalize CLI paths up front: the simulator runs with cwd=workdir, so
+    # relative config/binary paths would otherwise resolve one directory too
+    # deep, and unvalidated CLI paths must not reach filesystem operations.
+    args.workdir = args.workdir.resolve()
+    args.ledger = args.ledger.resolve()
+    args.binary = validate_input_path(args.binary)
+
     rows: list[dict[str, Any]] = []
     if args.ledger.exists() and not args.no_reuse:
         try:
-            prior = json.loads(args.ledger.read_text())
+            prior = json.loads(validate_input_path(args.ledger).read_text())
             rows = list(prior.get("rows", []))
         except json.JSONDecodeError:
             rows = []

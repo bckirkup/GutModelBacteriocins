@@ -229,6 +229,7 @@ def run_binary(
     np: int,
     digest_tool: Path | None = None,
 ) -> dict[str, Any]:
+    binary = validate_input_path(binary)
     prepare_external_directory(run_dir)
     for sub in ("restart", "out"):
         prepare_external_directory(run_dir / sub)
@@ -1047,7 +1048,7 @@ def recompute_ledger_digests(
     baseline_digest_tool: Path | None = None,
     candidate_digest_tool: Path | None = None,
 ) -> dict[str, Any]:
-    ledger = json.loads(ledger_path.read_text())
+    ledger = json.loads(validate_input_path(ledger_path).read_text())
     for row in ledger.get("results", []):
         comparison = str(row.get("comparison", ""))
         for side in ("baseline", "candidate"):
@@ -1278,7 +1279,7 @@ def main() -> int:
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(validate_input_path(path).read_bytes()).hexdigest()
 
 
 def cmake_cache_summary(binary: Path) -> dict[str, Any]:

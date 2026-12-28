@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from gut_ibm_tools.path_utils import write_json_file
+from gut_ibm_tools.path_utils import validate_input_path, write_json_file
 
 PATCH_AREA_MM2 = 0.09
 PACKING_WARNING_PER_MM2 = 65000.0
@@ -29,7 +29,7 @@ TIMEOUT_SECONDS = 7200
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(validate_input_path(path).read_bytes()).hexdigest()
 
 
 def scalar(dataset: h5py.Dataset) -> float:
@@ -93,7 +93,11 @@ def finalize_rows(rows: list[dict[str, Any]], workdir: Path) -> tuple[list[dict[
         row["artifact_path"] = f"l1_l3/{cell_id}.h5"
 
         stderr_path = workdir / f"{cell_id}.stderr.txt"
-        stderr_text = stderr_path.read_text(encoding="utf-8") if stderr_path.exists() else ""
+        stderr_text = (
+            validate_input_path(stderr_path).read_text(encoding="utf-8")
+            if stderr_path.exists()
+            else ""
+        )
         is_timeout = (
             int(row.get("returncode", 0)) == 124
             or f"local verification cell timed out after {TIMEOUT_SECONDS} s" in stderr_text
@@ -118,7 +122,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    ledger = json.loads(args.ledger.read_text(encoding="utf-8"))
+    ledger = json.loads(validate_input_path(args.ledger).read_text(encoding="utf-8"))
     rows = list(ledger.get("rows", []))
     l1_rows = [row for row in rows if row.get("gate") == "l1"]
     if len(l1_rows) != 96:
