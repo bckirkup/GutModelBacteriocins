@@ -960,6 +960,13 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
         throw ConfigError(
             "space_limited_growth.probe_radius_m must fit inside the configured domain");
       }
+      if (space.probe_radius_m > cfg.domain.ghost_width) {
+        throw ConfigError(
+            "space_limited_growth.probe_radius_m must not exceed "
+            "domain.ghost_width: MPI ghost exchange only covers agents within "
+            "ghost_width of a slab boundary, so a larger probe radius would "
+            "undercount crowding across rank boundaries");
+      }
     }
   }
   if (cfg.gpu.enabled

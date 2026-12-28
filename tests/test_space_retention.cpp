@@ -130,6 +130,19 @@ void test_validation_and_gpu_fail_closed() {
   bad_arrest.space_limited_growth.arrest_volume_fraction = 0.65;
   expect_finalize_rejects(bad_arrest, "arrest_volume_fraction");
 
+  SimulationConfig wide_probe = InputParser::default_config();
+  wide_probe.space_limited_growth.enabled = true;
+  wide_probe.space_limited_growth.probe_radius_m = 15.0e-6;
+  wide_probe.space_limited_growth.arrest_volume_fraction = 0.25;
+  expect_finalize_rejects(wide_probe, "ghost_width");
+
+  SimulationConfig halo_probe = InputParser::default_config();
+  halo_probe.space_limited_growth.enabled = true;
+  halo_probe.space_limited_growth.probe_radius_m =
+      halo_probe.domain.ghost_width;
+  halo_probe.space_limited_growth.arrest_volume_fraction = 0.25;
+  InputParser::finalize_config(halo_probe);
+
   SimulationConfig gpu = InputParser::default_config();
   gpu.gpu.enabled = true;
   gpu.mucosal_retention.enabled = true;
@@ -247,6 +260,37 @@ void test_probe_geometry_and_occupancy() {
   assert(nearly_equal(space_limited_growth::free_volume_factor(0.25, 0.25), 0.0));
   assert(nearly_equal(space_limited_growth::free_volume_factor(0.5, 0.25), 0.0));
   std::cout << "  probe_geometry_and_occupancy: PASSED\n";
+}
+
+void test_periodic_seam_partial_cell_coverage() {
+  // Domain x width 31 um with 10 um hash cells: the seam cell is a 1 um
+  // sliver, which compresses the physical span per index step for wrap paths
+  // crossing it. A neighbor 2 um across the seam sits at index distance 2
+  // while ceil(radius / cell_size) is only 1, so a uniform-span query misses
+  // it. The widened periodic span must recover it.
+  SpatialHash hash;
+  hash.init({0.0, 0.0, 0.0}, {31.0e-6, 31.0e-6, 10.0e-6}, 10.0e-6);
+  const Vec3 focal = {29.5e-6, 15.0e-6, 5.0e-6};
+  const Vec3 across_seam = {0.5e-6, 15.0e-6, 5.0e-6};
+  hash.insert(0, across_seam);
+  const std::vector<Int> hits =
+      hash.query_radius_periodic_xy(focal, 5.0e-6, true, true);
+  assert(std::ranges::find(hits, Int{0}) != hits.end());
+
+  // The same geometry without periodicity must not wrap at all.
+  const std::vector<Int> no_wrap =
+      hash.query_radius_periodic_xy(focal, 5.0e-6, false, false);
+  assert(std::ranges::find(no_wrap, Int{0}) == no_wrap.end());
+
+  // Exact-multiple axes keep full coverage as well (31 um width in y uses the
+  // same partial cell; use the x axis pair symmetrically here).
+  SpatialHash even_hash;
+  even_hash.init({0.0, 0.0, 0.0}, {30.0e-6, 30.0e-6, 10.0e-6}, 10.0e-6);
+  even_hash.insert(0, {0.5e-6, 15.0e-6, 5.0e-6});
+  const std::vector<Int> even_hits = even_hash.query_radius_periodic_xy(
+      {29.5e-6, 15.0e-6, 5.0e-6}, 5.0e-6, true, true);
+  assert(std::ranges::find(even_hits, Int{0}) != even_hits.end());
+  std::cout << "  periodic_seam_partial_cell_coverage: PASSED\n";
 }
 
 void test_retention_direction_sensitivity_and_rng() {
@@ -556,6 +600,7 @@ int main() {
   test_probe_geometry_and_occupancy();
   test_f2b_live_inheritance_all_patch_types();
   test_retention_direction_sensitivity_and_rng();
+  test_periodic_seam_partial_cell_coverage();
   test_crowding_growth_sensitivity_and_rng();
   test_crowding_uses_step_start_biomass_synchronously();
   test_crowding_growth_resumes_when_occupancy_falls();
