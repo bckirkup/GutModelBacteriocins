@@ -219,7 +219,9 @@ void read_variable_strings(hid_t object, hid_t type, hid_t space,
       : static_cast<herr_t>(-1);
   if (status < 0) throw gutibm::HDF5Error("failed to read variable strings");
   for (const char* text : raw) {
-    const size_t len = text == nullptr ? 0U : std::strlen(text);
+    // HDF5 variable-length strings are documented null-terminated by the
+    // library; string_view measures them without a raw strlen call.
+    const size_t len = text == nullptr ? 0U : std::string_view(text).size();
     append_u64(out.bytes, len);
     if (len == 0) continue;
     const auto* begin = reinterpret_cast<const uint8_t*>(text);
@@ -271,7 +273,7 @@ void read_variable_strings(hid_t object, hid_t type, hid_t space,
       throw gutibm::HDF5Error("failed to read variable string attribute");
     }
     for (const char* text : raw) {
-      const size_t len = text == nullptr ? 0U : std::strlen(text);
+      const size_t len = text == nullptr ? 0U : std::string_view(text).size();
       append_u64(out.bytes, len);
       if (len == 0) continue;
       const auto* begin = reinterpret_cast<const uint8_t*>(text);
@@ -311,11 +313,46 @@ void read_variable_strings(hid_t object, hid_t type, hid_t space,
   return names;
 }
 
-[[nodiscard]] std::vector<std::string> attribute_names(hid_t object) {
+struct ObjectInfo {
+  hsize_t num_attrs = 0;
+  H5O_type_t type = H5O_TYPE_UNKNOWN;
+};
+
+// HDF5 1.12+ versions these APIs with an extra fields argument; HDF5 1.10
+// exposes only the legacy signatures. Select at compile time so the digest
+// tool builds against both generations.
+[[nodiscard]] ObjectInfo object_info(hid_t object) {
+#if H5_VERSION_GE(1, 12, 0)
+  H5O_info2_t info{};
+  if (H5Oget_info3(object, &info, H5O_INFO_ALL) < 0) {
+    throw gutibm::HDF5Error("failed to inspect HDF5 object");
+  }
+#else
   H5O_info_t info{};
   if (H5Oget_info(object, &info) < 0) {
-    throw gutibm::HDF5Error("failed to inspect HDF5 attributes");
+    throw gutibm::HDF5Error("failed to inspect HDF5 object");
   }
+#endif
+  return {info.num_attrs, info.type};
+}
+
+[[nodiscard]] ObjectInfo object_info_by_name(hid_t group, const char* name) {
+#if H5_VERSION_GE(1, 12, 0)
+  H5O_info2_t info{};
+  if (H5Oget_info_by_name3(group, name, &info, H5O_INFO_ALL, H5P_DEFAULT) < 0) {
+    throw gutibm::HDF5Error("failed to inspect HDF5 child object");
+  }
+#else
+  H5O_info_t info{};
+  if (H5Oget_info_by_name(group, name, &info, H5P_DEFAULT) < 0) {
+    throw gutibm::HDF5Error("failed to inspect HDF5 child object");
+  }
+#endif
+  return {info.num_attrs, info.type};
+}
+
+[[nodiscard]] std::vector<std::string> attribute_names(hid_t object) {
+  const ObjectInfo info = object_info(object);
   std::vector<std::string> names;
   names.reserve(info.num_attrs);
   for (hsize_t i = 0; i < info.num_attrs; ++i) {
@@ -565,10 +602,7 @@ void hash_group(hid_t group, const std::string& path, const Options& options,
   for (const std::string& name : names) {
     const std::string child_path = path.empty() ? name : path + "/" + name;
     if (path_is_excluded(child_path, options)) continue;
-    H5O_info_t info{};
-    if (H5Oget_info_by_name(group, name.c_str(), &info, H5P_DEFAULT) < 0) {
-      throw gutibm::HDF5Error("failed to inspect HDF5 child object");
-    }
+    const ObjectInfo info = object_info_by_name(group, name.c_str());
     if (info.type != H5O_TYPE_DATASET) continue;
     hash_dataset(group, path, name, order, options, hasher, depth);
   }
@@ -576,10 +610,7 @@ void hash_group(hid_t group, const std::string& path, const Options& options,
   for (const std::string& name : names) {
     const std::string child_path = path.empty() ? name : path + "/" + name;
     if (path_is_excluded(child_path, options)) continue;
-    H5O_info_t info{};
-    if (H5Oget_info_by_name(group, name.c_str(), &info, H5P_DEFAULT) < 0) {
-      throw gutibm::HDF5Error("failed to inspect HDF5 child object");
-    }
+    const ObjectInfo info = object_info_by_name(group, name.c_str());
     if (info.type == H5O_TYPE_DATASET) continue;
     if (info.type != H5O_TYPE_GROUP) {
       throw gutibm::HDF5Error("unsupported HDF5 object type in exact digest");
