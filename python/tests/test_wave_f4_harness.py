@@ -1230,6 +1230,16 @@ def test_amended_poisson_gate_cell_calibration_and_pooled_family() -> None:
     assert not any("grand-total prophage" in failure for failure in dispersion_gate["failures"])
 
 
+def test_nonfinite_interval_integral_telemetry_fails_closed(tmp_path: Path) -> None:
+    h5 = _write_synthetic_wave_f4_h5(tmp_path / "nan_interval.h5")
+    with h5py.File(h5, "r+") as handle:
+        handle["summary/step_014400/events/prophage_expected_events_total"][...] = np.nan
+
+    info = inspect_wave_f4_arm_hdf5(h5, include_poisson_failures=False, verify_integral_consistency=True)
+    assert info["poisson_prophage"]["integral_consistent"] is None
+    assert any("prophage_expected_events_total" in failure for failure in info["failures"])
+
+
 def test_small_lambda_poisson_z_score_not_clamped() -> None:
     res = exact_poisson_telemetry_check(2, 0.2, channel="small_lambda")
     expected_z = (2.0 - 0.2) / math.sqrt(0.2)

@@ -275,7 +275,10 @@ def _integrated_event_total(summary: Any, steps: list[str], key: str) -> float |
         events = summary[step_name].get("events")
         if events is None or key not in events:
             return None
-        total += _read_scalar(events, key, 0.0)
+        value = float(np.array(events[key]).item())
+        if not math.isfinite(value):
+            return None
+        total += value
     return total
 
 
