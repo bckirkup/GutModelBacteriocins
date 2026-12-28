@@ -171,7 +171,7 @@ void test_projected_2d_and_mucosal_adhesion_four_ranks() {
   cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
   cfg.fixes.metabolism.uptake_limit = "none";
   cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
-  cfg.advection.radial_turnover = 0.0;
+  cfg.advection.radial_turnover = 5400.0;
   cfg.space_limited_growth.enabled = true;
   cfg.space_limited_growth.mode = "projected_2d";
   cfg.space_limited_growth.probe_radius_m = 8.0e-6;

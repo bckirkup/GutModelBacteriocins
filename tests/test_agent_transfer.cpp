@@ -139,27 +139,24 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
   a.can_utilize_carbon2 = 0.75;
   a.genome.bi_loci.push_back(PlasmidLibrary::colicin_E1());
 
+  // Unattached agents (and empty vectors) must serialize with exact V3 magic
+  // (-3) so default-off Layer-2 checkpoints stay bit-for-bit identical.
+  {
+    std::vector<char> empty_buf;
+    agent_transfer_serialize({}, empty_buf);
+    int32_t empty_magic = 0;
+    std::memcpy(&empty_magic, empty_buf.data(), sizeof(empty_magic));
+    assert(empty_magic == -3);
+  }
+
   std::vector<char> buf;
   agent_transfer_serialize({a}, buf);
-
-  // Reconstruct V3 blob (removing V4 mucosal_attached field + padding delta)
-  // and V2 blob (also removing carbon2).
-  constexpr size_t lifecycle_offset_v4 =
-      2 * sizeof(int32_t) + sizeof(AgentIdentityXferMirror)
-      + sizeof(AgentSpatialXferMirror) + sizeof(AgentMetabolismXferMirror);
-  constexpr size_t lifecycle_extra =
-      sizeof(AgentLifecycleXferV4Mirror) - sizeof(AgentLifecycleXferV3Mirror);
+  int32_t magic = 0;
+  std::memcpy(&magic, buf.data(), sizeof(magic));
+  assert(magic == -3);
 
   {
-    std::vector<char> v3_buf = buf;
-    const int32_t v3_magic = -3;
-    std::memcpy(v3_buf.data(), &v3_magic, sizeof(v3_magic));
-    const size_t erase_pos =
-        lifecycle_offset_v4 + sizeof(AgentLifecycleXferV3Mirror);
-    v3_buf.erase(v3_buf.begin() + static_cast<std::ptrdiff_t>(erase_pos),
-                 v3_buf.begin() + static_cast<std::ptrdiff_t>(
-                     erase_pos + lifecycle_extra));
-    const std::vector<Agent> out_v3 = agent_transfer_deserialize(v3_buf);
+    const std::vector<Agent> out_v3 = agent_transfer_deserialize(buf);
     assert(out_v3.size() == 1);
     assert(out_v3[0].identity.tag == a.identity.tag);
     assert(std::abs(out_v3[0].can_utilize_carbon2 - 0.75) < 1e-15);
@@ -167,13 +164,23 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
     assert(out_v3[0].genome.bi_loci.size() == 1);
   }
 
+  // Attached agent serializes with V4 magic (-4) and round-trips flag cleanly.
+  {
+    Agent attached = a;
+    attached.flags.mucosal_attached = true;
+    std::vector<char> v4_buf;
+    agent_transfer_serialize({attached}, v4_buf);
+    int32_t v4_magic = 0;
+    std::memcpy(&v4_magic, v4_buf.data(), sizeof(v4_magic));
+    assert(v4_magic == -4);
+    const std::vector<Agent> out_v4 = agent_transfer_deserialize(v4_buf);
+    assert(out_v4.size() == 1);
+    assert(out_v4[0].flags.mucosal_attached);
+  }
+
+  // Construct V2 blob from V3 blob by removing carbon2 field.
   const int32_t v2_magic = -2;
   std::memcpy(buf.data(), &v2_magic, sizeof(v2_magic));
-  const size_t erase_v4_pos =
-      lifecycle_offset_v4 + sizeof(AgentLifecycleXferV3Mirror);
-  buf.erase(buf.begin() + static_cast<std::ptrdiff_t>(erase_v4_pos),
-            buf.begin() + static_cast<std::ptrdiff_t>(
-                erase_v4_pos + lifecycle_extra));
   constexpr size_t carbon2_offset =
       2 * sizeof(int32_t) + sizeof(AgentIdentityXferMirror)
       + sizeof(AgentSpatialXferMirror)

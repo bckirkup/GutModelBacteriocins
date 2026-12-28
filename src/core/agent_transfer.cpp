@@ -5,6 +5,7 @@
 #include "agent_transfer.h"
 #include "types.h"
 #include <cstddef>
+#include <algorithm>
 #include <cstring>
 #include <span>
 #include <vector>
@@ -520,18 +521,47 @@ bool read_transfer_agent(const std::vector<char>& buf, size_t& offset,
   return true;
 }
 
+AgentTransferDataV3 downgrade_v4_to_v3(const AgentTransferData& v4) {
+  AgentTransferDataV3 v3{};
+  v3.identity = v4.identity;
+  v3.spatial = v4.spatial;
+  v3.metabolism = v4.metabolism;
+  v3.lifecycle.state = v4.lifecycle.state;
+  v3.lifecycle.age = v4.lifecycle.age;
+  v3.lifecycle.sos_timer = v4.lifecycle.sos_timer;
+  v3.lifecycle.prophage_lysis_timer = v4.lifecycle.prophage_lysis_timer;
+  v3.lifecycle.death_time = v4.lifecycle.death_time;
+  v3.lifecycle.grid_cell = v4.lifecycle.grid_cell;
+  v3.lifecycle.in_crypt = v4.lifecycle.in_crypt;
+  v3.lifecycle.microcin_penalty_applied = v4.lifecycle.microcin_penalty_applied;
+  v3.lifecycle.has_prophage_immunity = v4.lifecycle.has_prophage_immunity;
+  v3.lifecycle.has_inducible_prophage = v4.lifecycle.has_inducible_prophage;
+  v3.lifecycle.prophage_induced = v4.lifecycle.prophage_induced;
+  v3.motility = v4.motility;
+  v3.genome = v4.genome;
+  return v3;
+}
+
 }  // namespace
 
 void agent_transfer_serialize(const std::vector<Agent>& agents,
                               std::vector<char>& buf) {
   buf.clear();
-  append_bytes(buf, kAgentTransferV4Magic);
+  const bool any_attached = std::any_of(
+      agents.begin(), agents.end(),
+      [](const Agent& a) { return a.flags.mucosal_attached; });
+  append_bytes(buf, any_attached ? kAgentTransferV4Magic : kAgentTransferV3Magic);
   auto count = static_cast<int32_t>(agents.size());
   append_bytes(buf, count);
   for (const auto& a : agents) {
     AgentTransferData d{};
     pack_agent(a, d);
-    append_bytes(buf, d);
+    if (any_attached) {
+      append_bytes(buf, d);
+    } else {
+      const AgentTransferDataV3 d3 = downgrade_v4_to_v3(d);
+      append_bytes(buf, d3);
+    }
     for (const auto& c : a.genome.bi_loci) {
       BIClusterTransferData bd{};
       pack_bi_cluster(c, bd);

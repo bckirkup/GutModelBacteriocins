@@ -1382,7 +1382,7 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
     if (i < atoms.prophage_induced.size()) {
       a.flags.prophage_induced = (atoms.prophage_induced[i] != 0);
     }
-    if (i < atoms.mucosal_attached.size()) {
+    if (cfg_.mucosal_adhesion.enabled && i < atoms.mucosal_attached.size()) {
       a.flags.mucosal_attached = (atoms.mucosal_attached[i] != 0);
     }
 

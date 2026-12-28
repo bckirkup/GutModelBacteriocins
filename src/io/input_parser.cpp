@@ -449,6 +449,7 @@ void validate_mucosal_adhesion_config(SimulationConfig& cfg) {
     throw ConfigError(
         "mucosal_adhesion.binding_zone_mode must be 'inner_mucus' or 'explicit_depth'");
   }
+  const Real prior_resolved_depth = adhesion.resolved_binding_zone_depth_m;
   adhesion.resolved_binding_zone_depth_m = 0.0;
   if (!adhesion.enabled) return;
 
@@ -484,7 +485,18 @@ void validate_mucosal_adhesion_config(SimulationConfig& cfg) {
     }
     adhesion.resolved_binding_zone_depth_m =
         cfg.mucus_dualzone.inner_thickness_m;
-  } else if (!cfg.layer2.enabled) {
+  } else if (cfg.layer2.enabled) {
+    // MucusSegment::live_config_for() pre-resolves stratum-specific inner-mucus
+    // depth (30 um Crypt, 100 um Exposed) before Simulation::init(live) calls
+    // finalize_config(); preserve valid pre-resolved depths instead of zeroing.
+    if (std::isfinite(prior_resolved_depth) && prior_resolved_depth > 0.0) {
+      if (prior_resolved_depth > z_extent) {
+        throw ConfigError(
+            "mucosal_adhesion resolved_binding_zone_depth_m exceeds z_extent");
+      }
+      adhesion.resolved_binding_zone_depth_m = prior_resolved_depth;
+    }
+  } else {
     throw ConfigError(
         "mucosal_adhesion.binding_zone_mode='inner_mucus' requires "
         "mucus_dualzone.enabled=true (or set binding_zone_mode='explicit_depth')");

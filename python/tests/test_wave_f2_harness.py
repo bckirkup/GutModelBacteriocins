@@ -1293,7 +1293,7 @@ def test_successor_248_arm_verification_manifest_and_l0_config(tmp_path: Path) -
     assert "mucosal_adhesion.enabled" not in l0_leg
 
     # Full 248-arm verification campaign construction & AWS batch partitioning
-    arms = rsv.build_all_successor_arms()
+    arms = rsv.build_all_successor_arms(output_dir=tmp_path)
     assert len(arms) == 248
     by_stage: dict[str, int] = {}
     by_batch: dict[str, int] = {}
@@ -1357,3 +1357,82 @@ def test_successor_248_arm_verification_manifest_and_l0_config(tmp_path: Path) -
         assert batch_path.exists()
         payload = json.loads(batch_path.read_text(encoding="utf-8"))
         assert payload["arm_count"] == by_batch[batch_id]
+
+
+def test_successor_campaign_gates_per_cell_plateau_and_inv_a2(tmp_path: Path) -> None:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+
+    import run_successor_verification as rsv
+
+    # L1-only generation does not require a reference PatchTableV2
+    l1_only = rsv.build_all_successor_arms(stage_filter="L1")
+    assert len(l1_only) == 72
+
+    # Packaged synthetic PatchTableV2 exists on disk after manifest generation
+    rsv.generate_aws_batch_manifest(tmp_path, stage_filter="L4")
+    ref_table = tmp_path / "reference_patch_table_v2.json"
+    assert ref_table.exists()
+
+    # Per-cell RFC §6.3 gate rejects 18-cell population and non-horizon runs
+    good_metrics = {
+        "termination_cause": "horizon_reached",
+        "final_n": 100,
+        "k_micro_cells": 95.0,
+        "terminal_window_log_slope_per_h": 0.01,
+        "k_micro_per_mm2": 15000.0,
+        "finite_nonnegative_rates": True,
+        "negative_o2_excursions": 0,
+        "max_clip_to_flux_ratio": 0.0,
+        "cumulative_immigrations": 0,
+    }
+    assert rsv.evaluate_layer1_arm(good_metrics)["pass"] is True
+
+    low_pop = dict(good_metrics, final_n=18, k_micro_cells=18.0, k_micro_per_mm2=200.0)
+    low_gate = rsv.evaluate_layer1_arm(low_pop)
+    assert low_gate["pass"] is False
+    assert "final_population_below_20" in low_gate["failure_reasons"]
+    assert "terminal_window_mean_below_20" in low_gate["failure_reasons"]
+
+    bad_o2 = dict(good_metrics, negative_o2_excursions=1)
+    assert rsv.evaluate_layer1_arm(bad_o2)["pass"] is False
+
+    # Campaign plateau gate: 3 adjacent passing pairs pass L1 even if other 6 pairs fail
+    passing_pairs = {
+        (1.00e13, 0.045),
+        (1.35e13, 0.045),
+        (1.70e13, 0.045),
+    }
+    l1_rows = []
+    for arm in l1_only:
+        meta = arm.metadata
+        pair = (meta["c_site"], meta["theta_arrest"])
+        is_ok = pair in passing_pairs
+        k_val = (12000.0 if meta["stratum"] == "ExposedDistal" else 8000.0) if is_ok else 100.0
+        l1_rows.append(
+            {
+                "arm_id": arm.arm_id,
+                "stage": "L1",
+                "pass": is_ok,
+                "metadata": meta,
+                "metrics": {
+                    "k_micro_per_mm2": k_val,
+                    "terminal_window_log_slope_per_h": 0.01,
+                },
+            }
+        )
+    verdict = rsv.evaluate_successor_campaign(l1_rows)
+    assert verdict["overall_pass"] is True
+    assert verdict["stages"]["L1"]["passing_pair_count"] == 3
+    assert verdict["stages"]["L1"]["selected_pair"]["c_site"] == pytest.approx(1.35e13)
+    assert verdict["stages"]["L1"]["selected_pair"]["theta_arrest"] == pytest.approx(0.045)
+
+    # Reversing INV-A2 (Crypt > ExposedDistal) on central pair must drop it below plateau threshold
+    for r in l1_rows:
+        m = r["metadata"]
+        if (m["c_site"], m["theta_arrest"]) == (1.35e13, 0.045):
+            r["metrics"]["k_micro_per_mm2"] = 20000.0 if m["stratum"] == "Crypt" else 5000.0
+    bad_verdict = rsv.evaluate_successor_campaign(l1_rows)
+    assert bad_verdict["overall_pass"] is False
+    assert bad_verdict["stages"]["L1"]["passing_pair_count"] == 2

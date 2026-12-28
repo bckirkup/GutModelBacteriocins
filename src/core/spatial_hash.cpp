@@ -133,10 +133,11 @@ std::vector<Int> SpatialHash::query_cylinder_periodic_xy(
   Int iz_lo = min_iz_;
   Int iz_hi = max_iz_;
   if (slab_height_m > 0.0) {
+    const Real half_slab = 0.5 * slab_height_m;
     const Int raw_lo =
-        static_cast<Int>(std::floor((pos[2] - slab_height_m - lo_[2]) / cell_size_));
+        static_cast<Int>(std::floor((pos[2] - half_slab - lo_[2]) / cell_size_));
     const Int raw_hi =
-        static_cast<Int>(std::floor((pos[2] + slab_height_m - lo_[2]) / cell_size_));
+        static_cast<Int>(std::floor((pos[2] + half_slab - lo_[2]) / cell_size_));
     iz_lo = std::max(min_iz_, raw_lo);
     iz_hi = std::min(max_iz_, raw_hi);
     if (iz_lo > iz_hi) return result;

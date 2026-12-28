@@ -694,11 +694,15 @@ void test_projected_2d_neighbor_only_slab_and_seam() {
   AgentPool agents;
   Agent focal = Agent::create_default(1, 1, {29.5e-6, 15.0e-6, 5.0e-6}, 5.0e-4);
   Agent seam_same_z = Agent::create_default(2, 1, {0.5e-6, 15.0e-6, 5.0e-6}, 5.0e-4);
-  Agent high_z = Agent::create_default(3, 1, {29.5e-6, 15.0e-6, 120.0e-6}, 5.0e-4);
+  Agent inside_half_slab = Agent::create_default(3, 1, {29.5e-6, 15.0e-6, 9.0e-6}, 5.0e-4);
+  Agent outside_half_slab = Agent::create_default(4, 1, {29.5e-6, 15.0e-6, 12.0e-6}, 5.0e-4);
+  Agent high_z = Agent::create_default(5, 1, {29.5e-6, 15.0e-6, 120.0e-6}, 5.0e-4);
   Agent seam_ghost = seam_same_z;
   seam_ghost.flags.is_ghost = true;
   agents.push_back(focal);
   agents.push_back(seam_same_z);
+  agents.push_back(inside_half_slab);
+  agents.push_back(outside_half_slab);
   agents.push_back(high_z);
   agents.push_back(seam_ghost);
 
@@ -712,16 +716,18 @@ void test_projected_2d_neighbor_only_slab_and_seam() {
   const Real probe_area = PI * probe * probe;
   const Real cell_area = space_limited_growth::projected_cell_area(focal.biomass);
 
-  // Full column (slab_height_m == 0): counts neighbor 2 (across partial seam,
-  // deduplicated against ghost) + neighbor 3 (z=120 um), excludes focal (j != i).
+  // Full column (slab_height_m == 0): counts all 4 distinct neighbors
+  // (deduplicated against ghost), excludes focal (j != i).
   const Real full_col = space_limited_growth::projected_areal_occupancy_fraction(
       agents[0], agents, hash, domain, probe, 0.0);
-  assert(nearly_equal(full_col, 2.0 * cell_area / probe_area, 1.0e-12));
+  assert(nearly_equal(full_col, 4.0 * cell_area / probe_area, 1.0e-12));
 
-  // Thin slab (slab_height_m == 15 um): counts only neighbor 2, excludes neighbor 3.
+  // Thin slab (slab_height_m == 10 um => symmetric +/-5 um half-slab):
+  // counts seam_same_z (dz=0) and inside_half_slab (dz=4 um), excludes
+  // outside_half_slab (dz=7 um, between half-height and full-height) and high_z.
   const Real thin_slab = space_limited_growth::projected_areal_occupancy_fraction(
-      agents[0], agents, hash, domain, probe, 15.0e-6);
-  assert(nearly_equal(thin_slab, cell_area / probe_area, 1.0e-12));
+      agents[0], agents, hash, domain, probe, 10.0e-6);
+  assert(nearly_equal(thin_slab, 2.0 * cell_area / probe_area, 1.0e-12));
 
   // Isolated cell has strictly zero projected occupancy (j != i).
   AgentPool solo;
@@ -741,7 +747,7 @@ void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
   cfg.domain.hi = {40.0e-6, 40.0e-6, 150.0e-6};
   cfg.enabled_fixes = {"metabolism", "mechanics", "motility"};
   cfg.cell_bio.motility.enabled = true;
-  cfg.advection.radial_turnover = 1.0e-3;
+  cfg.advection.radial_turnover = 5400.0;
   cfg.mucosal_adhesion.enabled = true;
   cfg.mucosal_adhesion.site_density_per_m3 = 1.0e15;
   cfg.mucosal_adhesion.k_on_per_s = 1.0;       // near-certain binding in 60 s
@@ -767,6 +773,7 @@ void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
   // If pushed past z_bind, post-mechanics check detaches the cell.
   sim.agents()[0].x[2] = 35.0e-6;
   sim.step(60.0);
+  assert(sim.agents().size() == 1);
   assert(!sim.agents()[0].flags.mucosal_attached);
 
   // 2. Site saturation: N_sites = 10 -> when 10 cells are already attached, f_free = 0
@@ -774,7 +781,7 @@ void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
   SimulationConfig sat_cfg = small_simulation_config(11);
   sat_cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
   sat_cfg.enabled_fixes = {};
-  sat_cfg.advection.radial_turnover = 0.0;
+  sat_cfg.advection.radial_turnover = 5400.0;
   sat_cfg.mucosal_adhesion.enabled = true;
   // Volume = 100 um * 100 um * 50 um = 5e-13 m^3 -> site_density = 2e13 => N_sites = 10.
   sat_cfg.mucosal_adhesion.site_density_per_m3 = 2.0e13;
@@ -795,6 +802,7 @@ void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
   for (const Agent& a : sat_sim.agents()) {
     if (a.flags.mucosal_attached) ++attached_count;
   }
+  assert(sat_sim.agents().size() == 11);
   assert(attached_count == 10);
   assert(!sat_sim.agents()[10].flags.mucosal_attached);
 
@@ -802,7 +810,7 @@ void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
   SimulationConfig div_cfg = small_simulation_config(1);
   div_cfg.domain.hi = {40.0e-6, 40.0e-6, 100.0e-6};
   div_cfg.enabled_fixes = {"metabolism"};
-  div_cfg.advection.radial_turnover = 0.0;
+  div_cfg.advection.radial_turnover = 5400.0;
   div_cfg.fixes.metabolism.maintenance_rate = 0.0;
   div_cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
   div_cfg.fixes.metabolism.uptake_limit = "none";
@@ -868,6 +876,7 @@ void test_f2b_live_inheritance_successor_mechanisms() {
   MucusSegment segment;
   segment.init(cfg);
   std::array<bool, 3> seen{false, false, false};
+  std::array<bool, 3> sim_checked{false, false, false};
   for (const Patch& patch : segment.patches()) {
     const SimulationConfig live = segment.live_config_for(patch);
     assert(live.mucosal_adhesion.enabled);
@@ -878,9 +887,30 @@ void test_f2b_live_inheritance_successor_mechanisms() {
         patch.type == PatchType::Crypt ? 30.0e-6 : 100.0e-6;
     assert(nearly_equal(live.mucosal_adhesion.resolved_binding_zone_depth_m,
                         expected_depth));
-    seen[static_cast<size_t>(to_underlying(patch.type))] = true;
+    const size_t type_idx = static_cast<size_t>(to_underlying(patch.type));
+    seen[type_idx] = true;
+    // Verify Simulation::init(live) preserves the stratum-resolved depth and
+    // executes active mucosal adhesion inside the live patch.
+    if (!sim_checked[type_idx]) {
+      SimulationConfig live_run = live;
+      live_run.mucosal_adhesion.k_on_per_s = 1.0;
+      live_run.mucosal_adhesion.k_off_per_s = 1.0e-12;
+      live_run.mucosal_adhesion.site_density_per_m3 = 1.0e15;
+      Simulation live_sim;
+      live_sim.init(live_run);
+      assert(nearly_equal(
+          live_sim.config().mucosal_adhesion.resolved_binding_zone_depth_m,
+          expected_depth));
+      assert(live_sim.agents().size() > 0);
+      live_sim.agents()[0].x = {20.0e-6, 20.0e-6, 10.0e-6};
+      live_sim.agents()[0].flags.mucosal_attached = false;
+      live_sim.step(60.0);
+      assert(live_sim.agents()[0].flags.mucosal_attached);
+      sim_checked[type_idx] = true;
+    }
   }
   assert(std::ranges::all_of(seen, [](bool value) { return value; }));
+  assert(std::ranges::all_of(sim_checked, [](bool value) { return value; }));
   std::cout << "  f2b_live_inheritance_successor_mechanisms: PASSED\n";
 }
 

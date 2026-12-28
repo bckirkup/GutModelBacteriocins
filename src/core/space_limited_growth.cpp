@@ -83,6 +83,7 @@ Real projected_areal_occupancy_fraction(
       focal.x, probe_radius, slab_height_m, domain.config().periodic[0],
       domain.config().periodic[1]);
   const Real r2 = probe_radius * probe_radius;
+  const Real half_slab = 0.5 * slab_height_m;
   Real occupied_area = 0.0;
   std::unordered_set<TagID> seen;
   seen.insert(focal.identity.tag);
@@ -92,7 +93,7 @@ Real projected_areal_occupancy_fraction(
     if (!seen.insert(other.identity.tag).second) continue;
     const Vec3 delta = domain.min_image_delta(focal.x, other.x);
     if (delta[0] * delta[0] + delta[1] * delta[1] > r2) continue;
-    if (slab_height_m > 0.0 && std::abs(delta[2]) > slab_height_m) continue;
+    if (slab_height_m > 0.0 && std::abs(delta[2]) > half_slab) continue;
     const Real biomass = (
         biomass_snapshot != nullptr
         && idx < static_cast<Int>(biomass_snapshot->size()))
