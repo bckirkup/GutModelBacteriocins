@@ -1,0 +1,5451 @@
+{
+  "all_arms_conservation_ok": true,
+  "all_arms_horizon_reached": true,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "cell_summaries": {
+    "inducible_lysogen:cole2:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.329714178077457e-08,
+            "ci_low": 4.516721914573745e-08,
+            "estimate": 5.464157432741436e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 5.464157432741436e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.5648687559459e-08,
+            "ci_low": 4.7100858216440166e-08,
+            "estimate": 5.6753278806900276e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 5.6753278806900276e-08
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999998816e-07,
+          "pooled_per_s": 1.199999999999879e-07
+        },
+        "pooled_inducible_bacterium_seconds": 2234680200.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.75124999999999,
+          "ci_low": 25.8,
+          "estimate": 31.4,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.4,
+        "median": 34.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 394.9870524348326,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 395,
+          "p_value": 0.9799306161980396,
+          "passed": true,
+          "relative_error": 3.277972046825618e-05,
+          "z_score": 0.000651473381598753
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1995.0133400843038,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1937,
+          "p_value": 0.19795514080707727,
+          "passed": true,
+          "relative_error": 0.02907917401788014,
+          "z_score": -1.2988379466545974
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 23.05,
+          "ci_low": 16.548750000000002,
+          "estimate": 19.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 19.75,
+        "median": 19.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 0.9476312541037833,
+          "ci_low": 0.639581135259243,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 0.85,
+          "successes": 17
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.4903426791277257,
+          "ci_low": 1.146291208791209,
+          "estimate": 1.3570323910988917,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.3570323910988917
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 151.45624999999995,
+          "ci_low": 106.8425,
+          "estimate": 131.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 131.3,
+        "mean_secondary_to_primary_ratio": 7.192898365062578,
+        "mean_virions_released": 1827.7049999999988,
+        "median": 144.0
+      }
+    },
+    "inducible_lysogen:cole2:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.238194620411565e-14,
+            "ci_low": 6.138182075489614e-14,
+            "estimate": 7.084799144468273e-14,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 7.084799144468273e-14,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.315093430205377e-14,
+            "ci_low": 6.303065169020751e-14,
+            "estimate": 7.299627301094873e-14,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 7.299627301094873e-14
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999998853e-07,
+          "pooled_per_s": 1.1999999999998845e-07
+        },
+        "pooled_inducible_bacterium_seconds": 2088638160.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.451249999999995,
+          "ci_low": 25.298750000000002,
+          "estimate": 30.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 30.95,
+        "median": 31.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 250.6367316627772,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 237,
+          "p_value": 0.4114482521423868,
+          "passed": true,
+          "relative_error": 0.0544083525679107,
+          "z_score": -0.8613664169111618
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1678.6270443015014,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1661,
+          "p_value": 0.6781904746474263,
+          "passed": true,
+          "relative_error": 0.010500869958780076,
+          "z_score": -0.43023168173406506
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.65,
+          "ci_low": 9.99875,
+          "estimate": 11.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.85,
+        "median": 11.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 0.9911185511992044,
+          "ci_low": 0.7638688065532577,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 0.95,
+          "successes": 19
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.3586177833965445,
+          "ci_low": 1.0476190476190477,
+          "estimate": 1.204325531386982,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.204325531386982
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 147.40125,
+          "ci_low": 102.19375000000001,
+          "estimate": 125.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 125.9,
+        "mean_secondary_to_primary_ratio": 11.154395041233276,
+        "mean_virions_released": 1666.7749999999992,
+        "median": 135.0
+      }
+    },
+    "inducible_lysogen:cole2_kill_null:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.199999999999886e-07,
+          "pooled_per_s": 1.1999999999998842e-07
+        },
+        "pooled_inducible_bacterium_seconds": 2073819240.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 35.55,
+          "ci_low": 27.65,
+          "estimate": 31.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.8,
+        "median": 33.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 248.858308799976,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 238,
+          "p_value": 0.5259998453531165,
+          "passed": true,
+          "relative_error": 0.0436324945401101,
+          "z_score": -0.6883132277021717
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1624.3322444945259,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1545,
+          "p_value": 0.04995884744338465,
+          "passed": true,
+          "relative_error": 0.0488399123784021,
+          "z_score": -1.968395252456837
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.85,
+          "ci_low": 9.948749999999999,
+          "estimate": 11.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.9,
+        "median": 12.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.5065247252747254,
+          "ci_low": 1.080819982198487,
+          "estimate": 1.1583497214028187,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.1583497214028187
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 158.35999999999993,
+          "ci_low": 122.49375,
+          "estimate": 140.5,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 140.5,
+        "mean_secondary_to_primary_ratio": 13.24816322158234,
+        "mean_virions_released": 1844.0399999999997,
+        "median": 142.0
+      }
+    },
+    "inducible_lysogen:cole2_kill_null:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999998853e-07,
+          "pooled_per_s": 1.1999999999998826e-07
+        },
+        "pooled_inducible_bacterium_seconds": 2117954280.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.40124999999999,
+          "ci_low": 24.8,
+          "estimate": 30.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 30.65,
+        "median": 32.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 254.15451359997516,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 256,
+          "p_value": 0.9001370744409628,
+          "passed": true,
+          "relative_error": 0.007261277298932926,
+          "z_score": 0.11576091094143054
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1672.8112921363434,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1699,
+          "p_value": 0.5170315848939682,
+          "passed": true,
+          "relative_error": 0.015655506384232444,
+          "z_score": 0.640310458413944
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.75,
+          "ci_low": 10.95,
+          "estimate": 12.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.8,
+        "median": 12.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.4,
+          "ci_low": 1.0737967914438502,
+          "estimate": 1.2663551401869158,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.2663551401869158
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 145.10374999999996,
+          "ci_low": 99.65,
+          "estimate": 122.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 122.65,
+        "mean_secondary_to_primary_ratio": 9.625270153822784,
+        "mean_virions_released": 1638.9449999999997,
+        "median": 138.0
+      }
+    },
+    "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999998826e-07,
+          "pooled_per_s": 1.1999999999998816e-07
+        },
+        "pooled_inducible_bacterium_seconds": 2125228380.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 25.05,
+          "ci_low": 14.3475,
+          "estimate": 19.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 19.75,
+        "median": 18.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 255.02740559997483,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 239,
+          "p_value": 0.331661415050339,
+          "passed": true,
+          "relative_error": 0.06284581675553229,
+          "z_score": -1.0036211413688982
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 2039.6203955039882,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 2027,
+          "p_value": 0.7904615157186851,
+          "passed": true,
+          "relative_error": 0.006187619780527706,
+          "z_score": -0.279446253971243
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.3,
+          "ci_low": 10.6,
+          "estimate": 11.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.95,
+        "median": 12.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 0.9476312541037833,
+          "ci_low": 0.639581135259243,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 0.85,
+          "successes": 17
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.3705436156763589,
+          "ci_low": 1.1414021164021164,
+          "estimate": 1.2594125500667557,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.2594125500667557
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 110.05125,
+          "ci_low": 66.89875,
+          "estimate": 89.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 89.3,
+        "mean_secondary_to_primary_ratio": 7.795902956477645,
+        "mean_virions_released": 1225.1249999999998,
+        "median": 87.0
+      }
+    },
+    "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999998916e-07,
+          "pooled_per_s": 1.1999999999998882e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1919889360.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 32.50124999999999,
+          "ci_low": 22.65,
+          "estimate": 27.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 27.6,
+        "median": 29.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 230.38672319997855,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 232,
+          "p_value": 0.8951663727590555,
+          "passed": true,
+          "relative_error": 0.007002472962042644,
+          "z_score": 0.10628700377958211
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1657.286679331742,
+          "failures": [
+            "pooled_sos: exact Poisson p=0.00741524 < 0.01 (obs=1767, exp=1657.28668, z=+2.70)"
+          ],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1767,
+          "p_value": 0.007415238137323511,
+          "passed": false,
+          "relative_error": 0.06620056869852894,
+          "z_score": 2.6950109873695767
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.75,
+          "ci_low": 9.3,
+          "estimate": 11.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.6,
+        "median": 11.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.3895053166897826,
+          "ci_low": 0.8556277056277056,
+          "estimate": 1.0489491150442478,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.0489491150442478
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 151.7525,
+          "ci_low": 103.99875,
+          "estimate": 128.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 128.8,
+        "mean_secondary_to_primary_ratio": 12.342952239109358,
+        "mean_virions_released": 1698.8399999999997,
+        "median": 139.5
+      }
+    },
+    "susceptible:cole2:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 9.713663600787775e-08,
+            "ci_low": 5.53563077302862e-08,
+            "estimate": 7.410129242894174e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 7.410129242894174e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 7.387112241941264e-08,
+            "ci_low": 5.248467577273608e-08,
+            "estimate": 6.330470032686595e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 6.330470032686596e-08
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999999168e-07,
+          "pooled_per_s": 1.1999999999999012e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1397929260.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 65.15125,
+          "ci_low": 43.34875,
+          "estimate": 54.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 54.75,
+        "median": 58.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 256.2470040824436,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 259,
+          "p_value": 0.8513097124286473,
+          "passed": true,
+          "relative_error": 0.010743524309344393,
+          "z_score": 0.1719792969045783
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1157.163538557651,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1137,
+          "p_value": 0.5664653630012539,
+          "passed": true,
+          "relative_error": 0.017424968801543726,
+          "z_score": -0.592747020486643
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 16.101249999999993,
+          "ci_low": 9.95,
+          "estimate": 12.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.95,
+        "median": 13.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.068939393939394,
+          "ci_low": 2.047735849056604,
+          "estimate": 2.6747044917257683,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.6747044917257683
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 270.30125,
+          "ci_low": 180.4425,
+          "estimate": 224.55,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 224.55,
+        "mean_secondary_to_primary_ratio": 17.47939529292218,
+        "mean_virions_released": 2873.749999999998,
+        "median": 237.5
+      }
+    },
+    "susceptible:cole2:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.903047093976539e-13,
+            "ci_low": 1.0510961158809262e-13,
+            "estimate": 1.4304195740137627e-13,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 1.4304195740137627e-13,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.166996688046058e-13,
+            "ci_low": 8.12219462422186e-14,
+            "estimate": 9.690061644411517e-14,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 9.690061644411517e-14
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.199999999999946e-07,
+          "pooled_per_s": 1.199999999999915e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1006271760.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 45.0,
+          "ci_low": 21.44875,
+          "estimate": 33.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 33.0,
+        "median": 32.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 120.7527087083453,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 125,
+          "p_value": 0.68205015864458,
+          "passed": true,
+          "relative_error": 0.03517346597924533,
+          "z_score": 0.38651255574814347
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1256.8159720314654,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1229,
+          "p_value": 0.44626606094552806,
+          "passed": true,
+          "relative_error": 0.022132096226072658,
+          "z_score": -0.784618231767615
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.7,
+          "ci_low": 3.8,
+          "estimate": 6.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 6.25,
+        "median": 5.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 0.9911185511992044,
+          "ci_low": 0.7638688065532577,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 0.95,
+          "successes": 19
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.603239845261122,
+          "ci_low": 1.0368794326241135,
+          "estimate": 2.1399999999999997,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.1399999999999997
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 184.8025,
+          "ci_low": 88.745,
+          "estimate": 136.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 136.85,
+        "mean_secondary_to_primary_ratio": 17.86515949328449,
+        "mean_virions_released": 1731.5099999999989,
+        "median": 150.5
+      }
+    },
+    "susceptible:cole2_kill_null:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.199999999999952e-07,
+          "pooled_per_s": 1.1999999999999144e-07
+        },
+        "pooled_inducible_bacterium_seconds": 957828600.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 41.104999999999976,
+          "ci_low": 16.49625,
+          "estimate": 28.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 28.75,
+        "median": 29.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 114.9394319999918,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 119,
+          "p_value": 0.6747410326929638,
+          "passed": true,
+          "relative_error": 0.035327893390046446,
+          "z_score": 0.3787496711646413
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1202.2506121663487,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1196,
+          "p_value": 0.8739606139487279,
+          "passed": true,
+          "relative_error": 0.005199092521222032,
+          "z_score": -0.18027066030589345
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.55,
+          "ci_low": 3.5987500000000003,
+          "estimate": 5.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 5.95,
+        "median": 5.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.8039832285115303,
+          "ci_low": 1.1859284332688589,
+          "estimate": 2.6191489361702125,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.6191489361702125
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 170.4525,
+          "ci_low": 65.595,
+          "estimate": 117.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 117.85,
+        "mean_secondary_to_primary_ratio": 12.962028793574849,
+        "mean_virions_released": 1497.979999999999,
+        "median": 127.5
+      }
+    },
+    "susceptible:cole2_kill_null:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999999552e-07,
+          "pooled_per_s": 1.1999999999999226e-07
+        },
+        "pooled_inducible_bacterium_seconds": 894917760.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 44.40374999999998,
+          "ci_low": 18.64875,
+          "estimate": 31.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.0,
+        "median": 27.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 107.39013119999308,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 95,
+          "p_value": 0.24675451971212992,
+          "passed": true,
+          "relative_error": 0.11537495169755298,
+          "z_score": -1.19562150730302
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1098.602075261594,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1129,
+          "p_value": 0.3574424468117511,
+          "passed": true,
+          "relative_error": 0.027669640739726144,
+          "z_score": 0.9171148547182763
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.8,
+          "ci_low": 2.9,
+          "estimate": 4.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 4.75,
+        "median": 5.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.2615042058386936,
+          "ci_low": 1.184090909090909,
+          "estimate": 1.8056603773584907,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.8056603773584907
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 184.0,
+          "ci_low": 82.4475,
+          "estimate": 131.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 131.8,
+        "mean_secondary_to_primary_ratio": 23.17215389185978,
+        "mean_virions_released": 1652.254999999998,
+        "median": 109.0
+      }
+    },
+    "susceptible:cole2_sublethal_dnase:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.421687356112426e-07,
+            "ci_low": 5.421508702616724e-08,
+            "estimate": 9.132278707450838e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 9.132278707450838e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 7.363700692351388e-08,
+            "ci_low": 5.087304234595328e-08,
+            "estimate": 6.223754443392936e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 6.223754443392936e-08
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.199999999999916e-07,
+          "pooled_per_s": 1.1999999999999022e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1379548500.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 66.45125,
+          "ci_low": 45.6,
+          "estimate": 56.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 56.25,
+        "median": 60.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 251.40553106749712,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 246,
+          "p_value": 0.7764870652803366,
+          "passed": true,
+          "relative_error": 0.021501241617654984,
+          "z_score": -0.34091880199542546
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1037.5898666034948,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1041,
+          "p_value": 0.9134684639586975,
+          "passed": true,
+          "relative_error": 0.0032865908836100526,
+          "z_score": 0.10586648824273065
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.85,
+          "ci_low": 9.54875,
+          "estimate": 12.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.3,
+        "median": 12.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.0994318181818183,
+          "ci_low": 2.2641509433962264,
+          "estimate": 2.5319148936170213,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.5319148936170213
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 279.40124999999995,
+          "ci_low": 196.2975,
+          "estimate": 239.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 239.7,
+        "mean_secondary_to_primary_ratio": 19.45122780728044,
+        "mean_virions_released": 3049.1999999999966,
+        "median": 244.0
+      }
+    },
+    "susceptible:matched_non_dnase_comparator:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999999475e-07,
+          "pooled_per_s": 1.19999999999992e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1008321300.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 50.85124999999999,
+          "ci_low": 25.49625,
+          "estimate": 38.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 38.0,
+        "median": 46.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 120.99855599999192,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 134,
+          "p_value": 0.23697979291998023,
+          "passed": true,
+          "relative_error": 0.10745123272387602,
+          "z_score": 1.1819565072333709
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1365.8787699289617,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1340,
+          "p_value": 0.49872885381080234,
+          "passed": true,
+          "relative_error": 0.018946608219342635,
+          "z_score": -0.7002249031864993
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.05,
+          "ci_low": 4.4,
+          "estimate": 6.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 6.7,
+        "median": 6.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 0.9911185511992044,
+          "ci_low": 0.7638688065532577,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 0.95,
+          "successes": 19
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.391153846153846,
+          "ci_low": 1.2574468085106383,
+          "estimate": 2.011111111111111,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.011111111111111
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 208.8,
+          "ci_low": 104.3475,
+          "estimate": 157.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 157.6,
+        "mean_secondary_to_primary_ratio": 20.249831753214103,
+        "mean_virions_released": 1988.0299999999993,
+        "median": 197.0
+      }
+    },
+    "susceptible:matched_non_dnase_comparator:1uM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.1999999999999446e-07,
+          "pooled_per_s": 1.1999999999999022e-07
+        },
+        "pooled_inducible_bacterium_seconds": 1045059600.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 45.45499999999998,
+          "ci_low": 18.3,
+          "estimate": 32.1,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 32.1,
+        "median": 26.5
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 125.4071519999898,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 113,
+          "p_value": 0.28384235542456576,
+          "passed": true,
+          "relative_error": 0.09893496345400463,
+          "z_score": -1.107926500128628
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 1385.9725387702056,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 1335,
+          "p_value": 0.17491952230691493,
+          "passed": true,
+          "relative_error": 0.03677745218201385,
+          "z_score": -1.369174973192646
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.5,
+          "ci_low": 3.15,
+          "estimate": 5.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 5.65,
+        "median": 5.5
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.187777777777778,
+          "ci_low": 0.7229787234042553,
+          "estimate": 2.400757575757576,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 2.400757575757576
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 191.50499999999997,
+          "ci_low": 81.93875,
+          "estimate": 133.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 133.45,
+        "mean_secondary_to_primary_ratio": 18.170044191919196,
+        "mean_virions_released": 1683.1099999999988,
+        "median": 136.0
+      }
+    },
+    "susceptible:null:1pM": {
+      "lysogen_normalized_hazard": {
+        "h_nuclease": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "h_ros": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "h_spont": {
+          "mean_per_s": 1.199999999999959e-07,
+          "pooled_per_s": 1.1999999999999139e-07
+        },
+        "pooled_inducible_bacterium_seconds": 822327720.0
+      },
+      "lysogenic_conversions": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 39.05124999999999,
+          "ci_low": 12.8475,
+          "estimate": 25.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 25.45,
+        "median": 2.0
+      },
+      "n": 20,
+      "pooled_poisson_telemetry": {
+        "prophage": {
+          "channel": "pooled_prophage",
+          "expected": 98.67932639999292,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 97,
+          "p_value": 0.9197886291643984,
+          "passed": true,
+          "relative_error": 0.017018016450434922,
+          "z_score": -0.16905266723932252
+        },
+        "sos": {
+          "channel": "pooled_sos",
+          "expected": 0.0,
+          "failures": [],
+          "integral_consistent": null,
+          "max_abs_z": 3.0,
+          "min_p_value": 0.01,
+          "observed": 0,
+          "p_value": 1.0,
+          "passed": true,
+          "relative_error": 0.0,
+          "z_score": 0.0
+        }
+      },
+      "primary_prophage_induction": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 7.65,
+          "ci_low": 2.35,
+          "estimate": 4.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 4.85,
+        "median": 1.0
+      },
+      "reservoir_metrics": {
+        "competitor_survival_wilson_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.8388748419471804,
+          "method": "wilson",
+          "n": 20,
+          "proportion": 1.0,
+          "successes": 20
+        },
+        "day5_lysogen_retention_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.3951666666666567,
+          "ci_low": 0.45666666666666667,
+          "estimate": 1.1053093462044756,
+          "method": "bootstrap_median",
+          "n": 20
+        },
+        "day5_lysogen_retention_median": 1.1053093462044756
+      },
+      "secondary_lytic_kills": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 163.0025,
+          "ci_low": 55.09875,
+          "estimate": 107.2,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 107.2,
+        "mean_secondary_to_primary_ratio": 14.836101398601397,
+        "mean_virions_released": 1355.8049999999994,
+        "median": 26.5
+      }
+    }
+  },
+  "completeness": {
+    "duplicate_arm_ids": [],
+    "evaluated_unique_arm_count": 280,
+    "expected_arm_count": 280,
+    "missing_arm_count": 0,
+    "unexpected_arm_ids": [],
+    "wave_complete": true
+  },
+  "failures": [
+    "f4b_interaction_indlys_cole2_1uM_s20280515: prophage: exact Poisson p=0.00190142 < 0.01 (obs=21, exp=9.85055, z=+3.55); prophage: |z|=3.552 > 3.0 (obs=21, exp=9.85055, p=0.00190142)",
+    "pooled_sos: exact Poisson p=0.00741524 < 0.01 (obs=1767, exp=1657.28668, z=+2.70)"
+  ],
+  "layer3_hazard_handoff": {
+    "biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "transduction_modeled": false
+    },
+    "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "gate_failures": [
+      "f4b_interaction_indlys_cole2_1uM_s20280515: prophage: exact Poisson p=0.00190142 < 0.01 (obs=21, exp=9.85055, z=+3.55); prophage: |z|=3.552 > 3.0 (obs=21, exp=9.85055, p=0.00190142)",
+      "pooled_sos: exact Poisson p=0.00741524 < 0.01 (obs=1767, exp=1657.28668, z=+2.70)"
+    ],
+    "prophage_inducible_hazard_per_s": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+    "statistical_tier": "CONFIRMATORY_TIER2",
+    "status": "REJECTED_GATE_FAILED",
+    "target_consumer": "layer3_track_c_sensitivity",
+    "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+  },
+  "n_arms_evaluated": 280,
+  "pairwise_contrasts": {
+    "lysogen_normalized_hazard": {
+      "inducible_lysogen:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.437248531166802e-08,
+          "ci_low": 4.4910521647177794e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.352048819819835e-08,
+          "ci_low": 4.5354713874112084e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.6279990300746374,
+        "holm_p_value_paired_t": 1.1038454049361956e-09,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 5.464150347942291e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.67954985577514e-10,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.0792056181950356e-08,
+        "se_diff": 4.649245101483573e-09,
+        "t_stat": 11.752768952100809,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 6.268066573320315e-08,
+          "ci90_low": 4.660234122564267e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 5.464150347942291e-08,
+          "n": 20,
+          "p_lower": 1.0377091533004196e-11,
+          "p_tost": 0.9999999949575095,
+          "p_upper": 0.9999999949575095,
+          "sd": 2.0792056181950356e-08,
+          "se": 4.649245101483573e-09,
+          "t_lower": 13.903655769577695,
+          "t_upper": 9.601882134623922
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.437255852393832e-08,
+          "ci_low": 4.49105901308904e-08,
+          "estimate": 5.464157432741436e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.339849166195613e-08,
+          "ci_low": 4.559889728964591e-08,
+          "estimate": 5.464157432741436e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.6280017990194446,
+        "holm_p_value_paired_t": 1.1038454049361956e-09,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 5.464157432741436e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.6794846831206523e-10,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.079206123367272e-08,
+        "se_diff": 4.649246231083034e-09,
+        "t_stat": 11.752781335198437,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 6.268073853442209e-08,
+          "ci90_low": 4.6602410120406634e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 5.464157432741436e-08,
+          "n": 20,
+          "p_lower": 1.0376937683482225e-11,
+          "p_tost": 0.9999999949576173,
+          "p_upper": 0.9999999949576173,
+          "sd": 2.079206123367272e-08,
+          "se": 4.649246231083034e-09,
+          "t_lower": 13.903667630087256,
+          "t_upper": 9.601895040309616
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.202538129428162e-14,
+          "ci_low": 5.967060159508385e-14,
+          "estimate": 7.084799144468273e-14,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.217245092681083e-14,
+          "ci_low": 6.12468662644624e-14,
+          "estimate": 7.084799144468273e-14,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.9665137485758057,
+        "holm_p_value_paired_t": 2.3367851361194757e-10,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.084799144468273e-14,
+        "n_pairs": 20,
+        "p_value_paired_t": 4.673570272238952e-11,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.3882576468319474e-14,
+        "se_diff": 5.340306446099919e-15,
+        "t_stat": 13.266652796006445,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 8.008209054421318e-14,
+          "ci90_low": 6.161389234515229e-14,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": true,
+          "mean": 7.084799144468273e-14,
+          "n": 20,
+          "p_lower": 8.4660269307237e-109,
+          "p_tost": 8.468306481376505e-109,
+          "p_upper": 8.468306481376505e-109,
+          "sd": 2.3882576468319474e-14,
+          "se": 5.340306446099919e-15,
+          "t_lower": 1872564.982725776,
+          "t_upper": -1872538.449420184
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.437255852393832e-08,
+          "ci_low": 4.49105901308904e-08,
+          "estimate": 5.464157432741436e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.342816156217854e-08,
+          "ci_low": 4.571362017683453e-08,
+          "estimate": 5.464157432741436e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.6280017990194446,
+        "holm_p_value_paired_t": 1.1038454049361956e-09,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 5.464157432741436e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.6794846831206523e-10,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.079206123367272e-08,
+        "se_diff": 4.649246231083034e-09,
+        "t_stat": 11.752781335198437,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 6.268073853442209e-08,
+          "ci90_low": 4.6602410120406634e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 5.464157432741436e-08,
+          "n": 20,
+          "p_lower": 1.0376937683482225e-11,
+          "p_tost": 0.9999999949576173,
+          "p_upper": 0.9999999949576173,
+          "sd": 2.079206123367272e-08,
+          "se": 4.649246231083034e-09,
+          "t_lower": 13.903667630087256,
+          "t_upper": 9.601895040309616
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.202538129428162e-14,
+          "ci_low": 5.967060159508385e-14,
+          "estimate": 7.084799144468273e-14,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.065544998346548e-14,
+          "ci_low": 6.132335731666272e-14,
+          "estimate": 7.084799144468273e-14,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.9665137485758057,
+        "holm_p_value_paired_t": 2.3367851361194757e-10,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.084799144468273e-14,
+        "n_pairs": 20,
+        "p_value_paired_t": 4.673570272238952e-11,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.3882576468319474e-14,
+        "se_diff": 5.340306446099919e-15,
+        "t_stat": 13.266652796006445,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 8.008209054421318e-14,
+          "ci90_low": 6.161389234515229e-14,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": true,
+          "mean": 7.084799144468273e-14,
+          "n": 20,
+          "p_lower": 8.4660269307237e-109,
+          "p_tost": 8.468306481376505e-109,
+          "p_upper": 8.468306481376505e-109,
+          "sd": 2.3882576468319474e-14,
+          "se": 5.340306446099919e-15,
+          "t_lower": 1872564.982725776,
+          "t_upper": -1872538.449420184
+        }
+      },
+      "susceptible:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.812425208030616e-08,
+          "ci_low": 5.0078046693662526e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.784881579443539e-08,
+          "ci_low": 5.5080234263008994e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.4436272403324517,
+        "holm_p_value_paired_t": 1.7278595822205467e-05,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.410114938698435e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.4557998213841816e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 5.1329835927673165e-08,
+        "se_diff": 1.1477700240818816e-08,
+        "t_stat": 6.4560972871075775,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 9.394761747419087e-08,
+          "ci90_low": 5.4254681299777824e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 7.410114938698435e-08,
+          "n": 20,
+          "p_lower": 3.0109062687132135e-07,
+          "p_tost": 0.999989047443756,
+          "p_upper": 0.999989047443756,
+          "sd": 5.1329835927673165e-08,
+          "se": 1.1477700240818816e-08,
+          "t_lower": 7.327351962712052,
+          "t_upper": 5.5848426115031025
+        }
+      },
+      "susceptible:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.812439941483164e-08,
+          "ci_low": 5.007818544305185e-08,
+          "estimate": 7.410129242894174e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.709648610572915e-08,
+          "ci_low": 5.371065800056254e-08,
+          "estimate": 7.410129242894174e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.443629769098969,
+        "holm_p_value_paired_t": 1.7278595822205467e-05,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.410129242894174e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.4557191644410935e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 5.1329845099544825e-08,
+        "se_diff": 1.1477702291711668e-08,
+        "t_stat": 6.45610859609524,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 9.39477640624144e-08,
+          "ci90_low": 5.4254820795469096e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 7.410129242894174e-08,
+          "n": 20,
+          "p_lower": 3.0108408983007223e-07,
+          "p_tost": 0.999989047716577,
+          "p_upper": 0.999989047716577,
+          "sd": 5.1329845099544825e-08,
+          "se": 1.1477702291711668e-08,
+          "t_lower": 7.327363116019602,
+          "t_upper": 5.5848540761708785
+        }
+      },
+      "susceptible:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.910613788702307e-13,
+          "ci_low": 9.502253593252185e-14,
+          "estimate": 1.4304195740137627e-13,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.899480817448523e-13,
+          "ci_low": 1.0344540749794968e-13,
+          "estimate": 1.4304195740137627e-13,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.3941379287497202,
+        "holm_p_value_paired_t": 1.7278595822205467e-05,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 1.4304195740137627e-13,
+        "n_pairs": 20,
+        "p_value_paired_t": 5.474191442252825e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 1.026024430234518e-13,
+        "se_diff": 2.2942603725798727e-14,
+        "t_stat": 6.234774357390266,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 1.8271276628538724e-13,
+          "ci90_low": 1.0337114851736531e-13,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": true,
+          "mean": 1.4304195740137627e-13,
+          "n": 20,
+          "p_lower": 9.038035532220367e-97,
+          "p_tost": 9.042949577152623e-97,
+          "p_upper": 9.042949577152623e-97,
+          "sd": 1.026024430234518e-13,
+          "se": 2.2942603725798727e-14,
+          "t_lower": 435876.5535714824,
+          "t_upper": -435864.0840227677
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.812439941483164e-08,
+          "ci_low": 5.007818544305185e-08,
+          "estimate": 7.410129242894174e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.786883187618203e-08,
+          "ci_low": 5.463529610302065e-08,
+          "estimate": 7.410129242894174e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.443629769098969,
+        "holm_p_value_paired_t": 1.7278595822205467e-05,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.410129242894174e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.4557191644410935e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 5.1329845099544825e-08,
+        "se_diff": 1.1477702291711668e-08,
+        "t_stat": 6.45610859609524,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 9.39477640624144e-08,
+          "ci90_low": 5.4254820795469096e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 7.410129242894174e-08,
+          "n": 20,
+          "p_lower": 3.0108408983007223e-07,
+          "p_tost": 0.999989047716577,
+          "p_upper": 0.999989047716577,
+          "sd": 5.1329845099544825e-08,
+          "se": 1.1477702291711668e-08,
+          "t_lower": 7.327363116019602,
+          "t_upper": 5.5848540761708785
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.910613788702307e-13,
+          "ci_low": 9.502253593252185e-14,
+          "estimate": 1.4304195740137627e-13,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.8900002719011212e-13,
+          "ci_low": 1.0358911440597149e-13,
+          "estimate": 1.4304195740137627e-13,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.3941379287497202,
+        "holm_p_value_paired_t": 1.7278595822205467e-05,
+        "holm_p_value_wilcoxon": 9.5367431640625e-06,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 1.4304195740137627e-13,
+        "n_pairs": 20,
+        "p_value_paired_t": 5.474191442252825e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 1.026024430234518e-13,
+        "se_diff": 2.2942603725798727e-14,
+        "t_stat": 6.234774357390266,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 1.8271276628538724e-13,
+          "ci90_low": 1.0337114851736531e-13,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": true,
+          "mean": 1.4304195740137627e-13,
+          "n": 20,
+          "p_lower": 9.038035532220367e-97,
+          "p_tost": 9.042949577152623e-97,
+          "p_upper": 9.042949577152623e-97,
+          "sd": 1.026024430234518e-13,
+          "se": 2.2942603725798727e-14,
+          "t_lower": 435876.5535714824,
+          "t_upper": -435864.0840227677
+        }
+      }
+    },
+    "lysogenic_conversions": {
+      "inducible_lysogen:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 7.100824549591869,
+          "ci_low": -6.200824549591869,
+          "estimate": 0.45,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.35,
+          "ci_low": -5.45,
+          "estimate": 0.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.03166622143142955,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 0.45,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.8888743964820038,
+        "p_value_wilcoxon": 0.7779801404930251,
+        "sd_diff": 14.210726119453053,
+        "se_diff": 3.1776149612728823,
+        "t_stat": 0.14161564742247434,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 5.9445182919181425,
+          "ci90_low": -5.044518291918142,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 0.45,
+          "n": 20,
+          "p_lower": 0.22508925160754054,
+          "p_tost": 0.31564085872843617,
+          "p_upper": 0.31564085872843617,
+          "sd": 14.210726119453053,
+          "se": 3.1776149612728823,
+          "t_lower": 0.7710185248556938,
+          "t_upper": -0.48778723001074503
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 17.640189886909248,
+          "ci_low": 5.659810113090754,
+          "estimate": 11.65,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 17.25,
+          "ci_low": 5.94875,
+          "estimate": 11.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.9102161930972306,
+        "holm_p_value_paired_t": 0.003260361181569534,
+        "holm_p_value_wilcoxon": 0.00854117640018382,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 11.65,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.0006520722363139068,
+        "p_value_wilcoxon": 0.0017082352800367637,
+        "sd_diff": 12.799157044611633,
+        "se_diff": 2.861978520644692,
+        "t_stat": 4.070610563972965,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 16.59874096591612,
+          "ci90_low": 6.701259034083878,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 11.65,
+          "n": 20,
+          "p_lower": 6.666606201419536e-05,
+          "p_tost": 0.9983988557505907,
+          "p_upper": 0.9983988557505907,
+          "sd": 12.799157044611633,
+          "se": 2.861978520644692,
+          "t_lower": 4.769427828174332,
+          "t_upper": 3.371793299771597
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.353646468815953,
+          "ci_low": -2.653646468815952,
+          "estimate": 3.35,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.501249999999994,
+          "ci_low": -1.35125,
+          "estimate": 3.35,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.2611493314355574,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 3.35,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.2572960650481407,
+        "p_value_wilcoxon": 0.5128873016656483,
+        "sd_diff": 12.82790953966759,
+        "se_diff": 2.8684077739914766,
+        "t_stat": 1.167895314737058,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 8.309857998831632,
+          "ci90_low": -1.609857998831631,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 3.35,
+          "n": 20,
+          "p_lower": 0.03884065444627065,
+          "p_tost": 0.6783736480995196,
+          "p_upper": 0.6783736480995196,
+          "sd": 12.82790953966759,
+          "se": 2.8684077739914766,
+          "t_lower": 1.865146248908436,
+          "t_upper": 0.4706443805656802
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 4.469433655383246,
+          "ci_low": -5.269433655383247,
+          "estimate": -0.4,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.65,
+          "ci_low": -5.351249999999999,
+          "estimate": -0.4,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.03844507920567078,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": -0.4,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.8653093381909029,
+        "p_value_wilcoxon": 0.6006092687531843,
+        "sd_diff": 10.404452488187323,
+        "se_diff": 2.326506303225368,
+        "t_stat": -0.17193162100848697,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 3.6228383851182655,
+          "ci90_low": -4.422838385118266,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": -0.4,
+          "n": 20,
+          "p_lower": 0.24996766172684895,
+          "p_tost": 0.24996766172684895,
+          "p_upper": 0.15760890111950007,
+          "sd": 10.404452488187323,
+          "se": 2.326506303225368,
+          "t_lower": 0.6877264840339479,
+          "t_upper": -1.0315897260509217
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.944971876612548,
+          "ci_low": -6.344971876612548,
+          "estimate": 0.3,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.95,
+          "ci_low": -5.85,
+          "estimate": 0.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.021129407999473847,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 0.3,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.9257065001921206,
+        "p_value_wilcoxon": 0.7936632893366116,
+        "sd_diff": 14.1982207929096,
+        "se_diff": 3.174818685249683,
+        "t_stat": 0.09449358522230272,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 5.789683159296358,
+          "ci90_low": -5.189683159296358,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 0.3,
+          "n": 20,
+          "p_lower": 0.238807984114032,
+          "p_tost": 0.29927087711155853,
+          "p_upper": 0.29927087711155853,
+          "sd": 14.1982207929096,
+          "se": 3.174818685249683,
+          "t_lower": 0.7244508200376542,
+          "t_upper": -0.5354636495930487
+        }
+      },
+      "susceptible:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 44.0042669826397,
+          "ci_low": -0.5042669826396988,
+          "estimate": 21.75,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 43.75874999999995,
+          "ci_low": 1.74875,
+          "estimate": 21.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.45740950926732477,
+        "holm_p_value_paired_t": 0.2195767505114723,
+        "holm_p_value_wilcoxon": 0.4559478759765625,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 21.75,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.054894187627868074,
+        "p_value_wilcoxon": 0.11398696899414062,
+        "sd_diff": 47.55038878583655,
+        "se_diff": 10.632590168167422,
+        "t_stat": 2.0455975125531163,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 40.13516053123779,
+          "ci90_low": 3.3648394687622094,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 21.75,
+          "n": 20,
+          "p_lower": 0.018860690850055928,
+          "p_tost": 0.9605951786731732,
+          "p_upper": 0.9605951786731732,
+          "sd": 47.55038878583655,
+          "se": 10.632590168167422,
+          "t_lower": 2.233698433247656,
+          "t_upper": 1.857496591858577
+        }
+      },
+      "susceptible:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.632786343839896,
+          "ci_low": -3.1327863438399,
+          "estimate": 16.75,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 34.95,
+          "ci_low": -2.0012499999999998,
+          "estimate": 16.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.3942727730392986,
+        "holm_p_value_paired_t": 0.2818085839500184,
+        "holm_p_value_wilcoxon": 0.4559478759765625,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 16.75,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.09393619465000613,
+        "p_value_wilcoxon": 0.13112173890885037,
+        "sd_diff": 42.483278444211685,
+        "se_diff": 9.499549850830883,
+        "t_stat": 1.7632414443864362,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 33.1759833417546,
+          "ci90_low": 0.3240166582454016,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 16.75,
+          "n": 20,
+          "p_lower": 0.031564302128074484,
+          "p_tost": 0.93150396380506,
+          "p_upper": 0.93150396380506,
+          "sd": 42.483278444211685,
+          "se": 9.499549850830883,
+          "t_lower": 1.9737777362534732,
+          "t_upper": 1.552705152519399
+        }
+      },
+      "susceptible:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 15.140904062590309,
+          "ci_low": -13.340904062590308,
+          "estimate": 0.9,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.001249999999994,
+          "ci_low": -12.5525,
+          "estimate": 0.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.029577684389042385,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 0.9,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.8961572106237972,
+        "p_value_wilcoxon": 0.7331678779667721,
+        "sd_diff": 30.42834551082782,
+        "se_diff": 6.803984900506157,
+        "t_stat": 0.13227542582186624,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 12.664993540561147,
+          "ci90_low": -10.864993540561146,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 0.9,
+          "n": 20,
+          "p_lower": 0.337368349350927,
+          "p_tost": 0.4366362808168327,
+          "p_upper": 0.4366362808168327,
+          "sd": 30.42834551082782,
+          "se": 6.803984900506157,
+          "t_lower": 0.4262208165371245,
+          "t_upper": -0.16166996489339208
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 45.232098520358406,
+          "ci_low": 6.767901479641598,
+          "estimate": 26.0,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 44.55499999999997,
+          "ci_low": 8.9475,
+          "estimate": 26.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.6327117425088536,
+        "holm_p_value_paired_t": 0.05355009534065143,
+        "holm_p_value_wilcoxon": 0.070343017578125,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 26.0,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.010710019068130286,
+        "p_value_wilcoxon": 0.014068603515625,
+        "sd_diff": 41.09296264504871,
+        "se_diff": 9.188665787118847,
+        "t_stat": 2.8295729328242802,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 41.88842350661102,
+          "ci90_low": 10.111576493388982,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 26.0,
+          "n": 20,
+          "p_lower": 0.003314794210881009,
+          "p_tost": 0.9914282382016553,
+          "p_upper": 0.9914282382016553,
+          "sd": 41.09296264504871,
+          "se": 9.188665787118847,
+          "t_lower": 3.0472323891953788,
+          "t_upper": 2.6119134764531817
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 23.23861763030274,
+          "ci_low": -19.23861763030274,
+          "estimate": 2.0,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 21.4,
+          "ci_low": -17.35125,
+          "estimate": 2.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.0440720215003229,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 2.0,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.845845468302974,
+        "p_value_wilcoxon": 0.6794281005859375,
+        "sd_diff": 45.38026466485879,
+        "se_diff": 10.147335662755596,
+        "t_stat": 0.19709607196110854,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 19.54609104399163,
+          "ci90_low": -15.54609104399163,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 2.0,
+          "n": 20,
+          "p_lower": 0.3489142703309879,
+          "p_tost": 0.5,
+          "p_upper": 0.5,
+          "sd": 45.38026466485879,
+          "se": 10.147335662755596,
+          "t_lower": 0.3941921439222171,
+          "t_upper": 0.0
+        }
+      }
+    },
+    "primary_prophage_induction": {
+      "inducible_lysogen:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.188043355725151,
+          "ci_low": 4.61195664427485,
+          "estimate": 7.9,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.95,
+          "ci_low": 4.9,
+          "estimate": 7.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.1244723413636235,
+        "holm_p_value_paired_t": 0.00029894796729045453,
+        "holm_p_value_wilcoxon": 0.001718544926838947,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.9,
+        "n_pairs": 20,
+        "p_value_paired_t": 7.455210469181224e-05,
+        "p_value_wilcoxon": 0.0005728483089463156,
+        "sd_diff": 7.025517399938748,
+        "se_diff": 1.5709534483370615,
+        "t_stat": 5.028793188214822,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.616387152892251,
+          "ci90_low": 5.1836128471077485,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 7.9,
+          "n": 20,
+          "p_lower": 2.379041651024127e-06,
+          "p_tost": 0.9993307405249091,
+          "p_upper": 0.9993307405249091,
+          "sd": 7.025517399938748,
+          "se": 1.5709534483370615,
+          "t_lower": 6.301905387762878,
+          "t_upper": 3.7556809886667657
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.983656921437372,
+          "ci_low": 4.616343078562627,
+          "estimate": 7.8,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.75,
+          "ci_low": 5.0,
+          "estimate": 7.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.1466412556875702,
+        "holm_p_value_paired_t": 0.00029894796729045453,
+        "holm_p_value_wilcoxon": 0.0014356469414736077,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.8,
+        "n_pairs": 20,
+        "p_value_paired_t": 5.9789593458090903e-05,
+        "p_value_wilcoxon": 0.0002871293882947215,
+        "sd_diff": 6.802476329288204,
+        "se_diff": 1.5210799487621667,
+        "t_stat": 5.127935587046249,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.430149248351903,
+          "ci90_low": 5.169850751648096,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 7.8,
+          "n": 20,
+          "p_lower": 1.776030260353142e-06,
+          "p_tost": 0.9994129067493708,
+          "p_upper": 0.9994129067493708,
+          "sd": 6.802476329288204,
+          "se": 1.5210799487621667,
+          "t_lower": 6.4427908657760575,
+          "t_upper": 3.8130803083164415
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.3642596646292136,
+          "ci_low": -1.8642596646292136,
+          "estimate": 0.25,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 2.101249999999993,
+          "ci_low": -1.5,
+          "estimate": 0.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.055340223134559635,
+        "holm_p_value_paired_t": 0.8544056369294786,
+        "holm_p_value_wilcoxon": 0.9586431966299656,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 0.25,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.8071845452415508,
+        "p_value_wilcoxon": 0.9586431966299656,
+        "sd_diff": 4.517509793773789,
+        "se_diff": 1.0101458987899248,
+        "t_stat": 0.24748900163776372,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 1.996676418021402,
+          "ci90_low": -1.496676418021402,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": true,
+          "mean": 0.25,
+          "n": 20,
+          "p_lower": 0.019102932636490468,
+          "p_tost": 0.049700359604439026,
+          "p_upper": 0.049700359604439026,
+          "sd": 4.517509793773789,
+          "se": 1.0101458987899248,
+          "t_lower": 2.2274010147398733,
+          "t_upper": -1.732423011464346
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.212151610132363,
+          "ci_low": 4.487848389867637,
+          "estimate": 7.85,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.0,
+          "ci_low": 5.0,
+          "estimate": 7.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.0927267763073103,
+        "holm_p_value_paired_t": 0.0003072422656338496,
+        "holm_p_value_wilcoxon": 0.0015408846729906866,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.85,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.00010241408854461653,
+        "p_value_wilcoxon": 0.00038522116824767164,
+        "sd_diff": 7.183863496534585,
+        "se_diff": 1.6063607119330656,
+        "t_stat": 4.886822705314705,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.627611014142289,
+          "ci90_low": 5.072388985857711,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 7.85,
+          "n": 20,
+          "p_lower": 3.39713437491873e-06,
+          "p_tost": 0.9991323264594358,
+          "p_upper": 0.9991323264594358,
+          "sd": 7.183863496534585,
+          "se": 1.6063607119330656,
+          "t_lower": 6.131873076095522,
+          "t_upper": 3.6417723345338886
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.5006452169840843,
+          "ci_low": -3.400645216984084,
+          "estimate": -0.95,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 1.151249999999993,
+          "ci_low": -3.3012499999999996,
+          "estimate": -0.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.18142719436397767,
+        "holm_p_value_paired_t": 0.8544056369294786,
+        "holm_p_value_wilcoxon": 0.9581023820877013,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": -0.95,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.4272028184647393,
+        "p_value_wilcoxon": 0.47905119104385063,
+        "sd_diff": 5.236260216283333,
+        "se_diff": 1.1708633791487284,
+        "t_stat": -0.8113670791298415,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 1.0745782866948506,
+          "ci90_low": -2.9745782866948502,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": -0.95,
+          "n": 20,
+          "p_lower": 0.19053094930145267,
+          "p_tost": 0.19053094930145267,
+          "p_upper": 0.01043170766114767,
+          "sd": 5.236260216283333,
+          "se": 1.1708633791487284,
+          "t_lower": 0.8967741400908775,
+          "t_upper": -2.519508298350561
+        }
+      },
+      "susceptible:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.962438125881896,
+          "ci_low": 1.4375618741181047,
+          "estimate": 6.7,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.6,
+          "ci_low": 2.0,
+          "estimate": 6.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.5958638273752572,
+        "holm_p_value_paired_t": 0.05559106102270397,
+        "holm_p_value_wilcoxon": 0.06628081612988523,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 6.7,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.015307093655322885,
+        "p_value_wilcoxon": 0.020517843533222894,
+        "sd_diff": 11.244179780996406,
+        "se_diff": 2.514275034153666,
+        "t_stat": 2.6647840466885504,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 11.047515458744112,
+          "ci90_low": 2.3524845412558877,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 6.7,
+          "n": 20,
+          "p_lower": 0.0013106853889381593,
+          "p_tost": 0.9614646026507919,
+          "p_upper": 0.9614646026507919,
+          "sd": 11.244179780996406,
+          "se": 2.514275034153666,
+          "t_lower": 3.460241971073192,
+          "t_upper": 1.8693261223039086
+        }
+      },
+      "susceptible:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.077765280800708,
+          "ci_low": 1.4222347191992908,
+          "estimate": 6.25,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.75,
+          "ci_low": 1.89875,
+          "estimate": 6.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.6058890335363107,
+        "holm_p_value_paired_t": 0.05559106102270397,
+        "holm_p_value_wilcoxon": 0.06628081612988523,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 6.25,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.013897765255675992,
+        "p_value_wilcoxon": 0.01657020403247131,
+        "sd_diff": 10.3154202404382,
+        "se_diff": 2.306598087409704,
+        "t_stat": 2.7096181316176815,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.238414435932553,
+          "ci90_low": 2.2615855640674476,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 6.25,
+          "n": 20,
+          "p_lower": 0.0010061684132148395,
+          "p_tost": 0.9594713183590687,
+          "p_upper": 0.9594713183590687,
+          "sd": 10.3154202404382,
+          "se": 2.306598087409704,
+          "t_lower": 3.5766959337353397,
+          "t_upper": 1.8425403295000233
+        }
+      },
+      "susceptible:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.6648408773462435,
+          "ci_low": -2.4648408773462434,
+          "estimate": 0.6,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 3.35,
+          "ci_low": -2.25,
+          "estimate": 0.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.09162258501821335,
+        "holm_p_value_paired_t": 0.6865731748366346,
+        "holm_p_value_wilcoxon": 0.8146204692071233,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 0.6,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.6865731748366346,
+        "p_value_wilcoxon": 0.5340354682747204,
+        "sd_diff": 6.548603708143881,
+        "se_diff": 1.464312304911691,
+        "t_stat": 0.40974865674995775,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 3.1319904527372873,
+          "ci90_low": -1.931990452737287,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 0.6,
+          "n": 20,
+          "p_lower": 0.04591141791553431,
+          "p_tost": 0.175519705133362,
+          "p_upper": 0.175519705133362,
+          "sd": 6.548603708143881,
+          "se": 1.464312304911691,
+          "t_lower": 1.7755775125831503,
+          "t_upper": -0.9560801990832347
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.248917514835114,
+          "ci_low": 2.7510824851648854,
+          "estimate": 7.0,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.0,
+          "ci_low": 3.29875,
+          "estimate": 7.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.7710436442931445,
+        "holm_p_value_paired_t": 0.013469076654023183,
+        "holm_p_value_wilcoxon": 0.018909337418980966,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 7.0,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.0026938153308046367,
+        "p_value_wilcoxon": 0.0037818674837961936,
+        "sd_diff": 9.078604112504243,
+        "se_diff": 2.0300375936368633,
+        "t_stat": 3.448212004517278,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.510204611779383,
+          "ci90_low": 3.489795388220618,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 7.0,
+          "n": 20,
+          "p_lower": 0.00014260429725556232,
+          "p_tost": 0.9882503991774717,
+          "p_upper": 0.9882503991774717,
+          "sd": 9.078604112504243,
+          "se": 2.0300375936368633,
+          "t_lower": 4.4334154343793575,
+          "t_upper": 2.4630085746551984
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 4.679671234318922,
+          "ci_low": -1.6796712343189224,
+          "estimate": 1.5,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 4.55,
+          "ci_low": -1.35,
+          "estimate": 1.5,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.22078433834693312,
+        "holm_p_value_paired_t": 0.6717312189433995,
+        "holm_p_value_wilcoxon": 0.8146204692071233,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 1.5,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.33586560947169974,
+        "p_value_wilcoxon": 0.40731023460356164,
+        "sd_diff": 6.793960165974047,
+        "se_diff": 1.5191756767543723,
+        "t_stat": 0.9873775778221121,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 4.126856509141165,
+          "ci90_low": -1.1268565091411649,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 1.5,
+          "n": 20,
+          "p_lower": 0.016345731589621652,
+          "p_tost": 0.3728304378463742,
+          "p_upper": 0.3728304378463742,
+          "sd": 6.793960165974047,
+          "se": 1.5191756767543723,
+          "t_lower": 2.3038810149182614,
+          "t_upper": -0.32912585927403737
+        }
+      }
+    },
+    "secondary_lytic_kills": {
+      "inducible_lysogen:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 33.358421042807336,
+          "ci_low": -22.558421042807332,
+          "estimate": 5.4,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 30.25,
+          "ci_low": -19.15,
+          "estimate": 5.4,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.0903941531890529,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 5.4,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.6905395543143567,
+        "p_value_wilcoxon": 0.8812824436000936,
+        "sd_diff": 59.73837698004966,
+        "se_diff": 13.357907179289963,
+        "t_stat": 0.40425494259850336,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 28.497595596967123,
+          "ci90_low": -17.697595596967126,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 5.4,
+          "n": 20,
+          "p_lower": 0.22291227030899513,
+          "p_tost": 0.5117883100193243,
+          "p_upper": 0.5117883100193243,
+          "sd": 59.73837698004966,
+          "se": 13.357907179289963,
+          "t_lower": 0.7785650746341546,
+          "t_upper": 0.02994481056285213
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 71.04230899593156,
+          "ci_low": 12.957691004068444,
+          "estimate": 42.0,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 69.40249999999999,
+          "ci_low": 15.89875,
+          "estimate": 42.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.6768265247914776,
+        "holm_p_value_paired_t": 0.0346814016933481,
+        "holm_p_value_wilcoxon": 0.055504485600846455,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 42.0,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.0069362803386696205,
+        "p_value_wilcoxon": 0.011100897120169291,
+        "sd_diff": 62.05430558877654,
+        "se_diff": 13.875764559304946,
+        "t_stat": 3.026860236817382,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 65.99303978443952,
+          "ci90_low": 18.00696021556048,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 42.0,
+          "n": 20,
+          "p_lower": 0.001546348047889766,
+          "p_tost": 0.9923749536527446,
+          "p_upper": 0.9923749536527446,
+          "sd": 62.05430558877654,
+          "se": 13.875764559304946,
+          "t_lower": 3.3872007412004033,
+          "t_upper": 2.66651973243436
+        }
+      },
+      "inducible_lysogen:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 19.015502655954037,
+          "ci_low": -24.815502655954035,
+          "estimate": -2.9,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 18.4,
+          "ci_low": -21.7,
+          "estimate": -2.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.061930670718566866,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": -2.9,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.7847997062620387,
+        "p_value_wilcoxon": 0.2705095810212158,
+        "sd_diff": 46.826555668653164,
+        "se_diff": 10.47073616272866,
+        "t_stat": -0.27696237923774253,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 15.205293459757469,
+          "ci90_low": -21.005293459757468,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": -2.9,
+          "n": 20,
+          "p_lower": 0.42158733746176263,
+          "p_tost": 0.42158733746176263,
+          "p_upper": 0.22990437951106676,
+          "sd": 46.826555668653164,
+          "se": 10.47073616272866,
+          "t_lower": 0.20055896427560668,
+          "t_upper": -0.7544837227510918
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 15.46311822211463,
+          "ci_low": -33.86311822211463,
+          "estimate": -9.2,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.304999999999973,
+          "ci_low": -34.6,
+          "estimate": -9.2,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.1745818391772719,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": -9.2,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.44456667060059724,
+        "p_value_wilcoxon": 0.6676590004143834,
+        "sd_diff": 52.69734838031028,
+        "se_diff": 11.783485321236222,
+        "t_stat": -0.7807537200746318,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 11.175211103029962,
+          "ci90_low": -29.57521110302996,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": -9.2,
+          "n": 20,
+          "p_lower": 0.6372773688609713,
+          "p_tost": 0.6372773688609713,
+          "p_upper": 0.12148465220447523,
+          "sd": 52.69734838031028,
+          "se": 11.783485321236222,
+          "t_lower": -0.35643104612102755,
+          "t_upper": -1.2050763940282363
+        }
+      },
+      "inducible_lysogen:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 29.368865364148856,
+          "ci_low": -22.868865364148856,
+          "estimate": 3.25,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 25.752499999999987,
+          "ci_low": -20.65,
+          "estimate": 3.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.058235562673122486,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 3.25,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.7973280555434168,
+        "p_value_wilcoxon": 0.7509530125383456,
+        "sd_diff": 55.807823447028795,
+        "se_diff": 12.479008690386301,
+        "t_stat": 0.2604373536901025,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 24.82786338180725,
+          "ci90_low": -18.32786338180725,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 3.25,
+          "n": 20,
+          "p_lower": 0.25823943416607525,
+          "p_tost": 0.4449749565993253,
+          "p_upper": 0.4449749565993253,
+          "sd": 55.807823447028795,
+          "se": 12.479008690386301,
+          "t_lower": 0.6611102055210294,
+          "t_upper": -0.14023549814082442
+        }
+      },
+      "susceptible:cole2_1pM_vs_1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 175.94863981817093,
+          "ci_low": -0.548639818170912,
+          "estimate": 87.7,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 174.4,
+          "ci_low": 7.478750000000002,
+          "estimate": 87.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.4651047713324141,
+        "holm_p_value_paired_t": 0.20520781531475796,
+        "holm_p_value_wilcoxon": 0.3195037841796875,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 87.7,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.05130195382868949,
+        "p_value_wilcoxon": 0.082550048828125,
+        "sd_diff": 188.55966527447234,
+        "se_diff": 42.16322293683267,
+        "t_stat": 2.080011770717547,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 160.60581221956772,
+          "ci90_low": 14.794187780432296,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 87.7,
+          "n": 20,
+          "p_lower": 0.020247674623746846,
+          "p_tost": 0.9676743805614759,
+          "p_upper": 0.9676743805614759,
+          "sd": 188.55966527447234,
+          "se": 42.16322293683267,
+          "t_lower": 2.198598530735651,
+          "t_upper": 1.9614250106994426
+        }
+      },
+      "susceptible:cole2_vs_comparator@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 142.74894099691645,
+          "ci_low": -8.84894099691644,
+          "estimate": 66.95,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 136.1525,
+          "ci_low": -3.3,
+          "estimate": 66.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.4133773387558053,
+        "holm_p_value_paired_t": 0.2403839721222714,
+        "holm_p_value_wilcoxon": 0.3195037841796875,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 66.95,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.0801279907074238,
+        "p_value_wilcoxon": 0.07987594604492188,
+        "sd_diff": 161.95856357658113,
+        "se_diff": 36.215035769545686,
+        "t_stat": 1.848679659631878,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 129.57060661954145,
+          "ci90_low": 4.329393380458555,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 66.95,
+          "n": 20,
+          "p_lower": 0.030782432716638164,
+          "p_tost": 0.9482844513821127,
+          "p_upper": 0.9482844513821127,
+          "sd": 161.95856357658113,
+          "se": 36.215035769545686,
+          "t_lower": 1.9867438612474029,
+          "t_upper": 1.710615458016353
+        }
+      },
+      "susceptible:cole2_vs_comparator@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 66.47929973470887,
+          "ci_low": -59.67929973470888,
+          "estimate": 3.4,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 59.55874999999995,
+          "ci_low": -56.528749999999995,
+          "estimate": 3.4,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.02522616751485836,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 3.4,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.911360782628284,
+        "p_value_wilcoxon": 0.52447509765625,
+        "sd_diff": 134.7806795462442,
+        "se_diff": 30.13787615190175,
+        "t_stat": 0.11281485075004047,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 55.51239052382066,
+          "ci90_low": -48.712390523820666,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 3.4,
+          "n": 20,
+          "p_lower": 0.39173568565268607,
+          "p_tost": 0.47910747456513736,
+          "p_upper": 0.47910747456513736,
+          "sd": 134.7806795462442,
+          "se": 30.13787615190175,
+          "t_lower": 0.2787190430295118,
+          "t_upper": -0.05308934152943081
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1pM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 186.78023127338156,
+          "ci_low": 26.61976872661843,
+          "estimate": 106.7,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 180.40374999999997,
+          "ci_low": 34.64625,
+          "estimate": 106.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.6235888229958745,
+        "holm_p_value_paired_t": 0.05853161971761464,
+        "holm_p_value_wilcoxon": 0.11975288391113281,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 106.7,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.011706323943522928,
+        "p_value_wilcoxon": 0.023950576782226562,
+        "sd_diff": 171.10633812740082,
+        "se_diff": 38.26054034339323,
+        "t_stat": 2.7887739964557188,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 172.85755569429827,
+          "ci90_low": 40.542444305701736,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 106.7,
+          "n": 20,
+          "p_lower": 0.0043971231842257485,
+          "p_tost": 0.992235601883296,
+          "p_upper": 0.992235601883296,
+          "sd": 171.10633812740082,
+          "se": 38.26054034339323,
+          "t_lower": 2.919456939119998,
+          "t_upper": 2.6580910537914395
+        }
+      },
+      "susceptible:cole2_vs_kill_null@1uM": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 90.09865829676095,
+          "ci_low": -79.99865829676095,
+          "estimate": 5.05,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 84.45499999999997,
+          "ci_low": -71.2575,
+          "estimate": 5.05,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.027789653590697575,
+        "holm_p_value_paired_t": 1.0,
+        "holm_p_value_wilcoxon": 1.0,
+        "mde_dz_holm_worst_case": 0.8384449850631839,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 5,
+        "mde_power": 0.8,
+        "mean_diff": 5.05,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.9023996953016852,
+        "p_value_wilcoxon": 0.9217147827148438,
+        "sd_diff": 181.7223083950373,
+        "se_diff": 40.634343459948404,
+        "t_stat": 0.1242791089999418,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 75.3121765512255,
+          "ci90_low": -65.21217655122551,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 5.05,
+          "n": 20,
+          "p_lower": 0.40365375952984023,
+          "p_tost": 0.5004844789766246,
+          "p_upper": 0.5004844789766246,
+          "sd": 181.7223083950373,
+          "se": 40.634343459948404,
+          "t_lower": 0.2473277317721614,
+          "t_upper": 0.0012304862277221916
+        }
+      }
+    }
+  },
+  "passed": false,
+  "reservoir_depletion_stratified": true,
+  "stage": "F4b",
+  "statistical_tier": "CONFIRMATORY_TIER2",
+  "stratified_endpoints": {
+    "lysogen_normalized_hazard": {
+      "h_nuclease": {
+        "inducible_lysogen:cole2:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.329714178077457e-08,
+            "ci_low": 4.516721914573745e-08,
+            "estimate": 5.464157432741436e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 5.464157432741436e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 6.5648687559459e-08,
+            "ci_low": 4.7100858216440166e-08,
+            "estimate": 5.6753278806900276e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 5.6753278806900276e-08
+        },
+        "inducible_lysogen:cole2:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.238194620411565e-14,
+            "ci_low": 6.138182075489614e-14,
+            "estimate": 7.084799144468273e-14,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 7.084799144468273e-14,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 8.315093430205377e-14,
+            "ci_low": 6.303065169020751e-14,
+            "estimate": 7.299627301094873e-14,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 7.299627301094873e-14
+        },
+        "inducible_lysogen:cole2_kill_null:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:cole2_kill_null:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 9.713663600787775e-08,
+            "ci_low": 5.53563077302862e-08,
+            "estimate": 7.410129242894174e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 7.410129242894174e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 7.387112241941264e-08,
+            "ci_low": 5.248467577273608e-08,
+            "estimate": 6.330470032686595e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 6.330470032686596e-08
+        },
+        "susceptible:cole2:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.903047093976539e-13,
+            "ci_low": 1.0510961158809262e-13,
+            "estimate": 1.4304195740137627e-13,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 1.4304195740137627e-13,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.166996688046058e-13,
+            "ci_low": 8.12219462422186e-14,
+            "estimate": 9.690061644411517e-14,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 9.690061644411517e-14
+        },
+        "susceptible:cole2_kill_null:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2_kill_null:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2_sublethal_dnase:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 1.421687356112426e-07,
+            "ci_low": 5.421508702616724e-08,
+            "estimate": 9.132278707450838e-08,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 9.132278707450838e-08,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 7.363700692351388e-08,
+            "ci_low": 5.087304234595328e-08,
+            "estimate": 6.223754443392936e-08,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 6.223754443392936e-08
+        },
+        "susceptible:matched_non_dnase_comparator:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "susceptible:matched_non_dnase_comparator:1uM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        },
+        "susceptible:null:1pM": {
+          "mean_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_mean",
+            "n": 20
+          },
+          "mean_per_s": 0.0,
+          "pooled_bootstrap_ci95": {
+            "alpha": 0.05,
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0,
+            "method": "bootstrap_pooled_ratio",
+            "n": 20
+          },
+          "pooled_per_s": 0.0
+        }
+      },
+      "h_ros": {
+        "inducible_lysogen:cole2:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:cole2:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:cole2_kill_null:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:cole2_kill_null:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2_kill_null:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2_kill_null:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:cole2_sublethal_dnase:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:matched_non_dnase_comparator:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:matched_non_dnase_comparator:1uM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        },
+        "susceptible:null:1pM": {
+          "mean_per_s": 0.0,
+          "pooled_per_s": 0.0
+        }
+      },
+      "h_spont": {
+        "inducible_lysogen:cole2:1pM": {
+          "mean_per_s": 1.1999999999998816e-07,
+          "pooled_per_s": 1.199999999999879e-07
+        },
+        "inducible_lysogen:cole2:1uM": {
+          "mean_per_s": 1.1999999999998853e-07,
+          "pooled_per_s": 1.1999999999998845e-07
+        },
+        "inducible_lysogen:cole2_kill_null:1pM": {
+          "mean_per_s": 1.199999999999886e-07,
+          "pooled_per_s": 1.1999999999998842e-07
+        },
+        "inducible_lysogen:cole2_kill_null:1uM": {
+          "mean_per_s": 1.1999999999998853e-07,
+          "pooled_per_s": 1.1999999999998826e-07
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+          "mean_per_s": 1.1999999999998826e-07,
+          "pooled_per_s": 1.1999999999998816e-07
+        },
+        "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+          "mean_per_s": 1.1999999999998916e-07,
+          "pooled_per_s": 1.1999999999998882e-07
+        },
+        "susceptible:cole2:1pM": {
+          "mean_per_s": 1.1999999999999168e-07,
+          "pooled_per_s": 1.1999999999999012e-07
+        },
+        "susceptible:cole2:1uM": {
+          "mean_per_s": 1.199999999999946e-07,
+          "pooled_per_s": 1.199999999999915e-07
+        },
+        "susceptible:cole2_kill_null:1pM": {
+          "mean_per_s": 1.199999999999952e-07,
+          "pooled_per_s": 1.1999999999999144e-07
+        },
+        "susceptible:cole2_kill_null:1uM": {
+          "mean_per_s": 1.1999999999999552e-07,
+          "pooled_per_s": 1.1999999999999226e-07
+        },
+        "susceptible:cole2_sublethal_dnase:1pM": {
+          "mean_per_s": 1.199999999999916e-07,
+          "pooled_per_s": 1.1999999999999022e-07
+        },
+        "susceptible:matched_non_dnase_comparator:1pM": {
+          "mean_per_s": 1.1999999999999475e-07,
+          "pooled_per_s": 1.19999999999992e-07
+        },
+        "susceptible:matched_non_dnase_comparator:1uM": {
+          "mean_per_s": 1.1999999999999446e-07,
+          "pooled_per_s": 1.1999999999999022e-07
+        },
+        "susceptible:null:1pM": {
+          "mean_per_s": 1.199999999999959e-07,
+          "pooled_per_s": 1.1999999999999139e-07
+        }
+      }
+    },
+    "lysogenic_conversions": {
+      "inducible_lysogen:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.75124999999999,
+          "ci_low": 25.8,
+          "estimate": 31.4,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.4,
+        "median": 34.0
+      },
+      "inducible_lysogen:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.451249999999995,
+          "ci_low": 25.298750000000002,
+          "estimate": 30.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 30.95,
+        "median": 31.5
+      },
+      "inducible_lysogen:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 35.55,
+          "ci_low": 27.65,
+          "estimate": 31.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.8,
+        "median": 33.5
+      },
+      "inducible_lysogen:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 36.40124999999999,
+          "ci_low": 24.8,
+          "estimate": 30.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 30.65,
+        "median": 32.5
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 25.05,
+          "ci_low": 14.3475,
+          "estimate": 19.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 19.75,
+        "median": 18.0
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 32.50124999999999,
+          "ci_low": 22.65,
+          "estimate": 27.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 27.6,
+        "median": 29.0
+      },
+      "susceptible:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 65.15125,
+          "ci_low": 43.34875,
+          "estimate": 54.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 54.75,
+        "median": 58.5
+      },
+      "susceptible:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 45.0,
+          "ci_low": 21.44875,
+          "estimate": 33.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 33.0,
+        "median": 32.0
+      },
+      "susceptible:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 41.104999999999976,
+          "ci_low": 16.49625,
+          "estimate": 28.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 28.75,
+        "median": 29.0
+      },
+      "susceptible:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 44.40374999999998,
+          "ci_low": 18.64875,
+          "estimate": 31.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 31.0,
+        "median": 27.5
+      },
+      "susceptible:cole2_sublethal_dnase:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 66.45125,
+          "ci_low": 45.6,
+          "estimate": 56.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 56.25,
+        "median": 60.0
+      },
+      "susceptible:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 50.85124999999999,
+          "ci_low": 25.49625,
+          "estimate": 38.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 38.0,
+        "median": 46.0
+      },
+      "susceptible:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 45.45499999999998,
+          "ci_low": 18.3,
+          "estimate": 32.1,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 32.1,
+        "median": 26.5
+      },
+      "susceptible:null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 39.05124999999999,
+          "ci_low": 12.8475,
+          "estimate": 25.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 25.45,
+        "median": 2.0
+      }
+    },
+    "primary_prophage_induction": {
+      "inducible_lysogen:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 23.05,
+          "ci_low": 16.548750000000002,
+          "estimate": 19.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 19.75,
+        "median": 19.5
+      },
+      "inducible_lysogen:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.65,
+          "ci_low": 9.99875,
+          "estimate": 11.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.85,
+        "median": 11.5
+      },
+      "inducible_lysogen:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.85,
+          "ci_low": 9.948749999999999,
+          "estimate": 11.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.9,
+        "median": 12.0
+      },
+      "inducible_lysogen:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.75,
+          "ci_low": 10.95,
+          "estimate": 12.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.8,
+        "median": 12.5
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.3,
+          "ci_low": 10.6,
+          "estimate": 11.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.95,
+        "median": 12.0
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 13.75,
+          "ci_low": 9.3,
+          "estimate": 11.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 11.6,
+        "median": 11.0
+      },
+      "susceptible:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 16.101249999999993,
+          "ci_low": 9.95,
+          "estimate": 12.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.95,
+        "median": 13.0
+      },
+      "susceptible:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.7,
+          "ci_low": 3.8,
+          "estimate": 6.25,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 6.25,
+        "median": 5.5
+      },
+      "susceptible:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.55,
+          "ci_low": 3.5987500000000003,
+          "estimate": 5.95,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 5.95,
+        "median": 5.0
+      },
+      "susceptible:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.8,
+          "ci_low": 2.9,
+          "estimate": 4.75,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 4.75,
+        "median": 5.0
+      },
+      "susceptible:cole2_sublethal_dnase:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.85,
+          "ci_low": 9.54875,
+          "estimate": 12.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 12.3,
+        "median": 12.5
+      },
+      "susceptible:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.05,
+          "ci_low": 4.4,
+          "estimate": 6.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 6.7,
+        "median": 6.5
+      },
+      "susceptible:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 8.5,
+          "ci_low": 3.15,
+          "estimate": 5.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 5.65,
+        "median": 5.5
+      },
+      "susceptible:null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 7.65,
+          "ci_low": 2.35,
+          "estimate": 4.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 4.85,
+        "median": 1.0
+      }
+    },
+    "secondary_lytic_kills": {
+      "inducible_lysogen:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 151.45624999999995,
+          "ci_low": 106.8425,
+          "estimate": 131.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 131.3,
+        "mean_secondary_to_primary_ratio": 7.192898365062578,
+        "mean_virions_released": 1827.7049999999988,
+        "median": 144.0
+      },
+      "inducible_lysogen:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 147.40125,
+          "ci_low": 102.19375000000001,
+          "estimate": 125.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 125.9,
+        "mean_secondary_to_primary_ratio": 11.154395041233276,
+        "mean_virions_released": 1666.7749999999992,
+        "median": 135.0
+      },
+      "inducible_lysogen:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 158.35999999999993,
+          "ci_low": 122.49375,
+          "estimate": 140.5,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 140.5,
+        "mean_secondary_to_primary_ratio": 13.24816322158234,
+        "mean_virions_released": 1844.0399999999997,
+        "median": 142.0
+      },
+      "inducible_lysogen:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 145.10374999999996,
+          "ci_low": 99.65,
+          "estimate": 122.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 122.65,
+        "mean_secondary_to_primary_ratio": 9.625270153822784,
+        "mean_virions_released": 1638.9449999999997,
+        "median": 138.0
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 110.05125,
+          "ci_low": 66.89875,
+          "estimate": 89.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 89.3,
+        "mean_secondary_to_primary_ratio": 7.795902956477645,
+        "mean_virions_released": 1225.1249999999998,
+        "median": 87.0
+      },
+      "inducible_lysogen:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 151.7525,
+          "ci_low": 103.99875,
+          "estimate": 128.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 128.8,
+        "mean_secondary_to_primary_ratio": 12.342952239109358,
+        "mean_virions_released": 1698.8399999999997,
+        "median": 139.5
+      },
+      "susceptible:cole2:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 270.30125,
+          "ci_low": 180.4425,
+          "estimate": 224.55,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 224.55,
+        "mean_secondary_to_primary_ratio": 17.47939529292218,
+        "mean_virions_released": 2873.749999999998,
+        "median": 237.5
+      },
+      "susceptible:cole2:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 184.8025,
+          "ci_low": 88.745,
+          "estimate": 136.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 136.85,
+        "mean_secondary_to_primary_ratio": 17.86515949328449,
+        "mean_virions_released": 1731.5099999999989,
+        "median": 150.5
+      },
+      "susceptible:cole2_kill_null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 170.4525,
+          "ci_low": 65.595,
+          "estimate": 117.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 117.85,
+        "mean_secondary_to_primary_ratio": 12.962028793574849,
+        "mean_virions_released": 1497.979999999999,
+        "median": 127.5
+      },
+      "susceptible:cole2_kill_null:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 184.0,
+          "ci_low": 82.4475,
+          "estimate": 131.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 131.8,
+        "mean_secondary_to_primary_ratio": 23.17215389185978,
+        "mean_virions_released": 1652.254999999998,
+        "median": 109.0
+      },
+      "susceptible:cole2_sublethal_dnase:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 279.40124999999995,
+          "ci_low": 196.2975,
+          "estimate": 239.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 239.7,
+        "mean_secondary_to_primary_ratio": 19.45122780728044,
+        "mean_virions_released": 3049.1999999999966,
+        "median": 244.0
+      },
+      "susceptible:matched_non_dnase_comparator:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 208.8,
+          "ci_low": 104.3475,
+          "estimate": 157.6,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 157.6,
+        "mean_secondary_to_primary_ratio": 20.249831753214103,
+        "mean_virions_released": 1988.0299999999993,
+        "median": 197.0
+      },
+      "susceptible:matched_non_dnase_comparator:1uM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 191.50499999999997,
+          "ci_low": 81.93875,
+          "estimate": 133.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 133.45,
+        "mean_secondary_to_primary_ratio": 18.170044191919196,
+        "mean_virions_released": 1683.1099999999988,
+        "median": 136.0
+      },
+      "susceptible:null:1pM": {
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 163.0025,
+          "ci_low": 55.09875,
+          "estimate": 107.2,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "mean": 107.2,
+        "mean_secondary_to_primary_ratio": 14.836101398601397,
+        "mean_virions_released": 1355.8049999999994,
+        "median": 26.5
+      }
+    }
+  },
+  "two_by_two_interactions": {
+    "lysogen_normalized_hazard": {
+      "inducible_lysogen:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.437248531166802e-08,
+          "ci_low": 4.4910521647177794e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.317060057168258e-08,
+          "ci_low": 4.5525611125053455e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.6279990300746374,
+        "holm_p_value_paired_t": 7.35909971155028e-10,
+        "holm_p_value_wilcoxon": 3.814697265625e-06,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 5.464150347942291e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.67954985577514e-10,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.0792056181950356e-08,
+        "se_diff": 4.649245101483573e-09,
+        "t_stat": 11.752768952100809,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 6.268066573320315e-08,
+          "ci90_low": 4.660234122564267e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 5.464150347942291e-08,
+          "n": 20,
+          "p_lower": 1.0377091533004196e-11,
+          "p_tost": 0.9999999949575095,
+          "p_upper": 0.9999999949575095,
+          "sd": 2.0792056181950356e-08,
+          "se": 4.649245101483573e-09,
+          "t_lower": 13.903655769577695,
+          "t_upper": 9.601882134623922
+        }
+      },
+      "inducible_lysogen:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.437248531166802e-08,
+          "ci_low": 4.4910521647177794e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.298980605225707e-08,
+          "ci_low": 4.553031690685496e-08,
+          "estimate": 5.464150347942291e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 2.6279990300746374,
+        "holm_p_value_paired_t": 7.35909971155028e-10,
+        "holm_p_value_wilcoxon": 3.814697265625e-06,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 5.464150347942291e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.67954985577514e-10,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 2.0792056181950356e-08,
+        "se_diff": 4.649245101483573e-09,
+        "t_stat": 11.752768952100809,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 6.268066573320315e-08,
+          "ci90_low": 4.660234122564267e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 5.464150347942291e-08,
+          "n": 20,
+          "p_lower": 1.0377091533004196e-11,
+          "p_tost": 0.9999999949575095,
+          "p_upper": 0.9999999949575095,
+          "sd": 2.0792056181950356e-08,
+          "se": 4.649245101483573e-09,
+          "t_lower": 13.903655769577695,
+          "t_upper": 9.601882134623922
+        }
+      },
+      "susceptible:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.812425208030616e-08,
+          "ci_low": 5.0078046693662526e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.858153469750774e-08,
+          "ci_low": 5.433878927920417e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.4436272403324517,
+        "holm_p_value_paired_t": 6.911599642768363e-06,
+        "holm_p_value_wilcoxon": 3.814697265625e-06,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 7.410114938698435e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.4557998213841816e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 5.1329835927673165e-08,
+        "se_diff": 1.1477700240818816e-08,
+        "t_stat": 6.4560972871075775,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 9.394761747419087e-08,
+          "ci90_low": 5.4254681299777824e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 7.410114938698435e-08,
+          "n": 20,
+          "p_lower": 3.0109062687132135e-07,
+          "p_tost": 0.999989047443756,
+          "p_upper": 0.999989047443756,
+          "sd": 5.1329835927673165e-08,
+          "se": 1.1477700240818816e-08,
+          "t_lower": 7.327351962712052,
+          "t_upper": 5.5848426115031025
+        }
+      },
+      "susceptible:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.812425208030616e-08,
+          "ci_low": 5.0078046693662526e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 9.8359543369837e-08,
+          "ci_low": 5.5910521991266485e-08,
+          "estimate": 7.410114938698435e-08,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.4436272403324517,
+        "holm_p_value_paired_t": 6.911599642768363e-06,
+        "holm_p_value_wilcoxon": 3.814697265625e-06,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 7.410114938698435e-08,
+        "n_pairs": 20,
+        "p_value_paired_t": 3.4557998213841816e-06,
+        "p_value_wilcoxon": 1.9073486328125e-06,
+        "sd_diff": 5.1329835927673165e-08,
+        "se_diff": 1.1477700240818816e-08,
+        "t_stat": 6.4560972871075775,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 9.394761747419087e-08,
+          "ci90_low": 5.4254681299777824e-08,
+          "delta_high": 1e-08,
+          "delta_low": -1e-08,
+          "equivalent": false,
+          "mean": 7.410114938698435e-08,
+          "n": 20,
+          "p_lower": 3.0109062687132135e-07,
+          "p_tost": 0.999989047443756,
+          "p_upper": 0.999989047443756,
+          "sd": 5.1329835927673165e-08,
+          "se": 1.1477700240818816e-08,
+          "t_lower": 7.327351962712052,
+          "t_upper": 5.5848426115031025
+        }
+      }
+    },
+    "lysogenic_conversions": {
+      "inducible_lysogen:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.84181268293552,
+          "ci_low": 1.7581873170644808,
+          "estimate": 8.3,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 14.001249999999994,
+          "ci_low": 2.14875,
+          "estimate": 8.3,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.5937986551370079,
+        "holm_p_value_paired_t": 0.031227640040986892,
+        "holm_p_value_wilcoxon": 0.03717790739731008,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 8.3,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.015613820020493446,
+        "p_value_wilcoxon": 0.01858895369865504,
+        "sd_diff": 13.977801950536467,
+        "se_diff": 3.125531533742869,
+        "t_stat": 2.655548315668609,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 13.704459128439503,
+          "ci90_low": 2.8955408715604998,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 8.3,
+          "n": 20,
+          "p_lower": 0.0019021146272501308,
+          "p_tost": 0.9708990167381291,
+          "p_upper": 0.9708990167381291,
+          "sd": 13.977801950536467,
+          "se": 3.125531533742869,
+          "t_lower": 3.2954394760706838,
+          "t_upper": 2.0156571552665348
+        }
+      },
+      "inducible_lysogen:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 6.651661235034589,
+          "ci_low": -8.051661235034588,
+          "estimate": -0.7,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 5.801249999999993,
+          "ci_low": -7.3,
+          "estimate": -0.7,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.04456272861604488,
+        "holm_p_value_paired_t": 0.8441527050540991,
+        "holm_p_value_wilcoxon": 0.970209380036796,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": -0.7,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.8441527050540991,
+        "p_value_wilcoxon": 0.970209380036796,
+        "sd_diff": 15.708194308100872,
+        "se_diff": 3.512459027668882,
+        "t_stat": -0.19929058089670296,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 5.373508153866705,
+          "ci90_low": -6.773508153866706,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": -0.7,
+          "n": 20,
+          "p_lower": 0.35769663138907665,
+          "p_tost": 0.35769663138907665,
+          "p_upper": 0.22576294020071971,
+          "sd": 15.708194308100872,
+          "se": 3.512459027668882,
+          "t_lower": 0.3701110788081627,
+          "t_upper": -0.7686922406015686
+        }
+      },
+      "susceptible:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 43.111070063313036,
+          "ci_low": -11.411070063313035,
+          "estimate": 15.85,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 41.30249999999998,
+          "ci_low": -6.55,
+          "estimate": 15.85,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.27211068107479175,
+        "holm_p_value_paired_t": 0.28627958316917407,
+        "holm_p_value_wilcoxon": 0.6141442115865494,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 15.85,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.2385366564450742,
+        "p_value_wilcoxon": 0.6141442115865494,
+        "sd_diff": 58.24835665176812,
+        "se_diff": 13.024728505100555,
+        "t_stat": 1.2169159605739999,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 38.37148541932703,
+          "ci90_low": -6.671485419327029,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 15.85,
+          "n": 20,
+          "p_lower": 0.09325790198939192,
+          "p_tost": 0.8495266593038848,
+          "p_upper": 0.8495266593038848,
+          "sd": 58.24835665176812,
+          "se": 13.024728505100555,
+          "t_lower": 1.3704700249997415,
+          "t_upper": 1.0633618961482587
+        }
+      },
+      "susceptible:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 56.88779559406073,
+          "ci_low": -8.887795594060727,
+          "estimate": 24.0,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 53.701249999999995,
+          "ci_low": -4.45125,
+          "estimate": 24.0,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.341535379650272,
+        "holm_p_value_paired_t": 0.28627958316917407,
+        "holm_p_value_wilcoxon": 0.6090878369018511,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 24.0,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.14313979158458703,
+        "p_value_wilcoxon": 0.30454391845092554,
+        "sd_diff": 70.27090436304346,
+        "se_diff": 15.713051899615172,
+        "t_stat": 1.527392651238413,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 51.169953608762754,
+          "ci90_low": -3.169953608762757,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 24.0,
+          "n": 20,
+          "p_lower": 0.0572079016845867,
+          "p_tost": 0.9112008314653162,
+          "p_upper": 0.9112008314653162,
+          "sd": 70.27090436304346,
+          "se": 15.713051899615172,
+          "t_lower": 1.6546753721749474,
+          "t_upper": 1.4001099303018787
+        }
+      }
+    },
+    "primary_prophage_induction": {
+      "inducible_lysogen:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.362688761348078,
+          "ci_low": 3.7373112386519223,
+          "estimate": 7.55,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.151249999999994,
+          "ci_low": 4.2,
+          "estimate": 7.55,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.9267760862864209,
+        "holm_p_value_paired_t": 0.0005506313846881761,
+        "holm_p_value_wilcoxon": 0.002340174163480963,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 7.55,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.0005506313846881761,
+        "p_value_wilcoxon": 0.0014640849398783714,
+        "sd_diff": 8.146520083672796,
+        "se_diff": 1.8216172687159644,
+        "t_stat": 4.144668657715296,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.699818189370712,
+          "ci90_low": 4.400181810629288,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 7.55,
+          "n": 20,
+          "p_lower": 2.31885581288242e-05,
+          "p_tost": 0.9966816017032772,
+          "p_upper": 0.9966816017032772,
+          "sd": 8.146520083672796,
+          "se": 1.8216172687159644,
+          "t_lower": 5.242594129957759,
+          "t_upper": 3.0467431854728333
+        }
+      },
+      "inducible_lysogen:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 12.87043688907535,
+          "ci_low": 4.729563110924651,
+          "estimate": 8.8,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 12.5,
+          "ci_low": 5.05,
+          "estimate": 8.8,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 1.0118144289496325,
+        "holm_p_value_paired_t": 0.0004633623043653897,
+        "holm_p_value_wilcoxon": 0.002340174163480963,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 8.8,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.00023168115218269485,
+        "p_value_wilcoxon": 0.0011700870817404816,
+        "sd_diff": 8.697246993339784,
+        "se_diff": 1.9447635494213416,
+        "t_stat": 4.524971687493019,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 12.162754463955201,
+          "ci90_low": 5.4372455360448,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 8.8,
+          "n": 20,
+          "p_lower": 1.1728263167099007e-05,
+          "p_tost": 0.9987929656893783,
+          "p_upper": 0.9987929656893783,
+          "sd": 8.697246993339784,
+          "se": 1.9447635494213416,
+          "t_lower": 5.5533743437414325,
+          "t_upper": 3.4965690312446056
+        }
+      },
+      "susceptible:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 12.793566769182366,
+          "ci_low": -1.4935667691823662,
+          "estimate": 5.65,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 12.6,
+          "ci_low": -0.40124999999999994,
+          "estimate": 5.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.37016262067852185,
+        "holm_p_value_paired_t": 0.11426380119593288,
+        "holm_p_value_wilcoxon": 0.14003273146771422,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 5.65,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.11426380119593288,
+        "p_value_wilcoxon": 0.14003273146771422,
+        "sd_diff": 15.263561700647516,
+        "se_diff": 3.413036154141014,
+        "t_stat": 1.6554175651332883,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 11.55159280103393,
+          "ci90_low": -0.25159280103392945,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 5.65,
+          "n": 20,
+          "p_lower": 0.018568042747229244,
+          "p_tost": 0.8508624196233519,
+          "p_upper": 0.8508624196233519,
+          "sd": 15.263561700647516,
+          "se": 3.413036154141014,
+          "t_lower": 2.241406083764541,
+          "t_upper": 1.069429046502036
+        }
+      },
+      "susceptible:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 11.100756507368308,
+          "ci_low": -0.10075650736830788,
+          "estimate": 5.5,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 10.501249999999994,
+          "ci_low": 0.5,
+          "estimate": 5.5,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.45959491935118424,
+        "holm_p_value_paired_t": 0.10770327362062901,
+        "holm_p_value_wilcoxon": 0.065821338753857,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 5.5,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.053851636810314504,
+        "p_value_wilcoxon": 0.0329106693769285,
+        "sd_diff": 11.967060053153801,
+        "se_diff": 2.6759159769674143,
+        "t_stat": 2.0553709635655633,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 10.127014116648613,
+          "ci90_low": 0.8729858833513857,
+          "delta_high": 2.0,
+          "delta_low": -2.0,
+          "equivalent": false,
+          "mean": 5.5,
+          "n": 20,
+          "p_lower": 0.005677361538039486,
+          "p_tost": 0.8967548567748813,
+          "p_upper": 0.8967548567748813,
+          "sd": 11.967060053153801,
+          "se": 2.6759159769674143,
+          "t_lower": 2.8027785866803137,
+          "t_upper": 1.307963340450813
+        }
+      }
+    },
+    "secondary_lytic_kills": {
+      "inducible_lysogen:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 73.72951948722437,
+          "ci_low": 16.07048051277564,
+          "estimate": 44.9,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 71.35125,
+          "ci_low": 19.64875,
+          "estimate": 44.9,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.7289003501278112,
+        "holm_p_value_paired_t": 0.008244897583579916,
+        "holm_p_value_wilcoxon": 0.014358180423069704,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 44.9,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.004122448791789958,
+        "p_value_wilcoxon": 0.007179090211534852,
+        "sd_diff": 61.59964114728011,
+        "se_diff": 13.774098499491146,
+        "t_stat": 3.259741463418367,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 68.71724566459739,
+          "ci90_low": 21.082754335402615,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 44.9,
+          "n": 20,
+          "p_lower": 0.0009060944965559044,
+          "p_tost": 0.9953776804906029,
+          "p_upper": 0.9953776804906029,
+          "sd": 61.59964114728011,
+          "se": 13.774098499491146,
+          "t_lower": 3.6227416263825503,
+          "t_upper": 2.8967413004541833
+        }
+      },
+      "inducible_lysogen:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 21.25198902452531,
+          "ci_low": -46.15198902452531,
+          "estimate": -12.45,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 18.453749999999978,
+          "ci_low": -40.4525,
+          "estimate": -12.45,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": -0.17289126038489264,
+        "holm_p_value_paired_t": 0.44892115364819335,
+        "holm_p_value_wilcoxon": 0.3117942810058594,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": -12.45,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.44892115364819335,
+        "p_value_wilcoxon": 0.3117942810058594,
+        "sd_diff": 72.01058036296142,
+        "se_diff": 16.10205527907932,
+        "t_stat": -0.7731932218724729,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 15.392592115986915,
+          "ci90_low": -40.29259211598691,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": -12.45,
+          "n": 20,
+          "p_lower": 0.6755734403746901,
+          "p_tost": 0.6755734403746901,
+          "p_upper": 0.14602672149240514,
+          "sd": 72.01058036296142,
+          "se": 16.10205527907932,
+          "t_lower": -0.46267385565862834,
+          "t_upper": -1.0837125880863174
+        }
+      },
+      "susceptible:b12_x_cole2_vs_comparator": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 173.03130949383979,
+          "ci_low": -45.93130949383978,
+          "estimate": 63.55,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 165.96374999999992,
+          "ci_low": -27.62,
+          "estimate": 63.55,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.2716656903858043,
+        "holm_p_value_paired_t": 0.2392773806452727,
+        "holm_p_value_wilcoxon": 0.40909767150878906,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 63.55,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.2392773806452727,
+        "p_value_wilcoxon": 0.40909767150878906,
+        "sd_diff": 233.9272210257757,
+        "se_diff": 52.307716800125256,
+        "t_stat": 1.2149259017141392,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 153.9969894148641,
+          "ci90_low": -26.896989414864095,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 63.55,
+          "n": 20,
+          "p_lower": 0.10282175317068634,
+          "p_tost": 0.8615261719314766,
+          "p_upper": 0.8615261719314766,
+          "sd": 233.9272210257757,
+          "se": 52.307716800125256,
+          "t_lower": 1.3105140922502634,
+          "t_upper": 1.1193377111780147
+        }
+      },
+      "susceptible:b12_x_cole2_vs_kill_null": {
+        "analytical_ci95": {
+          "alpha": 0.05,
+          "ci_high": 230.5843835949878,
+          "ci_low": -27.284383594987787,
+          "estimate": 101.65,
+          "method": "paired_t",
+          "n": 20
+        },
+        "bootstrap_ci95": {
+          "alpha": 0.05,
+          "ci_high": 217.92749999999987,
+          "ci_low": -12.76,
+          "estimate": 101.65,
+          "method": "bootstrap_mean",
+          "n": 20
+        },
+        "d_z": 0.36897577733821973,
+        "holm_p_value_paired_t": 0.23070923152680337,
+        "holm_p_value_wilcoxon": 0.2805493590059776,
+        "mde_dz_holm_worst_case": 0.7390704948233376,
+        "mde_dz_unadjusted": 0.660441654624366,
+        "mde_n_comparisons": 2,
+        "mde_power": 0.8,
+        "mean_diff": 101.65,
+        "n_pairs": 20,
+        "p_value_paired_t": 0.11535461576340168,
+        "p_value_wilcoxon": 0.1402746795029888,
+        "sd_diff": 275.49233918090795,
+        "se_diff": 61.601959768893884,
+        "t_stat": 1.6501098403581718,
+        "tost_equivalence": {
+          "alpha": 0.05,
+          "ci90_high": 208.1679698904137,
+          "ci90_low": -4.86796989041369,
+          "delta_high": 5.0,
+          "delta_low": -5.0,
+          "equivalent": false,
+          "mean": 101.65,
+          "n": 20,
+          "p_lower": 0.049804634344849545,
+          "p_tost": 0.9334173947007692,
+          "p_upper": 0.9334173947007692,
+          "sd": 275.49233918090795,
+          "se": 61.601959768893884,
+          "t_lower": 1.7312760892690509,
+          "t_upper": 1.5689435914472927
+        }
+      }
+    }
+  },
+  "unstratified_suppression_claim_barred": true
+}
