@@ -1,0 +1,47 @@
+{
+  "colicin_and_prophage_binding": {
+    "per_benchmark_cost_override_prohibited": true,
+    "t_unit_patch_mol_m3": 1.4383708693178797e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "contract_id": "INTERFACES_V2",
+  "format_version": 4,
+  "provenance": {
+    "ecr_archival_tag": "NOT_FOR_PRODUCTION_selftest_patch_table_v2",
+    "generated_utc": "2026-12-28T00:00:00Z",
+    "gutibm_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+    "purpose": "offline zero-AWS Wave F3 manifest-generation stand-in only; not biologically calibrated and never production-eligible",
+    "wave_f0_signed_pass": true
+  },
+  "schema_version": "2.0.0",
+  "strata": [
+    {
+      "knots": [
+        {
+          "k_micro_per_mm2": {
+            "mean": 10.0,
+            "n": 20,
+            "sd": 1.0
+          },
+          "knot_id": "synthetic_reference_knot",
+          "mu_gross_per_s": {
+            "mean": 1e-05,
+            "n": 20,
+            "sd": 1e-06
+          },
+          "shed_rate_per_s": {
+            "mean": 1e-05,
+            "n": 20,
+            "sd": 1e-06
+          }
+        }
+      ],
+      "stratum_id": "NOT_FOR_PRODUCTION_synthetic_single_stratum"
+    }
+  ],
+  "synthetic_label": "NOT_FOR_PRODUCTION_SELFTEST_PATCH_TABLE_V2",
+  "validation_summary": {
+    "all_knots_n_ge_10": true,
+    "validation_passed": true
+  }
+}

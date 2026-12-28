@@ -618,6 +618,53 @@ void test_8_quarantine_fail_closed_and_murine_stratification() {
           "T8b: prophage hazard without valid prophage_recalibration_status must throw ConfigError");
   }
 
+  // 8b-ii: Wave F4b's calibrated handoff status is native Layer-3 provenance.
+  {
+    namespace iv2 = gutibm::interfaces_v2;
+    check(is_valid_prophage_recalibration_status("CALIBRATED_POST_WAVE_F4"),
+          "T8b-ii: CALIBRATED_POST_WAVE_F4 must be a valid prophage status");
+    check(!is_valid_prophage_recalibration_status("REJECTED_GATE_FAILED"),
+          "T8b-ii: REJECTED_GATE_FAILED must remain invalid");
+    check(!is_valid_prophage_recalibration_status("CALIBRATED_POST_WAVE_F5"),
+          "T8b-ii: unknown prophage statuses must remain invalid");
+    check(iv2::prophage_recalibration_status_from_string(
+              iv2::to_string(iv2::ProphageRecalibrationStatus::CalibratedPostWaveF4)) ==
+              iv2::ProphageRecalibrationStatus::CalibratedPostWaveF4,
+          "T8b-ii: CALIBRATED_POST_WAVE_F4 interface enum/string round trip");
+    check(!iv2::prophage_recalibration_status_from_string("REJECTED_GATE_FAILED").has_value(),
+          "T8b-ii: interface conversion must reject REJECTED_GATE_FAILED");
+
+    auto init_with_status = [](const char* status) {
+      SimulationConfig cfg = make_base_track_c_config("human_mri_v2", 803);
+      cfg.layer3.prophage_inducible_hazard_per_s =
+          kTestInjectedProphageHazardPerS;
+      cfg.layer3.has_prophage_inducible_hazard = true;
+      cfg.layer3.prophage_recalibration_status = status;
+      cfg.initial_strains = {make_strain(0, "L", "A", 0, "N", "", false, 1.0,
+                                         0.0, 0.0, false, true, 100)};
+      ColonicChain ch;
+      ch.init(cfg);
+    };
+    bool accepted = true;
+    try {
+      init_with_status("CALIBRATED_POST_WAVE_F4");
+    } catch (const ConfigError&) {
+      accepted = false;
+    }
+    check(accepted,
+          "T8b-ii: positive hazard with CALIBRATED_POST_WAVE_F4 must initialize");
+    for (const char* status : {"REJECTED_GATE_FAILED", "CALIBRATED_POST_WAVE_F5"}) {
+      bool rejected = false;
+      try {
+        init_with_status(status);
+      } catch (const ConfigError&) {
+        rejected = true;
+      }
+      check(rejected,
+            std::string("T8b-ii: positive hazard with ") + status + " must throw ConfigError");
+    }
+  }
+
   // 8c: per_benchmark_cost_override_prohibited cannot be disabled
   {
     SimulationConfig cfg = InputParser::default_config();

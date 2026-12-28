@@ -275,6 +275,7 @@ enum class ProphageRecalibrationStatus : uint8_t {
   Unset = 0,
   PendingPostFixProphageRecalibration = 1,
   CalibratedPostPrS03 = 2,
+  CalibratedPostWaveF4 = 3,
 };
 
 [[nodiscard]] inline constexpr std::string_view to_string(
@@ -286,6 +287,8 @@ enum class ProphageRecalibrationStatus : uint8_t {
       return "PENDING_POST_FIXPROPHAGE_RECALIBRATION";
     case ProphageRecalibrationStatus::CalibratedPostPrS03:
       return "CALIBRATED_POST_PR_S0_3";
+    case ProphageRecalibrationStatus::CalibratedPostWaveF4:
+      return "CALIBRATED_POST_WAVE_F4";
   }
   return "UNSET";
 }
@@ -297,6 +300,9 @@ prophage_recalibration_status_from_string(std::string_view name) noexcept {
   }
   if (name == "CALIBRATED_POST_PR_S0_3") {
     return ProphageRecalibrationStatus::CalibratedPostPrS03;
+  }
+  if (name == "CALIBRATED_POST_WAVE_F4") {
+    return ProphageRecalibrationStatus::CalibratedPostWaveF4;
   }
   return std::nullopt;
 }

@@ -372,7 +372,7 @@ void validate_ecology_v2_config(const SimulationConfig& cfg) {
         "layer3.prophage_inducible_hazard_per_s > 0 requires valid "
         "layer3.prophage_recalibration_status "
         "(PENDING_POST_FIXPROPHAGE_RECALIBRATION, CALIBRATED_POST_WAVE_F0, "
-        "or CALIBRATED_POST_PR_S0_3)");
+        "CALIBRATED_POST_PR_S0_3, or CALIBRATED_POST_WAVE_F4)");
   }
   if (c.purge.enabled) {
     if (!std::isfinite(c.purge.trigger_time_h) || c.purge.trigger_time_h < 0.0 ||

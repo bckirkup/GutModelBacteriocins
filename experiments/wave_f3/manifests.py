@@ -52,9 +52,8 @@ CPU_SPOT_MEMORY_MB = 3500
 ESTIMATED_HOURS_PER_180D_ARM = 0.14  # conservative Layer-3 Track C CPU-Spot upper bound
 
 VALID_T_UNIT_CALIBRATED_STATUSES: frozenset[str] = frozenset({"CALIBRATED_POST_WAVE_F1"})
-VALID_PROPHAGE_CALIBRATED_STATUSES: frozenset[str] = frozenset(
-    {"CALIBRATED_POST_WAVE_F0", "CALIBRATED_POST_PR_S0_3"}
-)
+VALID_PROPHAGE_CALIBRATED_STATUSES: frozenset[str] = frozenset({"CALIBRATED_POST_WAVE_F4"})
+PROPHAGE_HAZARD_HANDOFF_SCHEMA = "wave_f4b_prophage_hazard_handoff.v1"
 
 _Q_T_HEAD, _Q_T_TAIL = "3", "139272"
 _Q_P_HEAD, _Q_P_TAIL = "1", "9"
@@ -155,12 +154,19 @@ def load_patch_table_v2_provenance(path: str | Path) -> dict[str, Any]:
         raise ValueError("PatchTableV2 validation_summary.validation_passed must be true")
     if val_summary.get("all_knots_n_ge_10") is not True:
         raise ValueError("PatchTableV2 validation_summary.all_knots_n_ge_10 must be true")
+    provenance = data.get("provenance") or {}
+    if provenance.get("wave_f0_signed_pass") is not True:
+        raise ValueError("PatchTableV2 provenance.wave_f0_signed_pass must be true")
+    archival_tag = str(provenance.get("ecr_archival_tag", ""))
+    selftest = "selftest" in archival_tag.lower() or "not_for_production" in archival_tag.lower()
     knot_rel_se = _extract_patch_knot_rel_se(data)
     return {
         "path": str(resolved),
         "sha256": _sha256_text(raw),
         "format_version": 4,
         "validation_passed": True,
+        "selftest_table": selftest,
+        "ecr_archival_tag": archival_tag,
         "knot_rel_se": knot_rel_se,
     }
 
@@ -238,27 +244,98 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
 
 
 def load_prophage_artifact(path: str | Path) -> dict[str, Any]:
-    """Load and fail-closed validate an optional post-Wave-F0 prophage hazard artifact."""
+    """Load and fail-closed validate the locked Wave F4b prophage hazard handoff."""
     resolved = validate_input_path(path)
     raw = resolved.read_text(encoding="utf-8")
     assert_no_quarantined_constants(raw, context=f"ProphageArtifact({resolved.name})")
     data = json.loads(raw)
     if not isinstance(data, dict):
         raise TypeError("Prophage artifact must be a JSON object")
-    status = str(data.get("prophage_recalibration_status", ""))
+    if data.get("schema_version") != PROPHAGE_HAZARD_HANDOFF_SCHEMA:
+        raise ValueError(
+            f"Prophage artifact schema_version must be {PROPHAGE_HAZARD_HANDOFF_SCHEMA!r}, "
+            f"got {data.get('schema_version')!r}"
+        )
+    status = str(data.get("status", ""))
     if status not in VALID_PROPHAGE_CALIBRATED_STATUSES:
         raise ValueError(
             f"Prophage artifact requires status in {sorted(VALID_PROPHAGE_CALIBRATED_STATUSES)}, "
             f"got {status!r}"
         )
-    hazard = float(data.get("prophage_inducible_hazard_per_s", math.nan))
-    if not math.isfinite(hazard) or hazard < 0.0:
-        raise ValueError(f"prophage_inducible_hazard_per_s must be finite and >= 0, got {hazard!r}")
+    if data.get("target_consumer") != "layer3_track_c_sensitivity":
+        raise ValueError("Prophage artifact target_consumer must be layer3_track_c_sensitivity")
+    if data.get("statistical_tier") != "CONFIRMATORY_TIER2":
+        raise ValueError("Prophage artifact statistical_tier must be CONFIRMATORY_TIER2")
+    if data.get("gate_failures") not in ([], None):
+        raise ValueError(f"Prophage artifact has gate failures: {data.get('gate_failures')!r}")
+    gate = data.get("poisson_reconciliation_gate") or {}
+    if gate.get("passed") is not True or int(gate.get("n_failures", 1)) != 0:
+        raise ValueError("Prophage artifact Poisson reconciliation gate must pass with zero failures")
+
+    hazard_block = data.get("prophage_inducible_hazard_per_s")
+    if not isinstance(hazard_block, dict):
+        raise TypeError("Prophage artifact missing nested prophage_inducible_hazard_per_s object")
+    required = (
+        "h_nuclease_1pM_per_s",
+        "h_nuclease_1uM_per_s",
+        "h_spont_per_s",
+        "h_ros_per_s",
+        "h_total_1pM_per_s",
+        "h_total_1uM_per_s",
+        "b12_shielding_attenuation",
+    )
+    values: dict[str, float] = {}
+    missing = [key for key in required if key not in hazard_block]
+    if missing:
+        raise ValueError(f"Prophage hazard handoff missing required fields {missing}")
+    for key in required:
+        value = float(hazard_block[key])
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError(f"prophage hazard component {key} must be finite and >= 0, got {value!r}")
+        values[key] = value
+    for key in ("n_1pM", "n_1uM"):
+        if int(hazard_block.get(key, 0)) < 10:
+            raise ValueError(f"prophage hazard handoff {key} must be >= 10")
+    ci = hazard_block.get("h_nuclease_1pM_bootstrap_ci95")
+    if not isinstance(ci, dict):
+        raise TypeError("Prophage hazard handoff missing h_nuclease_1pM_bootstrap_ci95")
+    ci_low = float(ci.get("ci_low", math.nan))
+    ci_high = float(ci.get("ci_high", math.nan))
+    estimate = float(ci.get("estimate", math.nan))
+    if not (math.isfinite(ci_low) and math.isfinite(ci_high) and math.isfinite(estimate)):
+        raise ValueError("h_nuclease_1pM bootstrap CI must be finite")
+    if not (0.0 < ci_low <= estimate <= ci_high):
+        raise ValueError("h_nuclease_1pM bootstrap CI must satisfy 0 < low <= estimate <= high")
+    if int(ci.get("n", 0)) != int(hazard_block["n_1pM"]):
+        raise ValueError("h_nuclease_1pM bootstrap CI n does not match n_1pM")
+
+    total_1pm = values["h_spont_per_s"] + values["h_ros_per_s"] + values["h_nuclease_1pM_per_s"]
+    if not math.isclose(values["h_total_1pM_per_s"], total_1pm, rel_tol=1.0e-12, abs_tol=1.0e-20):
+        raise ValueError("h_total_1pM_per_s does not equal h_spont + h_ros + h_nuclease_1pM")
+    total_1um = values["h_spont_per_s"] + values["h_ros_per_s"] + values["h_nuclease_1uM_per_s"]
+    if not math.isclose(values["h_total_1uM_per_s"], total_1um, rel_tol=1.0e-12, abs_tol=1.0e-20):
+        raise ValueError("h_total_1uM_per_s does not equal h_spont + h_ros + h_nuclease_1uM")
+
+    biosafety = data.get("biosafety_scope_boundaries")
+    if not isinstance(biosafety, dict):
+        raise TypeError("Prophage artifact missing biosafety_scope_boundaries")
+    if biosafety.get("transduction_modeled") is not False:
+        raise ValueError("biosafety_scope_boundaries.transduction_modeled must be false")
+    if int(biosafety.get("conjugation_modeled", -1)) != 0:
+        raise ValueError("biosafety_scope_boundaries.conjugation_modeled must be 0")
+    if biosafety.get("orthogonal_kill_switch_required") is not True:
+        raise ValueError("biosafety_scope_boundaries.orthogonal_kill_switch_required must be true")
+
+    # Layer-3 exposes one concentration-independent first-order induction hazard
+    # and no explicit B12-shielding surface.  The exact consumed scalar is the
+    # measured 1 pM total hazard; componentwise provenance is retained below.
     return {
         "path": str(resolved),
         "sha256": _sha256_text(raw),
         "prophage_recalibration_status": status,
-        "prophage_inducible_hazard_per_s": hazard,
+        "prophage_inducible_hazard_per_s": values["h_total_1pM_per_s"],
+        "hazard_components": dict(hazard_block),
+        "biosafety_scope_boundaries": dict(biosafety),
     }
 
 
@@ -267,6 +344,8 @@ def build_calibration_provenance(
     patch_table_v2_path: str | Path | None = None,
     t_unit_artifact_path: str | Path | None = None,
     prophage_artifact_path: str | Path | None = None,
+    t_unit_artifact_sha256: str | None = None,
+    prophage_artifact_sha256: str | None = None,
     dry_run_fixture: bool = False,
 ) -> CalibrationProvenance:
     """Resolve explicit CLI/JSON calibration provenance (never hardcoded production defaults)."""
@@ -305,22 +384,36 @@ def build_calibration_provenance(
 
     pt = load_patch_table_v2_provenance(patch_table_v2_path)
     tu = load_t_unit_artifact(t_unit_artifact_path)
+    if t_unit_artifact_sha256 is not None and tu["sha256"] != t_unit_artifact_sha256.lower():
+        raise ValueError(
+            f"T_unit artifact SHA-256 {tu['sha256']} != locked expected {t_unit_artifact_sha256.lower()}"
+        )
     prophage_hazard = 0.0
     prophage_status = "PENDING_POST_FIXPROPHAGE_RECALIBRATION"
     prophage_path: str | None = None
     prophage_sha: str | None = None
-    if prophage_artifact_path is not None:
-        pp = load_prophage_artifact(prophage_artifact_path)
-        prophage_hazard = pp["prophage_inducible_hazard_per_s"]
-        prophage_status = pp["prophage_recalibration_status"]
-        prophage_path = pp["path"]
-        prophage_sha = pp["sha256"]
+    if prophage_artifact_path is None:
+        raise ValueError(
+            "Explicit --prophage-artifact (locked wave_f4b_prophage_hazard_handoff.v1 JSON) is required"
+        )
+    pp = load_prophage_artifact(prophage_artifact_path)
+    prophage_hazard = pp["prophage_inducible_hazard_per_s"]
+    prophage_status = pp["prophage_recalibration_status"]
+    prophage_path = pp["path"]
+    prophage_sha = pp["sha256"]
+    prophage_components = pp["hazard_components"]
+    prophage_biosafety = pp["biosafety_scope_boundaries"]
+    if prophage_artifact_sha256 is not None and prophage_sha != prophage_artifact_sha256.lower():
+        raise ValueError(
+            f"Prophage artifact SHA-256 {prophage_sha} != locked expected {prophage_artifact_sha256.lower()}"
+        )
 
     return CalibrationProvenance(
         patch_table_v2_path=pt["path"],
         patch_table_v2_sha256=pt["sha256"],
         patch_table_v2_format_version=pt["format_version"],
         patch_table_v2_validation_passed=pt["validation_passed"],
+        patch_table_v2_selftest=bool(pt["selftest_table"]),
         t_unit_patch_mol_m3=tu["t_unit_patch_mol_m3"],
         t_unit_ci95_low_mol_m3=tu["ci95_low_mol_m3"],
         t_unit_ci95_high_mol_m3=tu["ci95_high_mol_m3"],
@@ -331,6 +424,8 @@ def build_calibration_provenance(
         prophage_recalibration_status=prophage_status,
         prophage_artifact_path=prophage_path,
         prophage_artifact_sha256=prophage_sha,
+        prophage_hazard_components=MappingProxyType(prophage_components),
+        prophage_biosafety_scope_boundaries=MappingProxyType(prophage_biosafety),
         spatial_hetero_overlap=tu["spatial_hetero_overlap"],
         spatial_hetero_ci95_low=tu["spatial_hetero_ci95_low"],
         spatial_hetero_ci95_high=tu["spatial_hetero_ci95_high"],
@@ -339,7 +434,11 @@ def build_calibration_provenance(
         raw_spatial_hetero_ci95_high_ratio=tu["raw_spatial_hetero_ci95_high_ratio"],
         patch_knot_rel_se=MappingProxyType(pt["knot_rel_se"]),
         dry_run_fixture=False,
-        production_status="CALIBRATED_POST_WAVE_F1_AND_F2",
+        production_status=(
+            "NOT_FOR_PRODUCTION_SYNTHETIC_PATCH_TABLE"
+            if bool(pt["selftest_table"])
+            else "CALIBRATED_POST_WAVE_F1_AND_F4"
+        ),
     )
 
 
@@ -405,6 +504,7 @@ def _provenance_summary_dict(provenance: CalibrationProvenance) -> dict[str, Any
         "patch_table_v2_sha256": provenance.patch_table_v2_sha256,
         "patch_table_v2_format_version": provenance.patch_table_v2_format_version,
         "patch_table_v2_validation_passed": provenance.patch_table_v2_validation_passed,
+        "patch_table_v2_selftest": provenance.patch_table_v2_selftest,
         "t_unit_artifact_path": provenance.t_unit_artifact_path,
         "t_unit_artifact_sha256": provenance.t_unit_artifact_sha256,
         "t_unit_recalibration_status": provenance.t_unit_recalibration_status,
@@ -415,6 +515,16 @@ def _provenance_summary_dict(provenance: CalibrationProvenance) -> dict[str, Any
         "prophage_recalibration_status": provenance.prophage_recalibration_status,
         "prophage_artifact_path": provenance.prophage_artifact_path,
         "prophage_artifact_sha256": provenance.prophage_artifact_sha256,
+        "prophage_hazard_components": dict(provenance.prophage_hazard_components),
+        "prophage_biosafety_scope_boundaries": dict(provenance.prophage_biosafety_scope_boundaries),
+        "prophage_hazard_consumption": {
+            "layer3_scalar_per_s": "h_total_1pM_per_s",
+            "h_nuclease_1pM_per_s_retained_as_provenance": True,
+            "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed": True,
+            "reason": "Layer-3 exposes one concentration-independent first-order induction hazard and no explicit B12-shielding surface",
+            "engine_status_serialization": provenance.prophage_recalibration_status,
+            "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+        },
         "spatial_hetero_overlap": provenance.spatial_hetero_overlap,
         "spatial_hetero_ci95_low": provenance.spatial_hetero_ci95_low,
         "spatial_hetero_ci95_high": provenance.spatial_hetero_ci95_high,
@@ -505,6 +615,7 @@ def build_sub_wave_manifest(
         not provenance.dry_run_fixture
         and provenance.patch_table_v2_format_version == 4
         and provenance.patch_table_v2_validation_passed
+        and not provenance.patch_table_v2_selftest
         and provenance.t_unit_recalibration_status in VALID_T_UNIT_CALIBRATED_STATUSES
         and provenance.prophage_recalibration_status in VALID_PROPHAGE_CALIBRATED_STATUSES
         and ecr_record["verified"]
@@ -514,13 +625,15 @@ def build_sub_wave_manifest(
         launch_blockers.append("dry_run_fixture=True (NOT_FOR_PRODUCTION)")
     if not provenance.patch_table_v2_validation_passed:
         launch_blockers.append("PatchTableV2 validation_passed is not true")
+    if provenance.patch_table_v2_selftest:
+        launch_blockers.append("PatchTableV2 is a synthetic NOT_FOR_PRODUCTION self-test stand-in")
     if provenance.t_unit_recalibration_status not in VALID_T_UNIT_CALIBRATED_STATUSES:
         launch_blockers.append(
             f"t_unit_recalibration_status={provenance.t_unit_recalibration_status!r} != CALIBRATED_POST_WAVE_F1"
         )
     if provenance.prophage_recalibration_status not in VALID_PROPHAGE_CALIBRATED_STATUSES:
         launch_blockers.append(
-            f"prophage_recalibration_status={provenance.prophage_recalibration_status!r} is pending post-Wave F0 calibration"
+            f"prophage_recalibration_status={provenance.prophage_recalibration_status!r} is not CALIBRATED_POST_WAVE_F4"
         )
     if not ecr_record["verified"]:
         launch_blockers.append(f"ECR archival image not live-verified (mode={ecr_record['mode']})")

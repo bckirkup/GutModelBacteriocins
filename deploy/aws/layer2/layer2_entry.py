@@ -602,6 +602,7 @@ class Layer2Job:
             "array_index": os.environ.get("AWS_BATCH_JOB_ARRAY_INDEX"),
             "base_image": os.environ.get("GUTIBM_BASE_IMAGE"),
             "image_digest": os.environ.get("GUTIBM_IMAGE_DIGEST"),
+            "execution_sha": os.environ.get("GUTIBM_EXECUTION_SHA"),
             "binary_path": str(self.binary),
             "binary_sha256": self.binary_sha256,
             "wrapper_sha256": sha256_file(Path(__file__)),

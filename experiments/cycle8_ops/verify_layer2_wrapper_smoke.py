@@ -52,6 +52,10 @@ T_UNIT_ARTIFACT = (
     REPO_ROOT
     / "experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json"
 )
+PROPHAGE_ARTIFACT = (
+    REPO_ROOT
+    / "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json"
+)
 BINARY = "/opt/gutibm/gut_ibm"
 UNCHANGED_FILES = (
     BINARY,
@@ -232,7 +236,7 @@ def smoke_configs(workspace: Path) -> tuple[dict[str, dict[str, Any]], str]:
     injection = load_post_wave_f1_t_unit_patch(T_UNIT_ARTIFACT)
     table = load_ptv2_campaign_module().build_synthetic_reference_table(
         t_unit_patch_mol_m3=float(injection.value_mol_m3),
-        t_unit_recalibration_status="CALIBRATED_POST_TRACK_D",
+        t_unit_recalibration_status="CALIBRATED_POST_WAVE_F1",
     )
     table_text = json.dumps(table, indent=2, sort_keys=True) + "\n"
     table_path = workspace / "synthetic_patch_table_v2.json"
@@ -242,7 +246,9 @@ def smoke_configs(workspace: Path) -> tuple[dict[str, dict[str, Any]], str]:
     f2b = build_wave_f2_sub_wave("F2b_spat_microscopy", t_unit_injection=injection)[0]
     f2c = build_wave_f2_sub_wave("F2c_b4_v2_paired", t_unit_injection=injection)
     provenance = build_calibration_provenance(
-        patch_table_v2_path=table_path, t_unit_artifact_path=T_UNIT_ARTIFACT
+        patch_table_v2_path=table_path,
+        t_unit_artifact_path=T_UNIT_ARTIFACT,
+        prophage_artifact_path=PROPHAGE_ARTIFACT,
     )
     f3_arms = {
         wave: build_wave_f3_sub_wave(wave, provenance=provenance)

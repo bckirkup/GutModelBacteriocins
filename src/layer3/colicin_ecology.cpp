@@ -292,7 +292,8 @@ Real hill_density_factor(Real rho, Real rho_half) noexcept {
 bool is_valid_prophage_recalibration_status(std::string_view status) noexcept {
   return status == "PENDING_POST_FIXPROPHAGE_RECALIBRATION" ||
          status == "CALIBRATED_POST_WAVE_F0" ||
-         status == "CALIBRATED_POST_PR_S0_3";
+         status == "CALIBRATED_POST_PR_S0_3" ||
+         status == "CALIBRATED_POST_WAVE_F4";
 }
 
 uint64_t ecology_mix_seed(uint64_t seed, uint64_t a, uint64_t b, uint64_t c,

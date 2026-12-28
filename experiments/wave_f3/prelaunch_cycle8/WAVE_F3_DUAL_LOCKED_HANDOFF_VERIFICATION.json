@@ -1,0 +1,142 @@
+{
+  "arm_generation": {
+    "counts_match_91_131_146": true,
+    "expected_total_arms": 368,
+    "sub_waves": {
+      "f3a_primary_heldout": {
+        "hazard_max_per_s": 1.8330470032685602e-07,
+        "hazard_min_per_s": 1.8330470032685602e-07,
+        "launch_blockers": [
+          "PatchTableV2 is a synthetic NOT_FOR_PRODUCTION self-test stand-in",
+          "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+        ],
+        "manifest_file": "manifest_f3a_primary_heldout.json",
+        "nominal_hazard_exactly_propagated_arms": 91,
+        "offline_validate_prelaunch_passed": true,
+        "positive_prophage_hazard_arms": 91,
+        "ready_for_launch": false,
+        "synthetic_patch_table_allowed": true,
+        "total_arms": 91,
+        "zero_prophage_hazard_arms": 0
+      },
+      "f3b_null_and_purge": {
+        "hazard_max_per_s": 1.8330470032685602e-07,
+        "hazard_min_per_s": 0.0,
+        "launch_blockers": [
+          "PatchTableV2 is a synthetic NOT_FOR_PRODUCTION self-test stand-in",
+          "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+        ],
+        "manifest_file": "manifest_f3b_null_and_purge.json",
+        "nominal_hazard_exactly_propagated_arms": 40,
+        "offline_validate_prelaunch_passed": true,
+        "positive_prophage_hazard_arms": 40,
+        "ready_for_launch": false,
+        "synthetic_patch_table_allowed": true,
+        "total_arms": 131,
+        "zero_prophage_hazard_arms": 91
+      },
+      "f3c_global_sensitivity": {
+        "hazard_max_per_s": 1.9385778902132322e-07,
+        "hazard_min_per_s": 1.7234511965129208e-07,
+        "launch_blockers": [
+          "PatchTableV2 is a synthetic NOT_FOR_PRODUCTION self-test stand-in",
+          "ECR archival image not live-verified (mode=skipped_aws_no_image)"
+        ],
+        "manifest_file": "manifest_f3c_global_sensitivity.json",
+        "nominal_hazard_exactly_propagated_arms": 18,
+        "offline_validate_prelaunch_passed": true,
+        "positive_prophage_hazard_arms": 146,
+        "ready_for_launch": false,
+        "synthetic_patch_table_allowed": true,
+        "total_arms": 146,
+        "zero_prophage_hazard_arms": 0
+      }
+    },
+    "total_arms": 368
+  },
+  "aws_batch_submission_performed": false,
+  "aws_mutation_performed": false,
+  "batch_ops_offline_dry_run": {
+    "additional_wave_f2_dry_runs": {
+      "F2b_spat_microscopy": {
+        "patch_table_v2_injected": false,
+        "total_arms": 60
+      },
+      "F2c_b4_v2_paired": {
+        "patch_table_v2_injected": true,
+        "synthetic_patch_table_selftest_explicitly_allowed_for_dry_run": true,
+        "total_arms": 40
+      }
+    },
+    "expected_binary_sha256_override_supported": true,
+    "launch_id": "dualhandoffdry",
+    "patch_table_v2_sha256": "adde8d963e5ed5acc05a06cec4e034af10bb73542707f73564c92da9594e0753",
+    "production_note": "the v2.1.0 wrapper launch must pass --expected-binary-sha256 for the new native-CALIBRATED_POST_WAVE_F4 binary; the image digest remains immutable provenance",
+    "sub_wave": "F3a_primary_heldout",
+    "synthetic_patch_table_selftest_explicitly_allowed_for_dry_run": true,
+    "total_arms": 91,
+    "validated_before_submission": "validate_f3_prelaunch plus Layer-2/3 wrapper image, job definition, PatchTableV2 bytes, MPI_RANKS=1, and no-checkpoint gates",
+    "wave": "f3"
+  },
+  "biosafety_scope_boundaries": {
+    "handoff": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "transduction_modeled": false
+    },
+    "matches_frozen_wave_f3_contract": true,
+    "propagated_to_manifest_index": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "transduction_modeled": false
+    }
+  },
+  "created_at_utc": "2026-12-28T21:26:29Z",
+  "locked_handoffs": {
+    "prophage": {
+      "path": "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+      "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+      "sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+      "sha256_verified": true,
+      "status": "CALIBRATED_POST_WAVE_F4"
+    },
+    "t_unit": {
+      "path": "experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+      "sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+      "sha256_verified": true,
+      "status": "CALIBRATED_POST_WAVE_F1"
+    }
+  },
+  "patch_table_v2_stand_in": {
+    "completeness": "offline schema-header/lock-validation stand-in only; it is not a full executable C++ PatchTableV2 calibration table",
+    "label": "NOT_FOR_PRODUCTION_SELFTEST_PATCH_TABLE_V2",
+    "path": "experiments/wave_f3/prelaunch_cycle8/NOT_FOR_PRODUCTION_PATCH_TABLE_V2_SYNTHETIC.json",
+    "production_eligible": false,
+    "selftest_table": true,
+    "sha256": "adde8d963e5ed5acc05a06cec4e034af10bb73542707f73564c92da9594e0753"
+  },
+  "production_status": "BLOCKED_PENDING_LOCKED_V2_1_0_PATCH_TABLE_WRAPPER_IMAGE_DIGEST_AND_BINARY_SHA256",
+  "prophage_hazard_propagation": {
+    "b12_shielded_component_consumption": "provenance_only_not_directly_consumed_because_layer3_has_no_explicit_b12_shielding_surface",
+    "b12_shielded_h_nuclease_1uM_per_s": 9.690061644411517e-14,
+    "config_provenance_channel": "every generated arm carries parser-safe _prophage_hazard_handoff_provenance and _prophage_biosafety_scope_boundaries metadata; offline validate-prelaunch verifies them against the locked handoff in addition to exact or CI-bounded scalar hazards",
+    "engine_status_reason": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance is part of the v2.1.0 contract; no compatibility serialization token is used",
+    "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+    "engine_statuses_observed": [
+      "CALIBRATED_POST_WAVE_F4"
+    ],
+    "f3c_sensitivity_bounds_per_s": {
+      "construction": "fixed h_spont_per_s + h_ros_per_s plus h_nuclease_1pM bootstrap ci95",
+      "high": 1.9395045151068882e-07,
+      "low": 1.723193014675083e-07
+    },
+    "future_lysogen_carrier_sensitivity_hook": "stub note only: a dedicated Track C lysogen-carrier sensitivity sub-wave may set is_lysogen=true and compare locked 1 pM versus B12-shielded 1 uM versus 0.0 hazard after Advisory Board sizing; it is intentionally not part of the 368 held-out arms",
+    "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+    "layer3_scalar_consumed": "h_total_1pM_per_s",
+    "lysogenic_strain_activation_boundary": "all generated F3a_primary_heldout, F3b_null_and_purge, and F3c_global_sensitivity founder strains intentionally serialize is_lysogen=false so non-lysogenic held-out benchmarks (COL-07, MUC-*, TR-12, LONG-*) are not confounded; positive hazard propagation is configuration/sensitivity plumbing but does not cause induction events in these arms",
+    "nominal_h_total_1pM_per_s": 1.8330470032685602e-07
+  },
+  "schema_version": "wave_f3_dual_locked_handoff_verification.v1",
+  "validation_passed": true,
+  "verification_scope": "zero-AWS manifest generation, offline validate-prelaunch, and offline batch_ops dry-run submission gating only"
+}
