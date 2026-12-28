@@ -1527,8 +1527,16 @@ def readout_canary_command(args: argparse.Namespace) -> dict[str, Any]:
         failures.append(f"succeeded={len(succeeded)} != expected={expected}")
     if len(valid) != expected:
         failures.append(f"readout_valid={len(valid)} != expected={expected}")
-    termination_codes = sorted({int((r.get("scientific_integrity") or {}).get("termination_reason_code", -1)) for r in valid})
-    final_totals = [int((r.get("scientific_integrity") or {}).get("final_n_total", 0)) for r in valid]
+    layer1_valid = [r for r in valid if not r.get("layer2_final_manifest_uri")]
+    termination_codes = sorted(
+        {
+            int((r.get("scientific_integrity") or {}).get("termination_reason_code", -1))
+            for r in layer1_valid
+        }
+    )
+    final_totals = [
+        int((r.get("scientific_integrity") or {}).get("final_n_total", 0)) for r in layer1_valid
+    ]
     zero_population = sum(1 for value in final_totals if value == 0)
     if termination_codes and termination_codes != [0]:
         failures.append(f"termination_reason_code values are not all zero: {termination_codes}")

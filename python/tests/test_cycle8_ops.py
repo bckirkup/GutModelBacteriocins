@@ -207,6 +207,27 @@ def test_canary_readout_requires_exact_success_count_and_zero_termination(tmp_pa
     assert any("succeeded=19" in failure for failure in result["failures"])
 
 
+def test_canary_readout_accepts_valid_wrapper_records_without_h5_integrity(tmp_path):
+    records = [
+        {
+            "batch_status": "SUCCEEDED",
+            "batch_run_ms": 3_600_000,
+            "execution_metadata_failures": [],
+            "layer2_provenance_failures": [],
+            "layer2_final_manifest_uri": "s3://out/pfx/0/output.layer2_manifest.json",
+        }
+    ]
+    collection = tmp_path / "collection.json"
+    collection.write_text(json.dumps({"records": records}), encoding="utf-8")
+    args = argparse.Namespace(
+        collection=str(collection), expected_arms=1, report=str(tmp_path / "readout.json")
+    )
+    result = readout_canary_command(args)
+    assert result["passed"] is True
+    assert result["readout_valid_arms"] == 1
+    assert result["termination_reason_codes"] == []
+
+
 def test_checkpoint_environment_is_explicit_and_ordered():
     spec = wave_spec("f4")
     without = batch_environment(spec, "in", "out", "jobdef", None)
