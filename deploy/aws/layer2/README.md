@@ -2,8 +2,12 @@
 
 Wave F2b, F2c, and F3 runs write no `output.h5`, so the `entry.sh` in the immutable
 `5cef4d36` image cannot collect them. This directory adds one file, `layer2_entry.py`, on
-top of that image by digest. No C++ is compiled. The build fails unless
+top of that image by digest. No C++ is compiled in the wrapper. The build fails unless
 `/opt/gutibm/gut_ibm` and `/opt/gutibm/entry.sh` have their pinned SHA-256 values.
+For a newer solver base (including the v2.1.0 native-`CALIBRATED_POST_WAVE_F4` binary),
+pass both `--build-arg BASE_IMAGE=<digest>` and `--build-arg GUTIBM_BINARY_SHA256=<64-hex>`;
+`batch_ops.py submit` then needs the matching `--expected-binary-sha256` so collection
+verifies the same pin recorded in the launch record.
 
 ```bash
 docker build -f deploy/aws/layer2/Dockerfile -t gutibm:layer2-wrapper-local deploy/aws/layer2

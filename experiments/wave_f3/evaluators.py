@@ -86,7 +86,6 @@ from wave_f3.configs import (
     assert_no_per_benchmark_overrides,
 )
 from wave_f3.manifests import (
-    VALID_PROPHAGE_CALIBRATED_STATUSES,
     VALID_T_UNIT_CALIBRATED_STATUSES,
     assert_no_quarantined_constants,
     verify_manifest_ecr_image,
@@ -1151,10 +1150,10 @@ def _load_and_validate_arm_prelaunch(
                 f"Arm {arm_entry['arm_id']} t_unit_recalibration_status="
                 f"{l3.get('t_unit_recalibration_status')!r} is not calibrated post-Wave F1"
             )
-        if l3.get("prophage_recalibration_status") not in VALID_PROPHAGE_CALIBRATED_STATUSES:
+        if l3.get("prophage_recalibration_status") != "CALIBRATED_POST_WAVE_F4":
             raise ValueError(
                 f"Arm {arm_entry['arm_id']} prophage_recalibration_status="
-                f"{l3.get('prophage_recalibration_status')!r} is not calibrated post-Wave F0"
+                f"{l3.get('prophage_recalibration_status')!r} is not CALIBRATED_POST_WAVE_F4"
             )
 
     cohousing_n_hosts = int(l3.get("cohousing_n_hosts", 1))
@@ -1192,11 +1191,81 @@ def _load_and_validate_arm_prelaunch(
     )
 
 
+def _validate_prophage_handoff_propagation(
+    arm_specs: Sequence[WaveF3ArmSpec],
+    sub_wave: str,
+    provenance: Mapping[str, Any],
+) -> None:
+    """Verify the locked F4b scalar/components and biosafety boundary in every arm config."""
+    nominal = float(provenance.get("prophage_inducible_hazard_per_s", math.nan))
+    components = dict(provenance.get("prophage_hazard_components") or {})
+    ci = dict(components.get("h_nuclease_1pM_bootstrap_ci95") or {})
+    background = float(components.get("h_spont_per_s", 0.0)) + float(
+        components.get("h_ros_per_s", 0.0)
+    )
+    sensitivity_low = background + float(ci.get("ci_low", math.nan))
+    sensitivity_high = background + float(ci.get("ci_high", math.nan))
+    expected_biosafety = dict(provenance.get("prophage_biosafety_scope_boundaries") or {})
+    expected_sha = provenance.get("prophage_artifact_sha256")
+
+    for spec in arm_specs:
+        cfg = spec.config
+        arm_id = spec.arm_id
+        if cfg.get("_prophage_biosafety_scope_boundaries") != expected_biosafety:
+            raise ValueError(f"Arm {arm_id} biosafety scope boundaries do not match the F4b handoff")
+        handoff = cfg.get("_prophage_hazard_handoff_provenance")
+        if not isinstance(handoff, Mapping):
+            raise TypeError(f"Arm {arm_id} missing _prophage_hazard_handoff_provenance")
+        if handoff.get("artifact_sha256") != expected_sha:
+            raise ValueError(f"Arm {arm_id} prophage artifact SHA-256 does not match the locked handoff")
+        if handoff.get("status") != "CALIBRATED_POST_WAVE_F4":
+            raise ValueError(f"Arm {arm_id} prophage handoff status is not CALIBRATED_POST_WAVE_F4")
+        if handoff.get("layer3_scalar_source") != "h_total_1pM_per_s":
+            raise ValueError(f"Arm {arm_id} must consume h_total_1pM_per_s as the Layer-3 scalar")
+        if handoff.get("b12_shielded_1uM_components_directly_consumed") is not False:
+            raise ValueError(f"Arm {arm_id} must not directly consume B12-shielded 1uM components")
+        component_keys = (
+            "h_nuclease_1pM_per_s",
+            "h_total_1pM_per_s",
+            "b12_shielded_h_nuclease_1uM_per_s",
+        )
+        handoff_component_keys = {
+            "h_nuclease_1pM_per_s": "h_nuclease_1pM_per_s",
+            "h_total_1pM_per_s": "h_total_1pM_per_s",
+            "b12_shielded_h_nuclease_1uM_per_s": "h_nuclease_1uM_per_s",
+        }
+        for config_key in component_keys:
+            source_key = handoff_component_keys[config_key]
+            if handoff.get(config_key) != components.get(source_key):
+                raise ValueError(
+                    f"Arm {arm_id} prophage component {config_key} does not match the locked handoff"
+                )
+
+        hazard = float(cfg["layer3"].get("prophage_inducible_hazard_per_s", math.nan))
+        if not math.isfinite(hazard) or hazard < 0.0:
+            raise ValueError(f"Arm {arm_id} prophage hazard must be finite and >= 0")
+        if spec.model_variant == "demographic_null":
+            if hazard > 0.0:
+                raise ValueError(f"Arm {arm_id} demographic-null hazard must be exactly zero")
+        elif sub_wave == "F3c_global_sensitivity":
+            if not (sensitivity_low <= hazard <= sensitivity_high):
+                raise ValueError(
+                    f"Arm {arm_id} F3c hazard {hazard!r} outside F4b bootstrap bounds "
+                    f"[{sensitivity_low!r}, {sensitivity_high!r}]"
+                )
+        elif hazard != nominal:
+            raise ValueError(
+                f"Arm {arm_id} prophage hazard {hazard!r} does not exactly propagate "
+                f"h_total_1pM_per_s={nominal!r}"
+            )
+
+
 def validate_f3_prelaunch(
     manifest_path: str | Path,
     *,
     config_root: str | Path | None = None,
     require_calibrated: bool = True,
+    allow_synthetic_patch_table: bool = False,
     skip_aws: bool = True,
     ecr_client: Any = None,
 ) -> dict[str, Any]:
@@ -1233,11 +1302,20 @@ def validate_f3_prelaunch(
         if excluded_id in manifest.get("benchmark_arm_counts", {}):
             raise ValueError(f"Excluded control {excluded_id!r} present in manifest")
 
+    prov = manifest.get("calibration_provenance", {})
+    synthetic_table_allowed = bool(
+        allow_synthetic_patch_table
+        and prov.get("patch_table_v2_selftest") is True
+        and prov.get("patch_table_v2_validation_passed") is True
+        and prov.get("t_unit_recalibration_status") in VALID_T_UNIT_CALIBRATED_STATUSES
+        and prov.get("prophage_recalibration_status") == "CALIBRATED_POST_WAVE_F4"
+    )
     if require_calibrated:
-        if manifest.get("ready_for_launch") is not True:
+        if manifest.get("ready_for_launch") is not True and not synthetic_table_allowed:
             raise ValueError("Manifest ready_for_launch is False; calibrated provenance required")
-        prov = manifest.get("calibration_provenance", {})
-        if prov.get("dry_run_fixture") or prov.get("production_status") == "NOT_FOR_PRODUCTION":
+        if prov.get("dry_run_fixture") or (
+            prov.get("production_status") == "NOT_FOR_PRODUCTION" and not synthetic_table_allowed
+        ):
             raise ValueError("Manifest uses NOT_FOR_PRODUCTION dry-run fixture; blocked for launch")
 
     ecr_meta = manifest.get("ecr_image")
@@ -1255,6 +1333,8 @@ def validate_f3_prelaunch(
         )
         for arm in arms
     ]
+    if prov.get("dry_run_fixture") is not True:
+        _validate_prophage_handoff_propagation(arm_specs, sub_wave, prov)
     assert_no_per_benchmark_overrides(arm_specs)
 
     return {
@@ -1267,4 +1347,5 @@ def validate_f3_prelaunch(
         "per_benchmark_cost_override_prohibited": True,
         "biosafety_scope_boundaries_verified": True,
         "quarantine_scan_clean": True,
+        "synthetic_patch_table_allowed": synthetic_table_allowed,
     }

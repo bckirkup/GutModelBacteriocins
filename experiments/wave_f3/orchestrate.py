@@ -66,8 +66,10 @@ def _build_parser() -> argparse.ArgumentParser:
     gen.add_argument(
         "--prophage-artifact",
         default=None,
-        help="Path to post-Wave F0 prophage hazard JSON",
+        help="Path to locked wave_f4b_prophage_hazard_handoff.v1 JSON",
     )
+    gen.add_argument("--t-unit-artifact-sha256", default=None)
+    gen.add_argument("--prophage-artifact-sha256", default=None)
     gen.add_argument(
         "--dry-run-fixture",
         action="store_true",
@@ -90,6 +92,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--allow-dry-run-fixture",
         action="store_true",
         help="Allow NOT_FOR_PRODUCTION dry-run fixture manifests during offline validation",
+    )
+    val.add_argument(
+        "--allow-synthetic-patch-table",
+        action="store_true",
+        help="Offline-only validation of real locked handoffs with a labeled synthetic PatchTableV2 stand-in",
     )
 
     ev = sub.add_parser(
@@ -132,10 +139,19 @@ def _live_ecr_client(image: str | None = None) -> Any:
 
 
 def _cmd_generate_manifests(args: argparse.Namespace) -> int:
+    if not args.dry_run_fixture and (
+        not args.t_unit_artifact_sha256 or not args.prophage_artifact_sha256
+    ):
+        raise ValueError(
+            "production-shaped Wave F3 generation requires explicit "
+            "--t-unit-artifact-sha256 and --prophage-artifact-sha256 verification pins"
+        )
     provenance = build_calibration_provenance(
         patch_table_v2_path=args.patch_table_v2,
         t_unit_artifact_path=args.t_unit_artifact,
         prophage_artifact_path=args.prophage_artifact,
+        t_unit_artifact_sha256=args.t_unit_artifact_sha256,
+        prophage_artifact_sha256=args.prophage_artifact_sha256,
         dry_run_fixture=bool(args.dry_run_fixture),
     )
     ecr = None if args.skip_aws else _live_ecr_client(args.image)
@@ -165,6 +181,7 @@ def _cmd_validate_prelaunch(args: argparse.Namespace) -> int:
         args.manifest,
         config_root=args.config_root,
         require_calibrated=not bool(args.allow_dry_run_fixture),
+        allow_synthetic_patch_table=bool(args.allow_synthetic_patch_table),
         skip_aws=bool(args.skip_aws),
         ecr_client=ecr_client,
     )

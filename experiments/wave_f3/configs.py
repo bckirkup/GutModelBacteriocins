@@ -19,7 +19,7 @@ Encodes the pre-declared Train vs. Held-Out benchmark partition from
 
 Calibration hooks ``t_unit_patch_mol_m3`` and ``prophage_inducible_hazard_per_s``
 are NEVER hardcoded; they must be injected strictly via explicit provenance
-objects loaded from post-Wave-F1 / post-Wave-F0 JSON artifacts (or explicit
+objects loaded from locked post-Wave-F1 / Wave-F4b JSON artifacts (or explicit
 ``NOT_FOR_PRODUCTION`` dry-run test fixtures).
 """
 
@@ -408,6 +408,13 @@ class CalibrationProvenance:
     prophage_recalibration_status: str = "PENDING_POST_FIXPROPHAGE_RECALIBRATION"
     prophage_artifact_path: str | None = None
     prophage_artifact_sha256: str | None = None
+    patch_table_v2_selftest: bool = False
+    prophage_hazard_components: Mapping[str, Any] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    prophage_biosafety_scope_boundaries: Mapping[str, Any] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
     spatial_hetero_overlap: float = 0.33
     spatial_hetero_ci95_low: float = 0.25
     spatial_hetero_ci95_high: float = 0.42
@@ -802,6 +809,7 @@ def _build_base_layer3_config(
     if purge_cfg is not None:
         layer3_section["purge"] = dict(purge_cfg)
 
+    hazard_components = dict(provenance.prophage_hazard_components)
     return {
         "seed": int(seed),
         "bio_dt": dt,
@@ -809,6 +817,20 @@ def _build_base_layer3_config(
         "closure.enforce_reaction_clip": True,
         "layer3": layer3_section,
         "initial_strains": strains,
+        # ``_`` keys are the engine parser's explicit metadata/comment channel;
+        # they are provenance for audit, not active model knobs.
+        "_prophage_biosafety_scope_boundaries": dict(
+            provenance.prophage_biosafety_scope_boundaries
+        ),
+        "_prophage_hazard_handoff_provenance": {
+            "artifact_sha256": provenance.prophage_artifact_sha256,
+            "status": provenance.prophage_recalibration_status,
+            "layer3_scalar_source": "h_total_1pM_per_s",
+            "h_nuclease_1pM_per_s": hazard_components.get("h_nuclease_1pM_per_s"),
+            "h_total_1pM_per_s": hazard_components.get("h_total_1pM_per_s"),
+            "b12_shielded_h_nuclease_1uM_per_s": hazard_components.get("h_nuclease_1uM_per_s"),
+            "b12_shielded_1uM_components_directly_consumed": False,
+        },
     }
 
 

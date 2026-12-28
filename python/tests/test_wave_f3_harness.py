@@ -80,6 +80,7 @@ from wave_f3.manifests import (
     assert_no_quarantined_constants,
     build_calibration_provenance,
     dumps_strict_json,
+    load_prophage_artifact,
     verify_manifest_ecr_image,
     write_wave_f3_manifests,
 )
@@ -144,6 +145,11 @@ def _write_calibrated_provenance_fixtures(tmp_path: Path) -> tuple[Path, Path, P
                     "validation_passed": True,
                     "all_knots_n_ge_10": True,
                 },
+                "provenance": {
+                    "wave_f0_signed_pass": True,
+                    "ecr_archival_tag": "campaign-wavef3-test-f301ab4f-20261221",
+                    "gutibm_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+                },
                 "strata": [
                     {
                         "region": "cecum",
@@ -180,12 +186,40 @@ def _write_calibrated_provenance_fixtures(tmp_path: Path) -> tuple[Path, Path, P
         ),
         encoding="utf-8",
     )
-    prophage = tmp_path / "prophage_wave_f0.json"
+    prophage = tmp_path / "prophage_wave_f4.json"
+    h_spont = 1.2e-7
+    h_nuclease = 6.330470032686596e-8
     prophage.write_text(
         json.dumps(
             {
-                "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F0",
-                "prophage_inducible_hazard_per_s": 0.0,
+                "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+                "status": "CALIBRATED_POST_WAVE_F4",
+                "target_consumer": "layer3_track_c_sensitivity",
+                "statistical_tier": "CONFIRMATORY_TIER2",
+                "gate_failures": [],
+                "poisson_reconciliation_gate": {"passed": True, "n_failures": 0},
+                "biosafety_scope_boundaries": {
+                    "transduction_modeled": False,
+                    "conjugation_modeled": 0,
+                    "orthogonal_kill_switch_required": True,
+                },
+                "prophage_inducible_hazard_per_s": {
+                    "h_nuclease_1pM_per_s": h_nuclease,
+                    "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+                    "h_spont_per_s": h_spont,
+                    "h_ros_per_s": 0.0,
+                    "h_total_1pM_per_s": h_spont + h_nuclease,
+                    "h_total_1uM_per_s": h_spont + 9.690061644411517e-14,
+                    "b12_shielding_attenuation": 0.9999984692982362,
+                    "n_1pM": 20,
+                    "n_1uM": 20,
+                    "h_nuclease_1pM_bootstrap_ci95": {
+                        "ci_low": 5.2319301467518174e-8,
+                        "ci_high": 7.395045151069871e-8,
+                        "estimate": h_nuclease,
+                        "n": 20,
+                    },
+                },
             }
         ),
         encoding="utf-8",
@@ -361,7 +395,7 @@ def test_dry_run_fixture_blocked_for_production_and_calibrated_clears_gate(
 
 
 def test_raw_hetero60_ratio_gt_one_is_provenance_not_unit_interval_input(tmp_path: Path) -> None:
-    patch_v2, t_unit, _prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
     payload = json.loads(t_unit.read_text(encoding="utf-8"))
     payload["spatial_hetero_overlap"] = {
         "median": 1.393456305802311,
@@ -374,6 +408,7 @@ def test_raw_hetero60_ratio_gt_one_is_provenance_not_unit_interval_input(tmp_pat
     prov = build_calibration_provenance(
         patch_table_v2_path=patch_v2,
         t_unit_artifact_path=t_unit,
+        prophage_artifact_path=prophage,
         dry_run_fixture=False,
     )
     assert prov.t_unit_patch_mol_m3 == pytest.approx(2.4e-8)
@@ -850,6 +885,80 @@ def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:
     assert FROZEN_GLOBAL_MECHANISTIC_PARAMS["plasmid_carriage_cost"] > 0.0
 
 
+
+
+def test_f4b_hazard_is_exact_scalar_and_f3c_log_uniform_sensitivity_dimension(tmp_path: Path) -> None:
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    prov = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=prophage,
+        dry_run_fixture=False,
+    )
+    assert prov.prophage_inducible_hazard_per_s == pytest.approx(1.8330470032685602e-7)
+    specs = build_wave_f3_uncertainty_specs(prov)
+    hazard_specs = [s for s in specs if s.name == "prophage_inducible_hazard_per_s"]
+    assert len(hazard_specs) == 1
+    hazard_spec = hazard_specs[0]
+    assert hazard_spec.distribution == "log_uniform"
+    assert hazard_spec.low == pytest.approx(1.2e-7 + 5.2319301467518174e-8)
+    assert hazard_spec.high == pytest.approx(1.2e-7 + 7.395045151069871e-8)
+
+    arms = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    first = arms[0].config["layer3"]
+    assert first["prophage_inducible_hazard_per_s"] == pytest.approx(1.8330470032685602e-7)
+    assert first["prophage_recalibration_status"] == "CALIBRATED_POST_WAVE_F4"
+
+
+def test_prelaunch_rejects_tampered_f4b_hazard_or_biosafety_propagation(tmp_path: Path) -> None:
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    prov = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=prophage,
+        dry_run_fixture=False,
+    )
+
+    def build_and_tamper(label: str, mutate) -> Path:
+        out_dir = tmp_path / label
+        write_wave_f3_manifests(
+            out_dir,
+            prov,
+            sub_waves=("F3a_primary_heldout",),
+            skip_aws=True,
+        )
+        manifest_path = out_dir / "manifest_f3a_primary_heldout.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        arm = manifest["arms"][0]
+        cfg_path = out_dir / arm["relative_config_path"]
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        mutate(cfg)
+        raw = json.dumps(cfg, indent=2, sort_keys=True) + "\n"
+        cfg_path.write_text(raw, encoding="utf-8")
+        arm["config_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return manifest_path
+
+    hazard_manifest = build_and_tamper(
+        "bad_hazard",
+        lambda cfg: cfg["layer3"].__setitem__(
+            "prophage_inducible_hazard_per_s",
+            float(cfg["layer3"]["prophage_inducible_hazard_per_s"]) + 1.0e-12,
+        ),
+    )
+    with pytest.raises(ValueError, match="does not exactly propagate"):
+        validate_f3_prelaunch(hazard_manifest, config_root=hazard_manifest.parent, require_calibrated=False, skip_aws=True)
+
+    biosafety_manifest = build_and_tamper(
+        "bad_biosafety",
+        lambda cfg: cfg["_prophage_biosafety_scope_boundaries"].__setitem__(
+            "orthogonal_kill_switch_required", False
+        ),
+    )
+    with pytest.raises(ValueError, match="biosafety scope boundaries"):
+        validate_f3_prelaunch(biosafety_manifest, config_root=biosafety_manifest.parent, require_calibrated=False, skip_aws=True)
+
+
 # ---------------------------------------------------------------------------
 # 7. PR Review Regression Tests (prophage gate, strict schema, live ECR,
 #    prespecified paired test, degenerate Sobol bootstrap resamples)
@@ -858,31 +967,45 @@ def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:
 
 def test_prophage_calibration_required_for_ready_for_launch(tmp_path: Path) -> None:
     patch_v2, t_unit, _prophage = _write_calibrated_provenance_fixtures(tmp_path)
-    prov_no_prophage = build_calibration_provenance(
-        patch_table_v2_path=patch_v2,
-        t_unit_artifact_path=t_unit,
-        prophage_artifact_path=None,
-        dry_run_fixture=False,
-    )
-    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
-    out_dir = tmp_path / "no_prophage"
-    index = write_wave_f3_manifests(
-        out_dir,
-        prov_no_prophage,
-        sub_waves=("F3a_primary_heldout",),
-        image=VALID_ARCHIVAL_IMAGE,
-        ecr=mock_ecr,
-        skip_aws=False,
-    )
-    assert index["ready_for_launch"] is False
-    m_path = out_dir / "manifest_f3a_primary_heldout.json"
-    m_data = json.loads(m_path.read_text(encoding="utf-8"))
-    assert m_data["ready_for_launch"] is False
-    assert any("prophage_recalibration_status" in b for b in m_data["launch_blockers"])
-    with pytest.raises(ValueError, match="ready_for_launch|prophage"):
-        validate_f3_prelaunch(
-            m_path, config_root=out_dir, require_calibrated=True, skip_aws=False, ecr_client=mock_ecr
+    with pytest.raises(ValueError, match="prophage-artifact|locked wave_f4b"):
+        build_calibration_provenance(
+            patch_table_v2_path=patch_v2,
+            t_unit_artifact_path=t_unit,
+            prophage_artifact_path=None,
+            dry_run_fixture=False,
         )
+
+
+def test_f4b_prophage_handoff_acceptance_and_fail_closed_rejections(tmp_path: Path) -> None:
+    _patch_v2, _t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    accepted = load_prophage_artifact(prophage)
+    assert accepted["prophage_recalibration_status"] == "CALIBRATED_POST_WAVE_F4"
+    assert accepted["prophage_inducible_hazard_per_s"] == pytest.approx(1.8330470032685602e-7)
+    assert accepted["hazard_components"]["h_nuclease_1pM_per_s"] == pytest.approx(
+        6.330470032686596e-8
+    )
+    assert accepted["biosafety_scope_boundaries"]["orthogonal_kill_switch_required"] is True
+
+    payload = json.loads(prophage.read_text(encoding="utf-8"))
+    payload["status"] = "REJECTED_GATE_FAILED"
+    rejected = tmp_path / "prophage_rejected.json"
+    rejected.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="CALIBRATED_POST_WAVE_F4"):
+        load_prophage_artifact(rejected)
+
+    quarantined = tmp_path / "prophage_quarantined.json"
+    quarantined.write_text(
+        json.dumps({"prophage_inducible_hazard_per_s": 1.9e-7}), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="quarantined"):
+        load_prophage_artifact(quarantined)
+
+    missing = json.loads(prophage.read_text(encoding="utf-8"))
+    del missing["prophage_inducible_hazard_per_s"]["h_total_1pM_per_s"]
+    missing_path = tmp_path / "prophage_missing_field.json"
+    missing_path.write_text(json.dumps(missing), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing required fields"):
+        load_prophage_artifact(missing_path)
 
 
 def test_prelaunch_rejects_legacy_nested_time_and_live_patches(tmp_path: Path) -> None:
@@ -946,6 +1069,10 @@ def test_orchestrate_uses_live_ecr_client_when_skip_aws_omitted(
             str(t_unit),
             "--prophage-artifact",
             str(prophage),
+            "--t-unit-artifact-sha256",
+            hashlib.sha256(t_unit.read_bytes()).hexdigest(),
+            "--prophage-artifact-sha256",
+            hashlib.sha256(prophage.read_bytes()).hexdigest(),
             "--image",
             VALID_ARCHIVAL_IMAGE,
         ]

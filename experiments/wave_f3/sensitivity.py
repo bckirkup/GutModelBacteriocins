@@ -89,7 +89,7 @@ def build_wave_f3_uncertainty_specs(
         t_lo = float(provenance.t_unit_patch_mol_m3) * 0.85
         t_hi = float(provenance.t_unit_patch_mol_m3) * 1.15
 
-    return [
+    specs = [
         UncertaintyParamSpec(
             name="patch_supply_scale",
             distribution="truncated_normal",
@@ -189,6 +189,28 @@ def build_wave_f3_uncertainty_specs(
             source="parameter_provenance_table_v2 Bosak 2018 protease decay range",
         ),
     ]
+
+    nominal_hazard = float(provenance.prophage_inducible_hazard_per_s)
+    components = dict(provenance.prophage_hazard_components)
+    ci = components.get("h_nuclease_1pM_bootstrap_ci95") or {}
+    if nominal_hazard > 0.0 and ci:
+        background = float(components.get("h_spont_per_s", 0.0)) + float(
+            components.get("h_ros_per_s", 0.0)
+        )
+        specs.append(
+            UncertaintyParamSpec(
+                name="prophage_inducible_hazard_per_s",
+                distribution="log_uniform",
+                low=background + float(ci["ci_low"]),
+                high=background + float(ci["ci_high"]),
+                nominal=nominal_hazard,
+                source=(
+                    "Wave F4b h_total_1pM_per_s scalar; bounds are fixed h_spont+h_ros plus "
+                    "the h_nuclease_1pM bootstrap CI. B12-shielded 1uM components are provenance-only."
+                ),
+            )
+        )
+    return specs
 
 
 def build_col07_cohousing_uncertainty_specs() -> list[UncertaintyParamSpec]:

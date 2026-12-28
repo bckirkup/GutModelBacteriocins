@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generic immutable-image AWS Batch operations for Cycle 8 Wave F2/F4 campaigns.
+"""Generic immutable-image AWS Batch operations for Cycle 8 Wave F2/F3/F4 campaigns.
 
 All mutating operations are explicit subcommands; importing this module never
-submits or mutates AWS resources. The harness intentionally fail-closes pure
-Layer-2 sub-waves whose runtime artifact contract is incompatible with the
-immutable archival entrypoint.
+submits or mutates AWS resources. Layer-1 waves keep the immutable output.h5
+contract; Layer-2/3 waves require an explicit wrapper image/job-definition and
+use the wrapper's hash-pinned artifact-manifest contract.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 import sys
 import time
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +26,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
+from gut_ibm_tools.ecr_guard import parse_canonical_ecr_image, verify_archival_ecr_image
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
@@ -39,6 +39,7 @@ from wave_f1.collect_cpu_spot import (
     download_output,
     job_run_ms,
     list_array_children,
+    parse_s3_uri,
     read_execution_metadata,
     runtime_inventory,
     s3_exists,
@@ -51,8 +52,10 @@ from wave_f1.submit_cpu_spot import (
     put_text,
     sanitize_job_fragment,
 )
-from wave_f2 import WAVE_F2A_SUB_WAVES
+from wave_f2 import WAVE_F2_SUB_WAVES, WAVE_F2B_SUB_WAVE, WAVE_F2C_SUB_WAVE
 from wave_f2.evaluators import validate_f2_prelaunch
+from wave_f3 import WAVE_F3_SUB_WAVES
+from wave_f3.evaluators import validate_f3_prelaunch
 from wave_f4 import WAVE_F4_ALL_WAVES
 from wave_f4.evaluators import validate_f4_prelaunch
 
@@ -75,6 +78,12 @@ MAX_BATCH_ARRAY_SIZE = 10_000
 MAX_BATCH_SUB_WAVES = 100
 F4_OXYGEN_ROBIN_BACKEND = "host_forced_delivery"
 F4_BACKEND_GATE_POLICY = "oxygen_robin_host_forced_delivery_accepted_post_canary"
+LAYER2_WRAPPER_BINARY_SHA256 = "654a266bc84ae05c29d86617b5464c9fccb90d29d2866884f26031bae7552d85"
+SHA256_HEX_RE = re.compile(r"[0-9a-f]{64}")
+S3_URI_RE = re.compile(r"s3://[^/\s]+/\S*[^/\s]")
+PATCH_TABLE_SCHEMA = "2.0.0"
+PATCH_TABLE_FORMAT_VERSION = 4
+PATCH_TABLE_CONTRACT_ID = "INTERFACES_V2"
 
 WAVE_SPECS: dict[str, dict[str, Any]] = {
     "f2": {
@@ -87,6 +96,21 @@ WAVE_SPECS: dict[str, dict[str, Any]] = {
         "instance_types": ["c6i.large"],
         "require_gpu": "0",
         "prefix": "wavef2",
+        "gpu_enabled": False,
+        "omp_threads": "1",
+        "mpi_ranks": "1",
+        "backend": "host",
+    },
+    "f3": {
+        "schema_version": "wave_f3_batch_manifest.v1",
+        "queue": CPU_QUEUE,
+        "job_definition": CPU_JOB_DEFINITION,
+        "expected_vcpus": 2,
+        "expected_memory_mb": 3500,
+        "expected_gpu_count": 0,
+        "instance_types": ["c6i.large"],
+        "require_gpu": "0",
+        "prefix": "wavef3",
         "gpu_enabled": False,
         "omp_threads": "1",
         "mpi_ranks": "1",
@@ -110,10 +134,12 @@ WAVE_SPECS: dict[str, dict[str, Any]] = {
     },
 }
 
-LAYER2_ARTIFACT_CONTRACT_BLOCK = (
-    "pure Layer-2 sub-waves do not produce the immutable entrypoint's required "
-    "output.h5; auxiliary layer2 outputs are container-local and are not uploaded"
-)
+LAYER2_SUB_WAVES_BY_WAVE: dict[str, frozenset[str]] = {
+    "f2": frozenset({WAVE_F2B_SUB_WAVE, WAVE_F2C_SUB_WAVE}),
+    "f3": frozenset(WAVE_F3_SUB_WAVES),
+}
+TABULATED_LAYER2_SUB_WAVES = frozenset({WAVE_F2C_SUB_WAVE, *WAVE_F3_SUB_WAVES})
+LIVE_AUDIT_LAYER2_SUB_WAVES = frozenset({WAVE_F2B_SUB_WAVE})
 
 
 def utc_now() -> str:
@@ -168,10 +194,20 @@ def wave_spec(wave: str) -> dict[str, Any]:
         raise ValueError(f"unsupported wave {wave!r}") from exc
 
 
+def is_layer2_sub_wave(wave: str, sub_wave: str) -> bool:
+    return sub_wave in LAYER2_SUB_WAVES_BY_WAVE.get(wave, frozenset())
+
+
+def is_tabulated_layer2_sub_wave(sub_wave: str) -> bool:
+    return sub_wave in TABULATED_LAYER2_SUB_WAVES
+
+
 def artifact_contract_block(manifest: dict[str, Any], wave: str) -> str | None:
     sub_wave = str(manifest.get("sub_wave"))
-    if wave == "f2" and sub_wave not in WAVE_F2A_SUB_WAVES:
-        return f"{sub_wave}: {LAYER2_ARTIFACT_CONTRACT_BLOCK}"
+    if wave == "f2" and sub_wave not in WAVE_F2_SUB_WAVES:
+        return f"{sub_wave}: unsupported Wave F2 sub-wave for Batch launch"
+    if wave == "f3" and sub_wave not in WAVE_F3_SUB_WAVES:
+        return f"{sub_wave}: unsupported Wave F3 sub-wave for Batch launch"
     if wave == "f4" and sub_wave not in WAVE_F4_ALL_WAVES:
         return f"{sub_wave}: unsupported Wave F4 sub-wave for immutable Batch launch"
     return None
@@ -185,7 +221,7 @@ def validate_manifest_shape(manifest: dict[str, Any], wave: str, execution_sha: 
         raise ValueError(
             f"upstream_git_sha {manifest.get('upstream_git_sha')!r} != {execution_sha}"
         )
-    if manifest.get("pending_wave_f0_lock") is not False:
+    if manifest.get("pending_wave_f0_lock", False) is not False:
         raise ValueError("signed Wave F0 bio_dt lock is pending")
     if int(manifest.get("total_arms", -1)) != len(manifest.get("arms", [])):
         raise ValueError("total_arms does not match arm entries")
@@ -198,7 +234,13 @@ def validate_manifest_shape(manifest: dict[str, Any], wave: str, execution_sha: 
 
 
 def validate_wave_prelaunch(
-    manifest: dict[str, Any], wave: str, config_root: Path, *, skip_aws: bool = True
+    manifest: dict[str, Any],
+    wave: str,
+    config_root: Path,
+    *,
+    skip_aws: bool = True,
+    manifest_path: str | None = None,
+    production: bool = False,
 ) -> dict[str, Any]:
     if wave == "f2":
         return validate_f2_prelaunch(
@@ -208,6 +250,16 @@ def validate_wave_prelaunch(
             ecr=None,
             skip_aws=skip_aws,
             allow_pending_wave_f0_lock=False,
+        )
+    if wave == "f3":
+        if manifest_path is None:
+            raise ValueError("Wave F3 prelaunch validation requires the manifest path")
+        return validate_f3_prelaunch(
+            manifest_path,
+            config_root=config_root,
+            require_calibrated=production,
+            skip_aws=skip_aws,
+            ecr_client=None,
         )
     return validate_f4_prelaunch(
         manifest,
@@ -313,6 +365,209 @@ def load_arm_config(config_root: Path, arm: dict[str, Any]) -> dict[str, Any]:
     return json.loads(config_path.read_text(encoding="utf-8"))
 
 
+def config_leaf_value(config: dict[str, Any], layer: str, key: str) -> Any:
+    nested = config.get(layer)
+    if isinstance(nested, dict) and key in nested:
+        return nested[key]
+    return config.get(f"{layer}.{key}")
+
+
+def config_flag(config: dict[str, Any], layer: str, key: str) -> bool:
+    value = config_leaf_value(config, layer, key)
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def validate_layer2_arm_config(config: dict[str, Any], sub_wave: str, arm_id: str) -> None:
+    expected_layer = "layer3" if sub_wave in WAVE_F3_SUB_WAVES else "layer2"
+    other_layer = "layer2" if expected_layer == "layer3" else "layer3"
+    if config_flag(config, other_layer, "enabled"):
+        raise ValueError(f"{arm_id}: {other_layer}.enabled must not be set for {sub_wave}")
+    if not config_flag(config, expected_layer, "enabled"):
+        raise ValueError(f"{arm_id}: {expected_layer}.enabled must be true for {sub_wave}")
+    uses_table = config_flag(config, expected_layer, "use_patch_table_v2")
+    tabulated = is_tabulated_layer2_sub_wave(sub_wave)
+    if tabulated and not uses_table:
+        raise ValueError(f"{arm_id}: {sub_wave} requires {expected_layer}.use_patch_table_v2=true")
+    if not tabulated and uses_table:
+        raise ValueError(f"{arm_id}: live-audit {sub_wave} must not use PatchTableV2")
+    if tabulated and not config_leaf_value(config, expected_layer, "patch_table_v2_path"):
+        raise ValueError(f"{arm_id}: {expected_layer}.patch_table_v2_path must be declared")
+
+
+def validate_wrapper_image(image: str | None, job_definition: str | None) -> str:
+    if not image:
+        raise ValueError("Layer-2/3 submission requires an explicit --image wrapper digest override")
+    if not job_definition:
+        raise ValueError("Layer-2/3 submission requires an explicit --job-definition wrapper override")
+    if job_definition in {CPU_JOB_DEFINITION, GPU_JOB_DEFINITION}:
+        raise ValueError("Layer-2/3 runs must not use the base entry.sh job definitions")
+    if image == ARCHIVAL_IMAGE:
+        raise ValueError("Layer-2/3 runs must not use the base 5cef4d36 archival image digest")
+    parse_canonical_ecr_image(image)
+    return image
+
+
+def validate_patch_table_bytes(
+    raw: bytes,
+    *,
+    expected_sha256: str,
+    context: str,
+    allow_selftest: bool = False,
+) -> dict[str, Any]:
+    actual_sha256 = hashlib.sha256(raw).hexdigest()
+    if actual_sha256 != expected_sha256.lower():
+        raise ValueError(
+            f"{context}: PatchTableV2 SHA-256 mismatch {actual_sha256} != {expected_sha256.lower()}"
+        )
+    try:
+        table = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"{context}: PatchTableV2 is not valid JSON") from exc
+    if not isinstance(table, dict):
+        raise TypeError(f"{context}: PatchTableV2 must be a JSON object")
+    expected = {
+        "schema_version": PATCH_TABLE_SCHEMA,
+        "format_version": PATCH_TABLE_FORMAT_VERSION,
+        "contract_id": PATCH_TABLE_CONTRACT_ID,
+    }
+    for key, want in expected.items():
+        if table.get(key) != want:
+            raise ValueError(f"{context}: PatchTableV2 {key}={table.get(key)!r}, expected {want!r}")
+    summary = table.get("validation_summary") or {}
+    provenance = table.get("provenance") or {}
+    for key in ("validation_passed", "all_knots_n_ge_10"):
+        if summary.get(key) is not True:
+            raise ValueError(f"{context}: PatchTableV2 is unlocked: validation_summary.{key} is not true")
+    if provenance.get("wave_f0_signed_pass") is not True:
+        raise ValueError(f"{context}: PatchTableV2 is unlocked: provenance.wave_f0_signed_pass is not true")
+    if not str(provenance.get("generated_utc", "")) or not str(provenance.get("gutibm_git_sha", "")):
+        raise ValueError(f"{context}: PatchTableV2 provenance generated_utc/gutibm_git_sha is incomplete")
+    binding = table.get("colicin_and_prophage_binding") or {}
+    if binding.get("per_benchmark_cost_override_prohibited") is not True:
+        raise ValueError(f"{context}: PatchTableV2 per-benchmark override prohibition is not locked")
+    t_unit = float(binding.get("t_unit_patch_mol_m3", -1.0))
+    if not t_unit > 0.0 or not str(binding.get("t_unit_recalibration_status", "")):
+        raise ValueError(f"{context}: PatchTableV2 colicin/prophage T_unit binding is incomplete")
+    tag = str(provenance.get("ecr_archival_tag", ""))
+    selftest = "selftest" in tag.lower() or "not_for_production" in tag.lower()
+    if selftest and not allow_selftest:
+        raise ValueError(f"{context}: PatchTableV2 is a synthetic self-test table ({tag})")
+    return {
+        "sha256": actual_sha256,
+        "schema_version": table["schema_version"],
+        "format_version": table["format_version"],
+        "contract_id": table["contract_id"],
+        "ecr_archival_tag": tag,
+        "gutibm_git_sha": provenance.get("gutibm_git_sha"),
+        "selftest_table": selftest,
+        "validation_mode": context,
+    }
+
+
+def read_s3_object_bytes(s3: Any, uri: str, *, max_bytes: int = 64 * 1024 * 1024) -> bytes:
+    bucket, key = parse_s3_uri(uri)
+    response = s3.get_object(Bucket=bucket, Key=key)
+    body = response["Body"].read(max_bytes + 1)
+    if len(body) > max_bytes:
+        raise ValueError(f"{uri}: object exceeds {max_bytes} byte PatchTableV2 bound")
+    return body
+
+
+def validate_patch_table_request(args: argparse.Namespace, s3: Any | None) -> dict[str, Any] | None:
+    uri = getattr(args, "patch_table_v2_s3_uri", None)
+    sha256 = getattr(args, "patch_table_v2_sha256", None)
+    if not uri and not sha256:
+        return None
+    if not uri or not S3_URI_RE.fullmatch(uri):
+        raise ValueError("tabulated Layer-2/3 submission requires a valid --patch-table-v2-s3-uri")
+    if not sha256 or not SHA256_HEX_RE.fullmatch(sha256.lower()):
+        raise ValueError("tabulated Layer-2/3 submission requires a 64-hex --patch-table-v2-sha256")
+    local_copy = getattr(args, "patch_table_v2_local_copy", None)
+    local_raw = validate_input_path(local_copy).read_bytes() if local_copy else None
+    if s3 is not None:
+        raw = read_s3_object_bytes(s3, uri)
+        context = "s3_object"
+        if local_raw is not None and local_raw != raw:
+            raise ValueError("local PatchTableV2 copy bytes differ from the authoritative S3 object")
+    elif local_raw is not None:
+        raw = local_raw
+        context = "local_copy"
+    else:
+        raise ValueError(
+            "offline Layer-2/3 dry-run requires --patch-table-v2-local-copy so lock/self-test validation is not deferred"
+        )
+    record = validate_patch_table_bytes(
+        raw,
+        expected_sha256=sha256,
+        context=context,
+        allow_selftest=bool(getattr(args, "patch_table_v2_allow_selftest", False)),
+    )
+    return {"source_uri": uri, **record}
+
+
+def manifest_ecr_image(manifest: dict[str, Any]) -> str | None:
+    block = manifest.get("ecr_image")
+    if isinstance(block, dict):
+        value = block.get("image")
+    else:
+        value = block
+    return str(value) if value else None
+
+
+def manifests_use_layer2_contract(manifests: list[dict[str, Any]], wave: str) -> bool:
+    flags = {is_layer2_sub_wave(wave, str(manifest.get("sub_wave"))) for manifest in manifests}
+    if len(flags) != 1:
+        raise ValueError("do not mix Layer-1 output.h5 and Layer-2/3 artifact-contract sub-waves in one launch")
+    return next(iter(flags))
+
+
+def validate_submission_image_contract(
+    args: argparse.Namespace, manifests: list[dict[str, Any]]
+) -> str:
+    uses_layer2 = manifests_use_layer2_contract(manifests, args.wave)
+    if not uses_layer2:
+        if args.image:
+            raise ValueError("--image is only accepted for explicit Layer-2/3 wrapper launches")
+        if args.patch_table_v2_s3_uri or args.patch_table_v2_sha256:
+            raise ValueError("PATCH_TABLE_V2_* arguments are only accepted for tabulated Layer-2/3 launches")
+        if args.expected_binary_sha256:
+            raise ValueError("--expected-binary-sha256 is only accepted for Layer-2/3 wrapper launches")
+        images = {manifest_ecr_image(manifest) for manifest in manifests}
+        if images != {ARCHIVAL_IMAGE}:
+            raise ValueError(f"manifest image set is not exactly the archival digest: {sorted(images)}")
+        return ARCHIVAL_IMAGE
+
+    image = validate_wrapper_image(args.image, args.job_definition)
+    table_modes = {
+        is_tabulated_layer2_sub_wave(str(manifest.get("sub_wave"))) for manifest in manifests
+    }
+    if len(table_modes) != 1:
+        raise ValueError("do not mix live-audit F2b and tabulated Layer-2/3 sub-waves in one launch")
+    tabulated = next(iter(table_modes))
+    has_patch_args = bool(args.patch_table_v2_s3_uri or args.patch_table_v2_sha256)
+    if tabulated and not (args.patch_table_v2_s3_uri and args.patch_table_v2_sha256):
+        raise ValueError("tabulated Layer-2/3 sub-waves require --patch-table-v2-s3-uri and --patch-table-v2-sha256")
+    if not tabulated and has_patch_args:
+        raise ValueError("PATCH_TABLE_V2_* arguments are forbidden for live-audit F2b")
+    for manifest in manifests:
+        sub_wave = str(manifest.get("sub_wave"))
+        manifest_image = manifest_ecr_image(manifest)
+        if manifest_image not in (None, ARCHIVAL_IMAGE, image):
+            raise ValueError(
+                f"{sub_wave}: manifest pins wrapper image {manifest_image} != explicit image {image}"
+            )
+        if tabulated:
+            provenance = manifest.get("calibration_provenance") or {}
+            manifest_sha = provenance.get("patch_table_v2_sha256")
+            if manifest_sha and str(manifest_sha).lower() != str(args.patch_table_v2_sha256).lower():
+                raise ValueError(
+                    f"{sub_wave}: manifest PatchTableV2 sha256 {manifest_sha} != submission sha256 {args.patch_table_v2_sha256}"
+                )
+    return image
+
+
 def submit_sub_wave(
     batch: Any,
     s3: Any,
@@ -326,10 +581,33 @@ def submit_sub_wave(
     retry_attempts: int | None,
     enable_checkpoints: bool,
     checkpoint_options: dict[str, str],
+    manifest_path: str | None = None,
+    image: str = ARCHIVAL_IMAGE,
+    patch_table: dict[str, Any] | None = None,
+    allow_patch_table_selftest: bool = False,
+    expected_binary_sha256: str | None = None,
 ) -> dict[str, Any]:
     spec = wave_spec(wave)
     sub_wave = str(manifest["sub_wave"])
-    prelaunch = validate_wave_prelaunch(manifest, wave, config_root, skip_aws=True)
+    layer2_contract = is_layer2_sub_wave(wave, sub_wave)
+    tabulated = is_tabulated_layer2_sub_wave(sub_wave)
+    if layer2_contract:
+        if enable_checkpoints or checkpoint_options:
+            raise ValueError(f"{sub_wave}: CHECKPOINT_S3_* is forbidden for Layer-2/3 runs")
+        if str(spec["mpi_ranks"]) != "1":
+            raise ValueError(f"{sub_wave}: Layer-2/3 runs require MPI_RANKS=1")
+        if tabulated and patch_table is None:
+            raise ValueError(f"{sub_wave}: locked PatchTableV2 submission variables are required")
+        if not tabulated and patch_table is not None:
+            raise ValueError(f"{sub_wave}: PATCH_TABLE_V2_* is forbidden for live-audit Layer-2")
+    prelaunch = validate_wave_prelaunch(
+        manifest,
+        wave,
+        config_root,
+        skip_aws=True,
+        manifest_path=manifest_path,
+        production=not dry_run,
+    )
     root = f"{spec['prefix']}/{str(manifest.get('upstream_git_sha'))[:8]}/{launch_id}/{sub_wave.lower()}"
     input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
@@ -346,6 +624,8 @@ def submit_sub_wave(
             raise ValueError(f"{sub_wave}: manifest arm indexes are not contiguous array positions")
         arm_id = str(arm["arm_id"])
         config = load_arm_config(config_root, arm)
+        if layer2_contract:
+            validate_layer2_arm_config(config, sub_wave, arm_id)
         payload, payload_sha = render_input(config, str(arm["config_sha256"]), arm_id, wave)
         arm_ids.append(arm_id)
         input_hashes[str(position)] = payload_sha
@@ -353,8 +633,33 @@ def submit_sub_wave(
             put_text(s3, f"{input_prefix}/{position}/input.json", payload)
     if not dry_run:
         put_text(s3, f"{input_prefix}/manifest.json", strict_json(manifest))
+
+    extra_environment: list[dict[str, str]] = []
+    if layer2_contract:
+        _repository, image_digest = parse_canonical_ecr_image(image)
+        extra_environment.extend(
+            [
+                {"name": "GUTIBM_IMAGE_DIGEST", "value": image_digest},
+                {"name": "GUTIBM_EXECUTION_SHA", "value": str(manifest.get("upstream_git_sha"))},
+            ]
+        )
+        if tabulated and patch_table is not None:
+            extra_environment.extend(
+                [
+                    {"name": "PATCH_TABLE_V2_S3_URI", "value": str(patch_table["source_uri"])},
+                    {"name": "PATCH_TABLE_V2_SHA256", "value": str(patch_table["sha256"])},
+                ]
+            )
+            if allow_patch_table_selftest and dry_run:
+                extra_environment.append({"name": "PATCH_TABLE_V2_ALLOW_SELFTEST", "value": "1"})
     environment = batch_environment(
-        spec, input_prefix, output_prefix, job_definition, checkpoint_prefix, checkpoint_options
+        spec,
+        input_prefix,
+        output_prefix,
+        job_definition,
+        checkpoint_prefix,
+        checkpoint_options,
+        extra_environment=extra_environment,
     )
     job_name = f"{spec['prefix']}-{sanitize_job_fragment(sub_wave)}-{sanitize_job_fragment(launch_id)}"[:128]
     record: dict[str, Any] = {
@@ -374,10 +679,19 @@ def submit_sub_wave(
         "input_sha256": input_hashes,
         "manifest_sha256": sha256_text(strict_json(manifest)),
         "prelaunch": {
-            "passed": bool(prelaunch.get("passed")),
+            "passed": bool(prelaunch.get("passed", prelaunch.get("valid", False))),
             "total_arms": prelaunch.get("total_arms"),
         },
     }
+    if layer2_contract:
+        record["artifact_contract"] = "gutibm_layer2_artifact_manifest.v1"
+        record["wrapper_image"] = image
+        record["manifest_declared_image"] = manifest_ecr_image(manifest)
+        record["expected_binary_sha256"] = expected_binary_sha256 or LAYER2_WRAPPER_BINARY_SHA256
+        record["execution_sha"] = str(manifest.get("upstream_git_sha"))
+        record["tabulated_patch_table_v2"] = tabulated
+        if patch_table is not None:
+            record["patch_table_v2"] = dict(patch_table)
     if spec.get("backend_gate_policy"):
         record["backend_gate_policy"] = spec["backend_gate_policy"]
     if dry_run:
@@ -412,6 +726,8 @@ def batch_environment(
     job_definition: str,
     checkpoint_prefix: str | None,
     checkpoint_options: dict[str, str] | None = None,
+    *,
+    extra_environment: list[dict[str, str]] | None = None,
 ) -> list[dict[str, str]]:
     environment = [
         {"name": "INPUT_S3_PREFIX", "value": input_prefix},
@@ -426,6 +742,7 @@ def batch_environment(
         environment.insert(2, {"name": "CHECKPOINT_S3_PREFIX", "value": checkpoint_prefix})
         for name, value in (checkpoint_options or {}).items():
             environment.append({"name": name, "value": value})
+    environment.extend(extra_environment or [])
     return environment
 
 
@@ -460,6 +777,10 @@ def validate_submit_request(args: argparse.Namespace) -> dict[str, str]:
         raise ValueError("--enable-checkpoints is only supported for the longer GPU Wave F4 contract")
     if args.no_aws_validation and not args.dry_run:
         raise ValueError("--no-aws-validation is only permitted with --dry-run")
+    if args.patch_table_v2_allow_selftest and not args.dry_run:
+        raise ValueError("--patch-table-v2-allow-selftest is forbidden for production submission")
+    if args.expected_binary_sha256 and not SHA256_HEX_RE.fullmatch(args.expected_binary_sha256.lower()):
+        raise ValueError("--expected-binary-sha256 must be 64 lowercase/uppercase hex characters")
     return validated_checkpoint_options(args)
 
 
@@ -474,14 +795,11 @@ def load_and_validate_manifests(args: argparse.Namespace) -> list[dict[str, Any]
     manifests = [load_json(path) for path in args.manifest]
     for manifest in manifests:
         validate_manifest_shape(manifest, args.wave, args.execution_sha)
-    images = {str(manifest.get("ecr_image", {}).get("image")) for manifest in manifests}
-    if images != {ARCHIVAL_IMAGE}:
-        raise ValueError(f"manifest image set is not exactly the archival digest: {sorted(images)}")
     return manifests
 
 
 def submission_aws_context(
-    args: argparse.Namespace, spec: dict[str, Any], job_definition: str
+    args: argparse.Namespace, spec: dict[str, Any], job_definition: str, image: str
 ) -> tuple[Any, Any, dict[str, Any], dict[str, Any], dict[str, Any]]:
     if args.dry_run and args.no_aws_validation:
         archival = {"archival_tags": ["release-v2.0.0-5cef4d36"], "mode": "skipped_for_offline_dry_run"}
@@ -489,9 +807,9 @@ def submission_aws_context(
         jobdef_record = {"job_definition": job_definition, "mode": "skipped_for_offline_dry_run"}
         return None, None, archival, queue_record, jobdef_record
     batch, s3, ecr = clients()
-    archival = verify_archival_ecr_image(ecr, ARCHIVAL_IMAGE)
+    archival = verify_archival_ecr_image(ecr, image)
     queue_record = validate_queue(batch, args.wave)
-    jobdef_record = validate_job_definition(batch, args.wave, job_definition, ARCHIVAL_IMAGE)
+    jobdef_record = validate_job_definition(batch, args.wave, job_definition, image)
     return batch, s3, archival, queue_record, jobdef_record
 
 
@@ -501,6 +819,7 @@ def initial_launch_record(
     archival: dict[str, Any],
     queue_record: dict[str, Any],
     jobdef_record: dict[str, Any],
+    image: str,
 ) -> dict[str, Any]:
     return {
         "schema_version": "cycle8_batch_launch_record.v1",
@@ -508,7 +827,7 @@ def initial_launch_record(
         "wave": args.wave,
         "launch_id": launch_id,
         "execution_sha": args.execution_sha,
-        "ecr_image": ARCHIVAL_IMAGE,
+        "ecr_image": image,
         "ecr_archival_tags": archival.get("archival_tags", []),
         "queue_validation": queue_record,
         "job_definition_validation": jobdef_record,
@@ -525,11 +844,13 @@ def submit_command(args: argparse.Namespace) -> dict[str, Any]:
     job_definition = args.job_definition or str(spec["job_definition"])
     config_root = Path(args.config_root)
     manifests = load_and_validate_manifests(args)
+    image = validate_submission_image_contract(args, manifests)
     batch, s3, archival, queue_record, jobdef_record = submission_aws_context(
-        args, spec, job_definition
+        args, spec, job_definition, image
     )
-    record = initial_launch_record(args, launch_id, archival, queue_record, jobdef_record)
-    for manifest in manifests:
+    patch_table = validate_patch_table_request(args, s3)
+    record = initial_launch_record(args, launch_id, archival, queue_record, jobdef_record, image)
+    for manifest_path, manifest in zip(args.manifest, manifests, strict=True):
         sub_record = submit_sub_wave(
             batch,
             s3,
@@ -542,6 +863,11 @@ def submit_command(args: argparse.Namespace) -> dict[str, Any]:
             retry_attempts=args.retry_attempts,
             enable_checkpoints=args.enable_checkpoints,
             checkpoint_options=checkpoint_options,
+            manifest_path=manifest_path,
+            image=image,
+            patch_table=patch_table,
+            allow_patch_table_selftest=bool(args.patch_table_v2_allow_selftest),
+            expected_binary_sha256=args.expected_binary_sha256,
         )
         record["sub_waves"].append(sub_record)
         write_json(args.record, record)
@@ -705,6 +1031,285 @@ def arm_output_uri(sub_record: dict[str, Any], repair: dict[str, Any] | None, in
     return f"{str(sub_record['output_prefix']).rstrip('/')}/{index}/output.h5.gz"
 
 
+def layer2_stem(output_uri: str) -> str:
+    return output_uri.removesuffix(".gz").removesuffix(".h5")
+
+
+def s3_download_object(s3: Any, uri: str, target: Path) -> dict[str, Any]:
+    bucket, key = parse_s3_uri(uri)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    s3.download_file(bucket, key, str(target))
+    return {
+        "local_path": str(target),
+        "sha256": sha256_file(target),
+        "size_bytes": target.stat().st_size,
+    }
+
+
+def positive_attempt(value: Any) -> str:
+    text = str(value)
+    if not re.fullmatch(r"[1-9]\d*", text):
+        raise ValueError(f"invalid positive Batch attempt {value!r}")
+    return text
+
+
+def layer2_artifact_root(output_dir: Path, sub_wave: str, index: int) -> Path:
+    return (
+        output_dir
+        / "layer2"
+        / validated_path_segment(sub_wave.lower(), "sub_wave")
+        / f"{index:03d}"
+    )
+
+
+def validate_layer2_execution_metadata(
+    metadata: dict[str, Any],
+    sub_record: dict[str, Any],
+    index: int,
+    job_id: str,
+    attempt: str,
+) -> list[str]:
+    failures: list[str] = []
+    if metadata.get("schema") != "gutibm_layer2_execution_metadata.v1":
+        failures.append(f"execution metadata schema {metadata.get('schema')!r}")
+    expected = {
+        "array_index": str(index),
+        "batch_job_id": job_id,
+        "batch_attempt": attempt,
+        "job_definition": str(sub_record.get("job_definition")),
+        "hardware_queue": str(sub_record.get("job_queue")),
+        "mpi_ranks": "1",
+        "omp_threads": "1",
+        "gpu_enabled": False,
+        "backend": "host",
+        "binary_sha256": str(
+            sub_record.get("expected_binary_sha256") or LAYER2_WRAPPER_BINARY_SHA256
+        ).lower(),
+        "execution_sha": str(sub_record.get("execution_sha")),
+        "exit_code": 0,
+        "stop_reason": None,
+    }
+    for key, want in expected.items():
+        if metadata.get(key) != want:
+            failures.append(f"execution metadata {key}={metadata.get(key)!r} != {want!r}")
+    input_hashes = sub_record.get("input_sha256") or {}
+    want_input = input_hashes.get(str(index))
+    if want_input and metadata.get("input_sha256") != want_input:
+        failures.append(
+            f"execution metadata input_sha256={metadata.get('input_sha256')!r} != {want_input!r}"
+        )
+    image = str(sub_record.get("wrapper_image") or "")
+    if image:
+        _repository, digest = parse_canonical_ecr_image(image)
+        if metadata.get("image_digest") != digest:
+            failures.append(f"execution metadata image_digest={metadata.get('image_digest')!r} != {digest!r}")
+        try:
+            parse_canonical_ecr_image(str(metadata.get("base_image") or ""))
+        except (TypeError, ValueError):
+            failures.append(
+                f"execution metadata base_image={metadata.get('base_image')!r} is not a digest-only ECR image"
+            )
+    expected_patch = sub_record.get("patch_table_v2")
+    actual_patch = metadata.get("patch_table_v2")
+    if expected_patch is None:
+        if actual_patch is not None:
+            failures.append("execution metadata unexpectedly records a PatchTableV2 injection")
+    else:
+        if not isinstance(actual_patch, dict):
+            failures.append("execution metadata missing PatchTableV2 provenance")
+        else:
+            for key in ("source_uri", "sha256", "schema_version", "format_version", "contract_id"):
+                if actual_patch.get(key) != expected_patch.get(key):
+                    failures.append(
+                        f"execution metadata patch_table_v2/{key}={actual_patch.get(key)!r} != {expected_patch.get(key)!r}"
+                    )
+            tag = str(actual_patch.get("ecr_archival_tag", ""))
+            if "selftest" in tag.lower() or "not_for_production" in tag.lower():
+                failures.append("execution metadata records a self-test PatchTableV2")
+    return failures
+
+
+def validated_layer2_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = list(manifest.get("artifacts") or []) + list(manifest.get("execution_artifacts") or [])
+    if len(rows) > 200:
+        raise ValueError("Layer-2 manifest declares an unbounded artifact list")
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def collect_layer2_arm_record(
+    s3: Any,
+    args: argparse.Namespace,
+    output_dir: Path,
+    sub_record: dict[str, Any],
+    repair_entries: dict[tuple[str, int], list[dict[str, Any]]],
+    jobs: dict[str, dict[str, Any]],
+    arm_ids: list[Any],
+    index: int,
+) -> tuple[dict[str, Any], list[str]]:
+    sub_wave = str(sub_record["sub_wave"])
+    parent = str(sub_record.get("parent_job_id", ""))
+    repairs = repair_entries.get((sub_wave, index), [])
+    repair = repairs[-1] if repairs else None
+    job_id = str(repair["job_id"]) if repair else f"{parent}:{index}"
+    job = jobs.get(job_id, {"jobId": job_id, "status": "MISSING"})
+    status = str(job.get("status"))
+    output_uri = arm_output_uri(sub_record, repair, index)
+    stem = layer2_stem(output_uri)
+    final_manifest_uri = f"{stem}.layer2_manifest.json"
+    exists, final_head = s3_exists(s3, final_manifest_uri)
+    artifact_root = layer2_artifact_root(output_dir, sub_wave, index)
+    final_path = artifact_root / "output.layer2_manifest.json"
+    record: dict[str, Any] = {
+        "sub_wave": sub_wave,
+        "index": index,
+        "arm_id": arm_ids[index] if index < len(arm_ids) else None,
+        "batch_job_id": job_id,
+        "batch_status": status,
+        "batch_status_reason": job.get("statusReason"),
+        "batch_run_ms": job_run_ms(job),
+        "output_uri": output_uri,
+        "output_object": None,
+        "layer2_final_manifest_uri": final_manifest_uri,
+        "layer2_final_manifest_object": final_head if exists else None,
+        "layer2_artifact_root": str(artifact_root),
+        "repair_job": repair,
+        "repair_count": len(repairs),
+        "downloaded": False,
+    }
+    failures: list[str] = []
+    if status != "SUCCEEDED":
+        failures.append(f"{sub_wave}/{index}: Batch status {status}")
+    if not exists:
+        failures.append(f"{sub_wave}/{index}: missing final layer2 manifest")
+        return record, failures
+    if args.status_only:
+        return record, failures
+
+    try:
+        final_download = s3_download_object(s3, final_manifest_uri, final_path)
+        manifest = json.loads(final_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        failures.append(f"{sub_wave}/{index}: final layer2 manifest download/parse failed: {exc}")
+        return record, failures
+    record["downloaded"] = True
+    record["layer2_manifest_path"] = str(final_path)
+    record["layer2_manifest_sha256"] = final_download["sha256"]
+
+    def fail(message: str) -> None:
+        failures.append(f"{sub_wave}/{index}: {message}")
+
+    if manifest.get("schema") != "gutibm_layer2_artifact_manifest.v1":
+        fail(f"final manifest schema {manifest.get('schema')!r}")
+    if manifest.get("status") != "succeeded":
+        fail(f"final manifest status {manifest.get('status')!r}")
+    if manifest.get("exit_code") != 0:
+        fail(f"final manifest exit_code {manifest.get('exit_code')!r}")
+    if manifest.get("failures") not in ([], None):
+        fail(f"final manifest contract failures {manifest.get('failures')!r}")
+    expected_layer = "layer3" if sub_wave in WAVE_F3_SUB_WAVES else "layer2"
+    if manifest.get("layer") != expected_layer:
+        fail(f"final manifest layer {manifest.get('layer')!r} != {expected_layer!r}")
+    if manifest.get("batch_job_id") != job_id:
+        fail(f"final manifest batch_job_id {manifest.get('batch_job_id')!r} != {job_id!r}")
+    try:
+        attempt = positive_attempt(manifest.get("attempt"))
+    except ValueError as exc:
+        fail(str(exc))
+        return record, failures
+    attempt_prefix = f"{stem}.layer2/attempt_{attempt}/"
+
+    downloaded_rows: list[dict[str, Any]] = []
+    seen_names: set[str] = set()
+    metadata_path: Path | None = None
+    try:
+        artifact_rows = validated_layer2_rows(manifest)
+    except ValueError as exc:
+        fail(str(exc))
+        artifact_rows = []
+    for row in artifact_rows:
+        name_value = row.get("name")
+        uri_value = row.get("uri")
+        if not name_value or not uri_value:
+            fail(f"artifact row missing name/uri: {row!r}")
+            continue
+        try:
+            name = validated_path_segment(name_value, "artifact name")
+        except ValueError as exc:
+            fail(str(exc))
+            continue
+        uri = str(uri_value)
+        if not uri.startswith(attempt_prefix):
+            fail(f"{name}: artifact uri is outside {attempt_prefix}")
+            continue
+        if PurePosixPath(uri).name != name:
+            fail(f"{name}: artifact basename does not match uri {uri}")
+            continue
+        if name in seen_names:
+            fail(f"{name}: duplicate artifact name")
+            continue
+        seen_names.add(name)
+        required = bool(row.get("required", True))
+        if row.get("present") is not True:
+            if required:
+                fail(f"{name}: required artifact absent ({row.get('absent_reason', 'missing')})")
+            continue
+        if row.get("problem"):
+            fail(f"{name}: artifact problem {row.get('problem')!r}")
+            continue
+        if row.get("uploaded") is not True:
+            fail(f"{name}: artifact upload was not committed")
+            continue
+        expected_sha = str(row.get("sha256", ""))
+        if not SHA256_HEX_RE.fullmatch(expected_sha):
+            fail(f"{name}: missing 64-hex declared SHA-256")
+            continue
+        local_path = artifact_root / f"attempt_{attempt}" / name
+        try:
+            download = s3_download_object(s3, uri, local_path)
+        except Exception as exc:  # noqa: BLE001 - collection must report every failed object
+            fail(f"{name}: artifact download failed: {exc}")
+            continue
+        if download["sha256"] != expected_sha:
+            fail(f"{name}: SHA-256 {download['sha256']} != declared {expected_sha}")
+        declared_size = row.get("size_bytes")
+        if declared_size is not None and int(declared_size) != int(download["size_bytes"]):
+            fail(f"{name}: size {download['size_bytes']} != declared {declared_size}")
+        downloaded_rows.append({**row, **download})
+        if name == "execution_metadata.json":
+            metadata_path = local_path
+
+    attempt_manifest_uri = f"{attempt_prefix}attempt_manifest.json"
+    attempt_exists, _attempt_head = s3_exists(s3, attempt_manifest_uri)
+    if not attempt_exists:
+        fail("missing attempt-scoped attempt_manifest.json")
+    else:
+        try:
+            attempt_download = s3_download_object(
+                s3, attempt_manifest_uri, artifact_root / f"attempt_{attempt}" / "attempt_manifest.json"
+            )
+            if attempt_download["sha256"] != final_download["sha256"]:
+                fail("attempt-scoped manifest SHA-256 differs from final manifest commit")
+        except Exception as exc:  # noqa: BLE001
+            fail(f"attempt-scoped manifest download failed: {exc}")
+
+    if metadata_path is None:
+        fail("missing execution_metadata.json execution artifact")
+    else:
+        try:
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            fail(f"execution_metadata.json parse failed: {exc}")
+        else:
+            for item in validate_layer2_execution_metadata(metadata, sub_record, index, job_id, attempt):
+                fail(item)
+            record["execution_metadata"] = metadata
+
+    record["layer2_artifacts"] = downloaded_rows
+    record["layer2_artifact_count"] = len(downloaded_rows)
+    record["layer2_provenance_failures"] = failures.copy()
+    return record, failures
+
+
 def collect_arm_record(
     s3: Any,
     args: argparse.Namespace,
@@ -723,6 +1328,10 @@ def collect_arm_record(
     job = jobs.get(job_id, {"jobId": job_id, "status": "MISSING"})
     status = str(job.get("status"))
     output_uri = arm_output_uri(sub_record, repair, index)
+    if sub_record.get("artifact_contract") == "gutibm_layer2_artifact_manifest.v1":
+        return collect_layer2_arm_record(
+            s3, args, output_dir, sub_record, repair_entries, jobs, arm_ids, index
+        )
     exists, output_head = s3_exists(s3, output_uri)
     h5_path = (
         output_dir
@@ -792,7 +1401,9 @@ def collect_sub_wave(
         "array_size": array_size,
         "child_count": len(children),
         "status_counts": counts,
-        "outputs_present": sum(1 for row in rows if row.get("output_object")),
+        "outputs_present": sum(
+            1 for row in rows if row.get("output_object") or row.get("layer2_final_manifest_object")
+        ),
         "runtime": runtime_inventory(rows),
         "checkpoints": checkpoint_inventory_for_subwave(s3, sub_record),
     }
@@ -832,6 +1443,10 @@ def validate_collected_hdf5(
     valid_count = 0
     for record in records:
         if not record.get("downloaded"):
+            continue
+        if record.get("layer2_final_manifest_uri"):
+            if record.get("batch_status") == "SUCCEEDED" and not record.get("layer2_provenance_failures"):
+                valid_count += 1
             continue
         h5_path = Path(str(record["h5_path"]))
         record["output_h5_sha256"] = sha256_file(h5_path)
@@ -904,15 +1519,25 @@ def readout_canary_command(args: argparse.Namespace) -> dict[str, Any]:
     valid = [
         r
         for r in succeeded
-        if not r.get("execution_metadata_failures")
+        if r.get("downloaded") is True
+        and not r.get("execution_metadata_failures")
+        and not r.get("layer2_provenance_failures")
         and not (r.get("scientific_integrity") or {}).get("failures")
     ]
     if len(succeeded) != expected:
         failures.append(f"succeeded={len(succeeded)} != expected={expected}")
     if len(valid) != expected:
         failures.append(f"readout_valid={len(valid)} != expected={expected}")
-    termination_codes = sorted({int((r.get("scientific_integrity") or {}).get("termination_reason_code", -1)) for r in valid})
-    final_totals = [int((r.get("scientific_integrity") or {}).get("final_n_total", 0)) for r in valid]
+    layer1_valid = [r for r in valid if not r.get("layer2_final_manifest_uri")]
+    termination_codes = sorted(
+        {
+            int((r.get("scientific_integrity") or {}).get("termination_reason_code", -1))
+            for r in layer1_valid
+        }
+    )
+    final_totals = [
+        int((r.get("scientific_integrity") or {}).get("final_n_total", 0)) for r in layer1_valid
+    ]
     zero_population = sum(1 for value in final_totals if value == 0)
     if termination_codes and termination_codes != [0]:
         failures.append(f"termination_reason_code values are not all zero: {termination_codes}")
@@ -947,6 +1572,18 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--manifest", action="append", required=True)
     submit.add_argument("--config-root", required=True)
     submit.add_argument("--job-definition")
+    submit.add_argument("--image", help="explicit wrapper image digest required for Layer-2/3 waves")
+    submit.add_argument("--patch-table-v2-s3-uri")
+    submit.add_argument("--patch-table-v2-sha256")
+    submit.add_argument(
+        "--patch-table-v2-local-copy",
+        help="trusted local byte-for-byte copy used for offline dry-run lock validation",
+    )
+    submit.add_argument("--patch-table-v2-allow-selftest", action="store_true")
+    submit.add_argument(
+        "--expected-binary-sha256",
+        help="64-hex gut_ibm binary SHA-256 expected inside the wrapper image; defaults to the pinned v2.0 wrapper binary",
+    )
     submit.add_argument("--execution-sha", default=EXECUTION_SHA)
     submit.add_argument("--launch-id")
     submit.add_argument("--record", required=True)
