@@ -186,6 +186,7 @@ def test_canary_readout_requires_exact_success_count_and_zero_termination(tmp_pa
             "batch_status": "SUCCEEDED",
             "batch_run_ms": 3_600_000,
             "execution_metadata_failures": [],
+            "downloaded": True,
             "scientific_integrity": {"termination_reason_code": 0, "final_n_total": 10, "failures": []},
         }
         for _ in range(20)
@@ -215,6 +216,7 @@ def test_canary_readout_accepts_valid_wrapper_records_without_h5_integrity(tmp_p
             "execution_metadata_failures": [],
             "layer2_provenance_failures": [],
             "layer2_final_manifest_uri": "s3://out/pfx/0/output.layer2_manifest.json",
+            "downloaded": True,
         }
     ]
     collection = tmp_path / "collection.json"
@@ -226,6 +228,12 @@ def test_canary_readout_accepts_valid_wrapper_records_without_h5_integrity(tmp_p
     assert result["passed"] is True
     assert result["readout_valid_arms"] == 1
     assert result["termination_reason_codes"] == []
+
+    status_only = [dict(records[0], downloaded=False)]
+    collection.write_text(json.dumps({"records": status_only}), encoding="utf-8")
+    result = readout_canary_command(args)
+    assert result["passed"] is False
+    assert any("readout_valid=0" in failure for failure in result["failures"])
 
 
 def test_checkpoint_environment_is_explicit_and_ordered():

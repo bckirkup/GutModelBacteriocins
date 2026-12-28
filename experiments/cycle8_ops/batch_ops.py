@@ -1519,7 +1519,8 @@ def readout_canary_command(args: argparse.Namespace) -> dict[str, Any]:
     valid = [
         r
         for r in succeeded
-        if not r.get("execution_metadata_failures")
+        if r.get("downloaded") is True
+        and not r.get("execution_metadata_failures")
         and not r.get("layer2_provenance_failures")
         and not (r.get("scientific_integrity") or {}).get("failures")
     ]
