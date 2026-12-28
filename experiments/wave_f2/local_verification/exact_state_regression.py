@@ -18,6 +18,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -248,7 +249,18 @@ def run_binary(
     # be reinterpreted as an option flag by the mpiexec launcher, and no branch
     # (CLI arg, env override, or default) reaches the invocation unvalidated.
     input_arg = validate_input_path(input_path)
-    mpiexec = str(validate_input_path(os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")))
+    # Bare launcher names (e.g. GUTIBM_MPIEXEC=mpiexec) must resolve through
+    # PATH exactly as subprocess would have before validation existed;
+    # shutil.which performs that lookup and fail-closed validation then
+    # constrains the resolved absolute path.
+    mpiexec_raw = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
+    if "/" not in mpiexec_raw:
+        resolved_launcher = shutil.which(mpiexec_raw)
+        if resolved_launcher is None:
+            msg = f"mpiexec launcher not found on PATH: {mpiexec_raw!r}"
+            raise ValueError(msg)
+        mpiexec_raw = resolved_launcher
+    mpiexec = str(validate_input_path(mpiexec_raw))
 
     def command_arg(value: str, label: str) -> str:
         if not _SAFE_COMMAND_ARG_RE.fullmatch(value):
