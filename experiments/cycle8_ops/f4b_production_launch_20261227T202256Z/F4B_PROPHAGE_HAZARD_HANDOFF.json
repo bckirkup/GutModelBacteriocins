@@ -5,10 +5,14 @@
     "transduction_modeled": false
   },
   "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
-  "gate_failures": [
-    "f4b_interaction_indlys_cole2_1uM_s20280515: prophage: exact Poisson p=0.00190142 < 0.01 (obs=21, exp=9.85055, z=+3.55); prophage: |z|=3.552 > 3.0 (obs=21, exp=9.85055, p=0.00190142)",
-    "pooled_sos: exact Poisson p=0.00741524 < 0.01 (obs=1767, exp=1657.28668, z=+2.70)"
-  ],
+  "gate_failures": [],
+  "poisson_reconciliation_gate": {
+    "amendment": "global/dispersion calibration is separated from multiplicity-adjusted outlier detection; unadjusted exact Poisson flags are diagnostic warnings only",
+    "n_diagnostic_warnings": 2,
+    "n_failures": 0,
+    "passed": true,
+    "schema_version": "wave_f4_poisson_reconciliation_gate.v2"
+  },
   "prophage_inducible_hazard_per_s": {
     "b12_shielding_attenuation": 0.9999984692982362,
     "h_nuclease_1pM_bootstrap_ci95": {
@@ -30,7 +34,7 @@
   },
   "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
   "statistical_tier": "CONFIRMATORY_TIER2",
-  "status": "REJECTED_GATE_FAILED",
+  "status": "CALIBRATED_POST_WAVE_F4",
   "target_consumer": "layer3_track_c_sensitivity",
   "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
 }

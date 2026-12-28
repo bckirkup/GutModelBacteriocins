@@ -43,6 +43,7 @@ from experiments.wave_f4.configs import (
     validate_wave_f4_config,
 )
 from experiments.wave_f4.evaluators import (
+    _build_poisson_reconciliation_gate,
     assert_stratified_prophage_summary,
     evaluate_f4a,
     evaluate_f4b,
@@ -186,12 +187,14 @@ def _write_synthetic_wave_f4_h5(
             ev.create_dataset("cumulative_prophage_nuclease_expected_events", data=nuc_exp * scale)
             ev.create_dataset("cumulative_prophage_ros_expected_events", data=ros_exp * scale)
             ev.create_dataset("cumulative_prophage_exogenous_expected_events", data=exo_exp * scale)
+            ev.create_dataset("prophage_expected_events_total", data=pro_exp_tot * scale)
             ev.create_dataset("cumulative_prophage_expected_events_total", data=pro_exp_tot * scale)
             ev.create_dataset("cumulative_prophage_inductions", data=pro_obs * scale)
             ev.create_dataset("cumulative_prophage_lytic_kills", data=lytic_kills * scale)
             ev.create_dataset("cumulative_prophage_lysogen_conversions", data=lysogen_conv * scale)
             ev.create_dataset("cumulative_virions_released", data=virions_rel * scale)
             ev.create_dataset("cumulative_sos_eligible_bacterium_seconds", data=sos_sec * scale)
+            ev.create_dataset("sos_expected_events_total", data=sos_exp * scale)
             ev.create_dataset("cumulative_sos_expected_events_total", data=sos_exp * scale)
             ev.create_dataset("cumulative_sos_inductions", data=sos_obs * scale)
 
@@ -1103,6 +1106,138 @@ def test_quarantine_grep_zero_hits() -> None:
         check=False,
     )
     assert proc.returncode == 1, f"Quarantined literal hit(s):\n{proc.stdout}"
+
+
+def _poisson_gate_row(
+    arm_id: str,
+    *,
+    pro_obs: float,
+    pro_exp: float,
+    sos_obs: float = 0.0,
+    sos_exp: float = 0.0,
+    pro_integrated: float | None = None,
+) -> dict[str, Any]:
+    pro_check = exact_poisson_telemetry_check(
+        pro_obs,
+        pro_exp,
+        channel="prophage",
+        integrated_hazard_expected=pro_exp if pro_integrated is None else pro_integrated,
+    )
+    sos_check = exact_poisson_telemetry_check(
+        sos_obs,
+        sos_exp,
+        channel="sos",
+        integrated_hazard_expected=sos_exp,
+    )
+    return {
+        "arm_id": arm_id,
+        "producer_state": "susceptible",
+        "treatment": "cole2",
+        "b12_label": "1pM",
+        "prophage_observed": pro_obs,
+        "prophage_expected_total": pro_exp,
+        "sos_observed": sos_obs,
+        "sos_expected_total": sos_exp,
+        "poisson_prophage": pro_check,
+        "poisson_sos": sos_check,
+    }
+
+
+def test_amended_poisson_gate_separates_calibration_from_fwer_outliers() -> None:
+    rows = [
+        _poisson_gate_row(f"arm_{idx}", pro_obs=19.0 if idx == 0 else 10.0, pro_exp=10.0)
+        for idx in range(20)
+    ]
+    cell_rows = {("susceptible", "cole2", "1pM"): rows}
+    gate = _build_poisson_reconciliation_gate(rows, cell_rows)
+
+    assert gate["passed"] is True
+    assert gate["failures"] == []
+    assert len(gate["diagnostic_warnings"]) == 1
+    assert gate["diagnostic_warnings"][0]["arm_id"] == "arm_0"
+    assert gate["grand_total"]["prophage"]["passed"] is True
+    assert gate["cell_goodness_of_fit"]["susceptible:cole2:1pM"]["prophage"]["passed"] is True
+    per_arm = gate["outlier_detection"]["per_arm"]
+    assert per_arm["n_active_tests"] == 20
+    assert per_arm["n_fwer_rejected"] == 0
+    assert per_arm["min_holm_adjusted_p_value"] > 0.01
+
+    extreme_rows = copy.deepcopy(rows)
+    extreme_rows[0] = _poisson_gate_row("arm_0", pro_obs=23.0, pro_exp=10.0)
+    extreme_cells = {("susceptible", "cole2", "1pM"): extreme_rows}
+    extreme_gate = _build_poisson_reconciliation_gate(extreme_rows, extreme_cells)
+    assert extreme_gate["passed"] is False
+    assert extreme_gate["outlier_detection"]["per_arm"]["n_fwer_rejected"] == 1
+    assert any("survives Holm FWER" in failure for failure in extreme_gate["failures"])
+    assert not any("grand-total" in failure for failure in extreme_gate["failures"])
+    assert not any("cell chi-square" in failure for failure in extreme_gate["failures"])
+
+    integral_rows = copy.deepcopy(rows)
+    integral_rows[0] = _poisson_gate_row("arm_0", pro_obs=10.0, pro_exp=10.0, pro_integrated=10.1)
+    integral_cells = {("susceptible", "cole2", "1pM"): integral_rows}
+    integral_gate = _build_poisson_reconciliation_gate(integral_rows, integral_cells)
+    assert integral_gate["passed"] is False
+    assert any("exact integral consistency" in failure for failure in integral_gate["failures"])
+
+
+def test_amended_poisson_gate_cell_calibration_and_pooled_family() -> None:
+    all_rows: list[dict[str, Any]] = []
+    cell_rows: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for cell_idx in range(10):
+        key = ("susceptible", "cole2", f"cell{cell_idx}")
+        observations = (17.0, 16.0) if cell_idx == 0 else (10.0, 10.0)
+        rows = []
+        for rep_idx, observed in enumerate(observations):
+            row = _poisson_gate_row(
+                f"cell{cell_idx}_rep{rep_idx}",
+                pro_obs=observed,
+                pro_exp=10.0,
+            )
+            row["b12_label"] = f"cell{cell_idx}"
+            rows.append(row)
+        cell_rows[key] = rows
+        all_rows.extend(rows)
+
+    gate = _build_poisson_reconciliation_gate(all_rows, cell_rows)
+    assert gate["passed"] is True
+    pooled = gate["outlier_detection"]["pooled_cells"]
+    assert pooled["n_active_tests"] == 10
+    assert pooled["n_fwer_rejected"] == 0
+    assert pooled["n_unadjusted_diagnostic_warnings"] == 1
+    assert any(warning["scope"] == "pooled_cell" for warning in gate["diagnostic_warnings"])
+
+    grand_rows = [
+        _poisson_gate_row(f"grand_{idx}", pro_obs=13.0, pro_exp=10.0)
+        for idx in range(20)
+    ]
+    grand_cells = {("susceptible", "cole2", "1pM"): grand_rows}
+    grand_gate = _build_poisson_reconciliation_gate(grand_rows, grand_cells)
+    assert grand_gate["passed"] is False
+    assert any("grand-total prophage" in failure for failure in grand_gate["failures"])
+
+    dispersion_rows = [
+        _poisson_gate_row(
+            f"dispersion_{idx}",
+            pro_obs=15.0 if idx < 10 else 5.0,
+            pro_exp=10.0,
+        )
+        for idx in range(20)
+    ]
+    dispersion_cells = {("susceptible", "cole2", "1pM"): dispersion_rows}
+    dispersion_gate = _build_poisson_reconciliation_gate(dispersion_rows, dispersion_cells)
+    assert dispersion_gate["passed"] is False
+    assert any("cell chi-square goodness-of-fit" in failure for failure in dispersion_gate["failures"])
+    assert not any("grand-total prophage" in failure for failure in dispersion_gate["failures"])
+
+
+def test_nonfinite_interval_integral_telemetry_fails_closed(tmp_path: Path) -> None:
+    h5 = _write_synthetic_wave_f4_h5(tmp_path / "nan_interval.h5")
+    with h5py.File(h5, "r+") as handle:
+        handle["summary/step_014400/events/prophage_expected_events_total"][...] = np.nan
+
+    info = inspect_wave_f4_arm_hdf5(h5, include_poisson_failures=False, verify_integral_consistency=True)
+    assert info["poisson_prophage"]["integral_consistent"] is None
+    assert any("prophage_expected_events_total" in failure for failure in info["failures"])
 
 
 def test_small_lambda_poisson_z_score_not_clamped() -> None:
