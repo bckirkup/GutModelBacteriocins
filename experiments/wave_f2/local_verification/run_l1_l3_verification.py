@@ -290,6 +290,7 @@ def run_cell(
         and binary_sha_path.read_text().strip() == binary_sha256
         and complete_horizon_hdf5(h5_path)
     )
+    timed_out = False
     if can_reuse:
         rc = 0
         wall_s = 0.0
@@ -317,6 +318,7 @@ def run_cell(
             stderr = proc.stderr
             rc = proc.returncode
         except subprocess.TimeoutExpired as exc:
+            timed_out = True
             stdout = exc.stdout or ""
             stderr = exc.stderr or ""
             if isinstance(stdout, bytes):
@@ -350,13 +352,16 @@ def run_cell(
     )
     if rc != 0 or not complete_hdf5(h5_path):
         stderr = stderr_path.read_text() if stderr_path.exists() else ""
+        is_timeout = timed_out or "local verification cell timed out after 7200 s" in stderr
         row.update(
             {
-                "termination_cause": "startup_error",
+                "termination_cause": "timeout_7200s" if is_timeout else "startup_error",
                 "error": ablation._extract_error_line(stderr),
                 "stationary_positive": False,
                 "cell_pass": False,
-                "failure_reasons": ["startup_or_output_error"],
+                "failure_reasons": (
+                    ["timeout_7200s"] if is_timeout else ["startup_or_output_error"]
+                ),
             }
         )
         return row

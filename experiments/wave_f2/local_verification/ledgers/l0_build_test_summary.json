@@ -125,6 +125,18 @@
       "pass": true,
       "command_scope": "python/gut_ibm_tools python/tests experiments/wave_f2/local_verification experiments/wave_f2/configs.py experiments/wave_f2/evaluators.py",
       "log": "/tmp/ruff-final2.log"
+    },
+    "wave_f2_harness_targeted": {
+      "passed": 14,
+      "duration_s": 7.16,
+      "log": "/tmp/pytest-wavef2-target-final.log",
+      "note": "targeted Wave F2 harness regression test after final import-formatting and pairing-validation commits"
+    },
+    "python_ruff_pinned_ci": {
+      "pass": true,
+      "ruff_version": "0.16.0",
+      "command_scope": "experiments/wave_f2/local_verification experiments/wave_f2/configs.py experiments/wave_f2/evaluators.py python/tests/test_wave_f2_harness.py",
+      "log": "/tmp/ruff-pinned-current.log"
     }
   },
   "warning_assessment": {
