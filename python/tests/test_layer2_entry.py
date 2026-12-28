@@ -184,6 +184,10 @@ def test_layer2_uploads_declared_files_metadata_and_final_manifest(harness):
     assert code == 0, output
     manifest = harness.json(f"{OUT}/output.layer2_manifest.json")
     assert {row["name"] for row in manifest["artifacts"]} == {"a_ts.csv", "a_prov.json"}
+    assert all(
+        row["present"] is True and row["required"] is True
+        for row in manifest["execution_artifacts"]
+    )
     for row in [*manifest["artifacts"], *manifest["execution_artifacts"]]:
         uploaded = (harness.s3 / row["uri"].removeprefix("s3://")).read_bytes()
         assert hashlib.sha256(uploaded).hexdigest() == row["sha256"]

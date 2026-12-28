@@ -675,7 +675,7 @@ class Layer2Job:
                 uploads_ok &= self.upload(path, row)
         for path in (metadata_path, self.work / EFFECTIVE_INPUT_NAME, self.run_log):
             if path.is_file():
-                row = {"name": path.name}
+                row = {"name": path.name, "present": True, "required": True}
                 uploads_ok &= self.upload(path, row)
                 execution_rows.append(row)
 
