@@ -39,6 +39,20 @@ from gut_ibm_tools.path_utils import (
 # reinterpreted as an option flag, and the charset matches what
 # validate_input_path can produce.
 _SAFE_COMMAND_ARG_RE = re.compile(r"^/[\w .@+=,()\[\]/-]+$", re.ASCII)
+_SAFE_POSITIVE_INT_RE = re.compile(r"^[1-9]\d*$", re.ASCII)
+
+
+def _validate_mpi_np(value: int) -> int:
+    """Validate and coerce an MPI rank count to a strictly positive integer."""
+    if isinstance(value, bool):
+        msg = f"MPI rank count must be a positive integer, got {value!r}"
+        raise TypeError(msg)
+    rank_count = int(value)
+    if rank_count < 1:
+        msg = f"MPI rank count must be >= 1, got {rank_count}"
+        raise ValueError(msg)
+    return rank_count
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "experiments"))
@@ -268,10 +282,15 @@ def run_binary(
             raise ValueError(msg)
         return value
 
+    np_arg = f"{_validate_mpi_np(np):d}"
+    if not _SAFE_POSITIVE_INT_RE.fullmatch(np_arg):
+        msg = f"MPI rank count is not a safe positive integer: {np_arg!r}"
+        raise ValueError(msg)
+
     cmd = [
         command_arg(mpiexec, "mpiexec launcher"),
         "-n",
-        str(np),
+        np_arg,
         command_arg(str(binary), "binary path"),
         command_arg(str(input_arg), "input config path"),
     ]
@@ -353,6 +372,10 @@ def run_archival_binary(
         prepare_external_directory(run_dir / sub)
     input_path = run_dir / "input.json"
     write_json(input_path, config)
+    np_arg = f"{_validate_mpi_np(np):d}"
+    if not _SAFE_POSITIVE_INT_RE.fullmatch(np_arg):
+        msg = f"MPI rank count is not a safe positive integer: {np_arg!r}"
+        raise ValueError(msg)
     cmd = [
         "docker",
         "run",
@@ -371,7 +394,7 @@ def run_archival_binary(
         image,
         "--oversubscribe",
         "-n",
-        str(np),
+        np_arg,
         "/opt/gutibm/gut_ibm",
         "input.json",
     ]
@@ -1249,6 +1272,7 @@ def main() -> int:
     candidate_digest_tool = (
         validate_input_path(args.candidate_digest_tool) if args.candidate_digest_tool else None
     )
+    mpi_np = _validate_mpi_np(args.mpi_np)
     workdir = args.workdir.resolve()
     f2a_cfg = fixture_f2a()
     fixtures = {
@@ -1285,7 +1309,7 @@ def main() -> int:
             baseline_binary=baseline_binary,
             candidate_binary=candidate_binary,
             workdir=workdir,
-            np=fixture_np if args.mpi_np == 1 else args.mpi_np,
+            np=fixture_np if mpi_np == 1 else mpi_np,
             restart_split=restart_split,
             run_workers=args.run_workers,
             archival_image=(
