@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -31,6 +32,12 @@ from gut_ibm_tools.path_utils import (
     write_json_file,
     write_text_file,
 )
+
+# Absolute-path argument allowlist for subprocess command construction
+# (pythonsecurity:S8705): the leading slash requirement means no value can be
+# reinterpreted as an option flag, and the charset matches what
+# validate_input_path can produce.
+_SAFE_COMMAND_ARG_RE = re.compile(r"^/[\w .@+=,()\[\]/-]+$", re.ASCII)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "experiments"))
@@ -235,20 +242,26 @@ def run_binary(
         prepare_external_directory(run_dir / sub)
     input_path = run_dir / "input.json"
     write_json(input_path, config)
-    # Validate every command argument through the path-utils trust rebuild so
-    # CLI-derived values cannot reach the subprocess invocation unchecked.
-    # Validated paths come back absolute, so none of them can be reinterpreted
-    # as an option flag by mpiexec (pythonsecurity:S8705).
+    # Regex-validate the exact argument strings at the subprocess sink
+    # (pythonsecurity:S8705 compliant pattern): each value must be an absolute
+    # path of safe characters, so no argument can begin with '-' or otherwise
+    # be reinterpreted as an option flag by the mpiexec launcher, and no branch
+    # (CLI arg, env override, or default) reaches the invocation unvalidated.
     input_arg = validate_input_path(input_path)
-    mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
-    if "/" in mpiexec:
-        mpiexec = str(validate_input_path(mpiexec))
+    mpiexec = str(validate_input_path(os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")))
+
+    def command_arg(value: str, label: str) -> str:
+        if not _SAFE_COMMAND_ARG_RE.fullmatch(value):
+            msg = f"{label} is not a safe absolute-path command argument: {value!r}"
+            raise ValueError(msg)
+        return value
+
     cmd = [
-        mpiexec,
+        command_arg(mpiexec, "mpiexec launcher"),
         "-n",
         str(np),
-        str(binary),
-        str(input_arg),
+        command_arg(str(binary), "binary path"),
+        command_arg(str(input_arg), "input config path"),
     ]
     env = os.environ.copy()
     hwloc_xml = os.environ.get("HWLOC_XMLFILE", str(Path.home() / ".config/gutibm/minimal_hwloc.xml"))
