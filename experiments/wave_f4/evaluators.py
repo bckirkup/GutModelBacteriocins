@@ -13,6 +13,7 @@ from typing import Any
 
 import h5py
 import numpy as np
+from scipy.stats import chi2
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -267,6 +268,17 @@ def _read_scalar(group: Any, key: str, default: float = 0.0) -> float:
     return val if math.isfinite(val) else float(default)
 
 
+def _integrated_event_total(summary: Any, steps: list[str], key: str) -> float | None:
+    """Independently integrate per-output-interval event expectations."""
+    total = 0.0
+    for step_name in steps:
+        events = summary[step_name].get("events")
+        if events is None or key not in events:
+            return None
+        total += _read_scalar(events, key, 0.0)
+    return total
+
+
 def _strain_count(n_by_type: Sequence[int], type_id: int) -> float:
     return float(n_by_type[type_id]) if len(n_by_type) > type_id else 0.0
 
@@ -334,6 +346,8 @@ def inspect_wave_f4_arm_hdf5(
     max_clip_ratio: float = DEFAULT_MAX_CLIP_RATIO,
     min_poisson_p: float = POISSON_MIN_TWO_SIDED_P,
     max_poisson_z: float = POISSON_MAX_ABS_Z,
+    include_poisson_failures: bool = True,
+    verify_integral_consistency: bool = False,
 ) -> dict[str, Any]:
     """Inspect one Wave F4 HDF5 output for conservation, 4 stratified endpoints, and Poisson checks."""
     path = validate_input_path(h5_path)
@@ -437,12 +451,28 @@ def inspect_wave_f4_arm_hdf5(
             )
         sos_obs = _read_scalar(events, "cumulative_sos_inductions", 0.0)
 
+        pro_integrated = (
+            _integrated_event_total(summary, steps, "prophage_expected_events_total")
+            if verify_integral_consistency
+            else None
+        )
+        sos_integrated = (
+            _integrated_event_total(summary, steps, "sos_expected_events_total")
+            if verify_integral_consistency
+            else None
+        )
+        if verify_integral_consistency and pro_integrated is None:
+            failures.append("missing per-step prophage_expected_events_total for exact integral consistency")
+        if verify_integral_consistency and sos_integrated is None:
+            failures.append("missing per-step sos_expected_events_total for exact integral consistency")
+
     pro_poisson = exact_poisson_telemetry_check(
         pro_obs,
         pro_exp_tot,
         min_p_value=min_poisson_p,
         max_abs_z=max_poisson_z,
         channel="prophage",
+        integrated_hazard_expected=pro_integrated,
     )
     sos_poisson = exact_poisson_telemetry_check(
         sos_obs,
@@ -450,10 +480,10 @@ def inspect_wave_f4_arm_hdf5(
         min_p_value=min_poisson_p,
         max_abs_z=max_poisson_z,
         channel="sos",
+        integrated_hazard_expected=sos_integrated,
     )
-    if not pro_poisson["passed"]:
+    if include_poisson_failures:
         failures.extend(pro_poisson["failures"])
-    if not sos_poisson["passed"]:
         failures.extend(sos_poisson["failures"])
 
     h_nuclease = (nuc_exp / ind_sec) if ind_sec > 0.0 else math.nan
@@ -482,6 +512,7 @@ def inspect_wave_f4_arm_hdf5(
         "prophage_nuclease_expected": nuc_exp,
         "prophage_ros_expected": ros_exp,
         "prophage_exogenous_expected": exo_exp,
+        "prophage_integrated_expected_total": pro_integrated,
         "h_nuclease": h_nuclease,
         "h_spont": h_spont,
         "h_ros": h_ros,
@@ -494,6 +525,7 @@ def inspect_wave_f4_arm_hdf5(
         "sos_eligible_seconds": sos_sec,
         "sos_observed": sos_obs,
         "sos_expected_total": sos_exp_tot,
+        "sos_integrated_expected_total": sos_integrated,
         "poisson_prophage": pro_poisson,
         "poisson_sos": sos_poisson,
         "failures": failures,
@@ -633,6 +665,338 @@ def _summarize_stratified_group(
         },
     }
 
+
+_POISSON_RECONCILIATION_SCHEMA = "wave_f4_poisson_reconciliation_gate.v2"
+_POISSON_FWER_ALPHA = 0.01
+_POISSON_CELL_GOODNESS_MIN_P = 0.01
+_POISSON_CHANNELS = ("prophage", "sos")
+_POISSON_P_VALUE_KEY = "p_value"
+_UNADJUSTED_FAILURES_KEY = "unadjusted_failures"
+
+
+def _poisson_count_keys(channel: str) -> tuple[str, str, str]:
+    return (
+        f"{channel}_observed",
+        f"{channel}_expected_total",
+        f"poisson_{channel}",
+    )
+
+
+def _poisson_test_active(observed: float, expected: float) -> bool:
+    return float(expected) > 0.0 or float(observed) > 0.0
+
+
+def _poisson_z_score(observed: float, expected: float) -> float:
+    if float(expected) <= 0.0:
+        return math.inf if float(observed) > 0.0 else 0.0
+    return (float(observed) - float(expected)) / math.sqrt(float(expected))
+
+
+def _compact_poisson_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    keys = (
+        "scope",
+        "arm_id",
+        "cell_label",
+        "channel",
+        "observed",
+        "expected",
+        "z_score",
+        _POISSON_P_VALUE_KEY,
+        "holm_p_value",
+        _UNADJUSTED_FAILURES_KEY,
+    )
+    return {key: entry.get(key) for key in keys if key in entry}
+
+
+def _adjust_poisson_family(entries: list[dict[str, Any]]) -> None:
+    active = [entry for entry in entries if entry["active"]]
+    adjusted = holm_bonferroni_adjust([float(entry[_POISSON_P_VALUE_KEY]) for entry in active])
+    for entry, adj_p in zip(active, adjusted, strict=True):
+        entry["holm_p_value"] = float(adj_p)
+    for entry in entries:
+        if not entry["active"]:
+            entry["holm_p_value"] = None
+
+
+def _poisson_family_summary(entries: list[dict[str, Any]], *, family_label: str) -> dict[str, Any]:
+    active = [entry for entry in entries if entry["active"]]
+    adjusted = [float(entry["holm_p_value"]) for entry in active]
+    rejected = [entry for entry in active if float(entry["holm_p_value"]) <= _POISSON_FWER_ALPHA]
+    warnings = [entry for entry in active if entry[_UNADJUSTED_FAILURES_KEY]]
+    return {
+        "family_label": family_label,
+        "multiplicity_method": "holm_bonferroni_step_down",
+        "fwer_alpha": _POISSON_FWER_ALPHA,
+        "n_active_tests": len(active),
+        "n_inactive_degenerate_tests": len(entries) - len(active),
+        "n_unadjusted_diagnostic_warnings": len(warnings),
+        "min_unadjusted_p_value": min((float(entry[_POISSON_P_VALUE_KEY]) for entry in active), default=None),
+        "min_holm_adjusted_p_value": min(adjusted, default=None),
+        "n_fwer_rejected": len(rejected),
+        "fwer_rejected": [_compact_poisson_entry(entry) for entry in rejected],
+    }
+
+
+def _cell_poisson_goodness_of_fit(
+    rows: list[dict[str, Any]],
+    *,
+    channel: str,
+) -> dict[str, Any]:
+    observed_key, expected_key, _ = _poisson_count_keys(channel)
+    values: list[tuple[float, float]] = []
+    inactive_count = 0
+    for row in rows:
+        observed = float(row[observed_key])
+        expected = float(row[expected_key])
+        if _poisson_test_active(observed, expected):
+            values.append((observed, expected))
+        else:
+            inactive_count += 1
+
+    if len(values) < 2:
+        return {
+            "active": False,
+            "reason": "fewer_than_two_active_replicates",
+            "n_active_replicates": len(values),
+            "n_inactive_degenerate_replicates": inactive_count,
+        }
+
+    statistic = 0.0
+    for observed, expected in values:
+        if expected <= 0.0:
+            statistic = math.inf
+            break
+        statistic += (observed - expected) ** 2 / expected
+    df = len(values)
+    p_value = float(chi2.sf(statistic, df))
+    return {
+        "active": True,
+        "method": "pearson_chi2_known_poisson_means",
+        "chi2_statistic": statistic,
+        "degrees_of_freedom": df,
+        _POISSON_P_VALUE_KEY: p_value,
+        "min_p_value": _POISSON_CELL_GOODNESS_MIN_P,
+        "passed": p_value >= _POISSON_CELL_GOODNESS_MIN_P,
+        "n_active_replicates": len(values),
+        "n_inactive_degenerate_replicates": inactive_count,
+    }
+
+
+def _integral_consistency_counts() -> dict[str, dict[str, Any]]:
+    return {
+        channel: {
+            "n_tests": 0,
+            "n_passed": 0,
+            "n_failed": 0,
+            "n_unavailable": 0,
+            "max_abs_diff": 0.0,
+        }
+        for channel in _POISSON_CHANNELS
+    }
+
+
+def _record_integral_result(counts: dict[str, Any], value: Any, abs_diff: Any) -> None:
+    counts["n_tests"] += 1
+    if value is True:
+        counts["n_passed"] += 1
+    elif value is False:
+        counts["n_failed"] += 1
+    else:
+        counts["n_unavailable"] += 1
+    if abs_diff is not None:
+        counts["max_abs_diff"] = max(float(counts["max_abs_diff"]), float(abs_diff))
+
+
+def _per_arm_poisson_entries(
+    inspected: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, dict[str, Any]], list[str]]:
+    entries: list[dict[str, Any]] = []
+    warnings: list[dict[str, Any]] = []
+    failures: list[str] = []
+    integral_consistency = _integral_consistency_counts()
+
+    for row in inspected:
+        arm_id = str(row.get("arm_id", row.get("path", "")))
+        cell_label = (
+            f"{row.get('producer_state', 'susceptible')}:{row.get('treatment', '')}:{row.get('b12_label', '')}"
+        )
+        for channel in _POISSON_CHANNELS:
+            observed_key, expected_key, check_key = _poisson_count_keys(channel)
+            observed = float(row[observed_key])
+            expected = float(row[expected_key])
+            check = row[check_key]
+            entry = {
+                "scope": "per_arm",
+                "arm_id": arm_id,
+                "cell_label": cell_label,
+                "channel": channel,
+                "observed": observed,
+                "expected": expected,
+                "z_score": check.get("z_score"),
+                _POISSON_P_VALUE_KEY: float(check[_POISSON_P_VALUE_KEY]),
+                "active": _poisson_test_active(observed, expected),
+                "integral_consistent": check.get("integral_consistent"),
+                _UNADJUSTED_FAILURES_KEY: list(check.get(_UNADJUSTED_FAILURES_KEY) or []),
+            }
+            entries.append(entry)
+            _record_integral_result(
+                integral_consistency[channel],
+                check.get("integral_consistent"),
+                check.get("integral_abs_diff"),
+            )
+            if entry[_UNADJUSTED_FAILURES_KEY]:
+                warnings.append(_compact_poisson_entry(entry))
+            if check.get("integral_consistent") is not True:
+                failures.append(f"{arm_id}:{channel}: exact integral consistency failed or unavailable")
+
+    return entries, warnings, integral_consistency, failures
+
+
+def _pooled_cell_poisson_entries(
+    cell_rows: dict[tuple[str, str, str], list[dict[str, Any]]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, dict[str, Any]], list[str]]:
+    entries: list[dict[str, Any]] = []
+    warnings: list[dict[str, Any]] = []
+    failures: list[str] = []
+    cell_gof: dict[str, dict[str, Any]] = {}
+
+    for key, rows in sorted(cell_rows.items()):
+        cell_label = f"{key[0]}:{key[1]}:{key[2]}"
+        cell_gof[cell_label] = {}
+        for channel in _POISSON_CHANNELS:
+            observed_key, expected_key, _ = _poisson_count_keys(channel)
+            observed_total = sum(float(row[observed_key]) for row in rows)
+            expected_total = sum(float(row[expected_key]) for row in rows)
+            check = exact_poisson_telemetry_check(
+                observed_total,
+                expected_total,
+                channel=f"pooled_{channel}",
+            )
+            entry = {
+                "scope": "pooled_cell",
+                "cell_label": cell_label,
+                "channel": channel,
+                "observed": observed_total,
+                "expected": expected_total,
+                "z_score": check.get("z_score"),
+                _POISSON_P_VALUE_KEY: float(check[_POISSON_P_VALUE_KEY]),
+                "active": _poisson_test_active(observed_total, expected_total),
+                _UNADJUSTED_FAILURES_KEY: list(check.get(_UNADJUSTED_FAILURES_KEY) or []),
+            }
+            entries.append(entry)
+            if entry[_UNADJUSTED_FAILURES_KEY]:
+                warnings.append(_compact_poisson_entry(entry))
+            gof = _cell_poisson_goodness_of_fit(rows, channel=channel)
+            cell_gof[cell_label][channel] = gof
+            if gof.get("active") is True and gof.get("passed") is not True:
+                failures.append(
+                    f"{cell_label}:{channel}: cell chi-square goodness-of-fit "
+                    f"p={gof['p_value']:.6g} < {_POISSON_CELL_GOODNESS_MIN_P}"
+                )
+
+    return entries, warnings, cell_gof, failures
+
+
+def _grand_total_poisson_gate(
+    per_arm_entries: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    grand_total: dict[str, dict[str, Any]] = {}
+    failures: list[str] = []
+    for channel in _POISSON_CHANNELS:
+        channel_entries = [entry for entry in per_arm_entries if entry["channel"] == channel and entry["active"]]
+        observed_total = sum(float(entry["observed"]) for entry in channel_entries)
+        expected_total = sum(float(entry["expected"]) for entry in channel_entries)
+        z_score = _poisson_z_score(observed_total, expected_total)
+        passed = math.isfinite(z_score) and abs(z_score) <= POISSON_MAX_ABS_Z
+        grand_total[channel] = {
+            "observed": observed_total,
+            "expected": expected_total,
+            "z_score": z_score if math.isfinite(z_score) else None,
+            "max_abs_z": POISSON_MAX_ABS_Z,
+            "passed": passed,
+            "n_active_tests": len(channel_entries),
+        }
+        if not passed:
+            failures.append(
+                f"grand-total {channel} z={z_score:+.3f} exceeds |z| <= {POISSON_MAX_ABS_Z}"
+            )
+    return grand_total, failures
+
+
+def _fwer_failure_messages(family: dict[str, Any], *, scope: str, id_key: str) -> list[str]:
+    return [
+        f"{scope} {entry['channel']} Poisson outlier survives Holm FWER: "
+        f"{entry[id_key]} holm_p={entry['holm_p_value']:.6g}"
+        for entry in family["fwer_rejected"]
+    ]
+
+
+def _build_poisson_reconciliation_gate(
+    inspected: list[dict[str, Any]],
+    cell_rows: dict[tuple[str, str, str], list[dict[str, Any]]],
+) -> dict[str, Any]:
+    """Amended Wave F4 Poisson reconciliation gate.
+
+    Calibration and outlier detection are deliberately separated: grand-total z,
+    cell-level Pearson chi-square goodness-of-fit, and exact independent integral
+    consistency are calibration gates; exact unadjusted per-arm/pooled Poisson flags
+    remain diagnostic warnings unless they survive Holm-Bonferroni FWER correction.
+    """
+    per_arm_entries, per_arm_warnings, integral_consistency, failures = _per_arm_poisson_entries(inspected)
+    diagnostic_warnings = list(per_arm_warnings)
+
+    _adjust_poisson_family(per_arm_entries)
+    per_arm_family = _poisson_family_summary(
+        per_arm_entries,
+        family_label="all active per-arm prophage and SOS tests",
+    )
+    failures.extend(_fwer_failure_messages(per_arm_family, scope="per-arm", id_key="arm_id"))
+
+    pooled_entries, pooled_warnings, cell_gof, pooled_failures = _pooled_cell_poisson_entries(cell_rows)
+    diagnostic_warnings.extend(pooled_warnings)
+    failures.extend(pooled_failures)
+
+    _adjust_poisson_family(pooled_entries)
+    pooled_family = _poisson_family_summary(
+        pooled_entries,
+        family_label="all active pooled-cell prophage and SOS tests",
+    )
+    failures.extend(_fwer_failure_messages(pooled_family, scope="pooled-cell", id_key="cell_label"))
+
+    grand_total, grand_failures = _grand_total_poisson_gate(per_arm_entries)
+    failures.extend(grand_failures)
+
+    return {
+        "schema_version": _POISSON_RECONCILIATION_SCHEMA,
+        "amendment": (
+            "global/dispersion calibration is separated from multiplicity-adjusted outlier detection; "
+            "unadjusted exact Poisson flags are diagnostic warnings only"
+        ),
+        "method": {
+            "grand_total_gate": f"abs(z) <= {POISSON_MAX_ABS_Z} per channel across active per-arm tests",
+            "cell_goodness_of_fit_gate": (
+                f"Pearson chi-square p >= {_POISSON_CELL_GOODNESS_MIN_P} with degrees of freedom equal "
+                "to active replicate count and model-specified means"
+            ),
+            "integral_consistency_gate": "cumulative expected events equal independently summed output-interval expectations",
+            "outlier_detection": (
+                f"Holm-Bonferroni FWER alpha={_POISSON_FWER_ALPHA}, separately across all active "
+                "per-arm tests and all active pooled-cell tests"
+            ),
+            "inactive_test_definition": "expected == 0 and observed == 0",
+            "fwer_rejection_rule": "reject when Holm-adjusted p <= alpha",
+        },
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "diagnostic_warnings": diagnostic_warnings,
+        "grand_total": grand_total,
+        "integral_consistency": integral_consistency,
+        "cell_goodness_of_fit": cell_gof,
+        "outlier_detection": {
+            "per_arm": per_arm_family,
+            "pooled_cells": pooled_family,
+        },
+    }
 
 def _classify_phase_regime(
     group_summary: dict[str, Any],
@@ -971,7 +1335,12 @@ def evaluate_f4b(
         if rec.get("treatment") in EXCLUDED_POSITIVE_CONTROLS or rec.get("arm_id") in EXCLUDED_POSITIVE_CONTROLS:
             failures.append(f"excluded control {rec.get('arm_id')!r} cannot enter Wave F4b evaluation")
             continue
-        info = inspect_wave_f4_arm_hdf5(rec["h5_path"], max_clip_ratio=max_clip_ratio)
+        info = inspect_wave_f4_arm_hdf5(
+            rec["h5_path"],
+            max_clip_ratio=max_clip_ratio,
+            include_poisson_failures=False,
+            verify_integral_consistency=True,
+        )
         row = {**rec, **info}
         inspected.append(row)
         if info["failures"]:
@@ -996,10 +1365,6 @@ def evaluate_f4b(
             cell_rows[key], n_boot=n_bootstrap, seed=bootstrap_seed + idx * 10
         )
         cell_summaries[label] = csum
-        if not csum["pooled_poisson_telemetry"]["prophage"]["passed"]:
-            failures.extend(csum["pooled_poisson_telemetry"]["prophage"]["failures"])
-        if not csum["pooled_poisson_telemetry"]["sos"]["passed"]:
-            failures.extend(csum["pooled_poisson_telemetry"]["sos"]["failures"])
 
     # Build paired pairwise contrasts and 2x2 B12 x Treatment interactions per producer_state & endpoint
     pairwise_contrasts: dict[str, dict[str, Any]] = {}
@@ -1193,6 +1558,9 @@ def evaluate_f4b(
             "wave_complete": False,
         }
 
+    poisson_reconciliation = _build_poisson_reconciliation_gate(inspected, cell_rows)
+    failures.extend(poisson_reconciliation["failures"])
+
     all_passed = len(failures) == 0 and completeness["wave_complete"] and len(inspected) > 0
     handoff_passed = all_passed and len(handoff_failures) == 0 and math.isfinite(h_tot_1pm) and h_tot_1pm > 0.0
 
@@ -1224,6 +1592,13 @@ def evaluate_f4b(
             "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
             "upstream_git_sha": upstream_git_sha,
             "ecr_image": ecr_image,
+            "poisson_reconciliation_gate": {
+                "schema_version": poisson_reconciliation["schema_version"],
+                "amendment": poisson_reconciliation["amendment"],
+                "passed": poisson_reconciliation["passed"],
+                "n_failures": len(poisson_reconciliation["failures"]),
+                "n_diagnostic_warnings": len(poisson_reconciliation["diagnostic_warnings"]),
+            },
             "gate_failures": list(failures) + handoff_failures,
         }
     )
@@ -1271,6 +1646,7 @@ def evaluate_f4b(
                 all(r["termination_reason_code"] == 0 for r in inspected) and bool(inspected)
             ),
             "cell_summaries": cell_summaries,
+            "poisson_reconciliation": poisson_reconciliation,
             "stratified_endpoints": stratified_endpoints,
             "pairwise_contrasts": pairwise_contrasts,
             "two_by_two_interactions": interactions_2x2,

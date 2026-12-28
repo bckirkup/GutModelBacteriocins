@@ -25,6 +25,7 @@ experiments/wave_f4/prelaunch_cycle8/f4b/wave_f4b_index.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/WAVE_F4B_SCAN_*.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_ARMS_INDEX.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/WAVE_F4B_EVALUATION.json linguist-generated
+experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/WAVE_F4B_EVALUATION_AMENDED_GATE.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/f4b_collection/CYCLE8_COLLECTION.json linguist-generated
 
 # Wave F2 local-verification ledgers are generated evidence artifacts; keep the

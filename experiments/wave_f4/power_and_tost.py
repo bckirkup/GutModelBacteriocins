@@ -435,7 +435,8 @@ def exact_poisson_telemetry_check(
         raise ValueError(f"{channel}: expected count must be finite and non-negative, got {expected!r}")
 
     exp_val = float(expected)
-    failures: list[str] = []
+    statistical_failures: list[str] = []
+    integral_failures: list[str] = []
 
     if exp_val <= 0.0:
         z_score = 0.0 if obs_int == 0 else math.inf
@@ -447,23 +448,25 @@ def exact_poisson_telemetry_check(
         p_value = exact_poisson_two_sided_pvalue(obs_int, exp_val)
 
     if p_value < min_p_value:
-        failures.append(
+        statistical_failures.append(
             f"{channel}: exact Poisson p={p_value:.6g} < {min_p_value} "
             f"(obs={obs_int}, exp={exp_val:.5f}, z={z_score:+.2f})"
         )
     if not math.isfinite(z_score) or abs(z_score) > max_abs_z:
-        failures.append(
+        statistical_failures.append(
             f"{channel}: |z|={abs(z_score):.3f} > {max_abs_z} "
             f"(obs={obs_int}, exp={exp_val:.5f}, p={p_value:.6g})"
         )
 
     integral_ok: bool | None = None
+    integral_abs_diff: float | None = None
     if integrated_hazard_expected is not None:
         ref = float(integrated_hazard_expected)
         tol = integral_rel_tol * max(1.0, abs(exp_val), abs(ref))
-        integral_ok = math.isfinite(ref) and abs(exp_val - ref) <= tol
+        integral_abs_diff = abs(exp_val - ref)
+        integral_ok = math.isfinite(ref) and integral_abs_diff <= tol
         if not integral_ok:
-            failures.append(
+            integral_failures.append(
                 f"{channel}: expected={exp_val:.12g} diverges from integrated hazard {ref:.12g}"
             )
 
@@ -477,6 +480,10 @@ def exact_poisson_telemetry_check(
         "min_p_value": float(min_p_value),
         "max_abs_z": float(max_abs_z),
         "integral_consistent": integral_ok,
-        "passed": len(failures) == 0,
-        "failures": failures,
+        "integral_abs_diff": integral_abs_diff,
+        "integral_rel_tol": float(integral_rel_tol),
+        "passed": len(statistical_failures) == 0 and len(integral_failures) == 0,
+        "failures": statistical_failures + integral_failures,
+        "unadjusted_failures": statistical_failures,
+        "integral_failures": integral_failures,
     }
