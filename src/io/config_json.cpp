@@ -1155,6 +1155,9 @@ bool ConfigJson::parse_document(SimulationConfig& cfg, const std::string& conten
     } else if (key == "mucosal_retention") {
       cfg.mucosal_retention.key_present = true;
       cursor.parse_prefixed_object(cfg, "mucosal_retention", "mucosal_retention");
+    } else if (key == "mucosal_adhesion") {
+      cfg.mucosal_adhesion.key_present = true;
+      cursor.parse_prefixed_object(cfg, "mucosal_adhesion", "mucosal_adhesion");
     } else if (key == "space_limited_growth") {
       cfg.space_limited_growth.key_present = true;
       cursor.parse_prefixed_object(cfg, "space_limited_growth", "space_limited_growth");
@@ -1283,6 +1286,31 @@ std::string ConfigJson::serialize_document(const SimulationConfig& cfg) {
            cfg.mucus_dualzone.lumen_top_carbon_conc_mol_m3);
   real_key("mucus_dualzone.lumen_top_carbon_transfer_m_per_s",
            cfg.mucus_dualzone.lumen_top_carbon_transfer_m_per_s);
+  if (cfg.mucosal_adhesion.key_present || cfg.mucosal_adhesion.enabled) {
+    bool_key("mucosal_adhesion.enabled", cfg.mucosal_adhesion.enabled);
+    real_key("mucosal_adhesion.site_density_per_m3",
+             cfg.mucosal_adhesion.site_density_per_m3);
+    real_key("mucosal_adhesion.k_on_per_s", cfg.mucosal_adhesion.k_on_per_s);
+    real_key("mucosal_adhesion.k_off_per_s", cfg.mucosal_adhesion.k_off_per_s);
+    string_key("mucosal_adhesion.binding_zone_mode",
+               cfg.mucosal_adhesion.binding_zone_mode);
+    real_key("mucosal_adhesion.binding_zone_depth_m",
+             cfg.mucosal_adhesion.binding_zone_depth_m);
+  }
+  if (cfg.space_limited_growth.key_present || cfg.space_limited_growth.enabled) {
+    bool_key("space_limited_growth.enabled", cfg.space_limited_growth.enabled);
+    if (!cfg.space_limited_growth.mode.empty()) {
+      string_key("space_limited_growth.mode", cfg.space_limited_growth.mode);
+    }
+    real_key("space_limited_growth.probe_radius_m",
+             cfg.space_limited_growth.probe_radius_m);
+    real_key("space_limited_growth.arrest_volume_fraction",
+             cfg.space_limited_growth.arrest_volume_fraction);
+    real_key("space_limited_growth.arrest_areal_fraction",
+             cfg.space_limited_growth.arrest_areal_fraction);
+    real_key("space_limited_growth.slab_height_m",
+             cfg.space_limited_growth.slab_height_m);
+  }
   real_key("radial_turnover", cfg.advection.radial_turnover);
   string_key("washout.trap", cfg.advection.washout_trap
       == WashoutTrapMode::IMPOSED ? "imposed" : "emergent");

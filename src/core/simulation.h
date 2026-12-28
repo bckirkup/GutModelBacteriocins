@@ -318,6 +318,8 @@ class Simulation {
   void mix_agent_positions();
   void apply_outer_mucus_turnover(Real dt);
   void apply_mucus_dualzone_barrier(const std::vector<Real>& prev_z);
+  [[nodiscard]] Real effective_adhesion_binding_depth() const;
+  void apply_mucosal_adhesion(Real dt);
   void check_washout();
   void crypt_migration(Real dt);
   void take_lineage_snapshot();

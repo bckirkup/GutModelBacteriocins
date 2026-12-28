@@ -75,6 +75,10 @@ void FixMotility::pre_step(Real dt) {
   if (!cfg_.enabled) return;
   for (Agent& a : sim_.agents()) {
     if (a.state == PhenoState::DEAD) continue;
+    if (a.flags.mucosal_attached) {
+      a.motility.step_displacement = {0.0, 0.0, 0.0};
+      continue;
+    }
     update_agent(a, dt);
   }
 }

@@ -262,11 +262,32 @@ struct SimulationConfig {
   };
   MucosalRetentionConfig mucosal_retention;
 
+  struct MucosalAdhesionConfig {
+    bool enabled = false;
+    Real site_density_per_m3 = 0.0;
+    Real k_on_per_s = 0.0;
+    Real k_off_per_s = 0.0;
+    std::string binding_zone_mode = "inner_mucus";
+    Real binding_zone_depth_m = 0.0;
+    Real resolved_binding_zone_depth_m = 0.0;
+    bool key_present = false;
+  };
+  MucosalAdhesionConfig mucosal_adhesion;
+
   struct SpaceLimitedGrowthConfig {
     bool enabled = false;
+    std::string mode;
     Real probe_radius_m = 0.0;
     Real arrest_volume_fraction = 0.0;
+    Real arrest_areal_fraction = 0.0;
+    Real slab_height_m = 0.0;
     bool key_present = false;
+
+    [[nodiscard]] bool use_projected_2d() const {
+      return mode == "projected_2d"
+          || (mode.empty() && arrest_areal_fraction > 0.0
+              && arrest_volume_fraction <= 0.0);
+    }
   };
   SpaceLimitedGrowthConfig space_limited_growth;
 

@@ -1197,3 +1197,163 @@ def test_followup_adaptive_escalation_requires_completed_seeds_and_avoids_duplic
     assert emitted_seeds == [20262015]
     assert set(emitted_seeds).isdisjoint(set(completed))
 
+
+def test_successor_physics_schema_pairing_and_f2c_dead_keys() -> None:
+    from wave_f2.configs import (
+        F2C_DEAD_LAYER1_CONFIG_KEYS,
+        STRICT_CPP_ALLOWED_ROOT_KEYS,
+        validate_f2c_pure_tabulated_config,
+        validate_layer1_mechanism_pairing,
+        validate_successor_physics_config,
+    )
+
+    for key in (
+        "mucosal_adhesion",
+        "mucosal_adhesion.enabled",
+        "mucosal_adhesion.site_density_per_m3",
+        "mucosal_adhesion.k_on_per_s",
+        "mucosal_adhesion.k_off_per_s",
+        "mucosal_adhesion.binding_zone_mode",
+        "mucosal_adhesion.binding_zone_depth_m",
+        "space_limited_growth.mode",
+        "space_limited_growth.arrest_areal_fraction",
+        "space_limited_growth.slab_height_m",
+    ):
+        assert key in STRICT_CPP_ALLOWED_ROOT_KEYS
+        assert key in F2C_DEAD_LAYER1_CONFIG_KEYS
+
+    valid_successor = {
+        "mucosal_adhesion.enabled": True,
+        "mucosal_adhesion.site_density_per_m3": 1.35e13,
+        "mucosal_adhesion.k_on_per_s": 6.0 / 3600.0,
+        "mucosal_adhesion.k_off_per_s": 0.10 / 3600.0,
+        "mucosal_adhesion.binding_zone_mode": "inner_mucus",
+        "mucosal_adhesion.binding_zone_depth_m": 0.0,
+        "space_limited_growth.enabled": True,
+        "space_limited_growth.mode": "projected_2d",
+        "space_limited_growth.probe_radius_m": 8.0e-6,
+        "space_limited_growth.arrest_areal_fraction": 0.045,
+        "space_limited_growth.slab_height_m": 0.0,
+    }
+    assert_strict_cpp_config_keys(valid_successor, context="valid_successor")
+    validate_layer1_mechanism_pairing(valid_successor, context="valid_successor")
+    validate_successor_physics_config(valid_successor, context="valid_successor")
+
+    # Mutual exclusion: mucosal_retention + mucosal_adhesion both enabled must fail
+    both_enabled = copy.deepcopy(valid_successor)
+    both_enabled["mucosal_retention.enabled"] = True
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        validate_layer1_mechanism_pairing(both_enabled, context="both_enabled")
+
+    # Unpaired mucosal_adhesion without space_limited_growth must fail
+    unpaired = {
+        "mucosal_adhesion.enabled": True,
+        "space_limited_growth.enabled": False,
+    }
+    with pytest.raises(ValueError, match="paired"):
+        validate_layer1_mechanism_pairing(unpaired, context="unpaired")
+
+    # Successor validator must reject volume_3d mode
+    wrong_mode = copy.deepcopy(valid_successor)
+    wrong_mode["space_limited_growth.mode"] = "volume_3d"
+    with pytest.raises(ValueError, match="projected_2d"):
+        validate_successor_physics_config(wrong_mode, context="wrong_mode")
+
+    # Pure-tabulated F2c validator must reject explicit-false mucosal_adhesion keys
+    f2c_dead = {
+        "closure.enforce_reaction_clip": True,
+        "layer2": {
+            "enabled": True,
+            "mode": "tabulated",
+            "live_patch_count": 0,
+        },
+        "mucosal_adhesion.enabled": False,
+        "space_limited_growth.mode": "projected_2d",
+    }
+    with pytest.raises(ValueError, match="mucosal_adhesion"):
+        validate_f2c_pure_tabulated_config(f2c_dead, context="f2c_dead")
+
+
+def test_successor_248_arm_verification_manifest_and_l0_config(tmp_path: Path) -> None:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+
+    import run_l0_enabled_restart as l0_restart
+    import run_successor_verification as rsv
+
+    # L0 enabled-restart defaults to successor physics and preserves legacy option
+    l0_succ = l0_restart.enabled_config("successor")
+    assert l0_succ["mucosal_adhesion.enabled"] is True
+    assert l0_succ["space_limited_growth.mode"] == "projected_2d"
+    assert "mucosal_retention.enabled" not in l0_succ
+
+    l0_leg = l0_restart.enabled_config("legacy")
+    assert l0_leg["mucosal_retention.enabled"] is True
+    assert "mucosal_adhesion.enabled" not in l0_leg
+
+    # Full 248-arm verification campaign construction & AWS batch partitioning
+    arms = rsv.build_all_successor_arms()
+    assert len(arms) == 248
+    by_stage: dict[str, int] = {}
+    by_batch: dict[str, int] = {}
+    for arm in arms:
+        by_stage[arm.stage] = by_stage.get(arm.stage, 0) + 1
+        by_batch[arm.batch_id] = by_batch.get(arm.batch_id, 0) + 1
+
+    assert by_stage == {"L1": 72, "L2": 64, "L2a": 64, "L3": 40, "L4": 8}
+    assert by_batch == {"B1_L1_grid": 72, "B2_L2_L2a": 128, "B3_L3_L4": 48}
+    assert all(count <= MAX_ARMS_PER_SUB_WAVE for count in by_batch.values())
+
+    # L1 s=4.0/anoxic arms must schedule t=24h carbon grid diagnostic
+    l1_s4_anoxic = [
+        a
+        for a in arms
+        if a.stage == "L1"
+        and a.metadata["regime"] == "anoxic"
+        and a.metadata["supply_mult"] == pytest.approx(4.0)
+    ]
+    assert len(l1_s4_anoxic) == 18  # 9 pairs x 2 strata
+    for arm in l1_s4_anoxic:
+        assert arm.config["hdf5.schedule.grid"] == 1440
+        assert "carbon" in arm.config["hdf5.schedule.grid_species"]
+
+    # L3 dual-stratum canary uses paired seeds 20262101..20262120 across both strata
+    l3_exposed = sorted(
+        a.metadata["seed"] for a in arms if a.stage == "L3" and a.metadata["stratum"] == "ExposedDistal"
+    )
+    l3_crypt = sorted(
+        a.metadata["seed"] for a in arms if a.stage == "L3" and a.metadata["stratum"] == "Crypt"
+    )
+    expected_l3_seeds = list(range(20262101, 20262121))
+    assert l3_exposed == expected_l3_seeds
+    assert l3_crypt == expected_l3_seeds
+
+    # No deprecated PR #636 keys on active successor L1-L3 or F2b arms
+    for arm in arms:
+        if arm.kind in ("layer1", "f2b"):
+            assert "mucosal_retention.enabled" not in arm.config
+            assert "space_limited_growth.arrest_volume_fraction" not in arm.config
+            assert arm.config["mucosal_adhesion.enabled"] is True
+            assert arm.config["space_limited_growth.mode"] == "projected_2d"
+            assert arm.config["mucosal_adhesion.binding_zone_mode"] == "inner_mucus"
+
+    # F2c dead-key rejection arm targets all three Layer-1 key families
+    reject_arm = next(a for a in arms if a.kind == "f2c_dead_key_rejection")
+    assert reject_arm.metadata["expect_returncode"] == 2
+    assert set(reject_arm.metadata["required_stderr_tokens"]) == {
+        "mucosal_adhesion",
+        "mucosal_retention",
+        "space_limited_growth",
+    }
+
+    # Manifest writer emits summary + 3 batch JSONs cleanly
+    summary = rsv.generate_aws_batch_manifest(tmp_path)
+    assert summary["total_arms"] == 248
+    assert summary["stage_counts"] == {"L1": 72, "L2": 64, "L2a": 64, "L3": 40, "L4": 8}
+    assert (tmp_path / "manifest.json").exists()
+    for batch_id in ("B1_L1_grid", "B2_L2_L2a", "B3_L3_L4"):
+        batch_path = tmp_path / f"manifest_{batch_id}.json"
+        assert batch_path.exists()
+        payload = json.loads(batch_path.read_text(encoding="utf-8"))
+        assert payload["arm_count"] == by_batch[batch_id]

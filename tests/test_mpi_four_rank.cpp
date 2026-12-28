@@ -156,6 +156,113 @@ void test_space_limited_growth_rank_boundary_ownership() {
   }
 }
 
+void test_projected_2d_and_mucosal_adhesion_four_ranks() {
+  require_mpi_ranks(4);
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+  SimulationConfig cfg = make_mpi_config(20262135, 0);
+  cfg.enabled_fixes = {"metabolism"};
+  cfg.chem_env.oxygen.enabled = false;
+  cfg.fixes.metabolism.iron_uptake_enabled = false;
+  cfg.fixes.metabolism.b12_uptake_enabled = false;
+  cfg.fixes.metabolism.eut_enabled = false;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  cfg.fixes.metabolism.uptake_limit = "none";
+  cfg.fixes.metabolism.delivery_far_field_radius = 0.0;
+  cfg.advection.radial_turnover = 0.0;
+  cfg.space_limited_growth.enabled = true;
+  cfg.space_limited_growth.mode = "projected_2d";
+  cfg.space_limited_growth.probe_radius_m = 8.0e-6;
+  cfg.space_limited_growth.arrest_areal_fraction = 0.045;
+  cfg.space_limited_growth.slab_height_m = 0.0;
+  cfg.mucosal_adhesion.enabled = true;
+  // Domain 100x100x50 um, binding zone 25 um => V_bind = 2.5e-13 m^3.
+  // site_density = 4.0e12 => N_sites = 1.0 (1 attached cell saturates all ranks).
+  cfg.mucosal_adhesion.site_density_per_m3 = 4.0e12;
+  cfg.mucosal_adhesion.k_on_per_s = 1.0;
+  cfg.mucosal_adhesion.k_off_per_s = 1.0e-12;
+  cfg.mucosal_adhesion.binding_zone_mode = "explicit_depth";
+  cfg.mucosal_adhesion.binding_zone_depth_m = 25.0e-6;
+  for (auto& chemical : cfg.chemicals) {
+    if (chemical.name == species::CARBON) {
+      chemical.initial_conc = 1.0e3;
+      chemical.boundary_conc = 1.0e3;
+      chemical.z_gradient_enabled = false;
+      chemical.diffusion_enabled = false;
+    }
+  }
+
+  Simulation sim;
+  sim.init(cfg);
+  // Two cells straddling the rank 0/1 boundary at x=25 um, separated in z by 20 um.
+  // Full-column projected_2d must see the cross-rank neighbor despite dz = 20 um.
+  // Cell 201 starts already attached on rank 0 -> global N_att = 1 == N_sites,
+  // so cell 202 on rank 1 sees f_free = 0 and must remain detached.
+  const Vec3 left_pos = {24.0e-6, 25.0e-6, 10.0e-6};
+  const Vec3 right_pos = {26.0e-6, 25.0e-6, 20.0e-6};
+  Real reference_biomass = 0.0;
+  Real reference_km_carbon = 0.0;
+  if (rank == sim.domain().owner_rank(left_pos)) {
+    Agent a = Agent::create_default(201, 1, left_pos, 5.0e-4);
+    a.flags.mucosal_attached = true;
+    sim.agents().push_back(a);
+    reference_biomass = a.biomass;
+    reference_km_carbon = a.km.km_carbon;
+  }
+  if (rank == sim.domain().owner_rank(right_pos)) {
+    Agent b = Agent::create_default(202, 1, right_pos, 5.0e-4);
+    b.flags.mucosal_attached = false;
+    sim.agents().push_back(b);
+    reference_biomass = b.biomass;
+    reference_km_carbon = b.km.km_carbon;
+  }
+  MPI_Allreduce(MPI_IN_PLACE, &reference_biomass, 1, MPI_DOUBLE, MPI_MAX,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &reference_km_carbon, 1, MPI_DOUBLE, MPI_MAX,
+                MPI_COMM_WORLD);
+
+  sim.step(60.0);
+
+  // Gather (tag, mu_realized, attached) across ranks
+  std::array<double, 6> local{-1.0, 0.0, 0.0, -1.0, 0.0, 0.0};
+  int slot = 0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.flags.is_ghost || slot >= 2) continue;
+    local[static_cast<size_t>(3 * slot)] = static_cast<double>(agent.identity.tag);
+    local[static_cast<size_t>(3 * slot + 1)] = agent.mu_realized;
+    local[static_cast<size_t>(3 * slot + 2)] = agent.flags.mucosal_attached ? 1.0 : 0.0;
+    ++slot;
+  }
+  std::vector<double> gathered(24, 0.0);
+  MPI_Allgather(local.data(), 6, MPI_DOUBLE, gathered.data(), 6, MPI_DOUBLE,
+                MPI_COMM_WORLD);
+
+  const Real probe = cfg.space_limited_growth.probe_radius_m;
+  const Real occupied =
+      space_limited_growth::projected_cell_area(reference_biomass)
+      / (PI * probe * probe);
+  const Real expected_factor = space_limited_growth::free_volume_factor(
+      occupied, cfg.space_limited_growth.arrest_areal_fraction);
+  const Real monod = 1.0e3 / (reference_km_carbon + 1.0e3);
+  int found = 0;
+  for (size_t i = 0; i < gathered.size(); i += 3) {
+    const double tag = gathered[i];
+    if (tag != 201.0 && tag != 202.0) continue;
+    ++found;
+    const Real inferred_factor = gathered[i + 1] / (5.0e-4 * monod);
+    assert(std::abs(inferred_factor - expected_factor) < 2.0e-12);
+    if (tag == 201.0) assert(gathered[i + 2] == 1.0);
+    if (tag == 202.0) assert(gathered[i + 2] == 0.0);
+  }
+  assert(found == 2);
+
+  if (rank == 0) {
+    std::cout << "  test_projected_2d_and_mucosal_adhesion_four_ranks: PASSED\n";
+  }
+}
+
 void test_reaction_sum_four_ranks() {
   require_mpi_ranks(4);
 
@@ -553,6 +660,7 @@ int main(int argc, char** argv) {
 
   test_four_rank_slab_decomposition();
   test_space_limited_growth_rank_boundary_ownership();
+  test_projected_2d_and_mucosal_adhesion_four_ranks();
   test_reaction_sum_four_ranks();
   test_bulk_chemostat_seed_uses_global_owned_mean();
   test_flux_delivery_four_ranks();

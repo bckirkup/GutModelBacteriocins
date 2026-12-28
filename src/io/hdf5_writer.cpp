@@ -1073,23 +1073,34 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
 
   double local_fermentation_sum = 0.0;
   Int local_fermentation_count = 0;
+  Int local_attached_count = 0;
   for (const Agent& agent : sim.agents()) {
     if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
     local_fermentation_sum += agent.realized_fermentation_fraction;
     ++local_fermentation_count;
+    if (agent.flags.mucosal_attached) ++local_attached_count;
   }
   double global_fermentation_sum = local_fermentation_sum;
   Int global_fermentation_count = local_fermentation_count;
+  Int global_attached_count = local_attached_count;
 #ifdef GUTIBM_MPI
   if (mpi_is_active()) {
     MPI_Allreduce(&local_fermentation_sum, &global_fermentation_sum, 1,
                   MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     MPI_Allreduce(&local_fermentation_count, &global_fermentation_count, 1,
                   MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+    if (sim.config().mucosal_adhesion.enabled) {
+      MPI_Allreduce(&local_attached_count, &global_attached_count, 1,
+                    MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+    }
   }
 #endif
   const double mean_fermentation = global_fermentation_count > 0
       ? global_fermentation_sum / global_fermentation_count : 0.0;
+  const double attached_fraction = global_fermentation_count > 0
+      ? static_cast<double>(global_attached_count)
+          / static_cast<double>(global_fermentation_count)
+      : 0.0;
 
   if (io_rank(cfg_) == 0 && file_id_ >= 0) {
   auto fid = static_cast<hid_t>(file_id_);
@@ -1112,6 +1123,10 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   write_scalar_dataset(fid, group + "/num_agents", H5T_NATIVE_INT32, &n_total);
   write_scalar_dataset(fid, group + "/mean_realized_fermentation_fraction",
                        H5T_NATIVE_DOUBLE, &mean_fermentation);
+  if (sim.config().mucosal_adhesion.enabled) {
+    write_scalar_dataset(fid, group + "/attached_fraction",
+                         H5T_NATIVE_DOUBLE, &attached_fraction);
+  }
   ensure_group(fid, group + "/stocks", cfg_);
   const int32_t bacteriostatic_live = stocks.bacteriostatic_live;
   const int32_t washout_trapped_live = stocks.washout_trapped_live;
@@ -1730,6 +1745,9 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
   std::vector<int32_t> has_prophage_immunity(static_cast<size_t>(n));
   std::vector<int32_t> has_inducible_prophage(static_cast<size_t>(n));
   std::vector<int32_t> prophage_induced(static_cast<size_t>(n));
+  const bool write_mucosal_attached = sim.config().mucosal_adhesion.enabled;
+  std::vector<int32_t> mucosal_attached(
+      write_mucosal_attached ? static_cast<size_t>(n) : 0);
   std::vector<int32_t> n_bi(static_cast<size_t>(n));
   std::vector<double> radius(static_cast<size_t>(n));
   std::vector<double> mass(static_cast<size_t>(n));
@@ -1777,6 +1795,9 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
     has_prophage_immunity[idx] = a.flags.has_prophage_immunity ? 1 : 0;
     has_inducible_prophage[idx] = a.flags.has_inducible_prophage ? 1 : 0;
     prophage_induced[idx] = a.flags.prophage_induced ? 1 : 0;
+    if (write_mucosal_attached) {
+      mucosal_attached[idx] = a.flags.mucosal_attached ? 1 : 0;
+    }
     n_bi[idx] = static_cast<int32_t>(a.genome.bi_loci.size());
     radius[idx] = a.radius;
     mass[idx] = a.mass;
@@ -1843,6 +1864,11 @@ void HDF5Writer::write_agents_layer(const Simulation& sim,
   write_dataset_1d(fid, group + "/prophage_induced",
                    H5T_NATIVE_INT32, prophage_induced.data(),
                    local_n, cfg_);
+  if (write_mucosal_attached) {
+    write_dataset_1d(fid, group + "/mucosal_attached",
+                     H5T_NATIVE_INT32, mucosal_attached.data(),
+                     local_n, cfg_);
+  }
   write_dataset_1d(fid, group + "/n_bi_loci", H5T_NATIVE_INT32, n_bi.data(), local_n, cfg_);
   write_dataset_1d(fid, group + "/radius", H5T_NATIVE_DOUBLE, radius.data(), local_n, cfg_);
   write_dataset_1d(fid, group + "/mass", H5T_NATIVE_DOUBLE, mass.data(), local_n, cfg_);

@@ -66,6 +66,43 @@ Real occupied_volume_fraction(
   return occupied / accessible;
 }
 
+Real projected_cell_area(Real biomass) {
+  if (biomass <= 0.0) return 0.0;
+  const Real volume = biomass / CELL_DENSITY_DEFAULT;
+  const Real radius = std::cbrt(3.0 * volume / (4.0 * PI));
+  return PI * radius * radius;
+}
+
+Real projected_areal_occupancy_fraction(
+    const Agent& focal, const AgentPool& agents, const SpatialHash& hash,
+    const Domain& domain, Real probe_radius, Real slab_height_m,
+    const std::vector<Real>* biomass_snapshot) {
+  if (probe_radius <= 0.0) return 0.0;
+  const Real probe_area = PI * probe_radius * probe_radius;
+  const auto candidates = hash.query_cylinder_periodic_xy(
+      focal.x, probe_radius, slab_height_m, domain.config().periodic[0],
+      domain.config().periodic[1]);
+  const Real r2 = probe_radius * probe_radius;
+  Real occupied_area = 0.0;
+  std::unordered_set<TagID> seen;
+  seen.insert(focal.identity.tag);
+  for (const Int idx : candidates) {
+    if (idx < 0 || idx >= agents.size()) continue;
+    const Agent& other = agents[idx];
+    if (!seen.insert(other.identity.tag).second) continue;
+    const Vec3 delta = domain.min_image_delta(focal.x, other.x);
+    if (delta[0] * delta[0] + delta[1] * delta[1] > r2) continue;
+    if (slab_height_m > 0.0 && std::abs(delta[2]) > slab_height_m) continue;
+    const Real biomass = (
+        biomass_snapshot != nullptr
+        && idx < static_cast<Int>(biomass_snapshot->size()))
+        ? (*biomass_snapshot)[static_cast<size_t>(idx)]
+        : other.biomass;
+    occupied_area += projected_cell_area(biomass);
+  }
+  return occupied_area / probe_area;
+}
+
 Real free_volume_factor(Real occupied_fraction,
                         Real arrest_volume_fraction) {
   if (arrest_volume_fraction <= 0.0) return 0.0;

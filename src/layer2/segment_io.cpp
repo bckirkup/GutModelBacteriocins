@@ -107,13 +107,54 @@ void write_layer1_mechanism_provenance_json(std::ofstream& out,
         << R"(, "depth_m": )"
         << json_real(cfg.mucosal_retention.depth_m) << '}';
   }
+  if (cfg.mucosal_adhesion.key_present || cfg.mucosal_adhesion.enabled) {
+    const Real effective_depth =
+        cfg.mucosal_adhesion.resolved_binding_zone_depth_m > 0.0
+            ? cfg.mucosal_adhesion.resolved_binding_zone_depth_m
+            : (cfg.mucosal_adhesion.binding_zone_mode == "explicit_depth"
+                   ? cfg.mucosal_adhesion.binding_zone_depth_m
+                   : (cfg.mucus_dualzone.enabled
+                          ? cfg.mucus_dualzone.inner_thickness_m
+                          : 0.0));
+    out << R"(, "mucosal_adhesion": {"enabled": )"
+        << (cfg.mucosal_adhesion.enabled ? "true" : "false")
+        << R"(, "site_density_per_m3": )"
+        << json_real(cfg.mucosal_adhesion.site_density_per_m3)
+        << R"(, "k_on_per_s": )"
+        << json_real(cfg.mucosal_adhesion.k_on_per_s)
+        << R"(, "k_off_per_s": )"
+        << json_real(cfg.mucosal_adhesion.k_off_per_s)
+        << R"(, "binding_zone_mode": ")"
+        << json_escape(cfg.mucosal_adhesion.binding_zone_mode)
+        << R"(", "binding_zone_depth_m": )"
+        << json_real(cfg.mucosal_adhesion.binding_zone_depth_m)
+        << R"(, "effective_binding_zone_depth_m": )"
+        << json_real(effective_depth) << '}';
+  }
   if (cfg.space_limited_growth.key_present || cfg.space_limited_growth.enabled) {
+    const auto& slg = cfg.space_limited_growth;
     out << R"(, "space_limited_growth": {"enabled": )"
-        << (cfg.space_limited_growth.enabled ? "true" : "false")
-        << R"(, "probe_radius_m": )"
-        << json_real(cfg.space_limited_growth.probe_radius_m)
+        << (slg.enabled ? "true" : "false");
+    const bool extended = slg.use_projected_2d() || !slg.mode.empty()
+        || slg.arrest_areal_fraction > 0.0 || slg.slab_height_m > 0.0;
+    if (extended) {
+      const std::string resolved_mode =
+          slg.mode.empty()
+              ? (slg.use_projected_2d() ? "projected_2d" : "volume_3d")
+              : slg.mode;
+      out << R"(, "mode": ")" << json_escape(resolved_mode) << '"';
+    }
+    out << R"(, "probe_radius_m": )"
+        << json_real(slg.probe_radius_m)
         << R"(, "arrest_volume_fraction": )"
-        << json_real(cfg.space_limited_growth.arrest_volume_fraction) << '}';
+        << json_real(slg.arrest_volume_fraction);
+    if (extended) {
+      out << R"(, "arrest_areal_fraction": )"
+          << json_real(slg.arrest_areal_fraction)
+          << R"(, "slab_height_m": )"
+          << json_real(slg.slab_height_m);
+    }
+    out << '}';
   }
 }
 

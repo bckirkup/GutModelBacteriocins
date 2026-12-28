@@ -261,15 +261,38 @@ std::vector<std::string> unexecuted_mechanism_params(
             "mucosal_retention.depth_m", out);
   }
   {
+    const auto& v = cfg.mucosal_adhesion;
+    const auto& d = def.mucosal_adhesion;
+    flag_if(v.key_present, "mucosal_adhesion", out);
+    flag_if(v.enabled != d.enabled,
+            "mucosal_adhesion.enabled", out);
+    flag_if(v.site_density_per_m3 != d.site_density_per_m3,
+            "mucosal_adhesion.site_density_per_m3", out);
+    flag_if(v.k_on_per_s != d.k_on_per_s,
+            "mucosal_adhesion.k_on_per_s", out);
+    flag_if(v.k_off_per_s != d.k_off_per_s,
+            "mucosal_adhesion.k_off_per_s", out);
+    flag_if(v.binding_zone_mode != d.binding_zone_mode,
+            "mucosal_adhesion.binding_zone_mode", out);
+    flag_if(v.binding_zone_depth_m != d.binding_zone_depth_m,
+            "mucosal_adhesion.binding_zone_depth_m", out);
+  }
+  {
     const auto& v = cfg.space_limited_growth;
     const auto& d = def.space_limited_growth;
     flag_if(v.key_present, "space_limited_growth", out);
     flag_if(v.enabled != d.enabled,
             "space_limited_growth.enabled", out);
+    flag_if(v.mode != d.mode,
+            "space_limited_growth.mode", out);
     flag_if(v.probe_radius_m != d.probe_radius_m,
             "space_limited_growth.probe_radius_m", out);
     flag_if(v.arrest_volume_fraction != d.arrest_volume_fraction,
             "space_limited_growth.arrest_volume_fraction", out);
+    flag_if(v.arrest_areal_fraction != d.arrest_areal_fraction,
+            "space_limited_growth.arrest_areal_fraction", out);
+    flag_if(v.slab_height_m != d.slab_height_m,
+            "space_limited_growth.slab_height_m", out);
   }
   {
     const auto& v = cfg.cell_bio.fur;

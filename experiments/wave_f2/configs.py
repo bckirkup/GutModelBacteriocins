@@ -348,10 +348,20 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "mucosal_retention.enabled",
         "mucosal_retention.inward_velocity_m_per_s",
         "mucosal_retention.depth_m",
+        "mucosal_adhesion",
+        "mucosal_adhesion.enabled",
+        "mucosal_adhesion.site_density_per_m3",
+        "mucosal_adhesion.k_on_per_s",
+        "mucosal_adhesion.k_off_per_s",
+        "mucosal_adhesion.binding_zone_mode",
+        "mucosal_adhesion.binding_zone_depth_m",
         "space_limited_growth",
         "space_limited_growth.enabled",
+        "space_limited_growth.mode",
         "space_limited_growth.probe_radius_m",
         "space_limited_growth.arrest_volume_fraction",
+        "space_limited_growth.arrest_areal_fraction",
+        "space_limited_growth.slab_height_m",
         "carbon.boundary_conc",
         "carbon.initial_conc",
         "mucus_dualzone.enabled",
@@ -486,10 +496,20 @@ F2C_DEAD_LAYER1_CONFIG_KEYS: frozenset[str] = frozenset(
         "mucosal_retention.enabled",
         "mucosal_retention.inward_velocity_m_per_s",
         "mucosal_retention.depth_m",
+        "mucosal_adhesion",
+        "mucosal_adhesion.enabled",
+        "mucosal_adhesion.site_density_per_m3",
+        "mucosal_adhesion.k_on_per_s",
+        "mucosal_adhesion.k_off_per_s",
+        "mucosal_adhesion.binding_zone_mode",
+        "mucosal_adhesion.binding_zone_depth_m",
         "space_limited_growth",
         "space_limited_growth.enabled",
+        "space_limited_growth.mode",
         "space_limited_growth.probe_radius_m",
         "space_limited_growth.arrest_volume_fraction",
+        "space_limited_growth.arrest_areal_fraction",
+        "space_limited_growth.slab_height_m",
     }
 )
 
@@ -559,12 +579,62 @@ def _layer1_mechanism_enabled(cfg: dict[str, Any], prefix: str, *, context: str)
 
 
 def validate_layer1_mechanism_pairing(cfg: dict[str, Any], *, context: str) -> None:
-    """Reject mixed production enablement of the paired Layer-1 mechanisms."""
+    """Reject mixed or mutually exclusive enablement of paired Layer-1 mechanisms."""
     retention_enabled = _layer1_mechanism_enabled(cfg, "mucosal_retention", context=context)
+    adhesion_enabled = _layer1_mechanism_enabled(cfg, "mucosal_adhesion", context=context)
     crowding_enabled = _layer1_mechanism_enabled(cfg, "space_limited_growth", context=context)
-    if retention_enabled != crowding_enabled:
+    if retention_enabled and adhesion_enabled:
         raise ValueError(
-            f"{context}: mucosal_retention and space_limited_growth must be enabled together"
+            f"{context}: mucosal_retention and mucosal_adhesion are mutually exclusive"
+        )
+    if (retention_enabled or adhesion_enabled) != crowding_enabled:
+        raise ValueError(
+            f"{context}: mucosal_retention/mucosal_adhesion and space_limited_growth "
+            "must be enabled together"
+        )
+
+
+def validate_successor_physics_config(cfg: dict[str, Any], *, context: str) -> None:
+    """Enforce the successor PatchTableV2 physics contract (mucosal_adhesion + projected_2d)."""
+    if _layer1_mechanism_enabled(cfg, "mucosal_retention", context=context) or any(
+        k == "mucosal_retention" or k.startswith("mucosal_retention.") for k in cfg
+    ):
+        raise ValueError(
+            f"{context}: successor physics forbids deprecated mucosal_retention keys"
+        )
+    if not _layer1_mechanism_enabled(cfg, "mucosal_adhesion", context=context):
+        raise ValueError(f"{context}: successor physics requires mucosal_adhesion.enabled=true")
+    if not _layer1_mechanism_enabled(cfg, "space_limited_growth", context=context):
+        raise ValueError(
+            f"{context}: successor physics requires space_limited_growth.enabled=true"
+        )
+    slg_nested = cfg.get("space_limited_growth")
+    mode = cfg.get("space_limited_growth.mode")
+    if mode is None and isinstance(slg_nested, dict):
+        mode = slg_nested.get("mode")
+    if mode != "projected_2d":
+        raise ValueError(
+            f"{context}: successor physics requires space_limited_growth.mode='projected_2d', "
+            f"got {mode!r}"
+        )
+    vol_frac = cfg.get("space_limited_growth.arrest_volume_fraction")
+    if vol_frac is None and isinstance(slg_nested, dict):
+        vol_frac = slg_nested.get("arrest_volume_fraction")
+    if vol_frac not in (None, 0, 0.0):
+        raise ValueError(
+            f"{context}: successor physics forbids non-zero arrest_volume_fraction ({vol_frac!r})"
+        )
+    areal_frac = cfg.get("space_limited_growth.arrest_areal_fraction")
+    if areal_frac is None and isinstance(slg_nested, dict):
+        areal_frac = slg_nested.get("arrest_areal_fraction")
+    if (
+        type(areal_frac) not in (int, float)
+        or not math.isfinite(float(areal_frac))
+        or not (0.0 < float(areal_frac) <= 0.9069)
+    ):
+        raise ValueError(
+            f"{context}: space_limited_growth.arrest_areal_fraction must be in (0, 0.9069], "
+            f"got {areal_frac!r}"
         )
 
 

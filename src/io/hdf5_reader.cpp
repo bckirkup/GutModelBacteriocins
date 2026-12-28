@@ -180,6 +180,7 @@ HDF5CheckpointAgents read_agents(hid_t file, const std::string& step) {
   read_opt_i32("has_prophage_immunity", out.has_prophage_immunity);
   read_opt_i32("has_inducible_prophage", out.has_inducible_prophage);
   read_opt_i32("prophage_induced", out.prophage_induced);
+  read_opt_i32("mucosal_attached", out.mucosal_attached);
   read_opt_double("pending_growth_chemistry_biomass",
                   out.pending_growth_chemistry_biomass);
   read_opt_double("receptor_expr", out.receptor_expr);
@@ -221,6 +222,7 @@ HDF5CheckpointAgents read_agents(hid_t file, const std::string& step) {
   check_opt_len(out.has_prophage_immunity.size(), n, "has_prophage_immunity");
   check_opt_len(out.has_inducible_prophage.size(), n, "has_inducible_prophage");
   check_opt_len(out.prophage_induced.size(), n, "prophage_induced");
+  check_opt_len(out.mucosal_attached.size(), n, "mucosal_attached");
   check_opt_len(out.mass.size(), n, "mass");
   check_opt_len(out.outer_radius.size(), n, "outer_radius");
   check_opt_len(out.age.size(), n, "age");

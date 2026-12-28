@@ -42,6 +42,7 @@ struct AgentFlags {
   bool has_prophage_immunity = false;
   bool has_inducible_prophage = false;
   bool prophage_induced = false;
+  bool mucosal_attached = false;
 };
 
 struct Agent {

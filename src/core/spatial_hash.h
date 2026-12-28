@@ -30,6 +30,14 @@ class SpatialHash {
   std::vector<Int> query_radius_periodic_xy(
       const Vec3& pos, Real radius, bool periodic_x, bool periodic_y) const;
 
+  // Candidate indices inside a periodic-XY cylinder around `pos` with lateral
+  // radius `radius` and vertical half-height `slab_height_m` (when
+  // `slab_height_m <= 0`, scans the full populated z column). Caller remains
+  // responsible for exact periodic-XY radius and z-slab filtering.
+  std::vector<Int> query_cylinder_periodic_xy(
+      const Vec3& pos, Real radius, Real slab_height_m,
+      bool periodic_x, bool periodic_y) const;
+
   // Return indices of agents in the same cell and 26 neighbors
   std::vector<Int> query_neighbors(const Vec3& pos) const;
 
@@ -60,6 +68,9 @@ class SpatialHash {
   Real cell_size_ = 10.0e-6;  // default 10 um
   Vec3 lo_{};
   Vec3 hi_{};
+  bool has_cells_ = false;
+  Int min_iz_ = 0;
+  Int max_iz_ = 0;
   std::unordered_map<CellKey, std::vector<Int>, CellKeyHash> cells_;
 };
 

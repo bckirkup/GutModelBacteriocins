@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "experiments/wave_f2/local_verification"))
 import exact_state_regression as exact
 from gut_ibm_tools.path_utils import write_json_file
 
-L0_COEFFICIENTS = {
+L0_LEGACY_COEFFICIENTS = {
     "mucosal_retention.enabled": True,
     "mucosal_retention.inward_velocity_m_per_s": 3.0e-8,
     "mucosal_retention.depth_m": 30.0e-6,
@@ -26,14 +26,36 @@ L0_COEFFICIENTS = {
     "space_limited_growth.arrest_volume_fraction": 0.25,
 }
 
+L0_SUCCESSOR_COEFFICIENTS = {
+    "mucosal_adhesion.enabled": True,
+    "mucosal_adhesion.site_density_per_m3": 1.35e13,
+    "mucosal_adhesion.k_on_per_s": 1.667e-3,
+    "mucosal_adhesion.k_off_per_s": 2.778e-5,
+    "mucosal_adhesion.binding_zone_mode": "inner_mucus",
+    "mucosal_adhesion.binding_zone_depth_m": 0.0,
+    "space_limited_growth.enabled": True,
+    "space_limited_growth.mode": "projected_2d",
+    "space_limited_growth.probe_radius_m": 8.0e-6,
+    "space_limited_growth.arrest_areal_fraction": 0.045,
+    "space_limited_growth.slab_height_m": 0.0,
+}
+
+# Preserve symbol name for backward compatibility with callers.
+L0_COEFFICIENTS = L0_SUCCESSOR_COEFFICIENTS
+
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     write_json_file(path, payload, indent=2, allow_external=True)
 
 
-def enabled_config() -> dict[str, Any]:
+def enabled_config(physics: str = "successor") -> dict[str, Any]:
     cfg = exact.fixture_f2a()
-    cfg.update(L0_COEFFICIENTS)
+    coeffs = (
+        L0_SUCCESSOR_COEFFICIENTS
+        if physics == "successor"
+        else L0_LEGACY_COEFFICIENTS
+    )
+    cfg.update(coeffs)
     return cfg
 
 
@@ -72,9 +94,20 @@ def main() -> int:
     parser.add_argument("--workdir", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--digest-tool", type=Path)
+    parser.add_argument(
+        "--physics",
+        choices=("successor", "legacy"),
+        default="successor",
+        help="Enabled Layer-1 mechanism set to test for repeat & restart determinism.",
+    )
     args = parser.parse_args()
 
-    cfg = enabled_config()
+    coeffs = (
+        L0_SUCCESSOR_COEFFICIENTS
+        if args.physics == "successor"
+        else L0_LEGACY_COEFFICIENTS
+    )
+    cfg = enabled_config(args.physics)
     root = args.workdir.resolve()
     digest_tool = args.digest_tool.resolve() if args.digest_tool else None
     continuous = exact.run_binary(
@@ -97,9 +130,10 @@ def main() -> int:
         restart_row,
     ]
     ledger = {
-        "schema": "wave_f2_pr636_l0_enabled_restart_v1",
+        "schema": "wave_f2_successor_l0_enabled_restart_v2",
+        "physics": args.physics,
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "coefficients": copy.deepcopy(L0_COEFFICIENTS),
+        "coefficients": copy.deepcopy(coeffs),
         "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps",
         "results": rows,
         "overall_pass": all(row["pass"] for row in rows),

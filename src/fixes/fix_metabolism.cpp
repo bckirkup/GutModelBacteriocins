@@ -2121,6 +2121,7 @@ void FixMetabolism::perform_divisions() {
     if (a.biomass >= cfg_.division_threshold * initial_mass) {
       // Create daughter cell
       Agent daughter = a;
+      daughter.flags.mucosal_attached = false;
       if (sim_.config().carbon_bulk_chemostat_mode) {
         // The parent's delivery oxygen request was deposited once before
         // division; the daughter cannot also claim a share of that request.
@@ -2334,11 +2335,21 @@ Real FixMetabolism::compute_non_carbon_growth_factor(
 
   if (g > 0.0 && sim_.config().space_limited_growth.enabled) {
     const auto& slg = sim_.config().space_limited_growth;
-    const Real occupied = space_limited_growth::occupied_volume_fraction(
-        agent, sim_.agents(), sim_.domain().spatial_hash(), sim_.domain(),
-        slg.probe_radius_m, &space_limited_biomass_snapshot_);
-    g *= space_limited_growth::free_volume_factor(
-        occupied, slg.arrest_volume_fraction);
+    if (slg.use_projected_2d()) {
+      const Real occupied =
+          space_limited_growth::projected_areal_occupancy_fraction(
+              agent, sim_.agents(), sim_.domain().spatial_hash(), sim_.domain(),
+              slg.probe_radius_m, slg.slab_height_m,
+              &space_limited_biomass_snapshot_);
+      g *= space_limited_growth::free_volume_factor(
+          occupied, slg.arrest_areal_fraction);
+    } else {
+      const Real occupied = space_limited_growth::occupied_volume_fraction(
+          agent, sim_.agents(), sim_.domain().spatial_hash(), sim_.domain(),
+          slg.probe_radius_m, &space_limited_biomass_snapshot_);
+      g *= space_limited_growth::free_volume_factor(
+          occupied, slg.arrest_volume_fraction);
+    }
   }
 
   return g;

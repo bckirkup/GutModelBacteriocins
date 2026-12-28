@@ -45,12 +45,47 @@ struct LegacyAgentMetabolismXferMirror {
   double km_carbon;
 };
 
+struct AgentMetabolismXferMirror {
+  LegacyAgentMetabolismXferMirror base;
+  double can_utilize_carbon2;
+};
+
+struct AgentLifecycleXferV3Mirror {
+  int32_t state;
+  double age;
+  double sos_timer;
+  double prophage_lysis_timer;
+  double death_time;
+  int32_t grid_cell;
+  int32_t in_crypt;
+  int32_t microcin_penalty_applied;
+  int32_t has_prophage_immunity;
+  int32_t has_inducible_prophage;
+  int32_t prophage_induced;
+};
+
+struct AgentLifecycleXferV4Mirror {
+  int32_t state;
+  double age;
+  double sos_timer;
+  double prophage_lysis_timer;
+  double death_time;
+  int32_t grid_cell;
+  int32_t in_crypt;
+  int32_t microcin_penalty_applied;
+  int32_t has_prophage_immunity;
+  int32_t has_inducible_prophage;
+  int32_t prophage_induced;
+  int32_t mucosal_attached;
+};
+
 }  // namespace
 
 void test_round_trip_preserves_state() {
   Agent a = Agent::create_default(42, 3, {10e-6, 20e-6, 30e-6}, 4e-4);
   a.flags.in_crypt = true;
   a.flags.microcin_penalty_applied = true;
+  a.flags.mucosal_attached = true;
   a.mu_realized = 1.2e-5;
   a.can_utilize_carbon2 = 0.75;
   a.respired_oxygen_rate = 2.5e-19;
@@ -78,6 +113,7 @@ void test_round_trip_preserves_state() {
   assert(b.identity.tag == a.identity.tag);
   assert(b.flags.in_crypt == true);
   assert(b.flags.microcin_penalty_applied == true);
+  assert(b.flags.mucosal_attached == true);
   assert(std::abs(b.mu_realized - a.mu_realized) < 1e-20);
   assert(std::abs(b.can_utilize_carbon2 - a.can_utilize_carbon2) < 1e-15);
   assert(std::abs(b.respired_oxygen_rate - a.respired_oxygen_rate) < 1e-30);
@@ -106,11 +142,38 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
   std::vector<char> buf;
   agent_transfer_serialize({a}, buf);
 
-  // PR-D3 renamed the record format because carbon2 inserted one double into
-  // the pre-existing V2 checkpoint/MPI layout. Reconstruct that V2 blob by
-  // restoring its marker and removing exactly the new carbon2 field.
+  // Reconstruct V3 blob (removing V4 mucosal_attached field + padding delta)
+  // and V2 blob (also removing carbon2).
+  constexpr size_t lifecycle_offset_v4 =
+      2 * sizeof(int32_t) + sizeof(AgentIdentityXferMirror)
+      + sizeof(AgentSpatialXferMirror) + sizeof(AgentMetabolismXferMirror);
+  constexpr size_t lifecycle_extra =
+      sizeof(AgentLifecycleXferV4Mirror) - sizeof(AgentLifecycleXferV3Mirror);
+
+  {
+    std::vector<char> v3_buf = buf;
+    const int32_t v3_magic = -3;
+    std::memcpy(v3_buf.data(), &v3_magic, sizeof(v3_magic));
+    const size_t erase_pos =
+        lifecycle_offset_v4 + sizeof(AgentLifecycleXferV3Mirror);
+    v3_buf.erase(v3_buf.begin() + static_cast<std::ptrdiff_t>(erase_pos),
+                 v3_buf.begin() + static_cast<std::ptrdiff_t>(
+                     erase_pos + lifecycle_extra));
+    const std::vector<Agent> out_v3 = agent_transfer_deserialize(v3_buf);
+    assert(out_v3.size() == 1);
+    assert(out_v3[0].identity.tag == a.identity.tag);
+    assert(std::abs(out_v3[0].can_utilize_carbon2 - 0.75) < 1e-15);
+    assert(!out_v3[0].flags.mucosal_attached);
+    assert(out_v3[0].genome.bi_loci.size() == 1);
+  }
+
   const int32_t v2_magic = -2;
   std::memcpy(buf.data(), &v2_magic, sizeof(v2_magic));
+  const size_t erase_v4_pos =
+      lifecycle_offset_v4 + sizeof(AgentLifecycleXferV3Mirror);
+  buf.erase(buf.begin() + static_cast<std::ptrdiff_t>(erase_v4_pos),
+            buf.begin() + static_cast<std::ptrdiff_t>(
+                erase_v4_pos + lifecycle_extra));
   constexpr size_t carbon2_offset =
       2 * sizeof(int32_t) + sizeof(AgentIdentityXferMirror)
       + sizeof(AgentSpatialXferMirror)
@@ -125,6 +188,7 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
   assert(b.identity.tag == a.identity.tag);
   assert(std::abs(b.mu_realized - a.mu_realized) < 1e-20);
   assert(b.can_utilize_carbon2 == 0.0);
+  assert(!b.flags.mucosal_attached);
   assert(b.flags.has_prophage_immunity);
   assert(b.flags.has_inducible_prophage);
   assert(b.flags.prophage_induced);
