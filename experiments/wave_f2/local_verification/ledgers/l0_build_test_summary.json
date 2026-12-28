@@ -114,11 +114,17 @@
       "deselected": 4,
       "duration_s": 3129.96,
       "log": "/tmp/pytest-nonintegration-full.log",
-      "completed_before": "582e7dcd verification-harness-only commits; no subsequent production or python package edits"
+      "completed_before": "582e7dcd verification-harness-only commits; no subsequent production or python package edits",
+      "note": "The run completed before later verification-harness/provenance-only commits; those commits did not edit production C++ or python/gut_ibm_tools package code. Import formatting was subsequently validated by the final ruff run."
     },
     "enabled_restart": {
       "pass": true,
       "ledger": "/home/ubuntu/verification/layer1/l0_enabled_restart_ledger_openmpi.json"
+    },
+    "python_ruff": {
+      "pass": true,
+      "command_scope": "python/gut_ibm_tools python/tests experiments/wave_f2/local_verification experiments/wave_f2/configs.py experiments/wave_f2/evaluators.py",
+      "log": "/tmp/ruff-final2.log"
     }
   },
   "warning_assessment": {
