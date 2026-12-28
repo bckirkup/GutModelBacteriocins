@@ -1098,8 +1098,12 @@ def validate_layer2_execution_metadata(
         _repository, digest = parse_canonical_ecr_image(image)
         if metadata.get("image_digest") != digest:
             failures.append(f"execution metadata image_digest={metadata.get('image_digest')!r} != {digest!r}")
-        if metadata.get("base_image") != ARCHIVAL_IMAGE:
-            failures.append(f"execution metadata base_image={metadata.get('base_image')!r} != archival base")
+        try:
+            parse_canonical_ecr_image(str(metadata.get("base_image") or ""))
+        except (TypeError, ValueError):
+            failures.append(
+                f"execution metadata base_image={metadata.get('base_image')!r} is not a digest-only ECR image"
+            )
     expected_patch = sub_record.get("patch_table_v2")
     actual_patch = metadata.get("patch_table_v2")
     if expected_patch is None:

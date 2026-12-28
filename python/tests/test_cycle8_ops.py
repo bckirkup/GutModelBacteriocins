@@ -30,6 +30,7 @@ from cycle8_ops.batch_ops import (
     sha256_text,
     strict_json,
     submit_sub_wave,
+    validate_layer2_execution_metadata,
     validate_launch_record_overwrite,
     validate_manifest_shape,
     validate_patch_table_bytes,
@@ -726,6 +727,25 @@ def test_layer2_collection_downloads_and_hash_verifies_contract_classes(
     assert record["layer2_artifact_count"] == len(artifacts) + 3
     assert record["execution_metadata"]["batch_job_id"] == "parent:0"
     assert len(record["layer2_artifacts"]) == len(artifacts) + 3
+
+
+def test_layer2_execution_metadata_accepts_newer_digest_only_solver_base(tmp_path):
+    fake, sub_record, _manifest, _manifest_bytes = _layer2_collection_fixture(
+        tmp_path, "F2c_b4_v2_paired", ["timeseries.csv"], patch=True
+    )
+    metadata_row = next(
+        row for row in _manifest["execution_artifacts"] if row["name"] == "execution_metadata.json"
+    )
+    key = tuple(metadata_row["uri"].removeprefix("s3://").split("/", 1))
+    metadata = json.loads(fake.objects[key].decode())
+    metadata["base_image"] = (
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:" + "c" * 64
+    )
+    failures = validate_layer2_execution_metadata(metadata, sub_record, 0, "parent:0", "1")
+    assert not any("base_image" in failure for failure in failures)
+    metadata["base_image"] = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:latest"
+    failures = validate_layer2_execution_metadata(metadata, sub_record, 0, "parent:0", "1")
+    assert any("base_image" in failure for failure in failures)
 
 
 def test_layer2_collection_fails_closed_wrong_job_hash_and_missing_manifest(tmp_path):
