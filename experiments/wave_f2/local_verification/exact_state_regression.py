@@ -1238,6 +1238,18 @@ def main() -> int:
     if missing:
         raise SystemExit(f"missing required arguments for execution: {missing}")
     reference_table = validate_input_path(args.reference_table)
+    # Validate CLI-supplied executables once at the argument boundary, matching
+    # the scan harness contract: downstream call sites receive only trusted,
+    # rebuilt absolute paths.
+    baseline_binary = validate_input_path(args.baseline_binary)
+    candidate_binary = validate_input_path(args.candidate_binary)
+    baseline_digest_tool = (
+        validate_input_path(args.baseline_digest_tool) if args.baseline_digest_tool else None
+    )
+    candidate_digest_tool = (
+        validate_input_path(args.candidate_digest_tool) if args.candidate_digest_tool else None
+    )
+    workdir = args.workdir.resolve()
     f2a_cfg = fixture_f2a()
     fixtures = {
         "f1a_col01_cpu": (fixture_f1a(), True, 1),
@@ -1255,15 +1267,11 @@ def main() -> int:
         raise SystemExit(f"unknown fixtures: {sorted(unknown)}")
 
     provenance = regression_provenance(
-        baseline_binary=args.baseline_binary.resolve(),
-        candidate_binary=args.candidate_binary.resolve(),
+        baseline_binary=baseline_binary,
+        candidate_binary=candidate_binary,
         archival_image=args.archival_image,
-        baseline_digest_tool=(
-            args.baseline_digest_tool.resolve() if args.baseline_digest_tool else None
-        ),
-        candidate_digest_tool=(
-            args.candidate_digest_tool.resolve() if args.candidate_digest_tool else None
-        ),
+        baseline_digest_tool=baseline_digest_tool,
+        candidate_digest_tool=candidate_digest_tool,
     )
     all_results: list[dict[str, Any]] = []
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -1274,9 +1282,9 @@ def main() -> int:
         all_results.extend(run_fixture(
             name,
             cfg,
-            baseline_binary=args.baseline_binary.resolve(),
-            candidate_binary=args.candidate_binary.resolve(),
-            workdir=args.workdir.resolve(),
+            baseline_binary=baseline_binary,
+            candidate_binary=candidate_binary,
+            workdir=workdir,
             np=fixture_np if args.mpi_np == 1 else args.mpi_np,
             restart_split=restart_split,
             run_workers=args.run_workers,
@@ -1284,12 +1292,8 @@ def main() -> int:
                 None if args.archival_image.lower() == "none"
                 else args.archival_image
             ),
-            baseline_digest_tool=(
-                args.baseline_digest_tool.resolve() if args.baseline_digest_tool else None
-            ),
-            candidate_digest_tool=(
-                args.candidate_digest_tool.resolve() if args.candidate_digest_tool else None
-            ),
+            baseline_digest_tool=baseline_digest_tool,
+            candidate_digest_tool=candidate_digest_tool,
         ))
         write_json(args.ledger, ledger_document(
             all_results,
