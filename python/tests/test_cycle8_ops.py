@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from botocore.exceptions import ClientError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -581,6 +582,66 @@ def test_submit_command_records_expected_binary_sha256(monkeypatch, tmp_path, ca
     capsys.readouterr()
     record = json.loads(record_path.read_text(encoding="utf-8"))
     assert record["sub_waves"][0]["expected_binary_sha256"] == "c" * 64
+
+
+def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env():
+    class RepairS3:
+        def head_object(self, Bucket, Key):
+            if Key.endswith("/input.json"):
+                return {"ContentLength": 1}
+            raise ClientError({"Error": {"Code": "404"}}, "HeadObject")
+
+    launch = {"execution_sha": EXECUTION_SHA, "launch_id": "launch"}
+    sub_record = {
+        "sub_wave": "F2c_b4_v2_paired",
+        "artifact_contract": "gutibm_layer2_artifact_manifest.v1",
+        "input_prefix": "s3://inputs/prefix",
+        "job_definition": "gutibm-layer2-wrapper:1",
+        "wrapper_image": WRAPPER_IMAGE,
+        "execution_sha": EXECUTION_SHA,
+        "patch_table_v2": {
+            "source_uri": "s3://inputs/locked_patch_table.json",
+            "sha256": PATCH_TABLE_SHA256,
+        },
+        "arm_ids": ["arm0"],
+    }
+    batch = _FakeBatch()
+    repair = submit_repair(
+        batch,
+        RepairS3(),
+        launch=launch,
+        sub_record=sub_record,
+        index=0,
+        repair_iteration=1,
+        spec=wave_spec("f2"),
+        job_definition="gutibm-layer2-wrapper:1",
+        retry_attempts=None,
+        dry_run=False,
+    )
+    assert repair["wrapper_image"] == WRAPPER_IMAGE
+    env = {
+        item["name"]: item["value"]
+        for item in batch.submit_kwargs["containerOverrides"]["environment"]
+    }
+    assert env["GUTIBM_IMAGE_DIGEST"] == "sha256:" + "b" * 64
+    assert env["GUTIBM_EXECUTION_SHA"] == EXECUTION_SHA
+    assert env["PATCH_TABLE_V2_S3_URI"] == "s3://inputs/locked_patch_table.json"
+    assert env["PATCH_TABLE_V2_SHA256"] == PATCH_TABLE_SHA256
+    assert env["MPI_RANKS"] == "1"
+
+    with pytest.raises(ValueError, match="job definition"):
+        submit_repair(
+            batch,
+            RepairS3(),
+            launch=launch,
+            sub_record=sub_record,
+            index=0,
+            repair_iteration=1,
+            spec=wave_spec("f2"),
+            job_definition="gutibm-layer2-wrapper:2",
+            retry_attempts=None,
+            dry_run=True,
+        )
 
 
 def _sha(data: bytes) -> str:

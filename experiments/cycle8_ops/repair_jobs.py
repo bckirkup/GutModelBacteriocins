@@ -31,9 +31,10 @@ from cycle8_ops.batch_ops import (
     strict_json,
     validate_job_definition,
     validate_queue,
+    validate_wrapper_image,
     wave_spec,
 )
-from gut_ibm_tools.ecr_guard import verify_archival_ecr_image
+from gut_ibm_tools.ecr_guard import parse_canonical_ecr_image, verify_archival_ecr_image
 from gut_ibm_tools.path_utils import validate_path_syntax, write_text_file
 from wave_f1.submit_cpu_spot import sanitize_job_fragment
 
@@ -44,7 +45,7 @@ def utc_now() -> str:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--wave", choices=("f2", "f4"), required=True)
+    parser.add_argument("--wave", choices=("f2", "f3", "f4"), required=True)
     parser.add_argument("--launch-record", required=True)
     parser.add_argument("--repair-record", required=True)
     parser.add_argument("--sub-wave", required=True)
@@ -96,8 +97,10 @@ def repair_environment(
     input_uri: str,
     output_uri: str,
     job_definition: str,
+    *,
+    extra_environment: list[dict[str, str]] | None = None,
 ) -> list[dict[str, str]]:
-    return [
+    environment = [
         {"name": "INPUT_S3_URI", "value": input_uri},
         {"name": "OUTPUT_S3_URI", "value": output_uri},
         {"name": "MPI_RANKS", "value": str(spec["mpi_ranks"])},
@@ -106,6 +109,40 @@ def repair_environment(
         {"name": "BATCH_JOB_QUEUE", "value": str(spec["queue"])},
         {"name": "BATCH_JOB_DEFINITION", "value": job_definition},
     ]
+    environment.extend(extra_environment or [])
+    return environment
+
+
+def layer2_repair_contract(
+    launch: dict[str, Any], sub_record: dict[str, Any], job_definition: str
+) -> tuple[str | None, list[dict[str, str]]]:
+    if sub_record.get("artifact_contract") != "gutibm_layer2_artifact_manifest.v1":
+        return None, []
+    image = validate_wrapper_image(sub_record.get("wrapper_image"), job_definition)
+    original_job_definition = str(sub_record.get("job_definition") or "")
+    if job_definition != original_job_definition:
+        raise ValueError(
+            f"Layer-2/3 repair job definition {job_definition} != original {original_job_definition}"
+        )
+    _repository, image_digest = parse_canonical_ecr_image(image)
+    environment = [
+        {"name": "GUTIBM_IMAGE_DIGEST", "value": image_digest},
+        {
+            "name": "GUTIBM_EXECUTION_SHA",
+            "value": str(sub_record.get("execution_sha") or launch.get("execution_sha")),
+        },
+    ]
+    patch = sub_record.get("patch_table_v2")
+    if patch is not None:
+        if not isinstance(patch, dict) or not patch.get("source_uri") or not patch.get("sha256"):
+            raise ValueError("Layer-2/3 repair launch record has incomplete PatchTableV2 provenance")
+        environment.extend(
+            [
+                {"name": "PATCH_TABLE_V2_S3_URI", "value": str(patch["source_uri"])},
+                {"name": "PATCH_TABLE_V2_SHA256", "value": str(patch["sha256"])},
+            ]
+        )
+    return image, environment
 
 
 def submit_repair(
@@ -136,6 +173,7 @@ def submit_repair(
     # earlier attempts of the same Batch job. A standalone repair job cannot merge
     # a checkpointed suffix into a step-0 trajectory, so repairs always restart
     # cleanly from step 0 rather than publishing a scientifically invalid suffix.
+    wrapper_image, extra_environment = layer2_repair_contract(launch, sub_record, job_definition)
     job_name = (
         f"{spec['prefix']}-repair-{sanitize_job_fragment(sub_wave)}-i{index}-"
         f"r{repair_iteration}-{sanitize_job_fragment(str(launch.get('launch_id')))}"
@@ -157,6 +195,9 @@ def submit_repair(
         "checkpoint_policy": "disabled_restart_from_step0_cross_job_checkpoint_merge_unsupported",
         "retry_attempts": retry_attempts,
     }
+    if wrapper_image is not None:
+        record["artifact_contract"] = "gutibm_layer2_artifact_manifest.v1"
+        record["wrapper_image"] = wrapper_image
     if dry_run:
         record["submitted"] = False
         record["dry_run"] = True
@@ -166,7 +207,9 @@ def submit_repair(
         "jobQueue": spec["queue"],
         "jobDefinition": job_definition,
         "containerOverrides": {
-            "environment": repair_environment(spec, input_uri, output_uri, job_definition)
+            "environment": repair_environment(
+                spec, input_uri, output_uri, job_definition, extra_environment=extra_environment
+            )
         },
     }
     if retry_attempts is not None:
@@ -198,7 +241,8 @@ def validate_repair_request(args: argparse.Namespace, launch: dict[str, Any]) ->
             raise ValueError(f"{args.sub_wave}: index {index} outside array bounds")
     if args.retry_attempts is not None and args.retry_attempts < 1:
         raise ValueError("--retry-attempts must be >= 1")
-    return spec | {"sub_record": sub_record}
+    wrapper_image, _environment = layer2_repair_contract(launch, sub_record, getattr(args, "job_definition", None))
+    return spec | {"sub_record": sub_record, "repair_image": wrapper_image or ARCHIVAL_IMAGE}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -212,9 +256,10 @@ def main(argv: list[str] | None = None) -> int:
     batch = s3 = None
     if not args.no_aws_validation:
         batch, s3, _ecr_client = clients()
-        verify_archival_ecr_image(_ecr_client, ARCHIVAL_IMAGE)
+        repair_image = str(context.get("repair_image") or ARCHIVAL_IMAGE)
+        verify_archival_ecr_image(_ecr_client, repair_image)
         validate_queue(batch, args.wave)
-        validate_job_definition(batch, args.wave, args.job_definition, ARCHIVAL_IMAGE)
+        validate_job_definition(batch, args.wave, args.job_definition, repair_image)
     repair_path = Path(args.repair_record)
     repair_record = load_repair_record(repair_path, launch, args.job_definition)
     submitted = []
