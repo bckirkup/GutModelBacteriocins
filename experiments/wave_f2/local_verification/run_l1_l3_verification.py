@@ -870,8 +870,10 @@ def main() -> int:
     # Canonicalize CLI paths up front: the simulator runs with cwd=workdir, so
     # relative config/binary paths would otherwise resolve one directory too
     # deep, and unvalidated CLI paths must not reach filesystem operations.
+    # The ledger is deliberately NOT resolve()d: write_json_file's overwrite
+    # guard must see the operator-supplied path itself so a symlinked ledger
+    # in a shared directory is refused rather than silently followed.
     args.workdir = args.workdir.resolve()
-    args.ledger = args.ledger.resolve()
     args.binary = validate_input_path(args.binary)
 
     rows: list[dict[str, Any]] = []
