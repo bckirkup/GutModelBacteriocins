@@ -83,9 +83,18 @@ MECHANISM_FALSE_KEYS = {
     "mucosal_retention.enabled": False,
     "mucosal_retention.inward_velocity_m_per_s": 0.0,
     "mucosal_retention.depth_m": 0.0,
+    "mucosal_adhesion.enabled": False,
+    "mucosal_adhesion.site_density_per_m3": 0.0,
+    "mucosal_adhesion.k_on_per_s": 0.0,
+    "mucosal_adhesion.k_off_per_s": 0.0,
+    "mucosal_adhesion.binding_zone_mode": "inner_mucus",
+    "mucosal_adhesion.binding_zone_depth_m": 0.0,
     "space_limited_growth.enabled": False,
+    "space_limited_growth.mode": "projected_2d",
     "space_limited_growth.probe_radius_m": 0.0,
     "space_limited_growth.arrest_volume_fraction": 0.0,
+    "space_limited_growth.arrest_areal_fraction": 0.0,
+    "space_limited_growth.slab_height_m": 0.0,
 }
 
 
@@ -668,7 +677,7 @@ def canonical_hdf5_differences(left: Path, right: Path) -> dict[str, Any]:
 def wave_f1_f4_zero_key_scan() -> dict[str, Any]:
     scanned = 0
     hits = []
-    needles = ("mucosal_retention", "space_limited_growth")
+    needles = ("mucosal_retention", "mucosal_adhesion", "space_limited_growth")
     for root_name in ("wave_f1", "wave_f4"):
         root = REPO_ROOT / "experiments" / root_name
         if not root.exists():
@@ -808,6 +817,7 @@ def run_fixture(
         rejected = (
             cand_false.get("returncode") != 0
             and "mucosal_retention" in stderr
+            and "mucosal_adhesion" in stderr
             and "space_limited_growth" in stderr
         )
         results.append({

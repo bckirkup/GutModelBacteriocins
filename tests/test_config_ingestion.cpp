@@ -201,6 +201,51 @@ std::vector<Probe> build_probes() {
                   return c.space_limited_growth.arrest_volume_fraction;
                 },
                 0.25));
+  v.push_back(S("space_limited_growth.mode",
+                [](const SimulationConfig& c) {
+                  return c.space_limited_growth.mode;
+                },
+                "projected_2d"));
+  v.push_back(R("space_limited_growth.arrest_areal_fraction",
+                [](const SimulationConfig& c) {
+                  return c.space_limited_growth.arrest_areal_fraction;
+                },
+                0.045));
+  v.push_back(R("space_limited_growth.slab_height_m",
+                [](const SimulationConfig& c) {
+                  return c.space_limited_growth.slab_height_m;
+                },
+                20.0e-6));
+  v.push_back(B("mucosal_adhesion.enabled",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.enabled;
+                },
+                false));
+  v.push_back(R("mucosal_adhesion.site_density_per_m3",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.site_density_per_m3;
+                },
+                1.35e13));
+  v.push_back(R("mucosal_adhesion.k_on_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.k_on_per_s;
+                },
+                1.667e-3));
+  v.push_back(R("mucosal_adhesion.k_off_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.k_off_per_s;
+                },
+                2.778e-5));
+  v.push_back(S("mucosal_adhesion.binding_zone_mode",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.binding_zone_mode;
+                },
+                "explicit_depth"));
+  v.push_back(R("mucosal_adhesion.binding_zone_depth_m",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_adhesion.binding_zone_depth_m;
+                },
+                40.0e-6));
 
   // ── Immigration ─────────────────────────────────────────────────────────
   v.push_back(B("immigration.enabled", [](const SimulationConfig& c) { return c.immigration.enabled; }));
@@ -1306,7 +1351,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "exogenous_conc", "culture",
       "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
-      "mucosal_retention", "space_limited_growth",
+      "mucosal_retention", "mucosal_adhesion", "space_limited_growth",
       "layer2", "layer3", "audit", "pulses",
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",

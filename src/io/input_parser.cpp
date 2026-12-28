@@ -422,6 +422,195 @@ void apply_species_subset(SimulationConfig& cfg) {
 
 }  // namespace
 
+namespace {
+
+void validate_mucosal_adhesion_config(SimulationConfig& cfg) {
+  auto& adhesion = cfg.mucosal_adhesion;
+  if (!std::isfinite(adhesion.site_density_per_m3)
+      || adhesion.site_density_per_m3 < 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.site_density_per_m3 must be finite and non-negative");
+  }
+  if (!std::isfinite(adhesion.k_on_per_s) || adhesion.k_on_per_s < 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.k_on_per_s must be finite and non-negative");
+  }
+  if (!std::isfinite(adhesion.k_off_per_s) || adhesion.k_off_per_s < 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.k_off_per_s must be finite and non-negative");
+  }
+  if (!std::isfinite(adhesion.binding_zone_depth_m)
+      || adhesion.binding_zone_depth_m < 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.binding_zone_depth_m must be finite and non-negative");
+  }
+  if (adhesion.binding_zone_mode != "inner_mucus"
+      && adhesion.binding_zone_mode != "explicit_depth") {
+    throw ConfigError(
+        "mucosal_adhesion.binding_zone_mode must be 'inner_mucus' or 'explicit_depth'");
+  }
+  const Real prior_resolved_depth = adhesion.resolved_binding_zone_depth_m;
+  adhesion.resolved_binding_zone_depth_m = 0.0;
+  if (!adhesion.enabled) return;
+
+  if (adhesion.site_density_per_m3 <= 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.site_density_per_m3 must be positive when enabled");
+  }
+  if (adhesion.k_on_per_s <= 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.k_on_per_s must be positive when enabled");
+  }
+  if (adhesion.k_off_per_s <= 0.0) {
+    throw ConfigError(
+        "mucosal_adhesion.k_off_per_s must be positive when enabled");
+  }
+  const Real z_extent = cfg.layer2.enabled
+      ? cfg.layer2.patch_depth_m
+      : (cfg.domain.hi[2] - cfg.domain.lo[2]);
+  if (adhesion.binding_zone_mode == "explicit_depth") {
+    if (adhesion.binding_zone_depth_m <= 0.0
+        || adhesion.binding_zone_depth_m > z_extent) {
+      throw ConfigError(
+          "mucosal_adhesion.binding_zone_depth_m must be in (0, z_extent] "
+          "when binding_zone_mode is 'explicit_depth'");
+    }
+    adhesion.resolved_binding_zone_depth_m = adhesion.binding_zone_depth_m;
+  } else if (cfg.mucus_dualzone.enabled) {
+    if (cfg.mucus_dualzone.inner_thickness_m <= 0.0
+        || cfg.mucus_dualzone.inner_thickness_m > z_extent) {
+      throw ConfigError(
+          "mucosal_adhesion.binding_zone_mode='inner_mucus' requires "
+          "mucus_dualzone.inner_thickness_m in (0, z_extent]");
+    }
+    adhesion.resolved_binding_zone_depth_m =
+        cfg.mucus_dualzone.inner_thickness_m;
+  } else if (cfg.layer2.enabled) {
+    // MucusSegment::live_config_for() pre-resolves stratum-specific inner-mucus
+    // depth (30 um Crypt, 100 um Exposed) before Simulation::init(live) calls
+    // finalize_config(); preserve valid pre-resolved depths instead of zeroing.
+    if (std::isfinite(prior_resolved_depth) && prior_resolved_depth > 0.0) {
+      if (prior_resolved_depth > z_extent) {
+        throw ConfigError(
+            "mucosal_adhesion resolved_binding_zone_depth_m exceeds z_extent");
+      }
+      adhesion.resolved_binding_zone_depth_m = prior_resolved_depth;
+    }
+  } else {
+    throw ConfigError(
+        "mucosal_adhesion.binding_zone_mode='inner_mucus' requires "
+        "mucus_dualzone.enabled=true (or set binding_zone_mode='explicit_depth')");
+  }
+}
+
+void resolve_space_limited_growth_mode(
+    SimulationConfig::SpaceLimitedGrowthConfig& space) {
+  if (!space.mode.empty()) return;
+  if (space.arrest_volume_fraction > 0.0
+      && space.arrest_areal_fraction > 0.0) {
+    throw ConfigError(
+        "space_limited_growth cannot set both arrest_volume_fraction and "
+        "arrest_areal_fraction");
+  }
+  if (space.arrest_areal_fraction > 0.0) {
+    space.mode = "projected_2d";
+  } else if (space.arrest_volume_fraction > 0.0) {
+    space.mode = "volume_3d";
+  } else {
+    throw ConfigError(
+        "space_limited_growth.arrest_volume_fraction must be in (0, 0.64] "
+        "when enabled (or set mode='projected_2d' with "
+        "arrest_areal_fraction in (0, 0.9069])");
+  }
+}
+
+void validate_space_limited_growth_config(SimulationConfig& cfg) {
+  auto& space = cfg.space_limited_growth;
+  constexpr Real kMaxHexArealPacking = 0.9069;
+  if (!std::isfinite(space.probe_radius_m) || space.probe_radius_m < 0.0) {
+    throw ConfigError(
+        "space_limited_growth.probe_radius_m must be finite and non-negative");
+  }
+  if (!std::isfinite(space.arrest_volume_fraction)
+      || space.arrest_volume_fraction < 0.0
+      || space.arrest_volume_fraction > 0.64) {
+    throw ConfigError(
+        "space_limited_growth.arrest_volume_fraction must be finite and in [0, 0.64]");
+  }
+  if (!std::isfinite(space.arrest_areal_fraction)
+      || space.arrest_areal_fraction < 0.0
+      || space.arrest_areal_fraction > kMaxHexArealPacking) {
+    throw ConfigError(
+        "space_limited_growth.arrest_areal_fraction must be finite and in [0, 0.9069]");
+  }
+  if (!std::isfinite(space.slab_height_m) || space.slab_height_m < 0.0) {
+    throw ConfigError(
+        "space_limited_growth.slab_height_m must be finite and non-negative");
+  }
+  if (!space.mode.empty() && space.mode != "volume_3d"
+      && space.mode != "projected_2d") {
+    throw ConfigError(
+        "space_limited_growth.mode must be 'volume_3d' or 'projected_2d'");
+  }
+  if (!space.enabled) return;
+
+  if (space.probe_radius_m <= 0.0) {
+    throw ConfigError(
+        "space_limited_growth.probe_radius_m must be positive when enabled");
+  }
+  resolve_space_limited_growth_mode(space);
+  const Real z_extent = cfg.domain.hi[2] - cfg.domain.lo[2];
+  const Real x_extent = cfg.domain.hi[0] - cfg.domain.lo[0];
+  const Real y_extent = cfg.domain.hi[1] - cfg.domain.lo[1];
+  if (space.mode == "projected_2d") {
+    if (space.arrest_areal_fraction <= 0.0) {
+      throw ConfigError(
+          "space_limited_growth.arrest_areal_fraction must be in (0, 0.9069] "
+          "when mode='projected_2d'");
+    }
+    if (space.arrest_volume_fraction > 0.0) {
+      throw ConfigError(
+          "space_limited_growth.arrest_volume_fraction cannot be set when "
+          "mode='projected_2d'");
+    }
+    if (space.probe_radius_m > 0.5 * x_extent
+        || space.probe_radius_m > 0.5 * y_extent) {
+      throw ConfigError(
+          "space_limited_growth.probe_radius_m must fit inside the configured "
+          "lateral domain");
+    }
+    if (space.slab_height_m > z_extent) {
+      throw ConfigError(
+          "space_limited_growth.slab_height_m must fit inside the configured z extent");
+    }
+  } else {
+    if (space.arrest_volume_fraction <= 0.0) {
+      throw ConfigError(
+          "space_limited_growth.arrest_volume_fraction must be in (0, 0.64] when enabled");
+    }
+    if (space.arrest_areal_fraction > 0.0 || space.slab_height_m > 0.0) {
+      throw ConfigError(
+          "space_limited_growth.arrest_areal_fraction and slab_height_m "
+          "require mode='projected_2d'");
+    }
+    if (2.0 * space.probe_radius_m > z_extent
+        || space.probe_radius_m > 0.5 * x_extent
+        || space.probe_radius_m > 0.5 * y_extent) {
+      throw ConfigError(
+          "space_limited_growth.probe_radius_m must fit inside the configured domain");
+    }
+  }
+  if (space.probe_radius_m > cfg.domain.ghost_width) {
+    throw ConfigError(
+        "space_limited_growth.probe_radius_m must not exceed "
+        "domain.ghost_width: MPI ghost exchange only covers agents within "
+        "ghost_width of a slab boundary, so a larger probe radius would "
+        "undercount crowding across rank boundaries");
+  }
+}
+
+}  // namespace
+
 void InputParser::finalize_config(SimulationConfig& cfg) {
   constexpr Real k_z_lambda = 25.0e-6;
 
@@ -930,50 +1119,19 @@ void InputParser::finalize_config(SimulationConfig& cfg) {
       }
     }
   }
-  {
-    const auto& space = cfg.space_limited_growth;
-    if (!std::isfinite(space.probe_radius_m) || space.probe_radius_m < 0.0) {
-      throw ConfigError(
-          "space_limited_growth.probe_radius_m must be finite and non-negative");
-    }
-    if (!std::isfinite(space.arrest_volume_fraction)
-        || space.arrest_volume_fraction < 0.0
-        || space.arrest_volume_fraction > 0.64) {
-      throw ConfigError(
-          "space_limited_growth.arrest_volume_fraction must be finite and in [0, 0.64]");
-    }
-    if (space.enabled) {
-      if (space.probe_radius_m <= 0.0) {
-        throw ConfigError(
-            "space_limited_growth.probe_radius_m must be positive when enabled");
-      }
-      if (space.arrest_volume_fraction <= 0.0) {
-        throw ConfigError(
-            "space_limited_growth.arrest_volume_fraction must be in (0, 0.64] when enabled");
-      }
-      const Real z_extent = cfg.domain.hi[2] - cfg.domain.lo[2];
-      const Real x_extent = cfg.domain.hi[0] - cfg.domain.lo[0];
-      const Real y_extent = cfg.domain.hi[1] - cfg.domain.lo[1];
-      if (2.0 * space.probe_radius_m > z_extent
-          || space.probe_radius_m > 0.5 * x_extent
-          || space.probe_radius_m > 0.5 * y_extent) {
-        throw ConfigError(
-            "space_limited_growth.probe_radius_m must fit inside the configured domain");
-      }
-      if (space.probe_radius_m > cfg.domain.ghost_width) {
-        throw ConfigError(
-            "space_limited_growth.probe_radius_m must not exceed "
-            "domain.ghost_width: MPI ghost exchange only covers agents within "
-            "ghost_width of a slab boundary, so a larger probe radius would "
-            "undercount crowding across rank boundaries");
-      }
-    }
-  }
-  if (cfg.gpu.enabled
-      && (cfg.mucosal_retention.enabled || cfg.space_limited_growth.enabled)) {
+  if (cfg.mucosal_retention.enabled && cfg.mucosal_adhesion.enabled) {
     throw ConfigError(
-        "mucosal_retention and space_limited_growth are CPU-only mechanisms; "
-        "disable gpu.enabled or omit these mechanisms");
+        "mucosal_retention and mucosal_adhesion are mutually exclusive; "
+        "enable at most one");
+  }
+  validate_mucosal_adhesion_config(cfg);
+  validate_space_limited_growth_config(cfg);
+  if (cfg.gpu.enabled
+      && (cfg.mucosal_retention.enabled || cfg.mucosal_adhesion.enabled
+          || cfg.space_limited_growth.enabled)) {
+    throw ConfigError(
+        "mucosal_retention, mucosal_adhesion, and space_limited_growth are "
+        "CPU-only mechanisms; disable gpu.enabled or omit these mechanisms");
   }
 
   if (cfg.chemistry_decomposition == "slab"
@@ -3765,9 +3923,54 @@ bool apply_space_retention_key(SimulationConfig& cfg, std::string_view key,
     cfg.space_limited_growth.key_present = true;
     return true;
   }
+  if (key == "space_limited_growth.mode") {
+    cfg.space_limited_growth.mode = val;
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
   if (key == "space_limited_growth.arrest_volume_fraction") {
     cfg.space_limited_growth.arrest_volume_fraction = parse_config_real(key, val);
     cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  if (key == "space_limited_growth.arrest_areal_fraction") {
+    cfg.space_limited_growth.arrest_areal_fraction = parse_config_real(key, val);
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  if (key == "space_limited_growth.slab_height_m") {
+    cfg.space_limited_growth.slab_height_m = parse_config_real(key, val);
+    cfg.space_limited_growth.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.enabled") {
+    cfg.mucosal_adhesion.enabled = parse_bool_config(val);
+    cfg.mucosal_adhesion.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.site_density_per_m3") {
+    cfg.mucosal_adhesion.site_density_per_m3 = parse_config_real(key, val);
+    cfg.mucosal_adhesion.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.k_on_per_s") {
+    cfg.mucosal_adhesion.k_on_per_s = parse_config_real(key, val);
+    cfg.mucosal_adhesion.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.k_off_per_s") {
+    cfg.mucosal_adhesion.k_off_per_s = parse_config_real(key, val);
+    cfg.mucosal_adhesion.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.binding_zone_mode") {
+    cfg.mucosal_adhesion.binding_zone_mode = val;
+    cfg.mucosal_adhesion.key_present = true;
+    return true;
+  }
+  if (key == "mucosal_adhesion.binding_zone_depth_m") {
+    cfg.mucosal_adhesion.binding_zone_depth_m = parse_config_real(key, val);
+    cfg.mucosal_adhesion.key_present = true;
     return true;
   }
   return false;

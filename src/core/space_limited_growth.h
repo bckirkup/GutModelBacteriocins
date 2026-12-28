@@ -31,6 +31,17 @@ namespace space_limited_growth {
     const Domain& domain, Real probe_radius,
     const std::vector<Real>* biomass_snapshot = nullptr);
 
+// Projected 2D cross-sectional area pi * R^2 from cell wet biomass.
+[[nodiscard]] Real projected_cell_area(Real biomass);
+
+// Neighbor-only (j != focal) projected 2D areal occupancy fraction inside a
+// periodic-XY cylinder of radius `probe_radius` and z half-height
+// `slab_height_m` (`0.0` = full patch column), deduplicated by agent tag.
+[[nodiscard]] Real projected_areal_occupancy_fraction(
+    const Agent& focal, const AgentPool& agents, const SpatialHash& hash,
+    const Domain& domain, Real probe_radius, Real slab_height_m,
+    const std::vector<Real>* biomass_snapshot = nullptr);
+
 [[nodiscard]] Real free_volume_factor(Real occupied_fraction,
                                       Real arrest_volume_fraction);
 

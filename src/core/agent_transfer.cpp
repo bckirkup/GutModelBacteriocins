@@ -5,6 +5,7 @@
 #include "agent_transfer.h"
 #include "types.h"
 #include <cstddef>
+#include <algorithm>
 #include <cstring>
 #include <span>
 #include <vector>
@@ -47,6 +48,20 @@ struct AgentMetabolismXfer {
   double can_utilize_carbon2;
 };
 
+struct AgentLifecycleXferV3 {
+  int32_t state;
+  double age;
+  double sos_timer;
+  double prophage_lysis_timer;
+  double death_time;
+  int32_t grid_cell;
+  int32_t in_crypt;
+  int32_t microcin_penalty_applied;
+  int32_t has_prophage_immunity;
+  int32_t has_inducible_prophage;
+  int32_t prophage_induced;
+};
+
 struct AgentLifecycleXfer {
   int32_t state;
   double age;
@@ -59,6 +74,7 @@ struct AgentLifecycleXfer {
   int32_t has_prophage_immunity;
   int32_t has_inducible_prophage;
   int32_t prophage_induced;
+  int32_t mucosal_attached;
 };
 
 struct AgentMotilityXfer {
@@ -89,6 +105,7 @@ struct AgentGenomeXfer {
 
 constexpr int32_t kAgentTransferV2Magic = -2;
 constexpr int32_t kAgentTransferV3Magic = -3;
+constexpr int32_t kAgentTransferV4Magic = -4;
 
 struct LegacyAgentLifecycleXfer {
   int32_t state;
@@ -113,7 +130,16 @@ struct AgentTransferDataV2 {
   AgentIdentityXfer identity;
   AgentSpatialXfer spatial;
   LegacyAgentMetabolismXfer metabolism;
-  AgentLifecycleXfer lifecycle;
+  AgentLifecycleXferV3 lifecycle;
+  AgentMotilityXfer motility;
+  AgentGenomeXfer genome;
+};
+
+struct AgentTransferDataV3 {
+  AgentIdentityXfer identity;
+  AgentSpatialXfer spatial;
+  AgentMetabolismXfer metabolism;
+  AgentLifecycleXferV3 lifecycle;
   AgentMotilityXfer motility;
   AgentGenomeXfer genome;
 };
@@ -130,6 +156,22 @@ struct AgentTransferData {
 void copy_legacy_metabolism(
     AgentMetabolismXfer& out, const LegacyAgentMetabolismXfer& in) {
   out.base = in;
+}
+
+void copy_v3_lifecycle(
+    AgentLifecycleXfer& out, const AgentLifecycleXferV3& in) {
+  out.state = in.state;
+  out.age = in.age;
+  out.sos_timer = in.sos_timer;
+  out.prophage_lysis_timer = in.prophage_lysis_timer;
+  out.death_time = in.death_time;
+  out.grid_cell = in.grid_cell;
+  out.in_crypt = in.in_crypt;
+  out.microcin_penalty_applied = in.microcin_penalty_applied;
+  out.has_prophage_immunity = in.has_prophage_immunity;
+  out.has_inducible_prophage = in.has_inducible_prophage;
+  out.prophage_induced = in.prophage_induced;
+  out.mucosal_attached = 0;
 }
 
 AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
@@ -149,6 +191,7 @@ AgentTransferData upgrade_legacy_transfer(const LegacyAgentTransferData& leg) {
   d.lifecycle.has_prophage_immunity = 0;
   d.lifecycle.has_inducible_prophage = 0;
   d.lifecycle.prophage_induced = 0;
+  d.lifecycle.mucosal_attached = 0;
   d.motility = leg.motility;
   d.genome = leg.genome;
   return d;
@@ -160,7 +203,18 @@ AgentTransferData upgrade_v2_transfer(const AgentTransferDataV2& old) {
   d.spatial = old.spatial;
   copy_legacy_metabolism(d.metabolism, old.metabolism);
   d.metabolism.can_utilize_carbon2 = 0.0;
-  d.lifecycle = old.lifecycle;
+  copy_v3_lifecycle(d.lifecycle, old.lifecycle);
+  d.motility = old.motility;
+  d.genome = old.genome;
+  return d;
+}
+
+AgentTransferData upgrade_v3_transfer(const AgentTransferDataV3& old) {
+  AgentTransferData d{};
+  d.identity = old.identity;
+  d.spatial = old.spatial;
+  d.metabolism = old.metabolism;
+  copy_v3_lifecycle(d.lifecycle, old.lifecycle);
   d.motility = old.motility;
   d.genome = old.genome;
   return d;
@@ -225,6 +279,7 @@ void pack_agent(const Agent& a, AgentTransferData& d) {
   d.lifecycle.has_prophage_immunity = a.flags.has_prophage_immunity ? 1 : 0;
   d.lifecycle.has_inducible_prophage = a.flags.has_inducible_prophage ? 1 : 0;
   d.lifecycle.prophage_induced = a.flags.prophage_induced ? 1 : 0;
+  d.lifecycle.mucosal_attached = a.flags.mucosal_attached ? 1 : 0;
   for (int k = 0; k < 3; ++k)
     d.motility.swim_direction[k] = a.motility.swim_direction[k];
   d.motility.swim_speed = a.motility.swim_speed;
@@ -306,6 +361,7 @@ Agent unpack_agent(const AgentTransferData& d, const BIClusterTransferData* bi_d
   a.flags.has_prophage_immunity = (d.lifecycle.has_prophage_immunity != 0);
   a.flags.has_inducible_prophage = (d.lifecycle.has_inducible_prophage != 0);
   a.flags.prophage_induced = (d.lifecycle.prophage_induced != 0);
+  a.flags.mucosal_attached = (d.lifecycle.mucosal_attached != 0);
   a.flags.is_ghost = false;
   for (int k = 0; k < 3; ++k)
     a.motility.swim_direction[k] = d.motility.swim_direction[k];
@@ -366,7 +422,12 @@ void append_bytes(std::vector<char>& buf, const T& value) {
   }
 }
 
-enum class TransferFormat : uint8_t { LegacyV1, PreCarbon2V2, CurrentV3 };
+enum class TransferFormat : uint8_t {
+  LegacyV1,
+  PreCarbon2V2,
+  PreAdhesionV3,
+  CurrentV4,
+};
 
 struct TransferHeader {
   TransferFormat format = TransferFormat::LegacyV1;
@@ -381,15 +442,21 @@ TransferHeader read_transfer_header(const std::vector<char>& buf,
   std::memcpy(&first, buf.data() + offset, sizeof(first));
   offset += sizeof(first);
   header.count = first;
-  if (first != kAgentTransferV2Magic && first != kAgentTransferV3Magic) {
+  if (first != kAgentTransferV2Magic && first != kAgentTransferV3Magic
+      && first != kAgentTransferV4Magic) {
     return header;
   }
   if (offset + sizeof(int32_t) > buf.size()) {
     header.count = 0;
     return header;
   }
-  header.format = first == kAgentTransferV2Magic
-      ? TransferFormat::PreCarbon2V2 : TransferFormat::CurrentV3;
+  if (first == kAgentTransferV2Magic) {
+    header.format = TransferFormat::PreCarbon2V2;
+  } else if (first == kAgentTransferV3Magic) {
+    header.format = TransferFormat::PreAdhesionV3;
+  } else {
+    header.format = TransferFormat::CurrentV4;
+  }
   std::memcpy(&header.count, buf.data() + offset, sizeof(header.count));
   offset += sizeof(header.count);
   return header;
@@ -397,10 +464,18 @@ TransferHeader read_transfer_header(const std::vector<char>& buf,
 
 bool read_transfer_data(const std::vector<char>& buf, size_t& offset,
                         TransferFormat format, AgentTransferData& out) {
-  if (format == TransferFormat::CurrentV3) {
+  if (format == TransferFormat::CurrentV4) {
     if (offset + sizeof(AgentTransferData) > buf.size()) return false;
     std::memcpy(&out, buf.data() + offset, sizeof(out));
     offset += sizeof(out);
+    return true;
+  }
+  if (format == TransferFormat::PreAdhesionV3) {
+    if (offset + sizeof(AgentTransferDataV3) > buf.size()) return false;
+    AgentTransferDataV3 old{};
+    std::memcpy(&old, buf.data() + offset, sizeof(old));
+    offset += sizeof(old);
+    out = upgrade_v3_transfer(old);
     return true;
   }
   if (format == TransferFormat::PreCarbon2V2) {
@@ -446,18 +521,47 @@ bool read_transfer_agent(const std::vector<char>& buf, size_t& offset,
   return true;
 }
 
+AgentTransferDataV3 downgrade_v4_to_v3(const AgentTransferData& v4) {
+  AgentTransferDataV3 v3{};
+  v3.identity = v4.identity;
+  v3.spatial = v4.spatial;
+  v3.metabolism = v4.metabolism;
+  v3.lifecycle.state = v4.lifecycle.state;
+  v3.lifecycle.age = v4.lifecycle.age;
+  v3.lifecycle.sos_timer = v4.lifecycle.sos_timer;
+  v3.lifecycle.prophage_lysis_timer = v4.lifecycle.prophage_lysis_timer;
+  v3.lifecycle.death_time = v4.lifecycle.death_time;
+  v3.lifecycle.grid_cell = v4.lifecycle.grid_cell;
+  v3.lifecycle.in_crypt = v4.lifecycle.in_crypt;
+  v3.lifecycle.microcin_penalty_applied = v4.lifecycle.microcin_penalty_applied;
+  v3.lifecycle.has_prophage_immunity = v4.lifecycle.has_prophage_immunity;
+  v3.lifecycle.has_inducible_prophage = v4.lifecycle.has_inducible_prophage;
+  v3.lifecycle.prophage_induced = v4.lifecycle.prophage_induced;
+  v3.motility = v4.motility;
+  v3.genome = v4.genome;
+  return v3;
+}
+
 }  // namespace
 
 void agent_transfer_serialize(const std::vector<Agent>& agents,
                               std::vector<char>& buf) {
   buf.clear();
-  append_bytes(buf, kAgentTransferV3Magic);
+  const bool any_attached = std::any_of(
+      agents.begin(), agents.end(),
+      [](const Agent& a) { return a.flags.mucosal_attached; });
+  append_bytes(buf, any_attached ? kAgentTransferV4Magic : kAgentTransferV3Magic);
   auto count = static_cast<int32_t>(agents.size());
   append_bytes(buf, count);
   for (const auto& a : agents) {
     AgentTransferData d{};
     pack_agent(a, d);
-    append_bytes(buf, d);
+    if (any_attached) {
+      append_bytes(buf, d);
+    } else {
+      const AgentTransferDataV3 d3 = downgrade_v4_to_v3(d);
+      append_bytes(buf, d3);
+    }
     for (const auto& c : a.genome.bi_loci) {
       BIClusterTransferData bd{};
       pack_bi_cluster(c, bd);

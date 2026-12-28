@@ -590,6 +590,330 @@ void test_crowding_leaves_nonpositive_maintenance_path_unchanged() {
   std::cout << "  crowding_nonpositive_maintenance_unchanged: PASSED\n";
 }
 
+void test_successor_parser_validation_and_dead_keys() {
+  SimulationConfig flat = InputParser::default_config();
+  flat.mucus_dualzone.enabled = true;
+  flat.mucus_dualzone.inner_thickness_m = 30.0e-6;
+  assert(InputParser::apply_flat_key(flat, "mucosal_adhesion.enabled", "true"));
+  assert(InputParser::apply_flat_key(flat, "mucosal_adhesion.site_density_per_m3", "1.35e13"));
+  assert(InputParser::apply_flat_key(flat, "mucosal_adhesion.k_on_per_s", "1.667e-3"));
+  assert(InputParser::apply_flat_key(flat, "mucosal_adhesion.k_off_per_s", "2.778e-5"));
+  assert(InputParser::apply_flat_key(flat, "mucosal_adhesion.binding_zone_mode", "inner_mucus"));
+  assert(InputParser::apply_flat_key(flat, "space_limited_growth.enabled", "true"));
+  assert(InputParser::apply_flat_key(flat, "space_limited_growth.mode", "projected_2d"));
+  assert(InputParser::apply_flat_key(flat, "space_limited_growth.probe_radius_m", "8e-6"));
+  assert(InputParser::apply_flat_key(flat, "space_limited_growth.arrest_areal_fraction", "0.045"));
+  assert(InputParser::apply_flat_key(flat, "space_limited_growth.slab_height_m", "0.0"));
+  InputParser::finalize_config(flat);
+  assert(flat.mucosal_adhesion.enabled);
+  assert(nearly_equal(flat.mucosal_adhesion.resolved_binding_zone_depth_m, 30.0e-6));
+  assert(flat.space_limited_growth.use_projected_2d());
+  assert(nearly_equal(flat.space_limited_growth.arrest_areal_fraction, 0.045));
+
+  SimulationConfig nested = InputParser::default_config();
+  const std::string json = R"({
+    "mucosal_adhesion": {
+      "enabled": true,
+      "site_density_per_m3": 1.35e13,
+      "k_on_per_s": 1.667e-3,
+      "k_off_per_s": 2.778e-5,
+      "binding_zone_mode": "explicit_depth",
+      "binding_zone_depth_m": 25e-6
+    },
+    "space_limited_growth": {
+      "enabled": true,
+      "mode": "projected_2d",
+      "probe_radius_m": 8e-6,
+      "arrest_areal_fraction": 0.045,
+      "slab_height_m": 15e-6
+    }
+  })";
+  assert(ConfigJson::parse_document(nested, json));
+  InputParser::finalize_config(nested);
+  assert(nearly_equal(nested.mucosal_adhesion.resolved_binding_zone_depth_m, 25.0e-6));
+  assert(nearly_equal(nested.space_limited_growth.slab_height_m, 15.0e-6));
+
+  // Mutual exclusion with legacy mucosal_retention
+  SimulationConfig both = nested;
+  both.mucosal_retention.enabled = true;
+  both.mucosal_retention.inward_velocity_m_per_s = 1.0e-8;
+  both.mucosal_retention.depth_m = 20.0e-6;
+  expect_finalize_rejects(both, "mutually exclusive");
+
+  // Standalone inner_mucus without mucus_dualzone fails closed
+  SimulationConfig no_dz = InputParser::default_config();
+  no_dz.mucosal_adhesion.enabled = true;
+  no_dz.mucosal_adhesion.site_density_per_m3 = 1.35e13;
+  no_dz.mucosal_adhesion.k_on_per_s = 1.667e-3;
+  no_dz.mucosal_adhesion.k_off_per_s = 2.778e-5;
+  no_dz.mucosal_adhesion.binding_zone_mode = "inner_mucus";
+  expect_finalize_rejects(no_dz, "mucus_dualzone.enabled");
+
+  // GPU fail-closed for mucosal_adhesion
+  SimulationConfig gpu = nested;
+  gpu.gpu.enabled = true;
+  expect_finalize_rejects(gpu, "CPU-only");
+
+  // Invalid areal fraction > hexagonal packing limit
+  SimulationConfig bad_areal = InputParser::default_config();
+  bad_areal.space_limited_growth.enabled = true;
+  bad_areal.space_limited_growth.mode = "projected_2d";
+  bad_areal.space_limited_growth.probe_radius_m = 8.0e-6;
+  bad_areal.space_limited_growth.arrest_areal_fraction = 0.91;
+  expect_finalize_rejects(bad_areal, "arrest_areal_fraction");
+
+  // Mode mismatch: projected_2d with arrest_volume_fraction set
+  SimulationConfig mixed_mode = InputParser::default_config();
+  mixed_mode.space_limited_growth.enabled = true;
+  mixed_mode.space_limited_growth.mode = "projected_2d";
+  mixed_mode.space_limited_growth.probe_radius_m = 8.0e-6;
+  mixed_mode.space_limited_growth.arrest_areal_fraction = 0.045;
+  mixed_mode.space_limited_growth.arrest_volume_fraction = 0.25;
+  expect_finalize_rejects(mixed_mode, "arrest_volume_fraction");
+
+  // Pure-tabulated F2c dead-key rejection for mucosal_adhesion + projected_2d
+  const auto dead = unexecuted_mechanism_params(
+      nested, CapabilityContext::LegacyTabulatedLayer3);
+  assert(std::ranges::find(dead, "mucosal_adhesion.enabled") != dead.end());
+  assert(std::ranges::find(dead, "mucosal_adhesion.site_density_per_m3") != dead.end());
+  assert(std::ranges::find(dead, "space_limited_growth.mode") != dead.end());
+  assert(std::ranges::find(dead, "space_limited_growth.arrest_areal_fraction") != dead.end());
+  assert(std::ranges::find(dead, "space_limited_growth.slab_height_m") != dead.end());
+  std::cout << "  successor_parser_validation_and_dead_keys: PASSED\n";
+}
+
+void test_projected_2d_neighbor_only_slab_and_seam() {
+  DomainConfig dcfg;
+  dcfg.lo = {0.0, 0.0, 0.0};
+  dcfg.hi = {31.0e-6, 31.0e-6, 150.0e-6};
+  dcfg.grid_dx = 2.0e-6;
+  dcfg.hash_cell_size = 10.0e-6;
+  Domain domain;
+  domain.init(dcfg);
+
+  AgentPool agents;
+  Agent focal = Agent::create_default(1, 1, {29.5e-6, 15.0e-6, 5.0e-6}, 5.0e-4);
+  Agent seam_same_z = Agent::create_default(2, 1, {0.5e-6, 15.0e-6, 5.0e-6}, 5.0e-4);
+  Agent inside_half_slab = Agent::create_default(3, 1, {29.5e-6, 15.0e-6, 9.0e-6}, 5.0e-4);
+  Agent outside_half_slab = Agent::create_default(4, 1, {29.5e-6, 15.0e-6, 12.0e-6}, 5.0e-4);
+  Agent high_z = Agent::create_default(5, 1, {29.5e-6, 15.0e-6, 120.0e-6}, 5.0e-4);
+  Agent seam_ghost = seam_same_z;
+  seam_ghost.flags.is_ghost = true;
+  agents.push_back(focal);
+  agents.push_back(seam_same_z);
+  agents.push_back(inside_half_slab);
+  agents.push_back(outside_half_slab);
+  agents.push_back(high_z);
+  agents.push_back(seam_ghost);
+
+  SpatialHash hash;
+  hash.init(dcfg.lo, dcfg.hi, dcfg.hash_cell_size);
+  for (Int i = 0; i < agents.size(); ++i) {
+    hash.insert(i, agents[i].x);
+  }
+
+  const Real probe = 8.0e-6;
+  const Real probe_area = PI * probe * probe;
+  const Real cell_area = space_limited_growth::projected_cell_area(focal.biomass);
+
+  // Full column (slab_height_m == 0): counts all 4 distinct neighbors
+  // (deduplicated against ghost), excludes focal (j != i).
+  const Real full_col = space_limited_growth::projected_areal_occupancy_fraction(
+      agents[0], agents, hash, domain, probe, 0.0);
+  assert(nearly_equal(full_col, 4.0 * cell_area / probe_area, 1.0e-12));
+
+  // Thin slab (slab_height_m == 10 um => symmetric +/-5 um half-slab):
+  // counts seam_same_z (dz=0) and inside_half_slab (dz=4 um), excludes
+  // outside_half_slab (dz=7 um, between half-height and full-height) and high_z.
+  const Real thin_slab = space_limited_growth::projected_areal_occupancy_fraction(
+      agents[0], agents, hash, domain, probe, 10.0e-6);
+  assert(nearly_equal(thin_slab, 2.0 * cell_area / probe_area, 1.0e-12));
+
+  // Isolated cell has strictly zero projected occupancy (j != i).
+  AgentPool solo;
+  solo.push_back(focal);
+  SpatialHash solo_hash;
+  solo_hash.init(dcfg.lo, dcfg.hi, dcfg.hash_cell_size);
+  solo_hash.insert(0, solo[0].x);
+  const Real solo_occ = space_limited_growth::projected_areal_occupancy_fraction(
+      solo[0], solo, solo_hash, domain, probe, 0.0);
+  assert(solo_occ == 0.0);
+  std::cout << "  projected_2d_neighbor_only_slab_and_seam: PASSED\n";
+}
+
+void test_mucosal_adhesion_equilibrium_immobilization_and_division() {
+  // 1. Immobilization & zero motility RNG draws while attached, plus mechanics push-out detachment
+  SimulationConfig cfg = small_simulation_config(1);
+  cfg.domain.hi = {40.0e-6, 40.0e-6, 150.0e-6};
+  cfg.enabled_fixes = {"metabolism", "mechanics", "motility"};
+  cfg.cell_bio.motility.enabled = true;
+  cfg.advection.radial_turnover = 5400.0;
+  cfg.mucosal_adhesion.enabled = true;
+  cfg.mucosal_adhesion.site_density_per_m3 = 1.0e15;
+  cfg.mucosal_adhesion.k_on_per_s = 1.0;       // near-certain binding in 60 s
+  cfg.mucosal_adhesion.k_off_per_s = 1.0e-12;  // virtually zero unbinding
+  cfg.mucosal_adhesion.binding_zone_mode = "explicit_depth";
+  cfg.mucosal_adhesion.binding_zone_depth_m = 30.0e-6;
+  InputParser::finalize_config(cfg);
+
+  Simulation sim;
+  sim.init(cfg);
+  const Vec3 start_pos = {20.0e-6, 20.0e-6, 10.0e-6};
+  sim.agents()[0].x = start_pos;
+  const std::string rng_before = rng_state(sim);
+  sim.step(60.0);
+  assert(sim.agents().size() == 1);
+  assert(sim.agents()[0].flags.mucosal_attached);
+  // Attached cell skips both advection and motility (no displacement and no motility RNG draw).
+  assert(nearly_equal(sim.agents()[0].x[0], start_pos[0], 1.0e-12, 1.0e-18));
+  assert(nearly_equal(sim.agents()[0].x[1], start_pos[1], 1.0e-12, 1.0e-18));
+  assert(nearly_equal(sim.agents()[0].x[2], start_pos[2], 1.0e-12, 1.0e-18));
+  assert(rng_state(sim) == rng_before);
+
+  // If pushed past z_bind, post-mechanics check detaches the cell.
+  sim.agents()[0].x[2] = 35.0e-6;
+  sim.step(60.0);
+  assert(sim.agents().size() == 1);
+  assert(!sim.agents()[0].flags.mucosal_attached);
+
+  // 2. Site saturation: N_sites = 10 -> when 10 cells are already attached, f_free = 0
+  // so an 11th cell inside the binding zone cannot attach.
+  SimulationConfig sat_cfg = small_simulation_config(11);
+  sat_cfg.domain.hi = {100.0e-6, 100.0e-6, 100.0e-6};
+  sat_cfg.enabled_fixes = {};
+  sat_cfg.advection.radial_turnover = 5400.0;
+  sat_cfg.mucosal_adhesion.enabled = true;
+  // Volume = 100 um * 100 um * 50 um = 5e-13 m^3 -> site_density = 2e13 => N_sites = 10.
+  sat_cfg.mucosal_adhesion.site_density_per_m3 = 2.0e13;
+  sat_cfg.mucosal_adhesion.k_on_per_s = 1.0;
+  sat_cfg.mucosal_adhesion.k_off_per_s = 1.0e-12;
+  sat_cfg.mucosal_adhesion.binding_zone_mode = "explicit_depth";
+  sat_cfg.mucosal_adhesion.binding_zone_depth_m = 50.0e-6;
+  InputParser::finalize_config(sat_cfg);
+
+  Simulation sat_sim;
+  sat_sim.init(sat_cfg);
+  for (Int i = 0; i < 11; ++i) {
+    sat_sim.agents()[i].x = {10.0e-6 + i * 5.0e-6, 20.0e-6, 10.0e-6};
+    sat_sim.agents()[i].flags.mucosal_attached = (i < 10);
+  }
+  sat_sim.step(60.0);
+  Int attached_count = 0;
+  for (const Agent& a : sat_sim.agents()) {
+    if (a.flags.mucosal_attached) ++attached_count;
+  }
+  assert(sat_sim.agents().size() == 11);
+  assert(attached_count == 10);
+  assert(!sat_sim.agents()[10].flags.mucosal_attached);
+
+  // 3. Division: bound parent stays attached, newborn daughter is born detached.
+  SimulationConfig div_cfg = small_simulation_config(1);
+  div_cfg.domain.hi = {40.0e-6, 40.0e-6, 100.0e-6};
+  div_cfg.enabled_fixes = {"metabolism"};
+  div_cfg.advection.radial_turnover = 5400.0;
+  div_cfg.fixes.metabolism.maintenance_rate = 0.0;
+  div_cfg.fixes.metabolism.carbon_maintenance_rate = 0.0;
+  div_cfg.fixes.metabolism.uptake_limit = "none";
+  div_cfg.mucosal_adhesion.enabled = true;
+  div_cfg.mucosal_adhesion.site_density_per_m3 = 1.0e15;
+  div_cfg.mucosal_adhesion.k_on_per_s = 1.0;
+  div_cfg.mucosal_adhesion.k_off_per_s = 1.0e-12;
+  div_cfg.mucosal_adhesion.binding_zone_mode = "explicit_depth";
+  div_cfg.mucosal_adhesion.binding_zone_depth_m = 40.0e-6;
+  InputParser::finalize_config(div_cfg);
+
+  Simulation div_sim;
+  div_sim.init(div_cfg);
+  div_sim.agents()[0].x = {20.0e-6, 20.0e-6, 10.0e-6};
+  div_sim.agents()[0].flags.mucosal_attached = true;
+  div_sim.agents()[0].biomass =
+      2.1 * sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
+  div_sim.step(60.0);
+  assert(div_sim.agents().size() == 2);
+  assert(div_sim.agents()[0].flags.mucosal_attached);
+  assert(!div_sim.agents()[1].flags.mucosal_attached);
+  std::cout << "  mucosal_adhesion_equilibrium_immobilization_and_division: PASSED\n";
+}
+
+void test_f2b_live_inheritance_successor_mechanisms() {
+  SimulationConfig cfg = InputParser::default_config();
+  cfg.hdf5.enabled = false;
+  cfg.restart.enabled = false;
+  cfg.enabled_fixes = {};
+  cfg.seed = 20262501;
+  cfg.mucosal_adhesion.enabled = true;
+  cfg.mucosal_adhesion.site_density_per_m3 = 1.35e13;
+  cfg.mucosal_adhesion.k_on_per_s = 1.667e-3;
+  cfg.mucosal_adhesion.k_off_per_s = 2.778e-5;
+  cfg.mucosal_adhesion.binding_zone_mode = "inner_mucus";
+  cfg.space_limited_growth.enabled = true;
+  cfg.space_limited_growth.mode = "projected_2d";
+  cfg.space_limited_growth.probe_radius_m = 8.0e-6;
+  cfg.space_limited_growth.arrest_areal_fraction = 0.045;
+  cfg.space_limited_growth.slab_height_m = 0.0;
+  cfg.initial_strains.clear();
+  SimulationConfig::InitialStrain strain;
+  strain.type = 1;
+  strain.count = 20;
+  strain.mu_max = 5.0e-4;
+  cfg.initial_strains.push_back(strain);
+
+  auto& layer2 = cfg.layer2;
+  layer2.enabled = true;
+  layer2.n_patches = 30;
+  layer2.patch_lateral_m = 60.0e-6;
+  layer2.patch_depth_m = 150.0e-6;
+  layer2.use_dualzone_150um_stratum = true;
+  layer2.initial_patch_fraction = 1.0;
+  layer2.initial_founder_cells = 20;
+  layer2.crypt = {0.2, 0.0, 0.0, 2.0};
+  layer2.exposed_proximal = {0.5, 0.0, 0.0, 1.0};
+  layer2.exposed_distal = {0.3, 0.0, 0.0, 0.5};
+  layer2.audit.patch_index = 0;
+  layer2.audit.halt_on_exceed = false;
+  InputParser::finalize_config(cfg);
+
+  MucusSegment segment;
+  segment.init(cfg);
+  std::array<bool, 3> seen{false, false, false};
+  std::array<bool, 3> sim_checked{false, false, false};
+  for (const Patch& patch : segment.patches()) {
+    const SimulationConfig live = segment.live_config_for(patch);
+    assert(live.mucosal_adhesion.enabled);
+    assert(live.space_limited_growth.enabled);
+    assert(live.space_limited_growth.use_projected_2d());
+    assert(nearly_equal(live.space_limited_growth.arrest_areal_fraction, 0.045));
+    const Real expected_depth =
+        patch.type == PatchType::Crypt ? 30.0e-6 : 100.0e-6;
+    assert(nearly_equal(live.mucosal_adhesion.resolved_binding_zone_depth_m,
+                        expected_depth));
+    const size_t type_idx = static_cast<size_t>(to_underlying(patch.type));
+    seen[type_idx] = true;
+    // Verify Simulation::init(live) preserves the stratum-resolved depth and
+    // executes active mucosal adhesion inside the live patch.
+    if (!sim_checked[type_idx]) {
+      SimulationConfig live_run = live;
+      live_run.mucosal_adhesion.k_on_per_s = 1.0;
+      live_run.mucosal_adhesion.k_off_per_s = 1.0e-12;
+      live_run.mucosal_adhesion.site_density_per_m3 = 1.0e15;
+      Simulation live_sim;
+      live_sim.init(live_run);
+      assert(nearly_equal(
+          live_sim.config().mucosal_adhesion.resolved_binding_zone_depth_m,
+          expected_depth));
+      assert(live_sim.agents().size() > 0);
+      live_sim.agents()[0].x = {20.0e-6, 20.0e-6, 10.0e-6};
+      live_sim.agents()[0].flags.mucosal_attached = false;
+      live_sim.step(60.0);
+      assert(live_sim.agents()[0].flags.mucosal_attached);
+      sim_checked[type_idx] = true;
+    }
+  }
+  assert(std::ranges::all_of(seen, [](bool value) { return value; }));
+  assert(std::ranges::all_of(sim_checked, [](bool value) { return value; }));
+  std::cout << "  f2b_live_inheritance_successor_mechanisms: PASSED\n";
+}
+
 }  // namespace
 
 int main() {
@@ -605,6 +929,10 @@ int main() {
   test_crowding_uses_step_start_biomass_synchronously();
   test_crowding_growth_resumes_when_occupancy_falls();
   test_crowding_leaves_nonpositive_maintenance_path_unchanged();
+  test_successor_parser_validation_and_dead_keys();
+  test_projected_2d_neighbor_only_slab_and_seam();
+  test_mucosal_adhesion_equilibrium_immobilization_and_division();
+  test_f2b_live_inheritance_successor_mechanisms();
   std::cout << "All space/retention mechanism tests passed.\n";
   return 0;
 }

@@ -45,12 +45,47 @@ struct LegacyAgentMetabolismXferMirror {
   double km_carbon;
 };
 
+struct AgentMetabolismXferMirror {
+  LegacyAgentMetabolismXferMirror base;
+  double can_utilize_carbon2;
+};
+
+struct AgentLifecycleXferV3Mirror {
+  int32_t state;
+  double age;
+  double sos_timer;
+  double prophage_lysis_timer;
+  double death_time;
+  int32_t grid_cell;
+  int32_t in_crypt;
+  int32_t microcin_penalty_applied;
+  int32_t has_prophage_immunity;
+  int32_t has_inducible_prophage;
+  int32_t prophage_induced;
+};
+
+struct AgentLifecycleXferV4Mirror {
+  int32_t state;
+  double age;
+  double sos_timer;
+  double prophage_lysis_timer;
+  double death_time;
+  int32_t grid_cell;
+  int32_t in_crypt;
+  int32_t microcin_penalty_applied;
+  int32_t has_prophage_immunity;
+  int32_t has_inducible_prophage;
+  int32_t prophage_induced;
+  int32_t mucosal_attached;
+};
+
 }  // namespace
 
 void test_round_trip_preserves_state() {
   Agent a = Agent::create_default(42, 3, {10e-6, 20e-6, 30e-6}, 4e-4);
   a.flags.in_crypt = true;
   a.flags.microcin_penalty_applied = true;
+  a.flags.mucosal_attached = true;
   a.mu_realized = 1.2e-5;
   a.can_utilize_carbon2 = 0.75;
   a.respired_oxygen_rate = 2.5e-19;
@@ -78,6 +113,7 @@ void test_round_trip_preserves_state() {
   assert(b.identity.tag == a.identity.tag);
   assert(b.flags.in_crypt == true);
   assert(b.flags.microcin_penalty_applied == true);
+  assert(b.flags.mucosal_attached == true);
   assert(std::abs(b.mu_realized - a.mu_realized) < 1e-20);
   assert(std::abs(b.can_utilize_carbon2 - a.can_utilize_carbon2) < 1e-15);
   assert(std::abs(b.respired_oxygen_rate - a.respired_oxygen_rate) < 1e-30);
@@ -103,12 +139,46 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
   a.can_utilize_carbon2 = 0.75;
   a.genome.bi_loci.push_back(PlasmidLibrary::colicin_E1());
 
+  // Unattached agents (and empty vectors) must serialize with exact V3 magic
+  // (-3) so default-off Layer-2 checkpoints stay bit-for-bit identical.
+  {
+    std::vector<char> empty_buf;
+    agent_transfer_serialize({}, empty_buf);
+    int32_t empty_magic = 0;
+    std::memcpy(&empty_magic, empty_buf.data(), sizeof(empty_magic));
+    assert(empty_magic == -3);
+  }
+
   std::vector<char> buf;
   agent_transfer_serialize({a}, buf);
+  int32_t magic = 0;
+  std::memcpy(&magic, buf.data(), sizeof(magic));
+  assert(magic == -3);
 
-  // PR-D3 renamed the record format because carbon2 inserted one double into
-  // the pre-existing V2 checkpoint/MPI layout. Reconstruct that V2 blob by
-  // restoring its marker and removing exactly the new carbon2 field.
+  {
+    const std::vector<Agent> out_v3 = agent_transfer_deserialize(buf);
+    assert(out_v3.size() == 1);
+    assert(out_v3[0].identity.tag == a.identity.tag);
+    assert(std::abs(out_v3[0].can_utilize_carbon2 - 0.75) < 1e-15);
+    assert(!out_v3[0].flags.mucosal_attached);
+    assert(out_v3[0].genome.bi_loci.size() == 1);
+  }
+
+  // Attached agent serializes with V4 magic (-4) and round-trips flag cleanly.
+  {
+    Agent attached = a;
+    attached.flags.mucosal_attached = true;
+    std::vector<char> v4_buf;
+    agent_transfer_serialize({attached}, v4_buf);
+    int32_t v4_magic = 0;
+    std::memcpy(&v4_magic, v4_buf.data(), sizeof(v4_magic));
+    assert(v4_magic == -4);
+    const std::vector<Agent> out_v4 = agent_transfer_deserialize(v4_buf);
+    assert(out_v4.size() == 1);
+    assert(out_v4[0].flags.mucosal_attached);
+  }
+
+  // Construct V2 blob from V3 blob by removing carbon2 field.
   const int32_t v2_magic = -2;
   std::memcpy(buf.data(), &v2_magic, sizeof(v2_magic));
   constexpr size_t carbon2_offset =
@@ -125,6 +195,7 @@ void test_checkpoint_v2_blob_decodes_with_zero_carbon2() {
   assert(b.identity.tag == a.identity.tag);
   assert(std::abs(b.mu_realized - a.mu_realized) < 1e-20);
   assert(b.can_utilize_carbon2 == 0.0);
+  assert(!b.flags.mucosal_attached);
   assert(b.flags.has_prophage_immunity);
   assert(b.flags.has_inducible_prophage);
   assert(b.flags.prophage_induced);

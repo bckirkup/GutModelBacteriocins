@@ -66,6 +66,7 @@ struct HDF5CheckpointAgents {
   std::vector<int32_t> has_prophage_immunity;
   std::vector<int32_t> has_inducible_prophage;
   std::vector<int32_t> prophage_induced;
+  std::vector<int32_t> mucosal_attached;
   std::vector<double>  mass;
   std::vector<double>  outer_radius;
   std::vector<double>  age;

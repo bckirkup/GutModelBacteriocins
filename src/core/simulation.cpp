@@ -61,6 +61,18 @@ uint64_t mix_positions_seed(uint64_t seed, Int rank, Int step) {
   return mixed;
 }
 
+constexpr uint64_t kMucosalAdhesionSalt = 0x51a7d3c9e2b4f601ULL;
+
+Real mucosal_adhesion_uniform(uint64_t seed, Int step, TagID tag) {
+  uint64_t z = seed ^ kMucosalAdhesionSalt;
+  z += (static_cast<uint64_t>(step) + 1ULL) * 0x9e3779b97f4a7c15ULL;
+  z ^= static_cast<uint64_t>(tag) * 0xbf58476d1ce4e5b9ULL;
+  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+  z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+  z = z ^ (z >> 31);
+  return static_cast<Real>(z >> 11) * 0x1.0p-53;
+}
+
 void reject_unsupported_slab_surfaces(
     const SimulationConfig& cfg, const Domain& domain) {
   if (cfg.chemistry_decomposition != "slab") return;
@@ -587,6 +599,7 @@ bool try_enter_crypt(Agent& agent, Real dt, const CryptEntryParams& params,
   if (Real p_entry = 1.0 - std::exp(-params.entry_rate * dt); !rng.bernoulli(p_entry)) return false;
   agent.x[2] = rng.uniform(params.lo_z, params.crypt_z);
   agent.flags.in_crypt = true;
+  agent.flags.mucosal_attached = false;
   ++crypt_pop;
   return true;
 }
@@ -1368,6 +1381,9 @@ void Simulation::apply_checkpoint_snapshot(const HDF5CheckpointSnapshot& snap) {
     }
     if (i < atoms.prophage_induced.size()) {
       a.flags.prophage_induced = (atoms.prophage_induced[i] != 0);
+    }
+    if (cfg_.mucosal_adhesion.enabled && i < atoms.mucosal_attached.size()) {
+      a.flags.mucosal_attached = (atoms.mucosal_attached[i] != 0);
     }
 
     max_tag = std::max(max_tag, static_cast<TagID>(atoms.id[i]));
@@ -2250,6 +2266,9 @@ void Simulation::step(Real dt) {
   }
   chem_.zero_reactions();
 
+  // Reversible saturating mucosal adhesion (stateless SplitMix64, rank-invariant)
+  apply_mucosal_adhesion(dt);
+
   // Exchange ghost agents for cross-boundary neighbor queries
   exchange_ghost_agents();
   profiler.lap(step_profile_.ghost_exchange_s);
@@ -2593,6 +2612,76 @@ void Simulation::apply_mucus_dualzone_barrier(
   }
 }
 
+Real Simulation::effective_adhesion_binding_depth() const {
+  const auto& adhesion = cfg_.mucosal_adhesion;
+  if (adhesion.resolved_binding_zone_depth_m > 0.0) {
+    return adhesion.resolved_binding_zone_depth_m;
+  }
+  if (adhesion.binding_zone_mode == "explicit_depth") {
+    return adhesion.binding_zone_depth_m;
+  }
+  if (cfg_.mucus_dualzone.enabled) {
+    return cfg_.mucus_dualzone.inner_thickness_m;
+  }
+  return 0.0;
+}
+
+void Simulation::apply_mucosal_adhesion(Real dt) {
+  if (!cfg_.mucosal_adhesion.enabled || dt <= 0.0) return;
+  const Real z_bind = effective_adhesion_binding_depth();
+  if (z_bind <= 0.0) return;
+
+  const Real z_hi_bind = domain_.lo()[2] + z_bind;
+  const Real patch_area = (domain_.hi()[0] - domain_.lo()[0])
+      * (domain_.hi()[1] - domain_.lo()[1]);
+  const Real n_sites =
+      cfg_.mucosal_adhesion.site_density_per_m3 * patch_area * z_bind;
+
+  int64_t local_attached = 0;
+  for (Agent& a : agents_) {
+    if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+    if (a.flags.mucosal_attached) {
+      if (a.flags.in_crypt || a.x[2] >= z_hi_bind) {
+        a.flags.mucosal_attached = false;
+      } else {
+        ++local_attached;
+      }
+    }
+  }
+
+  int64_t global_attached = local_attached;
+#ifdef GUTIBM_MPI
+  if (domain_.nprocs() > 1) {
+    MPI_Allreduce(&local_attached, &global_attached, 1, MPI_INT64_T, MPI_SUM,
+                  MPI_COMM_WORLD);
+  }
+#endif
+
+  const Real f_free = (n_sites > 0.0)
+      ? std::max(0.0, 1.0 - static_cast<Real>(global_attached) / n_sites)
+      : 0.0;
+  const Real p_off = 1.0 - std::exp(-cfg_.mucosal_adhesion.k_off_per_s * dt);
+  const Real p_on =
+      1.0 - std::exp(-cfg_.mucosal_adhesion.k_on_per_s * f_free * dt);
+
+  for (Agent& a : agents_) {
+    if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+    if (a.flags.in_crypt) {
+      a.flags.mucosal_attached = false;
+      continue;
+    }
+    const Real u =
+        mucosal_adhesion_uniform(cfg_.seed, clock_.step_count, a.identity.tag);
+    if (a.flags.mucosal_attached) {
+      if (u < p_off) {
+        a.flags.mucosal_attached = false;
+      }
+    } else if (a.x[2] < z_hi_bind && p_on > 0.0 && u < p_on) {
+      a.flags.mucosal_attached = true;
+    }
+  }
+}
+
 void Simulation::module_physics(Real dt) {
   // Crypt migration (stochastic entry/exit) before advection
   crypt_migration(dt);
@@ -2608,13 +2697,17 @@ void Simulation::module_physics(Real dt) {
   for (Agent& a : agents_) {
     if (a.state == PhenoState::DEAD) continue;
 
-    // Overdamped mechanics: advection and mechanics displacement translate agents.
-    advection_.advect(a.x, dt);
+    if (!a.flags.mucosal_attached) {
+      // Overdamped mechanics: advection and mechanics displacement translate agents.
+      advection_.advect(a.x, dt);
 
-    if (cfg_.cell_bio.motility.enabled) {
-      a.x[0] += a.motility.step_displacement[0];
-      a.x[1] += a.motility.step_displacement[1];
-      a.x[2] += a.motility.step_displacement[2];
+      if (cfg_.cell_bio.motility.enabled) {
+        a.x[0] += a.motility.step_displacement[0];
+        a.x[1] += a.motility.step_displacement[1];
+        a.x[2] += a.motility.step_displacement[2];
+        a.motility.step_displacement = {0.0, 0.0, 0.0};
+      }
+    } else if (cfg_.cell_bio.motility.enabled) {
       a.motility.step_displacement = {0.0, 0.0, 0.0};
     }
 
@@ -2646,6 +2739,16 @@ void Simulation::module_physics(Real dt) {
 
   if (cfg_.mucus_dualzone.enabled) {
     apply_mucus_dualzone_barrier(prev_z);
+  }
+
+  if (cfg_.mucosal_adhesion.enabled) {
+    const Real z_hi_bind = domain_.lo()[2] + effective_adhesion_binding_depth();
+    for (Agent& a : agents_) {
+      if (a.state == PhenoState::DEAD || a.flags.is_ghost) continue;
+      if (a.flags.mucosal_attached && (a.flags.in_crypt || a.x[2] >= z_hi_bind)) {
+        a.flags.mucosal_attached = false;
+      }
+    }
   }
 }
 
@@ -2727,6 +2830,7 @@ void Simulation::mix_agent_positions() {
       agent.x[d] = coord;
     }
     agent.v = {0.0, 0.0, 0.0};
+    agent.flags.mucosal_attached = false;
     agent.identity.owner_rank = domain_.owner_rank(agent.x);
   }
 
@@ -2755,7 +2859,7 @@ void Simulation::apply_outer_mucus_turnover(Real dt) {
       1.0 - std::exp(-cfg_.mucus_dualzone.outer_radial_turnover_per_s * dt);
   for (Agent& agent : agents_) {
     if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
-        || agent.flags.in_crypt) {
+        || agent.flags.in_crypt || agent.flags.mucosal_attached) {
       continue;
     }
     if (agent.x[2] < z_barrier) continue;

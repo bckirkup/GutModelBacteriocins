@@ -1159,6 +1159,56 @@ void configure_live_delivery(SimulationConfig& live) {
   }
 }
 
+void configure_live_layer1_mechanisms(SimulationConfig& live,
+                                      const Layer2Config& l2,
+                                      PatchType patch_type) {
+  if (live.space_limited_growth.enabled) {
+    if (live.space_limited_growth.probe_radius_m > 0.5 * l2.patch_lateral_m) {
+      throw ConfigError(
+          "layer2: space_limited_growth.probe_radius_m exceeds half of "
+          "layer2.patch_lateral_m");
+    }
+    if (!live.space_limited_growth.use_projected_2d()
+        && 2.0 * live.space_limited_growth.probe_radius_m > l2.patch_depth_m) {
+      throw ConfigError(
+          "layer2: space_limited_growth.probe_radius_m exceeds half of "
+          "layer2.patch_depth_m in volume_3d mode");
+    }
+    if (live.space_limited_growth.use_projected_2d()
+        && live.space_limited_growth.slab_height_m > l2.patch_depth_m) {
+      throw ConfigError(
+          "layer2: space_limited_growth.slab_height_m exceeds "
+          "layer2.patch_depth_m");
+    }
+  }
+  if (!live.mucosal_adhesion.enabled) return;
+
+  if (live.mucosal_adhesion.binding_zone_mode == "explicit_depth") {
+    if (live.mucosal_adhesion.binding_zone_depth_m <= 0.0
+        || live.mucosal_adhesion.binding_zone_depth_m > l2.patch_depth_m) {
+      throw ConfigError(
+          "layer2: mucosal_adhesion.binding_zone_depth_m must be in "
+          "(0, layer2.patch_depth_m]");
+    }
+    live.mucosal_adhesion.resolved_binding_zone_depth_m =
+        live.mucosal_adhesion.binding_zone_depth_m;
+  } else if (live.mucus_dualzone.enabled) {
+    live.mucosal_adhesion.resolved_binding_zone_depth_m =
+        std::min(live.mucus_dualzone.inner_thickness_m, l2.patch_depth_m);
+  } else if (patch_type == PatchType::Crypt) {
+    live.mucosal_adhesion.resolved_binding_zone_depth_m =
+        std::min(30.0e-6, l2.patch_depth_m);
+  } else if (l2.use_dualzone_150um_stratum) {
+    live.mucosal_adhesion.resolved_binding_zone_depth_m =
+        std::min(100.0e-6, l2.patch_depth_m);
+  } else {
+    throw ConfigError(
+        "layer2: mucosal_adhesion.binding_zone_mode='inner_mucus' on exposed "
+        "live patches requires mucus_dualzone.enabled=true or "
+        "layer2.use_dualzone_150um_stratum=true");
+  }
+}
+
 }  // namespace
 
 SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
@@ -1203,6 +1253,7 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
         l2.mucosal_acid_inhibition_active;
     live.fixes.bacteriocin.mucin_charge.ph = l2.mucosal_ph_effective;
   }
+  configure_live_layer1_mechanisms(live, l2, patch.type);
   live.dysbiosis_threshold = 0.0;         // guards live at segment level
   live.immigration.enabled = false;
   live.gpu.enabled = false;               // audit slots are CPU-only
