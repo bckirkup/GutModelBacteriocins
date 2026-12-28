@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import pytest
-from botocore.exceptions import ClientError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -18,6 +17,7 @@ for path in (str(EXPERIMENTS_DIR), str(REPO_ROOT / "python")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+from cycle8_ops import repair_jobs
 from cycle8_ops.batch_ops import (
     ARCHIVAL_IMAGE,
     CPU_JOB_DEFINITION,
@@ -605,12 +605,10 @@ def test_submit_command_records_expected_binary_sha256(monkeypatch, tmp_path, ca
     assert record["sub_waves"][0]["expected_binary_sha256"] == "c" * 64
 
 
-def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env():
-    class RepairS3:
-        def head_object(self, Bucket, Key):
-            if Key.endswith("/input.json"):
-                return {"ContentLength": 1}
-            raise ClientError({"Error": {"Code": "404"}}, "HeadObject")
+def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env(monkeypatch):
+    monkeypatch.setattr(
+        repair_jobs, "s3_object_exists", lambda _s3, uri: uri.endswith("/input.json")
+    )
 
     launch = {"execution_sha": EXECUTION_SHA, "launch_id": "launch"}
     sub_record = {
@@ -629,7 +627,7 @@ def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env():
     batch = _FakeBatch()
     repair = submit_repair(
         batch,
-        RepairS3(),
+        object(),
         launch=launch,
         sub_record=sub_record,
         index=0,
@@ -653,7 +651,7 @@ def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env():
     with pytest.raises(ValueError, match="job definition"):
         submit_repair(
             batch,
-            RepairS3(),
+            object(),
             launch=launch,
             sub_record=sub_record,
             index=0,
