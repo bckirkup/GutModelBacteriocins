@@ -1,0 +1,36 @@
+{
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "gate_failures": [
+    "f4b_interaction_indlys_cole2_1uM_s20280515: prophage: exact Poisson p=0.00190142 < 0.01 (obs=21, exp=9.85055, z=+3.55); prophage: |z|=3.552 > 3.0 (obs=21, exp=9.85055, p=0.00190142)",
+    "pooled_sos: exact Poisson p=0.00741524 < 0.01 (obs=1767, exp=1657.28668, z=+2.70)"
+  ],
+  "prophage_inducible_hazard_per_s": {
+    "b12_shielding_attenuation": 0.9999984692982362,
+    "h_nuclease_1pM_bootstrap_ci95": {
+      "alpha": 0.05,
+      "ci_high": 7.395045151069871e-08,
+      "ci_low": 5.2319301467518174e-08,
+      "estimate": 6.330470032686595e-08,
+      "method": "bootstrap_pooled_ratio",
+      "n": 20
+    },
+    "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+    "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+    "h_ros_per_s": 0.0,
+    "h_spont_per_s": 1.1999999999999012e-07,
+    "h_total_1pM_per_s": 1.8330470032685602e-07,
+    "h_total_1uM_per_s": 1.2000009690060793e-07,
+    "n_1pM": 20,
+    "n_1uM": 20
+  },
+  "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+  "statistical_tier": "CONFIRMATORY_TIER2",
+  "status": "REJECTED_GATE_FAILED",
+  "target_consumer": "layer3_track_c_sensitivity",
+  "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+}

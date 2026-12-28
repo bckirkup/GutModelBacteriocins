@@ -1,0 +1,67 @@
+{
+  "checkpoint_object_count": 0,
+  "created_at_utc": "2026-12-28T16:39:11Z",
+  "expected_horizon": {
+    "termination_step": 14400,
+    "termination_time_s": 864000.0
+  },
+  "expected_identity": {
+    "chemistry_placement": "host_forced_delivery",
+    "container_image_digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+    "git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6"
+  },
+  "expected_subwave_arm_counts": {
+    "F4b_interaction": 140,
+    "F4b_primary": 140
+  },
+  "failures": [],
+  "final_population": {
+    "max": 156,
+    "median": 67.0,
+    "min": 10,
+    "per_subwave": {
+      "F4b_interaction": {
+        "max": 148,
+        "median": 65.0,
+        "min": 24,
+        "zero_count": 0
+      },
+      "F4b_primary": {
+        "max": 156,
+        "median": 69.5,
+        "min": 10,
+        "zero_count": 0
+      }
+    },
+    "zero_count": 0
+  },
+  "identity_counts": {
+    "chemistry_placement": {
+      "host_forced_delivery": 280
+    },
+    "container_image_digest": {
+      "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f": 280
+    },
+    "git_sha": {
+      "5cef4d3617f26aee4b050fcdf96b39324a9a55b6": 280
+    }
+  },
+  "launch_id": "20261227T202256Z",
+  "outputs": {
+    "compressed_output_bytes": 947033186
+  },
+  "passed": true,
+  "repair_count": 0,
+  "runtime": {
+    "fallback_spot_cost_usd_total": 16.537736016666663,
+    "measured_gpu_instance_hours_total": 39.375561944444435,
+    "per_subwave_gpu_instance_hours": {
+      "F4b_interaction": 19.802119722222212,
+      "F4b_primary": 19.573442222222223
+    },
+    "spot_rate_per_gpu_hour_usd": 0.42
+  },
+  "schema": "wave_f4b_production_final_validation.v1",
+  "validated_arm_count": 280,
+  "wrong_job_id_count": 0
+}
