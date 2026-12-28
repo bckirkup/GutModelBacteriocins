@@ -1,0 +1,66 @@
+{
+  "schema": "wave_f2_pr636_l4_f2c_only_v1",
+  "generated_utc": "2026-12-28T02:24:33Z",
+  "scope": "F2c producer/kill-null smoke and dead-key rejection only; F2b coefficient-inheritance smoke is blocked because L1 selected no admissible coefficient set.",
+  "f2b_status": "blocked_no_admissible_l1_coefficient_set_not_waived",
+  "f2c": {
+    "pass": true,
+    "failures": [],
+    "producer": {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263001",
+      "returncode": 0,
+      "wall_s": 0.477,
+      "input_sha256": "649919b601e470edcccbded45d959064acde89eafe5a6c875a143498970e96f4",
+      "initial_strains": [
+        {
+          "type": 1,
+          "name": "ColE2_producer",
+          "count": 10,
+          "plasmids": [
+            "ColE2"
+          ]
+        },
+        {
+          "type": 2,
+          "name": "sensitive",
+          "count": 10,
+          "plasmids": []
+        }
+      ],
+      "cum_colicin_kills": 0.00024114065994086884,
+      "cum_sos_lyses": 5.461804397966201,
+      "max_ledger_rel_err": 3.662812731883249e-15
+    },
+    "kill_null": {
+      "arm_id": "f2c_b4v2_kill_null_seed20263001",
+      "returncode": 0,
+      "wall_s": 0.434,
+      "input_sha256": "a4c8a92b3b7b37434af1fe2933f473c9b9636262418c2d3a30c8bef5b80c3b75",
+      "initial_strains": [
+        {
+          "type": 1,
+          "name": "ColE2_producer",
+          "count": 10,
+          "plasmids": [
+            "ColE2"
+          ]
+        },
+        {
+          "type": 2,
+          "name": "sensitive",
+          "count": 10,
+          "plasmids": []
+        }
+      ],
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 5.461804397861011,
+      "max_ledger_rel_err": 6.725638630477481e-15
+    },
+    "dead_key_rejection": {
+      "pass": true,
+      "returncode": 2,
+      "wall_s": 1.405,
+      "input_sha256": "5a840c6ce5d6cd89978269a6375a16de420a67525f115b567f7c01113a43fbb0"
+    }
+  }
+}

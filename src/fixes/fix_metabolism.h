@@ -141,6 +141,7 @@ class FixMetabolism : public Fix {
                              bool record_diagnostics);
   void charge_carbon_maintenance(Agent& agent, Real dt);
   void prepare_carbon_maintenance();
+  void prepare_space_limited_biomass_snapshot();
   void grow_agent(Agent& agent, Real dt);
   void apply_carbon_growth_uptake(const Agent& agent, Real d_biomass,
                                   Real dt, Real cell_vol, Int i_carbon);
@@ -158,6 +159,9 @@ class FixMetabolism : public Fix {
   std::vector<Real> fepA_biomass_by_cell_;
   std::vector<Int> occupancy_by_cell_;
   std::vector<Int> touched_cells_;
+  // Read-only beginning-of-step biomass state for synchronous occupied-volume
+  // attenuation while agents are grown one by one in the biology pass.
+  std::vector<Real> space_limited_biomass_snapshot_;
   // Both are rebuilt serially (init / prepare_delivery_support_cache) and
   // only read from the parallel biology pass.
   std::unordered_map<TagID, std::vector<Int>> delivery_support_cache_;

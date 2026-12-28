@@ -250,6 +250,28 @@ std::vector<std::string> unexecuted_mechanism_params(
             "cell_bio.motility.surface_sensing_depth", out);
   }
   {
+    const auto& v = cfg.mucosal_retention;
+    const auto& d = def.mucosal_retention;
+    flag_if(v.key_present, "mucosal_retention", out);
+    flag_if(v.enabled != d.enabled,
+            "mucosal_retention.enabled", out);
+    flag_if(v.inward_velocity_m_per_s != d.inward_velocity_m_per_s,
+            "mucosal_retention.inward_velocity_m_per_s", out);
+    flag_if(v.depth_m != d.depth_m,
+            "mucosal_retention.depth_m", out);
+  }
+  {
+    const auto& v = cfg.space_limited_growth;
+    const auto& d = def.space_limited_growth;
+    flag_if(v.key_present, "space_limited_growth", out);
+    flag_if(v.enabled != d.enabled,
+            "space_limited_growth.enabled", out);
+    flag_if(v.probe_radius_m != d.probe_radius_m,
+            "space_limited_growth.probe_radius_m", out);
+    flag_if(v.arrest_volume_fraction != d.arrest_volume_fraction,
+            "space_limited_growth.arrest_volume_fraction", out);
+  }
+  {
     const auto& v = cfg.cell_bio.fur;
     const auto& d = def.cell_bio.fur;
     flag_if(v.enabled != d.enabled, "cell_bio.fur.enabled", out);

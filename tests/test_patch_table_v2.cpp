@@ -703,7 +703,16 @@ void test_heldout_zero_mean_and_inv_a2_recompute() {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  if (argc == 3 && std::string_view(argv[1]) == "--write-reference-json") {
+    std::ofstream out(argv[2], std::ios::out | std::ios::binary);
+    if (!out) {
+      std::cerr << "cannot open reference JSON output: " << argv[2] << "\n";
+      return 1;
+    }
+    out << PatchTableV2::make_reference_json_for_tests();
+    return out ? 0 : 1;
+  }
   test_schema_v2_positive_load_and_4x3_grid();
   test_fail_closed_negative_gates_n1_to_n12();
   test_sample_mc_replicate_determinism_and_moments();

@@ -61,6 +61,7 @@ from wave_f2 import (
 from wave_f2.configs import (
     assert_strict_cpp_config_keys,
     validate_f2c_pure_tabulated_config,
+    validate_layer1_mechanism_pairing,
 )
 from wave_f2.manifests import (
     ESCALATION_SUB_WAVE_RE,
@@ -410,6 +411,7 @@ def validate_f2_prelaunch(
                 )
             else:
                 validate_campaign_numerics(cfg, f"Wave F2 {sub_wave} {arm_id}")
+                validate_layer1_mechanism_pairing(cfg, context=f"Wave F2 {sub_wave} {arm_id}")
                 preset = cfg.get("oxygen.preset")
                 if preset not in STAGE0_DTN_OXYGEN_REGIMES:
                     raise ValueError(

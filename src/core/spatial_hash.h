@@ -25,6 +25,11 @@ class SpatialHash {
   // Return indices of agents within `radius` of `pos`
   std::vector<Int> query_radius(const Vec3& pos, Real radius) const;
 
+  // Candidate indices near `pos`, wrapping hash cells in periodic x/y. The
+  // caller remains responsible for exact distance filtering; z is not wrapped.
+  std::vector<Int> query_radius_periodic_xy(
+      const Vec3& pos, Real radius, bool periodic_x, bool periodic_y) const;
+
   // Return indices of agents in the same cell and 26 neighbors
   std::vector<Int> query_neighbors(const Vec3& pos) const;
 

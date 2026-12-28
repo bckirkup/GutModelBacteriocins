@@ -252,6 +252,24 @@ struct SimulationConfig {
   };
   MucusDualZoneConfig mucus_dualzone;
 
+  // PR #636 minimal PatchTableV2 remediation mechanisms. Both are strictly
+  // opt-in Layer-1 physics and ship disabled; neither consumes RNG.
+  struct MucosalRetentionConfig {
+    bool enabled = false;
+    Real inward_velocity_m_per_s = 0.0;
+    Real depth_m = 0.0;
+    bool key_present = false;
+  };
+  MucosalRetentionConfig mucosal_retention;
+
+  struct SpaceLimitedGrowthConfig {
+    bool enabled = false;
+    Real probe_radius_m = 0.0;
+    Real arrest_volume_fraction = 0.0;
+    bool key_present = false;
+  };
+  SpaceLimitedGrowthConfig space_limited_growth;
+
   // Spec 13 Phase 1 — Layer-2 mucus segment. Disabled by default; when
   // enabled, main() runs MucusSegment instead of Simulation.
   Layer2Config layer2;

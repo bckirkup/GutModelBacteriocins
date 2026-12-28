@@ -176,6 +176,32 @@ std::vector<Probe> build_probes() {
   v.push_back(R("output_interval", [](const SimulationConfig& c) { return c.time.output_interval; }));
   v.push_back(I("seed", [](const SimulationConfig& c) { return static_cast<long long>(c.seed); }));
 
+  // ── Layer-1 mucosal retention / space-limited growth ───────────────────
+  v.push_back(B("mucosal_retention.enabled",
+                [](const SimulationConfig& c) { return c.mucosal_retention.enabled; },
+                false));
+  v.push_back(R("mucosal_retention.inward_velocity_m_per_s",
+                [](const SimulationConfig& c) {
+                  return c.mucosal_retention.inward_velocity_m_per_s;
+                },
+                1.0e-8));
+  v.push_back(R("mucosal_retention.depth_m",
+                [](const SimulationConfig& c) { return c.mucosal_retention.depth_m; },
+                30.0e-6));
+  v.push_back(B("space_limited_growth.enabled",
+                [](const SimulationConfig& c) { return c.space_limited_growth.enabled; },
+                false));
+  v.push_back(R("space_limited_growth.probe_radius_m",
+                [](const SimulationConfig& c) {
+                  return c.space_limited_growth.probe_radius_m;
+                },
+                3.0e-6));
+  v.push_back(R("space_limited_growth.arrest_volume_fraction",
+                [](const SimulationConfig& c) {
+                  return c.space_limited_growth.arrest_volume_fraction;
+                },
+                0.25));
+
   // ── Immigration ─────────────────────────────────────────────────────────
   v.push_back(B("immigration.enabled", [](const SimulationConfig& c) { return c.immigration.enabled; }));
   v.push_back(I("immigration.count", [](const SimulationConfig& c) { return static_cast<long long>(c.immigration.count); }));
@@ -1280,6 +1306,7 @@ const std::set<std::string, std::less<>>& array_and_strain_keys() {
       "advection", "washout", "closure", "memory", "bacteriocin", "mucin_charge",
       "exogenous_conc", "culture",
       "metabolism", "receptor", "prophage", "mucus_dualzone", "qssa",
+      "mucosal_retention", "space_limited_growth",
       "layer2", "layer3", "audit", "pulses",
       "oxygen.preset", "oxygen_preset", "layer3.host_preset",
       "layer2.audit_patch_indices", "layer2.audit.patch_indices",

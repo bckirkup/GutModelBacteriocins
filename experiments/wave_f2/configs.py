@@ -344,6 +344,14 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         METABOLISM_UPTAKE_LIMIT_KEY,
         METABOLISM_DELIVERY_RADIUS_KEY,
         "metabolism.b12_growth_essential",
+        "mucosal_retention",
+        "mucosal_retention.enabled",
+        "mucosal_retention.inward_velocity_m_per_s",
+        "mucosal_retention.depth_m",
+        "space_limited_growth",
+        "space_limited_growth.enabled",
+        "space_limited_growth.probe_radius_m",
+        "space_limited_growth.arrest_volume_fraction",
         "carbon.boundary_conc",
         "carbon.initial_conc",
         "mucus_dualzone.enabled",
@@ -474,6 +482,14 @@ F2C_DEAD_LAYER1_CONFIG_KEYS: frozenset[str] = frozenset(
         METABOLISM_DELIVERY_RADIUS_KEY,
         "metabolism.b12_growth_essential",
         "kill_rate_colicin",
+        "mucosal_retention",
+        "mucosal_retention.enabled",
+        "mucosal_retention.inward_velocity_m_per_s",
+        "mucosal_retention.depth_m",
+        "space_limited_growth",
+        "space_limited_growth.enabled",
+        "space_limited_growth.probe_radius_m",
+        "space_limited_growth.arrest_volume_fraction",
     }
 )
 
@@ -517,6 +533,39 @@ def _validate_f2c_layer2_contract(layer2: Any, *, context: str) -> None:
         )
     _validate_f2c_no_live_audit(layer2, context=context)
     _validate_f2c_executable_payload(layer2, context=context)
+
+
+def _layer1_mechanism_enabled(cfg: dict[str, Any], prefix: str, *, context: str) -> bool:
+    flat_key = f"{prefix}.enabled"
+    flat_present = flat_key in cfg
+    flat_value = cfg.get(flat_key, False)
+    if flat_present and not isinstance(flat_value, bool):
+        raise TypeError(f"{context}: {flat_key} must be a boolean")
+    nested_present = False
+    nested_value = False
+    nested = cfg.get(prefix)
+    if nested is not None:
+        if not isinstance(nested, dict):
+            raise TypeError(f"{context}: {prefix} must be a JSON object")
+        nested_present = "enabled" in nested
+        nested_value = nested.get("enabled", False)
+        if nested_present and not isinstance(nested_value, bool):
+            raise TypeError(f"{context}: {prefix}.enabled must be a boolean")
+    if flat_present and nested_present and flat_value != nested_value:
+        raise ValueError(f"{context}: conflicting flat and nested {prefix}.enabled values")
+    if nested_present:
+        return bool(nested_value)
+    return bool(flat_value)
+
+
+def validate_layer1_mechanism_pairing(cfg: dict[str, Any], *, context: str) -> None:
+    """Reject mixed production enablement of the paired Layer-1 mechanisms."""
+    retention_enabled = _layer1_mechanism_enabled(cfg, "mucosal_retention", context=context)
+    crowding_enabled = _layer1_mechanism_enabled(cfg, "space_limited_growth", context=context)
+    if retention_enabled != crowding_enabled:
+        raise ValueError(
+            f"{context}: mucosal_retention and space_limited_growth must be enabled together"
+        )
 
 
 def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> None:

@@ -1464,6 +1464,10 @@ void HDF5Writer::write_summary(Simulation& sim, const std::string& group,
   }
   write_scalar_dataset(fid, group + "/chem/mean_iron", H5T_NATIVE_DOUBLE, &mean_iron);
   write_scalar_dataset(fid, group + "/chem/mean_oxygen", H5T_NATIVE_DOUBLE, &mean_oxygen);
+  const auto negative_o2_excursions = static_cast<unsigned long long>(
+      sim.negative_o2_excursions());
+  write_scalar_dataset(fid, group + "/chem/negative_o2_excursions_cumulative",
+                       H5T_NATIVE_ULLONG, &negative_o2_excursions);
   write_scalar_dataset(fid, group + "/chem/max_toxin_BtuB", H5T_NATIVE_DOUBLE, &max_btuB);
   write_scalar_dataset(fid, group + "/chem/max_toxin_FepA", H5T_NATIVE_DOUBLE, &max_fepA);
   write_scalar_dataset(fid, group + "/chem/max_toxin_CirA", H5T_NATIVE_DOUBLE, &max_cirA);

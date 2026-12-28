@@ -423,6 +423,52 @@ def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="150"):
         validate_f2_prelaunch(too_many, skip_aws=True)
 
+    # Mixed Layer-1 production enablement rejected fail-closed for F2a/F2b.
+    for sub_name in ("F2a_knots_anoxic", WAVE_F2B_SUB_WAVE):
+        prod_manifest = json.loads(
+            (out_dir / summary["sub_waves"][sub_name]["manifest_file"]).read_text(encoding="utf-8")
+        )
+        arm0 = copy.deepcopy(prod_manifest["arms"][0])
+        cfg_file = out_dir / arm0["relative_config_path"]
+        orig_text = cfg_file.read_text(encoding="utf-8")
+        try:
+            tampered = json.loads(orig_text)
+            tampered["mucosal_retention.enabled"] = True
+            tampered["mucosal_retention.inward_velocity_m_per_s"] = 3.0e-8
+            tampered["mucosal_retention.depth_m"] = 30.0e-6
+            cfg_file.write_text(dumps_strict_json(tampered), encoding="utf-8")
+            m_copy = copy.deepcopy(prod_manifest)
+            m_copy["arms"][0]["config_sha256"] = ""
+            with pytest.raises(ValueError, match="enabled together"):
+                validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
+
+            nested_mixed = json.loads(orig_text)
+            nested_mixed["mucosal_retention"] = {
+                "enabled": True,
+                "inward_velocity_m_per_s": 3.0e-8,
+                "depth_m": 30.0e-6,
+            }
+            cfg_file.write_text(dumps_strict_json(nested_mixed), encoding="utf-8")
+            with pytest.raises(ValueError, match="enabled together"):
+                validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
+
+            paired = json.loads(orig_text)
+            paired.update({
+                "mucosal_retention.enabled": True,
+                "mucosal_retention.inward_velocity_m_per_s": 3.0e-8,
+                "mucosal_retention.depth_m": 30.0e-6,
+                "space_limited_growth.enabled": True,
+                "space_limited_growth.probe_radius_m": 3.0e-6,
+                "space_limited_growth.arrest_volume_fraction": 0.25,
+            })
+            cfg_file.write_text(dumps_strict_json(paired), encoding="utf-8")
+            paired_result = validate_f2_prelaunch(
+                m_copy, config_root=out_dir, skip_aws=True
+            )
+            assert paired_result["passed"] is True
+        finally:
+            cfg_file.write_text(orig_text, encoding="utf-8")
+
     # Legacy Neumann oxygen preset in an arm JSON rejected fail-closed
     for legacy_preset in (
         "tissue_robin_healthy_legacy_neumann",
