@@ -656,6 +656,28 @@ def test_layer2_repair_reuses_wrapper_image_jobdef_and_patch_table_env(monkeypat
     assert env["PATCH_TABLE_V2_SHA256"] == PATCH_TABLE_SHA256
     assert env["MPI_RANKS"] == "1"
 
+    monkeypatch.setattr(
+        repair_jobs,
+        "s3_object_exists",
+        lambda _s3, uri: uri.endswith(("/input.json", "output.layer2_manifest.json")),
+    )
+    with pytest.raises(ValueError, match="final manifest already exists"):
+        submit_repair(
+            batch,
+            object(),
+            launch=launch,
+            sub_record=sub_record,
+            index=0,
+            repair_iteration=1,
+            spec=wave_spec("f2"),
+            job_definition="gutibm-layer2-wrapper:1",
+            retry_attempts=None,
+            dry_run=False,
+        )
+    monkeypatch.setattr(
+        repair_jobs, "s3_object_exists", lambda _s3, uri: uri.endswith("/input.json")
+    )
+
     with pytest.raises(ValueError, match="job definition"):
         submit_repair(
             batch,

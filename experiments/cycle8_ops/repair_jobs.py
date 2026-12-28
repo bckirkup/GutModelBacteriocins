@@ -27,6 +27,7 @@ from cycle8_ops.batch_ops import (
     ARCHIVAL_IMAGE,
     OUTPUT_BUCKET,
     clients,
+    layer2_stem,
     load_json,
     strict_json,
     validate_job_definition,
@@ -167,13 +168,17 @@ def submit_repair(
         f"{launch.get('launch_id')}/repairs/{sub_wave.lower()}"
     )
     output_uri = f"s3://{OUTPUT_BUCKET}/{root}/{index:03d}/r{repair_iteration:02d}/output.h5.gz"
+    wrapper_image, extra_environment = layer2_repair_contract(launch, sub_record, job_definition)
     if not dry_run and s3_object_exists(s3, output_uri):
         raise ValueError(f"repair output already exists: {output_uri}")
+    if wrapper_image is not None and not dry_run:
+        final_manifest_uri = f"{layer2_stem(output_uri)}.layer2_manifest.json"
+        if s3_object_exists(s3, final_manifest_uri):
+            raise ValueError(f"Layer-2/3 repair final manifest already exists: {final_manifest_uri}")
     # The immutable entrypoint reconstructs pre-restart trajectory rows only from
     # earlier attempts of the same Batch job. A standalone repair job cannot merge
     # a checkpointed suffix into a step-0 trajectory, so repairs always restart
     # cleanly from step 0 rather than publishing a scientifically invalid suffix.
-    wrapper_image, extra_environment = layer2_repair_contract(launch, sub_record, job_definition)
     job_name = (
         f"{spec['prefix']}-repair-{sanitize_job_fragment(sub_wave)}-i{index}-"
         f"r{repair_iteration}-{sanitize_job_fragment(str(launch.get('launch_id')))}"
