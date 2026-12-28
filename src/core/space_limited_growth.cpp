@@ -1,0 +1,75 @@
+/* -----------------------------------------------------------------------
+   GutIBM – Local occupied-volume growth attenuation helpers
+   ----------------------------------------------------------------------- */
+
+#include "space_limited_growth.h"
+
+#include "agent.h"
+#include "domain.h"
+#include "spatial_hash.h"
+
+#include <algorithm>
+#include <cmath>
+#include <unordered_set>
+
+namespace gutibm::space_limited_growth {
+
+namespace {
+
+Real spherical_cap_volume(Real cap_height, Real sphere_radius) {
+  if (cap_height <= 0.0) return 0.0;
+  const Real h = std::min(cap_height, 2.0 * sphere_radius);
+  return PI * h * h * (sphere_radius - h / 3.0);
+}
+
+}  // namespace
+
+Real accessible_probe_volume(
+    Real center_z, Real probe_radius, Real z_lo, Real z_hi) {
+  if (probe_radius <= 0.0 || z_hi <= z_lo) return 0.0;
+  const Real full = 4.0 * PI * probe_radius * probe_radius * probe_radius / 3.0;
+  const Real below = z_lo - (center_z - probe_radius);
+  const Real above = (center_z + probe_radius) - z_hi;
+  const Real clipped = full
+      - spherical_cap_volume(below, probe_radius)
+      - spherical_cap_volume(above, probe_radius);
+  return std::max(0.0, clipped);
+}
+
+Real occupied_volume_fraction(
+    const Agent& focal, const AgentPool& agents, const SpatialHash& hash,
+    const Domain& domain, Real probe_radius,
+    const std::vector<Real>* biomass_snapshot) {
+  if (probe_radius <= 0.0) return 0.0;
+  const Real accessible = accessible_probe_volume(
+      focal.x[2], probe_radius, domain.lo()[2], domain.hi()[2]);
+  if (accessible <= 0.0) return 0.0;
+
+  const auto candidates = hash.query_radius_periodic_xy(
+      focal.x, probe_radius, domain.config().periodic[0],
+      domain.config().periodic[1]);
+  const Real r2 = probe_radius * probe_radius;
+  Real occupied = 0.0;
+  std::unordered_set<TagID> seen;
+  for (const Int idx : candidates) {
+    if (idx < 0 || idx >= agents.size()) continue;
+    const Agent& other = agents[idx];
+    if (!seen.insert(other.identity.tag).second) continue;
+    if (domain.min_image_dist_sq(focal.x, other.x) > r2) continue;
+    const Real biomass = (
+        biomass_snapshot != nullptr
+        && idx < static_cast<Int>(biomass_snapshot->size()))
+        ? (*biomass_snapshot)[static_cast<size_t>(idx)]
+        : other.biomass;
+    occupied += biomass / CELL_DENSITY_DEFAULT;
+  }
+  return occupied / accessible;
+}
+
+Real free_volume_factor(Real occupied_fraction,
+                        Real arrest_volume_fraction) {
+  if (arrest_volume_fraction <= 0.0) return 0.0;
+  return std::max(0.0, 1.0 - occupied_fraction / arrest_volume_fraction);
+}
+
+}  // namespace gutibm::space_limited_growth

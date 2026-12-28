@@ -127,6 +127,7 @@ gutibm_add_test(assertions_enabled test_assertions_enabled.cpp LABELS "unit")
 gutibm_add_test(progress_report test_progress_report.cpp LABELS "unit")
 gutibm_add_test(dysbiosis_guardrail test_dysbiosis_guardrail.cpp LABELS "unit")
 gutibm_add_test(spatial_hash test_spatial_hash.cpp LABELS "unit")
+gutibm_add_test(space_retention test_space_retention.cpp LABELS "unit;layer1")
 gutibm_add_test(greens_function test_greens_function.cpp LABELS "unit")
 gutibm_add_test(neumann_image_series test_neumann_image_series.cpp LABELS "unit")
 gutibm_add_test(neumann_wall_normal_drift test_neumann_wall_normal_drift.cpp LABELS "unit"
@@ -290,6 +291,9 @@ gutibm_add_test(hdf5_fail_closed test_hdf5_fail_closed.cpp LABELS "unit")
 gutibm_add_test(openmp_parity test_openmp_parity.cpp LABELS "openmp")
 
 if(GUTIBM_USE_HDF5)
+  add_executable(exact_hdf5_digest exact_hdf5_digest.cpp)
+  target_link_libraries(exact_hdf5_digest PRIVATE gutibm)
+
   gutibm_add_test(hdf5_roundtrip test_hdf5_roundtrip.cpp LABELS "integration;hdf5")
   gutibm_add_test(hdf5_checkpoint test_hdf5_checkpoint.cpp LABELS "integration;hdf5")
   gutibm_add_test(hdf5_restart test_hdf5_restart.cpp LABELS "integration;hdf5")

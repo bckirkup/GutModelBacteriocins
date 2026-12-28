@@ -26,3 +26,8 @@ experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/WAVE_F4B_SCAN_*.js
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_ARMS_INDEX.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/WAVE_F4B_EVALUATION.json linguist-generated
 experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/f4b_collection/CYCLE8_COLLECTION.json linguist-generated
+
+# Wave F2 local-verification ledgers are generated evidence artifacts; keep the
+# implementation, harness, and human-authored GO/NO-GO readout reviewable while
+# excluding bulk per-run rows from Review's diff budget.
+experiments/wave_f2/local_verification/ledgers/*.json linguist-generated

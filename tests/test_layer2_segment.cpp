@@ -1168,6 +1168,12 @@ void test_layer2_io_dedup_horizon_and_provenance() {
     SimulationConfig cfg = base_cfg();
     cfg.time.bio_dt = 60.0;
     cfg.time.total_time = 180.0;  // 3 steps
+    cfg.mucosal_retention.enabled = true;
+    cfg.mucosal_retention.inward_velocity_m_per_s = 1.0e-8;
+    cfg.mucosal_retention.depth_m = 30.0e-6;
+    cfg.space_limited_growth.enabled = true;
+    cfg.space_limited_growth.probe_radius_m = 3.0e-6;
+    cfg.space_limited_growth.arrest_volume_fraction = 0.25;
     auto& l = cfg.layer2;
     l.n_patches = 2;
     l.patch_lateral_m = 40.0e-6;
@@ -1217,6 +1223,14 @@ void test_layer2_io_dedup_horizon_and_provenance() {
     assert(has_unique_json_keys(prov));
     assert(prov.find("\"audit_live\": {\"patch\": 1,") != std::string::npos);
     assert(prov.find("\"audit_live_patches\": [{\"patch\": 1,") !=
+           std::string::npos);
+    assert(prov.find("\"mucosal_retention\": {\"enabled\": true") !=
+           std::string::npos);
+    assert(prov.find("\"inward_velocity_m_per_s\": 1e-08") !=
+           std::string::npos);
+    assert(prov.find("\"space_limited_growth\": {\"enabled\": true") !=
+           std::string::npos);
+    assert(prov.find("\"arrest_volume_fraction\": 0.25") !=
            std::string::npos);
     assert(prov.find("\"status\": \"spatial_halted\"") != std::string::npos);
   }

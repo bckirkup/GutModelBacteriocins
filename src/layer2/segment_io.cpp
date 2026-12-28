@@ -37,6 +37,8 @@ extern "C" {
 #endif
 
 #include <algorithm>
+#include <array>
+#include <charconv>
 #include <fstream>
 #include <iostream>
 #include <numeric>
@@ -82,6 +84,37 @@ std::string json_escape(const std::string& s) {
     }
   }
   return out;
+}
+
+std::string json_real(Real value) {
+  std::array<char, 64> buffer{};
+  const auto result = std::to_chars(
+      buffer.data(), buffer.data() + buffer.size(), value,
+      std::chars_format::general);
+  if (result.ec != std::errc{}) {
+    throw ConfigError("failed to serialize JSON real");
+  }
+  return {buffer.data(), result.ptr};
+}
+
+void write_layer1_mechanism_provenance_json(std::ofstream& out,
+                                            const SimulationConfig& cfg) {
+  if (cfg.mucosal_retention.key_present || cfg.mucosal_retention.enabled) {
+    out << R"(, "mucosal_retention": {"enabled": )"
+        << (cfg.mucosal_retention.enabled ? "true" : "false")
+        << R"(, "inward_velocity_m_per_s": )"
+        << json_real(cfg.mucosal_retention.inward_velocity_m_per_s)
+        << R"(, "depth_m": )"
+        << json_real(cfg.mucosal_retention.depth_m) << '}';
+  }
+  if (cfg.space_limited_growth.key_present || cfg.space_limited_growth.enabled) {
+    out << R"(, "space_limited_growth": {"enabled": )"
+        << (cfg.space_limited_growth.enabled ? "true" : "false")
+        << R"(, "probe_radius_m": )"
+        << json_real(cfg.space_limited_growth.probe_radius_m)
+        << R"(, "arrest_volume_fraction": )"
+        << json_real(cfg.space_limited_growth.arrest_volume_fraction) << '}';
+  }
 }
 
 void write_live_physics_json(std::ofstream& out, const Layer2Config& c) {
@@ -954,15 +987,20 @@ void MucusSegment::write_provenance(const std::string& path) const {
   if (live_.size() == 1) {
     const auto& [id, st] = *live_.begin();
     out << R"(  "audit_live": {"patch": )" << id
-        << R"(, "live_seed": )" << st.live_seed << "},\n";
+        << R"(, "live_seed": )" << st.live_seed;
+    write_layer1_mechanism_provenance_json(out, st.sim->config());
+    out << "},\n";
   }
   out << "  \"audit_live_patches\": [";
   {
     size_t i = 0;
     for (const auto& [id, st] : live_) {
       if (i++ > 0) out << ", ";
+      const auto& live_cfg = st.sim->config();
       out << R"({"patch": )" << id
-          << R"(, "live_seed": )" << st.live_seed << '}';
+          << R"(, "live_seed": )" << st.live_seed;
+      write_layer1_mechanism_provenance_json(out, live_cfg);
+      out << "}";
     }
   }
   out << "],\n";
