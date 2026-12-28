@@ -235,13 +235,20 @@ def run_binary(
         prepare_external_directory(run_dir / sub)
     input_path = run_dir / "input.json"
     write_json(input_path, config)
+    # Validate every command argument through the path-utils trust rebuild so
+    # CLI-derived values cannot reach the subprocess invocation unchecked.
+    # Validated paths come back absolute, so none of them can be reinterpreted
+    # as an option flag by mpiexec (pythonsecurity:S8705).
+    input_arg = validate_input_path(input_path)
     mpiexec = os.environ.get("GUTIBM_MPIEXEC", "/usr/bin/mpiexec.hydra")
+    if "/" in mpiexec:
+        mpiexec = str(validate_input_path(mpiexec))
     cmd = [
         mpiexec,
         "-n",
         str(np),
         str(binary),
-        str(input_path),
+        str(input_arg),
     ]
     env = os.environ.copy()
     hwloc_xml = os.environ.get("HWLOC_XMLFILE", str(Path.home() / ".config/gutibm/minimal_hwloc.xml"))
