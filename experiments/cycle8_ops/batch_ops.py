@@ -1082,7 +1082,9 @@ def validate_layer2_execution_metadata(
         "omp_threads": "1",
         "gpu_enabled": False,
         "backend": "host",
-        "binary_sha256": str(sub_record.get("expected_binary_sha256") or LAYER2_WRAPPER_BINARY_SHA256),
+        "binary_sha256": str(
+            sub_record.get("expected_binary_sha256") or LAYER2_WRAPPER_BINARY_SHA256
+        ).lower(),
         "execution_sha": str(sub_record.get("execution_sha")),
         "exit_code": 0,
         "stop_reason": None,

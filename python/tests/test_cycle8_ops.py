@@ -822,6 +822,21 @@ def test_layer2_collection_downloads_and_hash_verifies_contract_classes(
     assert len(record["layer2_artifacts"]) == len(artifacts) + 3
 
 
+def test_layer2_execution_metadata_accepts_uppercase_expected_binary_pin(tmp_path):
+    fake, sub_record, _manifest, _manifest_bytes = _layer2_collection_fixture(
+        tmp_path, "F2c_b4_v2_paired", ["timeseries.csv"], patch=True
+    )
+    metadata_row = next(
+        row for row in _manifest["execution_artifacts"] if row["name"] == "execution_metadata.json"
+    )
+    key = tuple(metadata_row["uri"].removeprefix("s3://").split("/", 1))
+    metadata = json.loads(fake.objects[key].decode())
+    uppercase_pin = LAYER2_WRAPPER_BINARY_SHA256.upper()
+    sub_record["expected_binary_sha256"] = uppercase_pin
+    failures = validate_layer2_execution_metadata(metadata, sub_record, 0, "parent:0", "1")
+    assert not any("binary_sha256" in failure for failure in failures)
+
+
 def test_layer2_execution_metadata_accepts_newer_digest_only_solver_base(tmp_path):
     fake, sub_record, _manifest, _manifest_bytes = _layer2_collection_fixture(
         tmp_path, "F2c_b4_v2_paired", ["timeseries.csv"], patch=True
