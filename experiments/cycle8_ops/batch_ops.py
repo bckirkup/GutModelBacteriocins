@@ -485,12 +485,15 @@ def validate_patch_table_request(args: argparse.Namespace, s3: Any | None) -> di
     if not sha256 or not SHA256_HEX_RE.fullmatch(sha256.lower()):
         raise ValueError("tabulated Layer-2/3 submission requires a 64-hex --patch-table-v2-sha256")
     local_copy = getattr(args, "patch_table_v2_local_copy", None)
-    if local_copy:
-        raw = validate_input_path(local_copy).read_bytes()
-        context = "local_copy"
-    elif s3 is not None:
+    local_raw = validate_input_path(local_copy).read_bytes() if local_copy else None
+    if s3 is not None:
         raw = read_s3_object_bytes(s3, uri)
         context = "s3_object"
+        if local_raw is not None and local_raw != raw:
+            raise ValueError("local PatchTableV2 copy bytes differ from the authoritative S3 object")
+    elif local_raw is not None:
+        raw = local_raw
+        context = "local_copy"
     else:
         raise ValueError(
             "offline Layer-2/3 dry-run requires --patch-table-v2-local-copy so lock/self-test validation is not deferred"

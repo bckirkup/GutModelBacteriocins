@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import sys
 from pathlib import Path
@@ -34,6 +35,7 @@ from cycle8_ops.batch_ops import (
     validate_launch_record_overwrite,
     validate_manifest_shape,
     validate_patch_table_bytes,
+    validate_patch_table_request,
     validate_submission_image_contract,
     validated_array_size,
     validated_path_segment,
@@ -470,6 +472,11 @@ class _FakeS3:
     def download_file(self, Bucket, Key, Filename):
         Path(Filename).write_bytes(self.objects[(Bucket, Key)])
 
+    def get_object(self, Bucket, Key):
+        if (Bucket, Key) not in self.objects:
+            raise FileNotFoundError(Key)
+        return {"Body": io.BytesIO(self.objects[(Bucket, Key)])}
+
 
 def test_f2c_fake_batch_submission_injects_locked_patch_table_and_wrapper_provenance():
     root = REPO_ROOT / "experiments/wave_f2/prelaunch_cycle8/manifests"
@@ -509,6 +516,31 @@ def test_f2c_fake_batch_submission_injects_locked_patch_table_and_wrapper_proven
     assert env["MPI_RANKS"] == "1"
     assert "CHECKPOINT_S3_PREFIX" not in env
     assert "PATCH_TABLE_V2_ALLOW_SELFTEST" not in env
+
+
+def test_live_patch_table_validation_uses_s3_not_a_stale_local_copy(tmp_path):
+    raw = _valid_patch_table_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    local = tmp_path / "patch.json"
+    local.write_bytes(raw)
+    args = argparse.Namespace(
+        patch_table_v2_s3_uri="s3://inputs/locked.json",
+        patch_table_v2_sha256=sha,
+        patch_table_v2_local_copy=str(local),
+        patch_table_v2_allow_selftest=False,
+    )
+    fake = _FakeS3()
+    with pytest.raises(FileNotFoundError):
+        validate_patch_table_request(args, fake)
+
+    _put_fake_s3(fake, "s3://inputs/locked.json", raw)
+    assert validate_patch_table_request(args, fake)["sha256"] == sha
+
+    other = json.loads(raw)
+    other["provenance"]["generated_utc"] = "2026-12-28T00:00:01Z"
+    _put_fake_s3(fake, "s3://inputs/locked.json", json.dumps(other, sort_keys=True).encode())
+    with pytest.raises(ValueError, match="SHA-256 mismatch|differ"):
+        validate_patch_table_request(args, fake)
 
 
 def test_submit_command_records_expected_binary_sha256(monkeypatch, tmp_path, capsys):
