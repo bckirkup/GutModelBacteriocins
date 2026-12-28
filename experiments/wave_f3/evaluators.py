@@ -1245,7 +1245,7 @@ def _validate_prophage_handoff_propagation(
         if not math.isfinite(hazard) or hazard < 0.0:
             raise ValueError(f"Arm {arm_id} prophage hazard must be finite and >= 0")
         if spec.model_variant == "demographic_null":
-            if hazard != 0.0:
+            if hazard > 0.0:
                 raise ValueError(f"Arm {arm_id} demographic-null hazard must be exactly zero")
         elif sub_wave == "F3c_global_sensitivity":
             if not (sensitivity_low <= hazard <= sensitivity_high):
