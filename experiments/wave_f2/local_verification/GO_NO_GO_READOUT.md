@@ -187,6 +187,43 @@ rejected with rc=2.
   `timeout_7200s` in the finalized ledger (the first-pass scan harness mislabeled them
   `startup_error`; `finalize_l1_l3_ledger.py` corrects this and records artifact hashes).
 
+## Post-scan review hardening
+
+Four reviewer-identified defects were fixed after the scan completed. None of them
+alters any committed measurement:
+
+1. **Periodic-seam partial-cell coverage** (`spatial_hash.cpp`): when a periodic axis
+   ends in a partial hash cell, wrap paths crossing the seam span less physical distance
+   per index step than the uniform-cell bound assumes, so the occupancy query could miss
+   near-seam neighbors. Fixed by widening the periodic scan span by one cell (callers
+   exact-filter with the minimum-image distance, so over-fetching is behavior-neutral).
+   Every verification geometry — the 300x300 um scan/F2a domains with 10 um hash cells —
+   has exact-multiple axes with no partial cells, so the fix cannot change any measured
+   scan, exact-state, or restart result; a dedicated partial-seam regression test was
+   added and passes.
+2. **Probe radius vs MPI ghost halo** (`input_parser.cpp`): enabled
+   `space_limited_growth` now fails closed when `probe_radius_m` exceeds
+   `domain.ghost_width`, since ghost exchange only covers that halo. All verified
+   configurations use probe 3 um vs the 10 um default halo and are unaffected.
+3. **Scan harness stale-artifact reuse** (`run_l1_l3_verification.py`): a failed rerun
+   now deletes any stale HDF5 before executing, so a later resume cannot misattribute a
+   prior artifact to new inputs. No scan row was ever reused (all 96 rows executed the
+   final binary in one continuous run), so the committed matrix is unaffected.
+4. **Scan harness relative-workdir resolution** (`run_l1_l3_verification.py`): CLI paths
+   are canonicalized/validated up front; the scan used absolute paths throughout.
+
+Additionally, the test-only digest harness was ported to both HDF5 API generations
+(1.10 legacy and 1.12+ versioned `H5Oget_info3`) after CI exposed the newer runner
+toolchain, and variable-length string handling was modernized. The rebuilt harness
+reproduces the committed ledger digests bit-for-bit (verified on the F1a candidate
+artifact), so the exact-state evidence stands unchanged.
+
+The mechanisms remain default-off; none of these fixes touches any default-off physics
+path, so the strict non-interference evidence requires no re-execution. The scan verdict
+is doubly unaffected: the seam fix is behavior-neutral in exact-multiple geometries, and
+seam undercounting would in any case only have *reduced* crowding attenuation — the dense
+overpacking failure mode is structural, not seam-dependent.
+
 ## Next decision
 
 Accept the NO-GO and retire this mechanism pair for PatchTableV2 v1, or author a new RFC
