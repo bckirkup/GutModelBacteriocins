@@ -79,22 +79,16 @@ def _manifest_rows(manifests: list[dict[str, Any]], *, wave_label: str) -> list[
     return rows
 
 
-def build_cycle8_arms_index(
-    collection: dict[str, Any],
-    manifests: list[dict[str, Any]],
-    *,
-    collection_dir: Path,
-    schema: str,
-    wave_label: str,
-    include_sub_wave: bool,
-) -> dict[str, Any]:
+def _collection_records(collection: dict[str, Any], *, wave_label: str) -> list[Any]:
     if collection.get("complete") is not True or int(collection.get("failure_count", -1)) != 0:
         raise ValueError(f"{wave_label} collection must be complete with zero failures before readout packaging")
     records = collection.get("records")
     if not isinstance(records, list):
         raise TypeError("collection records must be a list")
-    manifest_arms = _manifest_rows(manifests, wave_label=wave_label)
+    return records
 
+
+def _manifest_by_id(manifest_arms: list[dict[str, Any]], *, wave_label: str) -> dict[str, dict[str, Any]]:
     manifest_by_id: dict[str, dict[str, Any]] = {}
     duplicate_manifest_ids: list[str] = []
     for arm in manifest_arms:
@@ -106,6 +100,49 @@ def build_cycle8_arms_index(
         raise ValueError(
             f"duplicate arm_id(s) across {wave_label} manifests: {sorted(set(duplicate_manifest_ids))[:5]}"
         )
+    return manifest_by_id
+
+
+def _row_from_entry(
+    record: dict[str, Any],
+    entry: dict[str, Any],
+    *,
+    arm_id: str,
+    collection_dir: Path,
+    include_sub_wave: bool,
+) -> dict[str, Any]:
+    metadata = dict(entry.get("metadata") or {})
+    row = {
+        "arm_id": arm_id,
+        "seed": int(entry["seed"]),
+        "treatment": str(entry["treatment"]),
+        "b12_label": str(entry["b12_label"]),
+        "community": str(entry["community"]),
+        "producer_state": str(entry["producer_state"]),
+        "group_id": str(entry.get("group_id", "")),
+        "h5_path": _resolve_record_h5_path(record, collection_dir, arm_id=arm_id),
+        "metadata": metadata,
+    }
+    for key in _METADATA_LIFT_KEYS:
+        if key in metadata:
+            row[key] = metadata[key]
+    if include_sub_wave:
+        row["sub_wave"] = str(entry["sub_wave"])
+    return row
+
+
+def build_cycle8_arms_index(
+    collection: dict[str, Any],
+    manifests: list[dict[str, Any]],
+    *,
+    collection_dir: Path,
+    schema: str,
+    wave_label: str,
+    include_sub_wave: bool,
+) -> dict[str, Any]:
+    records = _collection_records(collection, wave_label=wave_label)
+    manifest_arms = _manifest_rows(manifests, wave_label=wave_label)
+    manifest_by_id = _manifest_by_id(manifest_arms, wave_label=wave_label)
 
     rows: list[dict[str, Any]] = []
     missing: list[str] = []
@@ -115,24 +152,15 @@ def build_cycle8_arms_index(
         if entry is None:
             missing.append(arm_id)
             continue
-        metadata = dict(entry.get("metadata") or {})
-        row = {
-            "arm_id": arm_id,
-            "seed": int(entry["seed"]),
-            "treatment": str(entry["treatment"]),
-            "b12_label": str(entry["b12_label"]),
-            "community": str(entry["community"]),
-            "producer_state": str(entry["producer_state"]),
-            "group_id": str(entry.get("group_id", "")),
-            "h5_path": _resolve_record_h5_path(record, collection_dir, arm_id=arm_id),
-            "metadata": metadata,
-        }
-        for key in _METADATA_LIFT_KEYS:
-            if key in metadata:
-                row[key] = metadata[key]
-        if include_sub_wave:
-            row["sub_wave"] = str(entry["sub_wave"])
-        rows.append(row)
+        rows.append(
+            _row_from_entry(
+                record,
+                entry,
+                arm_id=arm_id,
+                collection_dir=collection_dir,
+                include_sub_wave=include_sub_wave,
+            )
+        )
 
     if missing:
         raise ValueError(f"collection arm(s) absent from manifest: {missing[:5]}")

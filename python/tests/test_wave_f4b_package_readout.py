@@ -89,12 +89,11 @@ def test_build_arms_index_combines_both_f4b_manifests(tmp_path: Path):
 
 
 def test_build_arms_index_rejects_duplicate_manifest_arm_ids(tmp_path: Path):
+    collection = _collection()
+    manifests = [_manifest("same", "F4b_primary"), _manifest("same", "F4b_interaction")]
+
     with pytest.raises(ValueError, match="duplicate arm_id"):
-        build_arms_index(
-            _collection(),
-            [_manifest("same", "F4b_primary"), _manifest("same", "F4b_interaction")],
-            collection_dir=tmp_path,
-        )
+        build_arms_index(collection, manifests, collection_dir=tmp_path)
 
 
 def test_build_arms_index_rejects_mismatched_restored_h5(tmp_path: Path):
@@ -104,10 +103,7 @@ def test_build_arms_index_rejects_mismatched_restored_h5(tmp_path: Path):
     restored.write_bytes(b"wrong launch output")
     collection = _collection()
     collection["records"] = collection["records"][:1]
+    manifests = [_manifest("primary0", "F4b_primary")]
 
     with pytest.raises(ValueError, match="SHA-256 does not match"):
-        build_arms_index(
-            collection,
-            [_manifest("primary0", "F4b_primary")],
-            collection_dir=collection_dir,
-        )
+        build_arms_index(collection, manifests, collection_dir=collection_dir)
