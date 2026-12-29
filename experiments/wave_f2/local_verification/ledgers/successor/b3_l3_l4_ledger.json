@@ -21,7 +21,7 @@
     }
   ],
   "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
-  "collected_utc": "2026-12-29T01:31:56Z",
+  "collected_utc": "2026-12-29T01:38:57Z",
   "execution_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
   "failed_rows": 3,
   "failures": [
@@ -38,9 +38,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "7ac57dfd1b2b4573c9fdb9e66bfcbb1c492721b2e425c0f1f4ee396a354ce0a6",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/000_L3_ExposedDistal_anoxic_s0p25_seed20262101.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/000_L3_ExposedDistal_anoxic_s0p25_seed20262101.h5",
         "h5_sha256": "1eefd2ee7390762eaf0cbb58e8c7ffa9134d282bdd89ec90692ce553eb9738c3",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/000_L3_ExposedDistal_anoxic_s0p25_seed20262101.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/000_L3_ExposedDistal_anoxic_s0p25_seed20262101.h5.gz",
         "sha256": "a2a691a719bda6d601d8b61e7b397aa45401bd292b42a59fd7cda43e53346d09",
         "size_bytes": 320052
       },
@@ -105,9 +105,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "05ebd1f0c0ddf94347c2860affd4ceb123e1877db8c0e63d9ec536bc560f394e",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/001_L3_ExposedDistal_anoxic_s0p25_seed20262102.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/001_L3_ExposedDistal_anoxic_s0p25_seed20262102.h5",
         "h5_sha256": "b58be46e0da06f84a2211b6b2a8485e31b4cf52821adf7c1e123f6e67ff331bd",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/001_L3_ExposedDistal_anoxic_s0p25_seed20262102.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/001_L3_ExposedDistal_anoxic_s0p25_seed20262102.h5.gz",
         "sha256": "d5636410f6cac2a253369d251d8a575ee987a191a0782e7de5a89fc91f48ecba",
         "size_bytes": 320119
       },
@@ -172,9 +172,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "52087225afe7eb0c43d5a4011dc33ff07f884aee4479b4909fd56f6679c4b600",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/002_L3_ExposedDistal_anoxic_s0p25_seed20262103.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/002_L3_ExposedDistal_anoxic_s0p25_seed20262103.h5",
         "h5_sha256": "a2e8d72265c9ce5a4d396672370df2309d37fd4a57a0788d09e814c2c576209e",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/002_L3_ExposedDistal_anoxic_s0p25_seed20262103.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/002_L3_ExposedDistal_anoxic_s0p25_seed20262103.h5.gz",
         "sha256": "0c30f635a26a65d1827e61c3925e1666ccf759cc93f3fa0b6120cb884fdd28ff",
         "size_bytes": 320073
       },
@@ -239,9 +239,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "eb81d54684fe1578d9cefe484e9222c25bd7716a0d026c99a81f8131b1ac3a29",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/003_L3_ExposedDistal_anoxic_s0p25_seed20262104.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/003_L3_ExposedDistal_anoxic_s0p25_seed20262104.h5",
         "h5_sha256": "97898e30a9e1bef5fb34e4f533da585d71c81b9dfd1ec1440e287d724ba08497",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/003_L3_ExposedDistal_anoxic_s0p25_seed20262104.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/003_L3_ExposedDistal_anoxic_s0p25_seed20262104.h5.gz",
         "sha256": "8374cd29aaccdf406bc9ff343e58f16c0111f9aa38a72c2efc1a81204f2b74fc",
         "size_bytes": 320001
       },
@@ -306,9 +306,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "a86834035d9e04e5a404e774ae59fc0b2f771c6b1c380d9f840e20160252ea0f",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/004_L3_ExposedDistal_anoxic_s0p25_seed20262105.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/004_L3_ExposedDistal_anoxic_s0p25_seed20262105.h5",
         "h5_sha256": "8e1f902f4024c840764f9eb3d74807e568e94cd3de69b16f2b9640ac21bcb3b0",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/004_L3_ExposedDistal_anoxic_s0p25_seed20262105.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/004_L3_ExposedDistal_anoxic_s0p25_seed20262105.h5.gz",
         "sha256": "65486191478581214fc422707c2b0cbdfc03ce24498fe0ee7c2b8adbbed4fce4",
         "size_bytes": 320186
       },
@@ -373,9 +373,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "df3d4be3b75f12b7424225da984bd6a132612f6025ca31e18ef5330faf9513c4",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/005_L3_ExposedDistal_anoxic_s0p25_seed20262106.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/005_L3_ExposedDistal_anoxic_s0p25_seed20262106.h5",
         "h5_sha256": "8d2fbce3046763ccf97485c6272e832efbd2497e80d9386f6b098f57551a1b1a",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/005_L3_ExposedDistal_anoxic_s0p25_seed20262106.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/005_L3_ExposedDistal_anoxic_s0p25_seed20262106.h5.gz",
         "sha256": "c31e11e632f51d7be0aaa5b62a230643f3afe4f1416c8bd9ffef1418f10c430e",
         "size_bytes": 320020
       },
@@ -440,9 +440,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "7dd08099ab70ea9edb7d11b50e23a45de7be369bee1c1a4db28f0bec8d1f9fa1",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/006_L3_ExposedDistal_anoxic_s0p25_seed20262107.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/006_L3_ExposedDistal_anoxic_s0p25_seed20262107.h5",
         "h5_sha256": "d97c981c5ba122c3ba8e9fbab5b0fef635a7d23b262b28746a8b01cf9f6fe520",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/006_L3_ExposedDistal_anoxic_s0p25_seed20262107.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/006_L3_ExposedDistal_anoxic_s0p25_seed20262107.h5.gz",
         "sha256": "16db6e08e64d2d5af87d43d04f252f169360eb5c788350183ecfe5eb39e49c1b",
         "size_bytes": 319763
       },
@@ -507,9 +507,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "4034c00dbcbfda793a1f76b359c13cd208ee856e5aae85a383fc38c1eacb5f24",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/007_L3_ExposedDistal_anoxic_s0p25_seed20262108.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/007_L3_ExposedDistal_anoxic_s0p25_seed20262108.h5",
         "h5_sha256": "4ecdf72d4b9e319086db378c7950652835547d74e0badc0c9d24a962e60bdd2c",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/007_L3_ExposedDistal_anoxic_s0p25_seed20262108.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/007_L3_ExposedDistal_anoxic_s0p25_seed20262108.h5.gz",
         "sha256": "6bbd48b233463fa22d2f26ba2a8d1252ab4274dd168a041c838832aaad9b857e",
         "size_bytes": 320059
       },
@@ -574,9 +574,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "94bd32a02b46587a836c732586384ad5ed80b20ff07f5555c9c6ab90b72fb448",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/008_L3_ExposedDistal_anoxic_s0p25_seed20262109.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/008_L3_ExposedDistal_anoxic_s0p25_seed20262109.h5",
         "h5_sha256": "c4d9734783cb64a680b12e8fcbfb51368105525af2c23b8d897a2647ad34389f",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/008_L3_ExposedDistal_anoxic_s0p25_seed20262109.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/008_L3_ExposedDistal_anoxic_s0p25_seed20262109.h5.gz",
         "sha256": "4621a625c78cbc845d7f9bed5ebdc029057b9b3b59671618087ba1865b97ae0f",
         "size_bytes": 319535
       },
@@ -641,9 +641,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "64ca3547f391a8401d307fce6426d1ad4f35e5f3f155bb01ffde25db90ab69e0",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/009_L3_ExposedDistal_anoxic_s0p25_seed20262110.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/009_L3_ExposedDistal_anoxic_s0p25_seed20262110.h5",
         "h5_sha256": "e9e116556810da0cba1244c1e54db552093a6ad21f1b45b7f7a302ef466d23fd",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/009_L3_ExposedDistal_anoxic_s0p25_seed20262110.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/009_L3_ExposedDistal_anoxic_s0p25_seed20262110.h5.gz",
         "sha256": "e740d2b230a6470d1f5196da72331858f326a1be48d29278b09862725bb7eed1",
         "size_bytes": 319754
       },
@@ -708,9 +708,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "22e37a3224284b97a95eb171b4beec691b19eb852ebafa51ac6568acff0318fe",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/010_L3_ExposedDistal_anoxic_s0p25_seed20262111.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/010_L3_ExposedDistal_anoxic_s0p25_seed20262111.h5",
         "h5_sha256": "002c059ce8f93c2c1fb7d4e70eba4159f3c1d2019dda0fe892ddde9d7453fc7d",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/010_L3_ExposedDistal_anoxic_s0p25_seed20262111.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/010_L3_ExposedDistal_anoxic_s0p25_seed20262111.h5.gz",
         "sha256": "29520b3801a17f7b0a3863a54acb2141bfc7495814d8f4bb81e8ce309eaa8504",
         "size_bytes": 320995
       },
@@ -775,9 +775,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "231cbc82d75c0f00b98ae37d51c6fb84901ccaf58cf880504a3de384872bbea1",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/011_L3_ExposedDistal_anoxic_s0p25_seed20262112.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/011_L3_ExposedDistal_anoxic_s0p25_seed20262112.h5",
         "h5_sha256": "417941cdd72e738bb20b5f642520f9a9fdfee6ee8406e2b888f3e7185431d957",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/011_L3_ExposedDistal_anoxic_s0p25_seed20262112.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/011_L3_ExposedDistal_anoxic_s0p25_seed20262112.h5.gz",
         "sha256": "1db62eb84143ee5d7a1c9c6f09a55715a7a57df5a65329ece7443b3311a86f8f",
         "size_bytes": 319970
       },
@@ -842,9 +842,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "18bc64482cb8fe255034b126ea6128915067736038b1e2aaaaec06852890e83c",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/012_L3_ExposedDistal_anoxic_s0p25_seed20262113.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/012_L3_ExposedDistal_anoxic_s0p25_seed20262113.h5",
         "h5_sha256": "4e5eb4f618d1992a86d0af50239a2f203a946961bce0d3692c6e2d267de41e60",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/012_L3_ExposedDistal_anoxic_s0p25_seed20262113.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/012_L3_ExposedDistal_anoxic_s0p25_seed20262113.h5.gz",
         "sha256": "96657ffcd556758190ee66970b2cccd634fd0214108e0f1c9f69e9b81eb51bc2",
         "size_bytes": 320062
       },
@@ -909,9 +909,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "10b0f5b5f30ba51d58376c14793857c7ec2c149e0733291c6ea49658659b2919",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/013_L3_ExposedDistal_anoxic_s0p25_seed20262114.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/013_L3_ExposedDistal_anoxic_s0p25_seed20262114.h5",
         "h5_sha256": "49d87c8bd0404924b43846100a420d3322cecc997f4d08e738b7b182293cfca3",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/013_L3_ExposedDistal_anoxic_s0p25_seed20262114.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/013_L3_ExposedDistal_anoxic_s0p25_seed20262114.h5.gz",
         "sha256": "46efcb73db527f790128b1839053266a46e8c29069d456da3e0f98efb0a63ed1",
         "size_bytes": 320237
       },
@@ -976,9 +976,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "979c320e9790724ea00f7a3fbdea3ccbbd6a3e884e102fd7969a7b9ea196e167",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/014_L3_ExposedDistal_anoxic_s0p25_seed20262115.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/014_L3_ExposedDistal_anoxic_s0p25_seed20262115.h5",
         "h5_sha256": "e603986e1fe33a94328cd49cca3671e786fbb96f3decc1368c6875277e61a157",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/014_L3_ExposedDistal_anoxic_s0p25_seed20262115.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/014_L3_ExposedDistal_anoxic_s0p25_seed20262115.h5.gz",
         "sha256": "50d4246fcb0df1d4a9b122052c7fa3c00d487ecd99ec32cc87ba0ccee552368b",
         "size_bytes": 319943
       },
@@ -1043,9 +1043,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "20c6a4ce8a4d23474fb9b529e1b7265ad613e849a9c1c7837780ec1ecc73038e",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/015_L3_ExposedDistal_anoxic_s0p25_seed20262116.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/015_L3_ExposedDistal_anoxic_s0p25_seed20262116.h5",
         "h5_sha256": "5e02695c970912ae473ef830acbe48d83d5167e1133d4372f0e99422e74c33d8",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/015_L3_ExposedDistal_anoxic_s0p25_seed20262116.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/015_L3_ExposedDistal_anoxic_s0p25_seed20262116.h5.gz",
         "sha256": "91a75298f28c9b4b6e9a86a9b93139bcc80e7272dd6a716a09c924505f8eecaa",
         "size_bytes": 319496
       },
@@ -1110,9 +1110,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "cf2bdd103d26a558a943abe053a00f3999de74d6456203fe87c76c925c763fa0",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/016_L3_ExposedDistal_anoxic_s0p25_seed20262117.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/016_L3_ExposedDistal_anoxic_s0p25_seed20262117.h5",
         "h5_sha256": "1a7a175ca367e24e4b7fcab3ae1d00dbe7e0f6e56c3df60ba1372fba670efbfc",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/016_L3_ExposedDistal_anoxic_s0p25_seed20262117.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/016_L3_ExposedDistal_anoxic_s0p25_seed20262117.h5.gz",
         "sha256": "2f32024dd7aa5ebf025f99b05458c70b7191a074d0e374a15fcfd0fd1aee45ed",
         "size_bytes": 319826
       },
@@ -1177,9 +1177,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "031f91603a1e5f0fbe7717cd2bfb92dfbdbd1dcdfb56485e27c9302e1885a13b",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/017_L3_ExposedDistal_anoxic_s0p25_seed20262118.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/017_L3_ExposedDistal_anoxic_s0p25_seed20262118.h5",
         "h5_sha256": "0d46b6bfe8b67a81041b20a8d9408ef6667ea8d88530c41255aad1ffa6fb42f5",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/017_L3_ExposedDistal_anoxic_s0p25_seed20262118.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/017_L3_ExposedDistal_anoxic_s0p25_seed20262118.h5.gz",
         "sha256": "ca18e8b497763c664a80e63361319ea3e15f3bbf38a0341cca00db0f662dd95c",
         "size_bytes": 319590
       },
@@ -1244,9 +1244,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "37f4c91c29f5a18055f116bc73fd9f69ed493bce45deb14ed281bb58f07fec88",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/018_L3_ExposedDistal_anoxic_s0p25_seed20262119.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/018_L3_ExposedDistal_anoxic_s0p25_seed20262119.h5",
         "h5_sha256": "d2cb683834c09fdb17584beceef12281d1922b1b22d992821427264f65c260ba",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/018_L3_ExposedDistal_anoxic_s0p25_seed20262119.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/018_L3_ExposedDistal_anoxic_s0p25_seed20262119.h5.gz",
         "sha256": "0d37c9d13da076eb4d5a78cf7b53a370f48561adbe00b40bac5ed9265c1dd905",
         "size_bytes": 319939
       },
@@ -1311,9 +1311,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "54f8713d0e73c6b3d6a0a1b91e73f9e7106e3c73fec301d51d45567e9ed8974d",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/019_L3_ExposedDistal_anoxic_s0p25_seed20262120.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/019_L3_ExposedDistal_anoxic_s0p25_seed20262120.h5",
         "h5_sha256": "0f3713707a1dbb4867037994e80b9dc48a28e380acf5e73676db1de951b6d3ba",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/019_L3_ExposedDistal_anoxic_s0p25_seed20262120.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/019_L3_ExposedDistal_anoxic_s0p25_seed20262120.h5.gz",
         "sha256": "ebfe77332cb7d9327e8c171319139bba406f98f05d556e1536f29014897fe7b7",
         "size_bytes": 319256
       },
@@ -1378,9 +1378,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "c32141ed87b5308bb323f4ed65064e16d8e89992d2de329c32c67ef82dddfb46",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/020_L3_Crypt_anoxic_s0p25_seed20262101.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/020_L3_Crypt_anoxic_s0p25_seed20262101.h5",
         "h5_sha256": "d61ff080d334c8813f736678118cd3f6af01b6d3e62c31c93a4b2d4e8b9e1330",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/020_L3_Crypt_anoxic_s0p25_seed20262101.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/020_L3_Crypt_anoxic_s0p25_seed20262101.h5.gz",
         "sha256": "bbcdf91228a4e55eb8739c47536ead67a2cd2a5fe68f531c51d6ba6b142f1b8c",
         "size_bytes": 320600
       },
@@ -1445,9 +1445,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "5a2ae205afbdd44ef0d7a0a62b17eee7d0d86114adce4cfdaa877d933ee2488c",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/021_L3_Crypt_anoxic_s0p25_seed20262102.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/021_L3_Crypt_anoxic_s0p25_seed20262102.h5",
         "h5_sha256": "c071b455933d58689239ba2f3bb93ef9a55b3367af944270d89b649c9e558523",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/021_L3_Crypt_anoxic_s0p25_seed20262102.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/021_L3_Crypt_anoxic_s0p25_seed20262102.h5.gz",
         "sha256": "d70ae28f0734cc4986e0ceb3469cc028f0b19699d72b87b927e0aa82390bc503",
         "size_bytes": 320934
       },
@@ -1512,9 +1512,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "efdc9cb337357c1d96e75943325d82730dbf9fb19edaf6c4d59ce8e211432787",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/022_L3_Crypt_anoxic_s0p25_seed20262103.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/022_L3_Crypt_anoxic_s0p25_seed20262103.h5",
         "h5_sha256": "0ff811b35242d0931803f07d8786e66a1e73a238650c311efc624924a2fd074a",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/022_L3_Crypt_anoxic_s0p25_seed20262103.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/022_L3_Crypt_anoxic_s0p25_seed20262103.h5.gz",
         "sha256": "0d7ff1315f6c39049a06a7625bf76993d6b438b0d9f1be63167bc0cfa68ba5f1",
         "size_bytes": 320735
       },
@@ -1579,9 +1579,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "cd94563015785a7ac4a3a0efce8f8050e77a95fc8c62b582e8b2708d7d670023",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/023_L3_Crypt_anoxic_s0p25_seed20262104.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/023_L3_Crypt_anoxic_s0p25_seed20262104.h5",
         "h5_sha256": "dcb928ac3f1854e1845cfd56cf320fef5d5f487abf41ea943505992519105f51",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/023_L3_Crypt_anoxic_s0p25_seed20262104.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/023_L3_Crypt_anoxic_s0p25_seed20262104.h5.gz",
         "sha256": "406e2461ca7a035936cac3ee6c5d1ec731f8709294b973c85fcfe50b506d2a1a",
         "size_bytes": 320539
       },
@@ -1646,9 +1646,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "f353045ceb6e6c2ea5e717b84f72eebd48845c997155d926c9f9c86e0f13e979",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/024_L3_Crypt_anoxic_s0p25_seed20262105.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/024_L3_Crypt_anoxic_s0p25_seed20262105.h5",
         "h5_sha256": "01170b79656f37e2a8c637a9fb48230219c6853024ed6e394a39978d7311216e",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/024_L3_Crypt_anoxic_s0p25_seed20262105.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/024_L3_Crypt_anoxic_s0p25_seed20262105.h5.gz",
         "sha256": "7f1124eda18bdfbf4e762a2e3705df6535a2e8ea5e225b971ba415f720852f37",
         "size_bytes": 320631
       },
@@ -1713,9 +1713,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "23379703449dbe7f31efab8fb28deae9020dae523f4eb31662c7cd354994f562",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/025_L3_Crypt_anoxic_s0p25_seed20262106.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/025_L3_Crypt_anoxic_s0p25_seed20262106.h5",
         "h5_sha256": "c5c441f867fc1f59c54cdd3a04f8d657aed688e07607e47703d9e3c05f341510",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/025_L3_Crypt_anoxic_s0p25_seed20262106.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/025_L3_Crypt_anoxic_s0p25_seed20262106.h5.gz",
         "sha256": "a8932306e055e07fb2957e6356cff19c03e962b27ff80ac388fc98f6d6ae72c2",
         "size_bytes": 320651
       },
@@ -1780,9 +1780,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "a9a450b20167cc1d9a7b0045478ab70e84cb439722acad54c36d33eb069e5f89",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/026_L3_Crypt_anoxic_s0p25_seed20262107.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/026_L3_Crypt_anoxic_s0p25_seed20262107.h5",
         "h5_sha256": "d23e322ac831743a0c62b0ac5226c029988228e2f9166142bfc3f17c6282ce6c",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/026_L3_Crypt_anoxic_s0p25_seed20262107.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/026_L3_Crypt_anoxic_s0p25_seed20262107.h5.gz",
         "sha256": "db97f017cfd0ccf66584225fb4908fa33ff701eb3487932beef0b5f33209029f",
         "size_bytes": 320495
       },
@@ -1849,9 +1849,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "f2f6e6ad89c6fd18f4f5db60264c0e76867ce2bc8bb7994cdb9a30ca8aff1648",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/027_L3_Crypt_anoxic_s0p25_seed20262108.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/027_L3_Crypt_anoxic_s0p25_seed20262108.h5",
         "h5_sha256": "14fddb475f44a5ec279830ae92962bd2f640f04c5d136e6697e71cd966b41c27",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/027_L3_Crypt_anoxic_s0p25_seed20262108.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/027_L3_Crypt_anoxic_s0p25_seed20262108.h5.gz",
         "sha256": "734c405acfd09c93cb387acaac8aab8b54cc8478125449c8692c2b905c17d1bb",
         "size_bytes": 320691
       },
@@ -1916,9 +1916,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "d0dad2ae71aa10442668b41965bb061249215277294f8a01b15642948850a9e1",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/028_L3_Crypt_anoxic_s0p25_seed20262109.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/028_L3_Crypt_anoxic_s0p25_seed20262109.h5",
         "h5_sha256": "f831e6b47f6822b45860ad10a72f3e759869a2e8a4ea53380fe02df31c7f0a5d",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/028_L3_Crypt_anoxic_s0p25_seed20262109.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/028_L3_Crypt_anoxic_s0p25_seed20262109.h5.gz",
         "sha256": "768f1bd5c343bc1f7911ca1aa88523e481c2165dc7e68fc0bd1be68df38b5830",
         "size_bytes": 320127
       },
@@ -1983,9 +1983,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "c285e4e399a50fd414e0975d938191986977c07a047cb6abb76976629aa91df8",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/029_L3_Crypt_anoxic_s0p25_seed20262110.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/029_L3_Crypt_anoxic_s0p25_seed20262110.h5",
         "h5_sha256": "1b307060c3fe7b25a3d9ade3ae2437d18119a438118e331e59552d5c951f48ab",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/029_L3_Crypt_anoxic_s0p25_seed20262110.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/029_L3_Crypt_anoxic_s0p25_seed20262110.h5.gz",
         "sha256": "2a130da7a27f2773041587d9540e4a93e0608a75920c484e63feb83e32c9b10a",
         "size_bytes": 320390
       },
@@ -2052,9 +2052,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "87ab70444e70654fadc2f1a7b0b765f3b65ed6f60ddc52140efee7815f29b31b",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/030_L3_Crypt_anoxic_s0p25_seed20262111.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/030_L3_Crypt_anoxic_s0p25_seed20262111.h5",
         "h5_sha256": "eb79a5d6d5ea03158505b3db93fcfe6b20490f0835c1e71eaad1b29f09b14eb6",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/030_L3_Crypt_anoxic_s0p25_seed20262111.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/030_L3_Crypt_anoxic_s0p25_seed20262111.h5.gz",
         "sha256": "dfc3d044c67aebe2fa6790a58de59f0308de38478f7c42e59749fd955f0a1350",
         "size_bytes": 321472
       },
@@ -2119,9 +2119,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "bed2578a07b0f804ad3b6baa4e1ebf472d9cf58fe6be987e3ab1bc82f10ac481",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/031_L3_Crypt_anoxic_s0p25_seed20262112.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/031_L3_Crypt_anoxic_s0p25_seed20262112.h5",
         "h5_sha256": "02d1b8a38cd28cda237ce759345fd165e512242ddec5957b67b8d779e7b45856",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/031_L3_Crypt_anoxic_s0p25_seed20262112.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/031_L3_Crypt_anoxic_s0p25_seed20262112.h5.gz",
         "sha256": "ab86b0bc5c7894cb7ce5a42b31d8c7ffb64a72e20e2d33aa706047e1500024b0",
         "size_bytes": 320771
       },
@@ -2186,9 +2186,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "418605336d38d2eba47eab7e3179592b644c3771d7496bd8bf0167ea54a6dd41",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/032_L3_Crypt_anoxic_s0p25_seed20262113.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/032_L3_Crypt_anoxic_s0p25_seed20262113.h5",
         "h5_sha256": "0de5728aa8e70bcdf589bbc1607051ef04e822c48915bff70b7fab604cfdbf73",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/032_L3_Crypt_anoxic_s0p25_seed20262113.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/032_L3_Crypt_anoxic_s0p25_seed20262113.h5.gz",
         "sha256": "e113f814b856e7fb9a35314032e1c8da4c74d28e61f487407a75ed21ab87e199",
         "size_bytes": 320778
       },
@@ -2253,9 +2253,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "0ab44990a2014774585497168729d56a5a5e05f4c0805cee9f60955e3e1af14a",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/033_L3_Crypt_anoxic_s0p25_seed20262114.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/033_L3_Crypt_anoxic_s0p25_seed20262114.h5",
         "h5_sha256": "3a7406469a0ad2a91062ec2c34e58b24ace59f44f15547087c0453939ae1c577",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/033_L3_Crypt_anoxic_s0p25_seed20262114.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/033_L3_Crypt_anoxic_s0p25_seed20262114.h5.gz",
         "sha256": "028f29a853f828ecbe54e1a331a6e7158ebb8af30d8c18fcc879917841172dae",
         "size_bytes": 320698
       },
@@ -2320,9 +2320,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "3b4f3f883998cdf96301e605ee4b2dadac91d79f6850b434d38b298592c2e3da",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/034_L3_Crypt_anoxic_s0p25_seed20262115.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/034_L3_Crypt_anoxic_s0p25_seed20262115.h5",
         "h5_sha256": "b160e35bb3e38230e333720a133fec2552f636c33e3858c426f9835459744006",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/034_L3_Crypt_anoxic_s0p25_seed20262115.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/034_L3_Crypt_anoxic_s0p25_seed20262115.h5.gz",
         "sha256": "b626b6dc01400650301c130ebd3d692bfb56dfd0d0415b54c8678d987f6a26de",
         "size_bytes": 320744
       },
@@ -2387,9 +2387,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "534d1729afef08bf431bb87fe87a3574ef4e5489151d989089262b6bfc4b5f35",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/035_L3_Crypt_anoxic_s0p25_seed20262116.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/035_L3_Crypt_anoxic_s0p25_seed20262116.h5",
         "h5_sha256": "124ed11c83fbe124ea929ab0b33a06c1da8bcc9027bf8416317ea729a86e93e1",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/035_L3_Crypt_anoxic_s0p25_seed20262116.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/035_L3_Crypt_anoxic_s0p25_seed20262116.h5.gz",
         "sha256": "bb03dfdadfe08045f32571d24ad682b421e58d680bfd07bc4ffd218f0568f99b",
         "size_bytes": 320234
       },
@@ -2454,9 +2454,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "41fddc4920289473d2e764a50f13a038fd67c5bbfe4bfdb6a87b3ce99c0f3dbc",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/036_L3_Crypt_anoxic_s0p25_seed20262117.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/036_L3_Crypt_anoxic_s0p25_seed20262117.h5",
         "h5_sha256": "77ebd4a92825a47a2f1234816efeebd631025a890b6c9d16d7cb1fc05f72f8ff",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/036_L3_Crypt_anoxic_s0p25_seed20262117.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/036_L3_Crypt_anoxic_s0p25_seed20262117.h5.gz",
         "sha256": "8df276bbb086bb35b13f1163c3e84bbef7d4f22fad42ffb9118c01f272059837",
         "size_bytes": 320467
       },
@@ -2523,9 +2523,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "d5b5f74149ed9b97ddce30242dfd608ef7e1727fa4cb28a2dea9b095164dd79c",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/037_L3_Crypt_anoxic_s0p25_seed20262118.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/037_L3_Crypt_anoxic_s0p25_seed20262118.h5",
         "h5_sha256": "4e8d88cacaef952848afe86ae59ed43fdc95d002a521273484d14de451716912",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/037_L3_Crypt_anoxic_s0p25_seed20262118.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/037_L3_Crypt_anoxic_s0p25_seed20262118.h5.gz",
         "sha256": "bb6f8bbc0cc1160cd7a34611d1d0ca527553fa8ded7a41959306532421c65a85",
         "size_bytes": 320377
       },
@@ -2590,9 +2590,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "8a38a76a0bdc907aa058bc95cfe1e33009a4ab98400bc04f322c5b0be651aaa8",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/038_L3_Crypt_anoxic_s0p25_seed20262119.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/038_L3_Crypt_anoxic_s0p25_seed20262119.h5",
         "h5_sha256": "a4edd070ec7fb775e4e058f0602d6f550b870768daa7df095c367536d01945e9",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/038_L3_Crypt_anoxic_s0p25_seed20262119.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/038_L3_Crypt_anoxic_s0p25_seed20262119.h5.gz",
         "sha256": "7f3a916d8205de708c3ee2a9c12b140008b7035de1cffbec061c31f35c4692d7",
         "size_bytes": 320520
       },
@@ -2657,9 +2657,9 @@
       "batch_id": "B3_L3_L4",
       "config_sha256": "3fc7b62c2bbc1c9f3e70ad9531c27fc8b3c709999e49830e8ce95a437445d453",
       "download": {
-        "h5_path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/039_L3_Crypt_anoxic_s0p25_seed20262120.h5",
+        "h5_path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/039_L3_Crypt_anoxic_s0p25_seed20262120.h5",
         "h5_sha256": "8a514cfa6ec4a6d20edc3ff5a65757a312e134483345d1ff3b7a5bffb1b8e7bb",
-        "path": "/home/ubuntu/verification/successor/b3_collection/h5/b3_l3_l4/039_L3_Crypt_anoxic_s0p25_seed20262120.h5.gz",
+        "path": "/home/ubuntu/verification/successor/b3_collection_v2/h5/b3_l3_l4/039_L3_Crypt_anoxic_s0p25_seed20262120.h5.gz",
         "sha256": "6af64e2bec92215ce2bcebe1a5cd35d6eeb5a6aeb384fc61530ef1f9edfd4293",
         "size_bytes": 319908
       },
@@ -2723,31 +2723,31 @@
       "array_index": 40,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "b8b20ee46eb258caca01b506c9068684bbaacceca47c321d1765974eb4b9a41d",
           "size_bytes": 3534
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "1f27a76e0fb2a4a957757d90e6610f61ff534bb439d9a20d91ffc89acab803df",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "b8b20ee46eb258caca01b506c9068684bbaacceca47c321d1765974eb4b9a41d",
           "size_bytes": 3534
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "34fc3bfb853959bc5df2cadf35c2051b678caf152aecf0be178a2fcddc01b9d0",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/040_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501/provenance.json",
           "present": true,
           "sha256": "5ff2668423eb973f683ad2854de9f2e79095c87a7e819d8e191ba6b0c393876b",
           "size_bytes": 4631
@@ -2758,6 +2758,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:40",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -2771,6 +2772,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 547584,
+      "segment_mean_cfu_ml": 36505600.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
@@ -2779,31 +2782,31 @@
       "array_index": 41,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "dffefc97a46fb772f5fb4a2602b6b546d7bf8ff31ed2c711fb525dc6b6f0a301",
           "size_bytes": 3516
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "d0118315517c06a6069f81e48f7faa9eeb8c3715f9cd045ff883af686f73a032",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "dffefc97a46fb772f5fb4a2602b6b546d7bf8ff31ed2c711fb525dc6b6f0a301",
           "size_bytes": 3516
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "5d49f131c013ee877225522b4441d5cdf7d4d6fb5779ab78c353e6ae2b661e66",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/041_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501/provenance.json",
           "present": true,
           "sha256": "6a743d114902a6bd0ffac693c5f3fad9e3ff2d1d62c74673eeca639d145e771c",
           "size_bytes": 4632
@@ -2814,6 +2817,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:41",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -2827,6 +2831,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 405921,
+      "segment_mean_cfu_ml": 27061400.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
@@ -2835,31 +2841,31 @@
       "array_index": 42,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "f054c06cf605ea277fa574de0ea2afb3367340d39fb9c4048da2057e346c4f85",
           "size_bytes": 3543
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "954fe854bf372019051d12d459b215b220c5098b3e870b4bd5174c4b4b0a72da",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "f054c06cf605ea277fa574de0ea2afb3367340d39fb9c4048da2057e346c4f85",
           "size_bytes": 3543
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "2241da904f78aa6f3ff42084c3f530d8350d6ff4a8f3f2d5de0b2efb64901c02",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/042_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501/provenance.json",
           "present": true,
           "sha256": "96c83cdfb5e98ea410801b36425e3020aae5b0c275061b55b6281b65e6759747",
           "size_bytes": 4635
@@ -2870,6 +2876,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:42",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -2883,6 +2890,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 507886,
+      "segment_mean_cfu_ml": 33859100.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
@@ -2891,31 +2900,31 @@
       "array_index": 43,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "241f4d6b850de2080755a037894cb93e1155797b5d5951b0ad42746638e1a38b",
           "size_bytes": 3525
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "bb5a0638245b5d9c943d5f4d370aec9c3bc875af95aacde6e6ec484dd9edc5a1",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "241f4d6b850de2080755a037894cb93e1155797b5d5951b0ad42746638e1a38b",
           "size_bytes": 3525
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "eb157e1c559991f4f60a3ae8b09b2daacf1a4fabb5727141e8ca1ad9a628f0b1",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/043_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501/provenance.json",
           "present": true,
           "sha256": "9923f2b54d8d4b09bc5b43d30b9d003f78cab1e2dc331d9ae11049f56937ce50",
           "size_bytes": 4634
@@ -2926,6 +2935,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:43",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -2939,6 +2949,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 659101,
+      "segment_mean_cfu_ml": 43940100.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
@@ -2947,31 +2959,31 @@
       "array_index": 44,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "1a472f6e70bb3bc3fcc303ee5d605a6823d0abcf1f6715785e0f39cd583ca15a",
           "size_bytes": 3543
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "2374b4896e0faa59720ac01bb51a63ff06bccb2a079306220842b85379aaf3ed",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "1a472f6e70bb3bc3fcc303ee5d605a6823d0abcf1f6715785e0f39cd583ca15a",
           "size_bytes": 3543
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "41f2c0d328d0502a9cdb71cb65b823f0a44eeabf01777f4341619b17c2b8900d",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/044_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501/provenance.json",
           "present": true,
           "sha256": "f9dbdcf9a39c576260c32527ff97c5a5a01d1d581710548dd69702cfeb13d57c",
           "size_bytes": 4635
@@ -2982,6 +2994,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:44",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -2995,6 +3008,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 405122,
+      "segment_mean_cfu_ml": 27008100.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
@@ -3003,31 +3018,31 @@
       "array_index": 45,
       "artifacts": {
         "attempt_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/attempt_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/attempt_manifest.json",
           "present": true,
           "sha256": "fdd3a32b6564ed7063279d2bc094945f29e969d1e733a9afd0c5c061bf4083c4",
           "size_bytes": 3570
         },
         "execution_metadata": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/execution_metadata.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/execution_metadata.json",
           "present": true,
           "sha256": "76c94610745c4f4fe6b4734248dfae3ff2f830900cfb25a886dd799ce52e2ffe",
           "size_bytes": 1330
         },
         "layer2_manifest": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/layer2_manifest.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/layer2_manifest.json",
           "present": true,
           "sha256": "fdd3a32b6564ed7063279d2bc094945f29e969d1e733a9afd0c5c061bf4083c4",
           "size_bytes": 3570
         },
         "lean_snapshots": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/lean_snapshots.h5",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/lean_snapshots.h5",
           "present": true,
           "sha256": "434203ee06d32da9bcd815aa190a60029938e2ca1167f1d80aceee1d36c44348",
           "size_bytes": 345208
         },
         "provenance": {
-          "path": "/home/ubuntu/verification/successor/b3_collection/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/provenance.json",
+          "path": "/home/ubuntu/verification/successor/b3_collection_v2/f2b/045_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501/provenance.json",
           "present": true,
           "sha256": "0f9cd3cd4b421e2b6bce755142b45992e23003be424ba2ca9233592baeb70ef5",
           "size_bytes": 4634
@@ -3038,6 +3053,7 @@
       "env_class": "plain",
       "exit_code": 0,
       "failures": [],
+      "graded_attempt": 1,
       "job_id": "2f06bb99-4c54-46c7-bb2b-d019c2b33865:45",
       "job_status": "SUCCEEDED",
       "kind": "f2b",
@@ -3051,6 +3067,8 @@
         "theta_arrest": 0.03
       },
       "pass": true,
+      "segment_cfu_cm2": 100486,
+      "segment_mean_cfu_ml": 6699070.0,
       "stage": "L4",
       "termination_cause": "horizon_reached"
     },
