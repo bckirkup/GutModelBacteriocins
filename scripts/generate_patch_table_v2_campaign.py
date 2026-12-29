@@ -988,13 +988,26 @@ def _load_calibration_records(
         seed = _require_seed_id(rec, filename)
         rec["seed"] = seed
         neg_o2_raw = _require_finite_number(rec, "negative_o2_excursions", filename)
-        if neg_o2_raw != int(neg_o2_raw) or neg_o2_raw < 0.0:
+        if not neg_o2_raw.is_integer() or neg_o2_raw < 0.0:
             raise ValueError(
                 f"negative_o2_excursions must be a non-negative integer in {filename}"
             )
         neg_o2 = int(neg_o2_raw)
         max_neg_o2 = max(max_neg_o2, neg_o2)
-        oxygen_species_present = rec.get("oxygen_species_present") is True
+        o2_name = str(rec.get("oxygen_regime", ""))
+        if o2_name not in OXYGEN_REGIMES:
+            raise ValueError(f"Unsupported oxygen_regime in {filename}: {o2_name!r}")
+        if not isinstance(rec.get("oxygen_species_present"), bool):
+            raise ValueError(
+                f"Fail-closed oxygen species evidence gate failed in {filename}: "
+                "oxygen_species_present must be an explicit boolean"
+            )
+        oxygen_species_present = rec["oxygen_species_present"]
+        if bool(OXYGEN_REGIMES[o2_name]["enabled"]) and not oxygen_species_present:
+            raise ValueError(
+                f"Fail-closed oxygen species evidence gate failed in {filename}: "
+                f"oxygenated regime {o2_name!r} has no oxygen species evidence"
+            )
         if oxygen_species_present:
             if rec.get("oxygen_grid_present") is not True:
                 raise ValueError(
@@ -1002,7 +1015,12 @@ def _load_calibration_records(
                     "oxygen species is present but terminal grid is missing"
                 )
             terminal_neg = _require_finite_number(rec, "terminal_o2_negative_cells", filename)
-            if terminal_neg != 0.0:
+            if not terminal_neg.is_integer() or terminal_neg < 0.0:
+                raise ValueError(
+                    f"terminal_o2_negative_cells must be a non-negative integer in {filename}: "
+                    f"{terminal_neg!r}"
+                )
+            if terminal_neg > 0.0:
                 raise ValueError(
                     f"Fail-closed terminal oxygen positivity gate failed in {filename}: "
                     f"terminal_o2_negative_cells={terminal_neg}"
@@ -1010,7 +1028,12 @@ def _load_calibration_records(
             delivery_infeasible = _require_finite_number(
                 rec, "o2_delivery_infeasible_cumulative", filename
             )
-            if delivery_infeasible != 0.0:
+            if delivery_infeasible < 0.0:
+                raise ValueError(
+                    f"o2_delivery_infeasible_cumulative must be non-negative in {filename}: "
+                    f"{delivery_infeasible!r}"
+                )
+            if delivery_infeasible > 0.0:
                 raise ValueError(
                     f"Fail-closed oxygen delivery feasibility gate failed in {filename}: "
                     f"o2_delivery_infeasible_cumulative={delivery_infeasible}"
@@ -1073,7 +1096,6 @@ def _load_calibration_records(
 
         block = str(rec.get("block", BLOCK_DEMOGRAPHIC))
         stratum = str(rec.get("stratum", rec.get("geometry_stratum", "")))
-        o2_name = str(rec["oxygen_regime"])
         sm = float(rec["supply_mult"])
         key = (stratum, o2_name, sm)
         seed_key = (block, stratum, o2_name, sm)

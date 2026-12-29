@@ -470,6 +470,36 @@ def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="bio_dt_s"):
         mod._load_calibration_records(nan_dir)
 
+    missing_o2_dir = tmp_path / "missing_o2_species_evidence"
+    missing_o2_dir.mkdir()
+    missing_o2_path = missing_o2_dir / "seed.json"
+    _write_seed_summary(missing_o2_path)
+    missing_o2 = json.loads(missing_o2_path.read_text(encoding="utf-8"))
+    del missing_o2["oxygen_species_present"]
+    missing_o2_path.write_text(json.dumps(missing_o2), encoding="utf-8")
+    with pytest.raises(ValueError, match="oxygen_species_present"):
+        mod._load_calibration_records(missing_o2_dir)
+
+    false_o2_dir = tmp_path / "false_o2_species_evidence"
+    false_o2_dir.mkdir()
+    _write_seed_summary(false_o2_dir / "seed.json", oxygen_species_present=False)
+    with pytest.raises(ValueError, match="oxygenated regime"):
+        mod._load_calibration_records(false_o2_dir)
+
+    anoxic_dir = tmp_path / "anoxic_absent_o2"
+    anoxic_dir.mkdir()
+    _write_seed_summary(
+        anoxic_dir / "seed.json",
+        oxygen_regime="anoxic",
+        oxygen_species_present=False,
+        oxygen_grid_present=False,
+        terminal_o2_negative_cells=None,
+        o2_delivery_infeasible_cumulative=None,
+    )
+    demo_groups, val_groups, _max_neg_o2, _max_clip = mod._load_calibration_records(anoxic_dir)
+    assert ("Crypt", "anoxic", 1.0) in demo_groups
+    assert val_groups == {}
+
 
 def test_duplicate_seed_ids_cannot_satisfy_minimum(tmp_path: Path) -> None:
     mod = _load_campaign_module()
