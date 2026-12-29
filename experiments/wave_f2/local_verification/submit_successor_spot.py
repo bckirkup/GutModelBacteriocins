@@ -306,15 +306,9 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("--patch-table-v2-sha256 must be 64 lowercase hex")
         patch_table = {"s3_uri": args.patch_table_v2_s3_uri, "sha256": args.patch_table_v2_sha256}
     config_root = Path(args.config_root)
-    batch, s3, ecr = clients()
-
-    image_record = validate_candidate_image(ecr, args.candidate_image)
-    queue_record = validate_cpu_queue(batch)
-    jobdef_record = validate_job_definition(batch, args.job_definition, args.candidate_image)
-
     manifests = [load_batch_manifest(Path(path)) for path in args.batch_manifest]
-    # Fail fast before any upload/submission: if ANY arm in ANY batch is tabulated,
-    # the reference-table arguments are mandatory for the whole launch.
+    # Fail fast before any AWS client construction, upload, or submission: if ANY arm
+    # in ANY batch is tabulated, the reference-table arguments are mandatory.
     needs_table = False
     for manifest in manifests:
         for arm in manifest["arms"]:
@@ -329,6 +323,12 @@ def main(argv: list[str] | None = None) -> int:
             "launch contains tabulated F2c arms but --patch-table-v2-s3-uri/"
             "--patch-table-v2-sha256 were not given; refusing any partial submission"
         )
+    batch, s3, ecr = clients()
+
+    image_record = validate_candidate_image(ecr, args.candidate_image)
+    queue_record = validate_cpu_queue(batch)
+    jobdef_record = validate_job_definition(batch, args.job_definition, args.candidate_image)
+
     record: dict[str, Any] = {
         "schema_version": "wave_f2_successor_cpu_spot_launch_record.v1",
         "launch_id": launch_id,

@@ -1517,3 +1517,65 @@ def test_successor_collector_helpers() -> None:
     stem = coll.wrapper_stem("s3://bucket/root/outputs", 7)
     assert stem == "s3://bucket/root/outputs/7/output"
     assert stem.endswith("/7/output")
+def test_successor_submitter_fail_fast_tabulated_without_table(tmp_path: Path) -> None:
+    sub, _coll = _import_successor_spot_tools()
+
+    # A batch whose only arm is tabulated (layer2.use_patch_table_v2=true) must abort
+    # before any AWS client work when the table arguments are missing.
+    import hashlib as _hl
+    cfg_text = json.dumps({"layer2": {"use_patch_table_v2": True}, "bio_dt": 60})
+    cfg_dir = tmp_path / "cfg"
+    cfg_dir.mkdir()
+    (cfg_dir / "arm0.json").write_text(cfg_text, encoding="utf-8")
+    cfg_sha = _hl.sha256(cfg_text.encode()).hexdigest()
+    manifest = {
+        "schema": "wave_f2_successor_verification_v1",
+        "batch_id": "BX",
+        "arm_count": 1,
+        "arms": [{
+            "arm_id": "a0",
+            "batch_id": "BX",
+            "kind": "f2c_smoke",
+            "stage": "L4",
+            "config_sha256": cfg_sha,
+            "relative_config_path": "arm0.json",
+            "metadata": {},
+        }],
+    }
+    mpath = tmp_path / "manifest_BX.json"
+    mpath.write_text(json.dumps(manifest), encoding="utf-8")
+    record = tmp_path / "record.json"
+    args = [
+        "--batch-manifest", str(mpath),
+        "--config-root", str(cfg_dir),
+        "--job-definition", "jd:1",
+        "--candidate-image", "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:" + "ab" * 32,
+        "--execution-sha", "ab" * 20,
+        "--record", str(record),
+        "--dry-run",
+    ]
+    with pytest.raises(ValueError, match="tabulated"):
+        sub.main(args)
+    assert not record.exists()
+
+
+def test_successor_collector_hash_mismatch_yields_failing_row() -> None:
+    _sub, coll = _import_successor_spot_tools()
+    arm = {
+        "arm_id": "a0",
+        "stage": "L4",
+        "kind": "f2c_smoke",
+        "metadata": {"x": 1},
+        "config_sha256": "11" * 32,
+    }
+    row = coll.attribution_refusal_row(
+        arm, batch_id="BX", env_class="tabulated", index=3, parent="jobparent",
+        manifest_hash="11" * 32, recorded_hash="22" * 32,
+    )
+    # A substituted manifest must count against the gates: the row exists, fails,
+    # and keeps its stage/kind attribution so stage evaluation cannot lose it.
+    assert row["pass"] is False
+    assert row["stage"] == "L4" and row["kind"] == "f2c_smoke"
+    assert row["array_index"] == 3 and row["job_id"] == "jobparent:3"
+    assert any("config hash mismatch" in f for f in row["failures"])
+    assert ("11" * 32) in row["failures"][0] and ("22" * 32) in row["failures"][0]

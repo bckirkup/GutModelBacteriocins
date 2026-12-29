@@ -278,6 +278,40 @@ def collect_f2b_arm(
     return result
 
 
+def attribution_refusal_row(
+    arm: dict[str, Any],
+    *,
+    batch_id: str,
+    env_class: str,
+    index: int,
+    parent: str,
+    manifest_hash: str,
+    recorded_hash: str,
+) -> dict[str, Any]:
+    """Fail-closed row for a substituted/regenerated manifest arm.
+
+    The row must count against the stage gates — dropping the arm would shrink
+    the denominator and let a doctored manifest pass with fewer rows.
+    """
+    return {
+        "arm_id": str(arm.get("arm_id")),
+        "batch_id": batch_id,
+        "env_class": env_class,
+        "array_index": index,
+        "stage": arm.get("stage"),
+        "kind": arm.get("kind"),
+        "metadata": arm.get("metadata", {}),
+        "job_id": f"{parent}:{index}",
+        "job_status": "ATTRIBUTION_REFUSED",
+        "exit_code": None,
+        "config_sha256": manifest_hash,
+        "pass": False,
+        "failures": [
+            f"config hash mismatch — manifest {manifest_hash} vs launch record "
+            f"{recorded_hash} (substituted/regenerated manifest refuses attribution)"
+        ],
+    }
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     batch, s3, logs = clients()
@@ -316,10 +350,11 @@ def main(argv: list[str] | None = None) -> int:
             recorded_hash = recorded_cfg_hashes.get(arm_id)
             manifest_hash = arm.get("config_sha256")
             if recorded_hash and manifest_hash and recorded_hash != str(manifest_hash):
-                failures.append(
-                    f"{batch_id}/{index}: config hash mismatch — manifest {manifest_hash} vs "
-                    f"launch record {recorded_hash} (substituted/regenerated manifest refuses attribution)"
-                )
+                rows.append(attribution_refusal_row(
+                    arm, batch_id=batch_id, env_class=env_class, index=index, parent=parent,
+                    manifest_hash=str(manifest_hash), recorded_hash=recorded_hash,
+                ))
+                failures.append(f"{batch_id}/{index}: config hash mismatch — arm graded as failure")
                 continue
             child_id = f"{parent}:{index}"
             job = jobs.get(child_id, {"jobId": child_id, "status": "MISSING"})
