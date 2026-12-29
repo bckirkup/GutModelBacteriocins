@@ -502,6 +502,14 @@ def main(argv: list[str] | None = None) -> int:
                 "pass": all(r.get("pass") is True for r in l4_rows),
             }
 
+    amended_overall = (
+        amended.evaluate_amended_campaign(rows)
+        if is_amended and not args.status_only
+        else None
+    )
+    if amended_overall is not None and not amended_overall["overall_pass"]:
+        failures.append("amended campaign stage/overall gate failure")
+
     ledger = {
         "schema": amended.AMENDED_COLLECTION_SCHEMA_VERSION if is_amended else "wave_f2_successor_collection_v1",
         "launch_record": str(args.record),
@@ -513,7 +521,7 @@ def main(argv: list[str] | None = None) -> int:
         "passing_rows": sum(1 for r in rows if r.get("pass") is True),
         "failed_rows": sum(1 for r in rows if r.get("pass") is False),
         "stage_evaluation": stage_eval,
-        "overall_pass": amended.evaluate_amended_campaign(rows)["overall_pass"] if is_amended and not args.status_only else None,
+        "overall_pass": amended_overall["overall_pass"] if amended_overall is not None else None,
         "failures": failures,
         "array_jobs": [
             {k: v for k, v in aj.items() if k in ("batch_id", "env_class", "parent_job_id", "status_counts", "array_size")}

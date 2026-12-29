@@ -445,10 +445,11 @@ def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
         oxygen_min = None
         oxygen_negative_cells = None
         oxygen_grid_present = False
-        if grid is not None and len(grid) > 0:
-            last_grid = grid[max(grid.keys())]
-            if "oxygen" in last_grid:
-                arr = np.asarray(last_grid["oxygen"][()], dtype=float)
+        terminal_grid_name = f"step_{FINAL_GRID_STEP:06d}"
+        if grid is not None and terminal_grid_name in grid:
+            terminal_grid = grid[terminal_grid_name]
+            if "oxygen" in terminal_grid:
+                arr = np.asarray(terminal_grid["oxygen"][()], dtype=float)
                 oxygen_grid_present = True
                 oxygen_min = float(np.min(arr))
                 oxygen_negative_cells = int(np.sum(arr < 0.0))
@@ -734,7 +735,14 @@ def evaluate_amended_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "total": len(l4_rows),
         }
         verdicts.append(bool(stages["L4"]["pass"]))
-    return {"overall_pass": bool(verdicts) and all(verdicts), "stages": stages}
+    required_stages = {"L2", "L3", "L4"}
+    complete_evidence = required_stages.issubset(stages)
+    return {
+        "overall_pass": bool(complete_evidence and verdicts and all(verdicts)),
+        "complete_evidence": complete_evidence,
+        "required_stages": sorted(required_stages),
+        "stages": stages,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
