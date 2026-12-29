@@ -1721,3 +1721,23 @@ def test_amended_ensemble_slope_and_paired_inv_a2_statistics() -> None:
     bad = amended.evaluate_l3_amended(inverted)
     assert bad["pass"] is False
     assert len(bad["paired_inv_a2"]["realization_level_inversion_seeds"]) == 20
+
+
+def test_amended_campaign_requires_complete_l2_l3_l4_evidence() -> None:
+    amended = _import_amended_successor()
+    l3_rows = []
+    for seed in amended.L3_SEEDS:
+        for stratum, k in (("Crypt", 100.0), ("ExposedDistal", 120.0)):
+            l3_rows.append({
+                "stage": "L3",
+                "pass": True,
+                "metadata": {"stratum": stratum, "seed": seed},
+                "metrics": {
+                    "terminal_window_regression_slope_per_h": 0.01,
+                    "k_micro_per_mm2": k,
+                },
+            })
+    l3_only = amended.evaluate_amended_campaign(l3_rows)
+    assert l3_only["stages"]["L3"]["pass"] is True
+    assert l3_only["complete_evidence"] is False
+    assert l3_only["overall_pass"] is False
