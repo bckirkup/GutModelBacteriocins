@@ -513,7 +513,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.status_only:
         pass
     elif is_postfix:
-        if any(r.get("stage") == "L2" for r in rows):
+        if any(r.get("stage") == "canary" for r in rows):
+            stage_eval["canary"] = postfix.evaluate_canary(rows)
+        elif any(r.get("stage") == "L2" for r in rows):
             stage_eval = postfix.evaluate_confirmation_campaign(rows)["stages"]
         else:
             stage_eval = postfix.evaluate_scan_campaign(rows)["stages"]
@@ -544,9 +546,13 @@ def main(argv: list[str] | None = None) -> int:
     amended_overall = None
     if is_postfix and not args.status_only:
         postfix_overall = (
-            postfix.evaluate_confirmation_campaign(rows)
-            if any(r.get("stage") == "L2" for r in rows)
-            else postfix.evaluate_scan_campaign(rows)
+            {"overall_pass": postfix.evaluate_canary(rows)["pass"], "stages": {"canary": postfix.evaluate_canary(rows)}}
+            if any(r.get("stage") == "canary" for r in rows)
+            else (
+                postfix.evaluate_confirmation_campaign(rows)
+                if any(r.get("stage") == "L2" for r in rows)
+                else postfix.evaluate_scan_campaign(rows)
+            )
         )
         if not postfix_overall["overall_pass"]:
             failures.append("post-fix campaign stage/overall gate failure")

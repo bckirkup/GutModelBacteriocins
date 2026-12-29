@@ -100,6 +100,21 @@ def _scan_row(pair: tuple[float, float], stratum: str, regime: str, supply: floa
     }
 
 
+def test_postfix_canary_evaluator_requires_all_twenty_hard_passes() -> None:
+    rows = [
+        {
+            "stage": "canary",
+            "pass": True,
+            "metadata": {"seed": seed},
+            "metrics": {"terminal_window_regression_slope_per_h": 0.01},
+        }
+        for seed in postfix.CANARY_SEEDS
+    ]
+    assert postfix.evaluate_canary(rows)["pass"] is True
+    rows[-1]["pass"] = False
+    assert postfix.evaluate_canary(rows)["pass"] is False
+
+
 def test_postfix_l1_pair_selection_and_horizon_rule() -> None:
     rows: list[dict[str, Any]] = []
     pairs = [(c, t) for c in succ.DEFAULT_C_SITE_GRID for t in succ.DEFAULT_THETA_ARREST_GRID]

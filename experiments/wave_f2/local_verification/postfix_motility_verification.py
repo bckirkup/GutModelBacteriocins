@@ -865,6 +865,19 @@ def evaluate_confirmation_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]
     }
 
 
+
+def evaluate_canary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    canary = [r for r in rows if r.get("stage") == "canary"]
+    slopes = [_slope(r) for r in canary]
+    ensemble = _ensemble_from_slopes(slopes, min_replicates=len(CANARY_SEEDS))
+    return {
+        "pass": bool(len(canary) == len(CANARY_SEEDS) and all(r.get("pass") is True for r in canary)),
+        "passed": sum(1 for r in canary if r.get("pass") is True),
+        "total": len(canary),
+        "expected": len(CANARY_SEEDS),
+        "ensemble_stationarity_diagnostic": ensemble,
+    }
+
 def evaluate_scan_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
     l1 = evaluate_l1_scan(rows)
     horizon = evaluate_horizon_windows(rows, l1.get("selected_pair"))
