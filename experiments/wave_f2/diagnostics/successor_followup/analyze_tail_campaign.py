@@ -12,8 +12,6 @@ from typing import Any
 
 import h5py
 import numpy as np
-from scipy.stats import linregress
-from scipy.stats import t as student_t
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 PYTHON_DIR = REPO_ROOT / "python"
@@ -21,11 +19,15 @@ if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
 from gut_ibm_tools.path_utils import validate_path_syntax, write_text_file
-
-PATCH_AREA_MM2 = 0.09
-PACKING_CEILING_PER_MM2 = 65000.0
-SLOPE_BOUND_PER_H = 0.05
-WINDOW_H = 6.0
+from stationarity_common import (
+    PACKING_CEILING_PER_MM2,
+    PATCH_AREA_MM2,
+    SLOPE_BOUND_PER_H,
+    WINDOW_H,
+    ci95,
+    log_window_metrics,
+    scalar,
+)
 
 
 def endpoint_hours(final_hour: int) -> tuple[float, ...]:
@@ -35,10 +37,6 @@ def endpoint_hours(final_hour: int) -> tuple[float, ...]:
 def terminal_key(final_hour: int) -> str:
     start = final_hour - int(WINDOW_H)
     return f"terminal_{start}_{final_hour}"
-
-
-def scalar(dataset: Any) -> float:
-    return float(np.asarray(dataset).reshape(-1)[0])
 
 
 def series(path: Path, endpoints: tuple[float, ...], final_hour: int) -> dict[str, Any]:
@@ -72,13 +70,7 @@ def series(path: Path, endpoints: tuple[float, ...], final_hour: int) -> dict[st
             key = f"{int(end_h)}h"
             if len(sel) < 2 or sel[0, 1] <= 0 or sel[-1, 1] <= 0:
                 continue
-            ep = math.log(sel[-1, 1] / sel[0, 1]) / (sel[-1, 0] - sel[0, 0])
-            lr = linregress(sel[:, 0], np.log(sel[:, 1]))
-            out[f"endpoint_slope_{key}_per_h"] = float(ep)
-            out[f"regression_slope_{key}_per_h"] = float(lr.slope)
-            out[f"regression_slope_{key}_se"] = float(lr.stderr)
-            residual = np.log(sel[:, 1]) - (lr.intercept + lr.slope * sel[:, 0])
-            out[f"logn_residual_rms_{key}"] = float(np.sqrt(np.mean(residual**2)))
+            out.update(log_window_metrics(sel, key))
         start = final_hour - WINDOW_H
         final_sel = arr[(arr[:, 0] >= start - 1e-8) & (arr[:, 0] <= final_hour + 1e-8)]
         if len(final_sel) == 0:
@@ -87,22 +79,6 @@ def series(path: Path, endpoints: tuple[float, ...], final_hour: int) -> dict[st
         out[f"{term_key}_k_per_mm2"] = float(np.mean(final_sel[:, 1]) / PATCH_AREA_MM2)
         out["packing_bound_pass"] = bool(out[f"{term_key}_k_per_mm2"] <= PACKING_CEILING_PER_MM2)
         return out
-
-
-def ci95(values: list[float]) -> dict[str, Any]:
-    a = np.asarray(values, dtype=float)
-    a = a[np.isfinite(a)]
-    if not len(a):
-        return {"n": 0}
-    sd = float(np.std(a, ddof=1)) if len(a) > 1 else 0.0
-    half = float(student_t.ppf(0.975, len(a) - 1) * sd / math.sqrt(len(a))) if len(a) > 1 else 0.0
-    return {
-        "n": len(a), "mean": float(np.mean(a)), "sd": sd,
-        "min": float(np.min(a)), "max": float(np.max(a)),
-        "ci95_half_width": half,
-        "frac_abs_le_0p05": float(np.mean(np.abs(a) <= SLOPE_BOUND_PER_H)),
-        "frac_positive": float(np.mean(a > 0.0)),
-    }
 
 
 def group(rows: list[dict[str, Any]], endpoints: tuple[float, ...], term_key: str) -> dict[str, Any]:
