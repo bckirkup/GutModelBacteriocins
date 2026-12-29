@@ -708,6 +708,7 @@ def _normalize_ptv2_job_config(
         METABOLISM_DELIVERY_RADIUS_KEY: 1.0e-5,
         "carbon.boundary_conc": carbon_conc,
         "carbon.initial_conc": carbon_conc,
+        "closure.enforce_reaction_clip": True,
         "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
         "oxygen.preset": o2_name,
         "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
@@ -730,8 +731,35 @@ def _normalize_ptv2_job_config(
         "oxygen_regime": o2_name,
         "supply_mult": sm,
         "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
-        "fail_on_negative_o2_excursion": True,
+        "fail_on_negative_o2_excursion": False,
     }
+
+    if raw_job["block"] != mod.BLOCK_COLICIN:
+        adhesion = raw_cfg.get("mucosal_adhesion")
+        growth = raw_cfg.get("space_limited_growth")
+        if not isinstance(adhesion, dict) or not isinstance(growth, dict):
+            raise ValueError(
+                f"Wave F2 {raw_job['arm_id']}: amended PatchTableV2 demographic jobs "
+                "require mucosal_adhesion and space_limited_growth blocks"
+            )
+        cfg.update(
+            {
+                "mucosal_adhesion.enabled": bool(adhesion.get("enabled")),
+                "mucosal_adhesion.site_density_per_m3": float(adhesion["site_density_per_m3"]),
+                "mucosal_adhesion.k_on_per_s": float(adhesion["k_on_per_s"]),
+                "mucosal_adhesion.k_off_per_s": float(adhesion["k_off_per_s"]),
+                "mucosal_adhesion.binding_zone_mode": str(adhesion["binding_zone_mode"]),
+                "mucosal_adhesion.binding_zone_depth_m": float(adhesion["binding_zone_depth_m"]),
+                "space_limited_growth.enabled": bool(growth.get("enabled")),
+                "space_limited_growth.mode": str(growth["mode"]),
+                "space_limited_growth.probe_radius_m": float(growth["probe_radius_m"]),
+                "space_limited_growth.arrest_areal_fraction": float(growth["arrest_areal_fraction"]),
+                "space_limited_growth.slab_height_m": float(growth["slab_height_m"]),
+            }
+        )
+        validate_successor_physics_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
+        wave_f2_meta["c_site"] = cfg["mucosal_adhesion.site_density_per_m3"]
+        wave_f2_meta["theta_arrest"] = cfg["space_limited_growth.arrest_areal_fraction"]
 
     if raw_job["block"] == mod.BLOCK_COLICIN:
         if t_unit_injection is None:

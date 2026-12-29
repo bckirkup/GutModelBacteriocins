@@ -21,6 +21,8 @@ class FixMotility : public Fix {
   void compute(Real /*dt*/) override { /* motility runs in pre_step only */ }
 
   static void init_agent_motility(Agent& agent, const MotilityConfig& cfg, RNG& rng);
+  static Vec3 sample_isotropic_unit_direction(RNG& rng);
+  static void randomize_swim_direction(Agent& agent, RNG& rng);
 
  private:
   void update_agent(Agent& agent, Real dt);

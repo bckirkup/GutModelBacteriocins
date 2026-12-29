@@ -163,6 +163,9 @@ SimulationConfig make_stochastic_config(std::string_view restart_dir) {
   cfg.fixes.conjugation.base_transfer_rate = 5.0e-3;
   cfg.fixes.receptor.btuB_competitor_conc = 0.0;
   cfg.cell_bio.motility.enabled = true;
+  // Keep the stochastic replay ensemble inside this small patch long enough
+  // to exercise division under dispersive run-and-tumble motion.
+  cfg.cell_bio.motility.swim_speed = 5.0e-7;
   cfg.immigration.enabled = true;
   cfg.immigration.rate = 0.05;
   cfg.immigration.strain_index = 1;

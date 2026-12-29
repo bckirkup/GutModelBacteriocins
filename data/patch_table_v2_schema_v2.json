@@ -47,8 +47,16 @@
         "oxygen_preset_hash",
         "bio_dt_s",
         "calibration_horizon_h",
+        "evaluation_horizon_h",
+        "terminal_window_start_h",
+        "mucosal_adhesion_site_density_per_m3",
+        "space_limited_growth_arrest_areal_fraction",
         "seeds_per_point",
         "max_negative_o2_excursions",
+        "o2_closure_semantics",
+        "max_terminal_o2_negative_cells",
+        "max_delivery_infeasible_steps",
+        "strict_zero_reaction_clip_violations",
         "max_all_species_clip_to_flux_ratio",
         "wave_f0_signed_pass"
       ],
@@ -94,6 +102,27 @@
           "type": "number",
           "minimum": 24.0
         },
+        "evaluation_horizon_h": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "description": "Pre-registered equilibrium evaluation horizon; must be below calibration_horizon_h."
+        },
+        "terminal_window_start_h": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Start of the terminal stationarity window; must be below evaluation_horizon_h."
+        },
+        "mucosal_adhesion_site_density_per_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "description": "Successor-physics mucosal adhesion site-density coefficient c_site used by the calibration arms."
+        },
+        "space_limited_growth_arrest_areal_fraction": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Successor-physics space-limited growth arrest areal fraction theta_arrest used by the calibration arms."
+        },
         "seeds_per_point": {
           "type": "integer",
           "minimum": 10,
@@ -101,7 +130,27 @@
         },
         "max_negative_o2_excursions": {
           "type": "integer",
-          "const": 0
+          "minimum": 0,
+          "description": "Internal intra-step negative-delivery diagnostic count; not an independent acceptance gate under the amended terminal closure contract."
+        },
+        "o2_closure_semantics": {
+          "type": "string",
+          "const": "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed"
+        },
+        "max_terminal_o2_negative_cells": {
+          "type": "integer",
+          "const": 0,
+          "description": "Terminal post-step oxygen-grid negative-cell count, maximized across calibration arms."
+        },
+        "max_delivery_infeasible_steps": {
+          "type": "integer",
+          "const": 0,
+          "description": "Maximum cumulative oxygen delivery-infeasible count across calibration arms."
+        },
+        "strict_zero_reaction_clip_violations": {
+          "type": "integer",
+          "const": 0,
+          "description": "Strict-zero reaction-clip violation count across strict-zero species and calibration arms."
         },
         "max_all_species_clip_to_flux_ratio": {
           "type": "number",
@@ -495,8 +544,8 @@
             "base_seeds_per_knot": { "type": "integer", "minimum": 10 },
             "cv_escalation_threshold": { "type": "number", "const": 0.21 },
             "target_ci95_rel_half_width_pct": { "type": "number", "const": 15.0 },
-            "escalated_seeds_min": { "type": "integer", "const": 14 },
-            "escalated_seeds_cv25_recommended": { "type": "integer", "const": 15 }
+            "escalated_seeds_min": { "type": "integer", "minimum": 14 },
+            "escalated_seeds_cv25_recommended": { "type": "integer", "minimum": 14 }
           }
         },
         "min_layer3_mc_replicates": { "type": "integer", "minimum": 10 },
@@ -804,7 +853,11 @@
         "colicin_t_unit_mol_m3": { "$ref": "#/$defs/knotStat" },
         "colicin_kills_per_sos": { "$ref": "#/$defs/knotStat" },
         "max_reaction_clip_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0e-4 },
-        "negative_o2_excursions": { "type": "integer", "const": 0 }
+        "negative_o2_excursions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Internal intra-step negative-delivery diagnostic count; terminal closure is enforced in provenance."
+        }
       }
     },
     "validationKnot": {

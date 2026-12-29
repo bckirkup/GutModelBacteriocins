@@ -774,7 +774,7 @@ Per-strain JSON keys: `cdi_type`, `cdi_immunity` on `initial_strains` entries. C
 
 ## Active Motility (Spec 3 / Spec 10v2)
 
-Run-and-reverse swimming with modular behavioral modes. Directional taxis
+Run-and-reorient swimming with area-uniform isotropic 3D tumbling and modular behavioral modes. Directional taxis
 (aerotaxis, carbon chemotaxis) modulate **run duration** via Weber–Fechner
 fractional sensing (`ΔC/(C·dt)`). Energy taxis, surface sensing, and mucin
 drag modulate **swim speed** multiplicatively.

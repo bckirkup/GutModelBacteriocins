@@ -720,8 +720,16 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
       "oxygen_preset_hash",
       "bio_dt_s",
       "calibration_horizon_h",
+      "evaluation_horizon_h",
+      "terminal_window_start_h",
+      "mucosal_adhesion_site_density_per_m3",
+      "space_limited_growth_arrest_areal_fraction",
       "seeds_per_point",
       "max_negative_o2_excursions",
+      "o2_closure_semantics",
+      "max_terminal_o2_negative_cells",
+      "max_delivery_infeasible_steps",
+      "strict_zero_reaction_clip_violations",
       "max_all_species_clip_to_flux_ratio",
       "wave_f0_signed_pass",
       "acid_inhibition_enabled",
@@ -789,6 +797,39 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
   }
   prov.calibration_horizon_s = horizon_h * 3600.0;
 
+  prov.evaluation_horizon_h =
+      require_field(prov_obj, "evaluation_horizon_h", "provenance")
+          .as_number("evaluation_horizon_h");
+  if (!std::isfinite(prov.evaluation_horizon_h) ||
+      prov.evaluation_horizon_h <= 0.0 ||
+      prov.evaluation_horizon_h >= horizon_h) {
+    throw ConfigError(
+        "PatchTableV2: provenance.evaluation_horizon_h must be positive and below calibration_horizon_h");
+  }
+  prov.terminal_window_start_h =
+      require_field(prov_obj, "terminal_window_start_h", "provenance")
+          .as_number("terminal_window_start_h");
+  if (!std::isfinite(prov.terminal_window_start_h) ||
+      prov.terminal_window_start_h < 0.0 ||
+      prov.terminal_window_start_h >= prov.evaluation_horizon_h) {
+    throw ConfigError(
+        "PatchTableV2: provenance.terminal_window_start_h must be nonnegative and below evaluation_horizon_h");
+  }
+  prov.mucosal_adhesion_site_density_per_m3 =
+      require_field(prov_obj, "mucosal_adhesion_site_density_per_m3", "provenance")
+          .as_number("mucosal_adhesion_site_density_per_m3");
+  require_positive(prov.mucosal_adhesion_site_density_per_m3,
+                   "mucosal_adhesion_site_density_per_m3");
+  prov.space_limited_growth_arrest_areal_fraction =
+      require_field(prov_obj, "space_limited_growth_arrest_areal_fraction", "provenance")
+          .as_number("space_limited_growth_arrest_areal_fraction");
+  require_non_negative(prov.space_limited_growth_arrest_areal_fraction,
+                       "space_limited_growth_arrest_areal_fraction");
+  if (prov.space_limited_growth_arrest_areal_fraction > 1.0) {
+    throw ConfigError(
+        "PatchTableV2: provenance.space_limited_growth_arrest_areal_fraction must be <= 1.0");
+  }
+
   prov.seeds_per_point =
       require_field(prov_obj, "seeds_per_point", "provenance").as_int("seeds_per_point");
   if (prov.seeds_per_point < PatchTableV2::kMinSeedsPerKnotV2) {
@@ -798,8 +839,38 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
   prov.max_negative_o2_excursions =
       require_field(prov_obj, "max_negative_o2_excursions", "provenance")
           .as_int("max_negative_o2_excursions");
-  if (prov.max_negative_o2_excursions != 0) {
-    throw ConfigError(format_neg_o2_error(prov.max_negative_o2_excursions));
+  if (prov.max_negative_o2_excursions < 0) {
+    throw ConfigError(
+        "PatchTableV2: provenance.max_negative_o2_excursions must be nonnegative");
+  }
+
+  prov.o2_closure_semantics =
+      require_field(prov_obj, "o2_closure_semantics", "provenance")
+          .as_string("o2_closure_semantics");
+  if (prov.o2_closure_semantics != PatchTableV2::kAmendedO2ClosureSemantics) {
+    throw ConfigError(
+        "PatchTableV2: provenance.o2_closure_semantics does not match the amended terminal closure contract");
+  }
+  prov.max_terminal_o2_negative_cells =
+      require_field(prov_obj, "max_terminal_o2_negative_cells", "provenance")
+          .as_int("max_terminal_o2_negative_cells");
+  if (prov.max_terminal_o2_negative_cells != 0) {
+    throw ConfigError(
+        "PatchTableV2: provenance.max_terminal_o2_negative_cells must be 0");
+  }
+  prov.max_delivery_infeasible_steps =
+      require_field(prov_obj, "max_delivery_infeasible_steps", "provenance")
+          .as_int("max_delivery_infeasible_steps");
+  if (prov.max_delivery_infeasible_steps != 0) {
+    throw ConfigError(
+        "PatchTableV2: provenance.max_delivery_infeasible_steps must be 0");
+  }
+  prov.strict_zero_reaction_clip_violations =
+      require_field(prov_obj, "strict_zero_reaction_clip_violations", "provenance")
+          .as_int("strict_zero_reaction_clip_violations");
+  if (prov.strict_zero_reaction_clip_violations != 0) {
+    throw ConfigError(
+        "PatchTableV2: provenance.strict_zero_reaction_clip_violations must be 0");
   }
 
   prov.max_all_species_clip_to_flux_ratio =
@@ -1382,15 +1453,15 @@ UncertaintyPropagationV2 parse_v2_uncertainty_propagation(
   u.escalated_seeds_min =
       require_field(esc, "escalated_seeds_min", "adaptive_escalation")
           .as_int("escalated_seeds_min");
-  if (u.escalated_seeds_min != 14) {
-    throw ConfigError("PatchTableV2: adaptive_escalation.escalated_seeds_min must be 14");
+  if (u.escalated_seeds_min < 14) {
+    throw ConfigError("PatchTableV2: adaptive_escalation.escalated_seeds_min must be >= 14");
   }
   u.escalated_seeds_cv25_recommended =
       require_field(esc, "escalated_seeds_cv25_recommended", "adaptive_escalation")
           .as_int("escalated_seeds_cv25_recommended");
-  if (u.escalated_seeds_cv25_recommended != 15) {
+  if (u.escalated_seeds_cv25_recommended < u.escalated_seeds_min) {
     throw ConfigError(
-        "PatchTableV2: adaptive_escalation.escalated_seeds_cv25_recommended must be 15");
+        "PatchTableV2: adaptive_escalation.escalated_seeds_cv25_recommended must be >= escalated_seeds_min");
   }
 
   u.min_layer3_mc_replicates =
@@ -2425,8 +2496,9 @@ PatchTableV2 PatchTableV2::load_from_json_string(
       }
       if (auto it = k_obj.find("negative_o2_excursions"); it != k_obj.end()) {
         const int neg_o2 = it->second.as_int("negative_o2_excursions");
-        if (neg_o2 != 0) {
-          throw ConfigError(format_neg_o2_error(neg_o2));
+        if (neg_o2 < 0) {
+          throw ConfigError(
+              "PatchTableV2: knot negative_o2_excursions must be nonnegative");
         }
       }
 
@@ -2718,9 +2790,17 @@ std::string PatchTableV2::make_reference_json_for_tests(
   out << R"(    "oxygen_preset_name": "tissue_robin_healthy_dtn",)" << "\n";
   out << R"(    "oxygen_preset_hash": ")" << kReferenceOxygenPresetHash << R"(",)" << "\n";
   out << R"(    "bio_dt_s": 60.0,)" << "\n";
-  out << R"(    "calibration_horizon_h": 24.0,)" << "\n";
+  out << R"(    "calibration_horizon_h": 96.0,)" << "\n";
+  out << R"(    "evaluation_horizon_h": 92.0,)" << "\n";
+  out << R"(    "terminal_window_start_h": 86.0,)" << "\n";
+  out << R"(    "mucosal_adhesion_site_density_per_m3": 1.0e13,)" << "\n";
+  out << R"(    "space_limited_growth_arrest_areal_fraction": 0.030,)" << "\n";
   out << R"(    "seeds_per_point": 10,)" << "\n";
   out << R"(    "max_negative_o2_excursions": 0,)" << "\n";
+  out << R"(    "o2_closure_semantics": ")" << kAmendedO2ClosureSemantics << R"(",)" << "\n";
+  out << R"(    "max_terminal_o2_negative_cells": 0,)" << "\n";
+  out << R"(    "max_delivery_infeasible_steps": 0,)" << "\n";
+  out << R"(    "strict_zero_reaction_clip_violations": 0,)" << "\n";
   out << R"(    "max_all_species_clip_to_flux_ratio": 1.0e-6,)" << "\n";
   out << R"(    "wave_f0_signed_pass": true,)" << "\n";
   out << R"(    "acid_inhibition_enabled": false)" << "\n";

@@ -16,21 +16,26 @@ import multiseed_inva2_pilot as pilot
 
 def test_build_pilot_arms_counts_and_reuse_hashes() -> None:
     arms, reused = pilot.build_pilot_arms()
-    assert len(reused) == 69
+    assert len(reused) == 0
     matrix_arms = [a for a in arms if a.stage == "PILOT_INVA2_CV"]
     snap_arms = [a for a in arms if a.stage == "PILOT_DIAG_SNAPSHOT"]
     abl_arms = [a for a in arms if a.stage == "PILOT_DIAG_ABLATION"]
     assert len(matrix_arms) + len(reused) == 240
     assert len(snap_arms) == 8
     assert len(abl_arms) == 12
-    assert len(arms) == 191
+    assert len(arms) == 260
 
     b1 = [a for a in arms if a.batch_id == "P1_INVA2_HEALTHY"]
     b2 = [a for a in arms if a.batch_id == "P2_INVA2_INFLAMED_DIAG"]
-    assert len(b1) == 90
-    assert len(b2) == 101
+    assert len(b1) == 120
+    assert len(b2) == 140
     assert len(b1) <= 150
     assert len(b2) <= 150
+
+
+def test_legacy_amended96_reuse_fails_closed_on_config_drift() -> None:
+    with pytest.raises(ValueError, match="Config SHA-256 mismatch"):
+        pilot.build_pilot_arms(allow_legacy_amended96_reuse=True)
 
 
 def test_ablation_configs_apply_expected_keys() -> None:
@@ -49,10 +54,10 @@ def test_ablation_configs_apply_expected_keys() -> None:
 
 def test_generate_and_validate_manifest_roundtrip(tmp_path: Path) -> None:
     manifest = pilot.generate_pilot_manifest(tmp_path)
-    assert manifest["total_arms"] == 191
+    assert manifest["total_arms"] == 260
     res = pilot.validate_manifest_dir(tmp_path)
-    assert res["validated_arms"] == 191
-    assert res["reused_amended96_arms"] == 69
+    assert res["validated_arms"] == 260
+    assert res["reused_amended96_arms"] == 0
 
 
 def test_grade_multiseed_inva2_detects_inversion() -> None:

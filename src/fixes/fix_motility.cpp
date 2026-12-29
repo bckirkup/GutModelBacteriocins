@@ -19,10 +19,9 @@ constexpr Real kMinMuMax = 1.0e-10;
 
 Vec3 random_unit_direction(RNG& rng) {
   const Real theta = rng.uniform(0.0, 2.0 * PI);
-  const Real phi = rng.uniform(0.0, PI);
-  return {std::sin(phi) * std::cos(theta),
-          std::sin(phi) * std::sin(theta),
-          std::cos(phi)};
+  const Real z = rng.uniform(-1.0, 1.0);
+  const Real xy = std::sqrt(std::max(0.0, 1.0 - z * z));
+  return {xy * std::cos(theta), xy * std::sin(theta), z};
 }
 
 Real sample_exponential_duration(RNG& rng, Real mean_duration) {
@@ -46,6 +45,14 @@ bool FixMotility::any_taxis_enabled() const {
   const auto& qs = sim_.config().quorum_sensing;
   return cfg_.aerotaxis_enabled || cfg_.chemotaxis_enabled
       || (qs.enabled && qs.ai2_chemotaxis_enabled);
+}
+
+Vec3 FixMotility::sample_isotropic_unit_direction(RNG& rng) {
+  return random_unit_direction(rng);
+}
+
+void FixMotility::randomize_swim_direction(Agent& agent, RNG& rng) {
+  agent.motility.swim_direction = random_unit_direction(rng);
 }
 
 void FixMotility::init_agent_motility(Agent& agent, const MotilityConfig& cfg,
@@ -105,6 +112,7 @@ Real FixMotility::advance_stopped_interval(
   motility.stop_timer -= stopped_time;
   remaining -= stopped_time;
   if (motility.stop_timer > 0.0) return 0.0;
+  motility.swim_direction = random_unit_direction(sim_.rng());
   start_run(motility);
   return remaining;
 }
@@ -244,9 +252,7 @@ void FixMotility::complete_run(Agent& agent) {
     return;
   }
 
-  mot.swim_direction[0] = -mot.swim_direction[0];
-  mot.swim_direction[1] = -mot.swim_direction[1];
-  mot.swim_direction[2] = -mot.swim_direction[2];
+  mot.swim_direction = random_unit_direction(rng);
   start_run(mot);
 }
 

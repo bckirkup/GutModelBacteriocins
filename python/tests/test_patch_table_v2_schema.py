@@ -89,6 +89,11 @@ def test_cli_emit_manifest_produces_730_jobs(tmp_path: Path) -> None:
     assert sum(1 for j in jobs if j["block"] == "heldout_validation") == 40
     assert sum(1 for j in jobs if j["block"] == "colicin_kernel") == 90
     assert len({j["arm_id"] for j in jobs}) == 730
+    demo = next(j for j in jobs if j["block"] == "demographic_tensor")
+    assert demo["config"]["time"]["total_time"] == pytest.approx(96.0 * 3600.0)
+    assert demo["config"]["mucosal_adhesion"]["site_density_per_m3"] == pytest.approx(1.0e13)
+    assert demo["config"]["space_limited_growth"]["arrest_areal_fraction"] == pytest.approx(0.030)
+    assert demo["config"]["closure"]["fail_on_negative_o2_excursion"] is False
     o2_regimes = {
         j["oxygen_regime"] for j in jobs if j["block"] == "demographic_tensor"
     }
@@ -159,11 +164,28 @@ def test_schema_v2_fail_closed_rejections() -> None:
     mod = _load_campaign_module()
     base = mod.build_synthetic_reference_table()
 
-    # Non-zero negative O2 excursions
-    bad_o2 = copy.deepcopy(base)
-    bad_o2["provenance"]["max_negative_o2_excursions"] = 1
+    # Non-zero internal negative-delivery excursions are diagnostics, not a hard gate.
+    diagnostic_o2 = copy.deepcopy(base)
+    diagnostic_o2["provenance"]["max_negative_o2_excursions"] = 1
+    mod.validate_against_schema(diagnostic_o2, schema_path=SCHEMA_PATH)
+
+    # Terminal post-step negative oxygen remains fail-closed.
+    bad_terminal_o2 = copy.deepcopy(base)
+    bad_terminal_o2["provenance"]["max_terminal_o2_negative_cells"] = 1
     with pytest.raises(_VALIDATION_ERRORS):
-        mod.validate_against_schema(bad_o2, schema_path=SCHEMA_PATH)
+        mod.validate_against_schema(bad_terminal_o2, schema_path=SCHEMA_PATH)
+
+    # Delivery-infeasible oxygen remains fail-closed.
+    bad_delivery = copy.deepcopy(base)
+    bad_delivery["provenance"]["max_delivery_infeasible_steps"] = 1
+    with pytest.raises(_VALIDATION_ERRORS):
+        mod.validate_against_schema(bad_delivery, schema_path=SCHEMA_PATH)
+
+    # Strict-zero reaction clipping remains fail-closed.
+    bad_strict_zero = copy.deepcopy(base)
+    bad_strict_zero["provenance"]["strict_zero_reaction_clip_violations"] = 1
+    with pytest.raises(_VALIDATION_ERRORS):
+        mod.validate_against_schema(bad_strict_zero, schema_path=SCHEMA_PATH)
 
     # bio_dt_s > 60 s
     bad_dt = copy.deepcopy(base)
@@ -213,6 +235,7 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
             for s_idx in range(10):
                 jitter = 1.0 + 0.01 * ((s_idx % 5) - 2)
                 rec = {
+                    **_amended_closure_fields(),
                     "block": "demographic_tensor",
                     "stratum": block["stratum"],
                     "oxygen_regime": block["oxygen_regime"],
@@ -237,6 +260,7 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
         for s_idx in range(10):
             jitter = 1.0 + 0.01 * ((s_idx % 5) - 2)
             rec = {
+                **_amended_closure_fields(),
                 "block": "heldout_validation",
                 "stratum": vknot["stratum"],
                 "oxygen_regime": vknot["oxygen_regime"],
@@ -304,13 +328,25 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
         3.0e-8
     )
 
-    # Inject a single negative O2 excursion -> reducer must reject fail-closed.
-    poison_path = clean_dir / "demo_000_s00.json"
-    poison = json.loads(poison_path.read_text(encoding="utf-8"))
-    poison["negative_o2_excursions"] = 1
-    poison_path.write_text(json.dumps(poison), encoding="utf-8")
+    # A nonzero internal intra-step negative-delivery count is retained as a
+    # diagnostic and no longer independently rejects reduction.
+    diagnostic_path = clean_dir / "demo_000_s00.json"
+    diagnostic = json.loads(diagnostic_path.read_text(encoding="utf-8"))
+    diagnostic["negative_o2_excursions"] = 1
+    diagnostic_path.write_text(json.dumps(diagnostic), encoding="utf-8")
+    diagnostic_table = mod.reduce_calibration_results(
+        clean_dir,
+        git_sha="2abbf8d3",
+        t_unit_patch_json=t_unit_json,
+        wave_f0_signoff=signoff_json,
+        schema_path=SCHEMA_PATH,
+    )
+    assert diagnostic_table["provenance"]["max_negative_o2_excursions"] == 1
 
-    with pytest.raises(ValueError, match="negative_o2_excursions"):
+    # Terminal post-step negative oxygen remains fail-closed.
+    diagnostic["terminal_o2_negative_cells"] = 1
+    diagnostic_path.write_text(json.dumps(diagnostic), encoding="utf-8")
+    with pytest.raises(ValueError, match="terminal oxygen positivity"):
         mod.reduce_calibration_results(
             clean_dir,
             git_sha="2abbf8d3",
@@ -320,8 +356,23 @@ def test_reducer_fail_closed_and_succeeds_with_t_unit_json(tmp_path: Path) -> No
         )
 
 
+def _amended_closure_fields() -> dict[str, object]:
+    return {
+        "termination_cause": "horizon_reached",
+        "termination_time_h": 96.0,
+        "gate_window_h": [86.0, 92.0],
+        "species_table_present": True,
+        "oxygen_species_present": True,
+        "oxygen_grid_present": True,
+        "terminal_o2_negative_cells": 0,
+        "o2_delivery_infeasible_cumulative": 0.0,
+        "strict_zero_clip_violation": False,
+    }
+
+
 def _write_seed_summary(path: Path, **overrides: object) -> None:
     rec = {
+        **_amended_closure_fields(),
         "block": "demographic_tensor",
         "stratum": "Crypt",
         "oxygen_regime": "tissue_robin_healthy_dtn",

@@ -822,6 +822,9 @@ void test_live_patch_death_accounting() {
 // patch lands inside the embedded Simulation, not the colonist vector.
 void test_live_patch_pool_influx() {
   SimulationConfig cfg = live_cfg_for_test();
+  // This test isolates pool re-entry bookkeeping; positional redistribution
+  // from run-and-tumble motility is outside the mechanism under test.
+  cfg.cell_bio.motility.enabled = false;
   auto& l = cfg.layer2;
   l.initial_pool_cells = 60;
   l.transit_half_life_s = 300.0;

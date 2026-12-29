@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Pre-registered multi-seed INV-A2, high-supply CV, and Crypt seed-locking diagnostic pilot.
 
-Generates, validates, and collects a focused AWS CPU-Spot pilot under the locked
-Wave F2 successor candidate (execution SHA 19568a0d, c_site=1.0e13, theta_arrest=0.030):
+Generates, validates, and collects a focused AWS CPU-Spot pilot for the selected
+Wave F2 successor coefficients (c_site=1.0e13, theta_arrest=0.030). The historical
+execution SHA 19568a0d diagnostic rows remain immutable archival evidence:
 
 1. Multi-seed INV-A2 & high-supply CV matrix:
    - 3 strata (Crypt, ExposedProximal, ExposedDistal)
    - 2 representative oxygen regimes (tissue_robin_healthy_dtn, tissue_robin_inflamed_dtn)
    - 4 supply multipliers (0.5, 1.0, 2.0, 4.0)
    - 10 matched seeds (20262001, 20262201..20262209) -> 240 cell-seed evaluations
-   - Reuses 69 exact-config-hash arms already committed in amended96_collection_ledger.json
-     and submits only the 171 missing arms on gutibm-cpu-spot.
+   - Legacy amended96 rows are not reused by default: they were produced by the
+     exact-reversal diagnostic build and their committed config hashes predate the
+     amended loader/builder contract.
 2. Spatial agent-snapshot diagnostics (8 arms, hdf5.schedule.agents=360 every 6 h):
    - Contrasting low vs mid vs high Crypt and ExposedDistal seeds at s=0.5.
 3. Config-only mechanistic ablations (12 arms, 4 contrasting Crypt/healthy/s=0.5 seeds):
@@ -303,9 +305,18 @@ def _build_ablation_arms() -> list[PilotArm]:
 def build_pilot_arms(
     *,
     amended96_launch_record: Path = DEFAULT_AMENDED96_LAUNCH_RECORD,
+    allow_legacy_amended96_reuse: bool = False,
 ) -> tuple[list[PilotArm], list[dict[str, Any]]]:
-    """Build all new pilot arms and verify exact config-hash reuse against amended96."""
-    a96_hashes = load_amended96_config_hashes(amended96_launch_record)
+    """Build pilot arms, optionally reusing exact-hash amended96 rows.
+
+    Legacy reuse is opt-in because the committed amended96 rows predate both the
+    unconditional motility correction and the amended loader/builder contract.
+    """
+    a96_hashes = (
+        load_amended96_config_hashes(amended96_launch_record)
+        if allow_legacy_amended96_reuse
+        else {}
+    )
     healthy_arms, inflamed_arms, reused_arms = _build_matrix_arms(a96_hashes)
     diag_arms = _build_snapshot_arms()
     ablation_arms = _build_ablation_arms()

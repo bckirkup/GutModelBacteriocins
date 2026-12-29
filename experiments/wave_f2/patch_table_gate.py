@@ -10,7 +10,10 @@ structural fallback) and enforces every Wave F2 quantitative acceptance rule:
     recomputed log-linear interpolation relative error ``<= 15.0%`` on both
     ``k_micro_per_mm2`` and ``mu_gross_per_s``
   - ``INV-A2`` ordering ``K_micro(outer/exposed) >= K_micro(inner/crypt)``
-  - ``max_negative_o2_excursions == 0``
+  - nonnegative internal ``negative_o2_excursions`` diagnostics, with acceptance
+    enforced through the amended terminal O2 closure contract
+  - ``max_terminal_o2_negative_cells == 0``, ``max_delivery_infeasible_steps == 0``,
+    and ``strict_zero_reaction_clip_violations == 0``
   - ``max_all_species_clip_to_flux_ratio <= 1e-4``
   - ``wave_f0_signed_pass == True``
   - immutable permanent ``ecr_archival_tag`` (``campaign-*`` or ``release-*``)
@@ -187,10 +190,48 @@ def _validate_provenance_block(
             f"oxygen_preset_hash={prov.get('oxygen_preset_hash')!r} != "
             f"canonical {CANONICAL_OXYGEN_PRESET_HASH!r}"
         )
-    if prov.get("max_negative_o2_excursions") != 0:
+    max_negative = prov.get("max_negative_o2_excursions")
+    if isinstance(max_negative, bool) or not isinstance(max_negative, int) or max_negative < 0:
         failures.append(
-            f"max_negative_o2_excursions={prov.get('max_negative_o2_excursions')!r} != 0"
+            f"max_negative_o2_excursions={max_negative!r} must be a nonnegative internal diagnostic count"
         )
+    mod = load_ptv2_campaign_module()
+    if prov.get("o2_closure_semantics") != mod.AMENDED_O2_CLOSURE_SEMANTICS:
+        failures.append(
+            f"o2_closure_semantics={prov.get('o2_closure_semantics')!r} does not match the amended terminal closure contract"
+        )
+    for key in (
+        "max_terminal_o2_negative_cells",
+        "max_delivery_infeasible_steps",
+        "strict_zero_reaction_clip_violations",
+    ):
+        if prov.get(key) != 0:
+            failures.append(f"{key}={prov.get(key)!r} != 0")
+    calibration_h = prov.get("calibration_horizon_h")
+    evaluation_h = prov.get("evaluation_horizon_h")
+    window_start_h = prov.get("terminal_window_start_h")
+    if (
+        not _is_finite_number(calibration_h)
+        or not _is_finite_number(evaluation_h)
+        or not (0.0 < float(evaluation_h) < float(calibration_h))
+    ):
+        failures.append(
+            f"evaluation_horizon_h={evaluation_h!r} must be positive and below calibration_horizon_h={calibration_h!r}"
+        )
+    if (
+        not _is_finite_number(window_start_h)
+        or not _is_finite_number(evaluation_h)
+        or not (0.0 <= float(window_start_h) < float(evaluation_h))
+    ):
+        failures.append(
+            f"terminal_window_start_h={window_start_h!r} must be nonnegative and below evaluation_horizon_h={evaluation_h!r}"
+        )
+    c_site = prov.get("mucosal_adhesion_site_density_per_m3")
+    if not _is_finite_number(c_site) or float(c_site) <= 0.0:
+        failures.append(f"mucosal_adhesion_site_density_per_m3 must be positive, got {c_site!r}")
+    theta = prov.get("space_limited_growth_arrest_areal_fraction")
+    if not _is_finite_number(theta) or not (0.0 <= float(theta) <= 1.0):
+        failures.append(f"space_limited_growth_arrest_areal_fraction must be in [0, 1], got {theta!r}")
     clip_ratio = prov.get("max_all_species_clip_to_flux_ratio")
     if not _is_finite_number(clip_ratio) or float(clip_ratio) < 0.0 or float(clip_ratio) > MAX_CLIP_TO_FLUX_RATIO:
         failures.append(
@@ -310,10 +351,11 @@ def validate_patch_table_v2_locked(
                 failures.append(
                     f"knot ({stratum_name}, {o2_name}, s={sm}) has n_seeds={n_seeds!r} < {MIN_SEEDS_PER_KNOT}"
                 )
-            if knot.get("negative_o2_excursions", 0) != 0:
+            knot_negative = knot.get("negative_o2_excursions", 0)
+            if isinstance(knot_negative, bool) or not isinstance(knot_negative, int) or knot_negative < 0:
                 failures.append(
-                    f"knot ({stratum_name}, {o2_name}, s={sm}) has negative_o2_excursions="
-                    f"{knot.get('negative_o2_excursions')!r}"
+                    f"knot ({stratum_name}, {o2_name}, s={sm}) has invalid negative_o2_excursions="
+                    f"{knot_negative!r}"
                 )
             k_clip = knot.get("max_reaction_clip_ratio", 0.0)
             if not _is_finite_number(k_clip) or float(k_clip) > MAX_CLIP_TO_FLUX_RATIO:
@@ -486,6 +528,10 @@ def validate_patch_table_v2_locked(
         "ecr_archival_tag": prov.get("ecr_archival_tag"),
         "wave_f0_signed_pass": prov.get("wave_f0_signed_pass"),
         "max_negative_o2_excursions": prov.get("max_negative_o2_excursions"),
+        "o2_closure_semantics": prov.get("o2_closure_semantics"),
+        "max_terminal_o2_negative_cells": prov.get("max_terminal_o2_negative_cells"),
+        "max_delivery_infeasible_steps": prov.get("max_delivery_infeasible_steps"),
+        "strict_zero_reaction_clip_violations": prov.get("strict_zero_reaction_clip_violations"),
         "max_all_species_clip_to_flux_ratio": prov.get("max_all_species_clip_to_flux_ratio"),
         "n_calibration_knots": total_knots,
         "n_validation_knots": len(val_knots),
