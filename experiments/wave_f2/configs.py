@@ -338,6 +338,13 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "qssa.fmm_near_cutoff",
         "closure.enforce_reaction_clip",
         "closure.reaction_clip_tolerance_fraction",
+        "hdf5.schedule.summary",
+        "hdf5.schedule.agents",
+        "hdf5.schedule.grid",
+        "hdf5.schedule.grid_species",
+        "hdf5.schedule.lineage",
+        "hdf5.schedule.genome",
+        "hdf5.schedule.provenance",
         "metabolism.yield_carbon",
         "metabolism.acid_inhibition_enabled",
         "metabolism.acid_inhibition_Ki",
@@ -689,6 +696,20 @@ def _normalize_ptv2_job_config(
     total_time = float(raw_cfg["time"]["total_time"])
     grid_dx = float(dom.get("grid_dx", mod.LOCKED_PINS["grid_dx_m"]))
     carbon_conc = 5.0e-3 * sm
+    if not math.isfinite(float(bio_dt_s)) or float(bio_dt_s) <= 0.0:
+        raise ValueError(f"Wave F2 {raw_job['arm_id']}: bio_dt_s must be positive and finite")
+    summary_steps_f = 3600.0 / float(bio_dt_s)
+    final_steps_f = total_time / float(bio_dt_s)
+    if (
+        abs(summary_steps_f - round(summary_steps_f)) > 1.0e-9
+        or abs(final_steps_f - round(final_steps_f)) > 1.0e-9
+    ):
+        raise ValueError(
+            f"Wave F2 {raw_job['arm_id']}: total_time and the hourly output interval "
+            "must be integral multiples of bio_dt"
+        )
+    summary_steps = max(1, int(round(summary_steps_f)))
+    final_grid_step = max(1, int(round(final_steps_f)))
 
     cfg: dict[str, Any] = {
         "seed": int(raw_job["seed"]),
@@ -710,6 +731,13 @@ def _normalize_ptv2_job_config(
         "carbon.initial_conc": carbon_conc,
         "closure.enforce_reaction_clip": True,
         "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
+        "hdf5.schedule.summary": summary_steps,
+        "hdf5.schedule.agents": 0,
+        "hdf5.schedule.grid": final_grid_step,
+        "hdf5.schedule.grid_species": ["oxygen"],
+        "hdf5.schedule.lineage": 0,
+        "hdf5.schedule.genome": 0,
+        "hdf5.schedule.provenance": 0,
         "oxygen.preset": o2_name,
         "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
     }

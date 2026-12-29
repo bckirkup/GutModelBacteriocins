@@ -242,6 +242,19 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
         total += len(arms)
     assert total == 830
 
+    # F2a Layer-1 calibration outputs must contain the terminal oxygen grid
+    # evidence required by the amended closure reducer, without carrying the
+    # default agent/lineage/genome output trail through a 96 h campaign.
+    f2a_healthy = build_wave_f2_sub_wave("F2a_knots_healthy_dtn", t_unit_injection=injection)
+    for arm in f2a_healthy:
+        assert arm.config["hdf5.schedule.summary"] == 60
+        assert arm.config["hdf5.schedule.grid"] == 5760
+        assert arm.config["hdf5.schedule.grid_species"] == ["oxygen"]
+        assert arm.config["hdf5.schedule.agents"] == 0
+        assert arm.config["hdf5.schedule.lineage"] == 0
+        assert arm.config["hdf5.schedule.genome"] == 0
+        assert arm.config["hdf5.schedule.provenance"] == 0
+
     # Verify F2a_knots_val_colicin contains 40 held-out midpoints + 90 colicin arms
     mod = load_ptv2_campaign_module()
     val_col_arms = build_wave_f2_sub_wave("F2a_knots_val_colicin", t_unit_injection=injection)
