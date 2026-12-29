@@ -1579,3 +1579,145 @@ def test_successor_collector_hash_mismatch_yields_failing_row() -> None:
     assert row["array_index"] == 3 and row["job_id"] == "jobparent:3"
     assert any("config hash mismatch" in f for f in row["failures"])
     assert ("11" * 32) in row["failures"][0] and ("22" * 32) in row["failures"][0]
+
+
+def _import_amended_successor() -> Any:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+    import amended_successor_verification as amended
+
+    return amended
+
+
+def test_amended_successor_confirmation_manifest_pre_registration(tmp_path: Path) -> None:
+    amended = _import_amended_successor()
+
+    arms = amended.build_all_amended_arms(output_dir=tmp_path)
+    assert len(arms) == 211
+    by_batch: dict[str, int] = {}
+    by_stage: dict[str, int] = {}
+    for arm in arms:
+        by_batch[arm.batch_id] = by_batch.get(arm.batch_id, 0) + 1
+        by_stage[arm.stage] = by_stage.get(arm.stage, 0) + 1
+    assert by_batch == {
+        "A96_B1_L2_REPLICATE": 110,
+        "A96_B2_L2_REPLICATE_FIXED": 53,
+        "A96_B3_L3_L4": 48,
+    }
+    assert by_stage == {"L2": 163, "L3": 40, "L4": 8}
+    assert all(count <= MAX_ARMS_PER_SUB_WAVE for count in by_batch.values())
+
+    crypt_replicate = [
+        a for a in arms
+        if a.stage == "L2"
+        and a.metadata["stratum"] == "Crypt"
+        and a.metadata["evaluation_tier"] == "replicate_ensemble"
+    ]
+    assert len(crypt_replicate) == 80
+    assert {a.metadata["seed"] for a in crypt_replicate} == set(amended.REPLICATE_SEEDS)
+    marginal = [
+        a for a in arms
+        if a.stage == "L2"
+        and a.metadata["stratum"] == "ExposedDistal"
+        and a.metadata["regime"] == "tissue_robin_inflamed_dtn"
+        and a.metadata["supply_mult"] == pytest.approx(1.0)
+    ]
+    assert len(marginal) == len(amended.REPLICATE_SEEDS)
+
+    layer1 = next(a for a in arms if a.kind == "layer1")
+    assert layer1.config["total_time"] == pytest.approx(96.0 * 3600.0)
+    assert layer1.config["hdf5.schedule.grid"] == 5760
+    assert layer1.config["hdf5.schedule.grid_species"] == ["oxygen"]
+    assert "mucosal_retention.enabled" not in layer1.config
+
+    f2b = next(a for a in arms if a.kind == "f2b")
+    assert f2b.config["total_time"] == pytest.approx(96.0 * 3600.0)
+
+    manifest = amended.generate_aws_batch_manifest(tmp_path / "generated")
+    assert manifest["schema"] == amended.AMENDED_SCHEMA_VERSION
+    assert manifest["amendment"]["evaluation_horizon_h"] == pytest.approx(92.0)
+    assert manifest["amendment"]["terminal_window_h"] == [86.0, 92.0]
+    for batch_id, count in by_batch.items():
+        payload = json.loads((tmp_path / "generated" / f"manifest_{batch_id}.json").read_text(encoding="utf-8"))
+        assert payload["arm_count"] == count
+
+
+def test_amended_o2_gate_ignores_internal_events_but_enforces_closure() -> None:
+    amended = _import_amended_successor()
+    metrics = {
+        "termination_cause": "horizon_reached",
+        "final_n": 100,
+        "k_micro_cells": 95.0,
+        "k_micro_per_mm2": 15000.0,
+        "finite_nonnegative_rates": True,
+        "negative_o2_excursions": 75,
+        "max_clip_to_flux_ratio": 0.0,
+        "strict_zero_clip_violation": False,
+        "cumulative_immigrations": 0,
+        "halt_reason_code": 0,
+        "o2_delivery_infeasible_cumulative": 0.0,
+        "oxygen_grid_present": True,
+        "terminal_o2_negative_cells": 0,
+        "terminal_window_regression_slope_per_h": 0.01,
+    }
+    assert amended.evaluate_amended_layer1_arm(metrics, include_slope=True)["pass"] is True
+
+    infeasible = dict(metrics, o2_delivery_infeasible_cumulative=1.0)
+    gate = amended.evaluate_amended_layer1_arm(infeasible, include_slope=True)
+    assert gate["pass"] is False
+    assert "o2_delivery_infeasible" in gate["failure_reasons"]
+
+    negative_grid = dict(metrics, terminal_o2_negative_cells=1)
+    gate = amended.evaluate_amended_layer1_arm(negative_grid, include_slope=True)
+    assert gate["pass"] is False
+    assert "terminal_o2_not_positive" in gate["failure_reasons"]
+
+    clipped = dict(metrics, strict_zero_clip_violation=True)
+    gate = amended.evaluate_amended_layer1_arm(clipped, include_slope=True)
+    assert gate["pass"] is False
+    assert "strict_zero_reaction_clip" in gate["failure_reasons"]
+
+
+def test_amended_ensemble_slope_and_paired_inv_a2_statistics() -> None:
+    amended = _import_amended_successor()
+
+    def row(seed: int, slope: float, k: float, stratum: str = "Crypt") -> dict[str, Any]:
+        return {
+            "stage": "L3",
+            "pass": True,
+            "metadata": {"stratum": stratum, "seed": seed},
+            "metrics": {
+                "terminal_window_regression_slope_per_h": slope,
+                "k_micro_per_mm2": k,
+            },
+        }
+
+    passing = [row(seed, 0.01, 100.0) for seed in range(10)]
+    ensemble = amended.evaluate_ensemble_slopes(passing)
+    assert ensemble["pass"] is True
+    assert ensemble["slope_mean_ci95"]["mean"] == pytest.approx(0.01)
+
+    wide = [row(seed, 0.01 + (0.08 if seed % 2 else -0.08), 100.0) for seed in range(10)]
+    assert amended.evaluate_ensemble_slopes(wide)["pass"] is False
+    too_few = passing[:9]
+    assert amended.evaluate_ensemble_slopes(too_few)["pass"] is False
+
+    l3_rows = []
+    for seed in amended.L3_SEEDS:
+        crypt_k = 100.0 + (seed - amended.L3_SEEDS[0])
+        exposed_k = crypt_k + 20.0 + (5.0 if seed % 2 else -5.0)
+        l3_rows.append(row(seed, 0.01, crypt_k, "Crypt"))
+        l3_rows.append(row(seed, 0.01, exposed_k, "ExposedDistal"))
+    verdict = amended.evaluate_l3_amended(l3_rows)
+    assert verdict["pass"] is True
+    assert verdict["paired_inv_a2"]["margin_mean_ci95"]["lower"] > 0.0
+    assert verdict["paired_inv_a2"]["per_seed_positive"] == 20
+
+    inverted = []
+    for seed in amended.L3_SEEDS:
+        inverted.append(row(seed, 0.01, 200.0, "Crypt"))
+        inverted.append(row(seed, 0.01, 100.0, "ExposedDistal"))
+    bad = amended.evaluate_l3_amended(inverted)
+    assert bad["pass"] is False
+    assert len(bad["paired_inv_a2"]["realization_level_inversion_seeds"]) == 20

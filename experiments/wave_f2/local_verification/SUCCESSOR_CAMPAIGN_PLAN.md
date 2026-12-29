@@ -2,7 +2,7 @@
 
 **Companion RFC:** `experiments/wave_f2/rfc/PATCHTABLE_V2_SUCCESSOR_PHYSICS_RFC.md`  
 **Scope:** End-to-end verification campaign for the successor Layer-1 mechanism pair — 2D projected epithelial areal-occupancy / thin-slab crowding (`space_limited_growth.mode = "projected_2d"`) plus reversible inner-mucus / epithelial attachment-detachment with saturating binding sites (`mucosal_adhesion`) — replacing the rejected PR #636 mechanisms (`volume_3d` spherical probe and `mucosal_retention` unbounded inward drift).  
-**Status:** Ready for post-merge execution. **Zero AWS Batch submissions, zero ECR pushes, and zero production Wave F2 manifest edits are performed by the implementation PR.**
+**Status:** Original 248-arm campaign executed in PR #648 and diagnosed in PR #649. The operative next stage is the researcher-approved **211-arm amended 96 h confirmation campaign** in Section 5. **Zero production Wave F2 manifest edits, ECR promotions, or production launches are authorized by this pre-registration.**
 
 ---
 
@@ -116,7 +116,65 @@ Launched concurrently on AWS CPU-Spot **only after `B1_L1_grid` passes** and set
 
 ---
 
-## 5. Verification Release Verdict & Post-Gate Production Wave F2 Sequence
+## 5. Researcher-Approved Amended 96 h Confirmation Campaign (Operative Pre-Registration)
+
+This section pre-registers the fresh confirmation campaign approved on 2026-12-29 after the PR #649 diagnostic memo. It does not rewrite the historical record of the original 248-arm campaign above. It supersedes the original 24 h/fixed-seed/literal-negative-excursion gates only for this confirmation and future calibration.
+
+### 5.1 Inputs carried forward without re-execution
+
+- Execution SHA: `19568a0db9032d920e5901598af5d28ae7e4140f` (clean merged successor candidate).
+- Selected plateau pair: `c_site = 1.0e13 sites/m³`, `theta_arrest = 0.030`.
+- Candidate image: existing verified candidate image recorded in the PR #648 receipt; no rebuild, solver change, or C++ change.
+- Provenance carried forward by reference: L0 exact-state regression, enabled restart/determinism, F4a GPU exact-state non-interference, and Phase-1 container receipt parity.
+- Immutable archival image `release-v2.0.0-5cef4d36` remains untouched.
+
+### 5.2 Amended gate semantics
+
+1. **Horizon:** demographic arms simulate 96 h. Equilibrium stationarity uses the 86–92 h terminal window (the 92 h evaluation horizon). Completion through 96 h is mandatory; 90–96 h regression is non-gating robustness evidence.
+2. **O₂ closure:** hard gates are final post-step oxygen-grid positivity, `delivery_infeasible == 0`, strict-zero `reaction_clip`, and unchanged all-species `max_clip_to_flux_ratio <= 1e-4`. Internal `negative_o2_excursions`, retry, reduction, and rationing metrics remain diagnostics, not independent hard gates.
+3. **Fixed-seed stationarity:** `|log-linear regression slope| <= 0.05 h⁻¹` over 86–92 h.
+4. **Replicate-tier stationarity:** for a cell with `>= 10` matched seeds, the ensemble mean per-seed regression slope must have a Student-t 95% CI entirely inside `[-0.05, +0.05] h⁻¹`; all per-arm hard gates still apply.
+5. **Paired stochastic INV-A2:** pass on the paired mean `K_micro` margin (`ExposedDistal - Crypt`) whose lower 95% CI bound is positive, while reporting per-seed pass rates and realization-level inversions.
+
+### 5.3 Static replicate tier and arm inventory
+
+The replicate tier is fixed **before** launch from PR #648 evidence and is not adaptively chosen from confirmation outcomes:
+
+- eight Crypt primary cells whose PR #648 terminal-window mean population `N` was `< 100` cells (`anoxic`, `healthy`, `antibiotic`, and `inflamed` at supplies `0.25` and `0.5`); and
+- the four marginal fixed-seed slope cells (`Crypt/healthy/s=0.5`, `ExposedDistal/healthy/s=1.0`, `ExposedDistal/inflamed/s=0.5`, `ExposedDistal/inflamed/s=1.0`).
+
+The union is 11 primary cells. Each uses seeds `20262001` plus `20262201..20262209` (`10` matched seeds). All other breadth/midpoint cells use fixed seed `20262001`; L3 uses paired seeds `20262101..20262120`; F2b uses `20262501`; F2c smoke uses `20263001`.
+
+| Batch ID | Contents | Arms |
+|---|---|---:|
+| `A96_B1_L2_REPLICATE` | 11 replicate-tier L2 primary cells × 10 seeds | 110 |
+| `A96_B2_L2_REPLICATE_FIXED` | 49 non-replicate fixed-seed primary cells + 4 fixed-seed midpoints | 53 |
+| `A96_B3_L3_L4` | 40 paired L3 canary arms + 6 F2b + 2 F2c | 48 |
+| **Total** | Amended confirmation campaign | **211** |
+
+All arrays are below the `150`-arm Batch submission cap. HDF5 summary cadence is hourly; the final oxygen grid is emitted at step `5760` (`t = 96 h`). F2b expects 96 hourly lean snapshots. No checkpoint prefix is needed for these short Spot arms.
+
+### 5.4 Execution commands and output layout
+
+Generate the pre-registered manifests only after this document, the RFC amendment, collector logic, and unit tests are committed:
+
+```bash
+python3 experiments/wave_f2/local_verification/amended_successor_verification.py \
+  --mode generate-aws-manifest \
+  --output-dir experiments/wave_f2/local_verification/amended96_confirmation_manifest
+```
+
+Submission uses `submit_successor_spot.py` against the unmodified verified candidate image on `gutibm-cpu-spot`, under a fresh run prefix disjoint from prior evidence, e.g. `s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_amended96/<run_id>/`. Collection uses `collect_successor_spot.py`, which emits schema `wave_f2_successor_amended_collection_v1` and evaluates exactly the gates above. GPU jobs are out of scope for this confirmation because F4a evidence is carried forward unchanged.
+
+### 5.5 Stop conditions
+
+- Stop before submission if the committed pre-registration, manifest hashes, or candidate-image receipt reference cannot be validated.
+- Stop after collection and grade strictly against this section; do not relax gates post hoc.
+- Open the amended verification readout PR unmerged. Production Wave F2a/F2b/F2c remains prohibited until separate researcher authorization after that PR is green and merge-approved.
+
+---
+
+## 6. Verification Release Verdict & Post-Gate Production Wave F2 Sequence
 
 Only after **all** of the following pass and are committed in a dedicated verification readout PR may the researcher authorize promoting the candidate image and updating production Wave F2 manifests:
 

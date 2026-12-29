@@ -351,7 +351,41 @@ A clean-git-SHA candidate container may be proposed for production Wave F2 calib
 
 ---
 
+### 6.8 Approved amended confirmation gate (researcher-approved 2026-12-29)
+
+This subsection is the operative pre-registration for the fresh confirmation campaign following the PR #648/PR #649 diagnostic record. Where the historical text above states the original 24 h fixed-seed binary or a literal `negative_o2_excursions == 0` acceptance criterion, this subsection supersedes it for confirmation and future `PatchTableV2` calibration. It does **not** retroactively alter the PR #648 NO-GO verdict, which remains correct against the original gates.
+
+**Approved scope and execution SHA.** The confirmation uses the already verified successor candidate built from clean execution SHA `19568a0db9032d920e5901598af5d28ae7e4140f` and the selected plateau pair `c_site = 1.0e13 sites/m³`, `theta_arrest = 0.030`. No solver or C++ change is permitted; L0 CPU exact-state, F4a GPU exact-state non-interference, and Phase-1 container receipt parity are carried forward by reference to the committed PR #648 evidence. The immutable archival image is not touched.
+
+**Horizon.** Every demographic arm simulates 96 h. The pre-registered equilibrium evaluation horizon is 92 h: stationarity is evaluated by log-linear regression over the 86–92 h terminal window. Completion through 96 h remains a hard completion gate; 90–96 h regression is reported as a non-gating robustness diagnostic. This resolves the prior ambiguity between a 96 h confirmation run and a 92 h equilibrium horizon without silently changing either number.
+
+**O₂ closure semantics.** The hard literal internal counter `negative_o2_excursions == 0` is replaced by the physically meaningful end-of-step/closure contract:
+
+- final post-step oxygen grid exists and contains zero negative cells;
+- cumulative oxygen `delivery_infeasible == 0`;
+- oxygen `reaction_clip` is strict-zero within floating-point serialization (`strict_zero_clip_violation == false`);
+- the unchanged all-species mass-closure guard `max_clip_to_flux_ratio <= 1e-4` passes.
+
+Internal negative-delivery counts, retry counts, reduction factors, and rationing factors continue to be logged as diagnostics. They explain solver stress but are not independently hard-failing when the end-of-step state and closure contract pass.
+
+**L2 breadth and replicate tier.** The confirmation covers all `3 × 4 × 5 = 60` primary breadth cells plus the four held-out midpoints. The static replicate tier is pre-registered from PR #648 fixed-seed evidence, not selected after inspecting confirmation output:
+
+1. the eight primary Crypt cells whose terminal-window mean population `N` was `< 100` cells in PR #648; and
+2. the four marginal fixed-seed slope cells (`Crypt/healthy/s=0.5`, `ExposedDistal/healthy/s=1.0`, `ExposedDistal/inflamed/s=0.5`, `ExposedDistal/inflamed/s=1.0`).
+
+The union contains 11 cells because `Crypt/healthy/s=0.5` belongs to both classes. Each replicate-tier cell runs the fixed seed `20262001` plus `20262201..20262209` (`10` matched seeds). All other L2 cells run the fixed seed.
+
+Every arm must pass hard completion/positivity/packing/physical-rate/immigration/population-stop/O₂ gates. Fixed-seed cells additionally require `|regression slope| <= 0.05 h⁻¹` over 86–92 h. Replicate-tier cells pass when the mean of the matched per-seed regression slopes has a Student-t 95% CI entirely inside `[-0.05, +0.05] h⁻¹`; per-seed slopes and hard-gate failures remain visible in the ledger. L2 `INV-A2` continues to be evaluated on terminal-window mean `K_micro` for all `40` matched breadth comparisons using the fixed-seed rows.
+
+**L3 paired stochastic canary.** The canary remains `anoxic / s = 0.25`, paired disjoint seeds `20262101..20262120` for Crypt and ExposedDistal. Every arm must pass the hard completion/positivity/packing/physical-rate/immigration/population-stop/O₂ gates. The ensemble stationarity criterion is the same regression-slope CI rule as the L2 replicate tier. Paired stochastic `INV-A2` passes when the paired mean `K_micro` margin (`ExposedDistal - Crypt`) has a positive lower 95% CI bound. Per-seed pass rates and every realization-level inversion are explicitly reported.
+
+**L4 cross-layer parity.** L4 covers the six F2b production microscopy conditions, one clean F2c tabulated smoke, and one dead-key rejection. F2b/F2c execution is extended to the same 96 h horizon for contract parity; dead-key rejection remains immediate `rc = 2` evidence.
+
+**Campaign size.** The pre-registered confirmation contains `211` arms: `110` L2 replicate-tier arms, `53` fixed-seed L2 primary/midpoint arms, `40` L3 arms, and `8` L4 arms, partitioned as `110 + 53 + 48` arms in three AWS Batch arrays, each below the `150`-arm cap.
+
 ## 7. Post-Calibration AWS Acceptance Criteria (Unchanged)
+The historical post-calibration text below remains the original acceptance framework, but any literal 24 h horizon, fixed-seed-only stationarity, or `negative_o2_excursions == 0` wording is superseded by the amended semantics in Section 6.8.
+
 
 Passing L0–L4 does not weaken any locked Wave F2 statistical acceptance criterion:
 
