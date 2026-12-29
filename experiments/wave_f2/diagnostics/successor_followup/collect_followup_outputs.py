@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import subprocess
@@ -54,7 +55,7 @@ def download_one(uri: str, dest: Path) -> dict[str, Any]:
         "path": str(dest),
         "downloaded": True,
         "size_bytes": dest.stat().st_size,
-        "sha256": __import__("hashlib").sha256(dest.read_bytes()).hexdigest(),
+        "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(),
     }
 
 
@@ -81,9 +82,10 @@ def main() -> int:
         if job is None:
             raise ValueError(f"{batch_id} missing from launch record")
         prefix = str(job["output_prefix"]).rstrip("/")
+        launch_key = hashlib.sha256(prefix.encode()).hexdigest()[:12]
         for index, arm in enumerate(manifest["arms"]):
             uri = f"{prefix}/{index}/output.h5.gz"
-            dest = args.output_dir / f"{arm['arm_id']}.h5"
+            dest = args.output_dir / f"{arm['arm_id']}.{launch_key}.h5"
             row = {
                 **arm,
                 "array_index": index,
