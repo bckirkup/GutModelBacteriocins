@@ -89,13 +89,19 @@ def assert_s3_prefix_empty(s3: Any, prefix: str, label: str) -> None:
         raise ValueError(f"{label} already contains objects; refusing to reuse launch paths: {prefix}")
 
 
-def validate_cpu_queue(batch: Any) -> dict[str, Any]:
-    queues = batch.describe_job_queues(jobQueues=[QUEUE]).get("jobQueues", [])
+def validate_cpu_queue(
+    batch: Any,
+    queue_name: str = QUEUE,
+    expected_instance_types: list[str] | None = None,
+    label: str = "Wave F1",
+) -> dict[str, Any]:
+    expected_instance_types = list(EXPECTED_INSTANCE_TYPES if expected_instance_types is None else expected_instance_types)
+    queues = batch.describe_job_queues(jobQueues=[queue_name]).get("jobQueues", [])
     if len(queues) != 1:
-        raise RuntimeError(f"queue {QUEUE} missing")
+        raise RuntimeError(f"queue {queue_name} missing")
     queue = queues[0]
     if queue.get("state") != "ENABLED" or queue.get("status") != "VALID":
-        raise RuntimeError(f"queue {QUEUE} is {queue.get('state')}/{queue.get('status')}")
+        raise RuntimeError(f"queue {queue_name} is {queue.get('state')}/{queue.get('status')}")
     ce_names = [item["computeEnvironment"] for item in queue.get("computeEnvironmentOrder", [])]
     environments = batch.describe_compute_environments(computeEnvironments=ce_names).get("computeEnvironments", [])
     details = []
@@ -112,9 +118,28 @@ def validate_cpu_queue(batch: Any) -> dict[str, Any]:
             "status": environment.get("status"),
         }
         details.append(detail)
-        if resources.get("type") != "SPOT" or instance_types != EXPECTED_INSTANCE_TYPES:
-            raise ValueError(f"Wave F1 queue is not exactly SPOT c6i.large: {detail}")
-    return {"queue": QUEUE, "compute_environments": details}
+        if resources.get("type") != "SPOT" or instance_types != expected_instance_types:
+            raise ValueError(f"{label} queue is not exactly SPOT c6i.large: {detail}")
+    return {"queue": queue_name, "compute_environments": details}
+
+
+def base_job_definition_checks(
+    definition: dict[str, Any],
+    image: str,
+    expected_vcpus: int,
+    expected_memory_mb: int,
+) -> tuple[dict[str, Any], list[str]]:
+    container = definition.get("containerProperties", {})
+    problems = []
+    if definition.get("status") != "ACTIVE":
+        problems.append(f"status={definition.get('status')}")
+    if container.get("image") != image:
+        problems.append("image mismatch")
+    if int(container.get("vcpus", 0)) != expected_vcpus:
+        problems.append(f"vcpus={container.get('vcpus')}")
+    if int(container.get("memory", 0)) != expected_memory_mb:
+        problems.append(f"memory={container.get('memory')}")
+    return container, problems
 
 
 def validate_job_definition(batch: Any, job_definition: str, image: str) -> dict[str, Any]:
@@ -122,16 +147,7 @@ def validate_job_definition(batch: Any, job_definition: str, image: str) -> dict
     if len(definitions) != 1:
         raise RuntimeError(f"job definition {job_definition} did not resolve exactly once")
     definition = definitions[0]
-    container = definition.get("containerProperties", {})
-    problems = []
-    if definition.get("status") != "ACTIVE":
-        problems.append(f"status={definition.get('status')}")
-    if container.get("image") != image:
-        problems.append("image mismatch")
-    if int(container.get("vcpus", 0)) != EXPECTED_VCPUS:
-        problems.append(f"vcpus={container.get('vcpus')}")
-    if int(container.get("memory", 0)) != EXPECTED_MEMORY_MB:
-        problems.append(f"memory={container.get('memory')}")
+    container, problems = base_job_definition_checks(definition, image, EXPECTED_VCPUS, EXPECTED_MEMORY_MB)
     if problems:
         raise ValueError(f"unsafe Wave F1 job definition {job_definition}: {', '.join(problems)}")
     return {
