@@ -1,6 +1,6 @@
 {
   "schema": "wave_f2_pr636_exact_state_regression_v2",
-  "started_utc": "2026-12-29T22:15:23Z",
+  "started_utc": "2026-12-29T22:30:14Z",
   "baseline_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
   "digest_contract": {
     "method": "compiled test-only canonical raw-state HDF5 digest, cross-checked by the Python semantic diagnostic digest",
@@ -25,18 +25,18 @@
   },
   "execution_provenance": {
     "baseline_binary": {
-      "path": "/tmp/gutibm_l0_bin/baseline_wrap",
-      "sha256": "4ffae37c7e7e717f6b6806ebf96ff093d5ec2e3cdda052b7f27c9ba35d650215",
+      "path": "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+      "sha256": "3561b8e72ec69ee736f3d73dd69a2d994da3897c750c0e127c7f9be554000749",
       "cmake": {
-        "cmake_cache": "/tmp/gutibm_l0_bin/CMakeCache.txt",
+        "cmake_cache": "/tmp/gutibm_postfix_l0_clean/bin/CMakeCache.txt",
         "present": false
       }
     },
     "candidate_binary": {
-      "path": "/tmp/gutibm_l0_bin/candidate_wrap",
-      "sha256": "09dfa9eb62715c0178eb726c4ea54ab0fc3b78bc4cdf13c4f9f7744ee3729e8a",
+      "path": "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+      "sha256": "c4895227e35e428773296f37f59eb2be9cdf6649570352703a1867e8f8bc3079",
       "cmake": {
-        "cmake_cache": "/tmp/gutibm_l0_bin/CMakeCache.txt",
+        "cmake_cache": "/tmp/gutibm_postfix_l0_clean/bin/CMakeCache.txt",
         "present": false
       }
     },
@@ -105,27 +105,27 @@
       "baseline_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "candidate_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 95.892,
-      "candidate_wall_s": 95.842,
+      "baseline_wall_s": 120.891,
+      "candidate_wall_s": 120.984,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
       "candidate_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/baseline_plain/restart/step_000300.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/baseline_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/baseline_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/baseline_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/baseline_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -147,27 +147,27 @@
       "baseline_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "candidate_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 95.842,
-      "candidate_wall_s": 88.856,
+      "baseline_wall_s": 120.984,
+      "candidate_wall_s": 93.748,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
       "candidate_input_sha256": "d4532f681f013e8e211133172da56fbc84ff4b0c6fc12dc8821cae3f94155b9c",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_false/restart/step_000300.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_false/restart/step_000300.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_false/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_false/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -189,27 +189,27 @@
       "baseline_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "candidate_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 95.842,
-      "candidate_wall_s": 90.275,
+      "baseline_wall_s": 120.984,
+      "candidate_wall_s": 93.716,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
       "candidate_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_repeat/restart/step_000300.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_repeat/restart/step_000300.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_repeat/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_repeat/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -240,33 +240,28 @@
       "layer2_derived_summary_excluded": false,
       "layer2_summary_included_digest_equal": null,
       "layer2_summary_scope_note": null,
-      "baseline_wall_s": 95.842,
-      "candidate_wall_s": 58.274,
+      "baseline_wall_s": 120.984,
+      "candidate_wall_s": 54.613,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
-      "candidate_input_sha256": "6ee1ae6668c16cd41eefa49a1e7770af8a31122080c79d53ac019f86ab0b8224",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_restart_split/second_half/restart/step_000300.h5",
+      "candidate_input_sha256": "9e51a8dd3cc688c74e6f32755fe9ec9765f27caa095210854b2e000353b17586",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_restart_split/second_half/restart/step_000300.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f1a_col01_cpu/candidate_restart_split/second_half/input.json"
-      ],
-      "initial_environment_failure": {
-        "candidate_returncode": 2,
-        "error": "failed to open sibling first_half checkpoint inside Docker because the wrapper mounted only second_half",
-        "disposition": "harness mount defect; unaffected first-half checkpoint and continuous artifact were retained and the unchanged second-half input was re-executed after the mount fix"
-      }
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f1a_col01_cpu/candidate_restart_split/second_half/input.json"
+      ]
     },
     {
       "fixture": "f2a_crypt_healthy_s1_cpu_np1",
@@ -281,27 +276,27 @@
       "baseline_cpp_digest": "388940e29c8d3c1f962196274360dd3bcff8e9924b805bb3be381e7e6cc2a3ae",
       "candidate_cpp_digest": "e980cbac3c1ea7d5512dce83339637a04bf44c0bde5ff59f0cdaacaaed1f6686",
       "cpp_digest_equal": false,
-      "baseline_wall_s": 4.971,
-      "candidate_wall_s": 5.301,
+      "baseline_wall_s": 4.592,
+      "candidate_wall_s": 4.814,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
       "candidate_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/restart/step_000100.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/baseline_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -324,27 +319,27 @@
       "baseline_cpp_digest": "e980cbac3c1ea7d5512dce83339637a04bf44c0bde5ff59f0cdaacaaed1f6686",
       "candidate_cpp_digest": "e980cbac3c1ea7d5512dce83339637a04bf44c0bde5ff59f0cdaacaaed1f6686",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 5.301,
-      "candidate_wall_s": 9.78,
+      "baseline_wall_s": 4.814,
+      "candidate_wall_s": 4.627,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
       "candidate_input_sha256": "c76989c868ba9aa957e4e0fef8d07820fbe8dbdff617f8feb5610caab2f3f5a1",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_false/restart/step_000100.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_false/restart/step_000100.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_false/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_false/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -366,27 +361,27 @@
       "baseline_cpp_digest": "e980cbac3c1ea7d5512dce83339637a04bf44c0bde5ff59f0cdaacaaed1f6686",
       "candidate_cpp_digest": "e980cbac3c1ea7d5512dce83339637a04bf44c0bde5ff59f0cdaacaaed1f6686",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 5.301,
-      "candidate_wall_s": 10.147,
+      "baseline_wall_s": 4.814,
+      "candidate_wall_s": 4.604,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
       "candidate_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/restart/step_000100.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/restart/step_000100.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -417,33 +412,28 @@
       "layer2_derived_summary_excluded": false,
       "layer2_summary_included_digest_equal": null,
       "layer2_summary_scope_note": null,
-      "baseline_wall_s": 5.301,
-      "candidate_wall_s": 2.829,
+      "baseline_wall_s": 4.814,
+      "candidate_wall_s": 2.919,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "c4e3eea34ba644703df1c9728eab79598b3603a8c806e224ec9319b9e034286d",
-      "candidate_input_sha256": "9bcf13b76679204cdb9568a185bb055e6106dbed6251af3d6b645c325623b11d",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/restart/step_000100.h5",
+      "candidate_input_sha256": "9ea3aedf32821ad4053a80eee01307262707981a3570535992f8d896ca22ccc1",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/restart/step_000100.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/input.json"
-      ],
-      "initial_environment_failure": {
-        "candidate_returncode": 2,
-        "error": "failed to open sibling first_half checkpoint inside Docker because the wrapper mounted only second_half",
-        "disposition": "harness mount defect; unaffected first-half checkpoint and continuous artifact were retained and the unchanged second-half input was re-executed after the mount fix"
-      }
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/input.json"
+      ]
     },
     {
       "fixture": "f2b_live_inherit_representative",
@@ -458,27 +448,27 @@
       "baseline_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "candidate_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 11.869,
-      "candidate_wall_s": 12.317,
+      "baseline_wall_s": 13.371,
+      "candidate_wall_s": 13.128,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
       "candidate_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/baseline_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/baseline_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/baseline_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/baseline_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/baseline_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -501,27 +491,27 @@
       "baseline_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "candidate_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 12.317,
-      "candidate_wall_s": 12.799,
+      "baseline_wall_s": 13.128,
+      "candidate_wall_s": 12.445,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
       "candidate_input_sha256": "d54e1fb28f48a5a26d63664d3663249569aca31e05e800dc0e47d2d3c9f0e981",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_false/layer2_checkpoint.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_false/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_false/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_false/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -543,27 +533,27 @@
       "baseline_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "candidate_cpp_digest": "ab2c7b48709d9ba30f1c7c402bbf8f15067d41d9ca069ed4185c7c91bca0b497",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 12.317,
-      "candidate_wall_s": 13.415,
+      "baseline_wall_s": 13.128,
+      "candidate_wall_s": 12.316,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
       "candidate_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_repeat/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_repeat/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_repeat/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -591,27 +581,27 @@
       "layer2_derived_summary_excluded": true,
       "layer2_summary_included_digest_equal": false,
       "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
-      "baseline_wall_s": 12.317,
-      "candidate_wall_s": 7.009,
+      "baseline_wall_s": 13.128,
+      "candidate_wall_s": 6.248,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
       "baseline_input_sha256": "7a0015f6223792982bfeecb6703b95a9a94d41c5123a93e74ebf7d9d59ba9080",
-      "candidate_input_sha256": "002d28c0d2a2e8dcb37e763fd1a31f501e5783e5a9ea6e845130913ca1aab0e8",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "candidate_input_sha256": "abdd3c69a5eeb35ca4f0f9c8c14f666a7763d481b889be1f14759ba608061e04",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_restart_split/second_half/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2b_live_inherit_representative/candidate_restart_split/second_half/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2b_live_inherit_representative/candidate_restart_split/second_half/input.json"
       ]
     },
     {
@@ -627,27 +617,27 @@
       "baseline_cpp_digest": null,
       "candidate_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
       "cpp_digest_equal": false,
-      "baseline_wall_s": 0.809,
-      "candidate_wall_s": 0.772,
+      "baseline_wall_s": 0.838,
+      "candidate_wall_s": 0.977,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
-      "candidate_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
+      "baseline_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
+      "candidate_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
       "baseline_artifact": null,
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/baseline_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/baseline_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/baseline_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -655,8 +645,7 @@
       "candidate_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
       },
-      "strict_equality_required": false,
-      "archival incompatibility evidence": "archival rc=2: unexpected property evaluation_horizon_h in provenance"
+      "strict_equality_required": false
     },
     {
       "fixture": "f2c_pure_tabulated_producer_smoke",
@@ -668,27 +657,27 @@
       "baseline_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
       "candidate_digest": null,
       "digest_equal": false,
-      "baseline_wall_s": 0.772,
-      "candidate_wall_s": 0.653,
+      "baseline_wall_s": 0.977,
+      "candidate_wall_s": 0.652,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
-      "candidate_input_sha256": "3da8c74127550183d7221c23b904eb4bf177bbb1c53d837431b4b5a64ff9185a",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "baseline_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
+      "candidate_input_sha256": "2382f19cef6543eae5946f120b3e76e0ed3280c3e33f4ee7d9fbd36c244d35a6",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
       "candidate_artifact": null,
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_false/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_false/input.json"
       ]
     },
     {
@@ -704,27 +693,27 @@
       "baseline_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
       "candidate_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 0.772,
-      "candidate_wall_s": 0.847,
+      "baseline_wall_s": 0.977,
+      "candidate_wall_s": 0.675,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
-      "candidate_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
+      "candidate_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_repeat/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_repeat/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_repeat/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -752,27 +741,27 @@
       "layer2_derived_summary_excluded": true,
       "layer2_summary_included_digest_equal": true,
       "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
-      "baseline_wall_s": 0.772,
-      "candidate_wall_s": 0.636,
+      "baseline_wall_s": 0.977,
+      "candidate_wall_s": 0.607,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "4d4736eecb76684eb138eb108989c1c9484ae8814ab70f223ca83066a8a03530",
-      "candidate_input_sha256": "af94cde1ff18612a02d2d0257f53c5ad31d6d08e9841ad7fa0aeb72ecd3f778a",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "baseline_input_sha256": "3136889035941d047e758605f38051f38f5a49498aa7257b706cdbb19021cef7",
+      "candidate_input_sha256": "af988496363aaf10e41f82e1294b736dcfbbc01991a25d05069c32968559a4f9",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/input.json"
       ]
     },
     {
@@ -788,27 +777,27 @@
       "baseline_cpp_digest": null,
       "candidate_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
       "cpp_digest_equal": false,
-      "baseline_wall_s": 0.827,
-      "candidate_wall_s": 0.904,
+      "baseline_wall_s": 0.657,
+      "candidate_wall_s": 0.729,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
-      "candidate_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
+      "baseline_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
+      "candidate_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
       "baseline_artifact": null,
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/baseline_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/baseline_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/baseline_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/baseline_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -816,8 +805,7 @@
       "candidate_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
       },
-      "strict_equality_required": false,
-      "archival incompatibility evidence": "archival rc=2: unexpected property evaluation_horizon_h in provenance"
+      "strict_equality_required": false
     },
     {
       "fixture": "f2c_pure_tabulated_kill_null_smoke",
@@ -829,27 +817,27 @@
       "baseline_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
       "candidate_digest": null,
       "digest_equal": false,
-      "baseline_wall_s": 0.904,
-      "candidate_wall_s": 0.722,
+      "baseline_wall_s": 0.729,
+      "candidate_wall_s": 0.593,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
-      "candidate_input_sha256": "0cb4949703856ed049d2d505afc9a9aa6b2ae6e7f0b3dae0ada33693eb909017",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "baseline_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
+      "candidate_input_sha256": "7288b022b05e66a685fdc8745d139a23138d2d0b369446fb2945186359fd0c20",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
       "candidate_artifact": null,
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_false/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_false/input.json"
       ]
     },
     {
@@ -865,27 +853,27 @@
       "baseline_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
       "candidate_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
       "cpp_digest_equal": true,
-      "baseline_wall_s": 0.904,
-      "candidate_wall_s": 0.759,
+      "baseline_wall_s": 0.729,
+      "candidate_wall_s": 0.633,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
-      "candidate_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
+      "candidate_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/input.json"
       ],
       "baseline_environment": {
         "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
@@ -913,35 +901,29 @@
       "layer2_derived_summary_excluded": true,
       "layer2_summary_included_digest_equal": true,
       "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
-      "baseline_wall_s": 0.904,
-      "candidate_wall_s": 0.661,
+      "baseline_wall_s": 0.729,
+      "candidate_wall_s": 0.895,
       "baseline_runner": "host_mpiexec",
       "candidate_runner": "host_mpiexec",
-      "baseline_input_sha256": "3b30b05efb1657e8ebc73a8e64fed9cde7b3b2b1c44ee7a741c4ad0e7b0cb312",
-      "candidate_input_sha256": "e0472c822f3a87dd522c7fcdd9d6ef8331f0934fdea61c9f694eadedf57a68af",
-      "baseline_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
-      "candidate_artifact": "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "baseline_input_sha256": "35fc7b0a662ad64518a4d1db451bd834193484809e295a391e0325d9079145ba",
+      "candidate_input_sha256": "31abbbfebf3782fbcc5d905253d92c4f3c4c7fba1cd632c922f4243f2ebb22c9",
+      "baseline_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
       "baseline_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
       ],
       "candidate_command": [
         "/usr/bin/mpiexec.hydra",
         "-n",
         "1",
-        "/tmp/gutibm_l0_bin/candidate_wrap",
-        "/tmp/gutibm_l0_full2/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/input.json"
+        "/tmp/gutibm_postfix_l0_clean/bin/candidate_wrap",
+        "/tmp/gutibm_postfix_l0_clean/runs/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/input.json"
       ]
     }
   ],
-  "overall_pass": true,
-  "harness_remediations": [
-    "Initial /tmp wrapper did not mount sibling restart first_half directories inside Docker; the two failed second-half restarts were re-executed unchanged after adding the work-tree mount. No simulation input or binary changed.",
-    "All reported exact comparisons use OMP_NUM_THREADS=1 inside the containers. Without that, repeat trajectories are not in the exact-state contract because concurrent OpenMP scheduling changes low-order floating-point state.",
-    "Pure-tabulated F2c rows grade candidate execution/artifacts only against the aligned PatchTableV2 schema; archival-loader bitwise parity is not applicable because the immutable archival loader rejects the aligned provenance key evaluation_horizon_h."
-  ],
-  "remediated_utc": "2026-12-29T22:22:19Z"
+  "overall_pass": true
 }
