@@ -174,6 +174,9 @@ void test_aerobic_growth_advantage() {
 
 void test_metabolic_trap_with_acetate() {
   SimulationConfig cfg_on = make_combo_config(2002);
+  // Hold the target cell at its controlled assay position; this comparison
+  // isolates the acetate metabolic switch rather than swimming displacement.
+  cfg_on.cell_bio.motility.enabled = false;
   cfg_on.chem_env.oxygen.enabled = true;
   cfg_on.chem_env.acetate.enabled = true;
 
@@ -188,6 +191,7 @@ void test_metabolic_trap_with_acetate() {
   const Real mu_after_on = sim_on.agents()[0].mu_realized;
 
   SimulationConfig cfg_off = make_combo_config(2002);
+  cfg_off.cell_bio.motility.enabled = false;
   cfg_off.chem_env.oxygen.enabled = true;
   cfg_off.chem_env.acetate.enabled = false;
   zero_acetate_pool(cfg_off);

@@ -3,6 +3,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_metabolism.h"
+#include "fix_motility.h"
 #include "space_limited_growth.h"
 #include "species_names.h"
 #include "simulation.h"
@@ -2170,6 +2171,16 @@ void FixMetabolism::perform_divisions() {
       daughter.receptor_expr_base = a.receptor_expr_base;
       daughter.genome.receptor_expression = a.genome.receptor_expression;
       daughter.motility = a.motility;
+      const auto& enabled_fixes = sim_.config().enabled_fixes;
+      const bool motility_fix_enabled =
+          enabled_fixes.empty()
+          || std::ranges::find(enabled_fixes, "motility") != enabled_fixes.end();
+      if (sim_.config().cell_bio.motility.enabled && motility_fix_enabled) {
+        // Both division products are new daughter cells even though the parent
+        // agent object carries one lineage forward in the implementation.
+        FixMotility::randomize_swim_direction(a, rng);
+        FixMotility::randomize_swim_direction(daughter, rng);
+      }
 
       a.flags.just_divided = true;
       daughter.flags.just_divided = true;

@@ -1,0 +1,22 @@
+{
+  "schema": "wave_f2_successor_candidate_receipt_v1",
+  "generated_utc": "2026-12-29T21:06:16Z",
+  "candidate_git_sha": "c4266efa5e561cd45a2100db1c1812b87522630d",
+  "binary_sha256": "871889b891442042e40a5db17f1d1bc33c9804fa0cf5b3d3e5d624e7811e60f8",
+  "entry_sh_sha256": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+  "base_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:candidate-wave-f2-successor-c4266efa",
+    "digest": "sha256:c8f24bf6ea8d0e85f158d28f61ccfebeafd56800f6d63998987b98096ef1aff6"
+  },
+  "wrapper_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:candidate-wave-f2-successor-c4266efa-wrapper",
+    "digest": "sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398"
+  },
+  "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398",
+  "job_definition": {
+    "name": "gutibm-successor-cpu-c4266efa",
+    "revision": 1,
+    "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-c4266efa:1"
+  },
+  "archival_digest_untouched": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+}

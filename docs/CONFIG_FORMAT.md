@@ -72,7 +72,7 @@ Many subsystems use **dot-key toggles** in flat JSON:
 | `protease.enabled` | true | Toxin protease decay in QSSA |
 | `fur.enabled` | false | Fur-regulated iron receptor expression |
 | `cdi.enabled` | false | Contact-dependent inhibition |
-| `motility.enabled` | true | Run-and-reverse swimming (Spec 10v2 behavioral modes) |
+| `motility.enabled` | true | Run-and-reorient swimming with isotropic 3D tumbling (Spec 10v2 behavioral modes) |
 | `quorum_sensing.enabled` | false | AI-2 production / Lsr import / chemotaxis (Spec 11) |
 | `prophage.enabled` | false | Temperate prophage carriage, SOS/damage induction, and virion field (Spec 14) |
 | `crypts_enabled` | false | Crypt refugia (zero-flow zones) |

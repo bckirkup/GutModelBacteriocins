@@ -2111,6 +2111,9 @@ void test_delivery_gradient_inertness_change_detectors() {
 
 void test_delivery_zero_realization_closure() {
   SimulationConfig cfg = base_config();
+  // Keep both cells resident so the closure violation, not motility-driven
+  // washout, is the first terminal event.
+  cfg.cell_bio.motility.enabled = false;
   cfg.fixes.metabolism.uptake_limit = "delivery";
   cfg.fixes.metabolism.uptake_limit_mode = UptakeLimitMode::Delivery;
   cfg.time.total_time = 600.0;
@@ -2139,6 +2142,9 @@ void test_delivery_zero_realization_closure() {
 
 void test_none_mode_clip_does_not_close_by_default() {
   SimulationConfig cfg = base_config();
+  // Keep the closure probe resident for its single step; washout is outside
+  // the none-mode clipping contract under test.
+  cfg.cell_bio.motility.enabled = false;
   cfg.initial_strains.front().count = 2;
   cfg.fixes.metabolism.uptake_limit = "none";
   cfg.time.total_time = 60.0;

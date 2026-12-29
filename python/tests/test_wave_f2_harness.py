@@ -121,6 +121,20 @@ def _write_post_wave_f1_artifact(
     return path
 
 
+def _calibration_summary_fields() -> dict[str, object]:
+    return {
+        "termination_cause": "horizon_reached",
+        "termination_time_h": 96.0,
+        "gate_window_h": [86.0, 92.0],
+        "species_table_present": True,
+        "oxygen_species_present": True,
+        "oxygen_grid_present": True,
+        "terminal_o2_negative_cells": 0,
+        "o2_delivery_infeasible_cumulative": 0.0,
+        "strict_zero_clip_violation": False,
+    }
+
+
 def _make_clean_locked_table() -> dict[str, Any]:
     mod = load_ptv2_campaign_module()
     return mod.build_synthetic_reference_table(
@@ -227,6 +241,19 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
         assert len(arms) <= MAX_ARMS_PER_SUB_WAVE
         total += len(arms)
     assert total == 830
+
+    # F2a Layer-1 calibration outputs must contain the terminal oxygen grid
+    # evidence required by the amended closure reducer, without carrying the
+    # default agent/lineage/genome output trail through a 96 h campaign.
+    f2a_healthy = build_wave_f2_sub_wave("F2a_knots_healthy_dtn", t_unit_injection=injection)
+    for arm in f2a_healthy:
+        assert arm.config["hdf5.schedule.summary"] == 60
+        assert arm.config["hdf5.schedule.grid"] == 5760
+        assert arm.config["hdf5.schedule.grid_species"] == ["oxygen"]
+        assert arm.config["hdf5.schedule.agents"] == 0
+        assert arm.config["hdf5.schedule.lineage"] == 0
+        assert arm.config["hdf5.schedule.genome"] == 0
+        assert arm.config["hdf5.schedule.provenance"] == 0
 
     # Verify F2a_knots_val_colicin contains 40 held-out midpoints + 90 colicin arms
     mod = load_ptv2_campaign_module()
@@ -439,7 +466,10 @@ def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
             cfg_file.write_text(dumps_strict_json(tampered), encoding="utf-8")
             m_copy = copy.deepcopy(prod_manifest)
             m_copy["arms"][0]["config_sha256"] = ""
-            with pytest.raises(ValueError, match="enabled together"):
+            pairing_error = (
+                "mutually exclusive" if sub_name == "F2a_knots_anoxic" else "enabled together"
+            )
+            with pytest.raises(ValueError, match=pairing_error):
                 validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
 
             nested_mixed = json.loads(orig_text)
@@ -449,10 +479,13 @@ def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
                 "depth_m": 30.0e-6,
             }
             cfg_file.write_text(dumps_strict_json(nested_mixed), encoding="utf-8")
-            with pytest.raises(ValueError, match="enabled together"):
+            with pytest.raises(ValueError, match=pairing_error):
                 validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
 
             paired = json.loads(orig_text)
+            for key in list(paired):
+                if key == "mucosal_adhesion" or key.startswith("mucosal_adhesion."):
+                    paired.pop(key)
             paired.update({
                 "mucosal_retention.enabled": True,
                 "mucosal_retention.inward_velocity_m_per_s": 3.0e-8,
@@ -567,11 +600,30 @@ def test_patch_table_v2_gate_pass_and_fail_closed_rejections(
     with pytest.raises(ValueError, match="oxygen_preset_hash"):
         validate_patch_table_v2_locked(bad_o2)
 
-    # Rejection 6: max_negative_o2_excursions > 0
-    bad_neg = copy.deepcopy(clean)
-    bad_neg["provenance"]["max_negative_o2_excursions"] = 1
-    with pytest.raises(ValueError, match="max_negative_o2_excursions"):
-        validate_patch_table_v2_locked(bad_neg)
+    # Nonzero internal negative-delivery excursions are diagnostics, not a hard gate.
+    diagnostic_neg = copy.deepcopy(clean)
+    diagnostic_neg["provenance"]["max_negative_o2_excursions"] = 1
+    diagnostic_rep = validate_patch_table_v2_locked(diagnostic_neg)
+    assert diagnostic_rep["passed"] is True
+    assert diagnostic_rep["max_negative_o2_excursions"] == 1
+
+    # Terminal post-step negative oxygen remains fail-closed.
+    bad_terminal_o2 = copy.deepcopy(clean)
+    bad_terminal_o2["provenance"]["max_terminal_o2_negative_cells"] = 1
+    with pytest.raises(ValueError, match="max_terminal_o2_negative_cells"):
+        validate_patch_table_v2_locked(bad_terminal_o2)
+
+    # Delivery-infeasible oxygen remains fail-closed.
+    bad_delivery = copy.deepcopy(clean)
+    bad_delivery["provenance"]["max_delivery_infeasible_steps"] = 1
+    with pytest.raises(ValueError, match="max_delivery_infeasible_steps"):
+        validate_patch_table_v2_locked(bad_delivery)
+
+    # Strict-zero reaction clipping remains fail-closed.
+    bad_strict_zero = copy.deepcopy(clean)
+    bad_strict_zero["provenance"]["strict_zero_reaction_clip_violations"] = 1
+    with pytest.raises(ValueError, match="strict_zero_reaction_clip_violations"):
+        validate_patch_table_v2_locked(bad_strict_zero)
 
     # Rejection 7: clip ratio > 1e-4
     bad_clip = copy.deepcopy(clean)
@@ -615,6 +667,7 @@ def test_assemble_patch_table_v2_from_raw_seed_results(tmp_path: Path) -> None:
                 for s_idx in range(10):
                     scale = 1.0 + 0.01 * (s_idx - 4.5)
                     rec = {
+                        **_calibration_summary_fields(),
                         "block": mod.BLOCK_DEMOGRAPHIC,
                         "stratum": stratum_name,
                         "oxygen_regime": o2_name,
@@ -639,6 +692,7 @@ def test_assemble_patch_table_v2_from_raw_seed_results(tmp_path: Path) -> None:
         for s_idx in range(10):
             scale = 1.0 + 0.01 * (s_idx - 4.5)
             rec = {
+                **_calibration_summary_fields(),
                 "block": mod.BLOCK_VALIDATION,
                 "stratum": mod.STRATUM_EXPOSED_PROXIMAL,
                 "oxygen_regime": mod.O2_HEALTHY,
@@ -1049,6 +1103,7 @@ def test_assemble_patch_table_v2_propagates_non_default_bio_dt_and_rejects_mixed
                 for s_idx in range(10):
                     scale = 1.0 + 0.01 * (s_idx - 4.5)
                     rec = {
+                        **_calibration_summary_fields(),
                         "block": mod.BLOCK_DEMOGRAPHIC,
                         "stratum": stratum_name,
                         "oxygen_regime": o2_name,
@@ -1075,6 +1130,7 @@ def test_assemble_patch_table_v2_propagates_non_default_bio_dt_and_rejects_mixed
         for s_idx in range(10):
             scale = 1.0 + 0.01 * (s_idx - 4.5)
             rec = {
+                **_calibration_summary_fields(),
                 "block": mod.BLOCK_VALIDATION,
                 "stratum": mod.STRATUM_EXPOSED_PROXIMAL,
                 "oxygen_regime": mod.O2_HEALTHY,
@@ -1272,6 +1328,29 @@ def test_successor_physics_schema_pairing_and_f2c_dead_keys() -> None:
     }
     with pytest.raises(ValueError, match="mucosal_adhesion"):
         validate_f2c_pure_tabulated_config(f2c_dead, context="f2c_dead")
+
+
+def test_legacy_l1_l3_mechanisms_replace_successor_pair() -> None:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+
+    import run_l1_l3_verification as l1l3
+
+    cfg = l1l3.apply_mechanisms(
+        l1l3.base_config("Crypt", "tissue_robin_healthy_dtn", 1.0, 20262001),
+        u_ret=3.0e-8,
+        phi_arrest=0.25,
+    )
+    assert cfg["mucosal_retention.enabled"] is True
+    assert cfg["space_limited_growth.arrest_volume_fraction"] == pytest.approx(0.25)
+    assert not any(
+        key == "mucosal_adhesion" or key.startswith("mucosal_adhesion.")
+        for key in cfg
+    )
+    assert "space_limited_growth.mode" not in cfg
+    assert "space_limited_growth.arrest_areal_fraction" not in cfg
+    assert "space_limited_growth.slab_height_m" not in cfg
 
 
 def test_successor_248_arm_verification_manifest_and_l0_config(tmp_path: Path) -> None:

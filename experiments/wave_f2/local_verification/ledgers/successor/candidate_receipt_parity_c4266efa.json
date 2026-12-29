@@ -1,0 +1,79 @@
+{
+  "schema": "wave_f2_successor_candidate_receipt_parity_v1",
+  "generated_utc": "2026-12-29T21:07:37Z",
+  "receipt": "experiments/wave_f2/local_verification/ledgers/successor/candidate_receipt_c4266efa.json",
+  "candidate_git_sha": "c4266efa5e561cd45a2100db1c1812b87522630d",
+  "checks_passed": 11,
+  "checks_total": 11,
+  "parity_percent": 100.0,
+  "overall_pass": true,
+  "checks": [
+    {
+      "name": "candidate_git_sha_is_full_clean_commit",
+      "pass": true,
+      "actual": "c4266efa5e561cd45a2100db1c1812b87522630d",
+      "expected": null
+    },
+    {
+      "name": "local_base_binary_sha256_matches_receipt",
+      "pass": true,
+      "actual": "871889b891442042e40a5db17f1d1bc33c9804fa0cf5b3d3e5d624e7811e60f8",
+      "expected": "871889b891442042e40a5db17f1d1bc33c9804fa0cf5b3d3e5d624e7811e60f8"
+    },
+    {
+      "name": "local_base_entry_sha256_matches_receipt",
+      "pass": true,
+      "actual": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+      "expected": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1"
+    },
+    {
+      "name": "exact_clean_sha_embedded_in_binary",
+      "pass": true,
+      "actual": "embedded exact SHA without -dirty",
+      "expected": null
+    },
+    {
+      "name": "oci_revision_label_matches_candidate_sha",
+      "pass": true,
+      "actual": "c4266efa5e561cd45a2100db1c1812b87522630d",
+      "expected": "c4266efa5e561cd45a2100db1c1812b87522630d"
+    },
+    {
+      "name": "ecr_base_tag_digest_matches_receipt",
+      "pass": true,
+      "actual": "sha256:c8f24bf6ea8d0e85f158d28f61ccfebeafd56800f6d63998987b98096ef1aff6",
+      "expected": "sha256:c8f24bf6ea8d0e85f158d28f61ccfebeafd56800f6d63998987b98096ef1aff6"
+    },
+    {
+      "name": "ecr_wrapper_tag_digest_matches_receipt",
+      "pass": true,
+      "actual": "sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398",
+      "expected": "sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398"
+    },
+    {
+      "name": "jobdef_revision_arn_matches_receipt",
+      "pass": true,
+      "actual": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-c4266efa:1",
+      "expected": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-c4266efa:1"
+    },
+    {
+      "name": "jobdef_image_digest_matches_canonical_receipt",
+      "pass": true,
+      "actual": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398",
+      "expected": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398"
+    },
+    {
+      "name": "wrapper_digest_differs_from_archival_digest",
+      "pass": true,
+      "actual": "sha256:fda9f177c54446ce52b28e9bf76cfbdef18a3361c7562611aa5534ffcb95a398",
+      "expected": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+    },
+    {
+      "name": "archival_release_digest_still_present_unchanged",
+      "pass": true,
+      "actual": "present",
+      "expected": "present"
+    }
+  ],
+  "note": "Receipt/image/job-definition parity verification only; no Batch jobs or production campaigns were submitted."
+}

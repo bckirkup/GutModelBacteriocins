@@ -534,6 +534,7 @@ def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
     ))
     metrics.update(grid_metrics)
     metrics.update({
+        "termination_time_h": float(metrics["termination_time_s"]) / 3600.0,
         "negative_o2_excursions": negative_o2,
         "cumulative_immigrations": cumulative_immigration,
         "halt_reason_code": halt_reason_code,

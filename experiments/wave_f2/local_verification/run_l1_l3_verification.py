@@ -133,6 +133,18 @@ def apply_mechanisms(
     probe_radius_m: float = CENTRAL_PROBE_RADIUS_M,
 ) -> dict[str, Any]:
     out = copy.deepcopy(cfg)
+    # This legacy matrix intentionally exercises the old retention + 3-D
+    # volume-arrest mechanism pair.  The amended demographic base config now
+    # carries the successor adhesion + projected-2d pair, which is mutually
+    # exclusive with both legacy mechanisms in the strict C++ parser.
+    for key in list(out):
+        if (
+            key == "mucosal_adhesion"
+            or key.startswith("mucosal_adhesion.")
+            or key == "space_limited_growth"
+            or key.startswith("space_limited_growth.")
+        ):
+            del out[key]
     out.update(
         {
             "mucosal_retention.enabled": True,

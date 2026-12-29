@@ -84,8 +84,10 @@ LOCKED_PINS = {
     "acid_inhibition_Ki_mM": 2.0,
     "grid_dx_m": 4.0e-6,
     "bio_dt_s": 60.0,
-    "calibration_horizon_s": 86400.0,
-    "calibration_horizon_h": 24.0,
+    "calibration_horizon_s": 345600.0,
+    "calibration_horizon_h": 96.0,
+    "evaluation_horizon_h": 92.0,
+    "terminal_window_start_h": 86.0,
     "terminal_window_s": 21600.0,
     "max_clip_to_flux_ratio": 1.0e-4,
     "max_heldout_rel_err_pct": 15.0,
@@ -94,6 +96,18 @@ LOCKED_PINS = {
 SUPPLY_MULTS = [0.25, 0.5, 1.0, 2.0, 4.0]
 VALIDATION_SUPPLY_MULTS = [0.35, 0.71, 1.41, 2.83]
 COLICIN_SUPPLY_MULTS = [0.5, 1.0, 2.0]
+
+# Amended successor-physics calibration contract (researcher-approved 2026-12-29)
+SUCCESSOR_C_SITE_PER_M3 = 1.0e13
+SUCCESSOR_THETA_ARREST = 0.030
+SUCCESSOR_K_ON_PER_S = 6.0 / 3600.0
+SUCCESSOR_K_OFF_PER_S = 0.10 / 3600.0
+SUCCESSOR_PROBE_RADIUS_M = 8.0e-6
+SUCCESSOR_SLAB_HEIGHT_M = 0.0
+SUCCESSOR_BINDING_ZONE_MODE = "inner_mucus"
+AMENDED_O2_CLOSURE_SEMANTICS = (
+    "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed"
+)
 
 # Base 10 seeds (ADV-024 floor) + 5 adaptive escalation seeds (CV > 0.21)
 DEFAULT_SEEDS = list(range(20262001, 20262011))
@@ -525,12 +539,27 @@ def _build_demographic_job(
                 "crypts_enabled": g["crypts_enabled"],
             },
             "initial_agents": {"neutral_founders": 40},
+            "mucosal_adhesion": {
+                "enabled": True,
+                "site_density_per_m3": SUCCESSOR_C_SITE_PER_M3,
+                "k_on_per_s": SUCCESSOR_K_ON_PER_S,
+                "k_off_per_s": SUCCESSOR_K_OFF_PER_S,
+                "binding_zone_mode": SUCCESSOR_BINDING_ZONE_MODE,
+                "binding_zone_depth_m": 0.0,
+            },
+            "space_limited_growth": {
+                "enabled": True,
+                "mode": "projected_2d",
+                "probe_radius_m": SUCCESSOR_PROBE_RADIUS_M,
+                "arrest_areal_fraction": SUCCESSOR_THETA_ARREST,
+                "slab_height_m": SUCCESSOR_SLAB_HEIGHT_M,
+            },
             "closure": {
                 "enforce_reaction_clip": True,
                 "reaction_clip_tolerance_fraction": LOCKED_PINS[
                     "max_clip_to_flux_ratio"
                 ],
-                "fail_on_negative_o2_excursion": True,
+                "fail_on_negative_o2_excursion": False,
             },
             "dysbiosis_threshold": 0.0,
         },
@@ -804,8 +833,16 @@ def _build_schema_v2_envelope(
             "oxygen_preset_hash": oxygen_preset_hash(),
             "bio_dt_s": LOCKED_PINS["bio_dt_s"],
             "calibration_horizon_h": LOCKED_PINS["calibration_horizon_h"],
+            "evaluation_horizon_h": LOCKED_PINS["evaluation_horizon_h"],
+            "terminal_window_start_h": LOCKED_PINS["terminal_window_start_h"],
+            "mucosal_adhesion_site_density_per_m3": SUCCESSOR_C_SITE_PER_M3,
+            "space_limited_growth_arrest_areal_fraction": SUCCESSOR_THETA_ARREST,
             "seeds_per_point": seeds_per_point,
             "max_negative_o2_excursions": max_neg_o2,
+            "o2_closure_semantics": AMENDED_O2_CLOSURE_SEMANTICS,
+            "max_terminal_o2_negative_cells": 0,
+            "max_delivery_infeasible_steps": 0,
+            "strict_zero_reaction_clip_violations": 0,
             "max_all_species_clip_to_flux_ratio": max_clip_ratio,
             "wave_f0_signed_pass": wave_f0_signed_pass,
             "acid_inhibition_enabled": LOCKED_PINS["acid_inhibition_enabled"],
@@ -951,18 +988,72 @@ def _load_calibration_records(
         seed = _require_seed_id(rec, filename)
         rec["seed"] = seed
         neg_o2_raw = _require_finite_number(rec, "negative_o2_excursions", filename)
-        if neg_o2_raw != int(neg_o2_raw) or neg_o2_raw < 0.0:
+        if not neg_o2_raw.is_integer() or neg_o2_raw < 0.0:
             raise ValueError(
                 f"negative_o2_excursions must be a non-negative integer in {filename}"
             )
         neg_o2 = int(neg_o2_raw)
         max_neg_o2 = max(max_neg_o2, neg_o2)
-        if neg_o2 > 0:
+        o2_name = str(rec.get("oxygen_regime", ""))
+        if o2_name not in OXYGEN_REGIMES:
+            raise ValueError(f"Unsupported oxygen_regime in {filename}: {o2_name!r}")
+        if not isinstance(rec.get("oxygen_species_present"), bool):
             raise ValueError(
-                f"Fail-closed numerics gate failed in {filename}: "
-                f"negative_o2_excursions={neg_o2}"
+                f"Fail-closed oxygen species evidence gate failed in {filename}: "
+                "oxygen_species_present must be an explicit boolean"
             )
-        clip = _require_finite_number(rec, "max_reaction_clip_ratio", filename)
+        oxygen_species_present = rec["oxygen_species_present"]
+        if bool(OXYGEN_REGIMES[o2_name]["enabled"]) and not oxygen_species_present:
+            raise ValueError(
+                f"Fail-closed oxygen species evidence gate failed in {filename}: "
+                f"oxygenated regime {o2_name!r} has no oxygen species evidence"
+            )
+        if oxygen_species_present:
+            if rec.get("oxygen_grid_present") is not True:
+                raise ValueError(
+                    f"Fail-closed terminal oxygen grid gate failed in {filename}: "
+                    "oxygen species is present but terminal grid is missing"
+                )
+            terminal_neg = _require_finite_number(rec, "terminal_o2_negative_cells", filename)
+            if not terminal_neg.is_integer() or terminal_neg < 0.0:
+                raise ValueError(
+                    f"terminal_o2_negative_cells must be a non-negative integer in {filename}: "
+                    f"{terminal_neg!r}"
+                )
+            if terminal_neg > 0.0:
+                raise ValueError(
+                    f"Fail-closed terminal oxygen positivity gate failed in {filename}: "
+                    f"terminal_o2_negative_cells={terminal_neg}"
+                )
+            delivery_infeasible = _require_finite_number(
+                rec, "o2_delivery_infeasible_cumulative", filename
+            )
+            if delivery_infeasible < 0.0:
+                raise ValueError(
+                    f"o2_delivery_infeasible_cumulative must be non-negative in {filename}: "
+                    f"{delivery_infeasible!r}"
+                )
+            if delivery_infeasible > 0.0:
+                raise ValueError(
+                    f"Fail-closed oxygen delivery feasibility gate failed in {filename}: "
+                    f"o2_delivery_infeasible_cumulative={delivery_infeasible}"
+                )
+        if rec.get("strict_zero_clip_violation") is not False:
+            raise ValueError(
+                f"Fail-closed strict-zero reaction clip gate failed in {filename}: "
+                f"strict_zero_clip_violation={rec.get('strict_zero_clip_violation')!r}"
+            )
+        if rec.get("species_table_present") is not True:
+            raise ValueError(
+                f"Fail-closed species closure evidence gate failed in {filename}: "
+                "species_table_present is not true"
+            )
+        clip_key = (
+            "max_clip_to_flux_ratio"
+            if "max_clip_to_flux_ratio" in rec
+            else "max_reaction_clip_ratio"
+        )
+        clip = _require_finite_number(rec, clip_key, filename)
         if clip < 0.0:
             raise ValueError(
                 f"max_reaction_clip_ratio must be >= 0 in {filename}: {clip!r}"
@@ -979,10 +1070,38 @@ def _load_calibration_records(
                 f"Fail-closed bio_dt_s floor failed in {filename}: "
                 f"bio_dt_s={bio_dt} > 60.0"
             )
+        if rec.get("termination_cause") != "horizon_reached":
+            raise ValueError(
+                f"Fail-closed completion gate failed in {filename}: "
+                f"termination_cause={rec.get('termination_cause')!r}"
+            )
+        termination_h = _require_finite_number(rec, "termination_time_h", filename)
+        expected_h = LOCKED_PINS["calibration_horizon_h"]
+        if abs(termination_h - expected_h) > 1.0e-9:
+            raise ValueError(
+                f"Fail-closed amended horizon gate failed in {filename}: "
+                f"termination_time_h={termination_h} != {expected_h}"
+            )
+        gate_window = rec.get("gate_window_h")
+        window_endpoints: list[float] = []
+        if isinstance(gate_window, list) and len(gate_window) == 2:
+            try:
+                window_endpoints = [float(gate_window[0]), float(gate_window[1])]
+            except (TypeError, ValueError):
+                window_endpoints = []
+        if (
+            len(window_endpoints) != 2
+            or not all(math.isfinite(v) for v in window_endpoints)
+            or abs(window_endpoints[0] - LOCKED_PINS["terminal_window_start_h"]) > 1.0e-9
+            or abs(window_endpoints[1] - LOCKED_PINS["evaluation_horizon_h"]) > 1.0e-9
+        ):
+            raise ValueError(
+                f"Fail-closed amended evaluation-window gate failed in {filename}: "
+                f"gate_window_h={gate_window!r}"
+            )
 
         block = str(rec.get("block", BLOCK_DEMOGRAPHIC))
         stratum = str(rec.get("stratum", rec.get("geometry_stratum", "")))
-        o2_name = str(rec["oxygen_regime"])
         sm = float(rec["supply_mult"])
         key = (stratum, o2_name, sm)
         seed_key = (block, stratum, o2_name, sm)
@@ -1045,9 +1164,10 @@ def _reduce_knot(
         "shed_rate_per_s": _compute_knot_stat(shed_vals),
         "b_peak_cells": _compute_knot_stat(b_peak_vals),
         "max_reaction_clip_ratio": max(
-            float(r["max_reaction_clip_ratio"]) for r in recs
+            float(r.get("max_clip_to_flux_ratio", r.get("max_reaction_clip_ratio", 1.0)))
+            for r in recs
         ),
-        "negative_o2_excursions": 0,
+        "negative_o2_excursions": max(int(r["negative_o2_excursions"]) for r in recs),
     }
 
 
@@ -1203,10 +1323,40 @@ def validate_against_schema(
         raise ValueError(f"Unsupported contract_id: {table.get('contract_id')!r}")
 
     prov = table.get("provenance", {})
-    if prov.get("max_negative_o2_excursions") != 0:
+    max_negative_internal = int(prov.get("max_negative_o2_excursions", -1))
+    if max_negative_internal < 0:
         raise ValueError(
-            "Fail-closed numerics gate rejected "
-            f"max_negative_o2_excursions={prov.get('max_negative_o2_excursions')}"
+            "Internal diagnostic max_negative_o2_excursions must be nonnegative, got "
+            f"{prov.get('max_negative_o2_excursions')!r}"
+        )
+    if prov.get("o2_closure_semantics") != AMENDED_O2_CLOSURE_SEMANTICS:
+        raise ValueError(
+            "provenance.o2_closure_semantics does not match the amended terminal closure contract"
+        )
+    for key in (
+        "max_terminal_o2_negative_cells",
+        "max_delivery_infeasible_steps",
+        "strict_zero_reaction_clip_violations",
+    ):
+        if int(prov.get(key, -1)) != 0:
+            raise ValueError(f"Fail-closed amended oxygen closure gate rejected {key}={prov.get(key)!r}")
+    calibration_h = float(prov.get("calibration_horizon_h", 0.0))
+    evaluation_h = float(prov.get("evaluation_horizon_h", -1.0))
+    window_start_h = float(prov.get("terminal_window_start_h", -1.0))
+    if not (0.0 < evaluation_h < calibration_h):
+        raise ValueError(
+            f"evaluation_horizon_h must be positive and below calibration_horizon_h: {evaluation_h!r}"
+        )
+    if not (0.0 <= window_start_h < evaluation_h):
+        raise ValueError(
+            f"terminal_window_start_h must be nonnegative and below evaluation_horizon_h: {window_start_h!r}"
+        )
+    if float(prov.get("mucosal_adhesion_site_density_per_m3", 0.0)) <= 0.0:
+        raise ValueError("mucosal_adhesion_site_density_per_m3 must be positive")
+    theta = float(prov.get("space_limited_growth_arrest_areal_fraction", -1.0))
+    if not (0.0 <= theta <= 1.0):
+        raise ValueError(
+            f"space_limited_growth_arrest_areal_fraction must be in [0, 1]: {theta!r}"
         )
     if float(prov.get("bio_dt_s", 999.0)) > LOCKED_PINS["bio_dt_s"]:
         raise ValueError(f"bio_dt_s exceeds 60.0 s ceiling: {prov.get('bio_dt_s')}")
@@ -1261,6 +1411,10 @@ def validate_against_schema(
                 raise ValueError(
                     f"Knot n_seeds < {MIN_SEEDS_PER_KNOT}: {knot.get('n_seeds')!r}"
                 )
+            if int(knot.get("negative_o2_excursions", 0)) < 0:
+                raise ValueError(
+                    f"Knot negative_o2_excursions must be nonnegative: {knot.get('negative_o2_excursions')!r}"
+                )
             for stat_key in (
                 "mu_gross_per_s",
                 "k_micro_per_mm2",
@@ -1271,6 +1425,16 @@ def validate_against_schema(
                 stat_obj = knot.get(stat_key, {})
                 if int(stat_obj.get("n", 0)) < MIN_SEEDS_PER_KNOT:
                     raise ValueError(f"KnotStat {stat_key}.n < {MIN_SEEDS_PER_KNOT}")
+
+    escalation = table.get("uncertainty_propagation", {}).get("adaptive_escalation", {})
+    esc_min = int(escalation.get("escalated_seeds_min", 0))
+    esc_cv25 = int(escalation.get("escalated_seeds_cv25_recommended", 0))
+    if esc_min < ESCALATED_SEEDS_MIN:
+        raise ValueError(f"escalated_seeds_min must be >= {ESCALATED_SEEDS_MIN}: {esc_min}")
+    if esc_cv25 < esc_min:
+        raise ValueError(
+            f"escalated_seeds_cv25_recommended must be >= escalated_seeds_min: {esc_cv25} < {esc_min}"
+        )
 
     val_knots = table.get("validation_knots", [])
     seen_midpoints = {round(float(vk.get("supply_mult", -1.0)), 6) for vk in val_knots}

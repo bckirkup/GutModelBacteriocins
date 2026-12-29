@@ -174,6 +174,13 @@ def fixture_f2a() -> dict[str, Any]:
         20262001,
     )
     cfg = _normalize_ptv2_job_config(raw, bio_dt_s=60.0)
+    # The exact-state oracle fixture must remain the plain pre-successor F2a
+    # configuration.  Amended campaign jobs now carry enabled successor
+    # mechanisms and the hard reaction-clip gate; L0 enabled-restart overlays
+    # its selected coefficient set explicitly after starting from this plain fixture.
+    for key in MECHANISM_FALSE_KEYS:
+        cfg.pop(key, None)
+    cfg.pop("closure.enforce_reaction_clip", None)
     return truncate_layer1(cfg, steps=100)
 
 

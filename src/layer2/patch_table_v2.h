@@ -120,9 +120,17 @@ struct PatchTableProvenance {
   double grid_dx_m = 4.0e-6;
   double bio_dt_s = 60.0;
   double calibration_horizon_s = 86400.0;
+  double evaluation_horizon_h = 24.0;
+  double terminal_window_start_h = 18.0;
+  double mucosal_adhesion_site_density_per_m3 = 0.0;
+  double space_limited_growth_arrest_areal_fraction = 0.0;
   int seeds_per_point = 10;
   std::string oxygen_preset_hash;
   int max_negative_o2_excursions = 0;
+  std::string o2_closure_semantics;
+  int max_terminal_o2_negative_cells = 0;
+  int max_delivery_infeasible_steps = 0;
+  int strict_zero_reaction_clip_violations = 0;
   double max_all_species_clip_to_flux_ratio = 0.0;
   bool wave_f0_signed_pass = false;
   std::string created_utc;
@@ -216,6 +224,8 @@ class PatchTableV2 {
   static constexpr std::string_view kLegacyV1OxygenPresetHash =
       "167a92545d662258";
   static constexpr double kHeldoutZeroAbsTol = 1.0e-12;
+  static constexpr std::string_view kAmendedO2ClosureSemantics =
+      "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed";
 
   PatchTableV2() = default;
 

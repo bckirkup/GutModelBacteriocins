@@ -307,7 +307,7 @@ Current Fix modules (default order in `FixRegistry::register_defaults()` in `src
 | `FixBacteriocin` | `BacteriocinConfig` | SOS lysis, microcin secretion |
 | `FixReceptor` | `ReceptorConfig` | TBDT competitive binding, toxin killing |
 | `FixProphage` | `ProphageConfig` | Temperate prophage carriage, Hill DNA-damage induction, virion field, lysogeny vs lysis (Spec 14) |
-| `FixMotility` | `MotilityConfig` | Run-and-reverse + Weber–Fechner taxis (Spec 10v2/11) |
+| `FixMotility` | `MotilityConfig` | Run-and-reorient with area-uniform isotropic 3D tumbling + Weber–Fechner taxis (Spec 10v2/11) |
 | `FixConjugation` | `ConjugationConfig` | F-pili HGT, shear-dependent MPS |
 | `FixCdi` | `CdiConfig` | Contact-dependent inhibition |
 | `FixMutation` | `MutationConfig` | BI locus evolution, receptor downregulation |

@@ -4,6 +4,7 @@
    ----------------------------------------------------------------------- */
 
 #include "fix_motility.h"
+#include "fix_metabolism.h"
 #include "simulation.h"
 #include "input_parser.h"
 #include "species_names.h"
@@ -11,6 +12,9 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 using namespace gutibm;
 
@@ -75,6 +79,68 @@ Real displacement_norm(const Vec3& d) {
   return std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
 }
 
+struct DirectionStats {
+  int count = 0;
+  int changed_from_plus_x = 0;
+  int positive_z = 0;
+  int negative_z = 0;
+  double mean_z2 = 0.0;
+  double max_norm_error = 0.0;
+};
+
+DirectionStats collect_direction_stats(const Simulation& sim) {
+  DirectionStats stats;
+  double z2_sum = 0.0;
+  for (const Agent& agent : sim.agents()) {
+    const Vec3& u = agent.motility.swim_direction;
+    const double norm = displacement_norm(u);
+    stats.max_norm_error = std::max(stats.max_norm_error, std::abs(norm - 1.0));
+    if (std::abs(u[0] - 1.0) > 1.0e-12 || std::abs(u[1]) > 1.0e-12
+        || std::abs(u[2]) > 1.0e-12) {
+      ++stats.changed_from_plus_x;
+    }
+    if (u[2] > 0.0) ++stats.positive_z;
+    if (u[2] < 0.0) ++stats.negative_z;
+    z2_sum += u[2] * u[2];
+    ++stats.count;
+  }
+  stats.mean_z2 = stats.count > 0 ? z2_sum / stats.count : 0.0;
+  return stats;
+}
+
+void assert_dispersive_isotropic_directions(
+    const Simulation& sim, std::string_view label) {
+  const DirectionStats stats = collect_direction_stats(sim);
+  assert(stats.count >= 96);
+  assert(stats.changed_from_plus_x == stats.count);
+  assert(stats.positive_z > stats.count / 4);
+  assert(stats.negative_z > stats.count / 4);
+  assert(stats.mean_z2 > 0.25);
+  assert(stats.mean_z2 < 0.42);
+  if (stats.max_norm_error >= 1.0e-11) {
+    std::cerr << "FAIL: non-unit swim direction in " << label
+              << ": err=" << stats.max_norm_error << "\n";
+    assert(false);
+  }
+}
+
+void populate_parallel_test_agents(
+    Simulation& sim, int count, bool stopped, Real event_timer) {
+  for (int i = 0; i < count; ++i) {
+    Agent a = make_motile_agent(
+        sim, {25e-6, 25e-6, 50e-6}, {1.0, 0.0, 0.0});
+    a.motility.is_stopped = stopped;
+    if (stopped) {
+      a.motility.stop_timer = event_timer;
+      a.motility.run_timer = 0.0;
+    } else {
+      a.motility.stop_timer = 0.0;
+      a.motility.run_timer = event_timer;
+    }
+    sim.agents().push_back(std::move(a));
+  }
+}
+
 Real partitioned_displacement(Real swim_speed, int steps) {
   SimulationConfig cfg = base_motility_cfg();
   cfg.domain.hi = {2.0e-3, 100e-6, 100e-6};
@@ -91,14 +157,17 @@ Real partitioned_displacement(Real swim_speed, int steps) {
   agent.motility.stop_timer = 59.0;
   agent.motility.run_timer = 0.0;
   agent.mu_realized = agent.mu_max;
-  const Real start_x = agent.x[0];
+  const Vec3 start = agent.x;
   sim.agents().push_back(std::move(agent));
 
   const Real dt = 60.0 / static_cast<Real>(steps);
   for (int step = 0; step < steps; ++step) {
     sim.step(dt);
   }
-  return sim.agents()[0].x[0] - start_x;
+  return displacement_norm({
+      sim.agents()[0].x[0] - start[0],
+      sim.agents()[0].x[1] - start[1],
+      sim.agents()[0].x[2] - start[2]});
 }
 
 }  // namespace
@@ -114,6 +183,121 @@ void test_biological_timestep_subcycling() {
   assert(std::abs(displacement_fast - 2.0 * displacement_coarse) < 1.0e-12);
 
   std::cout << "  test_biological_timestep_subcycling: PASSED\n";
+}
+
+void test_isotropic_unit_direction_sampling() {
+  RNG rng(20261229);
+  constexpr int kSamples = 4096;
+  double sum_x = 0.0;
+  double sum_y = 0.0;
+  double sum_z = 0.0;
+  double sum_z2 = 0.0;
+  double max_norm_error = 0.0;
+  for (int i = 0; i < kSamples; ++i) {
+    const Vec3 u = FixMotility::sample_isotropic_unit_direction(rng);
+    sum_x += u[0];
+    sum_y += u[1];
+    sum_z += u[2];
+    sum_z2 += u[2] * u[2];
+    max_norm_error = std::max(
+        max_norm_error, std::abs(displacement_norm(u) - 1.0));
+  }
+  const double n = static_cast<double>(kSamples);
+  assert(std::abs(sum_x / n) < 0.03);
+  assert(std::abs(sum_y / n) < 0.03);
+  assert(std::abs(sum_z / n) < 0.03);
+  assert(std::abs(sum_z2 / n - 1.0 / 3.0) < 0.025);
+  assert(max_norm_error < 1.0e-11);
+
+  std::cout << "  test_isotropic_unit_direction_sampling: PASSED\n";
+}
+
+void test_end_of_run_reorientation_is_dispersive() {
+  auto cfg = base_motility_cfg(1001);
+  cfg.cell_bio.motility.cluster_suppress_threshold = 1000000;
+  cfg.cell_bio.motility.stop_probability = 0.0;
+  cfg.cell_bio.motility.run_mean_duration = 1.0e9;
+  Simulation sim;
+  sim.init(cfg);
+  populate_parallel_test_agents(sim, 160, false, 0.2);
+  FixMotility fix(sim, sim.config().cell_bio.motility);
+  fix.pre_step(0.5);
+  assert_dispersive_isotropic_directions(sim, "end-of-run reorientation");
+
+  std::cout << "  test_end_of_run_reorientation_is_dispersive: PASSED\n";
+}
+
+void test_post_stop_resumption_is_dispersive() {
+  auto cfg = base_motility_cfg(1002);
+  cfg.cell_bio.motility.cluster_suppress_threshold = 1000000;
+  cfg.cell_bio.motility.stop_probability = 0.0;
+  cfg.cell_bio.motility.run_mean_duration = 1.0e9;
+  Simulation sim;
+  sim.init(cfg);
+  populate_parallel_test_agents(sim, 160, true, 0.2);
+  FixMotility fix(sim, sim.config().cell_bio.motility);
+  fix.pre_step(0.5);
+  for (const Agent& agent : sim.agents()) {
+    assert(!agent.motility.is_stopped);
+  }
+  assert_dispersive_isotropic_directions(sim, "post-stop resumption");
+
+  std::cout << "  test_post_stop_resumption_is_dispersive: PASSED\n";
+}
+
+std::pair<Vec3, Vec3> divide_once_with_motility(bool motility_enabled,
+                                                uint64_t seed,
+                                                bool include_motility_fix = true) {
+  auto cfg = base_motility_cfg(seed);
+  cfg.enabled_fixes = include_motility_fix
+      ? std::vector<std::string>{"metabolism", "motility"}
+      : std::vector<std::string>{"metabolism"};
+  cfg.cell_bio.motility.enabled = motility_enabled;
+  cfg.fixes.metabolism.division_threshold = 0.5;
+  cfg.fixes.metabolism.maintenance_rate = 0.0;
+  Simulation sim;
+  sim.init(cfg);
+  Agent parent = make_motile_agent(
+      sim, {25e-6, 25e-6, 50e-6}, {1.0, 0.0, 0.0});
+  sim.agents().push_back(std::move(parent));
+  FixMetabolism fix(sim, sim.config().fixes.metabolism);
+  fix.compute(1.0);
+  assert(sim.agents().size() == 2);
+  return {sim.agents()[0].motility.swim_direction,
+          sim.agents()[1].motility.swim_direction};
+}
+
+void test_daughter_direction_randomization_and_disabled_inheritance() {
+  const auto [parent_dir, daughter_dir] =
+      divide_once_with_motility(true, 1003);
+  for (const Vec3& direction : {parent_dir, daughter_dir}) {
+    assert(std::abs(direction[0] - 1.0) > 1.0e-12
+           || std::abs(direction[1]) > 1.0e-12
+           || std::abs(direction[2]) > 1.0e-12);
+    assert(std::abs(displacement_norm(direction) - 1.0) < 1.0e-11);
+  }
+  const Vec3 direction_delta = {
+      parent_dir[0] - daughter_dir[0],
+      parent_dir[1] - daughter_dir[1],
+      parent_dir[2] - daughter_dir[2]};
+  assert(displacement_norm(direction_delta) > 0.1);
+
+  const auto [off_parent_dir, off_daughter_dir] =
+      divide_once_with_motility(false, 1003);
+  for (int d = 0; d < 3; ++d) {
+    assert(std::abs(off_daughter_dir[d] - off_parent_dir[d]) < 1.0e-15);
+  }
+  assert(std::abs(off_daughter_dir[0] - 1.0) < 1.0e-12);
+  assert(std::abs(off_daughter_dir[1]) < 1.0e-12);
+  assert(std::abs(off_daughter_dir[2]) < 1.0e-12);
+
+  const auto [inactive_parent_dir, inactive_daughter_dir] =
+      divide_once_with_motility(true, 1003, false);
+  for (int d = 0; d < 3; ++d) {
+    assert(std::abs(inactive_daughter_dir[d] - inactive_parent_dir[d]) < 1.0e-15);
+  }
+
+  std::cout << "  test_daughter_direction_randomization_and_disabled_inheritance: PASSED\n";
 }
 
 void test_motility_displacement() {
@@ -248,44 +432,42 @@ void test_aerotaxis_bias_toward_oxygen() {
   const Real timer_zero = sim0.agents()[0].motility.run_timer;
   assert(timer_sensitive > timer_zero + 1.0);
 
-  // Spatial bias: run-and-reverse under O₂ z-gradient accumulates -z drift
-  auto cfg_space = cfg;
-  cfg_space.cell_bio.motility.aerotaxis_sensitivity = 4.0;
-  cfg_space.seed = 99;
-  Simulation sim_space;
-  sim_space.init(cfg_space);
-  Agent c = make_motile_agent(
-      sim_space, {25e-6, 25e-6, 40e-6}, {0.0, 0.0, -1.0});
-  c.motility.prev_oxygen =
-      sim_space.chemical_field().conc(i_o2, c.grid_cell);
-  c.motility.run_timer = 1.0;
-  const Real z0 = c.x[2];
-  sim_space.agents().push_back(std::move(c));
-  FixMotility fix_space(sim_space, sim_space.config().cell_bio.motility);
-  for (int i = 0; i < 40; ++i) {
-    fix_space.pre_step(1.0);
-    apply_displacement(sim_space, sim_space.agents()[0]);
-  }
-  const Real dz_aero = sim_space.agents()[0].x[2] - z0;
-
-  auto cfg_blind = cfg_space;
-  cfg_blind.cell_bio.motility.aerotaxis_sensitivity = 0.0;
-  Simulation sim_blind;
-  sim_blind.init(cfg_blind);
-  Agent d = make_motile_agent(
-      sim_blind, {25e-6, 25e-6, 40e-6}, {0.0, 0.0, -1.0});
-  d.motility.prev_oxygen =
-      sim_blind.chemical_field().conc(i_o2, d.grid_cell);
-  d.motility.run_timer = 1.0;
-  sim_blind.agents().push_back(std::move(d));
-  FixMotility fix_blind(sim_blind, sim_blind.config().cell_bio.motility);
-  for (int i = 0; i < 40; ++i) {
-    fix_blind.pre_step(1.0);
-    apply_displacement(sim_blind, sim_blind.agents()[0]);
-  }
-  const Real dz_blind = sim_blind.agents()[0].x[2] - z0;
-  // Aerotaxis should produce more negative (epithelium-ward) net z than blind
-  assert(dz_aero < dz_blind);
+  // Spatial integration: ensemble-mean z drift remains epithelium-ward under
+  // isotropic tumbling; the exact-reversal single-agent assertion was retired.
+  auto mean_z_drift = [&](Real sensitivity, uint64_t seed) {
+    auto cfg_ens = cfg;
+    cfg_ens.cell_bio.motility.aerotaxis_sensitivity = sensitivity;
+    cfg_ens.cell_bio.motility.swim_speed = 1.0e-6;
+    cfg_ens.cell_bio.motility.cluster_suppress_threshold = 1000000;
+    cfg_ens.seed = seed;
+    Simulation sim_ens;
+    sim_ens.init(cfg_ens);
+    const Int i_o2_ens = sim_ens.chemical_field().find(species::OXYGEN);
+    constexpr int kAgents = 128;
+    for (int i = 0; i < kAgents; ++i) {
+      Agent agent = make_motile_agent(
+          sim_ens, {25e-6, 25e-6, 50e-6}, {0.0, 0.0, -1.0});
+      agent.motility.prev_oxygen =
+          sim_ens.chemical_field().conc(i_o2_ens, agent.grid_cell);
+      agent.motility.run_timer = 1.0;
+      sim_ens.agents().push_back(std::move(agent));
+    }
+    FixMotility fix_ens(sim_ens, sim_ens.config().cell_bio.motility);
+    for (int step = 0; step < 40; ++step) {
+      fix_ens.pre_step(1.0);
+      for (Int i = 0; i < sim_ens.agents().size(); ++i) {
+        apply_displacement(sim_ens, sim_ens.agents()[i]);
+      }
+    }
+    Real z_sum = 0.0;
+    for (const Agent& agent : sim_ens.agents()) {
+      z_sum += agent.x[2] - 50e-6;
+    }
+    return z_sum / static_cast<Real>(sim_ens.agents().size());
+  };
+  const Real dz_aero = mean_z_drift(4.0, 99);
+  const Real dz_blind = mean_z_drift(0.0, 99);
+  assert(dz_blind - dz_aero > 0.5e-6);
 
   std::cout << "  test_aerotaxis_bias_toward_oxygen: PASSED\n";
 }
@@ -495,6 +677,10 @@ void test_mucin_drag() {
 int main() {
   std::cout << "=== Motility Tests (Spec 10v2) ===\n";
   test_biological_timestep_subcycling();
+  test_isotropic_unit_direction_sampling();
+  test_end_of_run_reorientation_is_dispersive();
+  test_post_stop_resumption_is_dispersive();
+  test_daughter_direction_randomization_and_disabled_inheritance();
   test_motility_displacement();
   test_weber_fechner_carbon_chemotaxis();
   test_aerotaxis_bias_toward_oxygen();

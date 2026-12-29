@@ -421,6 +421,7 @@ void test_crypt_agents_survive_washout() {
   cfg.time.output_interval = 600.0;
   cfg.seed            = 7777;
   cfg.hdf5.enabled    = false;
+  cfg.cell_bio.motility.enabled = false;
 
   // Enable crypts with a generous depth so all agents fall inside
   cfg.advection.crypts_enabled       = true;
@@ -479,9 +480,13 @@ void test_metabolic_washout_trap() {
   cfg.time.output_interval = 60.0;
   cfg.seed            = 4242;
   cfg.hdf5.enabled    = false;
+  cfg.cell_bio.motility.enabled = false;
   cfg.advection.crypts_enabled = false;
   cfg.advection.mucus_thickness = 50e-6;
   cfg.advection.radial_turnover = 5400.0;
+  // Exercise the explicit threshold-trap variant rather than relying on a
+  // particular swimming direction to reach the boundary in one step.
+  cfg.advection.washout_trap = WashoutTrapMode::IMPOSED;
   cfg.advection.distal_length = 50e-6;
   cfg.advection.distal_transit_time = 43200.0;
   cfg.qssa.toxin_cutoff = 25e-6;
@@ -537,6 +542,7 @@ void test_metabolic_washout_survives_above_threshold() {
   cfg.time.output_interval = 60.0;
   cfg.seed            = 4343;
   cfg.hdf5.enabled    = false;
+  cfg.cell_bio.motility.enabled = false;
   cfg.advection.crypts_enabled = false;
   cfg.advection.mucus_thickness = 50e-6;
   cfg.advection.radial_turnover = 5400.0;
@@ -795,6 +801,7 @@ void test_population_stop_after_extinction() {
   cfg.time.output_interval = 600.0;
   cfg.seed = 5252;
   cfg.hdf5.enabled = false;
+  cfg.cell_bio.motility.enabled = false;
   cfg.advection.crypts_enabled = false;
   cfg.advection.mucus_thickness = 50e-6;
   cfg.advection.radial_turnover = 5400.0;

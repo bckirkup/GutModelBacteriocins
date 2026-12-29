@@ -122,6 +122,17 @@ void test_schema_v2_positive_load_and_4x3_grid() {
   assert(loaded.provenance().format_version == 4);
   assert(loaded.provenance().contract_id == "INTERFACES_V2");
   assert(loaded.provenance().max_negative_o2_excursions == 0);
+  assert(loaded.provenance().o2_closure_semantics ==
+         PatchTableV2::kAmendedO2ClosureSemantics);
+  assert(loaded.provenance().max_terminal_o2_negative_cells == 0);
+  assert(loaded.provenance().max_delivery_infeasible_steps == 0);
+  assert(loaded.provenance().strict_zero_reaction_clip_violations == 0);
+  assert(std::abs(loaded.provenance().calibration_horizon_s - 96.0 * 3600.0) <
+         1.0e-9);
+  assert(std::abs(loaded.provenance().evaluation_horizon_h - 92.0) < 1.0e-12);
+  assert(std::abs(loaded.provenance().terminal_window_start_h - 86.0) < 1.0e-12);
+  assert(loaded.provenance().mucosal_adhesion_site_density_per_m3 > 0.0);
+  assert(loaded.provenance().space_limited_growth_arrest_areal_fraction > 0.0);
   assert(loaded.provenance().max_all_species_clip_to_flux_ratio <= 1.0e-4);
   assert(loaded.provenance().bio_dt_s <= 60.0);
   assert(loaded.provenance().seeds_per_point >= 10);
@@ -225,23 +236,61 @@ void test_fail_closed_negative_gates_n1_to_n12() {
         "N3: bio_dt_s > 60.0");
   }
 
-  // N4: max_negative_o2_excursions > 0 MUST throw even in legacy override mode.
+  // N4: internal negative-delivery excursions are diagnostics under the
+  // amended terminal closure contract, not independent hard-fail counters.
   {
-    const std::string bad = replace_once(
+    const std::string accepted = replace_once(
         valid_json, R"("max_negative_o2_excursions": 0)",
-        R"("max_negative_o2_excursions": 1)");
+        R"("max_negative_o2_excursions": 3)");
+    const PatchTableV2 diagnostic_load = PatchTableV2::load_from_json_string(
+        accepted, yield_c, acid_en, o2_hash, false);
+    assert(diagnostic_load.provenance().max_negative_o2_excursions == 3);
+    const PatchTableV2 diagnostic_load_legacy_override =
+        PatchTableV2::load_from_json_string(accepted, yield_c, acid_en,
+                                            o2_hash, true);
+    assert(diagnostic_load_legacy_override.provenance()
+               .max_negative_o2_excursions == 3);
+
+    const std::string negative_count = replace_once(
+        valid_json, R"("max_negative_o2_excursions": 0)",
+        R"("max_negative_o2_excursions": -1)");
     expect_throws_config_error(
         [&]() {
-          (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en,
-                                                    o2_hash, false);
+          (void)PatchTableV2::load_from_json_string(
+              negative_count, yield_c, acid_en, o2_hash);
         },
-        "N4: max_negative_o2_excursions == 1");
+        "N4: negative max_negative_o2_excursions");
+
+    const std::string knot_diagnostic = replace_once(
+        valid_json, R"("negative_o2_excursions": 0)",
+        R"("negative_o2_excursions": 2)");
+    (void)PatchTableV2::load_from_json_string(knot_diagnostic, yield_c,
+                                              acid_en, o2_hash);
+
+    for (const auto& [key, value] : std::array{
+             std::pair{"max_terminal_o2_negative_cells", "1"},
+             std::pair{"max_delivery_infeasible_steps", "1"},
+             std::pair{"strict_zero_reaction_clip_violations", "1"},
+         }) {
+      const std::string marker = std::string("\"") + key + "\": ";
+      const std::string bad = replace_json_number_after(valid_json, marker, value);
+      expect_throws_config_error(
+          [&]() {
+            (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en,
+                                                      o2_hash);
+          },
+          std::string("N4: nonzero ") + key);
+    }
+    const std::string bad_semantics = replace_once(
+        valid_json,
+        R"("o2_closure_semantics": "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed")",
+        R"("o2_closure_semantics": "internal_negative_excursions_zero")");
     expect_throws_config_error(
         [&]() {
-          (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en,
-                                                    o2_hash, true);
+          (void)PatchTableV2::load_from_json_string(bad_semantics, yield_c,
+                                                    acid_en, o2_hash);
         },
-        "N4: max_negative_o2_excursions == 1 (legacy override)");
+        "N4: wrong o2_closure_semantics");
   }
 
   // N5: max_all_species_clip_to_flux_ratio > 1e-4 MUST throw.

@@ -95,7 +95,7 @@ Each biological rule is encapsulated as a **Fix** — a modular computation unit
 3. `fix_bacteriocin` — SOS/phage/microcin release (Spec 2)
 4. `fix_receptor` — Competitive binding at TBDTs, toxin-mediated killing
 5. `fix_prophage` — temperate prophage induction, virions, and lysogeny (Spec 14, default off)
-6. `fix_motility` — Run-and-reverse swimming, chemotaxis (Spec 3 / 10v2 / 11)
+6. `fix_motility` — Run-and-reorient swimming, chemotaxis (Spec 3 / 10v2 / 11)
 7. `fix_conjugation` — Horizontal gene transfer via F-pili
 8. `fix_cdi` — Contact-dependent inhibition (Spec 3)
 9. `fix_mutation` — BI locus evolution, receptor downregulation, super-killers
@@ -677,7 +677,7 @@ Chromosomal mutations that ameliorate plasmid metabolic cost. Reduces per-locus 
 
 ## 7. fix_motility — Active Cell Swimming (Spec 3 / Spec 10v2)
 
-**Biological basis:** E. coli in colonic mucus swims at ~7.76 µm/s using a mucus-adapted run-and-reverse pattern (not classic run-and-tumble). Lazova et al. 2016 showed Aer-mediated aerotaxis is the primary directional cue for colonization through mucus-like hydrogels with vertical O₂ gradients. Carbon chemotaxis (Tar/Tsr), energy taxis, surface sensing, and mucin viscosity further shape spatial distribution.
+**Biological basis:** E. coli in colonic mucus swims at ~7.76 µm/s; the implementation uses run-and-reorient motion with area-uniform isotropic 3D tumbling rather than exact 180-degree reversal, because exact reversal plus biased sphere sampling locked founder lineages into one-dimensional motion. Lazova et al. 2016 showed Aer-mediated aerotaxis is the primary directional cue for colonization through mucus-like hydrogels with vertical O₂ gradients. Carbon chemotaxis (Tar/Tsr), energy taxis, surface sensing, and mucin viscosity further shape spatial distribution.
 
 **Model:** `FixMotility::pre_step()` advances every run/stop transition that
 occurs within the biological timestep and accumulates the corresponding swim
@@ -702,6 +702,14 @@ x += displacement
 - **Energy taxis**: `speed *= floor + (1-floor) * mu_realized/mu_max`
 - **Surface sensing** (opt-in): linear ramp from `surface_sensing_floor` at the epithelium to full speed beyond `surface_sensing_depth`
 - **Mucin drag** (opt-in): `speed *= ref / (ref + [mucin])`
+
+At end-of-run reorientation and post-stop resumption the next run direction is
+sampled as a fresh area-uniform isotropic unit vector. At division both daughter
+cells receive independently sampled isotropic directions; because one daughter
+inherits the parent agent object in the implementation, retaining that object's
+direction would otherwise preserve a founder direction indefinitely through the
+parent lineage. This is an intentional divergence from the archival exact
+180-degree reversal/resumption/inheritance behavior.
 
 Cluster suppression reduces reorientation rate when neighbor density exceeds threshold.
 

@@ -338,6 +338,13 @@ STRICT_CPP_ALLOWED_ROOT_KEYS: frozenset[str] = frozenset(
         "qssa.fmm_near_cutoff",
         "closure.enforce_reaction_clip",
         "closure.reaction_clip_tolerance_fraction",
+        "hdf5.schedule.summary",
+        "hdf5.schedule.agents",
+        "hdf5.schedule.grid",
+        "hdf5.schedule.grid_species",
+        "hdf5.schedule.lineage",
+        "hdf5.schedule.genome",
+        "hdf5.schedule.provenance",
         "metabolism.yield_carbon",
         "metabolism.acid_inhibition_enabled",
         "metabolism.acid_inhibition_Ki",
@@ -689,6 +696,20 @@ def _normalize_ptv2_job_config(
     total_time = float(raw_cfg["time"]["total_time"])
     grid_dx = float(dom.get("grid_dx", mod.LOCKED_PINS["grid_dx_m"]))
     carbon_conc = 5.0e-3 * sm
+    if not math.isfinite(float(bio_dt_s)) or float(bio_dt_s) <= 0.0:
+        raise ValueError(f"Wave F2 {raw_job['arm_id']}: bio_dt_s must be positive and finite")
+    summary_steps_f = 3600.0 / float(bio_dt_s)
+    final_steps_f = total_time / float(bio_dt_s)
+    if (
+        abs(summary_steps_f - round(summary_steps_f)) > 1.0e-9
+        or abs(final_steps_f - round(final_steps_f)) > 1.0e-9
+    ):
+        raise ValueError(
+            f"Wave F2 {raw_job['arm_id']}: total_time and the hourly output interval "
+            "must be integral multiples of bio_dt"
+        )
+    summary_steps = max(1, int(round(summary_steps_f)))
+    final_grid_step = max(1, int(round(final_steps_f)))
 
     cfg: dict[str, Any] = {
         "seed": int(raw_job["seed"]),
@@ -708,7 +729,15 @@ def _normalize_ptv2_job_config(
         METABOLISM_DELIVERY_RADIUS_KEY: 1.0e-5,
         "carbon.boundary_conc": carbon_conc,
         "carbon.initial_conc": carbon_conc,
+        "closure.enforce_reaction_clip": True,
         "closure.reaction_clip_tolerance_fraction": MAX_CLIP_TO_FLUX_RATIO,
+        "hdf5.schedule.summary": summary_steps,
+        "hdf5.schedule.agents": 0,
+        "hdf5.schedule.grid": final_grid_step,
+        "hdf5.schedule.grid_species": ["oxygen"],
+        "hdf5.schedule.lineage": 0,
+        "hdf5.schedule.genome": 0,
+        "hdf5.schedule.provenance": 0,
         "oxygen.preset": o2_name,
         "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
     }
@@ -730,8 +759,35 @@ def _normalize_ptv2_job_config(
         "oxygen_regime": o2_name,
         "supply_mult": sm,
         "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
-        "fail_on_negative_o2_excursion": True,
+        "fail_on_negative_o2_excursion": False,
     }
+
+    if raw_job["block"] != mod.BLOCK_COLICIN:
+        adhesion = raw_cfg.get("mucosal_adhesion")
+        growth = raw_cfg.get("space_limited_growth")
+        if not isinstance(adhesion, dict) or not isinstance(growth, dict):
+            raise ValueError(
+                f"Wave F2 {raw_job['arm_id']}: amended PatchTableV2 demographic jobs "
+                "require mucosal_adhesion and space_limited_growth blocks"
+            )
+        cfg.update(
+            {
+                "mucosal_adhesion.enabled": bool(adhesion.get("enabled")),
+                "mucosal_adhesion.site_density_per_m3": float(adhesion["site_density_per_m3"]),
+                "mucosal_adhesion.k_on_per_s": float(adhesion["k_on_per_s"]),
+                "mucosal_adhesion.k_off_per_s": float(adhesion["k_off_per_s"]),
+                "mucosal_adhesion.binding_zone_mode": str(adhesion["binding_zone_mode"]),
+                "mucosal_adhesion.binding_zone_depth_m": float(adhesion["binding_zone_depth_m"]),
+                "space_limited_growth.enabled": bool(growth.get("enabled")),
+                "space_limited_growth.mode": str(growth["mode"]),
+                "space_limited_growth.probe_radius_m": float(growth["probe_radius_m"]),
+                "space_limited_growth.arrest_areal_fraction": float(growth["arrest_areal_fraction"]),
+                "space_limited_growth.slab_height_m": float(growth["slab_height_m"]),
+            }
+        )
+        validate_successor_physics_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
+        wave_f2_meta["c_site"] = cfg["mucosal_adhesion.site_density_per_m3"]
+        wave_f2_meta["theta_arrest"] = cfg["space_limited_growth.arrest_areal_fraction"]
 
     if raw_job["block"] == mod.BLOCK_COLICIN:
         if t_unit_injection is None:
