@@ -39,8 +39,10 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from wave_f1.submit_cpu_spot import (
     assert_s3_prefix_empty,
+    base_job_definition_checks,
     put_text,
     sanitize_job_fragment,
+    validate_cpu_queue as validate_cpu_queue_base,
 )
 
 SCHEMA_VERSION = "wave_f2_successor_verification_v1"
@@ -95,31 +97,12 @@ def clients() -> tuple[Any, Any, Any]:
 
 
 def validate_cpu_queue(batch: Any) -> dict[str, Any]:
-    queues = batch.describe_job_queues(jobQueues=[QUEUE]).get("jobQueues", [])
-    if len(queues) != 1:
-        raise RuntimeError(f"queue {QUEUE} missing")
-    queue = queues[0]
-    if queue.get("state") != "ENABLED" or queue.get("status") != "VALID":
-        raise RuntimeError(f"queue {QUEUE} is {queue.get('state')}/{queue.get('status')}")
-    ce_names = [item["computeEnvironment"] for item in queue.get("computeEnvironmentOrder", [])]
-    environments = batch.describe_compute_environments(computeEnvironments=ce_names).get("computeEnvironments", [])
-    details = []
-    for environment in environments:
-        resources = environment.get("computeResources", {})
-        instance_types = sorted(resources.get("instanceTypes", []))
-        detail = {
-            "name": environment.get("computeEnvironmentName"),
-            "type": resources.get("type"),
-            "allocationStrategy": resources.get("allocationStrategy"),
-            "instanceTypes": instance_types,
-            "maxvCpus": resources.get("maxvCpus"),
-            "state": environment.get("state"),
-            "status": environment.get("status"),
-        }
-        details.append(detail)
-        if resources.get("type") != "SPOT" or instance_types != EXPECTED_INSTANCE_TYPES:
-            raise ValueError(f"successor queue is not exactly SPOT c6i.large: {detail}")
-    return {"queue": QUEUE, "compute_environments": details}
+    return validate_cpu_queue_base(
+        batch,
+        queue_name=QUEUE,
+        expected_instance_types=EXPECTED_INSTANCE_TYPES,
+        label="successor",
+    )
 
 
 def validate_candidate_image(ecr: Any, image: str) -> dict[str, Any]:
@@ -147,16 +130,7 @@ def validate_job_definition(batch: Any, job_definition: str, image: str) -> dict
     if len(definitions) != 1:
         raise RuntimeError(f"job definition {job_definition} did not resolve exactly once")
     definition = definitions[0]
-    container = definition.get("containerProperties", {})
-    problems = []
-    if definition.get("status") != "ACTIVE":
-        problems.append(f"status={definition.get('status')}")
-    if container.get("image") != image:
-        problems.append(f"image mismatch ({container.get('image')})")
-    if int(container.get("vcpus", 0)) != EXPECTED_VCPUS:
-        problems.append(f"vcpus={container.get('vcpus')}")
-    if int(container.get("memory", 0)) != EXPECTED_MEMORY_MB:
-        problems.append(f"memory={container.get('memory')}")
+    container, problems = base_job_definition_checks(definition, image, EXPECTED_VCPUS, EXPECTED_MEMORY_MB)
     timeout = int(definition.get("timeout", {}).get("attemptDurationSeconds", 0))
     if timeout != EXPECTED_TIMEOUT_S:
         problems.append(f"timeout={timeout}")
