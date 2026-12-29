@@ -20,7 +20,6 @@ if str(PYTHON_DIR) not in sys.path:
 
 from gut_ibm_tools.path_utils import (
     validate_input_path,
-    validate_input_path_within,
     write_text_file,
 )
 from stationarity_common import (
@@ -31,6 +30,7 @@ from stationarity_common import (
     ci95,
     log_window_metrics,
     scalar,
+    validate_artifact_input,
 )
 
 
@@ -151,7 +151,7 @@ def main() -> int:
             errors.append({"arm_id": row["arm_id"], "error": "output not downloaded"})
             continue
         try:
-            rows.append({**row, "metrics": series(validate_input_path_within(args.artifact_root, path), endpoints, args.final_hour)})
+            rows.append({**row, "metrics": series(validate_artifact_input(args.artifact_root, path), endpoints, args.final_hour)})
         except (OSError, KeyError, ValueError, RuntimeError) as exc:
             errors.append({"arm_id": row["arm_id"], "error": str(exc)})
     payload = {
