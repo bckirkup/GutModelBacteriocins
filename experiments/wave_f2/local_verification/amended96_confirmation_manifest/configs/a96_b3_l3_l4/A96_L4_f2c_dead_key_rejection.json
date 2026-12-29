@@ -1,0 +1,90 @@
+{
+  "_oxygen_preset_hash": "7bfe901346d98657",
+  "_wave_f2_layer2_spec": {
+    "c1_mucus_weights": {
+      "w_disrupt": 0.8,
+      "w_entrainment": 0.85,
+      "w_wash": 0.75,
+      "w_pool_exit": 0.85,
+      "pool_exit_floor": 0.15,
+      "c_reattach_amp": 8.0,
+      "c_establish_amp": 2.0
+    },
+    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+    "forbid_uniform_k_dilution_for_colicins": true,
+    "f_ecoli": 0.003,
+    "t_unit_wave_f1_status": "PENDING_POST_TRACK_D_RECALIBRATION",
+    "t_unit_source_sha256": "42b8642893ee88434359e7d3776d71729f62ff02792510ac4c8a791330d34dd2"
+  },
+  "bio_dt": 60.0,
+  "closure.enforce_reaction_clip": true,
+  "domain_x": 0.0003,
+  "domain_y": 0.0003,
+  "domain_z": 0.00015,
+  "initial_strains": [
+    {
+      "type": 1,
+      "name": "ColE2_producer",
+      "count": 10,
+      "plasmids": [
+        "ColE2"
+      ]
+    },
+    {
+      "type": 2,
+      "name": "sensitive",
+      "count": 10,
+      "plasmids": []
+    }
+  ],
+  "layer2": {
+    "enabled": true,
+    "n_patches": 100,
+    "patch_lateral_m": 0.0003,
+    "patch_depth_m": 0.00015,
+    "mucus_thickness_m": 0.00015,
+    "use_dualzone_150um_stratum": true,
+    "inner_penetration": 0.4,
+    "outer_retention": 0.5,
+    "use_patch_table_v2": true,
+    "patch_table_v2_path": "reference_patch_table_v2.json",
+    "allow_reference_patch_table_v2": false,
+    "allow_legacy_v1_schema": false,
+    "genotype_aware_tabulated": true,
+    "colicin_enabled": true,
+    "colicin_receptor": "BtuB",
+    "colicin_ligand_conc_mol_m3": 1e-09,
+    "t_unit_patch_mol_m3": 3e-08,
+    "t_unit_recalibration_status": "PENDING_POST_TRACK_D_RECALIBRATION",
+    "live_oxygen_preset": "tissue_robin_healthy_dtn",
+    "initial_patch_fraction": 1.0,
+    "initial_founder_cells": 20,
+    "initial_pool_cells": 120,
+    "contraction_rate_per_min": 0.5,
+    "agent_loss_fraction": 0.2,
+    "transit_half_life_s": 7200.0,
+    "reattach_prob_per_transit": 0.5,
+    "establish_prob_single": 0.05,
+    "bloom_factor": 100.0,
+    "bloom_sustain_s": 3600.0,
+    "invalid_patch_fraction_stop": 1.0,
+    "summary_interval_steps": 60,
+    "timeseries_file": "out/f2c_b4v2_cole2_producer_seed20263001_ts.csv",
+    "provenance_file": "out/f2c_b4v2_cole2_producer_seed20263001_prov.json",
+    "checkpoint_final": false
+  },
+  "mucosal_adhesion.binding_zone_depth_m": 0.0,
+  "mucosal_adhesion.binding_zone_mode": "inner_mucus",
+  "mucosal_adhesion.enabled": false,
+  "mucosal_adhesion.k_off_per_s": 0.0,
+  "mucosal_adhesion.k_on_per_s": 0.0,
+  "mucosal_adhesion.site_density_per_m3": 0.0,
+  "mucosal_retention.enabled": false,
+  "seed": 20263001,
+  "space_limited_growth.arrest_areal_fraction": 0.0,
+  "space_limited_growth.enabled": false,
+  "space_limited_growth.mode": "projected_2d",
+  "space_limited_growth.probe_radius_m": 0.0,
+  "space_limited_growth.slab_height_m": 0.0,
+  "total_time": 3600.0
+}
