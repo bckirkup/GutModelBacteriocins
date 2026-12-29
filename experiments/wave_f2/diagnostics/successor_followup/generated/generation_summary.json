@@ -1,0 +1,34 @@
+{
+  "families": {
+    "extended_horizon": {
+      "X1_EXTENDED_L2": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_extended_horizon_X1_EXTENDED_L2.json",
+      "X2_EXTENDED_L3": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_extended_horizon_X2_EXTENDED_L3.json"
+    },
+    "o2_successor": {
+      "D1_O2_SUCCESSOR": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_o2_successor_D1_O2_SUCCESSOR.json"
+    },
+    "o2_archival_baseline": {
+      "D2_O2_ARCHIVAL_BASELINE": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_o2_archival_baseline_D2_O2_ARCHIVAL_BASELINE.json"
+    }
+  },
+  "arm_counts": {
+    "extended_horizon": 240,
+    "o2_successor": 5,
+    "o2_archival_baseline": 5
+  },
+  "extended_horizon_hours": 48.0,
+  "followup_pairs": [
+    {
+      "c_site": 10000000000000.0,
+      "theta_arrest": 0.03
+    },
+    {
+      "c_site": 10000000000000.0,
+      "theta_arrest": 0.045
+    },
+    {
+      "c_site": 13500000000000.0,
+      "theta_arrest": 0.03
+    }
+  ]
+}

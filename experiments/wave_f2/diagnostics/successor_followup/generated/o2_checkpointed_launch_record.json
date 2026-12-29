@@ -1,0 +1,14 @@
+{
+  "schema": "wave_f2_successor_followup_o2_checkpointed_launch_v1",
+  "generated_utc": "2026-12-29T10:10:23Z",
+  "job_id": "aeb4607f-4c79-4d2e-9259-a97d928301a4",
+  "input_uri": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_successor_followup/19568a0d/followup_o2chk_exact_20261229T1455Z/d0_o2_successor_checkpointed/input.json",
+  "input_sha256": "e9714147683b3473e73515cc35fc6b573a865a2bf68a3b1c7d522b5335b7aa2c",
+  "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/19568a0d/followup_o2chk_exact_20261229T1455Z/d0_o2_successor_checkpointed/output.h5.gz",
+  "checkpoint_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/19568a0d/followup_o2chk_exact_20261229T1455Z/d0_o2_successor_checkpointed/checkpoints/",
+  "status_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/19568a0d/followup_o2chk_exact_20261229T1455Z/d0_o2_successor_checkpointed/status.json",
+  "job_definition": "gutibm-successor-cpu-19568a0d:1",
+  "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+  "supersedes_cancelled_job_id": "2614a6d8-0b9c-416f-9ade-5a6994130dfe",
+  "superseded_reason": "exact original arm input reused; generated config omitted explicit gpu_enabled=false"
+}

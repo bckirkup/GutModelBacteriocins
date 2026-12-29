@@ -1,0 +1,106 @@
+{
+  "schema": "wave_f2_successor_verification_v1",
+  "generated_utc": "2026-12-29T09:56:42Z",
+  "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+  "arm_count": 5,
+  "aws_batch_ceiling_per_submission": 150,
+  "diagnostic_only": true,
+  "compute_profile": {
+    "architecture": "cpu_spot",
+    "vcpus_per_arm": 2,
+    "memory_mib_per_arm": 3500,
+    "timeout_s": 3600
+  },
+  "arms": [
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_archival_default_off",
+      "stage": "o2_archival_default_off",
+      "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+      "kind": "layer1",
+      "relative_config_path": "configs/o2_archival_baseline/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_archival_default_off.json",
+      "config_sha256": "529c482ed19943c0a7aa4ff06ed282d0e21e263f352716af86c93b04b9bf084d",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "horizon_h": 24.0,
+        "mechanisms": "omitted_archival_default_off"
+      }
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_archival_default_off",
+      "stage": "o2_archival_default_off",
+      "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+      "kind": "layer1",
+      "relative_config_path": "configs/o2_archival_baseline/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_archival_default_off.json",
+      "config_sha256": "a37e792b231dfa211ce3b9c67b30f6ca45d39f31dfd166bddb9346f3b6ff666f",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "horizon_h": 24.0,
+        "mechanisms": "omitted_archival_default_off"
+      }
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_archival_default_off",
+      "stage": "o2_archival_default_off",
+      "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+      "kind": "layer1",
+      "relative_config_path": "configs/o2_archival_baseline/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_archival_default_off.json",
+      "config_sha256": "8aaa4eca114ecf2344693c373fe19fb02ed09c432c91ae43cdfe7ee7a681bd13",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "horizon_h": 24.0,
+        "mechanisms": "omitted_archival_default_off"
+      }
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_archival_default_off",
+      "stage": "o2_archival_default_off",
+      "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+      "kind": "layer1",
+      "relative_config_path": "configs/o2_archival_baseline/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_archival_default_off.json",
+      "config_sha256": "5f0c7c8e5c21190761f7f1c76a38df239f4d2aa9ef4e9e9f577f5ec549efe9a6",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "horizon_h": 24.0,
+        "mechanisms": "omitted_archival_default_off"
+      }
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_archival_default_off",
+      "stage": "o2_archival_default_off",
+      "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+      "kind": "layer1",
+      "relative_config_path": "configs/o2_archival_baseline/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_archival_default_off.json",
+      "config_sha256": "3ccf3241fd1cddf9f58653a2146f2cfcb9c7f76514d4498d56cb2ce74d6b96d6",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "horizon_h": 24.0,
+        "mechanisms": "omitted_archival_default_off"
+      }
+    }
+  ]
+}
