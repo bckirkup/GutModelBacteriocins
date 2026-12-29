@@ -16,7 +16,7 @@ class PathValidationError(ValueError):
 
 
 _SAFE_PATH_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-_SAFE_INPUT_SEGMENT_RE = re.compile(r"^[\w .@+=,()\[\]-]+$", re.ASCII)
+_SAFE_INPUT_SEGMENT_RE = re.compile(r"^[\w .@+=,()\[\]'-]+$", re.ASCII)
 _WINDOWS_DRIVE_ROOT_RE = re.compile(r"^[A-Za-z]:[\\/]$")
 _PARENT_TRAVERSAL_MSG = "path contains parent-directory traversal ('..')"
 
