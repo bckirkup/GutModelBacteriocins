@@ -1,0 +1,12 @@
+{
+  "schema": "wave_f2_postfix_local_container_smoke_v1",
+  "generated_utc": "2026-12-29T22:06:09Z",
+  "candidate_git_sha": "c7fc536ab1b2d0f1b9718b51af80180c819d7d0d",
+  "image": "gutibm-candidate-successor:c7fc536a",
+  "config_source": "postfix_canary_manifest/configs/pf_canary/L0CANARY_CRYPT_HEALTHY_S025_seed20262301.json",
+  "shortened_total_time_s": 600.0,
+  "returncode": 0,
+  "artifact_present": true,
+  "pass": true,
+  "note": "Bounded 10-step container smoke; CUDA warning is expected on CPU-only host and GPU remained disabled."
+}

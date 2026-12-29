@@ -809,13 +809,23 @@ def run_fixture(
     cand_false = completed["cand_false"]
     cand_repeat = completed["cand_repeat"]
 
-    results.append(compare_pair(
+    baseline_row = compare_pair(
         fixture=fixture,
         label="baseline_omitted_vs_candidate_omitted",
         baseline=base_plain,
         candidate=cand_plain,
         expectation="exact state equality",
-    ))
+    )
+    if fixture.startswith(("f2a_", "f2b_", "f4a_")):
+        # Post-fix motility intentionally diverges from the archival 180-degree
+        # reversal implementation in fixtures where motility is active.  Execution
+        # is still required, but bitwise legacy-parity is explicitly not a gate.
+        baseline_row.update({
+            "pass": bool(base_plain.get("returncode") == 0 and cand_plain.get("returncode") == 0),
+            "strict_equality_required": False,
+            "expectation": "both binaries execute; legacy broken-motility bitwise parity intentionally not required",
+        })
+    results.append(baseline_row)
     if fixture.startswith("f2c_pure_tabulated"):
         stderr = ""
         stderr_path = cand_false.get("stderr_path")

@@ -446,14 +446,14 @@ def _oxygen_delivery_metrics(flux: h5py.Group | None, o2_rationing_min: float) -
     return delivery
 
 
-def _terminal_o2_grid_metrics(h5: h5py.File) -> dict[str, float | int | bool | None]:
+def _terminal_o2_grid_metrics(h5: h5py.File, final_grid_step: int = FINAL_GRID_STEP) -> dict[str, float | int | bool | None]:
     result: dict[str, float | int | bool | None] = {
         "oxygen_grid_present": False,
         "terminal_o2_grid_min": None,
         "terminal_o2_negative_cells": None,
     }
     grid = h5.get("grid")
-    terminal_grid_name = f"step_{FINAL_GRID_STEP:06d}"
+    terminal_grid_name = f"step_{final_grid_step:06d}"
     if grid is None or terminal_grid_name not in grid:
         return result
     terminal_grid = grid[terminal_grid_name]
@@ -468,10 +468,14 @@ def _terminal_o2_grid_metrics(h5: h5py.File) -> dict[str, float | int | bool | N
     return result
 
 
-def _gate_window_indices(times: np.ndarray) -> np.ndarray:
+def _gate_window_indices(
+    times: np.ndarray,
+    terminal_start_h: float = TERMINAL_WINDOW_START_H,
+    evaluation_horizon_h: float = EVALUATION_HORIZON_H,
+) -> np.ndarray:
     return np.nonzero(
-        (times >= TERMINAL_WINDOW_START_H * 3600.0 - 1e-8)
-        & (times <= EVALUATION_HORIZON_H * 3600.0 + 1e-8)
+        (times >= terminal_start_h * 3600.0 - 1e-8)
+        & (times <= evaluation_horizon_h * 3600.0 + 1e-8)
     )[0]
 
 
@@ -480,8 +484,10 @@ def _population_flux_metrics(
     washout: list[float],
     mus: list[float | None],
     k_micro_cells: float | None,
+    terminal_start_h: float = TERMINAL_WINDOW_START_H,
+    evaluation_horizon_h: float = EVALUATION_HORIZON_H,
 ) -> dict[str, float]:
-    indices = _gate_window_indices(times)
+    indices = _gate_window_indices(times, terminal_start_h, evaluation_horizon_h)
     if len(indices) < 2 or not k_micro_cells:
         return {}
     window_mus = [mus[int(i)] for i in indices if mus[int(i)] is not None]
@@ -502,14 +508,27 @@ def _nonnegative_finite_rates(metrics: dict[str, Any]) -> bool:
     )
 
 
-def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
-    """Extract amended 86–92 h gate metrics and 90–96 h robustness diagnostics."""
+def extract_amended_hdf5_metrics(
+    h5_path: Path,
+    *,
+    evaluation_horizon_h: float = EVALUATION_HORIZON_H,
+    simulation_horizon_h: float = SIMULATION_HORIZON_H,
+    terminal_window_h: float = 6.0,
+    extra_evaluation_windows_h: tuple[float, ...] = (),
+) -> dict[str, Any]:
+    """Extract amended gate metrics, parameterized without changing the 96/92 h defaults."""
     base = l1l3.ablation.extract_hdf5_metrics(h5_path)
     with h5py.File(h5_path, "r") as h5:
         summary = h5["summary"]
         times, populations, washout, mus, o2_rationing_min = _summary_population_series(summary)
-        gate = _window_metrics(times, populations, TERMINAL_WINDOW_START_H, EVALUATION_HORIZON_H)
-        robust = _window_metrics(times, populations, ROBUSTNESS_WINDOW_START_H, SIMULATION_HORIZON_H)
+        terminal_start_h = evaluation_horizon_h - terminal_window_h
+        robustness_start_h = max(0.0, simulation_horizon_h - terminal_window_h)
+        gate = _window_metrics(times, populations, terminal_start_h, evaluation_horizon_h)
+        robust = _window_metrics(times, populations, robustness_start_h, simulation_horizon_h)
+        extra_windows = {
+            f"{end_h:g}": _window_metrics(times, populations, end_h - terminal_window_h, end_h)
+            for end_h in extra_evaluation_windows_h
+        }
 
         last = summary[max(summary.keys())]
         delivery = _oxygen_delivery_metrics(last.get("nutrient_flux"), o2_rationing_min)
@@ -520,7 +539,8 @@ def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
         cumulative_immigration = int(l1l3.decode_scalar(last["events"]["cumulative_immigrations"]))
         halt_reason_code = int(l1l3.decode_scalar(last["halt_reason_code"])) if "halt_reason_code" in last else 0
         clip_ratio, strict_zero_violation = l1l3.max_clip_ratio(h5)
-        grid_metrics = _terminal_o2_grid_metrics(h5)
+        final_grid_step = int(simulation_horizon_h * 3600.0 // BIO_DT_S)
+        grid_metrics = _terminal_o2_grid_metrics(h5, final_grid_step)
 
     metrics = dict(base)
     metrics.pop("terminal_window_rel_drift", None)
@@ -531,6 +551,8 @@ def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
     metrics.update(_population_flux_metrics(
         times, washout, mus,
         metrics.get("k_micro_cells"),
+        terminal_start_h,
+        evaluation_horizon_h,
     ))
     metrics.update(grid_metrics)
     metrics.update({
@@ -541,7 +563,8 @@ def extract_amended_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
         "max_clip_to_flux_ratio": clip_ratio,
         "strict_zero_clip_violation": strict_zero_violation,
         "finite_nonnegative_rates": _nonnegative_finite_rates(metrics),
-        "gate_window_h": [TERMINAL_WINDOW_START_H, EVALUATION_HORIZON_H],
+        "gate_window_h": [terminal_start_h, evaluation_horizon_h],
+        "horizon_window_metrics": extra_windows,
         "gate_window_samples": gate["samples"],
         "robustness_window_samples": robust["samples"],
     })

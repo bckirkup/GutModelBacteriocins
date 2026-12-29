@@ -1,0 +1,42 @@
+{
+  "schema": "wave_f2_postfix_candidate_receipt_verification_v1",
+  "checks": [
+    {
+      "check": "base_image_ecr_digest",
+      "receipt": "sha256:26964dea28fd244f3deb9e9b213beeb2ed3855bc7511a94adec475dbd4adae8c",
+      "actual": "sha256:26964dea28fd244f3deb9e9b213beeb2ed3855bc7511a94adec475dbd4adae8c",
+      "pass": true
+    },
+    {
+      "check": "wrapper_image_ecr_digest",
+      "receipt": "sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "actual": "sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "pass": true
+    },
+    {
+      "check": "jobdef_image",
+      "receipt": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "actual": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "pass": true
+    },
+    {
+      "check": "archival_not_candidate",
+      "receipt": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "actual": "sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "pass": true
+    },
+    {
+      "check": "local_binary_sha256",
+      "receipt": "90802e6436818d458e1abfb2de0cdb8145131a824cd4cffdb1d2fbed6e4092e8",
+      "actual": "90802e6436818d458e1abfb2de0cdb8145131a824cd4cffdb1d2fbed6e4092e8",
+      "pass": true
+    },
+    {
+      "check": "embedded_clean_git_sha",
+      "receipt": "c7fc536ab1b2d0f1b9718b51af80180c819d7d0d",
+      "actual": "embedded",
+      "pass": true
+    }
+  ],
+  "overall_pass": true
+}
