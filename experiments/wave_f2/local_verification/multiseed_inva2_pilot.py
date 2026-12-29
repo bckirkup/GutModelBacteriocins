@@ -114,9 +114,30 @@ def load_amended96_config_hashes(launch_record_path: Path) -> dict[str, str]:
     return hashes
 
 
-def load_amended96_rows_by_arm_id(collection_ledger_path: Path) -> dict[str, dict[str, Any]]:
+def load_amended96_rows_by_arm_id(
+    collection_ledger_path: Path,
+) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
     ledger = json.loads(validate_input_path(collection_ledger_path).read_text(encoding="utf-8"))
-    return {row["arm_id"]: row for row in ledger.get("rows", [])}
+    rows = {row["arm_id"]: row for row in ledger.get("rows", [])}
+    provenance = {
+        "execution_sha": str(ledger.get("execution_sha", "")),
+        "candidate_image": str(ledger.get("candidate_image", "")),
+    }
+    return rows, provenance
+
+
+def verify_reused_provenance_match(
+    launch: dict[str, Any], a96_provenance: dict[str, str]
+) -> None:
+    """Fail closed if a pilot launch mixes a different build/image with reused amended96 rows."""
+    for field in ("execution_sha", "candidate_image"):
+        launch_val = str(launch.get(field, ""))
+        reused_val = str(a96_provenance.get(field, ""))
+        if not launch_val or not reused_val or launch_val != reused_val:
+            raise ValueError(
+                f"Cannot reuse amended96 rows across mismatched {field}: "
+                f"launch={launch_val!r} != amended96={reused_val!r}"
+            )
 
 
 def _make_standard_layer1_config(
@@ -601,7 +622,9 @@ def collect_pilot_results(
     manifest = json.loads(
         validate_input_path(manifest_dir / "manifest.json").read_text(encoding="utf-8")
     )
-    a96_rows = load_amended96_rows_by_arm_id(amended96_collection_ledger)
+    a96_rows, a96_provenance = load_amended96_rows_by_arm_id(amended96_collection_ledger)
+    if manifest.get("reused_amended96_arms"):
+        verify_reused_provenance_match(launch, a96_provenance)
     s3 = boto3.client("s3", region_name="us-east-1")
 
     arm_meta_by_id = {a["arm_id"]: a for a in manifest["arms"]}

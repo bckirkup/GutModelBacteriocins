@@ -105,3 +105,17 @@ def test_grade_multiseed_inva2_rejects_partial_launch() -> None:
     }
     with pytest.raises(ValueError, match="Incomplete pilot cell"):
         pilot.grade_multiseed_inva2(partial)
+
+
+def test_verify_reused_provenance_match_rejects_mixed_builds() -> None:
+    launch = {"execution_sha": "aaaa1111", "candidate_image": "repo/img@sha256:1111"}
+    same = {"execution_sha": "aaaa1111", "candidate_image": "repo/img@sha256:1111"}
+    pilot.verify_reused_provenance_match(launch, same)
+
+    diff_sha = {"execution_sha": "bbbb2222", "candidate_image": "repo/img@sha256:1111"}
+    with pytest.raises(ValueError, match="mismatched execution_sha"):
+        pilot.verify_reused_provenance_match(launch, diff_sha)
+
+    diff_img = {"execution_sha": "aaaa1111", "candidate_image": "repo/img@sha256:2222"}
+    with pytest.raises(ValueError, match="mismatched candidate_image"):
+        pilot.verify_reused_provenance_match(launch, diff_img)
