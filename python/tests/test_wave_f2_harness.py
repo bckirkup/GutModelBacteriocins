@@ -1436,3 +1436,146 @@ def test_successor_campaign_gates_per_cell_plateau_and_inv_a2(tmp_path: Path) ->
     bad_verdict = rsv.evaluate_successor_campaign(l1_rows)
     assert bad_verdict["overall_pass"] is False
     assert bad_verdict["stages"]["L1"]["passing_pair_count"] == 2
+
+
+def _import_successor_spot_tools() -> tuple[Any, Any]:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+    import collect_successor_spot as coll
+    import submit_successor_spot as sub
+
+    return sub, coll
+
+
+def test_successor_submitter_arm_classification_and_render() -> None:
+    sub, _coll = _import_successor_spot_tools()
+
+    # Nested and flat use_patch_table_v2 spellings both classify as tabulated
+    assert sub.arm_is_tabulated({"layer2": {"use_patch_table_v2": True}}) is True
+    assert sub.arm_is_tabulated({"layer2.use_patch_table_v2": True}) is True
+    assert sub.arm_is_tabulated({"layer2": {"use_patch_table_v2": False}}) is False
+    assert sub.arm_is_tabulated({"layer2": {"enabled": True}}) is False
+    assert sub.arm_is_tabulated({}) is False
+
+    # render_input forces gpu_enabled=False deterministically
+    payload, sha = sub.render_input({"seed": 1, "gpu_enabled": True})
+    assert json.loads(payload)["gpu_enabled"] is False
+    payload2, sha2 = sub.render_input({"gpu_enabled": True, "seed": 1})
+    assert payload == payload2 and sha == sha2
+    payload3, _sha3 = sub.render_input({"seed": 1})
+    assert json.loads(payload3)["gpu_enabled"] is False
+
+
+def test_successor_submitter_image_validation_fail_closed() -> None:
+    sub, _coll = _import_successor_spot_tools()
+
+    class FakeEcr:
+        def __init__(self, tags: list[str]) -> None:
+            self._tags = tags
+
+        def describe_images(self, repositoryName: str, imageIds: list[dict[str, str]]) -> dict[str, Any]:
+            return {"imageDetails": [{"imageDigest": imageIds[0]["imageDigest"], "imageTags": self._tags}]}
+
+    repo = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm"
+    good_digest = "sha256:" + "ab" * 32
+
+    # Non-canonical image strings rejected before any AWS lookup
+    for bad in ("gutibm:latest", f"{repo}:candidate-wave-f2-successor-x", "sha256:zz"):
+        with pytest.raises((ValueError, RuntimeError)):
+            sub.validate_candidate_image(FakeEcr([]), bad)
+
+    # The immutable archival digest is rejected even when tagged as a candidate
+    archival = sub.ARCHIVAL_DIGEST
+    with pytest.raises(ValueError, match="archival"):
+        sub.validate_candidate_image(
+            FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]),
+            f"{repo}@{archival}",
+        )
+
+    # A digest without the candidate tag prefix is rejected
+    with pytest.raises(ValueError, match="candidate-wave-f2-successor"):
+        sub.validate_candidate_image(FakeEcr(["release-v2.0.0-5cef4d36"]), f"{repo}@{good_digest}")
+
+    # A properly tagged candidate digest validates and records tags
+    out = sub.validate_candidate_image(
+        FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]), f"{repo}@{good_digest}"
+    )
+    assert out["digest"] == good_digest
+    assert out["tags"] == ["candidate-wave-f2-successor-19568a0d-wrapper"]
+
+
+def test_successor_collector_helpers() -> None:
+    _sub, coll = _import_successor_spot_tools()
+
+    # job_exit_code prefers the container exit code, then the final attempt
+    assert coll.job_exit_code({"container": {"exitCode": 2}}) == 2
+    assert coll.job_exit_code({"attempts": [{"container": {"exitCode": 143}}]}) == 143
+    assert coll.job_exit_code({"container": {}}) is None
+
+    # wrapper_stem matches the layer2 wrapper artifact contract
+    stem = coll.wrapper_stem("s3://bucket/root/outputs", 7)
+    assert stem == "s3://bucket/root/outputs/7/output"
+    assert stem.endswith("/7/output")
+def test_successor_submitter_fail_fast_tabulated_without_table(tmp_path: Path) -> None:
+    sub, _coll = _import_successor_spot_tools()
+
+    # A batch whose only arm is tabulated (layer2.use_patch_table_v2=true) must abort
+    # before any AWS client work when the table arguments are missing.
+    import hashlib as _hl
+    cfg_text = json.dumps({"layer2": {"use_patch_table_v2": True}, "bio_dt": 60})
+    cfg_dir = tmp_path / "cfg"
+    cfg_dir.mkdir()
+    (cfg_dir / "arm0.json").write_text(cfg_text, encoding="utf-8")
+    cfg_sha = _hl.sha256(cfg_text.encode()).hexdigest()
+    manifest = {
+        "schema": "wave_f2_successor_verification_v1",
+        "batch_id": "BX",
+        "arm_count": 1,
+        "arms": [{
+            "arm_id": "a0",
+            "batch_id": "BX",
+            "kind": "f2c_smoke",
+            "stage": "L4",
+            "config_sha256": cfg_sha,
+            "relative_config_path": "arm0.json",
+            "metadata": {},
+        }],
+    }
+    mpath = tmp_path / "manifest_BX.json"
+    mpath.write_text(json.dumps(manifest), encoding="utf-8")
+    record = tmp_path / "record.json"
+    args = [
+        "--batch-manifest", str(mpath),
+        "--config-root", str(cfg_dir),
+        "--job-definition", "jd:1",
+        "--candidate-image", "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:" + "ab" * 32,
+        "--execution-sha", "ab" * 20,
+        "--record", str(record),
+        "--dry-run",
+    ]
+    with pytest.raises(ValueError, match="tabulated"):
+        sub.main(args)
+    assert not record.exists()
+
+
+def test_successor_collector_hash_mismatch_yields_failing_row() -> None:
+    _sub, coll = _import_successor_spot_tools()
+    arm = {
+        "arm_id": "a0",
+        "stage": "L4",
+        "kind": "f2c_smoke",
+        "metadata": {"x": 1},
+        "config_sha256": "11" * 32,
+    }
+    row = coll.attribution_refusal_row(
+        arm, batch_id="BX", env_class="tabulated", index=3, parent="jobparent",
+        manifest_hash="11" * 32, recorded_hash="22" * 32,
+    )
+    # A substituted manifest must count against the gates: the row exists, fails,
+    # and keeps its stage/kind attribution so stage evaluation cannot lose it.
+    assert row["pass"] is False
+    assert row["stage"] == "L4" and row["kind"] == "f2c_smoke"
+    assert row["array_index"] == 3 and row["job_id"] == "jobparent:3"
+    assert any("config hash mismatch" in f for f in row["failures"])
+    assert ("11" * 32) in row["failures"][0] and ("22" * 32) in row["failures"][0]

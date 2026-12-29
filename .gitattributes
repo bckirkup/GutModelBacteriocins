@@ -32,3 +32,4 @@ experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/f4b_collection/CYC
 # implementation, harness, and human-authored GO/NO-GO readout reviewable while
 # excluding bulk per-run rows from Review's diff budget.
 experiments/wave_f2/local_verification/ledgers/*.json linguist-generated
+experiments/wave_f2/local_verification/ledgers/**/*.json linguist-generated

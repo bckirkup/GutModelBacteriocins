@@ -393,14 +393,47 @@ def build_l3_arms(
     return arms
 
 
+def _fixture_provenance_git_sha() -> str:
+    """Well-formed provenance SHA for the synthetic fixture table.
+
+    The C++ PatchTableV2 loader fails closed unless provenance.gutibm_git_sha is
+    40 lowercase hex characters. The synthetic table is not calibrated by any
+    binary, so use the repository HEAD when available (the software state that
+    generated the fixture) and the null SHA otherwise.
+    """
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        candidate = proc.stdout.strip()
+        if proc.returncode == 0 and len(candidate) == 40 and all(
+            ch in "0123456789abcdef" for ch in candidate
+        ):
+            return candidate
+    except OSError:
+        pass
+    return "0" * 40
+
+
 def write_synthetic_reference_table(path: Path) -> Path:
     """Write a schema-v2-valid synthetic PatchTableV2 fixture for L4 F2c smoke."""
     mod = load_ptv2_campaign_module()
+    fixture_sha = _fixture_provenance_git_sha()
+    # The loader fails closed on mutable/malformed provenance tags; use the
+    # immutable campaign-tag contract: campaign-<slug>-<sha8>-<yyyymmdd>.
+    fixture_tag = (
+        f"campaign-f2successor-verify-{fixture_sha[:8]}-"
+        f"{time.strftime('%Y%m%d', time.gmtime())}"
+    )
     table = mod.build_synthetic_reference_table(
-        git_sha="successor-verify",
+        git_sha=fixture_sha,
         t_unit_patch_mol_m3=3.0e-8,
         t_unit_recalibration_status="PENDING_POST_TRACK_D_RECALIBRATION",
-        ecr_archival_tag="candidate-wave-f2-successor-verify",
+        ecr_archival_tag=fixture_tag,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json_file(path, table, indent=2, allow_external=True)
@@ -712,7 +745,9 @@ def extract_successor_hdf5_metrics(h5_path: Path) -> dict[str, Any]:
         if summary is not None and len(summary) > 0:
             last_grp = summary[max(summary.keys())]
             if "attached_fraction" in last_grp:
-                attached_final = float(last_grp["attached_fraction"][()])
+                attached_final = float(
+                    np.asarray(last_grp["attached_fraction"][()]).reshape(-1)[0]
+                )
         grid_group = h5.get("grid")
         if grid_group is not None and len(grid_group) > 0:
             last_grid_key = max(grid_group.keys())
@@ -781,10 +816,14 @@ def _evaluate_l1_stage(l1_rows: list[dict[str, Any]]) -> dict[str, Any]:
                     inv_a2_ok = False
                 else:
                     min_margin = min(min_margin, k_e - k_c)
-        slopes = [
-            abs(float((r.get("metrics") or {}).get("terminal_window_log_slope_per_h", math.inf)))
-            for r in rows
-        ]
+        # Rows without extracted metrics (collection errors, attribution refusals) already
+        # fail cells_pass through their row pass flag; they must not inject Infinity into
+        # the reporting aggregate because strict JSON parsers reject non-finite literals.
+        slopes = []
+        for r in rows:
+            slope = (r.get("metrics") or {}).get("terminal_window_log_slope_per_h")
+            if slope is not None and math.isfinite(float(slope)):
+                slopes.append(abs(float(slope)))
         pair_reports[pair_key] = {
             "c_site": pair_key[0],
             "theta_arrest": pair_key[1],
@@ -792,7 +831,7 @@ def _evaluate_l1_stage(l1_rows: list[dict[str, Any]]) -> dict[str, Any]:
             "cells_pass": cells_pass,
             "inv_a2_pass": inv_a2_ok,
             "pair_pass": bool(cells_pass and inv_a2_ok),
-            "max_abs_slope_per_h": max(slopes) if slopes else math.inf,
+            "max_abs_slope_per_h": max(slopes) if slopes else None,
             "min_inv_a2_margin_per_mm2": min_margin if math.isfinite(min_margin) else None,
         }
 
