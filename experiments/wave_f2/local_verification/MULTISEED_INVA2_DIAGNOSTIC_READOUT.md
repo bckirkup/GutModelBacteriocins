@@ -85,13 +85,13 @@
 ## 2. Mechanistic Root Cause (Separated: Verified vs Inferred vs Hypothesis)
 
 ### Verified (directly observed in C++ source and HDF5 snapshots)
-1. `FixMotility::complete_run()` (`src/fixes/fix_motility.cpp:247-250`) only negates `mot.swim_direction` (`dir = -dir`) on run completion, and `advance_stopped_interval()` (`:101-110`) resumes the exact same `swim_direction` after a stop. No 3D tumble or rotational diffusion is applied.
-2. Daughters inherit `mot.swim_direction` verbatim, so `|dir_z|` is a permanent, heritable founder trait across all 96 h.
-3. In all 8 agent-snapshot HDF5s (both `Crypt` and `ExposedDistal`), 97–100% of all `t = 96 h` cells share the single smallest (or near-smallest) `|dir_z|` drawn at `t = 0`.
-4. Disabling `crypts_enabled` drops `2207`/`2208` by 59–77% (`21,405 -> 4,960`, `18,652 -> 7,635`), proving the `z < 10 um` zero-flow crypt floor acts as a 3–4x amplifier for horizontal swimmers, while `2207`/`2208` still exceed `2202`/`2001` by 7–13x even with `crypts_enabled = False` because of the `|dir_z|` lock.
+1. **Lock-in bug (`src/fixes/fix_motility.cpp:247-250`, `:101-110`, and daughter inheritance):** `FixMotility::complete_run()` only negates `mot.swim_direction` (`dir = -dir`) on run completion, `advance_stopped_interval()` resumes the exact same `swim_direction` after a stop, and daughters inherit `mot.swim_direction` verbatim. No 3D tumble or rotational diffusion is applied, so `|dir_z|` is a permanent, heritable founder trait across all 96 h.
+2. **Second 3D-sampling bug (`src/fixes/fix_motility.cpp:20-26`):** `random_unit_direction()` samples polar angle uniformly via `phi = rng.uniform(0.0, PI)` instead of area-uniform `cos_phi = rng.uniform(-1.0, 1.0)`. That produces a polar pile-up along `±z` (`E[u_z^2] = 1/2` vs isotropic `1/3`, inflating vertical diffusivity by 50%).
+3. **Observed clonal `min(|dir_z|)` sweep:** In all 8 agent-snapshot HDF5s (both `Crypt` and `ExposedDistal`), 97–100% of all `t = 96 h` cells share the single smallest (or near-smallest) `|dir_z|` drawn at `t = 0`.
+4. **Crypt floor amplification:** Disabling `crypts_enabled` drops `2207`/`2208` by 59–77% (`21,405 -> 4,960`, `18,652 -> 7,635`), proving the `z < 10 um` zero-flow crypt floor acts as a 3–4x amplifier for horizontal swimmers, while `2207`/`2208` still exceed `2202`/`2001` by 7–13x even with `crypts_enabled = False` because of the `|dir_z|` lock.
 
 ### Inferred (from measured ablations + order-statistic math)
-1. **Why Crypt CV is `~1.0` across `s = 0.5–2.0` and `Exposed` `s = 0.5` CV is `~0.50`:** Because `|dir_z| ~ Uniform(0, 1)` for 40 independent founders, the winning `min(|dir_z|)` has mean `1/41 ~ 0.024` and `CV ~ 1.0`. Every seed's steady-state `K_micro` is therefore locked to its single `t = 0` extreme-value draw across all oxygen regimes (`Pearson r = 0.999` across Crypt anoxic/healthy/inflamed, `r = 0.727` between Crypt and ExposedDistal).
+1. **Why Crypt CV is `~1.0` across `s = 0.5–2.0` and `Exposed` `s = 0.5` CV is `~0.50`:** Under `phi ~ Uniform(0, pi)`, `|dir_z| = |cos(phi)|` has positive density at 0 (`p(0) = 2/pi`), so across 40 independent founders the winning `min(|dir_z|)` is an exponential-like extreme-value order statistic with `CV ~ 1.0`. Every seed's steady-state `K_micro` is therefore locked to its single `t = 0` extreme-value draw across all oxygen regimes (`Pearson r = 0.999` across Crypt anoxic/healthy/inflamed, `r = 0.727` between Crypt and ExposedDistal).
 2. **Why `INV-A2` inverts at `s = 0.5`:** In `Crypt` (`Lz = 60 um`), a horizontal swimmer (`|dir_z| ~ 0.014`) trapped near `z < 10 um` spreads across 88% of the `300x300 um` XY plane (escaping local 2D crowding arrest) without swimming vertically into washout, pushing the 10-seed Crypt mean (`8,416–9,047`) above Exposed (`7,408–8,036`).
 
 ### Hypothesis (requires verification after the motility fix)
@@ -110,15 +110,24 @@ Full audit in `experiments/wave_f2/local_verification/PATCHTABLE_V2_LOADER_ALIGN
 
 ---
 
-## 4. Recommended Path Forward & Researcher Decision Needed
+## 4. Recommended Path Forward & Implementation Plan (Next Scoped C++ PR)
 
-### Recommended Path: Option (a) — Minimal Motility Fix + Post-Fix Canary (Preserves Schema v2 / Format 4)
-1. **Fix `FixMotility::complete_run()` (`src/fixes/fix_motility.cpp:247-250`)** to apply realistic 3D reorientation (e.g., 3D tumble / angular dispersion on run completion, and optional reorientation on stop-resume and daughter division), with unit tests verifying isotropic `|dir_z|` mixing over time.
-2. **Rebuild candidate wrapper image** (keeping `release-v2.0.0-5cef4d36` untouched) and run a **focused 80–120 arm CPU-Spot canary** (`Crypt`, `ExposedProximal`, `ExposedDistal` × `healthy`/`inflamed` × `s = 0.5, 4.0`, 10 matched seeds) to verify:
-   - Crypt CV collapses from `~1.0` to `<= 0.25`;
-   - Multi-seed `INV-A2` passes 100% including `s = 0.5`;
-   - No unintended shift in `L3` / `L4` verification gates.
-3. **Align `PatchTableV2` loader/builder/schema** (minimal PR: O₂ closure semantics, `escalated_seeds_min >= 14` lower bound, Python 96 h successor generator) and **retain Schema v2 / format 4** without needing a branch-aware Schema v3 or 175-seed brute-force sizing.
+### Recommended Path: Option (a) — Unconditional Motility Fix + Bundled `PatchTableV2` Loader Alignment (Preserves Schema v2 / Format 4)
+
+1. **Fix both motility bugs unconditionally in `src/fixes/fix_motility.cpp` (no legacy `reverse_180` compatibility toggle):**
+   - Fix `random_unit_direction()` (`src/fixes/fix_motility.cpp:20-26`) to draw area-uniform 3D unit vectors (`cos_phi = rng.uniform(-1.0, 1.0)`, `sin_phi = std::sqrt(std::max(0.0, 1.0 - cos_phi * cos_phi))`), removing the `±z` polar pile-up (`E[u_z^2] = 1/3` instead of `1/2`).
+   - Apply true 3D reorientation / angular dispersion across all three lock-in points:
+     1. end-of-run reorientation (`FixMotility::complete_run()`, `:247-250`);
+     2. post-stop resumption (`advance_stopped_interval()`, `:101-110`);
+     3. daughter-cell direction on division (`FixMetabolism` / division path).
+   - Keep the immutable archival `release-v2.0.0-5cef4d36` container untouched for historical Wave F1/F4b provenance, and document the intentional motility bug-fix divergence cleanly.
+   - Scope L0 verification for the new candidate around: determinism, checkpoint/restart parity, non-motile / default-off successor-flag non-interference, and updated motility unit tests — specifically auditing `tests/test_motility.cpp` (notably `test_biological_timestep_subcycling()` at `:78-117`, which currently asserts exact `+x` displacement after `stop_timer` expiry, and `test_aerotaxis_bias_toward_oxygen()` at `:251+`, which tests `-z` O₂ drift) plus adding isotropy (`E[u_z^2] ~ 1/3`) and `|dir_z|`-mixing tests.
+2. **Bundle `src/layer2/patch_table_v2.cpp` (and Python builder/schema) loader alignment into the same scoped C++ PR:**
+   - Align the hard-coded `max_negative_o2_excursions != 0` gate with the approved amended O₂ closure semantics (`final_o2_min > 0` and mass-closed) and relax the exact-equality `adaptive_escalation` metadata checks (`escalated_seeds_min >= 14`) per `PATCHTABLE_V2_LOADER_ALIGNMENT_INVENTORY.md`.
+   - Rebuild, verify (clean git SHA + 100% receipt parity against the built image), and pin **one** clean candidate container image.
+3. **Run an AWS CPU-Spot re-verification pass before Wave F2a sizing:**
+   - Because restoring 3D tumbling will increase detached-swimmer vertical washout and eliminate the clonal single-founder sweep, re-verify `(c_site, theta_arrest)` L1 plateau behavior, multi-seed `INV-A2` (including `s = 0.5`), between-seed CV collapse, and the **equilibration horizon** (which may shorten substantially from 96 h) on `gutibm-cpu-spot` before committing Wave F2a sizing.
+   - Retain Schema v2 / format 4 without needing a branch-aware Schema v3 or 175-seed brute-force sizing.
 
 ### Alternative (Not Recommended): Option (b) — Keep `19568a0d` Unchanged
 Not viable without waiving `INV-A2` at `s = 0.5` (4/4 pairs inverted) AND spending ~10,000+ CPU-Spot arms (`n ~ 170–180` seeds/knot across 16–20 Crypt knots) just to average over an unphysical 1D-swimming founder artifact.
