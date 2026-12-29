@@ -1083,11 +1083,17 @@ def _load_calibration_records(
                 f"termination_time_h={termination_h} != {expected_h}"
             )
         gate_window = rec.get("gate_window_h")
+        window_endpoints: list[float] = []
+        if isinstance(gate_window, list) and len(gate_window) == 2:
+            try:
+                window_endpoints = [float(gate_window[0]), float(gate_window[1])]
+            except (TypeError, ValueError):
+                window_endpoints = []
         if (
-            not isinstance(gate_window, list)
-            or len(gate_window) != 2
-            or abs(float(gate_window[0]) - LOCKED_PINS["terminal_window_start_h"]) > 1.0e-9
-            or abs(float(gate_window[1]) - LOCKED_PINS["evaluation_horizon_h"]) > 1.0e-9
+            len(window_endpoints) != 2
+            or not all(math.isfinite(v) for v in window_endpoints)
+            or abs(window_endpoints[0] - LOCKED_PINS["terminal_window_start_h"]) > 1.0e-9
+            or abs(window_endpoints[1] - LOCKED_PINS["evaluation_horizon_h"]) > 1.0e-9
         ):
             raise ValueError(
                 f"Fail-closed amended evaluation-window gate failed in {filename}: "

@@ -486,6 +486,12 @@ def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="oxygenated regime"):
         mod._load_calibration_records(false_o2_dir)
 
+    nan_window_dir = tmp_path / "nan_gate_window"
+    nan_window_dir.mkdir()
+    _write_seed_summary(nan_window_dir / "seed.json", gate_window_h=[86.0, float("nan")])
+    with pytest.raises(ValueError, match="evaluation-window"):
+        mod._load_calibration_records(nan_window_dir)
+
     anoxic_dir = tmp_path / "anoxic_absent_o2"
     anoxic_dir.mkdir()
     _write_seed_summary(
