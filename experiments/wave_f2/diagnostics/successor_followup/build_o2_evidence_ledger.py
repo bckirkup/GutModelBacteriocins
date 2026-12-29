@@ -52,7 +52,9 @@ def h5_tail(path: Path) -> dict:
             "delivery_rationing_factor_min": scalar(nf["delivery_rationing_factor_cumulative"][o2]),
             "delivery_infeasible": scalar(nf["delivery_infeasible_cumulative"][o2]),
             "agent_uptake_mol": scalar(nf["agent_uptake_cumulative"][o2]),
+            "agent_uptake_interval_mol": scalar(nf["agent_uptake_interval"][o2]),
             "uptake_demand_mol": scalar(nf["uptake_demand_cumulative"][o2]),
+            "uptake_demand_interval_mol": scalar(nf["uptake_demand_interval"][o2]),
             "boundary_mol": scalar(nf["boundary_cumulative"][o2]),
             "grid_stats": grid_stats,
         }
@@ -84,7 +86,10 @@ def main() -> int:
     standard = h5_tail(O2 / "standard_resume.h5")
     stiff = h5_tail(O2 / "stiff_resume.h5")
     created = sum(e["proportional_created_mass"] for e in events)
-    step_uptake_interval = standard["agent_uptake_mol"] / 60.0
+    probe_steps = standard["final_step"] - 1320
+    if probe_steps <= 0:
+        raise ValueError("checkpoint probe final step must be after step 1320")
+    step_uptake_interval = standard["agent_uptake_interval_mol"] / probe_steps
     payload = {
         "schema": "wave_f2_successor_o2_excursion_diagnosis_v1",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -116,6 +121,8 @@ def main() -> int:
             "initial_concentration_max_mol_m3": max(e["initial_conc"] for e in events),
             "prescribed_substep_concentration_max_mol_m3": max(e["prescribed_substep_conc"] for e in events),
             "proportional_sink_created_mass_mol": created,
+            "probe_steps": probe_steps,
+            "agent_uptake_interval_over_probe_mol": standard["agent_uptake_interval_mol"],
             "approximate_agent_uptake_per_step_mol": step_uptake_interval,
             "created_mass_over_step_uptake": created / step_uptake_interval,
             "events": events,

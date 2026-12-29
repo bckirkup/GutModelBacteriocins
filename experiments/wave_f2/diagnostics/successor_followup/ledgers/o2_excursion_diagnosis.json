@@ -4,7 +4,8 @@
     "absolute_event_steps": [
       1326
     ],
-    "approximate_agent_uptake_per_step_mol": 1.744955768685258e-12,
+    "agent_uptake_interval_over_probe_mol": 6.097511993491515e-12,
+    "approximate_agent_uptake_per_step_mol": 1.0162519989152525e-13,
     "checkpoint_s3_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/19568a0d/followup_o2chk_exact_20261229T1455Z/d0_o2_successor_checkpointed/checkpoints/step_001320.h5",
     "checkpoint_sha256": "10754509d9914b58dba8a06271f123163faef877ddabd402c16de5db35da9bc8",
     "checkpoint_step": 1320,
@@ -12,7 +13,8 @@
     "concentration_mean_mol_m3": -0.00021451619683735218,
     "concentration_min_mol_m3": -0.0003234527438827513,
     "continuous_reference_step1380_n": 1441,
-    "created_mass_over_step_uptake": 2.3603526537411403e-09,
+    "correction_note": "Uptake normalization corrected after review: checkpoint resume restores pre-checkpoint cumulative uptake, so the ratio uses the 60-step post-checkpoint interval rather than cumulative uptake divided by 60.",
+    "created_mass_over_step_uptake": 4.052844160378994e-08,
     "event_axes": [
       "y"
     ],
@@ -1521,10 +1523,12 @@
     "instrumented_binary_sha256": "728e9c5f5e660eb3816ede6bdace14bc14b43882c57079d5b663c2aa9108cb04",
     "prescribed_substep_concentration_max_mol_m3": 0.09562909546273703,
     "probe_input_sha256": "f5863cb3e72e7c323de921bfc41bdb008fea171dec03886ab39c7c51990efc1d",
+    "probe_steps": 60,
     "proportional_sink_created_mass_mol": 4.11871097927716e-21,
     "restart_parity_exact_at_step1380": true,
     "seed": 20262001,
     "standard_resume": {
+      "agent_uptake_interval_mol": 6.097511993491515e-12,
       "agent_uptake_mol": 1.0469734612111548e-10,
       "boundary_mol": 1.879136160817778e-10,
       "delivery_infeasible": 0.0,
@@ -1957,6 +1961,7 @@
       ],
       "mean_oxygen": 0.036996176653539145,
       "negative_o2_excursions": 75,
+      "uptake_demand_interval_mol": 6.129969729810564e-12,
       "uptake_demand_mol": 1.052934540085211e-10
     },
     "standard_resume_step1380_n": 1441
