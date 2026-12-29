@@ -282,6 +282,15 @@ def test_validate_input_path_accepts_apostrophe_in_segment(tmp_path: Path) -> No
     assert validate_input_path(target) == target.resolve()
 
 
+def test_validate_input_path_accepts_unicode_and_hash_in_segment(tmp_path: Path) -> None:
+    artifact_dir = tmp_path / "Montréal Run #2"
+    artifact_dir.mkdir()
+    target = artifact_dir / "input.json"
+    target.write_text("{}", encoding="utf-8")
+
+    assert validate_input_path(target) == target.resolve()
+
+
 def test_validate_input_path_accepts_relative_and_hidden_segments(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
