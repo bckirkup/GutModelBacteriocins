@@ -816,10 +816,14 @@ def _evaluate_l1_stage(l1_rows: list[dict[str, Any]]) -> dict[str, Any]:
                     inv_a2_ok = False
                 else:
                     min_margin = min(min_margin, k_e - k_c)
-        slopes = [
-            abs(float((r.get("metrics") or {}).get("terminal_window_log_slope_per_h", math.inf)))
-            for r in rows
-        ]
+        # Rows without extracted metrics (collection errors, attribution refusals) already
+        # fail cells_pass through their row pass flag; they must not inject Infinity into
+        # the reporting aggregate because strict JSON parsers reject non-finite literals.
+        slopes = []
+        for r in rows:
+            slope = (r.get("metrics") or {}).get("terminal_window_log_slope_per_h")
+            if slope is not None and math.isfinite(float(slope)):
+                slopes.append(abs(float(slope)))
         pair_reports[pair_key] = {
             "c_site": pair_key[0],
             "theta_arrest": pair_key[1],
@@ -827,7 +831,7 @@ def _evaluate_l1_stage(l1_rows: list[dict[str, Any]]) -> dict[str, Any]:
             "cells_pass": cells_pass,
             "inv_a2_pass": inv_a2_ok,
             "pair_pass": bool(cells_pass and inv_a2_ok),
-            "max_abs_slope_per_h": max(slopes) if slopes else math.inf,
+            "max_abs_slope_per_h": max(slopes) if slopes else None,
             "min_inv_a2_margin_per_mm2": min_margin if math.isfinite(min_margin) else None,
         }
 
