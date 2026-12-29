@@ -39,14 +39,25 @@ echo "    binary sha256: ${BINARY_SHA256}"
 echo "    entry.sh sha256: ${ENTRY_SHA256}"
 
 echo "==> verifying baked git sha matches ${FULL_SHA}"
-BAKED_SHA="$(docker run --rm --entrypoint /opt/gutibm/gut_ibm "${BASE_LOCAL}" --version 2>/dev/null | grep -oE '[0-9a-f]{40}' | head -1 || true)"
-if [ -z "${BAKED_SHA}" ]; then
-  # fall back: run a trivial config and read stderr/log provenance if --version unsupported
-  echo "    (no --version output; relying on build-arg provenance)"
-else
-  echo "    baked sha: ${BAKED_SHA}"
-  [ "${BAKED_SHA}" = "${FULL_SHA}" ] || { echo "ERROR: baked sha mismatch"; exit 1; }
+# gut_ibm has no --version flag (argv[1] is always a config path), so the compile-time
+# embedded revision is extracted by scanning the binary for the exact requested SHA.
+# The binary is the same artifact whose sha256 was just pinned, so this binds the
+# requested revision to the published content hash; absence fails closed.
+BIN_EXTRACT="$(mktemp -d)/gut_ibm"
+docker run --rm --entrypoint /bin/sh "${BASE_LOCAL}" -c 'cat /opt/gutibm/gut_ibm' > "${BIN_EXTRACT}"
+if strings "${BIN_EXTRACT}" | grep -qF "${FULL_SHA}-dirty"; then
+  echo "ERROR: candidate binary embeds ${FULL_SHA}-dirty — built from an unclean tree;"
+  echo "       the receipt may never claim a clean revision for dirty content"
+  exit 1
 fi
+if strings "${BIN_EXTRACT}" | grep -qF "${FULL_SHA}"; then
+  echo "    baked sha confirmed embedded in binary: ${FULL_SHA}"
+else
+  echo "ERROR: requested git sha ${FULL_SHA} is not embedded in the candidate binary"
+  echo "       (the receipt may never claim a revision the binary does not carry)"
+  exit 1
+fi
+rm -f "${BIN_EXTRACT}"
 
 echo "==> building wrapper image (build fails closed on hash mismatch)"
 docker build \
