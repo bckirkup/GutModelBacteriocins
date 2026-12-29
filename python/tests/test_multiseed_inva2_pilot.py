@@ -1,0 +1,72 @@
+"""Unit tests for the multi-seed INV-A2 & high-supply CV diagnostic pilot."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+LOCAL_VERIF_DIR = REPO_ROOT / "experiments" / "wave_f2" / "local_verification"
+if str(LOCAL_VERIF_DIR) not in sys.path:
+    sys.path.insert(0, str(LOCAL_VERIF_DIR))
+
+import multiseed_inva2_pilot as pilot
+
+
+def test_build_pilot_arms_counts_and_reuse_hashes() -> None:
+    arms, reused = pilot.build_pilot_arms()
+    assert len(reused) == 69
+    matrix_arms = [a for a in arms if a.stage == "PILOT_INVA2_CV"]
+    snap_arms = [a for a in arms if a.stage == "PILOT_DIAG_SNAPSHOT"]
+    abl_arms = [a for a in arms if a.stage == "PILOT_DIAG_ABLATION"]
+    assert len(matrix_arms) + len(reused) == 240
+    assert len(snap_arms) == 8
+    assert len(abl_arms) == 12
+    assert len(arms) == 191
+
+    b1 = [a for a in arms if a.batch_id == "P1_INVA2_HEALTHY"]
+    b2 = [a for a in arms if a.batch_id == "P2_INVA2_INFLAMED_DIAG"]
+    assert len(b1) == 90
+    assert len(b2) == 101
+    assert len(b1) <= 150
+    assert len(b2) <= 150
+
+
+def test_ablation_configs_apply_expected_keys() -> None:
+    arms, _ = pilot.build_pilot_arms()
+    by_mode = {}
+    for a in arms:
+        if a.stage == "PILOT_DIAG_ABLATION":
+            by_mode.setdefault(a.metadata["ablation_mode"], []).append(a)
+    assert set(by_mode.keys()) == {"no_crypt_refuge", "exposed_carbon", "zslab_above_crypt"}
+    assert by_mode["no_crypt_refuge"][0].config["crypts_enabled"] is False
+    assert by_mode["exposed_carbon"][0].config["carbon_z_gradient"] is False
+    assert by_mode["exposed_carbon"][0].config["mucus_dualzone.lumen_top_carbon_robin"] is True
+    assert by_mode["zslab_above_crypt"][0].config["initial_population.placement"] == "z_slab"
+    assert by_mode["zslab_above_crypt"][0].config["initial_population.z_min"] == pytest.approx(12.0e-6)
+
+
+def test_generate_and_validate_manifest_roundtrip(tmp_path: Path) -> None:
+    manifest = pilot.generate_pilot_manifest(tmp_path)
+    assert manifest["total_arms"] == 191
+    res = pilot.validate_manifest_dir(tmp_path)
+    assert res["validated_arms"] == 191
+    assert res["reused_amended96_arms"] == 69
+
+
+def test_grade_multiseed_inva2_detects_inversion() -> None:
+    cell_seed_k = {}
+    for stratum in pilot.PILOT_STRATA:
+        for regime in pilot.PILOT_REGIMES:
+            for supply in pilot.PILOT_SUPPLIES:
+                base = 10000.0 if stratum == "Crypt" else 15000.0
+                if stratum == "ExposedDistal" and regime == "tissue_robin_inflamed_dtn" and supply == 0.5:
+                    base = 8000.0  # intentional inversion
+                cell_seed_k[(stratum, regime, supply)] = {
+                    s: base + i * 100.0 for i, s in enumerate(pilot.PILOT_SEEDS)
+                }
+    res = pilot.grade_multiseed_inva2(cell_seed_k)
+    assert res["inv_a2_total_count"] == 16
+    assert res["inv_a2_passed_count"] == 15
+    assert res["inv_a2_all_pass"] is False

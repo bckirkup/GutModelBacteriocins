@@ -1,0 +1,4246 @@
+{
+  "schema": "wave_f2_successor_amended_verification_v1",
+  "pilot_id": "wave_f2_multiseed_inva2_cv_diag_pilot_v1",
+  "generated_utc": "2026-12-29T17:16:08Z",
+  "selected_coefficients": {
+    "mucosal_adhesion.site_density_per_m3": 10000000000000.0,
+    "space_limited_growth.arrest_areal_fraction": 0.03
+  },
+  "pilot_spec": {
+    "strata": [
+      "Crypt",
+      "ExposedProximal",
+      "ExposedDistal"
+    ],
+    "regimes": [
+      "tissue_robin_healthy_dtn",
+      "tissue_robin_inflamed_dtn"
+    ],
+    "supplies": [
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "matched_seeds": [
+      20262001,
+      20262201,
+      20262202,
+      20262203,
+      20262204,
+      20262205,
+      20262206,
+      20262207,
+      20262208,
+      20262209
+    ],
+    "total_matrix_cell_seeds": 240,
+    "reused_amended96_arms": 69,
+    "new_matrix_arms": 171,
+    "diag_snapshot_arms": 8,
+    "diag_ablation_arms": 12,
+    "simulation_horizon_h": 96.0,
+    "evaluation_horizon_h": 92.0,
+    "terminal_window_h": [
+      86.0,
+      92.0
+    ]
+  },
+  "total_arms": 191,
+  "batch_counts": {
+    "P1_INVA2_HEALTHY": 90,
+    "P2_INVA2_INFLAMED_DIAG": 101
+  },
+  "aws_batch_ceiling_per_submission": 150,
+  "compute_profile": {
+    "architecture": "cpu_spot",
+    "vcpus_per_arm": 2,
+    "memory_mib_per_arm": 3500,
+    "timeout_s": 3600
+  },
+  "reused_amended96_arms": [
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "de64913d248faf5c93544663e1b0a2f29dc0e7a91c25d8fa03760cb41f60b740"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262201,
+      "config_sha256": "636e191d506840b8fbf59e152dd68f6d7dc49630bc3f21fa000f602371375c71"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262202,
+      "config_sha256": "6076a0d6072555dbad07255f4b21a6034276b32e9a3e3cd9322f8e05e7151dd5"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262203,
+      "config_sha256": "c540d38e2e830f9bfaef853305bbf25b42ed236d6b3749fde90f1fb1d3c206e6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262204,
+      "config_sha256": "8596e2cfc7a8bac1123843a207177f16f70782d19b38bca3659f5bf5e40c188e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262205,
+      "config_sha256": "4629bce3ec36bcc5ef339040421be24cbe35566bd78d3038aaaec5a52c6c6c5b"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262206,
+      "config_sha256": "75229953e669fe7e8a99d72c324b68b3c3751a41a59ab39e955b5b4b846d5bef"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262207,
+      "config_sha256": "a7703b1cc3cd165ac3dc97058c0513302fff5cfb90d33048d754635def0bf211"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262208,
+      "config_sha256": "92cde93408c349377cb455eb86d02e3a5d499811b3fb2c2ac89f485124264959"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262209,
+      "config_sha256": "fbe890ec50b315dae3840613e78a495df4bf530ccc9d3792afa43c22d32e0048"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "f0bead62ef937519314926c29dc3660380874d87146e4bfd6423b4eb91688add"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "53eda53529b44098de2b112649ed816d6e060019f61fd37ccd4bf20de3959c51"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "d48b3bb2f4fc5e9b7561cbf9eff529d61b25d6089938e7166e17b0663ee28a32"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "3757354f8f8019dc7a93180fc8c30bde8b3f2b2aafcc51214fd0ddef7639012e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262201",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262201,
+      "config_sha256": "ac0d8debc81107c035b21277393ad6679e64ac01cfb769972f0037e163099ddd"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262202",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262202,
+      "config_sha256": "5ebcf2778b67310902ec5d12df38a5a80d13e733391b1affb3e52fcede7e40fd"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262203",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262203,
+      "config_sha256": "3d6b3fea1d7dc095b222f2e19b141dd735cfae7eca6bddf46c94f0daa6120b2b"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262204",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262204,
+      "config_sha256": "b74248a146f14f32a33c08b666fd439342259b8d727bf0e6754ab130c03e822c"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262205",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262205,
+      "config_sha256": "2dab4ee76ab021923319d8d4c0dc5b4ded5c66da2b935d20818ac76c4ce81da3"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262206",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262206,
+      "config_sha256": "fbe61e5d0a2edd48de2f388e1757e00c75a8a647708d33d5c80ff85503567746"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262207",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262207,
+      "config_sha256": "38f8d4a191441015c1bab66415c8e41ca5d30662d633e1f375b4b4615c212005"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262208",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262208,
+      "config_sha256": "346d0beb71d72b3069d478a2e9a1aed8b4a97779c2300ada9b4be1edfa449b1b"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262209",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262209,
+      "config_sha256": "96b77eafa6a9bfe79f835d67723b0a7fd711d2bffb62dc9cd235fb71bb322a0d"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "82713677d5d0c4e75e92d798142ae9df15432ab4e94cea5e51bf065089160ccf"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "5545bf95b3cf319f4bdc0b20808589c6f82704f6a4c67b9115e659274ee09ce6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "stratum": "Crypt",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "92c879658652f147cb9bc2fc0e6a5585fdcc467b0ab2ba8bf351decc68854d33"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "a384291e4cedf553c3a1ddbdd8cd8012b2c126374eeed60f45a1b18b497b6018"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "ca11245963d5d9dd8a16c62658547096ddd6b8ff02262d644d714de7c4e1262a"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "fd8c245e821f0d6c83e97c7836bb6f3fa5b57e78e8cbe5cf3ad092cb250e7bb4"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "8bb1daa9d7a9d3cbeff1a401e6e4ae1f8b4b59bfba17653c8545e181a7d32cda"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "b968c43b769c5f68f9dbbc76f74b74b3785578621bb447d2b040e5765a37e7f6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "cb04db6e4d3e05cf782b199d4863a9e5b31d81fbec65d88ec4584711ebd99fd6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "1643c73f509381ac33c056ee32c95e86eecfcade63282b672258e62eed084554"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "stratum": "ExposedProximal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "2c4fa2aa133875aa1ed05091ae70ddcfefe8b39c1d7133869ec2d3a3f858065e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "1524e16a6eb76a84cf163efe55361d9294fba53f258d92dc07054b8892d7a2aa"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "93be53da78b1a0d1b87a6f75c37dec501ae8148cfac647bead9cdd16757070f4"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262201",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262201,
+      "config_sha256": "8bc6d06f49022f481a17e2734f95c0a73c164aca5abf64ec1c20a6ece236c8b2"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262202",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262202,
+      "config_sha256": "5410ca08a4d3a2a07b40a76d8dc421fd0f15edbf847702a2b9c68eafffc1090f"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262203",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262203,
+      "config_sha256": "638fa4e3c03cf1946d2317e087f4dd1d5b7980f0f8cb80e33fe846cf5c4d4dc4"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262204",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262204,
+      "config_sha256": "5477f98f4a3416eea08507aaa942ca551dde12cef07b8fa31acafdcc4ba31f00"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262205",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262205,
+      "config_sha256": "ad205e141ef86bf47fe236ba0dfb3c55eabbe1aef3750f34f6c8b6aebad03d09"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262206",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262206,
+      "config_sha256": "3fabc71e6e340ad499f96fd75297266facb6c11407d772ff930e732afd30faba"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262207",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262207,
+      "config_sha256": "795d4e057396600081abb2bf40ec7140cfb3310677d51bf28adc0ec4fdf8ee2e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262208",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262208,
+      "config_sha256": "6b6f3bdcaf2bfe16cb0fd0080d5ec1694503dd8e79e781fb7dcf7febc19f3361"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262209",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262209,
+      "config_sha256": "48b89fefa01f98b981a38d56d695d700126e2f280e6c21448a45996a2c0939fc"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "16171557ecb6d2e06a5a8458d675a514faf52ae790916e2a1f95c881fa0375a6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "0e3764c639a1614ff03f388ea3bfc5a76ae059160d8ee4ed371e34d1f65796e6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262001,
+      "config_sha256": "6e8aa56e2f93bc64e9cbd49b4bce2a8266a30eb963c1c6d8206cda16e4ac2664"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262201",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262201,
+      "config_sha256": "1e85626941db859689c63d3b2c65be49baca1ee537809e393b234bcd6928a9ed"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262202",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262202,
+      "config_sha256": "00e78fb9af2d7d09844107c574278dee297ddd05abdd1316ea6abed0c989d2a0"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262203",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262203,
+      "config_sha256": "94cc48f38750e34a6e5c4eb68b2e5d447bcdb5812470755b093bdf96fa9bd14a"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262204",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262204,
+      "config_sha256": "96386057ec0a8bd978d4a6e67485a57d9a9972c240349efe737671ac7368bb01"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262205",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262205,
+      "config_sha256": "1e5b66aa62a1289eb88c51867ab5feed57ac8305e41efcb33b4394f35e9ddffe"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262206",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262206,
+      "config_sha256": "d015c0db8c45b534d4c459c3477fae6fcdf52bb23f4d709edcddfc40f7168f4e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262207",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262207,
+      "config_sha256": "85cfebc5e6576c46207d300eb07083a12e229563f82d29044cf3783ea87f436e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262208",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262208,
+      "config_sha256": "38f0445278d36e06e466a53172e15d5bd479d621e442bbc344cf494041dc4614"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262209",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 0.5,
+      "seed": 20262209,
+      "config_sha256": "f9c1521d53efce488047b89716638362d5d39d95365ed3e3a20341a691130b8d"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262001,
+      "config_sha256": "fe2f5844d17c1f7e6f28869096f27fdf0962c7dbf985c4e1c61d0108b16eb4cd"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262201",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262201,
+      "config_sha256": "a594e2b0bc81cbf5d746d99baf8a5f1fdf8d3bc43c6251a56ec1b446b4186e03"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262202",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262202,
+      "config_sha256": "03008a2ab4ad112ac1f9616bcc72705159f6deef85e3500d54343335d36280ef"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262203",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262203,
+      "config_sha256": "58265e4a4e665d9a6dc554265816551dcb4caf027c4ca3c945816ce04fd50023"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262204",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262204,
+      "config_sha256": "202bb42041f8dfe19224e4766ad9942399fe63bf4dd5bc0cba68036e8f9f890c"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262205",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262205,
+      "config_sha256": "ee558e3085687d3fdd80aaa727f99663733cb3fec48d8dbd7f9aa8abf89833c6"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262206",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262206,
+      "config_sha256": "b7d5be6028260d2404c4e5a5f505988f75e42a1d2172cc48696e9520fb45bc8b"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262207",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262207,
+      "config_sha256": "630a6b5fa3461eb462e75c428a400f477c8894a8a314d586224280e96d75f488"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262208",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262208,
+      "config_sha256": "b3832b40126f4f4ab6d1e3fa2caea4c95bd6030df8fe41007996c4bc99f6e433"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262209",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 1.0,
+      "seed": 20262209,
+      "config_sha256": "40226f208ac4b3d06d710aa6391f51013c168d70a2a082d7a5d6bc920bbd9b58"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 2.0,
+      "seed": 20262001,
+      "config_sha256": "0c6b64624de5f9b58bcfd78ed388cb2ac40910bafc2914ab903b38fffb29b62e"
+    },
+    {
+      "amended96_arm_id": "A96_L2_primary_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "stratum": "ExposedDistal",
+      "regime": "tissue_robin_inflamed_dtn",
+      "supply_mult": 4.0,
+      "seed": 20262001,
+      "config_sha256": "1840a4ffcd601003e6b9b595f9e7a970cf40f3fc56f057bd599c3a54c4607fb5"
+    }
+  ],
+  "arms": [
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262201.json",
+      "config_sha256": "80b7531c6c7304152739d59af538f941ffc8d66d432d4b055c317c3e59835d28",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262202.json",
+      "config_sha256": "087d0bcd80ea5808b0b0980ac6f50e72b2be49b7e322443e6ed3dd6561c1b972",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262203.json",
+      "config_sha256": "cf199ee215a0d01a92223e87e89510210709c9c878512c0749fd25b3b05e19ac",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262204.json",
+      "config_sha256": "211ffc4defab77fa4658898e457db46a63330e1f859414e8f128a2fe0f7f3c46",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262205.json",
+      "config_sha256": "c6120ba8890783e202d2c50627a4cc8286517f7b5ae8a2ad2bf3ee8b5d894cb3",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262206.json",
+      "config_sha256": "c6ed3557d1b923906d59d5c8ac9873d18867d03da3db3bea870fb879e4616f14",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262207.json",
+      "config_sha256": "1dd8c215984fd23713a371a148ce5752d42a9bbee5168d1ee7f87f3bf9396981",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262208.json",
+      "config_sha256": "529d989adfffdaca7c161216bce222b166a509a0b11e26eee9ffc407b64d324a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262209.json",
+      "config_sha256": "389fb5389d289add1670f9d2c59e5385ca9701ca6cf3e61c6e8cc12a6e8907e9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262201.json",
+      "config_sha256": "9686f0fa02e457dcb0ded06b718f10068e3feff53bf75b9538aab6075c222c6e",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262202.json",
+      "config_sha256": "c44b0092d8e350a08956377dda87132c635bb079b66079306687447bfd964919",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262203.json",
+      "config_sha256": "a961b0cb90e0cb937e36d41f32187cb78762242e1199e8e5518f843e5711a32f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262204.json",
+      "config_sha256": "ce0b1abd7d3bdbdc57e5611f0af5ba47e29ebdde648893b2499b835ad4b9c346",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262205.json",
+      "config_sha256": "8e173797e1039ebb3c1c4ea632061f2cd8f35caa19b134f074f3c657825a1fc4",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262206.json",
+      "config_sha256": "60d1b0afa3c448f2d5b53a5ff81f908f8defbc871160d1aee06ec51f9f4c3309",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262207.json",
+      "config_sha256": "9b57123276d410a23e2ab399e9b2a7d04b68e05e58380ff13d267fa14974def8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262208.json",
+      "config_sha256": "f1eab87c0e89d1c070152d783b8b4fa27a44307f2c65c72a5e611bb59219df7a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262209.json",
+      "config_sha256": "dd1ad10797dd7d771044dcb97d261d4769e3b416a956337c60956061fdfec473",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "9c2b35595d6e83305c742d0a99a03e89e37ed4cb0c8bcd9d4159266fd3d3fcb6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "703e6520b24c6b98aaf30d5dddcaf72b7598ba27d5c1be7e584207eaabed97d0",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "aa433c40dc7d3b63c19a7a48561f061358b40e2c8e68e45c302dc9338d4bc160",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "1f2614aa170caa07cd26ab769b2f496e4a6a33889f816e325ce43a6cf3190bfe",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "04a31a680c431c595f6d4d3f374adeec242c1239063345093cc83a9dffcd2ed6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "772784145fd5477d0d1f9eb355b184d51b24b285b4ccca54302627b4b8127136",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "3aa4328d7b9dafa3134ba3dda6cd0dcea5fb393ec54c412681d0745d20345c0b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "f1229c4cb177aee108a0fa7d8357330357d5fb4266dd9f0e67b1e9bb58d56a81",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "3522265635ca2621e80d382cf2044667d5522ff4c3a8edc57bc0cfb2437ea820",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "config_sha256": "205f643439ad96dbf1d684536982295fc00bf5ff72e82b456b812debcae7b773",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "b23b16d710246c883f56e49220c167eb64ff650340410d7f71a491efac2d3dbc",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "config_sha256": "c176a2bc484e4a9d6cca3f7c4caf73fec9e426a4d3fccb0e6cb819217f711a15",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "config_sha256": "7dcf127e734c0e1af92e96bb3396efe62db9fbb79fc847282d35c9ed7c71e9f8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "config_sha256": "49e51d00c01e306e288a3c622dd20f82472c8f0fbc3ed975604ba55993fd5ddf",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "6d47824d1782183f59d4e707a629fbbc2e72bcf81be97afa880dbf0c1620cf3a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "38ad7831cf158ba140c2db5c80db87f9728fe64822a411cca273ec0071adaf15",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "54ab5c65ee86b9fe8cb8da74b27038550ebe060a4228c28cb00eac413ad99201",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "config_sha256": "5bd6cfa2a80562acd5a0d85b98948600ebb220459e8a3482847e991c73757522",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262201.json",
+      "config_sha256": "5aee9f805c2dc4765d7c53c2f98fefc73d5a5891044da5e1e25f938f7a9f166e",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262202.json",
+      "config_sha256": "0eeecad57b53c9a3db78bd72f62781605753e273ad0030a3102842c340baf2ae",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262203.json",
+      "config_sha256": "db4d69f2f6273da3f97eee947a18a51e682ec77aa3a9d971060ed4148b90e2e7",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262204.json",
+      "config_sha256": "4f69551a2a4a4e4ac3c9bb0b531014f786bf3cf85c5e36cd137e70215dad24d6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262205.json",
+      "config_sha256": "f3ba488be5e93dbf933191d1a52052dee6da0082d2f71906312d9d03873c3aa2",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262206.json",
+      "config_sha256": "ef2abc067f0479ad3ea96f4c516bc50d084d3cc51d1a68a5fbc490086838bff8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262207.json",
+      "config_sha256": "c8ac875e935dbea068c290c5e3cbd199e05910747a9b0c4a73e7e53331392c82",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262208.json",
+      "config_sha256": "a427b8bd8255fc604446cd5f35f0cf611f78670b7276dafd82fea08d1000e4d6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262209.json",
+      "config_sha256": "4b950fdd6a8297aa7b400afbd624c972163dbc974e1ed129faf32f2bea1186f1",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262201.json",
+      "config_sha256": "cc6ff083aa0daf14b3cf5d0efbe231b6a011488c8d401d47f045f67bb2b9c01c",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262202.json",
+      "config_sha256": "5e32a35f171470473025921514eb44600243e457cecfd1530863a4763b892bf5",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262203.json",
+      "config_sha256": "8183639b5e38eadbec87b0eb271e7079c5704ff79f2b3abc043a441b0f70980a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262204.json",
+      "config_sha256": "37f9ef8b6b6edbe9ace39257db51691db7d8ee5c9069e814f2f0d4323bb3d651",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262205.json",
+      "config_sha256": "5ed2096d5f3899e6d885a748cd913f362ced3655984b820b5da0c758280d4ae5",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262206.json",
+      "config_sha256": "b55e4935d4faaf2eaa662cec40e72bce76a118ffef202487ddc670387fbf1e60",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262207.json",
+      "config_sha256": "18e494e25b973cc1c7defbf55f746fcbae50b90f75df378fd50de721383006e8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262208.json",
+      "config_sha256": "1b8d90aa0f46d4ab9219cb5c75ed4b8497dbd2980c1b779acbfbc922c55370b4",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262209.json",
+      "config_sha256": "9c51a0c8b0f37bbf41f729b0a8376f09d8d71041fdc732b1a1955c2c5e1849ad",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "069caee9ed45089edf929f0d2330971fe99a8198c935df9054d8eba7304d9fca",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "050c16fd9d95298c1337b805a442ba073c23bcf7327694bd4581728443172c17",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "8a819a5038bf84848c2ed2dfa3017ccb40f7149e678a9c154f8d238d2f8bb3a7",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "2e0a4f1e4d10dbcb3e21c501cb77a0a5c397ddd1f5b2a272f1e08dd2c22e9db5",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "69274c2b90cc260abb6c7fc9d3775cd4df935543c6bbd479f8e0dd9ff7f6981f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "19d4fe3fe99a9da68e454e6e044d2fd37d41fb01dbb49a5141be26484d357970",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "b9b3381b82170945fd4d43e50792abff72358efeb12fab8cf90431b9ca82d3f5",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "16e2ee4de80b82867a96be4b1296978733ec8773302d8f6352b86cb9dd80fb2b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "11b158d11aa18b58319335dc8cfa16e057edb694935e4f727e24a052893c5608",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "config_sha256": "e77fcdf3927e15547a9e43240a352590e694167e5145f775ef625b3dfb7662e7",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "8b5f2f973e3b7442b5b11ef26165971cc89a35a3f08cfdc214a382ba922e6f31",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "config_sha256": "aaebe1e42c4193b10ae95b3ba6dcd90edbd64c93ce48083e36f63fe289f582bc",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "config_sha256": "8aeed911b75a29e928e1d41527222b564b73cd040095e2e88c55b359ad8f3a5d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "config_sha256": "33c23eb4e15567a0dcf07376d8a25392758a17abb9db4e3d2c76ab7a17473c8c",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "9deb28c4c1c0a7cd575d3147ddfe7a95f4f16f4d4e171361dca9c486b9167b0d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "b14da21a2c31acb5b32c044a2c03e062d4403a78bf7d65d1a3688d4e79887a0d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "e2b22486eb947ad082abfdc96e09b7c0696d80c04f336c354c6c617ab3b74fe6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "config_sha256": "4426ed031eeb5c475353ff0a66f5de641de8ceaa963bc54a6e073aa579875af9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262201.json",
+      "config_sha256": "079b798c8db6d0f24d0cee958fcdd9cdc27f03e7074da02b0a3b96fa66494366",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262202.json",
+      "config_sha256": "923c502209f7557da9a790373ca92173962b09306f8eec0f26505cc7a88242a2",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262203.json",
+      "config_sha256": "fdcac9ba77cc80614705e8c52d1c9b5b74f8e52a24868f1f6c9523716fc47529",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262204.json",
+      "config_sha256": "142dfde78bc25e07c89ad5c6b3b6e24495e88d21eed473220690c0a62959ddf8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262205.json",
+      "config_sha256": "8fdc331c9337ed7210082851d8106f7e3118d9873cf63d5eea03d3dc3d8d401f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262206.json",
+      "config_sha256": "4e648545118488c629d6b69189bc1a693ca53a56fa317741fbe0073adf9dcbd4",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262207.json",
+      "config_sha256": "6a345931269f98e3f6321642dadc63fa7d1795225c0d914ae39f47608c2331e2",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262208.json",
+      "config_sha256": "1f47c55716e65834c196e874a38380141686959410d95e12e36e05f20fd8f50c",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262209.json",
+      "config_sha256": "efee2631355cc27b146da67ae92662e753ef8504dff597257a6a8014de00ee3d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "6d5bbd0bce6c7f436f1dfa4967b8bdc9cb57e5bb6ce624b3b47756f21d6f4804",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "7b79ba6aa5037c52d5f09be1027d89b75e477b27fbf30860bf3475a6c909178f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "e609e9e5a0acdd20bbc13b34a162eb2cf042ebf436af90dfb27d2557cce6d34b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "2efb7a13cb5ee2e48746c2c41425a89e42080ca570956be7758ae112e105766d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "12b6e099ffdbb937415d977b673902277944de25bfd9974b92b3fda20e8356f4",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "662d3f72e71a5d5bf421cfb14dff001af5b072a468d719b4c9dddefcf5d51e16",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "a4cb7d0a6930aebeeb1587575cf79ee967ea90f436292a88b590595844a915ce",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "7831819aecaa3ee2bcabd580e9c923bb382189dd7520787e3276485f9786f93c",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P1_INVA2_HEALTHY",
+      "kind": "layer1",
+      "relative_config_path": "configs/p1_inva2_healthy/P_INVA2_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "1ce5907e00f79ff5006c9934418ca62e6899a5325f623403739ca13356b83d49",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262201.json",
+      "config_sha256": "f27e1349bb6b2c44239b77c9a096018830df3bb06c8d41a3bdf04e8758bc3590",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262202.json",
+      "config_sha256": "fbc94885d1692561760af34bdb78961ebc14ce9b4ac4a3a09e4c7d11084aa39f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262203.json",
+      "config_sha256": "776ff2e017ac50eb762e48f1c0cd191535553ede972dbdf6d3ed35a24dcd6db8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262204.json",
+      "config_sha256": "fd01ac4cf51901e1180ba426504f79f30894b192c435aebbbf16d376dcd8288b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262205.json",
+      "config_sha256": "061b2b525637b5604ffa00f84016113d63374251e181b9148940dcfa663659d4",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262206.json",
+      "config_sha256": "b3320ae969f466e68b579c8db8989470114b38a7de1a8ce4fae6cbd2100549db",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262207.json",
+      "config_sha256": "8b23edbaf4a4a58215c5e7383f594e169878f975a95ad103b608f968a0a2101e",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262208.json",
+      "config_sha256": "b9c6263ab67b8601427ab597cf271f6dd96d5f9cb6b6456531c7f5f3acfc96d8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262209.json",
+      "config_sha256": "bb80604af8bd3d3580bdbac9e1f2a27a043dae5be5ba25f3ac5c3ef0d9dcbeff",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262201.json",
+      "config_sha256": "9ee8d9cf5f101bbfc51c9268e72d67c4172f8acb75920dfbb051c295a6f58349",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262202.json",
+      "config_sha256": "f6222f9f3c43d0d6c82a49572613e7cef339bf79d417684856ae96115a4fb6ff",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262203.json",
+      "config_sha256": "1a22a4dfc7ea373ded802025505be0c825c9bbda8540c7183c19d32260ba67c3",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262204.json",
+      "config_sha256": "56add86d4db2cc0cd1c0dc5f851c392ad0f6f70c04893f757620d8c05b8e507b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262205.json",
+      "config_sha256": "a540ad3771c522b11b71f839989a37742cb669913f2c2dd412f73d630fb5724a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262206.json",
+      "config_sha256": "c5d283f689784fe288a19b5987a49a1f23e8af9f224f86fdce44620f242e0fee",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262207.json",
+      "config_sha256": "683911f0c41a79b21c42cdf2230c565bc45393566ee114b16e65e35cc4c7d583",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262208.json",
+      "config_sha256": "191070cac07e5de2223c0dc8a5ad1739aadd85889a510e6adae7f20349a512ef",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262209.json",
+      "config_sha256": "2e53a8772c90efe2b21ec87ebf8419821d700d87a80ad87336956a7573aa8d4a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262201.json",
+      "config_sha256": "a625c7e72c536090c0833aa14ecc12283d6abb8e9b441ea86ca6a463d651fc7b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262202.json",
+      "config_sha256": "488a83963a5f230c2ae65741f4b8ef1b1b7380736e0ca34f92a238d084c95f73",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262203.json",
+      "config_sha256": "d3c88c3e4c8f2396754a0b43e52be725dea7ab1c55f2371a5ec6458942ea9a7b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262204.json",
+      "config_sha256": "c54ce04e4a9a5100ae9a4dd4131ded94b2d924ec3afc33c8bef4043f139f01b8",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262205.json",
+      "config_sha256": "97bf6075e9949767bba8c9b5df7c7c38bfcb2450961542da534962f61a014106",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262206.json",
+      "config_sha256": "1f10057ae87c0bdc3a19e7136e5b99fa921387c4c2bcfc6482b02220a732b517",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262207.json",
+      "config_sha256": "f89a45a5e40019145744089febeb2ebfbeb04da5aaf307c2a660b19bd9830867",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262208.json",
+      "config_sha256": "18d5fa9438be2a29bf13c2338c3a7599552a0e7144b8f553e6ba6bc4f1582a61",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262209.json",
+      "config_sha256": "95b37ef369bc7dbd91a8dd4a6acd4ee035eef008d6be6a21cab45862005b5c26",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262201.json",
+      "config_sha256": "6e5f07b6e18bd8224f5faeb8a91cb137bd123b02ffe2d46366b9645096fea237",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262202.json",
+      "config_sha256": "2586aef4d14391bc950b91136b9ebf0e4bcc5f8b767b6a59ff458a120a0877c9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262203.json",
+      "config_sha256": "46375b31103a32e106032a4a14ec9231e25d9d808887a495963667d6721e242d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262204.json",
+      "config_sha256": "ece88d81767e084a2bf39d36d5e591ce1d639b01b28ba4749bad2bde7f0e752a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262205.json",
+      "config_sha256": "106321dc51c98983570cc2c8cc0f2d478e37eccb2742f968973dc7e11c8412ea",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262206.json",
+      "config_sha256": "d91e71fa5d498263d13948b17208206227dea24a711f084b378e63fda81e49b5",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262207.json",
+      "config_sha256": "c31aec805a34ea6272f2a1f630f8c006062e24e4292f814fb7434e97f2430bbe",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262208.json",
+      "config_sha256": "d77780c122b2e3c1f11be11f63eb1843996052e7ef8c4818c39584c907540240",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262209.json",
+      "config_sha256": "535cb7c2ccd8c38a6054f2bb8b8217d469c86dce08299591fc673d8a584d36ad",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262201.json",
+      "config_sha256": "6b8be5fcc3f4fb267cfc04324de2584696d8e8a3a45736d0406bc714404b77de",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262202.json",
+      "config_sha256": "2d75f3ca19890fa8132810c7847af9995d01593606719f5f474a6dab0611a4e3",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262203.json",
+      "config_sha256": "08abb4215a60293c2c8e30c6a0fce35cb2dc83d4614bd3739dfd891b71e5ea23",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262204.json",
+      "config_sha256": "78a5dddce9f87df1b11532f70314f572c732c77c8f01af36cb766c47f82c76ae",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262205.json",
+      "config_sha256": "aebc46cba722ac35c055e41861b81779c2e6b3e192b4512ee64c02e2a3d23395",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262206.json",
+      "config_sha256": "336215268b3b9f33b2d7b7b78dcfea0b0958580805e66ccc9fa1fec9a179a5e9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262207.json",
+      "config_sha256": "8abbd76f79b777bd913a5cb2201a7947164b7e670f2b778dedfb19e258d0be02",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262208.json",
+      "config_sha256": "9813d7b9ea2c8d4adb037afe206fbd17f3f77d680ba0cdf00c85edface3a0527",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262209.json",
+      "config_sha256": "698e612111f87c1d37d53ad21ff9b1fb6a3f13fd74c319193930a84cd60d3965",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 1.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262201.json",
+      "config_sha256": "44cf0d96ed008d139d172681aff6e43aa22a822c76bec8ec0462671324126fe9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262202.json",
+      "config_sha256": "10ab6cc68b330a8f2a111d888cd0697b1e57d9bd3cdceaec138cdaa8543f1884",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262203.json",
+      "config_sha256": "5e67fd5ba6aea8384c53a36f5b9e7fe2f5d46733a82418346593a527fcb77d0b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262204.json",
+      "config_sha256": "8819e7a31254d9e02f0d8f25fb6431b37c3d676020c8c711117aa861e2ba8723",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262205.json",
+      "config_sha256": "b699c50b55b77f4dc21093ed835511782b3d58866a874bc44cf3d23d08c5dd70",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262206.json",
+      "config_sha256": "8f2b67bba98f2ea48ed3b88145fbd57e5983e481dd207d4bdd10a72e1c02c64b",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262207.json",
+      "config_sha256": "7bb397a5365192d17e8492a75003dd5f5bca238087ba0635566bb3dc6b43ddc6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262208.json",
+      "config_sha256": "575efe2efc197995560b8c731d559ee106743e8e7e6826131cb63020ecef888e",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262209.json",
+      "config_sha256": "6e4720c55c79962494ffcf2fa731ae2fcd0bf4e83149b39fa75c70e0dba2353a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201.json",
+      "config_sha256": "e890f86f0cecb03c61515bc2d9df788331c8f480d021cde0c23ea3e45f515f40",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202.json",
+      "config_sha256": "3ac8a89a92181fb8d4054a92357789deab10868edb459723376b291e675f0d1f",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203.json",
+      "config_sha256": "19095eae8defa8ad88062f71c9d7d7f7f5bf575db46b45a40aacc291ca69c237",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204.json",
+      "config_sha256": "27771c0feb282fff55ab678f9c3b63b680fd367c516ef8be1aa6ea4bf8448765",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262205.json",
+      "config_sha256": "e0a1792df6df1287067fb399a716561f6e7ea413f0eb4f3dd8712d8e9b212205",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262206.json",
+      "config_sha256": "9eae8ecf24a603b869952db999634842b66ce416b1836aca2868cb8e3c31c000",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262207.json",
+      "config_sha256": "7d66c01a2889abe9a73988b67497e817bad8e86ea1f7f99732988b57fce52518",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262208.json",
+      "config_sha256": "c99667dfbf1da2ea22877943cc854ada05b21897e43e1bb9b1e3354d93c6aa3a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262209.json",
+      "config_sha256": "9ba5700fcd01ca593a3ec4efce0aad4030538827742b7d349b0e71c5d179f22c",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedProximal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262201.json",
+      "config_sha256": "a17139ff32022370f3e32f41ce45ae7189becd157dc6a8cd68286c5666362a31",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262202.json",
+      "config_sha256": "40b049edba7fbe59d8388c0fdbf49676ebd2bad771d8af4acea5b70b67e2100e",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262203.json",
+      "config_sha256": "f67a4cab8744f977b175449fca88652044b57f6d456eb144e41f36a48ff259fe",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262204.json",
+      "config_sha256": "ce63facc6ce31d1060461af8ef846349cdc6a2d9dfa4043e13955a8fe6e77cf9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262205.json",
+      "config_sha256": "3eb442ce77f9fd1e1ec0d7bdc164a7f71b414c6549313111e70ddefbb4dfbaec",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262206.json",
+      "config_sha256": "08d30d8f27f30715cb77230c060a84d70082fc2b0b6dfcaae184f42bb57ef7fe",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262207.json",
+      "config_sha256": "0453ba1cb0de4b6efa6ec9d141481d295d4e76bbfc42bbccedfe13d764e12e9a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262208.json",
+      "config_sha256": "33b821cc338f19b010db5c97af75f3c1dd35b9857595070797c79881806734de",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262209.json",
+      "config_sha256": "3474209803a7133b22d979a1593768b7a59e023df30c4b7b0dfd8130e1d97cc6",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 2.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262201",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262201.json",
+      "config_sha256": "a2e7f1e1d13a55098cc118cb8e36137094705bf2128443c60f78228175eba2dd",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262202",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262202.json",
+      "config_sha256": "672af295c909d20028dc294a8eb9e8ceb78af4a74e33143621980c4f75066700",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262203",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262203.json",
+      "config_sha256": "788b57c45469f1c50f495cc61f51d515f5493d86f06e293fc70cbaa33033173d",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262204",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262204.json",
+      "config_sha256": "af098104221d028b41050a3f938cd415673b413af3c0358f75c34d78353030e9",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262205",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262205.json",
+      "config_sha256": "caad9435453020c3bcb1d2749a24f305abfabb47fc0cca8f0811aefcfe86a51a",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262206",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262206.json",
+      "config_sha256": "faca42706b71c7285282d6ca2291941380068e41572bea5ac6031889ce2352ac",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262207",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262207.json",
+      "config_sha256": "ac97e617f7bfee24bd6955249e7ddb242546c32a6b32cf7d2306b66b476a82db",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262208",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262208.json",
+      "config_sha256": "9f7d8f8dca007c254d89ad34f2f7123f0e70531acef9b59650364e0a3ded7950",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262209",
+      "stage": "PILOT_INVA2_CV",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_INVA2_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262209.json",
+      "config_sha256": "7aa14f52f4c44ebd137e2d4869ba352445af001f3823d1549f20f3ad34f71ebd",
+      "metadata": {
+        "subset": "multiseed_inva2_cv",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_low_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_low_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "bddece552be6b2dff17c1f1c1ad545ccb28c083ecce23d99b094f7733c1507a6",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_low",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_low_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_low_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "config_sha256": "1915c42ffdb3361aec25040e6b888a8fe1c1e812c044a3bd107d18abdf56dc26",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_low",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_mid_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_mid_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "4acb3ec0f332100327b2a57bdf149d7835ba44ed06c3a6055f86cf963729fe1c",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_mid",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_high_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_high_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "425f6c96bbcf595079da37962124f153f1a7d8cd42350fda5ca276a151b3f841",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_high",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_high_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_high_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "907ec54d0c983e36cfa7eea709d6316bbb850bd181759cdcd1088e52c8c38406",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_high",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_crypt_inflamed_high_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262207",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_crypt_inflamed_high_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262207.json",
+      "config_sha256": "fed35ad47126640967ab6173815083131c26cd8c4942cfe43d79e76ee16539de",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "crypt_inflamed_high",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_expd_inflamed_low_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262202",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_expd_inflamed_low_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262202.json",
+      "config_sha256": "ddf2bf20a139cd8bc6d023fc572ce157db536e6e44055ea7afb5b06304f585f8",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "expd_inflamed_low",
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_SNAP_expd_inflamed_high_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262208",
+      "stage": "PILOT_DIAG_SNAPSHOT",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_SNAP_expd_inflamed_high_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262208.json",
+      "config_sha256": "c5e43516613440458085a95b613f0a02eb08a9c3d367c8b04af2d2c3b241c310",
+      "metadata": {
+        "subset": "diag_agent_snapshot",
+        "role": "expd_inflamed_high",
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_inflamed_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "agent_snapshot_interval_steps": 360,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262202",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262202.json",
+      "config_sha256": "60d954f3ba7d606b426c437f79c49486be02091de35f32b74ff634202891c968",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "no_crypt_refuge",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262001",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262001.json",
+      "config_sha256": "b62fab85064389a3600841014efff65970565184d47798f69e97c8dedc76a706",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "no_crypt_refuge",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262207",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262207.json",
+      "config_sha256": "5ed1cc2c6ecd55fd1c057f5fc88eb9e58cb022b2371b2fbdc5878264502f6951",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "no_crypt_refuge",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262208",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_no_crypt_refuge_Crypt_healthy_s0p5_seed20262208.json",
+      "config_sha256": "4986f321ab20e3fa00206c0ca1fc85c3a7e05fe9b4dc5cd89561d4c54c83b15e",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "no_crypt_refuge",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262202",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262202.json",
+      "config_sha256": "f4127193dab7f6032f8b8cc9d1c1681d7f61b5210082a89998f7696be3dfbf68",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "exposed_carbon",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262001",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262001.json",
+      "config_sha256": "104bab15d63077f3e244eb8572c0541b33dc249a7c53a6016b198e674aed28fd",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "exposed_carbon",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262207",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262207.json",
+      "config_sha256": "8826aadfdbdab83651cde2a910fb2c05621f91ecad9df7f85aaa51c5567f6764",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "exposed_carbon",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262208",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_exposed_carbon_Crypt_healthy_s0p5_seed20262208.json",
+      "config_sha256": "9a5a4fd1d01ad532a3526c59f0b3e14e50a8b091f0960c15360b74e4decf936e",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "exposed_carbon",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262202",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262202.json",
+      "config_sha256": "fdd7e9bae73737898261c4a1231e9a802500d64ec73ceabe813be539a9ba3ca7",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "zslab_above_crypt",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262001",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262001.json",
+      "config_sha256": "6381a54c78eda50d72d7d22ac24f5891e23c7af8260d0fb50fb3bfeef0394468",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "zslab_above_crypt",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262207",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262207.json",
+      "config_sha256": "76118a9274747486ad0c4693b43f4bc3451a729095cec0dcdc061fe8670da735",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "zslab_above_crypt",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262208",
+      "stage": "PILOT_DIAG_ABLATION",
+      "batch_id": "P2_INVA2_INFLAMED_DIAG",
+      "kind": "layer1",
+      "relative_config_path": "configs/p2_inva2_inflamed_diag/P_DIAG_ABL_zslab_above_crypt_Crypt_healthy_s0p5_seed20262208.json",
+      "config_sha256": "1d0146cb45bf6e22e57db4e0ba4346bf1a822203154b13ea19dbdc0fd0715471",
+      "metadata": {
+        "subset": "diag_ablation",
+        "ablation_mode": "zslab_above_crypt",
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "agent_snapshot_interval_steps": 720,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    }
+  ]
+}
