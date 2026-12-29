@@ -366,7 +366,7 @@ This subsection is the operative pre-registration for the fresh confirmation cam
 - oxygen `reaction_clip` is strict-zero within floating-point serialization (`strict_zero_clip_violation == false`);
 - the unchanged all-species mass-closure guard `max_clip_to_flux_ratio <= 1e-4` passes.
 
-Internal negative-delivery counts, retry counts, reduction factors, and rationing factors continue to be logged as diagnostics. They explain solver stress but are not independently hard-failing when the end-of-step state and closure contract pass.
+Internal negative-delivery counts, retry counts, reduction factors, and rationing factors continue to be logged as diagnostics. They explain solver stress but are not independently hard-failing when the end-of-step state and closure contract pass. In the zero-oxygen anoxic controls, oxygen is absent from the chemical species table by design; the oxygen-specific positivity/delivery clauses are vacuous there, while the all-species strict-zero clip and mass-closure clauses remain hard. If oxygen is present in the species table, these clauses apply regardless of regime label.
 
 **L2 breadth and replicate tier.** The confirmation covers all `3 × 4 × 5 = 60` primary breadth cells plus the four held-out midpoints. The static replicate tier is pre-registered from PR #648 fixed-seed evidence, not selected after inspecting confirmation output:
 

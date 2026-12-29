@@ -1678,6 +1678,23 @@ def test_amended_o2_gate_ignores_internal_events_but_enforces_closure() -> None:
     assert gate["pass"] is False
     assert "strict_zero_reaction_clip" in gate["failure_reasons"]
 
+    nan_count = dict(metrics, o2_delivery_infeasible_cumulative=float("nan"))
+    gate = amended.evaluate_amended_layer1_arm(nan_count, include_slope=True)
+    assert gate["pass"] is False
+    assert "o2_delivery_infeasible" in gate["failure_reasons"]
+
+    oxygen_free = dict(
+        metrics,
+        oxygen_species_present=False,
+        o2_delivery_infeasible_cumulative=None,
+        oxygen_grid_present=False,
+        terminal_o2_negative_cells=None,
+    )
+    gate = amended.evaluate_amended_layer1_arm(
+        oxygen_free, include_slope=True, require_oxygen=False
+    )
+    assert gate["pass"] is True
+
 
 def test_amended_ensemble_slope_and_paired_inv_a2_statistics() -> None:
     amended = _import_amended_successor()

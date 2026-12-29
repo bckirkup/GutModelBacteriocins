@@ -457,8 +457,14 @@ def main(argv: list[str] | None = None) -> int:
                 metrics = amended.extract_amended_hdf5_metrics(h5_path)
                 tier = str((row.get("metadata") or {}).get("evaluation_tier", "fixed_seed"))
                 row["metrics"] = metrics
+                metadata = row.get("metadata") or {}
+                require_oxygen = bool(
+                    metadata.get("regime") != "anoxic" or metrics.get("oxygen_species_present")
+                )
                 row["gate"] = amended.evaluate_amended_layer1_arm(
-                    metrics, include_slope=(tier == "fixed_seed")
+                    metrics,
+                    include_slope=(tier == "fixed_seed"),
+                    require_oxygen=require_oxygen,
                 )
             else:
                 metrics = succ.extract_successor_hdf5_metrics(h5_path)

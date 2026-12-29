@@ -131,7 +131,7 @@ This section pre-registers the fresh confirmation campaign approved on 2026-12-2
 ### 5.2 Amended gate semantics
 
 1. **Horizon:** demographic arms simulate 96 h. Equilibrium stationarity uses the 86–92 h terminal window (the 92 h evaluation horizon). Completion through 96 h is mandatory; 90–96 h regression is non-gating robustness evidence.
-2. **O₂ closure:** hard gates are final post-step oxygen-grid positivity, `delivery_infeasible == 0`, strict-zero `reaction_clip`, and unchanged all-species `max_clip_to_flux_ratio <= 1e-4`. Internal `negative_o2_excursions`, retry, reduction, and rationing metrics remain diagnostics, not independent hard gates.
+2. **O₂ closure:** hard gates are final post-step oxygen-grid positivity, `delivery_infeasible == 0`, strict-zero `reaction_clip`, and unchanged all-species `max_clip_to_flux_ratio <= 1e-4`. Internal `negative_o2_excursions`, retry, reduction, and rationing metrics remain diagnostics, not independent hard gates. Oxygen is absent from the species table in the zero-oxygen anoxic controls, so the oxygen-specific positivity/delivery clauses are vacuous there; all-species clip/closure gates remain hard, and the oxygen-specific clauses apply whenever oxygen is present in the species table.
 3. **Fixed-seed stationarity:** `|log-linear regression slope| <= 0.05 h⁻¹` over 86–92 h.
 4. **Replicate-tier stationarity:** for a cell with `>= 10` matched seeds, the ensemble mean per-seed regression slope must have a Student-t 95% CI entirely inside `[-0.05, +0.05] h⁻¹`; all per-arm hard gates still apply.
 5. **Paired stochastic INV-A2:** pass on the paired mean `K_micro` margin (`ExposedDistal - Crypt`) whose lower 95% CI bound is positive, while reporting per-seed pass rates and realization-level inversions.

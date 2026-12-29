@@ -418,18 +418,20 @@ def _summary_population_series(summary: h5py.Group) -> tuple[np.ndarray, np.ndar
     return np.asarray(times, dtype=float), np.asarray(populations, dtype=float), washout, mus, o2_rationing_min
 
 
-def _oxygen_delivery_metrics(flux: h5py.Group | None, o2_rationing_min: float) -> dict[str, float | None]:
-    delivery: dict[str, float | None] = {
+def _oxygen_delivery_metrics(flux: h5py.Group | None, o2_rationing_min: float) -> dict[str, float | bool | None]:
+    delivery: dict[str, float | bool | None] = {
         "o2_delivery_infeasible_cumulative": None,
         "o2_delivery_retry_events_cumulative": None,
         "o2_delivery_reduction_cumulative": None,
         "o2_min_rationing_factor_interval": o2_rationing_min,
+        "oxygen_species_present": False,
     }
     if flux is None or "species_names" not in flux:
         return delivery
     idx = _species_index(flux["species_names"][()], "oxygen")
     if idx is None:
         return delivery
+    delivery["oxygen_species_present"] = True
     for key, out_key in (
         ("delivery_infeasible_cumulative", "o2_delivery_infeasible_cumulative"),
         ("delivery_retry_events_cumulative", "o2_delivery_retry_events_cumulative"),
@@ -554,7 +556,11 @@ def _packing_invalid(metrics: dict[str, Any]) -> bool:
 
 def _delivery_infeasible(metrics: dict[str, Any]) -> bool:
     value = metrics.get("o2_delivery_infeasible_cumulative")
-    return value is None or abs(float(value)) > 0.0
+    return (
+        value is None
+        or not math.isfinite(float(value))
+        or abs(float(value)) > 0.0
+    )
 
 
 def _terminal_o2_invalid(metrics: dict[str, Any]) -> bool:
@@ -573,7 +579,9 @@ def _slope_invalid(metrics: dict[str, Any]) -> bool:
     )
 
 
-def evaluate_amended_layer1_arm(metrics: dict[str, Any], *, include_slope: bool) -> dict[str, Any]:
+def evaluate_amended_layer1_arm(
+    metrics: dict[str, Any], *, include_slope: bool, require_oxygen: bool = True
+) -> dict[str, Any]:
     """Evaluate per-arm hard gates; slope is included only for fixed-seed cells."""
     missing_o2_grid = not metrics.get("oxygen_grid_present")
     checks = [
@@ -584,9 +592,9 @@ def evaluate_amended_layer1_arm(metrics: dict[str, Any], *, include_slope: bool)
         ("invalid_growth_or_shedding_statistics", not metrics.get("finite_nonnegative_rates")),
         ("nonzero_immigration", int(metrics.get("cumulative_immigrations", 1)) != 0),
         ("population_stop", int(metrics.get("halt_reason_code", 1)) != 0),
-        ("o2_delivery_infeasible", _delivery_infeasible(metrics)),
-        ("missing_terminal_o2_grid", missing_o2_grid),
-        ("terminal_o2_not_positive", not missing_o2_grid and _terminal_o2_invalid(metrics)),
+        ("o2_delivery_infeasible", require_oxygen and _delivery_infeasible(metrics)),
+        ("missing_terminal_o2_grid", require_oxygen and missing_o2_grid),
+        ("terminal_o2_not_positive", require_oxygen and not missing_o2_grid and _terminal_o2_invalid(metrics)),
         ("strict_zero_reaction_clip", bool(metrics.get("strict_zero_clip_violation"))),
         ("clip_flux_above_1e_4", float(metrics.get("max_clip_to_flux_ratio", 1.0)) > 1.0e-4),
     ]
