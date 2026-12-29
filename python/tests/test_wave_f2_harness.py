@@ -1330,6 +1330,29 @@ def test_successor_physics_schema_pairing_and_f2c_dead_keys() -> None:
         validate_f2c_pure_tabulated_config(f2c_dead, context="f2c_dead")
 
 
+def test_legacy_l1_l3_mechanisms_replace_successor_pair() -> None:
+    local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
+    if local_ver_dir not in sys.path:
+        sys.path.insert(0, local_ver_dir)
+
+    import run_l1_l3_verification as l1l3
+
+    cfg = l1l3.apply_mechanisms(
+        l1l3.base_config("Crypt", "tissue_robin_healthy_dtn", 1.0, 20262001),
+        u_ret=3.0e-8,
+        phi_arrest=0.25,
+    )
+    assert cfg["mucosal_retention.enabled"] is True
+    assert cfg["space_limited_growth.arrest_volume_fraction"] == pytest.approx(0.25)
+    assert not any(
+        key == "mucosal_adhesion" or key.startswith("mucosal_adhesion.")
+        for key in cfg
+    )
+    assert "space_limited_growth.mode" not in cfg
+    assert "space_limited_growth.arrest_areal_fraction" not in cfg
+    assert "space_limited_growth.slab_height_m" not in cfg
+
+
 def test_successor_248_arm_verification_manifest_and_l0_config(tmp_path: Path) -> None:
     local_ver_dir = str(EXPERIMENTS_DIR / "wave_f2" / "local_verification")
     if local_ver_dir not in sys.path:
