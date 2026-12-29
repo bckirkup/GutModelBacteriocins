@@ -1,0 +1,12 @@
+{
+  "families": {
+    "tail72": {
+      "X3_TAIL72_L2_CRYPT": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_tail72_X3_TAIL72_L2_CRYPT.json",
+      "X4_TAIL72_L3": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_tail72_X4_TAIL72_L3.json"
+    }
+  },
+  "arm_counts": {
+    "tail72": 70
+  },
+  "horizon_hours": 72.0
+}

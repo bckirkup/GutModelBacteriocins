@@ -1,0 +1,104 @@
+diff --git a/src/fields/chemical_field.cpp b/src/fields/chemical_field.cpp
+index ae01d5dc..34d25698 100644
+--- a/src/fields/chemical_field.cpp
++++ b/src/fields/chemical_field.cpp
+@@ -323,6 +323,31 @@ void record_negative_delivery_excursion(
+   flux->add_negative_delivery_excursion(spec, 1.0, created_mass);
+ }
+ 
++void debug_negative_delivery_event(
++    const Domain& domain, Int spec, Int cell, std::string_view axis,
++    Real initial_concentration, Real concentration, Real sink_amount,
++    Real prescribed_concentration, Real cell_volume) {
++  if (!nutrient_debug_enabled() || concentration >= 0.0 || sink_amount <= 0.0
++      || domain.rank() != 0) {
++    return;
++  }
++  const Int ix = cell % domain.nx();
++  const Int iy = (cell / domain.nx()) % domain.ny();
++  const Int iz = cell / (domain.nx() * domain.ny());
++  std::cerr << "NEGATIVE_DELIVERY_EVENT step=" << nutrient_debug_step_counter()
++            << " species=" << spec << " axis=" << axis
++            << " cell=" << cell << " ix=" << ix << " iy=" << iy
++            << " iz=" << iz
++            << " initial_conc=" << debug_real(initial_concentration)
++            << " conc=" << debug_real(concentration)
++            << " sink_amount=" << debug_real(sink_amount)
++            << " prescribed_substep_conc="
++            << debug_real(prescribed_concentration)
++            << " proportional_created_mass="
++            << debug_real(-sink_amount * concentration * cell_volume)
++            << '\n';
++}
++
+ template <typename OwnsCell, typename StorageCell>
+ bool has_negative_owned_cell(
+     const std::vector<Real>& concentration, Int global_ncells,
+@@ -701,6 +726,7 @@ void diffuse_periodic_x_delivery(
+       load_periodic_x_delivery_line(
+           line, sink, prescribed, concentration, domain, iy, iz,
+           sink_params);
++      const std::vector initial_line = line;
+       std::vector gradient(static_cast<size_t>(nx), 0.0);
+       fill_gradient_profile(gradient, sink_params.gradient_spec, domain, iz);
+       solve_periodic_with_sink(
+@@ -720,6 +746,10 @@ void diffuse_periodic_x_delivery(
+         record_negative_delivery_excursion(
+             sink_params.flux, sink_params.spec, total,
+             sink[static_cast<size_t>(ix)], sink_params.cell_volume);
++        debug_negative_delivery_event(
++            domain, sink_params.spec, cell, "x", initial_line[static_cast<size_t>(ix)],
++            total, sink[static_cast<size_t>(ix)], prescribed[static_cast<size_t>(ix)],
++            sink_params.cell_volume);
+       }
+     }
+   }
+@@ -739,6 +769,7 @@ void diffuse_periodic_y_delivery(
+       load_periodic_y_delivery_line(
+           line, sink, prescribed, concentration, domain, ix, iz,
+           sink_params);
++      const std::vector initial_line = line;
+       std::vector gradient(static_cast<size_t>(ny), 0.0);
+       fill_gradient_profile(gradient, sink_params.gradient_spec, domain, iz);
+       solve_periodic_with_sink(
+@@ -758,6 +789,10 @@ void diffuse_periodic_y_delivery(
+         record_negative_delivery_excursion(
+             sink_params.flux, sink_params.spec, total,
+             sink[static_cast<size_t>(iy)], sink_params.cell_volume);
++        debug_negative_delivery_event(
++            domain, sink_params.spec, cell, "y", initial_line[static_cast<size_t>(iy)],
++            total, sink[static_cast<size_t>(iy)], prescribed[static_cast<size_t>(iy)],
++            sink_params.cell_volume);
+       }
+     }
+   }
+@@ -897,6 +932,7 @@ void solve_replicated_delivery_z_line(
+           / (3.0 * context.sink.cell_volume);
+     }
+   }
++  const std::vector initial_line = line;
+   std::vector gradient(static_cast<size_t>(nz - 1), 0.0);
+   apply_gradient_sink(
+       line, sink, gradient, context.sink.gradient_spec,
+@@ -933,6 +969,9 @@ void solve_replicated_delivery_z_line(
+     record_negative_delivery_excursion(
+         context.sink.flux, context.sink.spec, total, sink[index],
+         context.sink.cell_volume);
++    debug_negative_delivery_event(
++        context.domain, context.sink.spec, cell, "z", initial_line[index],
++        total, sink[index], prescribed[index], context.sink.cell_volume);
+   }
+ }
+ 
+@@ -4458,6 +4497,11 @@ bool ChemicalField::use_stiff_oxygen_z_coupled(
+ #else
+   (void)domain;
+ #endif
++  static const bool force_coupled = [] {
++    const char* value = std::getenv("GUTIBM_FORCE_STIFF_O2_Z_COUPLED");
++    return value != nullptr && value[0] != '\0' && value[0] != '0';
++  }();
++  if (force_coupled) return true;
+   return (max_vbf * dt / 3.0) >= 0.5;
+ }
+ 

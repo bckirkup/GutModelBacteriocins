@@ -1,0 +1,1477 @@
+{
+  "archival_image_digest": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "archival_negative_counter_observability": "not_present_in_archival_hdf5_schema",
+  "archival_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "candidate_image_digest": "sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+  "cell": {
+    "oxygen_regime": "tissue_robin_inflamed_dtn",
+    "stratum": "ExposedProximal",
+    "supply_mult": 4.0
+  },
+  "execution_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+  "generated_utc": "2026-12-29T10:53:06Z",
+  "rows": {
+    "archival_default_off": [
+      {
+        "agent_uptake_mol": 3.4317680249420355e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_archival_default_off",
+        "array_index": 0,
+        "boundary_mol": 5.766951013888893e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 0.5,
+        "delivery_reduction_mol": 7.824994492582067e-11,
+        "delivery_retry_events": 603.0,
+        "final_n": 7941,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            null
+          ],
+          [
+            60,
+            16,
+            null
+          ],
+          [
+            120,
+            22,
+            null
+          ],
+          [
+            180,
+            61,
+            null
+          ],
+          [
+            240,
+            73,
+            null
+          ],
+          [
+            300,
+            94,
+            null
+          ],
+          [
+            360,
+            214,
+            null
+          ],
+          [
+            420,
+            275,
+            null
+          ],
+          [
+            480,
+            378,
+            null
+          ],
+          [
+            540,
+            991,
+            null
+          ],
+          [
+            600,
+            1133,
+            null
+          ],
+          [
+            660,
+            1233,
+            null
+          ],
+          [
+            720,
+            2589,
+            null
+          ],
+          [
+            780,
+            2539,
+            null
+          ],
+          [
+            840,
+            2404,
+            null
+          ],
+          [
+            900,
+            3848,
+            null
+          ],
+          [
+            960,
+            4358,
+            null
+          ],
+          [
+            1020,
+            4130,
+            null
+          ],
+          [
+            1080,
+            4014,
+            null
+          ],
+          [
+            1140,
+            6121,
+            null
+          ],
+          [
+            1200,
+            6375,
+            null
+          ],
+          [
+            1260,
+            6319,
+            null
+          ],
+          [
+            1320,
+            6372,
+            null
+          ],
+          [
+            1380,
+            7044,
+            null
+          ],
+          [
+            1440,
+            7941,
+            null
+          ]
+        ],
+        "mean_oxygen": 0.011045121430475955,
+        "negative_o2_excursions": null,
+        "output_sha256": "fad5a6421f28c3fa3369589b67540d40386b06896c95b3f1416e4c0ac2199393",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs/0/output.h5.gz",
+        "uptake_demand_mol": 4.196712941229108e-10
+      },
+      {
+        "agent_uptake_mol": 1.0686761064386735e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_archival_default_off",
+        "array_index": 1,
+        "boundary_mol": 1.5938650890779048e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1788,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            null
+          ],
+          [
+            60,
+            17,
+            null
+          ],
+          [
+            120,
+            12,
+            null
+          ],
+          [
+            180,
+            10,
+            null
+          ],
+          [
+            240,
+            12,
+            null
+          ],
+          [
+            300,
+            13,
+            null
+          ],
+          [
+            360,
+            34,
+            null
+          ],
+          [
+            420,
+            39,
+            null
+          ],
+          [
+            480,
+            44,
+            null
+          ],
+          [
+            540,
+            108,
+            null
+          ],
+          [
+            600,
+            116,
+            null
+          ],
+          [
+            660,
+            135,
+            null
+          ],
+          [
+            720,
+            305,
+            null
+          ],
+          [
+            780,
+            349,
+            null
+          ],
+          [
+            840,
+            388,
+            null
+          ],
+          [
+            900,
+            783,
+            null
+          ],
+          [
+            960,
+            772,
+            null
+          ],
+          [
+            1020,
+            713,
+            null
+          ],
+          [
+            1080,
+            1307,
+            null
+          ],
+          [
+            1140,
+            1136,
+            null
+          ],
+          [
+            1200,
+            985,
+            null
+          ],
+          [
+            1260,
+            1657,
+            null
+          ],
+          [
+            1320,
+            1333,
+            null
+          ],
+          [
+            1380,
+            1071,
+            null
+          ],
+          [
+            1440,
+            1788,
+            null
+          ]
+        ],
+        "mean_oxygen": 0.028247737036947874,
+        "negative_o2_excursions": null,
+        "output_sha256": "7c4b4ac48db752287bffc0e538317eb77f8ea3eec433cf3e172b3c64ccbea5c6",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs/1/output.h5.gz",
+        "uptake_demand_mol": 1.0755786723224213e-10
+      },
+      {
+        "agent_uptake_mol": 8.492756156928548e-11,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_archival_default_off",
+        "array_index": 2,
+        "boundary_mol": 1.289138293897363e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1296,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            null
+          ],
+          [
+            60,
+            14,
+            null
+          ],
+          [
+            120,
+            12,
+            null
+          ],
+          [
+            180,
+            18,
+            null
+          ],
+          [
+            240,
+            21,
+            null
+          ],
+          [
+            300,
+            28,
+            null
+          ],
+          [
+            360,
+            64,
+            null
+          ],
+          [
+            420,
+            51,
+            null
+          ],
+          [
+            480,
+            67,
+            null
+          ],
+          [
+            540,
+            147,
+            null
+          ],
+          [
+            600,
+            172,
+            null
+          ],
+          [
+            660,
+            176,
+            null
+          ],
+          [
+            720,
+            363,
+            null
+          ],
+          [
+            780,
+            362,
+            null
+          ],
+          [
+            840,
+            342,
+            null
+          ],
+          [
+            900,
+            620,
+            null
+          ],
+          [
+            960,
+            592,
+            null
+          ],
+          [
+            1020,
+            535,
+            null
+          ],
+          [
+            1080,
+            1000,
+            null
+          ],
+          [
+            1140,
+            811,
+            null
+          ],
+          [
+            1200,
+            722,
+            null
+          ],
+          [
+            1260,
+            1232,
+            null
+          ],
+          [
+            1320,
+            955,
+            null
+          ],
+          [
+            1380,
+            772,
+            null
+          ],
+          [
+            1440,
+            1296,
+            null
+          ]
+        ],
+        "mean_oxygen": 0.03296485131330364,
+        "negative_o2_excursions": null,
+        "output_sha256": "01120533d892e7389e874a1e92df4d257fa87a10997679469fae376ed1b03c6f",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs/2/output.h5.gz",
+        "uptake_demand_mol": 8.547405815766024e-11
+      },
+      {
+        "agent_uptake_mol": 1.6198574239833364e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_archival_default_off",
+        "array_index": 3,
+        "boundary_mol": 2.3605420355453124e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 2173,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            null
+          ],
+          [
+            60,
+            23,
+            null
+          ],
+          [
+            120,
+            15,
+            null
+          ],
+          [
+            180,
+            34,
+            null
+          ],
+          [
+            240,
+            40,
+            null
+          ],
+          [
+            300,
+            35,
+            null
+          ],
+          [
+            360,
+            95,
+            null
+          ],
+          [
+            420,
+            111,
+            null
+          ],
+          [
+            480,
+            130,
+            null
+          ],
+          [
+            540,
+            311,
+            null
+          ],
+          [
+            600,
+            326,
+            null
+          ],
+          [
+            660,
+            378,
+            null
+          ],
+          [
+            720,
+            755,
+            null
+          ],
+          [
+            780,
+            745,
+            null
+          ],
+          [
+            840,
+            754,
+            null
+          ],
+          [
+            900,
+            1431,
+            null
+          ],
+          [
+            960,
+            1343,
+            null
+          ],
+          [
+            1020,
+            1193,
+            null
+          ],
+          [
+            1080,
+            2006,
+            null
+          ],
+          [
+            1140,
+            1609,
+            null
+          ],
+          [
+            1200,
+            1376,
+            null
+          ],
+          [
+            1260,
+            2204,
+            null
+          ],
+          [
+            1320,
+            1738,
+            null
+          ],
+          [
+            1380,
+            1365,
+            null
+          ],
+          [
+            1440,
+            2173,
+            null
+          ]
+        ],
+        "mean_oxygen": 0.02709835769738579,
+        "negative_o2_excursions": null,
+        "output_sha256": "43bddc2b75e54c4e6f6a7b75bb28267e1ece6b24cf8c06f0eec5d8e4d07138d5",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs/3/output.h5.gz",
+        "uptake_demand_mol": 1.630321589867084e-10
+      },
+      {
+        "agent_uptake_mol": 1.7808437872273376e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_archival_default_off",
+        "array_index": 4,
+        "boundary_mol": 2.584282728547939e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 2600,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            null
+          ],
+          [
+            60,
+            22,
+            null
+          ],
+          [
+            120,
+            21,
+            null
+          ],
+          [
+            180,
+            58,
+            null
+          ],
+          [
+            240,
+            58,
+            null
+          ],
+          [
+            300,
+            49,
+            null
+          ],
+          [
+            360,
+            112,
+            null
+          ],
+          [
+            420,
+            123,
+            null
+          ],
+          [
+            480,
+            144,
+            null
+          ],
+          [
+            540,
+            331,
+            null
+          ],
+          [
+            600,
+            405,
+            null
+          ],
+          [
+            660,
+            424,
+            null
+          ],
+          [
+            720,
+            913,
+            null
+          ],
+          [
+            780,
+            878,
+            null
+          ],
+          [
+            840,
+            855,
+            null
+          ],
+          [
+            900,
+            1651,
+            null
+          ],
+          [
+            960,
+            1377,
+            null
+          ],
+          [
+            1020,
+            1148,
+            null
+          ],
+          [
+            1080,
+            1980,
+            null
+          ],
+          [
+            1140,
+            1647,
+            null
+          ],
+          [
+            1200,
+            1436,
+            null
+          ],
+          [
+            1260,
+            2441,
+            null
+          ],
+          [
+            1320,
+            2027,
+            null
+          ],
+          [
+            1380,
+            1645,
+            null
+          ],
+          [
+            1440,
+            2600,
+            null
+          ]
+        ],
+        "mean_oxygen": 0.02422394445546285,
+        "negative_o2_excursions": null,
+        "output_sha256": "53f5d5c0e510a6803ee3c58e85b15212beda54805310b9bb672c767afc7b75fe",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs/4/output.h5.gz",
+        "uptake_demand_mol": 1.7922571531110855e-10
+      }
+    ],
+    "successor": [
+      {
+        "agent_uptake_mol": 1.108002416082482e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor",
+        "array_index": 0,
+        "boundary_mol": 1.9955154248510495e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1456,
+        "final_step": 1440,
+        "first_negative_summary_step": 1380,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            0
+          ],
+          [
+            60,
+            57,
+            0
+          ],
+          [
+            120,
+            98,
+            0
+          ],
+          [
+            180,
+            138,
+            0
+          ],
+          [
+            240,
+            271,
+            0
+          ],
+          [
+            300,
+            343,
+            0
+          ],
+          [
+            360,
+            454,
+            0
+          ],
+          [
+            420,
+            584,
+            0
+          ],
+          [
+            480,
+            716,
+            0
+          ],
+          [
+            540,
+            833,
+            0
+          ],
+          [
+            600,
+            1015,
+            0
+          ],
+          [
+            660,
+            1133,
+            0
+          ],
+          [
+            720,
+            1112,
+            0
+          ],
+          [
+            780,
+            1156,
+            0
+          ],
+          [
+            840,
+            1242,
+            0
+          ],
+          [
+            900,
+            1318,
+            0
+          ],
+          [
+            960,
+            1292,
+            0
+          ],
+          [
+            1020,
+            1293,
+            0
+          ],
+          [
+            1080,
+            1353,
+            0
+          ],
+          [
+            1140,
+            1334,
+            0
+          ],
+          [
+            1200,
+            1369,
+            0
+          ],
+          [
+            1260,
+            1379,
+            0
+          ],
+          [
+            1320,
+            1412,
+            0
+          ],
+          [
+            1380,
+            1441,
+            75
+          ],
+          [
+            1440,
+            1456,
+            75
+          ]
+        ],
+        "mean_oxygen": 0.03692423055288984,
+        "negative_o2_excursions": 75,
+        "output_sha256": "b467f96ad93e6aa440c8e5347bc19158473e5942a50a5cbaeddf3c24edd0f518",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/0/output.h5.gz",
+        "uptake_demand_mol": 1.1142873347836353e-10
+      },
+      {
+        "agent_uptake_mol": 9.55054991993449e-11,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor",
+        "array_index": 1,
+        "boundary_mol": 1.6233258751042991e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1114,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            0
+          ],
+          [
+            60,
+            48,
+            0
+          ],
+          [
+            120,
+            86,
+            0
+          ],
+          [
+            180,
+            121,
+            0
+          ],
+          [
+            240,
+            239,
+            0
+          ],
+          [
+            300,
+            261,
+            0
+          ],
+          [
+            360,
+            281,
+            0
+          ],
+          [
+            420,
+            314,
+            0
+          ],
+          [
+            480,
+            421,
+            0
+          ],
+          [
+            540,
+            454,
+            0
+          ],
+          [
+            600,
+            579,
+            0
+          ],
+          [
+            660,
+            690,
+            0
+          ],
+          [
+            720,
+            766,
+            0
+          ],
+          [
+            780,
+            858,
+            0
+          ],
+          [
+            840,
+            915,
+            0
+          ],
+          [
+            900,
+            921,
+            0
+          ],
+          [
+            960,
+            933,
+            0
+          ],
+          [
+            1020,
+            969,
+            0
+          ],
+          [
+            1080,
+            997,
+            0
+          ],
+          [
+            1140,
+            1049,
+            0
+          ],
+          [
+            1200,
+            1064,
+            0
+          ],
+          [
+            1260,
+            1088,
+            0
+          ],
+          [
+            1320,
+            1094,
+            0
+          ],
+          [
+            1380,
+            1086,
+            0
+          ],
+          [
+            1440,
+            1114,
+            0
+          ]
+        ],
+        "mean_oxygen": 0.03806620826741389,
+        "negative_o2_excursions": 0,
+        "output_sha256": "d79bafaee83c74cc027617e2e26997ec1cf6b076236480b469e07f7962638c11",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/1/output.h5.gz",
+        "uptake_demand_mol": 9.607741926845777e-11
+      },
+      {
+        "agent_uptake_mol": 9.74412960464792e-11,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor",
+        "array_index": 2,
+        "boundary_mol": 1.6886297749231206e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1235,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            0
+          ],
+          [
+            60,
+            47,
+            0
+          ],
+          [
+            120,
+            72,
+            0
+          ],
+          [
+            180,
+            104,
+            0
+          ],
+          [
+            240,
+            190,
+            0
+          ],
+          [
+            300,
+            218,
+            0
+          ],
+          [
+            360,
+            255,
+            0
+          ],
+          [
+            420,
+            299,
+            0
+          ],
+          [
+            480,
+            432,
+            0
+          ],
+          [
+            540,
+            538,
+            0
+          ],
+          [
+            600,
+            626,
+            0
+          ],
+          [
+            660,
+            723,
+            0
+          ],
+          [
+            720,
+            824,
+            0
+          ],
+          [
+            780,
+            901,
+            0
+          ],
+          [
+            840,
+            991,
+            0
+          ],
+          [
+            900,
+            1019,
+            0
+          ],
+          [
+            960,
+            1054,
+            0
+          ],
+          [
+            1020,
+            1092,
+            0
+          ],
+          [
+            1080,
+            1135,
+            0
+          ],
+          [
+            1140,
+            1163,
+            0
+          ],
+          [
+            1200,
+            1170,
+            0
+          ],
+          [
+            1260,
+            1199,
+            0
+          ],
+          [
+            1320,
+            1199,
+            0
+          ],
+          [
+            1380,
+            1213,
+            0
+          ],
+          [
+            1440,
+            1235,
+            0
+          ]
+        ],
+        "mean_oxygen": 0.03765875714931365,
+        "negative_o2_excursions": 0,
+        "output_sha256": "9e1a2389aaebd05536da580c1e25bd18b1f4a325bdea638784f78c2139627542",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/2/output.h5.gz",
+        "uptake_demand_mol": 9.80148879927523e-11
+      },
+      {
+        "agent_uptake_mol": 1.0589291681857104e-10,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor",
+        "array_index": 3,
+        "boundary_mol": 1.891863411292234e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1353,
+        "final_step": 1440,
+        "first_negative_summary_step": 1200,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            0
+          ],
+          [
+            60,
+            53,
+            0
+          ],
+          [
+            120,
+            89,
+            0
+          ],
+          [
+            180,
+            132,
+            0
+          ],
+          [
+            240,
+            227,
+            0
+          ],
+          [
+            300,
+            315,
+            0
+          ],
+          [
+            360,
+            373,
+            0
+          ],
+          [
+            420,
+            484,
+            0
+          ],
+          [
+            480,
+            604,
+            0
+          ],
+          [
+            540,
+            726,
+            0
+          ],
+          [
+            600,
+            850,
+            0
+          ],
+          [
+            660,
+            962,
+            0
+          ],
+          [
+            720,
+            1098,
+            0
+          ],
+          [
+            780,
+            1135,
+            0
+          ],
+          [
+            840,
+            1120,
+            0
+          ],
+          [
+            900,
+            1167,
+            0
+          ],
+          [
+            960,
+            1191,
+            0
+          ],
+          [
+            1020,
+            1234,
+            0
+          ],
+          [
+            1080,
+            1247,
+            0
+          ],
+          [
+            1140,
+            1307,
+            0
+          ],
+          [
+            1200,
+            1345,
+            75
+          ],
+          [
+            1260,
+            1318,
+            75
+          ],
+          [
+            1320,
+            1379,
+            75
+          ],
+          [
+            1380,
+            1430,
+            75
+          ],
+          [
+            1440,
+            1353,
+            75
+          ]
+        ],
+        "mean_oxygen": 0.03725777036730769,
+        "negative_o2_excursions": 75,
+        "output_sha256": "4393994c9d8086243d70fb403e390f33bf2e354d31f9ffe2b6f3c683392203fc",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/3/output.h5.gz",
+        "uptake_demand_mol": 1.064970971713978e-10
+      },
+      {
+        "agent_uptake_mol": 9.043818955762085e-11,
+        "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor",
+        "array_index": 4,
+        "boundary_mol": 1.5720972095619875e-10,
+        "delivery_infeasible": 0.0,
+        "delivery_rationing_factor_min": 1.0,
+        "delivery_reduction_mol": 0.0,
+        "delivery_retry_events": 0.0,
+        "final_n": 1170,
+        "final_step": 1440,
+        "first_negative_summary_step": null,
+        "hourly_step_n_neg": [
+          [
+            0,
+            40,
+            0
+          ],
+          [
+            60,
+            53,
+            0
+          ],
+          [
+            120,
+            84,
+            0
+          ],
+          [
+            180,
+            116,
+            0
+          ],
+          [
+            240,
+            217,
+            0
+          ],
+          [
+            300,
+            266,
+            0
+          ],
+          [
+            360,
+            290,
+            0
+          ],
+          [
+            420,
+            352,
+            0
+          ],
+          [
+            480,
+            459,
+            0
+          ],
+          [
+            540,
+            539,
+            0
+          ],
+          [
+            600,
+            583,
+            0
+          ],
+          [
+            660,
+            648,
+            0
+          ],
+          [
+            720,
+            712,
+            0
+          ],
+          [
+            780,
+            778,
+            0
+          ],
+          [
+            840,
+            802,
+            0
+          ],
+          [
+            900,
+            891,
+            0
+          ],
+          [
+            960,
+            954,
+            0
+          ],
+          [
+            1020,
+            927,
+            0
+          ],
+          [
+            1080,
+            1017,
+            0
+          ],
+          [
+            1140,
+            1051,
+            0
+          ],
+          [
+            1200,
+            1056,
+            0
+          ],
+          [
+            1260,
+            1086,
+            0
+          ],
+          [
+            1320,
+            1119,
+            0
+          ],
+          [
+            1380,
+            1154,
+            0
+          ],
+          [
+            1440,
+            1170,
+            0
+          ]
+        ],
+        "mean_oxygen": 0.03801004016544276,
+        "negative_o2_excursions": 0,
+        "output_sha256": "40bb09c876f3753eb9248df52069dbd51657b799dd102f35304fa1a2db9084eb",
+        "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/4/output.h5.gz",
+        "uptake_demand_mol": 9.09689817673028e-11
+      }
+    ]
+  },
+  "schema": "wave_f2_successor_o2_replication_archival_comparison_v1",
+  "seeds": [
+    20262001,
+    20262201,
+    20262202,
+    20262203,
+    20262204
+  ]
+}

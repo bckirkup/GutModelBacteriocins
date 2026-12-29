@@ -1,0 +1,78 @@
+{
+  "array_jobs": [
+    {
+      "arm_config_sha256": {
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor": "cfe92593ce3f717324140f803a4cf36500e814a5eb517ed82dac1128419c7f4c",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor": "65dd7133e62f88c95d257e7b4444e7c57f827e6dc0e56c654e6be23645bb1536",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor": "d4fbc027701b7b6e546e29155d2eb163c63d74046b8a47b1cf4e14e70e34be8c",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor": "f9d76d6fc0725e9cf9dd365af449f59d66a84f74e6f8bd91b017a7819e944949",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor": "2a8cb7c121b89a751b419638ec0516096d57097f6a54296fa455b64251765e99"
+      },
+      "arm_ids": [
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor",
+        "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor"
+      ],
+      "array_size": 5,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "checkpointing_enabled": false,
+      "dry_run": false,
+      "env_class": "plain",
+      "input_prefix": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/inputs",
+      "input_sha256": {
+        "0": "8cf7fce4db206e09f161183bbc4c56e9a5eb22e46a8dc40982946d63d5cf7305",
+        "1": "f187828e2ba5ddb50edfe5853c54c54b6b5a68e877b32837e17b5091e9a1dcd0",
+        "2": "4ad4c168e9551448f58c301d32cc7248cc514e129f4937322dad9ead1f2f8e21",
+        "3": "d6453fbe75d4acff73deac7a8990715f869d3e5fcc1aef4fd4f86ca3c71e36e7",
+        "4": "656a27ebcaf805fcafe5aac9b6fb39c195620a86f080eeb199de11bb17dbd287"
+      },
+      "job_definition": "gutibm-successor-cpu-19568a0d:1",
+      "job_name": "f2succ-d1_o2_successor-plai-followup_o2_20261229t1455z",
+      "job_queue": "gutibm-cpu-spot",
+      "output_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs",
+      "parent_job_id": "146b931d-a08b-4c56-b732-5e15d73afd7f",
+      "retry_attempts": 3,
+      "submitted": true,
+      "submitted_at_epoch": 1798538281
+    }
+  ],
+  "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+  "candidate_image_validation": {
+    "digest": "sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+    "repository": "gutibm",
+    "tags": [
+      "candidate-wave-f2-successor-19568a0d-wrapper"
+    ]
+  },
+  "execution_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+  "job_definition_validation": {
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:9e5d14d300c0f55a0699f39d95f6b57e85b4ac5fd14b8cd926b4778749005476",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-19568a0d:1",
+    "job_definition_name": "gutibm-successor-cpu-19568a0d",
+    "memory": 3500,
+    "revision": 1,
+    "timeout_s": 3600,
+    "vcpus": 2
+  },
+  "launch_id": "followup_o2_20261229T1455Z",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "wave_f2_successor_cpu_spot_launch_record.v1"
+}

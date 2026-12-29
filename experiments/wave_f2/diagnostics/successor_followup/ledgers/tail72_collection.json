@@ -1,0 +1,1928 @@
+{
+  "generated_utc": "2026-12-29T11:15:20Z",
+  "n_downloaded": 70,
+  "n_rows": 70,
+  "rows": [
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "array_index": 0,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "2a5eeb063b8d65b1b009fdc537f6d577b60c1cf7af18608922d7f1277f637629",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.h5",
+        "sha256": "dbd4e0516b326cfdfa5c9d9abd392a332c2f62cbeed32eb8209d54da5ff5c877",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/0/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": true,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262001,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/0/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "array_index": 1,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "2f27c81debc5b60bf6706acb935bdc1a4ff187ab269b8c7cec839e8e28c12d6e",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.h5",
+        "sha256": "5004873f2c2772dca17f56dbb5003403f3420f3ad58089fac1281176fbe4fcb9",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/1/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262201,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/1/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "array_index": 2,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "aa85a701f531608c5fe181616bb7e655516e5303ca8ca21cebeda6d183351daa",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.h5",
+        "sha256": "c8cdad5672537ec2e90ce18da28664ed8c4185bf9dec27c20f0ea95e9e0259a6",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/2/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262202,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/2/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "array_index": 3,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "b442c3e5985c5caf43752749cce86ec90bd6d34ec488b0d2952013df2dcaa73b",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.h5",
+        "sha256": "fc3537b80ff68a2d6ca3177f0264863fdc1238629f09b83850874311bf2c992f",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/3/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262203,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/3/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "array_index": 4,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "5c9735eb110b7749b5c1a970660629bf69cb9e7376f528b276e5122d953b1357",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.h5",
+        "sha256": "58e885a4c3eff3f6ddd53712bdfb787e148c35af531551ddc6755f2618d86978",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/4/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262204,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/4/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "array_index": 5,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "1a52843c05da74a00a3a2ce0b05315cff57374de58b6ed711c2fdd45aa3bb3d6",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.h5",
+        "sha256": "f42f654274a63e2633c6d9f2a84ebc62e2c3c1142e3020ea1166a02a2bea74d6",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/5/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262205,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/5/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "array_index": 6,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "78ded7b94ef9843e79846030e817f33a53e99003914015f930086f01b6dfd44a",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.h5",
+        "sha256": "6eaaf2be5d34bcaf42d62248e170b1a631bfa0e4083d91a45391b967ea629c3a",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/6/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262206,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/6/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "array_index": 7,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "500ee10ee254d80347803f7dcd14aeb7b945de599517f43421686f3a7acc24b6",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.h5",
+        "sha256": "f1f992f3b5917df5b1a8312d1c930bb631fa07e53a858603f3177887c6724cda",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/7/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262207,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/7/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "array_index": 8,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "be1d87a6357260b255fafb29a6231058bc733cf19904a4110a8aa103091e366f",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.h5",
+        "sha256": "85a31d3e84ce1b092acb09252917831a9a647e26e90b9af9e8a9b26a00fbf028",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/8/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262208,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/8/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "array_index": 9,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "e5e28a79814a1a0f8b04a47235cba184c6d37980a7385a3a666cd9a1d8062d06",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.h5",
+        "sha256": "33205abc7fef4906547b2cc157d2512fbe5fa5f278b8eb3e5ed1fc2ff91cfff5",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/9/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262209,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/9/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "array_index": 10,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "0a5b439739eec4b796658f86cb6f28f864d0b4e09d4fa99f93ead0e4e48458fc",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.h5",
+        "sha256": "52393d20d3d3bcbe480a6c3d401c6c635c8b87d1c52af0c9daade068705dfbe6",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/10/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": true,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262001,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/10/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "array_index": 11,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "b65f69d67f9048cc4fdb8a520c85284cf49a35e2ad38f6598e3daa5d57ca63bc",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.h5",
+        "sha256": "d95f33cc988f8086b660d522c637e797d45c0a573b329e900b75c69350b2bd30",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/11/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262201,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/11/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "array_index": 12,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "e2509d13674601dc3d6e07908e4bf65ab4dc2f3433f89323f18da655ec09ff81",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.h5",
+        "sha256": "c63d0f3592587aa43bdc85a2057d24b2006a5226913c87d7fffd3b03346adbc5",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/12/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262202,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/12/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "array_index": 13,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "ee08ea998a41a5e0d1cf5a07dce5ed1fa6598733efae92fbd7e4114f24b53dfb",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.h5",
+        "sha256": "b2b3fe34b3272ffab079dbf11e283e9e5e331a3858791128598557ed211f0b3e",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/13/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262203,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/13/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "array_index": 14,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "7b0d0798d7f32f7f447570f07819e0d6af6b4725717d62a69b48bab44ec8b7ca",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.h5",
+        "sha256": "f2de5359263501096dc55e7b2f6607b6869a17c9b10a56f02983514eea66a0ef",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/14/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262204,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/14/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "array_index": 15,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "2d014ab66eebf3eed0e8e5b4fb903f92df3c82a51e36bf0079b533179224c11e",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.h5",
+        "sha256": "8c8883d366eae20e317ecff26630ef98a876b715562cfcc69d6f850f15d354d5",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/15/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262205,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/15/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "array_index": 16,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "9ecce62c2167e049c3eefb1be26fc95de0e75db3fe2f9a094eecb2169eef4aae",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.h5",
+        "sha256": "57d7e468de74d0e3a8d417aa93de35ecf72c805d04ed5c498d0e787c79e25a7f",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/16/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262206,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/16/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "array_index": 17,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "b52e8c54dc656828a6202740d111fe45b2be7cfa391469e66a359efe4e64a427",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.h5",
+        "sha256": "9d1fd555c9fbb1e5dc6fef989386a2179e713b91892c0c2faf2a7aa00dc9260b",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/17/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262207,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/17/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "array_index": 18,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "11322cca8cec48ae6500babf96b5a55593cb790a828b41e028f9fc5ac7814d74",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.h5",
+        "sha256": "539ad2f30fe5c5822902a29742b5c0fe2b2c91acd399def3510fada742ff1abc",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/18/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262208,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/18/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "array_index": 19,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "05a89a739093a3df636b2fcd5e97aabe14fff3cbef1d6161752c634b12b2142d",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.h5",
+        "sha256": "f73fb6f6e1f7e6263424eba1391ece8830d428460ab6e5607f1b94f0a97e3fcc",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/19/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262209,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.045
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/19/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "array_index": 20,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "e98311399490e246e4bfd7d6c869b071bdd583a1cc55433ddbb36623dc057ba9",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.h5",
+        "sha256": "e58f67bbc889ce055614cdbbbb7a751f9806efd593c2ce86b1af86c9795f98e6",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/20/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": true,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262001,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/20/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "array_index": 21,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "356da8a49654e79f9324a0ed34313f4e6dc2046021c392d368508fd76b7d0989",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.h5",
+        "sha256": "1d6d9e551437b8947abd5ed9f83435c20784fa366d1aa923ab6d8708c0024b5a",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/21/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262201,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/21/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "array_index": 22,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "88e2373e5a6ec8f28dafb51affdfb54b45d5ab39d1277f0911009d06fa16c89a",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.h5",
+        "sha256": "f1cdc78e62cd880c4eae0475b7ee64b32c53ef89041499d309bc7b342f9154cf",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/22/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262202,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/22/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "array_index": 23,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "4bb2b45f3be21a9ca4a90cbf9ddae57d587a8b8029ec7664f1653dd3f43da7fa",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.h5",
+        "sha256": "3fc449e9e88d0d6c1543dfb5ec71c18c9947522dfc90637c499124e5406a17dc",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/23/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262203,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/23/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "array_index": 24,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "94978955adb4d29591841da9ec1f639e741e0a4ec971909a61b6ce4e6406272c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.h5",
+        "sha256": "0cf24d1ce5e70331803a810a009a6008b223be4fcddb716e5028c595da2ff33c",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/24/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262204,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/24/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "array_index": 25,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "0b611eec4ba3c2088464147fc08700ee90bebce5a69bfb5fa231e66e02f3ad3c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.h5",
+        "sha256": "48557dcd444b1461d0c4786903fd7dd0a07b003a681b775fc9c3acd82bc32afa",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/25/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262205,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/25/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "array_index": 26,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "6f361a56e81e068074f3a2ad4be07940b3e6f580e5c847bd00019b28338331d7",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.h5",
+        "sha256": "ab016839d596dfbacc0e8e6781bafd87942fd2f4bf7f4f103f89d8951be4a785",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/26/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262206,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/26/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "array_index": 27,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "54a3627c43895cca201fec1503ba392bec521af5f00a6c6a13015aef07a2b4e7",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.h5",
+        "sha256": "4ac8c0716f531baa90515661203cfc6e75279144f274eebe77272de36cfa217e",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/27/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262207,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/27/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "array_index": 28,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "26ff743953ed685e94e161c1c0b37e2e70e4a43d9d2844ed9724ab42a3f0df80",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.h5",
+        "sha256": "3e0f2f0ffe585698d9911119d595cc9d03b47f7f99a03b2f728e381f362b0405",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/28/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262208,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/28/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "array_index": 29,
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "92064d31a294301b0f72b9482c996c16feb37231bba2cdb622283be021c62ed0",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.h5",
+        "sha256": "8011f0ff5a56e182300c101eed9eefb96f087e1f29ffcf32e3703ef80e1c2951",
+        "size_bytes": 6412376,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/29/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "horizon_h": 72.0,
+        "original_seed": false,
+        "regime": "tissue_robin_healthy_dtn",
+        "seed": 20262209,
+        "stratum": "Crypt",
+        "supply_mult": 0.5,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x3_tail72_l2_crypt_plain/outputs/29/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "stage": "tail72_L2_crypt"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262101",
+      "array_index": 0,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "b5e7f21a12892599ac80237b3a217f27fd2dea2a00efc0b4861d608129f91e01",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262101.h5",
+        "sha256": "6c1386d7aac6c8719ba693776821ce63c3242d2120e3087a7b6ae83dea1a9f9d",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/0/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262101,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/0/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262101.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262102",
+      "array_index": 1,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "ef256bfa32b4778e30d389704a140e857bb547eaf0459275ef4dd99623ef33bf",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262102.h5",
+        "sha256": "0033ebd54752cc8fa78d12bc5ad7abc613e2803c15b81f213b6bb78bf2144ac3",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/1/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262102,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/1/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262102.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262103",
+      "array_index": 2,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "881933fd8665e83af48267edbf66ce9eb6fbfce510113f6962fa520ba6707fdd",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262103.h5",
+        "sha256": "db82d474f70040b116f0016999cc42c326c5c953e969927eba6ac42fd9f4e9f8",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/2/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262103,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/2/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262103.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262104",
+      "array_index": 3,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "a3351de863f38121cfdcbb2a5c50849a7b1737c412ce33c01312147e93617789",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262104.h5",
+        "sha256": "1dc354511a45e09bde0f73beb60daffc465747370b92e16f911946bbe28745fc",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/3/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262104,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/3/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262104.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262105",
+      "array_index": 4,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "c8736b8dcbb02f59af0d0f8282240e8472334e5e8a66c21cef25a1178ad971ec",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262105.h5",
+        "sha256": "2d37337a8e2e9514018f01d4e7e5de1d9ad0526b017c609e49a964d3ad5bc2a3",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/4/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262105,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/4/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262105.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262106",
+      "array_index": 5,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "8a867b155d44a50918091c9e0ac4d887ece44e1902c6ba14a4692a35b19784f5",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262106.h5",
+        "sha256": "cc66e74437f192dbb9435019e38904fdf4b13032c19364d2bdbf1cfc84fa3dd0",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/5/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262106,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/5/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262106.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262107",
+      "array_index": 6,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "309fb5fe915f206fafcf5a8a23a2dfb7e2f99a92dff6d24f7409ff32d3e74ade",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262107.h5",
+        "sha256": "b8f1e6cc8d05f4784d013674306097e23248ee6f567f1d95753601990e6ea510",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/6/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262107,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/6/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262107.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262108",
+      "array_index": 7,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "05c3d488d62d555a6e7b10de560ffe66f274b10fbd9503bf544d715fa92a2ab9",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262108.h5",
+        "sha256": "df30ce896978b0c368bc27b69966f543d8a184454fced266a2b7e6c84a86533a",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/7/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262108,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/7/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262108.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262109",
+      "array_index": 8,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "5c42b3782c184efe922915712f9fbae68cf44b2deb161c84afa59ea2c2d1b252",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262109.h5",
+        "sha256": "b486c664d8279046e9fc495abd447fa370d55f52119cac3b7537b4ef171491a2",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/8/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262109,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/8/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262109.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262110",
+      "array_index": 9,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "1c8936052ccfd255fba09f4408d4a722ab0f503737651599cdda9e568b7e6e60",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262110.h5",
+        "sha256": "94c9f86f3402582500fd298dd6332ceea1b0238161502f986ec4d8cc8285c51e",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/9/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262110,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/9/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262110.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262111",
+      "array_index": 10,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "81172bfb5c82e09dd3d6e4ac19b43edb44668f32b6daa6546077eb91febfcf5d",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262111.h5",
+        "sha256": "6fab57dbecdf6d425c0c0729bfc6ef819cee8459fde277788016db0472fd07c9",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/10/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262111,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/10/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262111.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262112",
+      "array_index": 11,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "6f38cb7e494510495df944ac26021004da925d806966bf83fa9ef0c698f18976",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262112.h5",
+        "sha256": "2de0bf752d850380c04a4f7199c7eb2732bbf1c97cf9d3e38ca646a173f8ee14",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/11/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262112,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/11/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262112.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262113",
+      "array_index": 12,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "631cc9f60538b1c22600d8cceff03c9fc18cae70e4711e08c60a1605693cf971",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262113.h5",
+        "sha256": "7953ba5701f0405bc0987450420fa37c83917971d5e176ae229b4bd0ddc19bc0",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/12/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262113,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/12/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262113.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262114",
+      "array_index": 13,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "5e519d87705c720abbf0cc7a28205a551f4a5f35cc0b1cf947c7593aa623dc6b",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262114.h5",
+        "sha256": "64f4537f74614131efe7207f6b4147965c57a3d1399c4f4d6e29362545500ee0",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/13/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262114,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/13/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262114.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262115",
+      "array_index": 14,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "93ad50188d7622b2f6e0ee3720b6dcb5d6df29f9d38c33f902b6ae6134365f1a",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262115.h5",
+        "sha256": "49fbbfa0d22080387f3e5e79a1e2b8cf4a9a6803fdb72016ccc71f7ae9375e09",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/14/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262115,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/14/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262115.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262116",
+      "array_index": 15,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "bc63bd28841a654d3a956687c5464fe67854f7b15b8869c19bc9e3eccbb7f963",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262116.h5",
+        "sha256": "c630ff003c5e92b1dddf2e44d0cab331b04d9eee0f057f9fbfcecf00a44601f6",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/15/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262116,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/15/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262116.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262117",
+      "array_index": 16,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "c39d710cec7f9456d2d164bc38e8e859b8f9c8a57638b57132845960ca3c54eb",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262117.h5",
+        "sha256": "615cfb41b467ded1e0155050296a0c0586ff109f82c7fcafd78ad7d9a539fb5a",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/16/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262117,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/16/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262117.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262118",
+      "array_index": 17,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "5dc181b539039af47547f2e98569ee86aff6a3138cdc94b95617acec67cf328c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262118.h5",
+        "sha256": "d54cb25de6f49845aaa4cc82276c2c47f2cc17b637ca72decb534147d5f878d0",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/17/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262118,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/17/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262118.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262119",
+      "array_index": 18,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "15fc253964898e14f5f42733be940d5291a4933ca95006f8b542a142a398fac3",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262119.h5",
+        "sha256": "763d964496c8dafd9af16f33e1be82f8e13c5fa7e789fe14247791d4c980f85a",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/18/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262119,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/18/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262119.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262120",
+      "array_index": 19,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "02e489f06f0cd0b729564e217240ce648931791851f8245d78411e6461ef087f",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262120.h5",
+        "sha256": "07cbd31bdb9c72dff2dda3934fa0b06ea714b012b72ce835c012c605952fc1c0",
+        "size_bytes": 6389664,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/19/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262120,
+        "stratum": "Crypt",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/19/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_Crypt_anoxic_s0p25_seed20262120.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262101",
+      "array_index": 20,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "6b58e8fc9a7a1f4fa6ed266fa553447d04c094a771411bb19df71e074152d048",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262101.h5",
+        "sha256": "44b31513a17cf23b86ef3e9a7fc3d1deb8dc9dfaa648fc5df5bd43993ff447ce",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/20/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262101,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/20/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262101.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262102",
+      "array_index": 21,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "5f66d5f2d6d545c1ec563c65225722ed141557770f0b94c227d5f41ea6371997",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262102.h5",
+        "sha256": "036e979e92374163fe8282cf8f937db2e3c35ac4976270707446571b87c70743",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/21/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262102,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/21/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262102.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262103",
+      "array_index": 22,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "062b5c8ea5115349711e86a977dc32e37c9e92b5dd38b2e099ce42360f9d5a4b",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262103.h5",
+        "sha256": "aca14a6501e2d3aaa3e612a3e4e7686e8d621a4ac9bbbcde87795950830d446c",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/22/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262103,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/22/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262103.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262104",
+      "array_index": 23,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "bd0a0e155ec11dfb531604d7db1a2df982861bacf4e67c693ecf3e0a9180f595",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262104.h5",
+        "sha256": "79d31ecd5a590e7392f89d6570b276d9fa81eb25c23c7563365ad368212723ae",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/23/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262104,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/23/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262104.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262105",
+      "array_index": 24,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "bc9f39deb3c07ecc3f862b0cd410c9d5169a97cbc7e119c2dd07504c87aa8f40",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262105.h5",
+        "sha256": "489779ca3a6cd457e3f0e57f247241dcd6018228c658826700a9cf49017fda40",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/24/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262105,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/24/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262105.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262106",
+      "array_index": 25,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "21403090f8de43569206172f6427ed77ce081ff5c81903a8bd46a40ff7a4d560",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262106.h5",
+        "sha256": "ed755f76c2859232e7a9e6c8cb791d19bb09e8bd12c80d2784577cd83af39b51",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/25/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262106,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/25/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262106.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262107",
+      "array_index": 26,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "468b1b95f1270403cb2b7fcaa8ec59c4a8956065c8f806a8618c72dd53443c47",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262107.h5",
+        "sha256": "e0c1dc8671b4f56b57ddbc90fa3a32acfba5dceb86e240401dbf8dcd841d49c6",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/26/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262107,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/26/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262107.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262108",
+      "array_index": 27,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "76ae21e732573a3d45ad3b6838b59026a14bfcdb2be64feff1727368dcd02285",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262108.h5",
+        "sha256": "961adea9d68d81e6a8a2df673b85c42df8166d369cc3132f7257b456960ee01a",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/27/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262108,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/27/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262108.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262109",
+      "array_index": 28,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "2db682e677ff6ee9be5d0a77c35a0f476e29a5712d1101dac6e33a2c9ebd4788",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262109.h5",
+        "sha256": "aafb96a7114f3d3c9e26f26a506d1b4b14c8990c82679eb0970449545bc55afd",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/28/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262109,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/28/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262109.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262110",
+      "array_index": 29,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "6b3a09357dc9f9c2c5defbabecc214e235b7f21c930fd8d50150875aec71914c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262110.h5",
+        "sha256": "9a1d13623d47315dc0f5ea771edbbb6a1e00369d8c39fb6ace682b77533be406",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/29/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262110,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/29/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262110.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262111",
+      "array_index": 30,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "37d7a0ebba0d4500fe0d9dc413b8e9918f54b75f2958dffce6000ec07323288e",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262111.h5",
+        "sha256": "e65706c9511a1c9851b4a74c1f75430fc0332685c8490d2b49e1d7f2c90910eb",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/30/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262111,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/30/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262111.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262112",
+      "array_index": 31,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "c60867e27890152cf705043244a05c65363a1f01b9c2129c923666604ae47202",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262112.h5",
+        "sha256": "fd25618c5ca0b2a7a87567c85644f81c8d637233da310e0daea6e537ab6458f8",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/31/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262112,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/31/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262112.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262113",
+      "array_index": 32,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "0f3be54e90fe5ed75e89ab16140c3648aee91265384337ab60587027b53bd864",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262113.h5",
+        "sha256": "d8a88fb0135255b5507c91c8472de6f4446f47e290a8448d6583a2e86127cbcf",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/32/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262113,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/32/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262113.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262114",
+      "array_index": 33,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "d65f78838429ab63d94688131691341434a2838a215dd07cda98c6cd1b8541aa",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262114.h5",
+        "sha256": "1b276810f97b1496c4b59160bdfd2e8775dc4d9d2f509b778a39a91768a9362b",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/33/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262114,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/33/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262114.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262115",
+      "array_index": 34,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "a45d722b43f9ca3f50428be12ce092e51193fcb0f475342b32901a7038540639",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262115.h5",
+        "sha256": "5ac28b7a17917d0247607b244a41abe4e0b5bbf71e4b3cd622cd56f559e063d6",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/34/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262115,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/34/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262115.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262116",
+      "array_index": 35,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "637a9d5f435da0d84f9a7a3cde53e87269d149a205e7f0e970c3a35316e966db",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262116.h5",
+        "sha256": "5aec7371498b9d633125b91013ec0896de1444c39e870f8604c8556d63306f5c",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/35/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262116,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/35/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262116.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262117",
+      "array_index": 36,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "fcdd3caf38e9e9c5e9adbeafb1324372ba16691fe09f9f48a15f04d7acc2df75",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262117.h5",
+        "sha256": "93d663ac1386fcacdee80bacf565c29a472c756b10622471fabe3b477e1fc7f9",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/36/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262117,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/36/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262117.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262118",
+      "array_index": 37,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "2b127f1912e605bf30dd71aa130494009078fd41d3a8e5ac55ffed796a90bddc",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262118.h5",
+        "sha256": "7bbbf8f1e65ec1f42672c44dd813cf3cecffd5a5af2f730237101bda2989ea04",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/37/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262118,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/37/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262118.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262119",
+      "array_index": 38,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "6da19a63fdd69773eec128b0a5bb2467e9945003d1405fed2c1582a9a0faebb7",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262119.h5",
+        "sha256": "838acfc0802347d572d47212987e7728655936024f4b4fde5420c410797b65ae",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/38/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262119,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/38/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262119.json",
+      "stage": "tail72_L3"
+    },
+    {
+      "arm_id": "X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262120",
+      "array_index": 39,
+      "batch_id": "X4_TAIL72_L3",
+      "collected_at_utc": "2026-12-29T11:14:07Z",
+      "config_sha256": "caaa1afb9d139ad4354fabc8c577108898146be108a70a87bced8bd44b53e4fa",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/tail72_all/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262120.h5",
+        "sha256": "999d4c320256e38be90f6ffd9a8b645fc07e7a95d2ab38106bd99fda25ca14a2",
+        "size_bytes": 6389672,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/39/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 72.0,
+        "regime": "anoxic",
+        "seed": 20262120,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup72_20261229T1455Z/x4_tail72_l3_plain/outputs/39/output.h5.gz",
+      "relative_config_path": "configs/tail72/X72_L3_cs1p00e13_th0p030_ExposedDistal_anoxic_s0p25_seed20262120.json",
+      "stage": "tail72_L3"
+    }
+  ],
+  "schema": "wave_f2_successor_followup_collection_v1"
+}

@@ -33,3 +33,10 @@ experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/f4b_collection/CYC
 # excluding bulk per-run rows from Review's diff budget.
 experiments/wave_f2/local_verification/ledgers/*.json linguist-generated
 experiments/wave_f2/local_verification/ledgers/**/*.json linguist-generated
+
+# Wave F2 successor follow-up diagnostics are generated campaign evidence.
+# Keep scripts, probe patch, and human-authored decision memo reviewable while
+# excluding bulk manifests, launch records, collections, and per-arm metrics.
+experiments/wave_f2/diagnostics/successor_followup/generated/**/*.json linguist-generated
+experiments/wave_f2/diagnostics/successor_followup/generated/*.json linguist-generated
+experiments/wave_f2/diagnostics/successor_followup/ledgers/*.json linguist-generated

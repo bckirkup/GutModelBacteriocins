@@ -1,0 +1,12 @@
+{
+  "families": {
+    "tail96": {
+      "X5_TAIL96_L2_CRYPT": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_tail96_X5_TAIL96_L2_CRYPT.json",
+      "X6_TAIL96_L3": "experiments/wave_f2/diagnostics/successor_followup/generated/manifest_tail96_X6_TAIL96_L3.json"
+    }
+  },
+  "arm_counts": {
+    "tail96": 50
+  },
+  "horizon_hours": 96.0
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "wave_f2_successor_followup_archival_o2_launch_v1",
+  "generated_utc": "2026-12-29T10:00:03Z",
+  "dry_run": false,
+  "batch_id": "D2_O2_ARCHIVAL_BASELINE",
+  "array_size": 5,
+  "arm_ids": [
+    "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_archival_default_off",
+    "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_archival_default_off",
+    "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_archival_default_off",
+    "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_archival_default_off",
+    "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_archival_default_off"
+  ],
+  "input_prefix": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/inputs",
+  "output_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_followup/archival_5cef4d36/followup_o2_20261229T1455Z/d2_o2_archival_baseline/outputs",
+  "job_name": "f2o2base-d2_o2_archival_baseline-followup_o2_20261229t1455z",
+  "parent_job_id": "38ecf6b2-26be-4ed6-bcb0-a119f87b28bb",
+  "job_queue": "gutibm-cpu-spot",
+  "job_definition": "gutibm-stage0-cpu-5cef4d36:2",
+  "archival_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "archival_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+  "queue_validation": {
+    "queue": "gutibm-cpu-spot",
+    "compute_environments": [
+      {
+        "name": "gutibm-cpu-spot-ce",
+        "type": "SPOT",
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "state": "ENABLED",
+        "status": "VALID"
+      }
+    ]
+  },
+  "job_definition_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+}

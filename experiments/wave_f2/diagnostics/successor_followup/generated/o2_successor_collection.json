@@ -1,0 +1,143 @@
+{
+  "generated_utc": "2026-12-29T10:37:13Z",
+  "n_downloaded": 5,
+  "n_rows": 5,
+  "rows": [
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor",
+      "array_index": 0,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "collected_at_utc": "2026-12-29T10:37:08Z",
+      "config_sha256": "cfe92593ce3f717324140f803a4cf36500e814a5eb517ed82dac1128419c7f4c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/o2_successor5/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor.h5",
+        "sha256": "b467f96ad93e6aa440c8e5347bc19158473e5942a50a5cbaeddf3c24edd0f518",
+        "size_bytes": 2221424,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/0/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 24.0,
+        "regime": "tissue_robin_inflamed_dtn",
+        "seed": 20262001,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/0/output.h5.gz",
+      "relative_config_path": "configs/o2_successor/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001_successor.json",
+      "stage": "o2_successor"
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor",
+      "array_index": 1,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "collected_at_utc": "2026-12-29T10:37:08Z",
+      "config_sha256": "65dd7133e62f88c95d257e7b4444e7c57f827e6dc0e56c654e6be23645bb1536",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/o2_successor5/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor.h5",
+        "sha256": "d79bafaee83c74cc027617e2e26997ec1cf6b076236480b469e07f7962638c11",
+        "size_bytes": 2221424,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/1/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 24.0,
+        "regime": "tissue_robin_inflamed_dtn",
+        "seed": 20262201,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/1/output.h5.gz",
+      "relative_config_path": "configs/o2_successor/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262201_successor.json",
+      "stage": "o2_successor"
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor",
+      "array_index": 2,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "collected_at_utc": "2026-12-29T10:37:08Z",
+      "config_sha256": "d4fbc027701b7b6e546e29155d2eb163c63d74046b8a47b1cf4e14e70e34be8c",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/o2_successor5/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor.h5",
+        "sha256": "9e1a2389aaebd05536da580c1e25bd18b1f4a325bdea638784f78c2139627542",
+        "size_bytes": 2221424,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/2/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 24.0,
+        "regime": "tissue_robin_inflamed_dtn",
+        "seed": 20262202,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/2/output.h5.gz",
+      "relative_config_path": "configs/o2_successor/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262202_successor.json",
+      "stage": "o2_successor"
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor",
+      "array_index": 3,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "collected_at_utc": "2026-12-29T10:37:08Z",
+      "config_sha256": "f9d76d6fc0725e9cf9dd365af449f59d66a84f74e6f8bd91b017a7819e944949",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/o2_successor5/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor.h5",
+        "sha256": "4393994c9d8086243d70fb403e390f33bf2e354d31f9ffe2b6f3c683392203fc",
+        "size_bytes": 2221424,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/3/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 24.0,
+        "regime": "tissue_robin_inflamed_dtn",
+        "seed": 20262203,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/3/output.h5.gz",
+      "relative_config_path": "configs/o2_successor/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262203_successor.json",
+      "stage": "o2_successor"
+    },
+    {
+      "arm_id": "O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor",
+      "array_index": 4,
+      "batch_id": "D1_O2_SUCCESSOR",
+      "collected_at_utc": "2026-12-29T10:37:08Z",
+      "config_sha256": "2a8cb7c121b89a751b419638ec0516096d57097f6a54296fa455b64251765e99",
+      "download": {
+        "downloaded": true,
+        "path": "analysis_successor/o2_successor5/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor.h5",
+        "sha256": "40bb09c876f3753eb9248df52069dbd51657b799dd102f35304fa1a2db9084eb",
+        "size_bytes": 2221424,
+        "uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/4/output.h5.gz"
+      },
+      "kind": "layer1",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "horizon_h": 24.0,
+        "regime": "tissue_robin_inflamed_dtn",
+        "seed": 20262204,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0,
+        "theta_arrest": 0.03
+      },
+      "output_uri": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_successor_verify/19568a0d/followup_o2_20261229T1455Z/d1_o2_successor_plain/outputs/4/output.h5.gz",
+      "relative_config_path": "configs/o2_successor/O2D_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262204_successor.json",
+      "stage": "o2_successor"
+    }
+  ],
+  "schema": "wave_f2_successor_followup_collection_v1"
+}

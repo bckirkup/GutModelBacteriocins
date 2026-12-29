@@ -1,0 +1,556 @@
+{
+  "schema": "wave_f2_successor_verification_v1",
+  "generated_utc": "2026-12-29T10:57:22Z",
+  "batch_id": "X3_TAIL72_L2_CRYPT",
+  "arm_count": 30,
+  "aws_batch_ceiling_per_submission": 150,
+  "diagnostic_only": true,
+  "compute_profile": {
+    "architecture": "cpu_spot",
+    "vcpus_per_arm": 2,
+    "memory_mib_per_arm": 3500,
+    "timeout_s": 3600
+  },
+  "arms": [
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "config_sha256": "2a5eeb063b8d65b1b009fdc537f6d577b60c1cf7af18608922d7f1277f637629",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "horizon_h": 72.0,
+        "original_seed": true
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "config_sha256": "2f27c81debc5b60bf6706acb935bdc1a4ff187ab269b8c7cec839e8e28c12d6e",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "aa85a701f531608c5fe181616bb7e655516e5303ca8ca21cebeda6d183351daa",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "config_sha256": "b442c3e5985c5caf43752749cce86ec90bd6d34ec488b0d2952013df2dcaa73b",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "config_sha256": "5c9735eb110b7749b5c1a970660629bf69cb9e7376f528b276e5122d953b1357",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "config_sha256": "1a52843c05da74a00a3a2ce0b05315cff57374de58b6ed711c2fdd45aa3bb3d6",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "78ded7b94ef9843e79846030e817f33a53e99003914015f930086f01b6dfd44a",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "500ee10ee254d80347803f7dcd14aeb7b945de599517f43421686f3a7acc24b6",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "be1d87a6357260b255fafb29a6231058bc733cf19904a4110a8aa103091e366f",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "config_sha256": "e5e28a79814a1a0f8b04a47235cba184c6d37980a7385a3a666cd9a1d8062d06",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "config_sha256": "0a5b439739eec4b796658f86cb6f28f864d0b4e09d4fa99f93ead0e4e48458fc",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "horizon_h": 72.0,
+        "original_seed": true
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "config_sha256": "b65f69d67f9048cc4fdb8a520c85284cf49a35e2ad38f6598e3daa5d57ca63bc",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "e2509d13674601dc3d6e07908e4bf65ab4dc2f3433f89323f18da655ec09ff81",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "config_sha256": "ee08ea998a41a5e0d1cf5a07dce5ed1fa6598733efae92fbd7e4114f24b53dfb",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "config_sha256": "7b0d0798d7f32f7f447570f07819e0d6af6b4725717d62a69b48bab44ec8b7ca",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "config_sha256": "2d014ab66eebf3eed0e8e5b4fb903f92df3c82a51e36bf0079b533179224c11e",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "9ecce62c2167e049c3eefb1be26fc95de0e75db3fe2f9a094eecb2169eef4aae",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "b52e8c54dc656828a6202740d111fe45b2be7cfa391469e66a359efe4e64a427",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "11322cca8cec48ae6500babf96b5a55593cb790a828b41e028f9fc5ac7814d74",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "config_sha256": "05a89a739093a3df636b2fcd5e97aabe14fff3cbef1d6161752c634b12b2142d",
+      "metadata": {
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001.json",
+      "config_sha256": "e98311399490e246e4bfd7d6c869b071bdd583a1cc55433ddbb36623dc057ba9",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262001,
+        "horizon_h": 72.0,
+        "original_seed": true
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262201.json",
+      "config_sha256": "356da8a49654e79f9324a0ed34313f4e6dc2046021c392d368508fd76b7d0989",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262201,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262202.json",
+      "config_sha256": "88e2373e5a6ec8f28dafb51affdfb54b45d5ab39d1277f0911009d06fa16c89a",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262202,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262203.json",
+      "config_sha256": "4bb2b45f3be21a9ca4a90cbf9ddae57d587a8b8029ec7664f1653dd3f43da7fa",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262203,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262204.json",
+      "config_sha256": "94978955adb4d29591841da9ec1f639e741e0a4ec971909a61b6ce4e6406272c",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262204,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262205.json",
+      "config_sha256": "0b611eec4ba3c2088464147fc08700ee90bebce5a69bfb5fa231e66e02f3ad3c",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262205,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262206.json",
+      "config_sha256": "6f361a56e81e068074f3a2ad4be07940b3e6f580e5c847bd00019b28338331d7",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262206,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262207.json",
+      "config_sha256": "54a3627c43895cca201fec1503ba392bec521af5f00a6c6a13015aef07a2b4e7",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262207,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262208.json",
+      "config_sha256": "26ff743953ed685e94e161c1c0b37e2e70e4a43d9d2844ed9724ab42a3f0df80",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262208,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    },
+    {
+      "arm_id": "X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209",
+      "stage": "tail72_L2_crypt",
+      "batch_id": "X3_TAIL72_L2_CRYPT",
+      "kind": "layer1",
+      "relative_config_path": "configs/tail72/X72_L2_cs1p35e13_th0p030_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262209.json",
+      "config_sha256": "92064d31a294301b0f72b9482c996c16feb37231bba2cdb622283be021c62ed0",
+      "metadata": {
+        "c_site": 13500000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.5,
+        "seed": 20262209,
+        "horizon_h": 72.0,
+        "original_seed": false
+      }
+    }
+  ]
+}
