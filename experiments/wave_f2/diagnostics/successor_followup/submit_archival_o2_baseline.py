@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -50,10 +49,12 @@ def parse_args() -> argparse.Namespace:
 
 def clients() -> tuple[Any, Any]:
     import boto3
+    import botocore.session
 
-    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+    botocore_session = botocore.session.get_session()
+    region = botocore_session.get_scoped_config().get("region") or botocore_session.get_config_variable("region")
     if not region:
-        raise RuntimeError("set AWS_REGION or AWS_DEFAULT_REGION for archival diagnostic submission")
+        raise RuntimeError("configure an AWS region in the selected profile or AWS_REGION/AWS_DEFAULT_REGION")
     return boto3.client("batch", region_name=region), boto3.client("s3", region_name=region)
 
 
