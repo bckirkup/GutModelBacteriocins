@@ -97,3 +97,11 @@ def test_summarize_agent_snapshots_reads_xyz_and_dir_z(tmp_path: Path) -> None:
     assert s["dominant_abs_dir_z"] == pytest.approx(0.01362)
     assert s["dominant_abs_dir_z_share"] == pytest.approx(2 / 3, rel=1e-3)
     assert s["unique_abs_dir_z_count"] == 2
+
+
+def test_grade_multiseed_inva2_rejects_partial_launch() -> None:
+    partial: dict[tuple[str, str, float], dict[int, float]] = {
+        ("Crypt", "tissue_robin_healthy_dtn", 0.5): {pilot.PILOT_SEEDS[0]: 1000.0},
+    }
+    with pytest.raises(ValueError, match="Incomplete pilot cell"):
+        pilot.grade_multiseed_inva2(partial)

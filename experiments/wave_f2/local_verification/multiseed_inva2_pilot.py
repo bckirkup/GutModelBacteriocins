@@ -531,7 +531,13 @@ def grade_multiseed_inva2(
         for regime in PILOT_REGIMES:
             for supply in PILOT_SUPPLIES:
                 seed_map = cell_seed_k.get((stratum, regime, supply), {})
-                vals = [seed_map[s] for s in PILOT_SEEDS if s in seed_map]
+                missing = [s for s in PILOT_SEEDS if s not in seed_map]
+                if missing:
+                    raise ValueError(
+                        f"Incomplete pilot cell ({stratum}, {regime}, s={supply}): "
+                        f"missing {len(missing)}/{len(PILOT_SEEDS)} matched seeds ({missing})"
+                    )
+                vals = [seed_map[s] for s in PILOT_SEEDS]
                 key = f"{stratum}|{regime}|s{l1l3.supply_label(supply)}"
                 cell_stats[key] = compute_cell_stats(vals)
 
