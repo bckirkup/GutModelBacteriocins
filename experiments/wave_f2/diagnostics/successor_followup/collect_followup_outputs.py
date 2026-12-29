@@ -18,11 +18,22 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+REPO_ROOT = Path(__file__).resolve().parents[4]
+PYTHON_DIR = REPO_ROOT / "python"
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_file,
+    validate_input_path,
+    write_text_file,
+)
+
 REGION = "us-east-1"
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
 
 
 def s3_exists(uri: str) -> bool:
@@ -37,25 +48,25 @@ def s3_exists(uri: str) -> bool:
 
 
 def download_one(uri: str, dest: Path) -> dict[str, Any]:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    gz_path = dest.with_suffix(dest.suffix + ".gz")
+    trusted_dest = prepare_output_file(dest)
+    gz_path = prepare_output_file(trusted_dest.with_suffix(trusted_dest.suffix + ".gz"))
     env = {**os.environ, "AWS_PROFILE": os.environ.get("AWS_PROFILE", "gutibm")}
-    if not dest.exists():
+    if not trusted_dest.exists():
         if not s3_exists(uri):
             return {"uri": uri, "path": None, "downloaded": False, "error": "absent"}
         subprocess.run(
             ["aws", "s3", "cp", uri, str(gz_path), "--region", REGION],
             env=env, check=True, stdout=subprocess.DEVNULL,
         )
-        with gzip.open(gz_path, "rb") as src, dest.open("wb") as out:
+        with gzip.open(gz_path, "rb") as src, trusted_dest.open("wb") as out:
             out.write(src.read())
         gz_path.unlink()
     return {
         "uri": uri,
-        "path": str(dest),
+        "path": str(trusted_dest),
         "downloaded": True,
-        "size_bytes": dest.stat().st_size,
-        "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(),
+        "size_bytes": trusted_dest.stat().st_size,
+        "sha256": hashlib.sha256(trusted_dest.read_bytes()).hexdigest(),
     }
 
 
@@ -111,8 +122,7 @@ def main() -> int:
         "n_rows": len(rows),
         "n_downloaded": sum(1 for r in rows if r["download"].get("downloaded")),
     }
-    args.ledger.parent.mkdir(parents=True, exist_ok=True)
-    args.ledger.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_text_file(args.ledger, json.dumps(payload, indent=2, sort_keys=True) + "\n", allow_external=True)
     print(json.dumps({"rows": len(rows), "downloaded": payload["n_downloaded"]}, indent=2))
     return 0
 

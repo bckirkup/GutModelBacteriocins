@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze targeted 72 h successor stationarity-tail trajectories."""
+"""Analyze targeted successor stationarity-tail trajectories at 72 h or 96 h."""
 from __future__ import annotations
 
 import argparse
@@ -15,18 +15,33 @@ import numpy as np
 from scipy.stats import linregress
 from scipy.stats import t as student_t
 
+REPO_ROOT = Path(__file__).resolve().parents[4]
+PYTHON_DIR = REPO_ROOT / "python"
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
 PATCH_AREA_MM2 = 0.09
 PACKING_CEILING_PER_MM2 = 65000.0
 SLOPE_BOUND_PER_H = 0.05
 WINDOW_H = 6.0
-ENDPOINTS_H = (48.0, 54.0, 60.0, 66.0, 72.0)
+
+
+def endpoint_hours(final_hour: int) -> tuple[float, ...]:
+    return tuple(float(hour) for hour in range(48, final_hour + 1, int(WINDOW_H)))
+
+
+def terminal_key(final_hour: int) -> str:
+    start = final_hour - int(WINDOW_H)
+    return f"terminal_{start}_{final_hour}"
 
 
 def scalar(dataset: Any) -> float:
     return float(np.asarray(dataset).reshape(-1)[0])
 
 
-def series(path: Path) -> dict[str, Any]:
+def series(path: Path, endpoints: tuple[float, ...], final_hour: int) -> dict[str, Any]:
     with h5py.File(path) as h:
         rows = []
         for name in sorted(h["summary"]):
@@ -42,6 +57,7 @@ def series(path: Path) -> dict[str, Any]:
         termination = prov["termination_cause"][()]
         if isinstance(termination, bytes):
             termination = termination.decode()
+        term_key = terminal_key(final_hour)
         out: dict[str, Any] = {
             "termination_cause": termination,
             "termination_time_h": scalar(prov["termination_time"]) / 3600.0,
@@ -51,7 +67,7 @@ def series(path: Path) -> dict[str, Any]:
             "negative_o2_excursions": int(arr[-1, 3]),
             "hourly_n": [[float(t), int(n)] for t, n, _, _ in rows],
         }
-        for end_h in ENDPOINTS_H:
+        for end_h in endpoints:
             sel = arr[(arr[:, 0] >= end_h - WINDOW_H - 1e-8) & (arr[:, 0] <= end_h + 1e-8)]
             key = f"{int(end_h)}h"
             if len(sel) < 2 or sel[0, 1] <= 0 or sel[-1, 1] <= 0:
@@ -63,10 +79,13 @@ def series(path: Path) -> dict[str, Any]:
             out[f"regression_slope_{key}_se"] = float(lr.stderr)
             residual = np.log(sel[:, 1]) - (lr.intercept + lr.slope * sel[:, 0])
             out[f"logn_residual_rms_{key}"] = float(np.sqrt(np.mean(residual**2)))
-        final_sel = arr[arr[:, 0] >= 66.0 - 1e-8]
-        out["terminal_66_72_mean_n"] = float(np.mean(final_sel[:, 1]))
-        out["terminal_66_72_k_per_mm2"] = float(np.mean(final_sel[:, 1]) / PATCH_AREA_MM2)
-        out["packing_bound_pass"] = bool(out["terminal_66_72_k_per_mm2"] <= PACKING_CEILING_PER_MM2)
+        start = final_hour - WINDOW_H
+        final_sel = arr[(arr[:, 0] >= start - 1e-8) & (arr[:, 0] <= final_hour + 1e-8)]
+        if len(final_sel) == 0:
+            raise ValueError(f"no samples in terminal {start:g}-{final_hour:g} h window")
+        out[f"{term_key}_mean_n"] = float(np.mean(final_sel[:, 1]))
+        out[f"{term_key}_k_per_mm2"] = float(np.mean(final_sel[:, 1]) / PATCH_AREA_MM2)
+        out["packing_bound_pass"] = bool(out[f"{term_key}_k_per_mm2"] <= PACKING_CEILING_PER_MM2)
         return out
 
 
@@ -86,7 +105,7 @@ def ci95(values: list[float]) -> dict[str, Any]:
     }
 
 
-def group(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def group(rows: list[dict[str, Any]], endpoints: tuple[float, ...], term_key: str) -> dict[str, Any]:
     grouped: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
     for row in rows:
         m = row["metadata"]
@@ -103,27 +122,28 @@ def group(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "negative_o2_excursions_total": int(sum(v["metrics"]["negative_o2_excursions"] for v in vals)),
             "packing_bound_failures": int(sum(not v["metrics"]["packing_bound_pass"] for v in vals)),
         }
-        for end in ENDPOINTS_H:
+        for end in endpoints:
             k = f"{int(end)}h"
             entry[f"endpoint_slope_{k}_per_h"] = ci95([v["metrics"].get(f"endpoint_slope_{k}_per_h", math.nan) for v in vals])
             entry[f"regression_slope_{k}_per_h"] = ci95([v["metrics"].get(f"regression_slope_{k}_per_h", math.nan) for v in vals])
-        entry["terminal_66_72_mean_n"] = ci95([v["metrics"]["terminal_66_72_mean_n"] for v in vals])
-        entry["terminal_66_72_k_per_mm2"] = ci95([v["metrics"]["terminal_66_72_k_per_mm2"] for v in vals])
+        entry[f"{term_key}_mean_n"] = ci95([v["metrics"][f"{term_key}_mean_n"] for v in vals])
+        entry[f"{term_key}_k_per_mm2"] = ci95([v["metrics"][f"{term_key}_k_per_mm2"] for v in vals])
         out[label] = entry
     return out
 
 
-def paired_inv_a2(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def paired_inv_a2(rows: list[dict[str, Any]], l3_stage: str, term_key: str) -> dict[str, Any]:
     by = {}
     for row in rows:
-        if row["stage"] != "tail72_L3":
+        if row["stage"] != l3_stage:
             continue
         m = row["metadata"]
         by[(m["seed"], m["stratum"])] = row
     margins = []
+    density_key = f"{term_key}_k_per_mm2"
     for seed in sorted({k[0] for k in by}):
         if (seed, "Crypt") in by and (seed, "ExposedDistal") in by:
-            margins.append(by[(seed, "ExposedDistal")]["metrics"]["terminal_66_72_k_per_mm2"] - by[(seed, "Crypt")]["metrics"]["terminal_66_72_k_per_mm2"])
+            margins.append(by[(seed, "ExposedDistal")]["metrics"][density_key] - by[(seed, "Crypt")]["metrics"][density_key])
     return {
         "paired_total": len(margins),
         "paired_pass": int(sum(m >= 0.0 for m in margins)),
@@ -136,8 +156,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--collection", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--final-hour", required=True, type=int, choices=(72, 96))
     args = ap.parse_args()
-    collection = json.loads(args.collection.read_text())
+    endpoints = endpoint_hours(args.final_hour)
+    term_key = terminal_key(args.final_hour)
+    family = f"tail{args.final_hour}"
+    collection = json.loads(validate_input_path(args.collection).read_text(encoding="utf-8"))
     rows = []
     errors = []
     for row in collection["rows"]:
@@ -146,11 +170,11 @@ def main() -> int:
             errors.append({"arm_id": row["arm_id"], "error": "output not downloaded"})
             continue
         try:
-            rows.append({**row, "metrics": series(Path(path))})
+            rows.append({**row, "metrics": series(validate_input_path(path), endpoints, args.final_hour)})
         except (OSError, KeyError, ValueError, RuntimeError) as exc:
             errors.append({"arm_id": row["arm_id"], "error": str(exc)})
     payload = {
-        "schema": "wave_f2_successor_tail72_analysis_v1",
+        "schema": f"wave_f2_successor_{family}_analysis_v1",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "slope_bound_per_h": SLOPE_BOUND_PER_H,
         "packing_ceiling_per_mm2": PACKING_CEILING_PER_MM2,
@@ -158,12 +182,11 @@ def main() -> int:
         "n_rows": len(rows),
         "n_errors": len(errors),
         "errors": errors,
-        "grouped": group(rows),
-        "paired_l3_inv_a2_terminal_66_72": paired_inv_a2(rows),
+        "grouped": group(rows, endpoints, term_key),
+        f"paired_l3_inv_a2_{term_key}": paired_inv_a2(rows, f"{family}_L3", term_key),
         "rows": rows,
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_file(args.out, json.dumps(payload, indent=2, sort_keys=True) + "\n", allow_external=True)
     print(json.dumps({"rows": len(rows), "errors": len(errors), "out": str(args.out)}, indent=2))
     return 0
 

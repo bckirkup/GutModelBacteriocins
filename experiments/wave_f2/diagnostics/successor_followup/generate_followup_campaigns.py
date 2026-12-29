@@ -90,7 +90,7 @@ def successor_config(
 def strip_successor_mechanisms(cfg: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(cfg)
     prefixes = ("mucosal_adhesion", "mucosal_retention", "space_limited_growth")
-    for key in list(out):
+    for key in tuple(out):
         if key in prefixes or any(key.startswith(f"{prefix}.") for prefix in prefixes):
             del out[key]
     return out

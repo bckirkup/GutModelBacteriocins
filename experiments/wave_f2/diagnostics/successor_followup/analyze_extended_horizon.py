@@ -20,6 +20,13 @@ import numpy as np
 from scipy.stats import linregress
 from scipy.stats import t as student_t
 
+REPO_ROOT = Path(__file__).resolve().parents[4]
+PYTHON_DIR = REPO_ROOT / "python"
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
 PATCH_AREA_MM2 = 0.09
 PACKING_CEILING_PER_MM2 = 65000.0
 SLOPE_BOUND_PER_H = 0.05
@@ -187,7 +194,7 @@ def main() -> int:
     ap.add_argument("--collection", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
-    collection = json.loads(args.collection.read_text(encoding="utf-8"))
+    collection = json.loads(validate_input_path(args.collection).read_text(encoding="utf-8"))
     rows: list[dict[str, Any]] = []
     errors = []
     for row in collection["rows"]:
@@ -196,7 +203,7 @@ def main() -> int:
             errors.append({"arm_id": row["arm_id"], "error": "output not downloaded"})
             continue
         try:
-            metrics = series(Path(path))
+            metrics = series(validate_input_path(path))
         except (OSError, KeyError, ValueError, RuntimeError) as exc:
             errors.append({"arm_id": row["arm_id"], "error": str(exc)})
             continue
@@ -214,8 +221,7 @@ def main() -> int:
         "paired_l3_inv_a2_terminal_42_48": paired_l3_inv_a2(rows),
         "rows": rows,
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_text_file(args.out, json.dumps(payload, indent=2, sort_keys=True) + "\n", allow_external=True)
     print(json.dumps({"rows": len(rows), "errors": len(errors), "out": str(args.out)}, indent=2))
     return 0
 

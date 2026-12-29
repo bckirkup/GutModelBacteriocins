@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -26,7 +27,6 @@ from wave_f1.submit_cpu_spot import (
     validate_cpu_queue,
 )
 
-REGION = "us-east-1"
 QUEUE = "gutibm-cpu-spot"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
 OUTPUT_BUCKET = "gutibm-outputs-994254241749"
@@ -51,7 +51,35 @@ def parse_args() -> argparse.Namespace:
 def clients() -> tuple[Any, Any]:
     import boto3
 
-    return boto3.client("batch", region_name=REGION), boto3.client("s3", region_name=REGION)
+    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+    if not region:
+        raise RuntimeError("set AWS_REGION or AWS_DEFAULT_REGION for archival diagnostic submission")
+    return boto3.client("batch", region_name=region), boto3.client("s3", region_name=region)
+
+
+def validated_job_definition(batch: Any) -> dict[str, Any]:
+    definitions = batch.describe_job_definitions(jobDefinitions=[JOB_DEFINITION]).get("jobDefinitions", [])
+    if len(definitions) != 1:
+        raise RuntimeError(f"{JOB_DEFINITION} did not resolve exactly once")
+    container, problems = base_job_definition_checks(definitions[0], ARCHIVAL_IMAGE, 2, 3500)
+    if problems:
+        raise ValueError(f"unsafe archival job definition: {', '.join(problems)}")
+    return container
+
+
+def validate_payloads(config_root: Path, rows: list[dict[str, Any]]) -> dict[str, str]:
+    payloads: dict[str, str] = {}
+    for index, arm in enumerate(rows):
+        rel = arm["relative_config_path"]
+        if rel.startswith("/") or ".." in Path(rel).parts:
+            raise ValueError(f"unsafe config path {rel!r}")
+        text = validate_input_path(config_root / rel).read_text(encoding="utf-8")
+        if hashlib.sha256(text.encode()).hexdigest() != arm["config_sha256"]:
+            raise ValueError(f"{arm['arm_id']}: config sha mismatch")
+        if any(key in text for key in ("mucosal_adhesion", "mucosal_retention", "space_limited_growth")):
+            raise ValueError(f"{arm['arm_id']}: successor mechanism key leaked into archival baseline")
+        payloads[str(index)] = text
+    return payloads
 
 
 def main() -> int:
@@ -62,28 +90,13 @@ def main() -> int:
     if not rows or len(rows) > 150:
         raise ValueError("baseline diagnostic batch must contain 1..150 arms")
     queue_validation = validate_cpu_queue(batch, queue_name=QUEUE, expected_instance_types=["c6i.large"], label="archival-o2")
-    definitions = batch.describe_job_definitions(jobDefinitions=[JOB_DEFINITION]).get("jobDefinitions", [])
-    if len(definitions) != 1:
-        raise RuntimeError(f"{JOB_DEFINITION} did not resolve exactly once")
-    container, problems = base_job_definition_checks(definitions[0], ARCHIVAL_IMAGE, 2, 3500)
-    if problems:
-        raise ValueError(f"unsafe archival job definition: {', '.join(problems)}")
+    container = validated_job_definition(batch)
 
     batch_id = manifest["batch_id"]
     root = f"cycle8/wave_f2_successor_followup/archival_5cef4d36/{args.launch_id}/{batch_id.lower()}"
     input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
-    payloads: dict[str, str] = {}
-    for index, arm in enumerate(rows):
-        rel = arm["relative_config_path"]
-        if rel.startswith("/") or ".." in Path(rel).parts:
-            raise ValueError(f"unsafe config path {rel!r}")
-        text = validate_input_path(args.config_root / rel).read_text(encoding="utf-8")
-        if hashlib.sha256(text.encode()).hexdigest() != arm["config_sha256"]:
-            raise ValueError(f"{arm['arm_id']}: config sha mismatch")
-        if any(key in text for key in ("mucosal_adhesion", "mucosal_retention", "space_limited_growth")):
-            raise ValueError(f"{arm['arm_id']}: successor mechanism key leaked into archival baseline")
-        payloads[str(index)] = text
+    payloads = validate_payloads(args.config_root, rows)
     if not args.dry_run:
         assert_s3_prefix_empty(s3, input_prefix, "baseline input prefix")
         assert_s3_prefix_empty(s3, output_prefix, "baseline output prefix")
