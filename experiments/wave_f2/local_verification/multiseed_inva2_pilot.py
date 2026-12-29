@@ -445,9 +445,18 @@ def summarize_agent_snapshots(h5_path: Path) -> list[dict[str, Any]]:
             g = ag_group[step_key]
             step = int(step_key.replace("step_", ""))
             hour = round(step / 60.0, 2)
-            if "pos" not in g:
+            if "x" in g and "y" in g and "z" in g:
+                pos = np.column_stack(
+                    [
+                        np.asarray(g["x"], dtype=float),
+                        np.asarray(g["y"], dtype=float),
+                        np.asarray(g["z"], dtype=float),
+                    ]
+                )
+            elif "pos" in g:
+                pos = np.asarray(g["pos"], dtype=float)
+            else:
                 continue
-            pos = np.asarray(g["pos"], dtype=float)
             n = int(pos.shape[0])
             if n == 0:
                 snapshots.append({"step": step, "hour": hour, "n": 0})
@@ -463,6 +472,20 @@ def summarize_agent_snapshots(h5_path: Path) -> list[dict[str, Any]]:
                 if "mucosal_attached" in g
                 else np.zeros(n, dtype=bool)
             )
+            dir_z_abs = (
+                np.abs(np.asarray(g["motility_dir_z"], dtype=float))
+                if "motility_dir_z" in g
+                else None
+            )
+            dom_dir_z = None
+            dom_dir_z_share = None
+            unique_dir_z = None
+            if dir_z_abs is not None and dir_z_abs.size > 0:
+                u_dz, c_dz = np.unique(np.round(dir_z_abs, 5), return_counts=True)
+                best_i = int(np.argmax(c_dz))
+                dom_dir_z = float(u_dz[best_i])
+                dom_dir_z_share = round(float(c_dz[best_i]) / float(n), 4)
+                unique_dir_z = int(u_dz.size)
             snapshots.append(
                 {
                     "step": step,
@@ -477,6 +500,14 @@ def summarize_agent_snapshots(h5_path: Path) -> list[dict[str, Any]]:
                     "z_min_um": round(float(np.min(z_um)), 3),
                     "z_median_um": round(float(np.median(z_um)), 3),
                     "z_max_um": round(float(np.max(z_um)), 3),
+                    "min_abs_dir_z": (
+                        round(float(np.min(dir_z_abs)), 5)
+                        if dir_z_abs is not None
+                        else None
+                    ),
+                    "dominant_abs_dir_z": dom_dir_z,
+                    "dominant_abs_dir_z_share": dom_dir_z_share,
+                    "unique_abs_dir_z_count": unique_dir_z,
                     "xy_std_um": round(
                         float(
                             math.sqrt(
@@ -552,7 +583,13 @@ def collect_pilot_results(
     amended96_collection_ledger: Path = DEFAULT_AMENDED96_COLLECTION_LEDGER,
 ) -> dict[str, Any]:
     import boto3
-    from wave_f1.submit_cpu_spot import parse_s3_uri
+
+    def parse_s3_uri(uri: str) -> tuple[str, str]:
+        if not uri.startswith("s3://"):
+            raise ValueError(f"Expected s3:// URI, got {uri!r}")
+        rest = uri[5:]
+        bucket, _, key = rest.partition("/")
+        return bucket, key
 
     launch = json.loads(validate_input_path(launch_record_path).read_text(encoding="utf-8"))
     manifest = json.loads(
@@ -585,7 +622,7 @@ def collect_pilot_results(
             for idx, arm_id in enumerate(arm_ids):
                 arm_entry = arm_meta_by_id[arm_id]
                 meta = arm_entry["metadata"]
-                uri = f"{out_prefix}/arm_{idx:04d}/results.h5.gz"
+                uri = f"{out_prefix}/{idx}/output.h5.gz"
                 bucket, s3_key = parse_s3_uri(uri)
                 gz_path = tmp_dir / f"{arm_id}.h5.gz"
                 h5_path = tmp_dir / f"{arm_id}.h5"
@@ -595,7 +632,7 @@ def collect_pilot_results(
 
                 with gzip.open(gz_path, "rb") as src, h5_path.open("wb") as dst:
                     shutil.copyfileobj(src, dst)
-                metrics = a96.extract_amended_layer1_metrics(h5_path)
+                metrics = a96.extract_amended_hdf5_metrics(h5_path)
                 row_record = {
                     "arm_id": arm_id,
                     "stage": arm_entry["stage"],
@@ -620,7 +657,7 @@ def collect_pilot_results(
                             "seed": int(meta["seed"]),
                             "k_micro_per_mm2": float(metrics["k_micro_per_mm2"]),
                             "final_n": int(metrics["final_n"]),
-                            "slope_per_h": float(metrics["slope_per_h"]),
+                            "slope_per_h": metrics.get("terminal_window_log_slope_per_h"),
                             "final_snapshot": snap[-1] if snap else None,
                             "t0_snapshot": snap[0] if snap else None,
                         }

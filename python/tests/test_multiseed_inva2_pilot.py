@@ -70,3 +70,30 @@ def test_grade_multiseed_inva2_detects_inversion() -> None:
     assert res["inv_a2_total_count"] == 16
     assert res["inv_a2_passed_count"] == 15
     assert res["inv_a2_all_pass"] is False
+
+
+def test_summarize_agent_snapshots_reads_xyz_and_dir_z(tmp_path: Path) -> None:
+    import h5py
+    import numpy as np
+
+    h5_path = tmp_path / "snap.h5"
+    with h5py.File(h5_path, "w") as f:
+        g = f.create_group("agents/step_005760")
+        g.create_dataset("x", data=np.array([10e-6, 20e-6, 30e-6]))
+        g.create_dataset("y", data=np.array([10e-6, 20e-6, 30e-6]))
+        g.create_dataset("z", data=np.array([5e-6, 15e-6, 35e-6]))
+        g.create_dataset("in_crypt", data=np.array([1, 0, 0], dtype=np.int32))
+        g.create_dataset("mucosal_attached", data=np.array([0, 1, 0], dtype=np.int32))
+        g.create_dataset("motility_dir_z", data=np.array([0.01362, -0.01362, 0.25]))
+
+    snaps = pilot.summarize_agent_snapshots(h5_path)
+    assert len(snaps) == 1
+    s = snaps[0]
+    assert s["n"] == 3
+    assert s["n_in_crypt"] == 1
+    assert s["n_attached"] == 1
+    assert s["n_z_lt_10um"] == 1
+    assert s["min_abs_dir_z"] == pytest.approx(0.01362)
+    assert s["dominant_abs_dir_z"] == pytest.approx(0.01362)
+    assert s["dominant_abs_dir_z_share"] == pytest.approx(2 / 3, rel=1e-3)
+    assert s["unique_abs_dir_z_count"] == 2
