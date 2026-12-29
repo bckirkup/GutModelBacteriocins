@@ -1,0 +1,3962 @@
+{
+  "amended_f4a_gpu_gate_analysis": {
+    "definition": {
+      "agent_row_alignment": "agent datasets are canonically reordered by sorted agent id before comparison, mirroring exact_state_regression.py",
+      "denominator_note": "This follow-up uses the requested right-hand/b denominator. The preliminary baseline-repeat magnitude in the first ledger iteration used the left-hand magnitude as denominator; magnitudes are near-identical, and the amended calculation below is the authoritative gate calculation.",
+      "pair_maximum": "maximum of path maxima across all differing float dataset paths in that pair",
+      "path_maximum": "maximum over all elements in each differing float dataset path",
+      "per_element_relative_difference": "abs(a-b)/max(abs(b), tiny), where a is the left artifact in the pair label and b is the right artifact",
+      "tiny": 2.2250738585072014e-308,
+      "tiny_meaning": "numpy float64 minimum normal value (np.finfo(np.float64).tiny)"
+    },
+    "gate": {
+      "baseline_repeat_max_relative_diff": 3.2565838596840027e-15,
+      "cross_pairs": [
+        "baseline_A_vs_candidate_A",
+        "baseline_A_vs_candidate_B",
+        "baseline_B_vs_candidate_A",
+        "baseline_B_vs_candidate_B"
+      ],
+      "floor": 1e-13,
+      "formal_cross_binary_gate_pass": true,
+      "formal_rule": "every cross-binary pair max_relative_diff <= max(1e-13, 10 * baseline_A_vs_baseline_B max_relative_diff)",
+      "ten_times_baseline_repeat": 3.256583859684003e-14,
+      "threshold": 1e-13
+    },
+    "pairs": {
+      "baseline_A_vs_baseline_B": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 13,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 13,
+        "formal_cross_binary_gate_applies": false,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "baseline_A",
+        "max_relative_diff": 3.2565838596840027e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.800734390842807e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2640811520051346e-16,
+            "right_value_at_worst": 7.800734390842806e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 64
+          },
+          "/agents/step_000060/mass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.800734390842807e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2640811520051346e-16,
+            "right_value_at_worst": 7.800734390842806e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 64
+          },
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 6.893420105305547e-05,
+            "max_abs_diff": 4.0657581468206416e-20,
+            "max_relative_diff_right_denominator": 5.898027517126684e-16,
+            "right_value_at_worst": 6.893420105305543e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 8,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.1030448124732432e-18,
+            "max_abs_diff": 1.925929944387236e-33,
+            "max_relative_diff_right_denominator": 6.206581151021788e-16,
+            "right_value_at_worst": 3.1030448124732413e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 8,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.009588275294901295,
+            "max_abs_diff": 6.245004513516506e-17,
+            "max_relative_diff_right_denominator": 3.2565838596840027e-15,
+            "right_value_at_worst": 0.009588275294901326,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 46,
+            "worst_flat_index": 100
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.6541053089303333e-18,
+            "max_abs_diff": 7.703719777548943e-34,
+            "max_relative_diff_right_denominator": 4.657333324521364e-16,
+            "right_value_at_worst": 1.6541053089303325e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 30
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.0013820785270729236,
+            "max_abs_diff": 1.734723475976807e-18,
+            "max_relative_diff_right_denominator": 1.2551555081683712e-15,
+            "right_value_at_worst": 0.001382078527072922,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 794,
+            "worst_flat_index": 12071
+          },
+          "/grid/step_000060/ferric_enterobactin": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 2.719803378347472e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 3.892896054534603e-16,
+            "right_value_at_worst": 2.719803378347471e-07,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 50,
+            "worst_flat_index": 21248
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.2231668412459215e-20,
+            "max_abs_diff": 5.048709793414476e-29,
+            "max_relative_diff_right_denominator": 1.8672725839670273e-16,
+            "right_value_at_worst": 3.223166841245921e-20,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.9388023145554375e-14,
+            "max_abs_diff": 6.310887241768095e-30,
+            "max_relative_diff_right_denominator": 3.2550442066163757e-16,
+            "right_value_at_worst": 1.938802314555437e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.78620931701248e-14,
+            "max_abs_diff": 6.310887241768095e-30,
+            "max_relative_diff_right_denominator": 1.6668088616790257e-16,
+            "right_value_at_worst": 3.7862093170124807e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 2.1426646898726636e-16,
+            "max_abs_diff": 1.7256332301709633e-31,
+            "max_relative_diff_right_denominator": 8.05367838620385e-16,
+            "right_value_at_worst": 2.1426646898726619e-16,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984581e-13,
+            "max_abs_diff": 5.048709793414476e-28,
+            "max_relative_diff_right_denominator": 2.816497242001968e-15,
+            "right_value_at_worst": 1.792549169984576e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "baseline_B",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [],
+          "structures_identical_outside_run_provenance": true
+        },
+        "worst_path": "/agents/step_000060/realized_fermentation_fraction",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 180,
+          "left_value_at_worst": 0.009588275294901295,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff_right_denominator": 3.2565838596840027e-15,
+          "right_value_at_worst": 0.009588275294901326,
+          "shape_left": [
+            180
+          ],
+          "shape_right": [
+            180
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 46,
+          "worst_flat_index": 100
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      },
+      "baseline_A_vs_candidate_A": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 15,
+        "formal_cross_binary_gate_applies": true,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "baseline_A",
+        "max_relative_diff": 1.893956193711282e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518031e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2875815107491408e-16,
+            "right_value_at_worst": 7.658358894518032e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518031e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2875815107491408e-16,
+            "right_value_at_worst": 7.658358894518032e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 6.277468666999013e-05,
+            "max_abs_diff": 1.3552527156068805e-20,
+            "max_relative_diff_right_denominator": 2.1589159380938313e-16,
+            "right_value_at_worst": 6.277468666999012e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 11,
+            "worst_flat_index": 173
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.4402066941825314e-18,
+            "max_abs_diff": 1.1555579666323415e-33,
+            "max_relative_diff_right_denominator": 3.3589783096068506e-16,
+            "right_value_at_worst": 3.4402066941825325e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 11,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/radius": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 5.498169700069452e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 1.9257157232787864e-16,
+            "right_value_at_worst": 5.498169700069453e-07,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.015570739803552882,
+            "max_abs_diff": 6.245004513516506e-17,
+            "max_relative_diff_right_denominator": 1.893956193711282e-15,
+            "right_value_at_worst": 0.015570739803552853,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 66,
+            "worst_flat_index": 60
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.5430023158931486e-18,
+            "max_abs_diff": 3.851859888774472e-34,
+            "max_relative_diff_right_denominator": 2.496340964041178e-16,
+            "right_value_at_worst": 1.5430023158931482e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 149
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.0014344866513943677,
+            "max_abs_diff": 1.734723475976807e-18,
+            "max_relative_diff_right_denominator": 1.058136748783457e-15,
+            "right_value_at_worst": 0.0014344866513943692,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 842,
+            "worst_flat_index": 21977
+          },
+          "/grid/step_000060/ferric_enterobactin": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 2.6638554131600043e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 3.974657103524555e-16,
+            "right_value_at_worst": 2.6638554131600053e-07,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 91,
+            "worst_flat_index": 16563
+          },
+          "/grid/step_000060/siderophore": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 1.3930473773654789e-08,
+            "max_abs_diff": 1.3234889800848443e-23,
+            "max_relative_diff_right_denominator": 9.500674575676067e-16,
+            "right_value_at_worst": 1.3930473773654802e-08,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 43551
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.2231668412459215e-20,
+            "max_abs_diff": 5.048709793414476e-29,
+            "max_relative_diff_right_denominator": 1.8672725839670266e-16,
+            "right_value_at_worst": 3.223166841245922e-20,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 3,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.9388023145554375e-14,
+            "max_abs_diff": 1.5777218104420236e-29,
+            "max_relative_diff_right_denominator": 8.137610516540942e-16,
+            "right_value_at_worst": 1.938802314555436e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.78620931701248e-14,
+            "max_abs_diff": 6.310887241768095e-30,
+            "max_relative_diff_right_denominator": 1.6668088616790262e-16,
+            "right_value_at_worst": 3.7862093170124794e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 2.1426646898726636e-16,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 6.903152902460442e-16,
+            "right_value_at_worst": 2.142664689872662e-16,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984581e-13,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 1.6898983452011733e-15,
+            "right_value_at_worst": 1.792549169984584e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "candidate_A",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [
+            "/summary/step_000060/chem/negative_o2_excursions_cumulative"
+          ],
+          "structures_identical_outside_run_provenance": false
+        },
+        "worst_path": "/agents/step_000060/realized_fermentation_fraction",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 180,
+          "left_value_at_worst": 0.015570739803552882,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff_right_denominator": 1.893956193711282e-15,
+          "right_value_at_worst": 0.015570739803552853,
+          "shape_left": [
+            180
+          ],
+          "shape_right": [
+            180
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 66,
+          "worst_flat_index": 60
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      },
+      "baseline_A_vs_candidate_B": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 11,
+        "different_paths": [
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 11,
+        "formal_cross_binary_gate_applies": true,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "baseline_A",
+        "max_relative_diff": 3.2565838596840027e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 6.893420105305547e-05,
+            "max_abs_diff": 4.0657581468206416e-20,
+            "max_relative_diff_right_denominator": 5.898027517126684e-16,
+            "right_value_at_worst": 6.893420105305543e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 4,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.1030448124732432e-18,
+            "max_abs_diff": 1.925929944387236e-33,
+            "max_relative_diff_right_denominator": 6.206581151021788e-16,
+            "right_value_at_worst": 3.1030448124732413e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 4,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.009588275294901295,
+            "max_abs_diff": 4.163336342344337e-17,
+            "max_relative_diff_right_denominator": 3.2565838596840027e-15,
+            "right_value_at_worst": 0.009588275294901326,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 39,
+            "worst_flat_index": 100
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.6002004613685906e-18,
+            "max_abs_diff": 5.7777898331617076e-34,
+            "max_relative_diff_right_denominator": 3.610666271287152e-16,
+            "right_value_at_worst": 1.60020046136859e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 5,
+            "worst_flat_index": 88
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.0013820785270729236,
+            "max_abs_diff": 1.734723475976807e-18,
+            "max_relative_diff_right_denominator": 1.2551555081683712e-15,
+            "right_value_at_worst": 0.001382078527072922,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 639,
+            "worst_flat_index": 12071
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.2231668412459215e-20,
+            "max_abs_diff": 6.018531076210112e-36,
+            "max_relative_diff_right_denominator": 1.8672725839670273e-16,
+            "right_value_at_worst": 3.223166841245921e-20,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.9388023145554375e-14,
+            "max_abs_diff": 3.1554436208840472e-30,
+            "max_relative_diff_right_denominator": 1.6275221033081873e-16,
+            "right_value_at_worst": 1.9388023145554372e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.1239733172101007e-13,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 1.1229603310215273e-16,
+            "right_value_at_worst": 1.1239733172101008e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          },
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.78620931701248e-14,
+            "max_abs_diff": 6.310887241768095e-30,
+            "max_relative_diff_right_denominator": 1.6668088616790262e-16,
+            "right_value_at_worst": 3.7862093170124794e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 2.1426646898726636e-16,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 1.3806305804920895e-15,
+            "right_value_at_worst": 2.1426646898726606e-16,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984581e-13,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 1.6898983452011789e-15,
+            "right_value_at_worst": 1.792549169984578e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "candidate_B",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [
+            "/summary/step_000060/chem/negative_o2_excursions_cumulative"
+          ],
+          "structures_identical_outside_run_provenance": false
+        },
+        "worst_path": "/agents/step_000060/realized_fermentation_fraction",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 180,
+          "left_value_at_worst": 0.009588275294901295,
+          "max_abs_diff": 4.163336342344337e-17,
+          "max_relative_diff_right_denominator": 3.2565838596840027e-15,
+          "right_value_at_worst": 0.009588275294901326,
+          "shape_left": [
+            180
+          ],
+          "shape_right": [
+            180
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 39,
+          "worst_flat_index": 100
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      },
+      "baseline_B_vs_candidate_A": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 15,
+        "formal_cross_binary_gate_applies": true,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "baseline_B",
+        "max_relative_diff": 4.5063955872031284e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518031e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2875815107491408e-16,
+            "right_value_at_worst": 7.658358894518032e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518031e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2875815107491408e-16,
+            "right_value_at_worst": 7.658358894518032e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 6.893420105305543e-05,
+            "max_abs_diff": 4.0657581468206416e-20,
+            "max_relative_diff_right_denominator": 5.89802751712668e-16,
+            "right_value_at_worst": 6.893420105305547e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.1030448124732413e-18,
+            "max_abs_diff": 1.925929944387236e-33,
+            "max_relative_diff_right_denominator": 6.206581151021784e-16,
+            "right_value_at_worst": 3.1030448124732432e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/radius": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 5.498169700069452e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 1.9257157232787864e-16,
+            "right_value_at_worst": 5.498169700069453e-07,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.009588275294901326,
+            "max_abs_diff": 4.85722573273506e-17,
+            "max_relative_diff_right_denominator": 3.2565838596840133e-15,
+            "right_value_at_worst": 0.009588275294901295,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 66,
+            "worst_flat_index": 100
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.6541053089303325e-18,
+            "max_abs_diff": 7.703719777548943e-34,
+            "max_relative_diff_right_denominator": 4.657333324521362e-16,
+            "right_value_at_worst": 1.6541053089303333e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 30
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.001382078527072922,
+            "max_abs_diff": 1.734723475976807e-18,
+            "max_relative_diff_right_denominator": 1.2551555081683696e-15,
+            "right_value_at_worst": 0.0013820785270729236,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 898,
+            "worst_flat_index": 12071
+          },
+          "/grid/step_000060/ferric_enterobactin": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 2.6638554131600043e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 3.974657103524555e-16,
+            "right_value_at_worst": 2.6638554131600053e-07,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 141,
+            "worst_flat_index": 16563
+          },
+          "/grid/step_000060/siderophore": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 1.3930473773654789e-08,
+            "max_abs_diff": 1.3234889800848443e-23,
+            "max_relative_diff_right_denominator": 9.500674575676067e-16,
+            "right_value_at_worst": 1.3930473773654802e-08,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 43551
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.223166841245921e-20,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 3.734545167934053e-16,
+            "right_value_at_worst": 3.223166841245922e-20,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.938802314555437e-14,
+            "max_abs_diff": 9.466330862652142e-30,
+            "max_relative_diff_right_denominator": 4.882566309924565e-16,
+            "right_value_at_worst": 1.938802314555436e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.7862093170124807e-14,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 3.3336177233580524e-16,
+            "right_value_at_worst": 3.7862093170124794e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 4.964845370431553e-13,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 6.101349891155579e-16,
+            "right_value_at_worst": 4.964845370431556e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 0
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984576e-13,
+            "max_abs_diff": 8.077935669463161e-28,
+            "max_relative_diff_right_denominator": 4.5063955872031284e-15,
+            "right_value_at_worst": 1.792549169984584e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "candidate_A",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [
+            "/summary/step_000060/chem/negative_o2_excursions_cumulative"
+          ],
+          "structures_identical_outside_run_provenance": false
+        },
+        "worst_path": "/summary/step_000060/nutrient_flux/vbf_source_cumulative",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 13,
+          "left_value_at_worst": 1.792549169984576e-13,
+          "max_abs_diff": 8.077935669463161e-28,
+          "max_relative_diff_right_denominator": 4.5063955872031284e-15,
+          "right_value_at_worst": 1.792549169984584e-13,
+          "shape_left": [
+            13
+          ],
+          "shape_right": [
+            13
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 1,
+          "worst_flat_index": 0
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      },
+      "baseline_B_vs_candidate_B": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 14,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 14,
+        "formal_cross_binary_gate_applies": true,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "baseline_B",
+        "max_relative_diff": 1.893956193711282e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.800734390842806e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2640811520051346e-16,
+            "right_value_at_worst": 7.800734390842807e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 64
+          },
+          "/agents/step_000060/mass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.800734390842806e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.2640811520051346e-16,
+            "right_value_at_worst": 7.800734390842807e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 64
+          },
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.140749645441187e-05,
+            "max_abs_diff": 4.0657581468206416e-20,
+            "max_relative_diff_right_denominator": 5.693741341872011e-16,
+            "right_value_at_worst": 7.140749645441191e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 30
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.228694724666106e-18,
+            "max_abs_diff": 1.925929944387236e-33,
+            "max_relative_diff_right_denominator": 5.965041939932565e-16,
+            "right_value_at_worst": 3.228694724666108e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 30
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.015570739803552882,
+            "max_abs_diff": 6.245004513516506e-17,
+            "max_relative_diff_right_denominator": 1.893956193711282e-15,
+            "right_value_at_worst": 0.015570739803552853,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 41,
+            "worst_flat_index": 60
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.6541053089303325e-18,
+            "max_abs_diff": 7.703719777548943e-34,
+            "max_relative_diff_right_denominator": 4.657333324521362e-16,
+            "right_value_at_worst": 1.6541053089303333e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 30
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.0012867367944569927,
+            "max_abs_diff": 1.3010426069826053e-18,
+            "max_relative_diff_right_denominator": 1.011117901180131e-15,
+            "right_value_at_worst": 0.001286736794456994,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 421,
+            "worst_flat_index": 13067
+          },
+          "/grid/step_000060/ferric_enterobactin": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 2.719803378347471e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 3.8928960545346016e-16,
+            "right_value_at_worst": 2.719803378347472e-07,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 50,
+            "worst_flat_index": 21248
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 4.4600714115800365e-13,
+            "max_abs_diff": 5.048709793414476e-29,
+            "max_relative_diff_right_denominator": 1.1319795867631425e-16,
+            "right_value_at_worst": 4.460071411580037e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.938802314555437e-14,
+            "max_abs_diff": 3.1554436208840472e-30,
+            "max_relative_diff_right_denominator": 1.6275221033081873e-16,
+            "right_value_at_worst": 1.9388023145554372e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.1239733172101007e-13,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 1.1229603310215273e-16,
+            "right_value_at_worst": 1.1239733172101008e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          },
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.7862093170124807e-14,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 3.3336177233580524e-16,
+            "right_value_at_worst": 3.7862093170124794e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 4.964845370431553e-13,
+            "max_abs_diff": 3.0292258760486853e-28,
+            "max_relative_diff_right_denominator": 6.101349891155579e-16,
+            "right_value_at_worst": 4.964845370431556e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 2,
+            "worst_flat_index": 0
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984576e-13,
+            "max_abs_diff": 2.0194839173657902e-28,
+            "max_relative_diff_right_denominator": 1.126598896800786e-15,
+            "right_value_at_worst": 1.792549169984578e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "candidate_B",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [
+            "/summary/step_000060/chem/negative_o2_excursions_cumulative"
+          ],
+          "structures_identical_outside_run_provenance": false
+        },
+        "worst_path": "/agents/step_000060/realized_fermentation_fraction",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 180,
+          "left_value_at_worst": 0.015570739803552882,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff_right_denominator": 1.893956193711282e-15,
+          "right_value_at_worst": 0.015570739803552853,
+          "shape_left": [
+            180
+          ],
+          "shape_right": [
+            180
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 41,
+          "worst_flat_index": 60
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      },
+      "candidate_A_vs_candidate_B": {
+        "attribute_differing_path_count": 0,
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false,
+        "event_or_counter_differing_path_count": 0,
+        "float_differing_path_count": 15,
+        "formal_cross_binary_gate_applies": false,
+        "gate_threshold": 1e-13,
+        "integer_differing_path_count": 0,
+        "left": "candidate_A",
+        "max_relative_diff": 3.3797966904023577e-15,
+        "nonfloat_differing_path_count": 0,
+        "passes_numeric_bound": true,
+        "per_path": {
+          "/agents/step_000060/biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518032e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.287581510749141e-16,
+            "right_value_at_worst": 7.658358894518031e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 7.658358894518032e-16,
+            "max_abs_diff": 9.860761315262648e-32,
+            "max_relative_diff_right_denominator": 1.287581510749141e-16,
+            "right_value_at_worst": 7.658358894518031e-16,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/mu_realized": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 6.893420105305547e-05,
+            "max_abs_diff": 4.0657581468206416e-20,
+            "max_relative_diff_right_denominator": 5.898027517126684e-16,
+            "right_value_at_worst": 6.893420105305543e-05,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/pending_growth_chemistry_biomass": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 3.1030448124732432e-18,
+            "max_abs_diff": 1.925929944387236e-33,
+            "max_relative_diff_right_denominator": 6.206581151021788e-16,
+            "right_value_at_worst": 3.1030448124732413e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 9,
+            "worst_flat_index": 88
+          },
+          "/agents/step_000060/radius": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 5.498169700069453e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 1.9257157232787867e-16,
+            "right_value_at_worst": 5.498169700069452e-07,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 19
+          },
+          "/agents/step_000060/realized_fermentation_fraction": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 0.009588275294901295,
+            "max_abs_diff": 6.245004513516506e-17,
+            "max_relative_diff_right_denominator": 3.2565838596840027e-15,
+            "right_value_at_worst": 0.009588275294901326,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 60,
+            "worst_flat_index": 100
+          },
+          "/agents/step_000060/respired_oxygen_rate": {
+            "dtype": "float64",
+            "element_count": 180,
+            "left_value_at_worst": 1.6002004613685906e-18,
+            "max_abs_diff": 5.7777898331617076e-34,
+            "max_relative_diff_right_denominator": 3.610666271287152e-16,
+            "right_value_at_worst": 1.60020046136859e-18,
+            "shape_left": [
+              180
+            ],
+            "shape_right": [
+              180
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 8,
+            "worst_flat_index": 88
+          },
+          "/grid/step_000060/carbon": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 0.0013820785270729236,
+            "max_abs_diff": 1.734723475976807e-18,
+            "max_relative_diff_right_denominator": 1.2551555081683712e-15,
+            "right_value_at_worst": 0.001382078527072922,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 831,
+            "worst_flat_index": 12071
+          },
+          "/grid/step_000060/ferric_enterobactin": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 2.6638554131600053e-07,
+            "max_abs_diff": 1.0587911840678754e-22,
+            "max_relative_diff_right_denominator": 3.9746571035245567e-16,
+            "right_value_at_worst": 2.6638554131600043e-07,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 91,
+            "worst_flat_index": 16563
+          },
+          "/grid/step_000060/siderophore": {
+            "dtype": "float64",
+            "element_count": 48000,
+            "left_value_at_worst": 1.3930473773654802e-08,
+            "max_abs_diff": 1.3234889800848443e-23,
+            "max_relative_diff_right_denominator": 9.500674575676077e-16,
+            "right_value_at_worst": 1.3930473773654789e-08,
+            "shape_left": [
+              30,
+              40,
+              40
+            ],
+            "shape_right": [
+              30,
+              40,
+              40
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 6,
+            "worst_flat_index": 43551
+          },
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 3.223166841245922e-20,
+            "max_abs_diff": 5.048709793414476e-29,
+            "max_relative_diff_right_denominator": 3.7345451679340546e-16,
+            "right_value_at_worst": 3.223166841245921e-20,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 3,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.938802314555436e-14,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 6.510088413232749e-16,
+            "right_value_at_worst": 1.9388023145554372e-14,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 11
+          },
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.1239733172101007e-13,
+            "max_abs_diff": 1.262177448353619e-29,
+            "max_relative_diff_right_denominator": 1.1229603310215273e-16,
+            "right_value_at_worst": 1.1239733172101008e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          },
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 2.142664689872662e-16,
+            "max_abs_diff": 1.4791141972893971e-31,
+            "max_relative_diff_right_denominator": 6.903152902460447e-16,
+            "right_value_at_worst": 2.1426646898726606e-16,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 1
+          },
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+            "dtype": "float64",
+            "element_count": 13,
+            "left_value_at_worst": 1.792549169984584e-13,
+            "max_abs_diff": 6.058451752097371e-28,
+            "max_relative_diff_right_denominator": 3.3797966904023577e-15,
+            "right_value_at_worst": 1.792549169984578e-13,
+            "shape_left": [
+              13
+            ],
+            "shape_right": [
+              13
+            ],
+            "shapes_identical": true,
+            "unequal_element_count": 1,
+            "worst_flat_index": 0
+          }
+        },
+        "right": "candidate_B",
+        "structural_difference_path_count": 0,
+        "structure_verification": {
+          "agent_counts_identical": true,
+          "agent_id_arrays_identical_after_sort": true,
+          "all_common_dataset_dtypes_identical": true,
+          "all_common_dataset_shapes_identical": true,
+          "dataset_dtype_mismatches": [],
+          "dataset_shape_mismatches": [],
+          "left_agent_count": 180,
+          "left_only_paths": [],
+          "object_type_mismatches": [],
+          "right_agent_count": 180,
+          "right_only_paths": [],
+          "structures_identical_outside_run_provenance": true
+        },
+        "worst_path": "/summary/step_000060/nutrient_flux/vbf_source_cumulative",
+        "worst_path_detail": {
+          "dtype": "float64",
+          "element_count": 13,
+          "left_value_at_worst": 1.792549169984584e-13,
+          "max_abs_diff": 6.058451752097371e-28,
+          "max_relative_diff_right_denominator": 3.3797966904023577e-15,
+          "right_value_at_worst": 1.792549169984578e-13,
+          "shape_left": [
+            13
+          ],
+          "shape_right": [
+            13
+          ],
+          "shapes_identical": true,
+          "unequal_element_count": 1,
+          "worst_flat_index": 0
+        },
+        "zero_event_or_counter_differing_paths": true,
+        "zero_integer_differing_paths": true,
+        "zero_nonfloat_differing_paths": true
+      }
+    },
+    "schema": "amended_f4a_gpu_gate_analysis/v1",
+    "source": "post-processing of existing baseline_A/baseline_B/candidate_A/candidate_B artifacts only; no new simulation runs",
+    "structural_verification": {
+      "agent_counts_identical_all_pairs": true,
+      "all_common_dataset_shapes_dtypes_identical_all_pairs": true,
+      "all_difference_lists_untruncated": true,
+      "negative_o2_excursions_cumulative_all_zero": true,
+      "negative_o2_excursions_cumulative_values": {
+        "candidate_A": [
+          0
+        ],
+        "candidate_B": [
+          0
+        ]
+      },
+      "raw_hdf5_object_structures_identical_all_pairs": false,
+      "raw_schema_note": "The only raw HDF5 schema presence difference in any pair is the candidate-only uint64 /summary/step_000060/chem/negative_o2_excursions_cumulative observability dataset. exact_state_regression.py intentionally excludes that basename from the canonical parity digest because it is new verification output, not simulated state; it does not appear in any canonical differing-path list. Its measured values are reported separately here.",
+      "raw_schema_presence_differences": [
+        "/summary/step_000060/chem/negative_o2_excursions_cumulative"
+      ],
+      "zero_differing_paths_outside_float_datasets_all_pairs": true,
+      "zero_event_or_counter_differing_paths_all_pairs": true,
+      "zero_integer_differing_paths_all_pairs": true,
+      "zero_structural_key_differences_in_canonical_comparison_paths": true
+    }
+  },
+  "blueprint_suggestion": "Consider adding CognitionAI/actions/setup-nvidia-driver@main plus CUDA toolkit 12.4 dependencies to the repo/org blueprint for future GPU verification sessions; this session intentionally made no blueprint change.",
+  "builds": {
+    "baseline": {
+      "binary": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/gut_ibm",
+        "sha256": "99b08613905d38a9b788a2f0fa1c7ab8f99d94d71afc5eafef4fc138e7c27abb",
+        "size_bytes": 9142392
+      },
+      "build_command": "cmake --build <build-dir> -j2 --target gut_ibm  # nproc=2",
+      "build_dir": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda",
+      "build_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/build.log",
+      "cmake_cache": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/CMakeCache.txt",
+        "sha256": "713163b92a38f2d5ea67ef220edb2245ebd338af55a21709d45a0bf0b2fdbd2e",
+        "size_bytes": 32510
+      },
+      "cmake_values": {
+        "BUILD_TESTING": "OFF",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": "75",
+        "CMAKE_CUDA_COMPILER": "/usr/local/cuda-12.4/bin/nvcc",
+        "CMAKE_CUDA_HOST_COMPILER": "g++-13",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++-13",
+        "GUTIBM_USE_CUDA": "ON",
+        "GUTIBM_USE_HDF5": "ON",
+        "GUTIBM_USE_MPI": "ON",
+        "GUTIBM_USE_OPENMP": "OFF"
+      },
+      "configure_command": "CC=gcc-13 CXX=g++-13 cmake -S <baseline-tree> -B <build-dir> -DGUTIBM_USE_MPI=ON -DGUTIBM_USE_HDF5=ON -DGUTIBM_USE_CUDA=ON -DGUTIBM_USE_OPENMP=OFF -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_HOST_COMPILER=g++-13 -DCMAKE_CUDA_ARCHITECTURES=75",
+      "configure_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/configure.log"
+    },
+    "candidate": {
+      "binary": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/gut_ibm",
+        "sha256": "8c0f3aeb1d08ea99e082b753604bcc1fd37cc70c5a9ac4d5361dda44951ed2bc",
+        "size_bytes": 9183768
+      },
+      "build_command": "cmake --build <build-dir> -j2 --target gut_ibm  # nproc=2",
+      "build_dir": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda",
+      "build_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/build.log",
+      "cmake_cache": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/CMakeCache.txt",
+        "sha256": "86121cee95ce18e3359e0080aedf749f015729f17ec694913015f54bee6a70eb",
+        "size_bytes": 32515
+      },
+      "cmake_values": {
+        "BUILD_TESTING": "OFF",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": "75",
+        "CMAKE_CUDA_COMPILER": "/usr/local/cuda-12.4/bin/nvcc",
+        "CMAKE_CUDA_HOST_COMPILER": "g++-13",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++-13",
+        "GUTIBM_USE_CUDA": "ON",
+        "GUTIBM_USE_HDF5": "ON",
+        "GUTIBM_USE_MPI": "ON",
+        "GUTIBM_USE_OPENMP": "OFF"
+      },
+      "configure_command": "CC=gcc-13 CXX=g++-13 cmake -S <candidate-tree> -B <build-dir> -DGUTIBM_USE_MPI=ON -DGUTIBM_USE_HDF5=ON -DGUTIBM_USE_CUDA=ON -DGUTIBM_USE_OPENMP=OFF -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_HOST_COMPILER=g++-13 -DCMAKE_CUDA_ARCHITECTURES=75",
+      "configure_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/configure.log"
+    },
+    "digest_tool": {
+      "binary": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/tests/exact_hdf5_digest",
+        "sha256": "5057cd35f52a734cbc5ba1f0ead345ae6e102b05f9c0d24f59b682d0c0061e8e",
+        "size_bytes": 156448
+      },
+      "build_command": "cmake --build <digest-build-dir> -j2 --target exact_hdf5_digest",
+      "build_dir": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest",
+      "build_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/build.log",
+      "cmake_cache": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/CMakeCache.txt",
+        "sha256": "a50f1814eccbd707c8990139535991d4c0ff883c97ce29e26dc953b6b0d5295a",
+        "size_bytes": 20365
+      },
+      "cmake_values": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": null,
+        "CMAKE_CUDA_COMPILER": null,
+        "CMAKE_CUDA_HOST_COMPILER": null,
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++-13",
+        "GUTIBM_USE_CUDA": "OFF",
+        "GUTIBM_USE_HDF5": "ON",
+        "GUTIBM_USE_MPI": "ON",
+        "GUTIBM_USE_OPENMP": "OFF"
+      },
+      "configure_command": "CC=gcc-13 CXX=g++-13 cmake -S <candidate-tree> -B <digest-build-dir> -DGUTIBM_USE_MPI=ON -DGUTIBM_USE_HDF5=ON -DGUTIBM_USE_CUDA=OFF -DGUTIBM_USE_OPENMP=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release",
+      "configure_log": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/configure.log",
+      "note": "Built in a second MPI/HDF5-only candidate configure because the recipe's BUILD_TESTING=OFF CUDA configure does not register tests/exact_hdf5_digest.",
+      "source": {
+        "exists": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/candidate/tests/exact_hdf5_digest.cpp",
+        "sha256": "1d4015ea373a0ff86911c17e4e77d07d235320315ab5a0f20c63fc8ba49f630d",
+        "size_bytes": 24788
+      }
+    }
+  },
+  "completed_utc": "2026-12-29T00:25:03.746953Z",
+  "environment": {
+    "gpu": {
+      "cuda_version_header": "13.0",
+      "driver_version": "580.196.11",
+      "full_stdout": "Tue Dec 29 00:24:37 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.196.11             Driver Version: 580.196.11     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000001:00:01.0 Off |                    0 |\n| N/A   30C    P0             25W /   70W |       0MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+",
+      "memory_total": "15360 MiB",
+      "model": "Tesla T4",
+      "pci_bus_id": "00000001:00:01.0",
+      "query_stdout": "Tesla T4, 580.196.11, 00000001:00:01.0, 15360 MiB",
+      "returncode": 0
+    },
+    "runtime_environment": {
+      "GUTIBM_MPIEXEC": "/usr/bin/mpiexec",
+      "HWLOC_COMPONENTS": "synthetic",
+      "HWLOC_SYNTHETIC": "package:1 core:2 pu:1"
+    },
+    "toolchain": {
+      "cmake": {
+        "command": [
+          "cmake",
+          "--version"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "cmake version 3.22.1\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+      },
+      "gcc_13": {
+        "command": [
+          "gcc-13",
+          "--version"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "gcc-13 (Ubuntu 13.4.0-6ubuntu1~22~ppa2) 13.4.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "gxx_13": {
+        "command": [
+          "g++-13",
+          "--version"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "g++-13 (Ubuntu 13.4.0-6ubuntu1~22~ppa2) 13.4.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "mpiexec_openmpi": {
+        "command": [
+          "/usr/bin/mpiexec",
+          "--version"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "mpiexec (OpenRTE) 4.1.2\n\nReport bugs to http://www.open-mpi.org/community/help/"
+      },
+      "nvcc": {
+        "command": [
+          "/usr/local/cuda-12.4/bin/nvcc",
+          "--version"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2024 NVIDIA Corporation\nBuilt on Thu_Mar_28_02:18:24_PDT_2024\nCuda compilation tools, release 12.4, V12.4.131\nBuild cuda_12.4.r12.4/compiler.34097967_0"
+      },
+      "os": {
+        "kernel": "6.8.0-1060-aws",
+        "machine": "x86_64",
+        "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35"
+      },
+      "python": {
+        "executable": "/home/ubuntu/repos/GutModelBacteriocins/python/.venv311/bin/python",
+        "h5py_version": "3.16.0",
+        "numpy_version": "2.4.6",
+        "version": "3.11.12 (main, May 30 2025, 05:38:39) [Clang 20.1.4 ]"
+      }
+    }
+  },
+  "errors": [],
+  "fixture": {
+    "bio_dt": 60.0,
+    "canonical_exact_state_artifact_note": "exact_state_regression.find_state_artifact selects the final closed restart step_*.h5; state.h5 summary output is additionally digested as a supplemental output artifact when present.",
+    "construction": "exact.fixture_f4a_cpu(), then gpu_enabled re-flipped to true; otherwise identical truncation",
+    "gpu_enabled": true,
+    "hdf5_file": "state.h5",
+    "restart_enabled": true,
+    "restart_interval_steps": 61,
+    "source_json": "/home/ubuntu/repos/f4a_gpu_fixture/candidate/experiments/wave_f4/prelaunch_cycle8/f4a/f4a/f4a_cole1_pI6p5_burst1e5_1pM_s20280401.json",
+    "steps": 60,
+    "total_time": 3600.0
+  },
+  "git": {
+    "baseline": {
+      "commit": {
+        "date": "2026-12-24 14:18:49 -0500",
+        "sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+        "subject": "Merge pull request #615 from bckirkup/stage0/pr-s0-7c-f03-lock-and-wave-f1-biodt"
+      },
+      "expected_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+      "final_status": {
+        "commit": {
+          "date": "2026-12-24 14:18:49 -0500",
+          "sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+          "subject": "Merge pull request #615 from bckirkup/stage0/pr-s0-7c-f03-lock-and-wave-f1-biodt"
+        },
+        "expected_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+        "matches_expected_sha": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/baseline",
+        "rev_parse_head": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+        "status_porcelain": "",
+        "status_porcelain_empty": true
+      },
+      "matches_expected_sha": true,
+      "path": "/home/ubuntu/repos/f4a_gpu_fixture/baseline",
+      "rev_parse_head": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+      "status_porcelain": "",
+      "status_porcelain_empty": true
+    },
+    "candidate": {
+      "commit": {
+        "date": "2026-12-28 18:34:01 -0500",
+        "sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+        "subject": "Merge pull request #646 from bckirkup/cycle8/pr-wave-f2-successor-physics"
+      },
+      "expected_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+      "final_status": {
+        "commit": {
+          "date": "2026-12-28 18:34:01 -0500",
+          "sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+          "subject": "Merge pull request #646 from bckirkup/cycle8/pr-wave-f2-successor-physics"
+        },
+        "expected_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+        "matches_expected_sha": true,
+        "path": "/home/ubuntu/repos/f4a_gpu_fixture/candidate",
+        "rev_parse_head": "19568a0db9032d920e5901598af5d28ae7e4140f",
+        "status_porcelain": "",
+        "status_porcelain_empty": true
+      },
+      "matches_expected_sha": true,
+      "path": "/home/ubuntu/repos/f4a_gpu_fixture/candidate",
+      "rev_parse_head": "19568a0db9032d920e5901598af5d28ae7e4140f",
+      "status_porcelain": "",
+      "status_porcelain_empty": true
+    }
+  },
+  "interpretation": {
+    "hypothesis": null,
+    "inference": "The repeat-run differences are ulp-scale numerical noise (order 1e-16 relative on the largest differing baseline-repeat paths), consistent with GPU floating-point reduction/order nondeterminism; this fixture does not localize the responsible kernel. The strict gate still fails because it requires raw bitwise equality.",
+    "measured": "All four runs returned zero, printed GPU: ON, and produced final closed restart artifacts; baseline_A and baseline_B nevertheless differ bitwise in floating-point agent metabolism, chemical-grid, and nutrient-flux datasets.",
+    "measured_baseline_repeat_max_abs_diff": 6.245004513516506e-17,
+    "measured_baseline_repeat_max_relative_diff": 3.2565838596840133e-15
+  },
+  "mismatch_details": {
+    "baseline_A_vs_baseline_B": {
+      "max_abs_diff_across_listed_numeric_paths": 6.245004513516506e-17,
+      "max_relative_diff_across_listed_numeric_paths": 3.2565838596840133e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2640811520051346e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2640811520051346e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 4.0657581468206416e-20,
+          "max_relative_diff": 5.89802751712668e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 8
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.925929944387236e-33,
+          "max_relative_diff": 6.206581151021784e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 8
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff": 3.2565838596840133e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 46
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 7.703719777548943e-34,
+          "max_relative_diff": 4.657333324521362e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.734723475976807e-18,
+          "max_relative_diff": 1.2551555081683696e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 794
+        },
+        "/grid/step_000060/ferric_enterobactin": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 2.7999801657607163e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 3.8928960545346016e-16,
+          "right_abs_max": 2.7999801657607163e-07,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 50
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.460071411580037e-13,
+          "max_abs_diff": 5.048709793414476e-29,
+          "max_relative_diff": 1.867272583967027e-16,
+          "right_abs_max": 4.4600714115800365e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.9388023145554375e-14,
+          "max_abs_diff": 6.310887241768095e-30,
+          "max_relative_diff": 3.255044206616374e-16,
+          "right_abs_max": 1.938802314555437e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.78620931701248e-14,
+          "max_abs_diff": 6.310887241768095e-30,
+          "max_relative_diff": 1.666808861679026e-16,
+          "right_abs_max": 3.7862093170124807e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 1.7256332301709633e-31,
+          "max_relative_diff": 8.053678386203844e-16,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984581e-13,
+          "max_abs_diff": 5.048709793414476e-28,
+          "max_relative_diff": 2.81649724200196e-15,
+          "right_abs_max": 1.792549169984576e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 923
+    },
+    "baseline_A_vs_candidate_A": {
+      "max_abs_diff_across_listed_numeric_paths": 6.245004513516506e-17,
+      "max_relative_diff_across_listed_numeric_paths": 1.8939561937112786e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.287581510749141e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.287581510749141e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 1.3552527156068805e-20,
+          "max_relative_diff": 2.1589159380938308e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 11
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.1555579666323415e-33,
+          "max_relative_diff": 3.358978309606852e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 11
+        },
+        "/agents/step_000060/radius": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 5.544295605700177e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 1.9257157232787867e-16,
+          "right_abs_max": 5.544295605700177e-07,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff": 1.8939561937112786e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 66
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 3.851859888774472e-34,
+          "max_relative_diff": 2.496340964041177e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.734723475976807e-18,
+          "max_relative_diff": 1.0581367487834582e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 842
+        },
+        "/grid/step_000060/ferric_enterobactin": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 2.7999801657607163e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 3.9746571035245567e-16,
+          "right_abs_max": 2.7999801657607163e-07,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 91
+        },
+        "/grid/step_000060/siderophore": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 3.5576091023663096e-08,
+          "max_abs_diff": 1.3234889800848443e-23,
+          "max_relative_diff": 9.500674575676077e-16,
+          "right_abs_max": 3.5576091023663096e-08,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.460071411580037e-13,
+          "max_abs_diff": 5.048709793414476e-29,
+          "max_relative_diff": 1.867272583967027e-16,
+          "right_abs_max": 4.4600714115800365e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 3
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.9388023145554375e-14,
+          "max_abs_diff": 1.5777218104420236e-29,
+          "max_relative_diff": 8.137610516540935e-16,
+          "right_abs_max": 1.938802314555436e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.78620931701248e-14,
+          "max_abs_diff": 6.310887241768095e-30,
+          "max_relative_diff": 1.666808861679026e-16,
+          "right_abs_max": 3.7862093170124794e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 6.903152902460437e-16,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984581e-13,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 1.6898983452011761e-15,
+          "right_abs_max": 1.792549169984584e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 1047
+    },
+    "baseline_A_vs_candidate_B": {
+      "max_abs_diff_across_listed_numeric_paths": 4.163336342344337e-17,
+      "max_relative_diff_across_listed_numeric_paths": 3.2565838596840133e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 4.0657581468206416e-20,
+          "max_relative_diff": 5.89802751712668e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 4
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.925929944387236e-33,
+          "max_relative_diff": 6.206581151021784e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 4
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 4.163336342344337e-17,
+          "max_relative_diff": 3.2565838596840133e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 39
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 5.7777898331617076e-34,
+          "max_relative_diff": 3.6106662712871506e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 5
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.734723475976807e-18,
+          "max_relative_diff": 1.2551555081683696e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 639
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.460071411580037e-13,
+          "max_abs_diff": 6.018531076210112e-36,
+          "max_relative_diff": 1.867272583967027e-16,
+          "right_abs_max": 4.460071411580037e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.9388023145554375e-14,
+          "max_abs_diff": 3.1554436208840472e-30,
+          "max_relative_diff": 1.627522103308187e-16,
+          "right_abs_max": 1.9388023145554372e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.838692343281285e-13,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 1.1229603310215273e-16,
+          "right_abs_max": 4.838692343281285e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.78620931701248e-14,
+          "max_abs_diff": 6.310887241768095e-30,
+          "max_relative_diff": 1.666808861679026e-16,
+          "right_abs_max": 3.7862093170124794e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 1.3806305804920875e-15,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984581e-13,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 1.6898983452011761e-15,
+          "right_abs_max": 1.792549169984578e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 698
+    },
+    "baseline_B_vs_candidate_A": {
+      "max_abs_diff_across_listed_numeric_paths": 4.85722573273506e-17,
+      "max_relative_diff_across_listed_numeric_paths": 4.506395587203149e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.287581510749141e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/agents/step_000060/mass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.287581510749141e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 4.0657581468206416e-20,
+          "max_relative_diff": 5.898027517126684e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.925929944387236e-33,
+          "max_relative_diff": 6.206581151021788e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/agents/step_000060/radius": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 5.544295605700177e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 1.9257157232787867e-16,
+          "right_abs_max": 5.544295605700177e-07,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 4.85722573273506e-17,
+          "max_relative_diff": 3.2565838596840027e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 66
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 7.703719777548943e-34,
+          "max_relative_diff": 4.657333324521364e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.734723475976807e-18,
+          "max_relative_diff": 1.2551555081683712e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 898
+        },
+        "/grid/step_000060/ferric_enterobactin": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 2.7999801657607163e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 3.9746571035245567e-16,
+          "right_abs_max": 2.7999801657607163e-07,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 141
+        },
+        "/grid/step_000060/siderophore": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 3.5576091023663096e-08,
+          "max_abs_diff": 1.3234889800848443e-23,
+          "max_relative_diff": 9.500674575676077e-16,
+          "right_abs_max": 3.5576091023663096e-08,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.4600714115800365e-13,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 3.7345451679340546e-16,
+          "right_abs_max": 4.4600714115800365e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.938802314555437e-14,
+          "max_abs_diff": 9.466330862652142e-30,
+          "max_relative_diff": 4.882566309924563e-16,
+          "right_abs_max": 1.938802314555436e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.7862093170124807e-14,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 3.3336177233580514e-16,
+          "right_abs_max": 3.7862093170124794e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 6.101349891155582e-16,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984576e-13,
+          "max_abs_diff": 8.077935669463161e-28,
+          "max_relative_diff": 4.506395587203149e-15,
+          "right_abs_max": 1.792549169984584e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 1147
+    },
+    "baseline_B_vs_candidate_B": {
+      "max_abs_diff_across_listed_numeric_paths": 6.245004513516506e-17,
+      "max_relative_diff_across_listed_numeric_paths": 1.8939561937112786e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2640811520051346e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2640811520051346e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 4.0657581468206416e-20,
+          "max_relative_diff": 5.693741341872015e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.925929944387236e-33,
+          "max_relative_diff": 5.965041939932569e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff": 1.8939561937112786e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 41
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 7.703719777548943e-34,
+          "max_relative_diff": 4.657333324521364e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.3010426069826053e-18,
+          "max_relative_diff": 1.011117901180132e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 421
+        },
+        "/grid/step_000060/ferric_enterobactin": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 2.7999801657607163e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 3.892896054534603e-16,
+          "right_abs_max": 2.7999801657607163e-07,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 50
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.4600714115800365e-13,
+          "max_abs_diff": 5.048709793414476e-29,
+          "max_relative_diff": 1.1319795867631425e-16,
+          "right_abs_max": 4.460071411580037e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.938802314555437e-14,
+          "max_abs_diff": 3.1554436208840472e-30,
+          "max_relative_diff": 1.6275221033081878e-16,
+          "right_abs_max": 1.9388023145554372e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.838692343281285e-13,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 1.1229603310215273e-16,
+          "right_abs_max": 4.838692343281285e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.7862093170124807e-14,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 3.3336177233580514e-16,
+          "right_abs_max": 3.7862093170124794e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 3.0292258760486853e-28,
+          "max_relative_diff": 6.101349891155582e-16,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 2
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984576e-13,
+          "max_abs_diff": 2.0194839173657902e-28,
+          "max_relative_diff": 1.1265988968007872e-15,
+          "right_abs_max": 1.792549169984578e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 539
+    },
+    "candidate_A_vs_candidate_B": {
+      "max_abs_diff_across_listed_numeric_paths": 6.245004513516506e-17,
+      "max_relative_diff_across_listed_numeric_paths": 3.3797966904023467e-15,
+      "measured_numeric_magnitudes": {
+        "/agents/step_000060/biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2875815107491408e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 7.852725691000742e-16,
+          "max_abs_diff": 9.860761315262648e-32,
+          "max_relative_diff": 1.2875815107491408e-16,
+          "right_abs_max": 7.852725691000742e-16,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/mu_realized": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 8.294384656613391e-05,
+          "max_abs_diff": 4.0657581468206416e-20,
+          "max_relative_diff": 5.89802751712668e-16,
+          "right_abs_max": 8.294384656613391e-05,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/agents/step_000060/pending_growth_chemistry_biomass": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 3.888659227781595e-18,
+          "max_abs_diff": 1.925929944387236e-33,
+          "max_relative_diff": 6.206581151021784e-16,
+          "right_abs_max": 3.888659227781595e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 9
+        },
+        "/agents/step_000060/radius": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 5.544295605700177e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 1.9257157232787864e-16,
+          "right_abs_max": 5.544295605700177e-07,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/agents/step_000060/realized_fermentation_fraction": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 0.06951023993740663,
+          "max_abs_diff": 6.245004513516506e-17,
+          "max_relative_diff": 3.2565838596840133e-15,
+          "right_abs_max": 0.06951023993740663,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 60
+        },
+        "/agents/step_000060/respired_oxygen_rate": {
+          "dtype": "float64",
+          "element_count": 180,
+          "kind": "dataset",
+          "left_abs_max": 1.8143825318239487e-18,
+          "max_abs_diff": 5.7777898331617076e-34,
+          "max_relative_diff": 3.6106662712871506e-16,
+          "right_abs_max": 1.8143825318239487e-18,
+          "shape": [
+            180
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 8
+        },
+        "/grid/step_000060/carbon": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 0.001776117322303132,
+          "max_abs_diff": 1.734723475976807e-18,
+          "max_relative_diff": 1.2551555081683696e-15,
+          "right_abs_max": 0.001776117322303132,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 831
+        },
+        "/grid/step_000060/ferric_enterobactin": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 2.7999801657607163e-07,
+          "max_abs_diff": 1.0587911840678754e-22,
+          "max_relative_diff": 3.974657103524555e-16,
+          "right_abs_max": 2.7999801657607163e-07,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 91
+        },
+        "/grid/step_000060/siderophore": {
+          "dtype": "float64",
+          "element_count": 48000,
+          "kind": "dataset",
+          "left_abs_max": 3.5576091023663096e-08,
+          "max_abs_diff": 1.3234889800848443e-23,
+          "max_relative_diff": 9.500674575676067e-16,
+          "right_abs_max": 3.5576091023663096e-08,
+          "shape": [
+            30,
+            40,
+            40
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 6
+        },
+        "/summary/step_000060/nutrient_flux/agent_uptake_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.4600714115800365e-13,
+          "max_abs_diff": 5.048709793414476e-29,
+          "max_relative_diff": 3.734545167934053e-16,
+          "right_abs_max": 4.460071411580037e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 3
+        },
+        "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.938802314555436e-14,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 6.510088413232754e-16,
+          "right_abs_max": 1.9388023145554372e-14,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/uptake_demand_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 4.838692343281285e-13,
+          "max_abs_diff": 1.262177448353619e-29,
+          "max_relative_diff": 1.1229603310215273e-16,
+          "right_abs_max": 4.838692343281285e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_sink_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 3.3573852925970994e-11,
+          "max_abs_diff": 1.4791141972893971e-31,
+          "max_relative_diff": 6.903152902460442e-16,
+          "right_abs_max": 3.3573852925970994e-11,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        },
+        "/summary/step_000060/nutrient_flux/vbf_source_cumulative": {
+          "dtype": "float64",
+          "element_count": 13,
+          "kind": "dataset",
+          "left_abs_max": 1.792549169984584e-13,
+          "max_abs_diff": 6.058451752097371e-28,
+          "max_relative_diff": 3.3797966904023467e-15,
+          "right_abs_max": 1.792549169984578e-13,
+          "shape": [
+            13
+          ],
+          "shape_equal": true,
+          "unequal_element_count": 1
+        }
+      },
+      "total_unequal_numeric_elements_across_listed_paths": 1024
+    }
+  },
+  "pairwise_comparisons": {
+    "baseline_A_vs_baseline_B": {
+      "canonical_differences": {
+        "different_path_count": 13,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_A",
+      "left_cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "left_gpu_on": true,
+      "left_python_digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "baseline_B",
+      "right_cpp_digest": "5e3a99ad5180cadb06db9e78212cde9d2f0e101f64398558491a6381b7a28e02",
+      "right_gpu_on": true,
+      "right_python_digest": "2fbebeab106b76e77f97f79d0acf492dbc952eed31ef4d4ea86f351af1ecb7f2",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "b4b194f1c4d40c1ae73dd30bad850e08e25eb1591f963c56be48db59ebbfce19",
+      "state_h5_cpp_digest_equal": false
+    },
+    "baseline_A_vs_candidate_A": {
+      "canonical_differences": {
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_A",
+      "left_cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "left_gpu_on": true,
+      "left_python_digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_A",
+      "right_cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "right_gpu_on": true,
+      "right_python_digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "state_h5_cpp_digest_equal": false
+    },
+    "baseline_A_vs_candidate_B": {
+      "canonical_differences": {
+        "different_path_count": 11,
+        "different_paths": [
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_A",
+      "left_cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "left_gpu_on": true,
+      "left_python_digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_B",
+      "right_cpp_digest": "22a7afe5ee50fdd0e58c94770f9c6e0adcca827910528ff27ecf9c23fe0b4feb",
+      "right_gpu_on": true,
+      "right_python_digest": "b5fe4f9e3b15432a3af4c7eeb9b529ada90706c0c7e5fa83b053ce156fcfda00",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "a93845fc3681e46c4eb3df7cdbadaf6db5818afabc39ec37d4ed9dddafc00ef7",
+      "state_h5_cpp_digest_equal": false
+    },
+    "baseline_B_vs_candidate_A": {
+      "canonical_differences": {
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_B",
+      "left_cpp_digest": "5e3a99ad5180cadb06db9e78212cde9d2f0e101f64398558491a6381b7a28e02",
+      "left_gpu_on": true,
+      "left_python_digest": "2fbebeab106b76e77f97f79d0acf492dbc952eed31ef4d4ea86f351af1ecb7f2",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "b4b194f1c4d40c1ae73dd30bad850e08e25eb1591f963c56be48db59ebbfce19",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_A",
+      "right_cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "right_gpu_on": true,
+      "right_python_digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "state_h5_cpp_digest_equal": false
+    },
+    "baseline_B_vs_candidate_B": {
+      "canonical_differences": {
+        "different_path_count": 14,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_B",
+      "left_cpp_digest": "5e3a99ad5180cadb06db9e78212cde9d2f0e101f64398558491a6381b7a28e02",
+      "left_gpu_on": true,
+      "left_python_digest": "2fbebeab106b76e77f97f79d0acf492dbc952eed31ef4d4ea86f351af1ecb7f2",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "b4b194f1c4d40c1ae73dd30bad850e08e25eb1591f963c56be48db59ebbfce19",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_B",
+      "right_cpp_digest": "22a7afe5ee50fdd0e58c94770f9c6e0adcca827910528ff27ecf9c23fe0b4feb",
+      "right_gpu_on": true,
+      "right_python_digest": "b5fe4f9e3b15432a3af4c7eeb9b529ada90706c0c7e5fa83b053ce156fcfda00",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "a93845fc3681e46c4eb3df7cdbadaf6db5818afabc39ec37d4ed9dddafc00ef7",
+      "state_h5_cpp_digest_equal": false
+    },
+    "candidate_A_vs_candidate_B": {
+      "canonical_differences": {
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "candidate_A",
+      "left_cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "left_gpu_on": true,
+      "left_python_digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_B",
+      "right_cpp_digest": "22a7afe5ee50fdd0e58c94770f9c6e0adcca827910528ff27ecf9c23fe0b4feb",
+      "right_gpu_on": true,
+      "right_python_digest": "b5fe4f9e3b15432a3af4c7eeb9b529ada90706c0c7e5fa83b053ce156fcfda00",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "a93845fc3681e46c4eb3df7cdbadaf6db5818afabc39ec37d4ed9dddafc00ef7",
+      "state_h5_cpp_digest_equal": false
+    }
+  },
+  "required_comparisons": {
+    "baseline_A_vs_baseline_B": {
+      "canonical_differences": {
+        "different_path_count": 13,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_A",
+      "left_cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "left_gpu_on": true,
+      "left_python_digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "baseline_B",
+      "right_cpp_digest": "5e3a99ad5180cadb06db9e78212cde9d2f0e101f64398558491a6381b7a28e02",
+      "right_gpu_on": true,
+      "right_python_digest": "2fbebeab106b76e77f97f79d0acf492dbc952eed31ef4d4ea86f351af1ecb7f2",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "b4b194f1c4d40c1ae73dd30bad850e08e25eb1591f963c56be48db59ebbfce19",
+      "state_h5_cpp_digest_equal": false
+    },
+    "baseline_A_vs_candidate_A": {
+      "canonical_differences": {
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_shortfall_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "baseline_A",
+      "left_cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "left_gpu_on": true,
+      "left_python_digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_A",
+      "right_cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "right_gpu_on": true,
+      "right_python_digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "state_h5_cpp_digest_equal": false
+    },
+    "candidate_A_vs_candidate_B": {
+      "canonical_differences": {
+        "different_path_count": 15,
+        "different_paths": [
+          "/agents/step_000060/biomass",
+          "/agents/step_000060/mass",
+          "/agents/step_000060/mu_realized",
+          "/agents/step_000060/pending_growth_chemistry_biomass",
+          "/agents/step_000060/radius",
+          "/agents/step_000060/realized_fermentation_fraction",
+          "/agents/step_000060/respired_oxygen_rate",
+          "/grid/step_000060/carbon",
+          "/grid/step_000060/ferric_enterobactin",
+          "/grid/step_000060/siderophore",
+          "/summary/step_000060/nutrient_flux/agent_uptake_cumulative",
+          "/summary/step_000060/nutrient_flux/delivery_reduction_cumulative",
+          "/summary/step_000060/nutrient_flux/uptake_demand_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_sink_cumulative",
+          "/summary/step_000060/nutrient_flux/vbf_source_cumulative"
+        ],
+        "different_paths_truncated": false
+      },
+      "cpp_digest_equal": false,
+      "left": "candidate_A",
+      "left_cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "left_gpu_on": true,
+      "left_python_digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "left_returncode": 0,
+      "left_state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "pass": false,
+      "python_digest_equal": false,
+      "right": "candidate_B",
+      "right_cpp_digest": "22a7afe5ee50fdd0e58c94770f9c6e0adcca827910528ff27ecf9c23fe0b4feb",
+      "right_gpu_on": true,
+      "right_python_digest": "b5fe4f9e3b15432a3af4c7eeb9b529ada90706c0c7e5fa83b053ce156fcfda00",
+      "right_returncode": 0,
+      "right_state_h5_cpp_digest": "a93845fc3681e46c4eb3df7cdbadaf6db5818afabc39ec37d4ed9dddafc00ef7",
+      "state_h5_cpp_digest_equal": false
+    }
+  },
+  "runs": {
+    "baseline_A": {
+      "artifact": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A/restart/step_000060.h5",
+      "artifact_sha256": "0aa2d5bc315ff23aa9efa382a207ce783a5690d8ba8bfb8b621d498a224ce98e",
+      "binary": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/gut_ibm",
+      "command": [
+        "/usr/bin/orterun",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/gut_ibm",
+        "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A/input.json"
+      ],
+      "cpp_digest": "20c830907e9c32fa6487c12f47c98529fb7199f48859238d021547eabe9d3596",
+      "cpp_digest_tool": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/tests/exact_hdf5_digest",
+      "digest": "d64ffb8b46bb55eda600416a66309ca820d36e29cb41befc64c1e10cf656b0e5",
+      "environment": {
+        "GUTIBM_MPIEXEC": "/usr/bin/mpiexec",
+        "HWLOC_COMPONENTS": "synthetic",
+        "HWLOC_SYNTHETIC": "package:1 core:2 pu:1",
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "gpu_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "gpu_on": true,
+      "gpu_on_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "input_sha256": "9751d4873b02857a7b9145a33168ed32d2947cc5a5c954650385cd659e50b377",
+      "returncode": 0,
+      "run_dir": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A",
+      "runner": "host_mpiexec",
+      "state_h5_cpp_digest": "fcde2b9e77a2f9a2da1b76c6875eb336db4e5f8186db2129185a5c83c2dd24a8",
+      "state_h5_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A/state.h5",
+      "state_h5_present": true,
+      "state_h5_python_digest": "abc07d20a6524d5452a14cdc49af3d0fd013b6b45bbcf8f4b6cf9069e806fe4f",
+      "state_h5_sha256": "adaaab2e82e3ba3e13e039bd9b93417019f05104465969b3372fca9f37c2c230",
+      "stderr_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A/stderr.txt",
+      "stderr_sha256": "9699e109d2b66ea75a8fbfbb9e8e7252f64b514b5ad9ff762c6f2e43196909b4",
+      "stderr_tail": "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n",
+      "stdout_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_A/stdout.txt",
+      "stdout_sha256": "8e3829a8a7157ecfd6ef35bd11964da9d9418bf1d8f1a8be0fc0fb0c9beb6767",
+      "wall_s": 5.26
+    },
+    "baseline_B": {
+      "artifact": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B/restart/step_000060.h5",
+      "artifact_sha256": "4d970817d8d6c0746fa8de5ed1303be2e780438b6ef842ceeea6375388e6db44",
+      "binary": "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/gut_ibm",
+      "command": [
+        "/usr/bin/orterun",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/f4a_gpu_fixture/builds/baseline-cuda/gut_ibm",
+        "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B/input.json"
+      ],
+      "cpp_digest": "5e3a99ad5180cadb06db9e78212cde9d2f0e101f64398558491a6381b7a28e02",
+      "cpp_digest_tool": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/tests/exact_hdf5_digest",
+      "digest": "2fbebeab106b76e77f97f79d0acf492dbc952eed31ef4d4ea86f351af1ecb7f2",
+      "environment": {
+        "GUTIBM_MPIEXEC": "/usr/bin/mpiexec",
+        "HWLOC_COMPONENTS": "synthetic",
+        "HWLOC_SYNTHETIC": "package:1 core:2 pu:1",
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "gpu_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "gpu_on": true,
+      "gpu_on_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "input_sha256": "9751d4873b02857a7b9145a33168ed32d2947cc5a5c954650385cd659e50b377",
+      "returncode": 0,
+      "run_dir": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B",
+      "runner": "host_mpiexec",
+      "state_h5_cpp_digest": "b4b194f1c4d40c1ae73dd30bad850e08e25eb1591f963c56be48db59ebbfce19",
+      "state_h5_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B/state.h5",
+      "state_h5_present": true,
+      "state_h5_python_digest": "bdc8afff8a50aae5bb9d7cbc1f5e94d53d2f80c4e3fce96084fb354444fc2750",
+      "state_h5_sha256": "944e706cfa0e7ab893cdcfeaf2f2feac577b19ca49207f30e56cdf698dd239c4",
+      "stderr_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B/stderr.txt",
+      "stderr_sha256": "9699e109d2b66ea75a8fbfbb9e8e7252f64b514b5ad9ff762c6f2e43196909b4",
+      "stderr_tail": "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n",
+      "stdout_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/baseline_B/stdout.txt",
+      "stdout_sha256": "005867a6499cf02967703e5e6838d2c0706f8f61970f618889a02184a2c60b98",
+      "wall_s": 5.206
+    },
+    "candidate_A": {
+      "artifact": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A/restart/step_000060.h5",
+      "artifact_sha256": "ffe310752f96c1f86319ba0d35bf5fee5d9421d4686f33dcadc51b528234d444",
+      "binary": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/gut_ibm",
+      "command": [
+        "/usr/bin/orterun",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/gut_ibm",
+        "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A/input.json"
+      ],
+      "cpp_digest": "e00513d77b10979e65cd9f5b301945875e62d0e147d60aceeec08e900f7ffe8f",
+      "cpp_digest_tool": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/tests/exact_hdf5_digest",
+      "digest": "cb1484778f845bd7c7a3bb62b76a9215659609545ae9bef45c805614d9b50c3b",
+      "environment": {
+        "GUTIBM_MPIEXEC": "/usr/bin/mpiexec",
+        "HWLOC_COMPONENTS": "synthetic",
+        "HWLOC_SYNTHETIC": "package:1 core:2 pu:1",
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "gpu_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "gpu_on": true,
+      "gpu_on_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "input_sha256": "9751d4873b02857a7b9145a33168ed32d2947cc5a5c954650385cd659e50b377",
+      "returncode": 0,
+      "run_dir": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A",
+      "runner": "host_mpiexec",
+      "state_h5_cpp_digest": "5d5e02ade4de21bad5993fb8216d88c7fe3cc7c4fc8de2030a386a50c1856e39",
+      "state_h5_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A/state.h5",
+      "state_h5_present": true,
+      "state_h5_python_digest": "2dbb04c548463a10d8034a33272c73e29cfb5a1b27d7a1b6be4ac1791dbf2b2e",
+      "state_h5_sha256": "519bc63312219da59180b8e3a66f2b04930257dfa6fa8c5d8c7d58a50fbc222d",
+      "stderr_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A/stderr.txt",
+      "stderr_sha256": "9699e109d2b66ea75a8fbfbb9e8e7252f64b514b5ad9ff762c6f2e43196909b4",
+      "stderr_tail": "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n",
+      "stdout_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_A/stdout.txt",
+      "stdout_sha256": "3020091562a9c81ad0ef63291587835b6c5e09d3e66c49e8443d6e8e343d1955",
+      "wall_s": 5.286
+    },
+    "candidate_B": {
+      "artifact": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B/restart/step_000060.h5",
+      "artifact_sha256": "8f66657fa9a73f20a4bb6057a16c6317027b478736c0ac4c424ca07af29ee15c",
+      "binary": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/gut_ibm",
+      "command": [
+        "/usr/bin/orterun",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-cuda/gut_ibm",
+        "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B/input.json"
+      ],
+      "cpp_digest": "22a7afe5ee50fdd0e58c94770f9c6e0adcca827910528ff27ecf9c23fe0b4feb",
+      "cpp_digest_tool": "/home/ubuntu/repos/f4a_gpu_fixture/builds/candidate-digest/tests/exact_hdf5_digest",
+      "digest": "b5fe4f9e3b15432a3af4c7eeb9b529ada90706c0c7e5fa83b053ce156fcfda00",
+      "environment": {
+        "GUTIBM_MPIEXEC": "/usr/bin/mpiexec",
+        "HWLOC_COMPONENTS": "synthetic",
+        "HWLOC_SYNTHETIC": "package:1 core:2 pu:1",
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "gpu_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "gpu_on": true,
+      "gpu_on_lines": [
+        "  GPU: ON (device 0)"
+      ],
+      "input_sha256": "9751d4873b02857a7b9145a33168ed32d2947cc5a5c954650385cd659e50b377",
+      "returncode": 0,
+      "run_dir": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B",
+      "runner": "host_mpiexec",
+      "state_h5_cpp_digest": "a93845fc3681e46c4eb3df7cdbadaf6db5818afabc39ec37d4ed9dddafc00ef7",
+      "state_h5_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B/state.h5",
+      "state_h5_present": true,
+      "state_h5_python_digest": "6da8d2753f2136dd86ff4f636cd4f8f5922751e526401d27e2f6b39fcfdf6ae9",
+      "state_h5_sha256": "19ad198fefb62f0a2e3e448a1e135031b4de34ad86a81bcfaf87961ddb8e9dc2",
+      "stderr_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B/stderr.txt",
+      "stderr_sha256": "9699e109d2b66ea75a8fbfbb9e8e7252f64b514b5ad9ff762c6f2e43196909b4",
+      "stderr_tail": "NOTE: wall-normal drift auto-dispatch enabled (qssa.drift_envelope_policy=auto): Pe_z=0.270715 (configured-species basis: bacteriocin_BtuB; D_eff=4e-12) exceeds |Pe_z| <= 0.05; high-Pe_z sources will dispatch automatically to the physical Sturm-Liouville/Hankel kernel; see docs/NEUMANN_WALL_NORMAL_DRIFT.md\n",
+      "stdout_path": "/home/ubuntu/repos/f4a_gpu_fixture/runs/candidate_B/stdout.txt",
+      "stdout_sha256": "8bb496c860a4cb87a80573ebb917ae551c4755abddc13247970b04a40e5e0d25",
+      "wall_s": 5.372
+    }
+  },
+  "schema": "f4a_gpu_exact_state_ledger/v1",
+  "scope": {
+    "arch_note": "CMAKE_CUDA_ARCHITECTURES=75 because execution GPU is a Tesla T4; identical for baseline and candidate.",
+    "aws_used": false,
+    "cuda_architectures": "75",
+    "fixture": "F4a vivo production CUDA GPU exact-state regression",
+    "pr_opened": false,
+    "repo": "bckirkup/GutModelBacteriocins",
+    "source_trees_modified": false
+  },
+  "started_utc": "2026-12-29T00:24:35.717766Z",
+  "verdict": "FAIL",
+  "verdict_reason": "SCOPE-CHANGING MEASUREMENT: baseline GPU execution is nondeterministic run-to-run (baseline_A != baseline_B)"
+}

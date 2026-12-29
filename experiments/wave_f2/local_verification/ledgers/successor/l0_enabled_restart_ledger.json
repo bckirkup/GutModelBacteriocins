@@ -1,0 +1,81 @@
+{
+  "schema": "wave_f2_successor_l0_enabled_restart_v2",
+  "physics": "successor",
+  "generated_utc": "2026-12-29T00:27:59Z",
+  "coefficients": {
+    "mucosal_adhesion.enabled": true,
+    "mucosal_adhesion.site_density_per_m3": 13500000000000.0,
+    "mucosal_adhesion.k_on_per_s": 0.001667,
+    "mucosal_adhesion.k_off_per_s": 2.778e-05,
+    "mucosal_adhesion.binding_zone_mode": "inner_mucus",
+    "mucosal_adhesion.binding_zone_depth_m": 0.0,
+    "space_limited_growth.enabled": true,
+    "space_limited_growth.mode": "projected_2d",
+    "space_limited_growth.probe_radius_m": 8e-06,
+    "space_limited_growth.arrest_areal_fraction": 0.045,
+    "space_limited_growth.slab_height_m": 0.0
+  },
+  "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps",
+  "results": [
+    {
+      "comparison": "enabled_repeat_determinism",
+      "pass": true,
+      "reference_returncode": 0,
+      "candidate_returncode": 0,
+      "reference_digest": "d900dda18a6ab76b35f0cd8b95f1dab80e56ee051f8b65c232701a76d885fc3f",
+      "candidate_digest": "d900dda18a6ab76b35f0cd8b95f1dab80e56ee051f8b65c232701a76d885fc3f",
+      "digest_equal": true,
+      "reference_cpp_digest": "c8fbc7c0c016535d07ac9ef78fb39ab2e3e9cd0fb66873b691e3dc0393be3f74",
+      "candidate_cpp_digest": "c8fbc7c0c016535d07ac9ef78fb39ab2e3e9cd0fb66873b691e3dc0393be3f74",
+      "cpp_digest_equal": true,
+      "reference_wall_s": 4.612,
+      "candidate_wall_s": 5.233
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps_enabled",
+      "comparison": "enabled_continuous_vs_restart_split",
+      "expectation": "exact state equality outside documented non-checkpointed cumulative observability counters, plus exact additive counter continuity",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "216a0a963c33b546e80f810bf2295d4b070853e1181aed35d7f3c03799bc3571",
+      "candidate_digest": "216a0a963c33b546e80f810bf2295d4b070853e1181aed35d7f3c03799bc3571",
+      "digest_equal": true,
+      "baseline_cpp_digest": "68457bc4134ed18c1e3b29d98e684be1968003422f112461488ad777a1e4a0f0",
+      "candidate_cpp_digest": "68457bc4134ed18c1e3b29d98e684be1968003422f112461488ad777a1e4a0f0",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": null,
+      "restart_counter_continuity": {
+        "events/cumulative_outflow_dilution": true,
+        "mechanics/cumulative_displacement_clamps": true
+      },
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": false,
+      "layer2_summary_included_digest_equal": null,
+      "layer2_summary_scope_note": null,
+      "baseline_wall_s": 4.612,
+      "candidate_wall_s": 3.116,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "f7291f3e192602d879809f47cfffee1e4231a06f81d13a387c9785758194ffec",
+      "candidate_input_sha256": "1af5dba2a25c801cf7aa11d7279b6d2d09961735539f71ea2608a00c68a67dad",
+      "baseline_artifact": "/home/ubuntu/verification/successor/l0_enabled_restart/continuous/restart/step_000100.h5",
+      "candidate_artifact": "/home/ubuntu/verification/successor/l0_enabled_restart/restart_split/second_half/restart/step_000100.h5",
+      "baseline_command": [
+        "/home/ubuntu/verification/successor/mpiexec-openmpi-wrapper",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/GutModelBacteriocins/build-candidate-successor/gut_ibm",
+        "/home/ubuntu/verification/successor/l0_enabled_restart/continuous/input.json"
+      ],
+      "candidate_command": [
+        "/home/ubuntu/verification/successor/mpiexec-openmpi-wrapper",
+        "-n",
+        "1",
+        "/home/ubuntu/repos/GutModelBacteriocins/build-candidate-successor/gut_ibm",
+        "/home/ubuntu/verification/successor/l0_enabled_restart/restart_split/second_half/input.json"
+      ]
+    }
+  ],
+  "overall_pass": true
+}
