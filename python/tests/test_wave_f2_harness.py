@@ -1657,6 +1657,7 @@ def test_amended_o2_gate_ignores_internal_events_but_enforces_closure() -> None:
         "cumulative_immigrations": 0,
         "halt_reason_code": 0,
         "o2_delivery_infeasible_cumulative": 0.0,
+        "species_table_present": True,
         "oxygen_grid_present": True,
         "terminal_o2_negative_cells": 0,
         "terminal_window_regression_slope_per_h": 0.01,
@@ -1686,6 +1687,7 @@ def test_amended_o2_gate_ignores_internal_events_but_enforces_closure() -> None:
     oxygen_free = dict(
         metrics,
         oxygen_species_present=False,
+        species_table_present=True,
         o2_delivery_infeasible_cumulative=None,
         oxygen_grid_present=False,
         terminal_o2_negative_cells=None,
@@ -1694,6 +1696,13 @@ def test_amended_o2_gate_ignores_internal_events_but_enforces_closure() -> None:
         oxygen_free, include_slope=True, require_oxygen=False
     )
     assert gate["pass"] is True
+
+    missing_table = dict(oxygen_free, species_table_present=False)
+    gate = amended.evaluate_amended_layer1_arm(
+        missing_table, include_slope=True, require_oxygen=False
+    )
+    assert gate["pass"] is False
+    assert "species_closure_table_missing" in gate["failure_reasons"]
 
 
 def test_amended_ensemble_slope_and_paired_inv_a2_statistics() -> None:

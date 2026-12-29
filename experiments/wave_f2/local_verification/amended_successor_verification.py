@@ -425,9 +425,11 @@ def _oxygen_delivery_metrics(flux: h5py.Group | None, o2_rationing_min: float) -
         "o2_delivery_reduction_cumulative": None,
         "o2_min_rationing_factor_interval": o2_rationing_min,
         "oxygen_species_present": False,
+        "species_table_present": False,
     }
     if flux is None or "species_names" not in flux:
         return delivery
+    delivery["species_table_present"] = True
     idx = _species_index(flux["species_names"][()], "oxygen")
     if idx is None:
         return delivery
@@ -592,6 +594,7 @@ def evaluate_amended_layer1_arm(
         ("invalid_growth_or_shedding_statistics", not metrics.get("finite_nonnegative_rates")),
         ("nonzero_immigration", int(metrics.get("cumulative_immigrations", 1)) != 0),
         ("population_stop", int(metrics.get("halt_reason_code", 1)) != 0),
+        ("species_closure_table_missing", not metrics.get("species_table_present")),
         ("o2_delivery_infeasible", require_oxygen and _delivery_infeasible(metrics)),
         ("missing_terminal_o2_grid", require_oxygen and missing_o2_grid),
         ("terminal_o2_not_positive", require_oxygen and not missing_o2_grid and _terminal_o2_invalid(metrics)),
