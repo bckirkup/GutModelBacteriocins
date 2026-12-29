@@ -172,10 +172,24 @@ def collect_f2b_arm(
         result["status_only"] = True
         return result
 
-    attempt = f"{stem}.layer2/attempt_1"
-    downloads = {}
+    manifest_download = s3_download(s3, manifest_uri, work / "layer2_manifest.json")
+    try:
+        layer2_manifest = json.loads((work / "layer2_manifest.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        failures.append(f"layer2_manifest.json unreadable: {exc}")
+        result["failures"] = failures
+        result["pass"] = False
+        return result
+    attempt_number = str(layer2_manifest.get("attempt", "")).strip()
+    if not attempt_number.isdigit():
+        failures.append(f"layer2_manifest attempt field missing/non-numeric: {attempt_number!r}")
+        result["failures"] = failures
+        result["pass"] = False
+        return result
+    attempt = f"{stem}.layer2/attempt_{int(attempt_number)}"
+    result["graded_attempt"] = int(attempt_number)
+    downloads = {"layer2_manifest": {**manifest_download, "present": True}}
     for label, uri in (
-        ("layer2_manifest", manifest_uri),
         ("attempt_manifest", f"{attempt}/attempt_manifest.json"),
         ("provenance", f"{attempt}/provenance.json"),
         ("execution_metadata", f"{attempt}/execution_metadata.json"),
@@ -236,9 +250,15 @@ def collect_f2b_arm(
                 failures.append(f"patch {name}: effective_binding_zone_depth_m={depth} not stratum-resolved (30/100 um)")
             if not slg.get("enabled") or slg.get("mode") != "projected_2d":
                 failures.append(f"patch {name}: space_limited_growth not inherited as projected_2d")
-        population = prov.get("final_total_population", prov.get("total_population"))
-        if population is not None and float(population) <= 0:
-            failures.append("live-patch extinction (zero final population)")
+        cfu_ml = prov.get("segment_mean_cfu_ml")
+        cfu_cm2 = prov.get("segment_cfu_cm2")
+        if cfu_ml is None and cfu_cm2 is None:
+            failures.append("provenance carries no segment survival fields (segment_mean_cfu_ml/segment_cfu_cm2)")
+        else:
+            result["segment_mean_cfu_ml"] = cfu_ml
+            result["segment_cfu_cm2"] = cfu_cm2
+            if (cfu_ml is not None and float(cfu_ml) <= 0) or (cfu_cm2 is not None and float(cfu_cm2) <= 0):
+                failures.append("live-patch extinction (zero final segment density)")
 
     lean_path = downloads.get("lean_snapshots", {}).get("path")
     if not lean_path or not Path(lean_path).exists():
@@ -283,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
             failures.append(f"missing batch manifest for {batch_id}")
             continue
         arms_by_id = {str(a["arm_id"]): a for a in manifest.get("arms", [])}
+        recorded_cfg_hashes = {str(k): str(v) for k, v in (array_job.get("arm_config_sha256") or {}).items()}
         child_ids = [f"{parent}:{index}" for index in range(len(arm_ids))]
         jobs = describe_jobs(batch, child_ids) if parent else {}
         status_counts: dict[str, int] = {}
@@ -291,6 +312,14 @@ def main(argv: list[str] | None = None) -> int:
             arm = arms_by_id.get(arm_id)
             if arm is None:
                 failures.append(f"{batch_id}/{index}: arm_id {arm_id} absent from batch manifest")
+                continue
+            recorded_hash = recorded_cfg_hashes.get(arm_id)
+            manifest_hash = arm.get("config_sha256")
+            if recorded_hash and manifest_hash and recorded_hash != str(manifest_hash):
+                failures.append(
+                    f"{batch_id}/{index}: config hash mismatch — manifest {manifest_hash} vs "
+                    f"launch record {recorded_hash} (substituted/regenerated manifest refuses attribution)"
+                )
                 continue
             child_id = f"{parent}:{index}"
             job = jobs.get(child_id, {"jobId": child_id, "status": "MISSING"})
