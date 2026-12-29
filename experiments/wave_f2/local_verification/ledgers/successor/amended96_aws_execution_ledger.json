@@ -1,0 +1,77 @@
+{
+  "arrays": [
+    {
+      "array_size": 110,
+      "attempt_count": 110,
+      "batch_id": "A96_B1_L2_REPLICATE",
+      "env_class": "plain",
+      "measured_instance_hours": 15.610757777777778,
+      "parent_job_id": "c6dbd215-f394-4b13-82fa-cd255bd6cfa9",
+      "status_counts": {
+        "SUCCEEDED": 110
+      }
+    },
+    {
+      "array_size": 53,
+      "attempt_count": 53,
+      "batch_id": "A96_B2_L2_REPLICATE_FIXED",
+      "env_class": "plain",
+      "measured_instance_hours": 11.880349722222222,
+      "parent_job_id": "dd8c17b3-0746-49e7-b929-b4548aaaa99d",
+      "status_counts": {
+        "SUCCEEDED": 53
+      }
+    },
+    {
+      "array_size": 46,
+      "attempt_count": 48,
+      "batch_id": "A96_B3_L3_L4",
+      "env_class": "plain",
+      "measured_instance_hours": 5.579326666666667,
+      "parent_job_id": "97e25154-7257-427c-8dec-5417dd24faf6",
+      "status_counts": {
+        "SUCCEEDED": 46
+      }
+    },
+    {
+      "array_size": 2,
+      "attempt_count": 4,
+      "batch_id": "A96_B3_L3_L4",
+      "env_class": "tabulated",
+      "measured_instance_hours": 0.0028244444444444445,
+      "parent_job_id": "a29fff2e-406d-4bc0-8df1-b373ea6a40a1",
+      "status_counts": {
+        "FAILED": 1,
+        "SUCCEEDED": 1
+      }
+    }
+  ],
+  "collected_utc": "2026-12-29T16:18:32Z",
+  "compute": "c6i.large, 2 vCPU and 3500 MiB per arm",
+  "cost_note": "Exact AWS service cost is not asserted here because same-day Cost Explorer allocation is not yet final; instance/vCPU hours are measured directly from Batch startedAt/stoppedAt timestamps.",
+  "dead_key_rejection_note": "A96_B3_L3_L4 tabulated index 1 is the intentional rc=2 dead-key arm; AWS Batch marks the array child/parent FAILED because the expected validation rejection is a nonzero exit.",
+  "execution_sha": "19568a0db9032d920e5901598af5d28ae7e4140f",
+  "job_definition": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-19568a0d:1",
+  "launch_id": "amended96_20261229T151237Z",
+  "measured_instance_hours": 33.073258611111115,
+  "measured_vcpu_hours": 66.14651722222223,
+  "queue": "gutibm-cpu-spot",
+  "schema": "wave_f2_successor_amended96_aws_execution_v1",
+  "spot_interruption_losses_after_retry": 0,
+  "spot_interruption_retries": [
+    {
+      "array_index": 38,
+      "attempt_reasons": [
+        "Host EC2 (instance i-0b207aed2a46a9960) terminated.",
+        "Host EC2 (instance i-04f3df414e1b74971) terminated.",
+        "Essential container in task exited"
+      ],
+      "attempts": 3,
+      "batch_id": "A96_B3_L3_L4",
+      "env_class": "plain",
+      "final_status": "SUCCEEDED"
+    }
+  ],
+  "total_arms": 211,
+  "total_attempts": 215
+}
