@@ -50,6 +50,7 @@ cfg="\$1"
 run_dir="\$(dirname "\$cfg")"
 exec docker run --rm \
   -v "\$run_dir:\$run_dir" \
+  -v "${WORK_ROOT}/runs:${WORK_ROOT}/runs" \
   -v "${WORK_ROOT}/ref:${WORK_ROOT}/ref:ro" \
   -w "\$run_dir" \
   -e OMP_NUM_THREADS=1 \
