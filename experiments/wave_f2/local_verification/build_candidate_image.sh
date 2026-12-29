@@ -45,18 +45,23 @@ echo "==> verifying baked git sha matches ${FULL_SHA}"
 # requested revision to the published content hash; absence fails closed.
 BIN_EXTRACT="$(mktemp -d)/gut_ibm"
 docker run --rm --entrypoint /bin/sh "${BASE_LOCAL}" -c 'cat /opt/gutibm/gut_ibm' > "${BIN_EXTRACT}"
-if strings "${BIN_EXTRACT}" | grep -qF "${FULL_SHA}-dirty"; then
+# grep -q closes the pipe on first match; under pipefail the resulting SIGPIPE of
+# strings would flip a match into a failure, so scan a materialized string table.
+STRINGS_OUT="${BIN_EXTRACT}.strings"
+strings "${BIN_EXTRACT}" > "${STRINGS_OUT}"
+if grep -qF "${FULL_SHA}-dirty" "${STRINGS_OUT}"; then
   echo "ERROR: candidate binary embeds ${FULL_SHA}-dirty — built from an unclean tree;"
   echo "       the receipt may never claim a clean revision for dirty content"
   exit 1
 fi
-if strings "${BIN_EXTRACT}" | grep -qF "${FULL_SHA}"; then
+if grep -qF "${FULL_SHA}" "${STRINGS_OUT}"; then
   echo "    baked sha confirmed embedded in binary: ${FULL_SHA}"
 else
   echo "ERROR: requested git sha ${FULL_SHA} is not embedded in the candidate binary"
   echo "       (the receipt may never claim a revision the binary does not carry)"
   exit 1
 fi
+rm -f "${STRINGS_OUT}"
 rm -f "${BIN_EXTRACT}"
 
 echo "==> building wrapper image (build fails closed on hash mismatch)"
