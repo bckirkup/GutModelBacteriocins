@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Collect and evaluate Wave F2 successor-physics verification Batch outputs.
+
+Downloads per-arm artifacts for the 248-arm successor verification campaign
+submitted by ``submit_successor_spot.py``, extracts metrics with the committed
+harness evaluators (``run_successor_verification.py``), and emits the stage-gate
+verification ledger consumed by the GO/NO-GO readout.
+
+Artifact contracts:
+  - Layer-1 demographic arms: immutable ``output.h5.gz`` entrypoint contract.
+  - F2b/F2c arms: layer2 wrapper contract (``<stem>.layer2/attempt_N/`` plus
+    ``<stem>.layer2_manifest.json``).
+  - ``L4_f2c_dead_key_rejection``: the job is EXPECTED to fail with container exit
+    code 2; evidence is the CloudWatch log stream naming all three retired/dead
+    Layer-1 key families.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import h5py
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+PYTHON_DIR = REPO_ROOT / "python"
+LOCAL_VERIF_DIR = Path(__file__).resolve().parent
+for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_VERIF_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+import run_successor_verification as succ
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
+from wave_f1.collect_cpu_spot import (
+    describe_jobs,
+    parse_s3_uri,
+    s3_exists,
+    sha256_file,
+)
+
+REGION = "us-east-1"
+STATUS_ORDER = ("SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING", "SUCCEEDED", "FAILED")
+L4_F2B_EXPECTED_SNAPSHOTS = 24  # hourly over the 24 h horizon
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record", required=True, help="Successor CPU Spot launch record JSON")
+    parser.add_argument("--batch-manifest", action="append", required=True,
+                        help="Per-batch manifest JSON; repeat per batch in the launch record")
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--ledger", required=True, help="Output verification ledger JSON")
+    parser.add_argument("--status-only", action="store_true")
+    parser.add_argument("--download-workers", type=int, default=8)
+    return parser.parse_args(argv)
+
+
+def clients() -> tuple[Any, Any, Any]:
+    import boto3
+
+    return (
+        boto3.client("batch", region_name=REGION),
+        boto3.client("s3", region_name=REGION),
+        boto3.client("logs", region_name=REGION),
+    )
+
+
+def load_json(path: str | Path) -> dict[str, Any]:
+    return json.loads(validate_input_path(Path(path)).read_text(encoding="utf-8"))
+
+
+def s3_download(s3: Any, uri: str, dest: Path) -> dict[str, Any]:
+    bucket, key = parse_s3_uri(uri)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    s3.download_file(bucket, key, str(dest))
+    return {"path": str(dest), "sha256": sha256_file(dest), "size_bytes": dest.stat().st_size}
+
+
+def download_output_h5(s3: Any, uri: str, h5_path: Path) -> dict[str, Any]:
+    gz_path = h5_path.with_suffix(h5_path.suffix + ".gz")
+    tmp_path = h5_path.with_suffix(h5_path.suffix + ".tmp")
+    info = s3_download(s3, uri, gz_path)
+    with gzip.open(gz_path, "rb") as src, tmp_path.open("wb") as dst:
+        while chunk := src.read(1024 * 1024):
+            dst.write(chunk)
+    os.replace(tmp_path, h5_path)
+    gz_path.unlink()
+    info["h5_path"] = str(h5_path)
+    info["h5_sha256"] = sha256_file(h5_path)
+    return info
+
+
+def fetch_cloudwatch_text(logs: Any, job: dict[str, Any], max_events: int = 200) -> dict[str, Any]:
+    container = job.get("container", {})
+    stream = container.get("logStreamName")
+    if not stream:
+        return {"available": False, "reason": "no logStreamName", "text": ""}
+    log_group = "/aws/batch/job"
+    try:
+        events: list[dict[str, Any]] = []
+        token = None
+        while len(events) < max_events:
+            kwargs: dict[str, Any] = {
+                "logGroupName": log_group,
+                "logStreamName": stream,
+                "limit": min(100, max_events - len(events)),
+                "startFromHead": True,
+            }
+            if token:
+                kwargs["nextToken"] = token
+            response = logs.get_log_events(**kwargs)
+            events.extend(response.get("events", []))
+            new_token = response.get("nextForwardToken")
+            if not new_token or new_token == token or not response.get("events"):
+                break
+            token = new_token
+        text = "\n".join(str(event.get("message", "")) for event in events)
+        return {"available": True, "log_stream": stream, "events": len(events), "text": text}
+    except Exception as exc:  # noqa: BLE001  # missing logs are evidence, reported not raised
+        return {"available": False, "reason": f"{type(exc).__name__}: {exc}", "text": ""}
+
+
+def job_exit_code(job: dict[str, Any]) -> int | None:
+    container = job.get("container", {})
+    if "exitCode" in container:
+        return int(container["exitCode"])
+    attempts = job.get("attempts", [])
+    if attempts:
+        last = attempts[-1].get("container", {})
+        if "exitCode" in last:
+            return int(last["exitCode"])
+    return None
+
+
+def wrapper_stem(output_prefix: str, index: int) -> str:
+    return f"{output_prefix.rstrip('/')}/{index}/output"
+
+
+def collect_f2b_arm(
+    s3: Any,
+    output_prefix: str,
+    index: int,
+    work: Path,
+    *,
+    status_only: bool,
+) -> dict[str, Any]:
+    """Download wrapper artifacts and evaluate the RFC Section 6.6 F2b gates."""
+    stem = wrapper_stem(output_prefix, index)
+    result: dict[str, Any] = {"artifacts": {}}
+    failures: list[str] = []
+    manifest_uri = f"{stem}.layer2_manifest.json"
+    exists, _head = s3_exists(s3, manifest_uri)
+    if not exists:
+        failures.append("missing output.layer2_manifest.json (wrapper success marker)")
+        result["failures"] = failures
+        result["pass"] = False
+        return result
+    if status_only:
+        result["failures"] = failures
+        result["pass"] = not failures
+        result["status_only"] = True
+        return result
+
+    attempt = f"{stem}.layer2/attempt_1"
+    downloads = {}
+    for label, uri in (
+        ("layer2_manifest", manifest_uri),
+        ("attempt_manifest", f"{attempt}/attempt_manifest.json"),
+        ("provenance", f"{attempt}/provenance.json"),
+        ("execution_metadata", f"{attempt}/execution_metadata.json"),
+        ("lean_snapshots", f"{attempt}/lean_snapshots.h5"),
+    ):
+        exists, _ = s3_exists(s3, uri)
+        if not exists:
+            # Artifact filenames inside the attempt dir follow the config-declared
+            # basenames; lean/provenance names are resolved against the attempt
+            # manifest below when absent here.
+            downloads[label] = {"present": False, "uri": uri}
+            continue
+        suffix = ".h5" if uri.endswith(".h5") else ".json"
+        dest = work / f"{label}{suffix}"
+        downloads[label] = s3_download(s3, uri, dest)
+        downloads[label]["present"] = True
+    result["artifacts"] = downloads
+
+    if not downloads.get("provenance", {}).get("present") or not downloads.get("attempt_manifest", {}).get("present"):
+        # Resolve declared filenames from the attempt manifest when the defaults miss.
+        attempt_manifest_path = downloads.get("attempt_manifest", {}).get("path")
+        if attempt_manifest_path and Path(attempt_manifest_path).exists():
+            attempt_manifest = json.loads(Path(attempt_manifest_path).read_text(encoding="utf-8"))
+            for row in attempt_manifest.get("artifacts", []):
+                key = str(row.get("config_key", ""))
+                uri = str(row.get("uri", ""))
+                if key.endswith("provenance_file") and not downloads.get("provenance", {}).get("present") and uri:
+                    downloads["provenance"] = s3_download(s3, uri, work / "provenance.json")
+                    downloads["provenance"]["present"] = True
+                if key.endswith("lean_snapshot_file") and not downloads.get("lean_snapshots", {}).get("present") and uri:
+                    downloads["lean_snapshots"] = s3_download(s3, uri, work / "lean_snapshots.h5")
+                    downloads["lean_snapshots"]["present"] = True
+
+    prov_path = downloads.get("provenance", {}).get("path")
+    if not prov_path or not Path(prov_path).exists():
+        failures.append("missing provenance.json in wrapper artifacts")
+    else:
+        prov = json.loads(Path(prov_path).read_text(encoding="utf-8"))
+        result["termination_cause"] = prov.get("termination_cause")
+        cause = str(prov.get("termination_cause", ""))
+        if "horizon" not in cause:
+            failures.append(f"termination_cause={cause!r} is not horizon_reached")
+        patches = prov.get("audit_live_patches", [])
+        if not patches:
+            failures.append("no audit_live_patches in provenance")
+        for patch in patches:
+            adh = patch.get("mucosal_adhesion", {})
+            slg = patch.get("space_limited_growth", {})
+            name = patch.get("patch")
+            if not adh.get("enabled"):
+                failures.append(f"patch {name}: mucosal_adhesion not inherited")
+            depth = float(adh.get("effective_binding_zone_depth_m", 0.0) or 0.0)
+            if depth <= 0.0:
+                failures.append(f"patch {name}: effective_binding_zone_depth_m missing/nonpositive")
+            elif abs(depth - 30.0e-6) < 1e-9 or abs(depth - 100.0e-6) < 1e-9:
+                pass
+            else:
+                failures.append(f"patch {name}: effective_binding_zone_depth_m={depth} not stratum-resolved (30/100 um)")
+            if not slg.get("enabled") or slg.get("mode") != "projected_2d":
+                failures.append(f"patch {name}: space_limited_growth not inherited as projected_2d")
+        population = prov.get("final_total_population", prov.get("total_population"))
+        if population is not None and float(population) <= 0:
+            failures.append("live-patch extinction (zero final population)")
+
+    lean_path = downloads.get("lean_snapshots", {}).get("path")
+    if not lean_path or not Path(lean_path).exists():
+        failures.append("missing lean_snapshots.h5 in wrapper artifacts")
+    else:
+        try:
+            with h5py.File(lean_path, "r") as handle:
+                groups = sorted(handle["snapshots"].keys()) if "snapshots" in handle else []
+            result["lean_snapshot_count"] = len(groups)
+            if len(groups) < L4_F2B_EXPECTED_SNAPSHOTS:
+                failures.append(f"lean snapshots incomplete: {len(groups)} < {L4_F2B_EXPECTED_SNAPSHOTS} hourly")
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"lean_snapshots.h5 unreadable: {exc}")
+
+    result["failures"] = failures
+    result["pass"] = not failures
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    batch, s3, logs = clients()
+    launch = load_json(args.record)
+    manifests: dict[str, dict[str, Any]] = {}
+    for path in args.batch_manifest:
+        manifest = load_json(path)
+        manifests[str(manifest["batch_id"])] = manifest
+    output_dir = prepare_output_directory(Path(args.output_dir))
+
+    rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    downloads_pending: list[tuple[dict[str, Any], str, Path]] = []
+
+    for array_job in launch.get("array_jobs", []):
+        batch_id = str(array_job["batch_id"])
+        env_class = str(array_job["env_class"])
+        parent = str(array_job.get("parent_job_id", ""))
+        output_prefix = str(array_job["output_prefix"])
+        arm_ids = [str(a) for a in array_job.get("arm_ids", [])]
+        manifest = manifests.get(batch_id)
+        if manifest is None:
+            failures.append(f"missing batch manifest for {batch_id}")
+            continue
+        arms_by_id = {str(a["arm_id"]): a for a in manifest.get("arms", [])}
+        child_ids = [f"{parent}:{index}" for index in range(len(arm_ids))]
+        jobs = describe_jobs(batch, child_ids) if parent else {}
+        status_counts: dict[str, int] = {}
+
+        for index, arm_id in enumerate(arm_ids):
+            arm = arms_by_id.get(arm_id)
+            if arm is None:
+                failures.append(f"{batch_id}/{index}: arm_id {arm_id} absent from batch manifest")
+                continue
+            child_id = f"{parent}:{index}"
+            job = jobs.get(child_id, {"jobId": child_id, "status": "MISSING"})
+            status = str(job.get("status"))
+            status_counts[status] = status_counts.get(status, 0) + 1
+            row: dict[str, Any] = {
+                "arm_id": arm_id,
+                "batch_id": batch_id,
+                "env_class": env_class,
+                "array_index": index,
+                "stage": arm.get("stage"),
+                "kind": arm.get("kind"),
+                "metadata": arm.get("metadata", {}),
+                "job_id": child_id,
+                "job_status": status,
+                "exit_code": job_exit_code(job),
+                "config_sha256": arm.get("config_sha256"),
+            }
+            kind = str(arm.get("kind"))
+            if kind == "layer1":
+                output_uri = f"{output_prefix.rstrip('/')}/{index}/output.h5.gz"
+                exists, head = s3_exists(s3, output_uri)
+                row["output_uri"] = output_uri
+                row["output_present"] = exists
+                row["output_head"] = head
+                if status != "SUCCEEDED":
+                    row["gate"] = {"pass": False, "failure_reasons": [f"batch_status_{status.lower()}"]}
+                    row["pass"] = False
+                elif not exists:
+                    row["gate"] = {"pass": False, "failure_reasons": ["missing_output_h5"]}
+                    row["pass"] = False
+                elif args.status_only:
+                    row["gate"] = {"pass": None, "failure_reasons": ["status_only_not_evaluated"]}
+                    row["pass"] = None
+                else:
+                    h5_path = output_dir / "h5" / batch_id.lower() / f"{index:03d}_{arm_id}.h5"
+                    downloads_pending.append((row, output_uri, h5_path))
+            elif kind == "f2b":
+                if status != "SUCCEEDED":
+                    row["pass"] = False
+                    row["failures"] = [f"batch_status_{status.lower()}"]
+                else:
+                    work = output_dir / "f2b" / f"{index:03d}_{arm_id}"
+                    row.update(collect_f2b_arm(s3, output_prefix, index, work, status_only=args.status_only))
+            elif kind == "f2c_smoke":
+                stem = wrapper_stem(output_prefix, index)
+                manifest_uri = f"{stem}.layer2_manifest.json"
+                exists, _ = s3_exists(s3, manifest_uri)
+                row["wrapper_success_manifest"] = exists
+                row["pass"] = bool(status == "SUCCEEDED" and exists)
+                if not row["pass"]:
+                    row["failures"] = [f"batch_status_{status.lower()}" if status != "SUCCEEDED" else "missing_layer2_manifest"]
+            elif kind == "f2c_dead_key_rejection":
+                exit_code = row["exit_code"]
+                tokens = list(arm.get("metadata", {}).get("required_stderr_tokens", []))
+                log_info = fetch_cloudwatch_text(logs, job)
+                row["cloudwatch"] = {k: v for k, v in log_info.items() if k != "text"}
+                found = {tok: (tok in log_info.get("text", "")) for tok in tokens}
+                row["stderr_token_evidence"] = found
+                expect_rc = int(arm.get("metadata", {}).get("expect_returncode", 2))
+                row["pass"] = bool(
+                    exit_code == expect_rc and tokens and all(found.values())
+                )
+                if not row["pass"]:
+                    row["failures"] = [
+                        part
+                        for part in (
+                            None if exit_code == expect_rc else f"exit_code={exit_code} expected {expect_rc}",
+                            None if all(found.values()) else f"missing tokens {[t for t, ok in found.items() if not ok]}",
+                            None if log_info.get("available") else "cloudwatch log unavailable",
+                        )
+                        if part
+                    ]
+            rows.append(row)
+        array_job["status_counts"] = status_counts
+
+    # Parallel download + evaluate of Layer-1 outputs.
+    def download_and_evaluate(item: tuple[dict[str, Any], str, Path]) -> None:
+        row, uri, h5_path = item
+        try:
+            info = download_output_h5(s3, uri, h5_path)
+        except Exception as exc:  # noqa: BLE001
+            row["gate"] = {"pass": False, "failure_reasons": [f"download_error:{type(exc).__name__}"]}
+            row["pass"] = False
+            return
+        row["download"] = info
+        try:
+            metrics = succ.extract_successor_hdf5_metrics(h5_path)
+            row["metrics"] = metrics
+            row["gate"] = succ.evaluate_layer1_arm(metrics)
+            row["pass"] = row["gate"]["pass"]
+        except Exception as exc:  # noqa: BLE001
+            row["gate"] = {"pass": False, "failure_reasons": [f"metrics_error:{type(exc).__name__}:{exc}"]}
+            row["pass"] = False
+
+    if downloads_pending:
+        with ThreadPoolExecutor(max_workers=int(args.download_workers)) as pool:
+            list(pool.map(download_and_evaluate, downloads_pending))
+
+    for row in rows:
+        if row.get("pass") is False:
+            failures.append(f"{row['batch_id']}/{row['array_index']} {row['arm_id']}: {row.get('failures') or row.get('gate', {}).get('failure_reasons')}")
+
+    # Stage-gate evaluation via the committed harness evaluators (L1/L2/L2a/L3).
+    stage_eval: dict[str, Any] = {}
+    l1_rows = [r for r in rows if r.get("stage") == "L1" and r.get("pass") is not None]
+    if l1_rows:
+        stage_eval["L1"] = succ._evaluate_l1_stage(l1_rows)  # committed harness evaluator
+    l2_rows = [r for r in rows if r.get("stage") == "L2"]
+    if l2_rows:
+        stage_eval["L2"] = succ._evaluate_l2_stage(l2_rows)
+    l2a_rows = [r for r in rows if r.get("stage") == "L2a"]
+    if l2a_rows:
+        stage_eval["L2a"] = {"arms": len(l2a_rows), "passing": sum(1 for r in l2a_rows if r.get("pass") is True)}
+    l3_rows = [r for r in rows if r.get("stage") == "L3"]
+    if l3_rows:
+        stage_eval["L3"] = succ._evaluate_l3_stage(l3_rows)
+    l4_rows = [r for r in rows if r.get("stage") == "L4"]
+    if l4_rows:
+        stage_eval["L4"] = {
+            "arms": len(l4_rows),
+            "passing": sum(1 for r in l4_rows if r.get("pass") is True),
+            "pass": all(r.get("pass") is True for r in l4_rows),
+        }
+
+    ledger = {
+        "schema": "wave_f2_successor_collection_v1",
+        "launch_record": str(args.record),
+        "execution_sha": launch.get("execution_sha"),
+        "candidate_image": launch.get("candidate_image"),
+        "collected_utc": __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
+        "status_only": bool(args.status_only),
+        "total_rows": len(rows),
+        "passing_rows": sum(1 for r in rows if r.get("pass") is True),
+        "failed_rows": sum(1 for r in rows if r.get("pass") is False),
+        "stage_evaluation": stage_eval,
+        "failures": failures,
+        "array_jobs": [
+            {k: v for k, v in aj.items() if k in ("batch_id", "env_class", "parent_job_id", "status_counts", "array_size")}
+            for aj in launch.get("array_jobs", [])
+        ],
+        "rows": rows,
+    }
+    write_text_file(Path(args.ledger), json.dumps(ledger, indent=2, sort_keys=True) + "\n", allow_external=True)
+    print(json.dumps({
+        "rows": len(rows),
+        "passing": ledger["passing_rows"],
+        "failed": ledger["failed_rows"],
+        "failures": len(failures),
+        "ledger": str(args.ledger),
+    }, indent=2, sort_keys=True))
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
