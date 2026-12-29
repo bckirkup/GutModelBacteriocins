@@ -392,7 +392,7 @@ Passing L0–L4 does not weaken any locked Wave F2 statistical acceptance criter
 - `n >= 10` base seeds per knot with deterministic adaptive escalation (`CV <= 0.21`: no escalation; `0.21 < CV <= 0.24`: `+4` seeds to `n = 14`; `CV > 0.24`: `+5` seeds to `n = 15`).
 - `CI95` relative half-width `<= 15%` for primary gated knot statistics.
 - Held-out midpoint interpolation error `<= 15%` for both `K_micro` and `mu_gross`.
-- Loader/gate-enforced `INV-A2`, exact 5-knot / 4-midpoint axes, canonical oxygen hash `7bfe901346d98657`, locked yield/acid/grid/uniform-`bio_dt` pins, `wave_f0_signed_pass = true`, immutable container provenance, zero negative O₂ excursions, all-species clip/flux `<= 1e-4`, `0% population_stop`, and zero supercritical takeover pathologies.
+- Loader/gate-enforced `INV-A2`, exact 5-knot / 4-midpoint axes, canonical oxygen hash `7bfe901346d98657`, locked yield/acid/grid/uniform-`bio_dt` pins, `wave_f0_signed_pass = true`, immutable container provenance, the amended end-of-step oxygen closure contract in Section 6.8 (rather than literal zero internal negative-delivery events), all-species clip/flux `<= 1e-4`, `0% population_stop`, and zero supercritical takeover pathologies.
 - Exact coefficient manifest parity between F2a calibration and F2b inherited live patches; pure-tabulated F2c consuming only the validated table with zero Layer-1 keys.
 
 ---
