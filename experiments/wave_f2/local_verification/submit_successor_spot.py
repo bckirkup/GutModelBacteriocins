@@ -313,6 +313,22 @@ def main(argv: list[str] | None = None) -> int:
     jobdef_record = validate_job_definition(batch, args.job_definition, args.candidate_image)
 
     manifests = [load_batch_manifest(Path(path)) for path in args.batch_manifest]
+    # Fail fast before any upload/submission: if ANY arm in ANY batch is tabulated,
+    # the reference-table arguments are mandatory for the whole launch.
+    needs_table = False
+    for manifest in manifests:
+        for arm in manifest["arms"]:
+            config, _cfg_sha = load_arm_config(config_root, arm)
+            if arm_is_tabulated(config):
+                needs_table = True
+                break
+        if needs_table:
+            break
+    if needs_table and patch_table is None:
+        raise ValueError(
+            "launch contains tabulated F2c arms but --patch-table-v2-s3-uri/"
+            "--patch-table-v2-sha256 were not given; refusing any partial submission"
+        )
     record: dict[str, Any] = {
         "schema_version": "wave_f2_successor_cpu_spot_launch_record.v1",
         "launch_id": launch_id,
