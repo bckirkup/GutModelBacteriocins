@@ -22,9 +22,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gzip
 import hashlib
 import json
 import math
+import os
+import shutil
 import sys
 import tempfile
 import time
@@ -55,6 +58,7 @@ from gut_ibm_tools.path_utils import (
 from wave_f2 import MAX_ARMS_PER_SUB_WAVE
 
 PILOT_COLLECTION_SCHEMA_VERSION = "wave_f2_multiseed_inva2_pilot_collection_v1"
+MANIFEST_FILENAME = "manifest.json"
 PILOT_STRATA = ("Crypt", "ExposedProximal", "ExposedDistal")
 PILOT_REGIMES = ("tissue_robin_healthy_dtn", "tissue_robin_inflamed_dtn")
 PILOT_SUPPLIES = (0.5, 1.0, 2.0, 4.0)
@@ -169,74 +173,68 @@ def _apply_ablation(cfg: dict[str, Any], mode: str, supply: float) -> dict[str, 
     return out
 
 
-def build_pilot_arms(
-    *,
-    amended96_launch_record: Path = DEFAULT_AMENDED96_LAUNCH_RECORD,
-) -> tuple[list[PilotArm], list[dict[str, Any]]]:
-    """Build all new pilot arms and verify exact config-hash reuse against amended96."""
-    a96_hashes = load_amended96_config_hashes(amended96_launch_record)
+def _build_matrix_arms(
+    a96_hashes: dict[str, str],
+) -> tuple[list[PilotArm], list[PilotArm], list[dict[str, Any]]]:
     reused_arms: list[dict[str, Any]] = []
     healthy_arms: list[PilotArm] = []
     inflamed_arms: list[PilotArm] = []
+    combos = (
+        (stratum, regime, supply, seed)
+        for stratum in PILOT_STRATA
+        for regime in PILOT_REGIMES
+        for supply in PILOT_SUPPLIES
+        for seed in PILOT_SEEDS
+    )
+    for stratum, regime, supply, seed in combos:
+        a96_id = _amended96_arm_id(stratum, regime, supply, seed)
+        if a96_id in a96_hashes:
+            repro_cfg = _make_standard_layer1_config(stratum, regime, supply, seed, a96_id)
+            repro_sha = hashlib.sha256(
+                l1l3.serialize_config(repro_cfg).encode("utf-8")
+            ).hexdigest()
+            if repro_sha != a96_hashes[a96_id]:
+                raise ValueError(
+                    f"Config SHA-256 mismatch for reused arm {a96_id}: "
+                    f"recomputed {repro_sha} != committed {a96_hashes[a96_id]}"
+                )
+            reused_arms.append(
+                {
+                    "amended96_arm_id": a96_id,
+                    "stratum": stratum,
+                    "regime": regime,
+                    "supply_mult": supply,
+                    "seed": seed,
+                    "config_sha256": repro_sha,
+                }
+            )
+            continue
+        arm_id = _pilot_arm_id(stratum, regime, supply, seed)
+        cfg = _make_standard_layer1_config(stratum, regime, supply, seed, arm_id)
+        is_healthy = regime == "tissue_robin_healthy_dtn"
+        arm = PilotArm(
+            arm_id=arm_id,
+            stage="PILOT_INVA2_CV",
+            batch_id="P1_INVA2_HEALTHY" if is_healthy else "P2_INVA2_INFLAMED_DIAG",
+            kind="layer1",
+            metadata={
+                "subset": "multiseed_inva2_cv",
+                "c_site": a96.SELECTED_C_SITE,
+                "theta_arrest": a96.SELECTED_THETA_ARREST,
+                "stratum": stratum,
+                "regime": regime,
+                "supply_mult": supply,
+                "seed": seed,
+                "simulation_horizon_h": a96.SIMULATION_HORIZON_H,
+                "evaluation_horizon_h": a96.EVALUATION_HORIZON_H,
+            },
+            config=cfg,
+        )
+        (healthy_arms if is_healthy else inflamed_arms).append(arm)
+    return healthy_arms, inflamed_arms, reused_arms
 
-    for stratum in PILOT_STRATA:
-        for regime in PILOT_REGIMES:
-            for supply in PILOT_SUPPLIES:
-                for seed in PILOT_SEEDS:
-                    a96_id = _amended96_arm_id(stratum, regime, supply, seed)
-                    if a96_id in a96_hashes:
-                        repro_cfg = _make_standard_layer1_config(
-                            stratum, regime, supply, seed, a96_id
-                        )
-                        repro_sha = hashlib.sha256(
-                            l1l3.serialize_config(repro_cfg).encode("utf-8")
-                        ).hexdigest()
-                        if repro_sha != a96_hashes[a96_id]:
-                            raise ValueError(
-                                f"Config SHA-256 mismatch for reused arm {a96_id}: "
-                                f"recomputed {repro_sha} != committed {a96_hashes[a96_id]}"
-                            )
-                        reused_arms.append(
-                            {
-                                "amended96_arm_id": a96_id,
-                                "stratum": stratum,
-                                "regime": regime,
-                                "supply_mult": supply,
-                                "seed": seed,
-                                "config_sha256": repro_sha,
-                            }
-                        )
-                        continue
-                    arm_id = _pilot_arm_id(stratum, regime, supply, seed)
-                    cfg = _make_standard_layer1_config(stratum, regime, supply, seed, arm_id)
-                    batch_id = (
-                        "P1_INVA2_HEALTHY"
-                        if regime == "tissue_robin_healthy_dtn"
-                        else "P2_INVA2_INFLAMED_DIAG"
-                    )
-                    arm = PilotArm(
-                        arm_id=arm_id,
-                        stage="PILOT_INVA2_CV",
-                        batch_id=batch_id,
-                        kind="layer1",
-                        metadata={
-                            "subset": "multiseed_inva2_cv",
-                            "c_site": a96.SELECTED_C_SITE,
-                            "theta_arrest": a96.SELECTED_THETA_ARREST,
-                            "stratum": stratum,
-                            "regime": regime,
-                            "supply_mult": supply,
-                            "seed": seed,
-                            "simulation_horizon_h": a96.SIMULATION_HORIZON_H,
-                            "evaluation_horizon_h": a96.EVALUATION_HORIZON_H,
-                        },
-                        config=cfg,
-                    )
-                    if batch_id == "P1_INVA2_HEALTHY":
-                        healthy_arms.append(arm)
-                    else:
-                        inflamed_arms.append(arm)
 
+def _build_snapshot_arms() -> list[PilotArm]:
     diag_arms: list[PilotArm] = []
     for stratum, regime, supply, seed, role in DIAG_SNAPSHOT_SPECS:
         arm_id = (
@@ -265,13 +263,16 @@ def build_pilot_arms(
                 config=cfg,
             )
         )
+    return diag_arms
 
+
+def _build_ablation_arms() -> list[PilotArm]:
     ablation_arms: list[PilotArm] = []
+    stratum = "Crypt"
+    regime = "tissue_robin_healthy_dtn"
+    supply = 0.5
     for mode in ABLATION_MODES:
         for seed in ABLATION_SEEDS:
-            stratum = "Crypt"
-            regime = "tissue_robin_healthy_dtn"
-            supply = 0.5
             arm_id = f"P_DIAG_ABL_{mode}_Crypt_healthy_s0p5_seed{seed}"
             cfg = _make_standard_layer1_config(stratum, regime, supply, seed, arm_id)
             cfg = _apply_ablation(cfg, mode, supply)
@@ -296,6 +297,18 @@ def build_pilot_arms(
                     config=cfg,
                 )
             )
+    return ablation_arms
+
+
+def build_pilot_arms(
+    *,
+    amended96_launch_record: Path = DEFAULT_AMENDED96_LAUNCH_RECORD,
+) -> tuple[list[PilotArm], list[dict[str, Any]]]:
+    """Build all new pilot arms and verify exact config-hash reuse against amended96."""
+    a96_hashes = load_amended96_config_hashes(amended96_launch_record)
+    healthy_arms, inflamed_arms, reused_arms = _build_matrix_arms(a96_hashes)
+    diag_arms = _build_snapshot_arms()
+    ablation_arms = _build_ablation_arms()
 
     b1 = healthy_arms
     b2 = inflamed_arms + diag_arms + ablation_arms
@@ -371,7 +384,7 @@ def generate_pilot_manifest(
         "reused_amended96_arms": reused_arms,
         "arms": entries,
     }
-    write_json_file(output_dir / "manifest.json", manifest, indent=2, allow_external=True)
+    write_json_file(output_dir / MANIFEST_FILENAME, manifest, indent=2, allow_external=True)
     for batch_id, rows in sorted(batches.items()):
         payload = {
             "schema": a96.AMENDED_SCHEMA_VERSION,
@@ -394,7 +407,7 @@ def generate_pilot_manifest(
 def validate_manifest_dir(manifest_dir: Path) -> dict[str, Any]:
     """Verify every config file exists and matches its recorded SHA-256 hash."""
     manifest = json.loads(
-        validate_input_path(manifest_dir / "manifest.json").read_text(encoding="utf-8")
+        validate_input_path(manifest_dir / MANIFEST_FILENAME).read_text(encoding="utf-8")
     )
     checked = 0
     for arm in manifest["arms"]:
@@ -455,6 +468,79 @@ def compute_cell_stats(values: list[float]) -> dict[str, Any]:
     }
 
 
+def _extract_snapshot_positions(group: h5py.Group) -> np.ndarray | None:
+    if "x" in group and "y" in group and "z" in group:
+        return np.column_stack(
+            [
+                np.asarray(group["x"], dtype=float),
+                np.asarray(group["y"], dtype=float),
+                np.asarray(group["z"], dtype=float),
+            ]
+        )
+    if "pos" in group:
+        return np.asarray(group["pos"], dtype=float)
+    return None
+
+
+def _summarize_dir_z(
+    group: h5py.Group, n: int
+) -> tuple[float | None, float | None, float | None, int | None]:
+    if "motility_dir_z" not in group:
+        return None, None, None, None
+    dir_z_abs = np.abs(np.asarray(group["motility_dir_z"], dtype=float))
+    if dir_z_abs.size == 0:
+        return None, None, None, None
+    u_dz, c_dz = np.unique(np.round(dir_z_abs, 5), return_counts=True)
+    best_i = int(np.argmax(c_dz))
+    return (
+        round(float(np.min(dir_z_abs)), 5),
+        float(u_dz[best_i]),
+        round(float(c_dz[best_i]) / float(n), 4),
+        int(u_dz.size),
+    )
+
+
+def _summarize_single_snapshot(group: h5py.Group, step: int, hour: float) -> dict[str, Any] | None:
+    pos = _extract_snapshot_positions(group)
+    if pos is None:
+        return None
+    n = int(pos.shape[0])
+    if n == 0:
+        return {"step": step, "hour": hour, "n": 0}
+    z_um = pos[:, 2] * 1.0e6
+    in_crypt = (
+        np.asarray(group["in_crypt"], dtype=bool)
+        if "in_crypt" in group
+        else np.zeros(n, dtype=bool)
+    )
+    attached = (
+        np.asarray(group["mucosal_attached"], dtype=bool)
+        if "mucosal_attached" in group
+        else np.zeros(n, dtype=bool)
+    )
+    min_dz, dom_dz, dom_share, unique_dz = _summarize_dir_z(group, n)
+    xy_std = math.sqrt(float(np.var(pos[:, 0] * 1e6)) + float(np.var(pos[:, 1] * 1e6)))
+    return {
+        "step": step,
+        "hour": hour,
+        "n": n,
+        "n_in_crypt": int(np.sum(in_crypt)),
+        "n_attached": int(np.sum(attached)),
+        "n_free_noncrypt": int(np.sum((~in_crypt) & (~attached))),
+        "n_z_lt_10um": int(np.sum(z_um < 10.0)),
+        "n_z_10_30um": int(np.sum((z_um >= 10.0) & (z_um < 30.0))),
+        "n_z_ge_30um": int(np.sum(z_um >= 30.0)),
+        "z_min_um": round(float(np.min(z_um)), 3),
+        "z_median_um": round(float(np.median(z_um)), 3),
+        "z_max_um": round(float(np.max(z_um)), 3),
+        "min_abs_dir_z": min_dz,
+        "dominant_abs_dir_z": dom_dz,
+        "dominant_abs_dir_z_share": dom_share,
+        "unique_abs_dir_z_count": unique_dz,
+        "xy_std_um": round(float(xy_std), 2),
+    }
+
+
 def summarize_agent_snapshots(h5_path: Path) -> list[dict[str, Any]]:
     """Extract spatial z-profile, crypt occupancy, and attachment summary per agent snapshot."""
     snapshots: list[dict[str, Any]] = []
@@ -463,84 +549,36 @@ def summarize_agent_snapshots(h5_path: Path) -> list[dict[str, Any]]:
             return snapshots
         ag_group = f["agents"]
         for step_key in sorted(ag_group.keys()):
-            g = ag_group[step_key]
             step = int(step_key.replace("step_", ""))
-            hour = round(step / 60.0, 2)
-            if "x" in g and "y" in g and "z" in g:
-                pos = np.column_stack(
-                    [
-                        np.asarray(g["x"], dtype=float),
-                        np.asarray(g["y"], dtype=float),
-                        np.asarray(g["z"], dtype=float),
-                    ]
-                )
-            elif "pos" in g:
-                pos = np.asarray(g["pos"], dtype=float)
-            else:
-                continue
-            n = int(pos.shape[0])
-            if n == 0:
-                snapshots.append({"step": step, "hour": hour, "n": 0})
-                continue
-            z_um = pos[:, 2] * 1.0e6
-            in_crypt = (
-                np.asarray(g["in_crypt"], dtype=bool)
-                if "in_crypt" in g
-                else np.zeros(n, dtype=bool)
-            )
-            attached = (
-                np.asarray(g["mucosal_attached"], dtype=bool)
-                if "mucosal_attached" in g
-                else np.zeros(n, dtype=bool)
-            )
-            dir_z_abs = (
-                np.abs(np.asarray(g["motility_dir_z"], dtype=float))
-                if "motility_dir_z" in g
-                else None
-            )
-            dom_dir_z = None
-            dom_dir_z_share = None
-            unique_dir_z = None
-            if dir_z_abs is not None and dir_z_abs.size > 0:
-                u_dz, c_dz = np.unique(np.round(dir_z_abs, 5), return_counts=True)
-                best_i = int(np.argmax(c_dz))
-                dom_dir_z = float(u_dz[best_i])
-                dom_dir_z_share = round(float(c_dz[best_i]) / float(n), 4)
-                unique_dir_z = int(u_dz.size)
-            snapshots.append(
-                {
-                    "step": step,
-                    "hour": hour,
-                    "n": n,
-                    "n_in_crypt": int(np.sum(in_crypt)),
-                    "n_attached": int(np.sum(attached)),
-                    "n_free_noncrypt": int(np.sum((~in_crypt) & (~attached))),
-                    "n_z_lt_10um": int(np.sum(z_um < 10.0)),
-                    "n_z_10_30um": int(np.sum((z_um >= 10.0) & (z_um < 30.0))),
-                    "n_z_ge_30um": int(np.sum(z_um >= 30.0)),
-                    "z_min_um": round(float(np.min(z_um)), 3),
-                    "z_median_um": round(float(np.median(z_um)), 3),
-                    "z_max_um": round(float(np.max(z_um)), 3),
-                    "min_abs_dir_z": (
-                        round(float(np.min(dir_z_abs)), 5)
-                        if dir_z_abs is not None
-                        else None
-                    ),
-                    "dominant_abs_dir_z": dom_dir_z,
-                    "dominant_abs_dir_z_share": dom_dir_z_share,
-                    "unique_abs_dir_z_count": unique_dir_z,
-                    "xy_std_um": round(
-                        float(
-                            math.sqrt(
-                                float(np.var(pos[:, 0] * 1e6))
-                                + float(np.var(pos[:, 1] * 1e6))
-                            )
-                        ),
-                        2,
-                    ),
-                }
-            )
+            summary = _summarize_single_snapshot(ag_group[step_key], step, round(step / 60.0, 2))
+            if summary is not None:
+                snapshots.append(summary)
     return snapshots
+
+
+def _grade_single_inva2_pair(
+    regime: str,
+    supply: float,
+    exposed: str,
+    crypt_map: dict[int, float],
+    exp_map: dict[int, float],
+) -> dict[str, Any]:
+    diffs = [exp_map[s] - crypt_map[s] for s in PILOT_SEEDS]
+    crypt_mean = float(np.mean([crypt_map[s] for s in PILOT_SEEDS]))
+    exp_mean = float(np.mean([exp_map[s] for s in PILOT_SEEDS]))
+    return {
+        "regime": regime,
+        "supply_mult": supply,
+        "exposed_stratum": exposed,
+        "n_matched_seeds": len(PILOT_SEEDS),
+        "crypt_mean_k": round(crypt_mean, 3),
+        "exposed_mean_k": round(exp_mean, 3),
+        "paired_mean_diff": round(exp_mean - crypt_mean, 3),
+        "paired_min_diff": round(float(min(diffs)), 3),
+        "paired_max_diff": round(float(max(diffs)), 3),
+        "n_negative_pairs": sum(1 for d in diffs if d < 0.0),
+        "multiseed_mean_pass": exp_mean >= crypt_mean,
+    }
 
 
 def grade_multiseed_inva2(
@@ -548,51 +586,35 @@ def grade_multiseed_inva2(
 ) -> dict[str, Any]:
     """Compute per-cell stats and paired multi-seed INV-A2 across all strata/regimes/supplies."""
     cell_stats: dict[str, dict[str, Any]] = {}
-    for stratum in PILOT_STRATA:
-        for regime in PILOT_REGIMES:
-            for supply in PILOT_SUPPLIES:
-                seed_map = cell_seed_k.get((stratum, regime, supply), {})
-                missing = [s for s in PILOT_SEEDS if s not in seed_map]
-                if missing:
-                    raise ValueError(
-                        f"Incomplete pilot cell ({stratum}, {regime}, s={supply}): "
-                        f"missing {len(missing)}/{len(PILOT_SEEDS)} matched seeds ({missing})"
-                    )
-                vals = [seed_map[s] for s in PILOT_SEEDS]
-                key = f"{stratum}|{regime}|s{l1l3.supply_label(supply)}"
-                cell_stats[key] = compute_cell_stats(vals)
+    for stratum, regime, supply in (
+        (st, rg, sp)
+        for st in PILOT_STRATA
+        for rg in PILOT_REGIMES
+        for sp in PILOT_SUPPLIES
+    ):
+        seed_map = cell_seed_k.get((stratum, regime, supply), {})
+        missing = [s for s in PILOT_SEEDS if s not in seed_map]
+        if missing:
+            raise ValueError(
+                f"Incomplete pilot cell ({stratum}, {regime}, s={supply}): "
+                f"missing {len(missing)}/{len(PILOT_SEEDS)} matched seeds ({missing})"
+            )
+        vals = [seed_map[s] for s in PILOT_SEEDS]
+        cell_stats[f"{stratum}|{regime}|s{l1l3.supply_label(supply)}"] = compute_cell_stats(vals)
 
-    inv_a2_pairs: list[dict[str, Any]] = []
-    n_pass = 0
-    for regime in PILOT_REGIMES:
-        for supply in PILOT_SUPPLIES:
-            crypt_map = cell_seed_k.get(("Crypt", regime, supply), {})
-            for exposed in ("ExposedProximal", "ExposedDistal"):
-                exp_map = cell_seed_k.get((exposed, regime, supply), {})
-                common_seeds = [s for s in PILOT_SEEDS if s in crypt_map and s in exp_map]
-                diffs = [exp_map[s] - crypt_map[s] for s in common_seeds]
-                crypt_mean = float(np.mean([crypt_map[s] for s in common_seeds]))
-                exp_mean = float(np.mean([exp_map[s] for s in common_seeds]))
-                mean_diff = exp_mean - crypt_mean
-                neg_pairs = sum(1 for d in diffs if d < 0.0)
-                passed = exp_mean >= crypt_mean
-                if passed:
-                    n_pass += 1
-                inv_a2_pairs.append(
-                    {
-                        "regime": regime,
-                        "supply_mult": supply,
-                        "exposed_stratum": exposed,
-                        "n_matched_seeds": len(common_seeds),
-                        "crypt_mean_k": round(crypt_mean, 3),
-                        "exposed_mean_k": round(exp_mean, 3),
-                        "paired_mean_diff": round(mean_diff, 3),
-                        "paired_min_diff": round(float(min(diffs)), 3),
-                        "paired_max_diff": round(float(max(diffs)), 3),
-                        "n_negative_pairs": neg_pairs,
-                        "multiseed_mean_pass": passed,
-                    }
-                )
+    inv_a2_pairs = [
+        _grade_single_inva2_pair(
+            regime,
+            supply,
+            exposed,
+            cell_seed_k[("Crypt", regime, supply)],
+            cell_seed_k[(exposed, regime, supply)],
+        )
+        for regime in PILOT_REGIMES
+        for supply in PILOT_SUPPLIES
+        for exposed in ("ExposedProximal", "ExposedDistal")
+    ]
+    n_pass = sum(1 for p in inv_a2_pairs if p["multiseed_mean_pass"])
     return {
         "cell_stats": cell_stats,
         "inv_a2_pairs": inv_a2_pairs,
@@ -600,6 +622,56 @@ def grade_multiseed_inva2(
         "inv_a2_total_count": len(inv_a2_pairs),
         "inv_a2_all_pass": n_pass == len(inv_a2_pairs),
     }
+
+
+def _parse_s3_uri(uri: str) -> tuple[str, str]:
+    if not uri.startswith("s3://"):
+        raise ValueError(f"Expected s3:// URI, got {uri!r}")
+    bucket, _, key = uri[5:].partition("/")
+    return bucket, key
+
+
+def _collect_single_arm(
+    *,
+    s3_client: Any,
+    expected_bucket_owner: str,
+    tmp_dir: Path,
+    idx: int,
+    arm_id: str,
+    out_prefix: str,
+    arm_entry: dict[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]] | None]:
+    uri = f"{out_prefix}/{idx}/output.h5.gz"
+    bucket, s3_key = _parse_s3_uri(uri)
+    gz_path = tmp_dir / f"arm_{idx:04d}.h5.gz"
+    h5_path = tmp_dir / f"arm_{idx:04d}.h5"
+    try:
+        s3_client.download_file(
+            bucket,
+            s3_key,
+            str(gz_path),
+            ExtraArgs={"ExpectedBucketOwner": expected_bucket_owner},
+        )
+        with gzip.open(gz_path, "rb") as src, h5_path.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+        metrics = a96.extract_amended_hdf5_metrics(h5_path)
+        snaps = (
+            summarize_agent_snapshots(h5_path)
+            if arm_entry["stage"] in ("PILOT_DIAG_SNAPSHOT", "PILOT_DIAG_ABLATION")
+            else None
+        )
+    finally:
+        gz_path.unlink(missing_ok=True)
+        h5_path.unlink(missing_ok=True)
+    row_record = {
+        "arm_id": arm_id,
+        "stage": arm_entry["stage"],
+        "batch_id": arm_entry["batch_id"],
+        "output_uri": uri,
+        "metadata": arm_entry["metadata"],
+        "metrics": metrics,
+    }
+    return row_record, snaps
 
 
 def collect_pilot_results(
@@ -611,21 +683,20 @@ def collect_pilot_results(
 ) -> dict[str, Any]:
     import boto3
 
-    def parse_s3_uri(uri: str) -> tuple[str, str]:
-        if not uri.startswith("s3://"):
-            raise ValueError(f"Expected s3:// URI, got {uri!r}")
-        rest = uri[5:]
-        bucket, _, key = rest.partition("/")
-        return bucket, key
-
     launch = json.loads(validate_input_path(launch_record_path).read_text(encoding="utf-8"))
     manifest = json.loads(
-        validate_input_path(manifest_dir / "manifest.json").read_text(encoding="utf-8")
+        validate_input_path(manifest_dir / MANIFEST_FILENAME).read_text(encoding="utf-8")
     )
     a96_rows, a96_provenance = load_amended96_rows_by_arm_id(amended96_collection_ledger)
     if manifest.get("reused_amended96_arms"):
         verify_reused_provenance_match(launch, a96_provenance)
-    s3 = boto3.client("s3", region_name="us-east-1")
+
+    region = os.environ.get("AWS_DEFAULT_REGION") or os.environ.get("AWS_REGION")
+    s3 = boto3.client("s3", region_name=region)
+    expected_owner = (
+        os.environ.get("AWS_ACCOUNT_ID")
+        or boto3.client("sts", region_name=region).get_caller_identity()["Account"]
+    )
 
     arm_meta_by_id = {a["arm_id"]: a for a in manifest["arms"]}
     new_rows: list[dict[str, Any]] = []
@@ -633,13 +704,11 @@ def collect_pilot_results(
     snapshot_summaries: dict[str, list[dict[str, Any]]] = {}
     ablation_rows: list[dict[str, Any]] = []
 
-    # Load reused amended96 rows into the 240-arm matrix
     for reused in manifest["reused_amended96_arms"]:
         a96_id = reused["amended96_arm_id"]
         if a96_id not in a96_rows:
             raise KeyError(f"Reused arm {a96_id} missing from {amended96_collection_ledger}")
-        row = a96_rows[a96_id]
-        k_val = float(row["metrics"]["k_micro_per_mm2"])
+        k_val = float(a96_rows[a96_id]["metrics"]["k_micro_per_mm2"])
         key = (reused["stratum"], reused["regime"], float(reused["supply_mult"]))
         cell_seed_k.setdefault(key, {})[int(reused["seed"])] = k_val
 
@@ -647,38 +716,27 @@ def collect_pilot_results(
         tmp_dir = Path(tmp_dir_str)
         for job in launch["array_jobs"]:
             out_prefix = job["output_prefix"].rstrip("/")
-            arm_ids = job["arm_ids"]
-            for idx, arm_id in enumerate(arm_ids):
+            for idx, arm_id in enumerate(job["arm_ids"]):
                 arm_entry = arm_meta_by_id[arm_id]
                 meta = arm_entry["metadata"]
-                uri = f"{out_prefix}/{idx}/output.h5.gz"
-                bucket, s3_key = parse_s3_uri(uri)
-                gz_path = tmp_dir / f"{arm_id}.h5.gz"
-                h5_path = tmp_dir / f"{arm_id}.h5"
-                s3.download_file(bucket, s3_key, str(gz_path))
-                import gzip
-                import shutil
-
-                with gzip.open(gz_path, "rb") as src, h5_path.open("wb") as dst:
-                    shutil.copyfileobj(src, dst)
-                metrics = a96.extract_amended_hdf5_metrics(h5_path)
-                row_record = {
-                    "arm_id": arm_id,
-                    "stage": arm_entry["stage"],
-                    "batch_id": arm_entry["batch_id"],
-                    "output_uri": uri,
-                    "metadata": meta,
-                    "metrics": metrics,
-                }
+                row_record, snaps = _collect_single_arm(
+                    s3_client=s3,
+                    expected_bucket_owner=expected_owner,
+                    tmp_dir=tmp_dir,
+                    idx=idx,
+                    arm_id=arm_id,
+                    out_prefix=out_prefix,
+                    arm_entry=arm_entry,
+                )
+                metrics = row_record["metrics"]
                 if arm_entry["stage"] == "PILOT_INVA2_CV":
                     key = (meta["stratum"], meta["regime"], float(meta["supply_mult"]))
                     cell_seed_k.setdefault(key, {})[int(meta["seed"])] = float(
                         metrics["k_micro_per_mm2"]
                     )
-                elif arm_entry["stage"] == "PILOT_DIAG_SNAPSHOT":
-                    snapshot_summaries[arm_id] = summarize_agent_snapshots(h5_path)
+                elif arm_entry["stage"] == "PILOT_DIAG_SNAPSHOT" and snaps is not None:
+                    snapshot_summaries[arm_id] = snaps
                 elif arm_entry["stage"] == "PILOT_DIAG_ABLATION":
-                    snap = summarize_agent_snapshots(h5_path)
                     ablation_rows.append(
                         {
                             "arm_id": arm_id,
@@ -687,13 +745,11 @@ def collect_pilot_results(
                             "k_micro_per_mm2": float(metrics["k_micro_per_mm2"]),
                             "final_n": int(metrics["final_n"]),
                             "slope_per_h": metrics.get("terminal_window_log_slope_per_h"),
-                            "final_snapshot": snap[-1] if snap else None,
-                            "t0_snapshot": snap[0] if snap else None,
+                            "final_snapshot": snaps[-1] if snaps else None,
+                            "t0_snapshot": snaps[0] if snaps else None,
                         }
                     )
                 new_rows.append(row_record)
-                gz_path.unlink(missing_ok=True)
-                h5_path.unlink(missing_ok=True)
 
     grading = grade_multiseed_inva2(cell_seed_k)
     ledger = {
