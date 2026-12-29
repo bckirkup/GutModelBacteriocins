@@ -23,7 +23,11 @@ PYTHON_DIR = REPO_ROOT / "python"
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    validate_input_path,
+    validate_input_path_within,
+    write_text_file,
+)
 from stationarity_common import (
     PACKING_CEILING_PER_MM2,
     PATCH_AREA_MM2,
@@ -167,6 +171,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--collection", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--artifact-root", required=True, type=Path)
     args = ap.parse_args()
     collection = json.loads(validate_input_path(args.collection).read_text(encoding="utf-8"))
     rows: list[dict[str, Any]] = []
@@ -177,7 +182,7 @@ def main() -> int:
             errors.append({"arm_id": row["arm_id"], "error": "output not downloaded"})
             continue
         try:
-            metrics = series(validate_input_path(path))
+            metrics = series(validate_input_path_within(args.artifact_root, path))
         except (OSError, KeyError, ValueError, RuntimeError) as exc:
             errors.append({"arm_id": row["arm_id"], "error": str(exc)})
             continue
