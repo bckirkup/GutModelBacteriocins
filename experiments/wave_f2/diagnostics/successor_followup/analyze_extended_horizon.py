@@ -80,7 +80,11 @@ def series(h5_path: Path) -> dict[str, Any]:
             out[f"window_k_{key}_per_mm2"] = float(np.mean(sel[:, 1]) / PATCH_AREA_MM2)
             residual = np.log(sel[:, 1]) - (lr.intercept + lr.slope * sel[:, 0])
             out[f"logn_residual_rms_{key}"] = float(np.sqrt(np.mean(residual**2)))
-        final_sel = arr[arr[:, 0] >= 42.0 - 1e-8]
+        final_sel = arr[
+            (arr[:, 0] >= 42.0 - 1e-8) & (arr[:, 0] <= 48.0 + 1e-8)
+        ]
+        if len(final_sel) == 0:
+            raise ValueError("no samples in terminal 42-48 h window")
         out["terminal_42_48_mean_n"] = float(np.mean(final_sel[:, 1]))
         out["terminal_42_48_k_per_mm2"] = float(np.mean(final_sel[:, 1]) / PATCH_AREA_MM2)
         out["packing_bound_pass"] = bool(out["terminal_42_48_k_per_mm2"] <= PACKING_CEILING_PER_MM2)
