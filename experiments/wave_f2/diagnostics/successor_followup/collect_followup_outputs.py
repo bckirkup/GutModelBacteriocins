@@ -25,7 +25,7 @@ if str(PYTHON_DIR) not in sys.path:
 
 from gut_ibm_tools.path_utils import (
     prepare_output_file,
-    validate_input_path,
+    validate_path_syntax,
     write_text_file,
 )
 
@@ -33,7 +33,7 @@ REGION = "us-east-1"
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
+    return json.loads(validate_path_syntax(path).read_text(encoding="utf-8"))
 
 
 def s3_exists(uri: str) -> bool:
