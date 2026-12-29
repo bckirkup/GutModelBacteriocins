@@ -42,10 +42,12 @@ from wave_f1.submit_cpu_spot import (
     base_job_definition_checks,
     put_text,
     sanitize_job_fragment,
-    validate_cpu_queue as validate_cpu_queue_base,
 )
+from wave_f1.submit_cpu_spot import validate_cpu_queue as validate_cpu_queue_base
 
 SCHEMA_VERSION = "wave_f2_successor_verification_v1"
+AMENDED_SCHEMA_VERSION = "wave_f2_successor_amended_verification_v1"
+SUPPORTED_SCHEMA_VERSIONS = {SCHEMA_VERSION, AMENDED_SCHEMA_VERSION}
 QUEUE = "gutibm-cpu-spot"
 REGION = "us-east-1"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -156,7 +158,7 @@ def validate_job_definition(batch: Any, job_definition: str, image: str) -> dict
 
 def load_batch_manifest(path: Path) -> dict[str, Any]:
     manifest = json.loads(validate_input_path(path).read_text(encoding="utf-8"))
-    if manifest.get("schema") != SCHEMA_VERSION:
+    if manifest.get("schema") not in SUPPORTED_SCHEMA_VERSIONS:
         raise ValueError(f"{path}: unsupported schema {manifest.get('schema')!r}")
     batch_id = str(manifest.get("batch_id", ""))
     if not batch_id:
@@ -213,8 +215,9 @@ def submit_arm_class(
     dry_run: bool,
     retry_attempts: int,
     patch_table: dict[str, str] | None,
+    campaign_root: str,
 ) -> dict[str, Any]:
-    root = f"cycle8/wave_f2_successor_verify/{execution_sha[:8]}/{launch_id}/{batch_id.lower()}_{env_class}"
+    root = f"cycle8/{campaign_root}/{execution_sha[:8]}/{launch_id}/{batch_id.lower()}_{env_class}"
     input_prefix = f"s3://{INPUT_BUCKET}/{root}/inputs"
     output_prefix = f"s3://{OUTPUT_BUCKET}/{root}/outputs"
     if not dry_run:
@@ -363,6 +366,11 @@ def main(argv: list[str] | None = None) -> int:
                 dry_run=args.dry_run,
                 retry_attempts=args.retry_attempts,
                 patch_table=patch_table,
+                campaign_root=(
+                    "wave_f2_successor_amended96"
+                    if manifest.get("schema") == AMENDED_SCHEMA_VERSION
+                    else "wave_f2_successor_verify"
+                ),
             )
             record["array_jobs"].append(sub_record)
             write_text_file(args.record, json.dumps(record, indent=2, sort_keys=True) + "\n", allow_external=True)

@@ -36,6 +36,7 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+import amended_successor_verification as amended
 import run_successor_verification as succ
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
@@ -154,6 +155,7 @@ def collect_f2b_arm(
     work: Path,
     *,
     status_only: bool,
+    expected_snapshots: int = L4_F2B_EXPECTED_SNAPSHOTS,
 ) -> dict[str, Any]:
     """Download wrapper artifacts and evaluate the RFC Section 6.6 F2b gates."""
     stem = wrapper_stem(output_prefix, index)
@@ -268,8 +270,8 @@ def collect_f2b_arm(
             with h5py.File(lean_path, "r") as handle:
                 groups = sorted(handle["snapshots"].keys()) if "snapshots" in handle else []
             result["lean_snapshot_count"] = len(groups)
-            if len(groups) < L4_F2B_EXPECTED_SNAPSHOTS:
-                failures.append(f"lean snapshots incomplete: {len(groups)} < {L4_F2B_EXPECTED_SNAPSHOTS} hourly")
+            if len(groups) < expected_snapshots:
+                failures.append(f"lean snapshots incomplete: {len(groups)} < {expected_snapshots} hourly")
         except Exception as exc:  # noqa: BLE001
             failures.append(f"lean_snapshots.h5 unreadable: {exc}")
 
@@ -307,8 +309,8 @@ def attribution_refusal_row(
         "config_sha256": manifest_hash,
         "pass": False,
         "failures": [
-            f"config hash mismatch — manifest {manifest_hash} vs launch record "
-            f"{recorded_hash} (substituted/regenerated manifest refuses attribution)"
+            (f"config hash mismatch — manifest {manifest_hash} vs launch record "
+             f"{recorded_hash} (substituted/regenerated manifest refuses attribution)")
         ],
     }
 
@@ -321,6 +323,10 @@ def main(argv: list[str] | None = None) -> int:
         manifest = load_json(path)
         manifests[str(manifest["batch_id"])] = manifest
     output_dir = prepare_output_directory(Path(args.output_dir))
+    is_amended = any(
+        manifest.get("schema") == amended.AMENDED_SCHEMA_VERSION
+        for manifest in manifests.values()
+    )
 
     rows: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -398,7 +404,12 @@ def main(argv: list[str] | None = None) -> int:
                     row["failures"] = [f"batch_status_{status.lower()}"]
                 else:
                     work = output_dir / "f2b" / f"{index:03d}_{arm_id}"
-                    row.update(collect_f2b_arm(s3, output_prefix, index, work, status_only=args.status_only))
+                    expected_snapshots = int((arm.get("metadata") or {}).get("simulation_horizon_h") or L4_F2B_EXPECTED_SNAPSHOTS)
+                    row.update(collect_f2b_arm(
+                        s3, output_prefix, index, work,
+                        status_only=args.status_only,
+                        expected_snapshots=expected_snapshots,
+                    ))
             elif kind == "f2c_smoke":
                 stem = wrapper_stem(output_prefix, index)
                 manifest_uri = f"{stem}.layer2_manifest.json"
@@ -442,9 +453,23 @@ def main(argv: list[str] | None = None) -> int:
             return
         row["download"] = info
         try:
-            metrics = succ.extract_successor_hdf5_metrics(h5_path)
-            row["metrics"] = metrics
-            row["gate"] = succ.evaluate_layer1_arm(metrics)
+            if is_amended:
+                metrics = amended.extract_amended_hdf5_metrics(h5_path)
+                tier = str((row.get("metadata") or {}).get("evaluation_tier", "fixed_seed"))
+                row["metrics"] = metrics
+                metadata = row.get("metadata") or {}
+                require_oxygen = bool(
+                    metadata.get("regime") != "anoxic" or metrics.get("oxygen_species_present")
+                )
+                row["gate"] = amended.evaluate_amended_layer1_arm(
+                    metrics,
+                    include_slope=(tier == "fixed_seed"),
+                    require_oxygen=require_oxygen,
+                )
+            else:
+                metrics = succ.extract_successor_hdf5_metrics(h5_path)
+                row["metrics"] = metrics
+                row["gate"] = succ.evaluate_layer1_arm(metrics)
             row["pass"] = row["gate"]["pass"]
         except Exception as exc:  # noqa: BLE001
             row["gate"] = {"pass": False, "failure_reasons": [f"metrics_error:{type(exc).__name__}:{exc}"]}
@@ -458,30 +483,41 @@ def main(argv: list[str] | None = None) -> int:
         if row.get("pass") is False:
             failures.append(f"{row['batch_id']}/{row['array_index']} {row['arm_id']}: {row.get('failures') or row.get('gate', {}).get('failure_reasons')}")
 
-    # Stage-gate evaluation via the committed harness evaluators (L1/L2/L2a/L3).
+    # Stage-gate evaluation via the committed harness evaluators.
     stage_eval: dict[str, Any] = {}
-    l1_rows = [r for r in rows if r.get("stage") == "L1" and r.get("pass") is not None]
-    if l1_rows:
-        stage_eval["L1"] = succ._evaluate_l1_stage(l1_rows)  # committed harness evaluator
-    l2_rows = [r for r in rows if r.get("stage") == "L2"]
-    if l2_rows:
-        stage_eval["L2"] = succ._evaluate_l2_stage(l2_rows)
-    l2a_rows = [r for r in rows if r.get("stage") == "L2a"]
-    if l2a_rows:
-        stage_eval["L2a"] = {"arms": len(l2a_rows), "passing": sum(1 for r in l2a_rows if r.get("pass") is True)}
-    l3_rows = [r for r in rows if r.get("stage") == "L3"]
-    if l3_rows:
-        stage_eval["L3"] = succ._evaluate_l3_stage(l3_rows)
-    l4_rows = [r for r in rows if r.get("stage") == "L4"]
-    if l4_rows:
-        stage_eval["L4"] = {
-            "arms": len(l4_rows),
-            "passing": sum(1 for r in l4_rows if r.get("pass") is True),
-            "pass": all(r.get("pass") is True for r in l4_rows),
-        }
+    if is_amended:
+        stage_eval = amended.evaluate_amended_campaign(rows)["stages"]
+    else:
+        l1_rows = [r for r in rows if r.get("stage") == "L1" and r.get("pass") is not None]
+        if l1_rows:
+            stage_eval["L1"] = succ._evaluate_l1_stage(l1_rows)  # committed harness evaluator
+        l2_rows = [r for r in rows if r.get("stage") == "L2"]
+        if l2_rows:
+            stage_eval["L2"] = succ._evaluate_l2_stage(l2_rows)
+        l2a_rows = [r for r in rows if r.get("stage") == "L2a"]
+        if l2a_rows:
+            stage_eval["L2a"] = {"arms": len(l2a_rows), "passing": sum(1 for r in l2a_rows if r.get("pass") is True)}
+        l3_rows = [r for r in rows if r.get("stage") == "L3"]
+        if l3_rows:
+            stage_eval["L3"] = succ._evaluate_l3_stage(l3_rows)
+        l4_rows = [r for r in rows if r.get("stage") == "L4"]
+        if l4_rows:
+            stage_eval["L4"] = {
+                "arms": len(l4_rows),
+                "passing": sum(1 for r in l4_rows if r.get("pass") is True),
+                "pass": all(r.get("pass") is True for r in l4_rows),
+            }
+
+    amended_overall = (
+        amended.evaluate_amended_campaign(rows)
+        if is_amended and not args.status_only
+        else None
+    )
+    if amended_overall is not None and not amended_overall["overall_pass"]:
+        failures.append("amended campaign stage/overall gate failure")
 
     ledger = {
-        "schema": "wave_f2_successor_collection_v1",
+        "schema": amended.AMENDED_COLLECTION_SCHEMA_VERSION if is_amended else "wave_f2_successor_collection_v1",
         "launch_record": str(args.record),
         "execution_sha": launch.get("execution_sha"),
         "candidate_image": launch.get("candidate_image"),
@@ -491,6 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         "passing_rows": sum(1 for r in rows if r.get("pass") is True),
         "failed_rows": sum(1 for r in rows if r.get("pass") is False),
         "stage_evaluation": stage_eval,
+        "overall_pass": amended_overall["overall_pass"] if amended_overall is not None else None,
         "failures": failures,
         "array_jobs": [
             {k: v for k, v in aj.items() if k in ("batch_id", "env_class", "parent_job_id", "status_counts", "array_size")}

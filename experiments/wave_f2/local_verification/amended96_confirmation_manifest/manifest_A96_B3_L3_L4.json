@@ -1,0 +1,963 @@
+{
+  "schema": "wave_f2_successor_amended_verification_v1",
+  "generated_utc": "2026-12-29T15:12:25Z",
+  "batch_id": "A96_B3_L3_L4",
+  "arm_count": 48,
+  "aws_batch_ceiling_per_submission": 150,
+  "selected_coefficients": {
+    "mucosal_adhesion.site_density_per_m3": 10000000000000.0,
+    "space_limited_growth.arrest_areal_fraction": 0.03
+  },
+  "amendment": {
+    "simulation_horizon_h": 96.0,
+    "evaluation_horizon_h": 92.0,
+    "terminal_window_h": [
+      86.0,
+      92.0
+    ],
+    "robustness_window_h": [
+      90.0,
+      96.0
+    ],
+    "slope_bound_per_h": 0.05,
+    "small_n_threshold_cells": 100.0,
+    "min_replicates": 10,
+    "replicate_seeds": [
+      20262001,
+      20262201,
+      20262202,
+      20262203,
+      20262204,
+      20262205,
+      20262206,
+      20262207,
+      20262208,
+      20262209
+    ],
+    "l3_seeds": [
+      20262101,
+      20262102,
+      20262103,
+      20262104,
+      20262105,
+      20262106,
+      20262107,
+      20262108,
+      20262109,
+      20262110,
+      20262111,
+      20262112,
+      20262113,
+      20262114,
+      20262115,
+      20262116,
+      20262117,
+      20262118,
+      20262119,
+      20262120
+    ],
+    "o2_gate": "terminal end-of-step positivity + delivery_infeasible==0 + strict-zero reaction_clip + unchanged closure"
+  },
+  "compute_profile": {
+    "architecture": "cpu_spot",
+    "vcpus_per_arm": 2,
+    "memory_mib_per_arm": 3500,
+    "timeout_s": 3600
+  },
+  "arms": [
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262101",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262101.json",
+      "config_sha256": "0e139a447f5c7bafe99aa78f230118f30cf2fd757aec29e86c6ef388359f9e1a",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262101,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262102",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262102.json",
+      "config_sha256": "61101f36e5b035fd9c452d6ab616f5f7e963d8ea1ed1a257c9dd4835a115310a",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262102,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262103",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262103.json",
+      "config_sha256": "9825aa59a941ef7b9800f1e76329734e1689cd21dc2673797684ddd1cd0b39fb",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262103,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262104",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262104.json",
+      "config_sha256": "85bfd1ebede348721b75a57b2c898fd50d9ca8559b2f4736cc3084fe7259d1a4",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262104,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262105",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262105.json",
+      "config_sha256": "ec9e06ab6f7614de590c572ea68edc58bfa335b9022987f7359a5a19dc232861",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262105,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262106",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262106.json",
+      "config_sha256": "744aa58aaa21a273c1b3ae4c1340f24774d1e84c093906f2cd4bb70c19146b53",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262106,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262107",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262107.json",
+      "config_sha256": "2d4d3d7c37af855d4e4071b19d0de01482586293b2dc4a3e46ca86de733813fa",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262107,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262108",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262108.json",
+      "config_sha256": "6f6db97403011137600a3913d2d8f3f03201fe3452b3bec56c5fbb01a3e97662",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262108,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262109",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262109.json",
+      "config_sha256": "4971b8e96884440431843dff2cc4ebfb15ef7bd970ea0f994d2650e2f3aa68a8",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262109,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262110",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262110.json",
+      "config_sha256": "9949308a7b58e04e14e947be752f2b40ae6d90583598f1f9e7fd88b65285f45a",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262110,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262111",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262111.json",
+      "config_sha256": "4ace0a594bedce47d0f36ed8d2ff62e0341b638cad741a4b56920b2f54540f06",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262111,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262112",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262112.json",
+      "config_sha256": "b92d0a5812fd013781343b7b30e476625ce89554e39238c333fc7c352868b253",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262112,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262113",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262113.json",
+      "config_sha256": "4af84980f383c4db9c3b39498244d9969c7baab67f175f2e1205765b08b7f773",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262113,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262114",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262114.json",
+      "config_sha256": "fed82b8a1d397c71bbaa7a1aafb51b74c25026adcdd878b0308e00cc793e575f",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262114,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262115",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262115.json",
+      "config_sha256": "1e038be2b9c1c87b2ec355b568766fb31972520fe5dd9e45cd1933f2df45fe45",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262115,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262116",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262116.json",
+      "config_sha256": "624f381de73112d07f5db3eec86e1b52245fbaf2319b36cd81a5bb3b0fc2a4e5",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262116,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262117",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262117.json",
+      "config_sha256": "0bcf3c354537c4439c5fe570b4ff483f7b609669ac593bec29336377c4bdb010",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262117,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262118",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262118.json",
+      "config_sha256": "d3e4a19874f8cb9ec4d6e38d6ca86510444c95256a1f8b8c3e2d2b038dd6b075",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262118,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262119",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262119.json",
+      "config_sha256": "dcfeb868eeecfb6d731c6b752f687a33490b22fedbc2cd313a036025e99a8518",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262119,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_Crypt_anoxic_s0p25_seed20262120",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_Crypt_anoxic_s0p25_seed20262120.json",
+      "config_sha256": "8f1ab7b2e603d26c309c82df1ab1e3a888f7c5d230e4bde5defd88dcd6348316",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262120,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262101",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262101.json",
+      "config_sha256": "0a31494f2e97c06afc12e1a5f10d4b835b18fc31974893fb097854bbb6d2cf8a",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262101,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262102",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262102.json",
+      "config_sha256": "5e2d87201e6bc387ead412dcb3c5d18b06c34516d20a96e698368d20b2967825",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262102,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262103",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262103.json",
+      "config_sha256": "1f0d147652fdacc19869091fc70854f00160d7f834e556776c7191047cad586e",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262103,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262104",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262104.json",
+      "config_sha256": "687678c121966590362033a2ca0300f060bf9ef2acead57cf800bfceb0a52ef6",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262104,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262105",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262105.json",
+      "config_sha256": "a4e88e74713349ad83d5a6d060510a3285182aed6fb00d24d58a91fecc269139",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262105,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262106",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262106.json",
+      "config_sha256": "5e8597282ee3006d3ea5b0c3a34aeed86f40de5d039ed87b0a5a7476c2c1dc02",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262106,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262107",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262107.json",
+      "config_sha256": "c8d2fb2e29c2275907d68675ddf3f338b04208ab90e19f5851c901ce30b77c1e",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262107,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262108",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262108.json",
+      "config_sha256": "e235031352a7838618dba0ead4a6e03b88465d564702760e199c1f711c304e70",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262108,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262109",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262109.json",
+      "config_sha256": "b4534432114ec42879ff25c591210e16246190e0f85bbdf98e8ba40e8863f3cb",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262109,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262110",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262110.json",
+      "config_sha256": "8b9ac465fc27796073e584c256b69023cec37f18e742d4bea922de5827bc0785",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262110,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262111",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262111.json",
+      "config_sha256": "35a764012285c9b44e8b41e5dd723cbca1e2adb89e10ce2df88d8791b2d1036f",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262111,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262112",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262112.json",
+      "config_sha256": "1fbc9b0af286bb266f75a546a1a7e7352932d6e30ca4fb732937ddf702b79d41",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262112,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262113",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262113.json",
+      "config_sha256": "ba0e91321cb9b85c3eec7349c139d54b96dd70f21b71f5cb1f9c0aa58916f050",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262113,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262114",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262114.json",
+      "config_sha256": "f33e1e17e715044be8346531313cadabbcd1e147ce198668b5c0b3847562c964",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262114,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262115",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262115.json",
+      "config_sha256": "b02e7269efbe15fbf2d70bf6f9b9d5ca249f0752e725f51ce7807f3850f2f165",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262115,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262116",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262116.json",
+      "config_sha256": "163360a350aa5007ae3a1b4411b79cd2e3d5627a0c2676982faa46bd14216220",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262116,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262117",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262117.json",
+      "config_sha256": "f8256fef57d19db4f1c34b7ad2fa5543c49d9c9a5e4b86b5182c1692e4b7e2a8",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262117,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262118",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262118.json",
+      "config_sha256": "88072a9fef4b2123f3e39ce19c69655723e666c7a96b450839518e9defd97b81",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262118,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262119",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262119.json",
+      "config_sha256": "d52c86a85f3acdd3c2a8b0075371892d87e1dd374c78e36f0913b3bd148b0633",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262119,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L3_ExposedDistal_anoxic_s0p25_seed20262120",
+      "stage": "L3",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "layer1",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L3_ExposedDistal_anoxic_s0p25_seed20262120.json",
+      "config_sha256": "f1b25ab103d2d2707ad793b6b7926d6cfaf78220f6299812805f34c050b2f400",
+      "metadata": {
+        "evaluation_tier": "paired_stochastic_canary",
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262120,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat08_09_healthy_proximal_seed20262501.json",
+      "config_sha256": "a2227c931d9107c293ef2dfb05b683cc7c9e5088fdc30f33e42bc6ac58b0daf7",
+      "metadata": {
+        "condition_id": "spat08_09_healthy_proximal",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat08_09_healthy_distal_seed20262501.json",
+      "config_sha256": "c65302ff8003ef753ab549630c80121f11dd0849bbf22f4dfb4767ac4b83d464",
+      "metadata": {
+        "condition_id": "spat08_09_healthy_distal",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat08_09_antibiotic_distal_seed20262501.json",
+      "config_sha256": "414476f6a0d36eb30b49b7d01280618b4e22084a46cf85cc3838e59c914d6c01",
+      "metadata": {
+        "condition_id": "spat08_09_antibiotic_distal",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat08_09_inflamed_distal_seed20262501.json",
+      "config_sha256": "926afdf6ee09fc75ee2c01bd887f765e94cd715eac29bb3564e4f132adfe9b51",
+      "metadata": {
+        "condition_id": "spat08_09_inflamed_distal",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat03_lattice_local_seeded_seed20262501.json",
+      "config_sha256": "f4bba2f58077588c0a73b7d1c28f08885e2ae5d4af0d65256eaa3f6bdd6e32ba",
+      "metadata": {
+        "condition_id": "spat03_lattice_local_seeded",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2b",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2b_f2b_spat03_lattice_well_mixed_null_seed20262501.json",
+      "config_sha256": "a4c7c25ce07e21ad6376f4ae4e2018ba5dd29417eddd5f2c5fb3c89a9cea1e26",
+      "metadata": {
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "seed": 20262501,
+        "c_site": 10000000000000.0,
+        "theta_arrest": 0.03,
+        "expected_crypt_z_bind_m": 3e-05,
+        "expected_exposed_z_bind_m": 0.0001,
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2c_pure_tabulated_smoke",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2c_smoke",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2c_pure_tabulated_smoke.json",
+      "config_sha256": "0dca431e450c57b86ac4c783a38f3abe78ab532fbda99b62b53cd9854ecf918d",
+      "metadata": {
+        "arm_name": "cole2_producer",
+        "expect_returncode": 0,
+        "reference_table_path": "reference_patch_table_v2.json",
+        "simulation_horizon_h": 96.0
+      }
+    },
+    {
+      "arm_id": "A96_L4_f2c_dead_key_rejection",
+      "stage": "L4",
+      "batch_id": "A96_B3_L3_L4",
+      "kind": "f2c_dead_key_rejection",
+      "relative_config_path": "configs/a96_b3_l3_l4/A96_L4_f2c_dead_key_rejection.json",
+      "config_sha256": "d9c4557a029e23f52b3edec54726952cef830b601d0dc2981f7938c91482130b",
+      "metadata": {
+        "arm_name": "cole2_producer_explicit_false_dead_keys",
+        "expect_returncode": 2,
+        "required_stderr_tokens": [
+          "mucosal_adhesion",
+          "mucosal_retention",
+          "space_limited_growth"
+        ],
+        "simulation_horizon_h": null
+      }
+    }
+  ]
+}
