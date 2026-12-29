@@ -6,7 +6,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from gut_ibm_tools.path_utils import validate_input_path_within, validate_path_syntax
+from gut_ibm_tools.path_utils import (
+    PathValidationError,
+    validate_input_path_within,
+    validate_path_syntax,
+)
 from scipy.stats import linregress
 from scipy.stats import t as student_t
 
@@ -24,8 +28,8 @@ def validate_artifact_input(root: str | Path, path: str | Path) -> Path:
     """Validate a collection-declared artifact path below an explicit root.
 
     Collectors may record either root-relative paths or cwd-relative paths that
-    already include the root.  Interpret the latter form first without prepending
-    the root a second time.
+    already include the root.  Try the recorded cwd-relative form first, then
+    fall back to the root-relative form when no such validated file exists.
     """
     trusted_root = Path(root).resolve()
     declared = validate_path_syntax(path)
@@ -34,7 +38,11 @@ def validate_artifact_input(root: str | Path, path: str | Path) -> Path:
     cwd_candidate = Path.cwd() / declared
     root_parts = trusted_root.parts
     if cwd_candidate.parts[:len(root_parts)] == root_parts:
-        return validate_input_path_within(trusted_root, cwd_candidate)
+        try:
+            return validate_input_path_within(trusted_root, cwd_candidate)
+        except PathValidationError as exc:
+            if "input file not found" not in str(exc):
+                raise
     return validate_input_path_within(trusted_root, declared)
 
 
