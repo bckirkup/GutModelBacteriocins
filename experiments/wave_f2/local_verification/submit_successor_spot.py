@@ -123,7 +123,7 @@ def validate_cpu_queue(batch: Any) -> dict[str, Any]:
     )
 
 
-def validate_candidate_image(ecr: Any, image: str) -> dict[str, Any]:
+def validate_candidate_image(ecr: Any, image: str, *, execution_sha: str) -> dict[str, Any]:
     match = CANONICAL_IMAGE_RE.fullmatch(image)
     if not match:
         raise ValueError(f"--candidate-image must be canonical <repo>@sha256:<64hex>, got {image!r}")
@@ -136,9 +136,11 @@ def validate_candidate_image(ecr: Any, image: str) -> dict[str, Any]:
     if len(details) != 1:
         raise RuntimeError(f"candidate image digest {digest} not found exactly once in {repo}")
     tags = sorted(details[0].get("imageTags", []))
-    if not any(tag.startswith(CANDIDATE_TAG_PREFIX) for tag in tags):
+    expected_tag = f"{CANDIDATE_TAG_PREFIX}{execution_sha[:8]}"
+    if not any(tag in (expected_tag, f"{expected_tag}-wrapper") for tag in tags):
         raise ValueError(
-            f"candidate image digest carries no {CANDIDATE_TAG_PREFIX}* tag: {tags}"
+            f"candidate image digest carries no {CANDIDATE_TAG_PREFIX}* tag for execution "
+            f"revision {execution_sha[:8]} ({expected_tag}[-wrapper]): {tags}"
         )
     return {"image": image, "digest": digest, "repository": repo, "tags": tags}
 
@@ -451,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     batch, s3, ecr = clients()
 
-    image_record = validate_candidate_image(ecr, args.candidate_image)
+    image_record = validate_candidate_image(ecr, args.candidate_image, execution_sha=args.execution_sha)
     queue_record = validate_cpu_queue(batch)
     jobdef_record = validate_job_definition(batch, args.job_definition, args.candidate_image)
 

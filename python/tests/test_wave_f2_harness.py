@@ -1560,11 +1560,12 @@ def test_successor_submitter_image_validation_fail_closed() -> None:
 
     repo = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm"
     good_digest = "sha256:" + "ab" * 32
+    sha = "19568a0d" + "cd" * 16
 
     # Non-canonical image strings rejected before any AWS lookup
     for bad in ("gutibm:latest", f"{repo}:candidate-wave-f2-successor-x", "sha256:zz"):
         with pytest.raises((ValueError, RuntimeError)):
-            sub.validate_candidate_image(FakeEcr([]), bad)
+            sub.validate_candidate_image(FakeEcr([]), bad, execution_sha=sha)
 
     # The immutable archival digest is rejected even when tagged as a candidate
     archival = sub.ARCHIVAL_DIGEST
@@ -1572,18 +1573,37 @@ def test_successor_submitter_image_validation_fail_closed() -> None:
         sub.validate_candidate_image(
             FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]),
             f"{repo}@{archival}",
+            execution_sha=sha,
         )
 
     # A digest without the candidate tag prefix is rejected
     with pytest.raises(ValueError, match="candidate-wave-f2-successor"):
-        sub.validate_candidate_image(FakeEcr(["release-v2.0.0-5cef4d36"]), f"{repo}@{good_digest}")
+        sub.validate_candidate_image(
+            FakeEcr(["release-v2.0.0-5cef4d36"]), f"{repo}@{good_digest}", execution_sha=sha
+        )
+
+    # A candidate tag for another revision is rejected even with the right prefix
+    with pytest.raises(ValueError, match="execution revision"):
+        sub.validate_candidate_image(
+            FakeEcr(["candidate-wave-f2-successor-deadbeef-wrapper"]),
+            f"{repo}@{good_digest}",
+            execution_sha=sha,
+        )
 
     # A properly tagged candidate digest validates and records tags
     out = sub.validate_candidate_image(
-        FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]), f"{repo}@{good_digest}"
+        FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]), f"{repo}@{good_digest}",
+        execution_sha=sha,
     )
     assert out["digest"] == good_digest
     assert out["tags"] == ["candidate-wave-f2-successor-19568a0d-wrapper"]
+
+    # The unprefixed base-image tag for the same revision also validates
+    out = sub.validate_candidate_image(
+        FakeEcr(["candidate-wave-f2-successor-19568a0d"]), f"{repo}@{good_digest}",
+        execution_sha=sha,
+    )
+    assert out["digest"] == good_digest
 
 
 def test_spd010_submitter_prerequisite_gates(tmp_path: Path) -> None:
