@@ -1584,6 +1584,84 @@ def test_successor_submitter_image_validation_fail_closed() -> None:
     assert out["tags"] == ["candidate-wave-f2-successor-19568a0d-wrapper"]
 
 
+def test_spd010_submitter_prerequisite_gates(tmp_path: Path) -> None:
+    sub, _coll = _import_successor_spot_tools()
+    sha = "ab" * 20
+
+    def write_json(path: Path, payload: dict[str, Any]) -> Path:
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    l0 = write_json(tmp_path / "l0.json", {
+        "schema": "wave_f2_spd010_l0_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "rows": [{"pass": True}],
+    })
+    canary = write_json(tmp_path / "canary.json", {
+        "schema": "wave_f2_spd010_successor_collection_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "stage_evaluation": {"canary": {"pass": True, "passed": 20}},
+    })
+    scan = write_json(tmp_path / "scan.json", {
+        "schema": "wave_f2_spd010_successor_collection_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "stage_evaluation": {
+            "L1": {"selected_pair": {"c_site": 1.7e13, "theta_arrest": 0.045}},
+            "horizon": {"selected_evaluation_horizon_h": 60.0},
+        },
+    })
+
+    def manifest(stage: str, horizon: float = 60.0) -> dict[str, Any]:
+        spec: dict[str, Any] = {"stage": stage}
+        if stage == "L2_L3_L4_spd010_confirmation":
+            spec.update({
+                "selected_coefficients": {
+                    "mucosal_adhesion.site_density_per_m3": 1.7e13,
+                    "space_limited_growth.arrest_areal_fraction": 0.045,
+                },
+                "evaluation_horizon_h": horizon,
+            })
+        return {"schema": sub.SPD010_SCHEMA_VERSION, "spd010_spec": spec}
+
+    with pytest.raises(ValueError, match="--l0-ledger"):
+        sub.validate_spd010_prerequisites(
+            [manifest("operational_canary")], execution_sha=sha,
+            l0_ledger=None, canary_ledger=None, l1_ledger=None,
+        )
+
+    out = sub.validate_spd010_prerequisites(
+        [manifest("operational_canary")], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=None, l1_ledger=None,
+    )
+    assert out is not None and out["l0_rows"] == 1
+
+    with pytest.raises(ValueError, match="--canary-ledger"):
+        sub.validate_spd010_prerequisites(
+            [manifest("L1_plateau_horizon_scan")], execution_sha=sha,
+            l0_ledger=l0, canary_ledger=None, l1_ledger=None,
+        )
+    out = sub.validate_spd010_prerequisites(
+        [manifest("L1_plateau_horizon_scan")], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=canary, l1_ledger=None,
+    )
+    assert out is not None and out["canary_passed"] == 20
+
+    with pytest.raises(ValueError, match="stationary horizon"):
+        sub.validate_spd010_prerequisites(
+            [manifest("L2_L3_L4_spd010_confirmation", horizon=72.0)], execution_sha=sha,
+            l0_ledger=l0, canary_ledger=None, l1_ledger=scan,
+        )
+    out = sub.validate_spd010_prerequisites(
+        [manifest("L2_L3_L4_spd010_confirmation", horizon=60.0)], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=None, l1_ledger=scan,
+    )
+    assert out is not None
+    assert out["l1_selected_evaluation_horizon_h"] == pytest.approx(60.0)
+
+
 def test_successor_collector_helpers() -> None:
     _sub, coll = _import_successor_spot_tools()
 

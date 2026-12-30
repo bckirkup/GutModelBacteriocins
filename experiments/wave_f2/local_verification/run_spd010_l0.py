@@ -46,6 +46,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--crypt-test-binary", type=Path, required=True)
     parser.add_argument("--workdir", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, required=True)
+    parser.add_argument("--execution-sha", required=True)
     parser.add_argument("--run-workers", type=int, default=2)
     return parser.parse_args()
 
@@ -194,6 +195,8 @@ def enabled_restart_row(candidate_binary: Path, digest_tool: Path, workdir: Path
 
 def main() -> int:
     args = parse_args()
+    if not all(c in "0123456789abcdef" for c in args.execution_sha) or len(args.execution_sha) != 40:
+        raise ValueError("--execution-sha must be a full lowercase 40-hex Git SHA")
     rows = exact_fixture_rows(args)
     rows.append(enabled_restart_row(
         args.candidate_binary,
@@ -216,6 +219,7 @@ def main() -> int:
     ledger = {
         "schema": "wave_f2_spd010_l0_v1",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "execution_sha": args.execution_sha,
         "motility": spd.motility_metadata(),
         "selected_coefficients": {
             "c_site": spd.CENTER_C_SITE,
