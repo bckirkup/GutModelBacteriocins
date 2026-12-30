@@ -2741,6 +2741,8 @@ void Simulation::module_physics(Real dt) {
     apply_mucus_dualzone_barrier(prev_z);
   }
 
+  confine_crypt_residents();
+
   if (cfg_.mucosal_adhesion.enabled) {
     const Real z_hi_bind = domain_.lo()[2] + effective_adhesion_binding_depth();
     for (Agent& a : agents_) {
@@ -2934,6 +2936,23 @@ void Simulation::check_washout() {
         lineage_.record_washout(a.identity.tag, a.genome.lineage_id, a.x);
       }
     }
+  }
+}
+
+void Simulation::confine_crypt_residents() {
+  if (!cfg_.advection.crypts_enabled) return;
+  const Real z_min = domain_.lo()[2];
+  const Real depth = cfg_.advection.crypt_depth;
+  if (!(depth > 0.0)) return;
+  const Real boundary = z_min + depth;
+  const Real epsilon = depth * 0.01;
+  const Real z_upper = std::max(z_min, boundary - epsilon);
+  for (Agent& agent : agents_) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || !agent.flags.in_crypt) {
+      continue;
+    }
+    agent.x[2] = std::clamp(agent.x[2], z_min, z_upper);
   }
 }
 

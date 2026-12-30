@@ -17,6 +17,7 @@
 #include <cmath>
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <map>
 #include <tuple>
 #include <utility>
@@ -1457,6 +1458,82 @@ void apply_daughter_dualzone_barrier(const Agent& parent, Agent& daughter,
   const Real z_cap = std::max(z_barrier, sim.domain().hi()[2] - 1.0e-12);
   daughter.x[2] = std::min(reflected, z_cap);
 }
+
+Real crypt_exit_z(const Simulation& sim) {
+  const auto& advection = sim.config().advection;
+  const Real boundary = sim.domain().lo()[2] + advection.crypt_depth;
+  return boundary + advection.crypt_depth * 0.01;
+}
+
+void confine_daughter_to_crypt(Agent& daughter, const Simulation& sim) {
+  const auto& advection = sim.config().advection;
+  const Real z_min = sim.domain().lo()[2];
+  const Real boundary = z_min + advection.crypt_depth;
+  const Real epsilon = advection.crypt_depth * 0.01;
+  const Real z_upper = std::max(z_min, boundary - epsilon);
+  daughter.x[2] = std::clamp(daughter.x[2], z_min, z_upper);
+}
+
+struct CryptDivisionCapacity {
+  int64_t slots_remaining = 0;
+};
+
+void apply_crypt_division_capacity(Agent& daughter, const Agent& parent,
+                                   const Simulation& sim,
+                                   CryptDivisionCapacity& capacity) {
+  if (!parent.flags.in_crypt) return;
+  if (capacity.slots_remaining > 0) {
+    --capacity.slots_remaining;
+    daughter.flags.in_crypt = true;
+    confine_daughter_to_crypt(daughter, sim);
+    return;
+  }
+  daughter.flags.in_crypt = false;
+  daughter.x[2] = crypt_exit_z(sim);
+}
+
+CryptDivisionCapacity prepare_crypt_division_capacity(
+    const Simulation& sim, Real division_biomass) {
+  const auto& agents = sim.agents();
+  int64_t local_residents = 0;
+  int64_t local_dividing_residents = 0;
+  for (const Agent& agent : agents) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || !agent.flags.in_crypt) {
+      continue;
+    }
+    ++local_residents;
+    if (!agent.flags.prophage_induced && agent.biomass >= division_biomass) {
+      ++local_dividing_residents;
+    }
+  }
+
+  int64_t global_residents = local_residents;
+  int64_t inclusive_dividing_residents = local_dividing_residents;
+#ifdef GUTIBM_MPI
+  int mpi_initialized = 0;
+  int mpi_finalized = 0;
+  MPI_Initialized(&mpi_initialized);
+  MPI_Finalized(&mpi_finalized);
+  if (mpi_initialized != 0 && mpi_finalized == 0 && sim.domain().nprocs() > 1) {
+    MPI_Allreduce(&local_residents, &global_residents, 1, MPI_INT64_T,
+                  MPI_SUM, MPI_COMM_WORLD);
+    MPI_Scan(&local_dividing_residents, &inclusive_dividing_residents, 1,
+             MPI_INT64_T, MPI_SUM, MPI_COMM_WORLD);
+  }
+#endif
+
+  const int64_t exclusive_dividing_residents =
+      inclusive_dividing_residents - local_dividing_residents;
+  const int64_t capacity = static_cast<int64_t>(
+      sim.config().advection.crypt_carrying_capacity);
+  const int64_t globally_available =
+      std::max<int64_t>(0, capacity - global_residents);
+  return {
+      std::max<int64_t>(
+          0, globally_available - exclusive_dividing_residents),
+  };
+}
 }  // namespace
 
 void FixMetabolism::compute(Real dt) {
@@ -2111,6 +2188,13 @@ void FixMetabolism::apply_siderophore_local_chemistry(Real dt) {
 void FixMetabolism::perform_divisions() {
   auto& agents = sim_.agents();
   std::vector<Agent> new_agents;
+  const Real initial_mass = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
+  const bool enforce_crypt_capacity = sim_.config().advection.crypts_enabled;
+  CryptDivisionCapacity crypt_capacity;
+  if (enforce_crypt_capacity) {
+    crypt_capacity = prepare_crypt_division_capacity(
+        sim_, cfg_.division_threshold * initial_mass);
+  }
 
   for (Agent& a : agents) {
     if (a.state == PhenoState::DEAD || a.flags.is_ghost
@@ -2118,7 +2202,6 @@ void FixMetabolism::perform_divisions() {
       continue;
     }
 
-    Real initial_mass = sphere_mass(CELL_RADIUS_DEFAULT, CELL_DENSITY_DEFAULT);
     if (a.biomass >= cfg_.division_threshold * initial_mass) {
       // Create daughter cell
       Agent daughter = a;
@@ -2163,6 +2246,10 @@ void FixMetabolism::perform_divisions() {
       daughter.x[2] = a.x[2] + offset * std::cos(phi);
 
       sim_.domain().apply_pbc(daughter.x);
+
+      if (enforce_crypt_capacity) {
+        apply_crypt_division_capacity(daughter, a, sim_, crypt_capacity);
+      }
 
       apply_daughter_dualzone_barrier(a, daughter, sim_, rng);
 

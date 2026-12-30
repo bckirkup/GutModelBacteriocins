@@ -128,6 +128,7 @@ gutibm_add_test(progress_report test_progress_report.cpp LABELS "unit")
 gutibm_add_test(dysbiosis_guardrail test_dysbiosis_guardrail.cpp LABELS "unit")
 gutibm_add_test(spatial_hash test_spatial_hash.cpp LABELS "unit")
 gutibm_add_test(space_retention test_space_retention.cpp LABELS "unit;layer1")
+gutibm_add_test(crypt_capacity test_crypt_capacity.cpp LABELS "unit;layer1")
 gutibm_add_test(greens_function test_greens_function.cpp LABELS "unit")
 gutibm_add_test(neumann_image_series test_neumann_image_series.cpp LABELS "unit")
 gutibm_add_test(neumann_wall_normal_drift test_neumann_wall_normal_drift.cpp LABELS "unit"
