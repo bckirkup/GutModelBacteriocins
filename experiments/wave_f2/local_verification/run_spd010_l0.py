@@ -200,6 +200,12 @@ def f1a_delivery_isolation_row(args: argparse.Namespace) -> dict[str, Any]:
     divergence source in the delivery-active fixture."""
     cfg = exact.fixture_f1a()
     cfg["metabolism.uptake_limit"] = "none"
+    # With uptake disabled the strict-zero reaction-clip closure gate trips on
+    # denormal-scale clip noise (4e-20 mol) at step 3 in BOTH images identically.
+    # The isolation test measures FP-numerics parity over the full 300 steps, so
+    # the orthogonal closure gate is disabled exactly as fixture_f2a already does;
+    # both binaries still execute the byte-identical config.
+    cfg.pop("closure.enforce_reaction_clip", None)
     workdir = args.workdir.resolve() / "delivery_isolation"
     baseline = exact.run_binary(
         validate_input_path(args.baseline_binary),
