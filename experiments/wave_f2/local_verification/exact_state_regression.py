@@ -836,6 +836,17 @@ def run_fixture(
                 "strict_equality_required": False,
                 "expectation": "both binaries execute; legacy broken-motility bitwise parity intentionally not required",
             })
+    elif postfix_verification_mode and str(cfg.get("metabolism.uptake_limit", "")) == "delivery":
+        # The PR #655 delivery corrections (c86ed840, 410ae01c) intentionally changed
+        # delivery-funded growth/division numerics after the archival image was built.
+        # Delivery-active fixtures therefore cannot bitwise-reproduce archival execution
+        # by design; execution is still required, and the delivery-isolation supplement
+        # (uptake_limit=none exact parity) is the positive non-interference evidence.
+        baseline_row.update({
+            "pass": bool(base_plain.get("returncode") == 0 and cand_plain.get("returncode") == 0),
+            "strict_equality_required": False,
+            "expectation": "both binaries execute; archival pre-fix delivery bitwise parity intentionally not required after the PR #655 delivery numerics correction",
+        })
     results.append(baseline_row)
     if fixture.startswith("f2c_pure_tabulated"):
         stderr = ""

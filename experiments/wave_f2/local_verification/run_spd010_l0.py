@@ -193,11 +193,45 @@ def enabled_restart_row(candidate_binary: Path, digest_tool: Path, workdir: Path
     }
 
 
+def f1a_delivery_isolation_row(args: argparse.Namespace) -> dict[str, Any]:
+    """Positive non-interference evidence for the post-#655 delivery divergence:
+    with uptake_limit=none the archival and candidate images must remain bitwise
+    identical, isolating the intentional delivery numerics correction as the sole
+    divergence source in the delivery-active fixture."""
+    cfg = exact.fixture_f1a()
+    cfg["metabolism.uptake_limit"] = "none"
+    workdir = args.workdir.resolve() / "delivery_isolation"
+    baseline = exact.run_binary(
+        validate_input_path(args.baseline_binary),
+        cfg,
+        workdir / "baseline_uptake_none",
+        np=1,
+        digest_tool=validate_input_path(args.baseline_digest_tool),
+    )
+    candidate = exact.run_binary(
+        validate_input_path(args.candidate_binary),
+        copy.deepcopy(cfg),
+        workdir / "candidate_uptake_none",
+        np=1,
+        digest_tool=validate_input_path(args.candidate_digest_tool),
+    )
+    row = exact.compare_pair(
+        fixture="f1a_col01_cpu",
+        label="archival_vs_candidate_uptake_none_delivery_isolation",
+        baseline=baseline,
+        candidate=candidate,
+        expectation="exact state equality with delivery uptake disabled",
+    )
+    row["comparison"] = "f1a_uptake_none_delivery_isolation"
+    return row
+
+
 def main() -> int:
     args = parse_args()
     if not all(c in "0123456789abcdef" for c in args.execution_sha) or len(args.execution_sha) != 40:
         raise ValueError("--execution-sha must be a full lowercase 40-hex Git SHA")
     rows = exact_fixture_rows(args)
+    rows.append(f1a_delivery_isolation_row(args))
     rows.append(enabled_restart_row(
         args.candidate_binary,
         args.candidate_digest_tool,
