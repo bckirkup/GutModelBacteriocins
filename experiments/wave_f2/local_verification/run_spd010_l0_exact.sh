@@ -30,14 +30,14 @@ mkdir -p "${WORK_ROOT}"
 WORK_ROOT="$(cd "${WORK_ROOT}" && pwd)"
 mkdir -p "${WORK_ROOT}/bin" "${WORK_ROOT}/ref" "${WORK_ROOT}/runs"
 
-if [ ! -x "${BUILD_DIR}/tests/exact_hdf5_digest" ] || [ ! -x "${BUILD_DIR}/tests/test_crypt_capacity" ]; then
-  rm -rf "${BUILD_DIR}"
-  CC=gcc-13 CXX=g++-13 cmake -S . -B "${BUILD_DIR}" \
-    -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_BUILD_TYPE=Release -DGUTIBM_USE_MPI=OFF -DGUTIBM_USE_HDF5=ON \
-    -DGUTIBM_USE_OPENMP=OFF -DHDF5_ROOT=/usr/lib/x86_64-linux-gnu/hdf5/serial \
-    -DHDF5_PREFER_PARALLEL=OFF
-  cmake --build "${BUILD_DIR}" -j2 --target exact_hdf5_digest test_crypt_capacity
-fi
+# Always refresh the digest/crypt-test targets from the checked-out source.
+# CMake makes this a no-op for an unchanged tree, while a new candidate SHA can
+# never silently reuse executables left by an earlier checkout.
+CC=gcc-13 CXX=g++-13 cmake -S . -B "${BUILD_DIR}" \
+  -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_BUILD_TYPE=Release -DGUTIBM_USE_MPI=OFF -DGUTIBM_USE_HDF5=ON \
+  -DGUTIBM_USE_OPENMP=OFF -DHDF5_ROOT=/usr/lib/x86_64-linux-gnu/hdf5/serial \
+  -DHDF5_PREFER_PARALLEL=OFF
+cmake --build "${BUILD_DIR}" -j2 --target exact_hdf5_digest test_crypt_capacity
 
 if [ ! -f "${WORK_ROOT}/ref/reference_patch_table_v2.json" ]; then
   "${VENV_PYTHON}" - <<PY
@@ -86,4 +86,5 @@ mkdir -p experiments/wave_f2/local_verification/ledgers/spd010
   --crypt-test-binary "${BUILD_DIR}/tests/test_crypt_capacity" \
   --workdir "${WORK_ROOT}/runs" \
   --ledger "experiments/wave_f2/local_verification/ledgers/spd010/l0_exact_state_${SHA8}.json" \
+  --execution-sha "${SHA}" \
   --run-workers "${RUN_WORKERS}"
