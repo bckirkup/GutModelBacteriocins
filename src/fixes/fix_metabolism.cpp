@@ -2206,17 +2206,9 @@ void FixMetabolism::perform_divisions() {
       // Create daughter cell
       Agent daughter = a;
       daughter.flags.mucosal_attached = false;
-      if (sim_.config().carbon_bulk_chemostat_mode) {
-        // The parent's delivery oxygen request was deposited once before
-        // division; the daughter cannot also claim a share of that request.
-        daughter.pending_oxygen_growth = 0.0;
-        daughter.pending_oxygen_maintenance = 0.0;
-        daughter.pending_oxygen_ceiling = 0.0;
-        daughter.pending_oxygen_funding = 0.0;
-      }
-      // Delivery carbon requests are deposited once, at the parent's
-      // pre-division support. A daughter may move into another voxel before
-      // commit, so inheriting those requests would dilute a neighbor's funding.
+      // Delivery requests are deposited once, at the parent's pre-division
+      // support. A daughter may move into another voxel before commit, so
+      // inheriting those requests would dilute a neighbor's funding.
       daughter.pending_growth_carbon = 0.0;
       daughter.pending_maintenance_carbon = 0.0;
       daughter.pending_carbon_ceiling = 0.0;
@@ -2224,6 +2216,15 @@ void FixMetabolism::perform_divisions() {
       daughter.pending_growth_carbon2 = 0.0;
       daughter.pending_carbon2_ceiling = 0.0;
       daughter.pending_carbon2_funding = 0.0;
+      daughter.pending_oxygen_growth = 0.0;
+      daughter.pending_oxygen_maintenance = 0.0;
+      daughter.pending_oxygen_ceiling = 0.0;
+      daughter.pending_oxygen_funding = 0.0;
+      if (cfg_.uptake_limit_mode == UptakeLimitMode::Delivery
+          && !sim_.config().carbon_bulk_chemostat_mode) {
+        daughter.pending_biomass = 0.0;
+        daughter.mu_realized = 0.0;
+      }
       daughter.identity.tag = agents.next_tag();
       daughter.genome.parent_id = a.identity.tag;
       daughter.genome.generation = a.genome.generation + 1;

@@ -622,6 +622,8 @@ void test_newborn_does_not_claim_neighbor_delivery() {
   assert(daughter->pending_carbon_funding == 0.0);
   assert(daughter->pending_growth_carbon2 == 0.0);
   assert(daughter->pending_carbon2_funding == 0.0);
+  assert(daughter->pending_biomass == 0.0);
+  assert(daughter->mu_realized == 0.0);
 
   const Agent* neighbor_after = nullptr;
   for (const Agent& agent : sim.agents()) {
