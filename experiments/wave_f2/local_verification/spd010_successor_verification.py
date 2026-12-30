@@ -122,6 +122,7 @@ def build_l1_scan_arms() -> list[postfix.PostfixArm]:
         arm_prefix="SPD",
         batch_prefix="SPD",
         subset="spd010_l1_plateau_horizon_scan",
+        horizon_candidates=HORIZON_CANDIDATES_H,
         metadata_extra=motility_metadata,
     )
 

@@ -130,6 +130,7 @@ def build_l1_scan_arms_core(
     arm_prefix: str,
     batch_prefix: str,
     subset: str,
+    horizon_candidates: tuple[float, ...] = HORIZON_CANDIDATES_H,
     metadata_extra: Callable[[], dict[str, Any]] | None = None,
 ) -> list[PostfixArm]:
     """Build 720 arms: 9 coefficient pairs x 8 extreme cells x 10 matched seeds."""
@@ -170,7 +171,7 @@ def build_l1_scan_arms_core(
                                 "carbon_z_diagnostic": carbon_diag,
                                 "simulation_horizon_h": SCAN_SIMULATION_HORIZON_H,
                                 "evaluation_horizon_h": SCAN_EVALUATION_HORIZON_H,
-                                "horizon_candidates_h": list(HORIZON_CANDIDATES_H),
+                                "horizon_candidates_h": list(horizon_candidates),
                             }
                             if metadata_extra is not None:
                                 metadata.update(metadata_extra())
