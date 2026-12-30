@@ -139,6 +139,23 @@ def test_postfix_l1_pair_selection_and_horizon_rule() -> None:
     assert verdict["overall_pass"] is True
 
 
+def test_postfix_l1_scan_fails_closed_when_a_pair_is_missing() -> None:
+    rows: list[dict[str, Any]] = []
+    pairs = [(c, t) for c in succ.DEFAULT_C_SITE_GRID for t in succ.DEFAULT_THETA_ARREST_GRID][:3]
+    for pair in pairs:
+        for stratum in succ.L1_STRATA:
+            for regime in succ.L1_REGIMES:
+                for supply in succ.L1_SUPPLIES:
+                    for seed in postfix.L1_SEEDS:
+                        crypt_k = 100.0 if stratum == "Crypt" else 150.0
+                        rows.append(_scan_row(pair, stratum, regime, supply, seed, 0.01, crypt_k))
+    verdict = postfix.evaluate_scan_campaign(rows)
+    assert verdict["stages"]["L1"]["scan_complete"] is False
+    assert verdict["stages"]["L1"]["passing_pair_count"] == 3
+    assert verdict["stages"]["L1"]["pass"] is False
+    assert verdict["overall_pass"] is False
+
+
 def test_postfix_horizon_rule_rejects_later_instability() -> None:
     rows: list[dict[str, Any]] = []
     pair = (1.0e13, 0.03)

@@ -675,8 +675,14 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
     def adj_count(coord: tuple[int, int]) -> int:
         return sum((coord[0] + dc, coord[1] + dt) in passing_set for dc, dt in ((-1, 0), (1, 0), (0, -1), (0, 1)))
 
+    expected_pairs = {(c, t) for c in c_vals for t in t_vals}
+    measured_pairs = {(p["c_site"], p["theta_arrest"]) for p in pair_reports}
+    scan_complete = bool(
+        measured_pairs == expected_pairs
+        and all(int(p["n_rows"]) == 720 // 9 for p in pair_reports)
+    )
     eligible = [coord for coord in passing_coords if adj_count(coord) >= 1]
-    plateau_pass = len(passing_coords) >= 3 and bool(eligible)
+    plateau_pass = scan_complete and len(passing_coords) >= 3 and bool(eligible)
     selected = None
     if plateau_pass:
         central = (c_vals.index(succ.CENTRAL_C_SITE), t_vals.index(succ.CENTRAL_THETA_ARREST))
@@ -695,6 +701,7 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
         }
     return {
         "pass": plateau_pass,
+        "scan_complete": scan_complete,
         "passing_pair_count": len(passing_coords),
         "selected_pair": selected,
         "pairs": pair_reports,
