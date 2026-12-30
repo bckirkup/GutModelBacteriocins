@@ -24,6 +24,8 @@ if [[ "${image_revision}" != "${SHA}" ]]; then
   exit 2
 fi
 
+mkdir -p "${WORK_ROOT}"
+WORK_ROOT="$(cd "${WORK_ROOT}" && pwd)"
 mkdir -p "${WORK_ROOT}/bin" "${WORK_ROOT}/ref" "${WORK_ROOT}/runs"
 
 if [ ! -x "${BUILD_DIR}/tests/exact_hdf5_digest" ]; then
