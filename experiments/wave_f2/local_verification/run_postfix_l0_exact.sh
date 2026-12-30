@@ -18,6 +18,10 @@ VENV_PYTHON="${VENV_PYTHON:-${REPO_ROOT}/python/.venv311/bin/python}"
 FIXTURES="${FIXTURES:-f1a_col01_cpu,f2a_crypt_healthy_s1_cpu_np1,f2b_live_inherit_representative,f2c_pure_tabulated_producer_smoke,f2c_pure_tabulated_kill_null_smoke}"
 RUN_WORKERS="${RUN_WORKERS:-2}"
 
+if ! docker image inspect "${CANDIDATE_IMAGE}" >/dev/null 2>&1; then
+  echo "candidate image ${CANDIDATE_IMAGE} is not cached locally; pulling it" >&2
+  docker pull "${CANDIDATE_IMAGE}"
+fi
 image_revision="$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "${CANDIDATE_IMAGE}" 2>/dev/null || true)"
 if [[ "${image_revision}" != "${SHA}" ]]; then
   echo "error: CANDIDATE_IMAGE revision '${image_revision:-missing}' does not match requested evidence SHA '${SHA}'" >&2
