@@ -2214,9 +2214,13 @@ void FixMetabolism::perform_divisions() {
         daughter.pending_oxygen_ceiling = 0.0;
         daughter.pending_oxygen_funding = 0.0;
       }
-      // Carbon2 requests are likewise deposited once, at the parent's
+      // Delivery carbon requests are deposited once, at the parent's
       // pre-division support. A daughter may move into another voxel before
-      // commit, so inheriting that request would dilute a neighbor's funding.
+      // commit, so inheriting those requests would dilute a neighbor's funding.
+      daughter.pending_growth_carbon = 0.0;
+      daughter.pending_maintenance_carbon = 0.0;
+      daughter.pending_carbon_ceiling = 0.0;
+      daughter.pending_carbon_funding = 0.0;
       daughter.pending_growth_carbon2 = 0.0;
       daughter.pending_carbon2_ceiling = 0.0;
       daughter.pending_carbon2_funding = 0.0;
