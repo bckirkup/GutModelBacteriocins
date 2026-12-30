@@ -232,6 +232,18 @@ def _validate_provenance_block(
     theta = prov.get("space_limited_growth_arrest_areal_fraction")
     if not _is_finite_number(theta) or not (0.0 <= float(theta) <= 1.0):
         failures.append(f"space_limited_growth_arrest_areal_fraction must be in [0, 1], got {theta!r}")
+    swim_speed = prov.get("motility_swim_speed_m_per_s")
+    if (
+        not _is_finite_number(swim_speed)
+        or not math.isclose(float(swim_speed), 0.776e-6, rel_tol=1.0e-12, abs_tol=0.0)
+    ):
+        failures.append(
+            f"motility_swim_speed_m_per_s must equal 0.776e-6 for SPD010_SURF0, got {swim_speed!r}"
+        )
+    if prov.get("motility_surface_sensing_enabled") is not False:
+        failures.append(
+            f"motility_surface_sensing_enabled must be false for SPD010_SURF0, got {prov.get('motility_surface_sensing_enabled')!r}"
+        )
     clip_ratio = prov.get("max_all_species_clip_to_flux_ratio")
     if not _is_finite_number(clip_ratio) or float(clip_ratio) < 0.0 or float(clip_ratio) > MAX_CLIP_TO_FLUX_RATIO:
         failures.append(

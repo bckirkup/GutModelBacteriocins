@@ -49,11 +49,13 @@ SCHEMA_VERSION = "wave_f2_successor_verification_v1"
 AMENDED_SCHEMA_VERSION = "wave_f2_successor_amended_verification_v1"
 POSTFIX_SCHEMA_VERSION = "wave_f2_postfix_motility_verification_v1"
 CRYPT_MOTILITY_SCHEMA_VERSION = "wave_f2_crypt_motility_diagnostic_v1"
+SPD010_SCHEMA_VERSION = "wave_f2_spd010_successor_verification_v1"
 SUPPORTED_SCHEMA_VERSIONS = {
     SCHEMA_VERSION,
     AMENDED_SCHEMA_VERSION,
     POSTFIX_SCHEMA_VERSION,
     CRYPT_MOTILITY_SCHEMA_VERSION,
+    SPD010_SCHEMA_VERSION,
 }
 QUEUE = "gutibm-cpu-spot"
 REGION = "us-east-1"
@@ -374,7 +376,9 @@ def main(argv: list[str] | None = None) -> int:
                 retry_attempts=args.retry_attempts,
                 patch_table=patch_table,
                 campaign_root=(
-                    "wave_f2_crypt_motility_diag"
+                    "wave_f2_spd010_successor_verify"
+                    if manifest.get("schema") == SPD010_SCHEMA_VERSION
+                    else "wave_f2_crypt_motility_diag"
                     if manifest.get("schema") == CRYPT_MOTILITY_SCHEMA_VERSION
                     else "wave_f2_postfix_motility_verify"
                     if manifest.get("schema") == POSTFIX_SCHEMA_VERSION

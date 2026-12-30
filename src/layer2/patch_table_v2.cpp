@@ -724,6 +724,8 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
       "terminal_window_start_h",
       "mucosal_adhesion_site_density_per_m3",
       "space_limited_growth_arrest_areal_fraction",
+      "motility_swim_speed_m_per_s",
+      "motility_surface_sensing_enabled",
       "seeds_per_point",
       "max_negative_o2_excursions",
       "o2_closure_semantics",
@@ -828,6 +830,24 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
   if (prov.space_limited_growth_arrest_areal_fraction > 1.0) {
     throw ConfigError(
         "PatchTableV2: provenance.space_limited_growth_arrest_areal_fraction must be <= 1.0");
+  }
+  prov.motility_swim_speed_m_per_s =
+      require_field(prov_obj, "motility_swim_speed_m_per_s", "provenance")
+          .as_number("motility_swim_speed_m_per_s");
+  require_positive(prov.motility_swim_speed_m_per_s,
+                   "motility_swim_speed_m_per_s");
+  if (std::abs(prov.motility_swim_speed_m_per_s - 0.776e-6) > 1.0e-15) {
+    throw ConfigError(
+        "PatchTableV2: provenance.motility_swim_speed_m_per_s must equal "
+        "0.776e-6 for SPD010_SURF0");
+  }
+  prov.motility_surface_sensing_enabled =
+      require_field(prov_obj, "motility_surface_sensing_enabled", "provenance")
+          .as_bool("motility_surface_sensing_enabled");
+  if (prov.motility_surface_sensing_enabled) {
+    throw ConfigError(
+        "PatchTableV2: provenance.motility_surface_sensing_enabled must be "
+        "false for SPD010_SURF0");
   }
 
   prov.seeds_per_point =
@@ -2793,8 +2813,10 @@ std::string PatchTableV2::make_reference_json_for_tests(
   out << R"(    "calibration_horizon_h": 96.0,)" << "\n";
   out << R"(    "evaluation_horizon_h": 92.0,)" << "\n";
   out << R"(    "terminal_window_start_h": 86.0,)" << "\n";
-  out << R"(    "mucosal_adhesion_site_density_per_m3": 1.0e13,)" << "\n";
-  out << R"(    "space_limited_growth_arrest_areal_fraction": 0.030,)" << "\n";
+  out << R"(    "mucosal_adhesion_site_density_per_m3": 1.7e13,)" << "\n";
+  out << R"(    "space_limited_growth_arrest_areal_fraction": 0.045,)" << "\n";
+  out << R"(    "motility_swim_speed_m_per_s": 0.776e-6,)" << "\n";
+  out << R"(    "motility_surface_sensing_enabled": false,)" << "\n";
   out << R"(    "seeds_per_point": 10,)" << "\n";
   out << R"(    "max_negative_o2_excursions": 0,)" << "\n";
   out << R"(    "o2_closure_semantics": ")" << kAmendedO2ClosureSemantics << R"(",)" << "\n";

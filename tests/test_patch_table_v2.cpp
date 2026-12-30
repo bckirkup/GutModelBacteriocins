@@ -133,6 +133,9 @@ void test_schema_v2_positive_load_and_4x3_grid() {
   assert(std::abs(loaded.provenance().terminal_window_start_h - 86.0) < 1.0e-12);
   assert(loaded.provenance().mucosal_adhesion_site_density_per_m3 > 0.0);
   assert(loaded.provenance().space_limited_growth_arrest_areal_fraction > 0.0);
+  assert(std::abs(loaded.provenance().motility_swim_speed_m_per_s - 0.776e-6) <
+         1.0e-15);
+  assert(!loaded.provenance().motility_surface_sensing_enabled);
   assert(loaded.provenance().max_all_species_clip_to_flux_ratio <= 1.0e-4);
   assert(loaded.provenance().bio_dt_s <= 60.0);
   assert(loaded.provenance().seeds_per_point >= 10);
