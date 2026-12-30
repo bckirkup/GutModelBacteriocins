@@ -383,6 +383,8 @@ def _amended_closure_fields() -> dict[str, object]:
         "terminal_o2_negative_cells": 0,
         "o2_delivery_infeasible_cumulative": 0.0,
         "strict_zero_clip_violation": False,
+        "motility_swim_speed_m_per_s": 0.776e-6,
+        "motility_surface_sensing_enabled": False,
     }
 
 
@@ -466,6 +468,37 @@ def test_heldout_zero_mean_error_rule() -> None:
     assert graded == sorted(graded)
     assert graded[0] == pytest.approx(0.0)
     assert graded[2] > graded[1] > graded[0]
+
+
+def test_reducer_requires_spd010_execution_provenance(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    missing_dir = tmp_path / "missing_motility"
+    missing_dir.mkdir()
+    missing_path = missing_dir / "seed.json"
+    _write_seed_summary(missing_path)
+    missing = json.loads(missing_path.read_text(encoding="utf-8"))
+    del missing["motility_swim_speed_m_per_s"]
+    missing_path.write_text(json.dumps(missing), encoding="utf-8")
+    with pytest.raises(ValueError, match="motility_swim_speed_m_per_s"):
+        mod._load_calibration_records(missing_dir)
+
+    wrong_dir = tmp_path / "wrong_motility"
+    wrong_dir.mkdir()
+    _write_seed_summary(
+        wrong_dir / "seed.json",
+        motility_swim_speed_m_per_s=0.777e-6,
+    )
+    with pytest.raises(ValueError, match="SPD010 execution provenance"):
+        mod._load_calibration_records(wrong_dir)
+
+    surface_dir = tmp_path / "surface_motility"
+    surface_dir.mkdir()
+    _write_seed_summary(
+        surface_dir / "seed.json",
+        motility_surface_sensing_enabled=True,
+    )
+    with pytest.raises(ValueError, match="motility_surface_sensing_enabled"):
+        mod._load_calibration_records(surface_dir)
 
 
 def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:

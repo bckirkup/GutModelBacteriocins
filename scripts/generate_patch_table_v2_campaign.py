@@ -1002,6 +1002,22 @@ def _load_calibration_records(
         filename = trusted_file.name
         seed = _require_seed_id(rec, filename)
         rec["seed"] = seed
+        swim_speed = _require_finite_number(rec, "motility_swim_speed_m_per_s", filename)
+        if not math.isclose(
+            swim_speed,
+            SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+            rel_tol=1.0e-12,
+            abs_tol=0.0,
+        ):
+            raise ValueError(
+                f"Fail-closed SPD010 execution provenance gate failed in {filename}: "
+                f"motility_swim_speed_m_per_s={swim_speed!r}"
+            )
+        if rec.get("motility_surface_sensing_enabled") is not False:
+            raise ValueError(
+                f"Fail-closed SPD010 execution provenance gate failed in {filename}: "
+                "motility_surface_sensing_enabled must be false"
+            )
         neg_o2_raw = _require_finite_number(rec, "negative_o2_excursions", filename)
         if not neg_o2_raw.is_integer() or neg_o2_raw < 0.0:
             raise ValueError(
