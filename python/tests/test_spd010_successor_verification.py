@@ -14,6 +14,7 @@ for path in (
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+import exact_state_regression as exact
 import spd010_successor_verification as spd
 from wave_f2.configs import build_f2a_sub_wave_configs
 
@@ -76,6 +77,13 @@ def test_wave_f2a_flattened_config_carries_spd010_provenance() -> None:
     assert metadata["motility_surface_sensing_enabled"] is False
     assert metadata["c_site"] == pytest.approx(1.7e13)
     assert metadata["theta_arrest"] == pytest.approx(0.045)
+
+
+def test_exact_state_plain_f2a_fixture_excludes_campaign_motility() -> None:
+    cfg = exact.fixture_f2a()
+    assert not any(key.startswith("motility.") for key in cfg)
+    assert "mucosal_adhesion.enabled" not in cfg
+    assert "space_limited_growth.enabled" not in cfg
 
 
 def test_crypt_capacity_gate_is_hard() -> None:
@@ -160,3 +168,30 @@ def test_scan_evaluator_selects_center_and_zero_compatible_horizon() -> None:
     assert horizon["selected_evaluation_horizon_h"] == pytest.approx(60.0)
     assert horizon["windows"][0]["all_cells_pass"] is False
     assert horizon["windows"][1]["all_cells_pass"] is True
+
+
+def test_l2_midpoint_missing_measurements_returns_failure_verdict() -> None:
+    rows = []
+    for supply in (0.375, 0.75, 1.5, 3.0):
+        for seed in spd.CONFIRMATION_SEEDS:
+            measured = supply != 0.75
+            rows.append({
+                "stage": "L2",
+                "pass": measured,
+                "metadata": {
+                    "subset": "midpoints",
+                    "stratum": "ExposedProximal",
+                    "regime": "tissue_robin_healthy_dtn",
+                    "supply_mult": supply,
+                    "seed": seed,
+                },
+                "metrics": {
+                    "terminal_window_regression_slope_per_h": 0.0,
+                    "k_micro_per_mm2": 1000.0 if measured else None,
+                },
+            })
+    verdict = spd.evaluate_l2_confirmation(rows)
+    assert verdict["pass"] is False
+    assert verdict["monotone_bracketing"] is False
+    missing = next(r for r in verdict["midpoint_cells"] if r["supply_mult"] == pytest.approx(0.75))
+    assert missing["k_micro_stats"]["mean"] is None

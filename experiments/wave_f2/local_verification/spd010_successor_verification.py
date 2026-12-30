@@ -938,7 +938,11 @@ def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
         for report in midpoint_reports
     ]
     monotone = all(
-        math.isfinite(float(a[1])) and math.isfinite(float(b[1])) and float(b[1]) >= float(a[1])
+        a[1] is not None
+        and b[1] is not None
+        and math.isfinite(float(a[1]))
+        and math.isfinite(float(b[1]))
+        and float(b[1]) >= float(a[1])
         for a, b in pairwise(means)
     )
     midpoint_pass = len(midpoint_reports) == 4 and all(r["pass"] for r in midpoint_reports)
