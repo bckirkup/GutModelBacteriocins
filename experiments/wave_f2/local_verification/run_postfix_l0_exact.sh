@@ -76,4 +76,5 @@ mkdir -p experiments/wave_f2/local_verification/ledgers/postfix
   --ledger "experiments/wave_f2/local_verification/ledgers/postfix/l0_exact_state_${SHA8}.json" \
   --fixtures "${FIXTURES}" \
   --run-workers "${RUN_WORKERS}" \
+  --postfix-verification-mode \
   --archival-image none

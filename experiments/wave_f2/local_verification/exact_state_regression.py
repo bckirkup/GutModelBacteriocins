@@ -769,6 +769,7 @@ def run_fixture(
     archival_image: str | None = None,
     baseline_digest_tool: Path | None = None,
     candidate_digest_tool: Path | None = None,
+    postfix_verification_mode: bool = False,
 ) -> list[dict[str, Any]]:
     fw = workdir / fixture
     results = []
@@ -816,7 +817,7 @@ def run_fixture(
         candidate=cand_plain,
         expectation="exact state equality",
     )
-    if fixture.startswith(("f2a_", "f2b_", "f4a_", "f2c_pure_tabulated")):
+    if postfix_verification_mode and fixture.startswith(("f2a_", "f2b_", "f4a_", "f2c_pure_tabulated")):
         # Post-fix motility intentionally diverges from the archival 180-degree
         # reversal implementation in fixtures where motility is active.  Execution
         # is still required, but bitwise legacy-parity is explicitly not a gate.
@@ -1263,6 +1264,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mpi-np", type=int, default=1)
     parser.add_argument("--fixtures", default="all")
     parser.add_argument("--run-workers", type=int, default=1)
+    parser.add_argument(
+        "--postfix-verification-mode",
+        action="store_true",
+        help="waive legacy broken-motility/aligned-schema bitwise parity for the bounded post-fix L0 campaign",
+    )
     parser.add_argument("--baseline-digest-tool", type=Path)
     parser.add_argument("--candidate-digest-tool", type=Path)
     parser.add_argument(
@@ -1352,6 +1358,7 @@ def main() -> int:
             ),
             baseline_digest_tool=baseline_digest_tool,
             candidate_digest_tool=candidate_digest_tool,
+            postfix_verification_mode=args.postfix_verification_mode,
         ))
         write_json(args.ledger, ledger_document(
             all_results,
