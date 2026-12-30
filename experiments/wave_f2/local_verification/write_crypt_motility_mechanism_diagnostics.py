@@ -19,7 +19,11 @@ for _p in (str(REPO_ROOT), str(PYTHON_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from gut_ibm_tools.path_utils import (
+    validate_input_path,
+    validate_input_path_within,
+    write_text_file,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -39,7 +43,7 @@ def _final_summary_step(path: Path) -> str:
 
 
 def extract_final_summary(row: dict[str, Any]) -> dict[str, Any]:
-    h5_path = Path((row.get("download") or {})["h5_path"])
+    h5_path = validate_input_path_within(REPO_ROOT, Path((row.get("download") or {})["h5_path"]))
     step = _final_summary_step(h5_path)
     with h5py.File(h5_path, "r") as h5:
         summary = h5[f"summary/{step}"]
