@@ -1,0 +1,28 @@
+{
+  "schema": "wave_f2_postfix_config_key_validation_v1",
+  "generated_utc": "2026-12-29T22:09:59Z",
+  "method": "one-step candidate-container startup validation for every unique generated L1/canary config key set",
+  "cases": [
+    {
+      "case": "case0",
+      "returncode": 0,
+      "unknown_key_error": false
+    },
+    {
+      "case": "case1",
+      "returncode": 0,
+      "unknown_key_error": false
+    },
+    {
+      "case": "case2",
+      "returncode": 0,
+      "unknown_key_error": false
+    },
+    {
+      "case": "case3",
+      "returncode": 0,
+      "unknown_key_error": false
+    }
+  ],
+  "pass": true
+}

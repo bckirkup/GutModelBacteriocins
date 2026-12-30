@@ -1,0 +1,137 @@
+{
+  "measured_utc": "2026-12-30T01:08:54Z",
+  "measurement_note": "Instance-hours are summed container attempt runtime; each arm requests 2 vCPUs. Exact dollar cost is not asserted.",
+  "records": [
+    {
+      "arrays": [
+        {
+          "array_size": 20,
+          "attempts": 20,
+          "batch_id": "PF_CANARY",
+          "env_class": "plain",
+          "instance_hours": 1.3778644444444446,
+          "interrupted_attempts": 0,
+          "parent_job_id": "e22fccae-e5fa-4f7c-94c3-6c17ec9d5c85",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 20
+          },
+          "vcpu_hours": 2.755728888888889
+        }
+      ],
+      "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "execution_sha": "c7fc536ab1b2d0f1b9718b51af80180c819d7d0d",
+      "launch_id": "postfix-canary-v1",
+      "launch_record": "experiments/wave_f2/local_verification/ledgers/postfix/canary_launch_record_v1.json",
+      "totals": {
+        "arms": 20,
+        "attempts": 20,
+        "failed": 0,
+        "instance_hours": 1.3778644444444446,
+        "interrupted_attempts": 0,
+        "retried_arms": 0,
+        "succeeded": 20,
+        "vcpu_hours": 2.755728888888889
+      }
+    },
+    {
+      "arrays": [
+        {
+          "array_size": 144,
+          "attempts": 146,
+          "batch_id": "PF_L1_B1",
+          "env_class": "plain",
+          "instance_hours": 19.44171638888889,
+          "interrupted_attempts": 2,
+          "parent_job_id": "9bd5e499-5913-46ca-8522-839e73230f55",
+          "retried_arms": 2,
+          "status_counts": {
+            "SUCCEEDED": 144
+          },
+          "vcpu_hours": 38.88343277777778
+        },
+        {
+          "array_size": 144,
+          "attempts": 144,
+          "batch_id": "PF_L1_B2",
+          "env_class": "plain",
+          "instance_hours": 20.512243888888886,
+          "interrupted_attempts": 0,
+          "parent_job_id": "f312fc83-448b-4c8d-b34c-b0f0c33627b9",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 144
+          },
+          "vcpu_hours": 41.02448777777777
+        },
+        {
+          "array_size": 144,
+          "attempts": 144,
+          "batch_id": "PF_L1_B3",
+          "env_class": "plain",
+          "instance_hours": 21.168360277777772,
+          "interrupted_attempts": 0,
+          "parent_job_id": "1efc8a05-37b6-40f9-b983-fa99112a12cc",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 144
+          },
+          "vcpu_hours": 42.336720555555544
+        },
+        {
+          "array_size": 144,
+          "attempts": 146,
+          "batch_id": "PF_L1_B4",
+          "env_class": "plain",
+          "instance_hours": 21.262871944444445,
+          "interrupted_attempts": 2,
+          "parent_job_id": "d8c98e16-8362-4e5d-aa9b-0a12e77bf63c",
+          "retried_arms": 2,
+          "status_counts": {
+            "SUCCEEDED": 144
+          },
+          "vcpu_hours": 42.52574388888889
+        },
+        {
+          "array_size": 144,
+          "attempts": 145,
+          "batch_id": "PF_L1_B5",
+          "env_class": "plain",
+          "instance_hours": 22.751622222222224,
+          "interrupted_attempts": 1,
+          "parent_job_id": "ac1262a5-b97e-4ed9-885e-92ae6c379a76",
+          "retried_arms": 1,
+          "status_counts": {
+            "SUCCEEDED": 144
+          },
+          "vcpu_hours": 45.50324444444445
+        }
+      ],
+      "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3aa269f42d7997034a66d5b1305b7aacb0aae0a2d4c9c07ddf0c94eb9bbaf78d",
+      "execution_sha": "c7fc536ab1b2d0f1b9718b51af80180c819d7d0d",
+      "launch_id": "postfix-l1-v1",
+      "launch_record": "experiments/wave_f2/local_verification/ledgers/postfix/l1_launch_record_v1.json",
+      "totals": {
+        "arms": 720,
+        "attempts": 725,
+        "failed": 0,
+        "instance_hours": 105.13681472222221,
+        "interrupted_attempts": 5,
+        "retried_arms": 5,
+        "succeeded": 720,
+        "vcpu_hours": 210.27362944444442
+      }
+    }
+  ],
+  "schema": "wave_f2_postfix_aws_execution_ledger_v1",
+  "totals": {
+    "arms": 740,
+    "attempts": 745,
+    "failed": 0,
+    "instance_hours": 106.51467916666665,
+    "interrupted_attempts": 5,
+    "retried_arms": 5,
+    "succeeded": 740,
+    "vcpu_hours": 213.0293583333333
+  }
+}

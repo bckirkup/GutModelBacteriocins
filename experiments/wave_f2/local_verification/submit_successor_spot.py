@@ -47,7 +47,8 @@ from wave_f1.submit_cpu_spot import validate_cpu_queue as validate_cpu_queue_bas
 
 SCHEMA_VERSION = "wave_f2_successor_verification_v1"
 AMENDED_SCHEMA_VERSION = "wave_f2_successor_amended_verification_v1"
-SUPPORTED_SCHEMA_VERSIONS = {SCHEMA_VERSION, AMENDED_SCHEMA_VERSION}
+POSTFIX_SCHEMA_VERSION = "wave_f2_postfix_motility_verification_v1"
+SUPPORTED_SCHEMA_VERSIONS = {SCHEMA_VERSION, AMENDED_SCHEMA_VERSION, POSTFIX_SCHEMA_VERSION}
 QUEUE = "gutibm-cpu-spot"
 REGION = "us-east-1"
 INPUT_BUCKET = "gutibm-inputs-994254241749"
@@ -367,9 +368,13 @@ def main(argv: list[str] | None = None) -> int:
                 retry_attempts=args.retry_attempts,
                 patch_table=patch_table,
                 campaign_root=(
-                    "wave_f2_successor_amended96"
-                    if manifest.get("schema") == AMENDED_SCHEMA_VERSION
-                    else "wave_f2_successor_verify"
+                    "wave_f2_postfix_motility_verify"
+                    if manifest.get("schema") == POSTFIX_SCHEMA_VERSION
+                    else (
+                        "wave_f2_successor_amended96"
+                        if manifest.get("schema") == AMENDED_SCHEMA_VERSION
+                        else "wave_f2_successor_verify"
+                    )
                 ),
             )
             record["array_jobs"].append(sub_record)

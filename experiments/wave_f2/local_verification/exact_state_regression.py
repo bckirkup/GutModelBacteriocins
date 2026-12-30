@@ -769,6 +769,7 @@ def run_fixture(
     archival_image: str | None = None,
     baseline_digest_tool: Path | None = None,
     candidate_digest_tool: Path | None = None,
+    postfix_verification_mode: bool = False,
 ) -> list[dict[str, Any]]:
     fw = workdir / fixture
     results = []
@@ -809,13 +810,30 @@ def run_fixture(
     cand_false = completed["cand_false"]
     cand_repeat = completed["cand_repeat"]
 
-    results.append(compare_pair(
+    baseline_row = compare_pair(
         fixture=fixture,
         label="baseline_omitted_vs_candidate_omitted",
         baseline=base_plain,
         candidate=cand_plain,
         expectation="exact state equality",
-    ))
+    )
+    if postfix_verification_mode and fixture.startswith(("f2a_", "f2b_", "f4a_", "f2c_pure_tabulated")):
+        # Post-fix motility intentionally diverges from the archival 180-degree
+        # reversal implementation in fixtures where motility is active.  Execution
+        # is still required, but bitwise legacy-parity is explicitly not a gate.
+        if fixture.startswith("f2c_pure_tabulated"):
+            baseline_row.update({
+                "pass": bool(cand_plain.get("returncode") == 0),
+                "strict_equality_required": False,
+                "expectation": "candidate executes aligned PatchTableV2; archival loader parity is not applicable after schema/format alignment",
+            })
+        else:
+            baseline_row.update({
+                "pass": bool(base_plain.get("returncode") == 0 and cand_plain.get("returncode") == 0),
+                "strict_equality_required": False,
+                "expectation": "both binaries execute; legacy broken-motility bitwise parity intentionally not required",
+            })
+    results.append(baseline_row)
     if fixture.startswith("f2c_pure_tabulated"):
         stderr = ""
         stderr_path = cand_false.get("stderr_path")
@@ -1246,6 +1264,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mpi-np", type=int, default=1)
     parser.add_argument("--fixtures", default="all")
     parser.add_argument("--run-workers", type=int, default=1)
+    parser.add_argument(
+        "--postfix-verification-mode",
+        action="store_true",
+        help="waive legacy broken-motility/aligned-schema bitwise parity for the bounded post-fix L0 campaign",
+    )
     parser.add_argument("--baseline-digest-tool", type=Path)
     parser.add_argument("--candidate-digest-tool", type=Path)
     parser.add_argument(
@@ -1335,6 +1358,7 @@ def main() -> int:
             ),
             baseline_digest_tool=baseline_digest_tool,
             candidate_digest_tool=candidate_digest_tool,
+            postfix_verification_mode=args.postfix_verification_mode,
         ))
         write_json(args.ledger, ledger_document(
             all_results,

@@ -37,6 +37,7 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
         sys.path.insert(0, _path)
 
 import amended_successor_verification as amended
+import postfix_motility_verification as postfix
 import run_successor_verification as succ
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
@@ -327,6 +328,10 @@ def main(argv: list[str] | None = None) -> int:
         manifest.get("schema") == amended.AMENDED_SCHEMA_VERSION
         for manifest in manifests.values()
     )
+    is_postfix = any(
+        manifest.get("schema") == postfix.POSTFIX_SCHEMA_VERSION
+        for manifest in manifests.values()
+    )
 
     rows: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -453,7 +458,25 @@ def main(argv: list[str] | None = None) -> int:
             return
         row["download"] = info
         try:
-            if is_amended:
+            if is_postfix:
+                metadata = row.get("metadata") or {}
+                metrics = postfix.extract_postfix_hdf5_metrics(
+                    h5_path,
+                    evaluation_horizon_h=float(metadata.get("evaluation_horizon_h") or amended.EVALUATION_HORIZON_H),
+                    simulation_horizon_h=float(metadata.get("simulation_horizon_h") or amended.SIMULATION_HORIZON_H),
+                    include_scan_windows=(row.get("stage") == "L1"),
+                )
+                tier = str(metadata.get("evaluation_tier", "fixed_seed"))
+                row["metrics"] = metrics
+                require_oxygen = bool(
+                    metadata.get("regime") != "anoxic" or metrics.get("oxygen_species_present")
+                )
+                row["gate"] = amended.evaluate_amended_layer1_arm(
+                    metrics,
+                    include_slope=(tier == "fixed_seed"),
+                    require_oxygen=require_oxygen,
+                )
+            elif is_amended:
                 metrics = amended.extract_amended_hdf5_metrics(h5_path)
                 tier = str((row.get("metadata") or {}).get("evaluation_tier", "fixed_seed"))
                 row["metrics"] = metrics
@@ -483,9 +506,20 @@ def main(argv: list[str] | None = None) -> int:
         if row.get("pass") is False:
             failures.append(f"{row['batch_id']}/{row['array_index']} {row['arm_id']}: {row.get('failures') or row.get('gate', {}).get('failure_reasons')}")
 
-    # Stage-gate evaluation via the committed harness evaluators.
+    # Stage-gate evaluation via the committed harness evaluators.  Status-only
+    # collections (including operational canaries and incomplete parent arrays)
+    # must not invent partial-campaign gate verdicts.
     stage_eval: dict[str, Any] = {}
-    if is_amended:
+    if args.status_only:
+        pass
+    elif is_postfix:
+        if any(r.get("stage") == "canary" for r in rows):
+            stage_eval["canary"] = postfix.evaluate_canary(rows)
+        elif any(r.get("stage") == "L2" for r in rows):
+            stage_eval = postfix.evaluate_confirmation_campaign(rows)["stages"]
+        else:
+            stage_eval = postfix.evaluate_scan_campaign(rows)["stages"]
+    elif is_amended:
         stage_eval = amended.evaluate_amended_campaign(rows)["stages"]
     else:
         l1_rows = [r for r in rows if r.get("stage") == "L1" and r.get("pass") is not None]
@@ -508,16 +542,31 @@ def main(argv: list[str] | None = None) -> int:
                 "pass": all(r.get("pass") is True for r in l4_rows),
             }
 
-    amended_overall = (
-        amended.evaluate_amended_campaign(rows)
-        if is_amended and not args.status_only
-        else None
-    )
-    if amended_overall is not None and not amended_overall["overall_pass"]:
-        failures.append("amended campaign stage/overall gate failure")
+    postfix_overall = None
+    amended_overall = None
+    if is_postfix and not args.status_only:
+        postfix_overall = (
+            {"overall_pass": postfix.evaluate_canary(rows)["pass"], "stages": {"canary": postfix.evaluate_canary(rows)}}
+            if any(r.get("stage") == "canary" for r in rows)
+            else (
+                postfix.evaluate_confirmation_campaign(rows)
+                if any(r.get("stage") == "L2" for r in rows)
+                else postfix.evaluate_scan_campaign(rows)
+            )
+        )
+        if not postfix_overall["overall_pass"]:
+            failures.append("post-fix campaign stage/overall gate failure")
+    elif is_amended and not args.status_only:
+        amended_overall = amended.evaluate_amended_campaign(rows)
+        if not amended_overall["overall_pass"]:
+            failures.append("amended campaign stage/overall gate failure")
 
     ledger = {
-        "schema": amended.AMENDED_COLLECTION_SCHEMA_VERSION if is_amended else "wave_f2_successor_collection_v1",
+        "schema": (
+            postfix.POSTFIX_COLLECTION_SCHEMA_VERSION
+            if is_postfix
+            else amended.AMENDED_COLLECTION_SCHEMA_VERSION if is_amended else "wave_f2_successor_collection_v1"
+        ),
         "launch_record": str(args.record),
         "execution_sha": launch.get("execution_sha"),
         "candidate_image": launch.get("candidate_image"),
@@ -527,7 +576,10 @@ def main(argv: list[str] | None = None) -> int:
         "passing_rows": sum(1 for r in rows if r.get("pass") is True),
         "failed_rows": sum(1 for r in rows if r.get("pass") is False),
         "stage_evaluation": stage_eval,
-        "overall_pass": amended_overall["overall_pass"] if amended_overall is not None else None,
+        "overall_pass": (
+            postfix_overall["overall_pass"] if postfix_overall is not None
+            else amended_overall["overall_pass"] if amended_overall is not None else None
+        ),
         "failures": failures,
         "array_jobs": [
             {k: v for k, v in aj.items() if k in ("batch_id", "env_class", "parent_job_id", "status_counts", "array_size")}

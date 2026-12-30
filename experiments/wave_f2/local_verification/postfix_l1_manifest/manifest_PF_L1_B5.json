@@ -1,0 +1,3942 @@
+{
+  "schema": "wave_f2_postfix_motility_verification_v1",
+  "generated_utc": "2026-12-29T22:05:05Z",
+  "batch_id": "PF_L1_B5",
+  "arm_count": 144,
+  "aws_batch_ceiling_per_submission": 150,
+  "postfix_spec": {
+    "stage": "L1_plateau_dynamics_recheck",
+    "coefficient_grid": {
+      "c_site": [
+        10000000000000.0,
+        13500000000000.0,
+        17000000000000.0
+      ],
+      "theta_arrest": [
+        0.03,
+        0.045,
+        0.06
+      ]
+    },
+    "matched_seeds": [
+      20262001,
+      20262201,
+      20262202,
+      20262203,
+      20262204,
+      20262205,
+      20262206,
+      20262207,
+      20262208,
+      20262209
+    ],
+    "simulation_horizon_h": 96.0,
+    "evaluation_horizon_h": 92.0,
+    "terminal_window_h": 6.0,
+    "horizon_candidates_h": [
+      24.0,
+      48.0,
+      72.0,
+      92.0
+    ],
+    "pair_gate": "80/80 hard-passing arms per pair, ensemble stationarity in all 8 cells, and positive paired lower-CI95 INV-A2 margins in all 4 contexts",
+    "plateau_gate": ">=3 passing pairs and >=1 orthogonally edge-adjacent passing neighbor around the selected pair",
+    "horizon_rule": "shortest candidate horizon whose ensemble stationarity passes all 8 selected-pair cells and remains passing at every later candidate horizon"
+  },
+  "compute_profile": {
+    "architecture": "cpu_spot",
+    "vcpus_per_arm": 2,
+    "memory_mib_per_arm": 3500,
+    "timeout_s": 3600
+  },
+  "arms": [
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262206.json",
+      "config_sha256": "4206a45cc79c6ae2b1be0cbd2393b269bd61771a762e322bdc8a3edd56e49a7e",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262207.json",
+      "config_sha256": "604c0a44395aee5b550e332347ddc2b90eb8e14853467aed82d0d2de7a14c192",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262208.json",
+      "config_sha256": "987ccf1dad26d6801a2ff3f16296706315c4411db7528ef3da5fe8290f14949a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262209.json",
+      "config_sha256": "85ba519eed1c355fa3c968ca07ba5c953155acad794019a7e2a552e3968cbb32",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "config_sha256": "f76f588995e1fbf4d0fada731bee5fe0208fe92307383f252a5bd20071d2b1f4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262201.json",
+      "config_sha256": "e20f6e6a4be2b54779f5af72821ab96f331989b8c1f78ef6fcc06b9d60ec7e8f",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262202.json",
+      "config_sha256": "097e06ac0cb1e5d2c3a2c2763d70ec98a68ff41ff48f8b141f19b7a3663160fb",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262203.json",
+      "config_sha256": "99de9d425c46bab643ff051dd3b6b9fa6c7a61407ffb618d8ad891c4adf016c2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262204.json",
+      "config_sha256": "45582e1a6c39780ae034f3f7bb1f897d7af503e58880d8a3ff3f427888a5de84",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262205.json",
+      "config_sha256": "42cbea20a1a0c49a2202cd1c76f877c8201f95b79a02ec7ab2c58eb49e1d6a92",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262206.json",
+      "config_sha256": "346d8c1d11053262216692061f642dafaef9e17e4eeebc2fbc04c665f022c0f4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262207.json",
+      "config_sha256": "7476ab1545cb5bd945a92e0d606012f9bfb23caeac067fdd300c97a45cee5d5c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262208.json",
+      "config_sha256": "2940c151bc912c05a5df02e56108160e16ff5d47a7c4b030b0e3a47bc1e9c087",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262209.json",
+      "config_sha256": "a93e26a4ca26d22983666cdec1ece153fc17b263d5a26866be783e9534c3ffaa",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "config_sha256": "170225d17cc38a9c319df40a088f9c7e989dae45bf5d8cbf608c9494dd7b0541",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "97fbbc73ed952f3755c0134b86a3176d03b681e2085087854607539ad9f22dad",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "8dc7f085e01640afdb4548f2359033e5bfcd6bed421dee58e8a02568aa858cf9",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "f3a614d64bead417b879a6b16712ac91631f80540547d6aeef7054ba3b36b83b",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "4c427184f59b8f4cee6d0123ad95e45d56b8800edbe081d036442dfb942c3284",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "038f00ba6c495e813d84b3297576b21903b59fb1973c3c54468f1032239c63c7",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "a8c7965105644df6969ae7d3a83ba5aa3e2c11b8b1d9a96db1983fb8ef3a6d4a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "d02c336e9cddec747650a8980db881288a3ea30ebfc9d23b8b73ce9241aeab66",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "9a1f9c65988a36cfc44240b945b91af05f085663a6171b81406cbf3a0e62f221",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "416c6a6a2edb89ae3736d76c96fe5ba0ba144aac04c13ef78e2887f43393fe98",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262001.json",
+      "config_sha256": "586c662dad5b1d8c478e60fad669338e10a3eaf6936cd42ecf6dc9fd252ac864",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262201.json",
+      "config_sha256": "c030ff3c0e58494e10b33506529626fd40c6879a2207d49470233dcfc3b2f80c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262202.json",
+      "config_sha256": "869efce470892a363b44b6eb1c6192023506a399ceceb15ea608b4210297cff6",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262203.json",
+      "config_sha256": "f5c40ff031eef05cd8d2125116984e13b9dba6f621e61628946e10a011341984",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262204.json",
+      "config_sha256": "db56e943d032875cfc7613b2616b40161a477a8b7c1b283763b9e58971af46dc",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262205.json",
+      "config_sha256": "2c3c980f4df1bd97f8e78b04ba5f9f55644a6196b56a6e68d4125d08b386759c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262206.json",
+      "config_sha256": "7668d60d4750745b15b3c37c471aaac5c9327e1c8ff5efeca178126c8375d844",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262207.json",
+      "config_sha256": "3e41355f6b071701f6026ce90b9460f6bae47faec1ff26df73fd2674e2d14b74",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262208.json",
+      "config_sha256": "25a691f9ebb13d052c59e7908410d25cbb6e631847caa50dc80c7e1ea0ec5c53",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s0p25_seed20262209.json",
+      "config_sha256": "7d99bdcff014e716ebf2b221feedceefe454f95d316e8767964e6c6a0464444f",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262001.json",
+      "config_sha256": "aea753d5f985351c04158924506a96224f5fb692706aac84b5b6247165e4bb89",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262201.json",
+      "config_sha256": "3ec8f12c2cf2b77adf5c2472e757dfdf05be52d684c364973d8ab3a820071b75",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262202.json",
+      "config_sha256": "21ed992c05d22b7a68629283d2da710e6b32bf38d4ab56770037f0c73a9c6de1",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262203.json",
+      "config_sha256": "4a9b8a0400f18980da3c6ee29b689e8f1c89995f7835503ecc018aae909bd300",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262204.json",
+      "config_sha256": "98b32171011b94c4d0b258197373adb4d7574a3754f2bd35b5e69bb1c2666658",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262205.json",
+      "config_sha256": "505e908006be6c5c321a95324db81b0b2996499c5c4ec2cd6ce52ec7d368ded7",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262206.json",
+      "config_sha256": "cfc3f76368f8a579bbbc0ac378ba5c2f39fedf54235aace9025f92f73d4068a1",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262207.json",
+      "config_sha256": "4a84673d1a65a9efd8cd12a8a81e50f1633d20461fa2174e19073d77da3ea8e1",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262208.json",
+      "config_sha256": "341f032383332be5f53b27ed9e526e174a06646147bf7400666824148adb8ad7",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262209.json",
+      "config_sha256": "bf55d4dbe478d9cc8e74156a4ab6c2edda48f9729d60d7cb82657b82d17c0c9e",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "config_sha256": "3c2df321bc4ccfd51b3b031f053b9e3ff1b7e43f3e4b6916329f1813e395c9ec",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262201.json",
+      "config_sha256": "cf69a59d6c0b4e50f7c097359e02020df55b3ca0a407ae77f002c2929bf8d2a9",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262202.json",
+      "config_sha256": "fffaf9d628e1d494fd0a05d7a8c80f24b0072cc6e2ee00103101b29967f350d2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262203.json",
+      "config_sha256": "61ef2080b40af15eac956657e8cb1f0e48ff2ab700690729144c4768345f6764",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262204.json",
+      "config_sha256": "68440636f07faec8e9775c59f7a3088423a93a978113c5f1cbb0fc7817906f02",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262205.json",
+      "config_sha256": "7ad7a349566c43b25039d83f4a4e17e9e1afface3a28f4c25e817f26d262f566",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262206.json",
+      "config_sha256": "14db9997c1772c18da0a2f6535475dac1174acccced629d3bfb6b0ccaf77d52c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262207.json",
+      "config_sha256": "37187a994c487ba0d8e21bdf482430cbd03f693f0a5fddc0b9261923995297bd",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262208.json",
+      "config_sha256": "98e3b7da3500448e9f86397422f0423bfb487cc5d3be45f6de503655fbd88622",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262209.json",
+      "config_sha256": "49e63a0473615f3131e964272db3b75b9fc2dc6176e2c1d338eb523b99094efa",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "config_sha256": "301f7d6003ce1ded1fe1185bff0a00d3a89214eb9eaada7dcd3fde01d084a440",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "216b94a621d455944f2faf1b2a8c977daa65902d13a5192a3b1aae1a1496eaff",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "1dc36f0f21512bf28f2d838b3dcefa58f70dcee129904a5b2e63732e2763ffd1",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "f1ed5fdae56e09a5e334c02a3a6224899c948f592c0ae065a06aada24951b334",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "afe53320e8bf25b196d0cdd661feed605891ffee804dca00d211424cc34713fd",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "4c108c30a772a99cf3d5ea171a8a9bee211b781c86ba82935b5f57aac6cd9a71",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "c061563d79f4496987e4471de726cbb5eadfb605dee650cd17ad7fed857afcc0",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "10076ef493b5da69eebcfc537ea679bd7313dcaaedabe042967a66f68bf465d2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "72ec4487f2c606b3c0ad335a31cd0db13569fe2708626be17da404260333874f",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p045_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "7b4b2586b16ecd2cd3734ec36c87d51df75e30413c37a2071a69cad360e213ee",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.045,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262001.json",
+      "config_sha256": "55cbed0db687a518ef2758b2cfd147b290f0c801d569024ddfed4944cee7d789",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262201.json",
+      "config_sha256": "49de0e62d1e737f90da4e5827cdaaaaae37356c5dc0f599478d73bfc077c5e47",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262202.json",
+      "config_sha256": "b1f1884c70a573b0b920783b79a21a84ad65ac61795c37f7c8a4c25c9e799046",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262203.json",
+      "config_sha256": "a8516c19dece95e9d4b4fed5c2c8340b7d6eb9f3952e0caf8bc0e55837d16b7e",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262204.json",
+      "config_sha256": "8c15f6168cdec9ae88a706e2fa716c754937544c050d8b08d0e541f8febe7641",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262205.json",
+      "config_sha256": "b1378517cf4ac3f6f58afd6f8ab3678201a501dacca5d66d4c34ba06fe1845b6",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262206.json",
+      "config_sha256": "871865005f349ba40679c44b879b8d55750263f8ae83f7331396c6998bbfe7d6",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262207.json",
+      "config_sha256": "fd8b539886f93acf599784a23931e7df9204e31b1757732ce8924a839765d92a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262208.json",
+      "config_sha256": "36922b17e5179d057ceba9370fffc1e533ae6d5ffc038b70ef46afa5158ada4f",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s0p25_seed20262209.json",
+      "config_sha256": "e815db3101d2b8bd40f2980c52897f9ab6b27569df4f41ed809253ed54cc5779",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262001.json",
+      "config_sha256": "6f3f3972e106f473a2bb1c024a2d13ef5bf4e8af575e486b05000daa1b31647a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262201.json",
+      "config_sha256": "8516dbec3e91d11bff6d772f0164b98bf474afe5c36272d6c588f3090b03d48b",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262202.json",
+      "config_sha256": "f2b16a45572110a47d03ffffbcfcf45c7254ec43516c9290130934407e7cd11c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262203.json",
+      "config_sha256": "19c378e08940a0020f1499db1f82bb9ad4857fc081f0c4cdd76049975ebf9aa2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262204.json",
+      "config_sha256": "0f55b38701a88a1b34fca20c65084b70b055c068c90bc8fbffd7521c1bb8c767",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262205.json",
+      "config_sha256": "9c29f30838d07b3d1f98dad0dbb6fb41bdfdab51a8c011e6eab9bf2ae001ee2c",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262206.json",
+      "config_sha256": "6604f0740bc6e2f86e9e6d4f6530e8fa7f3f93c8817e9516f9dd08bef3fed74d",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262207.json",
+      "config_sha256": "064d1b052db01e4e3f1e662ceb0b445f24008972b56edfc8476800645a7c7d04",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262208.json",
+      "config_sha256": "1708f672158b291cdd908029a7dabf1fef66130c8cf34e3edddf82f7e3bbe9ed",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262209.json",
+      "config_sha256": "bfa1e6a36f9a60e19fcaf389074a25dbc428c11a497788af2994a4debdfd1a27",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "config_sha256": "34c733f33e7e905eb415f61495575d4b2bde61a195a31adb5abcc8243a8f4cba",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262201.json",
+      "config_sha256": "323a0de7d7bdf3b9f84d8cf68ee278d926064685204d04e38640351e966dffff",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262202.json",
+      "config_sha256": "06d9fdf1e7fbe3fcef7df4d0bbcac46b21d5eaca8008f54759a5959312d63b84",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262203.json",
+      "config_sha256": "d7624e0b67d1961f674768b8c104ec07df65cd3203c19b3664b9cb8666e757f3",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262204.json",
+      "config_sha256": "50577cf1c21a16945bd6d286bacb03d01b0c914134ee40f5d69427a259468b28",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262205.json",
+      "config_sha256": "52aacc92791b6673ed0f3e8ec4aec57c97e1bd7f8599b088b3bc51b26d62f8fb",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262206.json",
+      "config_sha256": "74f20b1a77a38b583ac9f80051232641da893925c4756960703881045e978e6a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262207.json",
+      "config_sha256": "eaff2bba0165f9a68d46c1ce8fc09b82e251f4d3363cd78b8e0b4ccd5e004efe",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262208.json",
+      "config_sha256": "e8ef44b8ba9e36b2c702c7c7e210142e046e127cb785ab666f2ec4843bed4f54",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262209.json",
+      "config_sha256": "bdd901fb85b9df11a928103a42b5de116082ecf91641d0073ec8bf08757b68d3",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "config_sha256": "86967b4d3d3b244f1eb825c45b1949c3df7147944d7a202f96e66a2bd327e3c2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "e18ce863b96c17776c087b074e9e752a3e9d39b9dffa1040452e33a9038dd512",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "4e548eccf3790f9d89aa4c03249c6b2dca7fe6cdd93d85f4c0a2abe2a52230cf",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "51243fe4bcbf7cedd6a059068458d55c4d1fc93f99eea50125e253b5740da428",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "3f3f34cd8e30ac140244a85a1b44c307633df7c7310d25b43a67ce6a16334e76",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "2095608d405763a3897b4884437dc9ca27c1896b3db427d88c25328e840f0a54",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "aa09f247f665e8ee901872360666c0d2b9432e6b7afad966f115fca913ed2e13",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "92036322c6af67b6a1a1632e4dea98676dad2814cb6985850c39237f939e82ab",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "4ea8a6c7a4e46b2742174e701d1e75b9b0fdb19ecc13511d12100369b88fa69a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "36844775c4bb03cf3adf0d4a9f64357c61df9ad08b7deed937f5e46d03210c73",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "Crypt",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262001.json",
+      "config_sha256": "c9f7904a11f29fa6d2e4a891e451d6f6bc8d7ba3b252029581abe736aa561ce0",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262201.json",
+      "config_sha256": "cc7796a224373f16a27298a73ccb16557b2b19c323a72a8d1d06e85d2ff614a5",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262202.json",
+      "config_sha256": "d499aa91240039a7a669a7c36c1b853fcba7e9bc119110d5cf1859aa813284fb",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262203.json",
+      "config_sha256": "3ab28444d34d2c8edd019e403a195f6cc1caa2531c23829659cc834bc3deff8a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262204.json",
+      "config_sha256": "e9721c2941902f20c1712c90146af703ef0ef453fa098e2ce77e9c38303b76b1",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262205.json",
+      "config_sha256": "048f4b04e0ebe19cde326ad54a8d0f10b169291e7d07820210aea6bc12fa4998",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262206.json",
+      "config_sha256": "5b1c9c53ffdb57400bb9332a40360fd97466e466135abb891791e804bf4715c8",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262207.json",
+      "config_sha256": "047e50e042b1a440a8cb451daa3a9bf3bc512e40e3b127bc9112862fdbbe0a84",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262208.json",
+      "config_sha256": "eb186cde0d4fda2f750c508015a831eac28337b04b7b89ca7c18839fe07088b4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s0p25_seed20262209.json",
+      "config_sha256": "57eb04bac672e888b2227d1a7464cc1804b2bd726e5d17c450a4fc154c508118",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262001.json",
+      "config_sha256": "291bf1fe24f1c722ac996b8fec4860a8c326db73a0efd1e28e9761ab9671fbd4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262201.json",
+      "config_sha256": "f1d3e98a70c540f242aa046f918909cf4adbc757e399b6a2b7e3d99051f81994",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262202.json",
+      "config_sha256": "c59a985eb5e763755d5c2b384135e89f095d935cda7fe33a983b642d4cd7c2cd",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262203.json",
+      "config_sha256": "ea48d74d8adc7f3f00c514ea15e86b1771f4c554a552a0a7fd5fa191bfd1dcd6",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262204.json",
+      "config_sha256": "0dda46989aff3398b4db4b2c9f3859793cf090e504f253a7b90399c8c31d8346",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262205.json",
+      "config_sha256": "9d1eab8d757ddb01610425bf923ab05054e5b7291df787bc192fe0980743a184",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262206.json",
+      "config_sha256": "af31681a8f70889c3386e549cb5fbfb7962fc4d9569cdf7683ec4bb2c62219c9",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262207.json",
+      "config_sha256": "fd2a72aa603e9ea05dd90f431f6633a3ee8523ca742c2783ffee23042f92ba15",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262208.json",
+      "config_sha256": "2944e8bcf146567f48bc8e682a4ea0ea7b1d97defef292865f1e9049355b70bb",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262209.json",
+      "config_sha256": "2d4f8cdd07d905f9c9204e7b554549b5b6df36e359b8f5097fbde36feb2ff584",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "anoxic",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": true,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001.json",
+      "config_sha256": "1056112f3d314d723a9d6d7729e5541e62e4e26150e340b6432f0448a87d8b65",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262201.json",
+      "config_sha256": "7d66e2f75534873e4ffb3d66d36701b991a74998cdc0330eabe169c579be2ab2",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262202.json",
+      "config_sha256": "86ab45f8d1b2a3f8bc01a04b31ac928a96eac382937fa0e3b8399b297a1dbb1d",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262203.json",
+      "config_sha256": "a43105ea72a78d3ec71c61edb4b1cebb70828e00b63a398f182f5c5a16ff8ff4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262204.json",
+      "config_sha256": "c3b2fe351cc8adedb9e1b36369d21157155901da9eb0d6bfba821597aa1c2f0b",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262205.json",
+      "config_sha256": "d0fec6d0a2843b06c1e68c95af8e39331b1abe103f89e4606bdd403011d4f14a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262206.json",
+      "config_sha256": "4e0b1c084df41ae591865fe29f8f31e484cbde28755fd2499a3c62ee29502e34",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262207.json",
+      "config_sha256": "983b6cb725cc07433d6e84a930b6f02cf0bd678d7883b607dd285acf05f62ea4",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262208.json",
+      "config_sha256": "d3fd1220da2b79d223ab11af6a75d6172c53d62eadcd496b7f09182676a51db9",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262209.json",
+      "config_sha256": "e1b7d6280d1b694cfc8857a37f139894b8303070d1420b832026b0f392d16c34",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 0.25,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001.json",
+      "config_sha256": "cdf46acf7ae90ee6d0653eaaeb3e1716a9f6270f7f46c1e97604558972fe8791",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262001,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262201.json",
+      "config_sha256": "acd4ec4247c28024f1f94721a3eef271457d61a12ad6c687f0bb6674bdb7373f",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262201,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262202.json",
+      "config_sha256": "5b4a8b27f1c48887c1b30d05bae2a0295b737aa92b2152d6019eb4f0449f40ce",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262202,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262203.json",
+      "config_sha256": "11762cdec51b8323e158c069e6c00ef10caee661b98efecce938fd12d6c4e9af",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262203,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262204.json",
+      "config_sha256": "dc0d52f715fcda9478fbe5e0e3c08f377b239a24a6d674561e175ed7fb95b28e",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262204,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262205.json",
+      "config_sha256": "beb1358420b0ece76c95e8e8e346224a0975adcf34c93b453fd15f9b2c82597b",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262205,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262206.json",
+      "config_sha256": "f8f5bd666b306f08acd97ff063d8b5edc249017627b1fdbb5ac32949e72ed256",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262206,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262207.json",
+      "config_sha256": "cea42ae723da15383bf82977060a1299e7b7c3d63b22b0da7a8ccd017d196379",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262207,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262208.json",
+      "config_sha256": "a5090cd6cf861381c69051cdfacb136df0042566ce9ad5c5304003821d60cb38",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262208,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    },
+    {
+      "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209",
+      "stage": "L1",
+      "batch_id": "PF_L1_B5",
+      "kind": "layer1",
+      "relative_config_path": "configs/pf_l1_b5/PF_L1_cs1p70e13_th0p060_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262209.json",
+      "config_sha256": "c78f1f1fe3e8af5dd2257539d5c39626b16ae71777795219ec4058a12a1f8f1a",
+      "metadata": {
+        "subset": "postfix_l1_plateau_horizon_scan",
+        "evaluation_tier": "replicate_ensemble",
+        "c_site": 17000000000000.0,
+        "theta_arrest": 0.06,
+        "stratum": "ExposedDistal",
+        "regime": "tissue_robin_healthy_dtn",
+        "supply_mult": 4.0,
+        "seed": 20262209,
+        "carbon_z_diagnostic": false,
+        "simulation_horizon_h": 96.0,
+        "evaluation_horizon_h": 92.0,
+        "horizon_candidates_h": [
+          24.0,
+          48.0,
+          72.0,
+          92.0
+        ]
+      }
+    }
+  ]
+}
