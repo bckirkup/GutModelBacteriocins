@@ -84,6 +84,9 @@ def _scan_row(pair: tuple[float, float], stratum: str, regime: str, supply: floa
     return {
         "stage": "L1",
         "pass": True,
+        "output_present": True,
+        "job_status": "SUCCEEDED",
+        "gate": {"pass": True},
         "metadata": {
             "c_site": pair[0],
             "theta_arrest": pair[1],
@@ -152,6 +155,28 @@ def test_postfix_l1_scan_fails_closed_when_a_pair_is_missing() -> None:
     verdict = postfix.evaluate_scan_campaign(rows)
     assert verdict["stages"]["L1"]["scan_complete"] is False
     assert verdict["stages"]["L1"]["passing_pair_count"] == 3
+    assert verdict["stages"]["L1"]["pass"] is False
+    assert verdict["overall_pass"] is False
+
+
+def test_postfix_l1_scan_fails_closed_when_an_output_is_missing() -> None:
+    rows: list[dict[str, Any]] = []
+    pairs = [(c, t) for c in succ.DEFAULT_C_SITE_GRID for t in succ.DEFAULT_THETA_ARREST_GRID]
+    for pair_index, pair in enumerate(pairs):
+        passing = pair_index < 4
+        for stratum in succ.L1_STRATA:
+            for regime in succ.L1_REGIMES:
+                for supply in succ.L1_SUPPLIES:
+                    for seed in postfix.L1_SEEDS:
+                        slope = 0.01 if passing else 0.20
+                        crypt_k = 100.0 if stratum == "Crypt" else 150.0
+                        rows.append(_scan_row(pair, stratum, regime, supply, seed, slope, crypt_k))
+    rows[-1]["output_present"] = False
+    rows[-1]["pass"] = False
+    rows[-1]["gate"] = {"pass": False}
+    verdict = postfix.evaluate_scan_campaign(rows)
+    assert verdict["stages"]["L1"]["scan_complete"] is False
+    assert verdict["stages"]["L1"]["passing_pair_count"] == 4
     assert verdict["stages"]["L1"]["pass"] is False
     assert verdict["overall_pass"] is False
 

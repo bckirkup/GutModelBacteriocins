@@ -601,6 +601,17 @@ def _paired_margin_report(
     }
 
 
+def _measurement_complete(row: dict[str, Any]) -> bool:
+    gate = row.get("gate")
+    return bool(
+        row.get("output_present") is True
+        and row.get("job_status") == "SUCCEEDED"
+        and isinstance(row.get("metrics"), dict)
+        and isinstance(gate, dict)
+        and gate.get("pass") is not None
+    )
+
+
 def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
     l1_rows = [r for r in rows if r.get("stage") == "L1"]
     pair_rows: dict[tuple[float, float], list[dict[str, Any]]] = {}
@@ -680,6 +691,7 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
     scan_complete = bool(
         measured_pairs == expected_pairs
         and all(int(p["n_rows"]) == 720 // 9 for p in pair_reports)
+        and all(_measurement_complete(row) for row in l1_rows)
     )
     eligible = [coord for coord in passing_coords if adj_count(coord) >= 1]
     plateau_pass = scan_complete and len(passing_coords) >= 3 and bool(eligible)
