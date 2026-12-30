@@ -1,0 +1,3554 @@
+{
+  "generated_utc": "2026-12-30T01:20:35Z",
+  "pairs": {
+    "1.35e+13|0.030": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.03681592039800995,
+            "carbon_mean_mol_m3": 0.0075479940598435925,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020798343798502845,
+            "carbon_z_mid_mol_m3": 0.005857594011754025,
+            "grid_step": "step_005760",
+            "n_in_crypt": 905,
+            "population": 1005,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.03769633507853403,
+            "carbon_mean_mol_m3": 0.007545282641749792,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002075789646911246,
+            "carbon_z_mid_mol_m3": 0.005854170000297725,
+            "grid_step": "step_005760",
+            "n_in_crypt": 851,
+            "population": 955,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.03730569948186528,
+            "carbon_mean_mol_m3": 0.007543732519726846,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020729508123395342,
+            "carbon_z_mid_mol_m3": 0.005852925360742227,
+            "grid_step": "step_005760",
+            "n_in_crypt": 858,
+            "population": 965,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.03952991452991453,
+            "carbon_mean_mol_m3": 0.007544197202994296,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020749417784774052,
+            "carbon_z_mid_mol_m3": 0.005852858759706686,
+            "grid_step": "step_005760",
+            "n_in_crypt": 810,
+            "population": 936,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.03891891891891892,
+            "carbon_mean_mol_m3": 0.007545155900802674,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020762038512007917,
+            "carbon_z_mid_mol_m3": 0.005854036107822881,
+            "grid_step": "step_005760",
+            "n_in_crypt": 819,
+            "population": 925,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.03665987780040733,
+            "carbon_mean_mol_m3": 0.007545448172148141,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002075868031600582,
+            "carbon_z_mid_mol_m3": 0.005854691679190052,
+            "grid_step": "step_005760",
+            "n_in_crypt": 861,
+            "population": 982,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.038461538461538464,
+            "carbon_mean_mol_m3": 0.007545397225312364,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020768586884505158,
+            "carbon_z_mid_mol_m3": 0.005854472606669272,
+            "grid_step": "step_005760",
+            "n_in_crypt": 848,
+            "population": 962,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.037487335359675786,
+            "carbon_mean_mol_m3": 0.0075441532646056755,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002074264413882626,
+            "carbon_z_mid_mol_m3": 0.0058530943194030636,
+            "grid_step": "step_005760",
+            "n_in_crypt": 860,
+            "population": 987,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.038461538461538464,
+            "carbon_mean_mol_m3": 0.007546858637728295,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020781076138467443,
+            "carbon_z_mid_mol_m3": 0.005856134501255546,
+            "grid_step": "step_005760",
+            "n_in_crypt": 819,
+            "population": 936,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.04088397790055249,
+            "carbon_mean_mol_m3": 0.007544889014674307,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002074430239560742,
+            "carbon_z_mid_mol_m3": 0.005854281848872827,
+            "grid_step": "step_005760",
+            "n_in_crypt": 803,
+            "population": 905,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 37.0,
+            "mean": 36.5,
+            "min": 36.0,
+            "sd": 0.5270462766947299
+          },
+          "attached_fraction": {
+            "max": 0.04088397790055249,
+            "mean": 0.03822210563909552,
+            "min": 0.03665987780040733,
+            "sd": 0.0013110711470729207
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.0075479940598435925,
+            "mean": 0.007545310863958597,
+            "min": 0.007543732519726846,
+            "sd": 1.286496967754578e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.0020798343798502845,
+            "mean": 0.0020759249456120473,
+            "min": 0.0020729508123395342,
+            "sd": 1.995064014187529e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005857594011754025,
+            "mean": 0.005854425919571431,
+            "min": 0.005852858759706686,
+            "sd": 1.4812868804155139e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 905.0,
+            "mean": 843.4,
+            "min": 803.0,
+            "sd": 30.930747018316758
+          },
+          "population": {
+            "max": 1005.0,
+            "mean": 955.8,
+            "min": 905.0,
+            "sd": 30.763614872118
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 117.0,
+            "attached_fraction": 0.609375,
+            "carbon_mean_mol_m3": 0.019398374048936545,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0192000926285933,
+            "carbon_z_mid_mol_m3": 0.019276400564378682,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 192,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 120.0,
+            "attached_fraction": 0.6451612903225806,
+            "carbon_mean_mol_m3": 0.01939642642273486,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919723032933337,
+            "carbon_z_mid_mol_m3": 0.01927315970931302,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 186,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 111.99999999999999,
+            "attached_fraction": 0.5773195876288659,
+            "carbon_mean_mol_m3": 0.019392815417489894,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019193288020111457,
+            "carbon_z_mid_mol_m3": 0.019268801431001487,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 194,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.592964824120603,
+            "carbon_mean_mol_m3": 0.019396729518908258,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019196870022336814,
+            "carbon_z_mid_mol_m3": 0.01927315574206974,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 199,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 116.00000000000001,
+            "attached_fraction": 0.5771144278606966,
+            "carbon_mean_mol_m3": 0.019397868048623226,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919839271399339,
+            "carbon_z_mid_mol_m3": 0.019275559630534178,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 201,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 119.0,
+            "attached_fraction": 0.5721153846153846,
+            "carbon_mean_mol_m3": 0.019393330927883565,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0191920862977506,
+            "carbon_z_mid_mol_m3": 0.01926983207059016,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 208,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.592964824120603,
+            "carbon_mean_mol_m3": 0.019389730545841987,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01918688574372518,
+            "carbon_z_mid_mol_m3": 0.019264714856552408,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 199,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 119.99999999999999,
+            "attached_fraction": 0.5825242718446602,
+            "carbon_mean_mol_m3": 0.019393821694295967,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919275423749207,
+            "carbon_z_mid_mol_m3": 0.019271027033213595,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 206,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.5989847715736041,
+            "carbon_mean_mol_m3": 0.019393679464434672,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019192261595461405,
+            "carbon_z_mid_mol_m3": 0.019271024054595787,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 197,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 115.99999999999999,
+            "attached_fraction": 0.58,
+            "carbon_mean_mol_m3": 0.019398889358648398,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019200650537748484,
+            "carbon_z_mid_mol_m3": 0.01927612044405325,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 200,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 120.0,
+            "mean": 117.4,
+            "min": 111.99999999999999,
+            "sd": 2.366431913239848
+          },
+          "attached_fraction": {
+            "max": 0.6451612903225806,
+            "mean": 0.5928524382086997,
+            "min": 0.5721153846153846,
+            "sd": 0.021699149569195747
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019398889358648398,
+            "mean": 0.019395166544779734,
+            "min": 0.019389730545841987,
+            "sd": 2.9428469543661845e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019200650537748484,
+            "mean": 0.019195051212654607,
+            "min": 0.01918688574372518,
+            "sd": 4.315644353618537e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.019276400564378682,
+            "mean": 0.01927197955363023,
+            "min": 0.019264714856552408,
+            "sd": 3.675650976124911e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 208.0,
+            "mean": 198.2,
+            "min": 186.0,
+            "sd": 6.460134157533676
+          }
+        }
+      },
+      "c_site": 13500000000000.0,
+      "theta_arrest": 0.03
+    },
+    "1.35e+13|0.045": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.02700675168792198,
+            "carbon_mean_mol_m3": 0.007512080670301142,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020218220470962934,
+            "carbon_z_mid_mol_m3": 0.005818063890400854,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1227,
+            "population": 1333,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.023952095808383235,
+            "carbon_mean_mol_m3": 0.007508866890298048,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002018624997543203,
+            "carbon_z_mid_mol_m3": 0.005813414833645363,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1389,
+            "population": 1503,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.026148409893992933,
+            "carbon_mean_mol_m3": 0.007509867113885204,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020200779956307045,
+            "carbon_z_mid_mol_m3": 0.005814698422324735,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1294,
+            "population": 1415,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.027225901398086828,
+            "carbon_mean_mol_m3": 0.007514503039311254,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020266838650839242,
+            "carbon_z_mid_mol_m3": 0.005820370456707421,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1259,
+            "population": 1359,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.025837988826815643,
+            "carbon_mean_mol_m3": 0.007509281173252297,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020179501239805534,
+            "carbon_z_mid_mol_m3": 0.005814901237271928,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1324,
+            "population": 1432,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.025570145127850726,
+            "carbon_mean_mol_m3": 0.007510596192466735,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020217860659543833,
+            "carbon_z_mid_mol_m3": 0.005814993085957224,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1333,
+            "population": 1447,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.02458471760797342,
+            "carbon_mean_mol_m3": 0.007511288780219365,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.00202150921698703,
+            "carbon_z_mid_mol_m3": 0.00581672540490216,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1392,
+            "population": 1505,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.027066569129480616,
+            "carbon_mean_mol_m3": 0.0075123360931745806,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020247027427770753,
+            "carbon_z_mid_mol_m3": 0.005817403928936323,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1239,
+            "population": 1367,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.025405786873676783,
+            "carbon_mean_mol_m3": 0.0075090427849744444,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020178154196042173,
+            "carbon_z_mid_mol_m3": 0.0058141004681046575,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1308,
+            "population": 1417,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 34.0,
+            "attached_fraction": 0.022818791946308724,
+            "carbon_mean_mol_m3": 0.007506950085159885,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002015671495569019,
+            "carbon_z_mid_mol_m3": 0.005811497242867008,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1387,
+            "population": 1490,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 37.0,
+            "mean": 36.4,
+            "min": 34.0,
+            "sd": 0.9660917830792959
+          },
+          "attached_fraction": {
+            "max": 0.027225901398086828,
+            "mean": 0.025561715830049087,
+            "min": 0.022818791946308724,
+            "sd": 0.0014389881030393667
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007514503039311254,
+            "mean": 0.007510481282304296,
+            "min": 0.007506950085159885,
+            "sd": 2.1551103594967974e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.0020266838650839242,
+            "mean": 0.00202066439702264,
+            "min": 0.002015671495569019,
+            "sd": 3.346146707007053e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005820370456707421,
+            "mean": 0.005815616897111768,
+            "min": 0.005811497242867008,
+            "sd": 2.557591620753736e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1392.0,
+            "mean": 1315.2,
+            "min": 1227.0,
+            "sd": 61.58968167549568
+          },
+          "population": {
+            "max": 1505.0,
+            "mean": 1426.8,
+            "min": 1333.0,
+            "sd": 61.06244526893943
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 119.0,
+            "attached_fraction": 0.6040609137055838,
+            "carbon_mean_mol_m3": 0.019386974609752385,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019185748476006088,
+            "carbon_z_mid_mol_m3": 0.01926198296897793,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 197,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 116.99999999999999,
+            "attached_fraction": 0.5763546798029556,
+            "carbon_mean_mol_m3": 0.019392465080764,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019191922542333685,
+            "carbon_z_mid_mol_m3": 0.019267557426282705,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 203,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.6344086021505376,
+            "carbon_mean_mol_m3": 0.01939907509692048,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019200553759771696,
+            "carbon_z_mid_mol_m3": 0.019276945175196732,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 186,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 116.0,
+            "attached_fraction": 0.6203208556149733,
+            "carbon_mean_mol_m3": 0.01939404354623465,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019193674547310864,
+            "carbon_z_mid_mol_m3": 0.01927003222417121,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 187,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.5728155339805825,
+            "carbon_mean_mol_m3": 0.019383859207821215,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019179527182699198,
+            "carbon_z_mid_mol_m3": 0.019257765424966496,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 206,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 117.99999999999999,
+            "attached_fraction": 0.5645933014354066,
+            "carbon_mean_mol_m3": 0.01939222693283049,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919007038423218,
+            "carbon_z_mid_mol_m3": 0.019269796082273614,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 209,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 119.0,
+            "attached_fraction": 0.5920398009950248,
+            "carbon_mean_mol_m3": 0.019393791944765933,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019193405847708567,
+            "carbon_z_mid_mol_m3": 0.019270680259222253,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 201,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 117.0,
+            "attached_fraction": 0.6030927835051546,
+            "carbon_mean_mol_m3": 0.01939450379541911,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019192607613912258,
+            "carbon_z_mid_mol_m3": 0.019272442100156745,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 194,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 118.99999999999999,
+            "attached_fraction": 0.6502732240437158,
+            "carbon_mean_mol_m3": 0.01940660254747658,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019210437467570972,
+            "carbon_z_mid_mol_m3": 0.019285540957170347,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 183,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 120.0,
+            "attached_fraction": 0.6486486486486487,
+            "carbon_mean_mol_m3": 0.019402576444034987,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019204406763788488,
+            "carbon_z_mid_mol_m3": 0.01928185459148618,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 185,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 120.0,
+            "mean": 118.1,
+            "min": 116.0,
+            "sd": 1.1972189997378653
+          },
+          "attached_fraction": {
+            "max": 0.6502732240437158,
+            "mean": 0.6066608343882584,
+            "min": 0.5645933014354066,
+            "sd": 0.031070639516803205
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.01940660254747658,
+            "mean": 0.019394611920601983,
+            "min": 0.019383859207821215,
+            "sd": 6.769065643533527e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019210437467570972,
+            "mean": 0.019194235458533403,
+            "min": 0.019179527182699198,
+            "sd": 8.94796008614917e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.019285540957170347,
+            "mean": 0.019271459720990418,
+            "min": 0.019257765424966496,
+            "sd": 8.402204072837171e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 209.0,
+            "mean": 195.1,
+            "min": 183.0,
+            "sd": 9.492101980067428
+          }
+        }
+      },
+      "c_site": 13500000000000.0,
+      "theta_arrest": 0.045
+    },
+    "1.35e+13|0.060": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.01934134866701516,
+            "carbon_mean_mol_m3": 0.007473141280198176,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001962986517168718,
+            "carbon_z_mid_mol_m3": 0.005772922371961095,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1798,
+            "population": 1913,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.02023608768971332,
+            "carbon_mean_mol_m3": 0.007479320693333436,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001972890445657496,
+            "carbon_z_mid_mol_m3": 0.005780619382736872,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1656,
+            "population": 1779,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.019260801665799063,
+            "carbon_mean_mol_m3": 0.007474851756459346,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019645977113615792,
+            "carbon_z_mid_mol_m3": 0.005775872450859039,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1808,
+            "population": 1921,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.01950162513542795,
+            "carbon_mean_mol_m3": 0.007479111100030873,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001970570765513128,
+            "carbon_z_mid_mol_m3": 0.0057807934934846214,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1726,
+            "population": 1846,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.020251778872468526,
+            "carbon_mean_mol_m3": 0.007477055723825149,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019685940417703785,
+            "carbon_z_mid_mol_m3": 0.0057778585184324865,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1711,
+            "population": 1827,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.01942257217847769,
+            "carbon_mean_mol_m3": 0.007475759626395575,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001966268988114971,
+            "carbon_z_mid_mol_m3": 0.005776980855283717,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1777,
+            "population": 1905,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.019881783987103708,
+            "carbon_mean_mol_m3": 0.007478518905157201,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019707002294966987,
+            "carbon_z_mid_mol_m3": 0.0057797910687943915,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1756,
+            "population": 1861,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.019933554817275746,
+            "carbon_mean_mol_m3": 0.007475887420391812,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019676319223108757,
+            "carbon_z_mid_mol_m3": 0.005776471043229797,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1674,
+            "population": 1806,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 37.0,
+            "attached_fraction": 0.02024070021881838,
+            "carbon_mean_mol_m3": 0.007478233425701721,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019703253092580074,
+            "carbon_z_mid_mol_m3": 0.005779210460088342,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1709,
+            "population": 1828,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 36.0,
+            "attached_fraction": 0.01867219917012448,
+            "carbon_mean_mol_m3": 0.007477698550716432,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019686084001148425,
+            "carbon_z_mid_mol_m3": 0.005779232048572256,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1813,
+            "population": 1928,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 37.0,
+            "mean": 36.6,
+            "min": 36.0,
+            "sd": 0.5163977794943222
+          },
+          "attached_fraction": {
+            "max": 0.020251778872468526,
+            "mean": 0.0196742452402224,
+            "min": 0.01867219917012448,
+            "sd": 0.000522747670198447
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007479320693333436,
+            "mean": 0.007476957848220972,
+            "min": 0.007473141280198176,
+            "sd": 2.011774013481213e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.001972890445657496,
+            "mean": 0.00196831743307667,
+            "min": 0.001962986517168718,
+            "sd": 3.0328105169538315e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.0057807934934846214,
+            "mean": 0.005777975169344263,
+            "min": 0.005772922371961095,
+            "sd": 2.46204171218402e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1813.0,
+            "mean": 1742.8,
+            "min": 1656.0,
+            "sd": 56.049184749745564
+          },
+          "population": {
+            "max": 1928.0,
+            "mean": 1861.4,
+            "min": 1779.0,
+            "sd": 52.648097992446246
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 116.0,
+            "attached_fraction": 0.6137566137566137,
+            "carbon_mean_mol_m3": 0.019390963974415094,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019189395994429117,
+            "carbon_z_mid_mol_m3": 0.019265983366553892,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 189,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 117.0,
+            "attached_fraction": 0.5571428571428572,
+            "carbon_mean_mol_m3": 0.019390535729653723,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919217870734164,
+            "carbon_z_mid_mol_m3": 0.019266087695965866,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 210,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 118.0,
+            "attached_fraction": 0.5700483091787439,
+            "carbon_mean_mol_m3": 0.01939174148969928,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019190690933561842,
+            "carbon_z_mid_mol_m3": 0.019269097555311098,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 207,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 119.0,
+            "attached_fraction": 0.595,
+            "carbon_mean_mol_m3": 0.019396819110500823,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019195538764529674,
+            "carbon_z_mid_mol_m3": 0.019274324262492246,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 200,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 120.0,
+            "attached_fraction": 0.5882352941176471,
+            "carbon_mean_mol_m3": 0.019393307644448545,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919370990860279,
+            "carbon_z_mid_mol_m3": 0.0192692868863255,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 204,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 117.0,
+            "attached_fraction": 0.5909090909090909,
+            "carbon_mean_mol_m3": 0.019387458921552924,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019187141272618294,
+            "carbon_z_mid_mol_m3": 0.01926162346545809,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 198,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 116.99999999999999,
+            "attached_fraction": 0.5792079207920792,
+            "carbon_mean_mol_m3": 0.01938919714254562,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019187047053015844,
+            "carbon_z_mid_mol_m3": 0.0192643432987659,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 202,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 115.0,
+            "attached_fraction": 0.5989583333333334,
+            "carbon_mean_mol_m3": 0.0193965315231473,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019196679209539984,
+            "carbon_z_mid_mol_m3": 0.01927386031389437,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 192,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 116.00000000000001,
+            "attached_fraction": 0.5603864734299517,
+            "carbon_mean_mol_m3": 0.01938727684589919,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019186064473123505,
+            "carbon_z_mid_mol_m3": 0.019262656658995847,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 207,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p35e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 116.0,
+            "attached_fraction": 0.6823529411764706,
+            "carbon_mean_mol_m3": 0.019398519817474504,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01919818244947318,
+            "carbon_z_mid_mol_m3": 0.01927619258598483,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 170,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 120.0,
+            "mean": 117.1,
+            "min": 115.0,
+            "sd": 1.5238839267549935
+          },
+          "attached_fraction": {
+            "max": 0.6823529411764706,
+            "mean": 0.5935997833836788,
+            "min": 0.5571428571428572,
+            "sd": 0.03581455653654044
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019398519817474504,
+            "mean": 0.0193922352199337,
+            "min": 0.01938727684589919,
+            "sd": 3.965028373913309e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.01919818244947318,
+            "mean": 0.01919166287662359,
+            "min": 0.019186064473123505,
+            "sd": 4.298884024313336e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.01927619258598483,
+            "mean": 0.019268345608974762,
+            "min": 0.01926162346545809,
+            "sd": 5.092815806088787e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 210.0,
+            "mean": 197.9,
+            "min": 170.0,
+            "sd": 11.845768114488068
+          }
+        }
+      },
+      "c_site": 13500000000000.0,
+      "theta_arrest": 0.06
+    },
+    "1.7e+13|0.030": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.05005561735261402,
+            "carbon_mean_mol_m3": 0.007548292024245103,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002080532373582356,
+            "carbon_z_mid_mol_m3": 0.005858005774065785,
+            "grid_step": "step_005760",
+            "n_in_crypt": 778,
+            "population": 899,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 43.0,
+            "attached_fraction": 0.04455958549222798,
+            "carbon_mean_mol_m3": 0.007541812326240068,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002070087295723275,
+            "carbon_z_mid_mol_m3": 0.0058506594560807776,
+            "grid_step": "step_005760",
+            "n_in_crypt": 850,
+            "population": 965,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.04801670146137787,
+            "carbon_mean_mol_m3": 0.007549092395973232,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002080963986366245,
+            "carbon_z_mid_mol_m3": 0.0058591687384411595,
+            "grid_step": "step_005760",
+            "n_in_crypt": 840,
+            "population": 958,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.04703476482617587,
+            "carbon_mean_mol_m3": 0.007543731213249603,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020735969644205816,
+            "carbon_z_mid_mol_m3": 0.005852505877676387,
+            "grid_step": "step_005760",
+            "n_in_crypt": 853,
+            "population": 978,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.046826222684703434,
+            "carbon_mean_mol_m3": 0.0075440623798542035,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020733384168912456,
+            "carbon_z_mid_mol_m3": 0.0058535517997298885,
+            "grid_step": "step_005760",
+            "n_in_crypt": 864,
+            "population": 961,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.04715969989281887,
+            "carbon_mean_mol_m3": 0.007543150697386021,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002072166675092422,
+            "carbon_z_mid_mol_m3": 0.005852166711961081,
+            "grid_step": "step_005760",
+            "n_in_crypt": 809,
+            "population": 933,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.047866805411030174,
+            "carbon_mean_mol_m3": 0.007544281468700172,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020748105871801694,
+            "carbon_z_mid_mol_m3": 0.005852898687331334,
+            "grid_step": "step_005760",
+            "n_in_crypt": 851,
+            "population": 961,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.044573643410852716,
+            "carbon_mean_mol_m3": 0.007540696061533009,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002068917286535733,
+            "carbon_z_mid_mol_m3": 0.005849293359155581,
+            "grid_step": "step_005760",
+            "n_in_crypt": 897,
+            "population": 1032,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 47.0,
+            "attached_fraction": 0.049214659685863874,
+            "carbon_mean_mol_m3": 0.007546416893078856,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020783346118777067,
+            "carbon_z_mid_mol_m3": 0.005855544831139437,
+            "grid_step": "step_005760",
+            "n_in_crypt": 830,
+            "population": 955,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.044221105527638194,
+            "carbon_mean_mol_m3": 0.007544524802350918,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020748434265172267,
+            "carbon_z_mid_mol_m3": 0.00585334483146276,
+            "grid_step": "step_005760",
+            "n_in_crypt": 869,
+            "population": 995,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 47.0,
+            "mean": 45.2,
+            "min": 43.0,
+            "sd": 1.2292725943057181
+          },
+          "attached_fraction": {
+            "max": 0.05005561735261402,
+            "mean": 0.0469528805745303,
+            "min": 0.044221105527638194,
+            "sd": 0.0019895935087226677
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007549092395973232,
+            "mean": 0.007544606026261119,
+            "min": 0.007540696061533009,
+            "sd": 2.6536491276790294e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.002080963986366245,
+            "mean": 0.0020747591624186964,
+            "min": 0.002068917286535733,
+            "sd": 4.091555748229569e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.0058591687384411595,
+            "mean": 0.0058537140067044195,
+            "min": 0.005849293359155581,
+            "sd": 3.0746044315051885e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 897.0,
+            "mean": 844.1,
+            "min": 778.0,
+            "sd": 32.9863608177683
+          },
+          "population": {
+            "max": 1032.0,
+            "mean": 963.7,
+            "min": 899.0,
+            "sd": 35.12216773871833
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 150.0,
+            "attached_fraction": 0.625,
+            "carbon_mean_mol_m3": 0.019379196485882096,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019174696604131826,
+            "carbon_z_mid_mol_m3": 0.019253142388272904,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 240,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 142.0,
+            "attached_fraction": 0.6339285714285714,
+            "carbon_mean_mol_m3": 0.019386542231310925,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01918342250633731,
+            "carbon_z_mid_mol_m3": 0.01926057374087861,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 224,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 144.0,
+            "attached_fraction": 0.6233766233766234,
+            "carbon_mean_mol_m3": 0.01937958945167234,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019178676653127537,
+            "carbon_z_mid_mol_m3": 0.019251766756576357,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 231,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.5873015873015873,
+            "carbon_mean_mol_m3": 0.019386208600969686,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019183202231885375,
+            "carbon_z_mid_mol_m3": 0.019261354513236073,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 252,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 147.0,
+            "attached_fraction": 0.6363636363636364,
+            "carbon_mean_mol_m3": 0.01938202468079564,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917923452679001,
+            "carbon_z_mid_mol_m3": 0.019254874923221837,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 231,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 149.0,
+            "attached_fraction": 0.6535087719298246,
+            "carbon_mean_mol_m3": 0.019387034218371322,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019185891895769146,
+            "carbon_z_mid_mol_m3": 0.01926150805913102,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 228,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 152.0,
+            "attached_fraction": 0.5846153846153846,
+            "carbon_mean_mol_m3": 0.01937738394523613,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019173243774125888,
+            "carbon_z_mid_mol_m3": 0.019251370550381508,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 260,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 147.0,
+            "attached_fraction": 0.5568181818181818,
+            "carbon_mean_mol_m3": 0.019377531579507112,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917116670900601,
+            "carbon_z_mid_mol_m3": 0.019251973135252537,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 264,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 150.0,
+            "attached_fraction": 0.5836575875486382,
+            "carbon_mean_mol_m3": 0.019381464197594647,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019179859618265276,
+            "carbon_z_mid_mol_m3": 0.01925585468770991,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 257,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 147.0,
+            "attached_fraction": 0.5675675675675675,
+            "carbon_mean_mol_m3": 0.01938447702692841,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019185093277662033,
+            "carbon_z_mid_mol_m3": 0.019258305592707227,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 259,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 152.0,
+            "mean": 147.6,
+            "min": 142.0,
+            "sd": 2.9514591494904874
+          },
+          "attached_fraction": {
+            "max": 0.6535087719298246,
+            "mean": 0.6052137911950014,
+            "min": 0.5568181818181818,
+            "sd": 0.03302831046868774
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019387034218371322,
+            "mean": 0.019382145241826833,
+            "min": 0.01937738394523613,
+            "sd": 3.724470489261637e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019185891895769146,
+            "mean": 0.01917944877971004,
+            "min": 0.01917116670900601,
+            "sd": 5.096206023282598e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.01926150805913102,
+            "mean": 0.019256072434736794,
+            "min": 0.019251370550381508,
+            "sd": 4.0853746514041266e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 264.0,
+            "mean": 244.6,
+            "min": 224.0,
+            "sd": 15.349267083479916
+          }
+        }
+      },
+      "c_site": 17000000000000.0,
+      "theta_arrest": 0.03
+    },
+    "1.7e+13|0.045": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.03113941967445152,
+            "carbon_mean_mol_m3": 0.007508848345191106,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020195040149598646,
+            "carbon_z_mid_mol_m3": 0.005813155366161451,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1277,
+            "population": 1413,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.03181489515545915,
+            "carbon_mean_mol_m3": 0.007510877840917005,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002022134460064783,
+            "carbon_z_mid_mol_m3": 0.005815760481390241,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1270,
+            "population": 1383,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 45.99999999999999,
+            "attached_fraction": 0.033236994219653176,
+            "carbon_mean_mol_m3": 0.007513601928958679,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020254099966951,
+            "carbon_z_mid_mol_m3": 0.00581929246229542,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1258,
+            "population": 1384,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.030508474576271188,
+            "carbon_mean_mol_m3": 0.007509657887519513,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002019706973699949,
+            "carbon_z_mid_mol_m3": 0.005814595387918395,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1354,
+            "population": 1475,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.03159340659340659,
+            "carbon_mean_mol_m3": 0.00750473084896939,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020117831945453157,
+            "carbon_z_mid_mol_m3": 0.005809122060765367,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1338,
+            "population": 1456,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.033210332103321034,
+            "carbon_mean_mol_m3": 0.007509896812377133,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020190691025336644,
+            "carbon_z_mid_mol_m3": 0.005815198506583778,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1243,
+            "population": 1355,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.03212290502793296,
+            "carbon_mean_mol_m3": 0.007512416539416647,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002025625755926908,
+            "carbon_z_mid_mol_m3": 0.005817376783646323,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1312,
+            "population": 1432,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.03316138540899042,
+            "carbon_mean_mol_m3": 0.007513779056972395,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002025176281560766,
+            "carbon_z_mid_mol_m3": 0.005819462386245841,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1229,
+            "population": 1357,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.030653950953678476,
+            "carbon_mean_mol_m3": 0.007508879568617399,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020201177919041886,
+            "carbon_z_mid_mol_m3": 0.005813106179184774,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1339,
+            "population": 1468,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.032647267565649396,
+            "carbon_mean_mol_m3": 0.007512273908848955,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020239007968290007,
+            "carbon_z_mid_mol_m3": 0.005817404167839829,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1287,
+            "population": 1409,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 46.0,
+            "mean": 45.2,
+            "min": 44.0,
+            "sd": 0.7888106377466146
+          },
+          "attached_fraction": {
+            "max": 0.033236994219653176,
+            "mean": 0.03200890312788139,
+            "min": 0.030508474576271188,
+            "sd": 0.001041036848626527
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007513779056972395,
+            "mean": 0.007510496273778822,
+            "min": 0.00750473084896939,
+            "sd": 2.729398235871518e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.002025625755926908,
+            "mean": 0.002021242836871954,
+            "min": 0.0020117831945453157,
+            "sd": 4.226437796525351e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005819462386245841,
+            "mean": 0.005815447378203142,
+            "min": 0.005809122060765367,
+            "sd": 3.1637991081668484e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1354.0,
+            "mean": 1290.7,
+            "min": 1229.0,
+            "sd": 43.22049410998341
+          },
+          "population": {
+            "max": 1475.0,
+            "mean": 1413.2,
+            "min": 1355.0,
+            "sd": 43.888241908030196
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.6607142857142857,
+            "carbon_mean_mol_m3": 0.01938228591447373,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019180971279968328,
+            "carbon_z_mid_mol_m3": 0.01925528421022343,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 224,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.6351931330472103,
+            "carbon_mean_mol_m3": 0.019385941418131516,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019186122043548658,
+            "carbon_z_mid_mol_m3": 0.019260037827008743,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 233,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 144.0,
+            "attached_fraction": 0.62882096069869,
+            "carbon_mean_mol_m3": 0.01938020933388523,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019179473582073732,
+            "carbon_z_mid_mol_m3": 0.019253228277287808,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 229,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 152.0,
+            "attached_fraction": 0.6031746031746031,
+            "carbon_mean_mol_m3": 0.019378847059656156,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917714855076498,
+            "carbon_z_mid_mol_m3": 0.019252074231565528,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 252,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 151.0,
+            "attached_fraction": 0.6188524590163934,
+            "carbon_mean_mol_m3": 0.01937963964899052,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019176389643502788,
+            "carbon_z_mid_mol_m3": 0.01925315074748888,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 244,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 141.0,
+            "attached_fraction": 0.5778688524590164,
+            "carbon_mean_mol_m3": 0.019377837728298496,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019177328487839877,
+            "carbon_z_mid_mol_m3": 0.01924952817254513,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 244,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 149.0,
+            "attached_fraction": 0.5775193798449613,
+            "carbon_mean_mol_m3": 0.019381330230716812,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917857472472047,
+            "carbon_z_mid_mol_m3": 0.0192553729770304,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 258,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 147.0,
+            "attached_fraction": 0.6049382716049383,
+            "carbon_mean_mol_m3": 0.019379438612589586,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917776034993431,
+            "carbon_z_mid_mol_m3": 0.019252912563933893,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 243,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.6271186440677966,
+            "carbon_mean_mol_m3": 0.019374706546546914,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019167181300735952,
+            "carbon_z_mid_mol_m3": 0.019247727683454716,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 236,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 151.0,
+            "attached_fraction": 0.578544061302682,
+            "carbon_mean_mol_m3": 0.019373850893868824,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019170239099471822,
+            "carbon_z_mid_mol_m3": 0.01924666331052229,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 261,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 152.0,
+            "mean": 147.9,
+            "min": 141.0,
+            "sd": 3.3482997343593826
+          },
+          "attached_fraction": {
+            "max": 0.6607142857142857,
+            "mean": 0.6112744650930577,
+            "min": 0.5775193798449613,
+            "sd": 0.028018083894244254
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019385941418131516,
+            "mean": 0.019379408738715777,
+            "min": 0.019373850893868824,
+            "sd": 3.513863724395678e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019186122043548658,
+            "mean": 0.01917711890625609,
+            "min": 0.019167181300735952,
+            "sd": 5.277172982558179e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.019260037827008743,
+            "mean": 0.019252598000106085,
+            "min": 0.01924666331052229,
+            "sd": 3.939933374253165e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 261.0,
+            "mean": 242.4,
+            "min": 224.0,
+            "sd": 12.1764800606196
+          }
+        }
+      },
+      "c_site": 17000000000000.0,
+      "theta_arrest": 0.045
+    },
+    "1.7e+13|0.060": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.024255788313120176,
+            "carbon_mean_mol_m3": 0.00747484112414079,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019651665923435583,
+            "carbon_z_mid_mol_m3": 0.005775463768700993,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1681,
+            "population": 1814,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.024351508734780307,
+            "carbon_mean_mol_m3": 0.007477060813789549,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019685977166163057,
+            "carbon_z_mid_mol_m3": 0.005778329936939693,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1751,
+            "population": 1889,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.02367175170962651,
+            "carbon_mean_mol_m3": 0.007478111807782945,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019684298842537777,
+            "carbon_z_mid_mol_m3": 0.00578018067012783,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1782,
+            "population": 1901,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.02383419689119171,
+            "carbon_mean_mol_m3": 0.0074797294324835326,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019710368636207867,
+            "carbon_z_mid_mol_m3": 0.005781911613384766,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1802,
+            "population": 1930,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 45.0,
+            "attached_fraction": 0.024930747922437674,
+            "carbon_mean_mol_m3": 0.007477518032359951,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019687242306763992,
+            "carbon_z_mid_mol_m3": 0.0057789660930318175,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1666,
+            "population": 1805,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 44.0,
+            "attached_fraction": 0.02328042328042328,
+            "carbon_mean_mol_m3": 0.007476251720471337,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019669320605092936,
+            "carbon_z_mid_mol_m3": 0.005777394018585793,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1759,
+            "population": 1890,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.02349336057201226,
+            "carbon_mean_mol_m3": 0.007477113504591183,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019696785262083446,
+            "carbon_z_mid_mol_m3": 0.005777914222736869,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1823,
+            "population": 1958,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.023735810113519093,
+            "carbon_mean_mol_m3": 0.0074776732814684135,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019701750646861417,
+            "carbon_z_mid_mol_m3": 0.0057787286588098724,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1790,
+            "population": 1938,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.02402088772845953,
+            "carbon_mean_mol_m3": 0.007474438290482948,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019636674414971896,
+            "carbon_z_mid_mol_m3": 0.00577570790871352,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1799,
+            "population": 1915,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 46.0,
+            "attached_fraction": 0.02417235943247504,
+            "carbon_mean_mol_m3": 0.007474299215745387,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001962185362953679,
+            "carbon_z_mid_mol_m3": 0.0057758534084739405,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1763,
+            "population": 1903,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 46.0,
+            "mean": 45.4,
+            "min": 44.0,
+            "sd": 0.8432740427115678
+          },
+          "attached_fraction": {
+            "max": 0.024930747922437674,
+            "mean": 0.02397468346980456,
+            "min": 0.02328042328042328,
+            "sd": 0.0004782515172213443
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.0074797294324835326,
+            "mean": 0.007476703722331603,
+            "min": 0.007474299215745387,
+            "sd": 1.7519392176028579e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.0019710368636207867,
+            "mean": 0.0019674593743365474,
+            "min": 0.001962185362953679,
+            "sd": 2.918608358528157e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005781911613384766,
+            "mean": 0.005778045029950509,
+            "min": 0.005775463768700993,
+            "sd": 2.062293231816741e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1823.0,
+            "mean": 1761.6,
+            "min": 1666.0,
+            "sd": 51.40298305221854
+          },
+          "population": {
+            "max": 1958.0,
+            "mean": 1894.3,
+            "min": 1805.0,
+            "sd": 49.7327301125169
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 146.0,
+            "attached_fraction": 0.6266094420600858,
+            "carbon_mean_mol_m3": 0.019378920816082293,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917538657368891,
+            "carbon_z_mid_mol_m3": 0.01925281973327691,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 233,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 146.0,
+            "attached_fraction": 0.6375545851528385,
+            "carbon_mean_mol_m3": 0.019379395192577347,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01917675520558675,
+            "carbon_z_mid_mol_m3": 0.01925272987181399,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 229,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 149.0,
+            "attached_fraction": 0.6422413793103449,
+            "carbon_mean_mol_m3": 0.019375508030576766,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019170733972059286,
+            "carbon_z_mid_mol_m3": 0.019247276246656408,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 232,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 147.0,
+            "attached_fraction": 0.6,
+            "carbon_mean_mol_m3": 0.01937967354243518,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019178125677874962,
+            "carbon_z_mid_mol_m3": 0.019253515534471143,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 245,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 150.0,
+            "attached_fraction": 0.6437768240343348,
+            "carbon_mean_mol_m3": 0.019376992947406958,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019171907162656043,
+            "carbon_z_mid_mol_m3": 0.019249932477767795,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 233,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 146.0,
+            "attached_fraction": 0.6488888888888888,
+            "carbon_mean_mol_m3": 0.01938195523087296,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019179894196694053,
+            "carbon_z_mid_mol_m3": 0.019254252272995407,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 225,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 149.0,
+            "attached_fraction": 0.573076923076923,
+            "carbon_mean_mol_m3": 0.019370467615984058,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019166507482229297,
+            "carbon_z_mid_mol_m3": 0.019242500171764102,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 260,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.5401459854014599,
+            "carbon_mean_mol_m3": 0.019374613510304686,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019169350519105746,
+            "carbon_z_mid_mol_m3": 0.019248245789594803,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 274,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 151.0,
+            "attached_fraction": 0.569811320754717,
+            "carbon_mean_mol_m3": 0.019364209554421856,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01915632390592199,
+            "carbon_z_mid_mol_m3": 0.01923472188339513,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 265,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p70e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 148.0,
+            "attached_fraction": 0.5896414342629482,
+            "carbon_mean_mol_m3": 0.019375511419874654,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019171472113957175,
+            "carbon_z_mid_mol_m3": 0.019247260356014245,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 251,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 151.0,
+            "mean": 148.0,
+            "min": 146.0,
+            "sd": 1.7638342073763937
+          },
+          "attached_fraction": {
+            "max": 0.6488888888888888,
+            "mean": 0.6071746782942541,
+            "min": 0.5401459854014599,
+            "sd": 0.038035843424511655
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.01938195523087296,
+            "mean": 0.019375724786053677,
+            "min": 0.019364209554421856,
+            "sd": 5.177640854311907e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019179894196694053,
+            "mean": 0.01917164568097742,
+            "min": 0.01915632390592199,
+            "sd": 6.810818582745965e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.019254252272995407,
+            "mean": 0.019248325433774992,
+            "min": 0.01923472188339513,
+            "sd": 6.013658057589907e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 274.0,
+            "mean": 244.7,
+            "min": 225.0,
+            "sd": 17.042756688856283
+          }
+        }
+      },
+      "c_site": 17000000000000.0,
+      "theta_arrest": 0.06
+    },
+    "1e+13|0.030": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.02863202545068929,
+            "carbon_mean_mol_m3": 0.007543334141625637,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020726380481223545,
+            "carbon_z_mid_mol_m3": 0.005852122822740344,
+            "grid_step": "step_005760",
+            "n_in_crypt": 843,
+            "population": 943,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.027300303336703743,
+            "carbon_mean_mol_m3": 0.007544267560662631,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002073927645227981,
+            "carbon_z_mid_mol_m3": 0.0058533218527142775,
+            "grid_step": "step_005760",
+            "n_in_crypt": 886,
+            "population": 989,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.02786377708978328,
+            "carbon_mean_mol_m3": 0.0075431965010492015,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002073226207896312,
+            "carbon_z_mid_mol_m3": 0.005851625624408401,
+            "grid_step": "step_005760",
+            "n_in_crypt": 870,
+            "population": 969,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.027327935222672066,
+            "carbon_mean_mol_m3": 0.0075443814678121755,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020736749036119415,
+            "carbon_z_mid_mol_m3": 0.005853778035434185,
+            "grid_step": "step_005760",
+            "n_in_crypt": 886,
+            "population": 988,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.026831785345717233,
+            "carbon_mean_mol_m3": 0.0075422915345820934,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002070860816838021,
+            "carbon_z_mid_mol_m3": 0.005851132991557557,
+            "grid_step": "step_005760",
+            "n_in_crypt": 879,
+            "population": 969,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.026236125126135216,
+            "carbon_mean_mol_m3": 0.007546689529117022,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020766057057325796,
+            "carbon_z_mid_mol_m3": 0.005856638409569663,
+            "grid_step": "step_005760",
+            "n_in_crypt": 881,
+            "population": 991,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.028066528066528068,
+            "carbon_mean_mol_m3": 0.007544372790149393,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020749300253155084,
+            "carbon_z_mid_mol_m3": 0.005853105131795148,
+            "grid_step": "step_005760",
+            "n_in_crypt": 871,
+            "population": 962,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.028601694915254237,
+            "carbon_mean_mol_m3": 0.0075420803502246015,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020718870125280373,
+            "carbon_z_mid_mol_m3": 0.00584983269947763,
+            "grid_step": "step_005760",
+            "n_in_crypt": 833,
+            "population": 944,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.028477546549835708,
+            "carbon_mean_mol_m3": 0.007545000000578739,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020743522253111675,
+            "carbon_z_mid_mol_m3": 0.005854457021056351,
+            "grid_step": "step_005760",
+            "n_in_crypt": 820,
+            "population": 913,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.02845100105374078,
+            "carbon_mean_mol_m3": 0.0075457857293285725,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020769696373847363,
+            "carbon_z_mid_mol_m3": 0.005854918750414191,
+            "grid_step": "step_005760",
+            "n_in_crypt": 829,
+            "population": 949,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 27.0,
+            "mean": 26.7,
+            "min": 26.0,
+            "sd": 0.4830458915396479
+          },
+          "attached_fraction": {
+            "max": 0.02863202545068929,
+            "mean": 0.027778872215705956,
+            "min": 0.026236125126135216,
+            "sd": 0.000826248538665262
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007546689529117022,
+            "mean": 0.007544139960513006,
+            "min": 0.0075420803502246015,
+            "sd": 1.463461421505497e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.0020769696373847363,
+            "mean": 0.0020739072227968637,
+            "min": 0.002070860816838021,
+            "sd": 1.9262848300161863e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005856638409569663,
+            "mean": 0.005853093333916775,
+            "min": 0.00584983269947763,
+            "sd": 1.9958642751311744e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 886.0,
+            "mean": 859.8,
+            "min": 820.0,
+            "sd": 25.71985830270282
+          },
+          "population": {
+            "max": 991.0,
+            "mean": 961.7,
+            "min": 913.0,
+            "sd": 24.940150583168318
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 87.0,
+            "attached_fraction": 0.564935064935065,
+            "carbon_mean_mol_m3": 0.01941370273988317,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921524778335774,
+            "carbon_z_mid_mol_m3": 0.01929558409984241,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 154,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 89.0,
+            "attached_fraction": 0.6223776223776224,
+            "carbon_mean_mol_m3": 0.019414826858362065,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019218490074722785,
+            "carbon_z_mid_mol_m3": 0.01929698173837,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 143,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 85.0,
+            "attached_fraction": 0.5782312925170068,
+            "carbon_mean_mol_m3": 0.019414621056775654,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921519745066098,
+            "carbon_z_mid_mol_m3": 0.01929691217188796,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 147,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 86.99999999999999,
+            "attached_fraction": 0.5761589403973509,
+            "carbon_mean_mol_m3": 0.019412543192760333,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019215148475462723,
+            "carbon_z_mid_mol_m3": 0.019293672358329402,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 151,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 88.0,
+            "attached_fraction": 0.6197183098591549,
+            "carbon_mean_mol_m3": 0.01941302827444376,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019215354750903343,
+            "carbon_z_mid_mol_m3": 0.01929333986428779,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 142,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 85.0,
+            "attached_fraction": 0.5059523809523809,
+            "carbon_mean_mol_m3": 0.019405823503157036,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019205549986864683,
+            "carbon_z_mid_mol_m3": 0.019285668589852905,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 168,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 87.00000000000001,
+            "attached_fraction": 0.5958904109589042,
+            "carbon_mean_mol_m3": 0.019414203349637744,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019214701366860414,
+            "carbon_z_mid_mol_m3": 0.019296564755014036,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 146,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.6277372262773723,
+            "carbon_mean_mol_m3": 0.01941334224184581,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921432016778816,
+            "carbon_z_mid_mol_m3": 0.019295374107134073,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 137,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.5695364238410596,
+            "carbon_mean_mol_m3": 0.01941176716488673,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019214772944081707,
+            "carbon_z_mid_mol_m3": 0.01929337228612855,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 151,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p030_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.5972222222222222,
+            "carbon_mean_mol_m3": 0.019409620126529206,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921022858722015,
+            "carbon_z_mid_mol_m3": 0.019291092781573725,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 144,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 89.0,
+            "mean": 86.6,
+            "min": 85.0,
+            "sd": 1.2649110640673518
+          },
+          "attached_fraction": {
+            "max": 0.6277372262773723,
+            "mean": 0.5857759894338139,
+            "min": 0.5059523809523809,
+            "sd": 0.03606338554795167
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019414826858362065,
+            "mean": 0.019412347850828147,
+            "min": 0.019405823503157036,
+            "sd": 2.7573393098566925e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019218490074722785,
+            "mean": 0.01921390115879227,
+            "min": 0.019205549986864683,
+            "sd": 3.5437960539294656e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.01929698173837,
+            "mean": 0.019293856275242084,
+            "min": 0.019285668589852905,
+            "sd": 3.447090862111603e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 168.0,
+            "mean": 148.3,
+            "min": 137.0,
+            "sd": 8.538149682454625
+          }
+        }
+      },
+      "c_site": 10000000000000.0,
+      "theta_arrest": 0.03
+    },
+    "1e+13|0.045": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 26.999999999999996,
+            "attached_fraction": 0.018736988202637056,
+            "carbon_mean_mol_m3": 0.007510488751410481,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020218267742770813,
+            "carbon_z_mid_mol_m3": 0.005815040617393098,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1341,
+            "population": 1441,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.019067796610169493,
+            "carbon_mean_mol_m3": 0.00750862061679779,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002018794516159152,
+            "carbon_z_mid_mol_m3": 0.005813110791873646,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1313,
+            "population": 1416,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.01834862385321101,
+            "carbon_mean_mol_m3": 0.007511339789207419,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002022697538360325,
+            "carbon_z_mid_mol_m3": 0.005816656055239711,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1316,
+            "population": 1417,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 26.000000000000004,
+            "attached_fraction": 0.01808066759388039,
+            "carbon_mean_mol_m3": 0.0075102891675956655,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020209310632175346,
+            "carbon_z_mid_mol_m3": 0.005815470767971157,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1328,
+            "population": 1438,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 26.999999999999996,
+            "attached_fraction": 0.01925820256776034,
+            "carbon_mean_mol_m3": 0.007511906860793191,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020235545717690864,
+            "carbon_z_mid_mol_m3": 0.005817112043679913,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1306,
+            "population": 1402,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 25.999999999999996,
+            "attached_fraction": 0.017663043478260868,
+            "carbon_mean_mol_m3": 0.007506457268252878,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.00201394432798859,
+            "carbon_z_mid_mol_m3": 0.005811178406078544,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1363,
+            "population": 1472,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.019852941176470587,
+            "carbon_mean_mol_m3": 0.0075105574748090065,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020211418877141654,
+            "carbon_z_mid_mol_m3": 0.005815574734816197,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1250,
+            "population": 1360,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.018387553041018388,
+            "carbon_mean_mol_m3": 0.00751288088485805,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.002023712939074311,
+            "carbon_z_mid_mol_m3": 0.005818960390828914,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1301,
+            "population": 1414,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 27.000000000000004,
+            "attached_fraction": 0.019081272084805655,
+            "carbon_mean_mol_m3": 0.007508296457228401,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020176859942812224,
+            "carbon_z_mid_mol_m3": 0.005813233189924835,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1307,
+            "population": 1415,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.018789144050104383,
+            "carbon_mean_mol_m3": 0.0075100095218973125,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0020199479242956645,
+            "carbon_z_mid_mol_m3": 0.0058151715972178004,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1331,
+            "population": 1437,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 27.000000000000004,
+            "mean": 26.6,
+            "min": 25.999999999999996,
+            "sd": 0.516397779494322
+          },
+          "attached_fraction": {
+            "max": 0.019852941176470587,
+            "mean": 0.018726623265831813,
+            "min": 0.017663043478260868,
+            "sd": 0.0006327780701077866
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.00751288088485805,
+            "mean": 0.00751008467928502,
+            "min": 0.007506457268252878,
+            "sd": 1.8752189161464942e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.002023712939074311,
+            "mean": 0.0020204237537137133,
+            "min": 0.00201394432798859,
+            "sd": 2.9979903974671943e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005818960390828914,
+            "mean": 0.005815150859502381,
+            "min": 0.005811178406078544,
+            "sd": 2.2245773716542203e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1363.0,
+            "mean": 1315.6,
+            "min": 1250.0,
+            "sd": 29.762765701833256
+          },
+          "population": {
+            "max": 1472.0,
+            "mean": 1421.2,
+            "min": 1360.0,
+            "sd": 29.351509520144123
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.5972222222222222,
+            "carbon_mean_mol_m3": 0.019412828192155843,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019214378135933987,
+            "carbon_z_mid_mol_m3": 0.01929425873262992,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 144,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 85.0,
+            "attached_fraction": 0.5182926829268293,
+            "carbon_mean_mol_m3": 0.01940565411726685,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019205124730030807,
+            "carbon_z_mid_mol_m3": 0.019285073281823505,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 164,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.5657894736842105,
+            "carbon_mean_mol_m3": 0.01940676991090912,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01920820433036215,
+            "carbon_z_mid_mol_m3": 0.01928739664865108,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 152,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 84.00000000000001,
+            "attached_fraction": 0.56,
+            "carbon_mean_mol_m3": 0.019410541122152753,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019210656466928527,
+            "carbon_z_mid_mol_m3": 0.01929121043951175,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 150,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 88.0,
+            "attached_fraction": 0.6330935251798561,
+            "carbon_mean_mol_m3": 0.01941017582845922,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019212566715320553,
+            "carbon_z_mid_mol_m3": 0.019290590607107652,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 139,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 88.0,
+            "attached_fraction": 0.5827814569536424,
+            "carbon_mean_mol_m3": 0.019408053422813074,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019207672791317305,
+            "carbon_z_mid_mol_m3": 0.019288754664675226,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 151,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 87.0,
+            "attached_fraction": 0.554140127388535,
+            "carbon_mean_mol_m3": 0.01940946416118862,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019208337844743906,
+            "carbon_z_mid_mol_m3": 0.01929130423783879,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 157,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 84.0,
+            "attached_fraction": 0.5833333333333334,
+            "carbon_mean_mol_m3": 0.019405417214051535,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0192051367559767,
+            "carbon_z_mid_mol_m3": 0.019284876638538676,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 144,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 88.0,
+            "attached_fraction": 0.5714285714285714,
+            "carbon_mean_mol_m3": 0.019410082108775453,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019212520160229694,
+            "carbon_z_mid_mol_m3": 0.019290144558354667,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 154,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p045_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 87.0,
+            "attached_fraction": 0.6083916083916084,
+            "carbon_mean_mol_m3": 0.01940924622734729,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01920955766147092,
+            "carbon_z_mid_mol_m3": 0.019289564701883446,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 143,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 88.0,
+            "mean": 86.3,
+            "min": 84.0,
+            "sd": 1.5670212364724188
+          },
+          "attached_fraction": {
+            "max": 0.6330935251798561,
+            "mean": 0.5774473001508809,
+            "min": 0.5182926829268293,
+            "sd": 0.03167057882471799
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019412828192155843,
+            "mean": 0.019408823230511976,
+            "min": 0.019405417214051535,
+            "sd": 2.343971837534151e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019214378135933987,
+            "mean": 0.019209415559231453,
+            "min": 0.019205124730030807,
+            "sd": 3.1294426369012237e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.01929425873262992,
+            "mean": 0.019289317451101472,
+            "min": 0.019284876638538676,
+            "sd": 2.9069486688675367e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 164.0,
+            "mean": 149.8,
+            "min": 139.0,
+            "sd": 7.509993342207435
+          }
+        }
+      },
+      "c_site": 10000000000000.0,
+      "theta_arrest": 0.045
+    },
+    "1e+13|0.060": {
+      "Crypt": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014195583596214511,
+            "carbon_mean_mol_m3": 0.007475814410467082,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019662202704186877,
+            "carbon_z_mid_mol_m3": 0.005776894116203567,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1806,
+            "population": 1902,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014500537056928034,
+            "carbon_mean_mol_m3": 0.007476734568761355,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001969199884454284,
+            "carbon_z_mid_mol_m3": 0.005777114065596725,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1745,
+            "population": 1862,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014300847457627119,
+            "carbon_mean_mol_m3": 0.007477278749585044,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019681138695106996,
+            "carbon_z_mid_mol_m3": 0.005778677970692485,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1776,
+            "population": 1888,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 28.0,
+            "attached_fraction": 0.015410016510731976,
+            "carbon_mean_mol_m3": 0.0074748138052914736,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019651926301414713,
+            "carbon_z_mid_mol_m3": 0.00577514278906223,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1702,
+            "population": 1817,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014884233737596472,
+            "carbon_mean_mol_m3": 0.0074778665735251845,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019674708647386993,
+            "carbon_z_mid_mol_m3": 0.005780144697751701,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1700,
+            "population": 1814,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014361702127659574,
+            "carbon_mean_mol_m3": 0.007473923966670767,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019626978189444784,
+            "carbon_z_mid_mol_m3": 0.005775154987694065,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1765,
+            "population": 1880,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014077163712200209,
+            "carbon_mean_mol_m3": 0.00747395621786294,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019624894239407883,
+            "carbon_z_mid_mol_m3": 0.005774751147705282,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1818,
+            "population": 1918,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 28.0,
+            "attached_fraction": 0.014358974358974359,
+            "carbon_mean_mol_m3": 0.007472815982980711,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.00195883495772657,
+            "carbon_z_mid_mol_m3": 0.005774483984541691,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1818,
+            "population": 1950,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 26.0,
+            "attached_fraction": 0.014309301045679693,
+            "carbon_mean_mol_m3": 0.007476735727233934,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.0019675085545409446,
+            "carbon_z_mid_mol_m3": 0.005777539445743014,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1719,
+            "population": 1817,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_Crypt_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 27.0,
+            "attached_fraction": 0.014578833693304536,
+            "carbon_mean_mol_m3": 0.007478163470051892,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.001969815867574493,
+            "carbon_z_mid_mol_m3": 0.005779495137883836,
+            "grid_step": "step_005760",
+            "n_in_crypt": 1738,
+            "population": 1852,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 28.0,
+            "mean": 27.1,
+            "min": 26.0,
+            "sd": 0.5676462121975466
+          },
+          "attached_fraction": {
+            "max": 0.015410016510731976,
+            "mean": 0.01449771932969165,
+            "min": 0.014077163712200209,
+            "sd": 0.00038993316697705455
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.007478163470051892,
+            "mean": 0.007475810347243039,
+            "min": 0.007472815982980711,
+            "sd": 1.843533129181778e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.001969815867574493,
+            "mean": 0.0019657544141991118,
+            "min": 0.00195883495772657,
+            "sd": 3.47005197076804e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.005780144697751701,
+            "mean": 0.005776939834287459,
+            "min": 0.005774483984541691,
+            "sd": 2.0398916332542418e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 1818.0,
+            "mean": 1758.7,
+            "min": 1700.0,
+            "sd": 45.29177016240859
+          },
+          "population": {
+            "max": 1950.0,
+            "mean": 1870.0,
+            "min": 1814.0,
+            "sd": 46.30094791446259
+          }
+        }
+      },
+      "ExposedDistal": {
+        "arms": [
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262001",
+            "attached_count_estimate": 89.0,
+            "attached_fraction": 0.55625,
+            "carbon_mean_mol_m3": 0.01940944640633664,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921262403312449,
+            "carbon_z_mid_mol_m3": 0.019289576053657467,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 160,
+            "seed": 20262001,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262201",
+            "attached_count_estimate": 87.0,
+            "attached_fraction": 0.564935064935065,
+            "carbon_mean_mol_m3": 0.01940478420640904,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019201886908427893,
+            "carbon_z_mid_mol_m3": 0.019284987571535663,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 154,
+            "seed": 20262201,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262202",
+            "attached_count_estimate": 86.99999999999999,
+            "attached_fraction": 0.5761589403973509,
+            "carbon_mean_mol_m3": 0.01940614379933262,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019209349434728712,
+            "carbon_z_mid_mol_m3": 0.01928540544691238,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 151,
+            "seed": 20262202,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262203",
+            "attached_count_estimate": 89.0,
+            "attached_fraction": 0.5741935483870968,
+            "carbon_mean_mol_m3": 0.01941064817112235,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01921258395921517,
+            "carbon_z_mid_mol_m3": 0.019292211629299498,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 155,
+            "seed": 20262203,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262204",
+            "attached_count_estimate": 86.0,
+            "attached_fraction": 0.6013986013986014,
+            "carbon_mean_mol_m3": 0.01941151157094841,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019214809635416028,
+            "carbon_z_mid_mol_m3": 0.01929225766717763,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 143,
+            "seed": 20262204,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262205",
+            "attached_count_estimate": 89.0,
+            "attached_fraction": 0.6137931034482759,
+            "carbon_mean_mol_m3": 0.019413069405961436,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019214648134356895,
+            "carbon_z_mid_mol_m3": 0.019294450731283525,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 145,
+            "seed": 20262205,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262206",
+            "attached_count_estimate": 88.0,
+            "attached_fraction": 0.5641025641025641,
+            "carbon_mean_mol_m3": 0.019404576382998945,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019206028141200388,
+            "carbon_z_mid_mol_m3": 0.019284719875350062,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 156,
+            "seed": 20262206,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262207",
+            "attached_count_estimate": 87.0,
+            "attached_fraction": 0.6083916083916084,
+            "carbon_mean_mol_m3": 0.019405289143620986,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.01920483712471845,
+            "carbon_z_mid_mol_m3": 0.0192844505352518,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 143,
+            "seed": 20262207,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262208",
+            "attached_count_estimate": 87.00000000000001,
+            "attached_fraction": 0.5958904109589042,
+            "carbon_mean_mol_m3": 0.01940293687922173,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019203303146422348,
+            "carbon_z_mid_mol_m3": 0.019281434939064295,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 146,
+            "seed": 20262208,
+            "summary_step": "step_005760"
+          },
+          {
+            "arm_id": "PF_L1_cs1p00e13_th0p060_ExposedDistal_anoxic_s4p0_seed20262209",
+            "attached_count_estimate": 89.0,
+            "attached_fraction": 0.5933333333333334,
+            "carbon_mean_mol_m3": 0.019407277096042567,
+            "carbon_z_first_mol_m3": 0.019999999999999997,
+            "carbon_z_last_mol_m3": 0.019206567180241926,
+            "carbon_z_mid_mol_m3": 0.019288280399014243,
+            "grid_step": "step_005760",
+            "n_in_crypt": 0,
+            "population": 150,
+            "seed": 20262209,
+            "summary_step": "step_005760"
+          }
+        ],
+        "summary": {
+          "attached_count_estimate": {
+            "max": 89.0,
+            "mean": 87.8,
+            "min": 86.0,
+            "sd": 1.1352924243950933
+          },
+          "attached_fraction": {
+            "max": 0.6137931034482759,
+            "mean": 0.58484471753528,
+            "min": 0.55625,
+            "sd": 0.020258713690729544
+          },
+          "carbon_mean_mol_m3": {
+            "max": 0.019413069405961436,
+            "mean": 0.019407568306199472,
+            "min": 0.01940293687922173,
+            "sd": 3.4040139818742686e-06
+          },
+          "carbon_z_first_mol_m3": {
+            "max": 0.019999999999999997,
+            "mean": 0.019999999999999997,
+            "min": 0.019999999999999997,
+            "sd": 0.0
+          },
+          "carbon_z_last_mol_m3": {
+            "max": 0.019214809635416028,
+            "mean": 0.019208663769785233,
+            "min": 0.019201886908427893,
+            "sd": 4.781370815626576e-06
+          },
+          "carbon_z_mid_mol_m3": {
+            "max": 0.019294450731283525,
+            "mean": 0.019287777484854652,
+            "min": 0.019281434939064295,
+            "sd": 4.24014278936735e-06
+          },
+          "n": 10,
+          "n_in_crypt": {
+            "max": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "sd": 0.0
+          },
+          "population": {
+            "max": 160.0,
+            "mean": 150.3,
+            "min": 143.0,
+            "sd": 5.926400443964466
+          }
+        }
+      },
+      "c_site": 10000000000000.0,
+      "theta_arrest": 0.06
+    }
+  },
+  "schema": "wave_f2_postfix_l1_mechanism_diagnostics_v1",
+  "scope": "non-gating final-step diagnostics for anoxic supply=4.0 L1 scan arms only",
+  "source_collection_ledger": "experiments/wave_f2/local_verification/ledgers/postfix/l1_collection_ledger_v1.json"
+}
