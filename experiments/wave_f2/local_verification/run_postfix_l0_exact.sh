@@ -18,6 +18,12 @@ VENV_PYTHON="${VENV_PYTHON:-${REPO_ROOT}/python/.venv311/bin/python}"
 FIXTURES="${FIXTURES:-f1a_col01_cpu,f2a_crypt_healthy_s1_cpu_np1,f2b_live_inherit_representative,f2c_pure_tabulated_producer_smoke,f2c_pure_tabulated_kill_null_smoke}"
 RUN_WORKERS="${RUN_WORKERS:-2}"
 
+image_revision="$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "${CANDIDATE_IMAGE}" 2>/dev/null || true)"
+if [[ "${image_revision}" != "${SHA}" ]]; then
+  echo "error: CANDIDATE_IMAGE revision '${image_revision:-missing}' does not match requested evidence SHA '${SHA}'" >&2
+  exit 2
+fi
+
 mkdir -p "${WORK_ROOT}/bin" "${WORK_ROOT}/ref" "${WORK_ROOT}/runs"
 
 if [ ! -x "${BUILD_DIR}/tests/exact_hdf5_digest" ]; then
