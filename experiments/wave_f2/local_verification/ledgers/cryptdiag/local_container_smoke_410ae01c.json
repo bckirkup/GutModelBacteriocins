@@ -1,0 +1,13 @@
+{
+  "schema": "wave_f2_cryptdiag_local_container_smoke_v1",
+  "generated_utc": "2026-12-30T09:45:43Z",
+  "candidate_git_sha": "410ae01cefe5cd626af3f61763815d7cd84f8fc4",
+  "image": "gutibm-candidate-successor:410ae01c",
+  "config_source": "crypt_motility_canary_manifest/configs/cmd_canary/CMDCANARY_CRYPT_HEALTHY_S025_seed20262501.json",
+  "shortened_total_time_s": 600.0,
+  "returncode": 0,
+  "artifact_present": true,
+  "n_in_crypt_max": 15,
+  "pass": true,
+  "note": "Bounded 10-step container smoke; GPU disabled as expected on CPU-only host. Local Docker used synthetic hwloc topology; AWS Batch uses the privileged job definition contract."
+}

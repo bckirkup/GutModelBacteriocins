@@ -604,6 +604,120 @@ bool try_enter_crypt(Agent& agent, Real dt, const CryptEntryParams& params,
   return true;
 }
 
+
+#ifdef GUTIBM_MPI
+int64_t count_owned_crypt_residents(const AgentPool& agents) {
+  int64_t count = 0;
+  for (const Agent& agent : agents) {
+    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+        && agent.flags.in_crypt) {
+      ++count;
+    }
+  }
+  return count;
+}
+
+int64_t rank_ordered_allocation(int64_t local_count, int64_t global_needed) {
+  if (global_needed <= 0) return 0;
+  int64_t inclusive_count = local_count;
+  MPI_Scan(&local_count, &inclusive_count, 1, MPI_INT64_T, MPI_SUM,
+           MPI_COMM_WORLD);
+  const int64_t exclusive_count = inclusive_count - local_count;
+  return std::clamp(global_needed - exclusive_count, int64_t{0}, local_count);
+}
+
+void extrude_crypt_resident(Agent& agent, Real exit_z) {
+  agent.flags.in_crypt = false;
+  agent.x[2] = exit_z;
+}
+
+struct CryptMigrationMpiParams {
+  Real dt;
+  Real crypt_z;
+  Real lo_z;
+  Real epsilon;
+  Real crypt_depth;
+  Real entry_rate;
+  Real exit_rate;
+  Int carrying_capacity;
+};
+
+void evict_excess_crypt_residents_mpi(
+    AgentPool& agents, int64_t& global_residents,
+    const CryptMigrationMpiParams& params) {
+  const int64_t excess =
+      global_residents - static_cast<int64_t>(params.carrying_capacity);
+  if (excess <= 0) return;
+  std::vector<Agent*> residents;
+  for (Agent& agent : agents) {
+    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+        && agent.flags.in_crypt) {
+      residents.push_back(&agent);
+    }
+  }
+  const int64_t rejections = rank_ordered_allocation(
+      static_cast<int64_t>(residents.size()), excess);
+  for (int64_t i = 0; i < rejections; ++i) {
+    extrude_crypt_resident(
+        *residents[static_cast<size_t>(i)], params.crypt_z + params.epsilon);
+  }
+  global_residents -= excess;
+}
+
+void crypt_migration_mpi(
+    AgentPool& agents, RNG& rng, const CryptMigrationMpiParams& params) {
+  Int local_residents = 0;
+  for (const Agent& agent : agents) {
+    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+        && agent.flags.in_crypt) {
+      ++local_residents;
+    }
+  }
+  std::vector<Agent*> exited;
+  for (Agent& agent : agents) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost) continue;
+    if (try_exit_crypt(agent, params.dt, params.crypt_z, params.epsilon,
+                       params.exit_rate, rng, local_residents)) {
+      exited.push_back(&agent);
+    }
+  }
+
+  int64_t local_count = count_owned_crypt_residents(agents);
+  int64_t global_residents = local_count;
+  MPI_Allreduce(&local_count, &global_residents, 1, MPI_INT64_T,
+                MPI_SUM, MPI_COMM_WORLD);
+  evict_excess_crypt_residents_mpi(agents, global_residents, params);
+
+  const int64_t available = std::max<int64_t>(
+      0, static_cast<int64_t>(params.carrying_capacity) - global_residents);
+  if (available <= 0) return;
+
+  std::vector<Agent*> candidates;
+  const Real p_entry = 1.0 - std::exp(-params.entry_rate * params.dt);
+  for (Agent& agent : agents) {
+    if (static_cast<int64_t>(candidates.size()) >= available) break;
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || agent.flags.in_crypt
+        || std::ranges::find(exited, &agent) != exited.end()
+        || agent.x[2] >= params.crypt_z + params.crypt_depth) {
+      continue;
+    }
+    if (rng.bernoulli(p_entry)) {
+      candidates.push_back(&agent);
+    }
+  }
+
+  const int64_t admitted = rank_ordered_allocation(
+      static_cast<int64_t>(candidates.size()), available);
+  for (int64_t i = 0; i < admitted; ++i) {
+    Agent& agent = *candidates[static_cast<size_t>(i)];
+    agent.x[2] = rng.uniform(params.lo_z, params.crypt_z);
+    agent.flags.in_crypt = true;
+    agent.flags.mucosal_attached = false;
+  }
+}
+#endif
+
 enum class MigrateSide { None, Lo, Hi };
 
 MigrateSide classify_migration(const Agent& agent, Int my_rank, Int axis,
@@ -2741,6 +2855,8 @@ void Simulation::module_physics(Real dt) {
     apply_mucus_dualzone_barrier(prev_z);
   }
 
+  confine_crypt_residents();
+
   if (cfg_.mucosal_adhesion.enabled) {
     const Real z_hi_bind = domain_.lo()[2] + effective_adhesion_binding_depth();
     for (Agent& a : agents_) {
@@ -2937,6 +3053,23 @@ void Simulation::check_washout() {
   }
 }
 
+void Simulation::confine_crypt_residents() {
+  if (!cfg_.advection.crypts_enabled) return;
+  const Real z_min = domain_.lo()[2];
+  const Real depth = cfg_.advection.crypt_depth;
+  if (!(depth > 0.0)) return;
+  const Real boundary = z_min + depth;
+  const Real epsilon = depth * 0.01;
+  const Real z_upper = std::max(z_min, boundary - epsilon);
+  for (Agent& agent : agents_) {
+    if (agent.state == PhenoState::DEAD || agent.flags.is_ghost
+        || !agent.flags.in_crypt) {
+      continue;
+    }
+    agent.x[2] = std::clamp(agent.x[2], z_min, z_upper);
+  }
+}
+
 void Simulation::crypt_migration(Real dt) {
   if (!cfg_.advection.crypts_enabled) return;
 
@@ -2944,10 +3077,22 @@ void Simulation::crypt_migration(Real dt) {
   Real lo_z    = domain_.lo()[2];
   Real epsilon = cfg_.advection.crypt_depth * 0.01;  // small offset above crypt boundary
 
-  // Count agents currently in the crypt for carrying-capacity enforcement
+#ifdef GUTIBM_MPI
+  if (domain_.nprocs() > 1) {
+    const CryptMigrationMpiParams params{
+      dt, crypt_z, lo_z, epsilon, cfg_.advection.crypt_depth,
+      cfg_.advection.crypt_entry_rate, cfg_.advection.crypt_exit_rate,
+      cfg_.advection.crypt_carrying_capacity,
+    };
+    crypt_migration_mpi(agents_, rng_, params);
+    return;
+  }
+#endif
+
+  // Count agents currently in the crypt for carrying-capacity enforcement.
   Int crypt_pop = 0;
   for (const Agent& a : agents_) {
-    if (a.state != PhenoState::DEAD && a.flags.in_crypt)
+    if (a.state != PhenoState::DEAD && !a.flags.is_ghost && a.flags.in_crypt)
       ++crypt_pop;
   }
 

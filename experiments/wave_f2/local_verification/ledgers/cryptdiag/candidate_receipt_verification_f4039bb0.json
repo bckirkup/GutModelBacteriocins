@@ -1,0 +1,43 @@
+{
+  "schema": "wave_f2_cryptdiag_candidate_receipt_verification_v1",
+  "generated_utc": "2026-12-30T03:28:41Z",
+  "checks": [
+    {
+      "check": "base_image_ecr_digest",
+      "receipt": "sha256:c8cd0ed5d264670a8ca7d9e41bf4ed4f1c261a8870833b493136d7a32df04d52",
+      "actual": "sha256:c8cd0ed5d264670a8ca7d9e41bf4ed4f1c261a8870833b493136d7a32df04d52",
+      "pass": true
+    },
+    {
+      "check": "wrapper_image_ecr_digest",
+      "receipt": "sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "actual": "sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "pass": true
+    },
+    {
+      "check": "jobdef_image",
+      "receipt": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "actual": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "pass": true
+    },
+    {
+      "check": "archival_not_candidate",
+      "receipt": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "actual": "sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "pass": true
+    },
+    {
+      "check": "local_binary_sha256",
+      "receipt": "b405c0bd4fbba65e0809c451ce11911ac27e98d7c38dd2b338d98d731296219d",
+      "actual": "b405c0bd4fbba65e0809c451ce11911ac27e98d7c38dd2b338d98d731296219d",
+      "pass": true
+    },
+    {
+      "check": "embedded_clean_git_sha",
+      "receipt": "f4039bb0bfdfbc04bdbd5377f8b8d45f02b3be8f",
+      "actual": "embedded",
+      "pass": true
+    }
+  ],
+  "overall_pass": true
+}

@@ -1,0 +1,123 @@
+{
+  "array_jobs": [
+    {
+      "arm_config_sha256": {
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262501": "6a2e397ecaae4c0b1bf510b14062aaea8ea8a05510f9ed423de58241d5cc5471",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262502": "837e5def65ce98ea9a722211b0cce0e230a50eef21827d4f80bf1aad6a4e4163",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262503": "66593cdc8c6d8ca6b0590379fd5d39b8ca5205c55c344bf919981069afdb98fd",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262504": "3b669931f6b9478a251a14209588ff39e486cc62f008946dc54fb294b7e0dc49",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262505": "a91aa2de8d3bf5309ff8a6597394458ba96adad2dad16b3df4262aa12cdbd441",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262506": "32abd8d2be36ed1a12123fd98359d01c71a039f4df4a1abd7c2b2673b2331e15",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262507": "6b79660d65f634ae65a73e8731f81ec0b2b849aba281750d7751f3b83c628782",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262508": "92629e225f24b162485b857c83d5bcc3f0fc06136a4d159e198804cb1437d8d7",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262509": "960494b6d95283ffe459a1ddbdf47676d6551bfa08b9204431df9816aee295ad",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262510": "199a4985914464351426b86631b925d4fc5a2d906ad5ee5b267ff3a20bbbfb2f",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262511": "fe4664b2a4b599214702bf40eaef4379706d1270b5fed04ec2ed4201adef8001",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262512": "a3471dcb865357590e167eafea2d883e088fa768a8529deb204487d1590f38c0",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262513": "9d7db6ca639c0a0cae536474f4221a4101e4ecfd26df15af7173fbe06935193c",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262514": "8db3f68f738b0c9e8a4928ff49045882b25321edd5970739037492121c62aaca",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262515": "df0ddd8b1ae6b02bfdc6c62c44edb50604febeb1d5234465de047099879b3f36",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262516": "b41d8739f287803361ac79814841d2faa8a9749073adddda95d28dfab080ce5d",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262517": "817ce29cd6dc5cfd4dc27b2827afef1d25b16d627b5a8f57f7bddf0d04575b22",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262518": "6b520e54be8e30f0e60fb047651c489be5b286ca956d015dcd3bb0fe359237c5",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262519": "163875fc976f26e873bca7ce92e699117b4f3c77f3643afc99b64350eb87eaf0",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262520": "4ddb413138a18de19f3e490200e0cf4b8b739a7abe9de82a200e4f3b7a1e8ce0"
+      },
+      "arm_ids": [
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262501",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262502",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262503",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262504",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262505",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262506",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262507",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262508",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262509",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262510",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262511",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262512",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262513",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262514",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262515",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262516",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262517",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262518",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262519",
+        "CMDCANARY_CRYPT_HEALTHY_S025_seed20262520"
+      ],
+      "array_size": 20,
+      "batch_id": "CMD_CANARY",
+      "checkpointing_enabled": false,
+      "dry_run": false,
+      "env_class": "plain",
+      "input_prefix": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_crypt_motility_diag/410ae01c/cmd20261230b/cmd_canary_plain/inputs",
+      "input_sha256": {
+        "0": "80216bf42fd1eb2a09a5fc51c7b5b9a4aedf322aefae2302be423ffea1640dc0",
+        "1": "7682fc143a6b6004fb18675c43e65ae96f0f65cf5cc603cb33111aba9a70182a",
+        "10": "134f86a43d8bc0b8d9f26421dd38b664366d95aaa6b315bc974cc551c5e0924b",
+        "11": "c1c27f3a3c9d1e736d49a78f92dea853f528336c3294beb0fdcd668ea899f3fd",
+        "12": "49e035ed7cd1e4f6479b06e4f9caeeae2fb78a4c2c888a3536dcceda8c7554c1",
+        "13": "0c74b8570032d539f2f76dffb07cd939a9fe446ee559d5abde3f55e5ad2eb916",
+        "14": "2f488a18736d6ddc8b6079e8f7a74c0fbbfdfb14b6e8446198b1ccc1c02722ed",
+        "15": "ca1773049f8a81826c13bb34d726e66797f0262c30e374ba831328f02947833a",
+        "16": "f7698a5e5310f793aba3b8a0699f71b3973666659b8cb91c152b16dc56707089",
+        "17": "7320bd64a80495e075ae6bb36ba0ea28e35b1f977e44defba965e9026a4b1d53",
+        "18": "e8d2fdb744595e5ffd46d9dd288318a1bef35651b87c3075e0249d8aea473455",
+        "19": "e90293f1dec8e8cd0628e759de528a480bbe28e3848cd40f763c1d17fd73a350",
+        "2": "df1dcc057a2b40c95d91129d718af53a95d73ec714820108a96bcdc60c36e772",
+        "3": "620d9ce1a2165866382faa65e483918d4ae7baadab1a06300fd8dc0f6cf214dc",
+        "4": "77b1dd6b1ef32b3c1bd40a8b4c5764b0ea2e938ac82a98e8e98d1682b785469d",
+        "5": "0eea4f9f0df6ca955a1dfca2b9d034ec1dd89d3a7cd04f8f1fd2f0f868a49dd4",
+        "6": "1bef669c86bd07a086aacb62251cc60b43e831d01b1108f2deb3a5ed467bd3b2",
+        "7": "5d0605fb8b66d9c438c20e4712e0eb821afa1c5a61bd5c9110c5a87c08a37d07",
+        "8": "ad3c24ce0a8cffcf564df91cb9c4aa9fc523cfc61b03a47de7a62ac4e87abca0",
+        "9": "2d8015e03f91e5c4b9c65b51526c59a0e5c783d4e71dc0a511c42f1d1c62e624"
+      },
+      "job_definition": "gutibm-successor-cpu-410ae01c:1",
+      "job_name": "f2succ-cmd_canary-plai-cmd20261230b",
+      "job_queue": "gutibm-cpu-spot",
+      "output_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_crypt_motility_diag/410ae01c/cmd20261230b/cmd_canary_plain/outputs",
+      "parent_job_id": "9dff0f4c-871a-4a9f-91ea-15ade4d36a5d",
+      "retry_attempts": 3,
+      "submitted": true,
+      "submitted_at_epoch": 1798624006
+    }
+  ],
+  "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:6b0ff5b77a931daf0a2ea6c353e29a33a207ec713b82f00386724bea8b6f6ff6",
+  "candidate_image_validation": {
+    "digest": "sha256:6b0ff5b77a931daf0a2ea6c353e29a33a207ec713b82f00386724bea8b6f6ff6",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:6b0ff5b77a931daf0a2ea6c353e29a33a207ec713b82f00386724bea8b6f6ff6",
+    "repository": "gutibm",
+    "tags": [
+      "candidate-wave-f2-successor-410ae01c-wrapper"
+    ]
+  },
+  "execution_sha": "410ae01cefe5cd626af3f61763815d7cd84f8fc4",
+  "job_definition_validation": {
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:6b0ff5b77a931daf0a2ea6c353e29a33a207ec713b82f00386724bea8b6f6ff6",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-410ae01c:1",
+    "job_definition_name": "gutibm-successor-cpu-410ae01c",
+    "memory": 3500,
+    "revision": 1,
+    "timeout_s": 3600,
+    "vcpus": 2
+  },
+  "launch_id": "cmd20261230b",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "wave_f2_successor_cpu_spot_launch_record.v1"
+}

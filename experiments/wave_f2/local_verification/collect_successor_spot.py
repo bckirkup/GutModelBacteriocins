@@ -37,6 +37,7 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
         sys.path.insert(0, _path)
 
 import amended_successor_verification as amended
+import crypt_motility_diagnostic as cryptdiag
 import postfix_motility_verification as postfix
 import run_successor_verification as succ
 from gut_ibm_tools.path_utils import (
@@ -332,6 +333,10 @@ def main(argv: list[str] | None = None) -> int:
         manifest.get("schema") == postfix.POSTFIX_SCHEMA_VERSION
         for manifest in manifests.values()
     )
+    is_cryptdiag = any(
+        manifest.get("schema") == cryptdiag.SCHEMA_VERSION
+        for manifest in manifests.values()
+    )
 
     rows: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -458,7 +463,23 @@ def main(argv: list[str] | None = None) -> int:
             return
         row["download"] = info
         try:
-            if is_postfix:
+            if is_cryptdiag:
+                metadata = row.get("metadata") or {}
+                metrics = cryptdiag.extract_diagnostic_hdf5_metrics(
+                    h5_path,
+                    evaluation_horizon_h=float(metadata.get("evaluation_horizon_h") or cryptdiag.EVALUATION_HORIZON_H),
+                    simulation_horizon_h=float(metadata.get("simulation_horizon_h") or cryptdiag.SIMULATION_HORIZON_H),
+                    include_scan_windows=(row.get("stage") == "diagnostic"),
+                )
+                row["metrics"] = metrics
+                require_oxygen = bool(
+                    metadata.get("regime") != "anoxic" or metrics.get("oxygen_species_present")
+                )
+                row["gate"] = cryptdiag.evaluate_diagnostic_layer1_arm(
+                    metrics,
+                    require_oxygen=require_oxygen,
+                )
+            elif is_postfix:
                 metadata = row.get("metadata") or {}
                 metrics = postfix.extract_postfix_hdf5_metrics(
                     h5_path,
@@ -512,6 +533,11 @@ def main(argv: list[str] | None = None) -> int:
     stage_eval: dict[str, Any] = {}
     if args.status_only:
         pass
+    elif is_cryptdiag:
+        if any(r.get("stage") == "canary" for r in rows):
+            stage_eval["canary"] = cryptdiag.evaluate_canary(rows)
+        else:
+            stage_eval["diagnostic"] = cryptdiag.evaluate_diagnostic_campaign(rows)
     elif is_postfix:
         if any(r.get("stage") == "canary" for r in rows):
             stage_eval["canary"] = postfix.evaluate_canary(rows)
@@ -543,8 +569,17 @@ def main(argv: list[str] | None = None) -> int:
             }
 
     postfix_overall = None
+    cryptdiag_overall = None
     amended_overall = None
-    if is_postfix and not args.status_only:
+    if is_cryptdiag and not args.status_only:
+        cryptdiag_overall = (
+            {"overall_pass": cryptdiag.evaluate_canary(rows)["pass"], "stages": {"canary": cryptdiag.evaluate_canary(rows)}}
+            if any(r.get("stage") == "canary" for r in rows)
+            else cryptdiag.evaluate_diagnostic_campaign(rows)
+        )
+        if not cryptdiag_overall["overall_pass"]:
+            failures.append("crypt motility diagnostic gate failure")
+    elif is_postfix and not args.status_only:
         postfix_overall = (
             {"overall_pass": postfix.evaluate_canary(rows)["pass"], "stages": {"canary": postfix.evaluate_canary(rows)}}
             if any(r.get("stage") == "canary" for r in rows)
@@ -563,7 +598,9 @@ def main(argv: list[str] | None = None) -> int:
 
     ledger = {
         "schema": (
-            postfix.POSTFIX_COLLECTION_SCHEMA_VERSION
+            cryptdiag.COLLECTION_SCHEMA_VERSION
+            if is_cryptdiag
+            else postfix.POSTFIX_COLLECTION_SCHEMA_VERSION
             if is_postfix
             else amended.AMENDED_COLLECTION_SCHEMA_VERSION if is_amended else "wave_f2_successor_collection_v1"
         ),
@@ -577,7 +614,8 @@ def main(argv: list[str] | None = None) -> int:
         "failed_rows": sum(1 for r in rows if r.get("pass") is False),
         "stage_evaluation": stage_eval,
         "overall_pass": (
-            postfix_overall["overall_pass"] if postfix_overall is not None
+            cryptdiag_overall["overall_pass"] if cryptdiag_overall is not None
+            else postfix_overall["overall_pass"] if postfix_overall is not None
             else amended_overall["overall_pass"] if amended_overall is not None else None
         ),
         "failures": failures,

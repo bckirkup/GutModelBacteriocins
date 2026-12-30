@@ -322,6 +322,7 @@ class Simulation {
   void apply_mucosal_adhesion(Real dt);
   void check_washout();
   void crypt_migration(Real dt);
+  void confine_crypt_residents();
   void take_lineage_snapshot();
   void maybe_write_restart();
   void write_restart_now();

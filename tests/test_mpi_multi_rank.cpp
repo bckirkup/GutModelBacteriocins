@@ -1278,6 +1278,109 @@ void test_ghost_agents_do_not_double_count_biology() {
   }
 }
 
+void test_crypt_entry_capacity_is_global_across_ranks() {
+  require_mpi_ranks(2);
+
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+  SimulationConfig cfg = make_mpi_config(4243, 40);
+  cfg.time.total_time = cfg.time.bio_dt;
+  cfg.advection.crypts_enabled = true;
+  cfg.advection.crypt_exit_rate = 0.0;
+  cfg.advection.crypt_entry_rate = 1.0;
+  cfg.advection.crypt_carrying_capacity = 2;
+  Simulation sim;
+  sim.init(cfg);
+
+  assert(sim.agents().size() >= 2);
+  for (Agent& agent : sim.agents()) {
+    agent.flags.in_crypt = false;
+    agent.flags.mucosal_attached = false;
+    agent.x[2] = 25.0e-6;
+  }
+
+  // One global resident leaves a single capacity slot. Each rank owns one
+  // deterministic entry candidate just above the crypt; a local-only cap would
+  // admit both candidates and finish above the global capacity of two.
+  sim.agents()[0].x[2] = 15.0e-6;
+  if (rank == 0) {
+    sim.agents()[0].x[2] = 5.0e-6;
+    sim.agents()[0].flags.in_crypt = true;
+    sim.agents()[1].x[2] = 15.0e-6;
+  }
+
+  sim.step(cfg.time.bio_dt);
+
+  int64_t local_crypt = 0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+        && agent.flags.in_crypt) {
+      ++local_crypt;
+    }
+  }
+  int64_t global_crypt = local_crypt;
+  MPI_Allreduce(&local_crypt, &global_crypt, 1, MPI_INT64_T, MPI_SUM,
+                MPI_COMM_WORLD);
+  assert(global_crypt == cfg.advection.crypt_carrying_capacity);
+
+  if (rank == 0) {
+    std::cout << "  test_crypt_entry_capacity_is_global_across_ranks: PASSED\n";
+  }
+}
+
+void test_crypt_exit_vacancy_is_global_across_ranks() {
+  require_mpi_ranks(2);
+
+  int rank = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+  SimulationConfig cfg = make_mpi_config(4244, 40);
+  cfg.time.total_time = cfg.time.bio_dt;
+  cfg.advection.crypts_enabled = true;
+  cfg.advection.crypt_exit_rate = 1.0;
+  cfg.advection.crypt_entry_rate = 1.0;
+  cfg.advection.crypt_carrying_capacity = 1;
+  Simulation sim;
+  sim.init(cfg);
+
+  assert(sim.agents().size() >= 1);
+  for (Agent& agent : sim.agents()) {
+    agent.flags.in_crypt = false;
+    agent.flags.mucosal_attached = false;
+    agent.x[2] = 25.0e-6;
+  }
+  if (rank == 0) {
+    sim.agents()[0].x[2] = 5.0e-6;
+    sim.agents()[0].flags.in_crypt = true;
+  } else {
+    sim.agents()[0].x[2] = 15.0e-6;
+  }
+
+  sim.step(cfg.time.bio_dt);
+
+  int64_t local_crypt = 0;
+  for (const Agent& agent : sim.agents()) {
+    if (agent.state != PhenoState::DEAD && !agent.flags.is_ghost
+        && agent.flags.in_crypt) {
+      ++local_crypt;
+    }
+  }
+  if (rank == 0) {
+    assert(local_crypt == 0);
+  } else {
+    assert(local_crypt == 1);
+  }
+  int64_t global_crypt = local_crypt;
+  MPI_Allreduce(&local_crypt, &global_crypt, 1, MPI_INT64_T, MPI_SUM,
+                MPI_COMM_WORLD);
+  assert(global_crypt == cfg.advection.crypt_carrying_capacity);
+
+  if (rank == 0) {
+    std::cout << "  test_crypt_exit_vacancy_is_global_across_ranks: PASSED\n";
+  }
+}
+
 void test_periodic_x_ghost_and_migration() {
   require_mpi_ranks(2);
 
@@ -1854,6 +1957,8 @@ int main(int argc, char** argv) {
   test_migration_preserves_global_count();
   test_boundary_ghost_exchange_runs();
   test_ghost_agents_do_not_double_count_biology();
+  test_crypt_entry_capacity_is_global_across_ranks();
+  test_crypt_exit_vacancy_is_global_across_ranks();
   test_periodic_x_ghost_and_migration();
   test_multirank_simulation_steps();
   test_adaptive_dt_is_rank_identical();

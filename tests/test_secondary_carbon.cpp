@@ -572,7 +572,7 @@ void test_spatial_3d_pde_selectivity_and_stoichiometry(
 }
 
 
-void test_newborn_does_not_claim_neighbor_carbon2_delivery() {
+void test_newborn_does_not_claim_neighbor_delivery() {
   constexpr Real dt = 30.0;
   SimulationConfig cfg = make_carbon2_base(
       {.c1_feed = 5.0, .c1_init = 5.0, .c2_enabled = true,
@@ -617,8 +617,13 @@ void test_newborn_does_not_claim_neighbor_carbon2_delivery() {
     if (agent.genome.generation == 1) daughter = &agent;
   }
   assert(daughter != nullptr);
+  assert(daughter->pending_growth_carbon == 0.0);
+  assert(daughter->pending_maintenance_carbon == 0.0);
+  assert(daughter->pending_carbon_funding == 0.0);
   assert(daughter->pending_growth_carbon2 == 0.0);
   assert(daughter->pending_carbon2_funding == 0.0);
+  assert(daughter->pending_biomass == 0.0);
+  assert(daughter->mu_realized == 0.0);
 
   const Agent* neighbor_after = nullptr;
   for (const Agent& agent : sim.agents()) {
@@ -626,17 +631,22 @@ void test_newborn_does_not_claim_neighbor_carbon2_delivery() {
   }
   assert(neighbor_after != nullptr);
   const Real neighbor_requested = neighbor_after->pending_carbon2_funding;
+  const Real neighbor_primary_requested = neighbor_after->pending_carbon_funding;
   assert(neighbor_requested > 0.0);
+  assert(neighbor_primary_requested > 0.0);
   daughter->x = neighbor_after->x;
   daughter->grid_cell = neighbor_after->grid_cell;
 
   sim.chemical_field().apply_diffusion(sim.domain(), dt);
   fix.post_chemistry(dt);
 
+  assert(daughter->pending_carbon_funding == 0.0);
   assert(daughter->pending_carbon2_funding == 0.0);
+  assert(neighbor_after->pending_carbon_funding
+         > 0.95 * neighbor_primary_requested);
   assert(neighbor_after->pending_carbon2_funding
          > 0.95 * neighbor_requested);
-  std::cout << "  test_newborn_does_not_claim_neighbor_carbon2_delivery: PASSED"
+  std::cout << "  test_newborn_does_not_claim_neighbor_delivery: PASSED"
             << " (neighbor_fraction="
             << neighbor_after->pending_carbon2_funding / neighbor_requested << ")\n";
 }
@@ -750,7 +760,7 @@ int main() {
   test_private_niche_selectivity_chemostat();
   test_spatial_3d_pde_selectivity_and_stoichiometry("delivery");
   test_spatial_3d_pde_selectivity_and_stoichiometry("sherwood");
-  test_newborn_does_not_claim_neighbor_carbon2_delivery();
+  test_newborn_does_not_claim_neighbor_delivery();
   test_carbon2_delivery_zero_realization_trips_closure_guard();
 #ifdef GUTIBM_HDF5
   test_hdf5_checkpoint_round_trip();

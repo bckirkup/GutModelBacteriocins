@@ -46,3 +46,9 @@ experiments/wave_f2/diagnostics/successor_followup/ledgers/*.json linguist-gener
 # validation code reviewable while excluding bulk per-arm JSON from Review's diff budget.
 experiments/wave_f2/local_verification/postfix_canary_manifest/**/*.json linguist-generated
 experiments/wave_f2/local_verification/postfix_l1_manifest/**/*.json linguist-generated
+
+# Crypt/motility diagnostic configs and batch manifests are generated launch
+# artifacts. Keep the harness, pre-registration, and readout reviewable while
+# excluding bulk per-arm JSON from Review's diff budget.
+experiments/wave_f2/local_verification/crypt_motility_canary_manifest/**/*.json linguist-generated
+experiments/wave_f2/local_verification/crypt_motility_scan_manifest/**/*.json linguist-generated

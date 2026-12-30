@@ -1,0 +1,207 @@
+{
+  "measured_utc": "2026-12-30T07:51:19Z",
+  "measurement_note": "Instance-hours are summed container attempt runtime; each arm requests 2 vCPUs. Exact dollar cost is not asserted.",
+  "records": [
+    {
+      "arrays": [
+        {
+          "array_size": 20,
+          "attempts": 20,
+          "batch_id": "CMD_CANARY",
+          "env_class": "plain",
+          "instance_hours": 0.8999841666666668,
+          "interrupted_attempts": 0,
+          "parent_job_id": "70f9a643-a3eb-4957-83eb-0aff8c0215e5",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 20
+          },
+          "vcpu_hours": 1.7999683333333336
+        }
+      ],
+      "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "execution_sha": "f4039bb0bfdfbc04bdbd5377f8b8d45f02b3be8f",
+      "launch_id": "cmd20261230a",
+      "launch_record": "experiments/wave_f2/local_verification/ledgers/cryptdiag/canary_launch_record_v1.json",
+      "totals": {
+        "arms": 20,
+        "attempts": 20,
+        "failed": 0,
+        "instance_hours": 0.8999841666666668,
+        "interrupted_attempts": 0,
+        "retried_arms": 0,
+        "succeeded": 20,
+        "vcpu_hours": 1.7999683333333336
+      }
+    },
+    {
+      "arrays": [
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B01",
+          "env_class": "plain",
+          "instance_hours": 11.729085555555555,
+          "interrupted_attempts": 0,
+          "parent_job_id": "3f893adf-8ee1-4a87-965f-16ca0dfb1402",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 23.45817111111111
+        },
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B02",
+          "env_class": "plain",
+          "instance_hours": 18.41159472222223,
+          "interrupted_attempts": 0,
+          "parent_job_id": "edc3a3b8-82d1-4490-bc9d-793168fd87e6",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 36.82318944444446
+        },
+        {
+          "array_size": 150,
+          "attempts": 151,
+          "batch_id": "CMD_B03",
+          "env_class": "plain",
+          "instance_hours": 12.293511944444443,
+          "interrupted_attempts": 1,
+          "parent_job_id": "43464c77-71e1-413e-af47-39fe3511fdad",
+          "retried_arms": 1,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 24.587023888888886
+        },
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B04",
+          "env_class": "plain",
+          "instance_hours": 18.46381916666666,
+          "interrupted_attempts": 0,
+          "parent_job_id": "1112cf6b-9aa7-46ff-ada8-354291980d37",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 36.92763833333332
+        },
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B05",
+          "env_class": "plain",
+          "instance_hours": 12.712349444444442,
+          "interrupted_attempts": 0,
+          "parent_job_id": "8457126a-f760-489a-9868-f37f9f4ec3a3",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 25.424698888888884
+        },
+        {
+          "array_size": 150,
+          "attempts": 152,
+          "batch_id": "CMD_B06",
+          "env_class": "plain",
+          "instance_hours": 17.901446388888893,
+          "interrupted_attempts": 2,
+          "parent_job_id": "02e4a6ba-a244-429c-bdcb-a0f64cd72020",
+          "retried_arms": 2,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 35.802892777777785
+        },
+        {
+          "array_size": 150,
+          "attempts": 152,
+          "batch_id": "CMD_B07",
+          "env_class": "plain",
+          "instance_hours": 13.26429138888888,
+          "interrupted_attempts": 2,
+          "parent_job_id": "f41b0cb1-b119-4688-8bfe-97318d24d17f",
+          "retried_arms": 2,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 26.52858277777776
+        },
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B08",
+          "env_class": "plain",
+          "instance_hours": 17.697309166666667,
+          "interrupted_attempts": 0,
+          "parent_job_id": "6b74648e-515a-46eb-98a1-4b9d0262f606",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 35.394618333333334
+        },
+        {
+          "array_size": 150,
+          "attempts": 150,
+          "batch_id": "CMD_B09",
+          "env_class": "plain",
+          "instance_hours": 13.250668611111115,
+          "interrupted_attempts": 0,
+          "parent_job_id": "5a353c23-eb4f-4c05-8958-fc7c7911df97",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 150
+          },
+          "vcpu_hours": 26.50133722222223
+        },
+        {
+          "array_size": 90,
+          "attempts": 90,
+          "batch_id": "CMD_B10",
+          "env_class": "plain",
+          "instance_hours": 13.21201277777777,
+          "interrupted_attempts": 0,
+          "parent_job_id": "fa4c88a1-3cee-437a-9f0e-4376466009cd",
+          "retried_arms": 0,
+          "status_counts": {
+            "SUCCEEDED": 90
+          },
+          "vcpu_hours": 26.42402555555554
+        }
+      ],
+      "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:3822df70d33e93c29af950a7929c8566727b61eb0e101b89c2502609521ece5d",
+      "execution_sha": "f4039bb0bfdfbc04bdbd5377f8b8d45f02b3be8f",
+      "launch_id": "cmdscan20261230a",
+      "launch_record": "experiments/wave_f2/local_verification/ledgers/cryptdiag/scan_launch_record_v1.json",
+      "totals": {
+        "arms": 1440,
+        "attempts": 1445,
+        "failed": 0,
+        "instance_hours": 148.93608916666665,
+        "interrupted_attempts": 5,
+        "retried_arms": 5,
+        "succeeded": 1440,
+        "vcpu_hours": 297.8721783333333
+      }
+    }
+  ],
+  "schema": "wave_f2_cryptdiag_aws_execution_ledger_v1",
+  "totals": {
+    "arms": 1460,
+    "attempts": 1465,
+    "failed": 0,
+    "instance_hours": 149.8360733333333,
+    "interrupted_attempts": 5,
+    "retried_arms": 5,
+    "succeeded": 1460,
+    "vcpu_hours": 299.6721466666666
+  }
+}
