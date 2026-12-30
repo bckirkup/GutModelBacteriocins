@@ -15,6 +15,7 @@ import json
 import math
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -102,9 +103,12 @@ def _layer1_config(
     evaluation_horizon_h: float,
     simulation_horizon_h: float,
     record_final_carbon_grid: bool = False,
+    config_transform: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     base = l1l3.base_config(stratum, regime, supply, seed)
     cfg = succ.apply_successor_mechanisms(base, c_site=c_site, theta_arrest=theta_arrest)
+    if config_transform is not None:
+        cfg = config_transform(cfg)
     return configure_postfix_layer1_output(
         cfg,
         arm_id,
@@ -114,22 +118,35 @@ def _layer1_config(
     )
 
 
-def build_l1_scan_arms() -> list[PostfixArm]:
+def coefficient_tag(c_site: float, theta: float) -> str:
+    return f"cs{c_site:.2e}_th{theta:.3f}".replace("+", "").replace(".", "p")
+
+
+def build_l1_scan_arms_core(
+    *,
+    c_site_grid: tuple[float, ...],
+    theta_grid: tuple[float, ...],
+    config_builder: Callable[..., dict[str, Any]],
+    arm_prefix: str,
+    batch_prefix: str,
+    subset: str,
+    metadata_extra: Callable[[], dict[str, Any]] | None = None,
+) -> list[PostfixArm]:
     """Build 720 arms: 9 coefficient pairs x 8 extreme cells x 10 matched seeds."""
     arms: list[PostfixArm] = []
-    for c_site in succ.DEFAULT_C_SITE_GRID:
-        for theta in succ.DEFAULT_THETA_ARREST_GRID:
+    for c_site in c_site_grid:
+        for theta in theta_grid:
             for stratum in succ.L1_STRATA:
                 for regime in succ.L1_REGIMES:
                     for supply in succ.L1_SUPPLIES:
                         for seed in L1_SEEDS:
-                            pair = f"cs{c_site:.2e}_th{theta:.3f}".replace("+", "").replace(".", "p")
+                            pair = coefficient_tag(c_site, theta)
                             arm_id = (
-                                f"PF_L1_{pair}_{stratum}_{regime}_"
+                                f"{arm_prefix}_L1_{pair}_{stratum}_{regime}_"
                                 f"s{l1l3.supply_label(supply)}_seed{seed}"
                             )
                             carbon_diag = bool(regime == "anoxic" and math.isclose(supply, 4.0))
-                            cfg = _layer1_config(
+                            cfg = config_builder(
                                 stratum=stratum,
                                 regime=regime,
                                 supply=supply,
@@ -141,25 +158,28 @@ def build_l1_scan_arms() -> list[PostfixArm]:
                                 simulation_horizon_h=SCAN_SIMULATION_HORIZON_H,
                                 record_final_carbon_grid=carbon_diag,
                             )
+                            metadata = {
+                                "subset": subset,
+                                "evaluation_tier": "replicate_ensemble",
+                                "c_site": c_site,
+                                "theta_arrest": theta,
+                                "stratum": stratum,
+                                "regime": regime,
+                                "supply_mult": supply,
+                                "seed": seed,
+                                "carbon_z_diagnostic": carbon_diag,
+                                "simulation_horizon_h": SCAN_SIMULATION_HORIZON_H,
+                                "evaluation_horizon_h": SCAN_EVALUATION_HORIZON_H,
+                                "horizon_candidates_h": list(HORIZON_CANDIDATES_H),
+                            }
+                            if metadata_extra is not None:
+                                metadata.update(metadata_extra())
                             arms.append(PostfixArm(
                                 arm_id=arm_id,
                                 stage="L1",
                                 batch_id="",
                                 kind="layer1",
-                                metadata={
-                                    "subset": "postfix_l1_plateau_horizon_scan",
-                                    "evaluation_tier": "replicate_ensemble",
-                                    "c_site": c_site,
-                                    "theta_arrest": theta,
-                                    "stratum": stratum,
-                                    "regime": regime,
-                                    "supply_mult": supply,
-                                    "seed": seed,
-                                    "carbon_z_diagnostic": carbon_diag,
-                                    "simulation_horizon_h": SCAN_SIMULATION_HORIZON_H,
-                                    "evaluation_horizon_h": SCAN_EVALUATION_HORIZON_H,
-                                    "horizon_candidates_h": list(HORIZON_CANDIDATES_H),
-                                },
+                                metadata=metadata,
                                 config=cfg,
                             ))
     if len(arms) != 720:
@@ -167,9 +187,22 @@ def build_l1_scan_arms() -> list[PostfixArm]:
     batched: list[PostfixArm] = []
     for start in range(0, len(arms), L1_BATCH_SIZE):
         batch_no = start // L1_BATCH_SIZE + 1
-        batch_id = f"PF_L1_B{batch_no}"
-        batched.extend(_with_batch(arm, batch_id) for arm in arms[start:start + L1_BATCH_SIZE])
+        batched.extend(
+            _with_batch(arm, f"{batch_prefix}_L1_B{batch_no}")
+            for arm in arms[start:start + L1_BATCH_SIZE]
+        )
     return batched
+
+
+def build_l1_scan_arms() -> list[PostfixArm]:
+    return build_l1_scan_arms_core(
+        c_site_grid=tuple(succ.DEFAULT_C_SITE_GRID),
+        theta_grid=tuple(succ.DEFAULT_THETA_ARREST_GRID),
+        config_builder=_layer1_config,
+        arm_prefix="PF",
+        batch_prefix="PF",
+        subset="postfix_l1_plateau_horizon_scan",
+    )
 
 
 def _make_confirmation_layer1_arm(
@@ -185,12 +218,16 @@ def _make_confirmation_layer1_arm(
     evaluation_horizon_h: float,
     simulation_horizon_h: float,
     evaluation_tier: str,
+    arm_prefix: str = "PF",
+    config_builder: Callable[..., dict[str, Any]] | None = None,
+    metadata_extra: Callable[[], dict[str, Any]] | None = None,
 ) -> PostfixArm:
-    prefix = "PF_L2" if stage == "L2" else "PF_L3"
+    prefix = f"{arm_prefix}_L2" if stage == "L2" else f"{arm_prefix}_L3"
     arm_id = (
         f"{prefix}_{subset}_{stratum}_{regime}_s{l1l3.supply_label(supply)}_seed{seed}"
     )
-    cfg = _layer1_config(
+    builder = config_builder or _layer1_config
+    cfg = builder(
         stratum=stratum,
         regime=regime,
         supply=supply,
@@ -201,23 +238,26 @@ def _make_confirmation_layer1_arm(
         evaluation_horizon_h=evaluation_horizon_h,
         simulation_horizon_h=simulation_horizon_h,
     )
+    metadata = {
+        "subset": subset,
+        "evaluation_tier": evaluation_tier,
+        "c_site": c_site,
+        "theta_arrest": theta_arrest,
+        "stratum": stratum,
+        "regime": regime,
+        "supply_mult": supply,
+        "seed": seed,
+        "simulation_horizon_h": simulation_horizon_h,
+        "evaluation_horizon_h": evaluation_horizon_h,
+    }
+    if metadata_extra is not None:
+        metadata.update(metadata_extra())
     return PostfixArm(
         arm_id=arm_id,
         stage=stage,
         batch_id="",
         kind="layer1",
-        metadata={
-            "subset": subset,
-            "evaluation_tier": evaluation_tier,
-            "c_site": c_site,
-            "theta_arrest": theta_arrest,
-            "stratum": stratum,
-            "regime": regime,
-            "supply_mult": supply,
-            "seed": seed,
-            "simulation_horizon_h": simulation_horizon_h,
-            "evaluation_horizon_h": evaluation_horizon_h,
-        },
+        metadata=metadata,
         config=cfg,
     )
 
@@ -376,15 +416,22 @@ def write_arm_configs(output_dir: Path, arms: list[PostfixArm]) -> list[dict[str
     return entries
 
 
-def _write_manifests(output_dir: Path, entries: list[dict[str, Any]], spec: dict[str, Any]) -> dict[str, Any]:
+def write_campaign_manifests(
+    output_dir: Path,
+    entries: list[dict[str, Any]],
+    spec: dict[str, Any],
+    *,
+    schema: str,
+    spec_key: str,
+) -> dict[str, Any]:
     batches: dict[str, list[dict[str, Any]]] = {}
     for entry in entries:
         batches.setdefault(entry["batch_id"], []).append(entry)
     generated = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     manifest = {
-        "schema": POSTFIX_SCHEMA_VERSION,
+        "schema": schema,
         "generated_utc": generated,
-        "postfix_spec": spec,
+        spec_key: spec,
         "total_arms": len(entries),
         "batch_counts": {key: len(rows) for key, rows in sorted(batches.items())},
         "aws_batch_ceiling_per_submission": MAX_ARMS_PER_SUB_WAVE,
@@ -394,17 +441,27 @@ def _write_manifests(output_dir: Path, entries: list[dict[str, Any]], spec: dict
     write_json_file(output_dir / "manifest.json", manifest, indent=2, allow_external=True)
     for batch_id, rows in sorted(batches.items()):
         payload = {
-            "schema": POSTFIX_SCHEMA_VERSION,
+            "schema": schema,
             "generated_utc": generated,
             "batch_id": batch_id,
             "arm_count": len(rows),
             "aws_batch_ceiling_per_submission": MAX_ARMS_PER_SUB_WAVE,
-            "postfix_spec": spec,
+            spec_key: spec,
             "compute_profile": manifest["compute_profile"],
             "arms": rows,
         }
         write_json_file(output_dir / f"manifest_{batch_id}.json", payload, indent=2, allow_external=True)
     return manifest
+
+
+def _write_manifests(output_dir: Path, entries: list[dict[str, Any]], spec: dict[str, Any]) -> dict[str, Any]:
+    return write_campaign_manifests(
+        output_dir,
+        entries,
+        spec,
+        schema=POSTFIX_SCHEMA_VERSION,
+        spec_key="postfix_spec",
+    )
 
 
 
@@ -477,16 +534,21 @@ def generate_l1_manifest(output_dir: Path) -> dict[str, Any]:
     return _write_manifests(output_dir, entries, spec)
 
 
-def generate_confirmation_manifest(
+def generate_confirmation_manifest_core(
     output_dir: Path,
     *,
     c_site: float,
     theta_arrest: float,
     evaluation_horizon_h: float,
+    valid_horizons: tuple[float, ...],
+    build_arms: Callable[..., list[PostfixArm]],
+    spec_extra: dict[str, Any],
+    schema: str,
+    spec_key: str,
 ) -> dict[str, Any]:
-    if evaluation_horizon_h not in HORIZON_CANDIDATES_H:
-        raise ValueError(f"evaluation horizon must be one of {HORIZON_CANDIDATES_H}")
-    arms = build_confirmation_arms(
+    if evaluation_horizon_h not in valid_horizons:
+        raise ValueError(f"evaluation horizon must be one of {valid_horizons}")
+    arms = build_arms(
         c_site=c_site,
         theta_arrest=theta_arrest,
         evaluation_horizon_h=evaluation_horizon_h,
@@ -494,7 +556,6 @@ def generate_confirmation_manifest(
     )
     entries = write_arm_configs(output_dir, arms)
     spec = {
-        "stage": "L2_L3_L4_postfix_confirmation",
         "selected_coefficients": {
             "mucosal_adhesion.site_density_per_m3": c_site,
             "space_limited_growth.arrest_areal_fraction": theta_arrest,
@@ -504,11 +565,34 @@ def generate_confirmation_manifest(
         "terminal_window_h": TERMINAL_WINDOW_H,
         "primary_seeds": list(CONFIRMATION_SEEDS),
         "l3_seeds": list(L3_SEEDS),
-        "l2_gate": "60/60 primary cells hard+ensemble stationary, 40/40 positive paired lower-CI95 INV-A2 margins, 4/4 midpoint arms and monotone bracketing",
-        "l3_gate": "40/40 hard arms, ensemble stationarity, positive paired lower-CI95 ExposedDistal-Crypt margin",
-        "l4_gate": "6/6 F2b live-inherit plus clean F2c smoke and rc=2 dead-key rejection",
+        **spec_extra,
     }
-    return _write_manifests(output_dir, entries, spec)
+    return write_campaign_manifests(output_dir, entries, spec, schema=schema, spec_key=spec_key)
+
+
+def generate_confirmation_manifest(
+    output_dir: Path,
+    *,
+    c_site: float,
+    theta_arrest: float,
+    evaluation_horizon_h: float,
+) -> dict[str, Any]:
+    return generate_confirmation_manifest_core(
+        output_dir,
+        c_site=c_site,
+        theta_arrest=theta_arrest,
+        evaluation_horizon_h=evaluation_horizon_h,
+        valid_horizons=HORIZON_CANDIDATES_H,
+        build_arms=build_confirmation_arms,
+        spec_extra={
+            "stage": "L2_L3_L4_postfix_confirmation",
+            "l2_gate": "60/60 primary cells hard+ensemble stationary, 40/40 positive paired lower-CI95 INV-A2 margins, 4/4 midpoint arms and monotone bracketing",
+            "l3_gate": "40/40 hard arms, ensemble stationarity, positive paired lower-CI95 ExposedDistal-Crypt margin",
+            "l4_gate": "6/6 F2b live-inherit plus clean F2c smoke and rc=2 dead-key rejection",
+        },
+        schema=POSTFIX_SCHEMA_VERSION,
+        spec_key="postfix_spec",
+    )
 
 
 def extract_postfix_hdf5_metrics(
@@ -612,71 +696,14 @@ def _measurement_complete(row: dict[str, Any]) -> bool:
     )
 
 
-def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    l1_rows = [r for r in rows if r.get("stage") == "L1"]
-    pair_rows: dict[tuple[float, float], list[dict[str, Any]]] = {}
-    for row in l1_rows:
-        meta = row.get("metadata") or {}
-        pair_rows.setdefault((float(meta["c_site"]), float(meta["theta_arrest"])), []).append(row)
-
-    pair_reports = []
-    for (c_site, theta), group in sorted(pair_rows.items()):
-        cells: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
-        for row in group:
-            meta = row.get("metadata") or {}
-            cells.setdefault((str(meta["stratum"]), str(meta["regime"]), float(meta["supply_mult"])), []).append(row)
-        cell_reports = []
-        for (stratum, regime, supply), cell_group in sorted(cells.items()):
-            ks = [_k_micro(row) for row in cell_group]
-            ensemble = _ensemble_from_slopes([_slope(row) for row in cell_group], min_replicates=len(L1_SEEDS))
-            hard_pass = all(bool(row.get("pass")) for row in cell_group)
-            stats = _cell_stats(ks)
-            cell_reports.append({
-                "stratum": stratum,
-                "regime": regime,
-                "supply_mult": supply,
-                "n_rows": len(cell_group),
-                "hard_per_arm_pass": hard_pass,
-                "ensemble_stationarity": ensemble,
-                "k_micro_stats": stats,
-                "pass": bool(len(cell_group) == len(L1_SEEDS) and hard_pass and ensemble["pass"]),
-            })
-        inv_reports = []
-        for regime in succ.L1_REGIMES:
-            for supply in succ.L1_SUPPLIES:
-                crypt = [r for r in group if (r.get("metadata") or {}).get("stratum") == "Crypt"
-                         and (r.get("metadata") or {}).get("regime") == regime
-                         and math.isclose(float((r.get("metadata") or {}).get("supply_mult")), supply)]
-                exposed = [r for r in group if (r.get("metadata") or {}).get("stratum") == "ExposedDistal"
-                           and (r.get("metadata") or {}).get("regime") == regime
-                           and math.isclose(float((r.get("metadata") or {}).get("supply_mult")), supply)]
-                report = _paired_margin_report(crypt, exposed, tuple(L1_SEEDS))
-                report.update({"regime": regime, "supply_mult": supply, "exposed_stratum": "ExposedDistal"})
-                inv_reports.append(report)
-        means = [abs(float(c["ensemble_stationarity"]["slope_mean_ci95"]["mean"]))
-                 for c in cell_reports
-                 if c["ensemble_stationarity"]["slope_mean_ci95"]["mean"] is not None]
-        lower_margins = [float(r["margin_mean_ci95"]["lower"]) for r in inv_reports
-                         if r["margin_mean_ci95"]["lower"] is not None]
-        pair_pass = bool(
-            len(group) == 720 // 9
-            and len(cell_reports) == 8
-            and all(c["pass"] for c in cell_reports)
-            and all(r["pass"] for r in inv_reports)
-        )
-        pair_reports.append({
-            "c_site": c_site,
-            "theta_arrest": theta,
-            "n_rows": len(group),
-            "cells": cell_reports,
-            "inv_a2": inv_reports,
-            "max_abs_mean_slope_per_h": max(means) if means else None,
-            "min_inv_a2_lower_margin_per_mm2": min(lower_margins) if lower_margins else None,
-            "pair_pass": pair_pass,
-        })
-
-    c_vals = list(succ.DEFAULT_C_SITE_GRID)
-    t_vals = list(succ.DEFAULT_THETA_ARREST_GRID)
+def plateau_pair_selection(
+    pair_reports: list[dict[str, Any]],
+    *,
+    c_vals: list[float],
+    t_vals: list[float],
+    center_c_site: float,
+    center_theta_arrest: float,
+) -> dict[str, Any]:
     passing_coords = [
         (c_vals.index(p["c_site"]), t_vals.index(p["theta_arrest"]))
         for p in pair_reports if p["pair_pass"] and p["c_site"] in c_vals and p["theta_arrest"] in t_vals
@@ -686,18 +713,10 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
     def adj_count(coord: tuple[int, int]) -> int:
         return sum((coord[0] + dc, coord[1] + dt) in passing_set for dc, dt in ((-1, 0), (1, 0), (0, -1), (0, 1)))
 
-    expected_pairs = {(c, t) for c in c_vals for t in t_vals}
-    measured_pairs = {(p["c_site"], p["theta_arrest"]) for p in pair_reports}
-    scan_complete = bool(
-        measured_pairs == expected_pairs
-        and all(int(p["n_rows"]) == 720 // 9 for p in pair_reports)
-        and all(_measurement_complete(row) for row in l1_rows)
-    )
     eligible = [coord for coord in passing_coords if adj_count(coord) >= 1]
-    plateau_pass = scan_complete and len(passing_coords) >= 3 and bool(eligible)
     selected = None
-    if plateau_pass:
-        central = (c_vals.index(succ.CENTRAL_C_SITE), t_vals.index(succ.CENTRAL_THETA_ARREST))
+    if eligible:
+        central = (c_vals.index(center_c_site), t_vals.index(center_theta_arrest))
         winner = central if central in eligible else max(
             eligible,
             key=lambda coord: (
@@ -712,6 +731,127 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "adjacent_passing_neighbors": adj_count(winner),
         }
     return {
+        "passing_coords": passing_coords,
+        "eligible_coords": eligible,
+        "selected_pair": selected,
+    }
+
+
+def scan_cell_report_core(
+    cell_group: list[dict[str, Any]],
+    *,
+    stratum: str,
+    regime: str,
+    supply: float,
+    expected_seeds: int,
+    ensemble_builder: Callable[[list[float], int], dict[str, Any]],
+) -> dict[str, Any]:
+    ensemble = ensemble_builder([_slope(row) for row in cell_group], expected_seeds)
+    hard_pass = all(bool(row.get("pass")) for row in cell_group)
+    stats = _cell_stats([_k_micro(row) for row in cell_group])
+    return {
+        "stratum": stratum,
+        "regime": regime,
+        "supply_mult": supply,
+        "n_rows": len(cell_group),
+        "hard_per_arm_pass": hard_pass,
+        "ensemble_stationarity": ensemble,
+        "k_micro_stats": stats,
+        "pass": bool(len(cell_group) == expected_seeds and hard_pass and ensemble["pass"]),
+    }
+
+
+def evaluate_l1_scan_core(
+    rows: list[dict[str, Any]],
+    *,
+    c_vals: list[float],
+    t_vals: list[float],
+    center_c_site: float,
+    center_theta_arrest: float,
+    ensemble_builder: Callable[[list[float], int], dict[str, Any]],
+    dynamic_report_builder: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    l1_rows = [r for r in rows if r.get("stage") == "L1"]
+    pair_rows: dict[tuple[float, float], list[dict[str, Any]]] = {}
+    for row in l1_rows:
+        meta = row.get("metadata") or {}
+        pair_rows.setdefault((float(meta["c_site"]), float(meta["theta_arrest"])), []).append(row)
+
+    pair_reports = []
+    for (c_site, theta), group in sorted(pair_rows.items()):
+        cells: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
+        for row in group:
+            meta = row.get("metadata") or {}
+            cells.setdefault((str(meta["stratum"]), str(meta["regime"]), float(meta["supply_mult"])), []).append(row)
+        cell_reports = [
+            scan_cell_report_core(
+                cell_group,
+                stratum=stratum,
+                regime=regime,
+                supply=supply,
+                expected_seeds=len(L1_SEEDS),
+                ensemble_builder=ensemble_builder,
+            )
+            for (stratum, regime, supply), cell_group in sorted(cells.items())
+        ]
+        inv_reports = []
+        for regime in succ.L1_REGIMES:
+            for supply in succ.L1_SUPPLIES:
+                crypt = [r for r in group if (r.get("metadata") or {}).get("stratum") == "Crypt"
+                         and (r.get("metadata") or {}).get("regime") == regime
+                         and math.isclose(float((r.get("metadata") or {}).get("supply_mult")), supply)]
+                exposed = [r for r in group if (r.get("metadata") or {}).get("stratum") == "ExposedDistal"
+                           and (r.get("metadata") or {}).get("regime") == regime
+                           and math.isclose(float((r.get("metadata") or {}).get("supply_mult")), supply)]
+                report = _paired_margin_report(crypt, exposed, tuple(L1_SEEDS))
+                report.update({"regime": regime, "supply_mult": supply, "exposed_stratum": "ExposedDistal"})
+                inv_reports.append(report)
+        dynamic_reports = dynamic_report_builder(group) if dynamic_report_builder is not None else []
+        means = [abs(float(c["ensemble_stationarity"]["slope_mean_ci95"]["mean"]))
+                 for c in cell_reports
+                 if c["ensemble_stationarity"]["slope_mean_ci95"]["mean"] is not None]
+        lower_margins = [float(r["margin_mean_ci95"]["lower"]) for r in inv_reports
+                         if r["margin_mean_ci95"]["lower"] is not None]
+        pair_pass = bool(
+            len(group) == 720 // 9
+            and len(cell_reports) == 8
+            and all(c["pass"] for c in cell_reports)
+            and all(r["pass"] for r in inv_reports)
+            and (dynamic_report_builder is None or (len(dynamic_reports) == 2 and all(r["pass"] for r in dynamic_reports)))
+        )
+        pair_report = {
+            "c_site": c_site,
+            "theta_arrest": theta,
+            "n_rows": len(group),
+            "cells": cell_reports,
+            "inv_a2": inv_reports,
+            "max_abs_mean_slope_per_h": max(means) if means else None,
+            "min_inv_a2_lower_margin_per_mm2": min(lower_margins) if lower_margins else None,
+            "pair_pass": pair_pass,
+        }
+        if dynamic_report_builder is not None:
+            pair_report["supply_dynamic_range"] = dynamic_reports
+        pair_reports.append(pair_report)
+
+    selection = plateau_pair_selection(
+        pair_reports,
+        c_vals=c_vals,
+        t_vals=t_vals,
+        center_c_site=center_c_site,
+        center_theta_arrest=center_theta_arrest,
+    )
+    passing_coords = selection["passing_coords"]
+    eligible = selection["eligible_coords"]
+    expected_pairs = {(c, t) for c in c_vals for t in t_vals}
+    measured_pairs = {(p["c_site"], p["theta_arrest"]) for p in pair_reports}
+    scan_complete = bool(
+        measured_pairs == expected_pairs
+        and all(int(p["n_rows"]) == 720 // 9 for p in pair_reports)
+        and all(_measurement_complete(row) for row in l1_rows)
+    )
+    plateau_pass = scan_complete and len(passing_coords) >= 3 and bool(eligible)
+    selected = selection["selected_pair"] if plateau_pass else None
+    return {
         "pass": plateau_pass,
         "scan_complete": scan_complete,
         "passing_pair_count": len(passing_coords),
@@ -720,7 +860,28 @@ def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str, Any] | None) -> dict[str, Any]:
+def evaluate_l1_scan(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    return evaluate_l1_scan_core(
+        rows,
+        c_vals=list(succ.DEFAULT_C_SITE_GRID),
+        t_vals=list(succ.DEFAULT_THETA_ARREST_GRID),
+        center_c_site=succ.CENTRAL_C_SITE,
+        center_theta_arrest=succ.CENTRAL_THETA_ARREST,
+        ensemble_builder=lambda slopes, min_replicates: _ensemble_from_slopes(
+            slopes, min_replicates=min_replicates
+        ),
+    )
+
+
+def evaluate_horizon_windows_core(
+    rows: list[dict[str, Any]],
+    selected_pair: dict[str, Any] | None,
+    *,
+    horizons_h: tuple[float, ...],
+    terminal_window_h: float,
+    min_replicates: int,
+    ensemble_builder: Callable[[list[float], int], dict[str, Any]],
+) -> dict[str, Any]:
     if not selected_pair:
         return {"pass": False, "reason": "no selected L1 pair", "windows": []}
     selected_rows = [
@@ -734,7 +895,7 @@ def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str
         for r in selected_rows
     })
     window_reports = []
-    for horizon in HORIZON_CANDIDATES_H:
+    for horizon in horizons_h:
         cell_reports = []
         for stratum, regime, supply in cells:
             group = [
@@ -745,7 +906,7 @@ def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str
             ]
             slopes = [_window_value(r, horizon, "terminal_window_regression_slope_per_h") for r in group]
             ks = [_window_value(r, horizon, "k_micro_per_mm2") for r in group]
-            ensemble = _ensemble_from_slopes(slopes, min_replicates=len(L1_SEEDS))
+            ensemble = ensemble_builder(slopes, min_replicates)
             cell_reports.append({
                 "stratum": stratum,
                 "regime": regime,
@@ -756,7 +917,7 @@ def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str
             })
         window_reports.append({
             "evaluation_horizon_h": horizon,
-            "terminal_window_h": [horizon - TERMINAL_WINDOW_H, horizon],
+            "terminal_window_h": [horizon - terminal_window_h, horizon],
             "all_cells_pass": all(c["pass"] for c in cell_reports),
             "cells": cell_reports,
         })
@@ -775,17 +936,31 @@ def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str
     }
 
 
-def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    l2_rows = [r for r in rows if r.get("stage") == "L2"]
-    primary = [r for r in l2_rows if (r.get("metadata") or {}).get("subset") == "primary_knots"]
-    midpoint = [r for r in l2_rows if (r.get("metadata") or {}).get("subset") == "midpoints"]
+def evaluate_horizon_windows(rows: list[dict[str, Any]], selected_pair: dict[str, Any] | None) -> dict[str, Any]:
+    return evaluate_horizon_windows_core(
+        rows,
+        selected_pair,
+        horizons_h=tuple(HORIZON_CANDIDATES_H),
+        terminal_window_h=TERMINAL_WINDOW_H,
+        min_replicates=len(L1_SEEDS),
+        ensemble_builder=lambda slopes, min_replicates: _ensemble_from_slopes(
+            slopes, min_replicates=min_replicates
+        ),
+    )
+
+
+def primary_cell_reports(
+    primary: list[dict[str, Any]],
+    *,
+    expected_seeds: tuple[int, ...],
+) -> list[dict[str, Any]]:
     groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
     for row in primary:
         meta = row.get("metadata") or {}
         groups.setdefault((str(meta["stratum"]), str(meta["regime"]), float(meta["supply_mult"])), []).append(row)
     cell_reports = []
     for (stratum, regime, supply), group in sorted(groups.items()):
-        ensemble = _ensemble_from_slopes([_slope(r) for r in group], min_replicates=len(CONFIRMATION_SEEDS))
+        ensemble = _ensemble_from_slopes([_slope(r) for r in group], min_replicates=len(expected_seeds))
         stats = _cell_stats([_k_micro(r) for r in group])
         hard = all(bool(r.get("pass")) for r in group)
         cell_reports.append({
@@ -796,8 +971,12 @@ def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "hard_per_arm_pass": hard,
             "ensemble_stationarity": ensemble,
             "k_micro_stats": stats,
-            "pass": bool(len(group) == len(CONFIRMATION_SEEDS) and hard and ensemble["pass"]),
+            "pass": bool(len(group) == len(expected_seeds) and hard and ensemble["pass"]),
         })
+    return cell_reports
+
+
+def l2_inv_a2_reports(primary: list[dict[str, Any]], *, seeds: tuple[int, ...]) -> list[dict[str, Any]]:
     inv_reports = []
     for regime in succ.ALL_REGIMES:
         for supply in succ.PRIMARY_SUPPLIES:
@@ -808,9 +987,18 @@ def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 exposed = [r for r in primary if (r.get("metadata") or {}).get("stratum") == exposed_stratum
                            and (r.get("metadata") or {}).get("regime") == regime
                            and math.isclose(float((r.get("metadata") or {}).get("supply_mult")), supply)]
-                report = _paired_margin_report(crypt, exposed, tuple(CONFIRMATION_SEEDS))
+                report = _paired_margin_report(crypt, exposed, seeds)
                 report.update({"regime": regime, "supply_mult": supply, "exposed_stratum": exposed_stratum})
                 inv_reports.append(report)
+    return inv_reports
+
+
+def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    l2_rows = [r for r in rows if r.get("stage") == "L2"]
+    primary = [r for r in l2_rows if (r.get("metadata") or {}).get("subset") == "primary_knots"]
+    midpoint = [r for r in l2_rows if (r.get("metadata") or {}).get("subset") == "midpoints"]
+    cell_reports = primary_cell_reports(primary, expected_seeds=tuple(CONFIRMATION_SEEDS))
+    inv_reports = l2_inv_a2_reports(primary, seeds=tuple(CONFIRMATION_SEEDS))
     midpoint_pass = len(midpoint) == 4 and all(bool(r.get("pass")) for r in midpoint)
     healthy_rows = [
         r for r in l2_rows
@@ -859,11 +1047,15 @@ def evaluate_l2_confirmation(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def evaluate_confirmation_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def evaluate_confirmation_campaign_core(
+    rows: list[dict[str, Any]],
+    *,
+    l2_evaluator: Callable[[list[dict[str, Any]]], dict[str, Any]],
+) -> dict[str, Any]:
     stages: dict[str, Any] = {}
     verdicts: list[bool] = []
     if any(r.get("stage") == "L2" for r in rows):
-        stages["L2"] = evaluate_l2_confirmation(rows)
+        stages["L2"] = l2_evaluator(rows)
         verdicts.append(bool(stages["L2"]["pass"]))
     if any(r.get("stage") == "L3" for r in rows):
         stages["L3"] = a96.evaluate_l3_amended(rows)
@@ -884,30 +1076,67 @@ def evaluate_confirmation_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]
     }
 
 
+def evaluate_confirmation_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    return evaluate_confirmation_campaign_core(rows, l2_evaluator=evaluate_l2_confirmation)
 
-def evaluate_canary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+
+
+def evaluate_canary_core(
+    rows: list[dict[str, Any]],
+    *,
+    expected_seeds: int,
+    ensemble_builder: Callable[[list[float], int], dict[str, Any]],
+) -> dict[str, Any]:
     canary = [r for r in rows if r.get("stage") == "canary"]
     slopes = [_slope(r) for r in canary]
-    ensemble = _ensemble_from_slopes(slopes, min_replicates=len(CANARY_SEEDS))
+    ensemble = ensemble_builder(slopes, expected_seeds)
     return {
-        "pass": bool(len(canary) == len(CANARY_SEEDS) and all(r.get("pass") is True for r in canary)),
+        "pass": bool(len(canary) == expected_seeds and all(r.get("pass") is True for r in canary)),
         "passed": sum(1 for r in canary if r.get("pass") is True),
         "total": len(canary),
-        "expected": len(CANARY_SEEDS),
+        "expected": expected_seeds,
         "ensemble_stationarity_diagnostic": ensemble,
     }
 
-def evaluate_scan_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    l1 = evaluate_l1_scan(rows)
-    horizon = evaluate_horizon_windows(rows, l1.get("selected_pair"))
+
+def evaluate_canary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    return evaluate_canary_core(
+        rows,
+        expected_seeds=len(CANARY_SEEDS),
+        ensemble_builder=lambda slopes, min_replicates: _ensemble_from_slopes(
+            slopes, min_replicates=min_replicates
+        ),
+    )
+
+def evaluate_scan_campaign_core(
+    rows: list[dict[str, Any]],
+    *,
+    l1_evaluator: Callable[[list[dict[str, Any]]], dict[str, Any]],
+    horizon_evaluator: Callable[[list[dict[str, Any]], dict[str, Any] | None], dict[str, Any]],
+) -> dict[str, Any]:
+    l1 = l1_evaluator(rows)
+    horizon = horizon_evaluator(rows, l1.get("selected_pair"))
     return {
         "overall_pass": bool(l1["pass"] and horizon["pass"]),
         "stages": {"L1": l1, "horizon": horizon},
     }
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def evaluate_scan_campaign(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    return evaluate_scan_campaign_core(
+        rows, l1_evaluator=evaluate_l1_scan, horizon_evaluator=evaluate_horizon_windows
+    )
+
+
+def manifest_generation_main(
+    *,
+    generate_canary: Callable[[Path], dict[str, Any]],
+    generate_l1: Callable[[Path], dict[str, Any]],
+    generate_confirmation: Callable[..., dict[str, Any]],
+    description: str,
+    argv: list[str] | None = None,
+) -> int:
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--mode", choices=("generate-canary-manifest", "generate-l1-manifest", "generate-confirmation-manifest"), required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--c-site", type=float)
@@ -915,13 +1144,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--evaluation-horizon-h", type=float)
     args = parser.parse_args(argv)
     if args.mode == "generate-canary-manifest":
-        manifest = generate_canary_manifest(args.output_dir)
+        manifest = generate_canary(args.output_dir)
     elif args.mode == "generate-l1-manifest":
-        manifest = generate_l1_manifest(args.output_dir)
+        manifest = generate_l1(args.output_dir)
     else:
         if args.c_site is None or args.theta_arrest is None or args.evaluation_horizon_h is None:
             raise ValueError("confirmation generation requires --c-site, --theta-arrest, --evaluation-horizon-h")
-        manifest = generate_confirmation_manifest(
+        manifest = generate_confirmation(
             args.output_dir,
             c_site=args.c_site,
             theta_arrest=args.theta_arrest,
@@ -929,6 +1158,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     print(json.dumps({"total_arms": manifest["total_arms"], "batch_counts": manifest["batch_counts"]}, indent=2, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    return manifest_generation_main(
+        generate_canary=generate_canary_manifest,
+        generate_l1=generate_l1_manifest,
+        generate_confirmation=generate_confirmation_manifest,
+        description=__doc__ or "",
+        argv=argv,
+    )
 
 
 if __name__ == "__main__":

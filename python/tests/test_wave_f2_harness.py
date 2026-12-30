@@ -132,6 +132,8 @@ def _calibration_summary_fields() -> dict[str, object]:
         "terminal_o2_negative_cells": 0,
         "o2_delivery_infeasible_cumulative": 0.0,
         "strict_zero_clip_violation": False,
+        "motility_swim_speed_m_per_s": 0.776e-6,
+        "motility_surface_sensing_enabled": False,
     }
 
 
