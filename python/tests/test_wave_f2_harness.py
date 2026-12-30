@@ -132,6 +132,8 @@ def _calibration_summary_fields() -> dict[str, object]:
         "terminal_o2_negative_cells": 0,
         "o2_delivery_infeasible_cumulative": 0.0,
         "strict_zero_clip_violation": False,
+        "motility_swim_speed_m_per_s": 0.776e-6,
+        "motility_surface_sensing_enabled": False,
     }
 
 
@@ -1558,11 +1560,12 @@ def test_successor_submitter_image_validation_fail_closed() -> None:
 
     repo = "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm"
     good_digest = "sha256:" + "ab" * 32
+    sha = "19568a0d" + "cd" * 16
 
     # Non-canonical image strings rejected before any AWS lookup
     for bad in ("gutibm:latest", f"{repo}:candidate-wave-f2-successor-x", "sha256:zz"):
         with pytest.raises((ValueError, RuntimeError)):
-            sub.validate_candidate_image(FakeEcr([]), bad)
+            sub.validate_candidate_image(FakeEcr([]), bad, execution_sha=sha)
 
     # The immutable archival digest is rejected even when tagged as a candidate
     archival = sub.ARCHIVAL_DIGEST
@@ -1570,18 +1573,115 @@ def test_successor_submitter_image_validation_fail_closed() -> None:
         sub.validate_candidate_image(
             FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]),
             f"{repo}@{archival}",
+            execution_sha=sha,
         )
 
     # A digest without the candidate tag prefix is rejected
     with pytest.raises(ValueError, match="candidate-wave-f2-successor"):
-        sub.validate_candidate_image(FakeEcr(["release-v2.0.0-5cef4d36"]), f"{repo}@{good_digest}")
+        sub.validate_candidate_image(
+            FakeEcr(["release-v2.0.0-5cef4d36"]), f"{repo}@{good_digest}", execution_sha=sha
+        )
+
+    # A candidate tag for another revision is rejected even with the right prefix
+    with pytest.raises(ValueError, match="execution revision"):
+        sub.validate_candidate_image(
+            FakeEcr(["candidate-wave-f2-successor-deadbeef-wrapper"]),
+            f"{repo}@{good_digest}",
+            execution_sha=sha,
+        )
 
     # A properly tagged candidate digest validates and records tags
     out = sub.validate_candidate_image(
-        FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]), f"{repo}@{good_digest}"
+        FakeEcr(["candidate-wave-f2-successor-19568a0d-wrapper"]), f"{repo}@{good_digest}",
+        execution_sha=sha,
     )
     assert out["digest"] == good_digest
     assert out["tags"] == ["candidate-wave-f2-successor-19568a0d-wrapper"]
+
+    # The unprefixed base-image tag for the same revision also validates
+    out = sub.validate_candidate_image(
+        FakeEcr(["candidate-wave-f2-successor-19568a0d"]), f"{repo}@{good_digest}",
+        execution_sha=sha,
+    )
+    assert out["digest"] == good_digest
+
+
+def test_spd010_submitter_prerequisite_gates(tmp_path: Path) -> None:
+    sub, _coll = _import_successor_spot_tools()
+    sha = "ab" * 20
+
+    def write_json(path: Path, payload: dict[str, Any]) -> Path:
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    l0 = write_json(tmp_path / "l0.json", {
+        "schema": "wave_f2_spd010_l0_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "rows": [{"pass": True}],
+    })
+    canary = write_json(tmp_path / "canary.json", {
+        "schema": "wave_f2_spd010_successor_collection_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "stage_evaluation": {"canary": {"pass": True, "passed": 20}},
+    })
+    scan = write_json(tmp_path / "scan.json", {
+        "schema": "wave_f2_spd010_successor_collection_v1",
+        "execution_sha": sha,
+        "overall_pass": True,
+        "stage_evaluation": {
+            "L1": {"selected_pair": {"c_site": 1.7e13, "theta_arrest": 0.045}},
+            "horizon": {"selected_evaluation_horizon_h": 60.0},
+        },
+    })
+
+    def manifest(stage: str, horizon: float = 60.0) -> dict[str, Any]:
+        spec: dict[str, Any] = {"stage": stage}
+        if stage == "L2_L3_L4_spd010_confirmation":
+            spec.update({
+                "selected_coefficients": {
+                    "mucosal_adhesion.site_density_per_m3": 1.7e13,
+                    "space_limited_growth.arrest_areal_fraction": 0.045,
+                },
+                "evaluation_horizon_h": horizon,
+            })
+        return {"schema": sub.SPD010_SCHEMA_VERSION, "spd010_spec": spec}
+
+    with pytest.raises(ValueError, match="--l0-ledger"):
+        sub.validate_spd010_prerequisites(
+            [manifest("operational_canary")], execution_sha=sha,
+            l0_ledger=None, canary_ledger=None, l1_ledger=None,
+        )
+
+    out = sub.validate_spd010_prerequisites(
+        [manifest("operational_canary")], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=None, l1_ledger=None,
+    )
+    assert out is not None and out["l0_rows"] == 1
+
+    with pytest.raises(ValueError, match="--canary-ledger"):
+        sub.validate_spd010_prerequisites(
+            [manifest("L1_plateau_horizon_scan")], execution_sha=sha,
+            l0_ledger=l0, canary_ledger=None, l1_ledger=None,
+        )
+    out = sub.validate_spd010_prerequisites(
+        [manifest("L1_plateau_horizon_scan")], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=canary, l1_ledger=None,
+    )
+    assert out is not None and out["canary_passed"] == 20
+
+    with pytest.raises(ValueError, match="stationary horizon"):
+        sub.validate_spd010_prerequisites(
+            [manifest("L2_L3_L4_spd010_confirmation", horizon=72.0)], execution_sha=sha,
+            l0_ledger=l0, canary_ledger=None, l1_ledger=scan,
+        )
+    out = sub.validate_spd010_prerequisites(
+        [manifest("L2_L3_L4_spd010_confirmation", horizon=60.0)], execution_sha=sha,
+        l0_ledger=l0, canary_ledger=None, l1_ledger=scan,
+    )
+    assert out is not None
+    assert out["l1_selected_evaluation_horizon_h"] == pytest.approx(60.0)
 
 
 def test_successor_collector_helpers() -> None:

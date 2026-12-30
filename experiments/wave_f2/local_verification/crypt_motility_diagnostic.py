@@ -378,19 +378,20 @@ def generate_canary_manifest(output_dir: Path) -> dict[str, Any]:
     return _write_manifests(output_dir, entries, spec)
 
 
-def extract_diagnostic_hdf5_metrics(
+def extract_hdf5_metrics_with_crypt(
     h5_path: Path,
     *,
     evaluation_horizon_h: float,
     simulation_horizon_h: float,
-    include_scan_windows: bool = False,
+    terminal_window_h: float,
+    scan_windows_h: tuple[float, ...] = (),
 ) -> dict[str, Any]:
     metrics = a96.extract_amended_hdf5_metrics(
         h5_path,
         evaluation_horizon_h=evaluation_horizon_h,
         simulation_horizon_h=simulation_horizon_h,
-        terminal_window_h=TERMINAL_WINDOW_H,
-        extra_evaluation_windows_h=HORIZON_CANDIDATES_H if include_scan_windows else (),
+        terminal_window_h=terminal_window_h,
+        extra_evaluation_windows_h=scan_windows_h,
     )
     crypt_counts: list[float] = []
     with h5py.File(h5_path, "r") as handle:
@@ -406,19 +407,43 @@ def extract_diagnostic_hdf5_metrics(
     return metrics
 
 
+def extract_diagnostic_hdf5_metrics(
+    h5_path: Path,
+    *,
+    evaluation_horizon_h: float,
+    simulation_horizon_h: float,
+    include_scan_windows: bool = False,
+) -> dict[str, Any]:
+    return extract_hdf5_metrics_with_crypt(
+        h5_path,
+        evaluation_horizon_h=evaluation_horizon_h,
+        simulation_horizon_h=simulation_horizon_h,
+        terminal_window_h=TERMINAL_WINDOW_H,
+        scan_windows_h=HORIZON_CANDIDATES_H if include_scan_windows else (),
+    )
+
+
 def sum_crypt_dataset(dataset: h5py.Dataset) -> float:
     return float(np.asarray(dataset[()], dtype=float).sum())
 
 
-def evaluate_diagnostic_layer1_arm(metrics: dict[str, Any], *, require_oxygen: bool) -> dict[str, Any]:
+def evaluate_layer1_arm_with_crypt_cap(
+    metrics: dict[str, Any], *, require_oxygen: bool, crypt_capacity: float
+) -> dict[str, Any]:
     gate = a96.evaluate_amended_layer1_arm(
         metrics, include_slope=False, require_oxygen=require_oxygen
     )
     n_crypt = metrics.get("n_in_crypt_max")
-    if n_crypt is not None and float(n_crypt) > CRYPT_CARRYING_CAPACITY + 1.0e-9:
+    if n_crypt is not None and float(n_crypt) > crypt_capacity + 1.0e-9:
         gate["failure_reasons"].append("crypt_carrying_capacity_exceeded")
         gate["pass"] = False
     return gate
+
+
+def evaluate_diagnostic_layer1_arm(metrics: dict[str, Any], *, require_oxygen: bool) -> dict[str, Any]:
+    return evaluate_layer1_arm_with_crypt_cap(
+        metrics, require_oxygen=require_oxygen, crypt_capacity=CRYPT_CARRYING_CAPACITY
+    )
 
 
 def _combo_key(row: dict[str, Any]) -> tuple[str, float, float]:

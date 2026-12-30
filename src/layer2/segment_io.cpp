@@ -156,6 +156,23 @@ void write_layer1_mechanism_provenance_json(std::ofstream& out,
     }
     out << '}';
   }
+  {
+    const auto& mot = cfg.cell_bio.motility;
+    out << R"(, "motility": {"enabled": )"
+        << (mot.enabled ? "true" : "false")
+        << R"(, "swim_speed_m_per_s": )"
+        << json_real(mot.swim_speed)
+        << R"(, "energy_taxis_enabled": )"
+        << (mot.energy_taxis_enabled ? "true" : "false")
+        << R"(, "energy_taxis_floor": )"
+        << json_real(mot.energy_taxis_floor)
+        << R"(, "surface_sensing_enabled": )"
+        << (mot.surface_sensing_enabled ? "true" : "false")
+        << R"(, "surface_sensing_depth_m": )"
+        << json_real(mot.surface_sensing_depth)
+        << R"(, "surface_sensing_floor": )"
+        << json_real(mot.surface_sensing_floor) << '}';
+  }
 }
 
 void write_live_physics_json(std::ofstream& out, const Layer2Config& c) {

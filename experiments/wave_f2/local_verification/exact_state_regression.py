@@ -180,6 +180,9 @@ def fixture_f2a() -> dict[str, Any]:
     # its selected coefficient set explicitly after starting from this plain fixture.
     for key in MECHANISM_FALSE_KEYS:
         cfg.pop(key, None)
+    for key in list(cfg):
+        if key.startswith("motility."):
+            cfg.pop(key, None)
     cfg.pop("closure.enforce_reaction_clip", None)
     return truncate_layer1(cfg, steps=100)
 

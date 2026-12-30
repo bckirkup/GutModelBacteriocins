@@ -97,9 +97,13 @@ SUPPLY_MULTS = [0.25, 0.5, 1.0, 2.0, 4.0]
 VALIDATION_SUPPLY_MULTS = [0.35, 0.71, 1.41, 2.83]
 COLICIN_SUPPLY_MULTS = [0.5, 1.0, 2.0]
 
-# Amended successor-physics calibration contract (researcher-approved 2026-12-29)
-SUCCESSOR_C_SITE_PER_M3 = 1.0e13
-SUCCESSOR_THETA_ARREST = 0.030
+# SPD010_SURF0 successor-physics calibration contract (pre-registered 2026-12-30)
+SUCCESSOR_C_SITE_PER_M3 = 1.7e13
+SUCCESSOR_THETA_ARREST = 0.045
+SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S = 0.776e-6
+SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED = False
+SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED = True
+SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR = 0.1
 SUCCESSOR_K_ON_PER_S = 6.0 / 3600.0
 SUCCESSOR_K_OFF_PER_S = 0.10 / 3600.0
 SUCCESSOR_PROBE_RADIUS_M = 8.0e-6
@@ -547,6 +551,15 @@ def _build_demographic_job(
                 "binding_zone_mode": SUCCESSOR_BINDING_ZONE_MODE,
                 "binding_zone_depth_m": 0.0,
             },
+            "motility": {
+                "enabled": True,
+                "swim_speed": SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+                "energy_taxis_enabled": SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED,
+                "energy_taxis_floor": SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR,
+                "surface_sensing_enabled": SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED,
+                "surface_sensing_depth": 10.0e-6,
+                "surface_sensing_floor": 0.3,
+            },
             "space_limited_growth": {
                 "enabled": True,
                 "mode": "projected_2d",
@@ -837,6 +850,8 @@ def _build_schema_v2_envelope(
             "terminal_window_start_h": LOCKED_PINS["terminal_window_start_h"],
             "mucosal_adhesion_site_density_per_m3": SUCCESSOR_C_SITE_PER_M3,
             "space_limited_growth_arrest_areal_fraction": SUCCESSOR_THETA_ARREST,
+            "motility_swim_speed_m_per_s": SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+            "motility_surface_sensing_enabled": SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED,
             "seeds_per_point": seeds_per_point,
             "max_negative_o2_excursions": max_neg_o2,
             "o2_closure_semantics": AMENDED_O2_CLOSURE_SEMANTICS,
@@ -987,6 +1002,22 @@ def _load_calibration_records(
         filename = trusted_file.name
         seed = _require_seed_id(rec, filename)
         rec["seed"] = seed
+        swim_speed = _require_finite_number(rec, "motility_swim_speed_m_per_s", filename)
+        if not math.isclose(
+            swim_speed,
+            SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+            rel_tol=1.0e-12,
+            abs_tol=0.0,
+        ):
+            raise ValueError(
+                f"Fail-closed SPD010 execution provenance gate failed in {filename}: "
+                f"motility_swim_speed_m_per_s={swim_speed!r}"
+            )
+        if rec.get("motility_surface_sensing_enabled") is not False:
+            raise ValueError(
+                f"Fail-closed SPD010 execution provenance gate failed in {filename}: "
+                "motility_surface_sensing_enabled must be false"
+            )
         neg_o2_raw = _require_finite_number(rec, "negative_o2_excursions", filename)
         if not neg_o2_raw.is_integer() or neg_o2_raw < 0.0:
             raise ValueError(
@@ -1358,6 +1389,19 @@ def validate_against_schema(
         raise ValueError(
             f"space_limited_growth_arrest_areal_fraction must be in [0, 1]: {theta!r}"
         )
+    swim_speed = float(prov.get("motility_swim_speed_m_per_s", 0.0))
+    if not math.isfinite(swim_speed) or not math.isclose(
+        swim_speed,
+        SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+        rel_tol=1.0e-12,
+        abs_tol=0.0,
+    ):
+        raise ValueError(
+            "motility_swim_speed_m_per_s must equal the SPD010_SURF0 "
+            f"value {SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S!r}"
+        )
+    if prov.get("motility_surface_sensing_enabled") is not False:
+        raise ValueError("motility_surface_sensing_enabled must be false for SPD010_SURF0")
     if float(prov.get("bio_dt_s", 999.0)) > LOCKED_PINS["bio_dt_s"]:
         raise ValueError(f"bio_dt_s exceeds 60.0 s ceiling: {prov.get('bio_dt_s')}")
     if float(prov.get("max_all_species_clip_to_flux_ratio", 1.0)) > 1.0e-4:

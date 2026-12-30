@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import math
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,6 +41,7 @@ import amended_successor_verification as amended
 import crypt_motility_diagnostic as cryptdiag
 import postfix_motility_verification as postfix
 import run_successor_verification as succ
+import spd010_successor_verification as spd010
 from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     validate_input_path,
@@ -158,6 +160,7 @@ def collect_f2b_arm(
     *,
     status_only: bool,
     expected_snapshots: int = L4_F2B_EXPECTED_SNAPSHOTS,
+    require_spd010_motility: bool = False,
 ) -> dict[str, Any]:
     """Download wrapper artifacts and evaluate the RFC Section 6.6 F2b gates."""
     stem = wrapper_stem(output_prefix, index)
@@ -254,6 +257,18 @@ def collect_f2b_arm(
                 failures.append(f"patch {name}: effective_binding_zone_depth_m={depth} not stratum-resolved (30/100 um)")
             if not slg.get("enabled") or slg.get("mode") != "projected_2d":
                 failures.append(f"patch {name}: space_limited_growth not inherited as projected_2d")
+            mot = patch.get("motility")
+            if require_spd010_motility:
+                if not isinstance(mot, dict):
+                    failures.append(f"patch {name}: motility provenance missing")
+                else:
+                    swim = float(mot.get("swim_speed_m_per_s", 0.0) or 0.0)
+                    if not mot.get("enabled") or not math.isclose(
+                        swim, spd010.MOTILITY_SWIM_SPEED_M_PER_S, rel_tol=1e-9, abs_tol=0.0
+                    ):
+                        failures.append(f"patch {name}: SPD010 motility swim_speed not inherited")
+                    if mot.get("surface_sensing_enabled") is not False:
+                        failures.append(f"patch {name}: SPD010 surface sensing must remain false")
         cfu_ml = prov.get("segment_mean_cfu_ml")
         cfu_cm2 = prov.get("segment_cfu_cm2")
         if cfu_ml is None and cfu_cm2 is None:
@@ -335,6 +350,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     is_cryptdiag = any(
         manifest.get("schema") == cryptdiag.SCHEMA_VERSION
+        for manifest in manifests.values()
+    )
+    is_spd010 = any(
+        manifest.get("schema") == spd010.SCHEMA_VERSION
         for manifest in manifests.values()
     )
 
@@ -419,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
                         s3, output_prefix, index, work,
                         status_only=args.status_only,
                         expected_snapshots=expected_snapshots,
+                        require_spd010_motility=is_spd010,
                     ))
             elif kind == "f2c_smoke":
                 stem = wrapper_stem(output_prefix, index)
@@ -463,7 +483,23 @@ def main(argv: list[str] | None = None) -> int:
             return
         row["download"] = info
         try:
-            if is_cryptdiag:
+            if is_spd010:
+                metadata = row.get("metadata") or {}
+                metrics = spd010.extract_spd010_hdf5_metrics(
+                    h5_path,
+                    evaluation_horizon_h=float(metadata.get("evaluation_horizon_h") or spd010.SCAN_EVALUATION_HORIZON_H),
+                    simulation_horizon_h=float(metadata.get("simulation_horizon_h") or spd010.SCAN_SIMULATION_HORIZON_H),
+                    include_scan_windows=(row.get("stage") == "L1"),
+                )
+                row["metrics"] = metrics
+                require_oxygen = bool(
+                    metadata.get("regime") != "anoxic" or metrics.get("oxygen_species_present")
+                )
+                row["gate"] = spd010.evaluate_spd010_layer1_arm(
+                    metrics,
+                    require_oxygen=require_oxygen,
+                )
+            elif is_cryptdiag:
                 metadata = row.get("metadata") or {}
                 metrics = cryptdiag.extract_diagnostic_hdf5_metrics(
                     h5_path,
@@ -533,6 +569,13 @@ def main(argv: list[str] | None = None) -> int:
     stage_eval: dict[str, Any] = {}
     if args.status_only:
         pass
+    elif is_spd010:
+        if any(r.get("stage") == "canary" for r in rows):
+            stage_eval["canary"] = spd010.evaluate_canary(rows)
+        elif any(r.get("stage") == "L2" for r in rows):
+            stage_eval = spd010.evaluate_confirmation_campaign(rows)["stages"]
+        else:
+            stage_eval = spd010.evaluate_scan_campaign(rows)["stages"]
     elif is_cryptdiag:
         if any(r.get("stage") == "canary" for r in rows):
             stage_eval["canary"] = cryptdiag.evaluate_canary(rows)
@@ -571,7 +614,20 @@ def main(argv: list[str] | None = None) -> int:
     postfix_overall = None
     cryptdiag_overall = None
     amended_overall = None
-    if is_cryptdiag and not args.status_only:
+    spd010_overall = None
+    if is_spd010 and not args.status_only:
+        spd010_overall = (
+            {"overall_pass": spd010.evaluate_canary(rows)["pass"], "stages": {"canary": spd010.evaluate_canary(rows)}}
+            if any(r.get("stage") == "canary" for r in rows)
+            else (
+                spd010.evaluate_confirmation_campaign(rows)
+                if any(r.get("stage") == "L2" for r in rows)
+                else spd010.evaluate_scan_campaign(rows)
+            )
+        )
+        if not spd010_overall["overall_pass"]:
+            failures.append("SPD010_SURF0 campaign stage/overall gate failure")
+    elif is_cryptdiag and not args.status_only:
         cryptdiag_overall = (
             {"overall_pass": cryptdiag.evaluate_canary(rows)["pass"], "stages": {"canary": cryptdiag.evaluate_canary(rows)}}
             if any(r.get("stage") == "canary" for r in rows)
@@ -598,7 +654,9 @@ def main(argv: list[str] | None = None) -> int:
 
     ledger = {
         "schema": (
-            cryptdiag.COLLECTION_SCHEMA_VERSION
+            spd010.COLLECTION_SCHEMA_VERSION
+            if is_spd010
+            else cryptdiag.COLLECTION_SCHEMA_VERSION
             if is_cryptdiag
             else postfix.POSTFIX_COLLECTION_SCHEMA_VERSION
             if is_postfix
@@ -614,7 +672,8 @@ def main(argv: list[str] | None = None) -> int:
         "failed_rows": sum(1 for r in rows if r.get("pass") is False),
         "stage_evaluation": stage_eval,
         "overall_pass": (
-            cryptdiag_overall["overall_pass"] if cryptdiag_overall is not None
+            spd010_overall["overall_pass"] if spd010_overall is not None
+            else cryptdiag_overall["overall_pass"] if cryptdiag_overall is not None
             else postfix_overall["overall_pass"] if postfix_overall is not None
             else amended_overall["overall_pass"] if amended_overall is not None else None
         ),

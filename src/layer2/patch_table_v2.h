@@ -124,6 +124,8 @@ struct PatchTableProvenance {
   double terminal_window_start_h = 18.0;
   double mucosal_adhesion_site_density_per_m3 = 0.0;
   double space_limited_growth_arrest_areal_fraction = 0.0;
+  double motility_swim_speed_m_per_s = 0.0;
+  bool motility_surface_sensing_enabled = false;
   int seeds_per_point = 10;
   std::string oxygen_preset_hash;
   int max_negative_o2_excursions = 0;

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -49,11 +50,13 @@ SCHEMA_VERSION = "wave_f2_successor_verification_v1"
 AMENDED_SCHEMA_VERSION = "wave_f2_successor_amended_verification_v1"
 POSTFIX_SCHEMA_VERSION = "wave_f2_postfix_motility_verification_v1"
 CRYPT_MOTILITY_SCHEMA_VERSION = "wave_f2_crypt_motility_diagnostic_v1"
+SPD010_SCHEMA_VERSION = "wave_f2_spd010_successor_verification_v1"
 SUPPORTED_SCHEMA_VERSIONS = {
     SCHEMA_VERSION,
     AMENDED_SCHEMA_VERSION,
     POSTFIX_SCHEMA_VERSION,
     CRYPT_MOTILITY_SCHEMA_VERSION,
+    SPD010_SCHEMA_VERSION,
 }
 QUEUE = "gutibm-cpu-spot"
 REGION = "us-east-1"
@@ -85,6 +88,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--execution-sha", required=True, help="Exact 40-hex candidate execution Git SHA")
     parser.add_argument("--launch-id", default=None, help="Safe launch identifier used in S3 prefixes and job names")
     parser.add_argument("--record", required=True, help="Output JSON launch record path")
+    parser.add_argument("--l0-ledger", type=Path, default=None,
+                        help="Passing wave_f2_spd010_l0_v1 ledger; required for every SPD010 submission")
+    parser.add_argument("--canary-ledger", type=Path, default=None,
+                        help="Passing SPD010 canary collection ledger; required before the L1 scan")
+    parser.add_argument("--l1-ledger", type=Path, default=None,
+                        help="Passing SPD010 L1 scan collection ledger; required before confirmation")
     parser.add_argument("--patch-table-v2-s3-uri", default=None,
                         help="S3 URI of the reference PatchTableV2 for tabulated F2c arms")
     parser.add_argument("--patch-table-v2-sha256", default=None,
@@ -114,7 +123,7 @@ def validate_cpu_queue(batch: Any) -> dict[str, Any]:
     )
 
 
-def validate_candidate_image(ecr: Any, image: str) -> dict[str, Any]:
+def validate_candidate_image(ecr: Any, image: str, *, execution_sha: str) -> dict[str, Any]:
     match = CANONICAL_IMAGE_RE.fullmatch(image)
     if not match:
         raise ValueError(f"--candidate-image must be canonical <repo>@sha256:<64hex>, got {image!r}")
@@ -127,9 +136,11 @@ def validate_candidate_image(ecr: Any, image: str) -> dict[str, Any]:
     if len(details) != 1:
         raise RuntimeError(f"candidate image digest {digest} not found exactly once in {repo}")
     tags = sorted(details[0].get("imageTags", []))
-    if not any(tag.startswith(CANDIDATE_TAG_PREFIX) for tag in tags):
+    expected_tag = f"{CANDIDATE_TAG_PREFIX}{execution_sha[:8]}"
+    if not any(tag in (expected_tag, f"{expected_tag}-wrapper") for tag in tags):
         raise ValueError(
-            f"candidate image digest carries no {CANDIDATE_TAG_PREFIX}* tag: {tags}"
+            f"candidate image digest carries no {CANDIDATE_TAG_PREFIX}* tag for execution "
+            f"revision {execution_sha[:8]} ({expected_tag}[-wrapper]): {tags}"
         )
     return {"image": image, "digest": digest, "repository": repo, "tags": tags}
 
@@ -178,6 +189,106 @@ def load_batch_manifest(path: Path) -> dict[str, Any]:
     if len(arms) > 150:
         raise ValueError(f"{path}: {len(arms)} arms exceeds the 150-arm sub-wave ceiling")
     return manifest
+
+
+def _load_ledger(path: Path, *, label: str, schema: str, execution_sha: str) -> dict[str, Any]:
+    ledger = json.loads(validate_input_path(path).read_text(encoding="utf-8"))
+    if ledger.get("schema") != schema:
+        raise ValueError(f"{label} schema must be {schema}, got {ledger.get('schema')!r}")
+    if ledger.get("execution_sha") != execution_sha:
+        raise ValueError(
+            f"{label} execution_sha {ledger.get('execution_sha')!r} does not match "
+            f"the candidate {execution_sha}"
+        )
+    if ledger.get("overall_pass") is not True:
+        raise ValueError(f"{label} overall_pass is not true; refusing AWS submission")
+    return ledger
+
+
+def validate_spd010_prerequisites(
+    manifests: list[dict[str, Any]],
+    *,
+    execution_sha: str,
+    l0_ledger: Path | None,
+    canary_ledger: Path | None,
+    l1_ledger: Path | None,
+) -> dict[str, Any] | None:
+    spd_manifests = [m for m in manifests if m.get("schema") == SPD010_SCHEMA_VERSION]
+    if not spd_manifests:
+        return None
+    if l0_ledger is None:
+        raise ValueError("SPD010 submissions require --l0-ledger with overall_pass=true")
+    l0 = _load_ledger(
+        l0_ledger,
+        label="SPD010 L0 ledger",
+        schema="wave_f2_spd010_l0_v1",
+        execution_sha=execution_sha,
+    )
+    stages = {
+        str((m.get("spd010_spec") or {}).get("stage", ""))
+        for m in spd_manifests
+    }
+    validation: dict[str, Any] = {
+        "l0_ledger": str(l0_ledger),
+        "l0_rows": len(l0.get("rows", [])),
+        "manifest_stages": sorted(stages),
+    }
+
+    if "L1_plateau_horizon_scan" in stages:
+        if canary_ledger is None:
+            raise ValueError("SPD010 L1 scan submission requires --canary-ledger with overall_pass=true")
+        canary = _load_ledger(
+            canary_ledger,
+            label="SPD010 canary ledger",
+            schema="wave_f2_spd010_successor_collection_v1",
+            execution_sha=execution_sha,
+        )
+        canary_eval = (canary.get("stage_evaluation") or {}).get("canary") or {}
+        if canary_eval.get("pass") is not True:
+            raise ValueError("SPD010 canary stage gate did not pass; refusing L1 scan submission")
+        validation["canary_ledger"] = str(canary_ledger)
+        validation["canary_passed"] = canary_eval.get("passed")
+
+    if "L2_L3_L4_spd010_confirmation" in stages:
+        if l1_ledger is None:
+            raise ValueError("SPD010 confirmation submission requires --l1-ledger with overall_pass=true")
+        scan = _load_ledger(
+            l1_ledger,
+            label="SPD010 L1 scan ledger",
+            schema="wave_f2_spd010_successor_collection_v1",
+            execution_sha=execution_sha,
+        )
+        stage_eval = scan.get("stage_evaluation") or {}
+        selected = (stage_eval.get("L1") or {}).get("selected_pair") or {}
+        selected_h = (stage_eval.get("horizon") or {}).get("selected_evaluation_horizon_h")
+        selected_c = float(selected["c_site"]) if selected.get("c_site") is not None else float("nan")
+        selected_theta = float(selected["theta_arrest"]) if selected.get("theta_arrest") is not None else float("nan")
+        selected_horizon = float(selected_h) if selected_h is not None else float("nan")
+        for manifest in spd_manifests:
+            spec = manifest.get("spd010_spec") or {}
+            if spec.get("stage") != "L2_L3_L4_spd010_confirmation":
+                continue
+            coefficients = spec.get("selected_coefficients") or {}
+            expected_c = float(coefficients.get("mucosal_adhesion.site_density_per_m3", "nan"))
+            expected_theta = float(coefficients.get("space_limited_growth.arrest_areal_fraction", "nan"))
+            if not (
+                math.isclose(selected_c, expected_c, rel_tol=1.0e-12, abs_tol=0.0)
+                and math.isclose(selected_theta, expected_theta, rel_tol=1.0e-12, abs_tol=0.0)
+            ):
+                raise ValueError(
+                    "confirmation coefficients do not match the passing L1 selected pair: "
+                    f"manifest=({expected_c!r}, {expected_theta!r}), ledger={selected!r}"
+                )
+            expected_horizon = float(spec.get("evaluation_horizon_h", "nan"))
+            if not math.isclose(selected_horizon, expected_horizon, rel_tol=0.0, abs_tol=1.0e-9):
+                raise ValueError(
+                    "confirmation horizon does not match the passing L1 stationary horizon: "
+                    f"manifest={expected_horizon!r}, ledger={selected_h!r}"
+                )
+        validation["l1_ledger"] = str(l1_ledger)
+        validation["l1_selected_pair"] = selected
+        validation["l1_selected_evaluation_horizon_h"] = selected_h
+    return validation
 
 
 def load_arm_config(config_root: Path, arm: dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -333,9 +444,16 @@ def main(argv: list[str] | None = None) -> int:
             "launch contains tabulated F2c arms but --patch-table-v2-s3-uri/"
             "--patch-table-v2-sha256 were not given; refusing any partial submission"
         )
+    spd010_prerequisites = validate_spd010_prerequisites(
+        manifests,
+        execution_sha=args.execution_sha,
+        l0_ledger=args.l0_ledger,
+        canary_ledger=args.canary_ledger,
+        l1_ledger=args.l1_ledger,
+    )
     batch, s3, ecr = clients()
 
-    image_record = validate_candidate_image(ecr, args.candidate_image)
+    image_record = validate_candidate_image(ecr, args.candidate_image, execution_sha=args.execution_sha)
     queue_record = validate_cpu_queue(batch)
     jobdef_record = validate_job_definition(batch, args.job_definition, args.candidate_image)
 
@@ -347,6 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         "candidate_image_validation": image_record,
         "queue_validation": queue_record,
         "job_definition_validation": jobdef_record,
+        "spd010_prerequisite_validation": spd010_prerequisites,
         "array_jobs": [],
     }
     for manifest in manifests:
@@ -374,7 +493,9 @@ def main(argv: list[str] | None = None) -> int:
                 retry_attempts=args.retry_attempts,
                 patch_table=patch_table,
                 campaign_root=(
-                    "wave_f2_crypt_motility_diag"
+                    "wave_f2_spd010_successor_verify"
+                    if manifest.get("schema") == SPD010_SCHEMA_VERSION
+                    else "wave_f2_crypt_motility_diag"
                     if manifest.get("schema") == CRYPT_MOTILITY_SCHEMA_VERSION
                     else "wave_f2_postfix_motility_verify"
                     if manifest.get("schema") == POSTFIX_SCHEMA_VERSION

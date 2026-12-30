@@ -51,6 +51,8 @@
         "terminal_window_start_h",
         "mucosal_adhesion_site_density_per_m3",
         "space_limited_growth_arrest_areal_fraction",
+        "motility_swim_speed_m_per_s",
+        "motility_surface_sensing_enabled",
         "seeds_per_point",
         "max_negative_o2_excursions",
         "o2_closure_semantics",
@@ -122,6 +124,16 @@
           "minimum": 0.0,
           "maximum": 1.0,
           "description": "Successor-physics space-limited growth arrest areal fraction theta_arrest used by the calibration arms."
+        },
+        "motility_swim_speed_m_per_s": {
+          "type": "number",
+          "const": 7.76e-7,
+          "description": "Effective mucus-damped Layer-1 motility swim speed in m/s used by the calibration arms; locked to the SPD010_SURF0 verification regime (0.776e-6)."
+        },
+        "motility_surface_sensing_enabled": {
+          "type": "boolean",
+          "const": false,
+          "description": "Whether epithelial surface sensing was enabled in the Layer-1 calibration arms; locked false for SPD010_SURF0."
         },
         "seeds_per_point": {
           "type": "integer",

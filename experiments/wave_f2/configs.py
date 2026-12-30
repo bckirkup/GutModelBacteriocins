@@ -664,6 +664,26 @@ def validate_successor_physics_config(cfg: dict[str, Any], *, context: str) -> N
         )
 
 
+def validate_spd010_motility_config(cfg: dict[str, Any], *, context: str) -> None:
+    """Enforce the SPD010_SURF0 motility half of the successor regime."""
+    enabled = cfg.get("motility.enabled")
+    if enabled is not True:
+        raise ValueError(f"{context}: SPD010_SURF0 requires motility.enabled=true")
+    swim_speed = cfg.get("motility.swim_speed")
+    if (
+        type(swim_speed) not in (int, float)
+        or not math.isfinite(float(swim_speed))
+        or not math.isclose(float(swim_speed), 0.776e-6, rel_tol=1.0e-12, abs_tol=0.0)
+    ):
+        raise ValueError(
+            f"{context}: SPD010_SURF0 requires motility.swim_speed=0.776e-6, got {swim_speed!r}"
+        )
+    if cfg.get("motility.surface_sensing_enabled") is not False:
+        raise ValueError(
+            f"{context}: SPD010_SURF0 requires motility.surface_sensing_enabled=false"
+        )
+
+
 def validate_f2c_pure_tabulated_config(cfg: dict[str, Any], *, context: str) -> None:
     """Validate the executable reduced-layer contract for pure-tabulated F2c.
 
@@ -784,10 +804,15 @@ def _normalize_ptv2_job_config(
     if raw_job["block"] != mod.BLOCK_COLICIN:
         adhesion = raw_cfg.get("mucosal_adhesion")
         growth = raw_cfg.get("space_limited_growth")
-        if not isinstance(adhesion, dict) or not isinstance(growth, dict):
+        motility = raw_cfg.get("motility")
+        if (
+            not isinstance(adhesion, dict)
+            or not isinstance(growth, dict)
+            or not isinstance(motility, dict)
+        ):
             raise ValueError(
                 f"Wave F2 {raw_job['arm_id']}: amended PatchTableV2 demographic jobs "
-                "require mucosal_adhesion and space_limited_growth blocks"
+                "require mucosal_adhesion, motility, and space_limited_growth blocks"
             )
         cfg.update(
             {
@@ -797,6 +822,13 @@ def _normalize_ptv2_job_config(
                 "mucosal_adhesion.k_off_per_s": float(adhesion["k_off_per_s"]),
                 "mucosal_adhesion.binding_zone_mode": str(adhesion["binding_zone_mode"]),
                 "mucosal_adhesion.binding_zone_depth_m": float(adhesion["binding_zone_depth_m"]),
+                "motility.enabled": bool(motility.get("enabled")),
+                "motility.swim_speed": float(motility["swim_speed"]),
+                "motility.energy_taxis_enabled": bool(motility["energy_taxis_enabled"]),
+                "motility.energy_taxis_floor": float(motility["energy_taxis_floor"]),
+                "motility.surface_sensing_enabled": bool(motility["surface_sensing_enabled"]),
+                "motility.surface_sensing_depth": float(motility["surface_sensing_depth"]),
+                "motility.surface_sensing_floor": float(motility["surface_sensing_floor"]),
                 "space_limited_growth.enabled": bool(growth.get("enabled")),
                 "space_limited_growth.mode": str(growth["mode"]),
                 "space_limited_growth.probe_radius_m": float(growth["probe_radius_m"]),
@@ -805,8 +837,11 @@ def _normalize_ptv2_job_config(
             }
         )
         validate_successor_physics_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
+        validate_spd010_motility_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
         wave_f2_meta["c_site"] = cfg["mucosal_adhesion.site_density_per_m3"]
         wave_f2_meta["theta_arrest"] = cfg["space_limited_growth.arrest_areal_fraction"]
+        wave_f2_meta["motility_swim_speed_m_per_s"] = cfg["motility.swim_speed"]
+        wave_f2_meta["motility_surface_sensing_enabled"] = cfg["motility.surface_sensing_enabled"]
 
     if raw_job["block"] == mod.BLOCK_COLICIN:
         if t_unit_injection is None:
