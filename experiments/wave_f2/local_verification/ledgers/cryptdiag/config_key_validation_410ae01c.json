@@ -1,0 +1,42 @@
+{
+  "schema": "wave_f2_cryptdiag_config_key_validation_v1",
+  "generated_utc": "2026-12-30T09:46:16Z",
+  "candidate_git_sha": "410ae01cefe5cd626af3f61763815d7cd84f8fc4",
+  "method": "one-step candidate-container startup validation for every unique generated scan/canary config key set",
+  "unique_key_sets": 4,
+  "cases": [
+    {
+      "case": "case0",
+      "source_config": "experiments/wave_f2/local_verification/crypt_motility_scan_manifest/configs/cmd_b07/CMD_SPD100_SURF30F10_cs1p00e13_th0p045_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262404.json",
+      "returncode": 0,
+      "artifact_present": true,
+      "unknown_key_error": false,
+      "pass": true
+    },
+    {
+      "case": "case1",
+      "source_config": "experiments/wave_f2/local_verification/crypt_motility_scan_manifest/configs/cmd_b07/CMD_SPD100_SURF30F10_cs1p70e13_th0p015_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262404.json",
+      "returncode": 0,
+      "artifact_present": true,
+      "unknown_key_error": false,
+      "pass": true
+    },
+    {
+      "case": "case2",
+      "source_config": "experiments/wave_f2/local_verification/crypt_motility_scan_manifest/configs/cmd_b07/CMD_SPD100_SURF30F10_cs1p70e13_th0p045_Crypt_anoxic_s0p5_seed20262404.json",
+      "returncode": 0,
+      "artifact_present": true,
+      "unknown_key_error": false,
+      "pass": true
+    },
+    {
+      "case": "case3",
+      "source_config": "experiments/wave_f2/local_verification/crypt_motility_scan_manifest/configs/cmd_b07/CMD_SPD100_SURF30F10_cs1p00e13_th0p015_ExposedDistal_anoxic_s0p5_seed20262404.json",
+      "returncode": 0,
+      "artifact_present": true,
+      "unknown_key_error": false,
+      "pass": true
+    }
+  ],
+  "pass": true
+}
