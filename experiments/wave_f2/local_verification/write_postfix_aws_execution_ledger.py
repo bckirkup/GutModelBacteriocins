@@ -27,6 +27,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--launch-record", action="append", required=True)
     parser.add_argument("--ledger", required=True)
+    parser.add_argument("--schema", default="wave_f2_postfix_aws_execution_ledger_v1")
     return parser.parse_args(argv)
 
 
@@ -113,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     batch = boto3.client("batch", region_name=REGION)
     records = [measure_record(batch, path) for path in args.launch_record]
     combined = {
-        "schema": "wave_f2_postfix_aws_execution_ledger_v1",
+        "schema": args.schema,
         "measured_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "measurement_note": "Instance-hours are summed container attempt runtime; each arm requests 2 vCPUs. Exact dollar cost is not asserted.",
         "records": records,
