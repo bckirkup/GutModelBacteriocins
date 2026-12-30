@@ -1,0 +1,130 @@
+{
+  "array_jobs": [
+    {
+      "arm_config_sha256": {
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262601": "9937864f2aa796885c7d4501ea0155d2529a4fced6cdb8cde70bf472158862f9",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262602": "4f88aa4c3f1597676edcd11f8d1704e458d80f999462e94c5df8acc0e219f5a2",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262603": "fc8bff64fad579ee99e1a55eec7b86834bc000641540058b17ab00fb9ae0f840",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262604": "0fb9860102cd6871c3b54b85684583c95344633a3cd54dd39341117c2228069a",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262605": "32f6b92075bf87438e11b1e5ff527c88fa15f552cce4cf030b1f209dbfac64a2",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262606": "253cb03420d547c03629a200fa7ac478e38b1cbd3ca9cf34fdf7f62237c8e6be",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262607": "ee8c63183109dfa9788ce38783b7a55972fa77351f69f178c56e1bde846a82da",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262608": "e874a8b9a76a023703b3093c39706694b6b5bba03b5054c596e24dbe9450b95b",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262609": "7a61af7334422860510b6733c957f4123f5fa750cb20555a425a3ce45d7712c8",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262610": "ee1700071654eb39d058e0f1b3354419e91fd4c4daea02fed5dd9c49cc3b26b9",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262611": "1167bcffa4c2a4d62f05171828123343caac7ffd677f3d6d76e1b3d69e388ffa",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262612": "2794cec782e212197b9570436ec679c0d75d76b56f31c70dcfd807f920873c1c",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262613": "78011965ebc19ed2978ae9e7cc68df6d5dbcb3b2a19bd11e39ff2756718cdf0f",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262614": "ef8b97bc491ebca143afb3cf01b0b7295cfc088bd9db94ca8ae141d40f730a1e",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262615": "e84730167a4ce835df34ce8af4b6fa494a8bec910da364abbc6b03ebf3c13a8e",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262616": "941d55573d9e41ff4ac57debbf0418cf2a78f02b55dc72df6a244780975fe66d",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262617": "9c5a3c3a671369241acf8f36f21545fdb5d88eb08aabf3aae16dcf0cad053836",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262618": "d068db762719aadcb637ac015eb650ec4a33780dc9217788c960b2cabe839935",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262619": "965d0edca0cd5494b8ab60d556ca1c286e86c14a2b28765953b977a8513d2061",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262620": "2d017d3f54ccdae0c451ba3273c9f9232923ac7f28ca5d5398ce5e7c65888a7a"
+      },
+      "arm_ids": [
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262601",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262602",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262603",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262604",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262605",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262606",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262607",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262608",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262609",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262610",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262611",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262612",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262613",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262614",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262615",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262616",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262617",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262618",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262619",
+        "SPDCANARY_CRYPT_HEALTHY_S025_seed20262620"
+      ],
+      "array_size": 20,
+      "batch_id": "SPD_CANARY",
+      "checkpointing_enabled": false,
+      "dry_run": false,
+      "env_class": "plain",
+      "input_prefix": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_spd010_successor_verify/40da7e09/spd010-canary-40da7e09/spd_canary_plain/inputs",
+      "input_sha256": {
+        "0": "f2a37d67f1d3b73d150c33fee233402316846cbf3ca8bb3b42b2162592162611",
+        "1": "c1a8b8a4d037812aa01c06244ee744926a7007241e2b442228037538e9fc12ff",
+        "10": "29224f5f7628160100a7bc9a84c084ab8af444639fbb648c06f79ed344f23c74",
+        "11": "651173e09404b4c4eb4d99623dd2b3c71202af96aedc8c2e4fe3fdcfcc870d9b",
+        "12": "bedeafe34a984181d89eb645ca147ba855fa9ab24ce514f8ac2b1427989a6bd3",
+        "13": "26b2309ae925ac3767e401d46b0be32d18dedd955fc94a0176a04835c5115adc",
+        "14": "ecd5ed3f9368f66657af7849c545c211acdc5e467782d438f56e86d0fa816194",
+        "15": "93fffbcc2063b8f44a1f55d0fa77da7a3672b26a964e88e08551c0f543a46ebd",
+        "16": "bcd3eb2f4f8e6f6dc47042d54f3731f23b7a9c8e1aab0c281a33d85e7bc1dc2d",
+        "17": "66c461eca8b34ec0346a0a979c24c9746c1e50bb85537977d4dadb0f4a3408c9",
+        "18": "e44c18103588cabfa38f77b164af1cb2f0be6f3219f2846d96a7fbc907cb8096",
+        "19": "1e505557764918eca2114a583f71e082bc03e61f0c306b6bc21217201cbcb9c9",
+        "2": "446adf8109646ad83bb5c40ef0d698e82ecbaf3cbb4a6548641a18dab16aa832",
+        "3": "fe3ed07399c7efaa875d948b9b82798377228f430a1d1400a9a54ccd4c0fe48a",
+        "4": "475fe6caca8269c90cdc9ca259561ecf8e6d06841916509a471ac5e164eff25f",
+        "5": "907bdb8353510f8c79ba4273a14bacbbd1b966f15d31035e1eab4d803ae30f15",
+        "6": "4b4f9de7d019343662c4a044a5b3a441c2b6ca8be1012b7b6ab5b2693199c241",
+        "7": "177e4b503caf85cb8fa0aba0547b5d46f37dfe24e501261dcbc72e58c36bfa24",
+        "8": "b5a5037cdb81cc5aec1600b3d4aef8f0dfc4deecd32efc518d21ec91178181b1",
+        "9": "bf495ee3fbf1b37ffdc0cd85fd61f9b8a08b5ed8d28fd605daa22c8e13b518ff"
+      },
+      "job_definition": "gutibm-successor-cpu-40da7e09:1",
+      "job_name": "f2succ-spd_canary-plai-spd010-canary-40da7e09",
+      "job_queue": "gutibm-cpu-spot",
+      "output_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_spd010_successor_verify/40da7e09/spd010-canary-40da7e09/spd_canary_plain/outputs",
+      "parent_job_id": "0b696ef6-14a9-45fa-88fe-26e5a05f4a74",
+      "retry_attempts": 3,
+      "submitted": true,
+      "submitted_at_epoch": 1798651866
+    }
+  ],
+  "candidate_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+  "candidate_image_validation": {
+    "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+    "repository": "gutibm",
+    "tags": [
+      "candidate-wave-f2-successor-40da7e09-wrapper"
+    ]
+  },
+  "execution_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+  "job_definition_validation": {
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-successor-cpu-40da7e09:1",
+    "job_definition_name": "gutibm-successor-cpu-40da7e09",
+    "memory": 3500,
+    "revision": 1,
+    "timeout_s": 3600,
+    "vcpus": 2
+  },
+  "launch_id": "spd010-canary-40da7e09",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "wave_f2_successor_cpu_spot_launch_record.v1",
+  "spd010_prerequisite_validation": {
+    "l0_ledger": "experiments/wave_f2/local_verification/ledgers/spd010/l0_exact_state_40da7e09.json",
+    "l0_rows": 24,
+    "manifest_stages": [
+      "operational_canary"
+    ]
+  }
+}
