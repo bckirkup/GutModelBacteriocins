@@ -17,7 +17,7 @@ for _p in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_VERI
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from gut_ibm_tools.path_utils import write_text_file
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from wave_f1.collect_cpu_spot import describe_jobs
 
 REGION = "us-east-1"
@@ -44,7 +44,7 @@ def _interrupted(attempt: dict[str, Any]) -> bool:
 
 
 def measure_record(batch: Any, path: str) -> dict[str, Any]:
-    launch = json.loads(Path(path).read_text(encoding="utf-8"))
+    launch = json.loads(validate_input_path(Path(path)).read_text(encoding="utf-8"))
     arrays = []
     totals = {
         "arms": 0,
