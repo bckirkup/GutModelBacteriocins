@@ -112,7 +112,7 @@ REGISTER_OUT="$(aws batch register-job-definition \
   --platform-capabilities EC2 \
   --container-properties "file://${JD_JSON}" \
   --retry-strategy '{"attempts":3,"evaluateOnExit":[{"onExitCode":"1","action":"retry"},{"onExitCode":"143","action":"retry"},{"onStatusReason":"Host EC2*","action":"retry"},{"onReason":"*","action":"exit"}]}' \
-  --timeout attemptDurationSeconds=3600 \
+  --timeout attemptDurationSeconds="${JOBDEF_TIMEOUT_SECONDS:-3600}" \
   --region "${REGION}")"
 rm -f "${JD_JSON}"
 JOBDEF_ARN="$(echo "${REGISTER_OUT}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["jobDefinitionArn"])')"
