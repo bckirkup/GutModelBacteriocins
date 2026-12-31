@@ -691,8 +691,8 @@ def test_colicin_knot_rejects_nonpositive_t_unit() -> None:
         mod._reduce_colicin_knot("ExposedProximal", "tissue_robin_healthy_dtn", 1.0, recs)
 
 
-def test_implied_t_unit_inversion_roundtrip() -> None:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments"))
+def test_implied_t_unit_inversion_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "experiments"))
     from wave_f2.extract_f2a_colicin_records import invert_implied_t_unit
 
     kmax_h = 3600.0 * 1.0e-3

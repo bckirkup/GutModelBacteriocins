@@ -49,6 +49,7 @@ import crypt_motility_diagnostic as cryptdiag
 import h5py
 import numpy as np
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+from wave_f1.t_unit_patch_refit import _read_scalar, _sorted_step_names
 
 from wave_f2.extract_f2a_seed_records import (
     EVALUATION_HORIZON_H,
@@ -56,6 +57,7 @@ from wave_f2.extract_f2a_seed_records import (
     METRIC_PASSTHROUGH_KEYS,
     SIMULATION_HORIZON_H,
     TERMINAL_WINDOW_H,
+    iter_validated_collection_arms,
     load_arm_config,
     load_manifest_arms,
 )
@@ -101,17 +103,6 @@ COLICIN_PASSTHROUGH_KEYS: tuple[str, ...] = tuple(
 )
 
 
-def _sorted_step_names(group: h5py.Group) -> list[str]:
-    names = [k for k in group if k.startswith("step_")]
-    return sorted(names, key=lambda n: int(n.removeprefix("step_")))
-
-
-def _read_scalar(group: h5py.Group, key: str, default: float = math.nan) -> float:
-    if key not in group:
-        return default
-    return float(np.array(group[key]).item())
-
-
 def invert_implied_t_unit(
     kill_rate_per_h: float,
     producer_fraction: float,
@@ -141,6 +132,32 @@ def invert_implied_t_unit(
     return t_ratio * KD_COLE2_BTUB_MOL_M3 / producer_fraction
 
 
+def _read_event_step_rows(handle: h5py.File) -> list[dict[str, Any]]:
+    """Read per-step time/type-count/cumulative-event rows from /summary."""
+    if "summary" not in handle:
+        raise ValueError("missing /summary group")
+    summary = handle["summary"]
+    rows: list[dict[str, Any]] = []
+    for name in _sorted_step_names(summary):
+        grp = summary[name]
+        events = grp.get("events")
+        rows.append(
+            {
+                "time_s": _read_scalar(grp, "time"),
+                "n_by_type": [int(x) for x in grp["n_by_type"][()]]
+                if "n_by_type" in grp
+                else [],
+                "cum_kills": _read_scalar(events, "cumulative_mortality_colicin", 0.0)
+                if events is not None
+                else 0.0,
+                "cum_sos": _read_scalar(events, "cumulative_sos_inductions", 0.0)
+                if events is not None
+                else 0.0,
+            }
+        )
+    return rows
+
+
 def extract_colicin_window_observables(
     h5_path: Path,
     *,
@@ -149,27 +166,7 @@ def extract_colicin_window_observables(
 ) -> dict[str, Any]:
     """Read windowed and cumulative kill/SOS observables from one arm output.h5."""
     with h5py.File(h5_path, "r") as handle:
-        if "summary" not in handle:
-            raise ValueError("missing /summary group")
-        summary = handle["summary"]
-        rows: list[dict[str, Any]] = []
-        for name in _sorted_step_names(summary):
-            grp = summary[name]
-            events = grp.get("events")
-            rows.append(
-                {
-                    "time_s": _read_scalar(grp, "time"),
-                    "n_by_type": [int(x) for x in grp["n_by_type"][()]]
-                    if "n_by_type" in grp
-                    else [],
-                    "cum_kills": _read_scalar(events, "cumulative_mortality_colicin", 0.0)
-                    if events is not None
-                    else 0.0,
-                    "cum_sos": _read_scalar(events, "cumulative_sos_inductions", 0.0)
-                    if events is not None
-                    else 0.0,
-                }
-            )
+        rows = _read_event_step_rows(handle)
     if len(rows) < 2:
         raise ValueError("fewer than 2 summary steps in output.h5")
     rows.sort(key=lambda r: r["time_s"])
@@ -259,6 +256,25 @@ def extract_colicin_record(
     return record
 
 
+def _extract_one_row(
+    *,
+    arm_id: str,
+    arm: dict[str, Any],
+    h5_path: Path,
+    config_root: Path,
+    out_dir: Path,
+) -> dict[str, Any]:
+    """Extract and write one colicin-arm reducer record; raises on failure."""
+    cfg = load_arm_config(config_root, arm["relative_config_path"])
+    record = extract_colicin_record(h5_path=h5_path, arm=arm, cfg=cfg)
+    write_text_file(
+        out_dir / f"{arm_id}.json",
+        json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
+        allow_external=True,
+    )
+    return {"arm_id": arm_id, "seed": record["seed"], "block": record["block"]}
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
     arms = load_manifest_arms(list(args.manifest))
@@ -266,53 +282,25 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir)
 
     rows: list[dict[str, Any]] = []
-    failures: list[str] = []
     written = 0
-    flat_records = list(collection.get("records") or [])
-    if not flat_records:
-        for sub in (collection.get("sub_waves") or {}).values():
-            flat_records.extend(sub.get("rows") or [])
-    for row in sorted(flat_records, key=lambda r: (str(r.get("sub_wave")), int(r.get("index", 0)))):
-        arm_id = str(row.get("arm_id") or "")
-        if not arm_id:
+    valid_rows, failures = iter_validated_collection_arms(collection, arms)
+    for arm_id, arm, h5_path in valid_rows:
+        if str(arm.get("block")) != "colicin_kernel":
             continue
-        arm = arms.get(arm_id)
-        if arm is None or str(arm.get("block")) != "colicin_kernel":
-            continue
-        arm = dict(arm)
-        arm["arm_id"] = arm_id
-        if row.get("batch_status") != "SUCCEEDED":
-            failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
-            continue
-        if row.get("execution_metadata_failures"):
-            failures.append(
-                f"{arm_id}: collection execution-metadata validation failed: "
-                f"{row['execution_metadata_failures']}"
-            )
-            continue
-        integrity_failures = (row.get("scientific_integrity") or {}).get("failures")
-        if integrity_failures:
-            failures.append(
-                f"{arm_id}: collection scientific-integrity validation failed: {integrity_failures}"
-            )
-            continue
-        h5_path = Path(str(row.get("h5_path", "")))
-        if not h5_path.is_file():
-            failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
-            continue
-        cfg = load_arm_config(config_root, arm["relative_config_path"])
         try:
-            record = extract_colicin_record(h5_path=h5_path, arm=arm, cfg=cfg)
+            rows.append(
+                _extract_one_row(
+                    arm_id=arm_id,
+                    arm=arm,
+                    h5_path=h5_path,
+                    config_root=config_root,
+                    out_dir=out_dir,
+                )
+            )
         except Exception as exc:  # noqa: BLE001 - extraction must report every arm
             failures.append(f"{arm_id}: extraction failed: {exc}")
             continue
-        write_text_file(
-            out_dir / f"{arm_id}.json",
-            json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
-            allow_external=True,
-        )
         written += 1
-        rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
 
     ledger = {
         "schema": EXTRACTION_SCHEMA,
@@ -334,12 +322,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     ex = sub.add_parser(
-        "extract", help="Extract colicin-kernel per-seed reducer records from collected h5 artifacts"
+        "extract",
+        help="Extract colicin-kernel per-seed reducer records (kill/SOS observables + implied t_unit)",
     )
     ex.add_argument("--collection", required=True, help="batch_ops collection JSON")
     ex.add_argument("--manifest", action="append", required=True, help="Production sub-wave manifest (repeatable)")
-    ex.add_argument("--config-root", required=True, help="Directory containing manifest-relative arm configs")
-    ex.add_argument("--output-dir", required=True, help="Directory for per-seed reducer record JSONs")
+    ex.add_argument("--config-root", required=True, help="Manifest-relative arm config root")
+    ex.add_argument("--output-dir", required=True, help="Per-seed reducer record output directory")
     ex.add_argument("--ledger", required=True, help="Extraction ledger output path")
     ex.set_defaults(func=cmd_extract)
     return parser.parse_args(argv)

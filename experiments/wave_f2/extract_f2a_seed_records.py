@@ -123,15 +123,20 @@ def extract_record(
     return record
 
 
-def cmd_extract(args: argparse.Namespace) -> int:
-    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
-    arms = load_manifest_arms(list(args.manifest))
-    config_root = Path(args.config_root)
-    out_dir = Path(args.output_dir)
+def iter_validated_collection_arms(
+    collection: dict[str, Any],
+    arms: dict[str, dict[str, Any]],
+) -> tuple[list[tuple[str, dict[str, Any], Path]], list[str]]:
+    """Validate batch_ops collection rows against production manifests.
 
-    rows: list[dict[str, Any]] = []
+    Returns ``(valid, failures)`` where each valid entry is
+    ``(arm_id, arm, h5_path)`` with the collection's batch status,
+    execution-metadata, scientific-integrity, and artifact-presence gates
+    already applied fail-closed.  Shared by the demographic and colicin-kernel
+    extraction paths so the closure contract is enforced in exactly one place.
+    """
+    valid: list[tuple[str, dict[str, Any], Path]] = []
     failures: list[str] = []
-    written = 0
     # batch_ops collections carry a flat records list keyed by sub_wave/index;
     # tolerate the older nested sub_waves/rows layout as well.
     flat_records = list(collection.get("records") or [])
@@ -168,6 +173,20 @@ def cmd_extract(args: argparse.Namespace) -> int:
         if not h5_path.is_file():
             failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
             continue
+        valid.append((arm_id, arm, h5_path))
+    return valid, failures
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
+    arms = load_manifest_arms(list(args.manifest))
+    config_root = Path(args.config_root)
+    out_dir = Path(args.output_dir)
+
+    rows: list[dict[str, Any]] = []
+    written = 0
+    valid_rows, failures = iter_validated_collection_arms(collection, arms)
+    for arm_id, arm, h5_path in valid_rows:
         cfg = load_arm_config(config_root, arm["relative_config_path"])
         try:
             record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
