@@ -1,0 +1,407 @@
+{
+  "schema": "wavef2-f2c-arms-index-v1",
+  "producer_fraction_definition": "whole-segment census: patch inner+outer+pool cells per strain, grouped by checkpoint strain_roles (Producer=1, Sensitive=2)",
+  "arms": [
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263001",
+      "seed": 20263001,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1504.5015404576259,
+      "final_sensitive_cells": 7152.936670071076,
+      "cum_colicin_kills": 17.986409188925286,
+      "cum_sos_lyses": 1318.107381914289
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263001",
+      "seed": 20263001,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1499.025160192617,
+      "final_sensitive_cells": 7171.07417830336,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1316.589581594189
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263002",
+      "seed": 20263002,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2135.7894689130467,
+      "final_sensitive_cells": 10157.777986156456,
+      "cum_colicin_kills": 35.01414062423618,
+      "cum_sos_lyses": 1799.039822533961
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263002",
+      "seed": 20263002,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2124.913244867591,
+      "final_sensitive_cells": 10191.723264141801,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1795.8460147717344
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263003",
+      "seed": 20263003,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2320.1181452126166,
+      "final_sensitive_cells": 10989.833386160604,
+      "cum_colicin_kills": 34.76034158953314,
+      "cum_sos_lyses": 1738.9217593117662
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263003",
+      "seed": 20263003,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2310.3431053390536,
+      "final_sensitive_cells": 11024.436669718423,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1736.4727428554681
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263004",
+      "seed": 20263004,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2027.8348380668563,
+      "final_sensitive_cells": 9667.469131342314,
+      "cum_colicin_kills": 32.450379244095075,
+      "cum_sos_lyses": 1671.6162090578575
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263004",
+      "seed": 20263004,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2017.9802664556546,
+      "final_sensitive_cells": 9699.207704854305,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1668.820863207649
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263005",
+      "seed": 20263005,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1471.8252872545295,
+      "final_sensitive_cells": 7051.74618838623,
+      "cum_colicin_kills": 21.15913501038047,
+      "cum_sos_lyses": 1376.0286679641135
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263005",
+      "seed": 20263005,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1464.9265970165557,
+      "final_sensitive_cells": 7072.426026891409,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1373.8899343905448
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263006",
+      "seed": 20263006,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1770.667651020188,
+      "final_sensitive_cells": 8453.321718283933,
+      "cum_colicin_kills": 26.80327807961179,
+      "cum_sos_lyses": 1540.7799019938768
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263006",
+      "seed": 20263006,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1762.2680074648322,
+      "final_sensitive_cells": 8479.580583341854,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1538.304417617688
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263007",
+      "seed": 20263007,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2499.696215398729,
+      "final_sensitive_cells": 11936.4751842609,
+      "cum_colicin_kills": 49.70101371353009,
+      "cum_sos_lyses": 2110.1488558518804
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263007",
+      "seed": 20263007,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2484.195249592156,
+      "final_sensitive_cells": 11983.149806954169,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 2105.436276059641
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263008",
+      "seed": 20263008,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2971.1796574057953,
+      "final_sensitive_cells": 14068.984743169049,
+      "cum_colicin_kills": 51.99751848923829,
+      "cum_sos_lyses": 2108.535864456791
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263008",
+      "seed": 20263008,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2956.8445912772268,
+      "final_sensitive_cells": 14119.545097472379,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 2104.9507550367193
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263009",
+      "seed": 20263009,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1910.168953145387,
+      "final_sensitive_cells": 9108.490761011892,
+      "cum_colicin_kills": 29.672745677471955,
+      "cum_sos_lyses": 1614.869076631379
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263009",
+      "seed": 20263009,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1901.0213193199634,
+      "final_sensitive_cells": 9137.54982440782,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1612.2276641269304
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263010",
+      "seed": 20263010,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1681.1078760399182,
+      "final_sensitive_cells": 7951.62066589508,
+      "cum_colicin_kills": 19.14700649427714,
+      "cum_sos_lyses": 1378.0562017176162
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263010",
+      "seed": 20263010,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1675.6378513387567,
+      "final_sensitive_cells": 7971.206541294714,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1376.6934881110365
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263011",
+      "seed": 20263011,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1876.8920555507652,
+      "final_sensitive_cells": 8940.713427080242,
+      "cum_colicin_kills": 27.688932549429286,
+      "cum_sos_lyses": 1545.4279178764505
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263011",
+      "seed": 20263011,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1868.5831838985318,
+      "final_sensitive_cells": 8968.14208838017,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1543.134145013087
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263012",
+      "seed": 20263012,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1934.456500693976,
+      "final_sensitive_cells": 9278.031839201856,
+      "cum_colicin_kills": 35.09497636217229,
+      "cum_sos_lyses": 1761.5613112441933
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263012",
+      "seed": 20263012,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1923.016977568648,
+      "final_sensitive_cells": 9311.298107345505,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1757.929457085531
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263013",
+      "seed": 20263013,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1938.9850981870477,
+      "final_sensitive_cells": 9276.98176995488,
+      "cum_colicin_kills": 33.37643283202568,
+      "cum_sos_lyses": 1722.8950629573371
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263013",
+      "seed": 20263013,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1928.2704771812173,
+      "final_sensitive_cells": 9308.962537035406,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1719.5839509117359
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263014",
+      "seed": 20263014,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1523.5582487262775,
+      "final_sensitive_cells": 7304.062671486296,
+      "cum_colicin_kills": 23.03589274762717,
+      "cum_sos_lyses": 1458.556477034074
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263014",
+      "seed": 20263014,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1515.860374163933,
+      "final_sensitive_cells": 7326.305203208853,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1456.081563183051
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263015",
+      "seed": 20263015,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2020.4830720105028,
+      "final_sensitive_cells": 9677.459960448841,
+      "cum_colicin_kills": 36.001449869241014,
+      "cum_sos_lyses": 1752.3654387754332
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263015",
+      "seed": 20263015,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2009.1163879091475,
+      "final_sensitive_cells": 9711.911864825803,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1748.913572609078
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263016",
+      "seed": 20263016,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1910.1689531453867,
+      "final_sensitive_cells": 9108.490761011893,
+      "cum_colicin_kills": 29.672745677471962,
+      "cum_sos_lyses": 1614.869076631379
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263016",
+      "seed": 20263016,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1901.0213193199638,
+      "final_sensitive_cells": 9137.549824407819,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1612.2276641269304
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263017",
+      "seed": 20263017,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1253.363838480887,
+      "final_sensitive_cells": 5945.408888122856,
+      "cum_colicin_kills": 11.670367075544053,
+      "cum_sos_lyses": 1070.5389224689102
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263017",
+      "seed": 20263017,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1250.2111021606452,
+      "final_sensitive_cells": 5957.665190797071,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1069.843838460049
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263018",
+      "seed": 20263018,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 950.2081927185386,
+      "final_sensitive_cells": 4531.922217389883,
+      "cum_colicin_kills": 7.879652547515335,
+      "cum_sos_lyses": 1024.0987803646146
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263018",
+      "seed": 20263018,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 947.4648128216538,
+      "final_sensitive_cells": 4539.7560898532265,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1023.1884942366568
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263019",
+      "seed": 20263019,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2174.9074591546746,
+      "final_sensitive_cells": 10354.35528909144,
+      "cum_colicin_kills": 35.48336817339727,
+      "cum_sos_lyses": 1751.1459015177875
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263019",
+      "seed": 20263019,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 2164.273786875873,
+      "final_sensitive_cells": 10389.018384933857,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1748.1786239439732
+    },
+    {
+      "arm_id": "f2c_b4v2_cole2_producer_seed20263020",
+      "seed": 20263020,
+      "treatment": "cole2_producer",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1635.0187069998035,
+      "final_sensitive_cells": 7836.070383404195,
+      "cum_colicin_kills": 25.699750396067977,
+      "cum_sos_lyses": 1511.4181362843353
+    },
+    {
+      "arm_id": "f2c_b4v2_kill_null_seed20263020",
+      "seed": 20263020,
+      "treatment": "kill_null",
+      "termination_cause": "horizon_reached",
+      "final_producer_cells": 1626.6211507565986,
+      "final_sensitive_cells": 7860.917104611899,
+      "cum_colicin_kills": 0.0,
+      "cum_sos_lyses": 1508.7873254979886
+    }
+  ],
+  "exclusions": []
+}

@@ -14,6 +14,7 @@ harness's synthetic-record contract.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -45,11 +46,31 @@ def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
     directories (or files left by a different launch reusing the output
     directory) are stale evidence, not fallbacks.
     """
+    def reanchor(path: Path) -> Path:
+        if path.is_absolute() and not path.exists() and "batch_results" in path.parts:
+            return Path(*path.parts[path.parts.index("batch_results"):])
+        return path
+
+    arm_root = reanchor(arm_root)
     manifest_path = row.get("layer2_manifest_path")
     if not manifest_path:
         return None
+    manifest_file = Path(str(manifest_path))
+    if not manifest_file.is_file() and "batch_results" in manifest_file.parts:
+        # Collection rows record the collecting machine's absolute path. The
+        # replay contract is "run from the repo root after re-collecting into
+        # the standard batch_results tree", so re-anchor onto the local
+        # batch_results/ instead of excluding every arm.
+        manifest_file = Path(*manifest_file.parts[manifest_file.parts.index("batch_results"):])
     try:
-        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
+        raw = manifest_file.read_bytes()
+        recorded_sha = row.get("layer2_manifest_sha256")
+        if recorded_sha and hashlib.sha256(raw).hexdigest() != recorded_sha:
+            # A re-anchored or stale local manifest must prove it is the exact
+            # artifact the collection certified; otherwise replay could score
+            # a different launch's attempt under this collection.
+            return None
+        manifest = json.loads(raw.decode("utf-8"))
         attempt = int(manifest["attempt"])
     except (OSError, ValueError, KeyError, json.JSONDecodeError):
         return None
@@ -115,11 +136,19 @@ def build_arms_index(
             failures.append(f"{arm_id}: {exc}")
             continue
         condition, cond_seed = condition_and_seed(arm_id, index)
+        # Committed indexes are replayed from other checkouts: record the
+        # snapshot repo-root-relative when possible so a researcher who
+        # re-collects into the standard layout can replay from the repo root.
+        try:
+            repo_root = Path(__file__).resolve().parents[2]
+            snapshot_ref = str(snapshot.resolve().relative_to(repo_root))
+        except ValueError:
+            snapshot_ref = str(snapshot)
         record: dict[str, Any] = {
             "arm_id": arm_id,
             "condition_id": condition,
             "seed": cond_seed,
-            "snapshot_path": str(snapshot),
+            "snapshot_path": snapshot_ref,
         }
         record.update(conservation)
         records.append(record)

@@ -466,6 +466,7 @@ STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
         "summary_interval_steps",
         "timeseries_file",
         "provenance_file",
+        "checkpoint_file",
         "checkpoint_final",
         "lean_snapshot_file",
         "lean_snapshot_interval_steps",
@@ -1290,7 +1291,13 @@ def build_f2c_b4_v2_paired_configs(
                     "summary_interval_steps": max(1, round(3600.0 / dt_s)),
                     "timeseries_file": f"out/{arm_id}_ts.csv",
                     "provenance_file": f"out/{arm_id}_prov.json",
-                    "checkpoint_final": False,
+                    # B4 v2 scoring needs the final genotype census (producer
+                    # fraction), which exists only in the checkpoint h5
+                    # (write_genotype_tabulated_state).  Without this artifact
+                    # the arms are scientifically null: the first production
+                    # run completed cleanly yet carried no scoring inputs.
+                    "checkpoint_file": f"out/{arm_id}_checkpoint.h5",
+                    "checkpoint_final": True,
                 },
                 "_wave_f2_layer2_spec": {
                     "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
