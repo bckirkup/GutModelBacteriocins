@@ -980,6 +980,7 @@ def delivery_isolation_row(
     baseline_digest_tool: Path | None,
     candidate_digest_tool: Path | None,
     workdir: Path,
+    np: int = 1,
 ) -> dict[str, Any]:
     """Positive non-interference evidence for the post-#655 delivery divergence.
 
@@ -1000,14 +1001,14 @@ def delivery_isolation_row(
         baseline_binary,
         cfg,
         workdir / "baseline_uptake_none",
-        np=1,
+        np=np,
         digest_tool=baseline_digest_tool,
     )
     candidate = run_binary(
         candidate_binary,
         copy.deepcopy(cfg),
         workdir / "candidate_uptake_none",
-        np=1,
+        np=np,
         digest_tool=candidate_digest_tool,
     )
     return compare_pair(
@@ -1440,6 +1441,10 @@ def main() -> int:
             baseline_digest_tool=baseline_digest_tool,
             candidate_digest_tool=candidate_digest_tool,
             workdir=workdir / "delivery_isolation",
+            # f1a is a rank-1 fixture, but --mpi-np overrides every fixture's
+            # rank count; the isolation evidence must use the same rank count
+            # as the waived run it backs.
+            np=1 if mpi_np == 1 else mpi_np,
         ))
         write_json(args.ledger, ledger_document(
             all_results,
