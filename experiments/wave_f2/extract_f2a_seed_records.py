@@ -28,8 +28,8 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-import crypt_motility_diagnostic as cryptdiag  # noqa: E402
-from gut_ibm_tools.path_utils import validate_input_path, write_text_file  # noqa: E402
+import crypt_motility_diagnostic as cryptdiag
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 SIMULATION_HORIZON_H = 96.0
 EVALUATION_HORIZON_H = 92.0
