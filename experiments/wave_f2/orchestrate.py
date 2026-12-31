@@ -361,6 +361,11 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         expected_ids = _load_expected_arm_ids(args.manifest)
         if args.wave == "F2b":
             report = evaluate_f2b_spat_microscopy(records, expected_arm_ids=expected_ids)
+            if isinstance(payload, dict) and payload.get("exclusions"):
+                # Disclose index-build exclusions so a pass can never silently
+                # omit arms; the evaluation itself remains fail-closed on the
+                # reduced replication count.
+                report["arms_index_exclusions"] = sorted(str(x) for x in payload["exclusions"])
         else:
             report = evaluate_f2c_b4_v2(
                 records,
