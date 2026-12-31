@@ -714,6 +714,23 @@ def build_calibration_manifest(
     return demo_jobs + val_jobs + col_jobs
 
 
+def _escalation_extra_seeds(
+    cv: float,
+    present_seeds: set[int],
+    current_n: int,
+) -> list[int]:
+    """Extra adaptive-escalation seeds for one knot, or [] when not triggered."""
+    if cv <= CV_ESCALATION_THRESHOLD:
+        return []
+    target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
+    needed = max(0, target_n - current_n)
+    if needed == 0:
+        return []
+    return [
+        seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
+    ][:needed]
+
+
 def build_adaptive_escalation_jobs(
     knot_cv_map: dict[tuple[str, str, float], float],
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
@@ -722,10 +739,9 @@ def build_adaptive_escalation_jobs(
     """Emit 4-5 adaptive escalation seed jobs for any knot with CV > 0.21."""
     jobs: list[dict[str, Any]] = []
     for (stratum, o2_name, sm), cv in sorted(knot_cv_map.items()):
-        if cv <= CV_ESCALATION_THRESHOLD:
-            continue
+        knot_key = (stratum, o2_name, sm)
         present_seeds = (
-            set(existing_seeds_by_knot.get((stratum, o2_name, sm), set()))
+            set(existing_seeds_by_knot.get(knot_key, set()))
             if existing_seeds_by_knot is not None
             else set()
         )
@@ -733,18 +749,14 @@ def build_adaptive_escalation_jobs(
             len(present_seeds)
             if existing_seeds_by_knot is not None
             else (
-                existing_n_by_knot.get((stratum, o2_name, sm), MIN_SEEDS_PER_KNOT)
+                existing_n_by_knot.get(knot_key, MIN_SEEDS_PER_KNOT)
                 if existing_n_by_knot is not None
                 else MIN_SEEDS_PER_KNOT
             )
         )
-        target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
-        needed = max(0, target_n - current_n)
-        if needed == 0:
+        extra_seeds = _escalation_extra_seeds(cv, present_seeds, current_n)
+        if not extra_seeds:
             continue
-        extra_seeds = [
-            seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
-        ][:needed]
         g = GEOMETRY_STRATA[stratum]
         o2 = OXYGEN_REGIMES[o2_name]
         block = BLOCK_VALIDATION if sm in VALIDATION_SUPPLY_MULTS else BLOCK_DEMOGRAPHIC
@@ -1725,6 +1737,14 @@ def _knot_cv_and_seeds(
     return cv_map, seeds_map
 
 
+def _cv_of(values: list[float]) -> float:
+    """Coefficient of variation without the knot-acceptance min-seed gate."""
+    mean = statistics.mean(values)
+    if mean <= 0.0 or len(values) < 2:
+        return 0.0
+    return statistics.stdev(values) / mean
+
+
 def _colicin_knot_cv_and_seeds(
     col_groups: dict[tuple[str, str, float], list[dict[str, Any]]],
 ) -> tuple[
@@ -1739,9 +1759,12 @@ def _colicin_knot_cv_and_seeds(
         if len(recs) < 2:
             cv_map[key] = 0.0
             continue
-        t_stat = _compute_kernel_knot_stat([float(r["implied_t_unit_mol_m3"]) for r in recs])
-        kps_stat = _compute_kernel_knot_stat([float(r["kills_per_sos"]) for r in recs])
-        cv_map[key] = max(float(t_stat["cv"]), float(kps_stat["cv"]))
+        # CV estimation for escalation planning must tolerate partial knots
+        # (2-9 verified seeds): the min-seed gate in _compute_kernel_knot_stat
+        # is a knot-acceptance contract, not a property of the CV estimator.
+        t_vals = [float(r["implied_t_unit_mol_m3"]) for r in recs]
+        kps_vals = [float(r["kills_per_sos"]) for r in recs]
+        cv_map[key] = max(_cv_of(t_vals), _cv_of(kps_vals))
     return cv_map, seeds_map
 
 
@@ -1758,24 +1781,15 @@ def build_colicin_escalation_jobs(
     """
     jobs: list[dict[str, Any]] = []
     for (stratum, o2_name, sm), cv in sorted(colicin_cv_map.items()):
-        if cv <= CV_ESCALATION_THRESHOLD:
-            continue
+        knot_key = (stratum, o2_name, sm)
         present_seeds = (
-            set(existing_seeds_by_knot.get((stratum, o2_name, sm), set()))
+            set(existing_seeds_by_knot.get(knot_key, set()))
             if existing_seeds_by_knot is not None
             else set()
         )
         current_n = len(present_seeds) if present_seeds else MIN_SEEDS_PER_KNOT
-        target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
-        needed = max(0, target_n - current_n)
-        if needed == 0:
-            continue
-        extra_seeds = [
-            seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
-        ][:needed]
-        g = GEOMETRY_STRATA[stratum]
-        for seed in extra_seeds:
-            jobs.append(_build_colicin_job(stratum, g, sm, seed))
+        for seed in _escalation_extra_seeds(cv, present_seeds, current_n):
+            jobs.append(_build_colicin_job(stratum, GEOMETRY_STRATA[stratum], sm, seed))
     return jobs
 
 

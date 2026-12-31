@@ -283,7 +283,16 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
     rows: list[dict[str, Any]] = []
     written = 0
-    valid_rows, failures = iter_validated_collection_arms(collection, arms)
+    # Pre-filter the collection to colicin-kernel rows: in a mixed collection
+    # (e.g. the full F2a campaign), failed validation/demographic arms must not
+    # fail the colicin extraction — they are scored by their own extractors.
+    colicin_ids = {aid for aid, a in arms.items() if str(a.get("block")) == "colicin_kernel"}
+    filtered = dict(collection)
+    if collection.get("records"):
+        filtered["records"] = [
+            row for row in collection["records"] if str(row.get("arm_id") or "") in colicin_ids
+        ]
+    valid_rows, failures = iter_validated_collection_arms(filtered, arms)
     for arm_id, arm, h5_path in valid_rows:
         if str(arm.get("block")) != "colicin_kernel":
             continue
