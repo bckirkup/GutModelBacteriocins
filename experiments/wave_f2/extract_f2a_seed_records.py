@@ -152,6 +152,18 @@ def cmd_extract(args: argparse.Namespace) -> int:
         if row.get("batch_status") != "SUCCEEDED":
             failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
             continue
+        if row.get("execution_metadata_failures"):
+            failures.append(
+                f"{arm_id}: collection execution-metadata validation failed: "
+                f"{row['execution_metadata_failures']}"
+            )
+            continue
+        integrity_failures = (row.get("scientific_integrity") or {}).get("failures")
+        if integrity_failures:
+            failures.append(
+                f"{arm_id}: collection scientific-integrity validation failed: {integrity_failures}"
+            )
+            continue
         h5_path = Path(str(row.get("h5_path", "")))
         if not h5_path.is_file():
             failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
