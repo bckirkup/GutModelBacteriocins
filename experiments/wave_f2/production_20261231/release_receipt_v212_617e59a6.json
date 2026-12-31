@@ -1,0 +1,27 @@
+{
+  "schema": "wave_f2_release_image_receipt_v1",
+  "generated_utc": "2026-12-31T20:04:16Z",
+  "release_tag": "release-v2.1.2-617e59a6",
+  "release_version": "2.1.2",
+  "promoted_from_candidate_receipt": "/home/ubuntu/wavef2_production/candidate_receipt_617e59a6.json",
+  "candidate_git_sha": "617e59a646c0f151964aab8e7a9e9b69ead8582b",
+  "execution_sha_source": "617e59a646c0f151964aab8e7a9e9b69ead8582b is the PR #663 merge commit; the t_unit precedence change is inert for every artifact without measured per-knot colicin stats, verified by L0 exact-state regression zero-failure pass on this candidate plus the MeasuredColicinTUnitSurvivesOverride regression test",
+  "verification_campaign_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/663",
+  "binary_sha256": "37a49503261df2ae7d1d562258e2539bdd7bc99533d2a60b176c33334707d7a4",
+  "entry_sh_sha256": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+  "base_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.2-617e59a6-base",
+    "digest": "sha256:31016e1e32035fd181c3525712a8dab5cb0cda10ea7f5dc67b90535ccb4c91c2"
+  },
+  "wrapper_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.2-617e59a6",
+    "digest": "sha256:4770e467caaa092113e87b402bc37f502826d54330fafd6982df4f4229dd5c44"
+  },
+  "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:4770e467caaa092113e87b402bc37f502826d54330fafd6982df4f4229dd5c44",
+  "job_definition": {
+    "name": "gutibm-release-cpu-617e59a6",
+    "revision": 1,
+    "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-617e59a6:1"
+  },
+  "archival_digest_untouched": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+}
