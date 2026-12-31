@@ -903,7 +903,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "5cd874b99cb937103c6c18cb8c75cb0fed6293d14a1eca2ef9b27377c3b46c74",
+      "config_sha256": "226db16a3688b54f6df8d2234b0cdc186602aee98ff85acd165cd48b92d5fc26",
       "index": 50,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -921,7 +921,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "5c8dbc80776f65025857697f3495e7abf1ebf183772d998078d3adbca71773ac",
+      "config_sha256": "eb43fdd289d44dea3970d4c3a539c39f3a7e33e9b5cb1804110a9e67fe78845b",
       "index": 51,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -939,7 +939,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "a306af09a5fa254a3a3a998ef466d3453461cc2acad5da400a6b5921b41c03be",
+      "config_sha256": "b33f957646531e143a3d454ccdcd13218ab8f9bd70b04266a9e16f6b07b3558c",
       "index": 52,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -957,7 +957,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "7fadac21814615b3753fd7d9785bb419ebb8a8513673ed74b7bbbbab87d82e38",
+      "config_sha256": "3a369791c8bf1390412a4997e4bb453d3df5e7a3519fb4046e2d5f838bb0c01c",
       "index": 53,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -975,7 +975,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "c7132bb87d7d7bd4c545a6111cf4d5a3d107cd8475b5afe41dd5659088c6f418",
+      "config_sha256": "2b47f72368ac59bf1b06c3e134ff24b9edf915cc3dfc982cb6e6762520709176",
       "index": 54,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -993,7 +993,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "6675fec6675fbe8e0b0aa9f3cb61223176403675d5b9ed76a9d13a189b152c5c",
+      "config_sha256": "24edfc79a27df50c12692cbf488c71ba46c743a7e7afc99f608f4c09c8e28e61",
       "index": 55,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1011,7 +1011,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "da0509a75834f60792d3042362ea3cb5596b669f03eb0c33cef7d54952d6cc08",
+      "config_sha256": "84b6a41602bb8ba775da5701fae99eab0b81643293ce14a2edd6af307214b8a2",
       "index": 56,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1029,7 +1029,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "73949bbf6dbefdce41b95e29dee02561fa9a4bc62455b3246723cd9796999a55",
+      "config_sha256": "776bab303ef0f993ef2c86fbad4149d335818986f86daf26bf891c77de439e89",
       "index": 57,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1047,7 +1047,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "9770e45a65cc84d9f39f92e369bf3b49d67e1c06aea32aea42ad802ab8d31054",
+      "config_sha256": "a55f77a2c75bb8fa3b609fce7d4de588dd4c44f1106a2089046f00baee46c827",
       "index": 58,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1065,7 +1065,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "ff092d2a01d7d73c842e9ffc222e69e2820a9fa33bd01ecfe06cfd16fa8c6e18",
+      "config_sha256": "1d17d377835962ca93439248058df62cfb644aab5754df9bad848f779d0a9fef",
       "index": 59,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1083,7 +1083,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "1b9f314cee58b9a99a1e04ca97b1b8d4a13f18f67e71354aa3d068d3492fc948",
+      "config_sha256": "83a6ddbe85c866f5de887dfc4bbc441a07c5fb3b206618de2cd2465a54898edc",
       "index": 60,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1101,7 +1101,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "1ee7d051d3325c7cf0aa08fdda8cfe3cd5ed2dec250bd818ed60085f06011378",
+      "config_sha256": "2ae9c5d727c1c6c9573f869353651ff00453d9b3685cc8d37e65b56f8de6c181",
       "index": 61,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1119,7 +1119,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "8f05d20bd76ca91fb7e5ec4e66ea8361e58f888d638514fa25e7b6fdf17b605e",
+      "config_sha256": "941b8efb5d04e5e6865e7568f8160fb68e96a139eb169416683808b411534283",
       "index": 62,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1137,7 +1137,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "db1d07f8d05c7341f64da0e5166af50dc62700a65fdfefe15877e57d9969cbcd",
+      "config_sha256": "aa57c4e4f8654780460b83372c524778e6136e147c7d0b4bef31f114157f3299",
       "index": 63,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1155,7 +1155,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "d87693571b08e38ae4e33e8afd96bfe3b5ad913249c1476e2ca9d68920d1b1f8",
+      "config_sha256": "ddbcfe05f947db19a031701579ca39772c8051369a24c4e9225bb663df14069d",
       "index": 64,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1173,7 +1173,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "3f918edeeedc2edd867436e33bf7685fbda42bf02a53ef23e931069110fcc393",
+      "config_sha256": "4a5a9cc64c5c25997df40be60dbe4219adf6eba10beda1ac8cb08ba1bf159fe3",
       "index": 65,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1191,7 +1191,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "8b68a8d27f726c0ddd2a4347d0177fe2318896f5000869482d10e8ae5bdd4245",
+      "config_sha256": "1e92d99644176dbae3e70cf3358c30f757024bf5e7ce04850857c3c7a6848fcf",
       "index": 66,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1209,7 +1209,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "90239fb24eea24f42f2af9ce7e0ca67e50dfe0e92dfc501452bd3703f7aaab1e",
+      "config_sha256": "76e93d6ca5061c39219ce2d3a9d5ace2f62ed336af51d5494810a5f40f83d1dc",
       "index": 67,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1227,7 +1227,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "f9053c0863752cbb81062c8ff34ca2fc2f48a0e0435412c7024be02d086d47ee",
+      "config_sha256": "177db8e9330e524b31705362ba8e1b5e86022fc096ca4f4076a323a6d5a19afe",
       "index": 68,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1245,7 +1245,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "e1dc6d20043bbfc65c18502ea214af06d227416611ed27fb0b5a53d87b833b8f",
+      "config_sha256": "4ac6aeb81f3a4a12837eec4a68b3bcb1b5a650aa16bd8952a10d055a3c264289",
       "index": 69,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1263,7 +1263,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "ab7445c712624de8d2f8bbc81cbf8337009f037c35a90b82ee7ddb54db6aa6ce",
+      "config_sha256": "c16edf8bbff575fb80cfd875c3969b22729bf51c74ddd477307238ca0f0fcbf4",
       "index": 70,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1281,7 +1281,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "9cdc3d8e824c729d2a24947c0a87113e400321fdb1d9848994d711ec54f30a4f",
+      "config_sha256": "82efb848753a11054a001050aed27c0ca9a3cc6032e6a0f5c679c81ace973913",
       "index": 71,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1299,7 +1299,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "21930ab6f9531f6f736e84423f05f548d9eeed89321f85b1f85ba108e7f8c62d",
+      "config_sha256": "ca4d51cbc87550b68d3bc5e224d7a9c27aec4738c5fd7afb3fb0611975210c16",
       "index": 72,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1317,7 +1317,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "5033533304acaeaeb477121e6cdf90d893373cef88148387b697b2587083242b",
+      "config_sha256": "847af7688eda0e4b5125a3d6b4de390788597048eae6f8f28ba0dc62ee908133",
       "index": 73,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1335,7 +1335,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "8a2459ee8e659c795d77808072277d13941f2eb3c7db22320470def5102f7d64",
+      "config_sha256": "f60e18eedcb0f22ba05045bc8ca938ec1bba9a7cf5dc10a84e290051f8d59b4f",
       "index": 74,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1353,7 +1353,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "373287d25c093cf67b389400177e9d6e1273e555f37ca77e94f9e3d042a090fe",
+      "config_sha256": "8d8b0c5f048412548a266a511a8cddce96e699de28c961d51afdb53fb77d199b",
       "index": 75,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1371,7 +1371,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "16d7305401a5d9e4db0eee8e138d2a0bdc9eadd84e407070101bf327e2577d5e",
+      "config_sha256": "4f7616e214f45f6b703bab5f3d8f516f859b0d9815e73f6e9056af122732c340",
       "index": 76,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1389,7 +1389,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "1be093cbe0a72a6c74bb327b121a4b57939a68cf854179d45aa741c5aad9487f",
+      "config_sha256": "68dbc1b51953c70a76caa00981cdd130a8858d62d80f0db3a96d96820819de34",
       "index": 77,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1407,7 +1407,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "43bb59c45f4141ac22571bf9a2eabff96b2ee13ccdab112bf295aa2f352bf56e",
+      "config_sha256": "843da72b00360921a7fa6d0f465bcba9c58406543b72d2019eea0ef2cffc478a",
       "index": 78,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1425,7 +1425,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "68a1cfef052286b33fa548e36dd8159f7cd45731c873a69e434b7bb212e820fa",
+      "config_sha256": "cbeaf56908954a6da8c7359e8abf93c3e4643a7fd331c1da16c481f0e3dce40f",
       "index": 79,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1443,7 +1443,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "75bc1704fce216ffe3c2e063ca7c25bb19b1d455f7f852082b83b2482b21f14c",
+      "config_sha256": "ea6bb38d119b0d7ef095925e2dc5600a3eedd455972eb862f0339994627156f7",
       "index": 80,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1461,7 +1461,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "57f27dfe9e21d4f0cf6b7f37389bf4787fec0c7cd5791cc69bafbafab94cd2e2",
+      "config_sha256": "7a622dc519f6cac179d851d23c4588952cc19b05ae115820ea0923b2c3644578",
       "index": 81,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1479,7 +1479,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "6fc55d11a46cd30e267c2d826a716570e1dcb0093366c67c77df303a96c7abbd",
+      "config_sha256": "596659e2f3df054e2c45530bb15bbd89428ecb173cbe4fe8c5dad9c645264e1c",
       "index": 82,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1497,7 +1497,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "3e9eb3d5c40029f0769acc53200153b4b65c896d576d14a54e9e23ead1e83090",
+      "config_sha256": "9dc497c35e0f39c2103f3ca2b6e1d8a6d0e520e3e3710bea6880e67239558ef0",
       "index": 83,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1515,7 +1515,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "3bc05a3d37c6eeaf09ea0e5636acd53b0bdb2377cb44aac52c69cd1486ffb902",
+      "config_sha256": "f1b8bf64bd270498461f5b2aebfde114794c5b3478cb647afcc783feb4fd6bae",
       "index": 84,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1533,7 +1533,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "4dea25e20e8990ba3a53996d4569f0701388f0ffe1cb547923efff1348807632",
+      "config_sha256": "40e58103422ba94f8217e6cb1984870c59a559259b80987c33959419edd151ac",
       "index": 85,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1551,7 +1551,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "fda3161c2b15eb8f503d3db0fce4a2624742ca7b34f061c0cde41d9e322ea326",
+      "config_sha256": "2b4941a5bff25651bf554db85a05d7848fda8cb8dbd949a0c004a9fb20e54305",
       "index": 86,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1569,7 +1569,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "29e81345f7a6bf30a3ce729e017e7c586b1c60178c4488e42c8b6e9c50c47f8b",
+      "config_sha256": "7f18d6b0834f286eeae72ca0966875db8bb6e94f1c8921d2a2407fc3515cabf3",
       "index": 87,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1587,7 +1587,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "e4c8be54c4d085ec9cdc99a786fc556699ce3923a7a4af8f4fcffe1201378a1a",
+      "config_sha256": "4dcf97b35be0731969d57644b511a71381d7816a75c1c6a1077e14e7b7781c8d",
       "index": 88,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1605,7 +1605,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "322e7a900d3cff06c150fc5768a9ad21f105bd49919655c82c518d92acdbef0f",
+      "config_sha256": "df7b58ba8a769832b376db538c397e9cd9e56aa38a7e719e71988e035252e143",
       "index": 89,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1623,7 +1623,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "8dab2d046bca304b502d3039fa59d5dff48ed95db0affe81e6b3f0e759b3b960",
+      "config_sha256": "2bac9efb4db097d600cc7f3b821711463b785665d470b0a2deb4b8fccf667aca",
       "index": 90,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1641,7 +1641,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "1e744a40adbeb8be9e28ec9132451575e82eb360d1f9b2cbeff124a13508a67a",
+      "config_sha256": "729032cec9afcbd74a180de3bceb69601cfa029cdf10f2239493ec47814c77d0",
       "index": 91,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1659,7 +1659,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "35ecd417e0f449cf4591165e5a661c875c0fc65b6639f670642470e0d5d4a2d2",
+      "config_sha256": "283b8151e2f69e96e566b5b8a0d63c58fdbc747c135e38162eb9fed1eea587e1",
       "index": 92,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1677,7 +1677,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "7bb2a78bee6a43cb5e237d806a4bf9bfae26a21d0331e3d2801a5edb9d7b9d2b",
+      "config_sha256": "977beabbfb3ade5d3cae6e90680b6385c62c8fe5b7eb21673dfa3638bdf17db9",
       "index": 93,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1695,7 +1695,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "886edaee3b0b08a3f700998e309e8b70ca5184f86e30e6bd97b7ddf45172bc68",
+      "config_sha256": "ca1630a64974094f5182080caed4f675a6d507aac2c36154e6d6d656c4e10460",
       "index": 94,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1713,7 +1713,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "a1aa01ad2aa262cf78c6accee5572f362fda1f3b0bd72a9b48eff959e040cd4b",
+      "config_sha256": "7363678a78af3c5f498ce0f896934b96a29aaf946dae7adc018e4b3eb464c091",
       "index": 95,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1731,7 +1731,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "5ce5efc24f138364ca31dd537c22dd199b2058475b10d08e6252e67a05e7cece",
+      "config_sha256": "849403e80e1d482eb81c360ab9006e41a00fdab672d15d79ffb4a3cd9dd95a27",
       "index": 96,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1749,7 +1749,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "ffa0f268dd62505e45955c640879cdd3f3a2593aa473e33d01be33340798a19d",
+      "config_sha256": "2654019a38564ccd4f8714f6ee723b18c021248c850023fe5c4a7874b2e72aa9",
       "index": 97,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1767,7 +1767,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "a6879a7f50603f6e8c57c421dc06dfe44635e9752211c1dd97b42b81d0f87909",
+      "config_sha256": "de0821ee4fb7bd8d1f973f33f42f04495822fecf5a195358d9d6a9a670525032",
       "index": 98,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1785,7 +1785,7 @@
     {
       "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "baf5e00c7888da2695e413e1933948cd35d9679214314a1bba2c8b6b3e766239",
+      "config_sha256": "991d265cb7f62441fd4f8e13b4ba24eb43abf362285f06553129aa3f1e8d918a",
       "index": 99,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1803,7 +1803,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "84cc68bfe6ddce5b0059bc88a5b60b493a13e4888b85bec9887fbd9364158b34",
+      "config_sha256": "04b14eac45f8a6badd131bb80406b10bdbb8f47a35c84122da76a4fd5fd66ab4",
       "index": 100,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1821,7 +1821,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "e6c4d8fef5401751508dedce050d8cb1d7557e7d2262358aa616361d8add4be8",
+      "config_sha256": "159edb05b7387d961336d8f3ddbaa5afa6049ae85bd4dee6f3f406af427a3862",
       "index": 101,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1839,7 +1839,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "329ae984683c3ab0f0dc6c8594a3a4e4230e218a44c07a169715f70d4ed795a4",
+      "config_sha256": "a1cfeb1498a9b289044113f2cf72aecbc41720e8479595ac6593aa1f9e649d49",
       "index": 102,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1857,7 +1857,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "8e0794ee3e2a352879d2df5cf9be8686e87198b2fa92a5c7df502e4f89249145",
+      "config_sha256": "296e0295e857f13e0902daf82735c86c239505398aabfe46a367f4414f42b574",
       "index": 103,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1875,7 +1875,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "612ba6a2e969c80245962eda59dab25d98670c3635a462f79205368b43628121",
+      "config_sha256": "3500b3a36a545e77df392bc5333be784166fc5a521f91b175e04d05f7f0b76e7",
       "index": 104,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1893,7 +1893,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "019f3b32691e611c88cd4c2745b6b9a15331bc4ec2efeef54c7ec41fbaa57e8e",
+      "config_sha256": "a63260c3f5241e76b852ca831c01d7b0cd99f3ccad90f6d3f964761abb58bf7e",
       "index": 105,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1911,7 +1911,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "d996d31778eaa5ac0321d5745afa4c0d5a42a08d425cc2fbc9d5aec66eed2b06",
+      "config_sha256": "ed5df61b9bf1f2057fa5db40e337849494822aa3e22aa89164a921b17d210d28",
       "index": 106,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1929,7 +1929,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "e75ddbf00b1c405ec32e906ddae5ba4ac5681287c5321b4a181edff2022e8fb9",
+      "config_sha256": "e355dedca0728e9ed37da345ffd3795547ba90922e9f8f6d29c579c496ecec50",
       "index": 107,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1947,7 +1947,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "93b598bc131d5662ceca63bf8e09c0e76f53df6a8c0049d760138c16a7e048c7",
+      "config_sha256": "d9d78dd8ccf2835f01f375c0228859a59b0bacfbb83d469370f19ef319437ffc",
       "index": 108,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1965,7 +1965,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "318fdadfec01b89da774d16a73fa17fd55c63b41596d8c060f03baa90269de38",
+      "config_sha256": "05a5f8b761fe89625c8bcb69a37278aac6de02f48621be4f4034f30cbc2f0d43",
       "index": 109,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1983,7 +1983,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "f62d9d9a640a1896f8f5a98d0962f9872db9242b0481066e9f959fe9fa7744c3",
+      "config_sha256": "441df09e1bd75b41058c11491ee4e1fe2b8db9864740b68c1ddf1b4ab65db9cd",
       "index": 110,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2001,7 +2001,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "155b5c68bcd03569a3f8891793eedd75582c13ec7f4de579b349bc9530097692",
+      "config_sha256": "3f189a7fb9e34590e0c566f1ec6c8e271d45194e1c6e3029be8cb6061b4c07f3",
       "index": 111,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2019,7 +2019,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "3ccc6999d9c64ffd79657bee43c85b3ad0ad0dfef929631884aec7dc44d9c9f9",
+      "config_sha256": "54b97699e520380006f18d06f955cf17480ad1b2e5dc5fc44f2eedad41ea0b6a",
       "index": 112,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2037,7 +2037,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "21b4a481f804761db125cdd222717baa1db99b72b27d9dc484795bb0cd322ca5",
+      "config_sha256": "d59f080109b915a379404c99f346293bd8fc3554a52fcf3f4b1c955b16de5fd1",
       "index": 113,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2055,7 +2055,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "b535eddc127003a1f2cbc0a9f6edf15f3b2a9c4e5c8a3ffa623b2ea308faf496",
+      "config_sha256": "f2d2583b23090a284e23aef3e2042cce1634824b976817769f00f53b2475c7b0",
       "index": 114,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2073,7 +2073,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "5daf3085617fcacaa065fb2dd8ea72da98375a7415c6d59da114a879d97d2b77",
+      "config_sha256": "55ab49d43500feb0df1c7c4fdf66c2e1d01b38be8bb2381527d112cb332315f9",
       "index": 115,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2091,7 +2091,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "de005ad69d793b26e6a3a4fb6cd2c32dad835a9b0c20316e8d37358af4506cc9",
+      "config_sha256": "98f3f9734c929d773f9779693acc73d74fcec34405dc87df1072cd72792f47ca",
       "index": 116,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2109,7 +2109,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "05445a49769b642dab97271dae98e947a3c35e92757d3f603ae3916c70580e2e",
+      "config_sha256": "f92dad3be11e4b3f2dc671302699e2388120709b502933de7768439966323cd6",
       "index": 117,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2127,7 +2127,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "3939b142b9e7e251f16762392583505ee2565f5cf9ca7d68f001c4f86edeaada",
+      "config_sha256": "355a37dc7669c62ec341b061fa1f60b6f8efb1eb09acadef0af5aa8dee408844",
       "index": 118,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2145,7 +2145,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "7afb408cc93dbcbea261fd2961f73901365d7bcd5e638a0220498479c6547f95",
+      "config_sha256": "221b860972056557894abcee8793ced60b7dd563136b49d0862d04609124e863",
       "index": 119,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2163,7 +2163,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "4b0d84240d2a0fc81005558333b71504567f9ddf16923479befc00b5e4ff0197",
+      "config_sha256": "e47f0ad3891df91f76b1894e2d1a3248716e0154112bc169585f4fe9beeb60b4",
       "index": 120,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2181,7 +2181,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "1277d8e5f754f05c47fd6fec9ca17b9223aa2e69dcad2f03fc8ddfbccbcd2056",
+      "config_sha256": "9a5a1b69b23b10ed94e3e7a5c3ef6ea31b3141bb5b2f65c658ff257006e54a4b",
       "index": 121,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2199,7 +2199,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "2cd0dadc4450d68ff647845205d77cf7187fe32eae1fe4bba1950017203548cc",
+      "config_sha256": "4134f98879f42bd0b2d93a654719d0abf6cf88b268f47cc40ee6535e49e0f1e0",
       "index": 122,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2217,7 +2217,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "1192543bcaa83f87ea3a56f5ec89ba0fd6fbc9e7cc5ca52c89b6263820617eea",
+      "config_sha256": "b949a6e7ee7a3038336ed4fa30d66f55f3dbd2c414babc20d14257e887134bca",
       "index": 123,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2235,7 +2235,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "317561c893c138cf94232c8b671e5970fb2017c8ec2e4dfc5a21a339dbc93231",
+      "config_sha256": "7f6a86b60144a9e23eeda28b94295bcd5f33b303286c50f442a14e0c487222f4",
       "index": 124,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2253,7 +2253,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "3cc8094acde2408e6af8e88d8c5f6af9acae898044c64f3ab4d8fa5a0acad910",
+      "config_sha256": "de41a5063263e31e4052c269981f7f013f88b7d0c0c736ac0568d197054d6961",
       "index": 125,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2271,7 +2271,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "587d2a95d7e79b2289d0cc5dc330ffa6e5231a5af8cf27d8d6f2db705e115ee7",
+      "config_sha256": "428b2010e0f5d55d177156c0fd40537512b45de75f97bf3a3997cdcda3082b2f",
       "index": 126,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2289,7 +2289,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "48cff556f553154e06ac76b81d44a3fcb1db74616be5feb8954c34e9eb54c8e9",
+      "config_sha256": "3171b53bed01614ccd08a623d19467299b8915c91ae5e9b34c9e377715444d8e",
       "index": 127,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2307,7 +2307,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "ee97f6b7cfdd17553626a498f906bffdf2606e126869e913ac97216dba0d0a20",
+      "config_sha256": "742f6d140c664f273cad36240eaa3ba3c8ddeda22f9c4eafa75fb26e39fe8ad8",
       "index": 128,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2325,7 +2325,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "c5b493fcd6419e93e6b5f5e6175fe4cc304392cf68f64b09ab2fb87afabe48d1",
+      "config_sha256": "2d253219e3ad2eb89605f4d7c7564323d566cf68ab6dbbbf863c9960d4f30549",
       "index": 129,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2343,7 +2343,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "d5651fef76fc55e218bde7116015842a8e2a6d05ef0892126016b20221dd835e",
+      "config_sha256": "2bd5b1d0006ad675713662c9722c0f3fe4031ec92b22aa219aa649942b31f8a7",
       "index": 130,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2361,7 +2361,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "42cb99ea90dc2fdfae589b6dd2056564f9f113617b9e87e0df78c15bf9c9535d",
+      "config_sha256": "14aa6dfba34d57fcb56818b00b821b49bbfff1f4b276e3158d13ac8f4e11cc01",
       "index": 131,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2379,7 +2379,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "48a190120fd2b3b4eb21583cf2748e2604712aabfbf5b52f85c54028f3a75e1f",
+      "config_sha256": "6e902a0db6a2dcc7caad0542697a1a4dbb74abd5552d9cb2a49a7fccf656ae7f",
       "index": 132,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2397,7 +2397,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "e56911949b8c0c3456d815163f8fbbb5934cd4a5d1bc6717fc4bcf3f1e078677",
+      "config_sha256": "4c58a0844df0a8a7af3155f72e245efa290134d46edac838bd6c878947e47c28",
       "index": 133,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2415,7 +2415,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "77df307f42967cfa1addde207851dffe99ba1ac26b02413aa31ed4c2988ff9d5",
+      "config_sha256": "34470655a7d252d0a937cfe3bfe82a449ea9d8c284f418275785448d1277095c",
       "index": 134,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2433,7 +2433,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "59899a1e75b507eb8d3d0a080a855b0cc1d5847d7d10563f4951ed2dd5c1fefd",
+      "config_sha256": "46593b3827aff0ccaadedff30a46cc41cc225618bd7eb53c5201f93e21482f86",
       "index": 135,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2451,7 +2451,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "7ff0f61e448c9cb69d1a41d82338c93c86aa1094c1c6bc94994c1c1a37e3d59c",
+      "config_sha256": "a39a813497b139aab87a24ac76a74d06a90fd1745c1aa6fe0368a70cc3634a4e",
       "index": 136,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2469,7 +2469,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "488e326d7843cd1521951bfa6533b1bcfb15efd88b64eb74c54b16f1428b1680",
+      "config_sha256": "3420c528b11ffdeddb32a42ae5e5ddb120bfb393072a5a35b1b89f3bfd101331",
       "index": 137,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2487,7 +2487,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "b2033f7465b5b063dbd49be16c822922a273e5edeb7bd92037aa284ed8949bd4",
+      "config_sha256": "4163128ca52708aa9122194083431b53442dbe4fef9e95f7c557ad6fd00ed7d1",
       "index": 138,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2505,7 +2505,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "b1c148979ae5dba40c7d2611eace493cd5fb5e085517d02b18d4ad81aefc3b1f",
+      "config_sha256": "3a8f57e5deea8986ed6cec27723df148fc1907d023a11cb11005073abcaaa39c",
       "index": 139,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2523,7 +2523,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "ff6dd242c37c2918067b37b7e0b21d8aae488756ef8a16fed7aee060c5da78b1",
+      "config_sha256": "1050f872d554ff841c590447fca60a756ba9bdbf2364cc769f35f1a24f03e146",
       "index": 140,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2541,7 +2541,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "19d12222258a16952c848d811092c7d2a3c312942526c935f19817aa2bdbebc7",
+      "config_sha256": "8c7fb716050c41500d2b3a4c3b13cb939bf1ed0b89a2c589d41aab598a66dda4",
       "index": 141,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2559,7 +2559,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "0c1691cd72a93c495919bd2381cd08535d804f048d738f767d41c1b3174fad3e",
+      "config_sha256": "0481b34342e17d832143bb3c6e197965b928839e9d42d25b952a8512676cea51",
       "index": 142,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2577,7 +2577,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "3b780430474db8764877cc43dde3833a2b47f3f15cb30d2400a9f23de9fa91f1",
+      "config_sha256": "6ad7183e464956c1db9c5107b928157e1376cfc08f36b4293889de45b7b4b629",
       "index": 143,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2595,7 +2595,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "7d5a073f40ff1f44688192cc29c33278932c59abee3ba434ad3292e11a054d09",
+      "config_sha256": "79d57924f8a526e92e4827a09dbeac7819577386abeac441d949f0ce88a83f4b",
       "index": 144,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2613,7 +2613,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "3a56c38a81ead68cc182ba86f34f2394e7b87d34234d66d480ae3aec36091bf0",
+      "config_sha256": "d0999f97e059be283a22cfb3d5286253cf157312ccede480434f93c30cef759e",
       "index": 145,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2631,7 +2631,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "2f3cfe8e895cd72daa5247dc55473173a902f1115221cfe4a87c41e0c5b8d6f7",
+      "config_sha256": "51377423c04376f52d8dde513d1d975bca19cc71500d4cdcfaa4dbc3bc6a08ab",
       "index": 146,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2649,7 +2649,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "d92c77ff3954eb07f54cd86ed05689da3096d6b504cb936c6963ea1fd0882cfe",
+      "config_sha256": "5a9c75efcfc7e460422b2033c4b13f2d42b6ef168e5250040bec9a80f2ecce72",
       "index": 147,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2667,7 +2667,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "daa0d9bb8bf2150268bb5fcf878954d847fc4b4194d969a979ccf334c0c37815",
+      "config_sha256": "868fe5b83750a031ed8448f0fcc556810c72ab7886d137c6d634c738ba20e60d",
       "index": 148,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2685,7 +2685,7 @@
     {
       "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "25520c13d219aba7f5b8aa73782d8b5918c2a951c6763593e06e9e6f18010665",
+      "config_sha256": "40aa639320d1afe17ea181378b7f657c37011f5b84972b9d5d42c2fa6975b2f0",
       "index": 149,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2724,14 +2724,12 @@
     "vcpus": 2
   },
   "ecr_image": {
-    "archival_tags": [
-      "release-v2.1.0-40da7e09"
-    ],
+    "archival_tags": [],
     "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
     "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
-    "mode": "live_ecr_verified",
+    "mode": "offline_canonical_format_only",
     "repository": "gutibm",
-    "verified": true
+    "verified": false
   },
   "max_arms_per_sub_wave": 150,
   "oxygen_preset_hash": "7bfe901346d98657",

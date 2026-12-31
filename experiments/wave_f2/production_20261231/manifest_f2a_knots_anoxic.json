@@ -903,7 +903,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "6238e1de3c0788b30c9c6e0d7e1b5c2cfb99e6cffcd329234df37ee734a0ae0e",
+      "config_sha256": "e27f84ffb2e19203a1f3528757e876ba235caea28b7bb71a347b666314401b53",
       "index": 50,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -921,7 +921,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "71b832b1942b09fab60d7bd10974fdf4616a1240d70080d1b07a48288b6443fa",
+      "config_sha256": "2e9232dba2b48d5c012bae2279727ff0325e6a2d5cdce440358587498b293d29",
       "index": 51,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -939,7 +939,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "c2828e56a59253bf1556cc8f8dac72a5ae435dd2f0b49571c26d56bef9282970",
+      "config_sha256": "bc274f50b24b67bbc144f870a73d6baaade2490e24511041183d193715b9ea87",
       "index": 52,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -957,7 +957,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "6e9cb72f7377e0b0ba509331fe357ba71324d7e82ff7cfe30357afbbc580d35f",
+      "config_sha256": "d4f9add59ede3ef6bab6f6f9724b36f08c959d1f08d9ec14e84f7e4d438221fb",
       "index": 53,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -975,7 +975,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "e27ab9010d2074ad594bb57a2b3a59a9d7affc3314195c3f4efbedbfcb6fa526",
+      "config_sha256": "f984863e6baf7f968db9a7c94824dcaee05342085f03a8ee5b534d3676d6185b",
       "index": 54,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -993,7 +993,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "52c718d025f89a8ecc5af615dbc1a204a6fc1464766bd9cb9f4e32fa94c0a85f",
+      "config_sha256": "e11ff3c160b1279774221674ebc6b29abec761baa901f9967d5cec91c977ce89",
       "index": 55,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1011,7 +1011,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "2e6b238ca7adbe1578f5fee1ecbf0eea9477cda75aa55989ba8afb64547ab132",
+      "config_sha256": "cd25c7943b63586fc6af4b4a9dbf7f689e3e1dca31f2f8e845ec1b3e5197c569",
       "index": 56,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1029,7 +1029,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "b75ab11d4d50ebe54d47f8091f71efb887a35e01f1d528019535cb081d2f4183",
+      "config_sha256": "f3072dd25d9ba616189dfa9e84c660fe39141caae080ef242ffc64758210c920",
       "index": 57,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1047,7 +1047,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "ddf6586ded635fe5240f1c5dc153fc45ff9d5bc9fffd053593728ef88ee84089",
+      "config_sha256": "430e14bf4235222bd1f520bc9c6545d50df3d43e604537c6bfc0e8b026c69ca0",
       "index": 58,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1065,7 +1065,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "f0ad3c3df644bbe450a53817b0cf1bca9b75682f1dfe3785e051605200f771a4",
+      "config_sha256": "6ac5727cc69f3a309266697d26a762134c5fc02243c286bd5f8b1b9eac8092eb",
       "index": 59,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1083,7 +1083,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "e128149d59aeea1fd5c2464998fdb56e6df32f941114f6d956074095991197a1",
+      "config_sha256": "8a9a4bd1f031bc4cce641323dd1fbed03575ee6f447a6e7c059b388189f85e16",
       "index": 60,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1101,7 +1101,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "0565927a9c6686549b93104e24a27546bc684e41578835f9add1a2587b82f1e1",
+      "config_sha256": "60df2c6da416484e8642e04b295b62162a3a966f18a6923c51f4a3a4fd0faf15",
       "index": 61,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1119,7 +1119,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "87bfbfba23cc9ef06a9d92d7fce65c23a8ada709168edac887ace6f17cb99896",
+      "config_sha256": "ce5274d9701f027087c9fbf7347b325b8ef238317f4b048eaee89cd56bc195c5",
       "index": 62,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1137,7 +1137,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "a76278fa69db1f777f95351d248680cd7135ff265ba99fb14f4fc02a3d9eea51",
+      "config_sha256": "e3c7af79e454720e0f0816eb69ee0d6b093e6088e4400f09762f7e7bde262884",
       "index": 63,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1155,7 +1155,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "284b49601488f4074abd6f0de09e71e1acd86f925fe564adb53d118cb305b5da",
+      "config_sha256": "bf0fff5cfef375b09dfd14a5a19fbbd955f43e1096d5f8f2b2cacf6a1a563ab1",
       "index": 64,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1173,7 +1173,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "b8e2b0e6cdb1ffd486af2cc202cd8f46c8071fd022e8abebcf97e2d5c08ebe10",
+      "config_sha256": "3087c8b2acbcc3c21eed235c9cf1c421f1d16eac5b6b26a4b741d2ac9bd7f438",
       "index": 65,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1191,7 +1191,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "96859071f65c50a9b25d4e69d54062a1a361eb5e85685964d410f3507bf273eb",
+      "config_sha256": "3052dfa25abae467563a930b83e61193967168f23e905a33738d03ed93b7352b",
       "index": 66,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1209,7 +1209,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "7d19e461490af5b4a6dfe4ee5149d25a9f3635664423ad5bcc2398a4904997bc",
+      "config_sha256": "c2990b83b84bccedf863a2821be4105a4a898303f4f7f151af6f5f3d7ecde80e",
       "index": 67,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1227,7 +1227,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "056f0dc595b65097c1253f3b7e6e44234a4f30ce7ce88d325f14e8256b7e0f2c",
+      "config_sha256": "5ac46e479b4a989497cc3f106afef6358c9f269b55bddb09a851ff11355024b7",
       "index": 68,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1245,7 +1245,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "5289b4c7a347827f1500a2089bc790fb3c145d7e618cbb6c6cdda361b7e0bc55",
+      "config_sha256": "cd01e6c19fb3dd136c34c7d6355c3ef84465c7509ef92a827ade92c8d136eed8",
       "index": 69,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1263,7 +1263,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "b61e45fe5f8ca9f3db87c01984fd9546799779f677b68fe255dacba05f3f5366",
+      "config_sha256": "f22f0dc2e45adafaec0ff39eeed9781312e7973c57fa55757a38843513530116",
       "index": 70,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1281,7 +1281,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "dc50b901f1a3cb28da295380849882155909d3db12047da0f0d592a2a5b1bcbe",
+      "config_sha256": "3620a55381180c763e198d06a5297e87bf997665529c2f0f660385dea84b1664",
       "index": 71,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1299,7 +1299,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "feffe906abce4dcaa0f2bb7140bad6fb161f8009730888089602b23e37667eb8",
+      "config_sha256": "9e5466694b57c51fc54c3131f4895dcdef5348c5e40c6eecb26bb9552ae4d18e",
       "index": 72,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1317,7 +1317,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "3649c582435acb96a6ec99c4b4e6a61255bb97550be93fe80b84e68d2879a062",
+      "config_sha256": "0cfd572fd18695c066582e9b860b13ce6f371ade1a2ede9fe208aebc979caa00",
       "index": 73,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1335,7 +1335,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "b7d0ab8804d947b035677ea9b0f36586d2b2413585201935f88e109ab34dab3e",
+      "config_sha256": "ece71f9ea7287dc4f91fcef1c4da1888321cf86c61930ee65b60976d164f307c",
       "index": 74,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1353,7 +1353,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "ba67a70e9e33963b55185d95529c9eadc4d32a959870372903c2730a414c3186",
+      "config_sha256": "bb3441e44c59bf1701646a91b56ded6ec1d884b03b88e68eab0fc362db20c7e5",
       "index": 75,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1371,7 +1371,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "52a8ec667289ba97ddab5403b6c70c063a10b15aaf5c557740be7464b2ccb703",
+      "config_sha256": "12a1fdfd8ba45852630f3d1b9311080cb1faf653ddcfe0315f1771a18308515c",
       "index": 76,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1389,7 +1389,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "7b830209b2655fcb8d5c027f1b4213fdd5b7ce03a67d6615d1ae2782c5a83e74",
+      "config_sha256": "f2ef2f9fe748a375af8d7ab0a1e8c9dee3c9eb48e306338103553c6769c2cda0",
       "index": 77,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1407,7 +1407,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "644de18a543b78bc23cde301c3c3c50522c45a45522f67318f7157ae63149edb",
+      "config_sha256": "11e5add91a10a30b6535fb7cef1707412c403e9f14021a793a40fb8bf43fad42",
       "index": 78,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1425,7 +1425,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "a63992571bd17e4907f5ffaff77970967e871f9a36179ff5c841b4d922007a96",
+      "config_sha256": "1a7e4333483ff86890fcaa7ee21e8b6a38be438a5e79ae12cc281660475bab08",
       "index": 79,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1443,7 +1443,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "ad8960a644b6e4df58b1e18c4167ccd880e4ab45cf5aac44e9cf316090c3a4fe",
+      "config_sha256": "8edb52ae604d4d7669eb273155b5b64711ec704a7226ec8bef9d7250b10db30d",
       "index": 80,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1461,7 +1461,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "6c81d5e6ee376db7ab05b1d6a4f902b4a79838d76faa13b3f7f020404bc2ed6f",
+      "config_sha256": "41a232d880755e68d9211b8bfdaf6b9d31538fca83baa678b041e57723336796",
       "index": 81,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1479,7 +1479,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "719faffd8bc028beb5d0cf6ec50ae9a0db6e795b05281f6068ceea8ab6e64849",
+      "config_sha256": "b0c0658c5df8038a3e28803652d09bfb03caaefafec82ee67743347046022606",
       "index": 82,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1497,7 +1497,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "04f8bfe6f02c0bd4c4beeb21c26bc3d89a78f9f6ed4981765f4a6848c4c2e89a",
+      "config_sha256": "a6bb48efa1ad7282b4e7a455cf692fd5fbf560df40ab77a280ced5e52c25e39d",
       "index": 83,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1515,7 +1515,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "ca4d09974b3f97cd766f06b48b76e77a60e114b53cd8ec1ca93bf812c8828614",
+      "config_sha256": "6c90ba9fdc72680bbb61ab997231b4967cfad3f927d002d7d8b6422db0b95b66",
       "index": 84,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1533,7 +1533,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "4ec616660e804ebb954b66a5df3448f3a9e0fabdc7ed08ca48555f3d2f13720b",
+      "config_sha256": "0393d4a92c48b552695d6b91adfd188a8f48d3b01bef2d6b6680366ff2f60a75",
       "index": 85,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1551,7 +1551,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "db3f9bbe5027ef6b4de064a050d4351dbef223d1dbd6273b7cc83acb1cfe15ed",
+      "config_sha256": "731b1243b111feaf294c227ac05bb217ea3d701c23f3a8c100047d19d210fb30",
       "index": 86,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1569,7 +1569,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "e9c530220cc76991c61f1e6d0b39b7441583b0f5700cd1bad94edec06cbfaeee",
+      "config_sha256": "9708e63bf04a2c0089ce7b293cbd019e9251d8b5064f638179dd8d638ceadb95",
       "index": 87,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1587,7 +1587,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "0ffa8ae701fce3ceca887609df7ac15e3aa12585f286158024c52cb6decff7bb",
+      "config_sha256": "76bb1ff6a390530c51ded014f725bf48111a47b8cb018766243af2679869aa8c",
       "index": 88,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1605,7 +1605,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "cd1868733e3c2d4f63b0d010b962e2e53f8c593a13b0771632c336483124e5b7",
+      "config_sha256": "45808b5e23d4d530414f25806b0d142fca076430450a19e791c523bae678d90e",
       "index": 89,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1623,7 +1623,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "76b5bd2d5dffad1f395b8bb8eabcafd213e8eb623f48ed7c267c64ce09e521b1",
+      "config_sha256": "5deeb450bf21d5b3ea5a7f6b80448b37df1ce38b581dcbda8a01fab5f4b2c852",
       "index": 90,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1641,7 +1641,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "f5ea5e47715491dc7489432dffc5ec897e6461aeba973edcb710f1b9a9fe41e6",
+      "config_sha256": "9408deccb63b02e6480f2d0cd64a48ba8f8eb1fc2e9e42dbfe3dca7d8e61c665",
       "index": 91,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1659,7 +1659,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "82f52daba33a9ae7f95012530c00463a8756b9aa43a8398b2d58fa76b79b5ee3",
+      "config_sha256": "3f075d002ca9ce1453bd3ac116956bb76debf751258a049ead6e4db9049faf80",
       "index": 92,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1677,7 +1677,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "1eeb9ad48c38dab64687fa8a93988d441e9ce1b507d423ce53205e5562b054df",
+      "config_sha256": "3b71d0586c54c2fe351ad4c558e5666e79b5607a309d4737afe76d5d833ad9a3",
       "index": 93,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1695,7 +1695,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "1f4ccfc23b8368d0b5af1a3672a0a52ec0fbcd707eb9821aac9bab64d76f847c",
+      "config_sha256": "650d569055c594416c495f29c327783aba3f45d1af7787a726a9e60c11282af6",
       "index": 94,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1713,7 +1713,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "c8d763039ae070a6e64ad57592b9d8d5958a8fb5246a8fd2753f448713100c84",
+      "config_sha256": "adec83936e0c834d497aba9391955733752258f9ef47d92358f051323dfaf26b",
       "index": 95,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1731,7 +1731,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "ce482e2a479c2538b5b57667d7150c222d44464422b606df3ee0219831949b8b",
+      "config_sha256": "fcade0eaa6dfcb5cebf27508062e2fb0107f5333f1d2d42662430b60b7c1e30b",
       "index": 96,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1749,7 +1749,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "77423aa4c82d31fd2bc99382c0c56296866633a6cd1d273eb32f248e58ac51bd",
+      "config_sha256": "b4c453575229c77e8297b48ed998994c72b669bdead7a4026a90101686777b8e",
       "index": 97,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1767,7 +1767,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "bc909f70ea4774fc92c8b5302c9048ac5dacea8f2dd89ce29574bb788f092b62",
+      "config_sha256": "dcfcfa5cda51f567e9dc256519033930c97aa0e1f3ae43f34b92e9fd67afba3e",
       "index": 98,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1785,7 +1785,7 @@
     {
       "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "9bfe01b086f275061e027844dc9b27d0e4ec19568b6c21ef055afc68717f3870",
+      "config_sha256": "30b27cdd97d75c5730a63dbf9b97d0923a015d18251bcb02ad49a256bbfc0277",
       "index": 99,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1803,7 +1803,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "aeba384ea21fce13a10cfc6a4252eeb5029bf4a1459f5a35457afab60b4f8d31",
+      "config_sha256": "46ab91b30389b8d39291a7d769b9092a0c3f084845dc5bb6f8df8ec7c44ca24c",
       "index": 100,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1821,7 +1821,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "2480263cd145803878b19772fa1860bee6ce24f454e95e29aeb38db6f9f36306",
+      "config_sha256": "91094f86cf4c5bb2cd69cabec734719c904f29a7b3b7f829f546abdae9a25946",
       "index": 101,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1839,7 +1839,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "4e09afebce9f3c60d90874aeced9837c60cc252307ab990e2b67650685704af1",
+      "config_sha256": "d5ea68f1466987d340e6e5c18cf9385dcde960dbf4f62c9cc6f630203a219c8b",
       "index": 102,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1857,7 +1857,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "e6f8c3fc4edc2adc0bc2ee798d28961aeccdd256f1a0b0fa5a00b9dd503536e7",
+      "config_sha256": "8891250eb6860b11f00f962167e697768bc0a900bf44e7a37ca074a90bcfb9cf",
       "index": 103,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1875,7 +1875,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "6bee9423b82247479851e10b929cac2863a21c56ae48b02f7c6e1c8077a15243",
+      "config_sha256": "1fc5bdc1b03499ed89f878182f029187d2a23b6d8aec23694dfe00d2902e8ea2",
       "index": 104,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1893,7 +1893,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "9a20f854ea02a3351b825fc3f25128907cbdc9c7707d279016bb989600b5b712",
+      "config_sha256": "c2e9f0e7201e9f110064f18b2f7065905ec57bed41144eb3adbbfa2c040e55b8",
       "index": 105,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1911,7 +1911,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "1467bc12896a0feb5909ba69f76478aca7760a5863a64fb441c60f30524a7d51",
+      "config_sha256": "fed3f9011319c870bde16aaf82522121cf968dbc66f7b3c5481996d4a9804d0b",
       "index": 106,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1929,7 +1929,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "860247de1afc7aacc92ead5bde14ba348644c1bf94d6c27b2b032f234619509c",
+      "config_sha256": "4e488a9d24bd3477ede839ff4386f7f7dcf70e5b04efe10c9c21a255662e7384",
       "index": 107,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1947,7 +1947,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "999f0e23c8e554523b4f99b826d09d2a2857090487c79a65790aac8ae76c8adb",
+      "config_sha256": "ce52ff79bdedb5b01814c7fdb07c6d26d8c5d852b6b78c911a2482495e085af6",
       "index": 108,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1965,7 +1965,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "13d3ed31435012008ea78d382018dfb284e8adff9bdbcb967932edaa3f339dfb",
+      "config_sha256": "8f5cf04f1b3f0c48d52830594460506344873b8bdab75e3dc8c835074a3d5b78",
       "index": 109,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -1983,7 +1983,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "5856dc7dce072e4548c2864d048b2a742bc72e7629348394ffa011ed3ba1206a",
+      "config_sha256": "280b89415aa9ca816fd0a3f608ff23584fe60b65e5a74ee7e408b7a859b86868",
       "index": 110,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2001,7 +2001,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "14207a6c3868d2157bf8d366fef82420143e1ff1a2155330a1749d9d22f03971",
+      "config_sha256": "c369691244c9495c42c5f8640c4971f5ffde51b2157b29d8ba97f7c838b62b77",
       "index": 111,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2019,7 +2019,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "68ec126af16f50776baf6b841b8b604e25388bd56620429e9bcebc22a0959897",
+      "config_sha256": "196c1b34f5089f3be271661347a4fec279b3a5e96ee6b0d31b7121436850f744",
       "index": 112,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2037,7 +2037,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "f5b31be80ad4e31816e0d6a6a1448d0edfe19ccb13f0b6a616365ab7e15870f9",
+      "config_sha256": "c03a5a27ffa03a64f0c241178062726db26e196f61bfa6bfb61520f6059406d9",
       "index": 113,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2055,7 +2055,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "2f96a10f0212a2cf09e9af4edc6927c8aab87759b9eb741cb9e673feb2c6dcd2",
+      "config_sha256": "6ef0d23912a396d38259d8948ec60ebb0c663bf7731d2d6cae8a30bf59a3a17f",
       "index": 114,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2073,7 +2073,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "b9ca5fa431b0110fc61842a5187cedb0d7a29ba76326f7072cb3370e182838fa",
+      "config_sha256": "99e4d54d9b3690b42034a3a20056da5c49844c67b04962f5432477863bfcee8e",
       "index": 115,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2091,7 +2091,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "b365aa29708e4899ca014d8fb625decbb44b7a1a57b8babcb97b689f605c9e88",
+      "config_sha256": "b4ed77fc9f0f2ae7535900b0f163448db64da53e2e066f69d2a1ac2894cf80c6",
       "index": 116,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2109,7 +2109,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "b2f8aade2003d669a4a41afcbf6fa561924bf7b55642f755534454f118e8bb3f",
+      "config_sha256": "d7cc4fa2a8c0fb302d2c0b0137bfd1b9a62544c892fe87d7555167ad7ab76a0e",
       "index": 117,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2127,7 +2127,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "f32c8467003de935c1361fc337106d701158fc2518db2bb67286d2aca90ae3fa",
+      "config_sha256": "20ce8c5a0b8ca2775d3ed42cace8334611a914dc0b88903dda9fb7eebe1ed349",
       "index": 118,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2145,7 +2145,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "06d96c9db83cec2481536bf178c85f4694198c2feb1ca4b51c26b9174e4f789c",
+      "config_sha256": "c83f633702d9d691929086263c70c5ab8389cc63501216a5de3432710ddb5eff",
       "index": 119,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2163,7 +2163,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "e8fdf5c50f852ab24c7d3e50f5d516fc84ed4e8f8bb417a31c1d835fdf070938",
+      "config_sha256": "ec81405a4ad61af5dc416799644b085640f67258d006933a9cc90039b95495cf",
       "index": 120,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2181,7 +2181,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "d3e86cef17bafb3d75abef67563f1b9473566492919dbc2a050df6c732dd47a7",
+      "config_sha256": "3d821fa5adb4d5367755da9e975622fc73fdd23b0f2733bc94075379dce6be08",
       "index": 121,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2199,7 +2199,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "4fab8598d710abb026b81fb5be21f844197dad416fa0f0e2486f0f49f856f087",
+      "config_sha256": "c45cf779d5ff275d597b933b68ae3aeab7fff8ccc1772b606594c7fd512e3235",
       "index": 122,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2217,7 +2217,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "39533d719e7f1e9f873d037ea091a743d1b25826d71021d08ab9807afd56dccf",
+      "config_sha256": "b906487a9760195ce9e026c56b44dcfa02ad410d74ec62d435ceeacf41c24ea9",
       "index": 123,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2235,7 +2235,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "ab7f9f9e4820d562329aa7cde427519c1eb4fb0bcb9e4d0f7c267d9a0bf927da",
+      "config_sha256": "e267512835386c44fc7a042c5b63ab2b520baf8ae5571a00f87ba7287023fd64",
       "index": 124,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2253,7 +2253,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "86dd12af06b67f79415171d3949f5f47cde62e7b1687d7009ce84acf0561b6d9",
+      "config_sha256": "5e971c905778f83cf33b827ee0aa0313bb149657f2b8f876a4f8bfeeec2b13a9",
       "index": 125,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2271,7 +2271,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "257181aad1b84af1b8c27907baa46500d0ed95d46fc00a8081ad5c4ab3754f8d",
+      "config_sha256": "c38e4d6ba53e7781dac792bd5577c5997e2fed6dd6d2dbe2fd1191fc6f78be7c",
       "index": 126,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2289,7 +2289,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "1d4faa2dea5a7bbeaa96f19267ec5dd8ae597d0234e20c5250f241a29a8a40e3",
+      "config_sha256": "0a31a2f3211ee68259b4b4da58b85ec63d21735f9a72727d1cf7410c9dd5e970",
       "index": 127,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2307,7 +2307,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "bf9b7fc70fe58ebbada5027723c14771d72185f2880ee4e0d9b5b954bfe5a727",
+      "config_sha256": "cd95f2f6bb3468e7d82d9e45bbde2189339948573866fd8076184ff6749de941",
       "index": 128,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2325,7 +2325,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "7a132ac91b5e8906beb336be12235e235d539f555f18cb17f732fe660167f8cb",
+      "config_sha256": "77da650283cce5de5bdaa61929a4ae130752f38f0ccf1c7e8eaa8129b1d8e3c5",
       "index": 129,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2343,7 +2343,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "9718c3f963f28d3630eaf5d22c7eddb75878f1b793125f979166d6a4acf56dd3",
+      "config_sha256": "1b7bb8d75967d161b700bb50910436e59477c44c3786e53ca1af281a92b5658a",
       "index": 130,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2361,7 +2361,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "7482acca8f65354f660b47fab3705ce7cfe8a288e7643b4142bbe667d5b8db1a",
+      "config_sha256": "bcdc43d7c4f3a096a5db82fb03aaa78a3cd126c47697945d230bdbca94603c65",
       "index": 131,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2379,7 +2379,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "332587a3fe44fa565826c4134956514de325c7af5bb5b84265c654e86fa34750",
+      "config_sha256": "a4ca6dd17822f4acb42e12911eea6d7af2c3cd0325b10d90e804d694dbb6d063",
       "index": 132,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2397,7 +2397,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "469c8f3ef6a66cfb1ca816ffa2edf2ce2ed6ca7de144f6932b22bfd5a6eb773f",
+      "config_sha256": "7c23a3e6a316d6c255701f48e25a4d7d42b0eadf977ff0f51e8f8e3788a3a0fb",
       "index": 133,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2415,7 +2415,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "6a3e2a891336d77688233f642ecff863c240385af40f2e4b216d29d0697b90ba",
+      "config_sha256": "7c88cb2b8b965d80678ed8340dd9a668e5ebf93f9ffe8d260e5a7b6374596cf6",
       "index": 134,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2433,7 +2433,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "6abafc376527dc20b38915f4f61c77082331e4e3b06d367be332126f8ff883d7",
+      "config_sha256": "78e09be6cd9ac8f153d133c67fb77f3b4b5a6dcd98d8345ff22c8ec9f3fb8b33",
       "index": 135,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2451,7 +2451,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "b21fd4fa8e9f4e8ef5a4086b87cf4de8d39bf7dcaebd9f74eb52daf747b3ab4d",
+      "config_sha256": "3b51453c7e500ff1ff1ebb79d0e4aaa4bff7c4b69a57d5a5bd743e95591bd416",
       "index": 136,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2469,7 +2469,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "89b78a5854852d3f33dbb7c44d6da263d00bba5f6d53f81e63744d9b330d83a6",
+      "config_sha256": "a7c1c0099fdb6ede9372af8c435b6ae6c844d7fff8b2bb38e92c570ac5e00842",
       "index": 137,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2487,7 +2487,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "327fe57984e560c2d8d166d3882fb14756b3b1065ee1107ea05c17ff66c475d2",
+      "config_sha256": "7593d25171f7687681b57215405141158edc32043f59a94131aaf7296332b846",
       "index": 138,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2505,7 +2505,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "811c2d1425676bd1d3920c68d0defa3f563e5b2b8e24284d0636ea2c66c82dc5",
+      "config_sha256": "d62ec58b34db76164e9e8c7e611d0170c49e468cc7b0eed4650a74b2799512fb",
       "index": 139,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2523,7 +2523,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262001",
       "block": "demographic_tensor",
-      "config_sha256": "48fa6f709d1aded1f9022e5d342aa0134a5512e0ed54c2a3995ccbbe78299bf7",
+      "config_sha256": "ef1dcd1c36794c2411c4ca87d7388deb7a2a5a8840316c1766edff9ea7797889",
       "index": 140,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2541,7 +2541,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262002",
       "block": "demographic_tensor",
-      "config_sha256": "191141a1a69eb94bd8a1427c5455f0159441de91fd40d516fb673c59f1985ee5",
+      "config_sha256": "ba353254b24f12735bf1d42ee2ec5c970cae4327560086ff02de7829328d6981",
       "index": 141,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2559,7 +2559,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262003",
       "block": "demographic_tensor",
-      "config_sha256": "b043d6552ccb1986e776a9b76394aaed9e2fa8750567881401c60cc51247b11d",
+      "config_sha256": "8ccb387e52ae143612fc65311628ff89e7de3038981cc4a9398aebebd5e1a787",
       "index": 142,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2577,7 +2577,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262004",
       "block": "demographic_tensor",
-      "config_sha256": "76d1409ee3fc5ad025ba1c7f77d8d276a7bf0d725426bd8acc52645f0119f4eb",
+      "config_sha256": "4dce42fbee4cfb370a09ac0b2249ed9ccaf52676516a5be651ce1e566e8c7ec5",
       "index": 143,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2595,7 +2595,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262005",
       "block": "demographic_tensor",
-      "config_sha256": "13048bff25b83c44a1f36641b75f56a0fbefff7645703c483f405b673fb12c4e",
+      "config_sha256": "0f83c12f425842f69b4fbc4b9129a2f2757f7fcd2c2ad7fb75abdbaf5d2333ac",
       "index": 144,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2613,7 +2613,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262006",
       "block": "demographic_tensor",
-      "config_sha256": "34ec36383cf5113603667722af51b06225cb7a83ea143f2e2eddad9964ab1cb2",
+      "config_sha256": "37296df06e08fa045dffcb81bf1c852296056c8a7a614dc250febd91477b6ce4",
       "index": 145,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2631,7 +2631,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262007",
       "block": "demographic_tensor",
-      "config_sha256": "2fdb5ef4bed0c6523a346008af29d22019fb39034df45b1e479ddce79070f1ef",
+      "config_sha256": "d15e6af8718003f7b8dc78ea46610469499ff7f745917f357aa98a2986d6a8d5",
       "index": 146,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2649,7 +2649,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262008",
       "block": "demographic_tensor",
-      "config_sha256": "92ceb594385591c6ec1ac70d18bbd33b90ff09b598af55d7f34e82d068bb9fa1",
+      "config_sha256": "0ab6b75afb47bdc3948049135cd6d4a165dbdd7b9441624dd090fae1f8fb88b9",
       "index": 147,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2667,7 +2667,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262009",
       "block": "demographic_tensor",
-      "config_sha256": "f3b653cc82b1c3802b84600e7ddddb5d02d9a0f5f65a2c1fc06647d8a03edd18",
+      "config_sha256": "381c5deb95f6ef15ea1554923824fb3cb9ead38b72ce5efd8d8ccdf765c632f8",
       "index": 148,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2685,7 +2685,7 @@
     {
       "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262010",
       "block": "demographic_tensor",
-      "config_sha256": "281f746691327e25b22417c7cde68048046e570f2a6a1ecb4567cc8f2db7e584",
+      "config_sha256": "c248f17bb0c1b03542049f1aafd8207f85f712bb48d785feb6631261af9190b6",
       "index": 149,
       "metadata": {
         "bio_dt_s": 60.0,
@@ -2724,14 +2724,12 @@
     "vcpus": 2
   },
   "ecr_image": {
-    "archival_tags": [
-      "release-v2.1.0-40da7e09"
-    ],
+    "archival_tags": [],
     "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
     "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
-    "mode": "live_ecr_verified",
+    "mode": "offline_canonical_format_only",
     "repository": "gutibm",
-    "verified": true
+    "verified": false
   },
   "max_arms_per_sub_wave": 150,
   "oxygen_preset_hash": "7bfe901346d98657",

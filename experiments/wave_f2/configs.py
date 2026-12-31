@@ -789,6 +789,11 @@ def _normalize_ptv2_job_config(
         cfg["mucus_dualzone.inner_thickness_m"] = inner_thickness_m
         cfg["mucus_dualzone.inner_penetration"] = float(geom["inner_penetration_ref"])
         if bool(geom["lumen_top_carbon_enabled"]):
+            # The parser enables carbon z-gradient by default and the binary
+            # rejects z_gradient combined with the luminal Robin boundary
+            # fail-closed; the verified verification-campaign Exposed-stratum
+            # contract pairs the Robin keys with carbon_z_gradient=False.
+            cfg["carbon_z_gradient"] = False
             cfg["mucus_dualzone.lumen_top_carbon_robin"] = True
             cfg["mucus_dualzone.lumen_top_carbon_conc_mol_m3"] = carbon_conc
 
