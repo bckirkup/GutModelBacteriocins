@@ -177,6 +177,48 @@ def iter_validated_collection_arms(
     return valid, failures
 
 
+def finalize_extraction(
+    *,
+    schema: str,
+    rows: list[dict[str, Any]],
+    failures: list[str],
+    ledger_path: Path,
+) -> int:
+    """Write the extraction ledger and return the process exit code.
+
+    Shared by the demographic and colicin-kernel extraction paths so the
+    ledger contract stays identical across both.
+    """
+    ledger = {
+        "schema": schema,
+        "n_written": len(rows),
+        "n_failures": len(failures),
+        "failures": failures,
+        "rows": rows,
+    }
+    write_text_file(
+        ledger_path,
+        json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        allow_external=True,
+    )
+    print(json.dumps({"written": len(rows), "failures": len(failures)}))
+    return 0 if not failures else 1
+
+
+def build_extraction_parser(description: str, extract_help: str, func: Any) -> argparse.ArgumentParser:
+    """Shared CLI shape for the per-seed extraction entrypoints."""
+    parser = argparse.ArgumentParser(description=description)
+    sub = parser.add_subparsers(dest="command", required=True)
+    ex = sub.add_parser("extract", help=extract_help)
+    ex.add_argument("--collection", required=True, help="batch_ops collection JSON")
+    ex.add_argument("--manifest", action="append", required=True, help="Production sub-wave manifest (repeatable)")
+    ex.add_argument("--config-root", required=True, help="Directory containing manifest-relative arm configs")
+    ex.add_argument("--output-dir", required=True, help="Directory for per-seed reducer record JSONs")
+    ex.add_argument("--ledger", required=True, help="Extraction ledger output path")
+    ex.set_defaults(func=func)
+    return parser
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
     arms = load_manifest_arms(list(args.manifest))
@@ -184,7 +226,6 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir)
 
     rows: list[dict[str, Any]] = []
-    written = 0
     valid_rows, failures = iter_validated_collection_arms(collection, arms)
     for arm_id, arm, h5_path in valid_rows:
         cfg = load_arm_config(config_root, arm["relative_config_path"])
@@ -198,36 +239,22 @@ def cmd_extract(args: argparse.Namespace) -> int:
             json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
             allow_external=True,
         )
-        written += 1
         rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
 
-    ledger = {
-        "schema": "wave_f2a_seed_record_extraction_v1",
-        "n_written": written,
-        "n_failures": len(failures),
-        "failures": failures,
-        "rows": rows,
-    }
-    write_text_file(
-        Path(args.ledger),
-        json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        allow_external=True,
+    return finalize_extraction(
+        schema="wave_f2a_seed_record_extraction_v1",
+        rows=rows,
+        failures=failures,
+        ledger_path=Path(args.ledger),
     )
-    print(json.dumps({"written": written, "failures": len(failures)}))
-    return 0 if not failures else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
-    ex = sub.add_parser("extract", help="Extract per-seed reducer records from collected h5 artifacts")
-    ex.add_argument("--collection", required=True, help="batch_ops collection JSON")
-    ex.add_argument("--manifest", action="append", required=True, help="Production sub-wave manifest (repeatable)")
-    ex.add_argument("--config-root", required=True, help="Directory containing manifest-relative arm configs")
-    ex.add_argument("--output-dir", required=True, help="Directory for per-seed reducer record JSONs")
-    ex.add_argument("--ledger", required=True, help="Extraction ledger output path")
-    ex.set_defaults(func=cmd_extract)
-    return parser.parse_args(argv)
+    return build_extraction_parser(
+        __doc__,
+        "Extract per-seed reducer records from collected h5 artifacts",
+        cmd_extract,
+    ).parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:

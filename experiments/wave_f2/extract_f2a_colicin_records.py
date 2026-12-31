@@ -57,6 +57,8 @@ from wave_f2.extract_f2a_seed_records import (
     METRIC_PASSTHROUGH_KEYS,
     SIMULATION_HORIZON_H,
     TERMINAL_WINDOW_H,
+    build_extraction_parser,
+    finalize_extraction,
     iter_validated_collection_arms,
     load_arm_config,
     load_manifest_arms,
@@ -282,7 +284,6 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir)
 
     rows: list[dict[str, Any]] = []
-    written = 0
     # Pre-filter the collection to colicin-kernel rows: in a mixed collection
     # (e.g. the full F2a campaign), failed validation/demographic arms must not
     # fail the colicin extraction — they are scored by their own extractors.
@@ -293,6 +294,11 @@ def cmd_extract(args: argparse.Namespace) -> int:
             row for row in collection["records"] if str(row.get("arm_id") or "") in colicin_ids
         ]
     valid_rows, failures = iter_validated_collection_arms(filtered, arms)
+    if not filtered.get("records") and collection.get("records"):
+        failures.append(
+            "no colicin_kernel rows in the collection matched the supplied manifests — "
+            "the manifests likely omit the colicin launch"
+        )
     for arm_id, arm, h5_path in valid_rows:
         if str(arm.get("block")) != "colicin_kernel":
             continue
@@ -309,38 +315,21 @@ def cmd_extract(args: argparse.Namespace) -> int:
         except Exception as exc:  # noqa: BLE001 - extraction must report every arm
             failures.append(f"{arm_id}: extraction failed: {exc}")
             continue
-        written += 1
 
-    ledger = {
-        "schema": EXTRACTION_SCHEMA,
-        "n_written": written,
-        "n_failures": len(failures),
-        "failures": failures,
-        "rows": rows,
-    }
-    write_text_file(
-        Path(args.ledger),
-        json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        allow_external=True,
+    return finalize_extraction(
+        schema=EXTRACTION_SCHEMA,
+        rows=rows,
+        failures=failures,
+        ledger_path=Path(args.ledger),
     )
-    print(json.dumps({"written": written, "failures": len(failures)}))
-    return 0 if not failures else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
-    ex = sub.add_parser(
-        "extract",
-        help="Extract colicin-kernel per-seed reducer records (kill/SOS observables + implied t_unit)",
-    )
-    ex.add_argument("--collection", required=True, help="batch_ops collection JSON")
-    ex.add_argument("--manifest", action="append", required=True, help="Production sub-wave manifest (repeatable)")
-    ex.add_argument("--config-root", required=True, help="Manifest-relative arm config root")
-    ex.add_argument("--output-dir", required=True, help="Per-seed reducer record output directory")
-    ex.add_argument("--ledger", required=True, help="Extraction ledger output path")
-    ex.set_defaults(func=cmd_extract)
-    return parser.parse_args(argv)
+    return build_extraction_parser(
+        __doc__,
+        "Extract colicin-kernel per-seed reducer records (kill/SOS observables + implied t_unit)",
+        cmd_extract,
+    ).parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:

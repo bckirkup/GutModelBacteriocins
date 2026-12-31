@@ -1788,7 +1788,18 @@ def build_colicin_escalation_jobs(
             else set()
         )
         current_n = len(present_seeds) if present_seeds else MIN_SEEDS_PER_KNOT
-        for seed in _escalation_extra_seeds(cv, present_seeds, current_n):
+        extra = _escalation_extra_seeds(cv, present_seeds, current_n)
+        # Failure recovery first: seeds never successfully measured (missing
+        # base seeds) are valid replicates and take precedence over the
+        # escalation pool, so a partial knot can always recover to the
+        # reducer's minimum rather than capping at len(ADAPTIVE_ESCALATION_SEEDS).
+        if len(present_seeds) < MIN_SEEDS_PER_KNOT:
+            missing_base = [s for s in DEFAULT_SEEDS if s not in present_seeds]
+            recovery_needed = MIN_SEEDS_PER_KNOT - len(present_seeds)
+            extra = missing_base[:recovery_needed] + [
+                s for s in extra if s not in missing_base[:recovery_needed]
+            ]
+        for seed in extra:
             jobs.append(_build_colicin_job(stratum, GEOMETRY_STRATA[stratum], sm, seed))
     return jobs
 
