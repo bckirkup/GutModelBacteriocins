@@ -14,6 +14,7 @@ harness's synthetic-record contract.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -62,7 +63,14 @@ def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
         # batch_results/ instead of excluding every arm.
         manifest_file = Path(*manifest_file.parts[manifest_file.parts.index("batch_results"):])
     try:
-        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        raw = manifest_file.read_bytes()
+        recorded_sha = row.get("layer2_manifest_sha256")
+        if recorded_sha and hashlib.sha256(raw).hexdigest() != recorded_sha:
+            # A re-anchored or stale local manifest must prove it is the exact
+            # artifact the collection certified; otherwise replay could score
+            # a different launch's attempt under this collection.
+            return None
+        manifest = json.loads(raw.decode("utf-8"))
         attempt = int(manifest["attempt"])
     except (OSError, ValueError, KeyError, json.JSONDecodeError):
         return None
