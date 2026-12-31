@@ -16,7 +16,6 @@ from typing import Any
 
 import h5py
 import numpy as np
-
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 PRODUCER_ROLE = 1
