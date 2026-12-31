@@ -139,6 +139,58 @@ def select_occupancy_matched_step(snapshot: Path) -> tuple[int, float]:
     return int(best_step), float(best_frac)
 
 
+def _build_arm_record(
+    row: dict[str, Any], *, spat03_occupancy_matched_step: bool
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Build one arm record from a collection row, or return the failure."""
+    arm_id = str(row.get("arm_id"))
+    index = int(row.get("index"))
+    if str(row.get("batch_status")) != "SUCCEEDED":
+        return None, f"{arm_id}: batch status {row.get('batch_status')}"
+    if row.get("layer2_provenance_failures"):
+        return None, f"{arm_id}: layer2 provenance failures {row['layer2_provenance_failures']}"
+    arm_root = Path(str(row.get("layer2_artifact_root")))
+    attempt_dir = final_attempt_dir(row, arm_root)
+    if attempt_dir is None:
+        return None, f"{arm_id}: cannot resolve manifest-certified attempt dir under {arm_root}"
+    snapshot = attempt_dir / f"{arm_id}_lean_snapshot.h5"
+    if not snapshot.is_file():
+        return None, f"{arm_id}: no lean snapshot artifact at {snapshot}"
+    try:
+        conservation = load_conservation_fields(attempt_dir, arm_id)
+    except ValueError as exc:
+        return None, f"{arm_id}: {exc}"
+    condition, cond_seed = condition_and_seed(arm_id, index)
+    # Committed indexes are replayed from other checkouts: record the
+    # snapshot repo-root-relative when possible so a researcher who
+    # re-collects into the standard layout can replay from the repo root.
+    try:
+        repo_root = Path(__file__).resolve().parents[2]
+        snapshot_ref = str(snapshot.resolve().relative_to(repo_root))
+    except ValueError:
+        snapshot_ref = str(snapshot)
+    step_fields: dict[str, Any] = {}
+    if spat03_occupancy_matched_step:
+        try:
+            step_idx, step_occ = select_occupancy_matched_step(snapshot)
+        except ValueError as exc:
+            return None, f"{arm_id}: {exc}"
+        step_fields = {
+            "step_idx": step_idx,
+            "spat03_scoring_step_occupancy_frac": step_occ,
+            "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+        }
+    record: dict[str, Any] = {
+        "arm_id": arm_id,
+        "condition_id": condition,
+        "seed": cond_seed,
+        "snapshot_path": snapshot_ref,
+    }
+    record.update(conservation)
+    record.update(step_fields)
+    return record, None
+
+
 def build_arms_index(
     collection: dict[str, Any],
     output_dir: Path,
@@ -149,58 +201,13 @@ def build_arms_index(
     records: list[dict[str, Any]] = []
     failures: list[str] = []
     for row in collection.get("records") or []:
-        arm_id = str(row.get("arm_id"))
-        index = int(row.get("index"))
-        if str(row.get("batch_status")) != "SUCCEEDED":
-            failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
-            continue
-        if row.get("layer2_provenance_failures"):
-            failures.append(f"{arm_id}: layer2 provenance failures {row['layer2_provenance_failures']}")
-            continue
-        arm_root = Path(str(row.get("layer2_artifact_root")))
-        attempt_dir = final_attempt_dir(row, arm_root)
-        if attempt_dir is None:
-            failures.append(f"{arm_id}: cannot resolve manifest-certified attempt dir under {arm_root}")
-            continue
-        snapshot = attempt_dir / f"{arm_id}_lean_snapshot.h5"
-        if not snapshot.is_file():
-            failures.append(f"{arm_id}: no lean snapshot artifact at {snapshot}")
-            continue
-        try:
-            conservation = load_conservation_fields(attempt_dir, arm_id)
-        except ValueError as exc:
-            failures.append(f"{arm_id}: {exc}")
-            continue
-        condition, cond_seed = condition_and_seed(arm_id, index)
-        # Committed indexes are replayed from other checkouts: record the
-        # snapshot repo-root-relative when possible so a researcher who
-        # re-collects into the standard layout can replay from the repo root.
-        try:
-            repo_root = Path(__file__).resolve().parents[2]
-            snapshot_ref = str(snapshot.resolve().relative_to(repo_root))
-        except ValueError:
-            snapshot_ref = str(snapshot)
-        step_fields: dict[str, Any] = {}
-        if spat03_occupancy_matched_step:
-            try:
-                step_idx, step_occ = select_occupancy_matched_step(snapshot)
-            except ValueError as exc:
-                failures.append(f"{arm_id}: {exc}")
-                continue
-            step_fields = {
-                "step_idx": step_idx,
-                "spat03_scoring_step_occupancy_frac": step_occ,
-                "spat03_scoring_protocol": "occupancy_matched_transient_v1",
-            }
-        record: dict[str, Any] = {
-            "arm_id": arm_id,
-            "condition_id": condition,
-            "seed": cond_seed,
-            "snapshot_path": snapshot_ref,
-        }
-        record.update(conservation)
-        record.update(step_fields)
-        records.append(record)
+        record, failure = _build_arm_record(
+            row, spat03_occupancy_matched_step=spat03_occupancy_matched_step
+        )
+        if failure is not None:
+            failures.append(failure)
+        elif record is not None:
+            records.append(record)
     return records, failures
 
 
