@@ -193,11 +193,22 @@ def enabled_restart_row(candidate_binary: Path, digest_tool: Path, workdir: Path
     }
 
 
+def f1a_delivery_isolation_row(args: argparse.Namespace) -> dict[str, Any]:
+    return exact.delivery_isolation_row(
+        baseline_binary=validate_input_path(args.baseline_binary),
+        candidate_binary=validate_input_path(args.candidate_binary),
+        baseline_digest_tool=validate_input_path(args.baseline_digest_tool),
+        candidate_digest_tool=validate_input_path(args.candidate_digest_tool),
+        workdir=args.workdir.resolve() / "delivery_isolation",
+    )
+
+
 def main() -> int:
     args = parse_args()
     if not all(c in "0123456789abcdef" for c in args.execution_sha) or len(args.execution_sha) != 40:
         raise ValueError("--execution-sha must be a full lowercase 40-hex Git SHA")
     rows = exact_fixture_rows(args)
+    rows.append(f1a_delivery_isolation_row(args))
     rows.append(enabled_restart_row(
         args.candidate_binary,
         args.candidate_digest_tool,
