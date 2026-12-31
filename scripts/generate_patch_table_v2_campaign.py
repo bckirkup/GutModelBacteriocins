@@ -34,7 +34,7 @@ import math
 import re
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +42,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT / "python") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "python"))
 
-from gut_ibm_tools.path_utils import (  # noqa: E402
+from gut_ibm_tools.path_utils import (
     validate_input_path,
     validate_input_path_within,
     validate_path_syntax,
@@ -893,7 +893,7 @@ def _build_schema_v2_envelope(
         "contract_id": CONTRACT_ID,
         "provenance": {
             "gutibm_git_sha": git_sha,
-            "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "binary_platform": "linux_x86_64_cpu",
             "ecr_archival_tag": ecr_archival_tag,
             "oxygen_preset_name": O2_HEALTHY,

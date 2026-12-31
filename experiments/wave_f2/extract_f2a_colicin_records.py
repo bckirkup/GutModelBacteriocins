@@ -45,10 +45,9 @@ for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR), str(LOCAL_V
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+import crypt_motility_diagnostic as cryptdiag
 import h5py
 import numpy as np
-
-import crypt_motility_diagnostic as cryptdiag
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 from wave_f2.extract_f2a_seed_records import (
@@ -62,6 +61,19 @@ from wave_f2.extract_f2a_seed_records import (
 )
 
 EXTRACTION_SCHEMA = "wave_f2a_colicin_record_extraction_v1"
+
+# Colicin-kernel measurement window [h].  Unlike the demographic saturation
+# statistics — which must be measured at quasi-steady state in the terminal
+# [86, 92] h gate window — the kill kernel is a cumulative event process whose
+# parameters (kills per burst, effective exposure) are time-invariant
+# structural properties.  Basal SOS inductions are rare (~13 expected per arm
+# over 96 h at the shipped rates), so scoring in the narrow terminal window
+# would leave most seeds with zero events; the post-colonization window
+# [24, 92] h yields ~9-10 expected inductions per arm (P(zero) ~ 1e-4) while
+# excluding the initial colonization transient.  The uniform closure contract
+# keys (gate_window_h, horizon) are unaffected — they gate execution
+# provenance, not the kernel measurement.
+KERNEL_MEASUREMENT_WINDOW_H = (24.0, 92.0)
 
 # Verified BtuB / ColE2 biophysical constants (data/patch_table_v2_schema_v2.json),
 # identical to experiments/wave_f1/t_unit_patch_refit.py.
@@ -223,8 +235,8 @@ def extract_colicin_record(
     )
     observables = extract_colicin_window_observables(
         h5_path,
-        window_start_h=GATE_WINDOW_H[0],
-        window_end_h=GATE_WINDOW_H[1],
+        window_start_h=KERNEL_MEASUREMENT_WINDOW_H[0],
+        window_end_h=KERNEL_MEASUREMENT_WINDOW_H[1],
     )
     record: dict[str, Any] = {
         "seed": int(arm["seed"]),
@@ -238,6 +250,7 @@ def extract_colicin_record(
         "bio_dt_s": float(cfg["bio_dt"]),
         "gate_window_h": list(GATE_WINDOW_H),
         "extraction_schema": EXTRACTION_SCHEMA,
+        "kernel_measurement_window_h": list(KERNEL_MEASUREMENT_WINDOW_H),
     }
     for key in COLICIN_PASSTHROUGH_KEYS:
         if key in metrics:
