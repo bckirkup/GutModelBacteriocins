@@ -747,8 +747,8 @@ def _normalize_ptv2_job_config(
             f"Wave F2 {raw_job['arm_id']}: total_time and the hourly output interval "
             "must be integral multiples of bio_dt"
         )
-    summary_steps = max(1, int(round(summary_steps_f)))
-    final_grid_step = max(1, int(round(final_steps_f)))
+    summary_steps = max(1, round(summary_steps_f))
+    final_grid_step = max(1, round(final_steps_f))
 
     cfg: dict[str, Any] = {
         "seed": int(raw_job["seed"]),
@@ -1099,6 +1099,16 @@ def build_f2b_spat_microscopy_configs(
                     "patch_spacing_um": 60.0,
                     "lattice_p_local": float(cond["lattice_p_local"]),
                     "lattice_periodic_bc": True,
+                    # Established-community seeding mirroring the locked
+                    # Layer-2 segment contract: live audit patches are seeded
+                    # once at t=0 from their host lattice patch's colonists,
+                    # so sparse initial occupancy leaves them empty forever
+                    # (the ADV-015 landmine the first production launch
+                    # reproduced).  Full initial occupancy is the locked
+                    # contract for colonized mucosal segments.
+                    "initial_patch_fraction": 1.0,
+                    "initial_founder_cells": 20,
+                    "initial_pool_cells": 120,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "audit": {
