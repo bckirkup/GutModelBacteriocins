@@ -761,17 +761,17 @@ void test_measured_colicin_t_unit_survives_override() {
   std::string json = PatchTableV2::make_reference_json_for_tests(kInjectedTUnit);
   // Inject a validated measured colicin_t_unit knotStat into the very first
   // knot (strata iteration order: anoxic x Crypt, supply 0.25).
+  static_assert(kMeasuredTUnit == 7.5e-9);
   const std::string measured_stat =
-      R"(          "colicin_t_unit_mol_m3": {"mean": )" +
-      std::to_string(kMeasuredTUnit) +
-      R"(, "sd": 1.0e-9, "n": 10},)"
+      R"(          "colicin_t_unit_mol_m3": {"mean": 7.5e-9, "sd": 1.0e-9, "n": 10},)"
       "\n"
       R"(          "negative_o2_excursions": 0)";
   json = replace_once(json, R"(          "negative_o2_excursions": 0)",
                       measured_stat);
   PatchTableV2 table = PatchTableV2::load_from_json_string(
-      json, kReferenceYieldCarbon, kReferenceAcidInhibition,
-      kReferenceOxygenPresetHash);
+      json, PatchTableV2::kReferenceYieldCarbon,
+      PatchTableV2::kReferenceAcidInhibition,
+      PatchTableV2::kReferenceOxygenPresetHash);
 
   // At load, the measured knot initializes T_unit from its measured stat.
   const PatchTableEntryV2 measured_before = table.lookup(
