@@ -115,11 +115,19 @@ def build_arms_index(
             failures.append(f"{arm_id}: {exc}")
             continue
         condition, cond_seed = condition_and_seed(arm_id, index)
+        # Committed indexes are replayed from other checkouts: record the
+        # snapshot repo-root-relative when possible so a researcher who
+        # re-collects into the standard layout can replay from the repo root.
+        try:
+            repo_root = Path(__file__).resolve().parents[2]
+            snapshot_ref = str(snapshot.resolve().relative_to(repo_root))
+        except ValueError:
+            snapshot_ref = str(snapshot)
         record: dict[str, Any] = {
             "arm_id": arm_id,
             "condition_id": condition,
             "seed": cond_seed,
-            "snapshot_path": str(snapshot),
+            "snapshot_path": snapshot_ref,
         }
         record.update(conservation)
         records.append(record)
