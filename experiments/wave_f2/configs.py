@@ -145,6 +145,13 @@ F2B_SPAT_CONDITIONS: tuple[dict[str, Any], ...] = (
         "lattice_nx": 10,
         "lattice_ny": 10,
         "lattice_p_local": 0.80,
+        # Binary-occupancy Moran's I is mathematically degenerate at full
+        # occupancy: the production F2b run pinned every patch occupied from
+        # t=0 (initial_patch_fraction 1.0) and scored 0.0 vs 0.0 in both
+        # seeding conditions.  Sparse initial colonization makes SPAT-03 an
+        # honest test of emergent lateral clustering; 0.05 maximizes headroom
+        # against lattice saturation before the 24 h scoring step.
+        "initial_patch_fraction": 0.05,
         "patch_depth_m": 150.0e-6,
     },
     {
@@ -158,6 +165,7 @@ F2B_SPAT_CONDITIONS: tuple[dict[str, Any], ...] = (
         "lattice_nx": 10,
         "lattice_ny": 10,
         "lattice_p_local": 0.0,
+        "initial_patch_fraction": 0.05,
         "patch_depth_m": 150.0e-6,
     },
 )
@@ -1124,8 +1132,11 @@ def build_f2b_spat_microscopy_configs(
                     # so sparse initial occupancy leaves them empty forever
                     # (the ADV-015 landmine the first production launch
                     # reproduced).  Full initial occupancy is the locked
-                    # contract for colonized mucosal segments.
-                    "initial_patch_fraction": 1.0,
+                    # contract for colonized mucosal segments — except the
+                    # SPAT-03 clustering pair, where full occupancy forces
+                    # binary Moran's I to a degenerate 0.0 vs 0.0 by
+                    # construction (see the condition dicts).
+                    "initial_patch_fraction": float(cond.get("initial_patch_fraction", 1.0)),
                     "initial_founder_cells": 20,
                     "initial_pool_cells": 120,
                     # Continuous luminal inoculation of live audit patches

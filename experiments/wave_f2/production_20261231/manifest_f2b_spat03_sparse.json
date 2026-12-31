@@ -1,0 +1,602 @@
+{
+  "arms": [
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262501",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "0b4fa2d1092b512fea715e6efba6d7520d946adc274517391883d5ff1350ae9e",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262501.json",
+      "seed": 20262501,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262502",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "1d5c98a2883ade7389464a077255db18c2277c1aaf0eab859b26776867739511",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262502.json",
+      "seed": 20262502,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262503",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "e69b4dc58a6c3509d248d6d1c9ca6a1073855b11b61b153653c58cd87ea56d0b",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262503.json",
+      "seed": 20262503,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262504",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "78da3992457548caa324efdaf8fabf231ad30a870813806fc91f6de62e0a2850",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262504.json",
+      "seed": 20262504,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262505",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "e00cad42298223380e42a69335c0a7a16377dd9d42141e0d6f54c489286f2c92",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262505.json",
+      "seed": 20262505,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262506",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "b8e1387229a220259d7e0182fa84422da70c8cb4d47df692dd0750eac56b2db3",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262506.json",
+      "seed": 20262506,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262507",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "106177ef6ec6859340cf7400daa9f2a02aaee7249a95bc457820bd1338fc11f3",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262507.json",
+      "seed": 20262507,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262508",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "5aff43b85b85b574dc3cfee7e20d0ae76b41b8a75e51c32fc874ad5aa865026d",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262508.json",
+      "seed": 20262508,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262509",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "20f6dd0210cc3fead862b15f4c91dd8db8d6aa592644f69fed280387658ca478",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262509.json",
+      "seed": 20262509,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262510",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "e3fbbb0816d22608ebf2d314e751671bf2e91112b67dd615cd69dd9e970990d6",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_local_seeded",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.8,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_local_seeded_seed20262510.json",
+      "seed": 20262510,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_local_seeded"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "29b79d2a80526fdd81af5f4bf73e5d4be3c1e6c48e8a352eaa2de08ab7ff7108",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262501.json",
+      "seed": 20262501,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262502",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "9e61f28f2ba24f98e019d4282ad1f56f4e6a5e974ace74e09970e5edfc3747f8",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262502.json",
+      "seed": 20262502,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262503",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "5b612213904e655757f207653e22e251c6491be118d3ed043f3e4918a51a48d2",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262503.json",
+      "seed": 20262503,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262504",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "125e718ce5c94e37000e41ab48b02c012d47ca09ab53d5645c287a56cd8c50b8",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262504.json",
+      "seed": 20262504,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262505",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "aa0052ed02c215c9e9c4e3f999e4c0f3f628698d6b73d4cb70c2d7b27de92212",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262505.json",
+      "seed": 20262505,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262506",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "80c87089379e8e20933e134c9650c432ebede62deda1b8728c1c622e468d5019",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262506.json",
+      "seed": 20262506,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262507",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "0ddd7be532790e235c9bded923daedd1d76a07f3ad3c6d778109aba89095938f",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262507.json",
+      "seed": 20262507,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262508",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "c4f283c2d70505546ae976431d6798db3a0a4f8e7a27c36bc08f4d60cbf0846b",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262508.json",
+      "seed": 20262508,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262509",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "0984881e516e413b6261e4904deecc16aaf04be2d8d2dcee4dcdcc45cedfe86d",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262509.json",
+      "seed": 20262509,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262510",
+      "block": "spat_lean_microscopy",
+      "config_sha256": "b11c4e6acde4a92e38fffc855b41dd0ee096271c27b5a151da5e6900ec19eb35",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "condition_id": "spat03_lattice_well_mixed_null",
+        "inner_penetration": 0.4,
+        "lattice_nx": 10,
+        "lattice_ny": 10,
+        "lattice_p_local": 0.0,
+        "outer_retention": 0.5,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "pending_wave_f0_lock": false,
+        "target_ids": [
+          "SPAT-03",
+          "SPAT-08",
+          "SPAT-09"
+        ]
+      },
+      "relative_config_path": "f2b_spat_microscopy/f2b_spat03_lattice_well_mixed_null_seed20262510.json",
+      "seed": 20262510,
+      "tier": "tier1_microscopy",
+      "treatment": "spat03_lattice_well_mixed_null"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "spat_lean_microscopy": 20
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "compute": {
+    "batch_retry_attempts": 3,
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 3.3,
+    "estimated_spot_cost_usd": 0.1122,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-release-cpu-40da7e09:1",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "cpp_lean_snapshot_writer_prerequisite": "Completed: MucusSegment::init() validates layer2.lean_snapshot_* keys and MucusSegment::run() invokes gutibm::write_lean_microscopy_snapshot() (src/layer2/segment_microscopy_io.cpp) directly.",
+  "cpp_lean_snapshot_writer_wiring_required": false,
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.1-f648ea04"
+    ],
+    "digest": "sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "off_sandbox_czi_psf_scope": {
+    "czi_psf_calibration_executed": false,
+    "off_sandbox_czi_archive_gb": 54.81,
+    "optical_sectioning_model": "DUNCAN_2021_150UM_CONFIG_nominal_psf",
+    "protocol_capped_targets": [
+      "SPAT-DS-01",
+      "SPAT-DS-02"
+    ],
+    "scope_note": "Off-sandbox 54.81 GB raw .czi confocal PSF calibration is outside sandbox scope; SPAT-08/09/03 evaluate packed 30 B LeanAgentRecord and 18 B LeanLatticePatchRecord snapshots via nominal optical sectioning while SPAT-DS-01/02 remain protocol-capped."
+  },
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 20,
+  "upstream_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+  "sub_wave": "F2b_spat_microscopy"
+}

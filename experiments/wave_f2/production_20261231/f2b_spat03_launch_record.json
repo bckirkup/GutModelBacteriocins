@@ -1,0 +1,112 @@
+{
+  "checkpointing_enabled": false,
+  "created_at_utc": "2026-12-31T15:55:39Z",
+  "ecr_archival_tags": [
+    "release-v2.1.1-f648ea04"
+  ],
+  "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257",
+  "execution_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+  "job_definition_validation": {
+    "gpu_count": 0,
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257",
+    "job_definition_arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-f648ea04:1",
+    "job_definition_name": "gutibm-release-cpu-f648ea04",
+    "memory": 3500,
+    "revision": 1,
+    "vcpus": 2
+  },
+  "launch_id": "prod-f2b-spat03-20261231",
+  "queue_validation": {
+    "compute_environments": [
+      {
+        "allocationStrategy": "SPOT_CAPACITY_OPTIMIZED",
+        "instanceTypes": [
+          "c6i.large"
+        ],
+        "maxvCpus": 80,
+        "name": "gutibm-cpu-spot-ce",
+        "state": "ENABLED",
+        "status": "VALID",
+        "type": "SPOT"
+      }
+    ],
+    "queue": "gutibm-cpu-spot"
+  },
+  "schema_version": "cycle8_batch_launch_record.v1",
+  "sub_waves": [
+    {
+      "arm_ids": [
+        "f2b_spat03_lattice_local_seeded_seed20262501",
+        "f2b_spat03_lattice_local_seeded_seed20262502",
+        "f2b_spat03_lattice_local_seeded_seed20262503",
+        "f2b_spat03_lattice_local_seeded_seed20262504",
+        "f2b_spat03_lattice_local_seeded_seed20262505",
+        "f2b_spat03_lattice_local_seeded_seed20262506",
+        "f2b_spat03_lattice_local_seeded_seed20262507",
+        "f2b_spat03_lattice_local_seeded_seed20262508",
+        "f2b_spat03_lattice_local_seeded_seed20262509",
+        "f2b_spat03_lattice_local_seeded_seed20262510",
+        "f2b_spat03_lattice_well_mixed_null_seed20262501",
+        "f2b_spat03_lattice_well_mixed_null_seed20262502",
+        "f2b_spat03_lattice_well_mixed_null_seed20262503",
+        "f2b_spat03_lattice_well_mixed_null_seed20262504",
+        "f2b_spat03_lattice_well_mixed_null_seed20262505",
+        "f2b_spat03_lattice_well_mixed_null_seed20262506",
+        "f2b_spat03_lattice_well_mixed_null_seed20262507",
+        "f2b_spat03_lattice_well_mixed_null_seed20262508",
+        "f2b_spat03_lattice_well_mixed_null_seed20262509",
+        "f2b_spat03_lattice_well_mixed_null_seed20262510"
+      ],
+      "array_size": 20,
+      "artifact_contract": "gutibm_layer2_artifact_manifest.v1",
+      "checkpoint_options": {},
+      "checkpoint_prefix": null,
+      "checkpointing_enabled": false,
+      "dry_run": false,
+      "execution_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+      "expected_binary_sha256": "f185e1047f89a19efcbd2e33b021d1b3fa4016b8e0d7dc6a4e5accc50a4e2061",
+      "expected_execution_backend": "host",
+      "input_prefix": "s3://gutibm-inputs-994254241749/wavef2/f648ea04/prod-f2b-spat03-20261231/f2b_spat_microscopy/inputs",
+      "input_sha256": {
+        "0": "b84b341bd0fd49225853cad19eed44c042b1da10e46a5aa4cf17acc5c1b47e89",
+        "1": "9b060664001f3a71a6fe477837d3b6ed7744ae8b09b8e5bc270f2614785db554",
+        "10": "73fcd0a7a40af08cb7fb2b969b58ed44947f41e4f936a8feffd2171b1bd4abc8",
+        "11": "2079219d37d1e6a8750d684328e47b7c6a3ced9051df14df26ae2ced9315d98f",
+        "12": "aa15e895004361c0878ffd13136559eca38eb13d13f7403ff66462a3d940f79d",
+        "13": "9b5b4c1218a9ead755c8859fd3bbd374fddb03245ff91edc08acd9367e2fae72",
+        "14": "92e7471ef53ffdd5dd1353b5aa097c2e3323a6d66b7eb5da91f6bdc3a5e86742",
+        "15": "8676bda14689edeac02b8217af1d39f039f852710582535eba97f1b294662600",
+        "16": "c24eb8de84245263f783f6417fc4699760c18b4aacc16d601d523f459701d9e3",
+        "17": "6367ebda15b9833d991e8f557515c59d31f66e4892d86df9bfeb2c5649ec7ff3",
+        "18": "f52f2f9d7ad27be192b6d1449d3df72fd8f994182af781a5964fb7fb6ca70ad8",
+        "19": "9bb2c4b996062c70efbd4016df2cc2d1c441f223d42792eb469ac3b4cb4bc484",
+        "2": "bf218c57176ed4b023c24352bae4de414b2640116c152e6d6e2f19b1e8764e4c",
+        "3": "1dff093b9260a0986c943108029233b89a20e11205772d5f52855d45ed9928be",
+        "4": "76eb2fe922c8f104f14db619bada707e8cbc0a9b410cd7d20c2e7e732bde605c",
+        "5": "28626ea25b1b4482922ee1de3d2cfe375e58b3b40419791503aa2a603db4741b",
+        "6": "28581121d1e9a3ce9c2ef0a3c1d4dcf5783cf7e61f64dbf9d26f24fbe10e2510",
+        "7": "d2a83e40215eff79097869219f3639264c10ed9fa79a89eeffc5ee2353544310",
+        "8": "c348964d2e40f9ac5a96aa0f5788d239a8418afe8f6455c586b2c166fafe0f3f",
+        "9": "b71b65c772a463507a31d2bb0c9b96d92b25b5b1f4c3ce602b4a3ccf4b2f22ad"
+      },
+      "job_definition": "gutibm-release-cpu-f648ea04:1",
+      "job_name": "wavef2-f2b_spat_microscopy-prod-f2b-spat03-20261231",
+      "job_queue": "gutibm-cpu-spot",
+      "manifest_declared_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257",
+      "manifest_sha256": "1db178661f1ff9c2e212126e2f8d22c8b32d34308ecffa0a8e4e05a5825d50bc",
+      "output_prefix": "s3://gutibm-outputs-994254241749/wavef2/f648ea04/prod-f2b-spat03-20261231/f2b_spat_microscopy/outputs",
+      "parent_job_id": "d0b4e88b-7c68-48ee-8d67-5f47fa07f37c",
+      "prelaunch": {
+        "passed": true,
+        "total_arms": 20
+      },
+      "retry_attempts": null,
+      "sub_wave": "F2b_spat_microscopy",
+      "submitted": true,
+      "submitted_at_epoch": 1798732543,
+      "tabulated_patch_table_v2": false,
+      "wrapper_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257"
+    }
+  ],
+  "wave": "f2"
+}
