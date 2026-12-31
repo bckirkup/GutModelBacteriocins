@@ -1,0 +1,27 @@
+{
+  "schema": "wave_f2_release_image_receipt_v1",
+  "generated_utc": "2026-12-31T04:24:08Z",
+  "release_tag": "release-v2.1.0-40da7e09",
+  "release_version": "2.1.0",
+  "promoted_from_candidate_receipt": "experiments/wave_f2/local_verification/ledgers/spd010/candidate_image_receipt_40da7e09.json",
+  "candidate_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+  "execution_sha_source": "40da7e096649084341a703ed917a0b04020e4e3e is tree-identical to the PR #657 merge commit in all C++/Docker/entry content; the verified candidate artifact bit-identically represents main physics",
+  "verification_campaign_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/657",
+  "binary_sha256": "537c5e8850dc599ad47a8479f176ae83c1beb859c886ac6d7338ddf1d591e7ed",
+  "entry_sh_sha256": "a77c724c4ae5b4a3b5f3dd9093a7aa4c1ab11c043b80097f25ce0fd52ee03dd1",
+  "base_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.0-40da7e09-base",
+    "digest": "sha256:88a4b8ac98fb5f2c39f70a2096a481948b7c3b9c13d74689f0bf64bebd0a9b7e"
+  },
+  "wrapper_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.0-40da7e09",
+    "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da"
+  },
+  "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+  "job_definition": {
+    "name": "gutibm-release-cpu-40da7e09",
+    "revision": 1,
+    "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-40da7e09:1"
+  },
+  "archival_digest_untouched": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+}
