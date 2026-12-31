@@ -316,7 +316,12 @@ def load_post_wave_f1_t_unit_patch(
 
     return TUnitPatchInjection(
         value_mol_m3=value,
-        source_status=status,
+        # Both accepted input forms certify the Wave-F1 calibration lineage
+        # (directly, or via the disclosed t_unit_wave_f1_source_status key for
+        # the schema-status form), so source_status is uniform regardless of
+        # which file shape was loaded; the schema form's own enum value is
+        # already carried in schema_v2_status.
+        source_status=POST_WAVE_F1_CALIBRATED_STATUS,
         schema_v2_status=SCHEMA_V2_CALIBRATED_STATUS,
         source_path=str(trusted),
         source_sha256=sha256,

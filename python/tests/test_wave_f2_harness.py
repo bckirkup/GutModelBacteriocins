@@ -351,6 +351,8 @@ def test_t_unit_patch_schema_status_injection_form(tmp_path: Path) -> None:
     inj = load_post_wave_f1_t_unit_patch(schema_form)
     assert inj.value_mol_m3 == pytest.approx(1.437e-8)
     assert inj.schema_v2_status == SCHEMA_V2_CALIBRATED_STATUS
+    # Manifest prelaunch validation keys on the Wave-F1 lineage status.
+    assert inj.source_status == POST_WAVE_F1_CALIBRATED_STATUS
 
     # Schema status without the disclosed Wave-F1 lineage is rejected fail-closed.
     no_lineage = tmp_path / "t_unit_no_lineage.json"
