@@ -1554,6 +1554,10 @@ def collect_command(args: argparse.Namespace) -> dict[str, Any]:
         for sub in context["launch"].get("sub_waves", [])
         if sub.get("collect_provenance_overrides")
     ]
+    if args.status_only:
+        # Status-only collection runs no metadata validation; publishing the
+        # pins there would claim a check that never ran.
+        override_blocks = []
     if override_blocks:
         # Disclosure: the exact collect-time provenance pins that replaced the
         # launch record's expectations, so reviewers can tell what was checked.
