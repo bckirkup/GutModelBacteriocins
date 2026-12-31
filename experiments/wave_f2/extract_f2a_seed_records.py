@@ -264,17 +264,17 @@ def cmd_extract(args: argparse.Namespace) -> int:
     rows: list[dict[str, Any]] = []
     valid_rows, failures = iter_validated_collection_arms(collection, arms)
     for arm_id, arm, h5_path in valid_rows:
-        cfg = load_arm_config_verified(config_root, arm)
         try:
+            cfg = load_arm_config_verified(config_root, arm)
             record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
+            write_text_file(
+                out_dir / f"{arm_id}.json",
+                json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
+                allow_external=True,
+            )
         except Exception as exc:  # noqa: BLE001 - extraction must report every arm
             failures.append(f"{arm_id}: extraction failed: {exc}")
             continue
-        write_text_file(
-            out_dir / f"{arm_id}.json",
-            json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
-            allow_external=True,
-        )
         rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
 
     return finalize_extraction(
