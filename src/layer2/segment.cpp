@@ -88,6 +88,10 @@ Int live_divisions(const Simulation& sim) {
   return sim.step_events().divisions + sim.cumulative_events().divisions;
 }
 
+Int live_immigrations(const Simulation& sim) {
+  return sim.step_events().immigrations + sim.cumulative_events().immigrations;
+}
+
 }  // namespace
 
 const char* patch_type_name(PatchType t) {
@@ -1465,6 +1469,16 @@ void MucusSegment::step_live(Patch& patch, Real dt) {
   st.last_live_toxin_kill_count = kill_deaths;
   st.last_live_prophage_lytic_count = prophage_deaths;
   st.last_live_death_count = sos_deaths + kill_deaths + prophage_deaths;
+
+  // Continuous luminal inoculation injects cells into the embedded
+  // Simulation without a division event; credit each arrival here or the
+  // integer stock census (live agents count toward patch_count) outgrows
+  // expected_stocks and non-lattice live audits terminate ClosureViolation.
+  // external_arrivals is the honest channel: a luminal inoculum crossing
+  // the patch boundary is the same ledger event as a Layer-3 try_deposit.
+  const Int immigrations = live_immigrations(*st.sim);
+  ledger_.external_arrivals += immigrations - st.last_live_immigration_count;
+  st.last_live_immigration_count = immigrations;
 
   if (!st.harvested_fragment_runs.empty()) {
     Int harvested_cells = 0;
