@@ -789,6 +789,11 @@ def _normalize_ptv2_job_config(
         cfg["mucus_dualzone.inner_thickness_m"] = inner_thickness_m
         cfg["mucus_dualzone.inner_penetration"] = float(geom["inner_penetration_ref"])
         if bool(geom["lumen_top_carbon_enabled"]):
+            # The parser enables carbon z-gradient by default and the binary
+            # rejects z_gradient combined with the luminal Robin boundary
+            # fail-closed; the verified verification-campaign Exposed-stratum
+            # contract pairs the Robin keys with carbon_z_gradient=False.
+            cfg["carbon_z_gradient"] = False
             cfg["mucus_dualzone.lumen_top_carbon_robin"] = True
             cfg["mucus_dualzone.lumen_top_carbon_conc_mol_m3"] = carbon_conc
 
@@ -1043,6 +1048,28 @@ def build_f2b_spat_microscopy_configs(
                 "seed": int(seed),
                 "bio_dt": dt_s,
                 "total_time": SPAT_MICROSCOPY_HORIZON_S,
+                # Locked SPD010_SURF0 successor physics, inherited by the live
+                # audit patches (live_physics_mode="inherit").  Mirrors the
+                # verified post-PR #657 production contract in
+                # scripts/generate_patch_table_v2_campaign.py.
+                "motility.enabled": True,
+                "motility.swim_speed": float(mod.SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S),
+                "motility.energy_taxis_enabled": bool(mod.SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED),
+                "motility.energy_taxis_floor": float(mod.SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR),
+                "motility.surface_sensing_enabled": bool(mod.SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED),
+                "motility.surface_sensing_depth": 10.0e-6,
+                "motility.surface_sensing_floor": 0.3,
+                "mucosal_adhesion.enabled": True,
+                "mucosal_adhesion.site_density_per_m3": float(mod.SUCCESSOR_C_SITE_PER_M3),
+                "mucosal_adhesion.k_on_per_s": float(mod.SUCCESSOR_K_ON_PER_S),
+                "mucosal_adhesion.k_off_per_s": float(mod.SUCCESSOR_K_OFF_PER_S),
+                "mucosal_adhesion.binding_zone_mode": str(mod.SUCCESSOR_BINDING_ZONE_MODE),
+                "mucosal_adhesion.binding_zone_depth_m": 0.0,
+                "space_limited_growth.enabled": True,
+                "space_limited_growth.mode": "projected_2d",
+                "space_limited_growth.probe_radius_m": float(mod.SUCCESSOR_PROBE_RADIUS_M),
+                "space_limited_growth.arrest_areal_fraction": float(mod.SUCCESSOR_THETA_ARREST),
+                "space_limited_growth.slab_height_m": float(mod.SUCCESSOR_SLAB_HEIGHT_M),
                 "domain_x": 300.0e-6,
                 "domain_y": 300.0e-6,
                 "domain_z": float(cond["patch_depth_m"]),

@@ -1,0 +1,770 @@
+{
+ "arms": [
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262001",
+   "block": "heldout_validation",
+   "config_sha256": "8db3cb166155eef6c77db2a723dc08d5f5907fba7679344babdcfb4e2fd773a9",
+   "index": 0,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262001.json",
+   "seed": 20262001,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262002",
+   "block": "heldout_validation",
+   "config_sha256": "e92a1d90df511e89bb045d8b88654b43edab447ec21d671b6ff76d2dca122f12",
+   "index": 1,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262002.json",
+   "seed": 20262002,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262003",
+   "block": "heldout_validation",
+   "config_sha256": "2aea6417527b359013b0f9b8abdab1d181f7bd780bff5ebe35ade0f68aaf5680",
+   "index": 2,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262003.json",
+   "seed": 20262003,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262004",
+   "block": "heldout_validation",
+   "config_sha256": "8f1b2ca0f5c1b738d315de4d841e99749a31983be3b862a1f46cc5ceca87fef8",
+   "index": 3,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262004.json",
+   "seed": 20262004,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262005",
+   "block": "heldout_validation",
+   "config_sha256": "0aadf33ef876bb88ca5be06883748183f4eeffbe4792bad56f0eb557515254ae",
+   "index": 4,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262005.json",
+   "seed": 20262005,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262006",
+   "block": "heldout_validation",
+   "config_sha256": "c7b8c19feb407cc5b1c142b34af5d648f1decedb214c5b5d94c356520ea53d93",
+   "index": 5,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262006.json",
+   "seed": 20262006,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262007",
+   "block": "heldout_validation",
+   "config_sha256": "fcf49b6f1b186b23d9f3110f440b97eaec15a988c608c351067e01c3c098097a",
+   "index": 6,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262007.json",
+   "seed": 20262007,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262008",
+   "block": "heldout_validation",
+   "config_sha256": "8c7b37c1b2c131a651c72f96e59a5efac70e01a623aa63d73f115e604424d845",
+   "index": 7,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262008.json",
+   "seed": 20262008,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262009",
+   "block": "heldout_validation",
+   "config_sha256": "8b90f0a066780c873829697299470098519e82e8c467f2e496a08001e41778bb",
+   "index": 8,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262009.json",
+   "seed": 20262009,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262010",
+   "block": "heldout_validation",
+   "config_sha256": "94e80ef4151bbf9d19af99e17720dfe5d95545afd34a255cff76a48d55513237",
+   "index": 9,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.35
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262010.json",
+   "seed": 20262010,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.35"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262001",
+   "block": "heldout_validation",
+   "config_sha256": "a7e53a6b6fab7f355f74e7ecf254d48b8cbbe453f21892bf70c00c515e02c032",
+   "index": 10,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262001.json",
+   "seed": 20262001,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262002",
+   "block": "heldout_validation",
+   "config_sha256": "079a538da552cd0e2689e9315edf20cc366b886458652864874288b8f33b3a7b",
+   "index": 11,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262002.json",
+   "seed": 20262002,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262003",
+   "block": "heldout_validation",
+   "config_sha256": "2373230cbd4089d3c4cbf9b33e514ccb6e1ab70340f2a46944696eeba1e7667f",
+   "index": 12,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262003.json",
+   "seed": 20262003,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262004",
+   "block": "heldout_validation",
+   "config_sha256": "da9debc6617d90e9820b8cccc1779453cfc3ac5ce9f54f4cb96f0fe68704b5c8",
+   "index": 13,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262004.json",
+   "seed": 20262004,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262005",
+   "block": "heldout_validation",
+   "config_sha256": "748a25d04d0cae43832af9d3c1cbd9c5f40b5ecffc91ea97271d3ccc84ceb1c8",
+   "index": 14,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262005.json",
+   "seed": 20262005,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262006",
+   "block": "heldout_validation",
+   "config_sha256": "10bbeb0ea18107d9c7fcc03e72be66067a8e4f5486f53cee1325db1aa456d8a2",
+   "index": 15,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262006.json",
+   "seed": 20262006,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262007",
+   "block": "heldout_validation",
+   "config_sha256": "f551e79d6770417d19739a09a8cda30c2d384d0212444c472fc6043984d4c8f1",
+   "index": 16,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262007.json",
+   "seed": 20262007,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262008",
+   "block": "heldout_validation",
+   "config_sha256": "f216294b7ce304b6bc20986dc46d05e6c7d964ea62468e756f51110eb6889a05",
+   "index": 17,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262008.json",
+   "seed": 20262008,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262009",
+   "block": "heldout_validation",
+   "config_sha256": "bb96a7000774ada6de2e7acf675bd0df75b80140f55ccf9fe929305e2c66df45",
+   "index": 18,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262009.json",
+   "seed": 20262009,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262010",
+   "block": "heldout_validation",
+   "config_sha256": "ce5acc2e323c8cd532984896519e6dafcf966d9dd69f998707e0533ef77c5e7f",
+   "index": 19,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 0.71
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262010.json",
+   "seed": 20262010,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s0.71"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262001",
+   "block": "heldout_validation",
+   "config_sha256": "a159d101ca439eabda8961430974b4cb57f719825b036e4d8b342ac8a8609ed5",
+   "index": 20,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262001.json",
+   "seed": 20262001,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262002",
+   "block": "heldout_validation",
+   "config_sha256": "5eb5e1fcda82ebd242a4651c9cd0504f0f2c75bf6f54ccaa2787e3dc676c174d",
+   "index": 21,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262002.json",
+   "seed": 20262002,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262003",
+   "block": "heldout_validation",
+   "config_sha256": "35e80fada2a1b2695ff5e1e2da0621deb55f43d824a118fe9383f23db946b31d",
+   "index": 22,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262003.json",
+   "seed": 20262003,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262004",
+   "block": "heldout_validation",
+   "config_sha256": "31e8ae7bba97560bd56271add6402f28b0fe3a4118c867249651610d64c0d2ca",
+   "index": 23,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262004.json",
+   "seed": 20262004,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262005",
+   "block": "heldout_validation",
+   "config_sha256": "53def71ce15efa6e8a79dc1a9a4c3c4d8bdccc202821c5bb8feb7e8d1ffc8f82",
+   "index": 24,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262005.json",
+   "seed": 20262005,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262006",
+   "block": "heldout_validation",
+   "config_sha256": "83ef7616ecd067129c6ad460247f87807baeb1b465e8449fae1b1d36c7c51881",
+   "index": 25,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262006.json",
+   "seed": 20262006,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262007",
+   "block": "heldout_validation",
+   "config_sha256": "24147081bda70cc06438bb37972cd49d1722224f4b920b5e8bd5490678eca753",
+   "index": 26,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262007.json",
+   "seed": 20262007,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262008",
+   "block": "heldout_validation",
+   "config_sha256": "93c0b936747fef58cef64897eca4b4c44cd0027113ddc1df081d23ee1dc96862",
+   "index": 27,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262008.json",
+   "seed": 20262008,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262009",
+   "block": "heldout_validation",
+   "config_sha256": "054fb2912eee7fe951b32c850c0b778ca485156824593a03730ce039a4562367",
+   "index": 28,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262009.json",
+   "seed": 20262009,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262010",
+   "block": "heldout_validation",
+   "config_sha256": "a541205b08876dbb6d6b772eb3a4cbeddf806666ef40f45bb875a2dd32bf0095",
+   "index": 29,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 1.41
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262010.json",
+   "seed": 20262010,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s1.41"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262001",
+   "block": "heldout_validation",
+   "config_sha256": "d85b2d16741bcd13cd444ca30e712999420c4f321394b91772ad20c7b2a98d07",
+   "index": 30,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262001.json",
+   "seed": 20262001,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262002",
+   "block": "heldout_validation",
+   "config_sha256": "2ee0224d848d7e1271b0d4abe59e77f586a4d6efb08a149a82277ec10b8b3894",
+   "index": 31,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262002.json",
+   "seed": 20262002,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262003",
+   "block": "heldout_validation",
+   "config_sha256": "cdf7d1be6ef5e890ef3f9c7a002d39093fef041fe6bc3f9a82af032a079a308c",
+   "index": 32,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262003.json",
+   "seed": 20262003,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262004",
+   "block": "heldout_validation",
+   "config_sha256": "994eeac1d51a408a6976b921abc067f070b931e532c36708cf0c815a9e751123",
+   "index": 33,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262004.json",
+   "seed": 20262004,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262005",
+   "block": "heldout_validation",
+   "config_sha256": "27f456e96f3cb0734659c107d1a12be8ea34f02a8bbedcd36937fb9701067cb3",
+   "index": 34,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262005.json",
+   "seed": 20262005,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262006",
+   "block": "heldout_validation",
+   "config_sha256": "d4e74f007cbba7db226ffbb817c75f01d8058e3eab69c7a298a64b9a600318c1",
+   "index": 35,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262006.json",
+   "seed": 20262006,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262007",
+   "block": "heldout_validation",
+   "config_sha256": "53650f382a9a94eaf671310189eb3726bb8b97a58c775d859c3a954eb72a8e1a",
+   "index": 36,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262007.json",
+   "seed": 20262007,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262008",
+   "block": "heldout_validation",
+   "config_sha256": "bca69bf79941870db845bc6109608607e9226d06e6df0f9dd6d54a63ba2f470a",
+   "index": 37,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262008.json",
+   "seed": 20262008,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262009",
+   "block": "heldout_validation",
+   "config_sha256": "db9323fc21d67e1591e276eecceefed11afbeb8d87c235dbbb9fb68239da1410",
+   "index": 38,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262009.json",
+   "seed": 20262009,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  },
+  {
+   "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262010",
+   "block": "heldout_validation",
+   "config_sha256": "ce1e972a4ed1c8eec75f86d57188302cd2e4350c840d80f2e292fd2715625804",
+   "index": 39,
+   "metadata": {
+    "bio_dt_s": 60.0,
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "oxygen_regime": "tissue_robin_healthy_dtn",
+    "pending_wave_f0_lock": false,
+    "stratum": "ExposedProximal",
+    "supply_mult": 2.83
+   },
+   "relative_config_path": "f2a_knots_val_colicin/val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262010.json",
+   "seed": 20262010,
+   "tier": "tier2_calibration",
+   "treatment": "ExposedProximal:tissue_robin_healthy_dtn:s2.83"
+  }
+ ],
+ "bio_dt_s": 60.0,
+ "biosafety_scope_boundaries": {
+  "conjugation_modeled": 0,
+  "orthogonal_kill_switch_required": true,
+  "transduction_modeled": false
+ },
+ "block_arm_counts": {
+  "heldout_validation": 40
+ },
+ "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+ "compute": {
+  "batch_retry_attempts": 3,
+  "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+  "estimated_cpu_hours": 28.6,
+  "estimated_spot_cost_usd": 0.9724,
+  "instance_type": "c6i.large",
+  "job_definition": "gutibm-release-cpu-40da7e09:1",
+  "job_queue": "gutibm-cpu-spot",
+  "memory_mb": 3500,
+  "spot_cost_fallback_usd_per_instance_hour": 0.034,
+  "vcpus": 2
+ },
+ "ecr_image": {
+  "archival_tags": [],
+  "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+  "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+  "mode": "offline_canonical_format_only",
+  "repository": "gutibm",
+  "verified": false
+ },
+ "max_arms_per_sub_wave": 150,
+ "oxygen_preset_hash": "7bfe901346d98657",
+ "pending_wave_f0_lock": false,
+ "schema_version": "wave_f2_batch_manifest.v1",
+ "sub_wave": "F2a_knots_val_colicin",
+ "t_unit_patch_provenance": {
+  "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+  "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+  "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+  "source_status": "CALIBRATED_POST_WAVE_F1",
+  "t_unit_patch_mol_m3": 1.4370106621732902e-08
+ },
+ "total_arms": 40,
+ "upstream_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+ "batch_id": "-valonly",
+ "subset_note": "heldout-validation-only bounded subset of the 130-arm val_colicin sub-wave; 90 colicin-kernel arms deferred pending successor-physics decision"
+}

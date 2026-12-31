@@ -468,9 +468,11 @@ def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
             cfg_file.write_text(dumps_strict_json(tampered), encoding="utf-8")
             m_copy = copy.deepcopy(prod_manifest)
             m_copy["arms"][0]["config_sha256"] = ""
-            pairing_error = (
-                "mutually exclusive" if sub_name == "F2a_knots_anoxic" else "enabled together"
-            )
+            # Production F2a and F2b arms both ship mucosal_adhesion enabled as
+            # part of the locked SPD010_SURF0 successor physics, so injecting
+            # deprecated mucosal_retention trips the mutual-exclusion guard in
+            # either sub-wave.
+            pairing_error = "mutually exclusive"
             with pytest.raises(ValueError, match=pairing_error):
                 validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
 
@@ -1946,3 +1948,34 @@ def test_amended_campaign_requires_complete_l2_l3_l4_evidence() -> None:
     assert l3_only["stages"]["L3"]["pass"] is True
     assert l3_only["complete_evidence"] is False
     assert l3_only["overall_pass"] is False
+
+
+def test_f2a_demographic_luminal_robin_pairs_with_disabled_carbon_z_gradient() -> None:
+    """Regression: the binary rejects lumen_top_carbon_robin combined with the
+    parser-default carbon z-gradient fail-closed. Every generated arm carrying
+    the luminal Robin boundary must explicitly disable the z-gradient (the
+    verified verification-campaign contract), and Exposed-stratum arms must
+    actually carry the pair so this cannot pass vacuously."""
+    from wave_f2.configs import build_f2a_sub_wave_configs
+
+    n_robin = 0
+    n_arms = 0
+    for sub_wave in (
+        "F2a_knots_anoxic",
+        "F2a_knots_healthy_dtn",
+        "F2a_knots_inflamed_dtn",
+        "F2a_knots_antibiotic_dtn",
+    ):
+        for arm in build_f2a_sub_wave_configs(sub_wave, wave_f0_signed_bio_dt=60.0):
+            n_arms += 1
+            cfg = arm.config
+            if cfg.get("mucus_dualzone.lumen_top_carbon_robin") is True:
+                n_robin += 1
+                assert cfg.get("carbon_z_gradient") is False, (
+                    f"{arm.arm_id}: luminal Robin boundary without carbon_z_gradient=False "
+                    "(binary rejects the combination fail-closed)"
+                )
+                assert "mucus_dualzone.lumen_top_carbon_conc_mol_m3" in cfg
+    # 3 strata x 4 regimes x 5 knots x 10 seeds; Exposed strata are 2/3 of arms
+    assert n_arms == 600
+    assert n_robin == 400

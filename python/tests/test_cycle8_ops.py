@@ -452,6 +452,70 @@ def test_layer2_wrapper_override_and_patch_table_fail_closed_gating():
         validate_submission_image_contract(args, [tabulated_manifest])
 
 
+def test_layer1_release_image_contract_accepts_explicit_digest_pinned_pair():
+    """Layer-1-contract waves may launch on a promoted release wrapper image."""
+    release_image = (
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@"
+        "sha256:" + "ab" * 32
+    )
+    release_jobdef = "gutibm-release-cpu-40da7e09:1"
+    manifest = {
+        "sub_wave": "F2a_knots_anoxic",
+        "ecr_image": {"image": release_image},
+    }
+
+    def ns(image=None, jobdef=None):
+        return argparse.Namespace(
+            wave="f2",
+            image=image,
+            job_definition=jobdef,
+            patch_table_v2_s3_uri=None,
+            patch_table_v2_sha256=None,
+            expected_binary_sha256=None,
+            dry_run=True,
+        )
+
+    # Both overrides together, manifest pinning the same digest: accepted.
+    assert validate_submission_image_contract(ns(release_image, release_jobdef), [manifest]) == release_image
+
+    # --image without --job-definition: rejected.
+    with pytest.raises(ValueError, match="given together"):
+        validate_submission_image_contract(ns(release_image, None), [manifest])
+
+    # --job-definition alone is legacy archival-path compute wiring: accepted
+    # when the manifest pins the archival digest, still enforcing that digest.
+    archival_manifest = {"sub_wave": "F4a_ros_scan", "ecr_image": {"image": ARCHIVAL_IMAGE}}
+    assert validate_submission_image_contract(ns(None, "gutibm-wavef0-cpu:1"), [archival_manifest]) == ARCHIVAL_IMAGE
+    with pytest.raises(ValueError, match="archival digest"):
+        validate_submission_image_contract(ns(None, "gutibm-wavef0-cpu:1"), [manifest])
+
+    # The binary pin is Layer-2/3-only enforcement machinery: rejected for
+    # both the legacy archival path and the release-image path rather than
+    # being silently dropped.
+    def ns_bin(image, jobdef):
+        base = ns(image, jobdef)
+        base.expected_binary_sha256 = "c" * 64
+        return base
+
+    with pytest.raises(ValueError, match="only accepted for Layer-2/3"):
+        validate_submission_image_contract(ns_bin(release_image, release_jobdef), [manifest])
+    with pytest.raises(ValueError, match="only accepted for Layer-2/3"):
+        validate_submission_image_contract(ns_bin(None, None), [archival_manifest])
+
+    # Manifest pinning a different digest: rejected.
+    mismatched = {"sub_wave": "F2a_knots_anoxic", "ecr_image": {"image": ARCHIVAL_IMAGE}}
+    with pytest.raises(ValueError, match="explicit release digest"):
+        validate_submission_image_contract(ns(release_image, release_jobdef), [mismatched])
+
+    # Base entry.sh job definitions remain forbidden even for the release path.
+    with pytest.raises(ValueError, match="base entry.sh job definitions"):
+        validate_submission_image_contract(ns(release_image, CPU_JOB_DEFINITION), [manifest])
+
+    # Without overrides, a non-archival manifest image is still rejected.
+    with pytest.raises(ValueError, match="archival digest"):
+        validate_submission_image_contract(ns(None, None), [manifest])
+
+
 def test_layer2_submission_rejects_checkpoint_transport_before_prelaunch(tmp_path):
     manifest = {
         "sub_wave": "F2c_b4_v2_paired",

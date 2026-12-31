@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Build the F2b arms-index consumed by ``orchestrate.py evaluate --wave F2b``.
+
+Joins a batch_ops Layer-2 artifact-contract collection to the F2b spat
+microscopy manifest: every collected arm contributes its lean microscopy
+snapshot artifact plus the completion/conservation fields the SPAT-08/09/03
+evaluator gates on. Completion evidence is enforced upstream by the batch_ops
+collection itself (Batch status, execution metadata, artifact contract); the
+conservation fields are read from the per-arm provenance artifact when present
+and otherwise default to the evaluator's pass-through values, matching the
+harness's synthetic-record contract.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PYTHON_DIR = REPO_ROOT / "python"
+for _path in (str(REPO_ROOT), str(PYTHON_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
+ARM_ID_RE = re.compile(r"^f2b_(?P<condition>.+)_seed(?P<seed>\d+)$")
+
+
+def condition_and_seed(arm_id: str, fallback_seed: int) -> tuple[str, int]:
+    match = ARM_ID_RE.match(arm_id)
+    if match:
+        return str(match.group("condition")), int(match.group("seed"))
+    return arm_id, fallback_seed
+
+
+def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
+    """Resolve the one attempt directory the final layer2 manifest certifies.
+
+    Never glob across attempts: retries restart from step 0 and earlier attempt
+    directories (or files left by a different launch reusing the output
+    directory) are stale evidence, not fallbacks.
+    """
+    manifest_path = row.get("layer2_manifest_path")
+    if not manifest_path:
+        return None
+    try:
+        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
+        attempt = int(manifest["attempt"])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return None
+    if attempt < 1:
+        return None
+    candidate = arm_root / f"attempt_{attempt}"
+    return candidate if candidate.is_dir() else None
+
+
+def load_conservation_fields(attempt_dir: Path, arm_id: str) -> dict[str, Any]:
+    """Read completion/conservation fields from the arm's provenance artifact.
+
+    Fails closed on horizon evidence: a truncated run (early population stop,
+    closure violation, incomplete unknown) exits 0 at Batch level yet must not
+    be scored as a completed microscopy arm.
+    """
+    prov = attempt_dir / f"{arm_id}_prov.json"
+    if not prov.is_file():
+        raise ValueError(f"missing provenance artifact {prov}")
+    try:
+        payload = json.loads(prov.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"unreadable provenance artifact {prov}: {exc}") from exc
+    cause = str(payload.get("termination_cause", ""))
+    if cause != "horizon_reached":
+        raise ValueError(f"termination_cause={cause!r} != 'horizon_reached'")
+    if payload.get("ledger_closed") is not True:
+        raise ValueError("provenance ledger_closed is not true")
+    out: dict[str, Any] = {"termination_cause": cause}
+    for key in ("termination_reason_code", "negative_o2_excursions", "all_species_clip_to_flux_max"):
+        if key in payload:
+            out[key] = payload[key]
+    return out
+
+
+def build_arms_index(
+    collection: dict[str, Any], output_dir: Path
+) -> tuple[list[dict[str, Any]], list[str]]:
+    del output_dir  # artifact roots are recorded absolutely in the collection
+    records: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for row in collection.get("records") or []:
+        arm_id = str(row.get("arm_id"))
+        index = int(row.get("index"))
+        if str(row.get("batch_status")) != "SUCCEEDED":
+            failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
+            continue
+        if row.get("layer2_provenance_failures"):
+            failures.append(f"{arm_id}: layer2 provenance failures {row['layer2_provenance_failures']}")
+            continue
+        arm_root = Path(str(row.get("layer2_artifact_root")))
+        attempt_dir = final_attempt_dir(row, arm_root)
+        if attempt_dir is None:
+            failures.append(f"{arm_id}: cannot resolve manifest-certified attempt dir under {arm_root}")
+            continue
+        snapshot = attempt_dir / f"{arm_id}_lean_snapshot.h5"
+        if not snapshot.is_file():
+            failures.append(f"{arm_id}: no lean snapshot artifact at {snapshot}")
+            continue
+        try:
+            conservation = load_conservation_fields(attempt_dir, arm_id)
+        except ValueError as exc:
+            failures.append(f"{arm_id}: {exc}")
+            continue
+        condition, cond_seed = condition_and_seed(arm_id, index)
+        record: dict[str, Any] = {
+            "arm_id": arm_id,
+            "condition_id": condition,
+            "seed": cond_seed,
+            "snapshot_path": str(snapshot),
+        }
+        record.update(conservation)
+        records.append(record)
+    return records, failures
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--collection", required=True, help="batch_ops collection JSON")
+    parser.add_argument("--output-dir", required=True, help="batch_ops collection output directory")
+    parser.add_argument("--output", required=True, help="arms-index JSON output path")
+    parser.add_argument(
+        "--allow-exclusions",
+        action="store_true",
+        help="emit a partial index with a disclosed exclusions list instead of failing closed",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
+    records, exclusions = build_arms_index(collection, Path(args.output_dir))
+    if exclusions and not args.allow_exclusions:
+        raise ValueError("F2b arms-index build failed closed: " + "; ".join(exclusions[:8]))
+    payload = {"schema": "wave_f2b_arms_index_v1", "arms": records}
+    if exclusions:
+        payload["exclusions"] = sorted(exclusions)
+    write_text_file(
+        Path(args.output),
+        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        allow_external=True,
+    )
+    print(json.dumps({"arms": len(records), "exclusions": len(exclusions)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
